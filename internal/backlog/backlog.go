@@ -1956,9 +1956,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		if rule, why := p.checkParent(c.Issue, st); rule != "" {
 			return rule, why // its parts' comment is the evidence, a person's yes the act (ADR-0029, amended)
 		}
-		if c.Ticked == "" {
-			p.bugParent(c, st)
-		}
+		p.bugParent(c, st)
 		return "", ""
 	}
 	if c.Do == "milestone" || c.Do == "order" || c.Do == "effort" || c.Do == "kind" || c.Do == "size" || c.Do == "refine" || c.Do == "ready" || c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "ask" || c.Do == "assume" || c.Do == "split" || c.Do == "rename" || c.Do == "depend" || c.Do == "undepend" {
@@ -2021,7 +2019,8 @@ func (p *Plan) checkParent(id int, st *State) (rule, why string) {
 // bugParent reads a bug's parent's closing against the tester's proof of
 // its reporter's symptom (#1212): green on the default branch once all
 // its parts were closed, c.Symptom says it, the closing done alone past
-// cautious; otherwise why it stays a person's is added to c.Why. A
+// cautious; otherwise why it stays a person's is added to c.Why (a
+// person's yes: to c.Symptom, its tests not merged, #2379). A
 // feature's or a task's parent is left as it is: proposed.
 func (p *Plan) bugParent(c *Proposal, st *State) {
 	c.Symptom = ""
@@ -2040,6 +2039,10 @@ func (p *Plan) bugParent(c *Proposal, st *State) {
 				return
 			}
 		}
+	}
+	if c.Ticked != "" {
+		c.Symptom = "its reproduction tests were not merged, unproven: " + why
+		return
 	}
 	c.Why = strings.TrimSuffix(strings.TrimSpace(c.Why), ".") + "; its closing is a person's: " + why
 }
@@ -3916,7 +3919,7 @@ func Comment(c Proposal, role string) string {
 			// A bug's, its reporter's symptom proven gone (#1212).
 			return fmt.Sprintf("Fixed: its parts are closed, and %s; what each part delivered is said in the comment on its parts.\n\nClosed by the %s role. Reopen it to undo.", c.Symptom, role)
 		}
-		return fmt.Sprintf("Accepted: its parts are closed, what each delivered said in the comment on its parts.\n\n%s. Reopen it to undo.", by)
+		return fmt.Sprintf("Accepted: its parts are closed, what each delivered said in the comment on its parts%s.\n\n%s. Reopen it to undo.", strings.TrimSuffix("; "+strings.TrimSuffix(c.Symptom, "."), "; "), by)
 	}
 	head := "Obsolete: the code it is about changed."
 	if c.Reason == "duplicate" {

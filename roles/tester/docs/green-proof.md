@@ -1,5 +1,5 @@
 ---
-sources: [roles/tester/code/green.go, roles/tester/code/runcache.go, roles/tester/code/symptom.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/tester.go]
+sources: [roles/tester/code/green.go, internal/engine/done.go, roles/tester/code/runcache.go, roles/tester/code/symptom.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/tester.go]
 checked: e81df7b34
 verified: agent:claude-code
 ---
@@ -102,9 +102,22 @@ in QA does, rerunning the reproduction once the fixes merged.
     no proof, never the clone's own copy, maybe behind.
   - A tester's run that fails leaves its older comment: the product
     owner reads one older than the run as no proof.
+- **Green, its tests kept** ([#2379](https://github.com/JN0V/workline/issues/2379)):
+  the commit the proof ran on, the Draft's test files laid over the
+  branch, is pushed to `workline/tester/symptom-<n>` and its merge
+  request opened onto the branch: they reach it as any test does, never
+  by a push to the branch. The comment names it; a note on the Draft,
+  `<!-- workline:tester/tests-kept -->`, too.
+  - One per issue: a rerun reuses the one the note names, open or
+    merged, or the one open from that branch, and never pushes over it.
+  - None when the branch holds the files as the Draft does; none when
+    the proof is not green.
 - **What follows**: green, the parent is closed alone past `cautious`;
   else its closing stays a person's
   ([a bug's parent](../../../docs/spec/backlog-acts/parent.md)).
+- **Its Draft closed**: the closing names the merge request that
+  carried its tests, the one that closed the issue or the one kept here,
+  as the forge tells it; or says no merge request carried them.
 
 ## Random order, by ecosystem
 
