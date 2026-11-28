@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.94.0](https://github.com/JN0V/workline/compare/v0.93.0...v0.94.0) (2026-11-28)
+
+
+### Features
+
+* build urgent issues before the milestone ([#2355](https://github.com/JN0V/workline/issues/2355)) ([0eed8e3](https://github.com/JN0V/workline/commit/0eed8e30d0a913b5c3e2433b6045eb48d4687fdd))
+* call a person only when a round or tester stops ([#2366](https://github.com/JN0V/workline/issues/2366)) ([df72379](https://github.com/JN0V/workline/commit/df72379cbb972e3377f676be0b8325d31a332d40))
+* one urgent issue passes a full ready, goes first ([#2336](https://github.com/JN0V/workline/issues/2336)) ([3176213](https://github.com/JN0V/workline/commit/3176213939857645ea2443986194e3440a11caba))
+* run its own merge queue, only the head updated ([#2371](https://github.com/JN0V/workline/issues/2371)) ([3682467](https://github.com/JN0V/workline/commit/368246795fbbd9d9efcc6c942b7a535be8aadf5d))
+* wake the product owner for an urgent issue ([#2335](https://github.com/JN0V/workline/issues/2335)) ([869f73a](https://github.com/JN0V/workline/commit/869f73a1f49b59b57aeb2cf1ebbdc0727debeba1))
+
+
+### Bug Fixes
+
+* block a spent claim on a forge that cannot tell ([#2339](https://github.com/JN0V/workline/issues/2339)) ([35a6ef9](https://github.com/JN0V/workline/commit/35a6ef97ca858cd7cf801dcb9fe694e46ff8c1cf))
+* edit the unreproduced wait in place at each head ([#2354](https://github.com/JN0V/workline/issues/2354)) ([a1197d1](https://github.com/JN0V/workline/commit/a1197d106e9d826dc2804bb6ad1fdfcdd028335a))
+* keep a split bug's green reproduction tests on main ([#2390](https://github.com/JN0V/workline/issues/2390)) ([0f5e0bb](https://github.com/JN0V/workline/commit/0f5e0bb1b84db9978377b603db2dfe6036f1309e))
+* keep no verdict on a forge without keep-verdict ([#2385](https://github.com/JN0V/workline/issues/2385)) ([846bef0](https://github.com/JN0V/workline/commit/846bef086171ebe921864c91914011513ee5839d))
+
 ## [0.93.0](https://github.com/JN0V/workline/compare/v0.92.0...v0.93.0) (2026-11-27)
 
 
