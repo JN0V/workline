@@ -54,7 +54,7 @@ sources:
   - roles/reviewer/role.yaml#settings.diff-alone
   - roles/reviewer/role.yaml#settings.spec-rounds
   - roles/reviewer/role.yaml#settings.specs-per-run
-checked: 542fc9cb6
+checked: a1197d106
 verified: agent:claude-code
 reader: ce73d8d5f995
 ---
