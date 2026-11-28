@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Fake is a forge kept in a JSON file, shared between processes, for the
@@ -473,6 +474,7 @@ func (f *Fake) Notes(t Target) ([]Note, error) {
 		}
 		notes = append(notes, n)
 	}
+	notes = unfold(notes)
 	// Counted, as a real forge counts the call, beside the state: never
 	// written over a change made meanwhile (an agent's, another run's).
 	r, err := os.OpenFile(f.Path+ReadsSuffix, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
@@ -609,6 +611,19 @@ func (f *Fake) sticky(t Target, body, marker string, create, mine bool) error {
 			return err
 		}
 		own, _ := f.own()
+		if inState(marker) {
+			notes := make([]Note, len(it.Comments))
+			for i, c := range it.Comments {
+				notes[i] = Note(c)
+			}
+			p, ok, apart := planState(notes, own, body, marker, create, time.Now())
+			if !apart {
+				if ok {
+					f.writeState(it, p)
+				}
+				return nil
+			}
+		}
 		for i := len(it.Comments) - 1; i >= 0; i-- { // the last, as a forge's
 			switch {
 			case !strings.Contains(it.Comments[i].Body, marker):
@@ -631,6 +646,31 @@ func (f *Fake) sticky(t Target, body, marker string, create, mine bool) error {
 		}
 		return nil
 	})
+}
+
+// writeState edits or posts the state comment, and deletes the comments
+// folded into it, the others keeping their ids.
+func (f *Fake) writeState(it *FakeItem, p statePlan) {
+	if p.at < 0 {
+		it.Comments = append(it.Comments, FakeComment{Author: fakeBot, Bot: true})
+		it.Posted++
+		p.at = len(it.Comments) - 1
+	}
+	c := &it.Comments[p.at]
+	c.Body, c.Editor = p.body, ""
+	if c.Author != "" && c.Author != fakeBot {
+		c.Editor = fakeBot
+	}
+	var kept []FakeComment
+	for i, c := range it.Comments {
+		if c.ID == "" && len(p.fold) > 0 {
+			c.ID = strconv.Itoa(i + 1) // its place, kept once another goes
+		}
+		if !slices.Contains(p.fold, i) {
+			kept = append(kept, c)
+		}
+	}
+	it.Comments = kept
 }
 
 // Renew posts the comment anew, the token's, and deletes the ones carrying

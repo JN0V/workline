@@ -163,6 +163,10 @@ a set-aside kept (`internal/engine/backlog.go:86`), the report moved
    until #2350 and #2351 land, the keys that wait on a person
    (`merge-waits=*`, `needs-spent`, the product owner's
    `state`) stay comments of their own.
+   Re-sliced as [#2372](https://github.com/JN0V/workline/issues/2372),
+   built in `internal/forge/state.go`: the gates' summary of a push,
+   no role's, stays its own comment too; one section past the limit is
+   cut, saying so, until the overflow comment (#2373).
 2. [#2350](https://github.com/JN0V/workline/issues/2350): the line's
    waits as calls (3).
 3. [#2351](https://github.com/JN0V/workline/issues/2351): the product

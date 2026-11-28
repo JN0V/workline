@@ -763,11 +763,11 @@ func (g *gitlab) RemoveBlocker(id, blocker int) error {
 // so a token that may not list the project's members reads them (#552).
 func (g *gitlab) Comments(t Target) ([]string, error) {
 	found, err := g.notes(t)
-	var all []string
+	var all []Note
 	for _, n := range found {
-		all = append(all, n.Body)
+		all = append(all, Note{Body: n.Body})
 	}
-	return all, err
+	return Bodies(unfold(all)), err
 }
 
 // Notes reads each note's author, of the project by their access level; a
@@ -794,7 +794,7 @@ func (g *gitlab) Notes(t Target) ([]Note, error) {
 		}
 		all = append(all, Note{Body: n.Body, Author: n.Author.Username, Insider: in, Bot: bot, Created: n.Created, ID: strconv.Itoa(n.ID)})
 	}
-	return all, unknown
+	return unfold(all), unknown
 }
 
 // gitlabNote is a note as GitLab lists it.
@@ -1107,6 +1107,30 @@ func (g *gitlab) stickyOwn(t Target, body, marker string, create bool) error {
 }
 
 func (g *gitlab) sticky(t Target, body, marker string, create bool, own *Own) error {
+	if inState(marker) { // a section of workline's state comment (ADR-0076)
+		o, err := g.own()
+		if err != nil {
+			return err
+		}
+		note := func(method, id, body string) error {
+			_, err := g.api("-X", method, strings.TrimSuffix(path(t)+"/notes/"+id, "/"), "-f", "body="+body)
+			return err
+		}
+		apart, err := writeState(func() ([]Note, error) {
+			found, err := g.notes(t)
+			notes := make([]Note, len(found))
+			for i, n := range found {
+				notes[i] = Note{Body: n.Body, Author: n.Author.Username, ID: strconv.Itoa(n.ID)}
+			}
+			return notes, err
+		}, func(id, body string) error { return note("PUT", id, body) }, func(body string) error { return note("POST", "", body) }, func(id string) error {
+			_, err := g.api("-X", "DELETE", path(t)+"/notes/"+id)
+			return err
+		}, o, body, marker, create)
+		if err != nil || !apart {
+			return err
+		}
+	}
 	// Oldest first: GitLab lists the newest first unless asked.
 	out, err := g.api("--paginate", path(t)+"/notes?sort=asc&order_by=created_at&per_page=100")
 	if err != nil {

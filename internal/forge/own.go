@@ -95,7 +95,7 @@ func ReadKept(f Forge, t Target) (Kept, error) {
 			return Kept{}, fmt.Errorf("who last edited its comments could not be read: %w", err)
 		}
 		for i := range notes {
-			if who := by[notes[i].ID]; who != "" {
+			if who := by[notes[i].ID]; who != "" && !notes[i].intact {
 				notes[i].Editor = who
 			}
 		}

@@ -175,6 +175,9 @@ type Note struct {
 	// from it could hold what they wrote (ADR-0051, cut 5); "" when none
 	// did, or the forge does not say.
 	Editor string `json:"editor,omitempty"`
+	// intact: a section of workline's state comment matching what
+	// workline wrote, read whoever edited the comment last (ADR-0076).
+	intact bool
 }
 
 // LabelEvent is a label set on an issue, or taken off, with who did it

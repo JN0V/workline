@@ -482,6 +482,12 @@ func (g *github) Comments(t Target) ([]string, error) {
 // issue's; an app's comment (a user of type Bot) is a bot's, and names
 // the App (performed_via_github_app).
 func (g *github) Notes(t Target) ([]Note, error) {
+	notes, err := g.raw(t)
+	return unfold(notes), err
+}
+
+// raw are t's comments as written, a state comment whole.
+func (g *github) raw(t Target) ([]Note, error) {
 	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments?per_page=100", t.ID),
 		"--jq", ".[] | {body: (.body // \"\"), author: .user.login, association: .author_association, bot: (.user.type == \"Bot\"), created: .created_at, id: (.id | tostring), app: (.performed_via_github_app.id // \"\" | tostring)}")
 	if err != nil {
@@ -577,6 +583,27 @@ func (g *github) stickyOwn(t Target, body, marker string, create bool) error {
 // own is given: with only others' carrying it, its own is posted after
 // them, as on GitLab.
 func (g *github) sticky(t Target, body, marker string, create bool, own *Own) error {
+	if inState(marker) { // a section of workline's state comment (ADR-0076)
+		// Who workline is unknown, as to a token that may not say, its own
+		// comment a key is kept: another's is never folded.
+		o, unknown := g.own()
+		apart, err := unknown != nil, error(nil)
+		if unknown == nil {
+			apart, err = writeState(func() ([]Note, error) { return g.raw(t) }, func(id, body string) error {
+				_, err := g.api("-X", "PATCH", "repos/{owner}/{repo}/issues/comments/"+id, "-f", "body="+body)
+				return err
+			}, func(body string) error {
+				_, err := g.api("-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments", t.ID), "-f", "body="+body)
+				return err
+			}, func(id string) error {
+				_, err := g.api("-X", "DELETE", "repos/{owner}/{repo}/issues/comments/"+id)
+				return err
+			}, o, body, marker, create)
+		}
+		if err != nil || !apart {
+			return err
+		}
+	}
 	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments", t.ID),
 		"--jq", fmt.Sprintf(".[] | select(.body | contains(%q)) | {id, body, author: .user.login, app: (.performed_via_github_app.id // \"\" | tostring)}", marker))
 	if err != nil {
