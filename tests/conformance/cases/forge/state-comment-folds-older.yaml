@@ -1,5 +1,5 @@
 case: forge/state-comment-folds-older
-about: "Older comments of workline's own, one a key, written by an earlier workline under its App, are folded into the state comment at the next write, the others deleted: one comment, no mail (ADR-0076 \u00a71)."
+about: "Older comments of workline's own, one a key, written by an earlier workline under its App, are folded into the state comment at the next write, the others deleted: one comment, no mail (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md \u00a71)."
 given:
   repo: tested
   setup:

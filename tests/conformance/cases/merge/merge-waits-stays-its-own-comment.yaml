@@ -1,5 +1,5 @@
 case: merge/merge-waits-stays-its-own-comment
-about: "A wait for a person's yes stays a comment of its own, as before the state comment (ADR-0076; kept out until the calls, #2350, #2351): #9, workline's own reader pull request, already holds the reviewer's state section; `workline follow` says it waits in a new comment, which mails, never in the state comment."
+about: "A wait for a person's yes stays a comment of its own, as before the state comment (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md; kept out until the calls, #2350, #2351): #9, workline's own reader pull request, already holds the reviewer's state section; `workline follow` says it waits in a new comment, which mails, never in the state comment."
 given:
   repo: documented
   config: {merge: {autonomy: normal}}

@@ -176,7 +176,7 @@ type Note struct {
 	// did, or the forge does not say.
 	Editor string `json:"editor,omitempty"`
 	// intact: a section of workline's state comment matching what
-	// workline wrote, read whoever edited the comment last (ADR-0076).
+	// workline wrote, read whoever edited the comment last (decided in docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md).
 	intact bool
 }
 

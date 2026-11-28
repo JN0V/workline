@@ -1,5 +1,5 @@
 case: forge/state-comment-one-per-item
-about: "One state comment an issue (ADR-0076 \u00a71): the product owner, the reviewer and the developer each left a comment of workline's own, one a key; when the tester writes, they become one comment, a section headed by each role, edited from the first, none posted."
+about: "One state comment an issue (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md \u00a71): the product owner, the reviewer and the developer each left a comment of workline's own, one a key; when the tester writes, they become one comment, a section headed by each role, edited from the first, none posted."
 given:
   repo: tested
   setup:

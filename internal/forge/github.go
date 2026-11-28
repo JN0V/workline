@@ -583,7 +583,7 @@ func (g *github) stickyOwn(t Target, body, marker string, create bool) error {
 // own is given: with only others' carrying it, its own is posted after
 // them, as on GitLab.
 func (g *github) sticky(t Target, body, marker string, create bool, own *Own) error {
-	if inState(marker) { // a section of workline's state comment (ADR-0076)
+	if inState(marker) { // a section of workline's state comment, one an item (see docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)
 		// Who workline is unknown, as to a token that may not say, its own
 		// comment a key is kept: another's is never folded.
 		o, unknown := g.own()

@@ -1,5 +1,5 @@
 case: forge/state-comment-history-cut-at-ten
-about: "The history keeps the last 10 lines (ADR-0076 \u00a72): ten writes are there, the tester's is the eleventh, the oldest line goes; every section stays."
+about: "The history keeps the last 10 lines (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md \u00a72): ten writes are there, the tester's is the eleventh, the oldest line goes; every section stays."
 given:
   repo: tested
   setup:

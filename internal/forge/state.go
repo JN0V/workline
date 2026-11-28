@@ -12,7 +12,8 @@ import (
 	"unicode/utf8"
 )
 
-// The state comment (ADR-0076 §1, §2): one comment of workline's own an
+// The state comment, decided in docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md,
+// §1 and §2: one comment of workline's own an
 // issue or a merge request, a section a role's sticky key, a short dated
 // history at its end. Each section is the comment it was, body and
 // marker, under the digest of what workline wrote: one a person edited no

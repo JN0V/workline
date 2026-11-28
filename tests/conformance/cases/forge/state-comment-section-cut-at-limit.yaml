@@ -1,5 +1,5 @@
 case: forge/state-comment-section-cut-at-limit
-about: "Past the forge's 65,536 characters, the history is cut first, then the largest section, which ends with a line saying it was cut; the write succeeds, no overflow comment (ADR-0076 \u00a71; the overflow comment is #2373)."
+about: "Past the forge's 65,536 characters, the history is cut first, then the largest section, which ends with a line saying it was cut; the write succeeds, no overflow comment (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md \u00a71; the overflow comment is #2373)."
 given:
   repo: tested
   setup:

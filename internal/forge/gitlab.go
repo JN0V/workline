@@ -1107,7 +1107,7 @@ func (g *gitlab) stickyOwn(t Target, body, marker string, create bool) error {
 }
 
 func (g *gitlab) sticky(t Target, body, marker string, create bool, own *Own) error {
-	if inState(marker) { // a section of workline's state comment (ADR-0076)
+	if inState(marker) { // a section of workline's state comment, one an item (see docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)
 		o, err := g.own()
 		if err != nil {
 			return err

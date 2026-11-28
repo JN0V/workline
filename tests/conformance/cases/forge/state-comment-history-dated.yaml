@@ -1,5 +1,5 @@
 case: forge/state-comment-history-dated
-about: "The state comment ends with a dated history (ADR-0076 \u00a72): two runs wrote it, the tester's write adds a third line, its date, its time in UTC, its role and one sentence; the earlier two stay."
+about: "The state comment ends with a dated history (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md \u00a72): two runs wrote it, the tester's write adds a third line, its date, its time in UTC, its role and one sentence; the earlier two stay."
 given:
   repo: tested
   setup:
