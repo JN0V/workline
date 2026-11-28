@@ -102,9 +102,14 @@ person unlinked is no longer one. An issue whose state lists a split
   - **Green**, run once all its parts were closed, and the level
     `normal` or `enterprising`: the engine closes it as completed, the
     tests and the commit named.
+  - **Its tests kept** ([#2379](https://github.com/JN0V/workline/issues/2379)):
+    green, the tester opens one merge request carrying them to the
+    default branch, and the closing names it.
   - **Otherwise proposed**, the reason in its `why`: no Draft, a red or
     unproven test, one run before a part closed, the level `cautious`.
     A feature's or a task's parent: always proposed.
+  - **A person's yes with no green proof**: closed as accepted, its
+    tests not merged unproven, the comment closing it saying so and why.
   - Read from workline's own comment only, edited by no one else; on an
     agent's intention, the mark is dropped.
 - **Never closed by the role alone**, but a bug's above: an agent's `close` on a parent, a

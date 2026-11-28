@@ -1,11 +1,11 @@
 package engine
 
-// What a merge leaves open (#999): once the developer's merge request
-// closing an issue merges, the tester's Draft of that issue, its tests in
-// the merge request built from it, has nothing left to merge, and the
-// closed issue keeps none of the line's states. Follow tends both on each
-// run — a push to the default branch, gardening's night —, so a Draft or
-// an issue an earlier run missed is tended by the next.
+// What a merge leaves open (#999): once an issue is closed, the tester's
+// Draft of it is closed, naming the merge request that carried its tests
+// or saying none did (#2379), and the closed issue keeps none of the
+// line's states. Follow tends both on each run — a push to the default
+// branch, gardening's night —, so a Draft or an issue an earlier run
+// missed is tended by the next.
 
 import (
 	"errors"
@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"github.com/JN0V/workline/internal/kit/verdict"
@@ -76,8 +77,7 @@ func settleDone(f forge.Forge, open, states []string, res *Result) string {
 }
 
 // closedBy says why an issue's Draft is closed: the merge request that
-// closed the issue, built from the Draft's tests, when the forge names
-// one.
+// carried its tests, as the forge names it, or none (#2379).
 func closedBy(f forge.Forge, is forge.Issue) string {
 	why := fmt.Sprintf("#%d is closed", is.ID)
 	if is.Reason == "not_planned" || is.Reason == "duplicate" {
@@ -87,12 +87,15 @@ func closedBy(f forge.Forge, is forge.Issue) string {
 		if closers, err := b.Closers(is.ID); err == nil {
 			for _, c := range closers {
 				if c.Kind == "pull-request" {
-					return why + " by " + c.Ref + ", which brought its tests: nothing is left here to merge"
+					return why + " by " + c.Ref + ", the merge request that carried its tests"
 				}
 			}
 		}
 	}
-	return why + ": its tests have nothing left to merge here"
+	if s, found, err := backlog.ReadSymptom(f, is.ID); err == nil && found && s.Kept > 0 {
+		return why + fmt.Sprintf(": its tests are carried by merge request !%d", s.Kept)
+	}
+	return why + ": no merge request carried its tests, which stay on this branch"
 }
 
 // closedBearing is the closed issues bearing one of labels: a call a
