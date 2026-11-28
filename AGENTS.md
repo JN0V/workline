@@ -64,6 +64,11 @@ Whatever the agent, a person's assistant works the way the line does
   The tests that read the docs as they stand skip on a pull request
   (`WORKLINE_DOCS_TESTS=1` runs them); the weekly docs run reports them
   ([ADR-0051 amendment](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
+- **Each decision where it can be proven**
+  ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
+  mechanics in tested engine code, each fix a failing case for its whole
+  class; judgement in the prompt, with read tools; no line-count goal;
+  a move between the two only on a measure, its tokens stated.
 - **Conformance first**: a behaviour starts as a case in tests/conformance/cases/;
   `pending.txt` lists what does not pass yet and must never lie. README's
   case count is a derived block: leave it as it is, gardening regenerates
