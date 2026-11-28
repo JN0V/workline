@@ -66,10 +66,18 @@ func Follow(o FollowOptions) *Result {
 	local := forge.KeepsBranches(f)
 	hand := map[string]kept{}
 	m, merges := f.(forge.Merger)
+	keepsNoVerdict := false
 	switch {
 	case o.Verdict != "" && o.Merge != "" && merges:
 		finding, err := keepVerdict(m, o.Verdict, hand)
-		if err != nil {
+		switch {
+		case errors.Is(err, forge.ErrVerdictNotKept):
+			// A forge command that does not know keep-verdict: said,
+			// nothing kept, the job not failed (#2241).
+			finding = verdict.Finding{Rule: "verdict-not-kept", Level: "warn",
+				Message: err.Error() + ": the line's verdict is not kept"}
+			keepsNoVerdict = true
+		case err != nil:
 			return fail(err)
 		}
 		res.Findings = append(res.Findings, finding)
@@ -155,7 +163,13 @@ func Follow(o FollowOptions) *Result {
 		}
 		res.Summary += "; " + sum
 	}
-	if o.Merge != "" {
+	if o.Merge != "" && keepsNoVerdict {
+		// The policy merges on the verdict kept: none is, so nothing is
+		// turned on (#2241).
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "merge-unsupported", Level: "warn",
+			Message: "this forge keeps no verdict of the line: nothing turned on"})
+		res.Summary += "; merge policy (" + o.Merge + "): nothing turned on, the forge keeps no verdict"
+	} else if o.Merge != "" {
 		before := len(res.Findings)
 		sum, err := mergePolicy(f, o, local, res, hand)
 		if err != nil {
