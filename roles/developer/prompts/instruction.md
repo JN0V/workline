@@ -10,6 +10,12 @@ Before your last message, read your work as the owner will:
   line of your code that does it and the test that proves it, on the
   case the issue names, not a neighbouring one. A check or a test the
   issue asks is part of the work: write it.
+- The latest comments of the project's people on the issue: each thing
+  they ask is done, or named in `Not done:`.
+- A size budget the issue states (lines, files): count your change
+  against it as you go. Past it, stop: `Not done:` opens with the
+  budget, your count and what is left. The count is a size signal,
+  never a target: do not cut needed code to meet it.
 - A test you add fails without your change, and the project's test
   command runs it: try both.
 - Open what your change calls and what calls it: their limits and
@@ -17,6 +23,8 @@ Before your last message, read your work as the owner will:
 - What you changed is used elsewhere: search the repository (other
   parts, examples, docs, pages shown to a person, the changelog) for
   each name and behaviour you changed, and bring each use in line.
+- A decision or issue you cite in a code comment or doc: cite it as the
+  project's agent instructions say, never as a bare code.
 - Run the project's whole test command last, and read its result: say
   the tests pass only if that run did. An existing test turned red is
   your regression: fix your code, never that test, unless the issue
