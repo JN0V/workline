@@ -148,3 +148,18 @@ func TestSpecStopAsksBeforeItRecordsTheStop(t *testing.T) {
 		t.Errorf("the second proposal is not the edit of the spec comment: %v", second)
 	}
 }
+
+// No bare @ (review of #2352, round 3):
+// Given a stopped spec whose issue has no author the forge tells,
+// When the reviewer asks a person,
+// Then its question opens on "A person", never on a bare "@".
+func TestSpecQuestionWithoutAuthorSaysAPerson(t *testing.T) {
+	l := &forge.Local{Repo: t.TempDir()}
+	r := backlog.SpecReview{Round: 5, Open: 2}
+	if got := askComment(l, l, waiting{issue: forge.Issue{ID: 1}}, r); !strings.HasPrefix(got, "A person, **Question for a person**") {
+		t.Errorf("without an author, the question opens:\n%s", got)
+	}
+	if got := askComment(l, l, waiting{issue: forge.Issue{ID: 1, Author: "ann"}}, r); !strings.HasPrefix(got, "@ann, ") {
+		t.Errorf("with an author, the question does not name them:\n%s", got)
+	}
+}

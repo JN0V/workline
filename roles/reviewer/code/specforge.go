@@ -552,8 +552,12 @@ func askComment(f forge.Forge, b forge.Backlog, w waiting, r backlog.SpecReview)
 	if i := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, backlog.SpecMarker) }); i >= 0 && forge.CommentLink(f, w.issue.ID, notes[i].ID) != "" {
 		link = "[the reviewer's comment](" + forge.CommentLink(f, w.issue.ID, notes[i].ID) + ")"
 	}
-	return fmt.Sprintf("@%s, **Question for a person**: is the spec good enough to build? %d important %s still open after %d rounds, in %s. Accept it as it reads with `%s`; or settle the findings yourself, editing the spec, then set `%s`.",
-		w.issue.Author, r.Open, plural(r.Open, "finding", "findings"), r.Round, link, backlog.LabelAccepted, backlog.LabelReady)
+	who := "A person"
+	if w.issue.Author != "" {
+		who = "@" + w.issue.Author
+	}
+	return fmt.Sprintf("%s, **Question for a person**: is the spec good enough to build? %d important %s still open after %d rounds, in %s. Accept it as it reads with `%s`; or settle the findings yourself, editing the spec, then set `%s`.",
+		who, r.Open, plural(r.Open, "finding", "findings"), r.Round, link, backlog.LabelAccepted, backlog.LabelReady)
 }
 
 // lastFindings is a review comment's findings and questions, its lead, its
