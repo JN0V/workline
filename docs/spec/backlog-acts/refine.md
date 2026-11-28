@@ -475,7 +475,14 @@ in the same call:
 - **Against its normal**: the fresh tokens an issue of its kind spends
   here, the project's 85th percentile kept by `workline size`, else the
   seed (400k, doubled at the highest effort); times its tier.
-- **From** its Scope's files, its scenarios and its effort.
+- **From** its Scope's files, its scenarios (counted in the task) and
+  its effort.
+- **Its own line budget**: a budget the issue's body sets in its own
+  words, "past +40 non-test Go lines, stop and ask", quoted in the task:
+  weighed as the normal is, named next to the prediction, and past it no
+  plain `ready`. No setting nor marker: the issue's words.
+- **Within them, said**: the prediction is said in the product owner's
+  comment on the issue all the same, within its normal, in tokens.
 - **Well past it**: a `split`, `too-big: true`, and no `ready`; or, its
   need atomic, `size` with `tier: large`, then `ready`. A part of a
   split is offered no split, an issue with a tier no grant.

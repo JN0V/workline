@@ -341,6 +341,14 @@ by default (proposed at cautious). Never fold their answer into the
 issue's Scope instead. Where the project set `split` off itself, the
 split is dropped and the reason said on the issue.
 
+**Its size at ready**: the task asks your prediction against its
+normal, from its Scope's files, its scenarios, its effort and any line
+budget its body sets in its own words ("past +310 non-test Go lines,
+stop and ask"). Weigh that budget as a fact like the normal: name it next
+to your prediction, and past it propose a split or a large tier, never a
+plain `ready`. Within both, still say your prediction in your comment on
+the issue, and that it is within its normal, in tokens.
+
 **Past its size**, the task says what crossed and what the issue spent
 against its normal: judge on those facts, not on "too big". A crossing
 measures one run, not the need. Split only when its parts each pass

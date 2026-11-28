@@ -9,8 +9,10 @@ package productowner
 import (
 	"fmt"
 	"github.com/JN0V/workline/internal/kit/testmark"
+	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
@@ -96,8 +98,27 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 	if why := noSplit(is, off, first); off && why != "" {
 		said += " (no `split`: " + why + ")"
 	}
-	return fmt.Sprintf("Its size, before `ready`: predict what the line's runs on it will spend, from its %s's files, its scenarios and its effort, against its normal here: %s fresh tokens an issue of its kind (%s). Well past it: %s. Within it, nothing more.\n",
-		work.Name(work.Scope), line.Tokens(n), from, said)
+	scen := len(work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text))
+	own := "Its body sets no line budget of its own"
+	if b := lineBudget(is.Body); b != "" {
+		own = fmt.Sprintf("Its body sets its own line budget, %q: weigh it as you weigh its normal, say it next to your prediction, and past it no plain `ready`", b)
+	}
+	return fmt.Sprintf("Its size, before `ready`: predict what the line's runs on it will spend, from its %s's files, its %d scenario%s, its effort and the line budget it sets itself, against its normal here: %s fresh tokens an issue of its kind (%s). %s. Well past either: %s. Within them, still say your prediction in your comment on the issue, and that it is within its normal of %s fresh tokens.\n",
+		work.Name(work.Scope), scen, map[bool]string{true: "", false: "s"}[scen == 1], line.Tokens(n), from, own, said, line.Tokens(n))
+}
+
+// budgetLine finds a line of an issue's own words naming a count of lines.
+var budgetLine = regexp.MustCompile(`(?i)\+\s?\d[\d,]*\b[^\n]*?\blines?\b`)
+
+// lineBudget is the line budget is's body sets in its own words, the
+// first line naming "+N … lines", "" when none (#2381).
+func lineBudget(body string) string {
+	for _, l := range strings.Split(body, "\n") {
+		if budgetLine.MatchString(l) {
+			return strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(l), "-*"))
+		}
+	}
+	return ""
 }
 
 // spentSaid is what is spent so far against its normal and its backstop,
