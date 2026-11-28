@@ -31,7 +31,7 @@ func TestFreshTreeReadsNothingButTheCommit(t *testing.T) {
 	run(repo, "init", "-q", "-b", "main")
 	write("run.sh", "real\n")
 	run(repo, "add", ".")
-	run(repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "start")
+	run(repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "start") // none given: an empty start
 	start := run(repo, "rev-parse", "HEAD")
 	// What a worktree's agent could leave in the store it shares.
 	write("run.sh", "patched\n")
@@ -89,7 +89,7 @@ func gitRepo(t *testing.T, files map[string]string, initArgs ...string) (string,
 		}
 	}
 	run(repo, "add", ".")
-	run(repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "start")
+	run(repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "start") // none given: an empty start
 	return repo, run
 }
 
