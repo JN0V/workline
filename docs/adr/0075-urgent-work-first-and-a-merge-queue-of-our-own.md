@@ -2,7 +2,8 @@
 
 - **Status:** proposed, until the maintainer merges it; slices 2 and 5 built.
   Built by [its slices](#slices), one issue each. [The tick's
-  contract](#open-the-ticks-contract) is not decided
+  contract](#open-the-ticks-contract): proposed in [its
+  amendment](#amendment-2026-11-29-the-ticks-contract-one-beat-one-decider)
 - **Date:** 2026-11-27
 - **Decided by:** the maintainer, on 2026-11-27, on an analysis of the
   code and of three repositories' forges (workline, DomoticsCore,
@@ -153,7 +154,8 @@ queue, in priority order.**
 
 ## Open: the tick's contract
 
-Not decided; the maintainer settles it after 2026-11-28.
+Not decided; the maintainer settles it after 2026-11-28. Proposed
+answer: [the 2026-11-29 amendment](#amendment-2026-11-29-the-ticks-contract-one-beat-one-decider).
 
 - **Built**: `workline tick` lists what is due (`internal/tick/tick.go:64-76`),
   reads past runs on GitHub alone ([tick.md](../tick.md)).
@@ -191,6 +193,65 @@ Each buildable alone, in this order:
   workflow, the longest 17.8 min; a "25 minutes" figure is not measured.
 - GitHub's `enqueuePullRequest(jump)`, GitLab's "merge immediately".
 - Every line count above is an estimate.
+
+## Amendment (2026-11-29): the tick's contract, one beat, one decider
+
+Proposed; decided when the maintainer merges it. Read at `0f5e0bb1b` on
+`main` and on the forges, 2026-11-28.
+
+### The contract
+
+- **One decider**: `workline tick` alone says what starts; a beat, an
+  event or a person only ask it. A step may start its issue's next step
+  ([ADR-0059]); nothing else.
+- **Urgent** ([decision 1](#1-urgent-is-priority-1-only)): listed at
+  the first beat after its label, started within a beat plus the
+  forge's queue: on GitHub, about 3 minutes plus the queue.
+- **Normal**: within the reconcile's `gap` plus the queue; 15 minutes
+  on workline.
+- **Idempotent**: a run's name is its key; going, or started since its
+  time, it is not listed again, whoever asks.
+- **Quota first**: the tick stays under a quarter of the token's hour
+  ([ADR-0069 §3](0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost));
+  no faster beat before the line's calls fit ([#2378](https://github.com/JN0V/workline/issues/2378)).
+
+### True today
+
+- **The tick** lists and starts nothing; an Urgent issue makes a backlog
+  run due ([decision 3](#3-the-tick-wakes-the-product-owner-for-an-urgent-issue));
+  [tick.md](../tick.md).
+- **On workline**, the loop dispatches since 2026-11-18, a beat of
+  180 s; `reconcile: {gap: 15}`.
+- **Once**: by the run's name, the loop's 240 s hold and its
+  concurrency group.
+- **The roles' runs by dispatch only** on workline: develop, gardening,
+  answer, objection, sample. Events still start the pull request's
+  checks and the jobs applying them, the merge on a label or a closed
+  issue, and the release.
+
+### To build
+
+- **One beat**: the develop heartbeat chain still runs beside the loop:
+  98 of the last 300 develop runs, one about every 7 minutes (a
+  5-minute wait timer). The tick counts it as a reconcile. Removed from
+  the workflow and its template, CI configuration only: to file.
+  Normal work then waits up to 15 minutes, not about 7.
+- **A stopped beat said**: nothing says since when the loop stopped:
+  to file.
+- **Held at a handover**: [#1798](https://github.com/JN0V/workline/issues/1798).
+- **DomoticsCore and TraceGlass**: no loop variable, no reconcile time:
+  a dry run. Their gap, then dispatch on: to file.
+- **After 1.0**, each to file:
+  - GitLab's runs read by pipeline name, one schedule; a machine's
+    record in `.git/workline`
+    ([ADR-0069 §5](0069-one-wake-every-five-minutes-starts-what-is-due.md#5-when-a-job-last-ran),
+    [§7](0069-one-wake-every-five-minutes-starts-what-is-due.md#7-gitlab));
+  - the job-to-workflow map out of the loop, into the engine;
+  - Urgent alone near the quota's end; a concurrency group per key.
+
+### Not verified
+
+- A real Urgent issue's wait: the bounds come from the mechanism.
 
 [ADR-0040]: 0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md
 [ADR-0042]: 0042-the-engine-merges-by-the-projects-policy.md
