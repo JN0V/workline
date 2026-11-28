@@ -1,0 +1,31 @@
+case: routing/size-prediction-said-within-its-normal
+about: >
+  A small issue is still told its size prediction: the line wakes the
+  product owner on #3, in refine, with 2 scenarios and no line budget.
+  Its task no longer ends "Within it, nothing more.": it asks the
+  prediction said on the issue even within the normal, the normal in
+  tokens, and counts the 2 scenarios. The product owner readies #3 and
+  its comment holds the prediction.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:to-refine"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Four by five:** Given the library, When I multiply 4 by 5, Then I get 20.\n\n---\n\n## Verification\n\nA shell test a scenario.\n\n## Scope\n\n- `lib.sh`: `mul` beside `add`.\n"
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/size-ready-within.sh 3"}
+expect:
+  agent-calls: 1
+  run-files:
+    in/task.md: {contains: ["Its size, before `ready`", "2 scenarios", "400k fresh tokens"], not-contains: ["Within it, nothing more."]}
+  forge:
+    issues:
+      - {id: 3, comment-contains: ["within its normal of 400k fresh tokens"]}
