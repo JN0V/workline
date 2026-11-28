@@ -1,0 +1,48 @@
+case: routing/size-line-budget-within-asks-nothing
+about: >
+  Within the budget, nothing asked: the same issue, its body saying
+  "past +40 non-test Go lines, stop and ask". The developer's agent
+  edits its worktree and ends saying it stayed within the budget. No
+  size question is asked: #3 is not blocked and its pull request is
+  opened ready, proven green, as today.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  env:
+    WORKLINE_CLOCK: "2026-11-05T08:00:00Z"
+    SAY: 'Done: it stayed within the +40 non-test Go lines of the line budget.'
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n\nPast +40 non-test Go lines, stop and ask.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
+expect:
+  status: pass
+  agent-calls: 1
+  findings: [{rule: proof-green, level: info, where: "#3"}]
+  no-findings: [{rule: size-crossed}, {rule: size-crossed-again}]
+  pushed:
+    workline/developer/3:
+      lib.sh: "mul()"
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        draft: false
+        body-contains: ["Closes #3"]

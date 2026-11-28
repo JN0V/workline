@@ -1,0 +1,43 @@
+case: routing/size-line-budget-crossed-asks-the-product-owner
+about: >
+  Past the line budget, the product owner asked: #3's body says "past
+  +40 non-test Go lines, stop and ask". The developer's agent edits its
+  worktree, then ends on one paragraph opening on `Not done:` that says
+  it went past the line budget. The line takes it as a run too big for
+  its role, as a token crossing: it blocks #3 for the product owner on
+  its size, the comment saying the budget crossed, and the product
+  owner is asked at once.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  env:
+    WORKLINE_CLOCK: "2026-11-05T08:00:00Z"
+    SAY: 'Not done: the work went past the issue line budget of +40 non-test Go lines, so it stops here and asks the product owner on its size.'
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n\nPast +40 non-test Go lines, stop and ask.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
+expect:
+  findings:
+    - {rule: size-crossed, level: warn, where: "#3", message: "the developer's run on it is too big for its context"}
+    - {rule: size-crossed, level: warn, where: "#3", message: "the product owner reads it at once: moved to blocked"}
+  no-findings: [{rule: size-crossed-again}, {rule: state-retry}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["line budget", "the line asks the product owner on its size at once"]

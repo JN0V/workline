@@ -1,0 +1,44 @@
+case: routing/size-line-budget-crossed-twice-waits-for-a-person
+about: >
+  Asked once: #3's record says the product owner was asked on its
+  size from the ready state already. The developer's agent ends on a
+  `Not done:` paragraph saying it went past the line budget again.
+  The line blocks #3 for a person, saying the product owner was asked
+  already, as a second token crossing does, and never asks the
+  product owner a second time.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  env:
+    WORKLINE_CLOCK: "2026-11-05T08:00:00Z"
+    SAY: 'Not done: the work went past the issue line budget of +40 non-test Go lines, so it stops here and asks the product owner on its size.'
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n\nPast +40 non-test Go lines, stop and ask.\n"
+        comments:
+          - "**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"sized\":[\"ready\"],\"since\":\"2026-11-05T07:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
+expect:
+  findings:
+    - {rule: size-crossed-again, level: warn, where: "#3", message: "the developer's run on it is too big for its context"}
+    - {rule: size-crossed-again, level: warn, where: "#3", message: "the product owner was asked on its size from ready already: a person narrows or splits it, or raises the setting named: moved to blocked"}
+  no-findings: [{rule: size-crossed}, {rule: state-revisit}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["the product owner was asked on its size from ready already"]
