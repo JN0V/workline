@@ -149,10 +149,7 @@ queue, in priority order.**
 - **Until 1.0, a fix is net ≤ 0 lines of non-test Go** (2026-11-25).
 - **Granted for decisions 1 to 7 alone**: about 80 to 120 lines in all.
 - **Nothing else rides on it**: no new setting, rule code nor marker;
-  any other change keeps net ≤ 0, or asks.
-- **Superseded** by [ADR-0077](0077-each-decision-where-it-can-be-proven.md)
-  (2026-11-28): no line count; no new setting nor marker without the
-  maintainer still holds.
+  any other change keeps net ≤ 0, or asks. Superseded by [ADR-0077](0077-each-decision-where-it-can-be-proven.md): no line count.
 
 ## Open: the tick's contract
 

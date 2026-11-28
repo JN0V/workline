@@ -25,7 +25,8 @@
   2026-11-28](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md#amendment-2026-11-28-step-2-stopped-the-bar-amended)
   already does. Not rewritten here.
 - **Research:** [code or prompt,
-  measured](../research/code-or-prompt-measured.md)
+  measured](../research/code-or-prompt-measured.md); [the code budget,
+  measured](../research/code-budget-measured.md)
 
 ## Context
 
