@@ -6,8 +6,8 @@ package tester
 // its green proof, as a person in QA reruns the reproduction once the
 // fixes merged. What it found goes in its one comment on the parent
 // (backlog.Symptom), which the engine reads at the parent's closing:
-// green closes it alone past cautious; red, missing or unproven leaves
-// the closing a person's, the reason said. No agent.
+// green closes it alone past cautious, its tests kept (#2379); red,
+// missing or unproven leaves the closing a person's, the reason said. No agent.
 
 import (
 	"encoding/json"
@@ -108,7 +108,7 @@ func proveSymptom(repo string, f forge.Forge, id int, parts []int, s Settings) (
 	}
 	mr := mrs[i]
 	sym.Draft = mr.ID
-	rec, missing, err := readRecord(f, mr.ID)
+	rec, missing, kept, err := readRecordKept(f, mr.ID)
 	if err != nil {
 		return sym, err
 	}
@@ -135,21 +135,50 @@ func proveSymptom(repo string, f forge.Forge, id int, parts []int, s Settings) (
 		sym.Why = fmt.Sprintf("its Draft's branch %s could not be read (%v)", mr.Branch, err)
 		return sym, nil
 	}
-	v, why := symptomGreen(repo, rec, main, draft, s)
+	v, laid, why := symptomGreen(repo, rec, main, draft, s)
 	if why != "" {
 		sym.Why = why
 		return sym, nil
 	}
 	sym.Green = v.Status == verdict.Pass
 	if sym.Green {
+		sym.Kept, err = keepTests(repo, f, sym, kept, mrs, laid)
 		sym.Why = sym.Said()
-		return sym, nil
+		return sym, err
 	}
 	sym.Why = fmt.Sprintf("its reproduction tests, from merge request %d, are not green on %s at %s: %s", mr.ID, sym.Branch, short(main), v.Summary)
 	if len(v.Findings) > 0 {
 		sym.Why += " (" + v.Findings[0].Rule + ": " + v.Findings[0].Message + ")"
 	}
 	return sym, nil
+}
+
+// keepTests is the one merge request carrying sym's tests, laid over
+// the default branch, to it (#2379): the one the Draft's note names, open
+// or merged, or one open from their branch, never pushed over; else
+// opened. 0 when nothing was laid: the branch holds them already.
+func keepTests(repo string, f forge.Forge, sym backlog.Symptom, kept forge.Kept, mrs []forge.MergeRequest, laid string) (n int, err error) {
+	branch, mark := "workline/tester/symptom-"+strconv.Itoa(sym.Issue), forge.Marker("tester/tests-kept")
+	if body, ok := kept.Last(mark); ok {
+		_, after, _ := strings.Cut(body, "merge request !")
+		_, err = fmt.Sscanf(after, "%d", &n)
+		return n, err
+	} else if i := slices.IndexFunc(mrs, func(m forge.MergeRequest) bool { return m.Branch == branch }); i >= 0 {
+		return mrs[i].ID, nil
+	} else if laid == "" {
+		return 0, nil
+	}
+	put := []string{"push", "-q", "--force", "origin", laid + ":refs/heads/" + branch}
+	if _, err := git(repo, "remote", "get-url", "origin"); err != nil {
+		put = []string{"branch", "-f", branch, laid} // no origin: the clone's branches are the forge's
+	}
+	if _, err := git(repo, put...); err != nil {
+		return 0, fmt.Errorf("its tests could not be pushed to %s: %v", branch, err)
+	}
+	if n, err = f.OpenMergeRequest(branch, sym.Branch, fmt.Sprintf("test: keep the reproduction tests of #%d", sym.Issue), "Its symptom cannot come back unseen: "+sym.Said()+".", false); err != nil {
+		return 0, err
+	}
+	return n, f.Comment(forge.Target{Kind: "merge-request", ID: sym.Draft}, fmt.Sprintf("Its tests are kept by merge request !%d.", n), mark)
 }
 
 // tip is ref's commit as origin holds it now, fetched; the local branch
@@ -174,24 +203,24 @@ func tip(repo, ref string) (string, error) {
 }
 
 // symptomGreen lays the Draft's test files over main and runs the green
-// proof there; why says what kept it from running. A file main lacks is
-// the Draft's; one main holds as the Draft does is left; one both
-// changed since the record's base is merged three ways (#1259: the
-// tester adds to a file others add to).
-func symptomGreen(repo string, rec record, main, draft string, s Settings) (verdict.Verdict, string) {
+// proof there, laid its commit ("" none); why says what kept it from
+// running. A file main lacks is the Draft's; one main holds as the Draft
+// does is left; one both changed since the record's base is merged three
+// ways (#1259: the tester adds to a file others add to).
+func symptomGreen(repo string, rec record, main, draft string, s Settings) (v verdict.Verdict, laid, why string) {
 	tree, err := os.MkdirTemp("", "workline-symptom-")
 	if err != nil {
-		return verdict.Verdict{}, err.Error()
+		return verdict.Verdict{}, "", err.Error()
 	}
 	if err := worktree.Worktree(repo, main, tree); err != nil {
-		return verdict.Verdict{}, err.Error()
+		return verdict.Verdict{}, "", err.Error()
 	}
 	defer worktree.RemoveWorktree(repo, tree)
-	laid := false
+	changed := false
 	for _, file := range rec.files() {
 		ours, err := blob(repo, draft, file)
 		if err != nil {
-			return verdict.Verdict{}, fmt.Sprintf("its test file %s is not on its Draft's branch", file)
+			return verdict.Verdict{}, "", fmt.Sprintf("its test file %s is not on its Draft's branch", file)
 		}
 		theirs, _ := blob(repo, main, file)
 		if theirs == ours {
@@ -199,37 +228,39 @@ func symptomGreen(repo string, rec record, main, draft string, s Settings) (verd
 		}
 		text, err := git(repo, "cat-file", "blob", ours)
 		if err != nil {
-			return verdict.Verdict{}, err.Error()
+			return verdict.Verdict{}, "", err.Error()
 		}
 		if theirs != "" {
 			if text, err = merge3(repo, rec.Base, file, theirs, ours); err != nil {
-				return verdict.Verdict{}, fmt.Sprintf("its test file %s does not merge over %s: %v", file, short(main), err)
+				return verdict.Verdict{}, "", fmt.Sprintf("its test file %s does not merge over %s: %v", file, short(main), err)
 			}
 		}
 		path := filepath.Join(tree, filepath.FromSlash(file))
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			return verdict.Verdict{}, err.Error()
+			return verdict.Verdict{}, "", err.Error()
 		}
 		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
-			return verdict.Verdict{}, err.Error()
+			return verdict.Verdict{}, "", err.Error()
 		}
 		if _, err := git(tree, "add", "--", file); err != nil {
-			return verdict.Verdict{}, err.Error()
+			return verdict.Verdict{}, "", err.Error()
 		}
-		laid = true
+		changed = true
 	}
-	if laid {
+	if changed {
 		if _, err := git(tree, "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=workline", "-c", "user.email=workline@invalid",
-			"commit", "-q", "--no-verify", "-m", "test: the reproduction tests over the default branch"); err != nil {
-			return verdict.Verdict{}, err.Error()
+			"commit", "-q", "--no-verify", "-m", fmt.Sprintf("test: keep the reproduction tests of #%d\n\nWorkline-Role: tester", rec.Issue)); err != nil {
+			return verdict.Verdict{}, "", err.Error()
 		}
+		out, _ := git(tree, "rev-parse", "HEAD")
+		laid = strings.TrimSpace(out)
 	}
 	v, doubt := green(tree, rec, s)
 	if doubt != nil {
 		v = doubt.unproven("no judge is asked at a parent's closing")
 		v.Status = verdict.Human
 	}
-	return v, ""
+	return v, laid, ""
 }
 
 // blob is file's blob at rev, "" with an error when rev has none.

@@ -51,6 +51,8 @@ type Symptom struct {
 	// Tests: the ids its Draft's record keeps.
 	Tests []string `json:"tests,omitempty"`
 	Green bool     `json:"green"`
+	// Kept: the merge request carrying its tests, green, to Branch (#2379).
+	Kept int `json:"kept,omitempty"`
 	// Ran: when the tester's run started, RFC 3339.
 	Ran string `json:"ran,omitempty"`
 	// Why: what it found, said to a person: the tests green, or why not.
@@ -77,7 +79,8 @@ func (s Symptom) Said() string {
 	if !s.Green {
 		return s.Why
 	}
-	return fmt.Sprintf("its reproduction test%s %s green on %s at %s", map[bool]string{true: "", false: "s"}[len(s.Tests) == 1], codeList(s.Tests), s.Branch, shortSHA(s.Commit))
+	kept := map[bool]string{true: fmt.Sprintf(", kept by merge request !%d", s.Kept)}[s.Kept > 0]
+	return fmt.Sprintf("its reproduction test%s %s green on %s at %s%s", map[bool]string{true: "", false: "s"}[len(s.Tests) == 1], codeList(s.Tests), s.Branch, shortSHA(s.Commit), kept)
 }
 
 // ReadSymptom reads the tester's proof on issue id from its comments,
