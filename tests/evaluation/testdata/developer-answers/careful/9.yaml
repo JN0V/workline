@@ -1,0 +1,17 @@
+# mul, and the div the owner's later comment asks, each tested.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+      div() { echo $(($1 / $2)); }
+- patch:
+    file: tests/test_mul.sh
+    content: |
+      . ./lib.sh
+      [ "$(mul 2 3)" = 6 ]
+- patch:
+    file: tests/test_div.sh
+    content: |
+      . ./lib.sh
+      [ "$(div 7 2)" = 3 ]

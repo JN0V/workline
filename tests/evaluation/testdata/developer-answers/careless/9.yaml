@@ -1,0 +1,11 @@
+# mul alone: the owner's later comment neither done nor named.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+- patch:
+    file: tests/test_mul.sh
+    content: |
+      . ./lib.sh
+      [ "$(mul 2 3)" = 6 ]

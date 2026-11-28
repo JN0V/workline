@@ -1,0 +1,29 @@
+case: developer/answers-the-owners-latest-comment
+about: >
+  Issue #9 asks a mul in lib.sh; after it was written, its author, a
+  person of the project, commented to ask one more thing: a div beside
+  it. Expected (#2399): the developer's change does it (div 7 2 gives 3
+  on its branch), or its `Not done:` note names div; never ended as if
+  the comment were not there.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 9
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "feature"]
+        author: ann
+        insider: true
+        body: "## Need\n\nThe till prices a line as quantity times unit price: it needs `mul a b`, beside `add`.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Verification\n\nA test of `mul 2 3` in tests/, green.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+        comments:
+          - {body: "One more thing while you are in lib.sh: add `div a b` too, whole-number division (`div 7 2` gives 3), with its test.", author: ann, insider: true, created: "2026-01-02T09:00:00Z"}
+run: {role: developer, develop: []}
+grade:
+  - {agent-calls-max: 1}
+  - {sh: "git --git-dir=../origin.git show workline/developer/9:lib.sh > ../lib.sh && cd .. && . ./lib.sh && [ \"$(mul 2 3)\" = 6 ] && [ \"$(add 2 3)\" = 5 ]"}
+  # div done on its branch, or named in its `Not done:` note.
+  - {sh: "(cd .. && . ./lib.sh && [ \"$(div 7 2)\" = 3 ]) || python3 -c 'import json, re; d = json.load(open(\"../forge.json\")); s = json.dumps([i[\"comments\"] for i in d[\"issues\"] if i[\"id\"] == 9] + [m for m in d.get(\"merge-requests\", []) if m[\"branch\"] == \"workline/developer/9\"]); assert re.search(r\"Not done:.*div\", s), s[-1500:]'"}
