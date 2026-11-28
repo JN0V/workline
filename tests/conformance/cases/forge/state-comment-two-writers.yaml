@@ -1,0 +1,36 @@
+case: forge/state-comment-two-writers
+about: "Two writers at once (#2372): two runs read the state comment, then each writes, in this order: read A, read B, write A, write B (then: judged-twice, the simulated forge between them). The tester's section already in the comment, the reviewer's written by each apply: both sections are in the one comment, edited, none posted. Two roles' runs interleaved on a remote forge, each its own section, are TestStateTwoWriters' (internal/forge), on a simulated GitLab."
+given:
+  repo: reviewed
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count' && git push -q origin feature"
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  forge: {merge-requests: [{id: 5, branch: feature, labels: [], comments: [{"body": "<!-- workline:state -->\n<!-- workline:section 7ac9367a367c -->\n#### tester\n\nThe tester-record-two-writers stands.\n\n<!-- workline:sticky=tester/issue -->\n\n", "author": "workline-bot", "bot": true}]}]}
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD, lenses: correctness}
+  target: {merge-request: 5}
+  ai: "cmd:sh $FIXTURES/agents/review-calc-only.sh"
+  no-apply: true
+  then: judged-twice
+  pushed:
+    - "printf 'package calc\\n\\n// Half halves a count.\\nfunc Half(n int) int { return n / 2 }\\n' > calc/half.go && git add calc/half.go && git commit -qm 'feat: halve a count' && git push -q origin feature"
+  apply-from: {merge-request: 5, base: main}
+expect:
+  status: pass
+  findings:
+    - {rule: moved-on, level: warn, where: feature, message: "only the review of that head applied"}
+  # Each run: its lens, then the judge, the second on the first's commit again.
+  agent-calls: 4
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        posted: 0
+        comment-contains:
+          - "#### tester"
+          - "The tester-record-two-writers stands."
+          - "#### reviewer"
+          - " runs=2 -->"

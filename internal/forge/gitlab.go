@@ -1123,7 +1123,7 @@ func (g *gitlab) sticky(t Target, body, marker string, create bool, own *Own) er
 				notes[i] = Note{Body: n.Body, Author: n.Author.Username, ID: strconv.Itoa(n.ID)}
 			}
 			return notes, err
-		}, func(id, body string) error { return note("PUT", id, body) }, func(body string) error { return note("POST", "", body) }, func(id string) error {
+		}, func() (map[string]string, error) { return g.editors(t) }, func(id, body string) error { return note("PUT", id, body) }, func(body string) error { return note("POST", "", body) }, func(id string) error {
 			_, err := g.api("-X", "DELETE", path(t)+"/notes/"+id)
 			return err
 		}, o, body, marker, create)

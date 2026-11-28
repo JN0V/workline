@@ -589,7 +589,7 @@ func (g *github) sticky(t Target, body, marker string, create bool, own *Own) er
 		o, unknown := g.own()
 		apart, err := unknown != nil, error(nil)
 		if unknown == nil {
-			apart, err = writeState(func() ([]Note, error) { return g.raw(t) }, func(id, body string) error {
+			apart, err = writeState(func() ([]Note, error) { return g.raw(t) }, func() (map[string]string, error) { return g.editors(t) }, func(id, body string) error {
 				_, err := g.api("-X", "PATCH", "repos/{owner}/{repo}/issues/comments/"+id, "-f", "body="+body)
 				return err
 			}, func(body string) error {

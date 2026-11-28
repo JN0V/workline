@@ -55,13 +55,16 @@ func stickyOf(body string) string {
 // comment where it is one: never folded, edited where it is.
 func apart(marker string) bool { return marker == Marker("sticky=product-owner/state") }
 
-type section struct{ marker, text string }
+// section is a role's part of the state comment; sum, the digest it was
+// read under when it no longer matches its text, a person's edit: kept
+// as read on a rewrite, the section still read as edited until its role
+// writes it again; "" when it matches, rendered under its digest.
+type section struct{ marker, text, sum string }
 
 func digest(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:6]) }
 
-// parseState reads a state comment's sections, each with whether it
-// matches its digest, and its history lines.
-func parseState(body string) (secs []section, intact []bool, history []string) {
+// parseState reads a state comment's sections, and its history lines.
+func parseState(body string) (secs []section, history []string) {
 	// A person's edit in the browser sends each line ending as \r\n.
 	body, hist, _ := strings.Cut(strings.ReplaceAll(body, "\r\n", "\n"), historyMark)
 	for _, l := range strings.Split(hist, "\n") {
@@ -76,10 +79,13 @@ func parseState(body string) (secs []section, intact []bool, history []string) {
 			end = idx[i+1][0]
 		}
 		text := strings.TrimSpace(body[m[1]:end])
-		secs = append(secs, section{stickyOf(text), text})
-		intact = append(intact, body[m[2]:m[3]] == digest(text))
+		s := section{stickyOf(text), text, ""}
+		if sum := body[m[2]:m[3]]; sum != digest(text) {
+			s.sum = sum
+		}
+		secs = append(secs, s)
 	}
-	return secs, intact, history
+	return secs, history
 }
 
 func roleOf(marker string) string {
@@ -93,7 +99,11 @@ func renderState(secs []section, history []string) string {
 	var b strings.Builder
 	b.WriteString(stateHead + "\n")
 	for _, s := range secs {
-		fmt.Fprintf(&b, "<!-- workline:section %s -->\n#### %s\n\n%s\n\n", digest(s.text), roleOf(s.marker), s.text)
+		sum := s.sum
+		if sum == "" {
+			sum = digest(s.text)
+		}
+		fmt.Fprintf(&b, "<!-- workline:section %s -->\n#### %s\n\n%s\n\n", sum, roleOf(s.marker), s.text)
 	}
 	if len(history) > 0 {
 		b.WriteString(historyMark + "\n---\n\n" + strings.Join(history, "\n") + "\n")
@@ -111,11 +121,11 @@ func unfold(notes []Note) []Note {
 			out = append(out, n)
 			continue
 		}
-		secs, intact, _ := parseState(n.Body)
-		for i, s := range secs {
+		secs, _ := parseState(n.Body)
+		for _, s := range secs {
 			m := n
-			m.Body, m.intact = s.text, intact[i]
-			if intact[i] {
+			m.Body, m.intact = s.text, s.sum == ""
+			if m.intact {
 				m.Editor = ""
 			} else if m.Editor == "" {
 				m.Editor = "someone"
@@ -146,22 +156,32 @@ func planState(notes []Note, own Own, body, marker string, create bool, now time
 	}
 	var secs []section
 	var history []string
-	for i, n := range notes {
-		if own.Wrote(n) && strings.HasPrefix(n.Body, stateHead) {
-			p.at = i
-			secs, _, history = parseState(n.Body)
+	if p.at = stateAt(notes, own); p.at >= 0 {
+		secs, history = parseState(notes[p.at].Body)
+	}
+	add := func(s section) {
+		if !slices.ContainsFunc(secs, func(o section) bool { return o.marker == s.marker }) {
+			secs = append(secs, s)
 		}
 	}
 	text := body + "\n\n" + marker
 	for i, n := range notes {
 		mk := stickyOf(n.Body)
 		switch {
-		case i == p.at || !own.Wrote(n) || strings.HasPrefix(n.Body, stateHead) || mk == "":
-		case apart(mk) || !inState(mk):
-		default:
-			if !slices.ContainsFunc(secs, func(s section) bool { return s.marker == mk }) {
-				secs = append(secs, section{mk, strings.TrimSpace(n.Body)})
+		case i == p.at || !own.Wrote(n):
+		case strings.HasPrefix(n.Body, stateHead): // another writer's at once: one comment again
+			more, _ := parseState(n.Body)
+			for _, s := range more {
+				add(s)
 			}
+			p.fold = append(p.fold, i)
+		case mk == "" || apart(mk) || !inState(mk):
+		default:
+			s := section{mk, strings.TrimSpace(n.Body), ""}
+			if n.Editor != "" && !own.Wrote(Note{Author: n.Editor}) {
+				s.sum = "0" // a person edited it last: folded, still read as edited
+			}
+			add(s)
 			p.fold = append(p.fold, i)
 		}
 	}
@@ -175,9 +195,9 @@ func planState(notes []Note, own Own, body, marker string, create bool, now time
 	case !changed && !folded:
 		return p, false, false
 	case at >= 0:
-		secs[at].text = text
+		secs[at].text, secs[at].sum = text, ""
 	case create:
-		secs = append(secs, section{marker, text})
+		secs = append(secs, section{marker, text, ""})
 	}
 	if changed {
 		history = append(history, fmt.Sprintf("- %s %s: %s", now.UTC().Format("2006-01-02 15:04")+" UTC", roleOf(marker), sentence(body)))
@@ -230,34 +250,60 @@ func sentence(body string) string {
 	return "updated its section."
 }
 
-// holds says whether notes' state comment of own holds text under marker:
-// the write read back.
-func holds(notes []Note, own Own, text, marker string) bool {
-	for _, n := range notes {
-		if own.Wrote(n) && strings.HasPrefix(n.Body, stateHead) {
-			secs, _, _ := parseState(n.Body)
-			return slices.Contains(secs, section{marker, text})
+// stateAt is the state comment own wrote that a write edits, the last;
+// -1: none.
+func stateAt(notes []Note, own Own) int {
+	for i := len(notes) - 1; i >= 0; i-- {
+		if own.Wrote(notes[i]) && strings.HasPrefix(notes[i].Body, stateHead) {
+			return i
 		}
 	}
-	return false
+	return -1
+}
+
+// holds says whether notes' state comment of own, the one a write edits,
+// holds text under marker: the write read back.
+func holds(notes []Note, own Own, text, marker string) bool {
+	at := stateAt(notes, own)
+	if at < 0 {
+		return false
+	}
+	secs, _ := parseState(notes[at].Body)
+	return slices.ContainsFunc(secs, func(s section) bool { return s.marker == marker && s.text == text })
 }
 
 // writeState writes a section on a remote forge: read, write, read back
 // after a while; a section another writer's edit lost is written again,
 // and still lost, the write fails, for the next run to write it. apart:
-// the marker's own comment is kept, for the caller to edit.
-func writeState(read func() ([]Note, error), edit func(id, body string) error, post func(body string) error, del func(id string) error, own Own, body, marker string, create bool) (apart bool, err error) {
+// the marker's own comment is kept, for the caller to edit. editors, who
+// last edited each comment by its id, is asked only when one is folded.
+func writeState(read func() ([]Note, error), editors func() (map[string]string, error), edit func(id, body string) error, post func(body string) error, del func(id string) error, own Own, body, marker string, create bool) (apart bool, err error) {
+	want := body + "\n\n" + marker // the section as written: cut, when over the limit
 	for try := 0; ; try++ {
 		notes, err := read()
-		if err != nil || holds(notes, own, body+"\n\n"+marker, marker) {
+		if err != nil || holds(notes, own, want, marker) {
 			return false, err
 		}
 		if try == 3 {
 			return false, fmt.Errorf("the section %s of workline's comment was lost to another write %d times", marker, try)
 		}
 		p, ok, ap := planState(notes, own, body, marker, create || try > 0, time.Now())
+		if len(p.fold) > 0 {
+			by, err := editors()
+			if err != nil {
+				return false, fmt.Errorf("who last edited the comments to fold could not be read: %w", err)
+			}
+			for i := range notes {
+				notes[i].Editor = by[notes[i].ID]
+			}
+			p, ok, ap = planState(notes, own, body, marker, create || try > 0, time.Now())
+		}
 		if !ok {
 			return ap, nil
+		}
+		secs, _ := parseState(p.body)
+		if i := slices.IndexFunc(secs, func(s section) bool { return s.marker == marker }); i >= 0 {
+			want = secs[i].text
 		}
 		if p.at >= 0 {
 			err = edit(notes[p.at].ID, p.body)
