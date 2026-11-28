@@ -31,7 +31,7 @@ expect:
     issues:
       - id: 3
         labels: ["workline:ready"]
-        comments: 2
+        comments: 1
         comment-contains: ["**The tester** wrote the acceptance tests", "<!-- workline:line-record {\"state\":\"tests\""]
     merge-requests:
       - {id: 1, branch: workline/tester/issue-3, draft: true}

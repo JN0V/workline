@@ -1,0 +1,17 @@
+case: forge/state-comment-folds-older
+about: "Older comments of workline's own, one a key, written by an earlier workline under its App, are folded into the state comment at the next write, the others deleted: one comment, no mail (ADR-0076 \u00a71)."
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - {"id": 3, "title": "Multiply two numbers", "labels": ["workline:ready"], "body": "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n", "comments": [{"body": "Finding number 1 said.\n\n<!-- workline:sticky=reviewer/lens-1 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 2 said.\n\n<!-- workline:sticky=reviewer/lens-2 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 3 said.\n\n<!-- workline:sticky=reviewer/lens-3 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 4 said.\n\n<!-- workline:sticky=reviewer/lens-4 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 5 said.\n\n<!-- workline:sticky=reviewer/lens-5 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 6 said.\n\n<!-- workline:sticky=reviewer/lens-6 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 7 said.\n\n<!-- workline:sticky=reviewer/lens-7 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 8 said.\n\n<!-- workline:sticky=reviewer/lens-8 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 9 said.\n\n<!-- workline:sticky=reviewer/lens-9 -->", "author": "workline-bot", "bot": true}, {"body": "Finding number 10 said.\n\n<!-- workline:sticky=reviewer/lens-10 -->", "author": "workline-bot", "bot": true}]}
+run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {"id": 3, "comments": 1, "posted": 0, "comment-contains": ["Finding number 1 said.", "Finding number 2 said.", "Finding number 3 said.", "Finding number 4 said.", "Finding number 5 said.", "Finding number 6 said.", "Finding number 7 said.", "Finding number 8 said.", "Finding number 9 said.", "Finding number 10 said.", "wrote the acceptance tests of this issue"]}

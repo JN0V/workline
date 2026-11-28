@@ -29,5 +29,5 @@ expect:
     issues:
       - id: 1
         labels: ["workline:ready"]
-        comments: 3
+        comments: 2
         comment-contains: ["a person put workline:ready back"]

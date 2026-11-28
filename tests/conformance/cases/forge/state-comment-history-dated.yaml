@@ -1,0 +1,17 @@
+case: forge/state-comment-history-dated
+about: "The state comment ends with a dated history (ADR-0076 \u00a72): two runs wrote it, the tester's write adds a third line, its date, its time in UTC, its role and one sentence; the earlier two stay."
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - {"id": 3, "title": "Multiply two numbers", "labels": ["workline:ready"], "body": "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n", "comments": [{"body": "<!-- workline:state -->\n<!-- workline:section 2454e6f3bf5e -->\n#### reviewer\n\nThe spec is good enough to build.\n\n<!-- workline:sticky=reviewer/spec -->\n\n<!-- workline:section a7e808cb150c -->\n#### developer\n\nThe developer takes this issue.\n\n<!-- workline:sticky=developer/claim -->\n\n<!-- workline:history -->\n---\n\n- 2026-11-27 09:12 UTC reviewer: The spec is good enough to build.\n- 2026-11-27 10:40 UTC developer: The developer takes this issue.\n", "author": "workline-bot", "bot": true}]}
+run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {"id": 3, "comments": 1, "posted": 0, "comment-contains": ["- 2026-11-27 09:12 UTC reviewer: The spec is good enough to build.", "- 2026-11-27 10:40 UTC developer: The developer takes this issue.", "<!-- workline:history -->", " UTC tester: "]}

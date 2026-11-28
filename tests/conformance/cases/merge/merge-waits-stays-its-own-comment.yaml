@@ -1,0 +1,31 @@
+case: merge/merge-waits-stays-its-own-comment
+about: "A wait for a person's yes stays a comment of its own, as before the state comment (ADR-0076; kept out until the calls, #2350, #2351): #9, workline's own reader pull request, already holds the reviewer's state section; `workline follow` says it waits in a new comment, which mails, never in the state comment."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/documentalist/reader-docs-product-sign-in-md && sed -i -e '/^checked:/a reader: 0a1b2c3d4e5f' -e 's/without doing anything/even when you do nothing/' docs/product/sign-in.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: read docs/product/sign-in.md for its reader' -m 'Workline-Role: documentalist' && git push -q origin workline/documentalist/reader-docs-product-sign-in-md && git checkout -q main"
+    - "git checkout -qb workline/documentalist/condense && sed -i 's/Access tokens last one hour./Tokens last one hour./' docs/tech/auth.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: condense docs/tech/auth.md' -m 'Workline-Role: documentalist' && git push -q origin workline/documentalist/condense && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "workline/documentalist/reader-docs-product-sign-in-md", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "workline/documentalist/condense", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - {id: 9, branch: workline/documentalist/reader-docs-product-sign-in-md, base: main, author: workline-bot, bot: true, title: "docs: read docs/product/sign-in.md for its reader", labels: [], comments: [{body: "<!-- workline:state -->\n<!-- workline:section 000000000000 -->\n#### reviewer\n\nThe reviewer passed this head.\n\n<!-- workline:sticky=reviewer/summary -->\n", author: workline-bot, bot: true}],
+         pushes: [{head: workline/documentalist/reader-docs-product-sign-in-md, at: "2026-01-04T09:00:00Z", by: workline-bot}]}
+      - {id: 10, branch: workline/documentalist/condense, base: main, author: workline-bot, bot: true, title: "docs: condense docs/tech/auth.md", labels: [], comments: [],
+         pushes: [{head: workline/documentalist/condense, at: "2026-01-04T09:00:00Z", by: workline-bot}]}
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#9", message: "workline's own reader (it rewords pages an agent read for their reader), which merges with no person's yes only once the project lets it, `merge: {autonomy: normal, alone: [reader]}`: it waits for a person's yes, the label `workline:accepted`"}
+    - {rule: auto-merge-on, where: "#10", message: "with no person's yes, workline's own docs"}
+  no-findings: [{rule: auto-merge-on, where: "#9"}, {rule: merged-at-once}]
+  summary-file: ["with no person's yes: workline's own merge requests, records, derived, docs, code; only with a person's yes, until `merge.alone` lists them: reader"]
+  forge:
+    merge-requests:
+      - {id: 9, auto-merge: false, comments: 2, posted: 1, comment-contains: ["The reviewer passed this head.", "<!-- workline:state -->", "**Waiting for a person's yes**", "workline's own reader merge request", "put the label `workline:accepted`", "merge: {autonomy: normal, alone: [reader]}", "workline:merge-waits=reader"]}
+      - {id: 10, auto-merge: true, comments: 1, comment-contains: ["workline:merge-alone=docs"]}
