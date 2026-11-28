@@ -93,7 +93,7 @@ comment is not posted twice. A target is `{"kind": "issue" | "merge-request",
 | `auto-merge` | `id`, `branch`, `head`, `on` | turns the forge's own auto-merge on for the merge request at `head`, or off; on, for one it would merge now, merges it, auto-merge on already or not; off when off changes nothing | `{merged}` — true when the forge merged it at once, its rules met already; an error answered: said, nothing turned on |
 | `guarded` | `base` | whether a push after a person's yes is held until `follow` takes the yes back (ADR-0042) | `{why}` — empty when held; an error answered: said, nothing turned on |
 | `accept` | `head`, `ok`, `why` | marks the head accepted or not, where the forge needs it to hold a yes on that head (GitHub's required status); one that needs none does nothing | `{}` |
-| `keep-verdict` | `head`, `class`, `why` | keeps the line's verdict on the head — `class` pass, held, short, waits (a draft's review to come, ADR-0050) or red — where only this token writes it | `{}` |
+| `keep-verdict` | `head`, `class`, `why` | keeps the line's verdict on the head — `class` pass, held, short, waits (a draft's review to come, ADR-0050) or red — where only this token writes it | `{}`; a command that does not know it: `verdict-not-kept` warned, nothing turned on |
 | `verdict` | `head` | the verdict this token kept on the head, `why` as it was given (a short one opens with its rules between brackets, [ADR-0042](../adr/0042-the-engine-merges-by-the-projects-policy.md#amendment-2026-11-05-1107-a-person-who-read-it-whole-takes-a-review-not-whole)) | `{class, why}`; `{}` when none |
 
 Arguments not listed are not sent; an operation the command does not know

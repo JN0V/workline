@@ -433,10 +433,20 @@ func (c *command) Accept(head string, ok bool, why string) error {
 }
 
 // KeepVerdict asks keep-verdict: {head, class, why}, kept where only this
-// forge's token writes it.
+// forge's token writes it. A command that does not know it (the Forgejo
+// sample) refuses it as an unknown operation: read as not supported,
+// ErrVerdictNotKept, as `guarded` is (#2241).
 func (c *command) KeepVerdict(head, class, why string) error {
-	return c.call("keep-verdict", map[string]any{"head": head, "class": class, "why": why}, nil)
+	err := c.call("keep-verdict", map[string]any{"head": head, "class": class, "why": why}, nil)
+	if err != nil && !errors.Is(err, ErrUnreachable) && strings.Contains(err.Error(), "unknown operation") {
+		return fmt.Errorf("%w: %s", ErrVerdictNotKept, Said(err))
+	}
+	return err
 }
+
+// ErrVerdictNotKept: the forge keeps no verdict, its command not knowing
+// keep-verdict; said, not a failure.
+var ErrVerdictNotKept = errors.New("this forge keeps no verdict")
 
 // Verdict asks verdict: {head}, answered {class, why}, {} when none is
 // kept.
