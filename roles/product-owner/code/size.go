@@ -107,14 +107,24 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 		work.Name(work.Scope), scen, map[bool]string{true: "", false: "s"}[scen == 1], line.Tokens(n), from, own, said, line.Tokens(n))
 }
 
-// budgetLine finds a line of an issue's own words naming a count of lines.
-var budgetLine = regexp.MustCompile(`(?i)\+\s?\d[\d,]*\b[^\n]*?\blines?\b`)
+// budgetLine finds a line of an issue's own words naming a count of
+// lines, and budgetWord the wording that makes it a budget, not a "+1
+// more line" of a Need or a scenario.
+var (
+	budgetLine = regexp.MustCompile(`(?i)\+\s?\d[\d,]*\b[^\n]*?\blines?\b`)
+	budgetWord = regexp.MustCompile(`(?i)\b(budget|past|stop|at most|limit|cap)\b`)
+)
 
 // lineBudget is the line budget is's body sets in its own words, the
-// first line naming "+N … lines", "" when none (#2381).
+// first line out of a code fence naming "+N … lines" with a budget's
+// wording, "" when none (#2381).
 func lineBudget(body string) string {
+	fenced := false
 	for _, l := range strings.Split(body, "\n") {
-		if budgetLine.MatchString(l) {
+		if strings.HasPrefix(strings.TrimSpace(l), "```") {
+			fenced = !fenced
+		}
+		if !fenced && budgetLine.MatchString(l) && budgetWord.MatchString(l) {
 			return strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(l), "-*"))
 		}
 	}
