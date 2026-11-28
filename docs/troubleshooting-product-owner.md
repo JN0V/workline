@@ -8,7 +8,7 @@ sources:
   - internal/backlog/autonomy.go
   - internal/backlog/ledger.go
   - internal/backlog/spec.go
-checked: 542fc9cb6
+checked: a1197d106
 verified: agent:claude-code
 judged: 5c1573b
 judged-in-parts: 5c1573b
@@ -76,6 +76,9 @@ When the product owner pauses, or an issue gets nothing. Part of
   form), said on it when the agent rewrote nothing nor asked; write each
   as `- **Name:** Given …, When …, Then …`
   ([writing an issue](../roles/product-owner/docs/writing.md#the-rules)).
+- An issue whose open question may not be settled by an assumption stays
+  out of ready, `not-ready`, until a person answers: a comment, the body
+  edited, or `workline:accepted`.
 - An issue labelled `workline:parked`: a person set it aside; no role
   reads it until the label is taken off
   ([reading](spec/backlog-acts/reading.md)).

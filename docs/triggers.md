@@ -15,7 +15,7 @@ sources:
   - internal/tick/tick.go#Due
   - internal/forge/gitlab.go#gitlab.connect
   - defaults/ci/gitlab/workline.gitlab-ci.yml
-checked: 542fc9cb6
+checked: a1197d106
 verified: agent:claude-code
 reader: 2de353fab113
 ---
