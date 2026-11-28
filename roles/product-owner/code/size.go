@@ -112,7 +112,7 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 // more line" of a Need or a scenario.
 var (
 	budgetLine = regexp.MustCompile(`(?i)\+\s?\d[\d,]*\b[^\n]*?\blines?\b`)
-	budgetWord = regexp.MustCompile(`(?i)\b(budget|past|stop|at most|limit|cap)\b`)
+	budgetWord = regexp.MustCompile(`(?i)\b(budget(s|ed)?|past|stop(s|ped)?|at most|no more than|up to|limit(s|ed)?|caps?|capped|max(imum)?|ceiling)\b`)
 )
 
 // lineBudget is the line budget is's body sets in its own words, the
