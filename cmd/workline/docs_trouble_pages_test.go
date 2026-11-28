@@ -83,7 +83,6 @@ func lotAnchors(t *testing.T, file string) []string {
 // Then none of the six pages (triggers, tick, troubleshooting,
 // troubleshooting-product-owner, local-line, packs) is listed as suspect.
 func TestLotPagesNoneSuspect(t *testing.T) {
-	docsTestsOnly(t)
 	out := userPageDocsRun(t, false)
 	for _, m := range userSuspect.FindAllStringSubmatch(out, -1) {
 		if slices.Contains(lotPages, m[1]) {
@@ -99,7 +98,6 @@ func TestLotPagesNoneSuspect(t *testing.T) {
 // is searched in the files its `sources` name,
 // Then each one is found in at least one of them.
 func TestLotPagesNamesAreInTheirSources(t *testing.T) {
-	docsTestsOnly(t)
 	for _, page := range lotPages {
 		var corpus strings.Builder
 		for _, f := range lotSourceFiles(t, page) {
@@ -159,7 +157,6 @@ func TestLotPagesNamesAreInTheirSources(t *testing.T) {
 // Then there are at most 15, and the file of each entry is named in the
 // page text.
 func TestLotPagesSourcesAreNarrow(t *testing.T) {
-	docsTestsOnly(t)
 	for _, page := range lotPages {
 		sources, _, _ := userPageRead(t, page)
 		if len(sources) > 15 {
@@ -187,7 +184,6 @@ func TestLotPagesSourcesAreNarrow(t *testing.T) {
 // When its text is searched for links to `docs/spec/`,
 // Then at least one is found, and each linked file and its anchor exist.
 func TestLotPagesLinkTheSpecification(t *testing.T) {
-	docsTestsOnly(t)
 	for _, page := range lotPages {
 		data, err := os.ReadFile(filepath.Join(userRepo, page))
 		if err != nil {
@@ -226,7 +222,6 @@ func TestLotPagesLinkTheSpecification(t *testing.T) {
 // names with a capital inside them are searched),
 // Then none is found.
 func TestLotPagesNameNoInternals(t *testing.T) {
-	docsTestsOnly(t)
 	for _, page := range lotPages {
 		sources, _, prose := userPageRead(t, page)
 		for _, s := range sources {
@@ -259,7 +254,6 @@ func TestLotPagesNameNoInternals(t *testing.T) {
 // Then `checked` is changed in its header, and `judged` and
 // `judged-in-parts` are left as they are.
 func TestLotProductOwnerTroubleshootingKeepsItsJudgedFields(t *testing.T) {
-	docsTestsOnly(t)
 	data, err := os.ReadFile(filepath.Join(userRepo, "docs/troubleshooting-product-owner.md"))
 	if err != nil {
 		t.Fatal(err)
