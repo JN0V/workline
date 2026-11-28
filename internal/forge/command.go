@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -332,8 +333,32 @@ func (c *command) OpenMergeRequests(prefix string) ([]string, error) {
 	return out, nil
 }
 
+// CloseMergeRequest closes the merge request open from branch; then, for a
+// branch the line made (OwnBranch), one it did close, with no other open
+// merge request left on it, asks delete-branch. The delete is best effort:
+// the merge request is closed already, and a branch left is harmless.
 func (c *command) CloseMergeRequest(branch, body, marker string) error {
-	return c.call("close-merge-request", map[string]any{"branch": branch, "body": body, "marker": marker}, nil)
+	open, known := false, false
+	if OwnBranch(branch) {
+		open, known = c.openOn(branch)
+	}
+	if err := c.call("close-merge-request", map[string]any{"branch": branch, "body": body, "marker": marker}, nil); err != nil {
+		return err
+	}
+	if !open || !known {
+		return nil // none closed, or the forge did not say: the branch stays
+	}
+	if open, known = c.openOn(branch); known && !open {
+		_ = c.call("delete-branch", map[string]any{"branch": branch}, nil)
+	}
+	return nil
+}
+
+// openOn tells whether a merge request is open from branch, and whether
+// the forge could say.
+func (c *command) openOn(branch string) (open, known bool) {
+	list, err := c.OpenMergeRequests(branch)
+	return slices.Contains(list, branch), err == nil
 }
 
 func (c *command) MergeRequest(id int) (MergeRequest, error) {
