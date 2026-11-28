@@ -157,13 +157,7 @@ beat on GitHub, whose own schedule runs late or not at all
 - **Before**: the dry run's notices, a day, list what you expect.
 - **Set the reconcile's time**: with none, a reconcile is due every
   beat no reconcile run is going. A `gap` keeps its calls in budget:
-
-  ```yaml
-  routing:
-    timed:
-      reconcile: {gap: 15}
-  ```
-
+  `reconcile: {gap: 15}` under `routing.timed` ([the times](#the-times)).
 - **Then**: Settings → Secrets and variables → Actions → Variables →
   `WORKLINE_LOOP_DISPATCH` = `true`. The next loop run reads it: cancel
   the one going, then Run workflow, to take it now. `false` or unset is

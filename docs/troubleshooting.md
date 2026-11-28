@@ -10,17 +10,18 @@ sources:
   - cmd/workline/main.go#doctorCmd
   - cmd/workline/main.go#doctorPrint
   - cmd/workline/cli.go#misuse
-checked: 542fc9cb6
+checked: a1197d106
 verified: agent:claude-code
 ---
 # Troubleshooting
 
 Start with `workline doctor`: it says what is set up on this machine and in
 this repository, each missing thing with the command that sets it up, and
-changes nothing. It exits 1 only on an error (an agent that cannot be
-called, a config that does not load). Each run is kept in
-`.git/workline/runs/` — the agent's answer as it came, each call and its
-tokens — and `--json` prints every finding.
+changes nothing. It exits 1 on an error (an agent that cannot be called,
+a config that does not load), and 64 on a misuse: an unknown flag, or a
+`--repo` folder that is missing, unreadable or not a folder. Each run is
+kept in `.git/workline/runs/` — the agent's answer as it came, each call
+and its tokens — and `--json` prints every finding.
 
 ## A hook does not fire
 
