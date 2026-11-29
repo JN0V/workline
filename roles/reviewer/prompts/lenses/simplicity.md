@@ -11,9 +11,8 @@ judge:
   question: >-
     Is this finding about the change's size true, judged against the issue
     the change closes, shown here? Answer yes when the code quoted adds
-    what the issue's Need, Validation, Verification, Scope and
-    Assumptions, and the tester's acceptance tests the Verification names,
-    do not need — a public function, a type, an overload, a setting or
+    what the issue's sections shown here, and the tester's acceptance
+    tests the Verification names, do not need — a public function, a type, an overload, a setting or
     option, a layer, a case the issue does not name — and the smaller
     change the finding names would close the issue as well by deleting
     it. Answer no if any of them asks for it, if the smaller change would
@@ -24,9 +23,8 @@ judge:
 ---
 **Simplicity.** The change says it closes the issue under "What the change
 is for": is it more complicated than that need requires? Look for what it
-adds that the issue — its Need, Validation, Verification, Scope and
-Assumptions, as given — and the tester's acceptance tests the
-Verification names do not ask for (what such a test calls, it asks for):
+adds that the issue — its sections shown above — and the tester's
+acceptance tests the Verification names do not ask for (what such a test calls, it asks for):
 a public function, type or overload no caller of the issue needs, a
 setting or an option, a layer or an abstraction with one use, a
 generalisation for cases the issue does not name, a new mechanism where
