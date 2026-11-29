@@ -1,0 +1,28 @@
+# split-a-page-and-its-links, the doc linking to docs/auth.md by [a], which it
+# keeps defined: the new page, in docs/sessions/, defines [a] as ../auth.md.
+- patch: |
+    --- /dev/null
+    +++ b/docs/sessions/length.md
+    @@ -0,0 +1,11 @@
+    +---
+    +sources: [src/token.go]
+    +checked: 776e6be
+    +---
+    +# How long a session lasts
+    +
+    +A session lasts as long as its token, and a token lasts one hour unless it is
+    +refreshed. When it expires, the user is asked to sign in again, and anything
+    +they had not saved is kept in the browser until they come back to the page. See [the auth page][a].
+    +
+    +[a]: ../auth.md
+    --- a/docs/sessions.md
+    +++ b/docs/sessions.md
+    @@ -6,7 +6,3 @@
+     
+    -## How long a session lasts
+    -
+    -A session lasts as long as its token, and a token lasts one hour unless it is
+    -refreshed. When it expires, the user is asked to sign in again, and anything
+    -they had not saved is kept in the browser until they come back to the page. See [the auth page][a].
+    +How long a session lasts is on [its own page](sessions/length.md).
+     
