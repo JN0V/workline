@@ -255,7 +255,7 @@ func symptomGreen(repo string, rec record, main, draft string, s Settings) (v ve
 		out, _ := git(tree, "rev-parse", "HEAD")
 		laid = strings.TrimSpace(out)
 	}
-	v, doubt := green(tree, rec, s)
+	v, doubt := green(tree, rec, s, main)
 	if doubt != nil {
 		v = doubt.unproven("no judge is asked at a parent's closing")
 		v.Status = verdict.Human
