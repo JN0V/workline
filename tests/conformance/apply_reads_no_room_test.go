@@ -13,7 +13,8 @@ import (
 // Given the developer applying one step on a repository with 62 open
 // issues, When its apply job ends (every shell step of the job run as
 // GitHub runs it, `workline` and `gh` stand-ins logging what they are
-// asked), Then it sent no `route reconcile` call.
+// asked; the step that downloads the engine is not run, the stand-in
+// takes its place), Then it sent no `route reconcile` call.
 func TestApplyJobSendsNoRouteReconcile(t *testing.T) {
 	if _, err := exec.LookPath("jq"); err != nil {
 		t.Skip("jq is not installed")
@@ -26,7 +27,8 @@ func TestApplyJobSendsNoRouteReconcile(t *testing.T) {
 		var wf struct {
 			Jobs map[string]struct {
 				Steps []struct {
-					Run string `yaml:"run"`
+					Name string `yaml:"name"`
+					Run  string `yaml:"run"`
 				} `yaml:"steps"`
 			} `yaml:"jobs"`
 		}
@@ -36,6 +38,10 @@ func TestApplyJobSendsNoRouteReconcile(t *testing.T) {
 		dir := t.TempDir()
 		bin := filepath.Join(dir, "bin")
 		if err := os.MkdirAll(bin, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		runnerTemp := filepath.Join(dir, "runner-temp")
+		if err := os.MkdirAll(filepath.Join(runnerTemp, "bin"), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		calls := filepath.Join(dir, "calls")
@@ -50,11 +56,17 @@ func TestApplyJobSendsNoRouteReconcile(t *testing.T) {
 			if s.Run == "" {
 				continue
 			}
+			// The step that installs the engine downloads it from a
+			// release; the stand-in above takes its place.
+			if s.Name == "workline" {
+				continue
+			}
 			steps++
 			cmd := exec.Command("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", s.Run)
 			cmd.Dir = dir
 			cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"),
 				"GITHUB_STEP_SUMMARY="+filepath.Join(dir, "summary"), "GITHUB_OUTPUT="+filepath.Join(dir, "output"),
+				"GITHUB_PATH="+filepath.Join(dir, "path"), "RUNNER_TEMP="+runnerTemp, "WORKLINE_VERSION=v0.0.0",
 				"GH_TOKEN=t", "ISSUE=7", "APP=", "GITHUB_REPOSITORY=o/r", "GITHUB_REF_NAME=main",
 				"GITHUB_WORKFLOW_REF=o/r/.github/workflows/workline-develop.yml@refs/heads/main")
 			if out, err := cmd.CombinedOutput(); err != nil {
