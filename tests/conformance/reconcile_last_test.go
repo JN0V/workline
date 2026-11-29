@@ -35,11 +35,11 @@ func TestReconcileReadsTheLastFromTheTickAndTheSchedule(t *testing.T) {
 		dispatch, schedule []map[string]any
 		last               string // "" none said
 	}{
-		{"the tick's, newer than the schedule's", []map[string]any{run(rec, "success", 10 * time.Minute)},
-			[]map[string]any{run(rec, "success", 40 * time.Minute)}, at(10 * time.Minute)},
-		{"the schedule's, newer than the tick's", []map[string]any{run(issue, "success", time.Minute), run(rec, "success", 50 * time.Minute)},
-			[]map[string]any{run(rec, "success", 20 * time.Minute)}, at(20 * time.Minute)},
-		{"a heartbeat's and a failed one are not the last", []map[string]any{run(beat, "success", time.Minute), run(rec, "failure", 2 * time.Minute), run(rec, "success", 30 * time.Minute)},
+		{"the tick's, newer than the schedule's", []map[string]any{run(rec, "success", 10*time.Minute)},
+			[]map[string]any{run(rec, "success", 40*time.Minute)}, at(10 * time.Minute)},
+		{"the schedule's, newer than the tick's", []map[string]any{run(issue, "success", time.Minute), run(rec, "success", 50*time.Minute)},
+			[]map[string]any{run(rec, "success", 20*time.Minute)}, at(20 * time.Minute)},
+		{"a heartbeat's and a failed one are not the last", []map[string]any{run(beat, "success", time.Minute), run(rec, "failure", 2*time.Minute), run(rec, "success", 30*time.Minute)},
 			nil, at(30 * time.Minute)},
 		{"none ever", []map[string]any{run(issue, "success", time.Minute)}, nil, ""},
 	}

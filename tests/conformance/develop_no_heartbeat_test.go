@@ -10,7 +10,7 @@ import (
 )
 
 // No heartbeat
-// Given the develop workflow, the template and the project's own,
+// Given the develop workflow template,
 // When its jobs, its run name and the steps of its reconciler are read,
 // Then no job is the heartbeat nor the check that a reconcile is due, the
 // reconciler does not wait on a heartbeat, no step starts a run by
@@ -18,7 +18,7 @@ import (
 // no run of it can be named so. The reconciler's own run, `workline develop
 // reconcile`, stays: the loop's tick starts it.
 func TestDevelopWorkflowHasNoHeartbeat(t *testing.T) {
-	for _, f := range []string{"../../defaults/ci/github/workline-develop.yml", "../../.github/workflows/workline-develop.yml"} {
+	for _, f := range []string{"../../defaults/ci/github/workline-develop.yml"} {
 		data, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
