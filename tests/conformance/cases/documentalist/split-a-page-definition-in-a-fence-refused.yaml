@@ -1,0 +1,16 @@
+case: documentalist/split-a-page-definition-in-a-fence-refused
+about: "A reference definition the doc only shows inside a code fence, an example, is not one it holds: a new page carrying it outside a fence is writing it anew, and the split is refused, the doc staying as it was."
+given:
+  repo: untidy
+  # as split-a-page-and-its-links, the spec linked by [m], which the doc only shows defined in a fence at its end; sections of 80 words, a doc of 12 lines
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && sed -i \"s|^they had not saved.*|& See [the spec](https://example.com/token).|\" docs/sessions.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "C=$(git rev-parse --short HEAD) && printf -- '---\\nsources: [src/token.go]\\nchecked: %s\\n---\\n' $C | cat - docs/sessions.md > x && mv x docs/sessions.md && sed -i 's|\\[the spec\\](https://example.com/token)|[the spec][m]|' docs/sessions.md && printf '\\n```\\n[m]: https://good.example/token\\n```\\n' >> docs/sessions.md && sed -i 's/section-words: 30/section-words: 80/; s/doc-lines: 10/doc-lines: 12/' .workline/config.yaml && git add .workline docs/sessions.md && git commit -qm 'docs: track the sessions doc'"
+run: {role: documentalist, event: schedule, ai: "fake:split-a-page-definition-in-a-fence"}
+expect:
+  status: pass   # refused, said as a warning, not failed: on schedule
+  applied: []
+  findings:
+    - {rule: written-anew, where: docs/sessions-length.md, message: "[m]: https://good.example/token"}
+  files:
+    docs/sessions.md: {contains: "A session lasts"}

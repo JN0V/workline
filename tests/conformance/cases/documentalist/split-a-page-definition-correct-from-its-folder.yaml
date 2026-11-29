@@ -1,0 +1,15 @@
+case: documentalist/split-a-page-definition-correct-from-its-folder
+about: "A new page in a subfolder may repeat a reference definition the doc keeps, written for its own folder: judged by where it resolves, not by its text, `[a]: ../auth.md` on docs/sessions/length.md is docs/auth.md, as `[a]: auth.md` is on docs/sessions.md, and the split is applied."
+given:
+  repo: untidy
+  # as split-a-page-and-its-links, the doc at docs/sessions.md linking to docs/auth.md by a reference it defines at its end and keeps, sections of 80 words
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && sed -i \"s|^they had not saved.*|& See [the spec](https://example.com/token).|\" docs/sessions.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "C=$(git rev-parse --short HEAD) && printf -- '---\\nsources: [src/token.go]\\nchecked: %s\\n---\\n' $C | cat - docs/sessions.md > x && mv x docs/sessions.md && sed -i 's|\\[the spec\\](https://example.com/token)|[the auth page][a]|' docs/sessions.md && printf '\\n[a]: auth.md\\n' >> docs/sessions.md && sed -i 's/section-words: 30/section-words: 80/' .workline/config.yaml && git add .workline docs/sessions.md && git commit -qm 'docs: track the sessions doc'"
+run: {role: documentalist, event: schedule, ai: "fake:split-a-page-definition-correct-from-its-folder"}
+expect:
+  status: pass
+  applied: [patch]
+  files:
+    docs/sessions/length.md: {contains: "[a]: ../auth.md"}
+    docs/sessions.md: {contains: "[a]: auth.md", lacks: "A session lasts"}
