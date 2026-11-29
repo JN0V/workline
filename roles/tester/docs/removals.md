@@ -93,9 +93,16 @@ The report read is Gremlins' JSON or the
 
 | Language | `curator-mutation-command` |
 |---|---|
-| Go | `go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0 unleash -s -o {report} {package}` |
+| Go | `ulimit -v 2097152 && MALLOC_ARENA_MAX=2 go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0 unleash -s -o {report} {package}` |
 | JavaScript, TypeScript | `npx stryker run` with the JSON reporter, `curator-mutation-report` set to its file |
 | Another | `none`: coverage alone, said in the pull request |
+
+A mutant can loop and allocate without end: the `ulimit -v` gives each
+process the command starts a 2 GiB address-space ceiling, on a PC as on
+CI, so such a mutant fails at it, counted killed, before it fills the
+machine's memory (#2247). `MALLOC_ARENA_MAX=2` keeps glibc's malloc
+arenas, 64 MiB of address space each, from filling that ceiling on a
+machine with many cores.
 
 ## Settings
 
