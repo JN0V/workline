@@ -55,13 +55,19 @@ func TestScheduledReconcileKeepsTheGap(t *testing.T) {
 		name, event, config string
 		ended               time.Duration // the last reconcile ended this long ago
 		reconciles          bool
+		skipped             time.Duration // a schedule run that skipped, cancelled, ended this long ago; 0: none
 	}{
-		{"the schedule, 5 min after the tick's reconcile", "schedule", gap15, 5 * time.Minute, false},
-		{"the schedule, 20 min after", "schedule", gap15, 20 * time.Minute, true},
-		{"the tick's dispatch, 5 min after", "workflow_dispatch", gap15, 5 * time.Minute, true},
-		{"the schedule, no gap set", "schedule", "routing:\n  timed:\n    nightly: {at: \"17 2 * * *\"}\n", 5 * time.Minute, true},
-		{"the schedule, the reconcile off", "schedule", "routing:\n  timed:\n    reconcile: off\n", 5 * time.Minute, true},
-		{"the schedule, no config", "schedule", "", 5 * time.Minute, true},
+		{"the schedule, 5 min after the tick's reconcile", "schedule", gap15, 5 * time.Minute, false, 0},
+		{"the schedule, 20 min after", "schedule", gap15, 20 * time.Minute, true, 0},
+		{"the tick's dispatch, 5 min after", "workflow_dispatch", gap15, 5 * time.Minute, true, 0},
+		{"the schedule, no gap set", "schedule", "routing:\n  timed:\n    nightly: {at: \"17 2 * * *\"}\n", 5 * time.Minute, true, 0},
+		{"the schedule, the reconcile off", "schedule", "routing:\n  timed:\n    reconcile: off\n", 5 * time.Minute, true, 0},
+		{"the schedule, no config", "schedule", "", 5 * time.Minute, true, 0},
+		// A gap above the schedule's hour: the run an hour ago skipped
+		// and cancelled itself; read as a reconcile, it would hold this
+		// one too, and every hour after.
+		{"the schedule, gap 90, 100 min after, a skipped run 40 min ago", "schedule",
+			"routing:\n  timed:\n    reconcile: {gap: 90}\n", 100 * time.Minute, true, 40 * time.Minute},
 	}
 	for _, c := range cases {
 		dir := t.TempDir()
@@ -83,7 +89,13 @@ func TestScheduledReconcileKeepsTheGap(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "workflow_dispatch.json"), body, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "schedule.json"), []byte(`{"workflow_runs": []}`), 0o644); err != nil {
+		sched := []map[string]any{}
+		if c.skipped > 0 {
+			sched = append(sched, map[string]any{"display_title": "workline develop reconcile", "status": "completed", "conclusion": "cancelled",
+				"updated_at": time.Now().UTC().Add(-c.skipped).Format(time.RFC3339)})
+		}
+		body, _ = enc.Marshal(map[string]any{"workflow_runs": sched})
+		if err := os.WriteFile(filepath.Join(dir, "schedule.json"), body, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		args := filepath.Join(dir, "args")
