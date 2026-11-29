@@ -2,17 +2,19 @@ case: routing/size-backstop-asks-the-product-owner-in-a-round
 about: >
   A review round due at its issue's backstop does not run: the line
   blocks the issue for the product owner, who is asked to split it,
-  not for a person. #4's runs, its pull request's rounds counted,
-  spent 1.7M fresh tokens, past its backstop of 1.6M; a red check
-  makes a round due on pull request 5. No agent is called, the pull
-  request stays open, the finding names the product owner.
+  not for a person. The product owner is routed on issue events, so
+  it reads the blocked issue and can answer the size question.
+  #4's runs, its pull request's rounds counted, spent 1.7M fresh
+  tokens, past its backstop of 1.6M; a red check makes a round due
+  on pull request 5. No agent is called, the pull request stays
+  open, the finding names the product owner.
 given:
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/4 && git push -q origin main workline/developer/4 && git checkout -q main"
     - "sed -i \"s/@head4@/$(git rev-parse workline/developer/4)/g\" \"$FORGE_FILE\""
   config:
-    routing: {events: {issue: [developer]}}
+    routing: {events: {issue: [product-owner, developer]}}
   forge:
     head-checks:
       workline/developer/4:
