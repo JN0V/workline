@@ -538,6 +538,77 @@ jobs:
             echo "::warning title=workline::the heartbeat not started: the schedule or the line's next event starts the reconciler"
           fi
 
+  # The runs GitHub's API quota killed: the reconciler's, hourly, so
+  # after the quota's reset. A pull request's run of workline.yml,
+  # workline-warn.yml or workline-apply.yml that failed on it, in the last
+  # 6 hours, is run again once, said in this job's log; one that cannot
+  # be (its head moved, its tries spent) is said on its pull request,
+  # once (docs/github/calls.md#the-api-budget).
+  quota:
+    if: github.event_name == 'workflow_dispatch' && (inputs.reconcile == 'true' || inputs.reconcile == 'next')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {actions: write, pull-requests: write}
+    steps:
+      - name: The runs the API quota killed, run again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOWS: workline.yml workline-warn.yml workline-apply.yml
+          HOURS: "6"
+        run: |
+          # How gh says GitHub's refusal for the quota, and how workline
+          # gives up on it: a line the step printed, right after its
+          # timestamp; never the step's own script, which the log shows
+          # too, nor a wait for the reset that went on.
+          quota='^.*Z (gh: API rate limit exceeded|workline: .*X-RateLimit-Reset: in [0-9]+ s\), longer than workline waits)'
+          # The quota first, at no cost: still low, the next reconcile reads again.
+          read -r left limit reset < <(gh api rate_limit --jq '.resources.core | "\(.remaining) \(.limit) \(.reset)"') || {
+            echo "::warning title=workline::GitHub's API quota not read: the runs it killed are read by the next reconcile"; exit 0; }
+          if [ "$(( ${left:-0} * 10 ))" -lt "${limit:-0}" ]; then
+            echo "GitHub's API quota still low, $left of $limit left until $(date -u -d "@$reset" +%H:%M) UTC: the runs it killed are run again by the next reconcile" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          since=$(date -u -d "-$HOURS hours" +%Y-%m-%dT%H:%M:%SZ)
+          for wf in $WORKFLOWS; do
+            gh run list --workflow "$wf" --status failure --created ">=$since" --limit 100 \
+              --json databaseId,attempt,event,headSha,url --jq '.[] | "\(.databaseId) \(.attempt) \(.event) \(.headSha) \(.url)"' ||
+              echo "::warning title=workline::$wf's failed runs not read: the next reconcile reads them" >&2
+          done > failed.txt
+          while read -r id attempt event sha url; do
+            gh run view "$id" --log > run.log 2>/dev/null || { echo "run $id: its log not read, left to the next reconcile"; continue; }
+            grep -qE "$quota" run.log || continue
+            # The pull request it ran for: the run's own, or the one an
+            # apply run names in its log.
+            if [ "$event" = pull_request ]; then
+              pr=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq '.pull_requests[0].number // empty') || pr=
+            else
+              pr=$(grep -m1 -oE 'workline: the run of pull request #[0-9]+' run.log | tr -cd 0-9) || pr=
+            fi
+            state= head=
+            [ -z "$pr" ] || read -r state head < <(gh pr view "$pr" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"') || true
+            if [ -n "$pr" ] && [ -n "$state" ] && [ "$state" != OPEN ]; then continue; fi
+            why=
+            if [ "$attempt" -gt 1 ]; then why="its tries spent, run $attempt times"
+            elif [ "$event" = pull_request ] && [ -n "$head" ] && [ "$head" != "$sha" ]; then why="its head moved on, from $sha to $head"
+            elif gh run rerun "$id" --failed; then
+              echo "run $id${pr:+ of #$pr} failed on GitHub's API quota: started again, the quota reset ($url)" | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            else why="GitHub refused to start it again"
+            fi
+            said="run $id${pr:+ of #$pr} failed on GitHub's API quota, not started again: $why ($url)"
+            if [ -z "$pr" ]; then
+              echo "::warning title=workline::$said; it names no pull request to say it on"; continue
+            fi
+            # Said once: a comment naming the run already says it.
+            comments=$(gh pr view "$pr" --json comments --jq '.comments[].body') || {
+              echo "::warning title=workline::$said; #$pr's comments not read, left to the next reconcile"; continue; }
+            if grep -qF "$url" <<<"$comments"; then continue; fi
+            gh pr comment "$pr" --body "workline: the run $url failed on GitHub's API quota (\`API rate limit exceeded\`), and is not started again: $why. Run it again by hand, or push, once the quota is reset." &&
+              echo "$said: said on #$pr" | tee -a "$GITHUB_STEP_SUMMARY" ||
+              echo "::warning title=workline::$said; the comment on #$pr not posted"
+          done < failed.txt
+
   # A review round: a fresh run on the developer's own
   # pull request, reading its record, the reviewer's findings and a
   # person's comments; its fix proposed only.

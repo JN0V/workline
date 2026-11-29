@@ -95,16 +95,40 @@ jobs:
         id: judged
         env: {GH_TOKEN: "${{ github.token }}", RUN: "${{ github.event.workflow_run.id }}"}
         run: |
-          names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '.artifacts[].name')
+          # A call refused for GitHub's API quota waits for its reset, 5
+          # minutes at most, as the engine's own calls do; a reset further
+          # off fails the step, said, and the reconciler re-runs this run
+          # after it (docs/github/calls.md#the-api-budget).
+          ghq() {
+            local try wait reset
+            for try in 1 2 3; do
+              gh "$@" 2> "$RUNNER_TEMP/gh-err.txt" && return 0
+              cat "$RUNNER_TEMP/gh-err.txt" >&2
+              grep -qi 'rate limit' "$RUNNER_TEMP/gh-err.txt" || return 1
+              reset=$(gh api rate_limit --jq '.resources.core.reset' 2>/dev/null) || reset=
+              case "$reset" in ''|*[!0-9]*) wait=60 ;; *) wait=$(( reset - $(date +%s) + 1 )) ;; esac
+              [ "$wait" -ge 1 ] || wait=1
+              if [ "$wait" -gt 300 ] || [ "$try" = 3 ]; then
+                echo "::error title=workline::GitHub's API quota spent, its reset in $wait s: not tried again; the reconciler runs this run again after it" >&2
+                return 1
+              fi
+              echo "GitHub refuses calls for its API quota: waiting $wait s for its reset" >&2
+              sleep "$wait"
+            done
+          }
+          names=$(ghq api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '.artifacts[].name')
           from=
           for a in workline-gates workline-runs; do
             grep -qx "$a" <<<"$names" || continue
-            gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "$a" -D "$RUNNER_TEMP/$a"
+            ghq run download "$RUN" -R "$GITHUB_REPOSITORY" -n "$a" -D "$RUNNER_TEMP/$a"
             from="$RUNNER_TEMP/$a"
           done
           [ -n "$from" ] || { echo "nothing proposed nor found on this head"; exit 0; }
           n=$(head -c 12 "$from/report/number" | tr -cd 0-9)
           [ -n "$n" ] || { echo "::error title=workline::the run names no pull request: nothing applied"; exit 1; }
+          # Read back by the reconciler, to say on it a run it could not
+          # start again.
+          echo "workline: the run of pull request #$n"
           echo "number=$n" >> "$GITHUB_OUTPUT"
       - id: app
         if: steps.judged.outputs.number != '' && vars.WORKLINE_APP_ID != ''

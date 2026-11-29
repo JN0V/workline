@@ -51,9 +51,10 @@ rule as [on GitLab](../gitlab/calls.md):
   - when it asks nothing, a minute, as
     [GitHub's docs](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
     ask.
-- **A run of the line** (`workline route issue`, `route reconcile`)
-  waits longer for a rate limit spent, up to 5 minutes, its roles' calls
-  too ([the API budget](#the-api-budget), [the line](../spec/routing.md#the-line-of-states)).
+- **A run of the line** (`workline route issue`, `route reconcile`, a
+  pull request's `route merge-request`, and `workline apply
+  --from-merge-request`) waits longer for a rate limit spent, up to 5
+  minutes, its roles' calls too ([the API budget](#the-api-budget), [the line](../spec/routing.md#the-line-of-states)).
 - **Never tried again**: a certificate refused, any other 4xx.
 - **After the last try**, the failure says so: "(tried 3 times)".
 
@@ -94,6 +95,20 @@ them ([#804](https://github.com/JN0V/workline/issues/804)).
   within 5 minutes too, said in the job's log; a later one fails the
   step as the forge out of reach, and the reconciler runs it again
   ([no record kept](../spec/routing.md#once-a-state-the-record)).
+- **A pull request's run killed by it**
+  ([#2377](https://github.com/JN0V/workline/issues/2377)): the apply
+  job's own `gh` calls wait for the reset within 5 minutes too. A run of
+  `workline.yml`, `workline-warn.yml` or `workline-apply.yml` that still
+  failed on the quota is run again once by the reconciler's job `quota`
+  (`workline-develop.yml`), hourly so after the reset, said in its log;
+  it reads the failed runs of the last 6 hours, a log each. Failed on the
+  quota is a line the run printed, right after its timestamp: gh's
+  `gh: API rate limit exceeded`, or workline giving up on a
+  `X-RateLimit-Reset` longer than it waits; never a step's script nor a
+  wait that went on. One it cannot
+  run again (its head moved on, run twice already) is said once in a
+  comment on its pull request, naming the quota. With the quota still
+  under a tenth, it waits for the next reconcile.
 - **The line's alone**: the project's tests, checks and agents run
   without this wait, so a test of the project never reads it
   ([#940](https://github.com/JN0V/workline/issues/940)), nor the line's

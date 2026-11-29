@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -57,5 +58,22 @@ func TestRateWaitInALineRun(t *testing.T) {
 	f.header = http.Header{"Retry-After": {"1800"}}
 	if wait, _ := again("GitHub", true, 1, f); wait >= 0 {
 		t.Errorf("a reset past the line's wait: waits %s; want not tried again", wait)
+	}
+}
+
+// A pull request's run refused for the quota, as on 2026-11-28
+// (X-RateLimit-Reset 200 s away): 60 s at most on a person's push, the
+// reset waited for in a run of the line, a merge request's too (#2377).
+func TestRateResetWaitedInALineRun(t *testing.T) {
+	reset := strconv.FormatInt(time.Now().Add(200*time.Second).Unix(), 10)
+	f := failure{code: 403, limited: true, least: time.Minute, rate: "X-RateLimit-",
+		header: http.Header{"X-Ratelimit-Remaining": {"0"}, "X-Ratelimit-Reset": {reset}}}
+	t.Setenv(RateWaitEnv, "")
+	if wait, note := again("GitHub", true, 1, f); wait >= 0 || !strings.Contains(note, "longer than workline waits (60 s)") {
+		t.Errorf("no line run: waits %s, %q; want not tried again, said", wait, note)
+	}
+	t.Setenv(RateWaitEnv, "5m")
+	if wait, note := again("GitHub", true, 1, f); wait < 190*time.Second || wait > 201*time.Second || note != "" {
+		t.Errorf("a line run: waits %s, %q; want the reset, about 200 s", wait, note)
 	}
 }

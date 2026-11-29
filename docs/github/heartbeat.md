@@ -106,6 +106,10 @@ gh api -X PUT repos/OWNER/REPO/environments/workline-heartbeat -F wait_timer=5
   2 for the next heartbeat ([the budget](calls.md#the-api-budget)).
   Where the developer is routed, more: the pull requests listed, then
   the comments and checks of each of the developer's read.
+- **The runs the API quota killed** (job `quota`, beside the
+  reconcile): 1 call to read the quota, at no cost, 3 to list the failed
+  runs of the last 6 hours, and each one's log
+  ([a run killed by the quota](calls.md#the-api-budget)).
 - **Each `workline:` label**: a job of a few seconds, 1 call to read the
   runs; none starts a reconcile while the heartbeat waits.
 - **Runners**: none while it waits.

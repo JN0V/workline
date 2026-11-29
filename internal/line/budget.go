@@ -30,11 +30,7 @@ var sleep = time.Sleep
 // the budget is not low. A forge that does not answer is said by the
 // run's first read.
 func waitBudget(res *Result, f forge.Forge, now time.Time) (said string, deferred bool) {
-	// A call refused for the rate half-way, its own or a role's, waits
-	// for a reset as close, rather than stopping the step.
-	if os.Getenv(forge.RateWaitEnv) == "" {
-		_ = os.Setenv(forge.RateWaitEnv, BudgetWaitMax.String()) // a process's own environment: never fails on a valid name
-	}
+	WaitRate()
 	bf, ok := f.(forge.Budgeted)
 	if !ok {
 		return "", false
@@ -59,6 +55,17 @@ func waitBudget(res *Result, f forge.Forge, now time.Time) (said string, deferre
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Message: said})
 	return said, deferred
+}
+
+// WaitRate has a call refused for the forge's rate half-way, the run's own
+// or a role's, wait for a reset within BudgetWaitMax rather than stop the
+// step (forge.RateWaitEnv): an issue's run (waitBudget), a merge
+// request's and what applies its proposals (#2377), never a person's
+// push. A wait the job set already is kept.
+func WaitRate() {
+	if os.Getenv(forge.RateWaitEnv) == "" {
+		_ = os.Setenv(forge.RateWaitEnv, BudgetWaitMax.String()) // a process's own environment: never fails on a valid name
+	}
 }
 
 // minutes says a wait in minutes, or seconds under one.

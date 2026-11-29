@@ -2205,6 +2205,9 @@ func applyCmd(args []string) int {
 	resume := engine.Resume
 	var from engine.FromMergeRequest
 	if *fromMR != 0 {
+		// A merge request's proposals, applied by its CI job: its calls
+		// wait for the forge's rate as the run's own did (#2377).
+		line.WaitRate()
 		var err error
 		if from, err = fromMergeRequest(*fromMR, *head, *repo, *forgeSpec); err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)

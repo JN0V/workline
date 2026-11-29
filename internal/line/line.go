@@ -194,6 +194,11 @@ func RunWith(event string, base engine.Options, gates *Gates) *Result {
 	if event == ReconcileEvent {
 		return reconcile(res, cfg, base)
 	}
+	// A merge request's run, on CI, waits for the forge's rate as an
+	// issue's does, rather than stop red on a reset minutes away (#2377).
+	if base.Target != nil && base.Target.Kind == "merge-request" {
+		WaitRate()
+	}
 	steps, ok := stepsOf(cfg, event)
 	if !ok {
 		return failed(res, "routing", fmt.Sprintf("routing names no step for event %q", event))
