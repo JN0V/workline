@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/docmark"
 )
@@ -82,5 +83,40 @@ func TestDocsAskedOnceAHead(t *testing.T) {
 	}
 	if at, asked := docsAsked(f, devmark.Act{}, ""); at != "" || asked != nil {
 		t.Errorf("asked with no head: %q %+v", at, asked)
+	}
+}
+
+// docsAtWritten is the docs-at of the record the intentions l write.
+func docsAtWritten(t *testing.T, l []intent.Intention) string {
+	t.Helper()
+	for _, x := range l {
+		v, _ := x.Value.(map[string]any)
+		if x.Kind != "comment" || v["sticky"] != devmark.RecordKey {
+			continue
+		}
+		body, _ := v["body"].(string)
+		a, ok := devmark.ReadAct(body)
+		if !ok {
+			t.Fatalf("no record in %q", body)
+		}
+		return a.DocsAt
+	}
+	t.Fatal("no record written")
+	return ""
+}
+
+// A hand-off and a round asking test findings alone keep the head the
+// documentalist's block was read at (#2248): the same head's block is not
+// asked again after them.
+func TestDocsAtKeptPastTheRound(t *testing.T) {
+	r := round{MR: 7, Record: devmark.Act{Issue: 2248, Round: 5}, DocsAt: docsHead,
+		Asked:    []devmark.Asked{{Key: "docs|README.md|documentalist/doc-too-long", Holds: docsHolds, Where: "README.md", Text: docmark.TakenOver}},
+		ToTester: []devmark.Asked{{Key: "t|a_test.go:1", Holds: "warns", Lens: "tests", Where: "a_test.go:1", Text: "a test"}}}
+	b := Bounds{Issue: 2248, Draft: 9, Head: docsHead, Frozen: map[string]int{"tests/docs_test.go": 2248}}
+	if at := docsAtWritten(t, handOff(r, b, "o/r")); at != docsHead {
+		t.Errorf("the hand-off's record: docs-at %q, want %s", at, docsHead)
+	}
+	if at := docsAtWritten(t, toTesterOnly(r, b, "o/r")); at != docsHead {
+		t.Errorf("the test findings' record: docs-at %q, want %s", at, docsHead)
 	}
 }
