@@ -216,6 +216,20 @@ on `main`, and on the forge's last 1,000 runs (12 h, 2026-11-28 to 29).
 - **Urgent** ([decision 1](#1-urgent-is-priority-1-only)): first in
   the tick's list, started within one beat. No second path.
 - **Once**: a run's name is its key; going, it is not started again.
+- **Backed off**: a step that ended without moving its state is not
+  restarted at the next beat. A step that cannot move would otherwise
+  run every beat, as `develop #2342` ran 64 times in 2 h 28.
+- **Alive**: any required check's run restarts the loop when no loop
+  run is alive. The loop is then the only driver, and a dead one
+  stops the line.
+- **The schedule is not a beat on GitHub**: measured, this
+  repository's crons fired in 1 to 12 % of their slots (the loop's
+  `23 * * * *` 3 times of 24, gaps of 5 h and 9.7 h). It stays a last
+  restart only.
+- **Where no loop runs**, the beat is the forge's own schedule (a
+  GitLab pipeline schedule) or a machine's timer, each calling
+  `workline tick` and starting what it lists. Their punctuality is
+  not measured here.
 - **Beat**: 180 s until the reconcile is incremental, then 120 s on
   the job token; 60 s only on the App's token
   ([ADR-0069 §3](0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)).
@@ -242,13 +256,18 @@ on `main`, and on the forge's last 1,000 runs (12 h, 2026-11-28 to 29).
 3. **An incremental, conditional reconcile**: issues read with ETags,
    about 3 calls per issue that moved; runs going read by status.
    Conformance cases first; the gate for 120 s:
-   [#2422](https://github.com/JN0V/workline/issues/2422).
+   [#2443](https://github.com/JN0V/workline/issues/2443).
 4. Then the loop starts develop, round and answer itself; the apply
-   `next` chain and answer's self-chain go; the templates follow:
-   [#2422](https://github.com/JN0V/workline/issues/2422) too.
-5. **`workline release` moves off** `issues` events and
+   `next` chain and answer's self-chain go; the templates follow; a
+   step that did not move its state is backed off:
+   [#2444](https://github.com/JN0V/workline/issues/2444).
+5. **A dead loop restarted** by any required pull request check's
+   run, before or with the dispatch turned on; workline's own
+   `.github/` ported by a person:
+   [#2442](https://github.com/JN0V/workline/issues/2442).
+6. **`workline release` moves off** `issues` events and
    `workflow_run`. To file.
-6. **`workline fork` folds into apply**. To file.
+7. **`workline fork` folds into apply**. To file.
 
 ### Amends
 
