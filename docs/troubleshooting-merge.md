@@ -13,7 +13,7 @@ Part of [troubleshooting](troubleshooting.md).
 ## An issue does not move
 
 The line of states says why on the issue and in the run's summary
-([the line of states](spec/routing.md#the-line-of-states)):
+([the line of states](spec/routing-states.md#the-line-of-states)):
 
 - `state-wakes-none`: no state label, or its state's role is not routed
   on `issue`; the reason follows.
@@ -23,7 +23,7 @@ The line of states says why on the issue and in the run's summary
   label back to start again.
 - `reconcile-left`: past `reconcile-max`, it waits for the next run.
 - Blocked: read again on news, else every `revisit` days
-  ([blocked, read again](spec/routing.md#blocked-read-again)).
+  ([blocked, read again](spec/routing-reconciler.md#blocked-read-again)).
 
 ## A pull request blocked, its checks green
 

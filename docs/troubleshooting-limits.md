@@ -26,7 +26,7 @@ Part of [troubleshooting](troubleshooting.md).
   one. Never run again on the same input: the issue goes to
   Blocked, and the product owner reads it at once, to narrow its Scope,
   grant it `workline:size/large`, or leave it to you
-  ([routing](spec/routing.md#the-line-of-states)).
+  ([routing](spec/routing-states.md#the-line-of-states)).
 - `size-crossed-again`, `size-crossed-own`, `size-crossed-top`: the
   same, the product owner already asked from that state, its own run too
   big, or the issue at `workline:size/x-large` already. Narrow the issue
@@ -38,7 +38,7 @@ Part of [troubleshooting](troubleshooting.md).
   round run on its pull request. Put
   `workline:size/x-large` on it (16× its normal) and move it back by its
   label, or split it into new issues
-  ([routing](spec/routing.md#the-line-of-states)).
+  ([routing](spec/routing-states.md#the-line-of-states)).
 - `size-tier` (info): every size target of the run multiplied by its
   issue's tier label; take it off to undo. `size-person`, `size-kept`,
   `size-once`, `split-depth`, `split-off`, `too-big-unasked`: a grant or

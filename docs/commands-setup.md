@@ -244,5 +244,5 @@ routing:
 - Its seconds, in one line: `1.2 s in all — committer 0.5 s,
   documentalist 0.7 s`; over the push's 5 s, one line more names the
   step that took the most, and the push goes on
-  ([the budgets](spec/routing.md#each-steps-seconds-a-moments-budget)).
+  ([the budgets](spec/routing-line.md#each-steps-seconds-a-moments-budget)).
 - `git push --no-verify` skips the hook.

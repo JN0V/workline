@@ -139,7 +139,7 @@ on any event, with or without an agent:
   verdict (`claim-age-unknown`).
 - **Taken again**: the line's reconciler wakes the developer on the
   issue let go, and on one it passed over for that claim
-  ([the record](../../../docs/spec/routing.md#once-a-state-the-record)),
+  ([the record](../../../docs/spec/routing-states.md#once-a-state-the-record)),
   and on one whose run ended with no verdict, said on the issue
   ([#953](https://github.com/JN0V/workline/issues/953)).
 - **Not yet**: its card stays in Doing; the line's states

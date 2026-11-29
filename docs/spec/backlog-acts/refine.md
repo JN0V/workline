@@ -312,7 +312,7 @@ assumption, written on the issue, and the issue goes on.
   (`assume-undated`).
 - **Told once**: past the delay, the task says so for that issue
   (`told` in the state); the line wakes the role on it once
-  ([routing](../routing.md#once-a-state-the-record)). At `"0"`, the task
+  ([routing](../routing-states.md#once-a-state-the-record)). At `"0"`, the task
   asks an `assume` beside each `ask`.
 - **`assume`** is done alone, at every level the delay allows, checked:
   a question waiting past the delay, or asked in this run at `"0"`; not
@@ -402,7 +402,7 @@ The tester found no test possible and sent the issue back to refine
   moves it. Left with nothing, the issue is said on it
   (`no-test-waits`), and the line moves it to `workline:blocked`, the
   tester's reason said (`no-test-unsettled`,
-  [routing](../routing.md#the-line-of-states)). An older record with no digest holds nothing back:
+  [routing](../routing-states.md#the-line-of-states)). An older record with no digest holds nothing back:
   the tester's next word records one.
 - **With no agent**, a person of the project comments `proof: <kind> —
   why` after the tester's comment (`backlog.PersonsPick`): the engine
@@ -411,7 +411,7 @@ The tester found no test possible and sent the issue back to refine
 ## A blocked issue read again
 
 The line wakes the role on a blocked issue with news on it, or a week on
-([routing](../routing.md#blocked-read-again),
+([routing](../routing-reconciler.md#blocked-read-again),
 [ADR-0059, amended](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-01-blocked-is-read-again)).
 The task says why it was blocked, what is new, and the state it came
 from.
@@ -499,7 +499,7 @@ in the same call:
   decided (`size-once`).
 - **Never the backstop**: the issue's runs in all still stop at 4× its
   normal, for a person
-  ([routing](../routing.md#the-line-of-states)).
+  ([routing](../routing-states.md#the-line-of-states)).
 - **Mode**: `act` at `normal` and `enterprising`, `propose` at
   `cautious` ([autonomy](autonomy.md)).
 

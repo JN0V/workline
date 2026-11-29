@@ -42,7 +42,7 @@ When the product owner pauses, or an issue gets nothing. Part of
 - It runs only where routed: `schedule: [documentalist, product-owner]`
   for the night's read; on `issue` for an issue labelled
   `workline:to-refine`, or blocked with news
-  ([the line of states](spec/routing.md#the-line-of-states)).
+  ([the line of states](spec/routing-states.md#the-line-of-states)).
 - `autonomy: cautious` notes and proposes: see the issues bearing
   `workline:proposed`.
 

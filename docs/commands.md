@@ -64,7 +64,7 @@ order; the first that does not pass stops the line.
 - **On `schedule`**, every step runs and the worst verdict stands
   (`fail-fast: false`, [ADR-0037](adr/0037-the-schedule-runs-every-step.md)).
 - **`--input skip=<step>,…`** leaves those steps out
-  ([steps left out](spec/routing.md#steps-left-out)).
+  ([steps left out](spec/routing-line.md#steps-left-out)).
 - **`--gates-only`**: the event's gates alone, each one, for a CI job of
   their own; `--gates-from <file>` reads their verdicts from its result
   ([gates in CI](gates-in-ci.md)).
@@ -91,7 +91,7 @@ order; the first that does not pass stops the line.
   else give `--input range=<base>..<head>` and `--branch`.
 - **`route issue --target issue:<n>`** runs the step the issue's state
   starts; **`route reconcile`** walks every open issue and starts the
-  steps due ([the line of states](spec/routing.md#the-line-of-states)).
+  steps due ([the line of states](spec/routing-states.md#the-line-of-states)).
   With a forge, both hand each role's work over in a merge request
   (`--open-merge-request=false` to turn it off).
 
@@ -114,7 +114,7 @@ order; the first that does not pass stops the line.
   run read as data — only its proposals; settings, roles, forge this
   job's, from the base (`--repo`); only what that merge request's line
   may do is applied, to it
-  ([more](spec/routing.md#on-a-forge-judge-then-apply),
+  ([more](spec/routing-line.md#on-a-forge-judge-then-apply),
   [the tester's answers](objection-jobs.md)).
 - With `--line` too, on GitHub: the line's documentalist findings as
   annotations of the check `workline findings` on the head judged; `checks: write`
@@ -212,7 +212,7 @@ The normal size of an issue in this project
 with no agent; written again each night by gardening, or run by hand.
 
 - **Read**: the line's record on each issue, the fresh tokens of each
-  run by role ([routing](spec/routing.md#once-a-state-the-record)).
+  run by role ([routing](spec/routing-states.md#once-a-state-the-record)).
   - The closed issues, the last updated first, until 100 the line
     touched (those with its record), 10 pages at most.
   - Done: closed by a merge request, as the forge links it; on the
@@ -230,7 +230,7 @@ with no agent; written again each night by gardening, or run by hand.
   issue holding the line's count yet.
 - **An issue's normal sets its backstop**, 4× it: past it, the line
   blocks the issue for a person
-  ([routing](spec/routing.md#the-line-of-states)). A run's normal is
+  ([routing](spec/routing-states.md#the-line-of-states)). A run's normal is
   reported only.
 - `--forge`, `--json`, `--summary` as for
   [`follow`](commands-follow.md).

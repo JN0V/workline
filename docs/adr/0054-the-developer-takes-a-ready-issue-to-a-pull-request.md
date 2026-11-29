@@ -42,7 +42,7 @@
 
 - **A `workline:ready` issue waits for a person**: no role takes it. The
   line of principle 1 — need, ready, pull request, acceptance — has a hole
-  in the middle ([routing.md](../spec/routing.md#work-starts-from-a-clear-need)).
+  in the middle ([routing.md](../spec/routing-need.md#work-starts-from-a-clear-need)).
 - **The reviewer finds, nobody fixes**: its loop waits for this role
   ([reviewer status](../../roles/reviewer/docs/status.md), Missing 4).
 - **Elsewhere**, an issue assigned to the agent starts it; a separate

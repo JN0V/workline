@@ -19,7 +19,7 @@ Part of [the tester](../README.md). Which runs wake it, and in CI.
   `workline:needs-tests` ([the hand-over](written.md)).
 - **On the schedule**, weekly in the template, list it in the `schedule` line, after the product owner
   and the reviewer
-  ([routing](../../../docs/spec/routing.md#the-line)):
+  ([routing](../../../docs/spec/routing-line.md#the-line)):
   `schedule: [documentalist, product-owner, reviewer, tester]`.
   - It takes **one issue a run**: the first waiting for its tests, in the backlog's
     order, whose Validation names scenarios and whose Draft is not open.

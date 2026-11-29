@@ -53,7 +53,7 @@ shipped, changed in `.workline/config.yaml` ([config](config.md)).
   role, `workline:to-refine` the product owner, `workline:needs-tests`
   the tester, `workline:ready` the developer; an hourly reconciler
   catches what an event missed
-  ([the line of states](spec/routing.md#the-line-of-states)).
+  ([the line of states](spec/routing-states.md#the-line-of-states)).
 
 ## Behind the others
 

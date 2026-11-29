@@ -79,7 +79,7 @@ on the issues. The overview and the diagram are in
 | `workline issues import <file>` | a roadmap file to issues |
 | [tester](../roles/tester/README.md), opt-in | a ready issue's tests, proven red, in a Draft |
 | [developer](../roles/developer/README.md), opt-in | a ready issue's code, proven, in a pull request; the issue labelled ready, or the gardening |
-| the line of states | each state label wakes its role: to refine, needs tests, ready; an hourly reconciler catches what an event missed ([how](spec/routing.md#the-line-of-states)) |
+| the line of states | each state label wakes its role: to refine, needs tests, ready; an hourly reconciler catches what an event missed ([how](spec/routing-states.md#the-line-of-states)) |
 | [reviewer](../roles/reviewer/README.md) | a finding outside the change: an issue, `needs-triage` |
 | [documentalist](../roles/documentalist/README.md) | the code disagrees with a decision a doc records: an issue |
 | a person | accepts: the label `workline:accepted`, a parent closed |

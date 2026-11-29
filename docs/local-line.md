@@ -67,7 +67,7 @@ roles:
 ```
 
 - **`issue`**: an issue's state label wakes its role
-  ([the line of states](spec/routing.md#the-line-of-states)).
+  ([the line of states](spec/routing-states.md#the-line-of-states)).
 - **`test-command`**: any runner that writes a JUnit XML report
   ([the tester's settings](../roles/tester/docs/settings.md)).
 - **`autonomy`**: how far the roles go alone ([autonomy](autonomy.md)).

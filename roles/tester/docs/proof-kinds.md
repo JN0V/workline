@@ -68,7 +68,7 @@ When no new test fits, the tester's agent names the proof that does
     line gives them to the tester, run again at once, those files first
     in its code ([the code picker](../../../docs/spec/code-picker.md));
     then a person if still lacking
-    ([the record](../../../docs/spec/routing.md#once-a-state-the-record)).
+    ([the record](../../../docs/spec/routing-states.md#once-a-state-the-record)).
 - **Sent back unchanged**: the record keeps the digest of the body the
   tester read. The same body back in its tests, no kind picked, goes to
   `workline:blocked` with no agent, once, said on it
@@ -100,7 +100,7 @@ its tests must fail on the base. Its kind is its label
   `workline:needs-repro`; the tester's comment asks its reporter how to
   reproduce it.
 - **Then, with no agent**, the line reads it
-  ([not reproduced](../../../docs/spec/routing.md#a-bug-not-reproduced)):
+  ([not reproduced](../../../docs/spec/routing-reconciler.md#a-bug-not-reproduced)):
   - its steps edited: the tester runs again;
   - its reporter answers: back to refine, for the product owner;
   - no answer within the product owner's delay (`acts.ask.wait`, 24 h

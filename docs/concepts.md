@@ -48,7 +48,7 @@ The words the other pages use, each in a few lines. The rules behind them:
   to refine, needs tests, ready, developing, blocked. Each wakes its role
   on `issue`, whose result moves the issue on; a reconciler (`route
   reconcile`), hourly or at each [tick](tick.md), runs what an event missed
-  ([the line of states](spec/routing.md#the-line-of-states)).
+  ([the line of states](spec/routing-states.md#the-line-of-states)).
 - **Gate** — a step that runs your own commands (tests, scanners) and
   reads their output against thresholds, no agent asked (`gate:<name>` in
   a line); on a merge request, only the findings the change adds count

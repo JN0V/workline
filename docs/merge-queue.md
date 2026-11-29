@@ -40,7 +40,7 @@ workline's run there guards that combination only
   ([ADR-0050](adr/0050-each-act-has-its-moment-and-a-wait-budget.md#1-a-wait-budget-per-moment)).
   The summary says each gate's seconds; over that minute, one line more
   names the gate that took the most, never a block (`queue` in
-  [the budgets](spec/routing.md#each-steps-seconds-a-moments-budget)).
+  [the budgets](spec/routing-line.md#each-steps-seconds-a-moments-budget)).
   `Measure`, in `seconds.go`, sets it from the `queue` budget of
   `routing.yaml`, once it has found the run is a queue's.
 

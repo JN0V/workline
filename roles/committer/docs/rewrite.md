@@ -30,7 +30,7 @@ Part of [the committer](../README.md).
   most, before it starts. Past `ai-max-seconds`, every call and retry
   together, the message is refused with its reasons, and kept.
 - **Its seconds said**: `14 s in all — committer 14 s (rewrite 13 s)`;
-  over its 30 s, [said once](../../../docs/spec/routing.md#each-steps-seconds-a-moments-budget);
+  over its 30 s, [said once](../../../docs/spec/routing-line.md#each-steps-seconds-a-moments-budget);
   each call's in its run's `out/calls.jsonl`.
 - **`rewrite: false`**, the project's or yours, turns it off; so does a
   project's `ai: none`, and no agent at all. The hook then refuses in about

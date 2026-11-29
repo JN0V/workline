@@ -118,4 +118,4 @@ person unlinked is no longer one. An issue whose state lists a split
   task marks a parent's parts, open or closed.
 - **The line tells it** where its state wakes nobody, a part closed or a
   yes put on since it last read it
-  ([routing](../routing.md#a-parent-told-as-its-parts-close)).
+  ([routing](../routing-reconciler.md#a-parent-told-as-its-parts-close)).

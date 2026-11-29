@@ -26,7 +26,7 @@ workline issues show 1   # what it wrote, and what it asks of you
 
 | State label | Wakes | What you do |
 |---|---|---|
-| `workline:to-refine` | the product owner, then the reviewer on the spec ([after it](spec/routing.md#the-reviewer-opt-in)) | answer it (below) |
+| `workline:to-refine` | the product owner, then the reviewer on the spec ([after it](spec/routing-opt-in.md#the-reviewer-opt-in)) | answer it (below) |
 | `workline:needs-tests` | the tester: tests on `workline/tester/issue-1`, a Draft `!1` | nothing |
 | `workline:ready` | the developer: code on `workline/developer/1`, `!2` | nothing |
 | `workline:developing` | nobody: its merge request waits for the review | [review it](local-line-review.md) |
@@ -71,13 +71,13 @@ hand:
 
 - **A state that wakes nobody**: the run says why;
   `workline route reconcile --ai claude` runs what is due
-  ([the reconciler](spec/routing.md#the-reconciler)).
+  ([the reconciler](spec/routing-reconciler.md#the-reconciler)).
 - **A product owner run that drafted nothing**, on the same text, code
   and comments: the issue moves to `workline:blocked` and says why; a
   person completes it, or names the files it is about in a comment.
 - **A run that changed nothing**: run again after the body or labels
   change, or after you answer with `workline issues comment`; the line
   does not ask twice on the same input
-  ([once a state](spec/routing.md#once-a-state-the-record)).
+  ([once a state](spec/routing-states.md#once-a-state-the-record)).
 - **More**: [troubleshooting](troubleshooting.md),
   [the product owner's](troubleshooting-product-owner.md).

@@ -17,7 +17,7 @@
   ([What it replaces](#what-it-replaces)); [ADR-0054]'s bounds (a new
   test file beside the Scope); [ADR-0056] (read-only tools for the
   product owner, the tester and the reviewer, where the agent has them);
-  [routing.md](../spec/routing.md#once-a-state-the-record)
+  [routing.md](../spec/routing-states.md#once-a-state-the-record)
 - **Research:** [line-liveness.md](../research/line-liveness.md)
 - **Amended by:** [ADR-0068](0068-the-line-steps-back-on-its-own-drift.md#9-the-old-brakes-hold-until-replaced)
   (steps 1 to 3 built): the standing stop is lifted on 2026-11-14,

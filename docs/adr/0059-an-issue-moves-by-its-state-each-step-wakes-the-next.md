@@ -181,7 +181,7 @@ minutes.
 ### Explicit chaining and the engine's own writes
 
 - **On GitHub the rule stays**: what the engine writes never wakes the
-  line by itself ([routing.md](../spec/routing.md#the-line)). A label
+  line by itself ([routing.md](../spec/routing-line.md#the-line)). A label
   set by the App is ignored by the state workflow; only a person's
   label is read as an event. The apply job that moved the state starts
   the next step: `workflow_dispatch`.
@@ -207,7 +207,7 @@ minutes.
   Room freed wakes the issues waiting on it
   ([amended](#amendment-2026-11-03-the-one-waiting-longest-first-room-wakes-the-waiting)).
 - **A Definition of Ready per state**, checked by the engine:
-  - to Tests: the four sections ([routing.md](../spec/routing.md#work-starts-from-a-clear-need)),
+  - to Tests: the four sections ([routing.md](../spec/routing-need.md#work-starts-from-a-clear-need)),
     named scenarios, Scope paths that exist, and fits one developer
     run;
   - to Ready: a proof kind, and for `new-tests` the checks of §3.

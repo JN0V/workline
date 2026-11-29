@@ -5,7 +5,7 @@
 - **Builds on:** ADR-0006 (gardening opens one merge request per task),
   ADR-0018 (the product owner keeps the backlog); principles 2, 12
 - **Amends:** the routing spec's "the first step that does not pass stops
-  the sequence" ([routing.md](../spec/routing.md#the-line))
+  the sequence" ([routing.md](../spec/routing-line.md#the-line))
 
 ## Context
 

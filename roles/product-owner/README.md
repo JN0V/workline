@@ -46,8 +46,8 @@ is on each issue; you answer there
 | Event | Fired by | Does |
 |---|---|---|
 | `schedule` | CI gardening, with `product-owner` in the `schedule` line | reads `issues-per-run` open issues, completes and proposes |
-| `issue` | its state, `workline:to-refine`, where the project routes the role on `issue` ([the line of states](../../docs/spec/routing.md#the-line-of-states)) | reads that issue alone, at once: completes it, readies it to its tests |
-| `issue` | a blocked issue with news, or a week on ([blocked, read again](../../docs/spec/routing.md#blocked-read-again)) | sends it back, or says why it stays blocked |
+| `issue` | its state, `workline:to-refine`, where the project routes the role on `issue` ([the line of states](../../docs/spec/routing-states.md#the-line-of-states)) | reads that issue alone, at once: completes it, readies it to its tests |
+| `issue` | a blocked issue with news, or a week on ([blocked, read again](../../docs/spec/routing-reconciler.md#blocked-read-again)) | sends it back, or says why it stays blocked |
 | `import` | `workline issues import <file>` | opens each item still to do in a file as an issue ([the command](../../docs/commands-work.md#workline-issues-import)) |
 
 ## On each issue

@@ -43,9 +43,9 @@ waits for a run on the whole backlog.
 
 On `issue`, its state `workline:to-refine` woken where the project
 routes the role there, that issue alone, an import never read too
-([the line of states](../../../docs/spec/routing.md#the-line-of-states)).
+([the line of states](../../../docs/spec/routing-states.md#the-line-of-states)).
 A `workline:blocked` issue with news, or a week on, too
-([blocked, read again](../../../docs/spec/routing.md#blocked-read-again)).
+([blocked, read again](../../../docs/spec/routing-reconciler.md#blocked-read-again)).
 Else a share of the open issues (`issues-per-run`), in this order:
 
 1. an issue you commented on since it was read: waiting on you

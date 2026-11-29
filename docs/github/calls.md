@@ -53,7 +53,7 @@ rule as [on GitLab](../gitlab/calls.md):
     ask.
 - **A run of the line** (`workline route issue`, `route reconcile`)
   waits longer for a rate limit spent, up to 5 minutes, its roles' calls
-  too ([the API budget](#the-api-budget), [the line](../spec/routing.md#the-line-of-states)).
+  too ([the API budget](#the-api-budget), [the line](../spec/routing-states.md#the-line-of-states)).
 - **Never tried again**: a certificate refused, any other 4xx.
 - **After the last try**, the failure says so: "(tried 3 times)".
 
@@ -93,7 +93,7 @@ them ([#804](https://github.com/JN0V/workline/issues/804)).
 - **Spent half-way**: a call refused for the rate waits for a reset
   within 5 minutes too, said in the job's log; a later one fails the
   step as the forge out of reach, and the reconciler runs it again
-  ([no record kept](../spec/routing.md#once-a-state-the-record)).
+  ([no record kept](../spec/routing-states.md#once-a-state-the-record)).
 - **The line's alone**: the project's tests, checks and agents run
   without this wait, so a test of the project never reads it
   ([#940](https://github.com/JN0V/workline/issues/940)), nor the line's

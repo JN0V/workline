@@ -138,7 +138,7 @@ failed — is marked ready for review once its rounds make it green
     ([#1769](https://github.com/JN0V/workline/issues/1769)).
 - **At its issue's backstop**, no agent: the issue's runs, the rounds
   counted, reached 4× its normal
-  ([routing](../../../docs/spec/routing.md#the-line-of-states)). No
+  ([routing](../../../docs/spec/routing-states.md#the-line-of-states)). No
   round runs (`backstop-crossed`); its issue goes `workline:blocked`,
   the reason on it and on the pull request, kept open.
 

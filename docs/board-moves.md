@@ -19,10 +19,10 @@ Part of [Boards](boards.md).
 ## What each state moves
 
 A card follows the issue's state, its label
-([states](spec/routing.md#the-line-of-states)). Who moves the issue to
+([states](spec/routing-states.md#the-line-of-states)). Who moves the issue to
 each state is said there: the product owner, the tester, the developer,
 or the line itself
-([staleness](spec/routing.md#staleness)).
+([staleness](spec/routing-reconciler.md#staleness)).
 
 | State | On GitLab, Free and Premium |
 |---|---|
@@ -42,7 +42,7 @@ or the line itself
 - **Blocked says why** on the issue, in the comment of whoever blocked
   it; the product owner reads it again when there is news, or a week on,
   and moves it back or says why it stays
-  ([blocked, read again](spec/routing.md#blocked-read-again)); a person
+  ([blocked, read again](spec/routing-reconciler.md#blocked-read-again)); a person
   may move it back by its label at any time.
 - **In the role's record**: the product owner's act says the column;
   the developer's claim comment says it, and its hidden line keeps it

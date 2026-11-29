@@ -54,7 +54,7 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 What a run may read and write, and spend. On the line's run on an
 issue, the issue's size tier multiplies `diff-lines-max`,
 `code-lines-max` and `ai-max-tokens`
-([size tier](../../../docs/spec/routing.md#once-a-state-the-record)):
+([size tier](../../../docs/spec/routing-states.md#once-a-state-the-record)):
 
 | Key | Default | |
 |---|---|---|

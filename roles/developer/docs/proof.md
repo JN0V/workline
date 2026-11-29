@@ -41,7 +41,7 @@ flowchart LR
   (`build-broken`); still so, nothing is claimed nor pushed, a machine
   error the line runs again
   ([#1083](https://github.com/JN0V/workline/issues/1083);
-  [the record](../../../docs/spec/routing.md#once-a-state-the-record)).
+  [the record](../../../docs/spec/routing-states.md#once-a-state-the-record)).
 - **The command's failure quoted**: the compiler's lines first, as the
   tester's `build-errors` rows read them, then the build tool's last
   lines, a line quoted above left out; none read, the reason says so.

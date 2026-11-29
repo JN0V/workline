@@ -39,7 +39,7 @@ routing:
   --open-merge-request`: that issue alone, if it is free to take
   ([the pick](pick.md)).
 - **By its state**: the line runs the role the issue's state wakes
-  ([the line of states](../../../docs/spec/routing.md#the-line-of-states)):
+  ([the line of states](../../../docs/spec/routing-states.md#the-line-of-states)):
   ready wakes the developer; waiting for its tests
   (`workline:needs-tests`), the tester, when routed there too
   (`issue: [tester, developer]`). Any other state runs nothing, said.

@@ -48,7 +48,7 @@ workline test write --issue 42 --ai claude
   - Long lines over the context budget: fewer lines given; still over,
     the issue says so and names `context.budget`, and goes to Blocked,
     where the product owner reads it at once to narrow its Scope
-    ([routing](../../../docs/spec/routing.md#the-line-of-states)).
+    ([routing](../../../docs/spec/routing-states.md#the-line-of-states)).
   - What was cut is said in the run (`input-cut`), with the setting that
     raises it.
 - **With `claude`, it reads the project too**: a copy at the issue's

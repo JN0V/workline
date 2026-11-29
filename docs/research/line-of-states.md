@@ -85,7 +85,7 @@ the right line, and what should change before it is built?
     trigger token, or a schedule. "At once" holds on GitHub only.
     (Tried after: a webhook and a trigger token are GitLab's own, and
     the label starts a pipeline in seconds; [below](#tried-after-the-review-gitlab-alone-starts-a-pipeline-on-a-label).)
-  - [routing.md](../spec/routing.md#the-line) forbids the engine's own
+  - [routing.md](../spec/routing-line.md#the-line) forbids the engine's own
     writes from waking the line, and caps handoffs at 3; the proposal
     has 5 hops.
   - About 13 of the 25 ready issues date from 2026-10-09 to 10-18,

@@ -26,7 +26,7 @@ next: ready it, or name its scenarios ([refusals](refused.md)).
 Routed on `issue` (`issue: [tester, developer]`), the issue line runs
 the tester on it at once, and moves a ready issue whose scenarios no
 Draft nor proof kind stands for back to its tests, by rule, said on it
-([the line of states](../../../docs/spec/routing.md#room-in-the-next-state)).
+([the line of states](../../../docs/spec/routing-reconciler.md#room-in-the-next-state)).
 Once the Draft is proven, the engine moves the issue on, no agent asked
 ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#3-tests-wakes-the-tester-its-result-makes-ready)):
 
@@ -44,7 +44,7 @@ Once the Draft is proven, the engine moves the issue on, no agent asked
   - Still there, the run blocks (`tests-lint`): no Draft, the finding
     said on it.
   - The line runs the tester again on the issue, told the findings, as
-    for any [machine error](../../../docs/spec/routing.md#once-a-state-the-record)
+    for any [machine error](../../../docs/spec/routing-states.md#once-a-state-the-record)
     (a bounded number of tries), before the issue is blocked for a
     person, the last finding named
     ([#1738](https://github.com/JN0V/workline/issues/1738)).

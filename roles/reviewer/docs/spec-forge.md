@@ -59,7 +59,7 @@ routing:
   reads what an earlier run refined, so a round takes two nights; on the
   line's `issue` event it reads the spec in refine's own run, and its
   review wakes the product owner again at once
-  ([the line of states](../../../docs/spec/routing.md#the-line-of-states)). `forge-writes: false` writes no
+  ([the line of states](../../../docs/spec/routing-states.md#the-line-of-states)). `forge-writes: false` writes no
   comment ([settings](settings.md)): ready then stays held, `spec-not-reviewed`.
 - **Without AI**: nothing read, nothing written, each spec said
   (`not-reviewed`); ready held. The sixth round's question

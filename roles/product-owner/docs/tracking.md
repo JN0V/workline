@@ -92,7 +92,7 @@ proposed: `workline:accepted` closes it.
   role takes it off, says so, and asks again once all parts are closed.
 - The line wakes the product owner on a parent as its parts close, even
   with no state label
-  ([routing](../../../docs/spec/routing.md#a-parent-told-as-its-parts-close)).
+  ([routing](../../../docs/spec/routing-reconciler.md#a-parent-told-as-its-parts-close)).
 
 ## Off by default
 
