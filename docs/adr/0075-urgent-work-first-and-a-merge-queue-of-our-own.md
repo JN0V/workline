@@ -234,15 +234,21 @@ on `main`, and on the forge's last 1,000 runs (12 h, 2026-11-28 to 29).
 
 1. **The heartbeat chain removed**, with `reconcile-due`: one every
    7 minutes today, so the tick never lists the reconcile and its
-   `gap: 15` is moot. YAML only: to file.
+   `gap: 15` is moot. YAML only:
+   [#2420](https://github.com/JN0V/workline/issues/2420).
 2. **The apply job's room step removed**: it runs the 171-call list
-   after every applied step, on the job token. YAML only: to file.
+   after every applied step, on the job token. YAML only:
+   [#2421](https://github.com/JN0V/workline/issues/2421).
 3. **An incremental, conditional reconcile**: issues read with ETags,
    about 3 calls per issue that moved; runs going read by status.
-   Conformance cases first; the gate for 120 s. To file.
+   Conformance cases first; the gate for 120 s:
+   [#2422](https://github.com/JN0V/workline/issues/2422).
 4. Then the loop starts develop, round and answer itself; the apply
-   `next` chain and answer's self-chain go; release and fork move off
-   `issues` and `workflow_run`; the templates follow. Each to file.
+   `next` chain and answer's self-chain go; the templates follow:
+   [#2422](https://github.com/JN0V/workline/issues/2422) too.
+5. **`workline release` moves off** `issues` events and
+   `workflow_run`. To file.
+6. **`workline fork` folds into apply**. To file.
 
 ### Amends
 
