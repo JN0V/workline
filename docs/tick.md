@@ -176,7 +176,9 @@ beat on GitHub, whose own schedule runs late or not at all
   the next, none sooner: an issue whose step fell due and that no event
   started is found within 15 minutes and a beat. Where no loop runs,
   the template's hourly schedule starts the reconcile itself; within
-  the gap of the last reconcile's end, its run reconciles nothing.
+  the gap of the last reconcile's end, its run reconciles nothing and
+  cancels itself, so the next schedule's run does not read it as a
+  reconcile.
 
 - **Then**: Settings → Secrets and variables → Actions → Variables →
   `WORKLINE_LOOP_DISPATCH` = `true`. The next loop run reads it: cancel

@@ -65,8 +65,8 @@ on:
   # missed. A safety net, not the driver; GitHub runs this schedule late
   # or not at all. Where the loop runs, its tick starts the reconcile
   # each `routing.timed.reconcile` gap (docs/tick.md), and the schedule's
-  # run keeps that gap too: within it, it reconciles nothing. No
-  # reconcile starts the next one.
+  # run keeps that gap too: within it, it reconciles nothing and cancels
+  # itself, not read as a reconcile. No reconcile starts the next one.
   schedule: [{cron: "41 * * * *"}]
 permissions: {}
 
@@ -415,13 +415,20 @@ jobs:
           # minutes since the last reconcile ended, as the tick does: where
           # the loop also runs, its reconcile may have ended minutes ago.
           # The gap unread (no yq, no such setting): reconciled, as before.
+          # A run that reconciled nothing must not count as a reconcile: it
+          # cancels itself, so it ends `cancelled`, never `success`, and the
+          # lookup above reads past it. Ended as a success, it would restart
+          # the gap each hour, and a gap above the hour would starve the
+          # schedule's reconcile. The cancel refused: it fails, not succeeds.
           if [ "${GITHUB_EVENT_NAME:-}" = schedule ] && [ -n "$LAST" ] && [ -f .workline/config.yaml ]; then
             gap=$(yq '(.routing.timed.reconcile | select(tag == "!!map") | .gap) // 0' .workline/config.yaml 2>/dev/null) || gap=0
             printf '%s' "$gap" | grep -Eqx '[0-9]+' || gap=0
             ended=$(date -u -d "$LAST" +%s 2>/dev/null) || ended=0
             if [ "$gap" -gt 0 ] && [ "$ended" -gt 0 ] && [ $(( $(date -u +%s) - ended )) -lt $(( gap * 60 )) ]; then
-              echo "No reconcile: the last ended at $LAST, within the gap of $gap min (routing.timed.reconcile)" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+              echo "No reconcile: the last ended at $LAST, within the gap of $gap min (routing.timed.reconcile); this run cancelled, not counted as one" >> "$GITHUB_STEP_SUMMARY"
+              gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" >/dev/null && sleep 300
+              echo "::error title=workline::no reconcile, within the gap, and this run could not cancel itself: failed, so it is not read as a reconcile"
+              exit 1
             fi
           fi
           workline route reconcile --ai none --forge github --open-merge-request --input reconcile=list ${LAST:+--input "last=$LAST"} \

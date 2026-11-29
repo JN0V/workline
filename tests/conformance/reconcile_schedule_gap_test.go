@@ -17,7 +17,9 @@ import (
 // ended minutes before the schedule fires; within
 // `routing.timed.reconcile.gap` of that end, the schedule's run
 // reconciles nothing. A reconcile the tick or a person dispatched is
-// not held: the tick already kept the gap.
+// not held: the tick already kept the gap. A run that reconciled nothing
+// cancels itself: ended a success, the lookup would read it as the last
+// reconcile, and a gap above the schedule's hour would skip every hour.
 func TestScheduledReconcileKeepsTheGap(t *testing.T) {
 	for _, tool := range []string{"jq", "yq"} {
 		if _, err := exec.LookPath(tool); err != nil {
@@ -85,10 +87,16 @@ func TestScheduledReconcileKeepsTheGap(t *testing.T) {
 			t.Fatal(err)
 		}
 		args := filepath.Join(dir, "args")
+		cancelled := filepath.Join(dir, "cancelled")
+		// GitHub's cancel ends the job: here, the step's shell.
 		writeExec(t, filepath.Join(bin, "gh"), `#!/bin/bash
 if [ "$1" = api ]; then
   ev=${2#*event=}; ev=${ev%%&*}
   exec jq -r "$4" "`+dir+`/$ev.json"
+fi
+if [ "$1 $2" = "run cancel" ]; then
+  printf '%s\n' "$*" > "`+cancelled+`"
+  kill -TERM "$PPID"
 fi
 exit 0
 `)
@@ -100,11 +108,17 @@ echo '{}'
 		cmd := exec.Command("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script)
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "GITHUB_STEP_SUMMARY="+summary, "GH_TOKEN=t",
-			"GITHUB_EVENT_NAME="+c.event, "GITHUB_REPOSITORY=o/r", "GITHUB_REF_NAME=main",
+			"GITHUB_EVENT_NAME="+c.event, "GITHUB_REPOSITORY=o/r", "GITHUB_RUN_ID=42", "GITHUB_REF_NAME=main",
 			"GITHUB_WORKFLOW_REF=o/r/.github/workflows/workline-develop.yml@refs/heads/main")
 		out, err := cmd.CombinedOutput()
-		if err != nil {
-			t.Errorf("%s, %s: the step failed: %v\n%s", f, c.name, err, out)
+		cancel, _ := os.ReadFile(cancelled)
+		if !c.reconciles {
+			// Its run must not end a success, read as a reconcile.
+			if err == nil || !strings.Contains(string(cancel), "run cancel 42") {
+				t.Errorf("%s, %s: the run that reconciled nothing did not cancel itself (step error %v, gh %q)\n%s", f, c.name, err, cancel, out)
+			}
+		} else if err != nil || len(cancel) > 0 {
+			t.Errorf("%s, %s: the step failed or cancelled itself (%q): %v\n%s", f, c.name, cancel, err, out)
 			continue
 		}
 		got, _ := os.ReadFile(args)
