@@ -20,6 +20,10 @@
   a beat every minute, no event moves the line; the GitHub loop;
   [2026-11-18](#amendment-2026-11-18-worklines-own-crons-go-once-dispatch-is-on):
   workline's own crons go once dispatch is on
+- **Amended by:** [ADR-0075's 2026-11-29 amendment](0075-urgent-work-first-and-a-merge-queue-of-our-own.md#amendment-2026-11-29-state-and-tick-events-never-start-role-work):
+  extends the 2026-11-17 amendment to every role run; its beat (180 s,
+  then 120 s; 60 s on the App's token) supersedes "every minute"; a
+  person's `workline:` label restarting the beat adopted
 
 Called **the tick** below, to keep it apart from
 [ADR-0068 §8](0068-the-line-steps-back-on-its-own-drift.md#8-the-wake-script-print-only)'s
