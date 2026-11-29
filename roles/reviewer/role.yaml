@@ -82,9 +82,9 @@ settings:
   # one no draft (--input draft=false) its record does not say every lens
   # read (#359). `comments` takes no turn: it is asked only when
   # story-words flags a comment the new commits add, beside the lens in turn.
-  # `simplicity` (ADR-0068, step 4) is advisory until its false alarms are
-  # counted on past pull requests (#1497): its lens says `severity: nit`,
-  # so its findings are nits, never judged, blocking nor asked.
+  # `simplicity` (ADR-0068, step 4; #2411): its lens says `severity: nit`,
+  # so only a finding its judge keeps warns and is asked of the developer;
+  # one the judge cannot tell is a nit. It never blocks.
   lenses: [correctness, edge-cases, tests, intent, claims, simplicity, comments]
   lenses-per-push: 1
   # On a merge request, after ready (ADR-0050): the new commits a push's

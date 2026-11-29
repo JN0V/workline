@@ -82,8 +82,8 @@ else whether the quoted code fails:
 - simplicity: whether the code quoted, which the change added, holds
   what the issue's sections and the tester's acceptance tests do not
   need, and the smaller change the finding names closes the issue as
-  well by deleting it; shown the issue, as intent's judge; asked
-  once the lens is calibrated: until then its findings are nits;
+  well by deleting it; shown the issue, as intent's judge; only what
+  it keeps warns, the rest of the lens's findings are nits;
 - two findings on one line are each judged by their own lens's question
   ([#229](https://github.com/JN0V/workline/issues/229)); a refused one is
   dropped alone, the rest still shown.

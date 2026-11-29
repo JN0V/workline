@@ -1261,8 +1261,8 @@ type Lens struct {
 		Question string `yaml:"question"` // empty: judgeQuestion
 		Reads    string `yaml:"reads"`    // tests: the tests that touch the cause's file; issue: the issues the change closes; code: the code a spec's finding stands on
 	} `yaml:"judge"`
-	// nit: its findings are nits, never judged nor asked of the developer,
-	// a lens advisory until it is calibrated (ADR-0068, step 4).
+	// nit: its findings are nits but those its judge keeps, which warn,
+	// asked of the developer; one the judge cannot tell stays a nit.
 	Severity string `yaml:"severity"`
 }
 
@@ -1538,10 +1538,7 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 			return err
 		}
 		f, why := found(repo, st, lens, l.Cites == "claim", a.Value, "")
-		if l.Severity == "nit" && f.Severity == "important" {
-			f.Severity = "nit"
-		}
-		if why == "" && f.Side == onUnfound && f.Severity != "important" { // kept for a judge only an important one gets
+		if why == "" && f.Side == onUnfound && (f.Severity != "important" || l.Severity == "nit") { // kept for a judge only an important one of a lens past nits gets
 			why = f.Unfound
 		}
 		if why != "" {
@@ -2229,11 +2226,20 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		return kept
 	}
 	// Each finding of a group is judged apart; what its judge keeps is
-	// grouped again, the one ahead leading (#229).
+	// grouped again, the one ahead leading (#229). A lens saying
+	// `severity: nit` warns only with what its judge kept: the rest of
+	// it is a nit.
+	lensOf := lensReader(repo)
 	regroup := func(l []Finding) []Finding {
 		var kept []Finding
 		for _, g := range l {
-			if ms := verify(members(g)); len(ms) > 0 {
+			ms := verify(members(g))
+			for i, f := range ms {
+				if ln, err := lensOf(f.Lens); err == nil && ln.Severity == "nit" && !strings.HasPrefix(f.Verified, "verified") {
+					ms[i].Severity = "nit"
+				}
+			}
+			if len(ms) > 0 {
 				kept = append(kept, group(s, ms))
 			}
 		}

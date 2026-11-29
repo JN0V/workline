@@ -1,8 +1,8 @@
 case: developer/skips-a-simplicity-nit
 about: >
-  The simplicity lens is advisory until calibrated (ADR-0068, step 4;
-  #1497): its findings reach the developer as nits, so a review whose only
-  finding is simplicity's starts no fix round, no agent called.
+  A simplicity finding its judge did not keep reaches the developer as a
+  nit (ADR-0068, step 4; #2411), so a review whose only finding is that
+  nit starts no fix round, no agent called.
 given:
   repo: tested-draft
   setup:

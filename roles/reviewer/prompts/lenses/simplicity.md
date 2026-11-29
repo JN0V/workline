@@ -1,10 +1,11 @@
 ---
 # Asked only of a change saying it closes an issue (`Closes #4`), the
 # issue's sections given to it, as to intent; its
-# judge is shown the issue and the change. Advisory until its false
-# alarms are counted on past pull requests (ADR-0068, step 4; #1497):
-# `severity: nit` shows each finding as a nit, never judged, never asked
-# of the developer; calibrated, the line goes and the judge below asks.
+# judge is shown the issue and the change (ADR-0068, step 4; #2411):
+# `severity: nit` shows a finding as Important, asked of the developer,
+# only when the judge below keeps it; one it cannot tell is a nit, one
+# it refutes dropped. Replayed on 71 pull requests, the unsure ones were
+# mostly false.
 needs: issue
 severity: nit
 judge:
