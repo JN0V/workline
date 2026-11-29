@@ -258,10 +258,13 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	// new page. Nothing is written anew but headings made of the doc's
 	// headings' words, and pointers: short paragraphs linking to the doc or
 	// a new page.
-	pool, heads, had := map[string][]string{}, map[string]bool{}, map[string]bool{} // a line as a split may move it -> the doc's lines so written
+	pool, heads := map[string][]string{}, map[string]bool{} // a line as a split may move it -> the doc's lines so written
+	defs := map[string][]string{}                           // a reference definition as a split may move it -> where the doc's so written point
 	for _, l := range scan(tree.Docs[c.Doc]) {
 		pool[normal(l.text)] = append(pool[normal(l.text)], l.text)
-		had[strings.TrimSpace(l.text)] = true
+		if m := refLink.FindStringSubmatch(l.text); m != nil && !l.code {
+			defs[normal(l.text)] = append(defs[normal(l.text)], pointsAt(c.Doc, m[1]))
+		}
 		for _, w := range headWords(l) {
 			heads[w] = true
 		}
@@ -303,8 +306,8 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 				if slices.ContainsFunc(headWords(l), func(w string) bool { return !heads[w] }) {
 					refuse("written-anew", p, fmt.Sprintf("%q: a new heading is made of the words of the doc's headings", strings.TrimSpace(l.text)))
 				}
-			case had[strings.TrimSpace(l.text)] && refLink.MatchString(l.text) && !kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] && strings.Count(after[p], strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])) > 1:
-				kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] = true // a reference definition the doc holds, word for word, kept once beside its uses on a new page
+			case !l.code && heldDefinition(defs, p, l.text) && !kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] && strings.Count(after[p], strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])) > 1:
+				kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] = true // a reference definition the doc holds, pointing where the doc's does, kept once beside its uses on a new page
 				pointer()
 			default:
 				// A list item or a table row is a pointer of its own: a list of
@@ -504,6 +507,26 @@ func retargeted(from, old, to, now string, ok func(file string) bool) bool {
 		}
 	}
 	return len(was) == len(is)
+}
+
+// pointsAt is where a link of doc from leads: a link to another site as it
+// is written, a file of the repository and its anchor as resolved from
+// from's folder.
+func pointsAt(from, target string) string {
+	if scheme.MatchString(target) {
+		return target
+	}
+	file, anchor := resolve(from, target)
+	return file + "#" + anchor
+}
+
+// heldDefinition says whether text, a line of page, is a reference
+// definition the doc holds outside its code fences: the same label and
+// title, its target leading, from page's folder, where the doc's leads
+// from its own (defs, by the definition as normal writes it).
+func heldDefinition(defs map[string][]string, page, text string) bool {
+	m := refLink.FindStringSubmatch(text)
+	return m != nil && slices.Contains(defs[normal(text)], pointsAt(page, m[1]))
 }
 
 // pointerWords bounds what a split writes: a paragraph linking to a page
