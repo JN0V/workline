@@ -100,4 +100,4 @@ never read yet, so a later run reads it, in its catch-up after a person's
 issues ([Reading](reading.md)), and its agent is told it is that role's
 draft to refine ([ADR-0018](../../adr/0018-the-product-owner.md#opening-issues-for-every-role),
 [Opening issues](opening.md)). The `proof` record is told in
-[No test possible](refine.md#no-test-possible-a-proof-kind-picked).
+[No test possible](refine-tests.md#no-test-possible-a-proof-kind-picked).

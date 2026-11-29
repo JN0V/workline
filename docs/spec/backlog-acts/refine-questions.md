@@ -1,0 +1,69 @@
+---
+type: reference
+sources: [internal/backlog/assume.go, internal/backlog/backlog.go, roles/product-owner/code/productowner.go]
+status: draft
+checked: 2ada0665
+verified: agent:claude-code
+---
+# Questions that time out
+
+Part of [Refining to ready](refine.md): a question or a draft no person answers, taken as the role's assumption.
+
+## A question nobody answers
+
+[ADR-0060](../../adr/0060-the-person-is-on-the-loop.md#1-questions-time-out-as-lazy-consensus):
+a question unanswered for the level's delay is taken as the role's
+assumption, written on the issue, and the issue goes on.
+
+```yaml
+- assume: {issue: 14, assumption: "CSV, as the other exports.", why: "No answer in 24 h."}
+```
+
+- **The delay**, `acts.ask.wait` (`backlog.Delay`): `never` at
+  `cautious`, `24h` at `normal`, `"0"` at `enterprising`
+  ([settings](../../../roles/product-owner/docs/settings.md#how-long-a-question-waits)).
+  Counted from the question's comment as the forge dates it
+  (`created_at`, `backlog.Unanswered`), never from the issue's last
+  update; a comment after it, anyone's but the engine's, is an answer
+  and cancels it. A forge that dates no comment: never timed out
+  (`assume-undated`).
+- **Told once**: past the delay, the task says so for that issue
+  (`told` in the state); the line wakes the role on it once
+  ([routing](../routing.md#once-a-state-the-record)). At `"0"`, the task
+  asks an `assume` beside each `ask`.
+- **`assume`** is done alone, at every level the delay allows, checked:
+  a question waiting past the delay, or asked in this run at `"0"`; not
+  taken already (`assumed` in the state, the question's round). Dropped
+  otherwise: `assume-early`, `assume-waits` (`never`),
+  `assume-nothing-asked`, `assumed-already`, `assume-empty`.
+- **Written in the body**, under `## Assumptions` at its end, above a
+  footer (`backlog.WithAssumption`): "- Assumption taken on <day>, the
+  question of <day> unanswered after 24 h: <assumption>." Need, Example,
+  Validation and the builder's part are left as they are. Said in the
+  role's one comment: "Assumption taken on #14: …. Answer here, or edit
+  its line under Assumptions in the issue, to change it."
+- **A draft is a question too**: a Need or Validation draft no person
+  accepted, all that keeps the issue from ready (`backlog.OnlyDrafts`),
+  waits the same delay, from when the forge says the issue got
+  `workline:draft`, or a person's later comment. Past it, the engine
+  moves the issue to ready with no agent, its draft marks out, a line
+  under Assumptions saying the draft was taken as written; an agent's
+  `ready` passes so too. At `cautious`, `ready` still needs a person;
+  so does a draft whose issue's question waits with no answer nor
+  assumption, but one the same run assumes: the question decides first
+  (`assumable`; a `ready` is decided after the run's asks and assumptions).
+- **A product choice waits for a person**
+  ([amendment](../../adr/0060-the-person-is-on-the-loop.md#amendment-2026-11-25-a-product-choice-waits-for-a-person)):
+  a feature's delay is `never`, today at every level (`Delay.For`), and
+  its question unanswered holds its `ready`, whatever run asked it, until
+  a person's `workline:accepted` or their edit of the body (one the role
+  did not write since it last read it) answers it; on any
+  issue, the agent told its question timed out takes no assumption and
+  gives no `ready` on a choice the issue says is undecided or open, nor
+  on a threshold it asked. Woken for it once, the
+  line wakes it again only on a person's word.
+- **A late answer**: a counted comment after the assumption
+  (`assumed-at`) marks each line "Answered by @x on <day>: their answer
+  stands over it", with no agent, and is read as a person's comment on
+  what the role proposed: its own sections rewritten, `unready` if ready
+  and no longer true ([answers](answers.md)).

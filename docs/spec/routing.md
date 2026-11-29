@@ -438,7 +438,7 @@ whose result moves the issue to the next. The table is the routing's
   as its proof kind does; its "no test possible" sends it back to
   `refine`, where the product owner's ready with a proof kind moves it
   to `ready`
-  ([refine](backlog-acts/refine.md#no-test-possible-a-proof-kind-picked)).
+  ([refine](backlog-acts/refine-tests.md#no-test-possible-a-proof-kind-picked)).
 
 ### Once a state: the record
 
@@ -789,7 +789,7 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   `revisit-from`). It decides one, said in its one comment: `unblock`
   to that state or to refine, or `blocked`, the reason afresh, for a
   person when only one can lift it
-  ([refine](backlog-acts/refine.md#a-blocked-issue-read-again)). Its
+  ([refine](backlog-acts/refine-blocked.md#a-blocked-issue-read-again)). Its
   text rewritten with neither, on a block the line made of its own
   read in refine, it goes back to refine in the same run
   ([#1206](https://github.com/JN0V/workline/issues/1206)).
@@ -1061,7 +1061,7 @@ is the `state:` line of the item's file in `.workline/work/<id>.md`, whose
 `workline item ready <id>` checks before moving it — `### ` headings too,
 as an issue form writes them, a field left `_No response_` empty, a
 footer after the last section left out
-([a body's footer](backlog-acts/refine.md#a-bodys-footer)). On a forge,
+([a body's footer](backlog-acts/refine-body.md#a-bodys-footer)). On a forge,
 a person moves an issue by its label too; the engine's moves are one
 transition at a time, each said in the line's comment on the issue. In
 a file, *built so far: the move to `ready`, and its check; not logged.*
