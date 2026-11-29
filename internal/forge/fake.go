@@ -324,8 +324,9 @@ func (f *Fake) save(s *FakeState) error {
 
 // locked runs do alone among the processes sharing the file: a folder
 // beside it, made by one at a time. One left by a process stopped is
-// taken after a while.
-func (f *Fake) locked(do func() error) error {
+// taken after a while. A lock left behind would stall every later caller
+// for that while, so a failure to release it is the call's error.
+func (f *Fake) locked(do func() error) (err error) {
 	lock := f.Path + ".lock"
 	for start := time.Now(); os.Mkdir(lock, 0o755) != nil; {
 		if time.Since(start) > 10*time.Second {
@@ -334,7 +335,11 @@ func (f *Fake) locked(do func() error) error {
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	defer os.Remove(lock)
+	defer func() {
+		if rerr := os.Remove(lock); rerr != nil && err == nil {
+			err = fmt.Errorf("release the fake forge's lock: %w", rerr)
+		}
+	}()
 	return do()
 }
 
