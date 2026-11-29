@@ -105,6 +105,10 @@ type Act struct {
 	// ChecksAt: the head its last round read the project's red checks
 	// at: the same head is never asked twice (#917).
 	ChecksAt string `json:"checks-at,omitempty"`
+	// DocsAt: the head its last round read the documentalist's block at,
+	// a user page taken over its budget: the same head is never asked
+	// twice (#2248).
+	DocsAt string `json:"docs-at,omitempty"`
 	// Widen: its last round's wait, for a person or the tester (#938,
 	// #987).
 	Widen *Widen `json:"widen,omitempty"`

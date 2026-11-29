@@ -9,8 +9,11 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"encoding/json"
 	"fmt"
+	"net/url"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -44,7 +47,9 @@ var _ = []ProjectChecked{&github{}, &Fake{}}
 // OwnCheck says a check is workline's own, not the project's: a commit
 // status workline/…, a check its App writes (workline, workline
 // findings), or a job of one of its workflows, each named "workline …"
-// in its templates.
+// in its templates. The documentalist's findings, the annotations of
+// FindingsCheck, are read apart (FindingsRead): what a round asks of them
+// is its block, never the check's state.
 func OwnCheck(c HeadCheck) bool {
 	own := func(s string) bool { return strings.HasPrefix(strings.ToLower(strings.TrimSpace(s)), "workline") }
 	return own(c.Name) || own(c.Workflow)
@@ -191,6 +196,67 @@ func (f *Fake) CheckLog(c HeadCheck) (string, error) {
 		}
 	}
 	return "", nil
+}
+
+// FindingsRead is a forge that reads back the documentalist's findings on
+// a commit (#2248): the annotations of the latest check FindingsCheck
+// written on it, none when none was. GitHub and the simulated forge do.
+type FindingsRead interface {
+	Findings(head string) ([]Annotation, error)
+}
+
+var _ = []FindingsRead{&github{}, &Fake{}}
+
+// Findings reads the latest check run FindingsCheck on head, then its
+// annotations, a hundred a page.
+func (g *github) Findings(head string) ([]Annotation, error) {
+	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/commits/%s/check-runs?check_name=%s&filter=latest&per_page=100", head, url.PathEscape(FindingsCheck)),
+		"--jq", "[.check_runs[].id] | max // 0")
+	if err != nil {
+		return nil, err
+	}
+	id, err := strconv.ParseInt(strings.TrimSpace(string(out)), 10, 64)
+	if err != nil {
+		return nil, fmt.Errorf("the check %q on %s: %w", FindingsCheck, head, err)
+	}
+	if id == 0 {
+		return nil, nil
+	}
+	out, err = g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%d/annotations?per_page=100", id),
+		"--jq", ".[] | {path, line: .start_line, level: .annotation_level, title, message}")
+	if err != nil {
+		return nil, err
+	}
+	var notes []Annotation
+	for _, l := range strings.Split(string(out), "\n") {
+		if strings.TrimSpace(l) == "" {
+			continue
+		}
+		var n Annotation
+		if err := json.Unmarshal([]byte(l), &n); err != nil {
+			return nil, fmt.Errorf("an annotation of the check %q on %s: %w", FindingsCheck, head, err)
+		}
+		notes = append(notes, n)
+	}
+	return notes, nil
+}
+
+// Findings reads the last check FindingsCheck the simulated forge keeps on
+// head, its commit a revision of its repository as a head check's.
+func (f *Fake) Findings(head string) ([]Annotation, error) {
+	s, err := f.load()
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range slices.Backward(s.Checks) {
+		if c.Name != FindingsCheck {
+			continue
+		}
+		if r := f.resolve(c.Commit); c.Commit == head || sameHead(c.Commit, head) || r != "" && sameHead(r, head) {
+			return append([]Annotation{}, c.Annotations...), nil
+		}
+	}
+	return nil, nil
 }
 
 // FakeHeadCheck is a check on a commit, and the log of its failed steps.
