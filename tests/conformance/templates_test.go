@@ -1922,8 +1922,8 @@ func TestDeveloperTemplatesRouteTheReadyIssue(t *testing.T) {
 		strings.Count(propose.If, "contains(join(github.event.issue.labels.*.name, ' '), 'workline:')") != 2 {
 		t.Errorf("workline-develop.yml, propose: a person's comment or edit on an issue on the line does not wake it, or wakes it from anyone: %v %q", issues, propose.If)
 	}
-	if due := wf.Jobs["reconcile-due"].If; strings.Contains(due, "issue_comment") || strings.Contains(due, "edited") {
-		t.Errorf("workline-develop.yml, reconcile-due: a comment or an edit would start the reconciler: %q", due)
+	if strings.Contains(wf.Jobs["reconcile"].If, "issue_comment") || strings.Contains(wf.Jobs["reconcile"].If, "edited") {
+		t.Errorf("workline-develop.yml, reconcile: a comment or an edit would start the reconciler: %q", wf.Jobs["reconcile"].If)
 	}
 	// The night's states moved, their next steps started by the
 	// gardening's apply, which may start runs.
@@ -1968,34 +1968,28 @@ func TestDeveloperTemplatesRouteTheReadyIssue(t *testing.T) {
 	if _, ok := wf.On["schedule"]; !ok || !reconciled || rec.Permissions["actions"] != "write" || rec.Permissions["issues"] != "read" {
 		t.Errorf("workline-develop.yml: no hourly reconciler starting each due issue's run: %v %v", wf.On["schedule"], rec.Permissions)
 	}
-	// GitHub's schedule late or skipped (#789): an issue labelled asks
-	// whether it is due too (job reconcile-due, #853); the reconciler one
-	// at a time, told when it last ran; never on any workflow_dispatch.
+	// The loop's tick or a person starts the reconciler (#2420), or, where
+	// no loop runs, the hourly schedule itself: GitHub runs it late or not
+	// at all (#789), a safety net. No label starts it, nor any other
+	// workflow_dispatch; one at a time, told when it last ran.
 	told := false
 	for _, s := range rec.Steps {
 		told = told || strings.Contains(s.Run, `--input "last=$LAST"`)
 	}
-	if !strings.Contains(wf.Jobs["reconcile-due"].If, "(github.event_name == 'issues' && startsWith(github.event.label.name, 'workline:'))") || strings.Contains(rec.If, "github.event_name == 'workflow_dispatch' ||") ||
+	if !strings.Contains(rec.If, "github.event_name == 'schedule'") || strings.Contains(rec.If, "'issues'") || strings.Contains(rec.If, "github.event_name == 'workflow_dispatch' ||") ||
 		rec.Concurrency["group"] != "workline-reconcile" || rec.Concurrency["cancel-in-progress"] != false || !told {
-		t.Errorf("workline-develop.yml, reconcile: not asked by the events the workflow gets, one at a time, told when it last ran: %q %v", rec.If, rec.Concurrency)
+		t.Errorf("workline-develop.yml, reconcile: not on the tick's dispatch and the schedule alone, one at a time, told when it last ran: %q %v", rec.If, rec.Concurrency)
 	}
-	// The heartbeat (#845): each reconcile starts the next one, which waits
-	// the wait timer of the environment workline-heartbeat, holding no
-	// runner and no token; one a branch, a new one cancelling the one
-	// waiting; none when the environment has no wait timer, said.
-	beat := wf.Jobs["heartbeat"]
-	env, _ := beat.Environment.(map[string]any)
-	rearmed := false
-	for _, s := range rec.Steps {
-		rearmed = rearmed || strings.Contains(s.Run, "environments/workline-heartbeat") && strings.Contains(s.Run, `"wait_timer"`) &&
-			strings.Contains(s.Run, "-f reconcile=next") && strings.Contains(s.Run, "no heartbeat")
+	// No heartbeat (#2420): no reconcile starts the next one, no run waits
+	// on the environment workline-heartbeat.
+	if _, ok := wf.Jobs["heartbeat"]; ok || strings.Contains(fmt.Sprint(rec.Needs), "heartbeat") || strings.Contains(string(data), "workline-heartbeat") ||
+		strings.Contains(string(data), "reconcile=next") {
+		t.Errorf("workline-develop.yml: a heartbeat still starts the next reconcile: %q %v", rec.If, rec.Needs)
 	}
-	if fmt.Sprint(env["name"]) != "workline-heartbeat" || env["deployment"] != false || len(beat.Permissions) != 0 ||
-		beat.Concurrency["cancel-in-progress"] != true || !strings.Contains(fmt.Sprint(beat.Concurrency["group"]), "workline-heartbeat-") ||
-		!strings.Contains(beat.If, "inputs.reconcile == 'next'") || !strings.Contains(fmt.Sprint(rec.Needs), "heartbeat") ||
-		!strings.Contains(rec.If, "needs.heartbeat.result == 'success' || needs.heartbeat.result == 'skipped'") ||
-		!strings.Contains(rec.If, "inputs.reconcile == 'next'") || !rearmed {
-		t.Errorf("workline-develop.yml: no heartbeat starting the next reconcile after the environment's wait timer: %q %v %v %q", beat.If, beat.Environment, beat.Concurrency, rec.If)
+	// The schedule's run is the reconciler's own, named so the tick and the
+	// next reconcile read it.
+	if id := wf.Jobs["identity"]; !strings.Contains(id.If, "github.event_name == 'schedule'") {
+		t.Errorf("workline-develop.yml, identity: the schedule's reconcile reads the verdicts with no App named: %q", id.If)
 	}
 	// The reconciler reads the line's verdicts as the App that keeps them
 	// (#1506): its slug from the job identity, which alone holds the key.
@@ -2007,9 +2001,9 @@ func TestDeveloperTemplatesRouteTheReadyIssue(t *testing.T) {
 		environmentOf(id.Environment) != "workline-app" {
 		t.Errorf("workline-develop.yml, reconcile: the verdicts read with no App named: env named %v, statuses %q, needs %v", named, rec.Permissions["statuses"], rec.Needs)
 	}
-	// A heartbeat's run starts no issue's step.
+	// A reconciler's run starts no issue's step itself.
 	if !strings.Contains(propose.If, "inputs.reconcile == ''") {
-		t.Errorf("workline-develop.yml, propose: a heartbeat's run would take an issue: %q", propose.If)
+		t.Errorf("workline-develop.yml, propose: a reconciler's run would take an issue: %q", propose.If)
 	}
 	routed := false
 	for _, s := range propose.Steps {
@@ -2251,8 +2245,8 @@ func TestDeveloperJudgesKeepNoCredential(t *testing.T) {
 // The developer's agent has a shell in CI (#900): Claude Code boxes each
 // command with bubblewrap, its network through socat, so the jobs that
 // run it install both with the agent. And the reconciler runs the
-// branch's head as it starts (#898): a heartbeat waits 55 minutes, and a
-// fix merged meanwhile acts on that reconcile, not the next.
+// branch's head as it starts (#898): a run may queue, and a fix merged
+// meanwhile acts on that reconcile, not the next.
 func TestDeveloperJobsRunTheirAgentsShellAndTheHead(t *testing.T) {
 	for _, f := range []string{"../../defaults/ci/github/workline-develop.yml", "../../.github/workflows/workline-develop.yml"} {
 		data, err := os.ReadFile(f)

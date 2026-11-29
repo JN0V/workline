@@ -106,10 +106,14 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     a move, a merge, a rewording or a style point.
   - It judges how much, never whether: what the issue does not ask at
     all, and a part of the Need left undone, stay intent's.
-  - Advisory: `severity: nit` in its front matter shows each finding as
-    a nit, never judged, never asked of the developer, until its false
-    alarms are counted on past pull requests
-    ([#1497](https://github.com/JN0V/workline/issues/1497)).
+  - Kept, it warns: `severity: nit` in its front matter shows a finding
+    as Important, asked of the developer, only when its judge keeps it
+    ([#2411](https://github.com/JN0V/workline/issues/2411)).
+    - The judge unsure, or not asked: a nit, shown not verified, never
+      asked.
+    - The judge refutes it: dropped, said (`finding-judged-no`).
+    - It warns and never blocks, whatever `ai-findings` says, even
+      `ai-findings: block`: a `severity: nit` lens warns at most.
 ### Claims, the answers, the diff alone
 
 - **Claims** (`cites: claim`): each finding quotes the author's claim ("no
