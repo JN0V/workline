@@ -1,7 +1,7 @@
 ---
 # Asked only of a change saying it closes an issue (`Closes #4`), the
 # issue's sections given to it, as to intent; its
-# judge is shown the issue and the change (ADR-0068, step 4; #2411):
+# judge is shown the issue and the change (#2411):
 # `severity: nit` shows a finding as Important, asked of the developer,
 # only when the judge below keeps it; one it cannot tell is a nit, one
 # it refutes dropped. Replayed on 71 pull requests, the unsure ones were

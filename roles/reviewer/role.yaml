@@ -82,7 +82,7 @@ settings:
   # one no draft (--input draft=false) its record does not say every lens
   # read (#359). `comments` takes no turn: it is asked only when
   # story-words flags a comment the new commits add, beside the lens in turn.
-  # `simplicity` (ADR-0068, step 4; #2411): its lens says `severity: nit`,
+  # `simplicity` (#2411): its lens says `severity: nit`,
   # so only a finding its judge keeps warns and is asked of the developer;
   # one the judge cannot tell is a nit. It warns and never blocks, even
   # under `ai-findings: block`: a `severity: nit` lens warns at most.
