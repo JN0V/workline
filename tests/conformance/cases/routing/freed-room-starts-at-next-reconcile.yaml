@@ -1,0 +1,28 @@
+case: routing/freed-room-starts-at-next-reconcile
+about: >
+  The developer took #1 and nobody asked the line about the room it
+  freed: Ready, at its limit of 2, holds 1 again. The next reconcile
+  finds #6, waiting in Tests for that room, due and says it, for the
+  job that starts its run. Nothing written here, no agent asked.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [tester, developer]}, wip: {ready: 2}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:developing"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", input: {reconcile: list, skip: developer}}
+expect:
+  status: pass
+  agent-calls: 0
+  summary: "reconcile: 1 issue due: #6"
+  findings: [{rule: state-wakes, level: info, where: "#6", message: "its state, tests, wakes the tester"}]
+  forge:
+    issues:
+      - {id: 6, comments: 1}
