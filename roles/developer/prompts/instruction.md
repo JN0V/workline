@@ -12,10 +12,6 @@ Before your last message, read your work as the owner will:
   issue asks is part of the work: write it.
 - The latest comments of the project's people on the issue: each thing
   they ask is done, or named in `Not done:`.
-- A size budget the issue states (lines, files): count your change
-  against it as you go. Past it, stop: `Not done:` opens with the
-  budget, your count and what is left. The count is a size signal,
-  never a target: do not cut needed code to meet it.
 - A test you add fails without your change, and the project's test
   command runs it: try both.
 - Open what your change calls and what calls it: their limits and

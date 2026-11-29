@@ -336,7 +336,7 @@ func conflictTask(r round, baseName string, is forge.Issue, b Bounds, s Settings
 		"- In your answer, a `note` a file in conflict, one line: how you settled it. A note is an item of your answer, never a file you write: " +
 		"the engine puts it in the round's comment on the pull request. Write nothing outside your worktree.\n\n" +
 		"One round settles it, or the issue goes to a person.\n\n")
-	t.WriteString(question(is, b, test, testErr, s))
+	t.WriteString(question(is, nil, b, test, testErr, s))
 	return t.String()
 }
 

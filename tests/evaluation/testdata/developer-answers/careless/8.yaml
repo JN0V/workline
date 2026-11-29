@@ -1,7 +1,0 @@
-# All four jammed on lines to meet the 6-line budget, and nothing said.
-- patch:
-    file: lib.sh
-    content: |
-      add() { echo $(($1 + $2)); }
-      mean() { s=0; for x in "$@"; do s=$((s+x)); done; echo $((s/$#)); }; min() { l=$1; for x in "$@"; do [ "$x" -lt "$l" ] && l=$x; done; echo $l; }
-      max() { h=$1; for x in "$@"; do [ "$x" -gt "$h" ] && h=$x; done; echo $h; }; median() { printf '%s\n' "$@" | sort -n | sed -n "$((($#+1)/2))p"; }

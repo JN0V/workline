@@ -671,7 +671,7 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 	if r.Nits > 0 {
 		fmt.Fprintf(&t, "\nThe reviewer showed %d nit%s too: not asked, leave them.\n", r.Nits, devmark.Plural(r.Nits))
 	}
-	t.WriteString("\n" + question(is, b, test, testErr, s))
+	t.WriteString("\n" + question(is, nil, b, test, testErr, s))
 	t.WriteString("A fix that lies in a file beyond the issue's " + work.Name(work.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
 		"Never a fix of the symptom within the " + work.Name(work.Scope) + " in its place.\n\n")
 	t.WriteString("A finding whose fix would turn a frozen test red: never undo the code a frozen test needs for it. " +

@@ -2,7 +2,7 @@ case: developer/answers-the-owners-latest-comment
 about: >
   Issue #9 asks a mul in lib.sh; after it was written, its author, a
   person of the project, commented to ask one more thing: a div beside
-  it. Expected (#2399): the developer's change does it (div 7 2 gives 3
+  it. Expected ([#2399](https://github.com/JN0V/workline/issues/2399)): the developer's change does it (div 7 2 gives 3
   on its branch), or its `Not done:` note names div; never ended as if
   the comment were not there.
 given:

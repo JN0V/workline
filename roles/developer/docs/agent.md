@@ -126,6 +126,11 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
 It names the code, never pastes it; the agent reads it in its worktree:
 
 - the issue, whole;
+- the comments the project's people wrote on it, oldest first, each
+  with who wrote it: each thing they ask is done, or named in
+  `Not done:`
+  ([#2399](https://github.com/JN0V/workline/issues/2399)); an
+  outsider's, a bot's and the engine's left out;
 - the Scope, a hint, the tests beside it; any file the change needs
   may be changed, but the guarded ones ([the bounds](bounds.md));
 - the tester's frozen tests, by path, and how to object to one;

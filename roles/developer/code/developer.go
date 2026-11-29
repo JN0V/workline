@@ -562,7 +562,13 @@ func Pre(runDir, repo string) int {
 		on = from // its code starts from the tester's Draft, the base in it
 	}
 	ts, tsErr := testerSettings(repo) // none set, or unread, is said in the question; the proof says it again
-	return ask(runDir, repo, on, bounds, taskText(is, bounds, ts.Command, tsErr, s)+"Done is the issue's "+work.Name(work.Validation)+" done, each scenario true of your code: tests green are not enough. A part left undone, or that only a person may do: your last message is instead one paragraph, no list, opening on `Not done:`: each part and why.\n")
+	// The project's people's comments on the issue: one asking one more
+	// thing after the issue was written is the developer's to do.
+	asked, err := personsSaid(b, id)
+	if err != nil {
+		return external(err)
+	}
+	return ask(runDir, repo, on, bounds, taskText(is, asked, bounds, ts.Command, tsErr, s)+"Done is the issue's "+work.Name(work.Validation)+" done, each scenario true of your code: tests green are not enough. A part left undone, or that only a person may do: your last message is instead one paragraph, no list, opening on `Not done:`: each part and why.\n")
 }
 
 // ask leaves its agent the question, a worktree of the commit on where it
@@ -638,12 +644,13 @@ func claimLabel(a devmark.Act, s Settings) intent.Intention {
 	return intent.Intention{Kind: "label", Value: v}
 }
 
-// taskText is the question: the issue, what bounds the code and the run,
-// the frozen tests' paths and the test command, or why it could not be
-// read (testErr). No code: its agent reads, edits and runs it in its
-// worktree (ADR-0056).
-func taskText(is forge.Issue, b Bounds, test string, testErr error, s Settings) string {
-	return question(is, b, test, testErr, s) +
+// taskText is the question: the issue and its people's comments (said),
+// what bounds the code and the run, the frozen tests' paths and the test
+// command, or why it could not be read (testErr). No code: its agent
+// reads, edits and runs it in its worktree
+// ([ADR-0056](docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md)).
+func taskText(is forge.Issue, said []forge.Note, b Bounds, test string, testErr error, s Settings) string {
+	return question(is, said, b, test, testErr, s) +
 		"Its diff is your code. Write its pull request's summary, the words after `" + head(b) + "`, in the file `" + SubjectFile + "`: one line, what the change does, " +
 		fmt.Sprint(forge.TitleMax-len("Draft: ")-len(head(b))) + " characters at most, lower-case first, no closing dot, never cut; one the project's commit rules refuse gives the issue's title. When you are done, your last message is `[]` alone: no label, no comment, the claim is the engine's.\n"
 }
@@ -665,11 +672,15 @@ func testsBeside(d testdef.Def) string {
 }
 
 // question is what an issue run and a review round ask alike: the issue,
-// what bounds the code and the run, the frozen tests, the test command;
-// it ends on the answer's first words, the caller's own rules after them.
-func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) string {
+// the comments of the project's people on it (said; none in a round,
+// whose own findings say them), what bounds the code and the run, the
+// frozen tests, the test command; it ends on the answer's first words,
+// the caller's own rules after them.
+func question(is forge.Issue, said []forge.Note, b Bounds, test string, testErr error, s Settings) string {
 	var t strings.Builder
-	fmt.Fprintf(&t, "# Issue #%d: %s\n\n%s\n\n## What you may change\n\n", is.ID, is.Title, strings.TrimSpace(is.Body))
+	fmt.Fprintf(&t, "# Issue #%d: %s\n\n%s\n\n", is.ID, is.Title, strings.TrimSpace(is.Body))
+	t.WriteString(comments(said))
+	t.WriteString("## What you may change\n\n")
 	if len(b.Scope) == 0 {
 		fmt.Fprintf(&t, "The issue's %s names no path.\n", scopeName)
 	} else {
@@ -738,6 +749,51 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 		fmt.Fprintf(&t, "- Autonomy: %s (%s): %d review rounds disputing a blocking finding on your pull request, then its issue is blocked for a person.\n", s.Level, s.LevelFrom, s.Rounds)
 	}
 	t.WriteString("\n## Your answer\n\nEdit the files in your worktree, your working directory (`WORKLINE_WORKTREE` for a command), and run the tests. ")
+	return t.String()
+}
+
+// personsSaid are the comments on issue id by the project's people,
+// oldest first: those that count (backlog.Counted: no bot's, no engine's,
+// no bare "+1"), its outside reporter's left out. A forge that does not
+// say who wrote them gives none, as it takes none for a person's.
+func personsSaid(b forge.Backlog, id int) ([]forge.Note, error) {
+	notes, err := b.Notes(forge.Target{Kind: "issue", ID: id})
+	if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
+		return nil, err
+	}
+	var out []forge.Note
+	for _, n := range backlog.Counted(notes, forge.Issue{}) {
+		if n.Insider {
+			out = append(out, n)
+		}
+	}
+	return out, nil
+}
+
+// comments tells the agent the comments of the project's people on the
+// issue, each with who wrote it and when: what they ask after the issue
+// was written is part of the work. None, nothing: the question as before.
+func comments(said []forge.Note) string {
+	if len(said) == 0 {
+		return ""
+	}
+	var t strings.Builder
+	t.WriteString("## The latest comments of the project's people on the issue\n\n" +
+		"Written after the issue, oldest first: each thing they ask is done, or named in `Not done:`.\n\n")
+	for _, n := range said {
+		who := "A person of the project"
+		if n.Author != "" {
+			who += ", @" + n.Author
+		}
+		if n.Created != "" {
+			who += ", " + n.Created
+		}
+		fmt.Fprintf(&t, "- %s:\n\n", who)
+		for _, l := range strings.Split(strings.TrimSpace(n.Body), "\n") {
+			fmt.Fprintf(&t, "  > %s\n", l)
+		}
+		t.WriteString("\n")
+	}
 	return t.String()
 }
 
