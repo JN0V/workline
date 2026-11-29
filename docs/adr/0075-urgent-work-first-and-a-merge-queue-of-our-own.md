@@ -135,8 +135,8 @@ queue, in priority order.**
   3. merges the base into the head alone, with today's merge
      (`internal/engine/uptodate.go`); the others are said "queued,
      position k" in the run's summary: no comment, no marker;
-  4. the forge merges the head; the push to `main` runs `follow`; the
-     next one becomes the head.
+  4. the head stays so while its own checks run; the forge merges it;
+     the push to `main` runs `follow`; the next one becomes the head.
 - **A head that fails** moves on: red checks and a conflict take
   today's rounds; checks pending past 30 minutes after the head's
   update are said and skipped, not the `verdict` budget (180 s), which
