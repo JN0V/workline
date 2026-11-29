@@ -112,7 +112,8 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     - The judge unsure, or not asked: a nit, shown not verified, never
       asked.
     - The judge refutes it: dropped, said (`finding-judged-no`).
-    - It never blocks: `ai-findings` names no block for it.
+    - It warns and never blocks, whatever `ai-findings` says, even
+      `ai-findings: block`: a `severity: nit` lens warns at most.
 ### Claims, the answers, the diff alone
 
 - **Claims** (`cites: claim`): each finding quotes the author's claim ("no

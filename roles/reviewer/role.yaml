@@ -84,7 +84,8 @@ settings:
   # story-words flags a comment the new commits add, beside the lens in turn.
   # `simplicity` (ADR-0068, step 4; #2411): its lens says `severity: nit`,
   # so only a finding its judge keeps warns and is asked of the developer;
-  # one the judge cannot tell is a nit. It never blocks.
+  # one the judge cannot tell is a nit. It warns and never blocks, even
+  # under `ai-findings: block`: a `severity: nit` lens warns at most.
   lenses: [correctness, edge-cases, tests, intent, claims, simplicity, comments]
   lenses-per-push: 1
   # On a merge request, after ready (ADR-0050): the new commits a push's

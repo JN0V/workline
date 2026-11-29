@@ -251,6 +251,11 @@ func Pre(runDir, repo string) int {
 		return fail(err)
 	}
 	s.Tests = testsOf(repo).Patterns()
+	lensOf := lensReader(repo)
+	s.AIFindings.nits = slices.DeleteFunc(slices.Clone(s.Lenses), func(l string) bool {
+		ln, err := lensOf(l)
+		return err != nil || ln.Severity != "nit"
+	})
 	switch {
 	case os.Getenv("WORKLINE_JUDGED") == "answered":
 		// A judge that asked to read is served, and asked again, before
@@ -2984,10 +2989,14 @@ func settings(runDir string) (Settings, error) {
 type Gate struct {
 	All    string            // the one value, when no map is given
 	ByLens map[string]string // by lens, when a map is given
+	nits   []string          // the lenses saying `severity: nit`: they warn, whatever the gate says (#2411)
 }
 
 // Blocks says whether a verified important finding of the lens blocks.
 func (g Gate) Blocks(lens string) bool {
+	if slices.Contains(g.nits, lens) {
+		return false
+	}
 	if g.ByLens != nil {
 		return g.ByLens[lens] == "block"
 	}
