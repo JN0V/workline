@@ -987,7 +987,24 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *Result, hand m
 	if n := acts["merged-at-once"]; n > 0 {
 		sum += fmt.Sprintf("; %d merged at once", n)
 	}
-	return ownQueue(f, o, res, slices.DeleteFunc(slices.Clone(line), func(e *inLine) bool { return !e.st.Behind || !e.st.AutoMerge }), sum)
+	return ownQueue(f, o, res, slices.DeleteFunc(slices.Clone(line), func(e *inLine) bool { return !e.st.AutoMerge || !e.st.Behind && !queueUpdated(o, e) }), sum)
+}
+
+// queueUpdated tells the head the queue updated, no longer behind, its own
+// checks running: its tip workline's merge of the base into its branch. It
+// keeps its place in ownQueue while they run, so the next is not updated
+// before it merges.
+func queueUpdated(o FollowOptions, e *inLine) bool {
+	if e.st.Behind || e.st.Checks != "pending" || e.st.Head == "" || !e.mr.Here || !strings.HasPrefix(e.mr.Branch, devmark.Branch) {
+		return false
+	}
+	out, err := git(o.Repo, nil, "log", "-1", "--format=%P%n%s", e.st.Head)
+	parents, subject, _ := strings.Cut(out, "\n")
+	if err != nil || len(strings.Fields(parents)) != 2 || subject != fmt.Sprintf("Merge branch '%s' into %s", o.Base, e.mr.Branch) {
+		return false
+	}
+	e.ready = true
+	return true
 }
 
 // ownQueue is workline's merge queue where the forge has none, those held behind by priority then auto-merge
@@ -1005,25 +1022,25 @@ func ownQueue(f forge.Forge, o FollowOptions, res *Result, q []*inLine, sum stri
 		return cmp.Or(cmp.Or(rank[a], 1<<30)-cmp.Or(rank[b], 1<<30), strings.Compare(plus(a.st.AutoMergeAt, 0), plus(b.st.AutoMergeAt, 0)))
 	})
 	for _, e := range q {
-		why := map[bool]string{false: "passed over, held"}[e.ready]
+		why := map[bool]string{false: "passed over: held"}[e.ready]
 		for _, x := range res.Findings {
-			why = cmp.Or(map[bool]string{true: "passed over, " + said[x.Rule]}[x.Where == e.where && said[x.Rule] != ""], why)
+			why = cmp.Or(map[bool]string{true: "passed over: " + said[x.Rule]}[x.Where == e.where && said[x.Rule] != ""], why)
 		}
 		switch {
 		case why != "":
 		case !e.mr.Here || !strings.HasPrefix(e.mr.Branch, devmark.Branch):
-			why = "passed over, a person's branch"
+			why = "passed over: a person's branch"
 		case head:
 			pos, why = pos+1, fmt.Sprintf("queued, position %d", pos+1)
 		case e.st.Checks == "pending": // kept 30 min from its update, its tip made; kept while that time is unread
 			at, unread := git(o.Repo, nil, "log", "-1", "--format=%cI", e.st.Head)
 			head = unread != nil || later(plus(at, 30*time.Minute), clock.Now().Format(time.RFC3339))
-			why = map[bool]string{true: "head of the queue, its checks pending since " + cmp.Or(at, "a time unread"), false: "passed over, checks pending past 30 min"}[head]
+			why = map[bool]string{true: "head of the queue, its checks pending since " + cmp.Or(at, "a time unread"), false: "passed over: checks pending past 30 min"}[head]
 		default:
 			before := len(res.Findings)
 			_, up := e.upToDate(true, "its auto-merge on since "+e.st.AutoMergeAt)
 			head, err = slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merged-from-base" }), errors.Join(err, up)
-			why = map[bool]string{true: "head of the queue, " + o.Base + " merged in", false: "passed over, " + o.Base + " not merged in"}[head]
+			why = map[bool]string{true: "head of the queue, " + o.Base + " merged in", false: "passed over: " + o.Base + " not merged in"}[head]
 		}
 		sum += "; " + e.where + ": " + why
 	}
