@@ -27,10 +27,11 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   open is no new claim. Its step is the review round on that pull
   request: the line lists it, and `apply` starts the round
   ([#1013](https://github.com/JN0V/workline/issues/1013)).
-- **Room freed**: then it asks the line which issues waited for room
-  its move freed, as the developer taking a ready issue frees Ready,
-  and starts each one's run
-  ([#960](https://github.com/JN0V/workline/issues/960)).
+- **Room freed**: `apply` starts nothing for the issues that waited
+  for the room its move freed, as the developer taking a ready issue
+  frees Ready. The next reconcile starts them: the loop's tick starts
+  it, or the hourly schedule where no loop runs
+  ([#2421](https://github.com/JN0V/workline/issues/2421)).
 ## The hourly reconcile, one run at a time
 
 - **On the tick**, the `reconcile` job starts what an event missed, at
