@@ -117,9 +117,12 @@ as few calls as the same work allows
   its earlier ones read at no cost. They are lost with the runner: no
   CI cache keeps them from one run to the next, since answers restored
   from a cache that other workflows can write could be forged.
-- **The room read, bounded**: the `apply` job's last step asks which
-  issues waiting for room have it now (`route reconcile --input
-  reconcile=list --input room=true`). It reads an issue's comments and
+- **No room read after a step**: the `apply` job reads no open issue
+  again once its step is applied; the next reconcile sees the room it
+  freed ([#2421](https://github.com/JN0V/workline/issues/2421)).
+- **The room read, bounded**: where a CI job asks which issues waiting
+  for room have it now (`--input reconcile=list --input room=true`, as
+  GitLab's job does), it reads an issue's comments and
   timeline only while the state it would go to has room for those found
   due, one more read to say it waits, and while fewer than reconcile-max
   of those read would start (the one more, only said to wait, not

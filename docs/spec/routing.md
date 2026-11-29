@@ -882,6 +882,8 @@ a step starts only when the state it moves the issue to has room.
   ([#2378](https://github.com/JN0V/workline/issues/2378)): longest
   first holds among those read, the rest left to the next event or the
   reconciler ([the calls](../github/calls.md#fewer-calls-on-a-busy-hour)).
+  On GitHub, the `apply` job no longer asks: the tick's reconcile sees
+  the room freed ([#2421](https://github.com/JN0V/workline/issues/2421)).
 - **Counted** from the open issues' labels, as `StateOf` reads them.
   The reconciler counts a step it starts in its next state already, so
   the steps after it in the same run see it there.
