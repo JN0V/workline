@@ -1,36 +1,32 @@
 case: forge/state-comment-two-writers
-about: "Two writers at once (#2372): two runs read the state comment, then each writes, in this order: read A, read B, write A, write B (then: judged-twice, the simulated forge between them). The tester's section already in the comment, the reviewer's written by each apply: both sections are in the one comment, edited, none posted. Two roles' runs interleaved on a remote forge, each its own section, are TestStateTwoWriters' (internal/forge), on a simulated GitLab."
+about: "Two writers at once (#2372): the tester's run and the product owner's, at once on #3, each write their section of workline's state comment; the simulated forge holds them in a set order, read A, read B, write A, write B, then each reads it back (state-writers). B read before A wrote, so B's write loses A's section: A, reading it back, writes it again. Both sections are in the one comment, with the reviewer's already there, edited, none posted. Held: the tester's section of #3 and the product owner's, the writes before and after them not."
 given:
-  repo: reviewed
+  repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
-    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count' && git push -q origin feature"
-  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
-  forge: {merge-requests: [{id: 5, branch: feature, labels: [], comments: [{"body": "<!-- workline:state -->\n<!-- workline:section 7ac9367a367c -->\n#### tester\n\nThe tester-record-two-writers stands.\n\n<!-- workline:sticky=tester/issue -->\n\n", "author": "workline-bot", "bot": true}]}]}
-run:
-  role: reviewer
-  event: merge-request
-  input: {range: main..HEAD, lenses: correctness}
-  target: {merge-request: 5}
-  ai: "cmd:sh $FIXTURES/agents/review-calc-only.sh"
-  no-apply: true
-  then: judged-twice
-  pushed:
-    - "printf 'package calc\\n\\n// Half halves a count.\\nfunc Half(n int) int { return n / 2 }\\n' > calc/half.go && git add calc/half.go && git commit -qm 'feat: halve a count' && git push -q origin feature"
-  apply-from: {merge-request: 5, base: main}
-expect:
-  status: pass
-  findings:
-    - {rule: moved-on, level: warn, where: feature, message: "only the review of that head applied"}
-  # Each run: its lens, then the judge, the second on the first's commit again.
-  agent-calls: 4
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
   forge:
-    merge-requests:
-      - id: 5
+    state-writers: {n: 2, keys: [tester/issue, product-owner/two-writers]}
+    issues:
+      - {"id": 3, "title": "Multiply two numbers", "labels": ["workline:ready"], "body": "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n", "comments": [{"body": "<!-- workline:state -->\n<!-- workline:section 2268c4c7405a -->\n#### reviewer\n\nThe reviewer-record-alpha stands.\n\n<!-- workline:sticky=reviewer/spec -->\n\n", "author": "workline-bot", "bot": true}]}
+run:
+  sh: >
+    forge="fake:$(dirname "$PWD")/forge.json";
+    workline test write --issue 3 --forge "$forge" --ai "fake:$FIXTURES/agents/tester-two-scenarios.yaml" --json > a.json 2> a.err &
+    workline run-role product-owner --event issue --target issue:3 --forge "$forge" --ai "fake:$FIXTURES/agents/state-writer-product-owner.yaml" --json > b.json 2> b.err &
+    wait; cat a.json b.json
+expect:
+  exit: 0
+  forge:
+    issues:
+      - id: 3
         comments: 1
         posted: 0
         comment-contains:
-          - "#### tester"
-          - "The tester-record-two-writers stands."
           - "#### reviewer"
-          - " runs=2 -->"
+          - "The reviewer-record-alpha stands."
+          - "#### tester"
+          - "wrote the acceptance tests of this issue"
+          - "#### product-owner"
+          - "The product-owner-section-two-writers stands."

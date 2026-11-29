@@ -598,7 +598,7 @@ func (g *github) sticky(t Target, body, marker string, create bool, own *Own) er
 			}, func(id string) error {
 				_, err := g.api("-X", "DELETE", "repos/{owner}/{repo}/issues/comments/"+id)
 				return err
-			}, o, body, marker, create)
+			}, o, body, marker, create, stateSettle)
 		}
 		if err != nil || !apart {
 			return err

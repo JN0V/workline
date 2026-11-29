@@ -7,6 +7,40 @@ import (
 	"testing"
 )
 
+// The same section written by another writer after this one's write is
+// the later: read back, it stands, never written over again.
+func TestStateSameSectionLaterWriterStands(t *testing.T) {
+	m := &memoryForge{}
+	mk := stateMarker("reviewer")
+	m.meanwhile = func() {
+		m.notes[0].Body = renderState([]section{{mk, "The later review.\n\n" + mk, ""}}, nil)
+	}
+	if err := m.write(t, "The earlier review.", mk); err != nil {
+		t.Fatal(err)
+	}
+	if len(m.notes) != 1 || !strings.Contains(m.notes[0].Body, "The later review.") {
+		t.Fatalf("the later writer's section written over:\n%s", m.notes[0].Body)
+	}
+}
+
+// A section another writer's write lost, read back, is written again.
+func TestStateLostSectionWrittenAgain(t *testing.T) {
+	m := &memoryForge{}
+	tester := stateMarker("tester")
+	m.next++
+	m.notes = append(m.notes, Note{ID: "1", Author: "bot", Body: renderState([]section{{tester, "The tester's record.\n\n" + tester, ""}}, nil)})
+	stale := m.notes[0].Body
+	m.meanwhile = func() { m.notes[0].Body = stale } // B's write, from what it read before A's
+	if err := m.write(t, "The reviewer's record.", stateMarker("reviewer")); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range []string{"tester", "reviewer"} {
+		if !strings.Contains(m.notes[0].Body, "The "+r+"'s record.") {
+			t.Errorf("the %s's section lost:\n%s", r, m.notes[0].Body)
+		}
+	}
+}
+
 // The product owner's state, posted anew (Renew), stays its own comment,
 // edited where it is, never folded into the state comment (#2372).
 func TestStateProductOwnersStateKeptApart(t *testing.T) {
@@ -110,13 +144,20 @@ func TestStateFoldsAPersonsEditAsEdited(t *testing.T) {
 type memoryForge struct {
 	notes []Note
 	next  int
+	// meanwhile runs once after the write's first edit or post, before
+	// its read back: another writer's.
+	meanwhile func()
+}
+
+func (m *memoryForge) wrote() {
+	if f := m.meanwhile; f != nil {
+		m.meanwhile = nil
+		f()
+	}
 }
 
 func (m *memoryForge) write(t *testing.T, body, marker string) error {
 	t.Helper()
-	settle := stateSettle
-	stateSettle = 0
-	t.Cleanup(func() { stateSettle = settle })
 	_, err := writeState(func() ([]Note, error) { return slices.Clone(m.notes), nil },
 		func() (map[string]string, error) { return map[string]string{}, nil },
 		func(id, body string) error {
@@ -125,15 +166,17 @@ func (m *memoryForge) write(t *testing.T, body, marker string) error {
 					m.notes[i].Body = body
 				}
 			}
+			m.wrote()
 			return nil
 		}, func(body string) error {
 			m.next++
 			m.notes = append(m.notes, Note{ID: strconv.Itoa(m.next), Author: "bot", Body: body})
+			m.wrote()
 			return nil
 		}, func(id string) error {
 			m.notes = slices.DeleteFunc(m.notes, func(n Note) bool { return n.ID == id })
 			return nil
-		}, Own{logins: []string{"bot"}}, body, marker, true)
+		}, Own{logins: []string{"bot"}}, body, marker, true, 0)
 	return err
 }
 

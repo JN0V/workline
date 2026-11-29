@@ -1,0 +1,4 @@
+# The product owner's agent leaving its section of workline's state
+# comment on #3, one of two writers at once
+# (forge/state-comment-two-writers).
+- comment: {issue: 3, body: "The product-owner-section-two-writers stands.", sticky: two-writers}

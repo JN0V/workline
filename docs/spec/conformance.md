@@ -109,7 +109,10 @@ What else a case can give, run and expect, and how each is checked, is in
   GitHub does, without, it refuses the relation. It can be told to
   fail on the N-th write (`fail-on-write`), to test recovery after a
   partial apply, or to refuse it once as a forge answering 422 does
-  (`refuse-write`). `budget` (`{resource, remaining, limit, reset-in}`)
+  (`refuse-write`). `state-writers: {n: 2}` holds two runs writing
+  workline's state comment at once in a set order: each reads it, then
+  each writes, in the order they read, and none reads it back before
+  both wrote (read A, read B, write A, write B). `budget` (`{resource, remaining, limit, reset-in}`)
   is the token's API budget it says; none, never low. An
   issue's `closed-by` lists what closed it, `{kind, ref, text}`;
   `label-events`, its labels set and taken off with who (`{label, added,

@@ -42,8 +42,8 @@ type FakeState struct {
 	// BoardsUnwritable: why the forge refuses a project's Status write,
 	// as GitHub to a token without the right (ADR-0057).
 	BoardsUnwritable string `json:"boards-unwritable,omitempty"`
-	Public      bool    `json:"public,omitempty"`
-	Blind       string  `json:"fields-blind,omitempty"`
+	Public           bool   `json:"public,omitempty"`
+	Blind            string `json:"fields-blind,omitempty"`
 	// Weights: its issues carry a weight, as GitLab Premium's (ADR-0040).
 	Weights     bool `json:"weights,omitempty"`
 	FailOnWrite int  `json:"fail-on-write,omitempty"` // the write that fails, counting from 1
@@ -111,6 +111,23 @@ type FakeState struct {
 	// Budget is the token's API budget the forge says (Budgeted); none,
 	// never low.
 	Budget *FakeBudget `json:"budget,omitempty"`
+	// StateWriters: the forge holds the writers of workline's state
+	// comment in a set order, as two runs at once on a remote forge
+	// (#2372).
+	StateWriters *FakeWriters `json:"state-writers,omitempty"`
+}
+
+// FakeWriters holds N writers of the state comment, each a process: each
+// reads it, then each writes it, in the order they read (read A, read B,
+// write A, write B), and none reads it back before all N wrote. Keys are
+// the sections held, by sticky key (tester/issue), every one when none
+// is listed. Read and Wrote are the writers, by process, as they went; a
+// writer past N, or of another section, is not held.
+type FakeWriters struct {
+	N     int      `json:"n"`
+	Keys  []string `json:"keys,omitempty"`
+	Read  []int    `json:"read,omitempty"`
+	Wrote []int    `json:"wrote,omitempty"`
 }
 
 // FakeRuleset is a ruleset on a branch.
@@ -294,13 +311,39 @@ func (f *Fake) loadState() (*FakeState, error) {
 	return &s, json.Unmarshal(data, &s)
 }
 
+// save replaces the file whole: a process reading it meanwhile reads it
+// before or after, never half written.
 func (f *Fake) save(s *FakeState) error {
 	data, _ := json.MarshalIndent(s, "", "  ")
-	return os.WriteFile(f.Path, data, 0o644)
+	tmp := fmt.Sprintf("%s.%d.tmp", f.Path, os.Getpid())
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, f.Path)
+}
+
+// locked runs do alone among the processes sharing the file: a folder
+// beside it, made by one at a time. One left by a process stopped is
+// taken after a while.
+func (f *Fake) locked(do func() error) error {
+	lock := f.Path + ".lock"
+	for start := time.Now(); os.Mkdir(lock, 0o755) != nil; {
+		if time.Since(start) > 10*time.Second {
+			_ = os.Remove(lock)
+			start = time.Now()
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	defer os.Remove(lock)
+	return do()
 }
 
 // write runs change as one write, failing it if it is the one told to fail.
 func (f *Fake) write(change func(*FakeState) error) error {
+	return f.locked(func() error { return f.writeOnce(change) })
+}
+
+func (f *Fake) writeOnce(change func(*FakeState) error) error {
 	s, err := f.loadState()
 	if err != nil {
 		return err
@@ -605,6 +648,19 @@ func (f *Fake) stickyOwn(t Target, body, marker string, create bool) error {
 }
 
 func (f *Fake) sticky(t Target, body, marker string, create, mine bool) error {
+	if inState(marker) {
+		// Whether it is held: the case's setting, no request to the forge.
+		s, err := f.loadState()
+		if err != nil {
+			return err
+		}
+		if s.StateWriters != nil && s.StateWriters.holds(marker) {
+			apart, err := f.heldState(t, body, marker, create)
+			if err != nil || !apart {
+				return err
+			}
+		}
+	}
 	return f.write(func(s *FakeState) error {
 		it, err := s.item(t)
 		if err != nil {
@@ -646,6 +702,140 @@ func (f *Fake) sticky(t Target, body, marker string, create, mine bool) error {
 		}
 		return nil
 	})
+}
+
+// holds says whether a write of marker's section is held.
+func (w *FakeWriters) holds(marker string) bool {
+	return len(w.Keys) == 0 || slices.ContainsFunc(w.Keys, func(k string) bool { return marker == Marker("sticky="+k) })
+}
+
+// heldState writes a section as a remote forge's writer does
+// (writeState): its read, its write and its read back each a request,
+// another writer's between them, held in the order StateWriters sets.
+func (f *Fake) heldState(t Target, body, marker string, create bool) (apart bool, err error) {
+	own, _ := f.own()
+	me := os.Getpid()
+	read := func() ([]Note, error) {
+		err := f.hold(func(w *FakeWriters) bool {
+			switch {
+			case slices.Contains(w.Wrote, me): // its read back: after every write
+				return len(w.Wrote) >= w.N
+			case !slices.Contains(w.Read, me) && len(w.Read) < w.N:
+				w.Read = append(w.Read, me)
+			}
+			return len(w.Read) >= w.N || !slices.Contains(w.Read, me)
+		})
+		if err != nil {
+			return nil, err
+		}
+		s, err := f.load()
+		if err != nil {
+			return nil, err
+		}
+		it, err := s.item(t)
+		if err != nil {
+			return nil, err
+		}
+		notes := make([]Note, len(it.Comments))
+		for i, c := range it.Comments {
+			notes[i] = Note(c)
+			if notes[i].ID == "" {
+				notes[i].ID = strconv.Itoa(i + 1)
+			}
+		}
+		return notes, nil
+	}
+	// write changes the item, once each writer read before this one
+	// wrote, then counts this one's write.
+	write := func(change func(it *FakeItem)) error {
+		err := f.hold(func(w *FakeWriters) bool {
+			i := slices.Index(w.Read, me)
+			return i < 0 || slices.Contains(w.Wrote, me) || !slices.ContainsFunc(w.Read[:i], func(p int) bool { return !slices.Contains(w.Wrote, p) })
+		})
+		if err != nil {
+			return err
+		}
+		return f.write(func(s *FakeState) error {
+			it, err := s.item(t)
+			if err != nil {
+				return err
+			}
+			change(it)
+			if w := s.StateWriters; slices.Contains(w.Read, me) && !slices.Contains(w.Wrote, me) {
+				w.Wrote = append(w.Wrote, me)
+			}
+			return nil
+		})
+	}
+	editors := func() (map[string]string, error) {
+		notes, err := read()
+		by := map[string]string{}
+		for _, n := range notes {
+			if n.Editor != "" && n.Editor != n.Author {
+				by[n.ID] = n.Editor
+			}
+		}
+		return by, err
+	}
+	edit := func(id, body string) error {
+		return write(func(it *FakeItem) {
+			for i := range it.Comments {
+				if c := &it.Comments[i]; c.ID == id || c.ID == "" && strconv.Itoa(i+1) == id {
+					c.Body, c.Editor = body, ""
+					if c.Author != "" && c.Author != fakeBot {
+						c.Editor = fakeBot
+					}
+				}
+			}
+		})
+	}
+	post := func(body string) error {
+		return write(func(it *FakeItem) {
+			it.Comments = append(it.Comments, FakeComment{Body: body, Author: fakeBot, Bot: true})
+			it.Posted++
+		})
+	}
+	del := func(id string) error {
+		return f.write(func(s *FakeState) error {
+			it, err := s.item(t)
+			if err != nil {
+				return err
+			}
+			var kept []FakeComment
+			for i, c := range it.Comments {
+				if c.ID == "" {
+					c.ID = strconv.Itoa(i + 1) // its place, kept once another goes
+				}
+				if c.ID != id {
+					kept = append(kept, c)
+				}
+			}
+			it.Comments = kept
+			return nil
+		})
+	}
+	return writeState(read, editors, edit, post, del, own, body, marker, create, 0)
+}
+
+// hold waits until ready says the writer may go on, ready changing
+// StateWriters as it reads them; past 20 s, the writer goes on.
+func (f *Fake) hold(ready func(w *FakeWriters) bool) error {
+	for start := time.Now(); time.Since(start) < 20*time.Second; time.Sleep(10 * time.Millisecond) {
+		done := false
+		err := f.locked(func() error {
+			s, err := f.loadState()
+			if err != nil || s.StateWriters == nil {
+				done = true
+				return err
+			}
+			done = ready(s.StateWriters)
+			return f.save(s)
+		})
+		if err != nil || done {
+			return err
+		}
+	}
+	return nil // a writer that wrote nothing: the others go on
 }
 
 // writeState edits or posts the state comment, and deletes the comments

@@ -261,29 +261,42 @@ func stateAt(notes []Note, own Own) int {
 	return -1
 }
 
-// holds says whether notes' state comment of own, the one a write edits,
-// holds text under marker: the write read back.
-func holds(notes []Note, own Own, text, marker string) bool {
+// sectionOf is the text under marker in notes' state comment of own, the
+// one a write edits; "" when it holds none.
+func sectionOf(notes []Note, own Own, marker string) string {
 	at := stateAt(notes, own)
 	if at < 0 {
-		return false
+		return ""
 	}
 	secs, _ := parseState(notes[at].Body)
-	return slices.ContainsFunc(secs, func(s section) bool { return s.marker == marker && s.text == text })
+	if i := slices.IndexFunc(secs, func(s section) bool { return s.marker == marker }); i >= 0 {
+		return secs[i].text
+	}
+	return ""
 }
 
 // writeState writes a section on a remote forge: read, write, read back
-// after a while; a section another writer's edit lost is written again,
-// and still lost, the write fails, for the next run to write it. apart:
-// the marker's own comment is kept, for the caller to edit. editors, who
+// after settle; a section another writer's edit lost is written again,
+// and still lost, the write fails, for the next run to write it. The
+// same section written by another writer since, neither what this one
+// wrote nor what it read, is the later write: it stands. apart: the
+// marker's own comment is kept, for the caller to edit. editors, who
 // last edited each comment by its id, is asked only when one is folded.
-func writeState(read func() ([]Note, error), editors func() (map[string]string, error), edit func(id, body string) error, post func(body string) error, del func(id string) error, own Own, body, marker string, create bool) (apart bool, err error) {
+func writeState(read func() ([]Note, error), editors func() (map[string]string, error), edit func(id, body string) error, post func(body string) error, del func(id string) error, own Own, body, marker string, create bool, settle time.Duration) (apart bool, err error) {
 	want := body + "\n\n" + marker // the section as written: cut, when over the limit
+	was := ""                      // the section as read before the last write
 	for try := 0; ; try++ {
 		notes, err := read()
-		if err != nil || holds(notes, own, want, marker) {
+		if err != nil {
 			return false, err
 		}
+		// Written, or another writer's of the same section since: read
+		// back after this one's write, it is neither, nor gone.
+		now := sectionOf(notes, own, marker)
+		if now == want || try > 0 && now != "" && now != was {
+			return false, nil
+		}
+		was = now
 		if try == 3 {
 			return false, fmt.Errorf("the section %s of workline's comment was lost to another write %d times", marker, try)
 		}
@@ -318,6 +331,6 @@ func writeState(read func() ([]Note, error), editors func() (map[string]string, 
 				return false, err
 			}
 		}
-		time.Sleep(stateSettle)
+		time.Sleep(settle)
 	}
 }
