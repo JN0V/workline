@@ -10,10 +10,10 @@ import (
 // Then it names the cuts key, the failure on an unreadable file, and what
 // in/task.md holds.
 func TestRoleContractSaysWhatTheSharedStepsDo(t *testing.T) {
-	doc := readText(t, "../docs/spec/role-contract.md")
+	doc := readText(t, "../docs/spec/role-contract-layout.md")
 	_, rest, ok := strings.Cut(doc, "Each is optional, on its own")
 	if !ok {
-		t.Fatal("role-contract.md: the paragraph on the optional pre and post is gone")
+		t.Fatal("role-contract-layout.md: the paragraph on the optional pre and post is gone")
 	}
 	section, _, _ := strings.Cut(rest, "## Where roles come from")
 	if !strings.Contains(section, "`cuts`") || !strings.Contains(section, "in/cuts") {
