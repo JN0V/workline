@@ -8,7 +8,7 @@
 - **Builds on:** [ADR-0046], [ADR-0063] §8, [ADR-0065], [ADR-0068] §1,
   §2 and §4; principles 6 and 7 ([PRINCIPLES.md](../PRINCIPLES.md))
 - **Amends, once built:** the
-  [role contract's "Shared skills"](../spec/role-contract.md#shared-skills)
+  [role contract's "Shared skills"](../spec/role-contract-facets.md#shared-skills)
   (a pack names skills; an agent that reads gets a catalogue)
 
 ## Context

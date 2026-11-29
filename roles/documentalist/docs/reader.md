@@ -18,7 +18,7 @@ Part of [the documentalist](../README.md).
   true before they are made easy to read.
   - A night with another task asks it in a round of its own, once the
     others are done (`in/then`,
-    [the role contract](../../../docs/spec/role-contract.md#one-run)).
+    [the role contract](../../../docs/spec/role-contract-apply.md#check-apply-again)).
 - With no agent, nothing is read: the checks' findings stand alone.
 - `ai-max-tokens` caps it as any task: once the run spent it, the pages
   wait, said (`ai-max-tokens`).

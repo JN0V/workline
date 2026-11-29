@@ -396,7 +396,7 @@ Each step: conformance cases first; a try told under `## Tried` ([ADR-0043]).
 - **One shared skill**: `skills/five-whys/SKILL.md` at the repository's
   root, in the Agent Skills format, shipped in the binary; any role
   declares it in `context.skills`, its `pre` names it in the run's
-  `in/skills` when due ([role contract](../spec/role-contract.md#shared-skills),
+  `in/skills` when due ([role contract](../spec/role-contract-facets.md#shared-skills),
   [research](../research/root-cause.md)). The `skills/` folder of a
   role holds only its own copy of one.
 - **Not the agent's choice**: the role's code says when it is due; the

@@ -45,7 +45,7 @@ on the base is read by a judge
 - **Picked** at the best independence from the tester's agent
   ([ADR-0005](../../../docs/adr/0005-independence-takes-the-best-level-available.md));
   `WORKLINE_JUDGE` names one. Its calls count in the tester's
-  `ai-max-tokens` ([how](../../../docs/spec/role-contract.md#one-run)).
+  `ai-max-tokens` ([how](../../../docs/spec/role-contract-apply.md#check-apply-again)).
 
 ## Its answers
 

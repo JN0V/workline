@@ -61,7 +61,7 @@ pages the reader checks flag: [gardening](gardening.md). Part of [the documental
 - At most `ai-max-calls` docs per call, and no more than fits the role's
   context budget.
 - Docs left out are taken in the run's next round, once the first ones are
-  applied ([role contract](../../../docs/spec/role-contract.md#one-run),
+  applied ([role contract](../../../docs/spec/role-contract-apply.md#check-apply-again),
   "Again"); past the last round,
   they stay suspect for a person or a later run.
 - `ai-max-tokens` caps what a run spends, all calls together: past it, the

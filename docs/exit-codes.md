@@ -31,6 +31,6 @@ An unknown option exits 64 too, never 2. `workline gate` exits 0 or 1;
 when the judge or the forge cannot be reached; `workline doctor`, 1 on an error only. The
 templates keep a job's status and still apply what passed, and what a
 role that blocks names to say why, such as its comments
-([`on-block`](spec/role-contract.md#one-run); `artifacts: when: always`,
+([`on-block`](spec/role-contract-apply.md#check-apply-again); `artifacts: when: always`,
 `if: always()`, `when: always`).
 

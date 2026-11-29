@@ -27,7 +27,7 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
     [what never merges alone](merge-policy-normal.md#what-never-merges-alone);
   - in a role's folder, only its README and `docs/` pages, never what
     the agent is given — persona, knowledge, instruction, policy, lenses
-    ([the layout](spec/role-contract.md#layout));
+    ([the layout](spec/role-contract-layout.md#layout));
   - their head's verdict passed, every agent's review whole.
 - **Four kinds, by what changed** (and the developer's `code`,
   [its page](merge-policy-code.md)):

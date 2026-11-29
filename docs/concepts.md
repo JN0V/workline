@@ -28,7 +28,7 @@ The words the other pages use, each in a few lines. The rules behind them:
 - **Role** — one job, like a post on an assembly line: the committer, the
   documentalist, the reviewer, the product owner ([roles](roles.md)). A role
   is a folder around its `role.yaml`
-  ([role contract](spec/role-contract.md#layout)).
+  ([role contract](spec/role-contract-layout.md#layout)).
 - **Event** — what starts work: `commit-msg` and `pre-push` (git hooks on
   your machine), `merge-request`, `main` (after a merge,
   [how](main-after-merge.md)), `schedule` (gardening), `release`,
@@ -66,7 +66,7 @@ The words the other pages use, each in a few lines. The rules behind them:
 
 In CI, `--no-apply` stops after the check; `workline apply` runs later, in
 a job that holds the write token and no AI key. Each run is kept in
-`.git/workline/runs/` ([one run](spec/role-contract.md#one-run)).
+`.git/workline/runs/` ([one run](spec/role-contract-run.md#one-run)).
 
 ## Verdicts
 

@@ -105,7 +105,7 @@ With the gardening, or by hand:
 - **A propose job that fails still hands over**: the applying job runs whatever
   the propose job's outcome, and the pipeline fails by the propose job's. It applies
   what the steps that passed proposed, and what a blocked role says why
-  it blocks, such as its comments ([`on-block`](spec/role-contract.md#one-run)). An agent out of
+  it blocks, such as its comments ([`on-block`](spec/role-contract-apply.md#check-apply-again)). An agent out of
   reach (3) warns on both forges.
 - **One propose job per merge request at a time**: a push cancels the run still
   judging the head before, and nothing of it is applied; the newer run

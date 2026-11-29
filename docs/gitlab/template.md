@@ -34,7 +34,7 @@ Part of [workline on GitLab CI](../ci-gitlab.md): what each job of
   - Gardening: what steps passed before one blocked is applied
     ([#142](https://github.com/JN0V/workline/issues/142)).
   - A role that blocks still posts its comments, the reviewer's as the
-    documentalist's ([`on-block`](../spec/role-contract.md#one-run)).
+    documentalist's ([`on-block`](../spec/role-contract-apply.md#check-apply-again)).
   - An agent out of reach (3) warns (`allow_failure: {exit_codes: [3]}`),
     as on GitHub: a person judges what it would have; a GitLab call is
     tried again first ([which](calls.md)).

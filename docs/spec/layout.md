@@ -2,7 +2,7 @@
 
 *Target, decided by [ADR-0070](../adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#6-the-layout-reached-before-10);
 reached by its five moves before v1.0. Until then, the
-[role contract](role-contract.md#layout) describes the folders as they are.*
+[role contract](role-contract-layout.md#layout) describes the folders as they are.*
 
 Two parts, one rule: **the core never imports a role; a role depends
 on the core only.**
@@ -50,7 +50,7 @@ workline/
 - **Routing** is common: `defaults/routing.yaml` ships the line; a
   project's `.workline/config.yaml` changes it, guarded.
 - **Skills** are common: `skills/<name>/SKILL.md`, loaded by a role
-  that declares them ([shared skills](role-contract.md#shared-skills)).
+  that declares them ([shared skills](role-contract-facets.md#shared-skills)).
 - **Language packs** stay in `internal/packs/`, as data.
 
 ## A role folder

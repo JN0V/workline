@@ -77,7 +77,7 @@ More on other pages:
 - Each part answers with `claim`s only — a range of the doc's lines
   `contradicted`, `partial` or `supported`, quoting the doc and the source
   — and the engine asks each in a context of its own
-  ([role contract](../../../docs/spec/role-contract.md#one-run), "In
+  ([role contract](../../../docs/spec/role-contract-run.md#one-run), "In
   parts").
 - An agent that reads files itself (`claude`) reads the project too, in
   each part and in the fix: one copy of the repository at the commit

@@ -147,7 +147,7 @@ pipeline: as the template's `workline:issue` and `workline:reconcile`.
   {exit_codes: [3]}`, as the template does.
 - The applying job still runs (`when: always`) and applies what passed,
   and what a role that blocks names to say why, such as its comments
-  ([`on-block`](../spec/role-contract.md#one-run)).
+  ([`on-block`](../spec/role-contract-apply.md#check-apply-again)).
 - On `garden`, the applying job then tends the merge requests gardening
   opened before: rebuilt on the branch, or closed when nothing is left to
   merge

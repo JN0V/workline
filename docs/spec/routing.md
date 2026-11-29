@@ -192,7 +192,7 @@ write token, with the forge and target of the merge request (`--forge`,
 as it is — no step sees what an earlier one proposed — and nothing is applied.
 The result lists the runs to apply, in the line's order (`pending`) — a
 step that went round, proposing a merge request a round, gives one run a
-round ([the role contract](role-contract.md#one-run), "Again");
+round ([the role contract](role-contract-apply.md#check-apply-again), "Again");
 `workline apply --line <result>` applies them in the job that holds the token
 and no AI key, and stops at the first that does not pass, saying the runs
 left after it (`runs-not-applied`) and the command that resumes them. A role

@@ -57,7 +57,7 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   every call of the role shares, in a file
   (`--append-system-prompt-file`), read back from cache on the next
   call; the task on stdin
-  ([the prompt](../../../docs/spec/role-contract.md#facets)).
+  ([the prompt](../../../docs/spec/role-contract-facets.md#facets)).
 - **The repository does not configure it**: `--setting-sources user`,
   the person's settings only. The worktree's `.claude/` settings
   (hooks, permissions) and `CLAUDE.md` are not loaded: a hook there

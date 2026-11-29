@@ -19,7 +19,7 @@ The ladder stops at `frontier`. The number of attempts is capped at
 ([the role contract](role-contract.md)).
 An answer that could not be read at all is asked once more on the same tier
 (the tester's up to three times), besides, even when `promote-after` is 0 — a part's too, a reviewer's lens,
-when `promote-after` is above 0 ([one run](role-contract.md#one-run)). So
+when `promote-after` is above 0 ([one run](role-contract-run.md#one-run)). So
 is a block `post` marks `again`, one the answer can mend, when
 `promote-after` is 0: one more call in all, three for the tester, each
 with its reason.

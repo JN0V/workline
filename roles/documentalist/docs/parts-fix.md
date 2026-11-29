@@ -89,4 +89,4 @@ and the weekly sample, which cannot read it whole, lists it for a person
 ([weekly sample](../../../docs/weekly-sample.md)). Otherwise the finding
 says what kept it ("no part supports line 14"), or that the engine's
 patch is not applied: a set of proposals refused whole takes it out
-([role contract](../../../docs/spec/role-contract.md#one-run), "Apply").
+([role contract](../../../docs/spec/role-contract-apply.md#check-apply-again), "Apply").

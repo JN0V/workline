@@ -113,7 +113,7 @@ The method ships as a shared skill that any role can load:
 
 - **Who triggers it**: the role's `pre`, by writing `five-whys` in the
   run's `in/skills`; the role declares it in `context.skills`
-  ([role-contract.md](role-contract.md#shared-skills)).
+  ([role-contract.md](role-contract-facets.md#shared-skills)).
 - **When**: a problem that came back — an objection still open after two
   answers (the tester, built), a review finding still there at round
   three (the developer, built, [ADR-0054]), a role blocked again, a defect

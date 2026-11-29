@@ -62,7 +62,7 @@ Part of [the check](judge.md).
 - Asked again as often as the role allows and still refused, a doc's fix
   is left out (`left-out`, saying why); the other docs' fixes are judged
   again without it and applied. The doc stays as it was, suspect
-  ([role contract](../../../docs/spec/role-contract.md#one-run)).
+  ([role contract](../../../docs/spec/role-contract-apply.md#check-apply-again)).
 - A block the answer did not cause — a check that could not run — is
   never asked again: another answer would change none of it
   ([verdict](../../../docs/spec/role-outcome.md#verdict)).

@@ -37,7 +37,7 @@ An issue it does not take is refused before any agent is asked
   work: asked again, three times at most, then `no-test-written`, a machine error the
   line retries, never "no test possible"
   ([#1194](https://github.com/JN0V/workline/issues/1194),
-  [one run](../../../docs/spec/role-contract.md#one-run)).
+  [one run](../../../docs/spec/role-contract-apply.md#check-apply-again)).
 - **A scenario kept as today** ("as today", "unchanged"): never
   refused for a test green on the base when its covers entry says
   "kept as today": that test is its guard, green there as it must be
@@ -51,7 +51,7 @@ An issue it does not take is refused before any agent is asked
   the list too, never cut off: it may be a test. A `file:` beside a
   patch naming its own file is read
   ([#1148](https://github.com/JN0V/workline/issues/1148),
-  [one run](../../../docs/spec/role-contract.md#one-run)).
+  [one run](../../../docs/spec/role-contract-run.md#one-run)).
 - **A test the project's runner skips** (a suite its `test_filter`
   does not list), or a patch that does not apply: asked again in the
   run with the reason, the file and the filter named, three times at

@@ -239,7 +239,7 @@ the headings; `listed` is the name and size alone.
 - **One skill, engine-triggered**: [`skills/five-whys`](../../skills/five-whys/SKILL.md),
   embedded in the binary, declared in a role's `context.skills`, named
   by its `pre` in `in/skills`, given whole after the task
-  ([role contract, "Shared skills"](../spec/role-contract.md#shared-skills)).
+  ([role contract, "Shared skills"](../spec/role-contract-facets.md#shared-skills)).
   Looked up in the role's folders, then the project's
   `.workline/skills/<name>/`, then as shipped.
 - **Six packs of data** ([packs](../packs.md)): detection, test paths
