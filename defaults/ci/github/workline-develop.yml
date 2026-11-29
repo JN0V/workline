@@ -254,6 +254,15 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ steps.app.outputs.token || github.token }}
+      # The listings' last answers, their ETags (#2378): the line reads
+      # each again conditionally, a 304 costing none of the token's
+      # quota, which every workflow of the repository shares. Kept in
+      # the default branch's cache from one run to the next; none left by
+      # another job on a runner that keeps .git.
+      - name: No answers but those restored
+        run: rm -f .git/workline/etags.json
+      - uses: actions/cache/restore@v4
+        with: {path: .git/workline/etags.json, key: "workline-etags-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: workline-etags-}
       - name: workline
         run: |
           bin="$RUNNER_TEMP/bin"; mkdir -p "$bin"; cd "$RUNNER_TEMP"
@@ -312,6 +321,14 @@ jobs:
               echo "::warning title=workline::!$n's round not started: the reconciler starts it"
             fi
           done
+      # Kept before the room's read, the job's last step: that one
+      # lists the same issues again, its ETags those kept here.
+      - id: etags
+        run: '[ ! -s .git/workline/etags.json ] || echo "kept=true" >> "$GITHUB_OUTPUT"'
+      - uses: actions/cache/save@v4
+        if: "!cancelled() && steps.etags.outputs.kept == 'true'"
+        continue-on-error: true
+        with: {path: .git/workline/etags.json, key: "workline-etags-${{ github.run_id }}-${{ github.run_attempt }}"}
       # Room this run freed: an issue moved out of a state with a
       # limit — the developer taking a ready one — wakes the issues whose
       # step waited for that room now, not at the next reconcile. The line

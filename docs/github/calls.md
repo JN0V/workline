@@ -100,3 +100,27 @@ them ([#804](https://github.com/JN0V/workline/issues/804)).
   other variables ([the list](../environment-roles.md#the-lines-own)).
 - **GitLab** says its budget only in each answer's headers: a run there
   reads nothing first.
+
+## Fewer calls on a busy hour
+
+Every workflow of a repository shares its token's quota: the line spends
+as few calls as the same work allows
+([#2378](https://github.com/JN0V/workline/issues/2378)).
+
+- **Read conditionally in CI**: a run of the line on a CI
+  (`GITHUB_ACTIONS`, `GITLAB_CI` or `CI` set) reads its listings, the
+  open issues and the workflow runs, conditionally, as
+  [the tick](../tick.md#cost) does: a listing read again sends its last
+  answer's ETag, and GitHub's 304 Not Modified costs no quota.
+- **Kept between runs**: the answers live in the clone's
+  `.git/workline/etags.json`. The template's `apply` job of
+  `workline-develop.yml` restores that file from the default branch's
+  cache after its checkout, and saves it before its last step.
+- **The room read, bounded**: the `apply` job's last step asks which
+  issues waiting for room have it now (`route reconcile --input
+  reconcile=list --input room=true`). It reads an issue's comments and
+  timeline only while the state it would go to has room for those found
+  due, one more read to say it waits, and reconcile-max for one more
+  started, in the backlog's order: on 62
+  open issues, a few issues read, not all 62. The rest wait for the next
+  event or the hourly reconciler.
