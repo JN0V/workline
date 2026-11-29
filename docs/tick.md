@@ -56,7 +56,10 @@ flowchart LR
 - **Runs from before those names**: a gardening run named `workline
   gardening` counts as a backlog run, a `workline develop heartbeat` as
   a reconcile
-  ([#1761](https://github.com/JN0V/workline/issues/1761)).
+  ([#1761](https://github.com/JN0V/workline/issues/1761)). The develop
+  workflow starts no heartbeat any more
+  ([#2420](https://github.com/JN0V/workline/issues/2420)): only an old
+  run carries that name.
 - **The nightly keeps the backlog**: a `workline gardening nightly` run
   or a `workline gardening docs and backlog` run (the template's full
   Sunday run, the product owner too) counts as a backlog run too, when
@@ -165,6 +168,14 @@ beat on GitHub, whose own schedule runs late or not at all
     timed:
       reconcile: {gap: 15}
   ```
+
+- **The tick alone starts the reconcile**
+  ([#2420](https://github.com/JN0V/workline/issues/2420)): no reconcile
+  starts the next one, no heartbeat waits. With `gap: 15` and a 180 s
+  beat, the first beat 15 minutes after the last reconcile ended starts
+  the next, none sooner: an issue whose step fell due and that no event
+  started is found within 15 minutes and a beat. Where no loop runs,
+  the template's hourly schedule starts the reconcile itself.
 
 - **Then**: Settings → Secrets and variables → Actions → Variables →
   `WORKLINE_LOOP_DISPATCH` = `true`. The next loop run reads it: cancel
