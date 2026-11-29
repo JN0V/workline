@@ -1,0 +1,32 @@
+case: developer/task-without-a-later-comment-is-as-today
+about: >
+  Nothing changes without a later comment: an issue with no comment
+  after it was written gets the developer's question as it was. Its
+  body is followed at once by what the agent may change, and the
+  closing words ask the `Not done:` paragraph as they did.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  config:
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}"}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "beside `add`.\n\n## What you may change"
+        - "each scenario true of your code: tests green are not enough. A part left undone, or that only a person may do: your last message is instead one paragraph, no list, opening on `Not done:`: each part and why.\n"
