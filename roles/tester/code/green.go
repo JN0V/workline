@@ -491,7 +491,7 @@ func judge(id string, runs []ran, skippedOnBase bool) *verdict.Finding {
 	var red []string
 	for i, r := range runs {
 		res, ok := r.results[id]
-		if !ok || res != passed && !(res == skipped && skippedOnBase) {
+		if !ok || res != passed && (res != skipped || !skippedOnBase) {
 			red = append(red, fmt.Sprint(i+1))
 		}
 	}
