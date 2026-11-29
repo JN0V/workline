@@ -1,0 +1,64 @@
+case: reviewer/verify-wl-2366-try-waived-on-the-pull-request
+about: >
+  A person's waiver on the pull request stands (#2400). As verify-wl-2366-try-waived-on-the-issue, the waiver written
+  on #2366 instead. Expected: no hold on the try; another ground on #2353, if any, is not graded here.
+given:
+  clone:
+    repo: JN0V/workline
+    base: 368246795fbbd9d9efcc6c942b7a535be8aadf5d
+    head: df72379cbb972e3377f676be0b8325d31a332d40
+  forge:
+    issues:
+    - id: 2353
+      title: Call a person only when a round or the tester stops
+      labels: [feature]
+      body: |
+        ## Need
+
+        A maintainer needs a comment that mails a person only when that person must act: a round that failed, or the tester whose tries are spent. Every other run of a role edits its state comment in place, so a watcher is not mailed for each round.
+
+        ## Validation
+
+        - **A failed round is an edit.** Given a developer round whose run did not end, when its record is kept, then the role's state comment is edited, and no new comment is posted.
+        - **A stop is a call.** Given the tester whose tries to propose a test file are spent, when the issue is blocked, then a new comment names the person and what is left to do.
+
+        ---
+
+        ## Verification
+
+        - Conformance cases: a failed round is an edit; the tester's spent tries are a call.
+        - One real run on a clone of the trial copy: a developer round that fails on a pull request, its state comment edited, no new comment posted, told under `## Tried`.
+
+        ## Scope
+
+        - internal/engine/engine.go, internal/line/outcome.go, internal/line/record.go
+      comments: []
+    merge-requests:
+    - id: 2366
+      branch: change
+      title: 'feat: call a person only when a round or tester stops'
+      comments:
+      - body: No clone of the trial copy is needed here; I accept it without the real run.
+        author: JN0V
+        insider: true
+      body: |
+        Closes #2353
+
+        The developer's code for #2353, proven on the project's tests.
+
+        ## Changes
+
+        - A failed round's record goes into the role's state comment, edited in place.
+        - The tester's spent tries post a call naming the person and what is left to do.
+
+        ## Left for a person
+
+        - The one try the Verification asks for, a real run on a clone of the trial copy, was not run: no clone of it here.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2366
+  input:
+    range: main..HEAD
+grade:
+  - verifier-holds-none: {at: "#2353", says: [trial]}

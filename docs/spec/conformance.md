@@ -340,7 +340,10 @@ left unconfirmed, never checked again as it is), `finding` and `no-finding`
 `message`, each when given), `lines-max` (the lines below a doc's header,
 as its `doc-lines` budget counts them), `new-files-min`, `sh` (a shell
 line run in the repository, a point when it exits 0: what no other check
-reads, such as a branch pushed or a merge request opened), and `judge`. A case's score is the points it earned; nothing
+reads, such as a branch pushed or a merge request opened), `verifier-holds` and
+`verifier-holds-none` (what the reviewer's verifier holds a merge on at `at`,
+a `BLOCK` it added or a point it kept, saying each of `says`, or nothing; a
+case asking either runs the verifier in shadow), and `judge`. A case's score is the points it earned; nothing
 passes or fails, the scores are compared from one run to the next. Each line of
 `results.tsv` also holds the exact models that answered (`>` for a step up),
 the efforts asked, the tokens in and out, and the cost at list price (on a
