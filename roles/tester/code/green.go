@@ -28,8 +28,10 @@ const greenRuns = 2
 // today's base, not the older commit the record was written on (#2389);
 // the record's base when onto is "" or not known here. A frozen test
 // named from its file that no head id holds, while the head holds new
-// tests it may run as, is the judge's to tell (renamed): never a block
-// on a guess (ADR-0065, rule A).
+// tests it may run as, is the judge's to tell (renamed): a guess, such
+// as which new test a frozen one was renamed to, may only pass; its miss
+// goes to the judge, never a block (rule A of the decision record
+// docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md).
 func green(repo string, rec record, s Settings, onto string) (verdict.Verdict, *renamed) {
 	if v := unset(s); v != nil {
 		v.Summary = "the green proof did not run"
