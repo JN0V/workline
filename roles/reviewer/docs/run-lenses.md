@@ -98,10 +98,12 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
 - **Simplicity** (`needs: issue`, [ADR-0068](../../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#next-each-decided-when-reached)): read with
   the same issue as intent; is the change more complicated than its Need
   requires?
-  - A finding quotes what the change adds that the Need and the
-    Verification do not ask — a public function, an overload, an
-    option, a layer — and names the smaller change that closes the issue
-    as well; its judge is shown the issue.
+  - A finding quotes what the change adds that the issue's sections
+    given and the tester's acceptance tests do not ask — a public
+    function, an overload, an option, a layer — and names the smaller
+    change that closes the issue as well; its judge is shown the issue.
+  - Its fix deletes what the change added; never code there before,
+    a move, a merge, a rewording or a style point.
   - It judges how much, never whether: what the issue does not ask at
     all, and a part of the Need left undone, stay intent's.
   - Advisory: `severity: nit` in its front matter shows each finding as
