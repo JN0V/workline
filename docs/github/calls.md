@@ -112,10 +112,11 @@ as few calls as the same work allows
   open issues and the workflow runs, conditionally, as
   [the tick](../tick.md#cost) does: a listing read again sends its last
   answer's ETag, and GitHub's 304 Not Modified costs no quota.
-- **Kept between runs**: the answers live in the clone's
-  `.git/workline/etags.json`. The template's `apply` job of
-  `workline-develop.yml` restores that file from the default branch's
-  cache after its checkout, and saves it before its last step.
+- **Kept within a job**: the answers live in the clone's
+  `.git/workline/etags.json`, so a job's later steps read again what
+  its earlier ones read at no cost. They are lost with the runner: no
+  CI cache keeps them from one run to the next, since answers restored
+  from a cache that other workflows can write could be forged.
 - **The room read, bounded**: the `apply` job's last step asks which
   issues waiting for room have it now (`route reconcile --input
   reconcile=list --input room=true`). It reads an issue's comments and
