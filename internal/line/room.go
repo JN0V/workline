@@ -98,9 +98,11 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o en
 // roomDue adds to res.Due, besides those in it, the issues whose step
 // waits for room in a state with a limit, and has it now: the room the
 // event's move freed, or one an event before missed; it returns them.
-// Their steps alone, up to reconcile-max; a state still full is not read
-// further, nor one whose room the issues read before, in the backlog's
-// order, fill (#2378): each read costs calls of the token's quota.
+// Their steps alone, up to reconcile-max of those that would start, the
+// one more read a state to say it waits not counted; a state still full
+// is not read further, nor one whose room the issues read before, in the
+// backlog's order, fill (#2378): each read costs calls of the token's
+// quota.
 // Longest first holds among the issues read, not among all that wait:
 // how long one waited is in its comments and timeline, the read capped
 // here, the listing saying no time. With more waiting than room, one
@@ -135,11 +137,15 @@ func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 	// its next state has room for those found and one more, said to wait
 	// (startDue), and the run for one more started: the rest wait for the
 	// next event or the hourly reconciler.
+	// starts: the due steps read that would start, each within its
+	// state's room; reconcile-max caps them, not the one more a state read
+	// only to say it waits (#2378).
 	room, found := map[string]int{}, map[string]int{}
+	starts := 0
 	var dues []dueStep
 	read := &Result{} // what the line says of each: its own event's, not this one's
 	for i, is := range issues {
-		if cfg.ReconcileMax > 0 && len(dues) >= cfg.ReconcileMax {
+		if cfg.ReconcileMax > 0 && starts >= cfg.ReconcileMax {
 			break
 		}
 		if slices.Contains(res.Due, is.ID) {
@@ -168,6 +174,9 @@ func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 		if step != nil { // a write with no agent, a wait or a block, is the reconciler's
 			dues = append(dues, dueStep{at: i, step: step})
 			found[s.Next]++
+			if found[s.Next] <= room[s.Next] {
+				starts++
+			}
 		}
 	}
 	before, started := len(res.Due), 0

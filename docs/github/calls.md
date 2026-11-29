@@ -120,9 +120,10 @@ as few calls as the same work allows
   issues waiting for room have it now (`route reconcile --input
   reconcile=list --input room=true`). It reads an issue's comments and
   timeline only while the state it would go to has room for those found
-  due, one more read to say it waits, and reconcile-max for one more
-  started, in the backlog's order: on 62
-  open issues, a few issues read, not all 62. The rest wait for the next
+  due, one more read to say it waits, and while fewer than reconcile-max
+  of those read would start (the one more, only said to wait, not
+  counted), in the backlog's order: on 62 open issues, a few issues
+  read, not all 62. The rest wait for the next
   event or the hourly reconciler.
 - **Longest first among those read, the trade-off**: how long an issue
   waited is known only from its comments and timeline, the very calls
