@@ -464,6 +464,15 @@ from.
   `too-big: true` ([split on size](split.md#split-on-size)), then
   `blocked`, `person: true`: a person accepts it from its parts. Else
   `blocked`, `person: true`, why it cannot be narrowed.
+- **At its backstop**
+  ([routing](../routing.md#the-line-of-states);
+  [#2383](https://github.com/JN0V/workline/issues/2383)): the same size
+  question, asked once, when the issue's runs in all reach 4× its
+  normal. Neither a narrower Scope nor a tier lifts it: a `split`,
+  `too-big: true`, its parts each with its own backstop, then
+  `blocked`, `person: true`; or, no part passing its scenarios apart,
+  `blocked`, `person: true`: a person gives it `workline:size/x-large`
+  or splits it. Never `unblock`, `refine` nor `size` on it.
 
 ## Its size at ready
 
@@ -498,7 +507,7 @@ in the same call:
   role granted once, never again: a person who took the label off
   decided (`size-once`).
 - **Never the backstop**: the issue's runs in all still stop at 4× its
-  normal, for a person
+  normal, the product owner asked to split it, else a person
   ([routing](../routing.md#the-line-of-states)).
 - **Mode**: `act` at `normal` and `enterprising`, `propose` at
   `cautious` ([autonomy](autonomy.md)).

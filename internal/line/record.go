@@ -166,8 +166,9 @@ type Record struct {
 	Sized  []string `json:"sized,omitempty"`
 	SizeOf string   `json:"size-of,omitempty"`
 	// Backstop: the backstop, in fresh tokens, the issue's runs reached
-	// when the line blocked it for a person (backstop.go, ADR-0064 §5):
-	// no product owner reads it again. Gone once a person moves it out.
+	// when the line blocked it (backstop.go, ADR-0064 §5): the product
+	// owner asked to split it (SizeOf, #2383), once, then a person's, no
+	// product owner reading it again. Gone once a person moves it out.
 	Backstop int `json:"backstop,omitempty"`
 	// Labels: a person's labels on the issue that are not a state's —
 	// workline:accepted, a size tier (inputLabels) —, as they stood once
