@@ -23,16 +23,19 @@ import (
 // when the first holds a red test, to tell a flaky test from a red one.
 const greenRuns = 2
 
-// green runs the green proof on HEAD, against the merge base of the
-// record's base and HEAD. A frozen test named from its file that no head
-// id holds, while the head holds new tests it may run as, is the judge's
-// to tell (renamed): never a block on a guess (ADR-0065, rule A).
-func green(repo string, rec record, s Settings) (verdict.Verdict, *renamed) {
+// green runs the green proof on HEAD, against the merge base of onto,
+// the branch the pull request goes into (or a commit of it), and HEAD:
+// today's base, not the older commit the record was written on (#2389);
+// the record's base when onto is "" or not known here. A frozen test
+// named from its file that no head id holds, while the head holds new
+// tests it may run as, is the judge's to tell (renamed): never a block
+// on a guess (ADR-0065, rule A).
+func green(repo string, rec record, s Settings, onto string) (verdict.Verdict, *renamed) {
 	if v := unset(s); v != nil {
 		v.Summary = "the green proof did not run"
 		return *v, nil
 	}
-	mb, err := mergeBase(repo, rec.Base)
+	mb, err := greenBase(repo, onto, rec.Base)
 	if err != nil {
 		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil
 	}
@@ -59,10 +62,10 @@ func green(repo string, rec record, s Settings) (verdict.Verdict, *renamed) {
 	// by the same command found, when one is kept (runcache.go), else
 	// one run of it. Scoped, the command as run would name the folders
 	// the base holds: the Draft's red proof kept that same run.
-	baseIDs, at, kept := readIDs(repo, mb, onBase(repo, mb, s), s.Report)
+	baseSkips, at, kept := readSkips(repo, mb, onBase(repo, mb, s), s.Report)
 	if kept {
 		fmt.Fprintf(os.Stderr, "workline: tester: the base %s's %d tests as a run of the same tree found them at %s UTC, not run again\n",
-			short(mb), len(baseIDs), at.Format("2006-01-02 15:04:05"))
+			short(mb), len(baseSkips), at.Format("2006-01-02 15:04:05"))
 	} else {
 		baseRun, f := run(repo, mb, nil, "", s, "on the base "+short(mb))
 		// No report and exit 0 on the base: a module with no test yet
@@ -71,9 +74,9 @@ func green(repo string, rec record, s Settings) (verdict.Verdict, *renamed) {
 		if f != nil && (f.Rule != "report-missing" || baseRun.failure != exitedZero) {
 			return *refuse("the green proof did not run", *f), nil
 		}
-		baseIDs = map[string]bool{}
-		for id := range baseRun.results {
-			baseIDs[id] = true
+		baseSkips = map[string]bool{}
+		for id, res := range baseRun.results {
+			baseSkips[id] = res == skipped
 		}
 	}
 	hs := s
@@ -125,7 +128,7 @@ func green(repo string, rec record, s Settings) (verdict.Verdict, *renamed) {
 	}
 	var added, old []string
 	for id := range ids {
-		switch ok := baseIDs[id]; {
+		switch _, ok := baseSkips[id]; {
 		case frozen[id]:
 		case ok:
 			old = append(old, id)
@@ -164,14 +167,14 @@ func green(repo string, rec record, s Settings) (verdict.Verdict, *renamed) {
 			Message: fmt.Sprintf("the head's reports name no test the base's (%s) does not: the tester's tests did not run on the head", short(mb))}), nil
 	}
 	for _, id := range required {
-		if f := judge(id, runs); f != nil {
+		if f := judge(id, runs, baseSkips[id]); f != nil {
 			v.Findings = append(v.Findings, *f)
 		}
 	}
 	// A test the base already had, flaky here, is not the change's: said,
 	// not blocking (principle 8).
 	for _, id := range old {
-		if f := judge(id, runs); f != nil && f.Rule == "test-flaky" {
+		if f := judge(id, runs, baseSkips[id]); f != nil && f.Rule == "test-flaky" {
 			f.Level = "warn"
 			f.Message += "; it is the base's, not the change's: an issue naming it, the ecosystem's skip, never deleted"
 			v.Findings = append(v.Findings, *f)
@@ -480,11 +483,15 @@ func apart(pkg, dirs []string) bool {
 	return !slices.ContainsFunc(pkg, func(w string) bool { return slices.Contains(dirs, w) })
 }
 
-// judge is id's finding from the runs: nil when it passed in each.
-func judge(id string, runs []ran) *verdict.Finding {
+// judge is id's finding from the runs: nil when it passed in each. A
+// test the base skipped (skippedOnBase), skipped on the head too, is no
+// worse than on the base: not red (#2389, a test gated by an environment
+// variable). One the base lacks, or ran, is still red when skipped.
+func judge(id string, runs []ran, skippedOnBase bool) *verdict.Finding {
 	var red []string
 	for i, r := range runs {
-		if res, ok := r.results[id]; !ok || res != passed {
+		res, ok := r.results[id]
+		if !ok || res != passed && !(res == skipped && skippedOnBase) {
 			red = append(red, fmt.Sprint(i+1))
 		}
 	}
@@ -499,6 +506,18 @@ func judge(id string, runs []ran) *verdict.Finding {
 		Message: fmt.Sprintf("passed %d of %d runs, red in run %s: a flaky test, not run again until green. "+
 			"Find the cause (shared state, order, time, the network) in the code or the test: a test of the tester's, object on its line (ADR-0055)",
 			len(runs)-len(red), len(runs), strings.Join(red, ", "))}
+}
+
+// greenBase is the merge base of onto and HEAD, the green proof's base;
+// that of the record's base when onto is "" or not known here.
+func greenBase(repo, onto, recBase string) (string, error) {
+	if onto != "" {
+		mb, err := mergeBase(repo, onto)
+		if err == nil || recBase == "" {
+			return mb, err
+		}
+	}
+	return mergeBase(repo, recBase)
 }
 
 // mergeBase is the merge base of base and HEAD; base read as a branch of
