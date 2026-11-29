@@ -877,7 +877,11 @@ a step starts only when the state it moves the issue to has room.
   waits on a state with a limit and room now, priority 1 first, then
   the one waiting longest, and starts each one's run
   ([#960](https://github.com/JN0V/workline/issues/960)). A state still
-  full costs no read of its waiting issues.
+  full costs no read of its waiting issues; one with room, the reads
+  its room can take, in the backlog's order
+  ([#2378](https://github.com/JN0V/workline/issues/2378)): longest
+  first holds among those read, the rest left to the next event or the
+  reconciler ([the calls](../github/calls.md#fewer-calls-on-a-busy-hour)).
 - **Counted** from the open issues' labels, as `StateOf` reads them.
   The reconciler counts a step it starts in its next state already, so
   the steps after it in the same run see it there.

@@ -98,11 +98,16 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o en
 // roomDue adds to res.Due, besides those in it, the issues whose step
 // waits for room in a state with a limit, and has it now: the room the
 // event's move freed, or one an event before missed; it returns them.
-// Their steps alone, up to reconcile-max, priority 1 first, then longest;
-// a state still full is not read further, nor one whose room the issues
-// read before, in the backlog's order, fill (#2378): each read costs
-// calls of the token's quota. What it could not read is
-// said, the reconciler starting them within the hour.
+// Their steps alone, up to reconcile-max; a state still full is not read
+// further, nor one whose room the issues read before, in the backlog's
+// order, fill (#2378): each read costs calls of the token's quota.
+// Longest first holds among the issues read, not among all that wait:
+// how long one waited is in its comments and timeline, the read capped
+// here, the listing saying no time. With more waiting than room, one
+// later in the backlog's order waits for the next event, or the hourly
+// reconciler, which reads them all and starts the one waiting longest
+// first. What it could not read is said, the reconciler starting them
+// within the hour.
 func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 	unread := func(err error) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "room-unread", Level: "warn", Where: "issues",

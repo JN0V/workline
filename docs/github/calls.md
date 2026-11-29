@@ -124,3 +124,11 @@ as few calls as the same work allows
   started, in the backlog's order: on 62
   open issues, a few issues read, not all 62. The rest wait for the next
   event or the hourly reconciler.
+- **Longest first among those read, the trade-off**: how long an issue
+  waited is known only from its comments and timeline, the very calls
+  the bound spares; the listing says no time. The room read starts the
+  one waiting longest first among the issues it read, taken in the
+  backlog's order; with more waiting than room, one that waited longer
+  but sits later in that order is not read, and waits for the next
+  event or the hourly reconciler, which reads every open issue and
+  starts the one waiting longest first.
