@@ -81,7 +81,9 @@ const backlogLookBack = 24 * time.Hour
 
 func (j job) names() []string { return append([]string{j.key}, j.aliases...) }
 
-// Due lists the jobs due at o.Now, in routing.TimedJobs' order.
+// Due lists the jobs due at o.Now, in routing.TimedJobs' order; of the
+// timed jobs (all but the reconcile and the backlog), one a tick, the
+// sample never beside another's run (#2459).
 func Due(o Options) (r Result) {
 	sent, free := forge.Calls()
 	defer func() {
@@ -156,6 +158,21 @@ func Due(o Options) (r Result) {
 		}
 		return read[wf], readErr[wf]
 	}
+	// The timed jobs one a beat (#2459): at most one listed a tick; the
+	// sample, the costliest, alone: not listed while another timed job's
+	// run is going, and none listed while the sample's is.
+	goingTimed := ""
+	for _, tj := range routing.TimedJobs {
+		if !isTimedJob(tj.Name) {
+			continue
+		}
+		if _, ok := goingAs(jobs[tj.Name].names()); ok {
+			if tj.Name == "sample" || goingTimed == "" {
+				goingTimed = tj.Name
+			}
+		}
+	}
+	listedTimed := false
 	for _, t := range todo {
 		j := jobs[t.name]
 		if g, ok := goingAs(j.names()); ok {
@@ -191,7 +208,17 @@ func Due(o Options) (r Result) {
 				r.add(o, Item{Job: "reconcile", Why: why, Key: j.key})
 				continue
 			}
-			r.Items = append(r.Items, Item{Job: t.name, Why: why, Key: j.key})
+			switch {
+			case goingTimed == "sample":
+				r.Said = append(r.Said, t.name+": waits for the sample to end")
+			case t.name == "sample" && goingTimed != "":
+				r.Said = append(r.Said, "sample: waits for the "+goingTimed+" to end")
+			case listedTimed:
+				r.Said = append(r.Said, t.name+": waits for a later beat")
+			default:
+				listedTimed = true
+				r.Items = append(r.Items, Item{Job: t.name, Why: why, Key: j.key})
+			}
 		}
 	}
 	r.Items = slices.DeleteFunc(r.Items, func(it Item) bool {
@@ -203,6 +230,10 @@ func Due(o Options) (r Result) {
 	})
 	return r
 }
+
+// isTimedJob: a job the one-a-beat cap counts (#2459); the reconcile and
+// its issues' items, and the backlog an Urgent issue starts, are not.
+func isTimedJob(name string) bool { return name != "reconcile" && name != "backlog" }
 
 // lastOf is the newest of runs started under one of names at from or
 // after.

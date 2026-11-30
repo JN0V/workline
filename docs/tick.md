@@ -69,6 +69,17 @@ flowchart LR
 - **Going**: a run requested, queued, waiting, pending or in progress,
   started in the last day: one waiting longer on a person's approval
   is not read as going.
+- **One timed job a beat**: of the `nightly`, `docs`, `merge`,
+  `sample` and `seeds`, at most one is listed a tick, the first due in
+  the table's order; each other one due is said to wait for a later
+  beat, and comes on the next. A catch-up after the loop was off starts
+  them one by one, not in one burst on the API quota
+  ([#2459](https://github.com/JN0V/workline/issues/2459)). The
+  reconcile, its issues' items and the backlog are not counted.
+- **The sample alone**: the sample is not listed while another timed
+  job's run is going (said: it waits for that one to end), and no other
+  timed job is listed while the sample's run is going (said: it waits
+  for the sample to end).
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
   job.
