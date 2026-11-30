@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 // The same section written by another writer after this one's write is
@@ -209,6 +210,35 @@ func TestStateCutSectionReadBack(t *testing.T) {
 	}
 	if len(m.notes) != 1 || !strings.Contains(m.notes[0].Body, "This section was cut") {
 		t.Fatalf("the section not cut: %d comments", len(m.notes))
+	}
+}
+
+// Sections that each fit, together far past the limit: cutting the
+// largest alone leaves the comment over it, the next largest is cut
+// too, and the write succeeds, every section still there, cut, not
+// dropped.
+func TestStateLargeSectionsEachCut(t *testing.T) {
+	m := &memoryForge{}
+	roles := []string{"reviewer", "developer", "tester"}
+	for _, r := range roles {
+		if err := m.write(t, "The "+r+"'s record.\n\n"+strings.Repeat(r[:1], 40000), stateMarker(r)); err != nil {
+			t.Fatalf("the %s's write failed: %v", r, err)
+		}
+	}
+	if len(m.notes) != 1 {
+		t.Fatalf("%d comments, want one", len(m.notes))
+	}
+	body := m.notes[0].Body
+	if n := utf8.RuneCountInString(body); n > stateLimit {
+		t.Fatalf("the comment holds %d characters, over %d", n, stateLimit)
+	}
+	for _, r := range roles {
+		if !strings.Contains(body, "The "+r+"'s record.") {
+			t.Errorf("the %s's section lost", r)
+		}
+	}
+	if n := strings.Count(body, "This section was cut"); n < 2 {
+		t.Errorf("%d sections said cut, want the largest two at least", n)
 	}
 }
 

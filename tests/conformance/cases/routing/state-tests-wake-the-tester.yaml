@@ -35,7 +35,8 @@ expect:
     issues:
       - id: 3
         labels: ["workline:ready"]
-        comments: 2   # the tester's, and the line's record
+        comments: 2   # as read: the tester's, and the line's record, each a section
+        whole-comments: 1   # as the forge holds them: one state comment, main's two
         comment-contains: ["**The tester** wrote the acceptance tests of this issue, as a Draft.", "each of its 2 scenarios has its test", "- **Next**: it is ready"]
     merge-requests:
       - id: 1

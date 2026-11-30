@@ -226,25 +226,33 @@ func planState(notes []Note, own Own, body, marker string, create bool, now time
 }
 
 // cutState fits the comment to the forge's limit: the history goes
-// first, then the largest section is cut, saying so.
+// first, then the largest section is cut, saying so; still over, as
+// when two sections near half the limit each leave it, the next largest
+// is cut too, down to the same length: the longest length every section
+// may keep with the comment within the limit.
 func cutState(secs []section) string {
-	body := renderState(secs, nil)
-	over := utf8.RuneCountInString(body) - stateLimit
-	if over <= 0 {
+	if body := renderState(secs, nil); utf8.RuneCountInString(body) <= stateLimit {
 		return body
 	}
-	big := 0
-	for i, s := range secs {
-		if len(s.text) > len(secs[big].text) {
-			big = i
+	at := func(keep int) string { // each section cut to keep characters at most
+		cut := slices.Clone(secs)
+		for i, s := range cut {
+			r := []rune(strings.TrimSuffix(s.text, s.marker))
+			if len(r) > keep {
+				cut[i].text = string(r[:keep]) + fmt.Sprintf("\n\n*This section was cut: %d characters past the comment's limit left out.*\n\n", len(r)-keep) + s.marker
+			}
+		}
+		return renderState(cut, nil)
+	}
+	lo, hi := 0, stateLimit // the longest keep within the limit
+	for lo < hi {
+		if mid := (lo + hi + 1) / 2; utf8.RuneCountInString(at(mid)) <= stateLimit {
+			lo = mid
+		} else {
+			hi = mid - 1
 		}
 	}
-	s := []rune(strings.TrimSuffix(secs[big].text, secs[big].marker))
-	said := fmt.Sprintf("\n\n*This section was cut: %d characters past the comment's limit left out.*\n\n", over+200)
-	keep := max(0, len(s)-over-200)
-	secs = slices.Clone(secs)
-	secs[big].text = string(s[:keep]) + said + secs[big].marker
-	return renderState(secs, nil)
+	return at(lo)
 }
 
 // sentence is a body's first sentence, as the history line says it.
