@@ -745,3 +745,88 @@ func TestLoopRestartNeverFailsTheCheck(t *testing.T) {
 		}
 	}
 }
+
+// Restarts started together leave exactly one loop
+// Given several loop runs started in the same minute with no loop alive
+// (the restarts of several pull request checks, the schedule), each seen
+// by the others queued or in progress,
+// When each run's alive job looks for a loop,
+// Then exactly one of them, the oldest, starts the loop: never two, never
+// none; a run newer than a live loop, or than one about to start, ends; a
+// loop's successor always starts.
+func TestLoopRestartsTogetherLeaveExactlyOne(t *testing.T) {
+	if _, err := exec.LookPath("jq"); err != nil {
+		t.Skip("jq is not installed")
+	}
+	f := "../../defaults/ci/github/workline-loop.yml"
+	wf := readLoop(t, f)
+	var alive loopStep
+	for _, s := range wf.Jobs["alive"].Steps {
+		if s.ID == "alive" {
+			alive = s
+		}
+	}
+	if alive.Run == "" {
+		t.Fatalf("%s: no step alive in the job alive", f)
+	}
+	// gh api answers the runs of the status asked, filtered by its --jq.
+	gh := `#!/bin/bash
+[ -n "$GH_FAIL" ] && { echo 'HTTP 502' >&2; exit 1; }
+[ "$1" = api ] || exit 1
+status=${2##*status=}; status=${status%%&*}
+jq -r --arg s "$status" '{workflow_runs: [.[] | select(.status == $s)]}' "$RUNS" | jq -r "$4"
+`
+	starts := func(t *testing.T, runs string, run int, after string, env ...string) bool {
+		t.Helper()
+		dir := t.TempDir()
+		bin := filepath.Join(dir, "bin")
+		if err := os.MkdirAll(bin, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		writeExec(t, filepath.Join(bin, "gh"), gh)
+		if err := os.WriteFile(filepath.Join(dir, "runs.json"), []byte(runs), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out := filepath.Join(dir, "output")
+		cmd := exec.Command("bash", "-e", "-c", alive.Run)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "GITHUB_OUTPUT="+out, "RUNS="+filepath.Join(dir, "runs.json"),
+			"REPO=o/r", "GH_TOKEN=tok", fmt.Sprintf("RUN=%d", run), "AFTER="+after)
+		cmd.Env = append(cmd.Env, env...)
+		if o, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("the alive step failed: %v\n%s", err, o)
+		}
+		b, _ := os.ReadFile(out)
+		return strings.Contains(string(b), "start=true")
+	}
+	for _, c := range []struct {
+		name string
+		runs string
+		want map[int]bool
+	}{
+		{"three restarts together, none alive",
+			`[{"id":101,"status":"in_progress"},{"id":102,"status":"in_progress"},{"id":103,"status":"in_progress"}]`,
+			map[int]bool{101: true, 102: false, 103: false}},
+		{"the oldest still queued",
+			`[{"id":101,"status":"queued"},{"id":102,"status":"in_progress"}]`,
+			map[int]bool{101: true, 102: false}},
+		{"a loop alive",
+			`[{"id":50,"status":"in_progress"},{"id":101,"status":"in_progress"},{"id":102,"status":"in_progress"}]`,
+			map[int]bool{101: false, 102: false}},
+		{"a successor waiting in the group",
+			`[{"id":60,"status":"pending"},{"id":101,"status":"in_progress"}]`,
+			map[int]bool{101: false}},
+	} {
+		for run, want := range c.want {
+			if got := starts(t, c.runs, run, ""); got != want {
+				t.Errorf("%s, run %d: start %v; want %v", c.name, run, got, want)
+			}
+		}
+	}
+	if !starts(t, `[{"id":50,"status":"in_progress"},{"id":101,"status":"in_progress"}]`, 101, "50") {
+		t.Errorf("a loop's successor did not start")
+	}
+	if !starts(t, `[]`, 101, "", "GH_FAIL=1") {
+		t.Errorf("the loop's runs unread: the run did not start; want it started, the group keeping one")
+	}
+}

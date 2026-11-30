@@ -141,7 +141,10 @@ beat on GitHub, whose own schedule runs late or not at all
     tick lists it.
   - **A job the loop does not know** is said, not started.
 - **One at a time**: its concurrency group; a run started while a loop
-  runs starts nothing.
+  runs starts nothing. Of runs started together (several checks'
+  restarts, the schedule), only the oldest goes on: a run ends when an
+  older one is queued, in progress or waiting, never for a newer one, so
+  exactly one survives, never none.
 - **Before GitHub's 6 h**: after 340 minutes of beats, it dispatches its
   successor, which waits in the group; not after a crash or a cancel.
 - **Restarted by any pull request's check**: the template's required

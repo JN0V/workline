@@ -40,11 +40,18 @@ jobs:
           # A loop's successor always starts: it waits in the concurrency
           # group for the loop before it. Unread, it starts too: the group
           # keeps one loop at a time.
+          # Only an older run, alive or about to be, ends this one: of
+          # runs started together (several checks' restarts, the
+          # schedule), the oldest goes on and each newer one ends, so
+          # exactly one survives, never none.
           others=""
           if [ -z "$AFTER" ]; then
-            others=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=in_progress&per_page=20" \
-              --jq "[.workflow_runs[] | select(.id != $RUN) | .id] | join(\" \")") ||
-              { echo "::warning title=workline loop::the loop's runs not read: started, the concurrency group keeps one at a time"; others=""; }
+            for s in queued in_progress pending waiting; do
+              older=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=$s&per_page=20" \
+                --jq "[.workflow_runs[] | select(.id < $RUN) | .id] | join(\" \")") ||
+                { echo "::warning title=workline loop::the loop's runs not read: started, the concurrency group keeps one at a time"; others=""; break; }
+              others="$others${others:+${older:+ }}$older"
+            done
           fi
           if [ -n "$others" ]; then
             echo "a loop runs already (run $others): nothing to start"
