@@ -81,7 +81,8 @@ engine and their triggers
   workline-objection.yml start on no event: the reconcile the loop
   dispatches starts each issue's step, review round and tester's
   answer due
-  ([#1871](https://github.com/JN0V/workline/issues/1871)); the templates
+  ([#1871](https://github.com/JN0V/workline/issues/1871)), and no
+  reconcile starts the next one ([no heartbeat](heartbeat.md)); the templates
   keep their events. workline-merge.yml keeps its label and issue
   events; the loop starts its hourly run;
 - the loop is restarted by the required checks, as the templates'
