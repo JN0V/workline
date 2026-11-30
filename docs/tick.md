@@ -144,14 +144,29 @@ beat on GitHub, whose own schedule runs late or not at all
   runs starts nothing.
 - **Before GitHub's 6 h**: after 340 minutes of beats, it dispatches its
   successor, which waits in the group; not after a crash or a cancel.
-- **Restarted** by its hourly schedule, or by hand (Run workflow).
+- **Restarted by any pull request's check**: the template's required
+  checks, [workline.yml](../defaults/ci/github/workline.yml),
+  [workline-bounds.yml](../defaults/ci/github/workline-bounds.yml) and
+  [workline-warn.yml](../defaults/ci/github/workline-warn.yml), each
+  hold a small job, `workline loop, restarted` (`actions: write`): no
+  loop run going nor queued, it dispatches workline-loop.yml on the
+  default branch; one going, it starts nothing, and none waits behind
+  it. Checks run about 25 times an hour on a busy repository: a dead
+  loop is back within minutes. The restarted loop is a dry run or
+  dispatches, as `WORKLINE_LOOP_DISPATCH` says. The job never fails the
+  check: runs unread or a dispatch refused are said; on a fork's pull
+  request, whose token cannot dispatch, it is skipped.
+- **Restarted by its hourly schedule** too, a last resort (GitHub runs
+  it hours late): a repository with no pull request still needs it; or
+  by hand (Run workflow).
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the
   loop says so and stops.
 - **Its beat**: 180 s, or the variable `WORKLINE_LOOP_BEAT_SECONDS`.
   The job token's 1,000 calls an hour are the whole repository's; 60 s
   only where a tick costs little quota ([cost](#cost)).
 - **Tick failing 10 beats in a row**: the loop stops, says why, and
-  starts no successor; its hourly schedule tries again.
+  starts no successor; the next pull request check restarts it, its
+  hourly schedule as a last resort.
 - **Its cost on a private repository**: about 1,440 runner minutes a day.
   Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of
