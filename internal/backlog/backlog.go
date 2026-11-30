@@ -343,12 +343,17 @@ func (s State) say() string {
 	if n := len(s.Did); n > 0 {
 		day := s.Did[n-1].Day
 		var did []string
+		shown := map[string]bool{}
 		for _, d := range s.Did {
 			if d.Day == day && d.Line != "" {
 				if d.Yes != "" {
 					d.Line += " Accepted by " + bare(d.Yes) + "."
 				}
-				did = append(did, "- "+d.Line)
+				// a move said again on the same day, the same, is one move
+				if bullet := "- " + d.Line; !shown[bullet] {
+					shown[bullet] = true
+					did = append(did, bullet)
+				}
 			}
 		}
 		if len(did) > 0 {
