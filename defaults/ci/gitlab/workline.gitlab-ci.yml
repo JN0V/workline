@@ -747,7 +747,7 @@ workline:reconcile:
     - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK == "reconcile"
   before_script: [*bot-token, *trust, export GITLAB_TOKEN=$WORKLINE_GITLAB_TOKEN]
   script:
-    - workline route reconcile --ai none --forge gitlab --open-merge-request --input reconcile=list --summary workline-summary.md --summary workline-summary.html --json > due.json
+    - workline route reconcile --ai none --forge gitlab --open-merge-request --input reconcile=list --input rerun=true --summary workline-summary.md --summary workline-summary.html --json > due.json
     - *start
   allow_failure: {exit_codes: [3]}  # the forge out of reach warns: the next hour runs again
   after_script: *summary

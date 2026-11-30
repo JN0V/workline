@@ -1,8 +1,12 @@
 package line
 
 import (
+	"cmp"
 	"fmt"
 	"os"
+	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -67,4 +71,188 @@ func minutes(d time.Duration) string {
 		return fmt.Sprintf("%d s", int(d.Seconds()))
 	}
 	return fmt.Sprintf("%d min", int(d.Round(time.Minute).Minutes()))
+}
+
+// RerunInput, `rerun`: `true`, a reconciler that lists the steps due
+// (ReconcileInput) still runs again the line's runs the API quota killed
+// (quotaReruns), as one that runs the steps itself always does; `only`,
+// the reconciler does that alone, nothing else read: a CI job apart,
+// with the rights to comment and run again, the reconciler's own
+// reading only.
+const RerunInput = "rerun"
+
+// RerunWindow is how long after its failure a run of the line is still
+// run again for the quota (#2511): the quota resets every hour, so a run
+// failed for a day is no longer worth running unasked. A choice; a
+// person may change it.
+const RerunWindow = 24 * time.Hour
+
+// quotaHour is the forge's quota window: the current one started an
+// hour before its reset.
+const quotaHour = time.Hour
+
+// rerunMarker is the record that the reconciler ran run id again, once;
+// gaveUpMarker, that it gave up on it, said once.
+func rerunMarker(id int64) string  { return forge.Marker(fmt.Sprintf("rerun %d", id)) }
+func gaveUpMarker(id int64) string { return forge.Marker(fmt.Sprintf("rerun-gave-up %d", id)) }
+
+// quotaReruns runs again, once, the failed jobs of each run of the line's
+// own workflows that the forge's API quota killed, in the last
+// RerunWindow (#2511). A run counts as killed by the quota when both
+// hold: it ended in a quota window that is over — before the reset the
+// forge's budget says now, less an hour —, and that budget is not low,
+// the reset come. No log is read: it can be forged (#2489). A run that
+// failed for another reason in such a window may so be run again, once.
+// With the budget low, nothing is run again: the next reconcile, after
+// the reset, does. Before a re-run, a comment carrying
+// `<!-- workline:rerun <id> -->` is written on the run's pull request,
+// or its issue: a run with that marker is never run again, and failed
+// once more, or its pull request's head moved, it is given up, said once there
+// (`<!-- workline:rerun-gave-up <id> -->`), naming the quota. A run with
+// neither, the reconciler's own, is run again on its first attempt only,
+// and said in the summary alone. What it did is returned, for the
+// summary; "" when nothing.
+func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time) string {
+	rr, ok := f.(forge.Reruns)
+	if !ok {
+		return ""
+	}
+	warn := func(where, msg string) {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "quota-rerun", Level: "warn", Where: where, Message: msg})
+	}
+	runs, err := rr.FailedRuns(now.Add(-RerunWindow))
+	if err != nil {
+		warn("", "the line's failed runs unread, none run again for the API quota: "+err.Error())
+		return ""
+	}
+	if len(runs) == 0 {
+		return ""
+	}
+	mrs, err := f.ListMergeRequests()
+	if err != nil {
+		warn("", "the open pull requests unread, no failed run run again for the API quota: "+err.Error())
+		return ""
+	}
+	var (
+		budget            forge.Budget
+		known, read       bool
+		rerun, wait, gave []string
+	)
+	for _, r := range runs {
+		name := fmt.Sprintf("run %d (%s)", r.ID, cmp.Or(r.Name, r.Workflow))
+		target, has := runTarget(r, mrs)
+		var comments []string
+		if has {
+			if comments, err = b.Comments(target); err != nil {
+				warn(target.String(), fmt.Sprintf("its comments unread, %s not run again for the API quota: %v", name, err))
+				continue
+			}
+		}
+		marked := func(m string) bool {
+			return slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, m) })
+		}
+		giveUp := func(why string) {
+			gave = append(gave, name)
+			if !has {
+				return
+			}
+			body := fmt.Sprintf("The CI %s, of %s, failed in an hour whose API quota was spent: the reconciler gives up on it, %s. "+
+				"What it was to do stays undone: run it again by hand once the quota allows, or start its step anew.", name, r.Workflow, why)
+			if err := f.Comment(target, body, gaveUpMarker(r.ID)); err != nil {
+				warn(target.String(), fmt.Sprintf("giving up on %s not said: %v", name, err))
+			}
+		}
+		switch {
+		case has && marked(gaveUpMarker(r.ID)):
+			continue // said once
+		case has && marked(rerunMarker(r.ID)):
+			giveUp("it failed again after its one re-run for the API quota")
+			continue
+		case !has && r.Attempt > 1:
+			gave = append(gave, name+" failed again after a re-run")
+			continue
+		}
+		if !read {
+			read = true
+			budget, known, err = forge.QuotaOf(f)
+			if err != nil {
+				warn("", "the API budget unread, no failed run run again for the quota: "+err.Error())
+			}
+		}
+		end := r.Ended()
+		switch {
+		case !known || end.IsZero():
+			continue // the quota not said: no run is taken for one it killed
+		case !end.Before(budget.Reset.Add(-quotaHour)):
+			continue // failed in this quota window: not the quota's, or not yet reset
+		case budget.Low():
+			wait = append(wait, name)
+			continue // the next hour's reconcile, after the reset
+		case !has && r.Attempt != 1:
+			gave = append(gave, name+" not run again: no issue nor pull request to record it on")
+			continue
+		}
+		// A run for a pull request's branch acts on its head: moved, a
+		// re-run would act on an old one. One on another branch, the
+		// default's, checks out its head as it starts.
+		if r.Branch != "" && r.Head != "" && slices.ContainsFunc(mrs, func(m forge.MergeRequest) bool { return m.Branch == r.Branch }) {
+			head, err := rr.BranchHead(r.Branch)
+			if err != nil {
+				warn(r.Branch, fmt.Sprintf("its head unread, %s not run again for the API quota: %v", name, err))
+				continue
+			}
+			if head != "" && head != r.Head {
+				giveUp(fmt.Sprintf("its branch %s moved since (%s, the run's %s): run again, it would act on an old head", r.Branch, short(head), short(r.Head)))
+				continue
+			}
+		}
+		if has {
+			body := fmt.Sprintf("The CI %s, of %s, failed at %s, in an hour whose API quota was spent; the quota has reset since: "+
+				"its failed jobs are run again, once. Should it fail again, the reconciler gives up on it and says so here.",
+				name, r.Workflow, end.UTC().Format("2006-01-02 15:04 UTC"))
+			if err := f.Comment(target, body, rerunMarker(r.ID)); err != nil {
+				warn(target.String(), fmt.Sprintf("the re-run of %s not recorded, so not run again: %v", name, err))
+				continue
+			}
+		}
+		if err := rr.Rerun(r.ID); err != nil {
+			warn("", fmt.Sprintf("%s not run again: %v", name, err))
+			continue
+		}
+		rerun = append(rerun, name)
+	}
+	var said []string
+	if len(rerun) > 0 {
+		said = append(said, fmt.Sprintf("%d %s the API quota killed run again: %s", len(rerun), plural(len(rerun), "run", "runs"), strings.Join(rerun, ", ")))
+	}
+	if len(wait) > 0 {
+		said = append(said, fmt.Sprintf("%d %s the API quota killed waiting for its reset: %s", len(wait), plural(len(wait), "run", "runs"), strings.Join(wait, ", ")))
+	}
+	if len(gave) > 0 {
+		said = append(said, fmt.Sprintf("%d %s the API quota killed given up: %s", len(gave), plural(len(gave), "run", "runs"), strings.Join(gave, ", ")))
+	}
+	return strings.Join(said, "; ")
+}
+
+// runTarget is where a run's re-run is recorded: the issue or pull
+// request its name ends on (`#<n>`, `!<n>`, as the develop workflow's
+// runs are named), else the open pull request of its branch.
+func runTarget(r forge.Run, mrs []forge.MergeRequest) (forge.Target, bool) {
+	if words := strings.Fields(r.Name); len(words) > 0 {
+		last := words[len(words)-1]
+		if n, err := strconv.Atoi(last[1:]); err == nil && n > 0 {
+			switch last[0] {
+			case '#':
+				return forge.Target{Kind: "issue", ID: n}, true
+			case '!':
+				return forge.Target{Kind: "merge-request", ID: n}, true
+			}
+		}
+	}
+	for _, m := range mrs {
+		if r.Branch != "" && m.Branch == r.Branch && m.Here {
+			return forge.Target{Kind: "merge-request", ID: m.ID}, true
+		}
+	}
+	return forge.Target{}, false
 }

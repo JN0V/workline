@@ -1,0 +1,284 @@
+package forge
+
+// The line's own CI runs that failed, run again once by the reconciler
+// when the forge's API quota killed them (#2511): listed, their failed
+// jobs run again, and the head of their branch read, to tell a run whose
+// head moved.
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Reruns is a forge that lists the line's own failed CI runs and runs
+// their failed jobs again: GitHub, GitLab and the simulated forge. The
+// comments the reconciler keeps its record in are the Backlog's.
+type Reruns interface {
+	// FailedRuns lists the completed, failed runs of the line's own
+	// workflows (LineWorkflows; on GitLab, the pipelines whose failed
+	// jobs are all the line's, LineJobs) that ended at since or after.
+	FailedRuns(since time.Time) ([]Run, error)
+	// Rerun runs the failed jobs of run id again.
+	Rerun(id int64) error
+	// BranchHead is the commit branch's head is at; "" when the forge
+	// keeps no such branch.
+	BranchHead(branch string) (string, error)
+}
+
+var _ = []Reruns{&github{}, &gitlab{}, &Fake{}}
+
+// LineWorkflows are the files of the line's own GitHub workflows whose
+// failed runs the reconciler may run again: the apply, and the develop
+// one, which also runs the reconciler (defaults/ci/github/). A failed run
+// of any other workflow is never touched.
+var LineWorkflows = []string{"workline-apply.yml", "workline-develop.yml"}
+
+// LineJobs are the line's own GitLab jobs whose failure the reconciler
+// may run again, the same steps' (defaults/ci/gitlab/workline.gitlab-ci.yml).
+var LineJobs = []string{"workline:apply", "workline:issue", "workline:reconcile", "workline:develop:propose", "workline:develop:apply"}
+
+// Ended is when a run ended, as the forge gives it: its last update, or
+// its start when it says none; zero when unread.
+func (r Run) Ended() time.Time {
+	at := r.Updated
+	if at == "" {
+		at = r.Started
+	}
+	t, _ := time.Parse(time.RFC3339, at)
+	return t
+}
+
+// QuotaOf reads f's API budget for the re-run: Budgeted's where the forge
+// says it at no cost; GitLab's from the RateLimit-* headers of one call.
+// ok false: the forge does not say.
+func QuotaOf(f any) (b Budget, ok bool, err error) {
+	if q, is := f.(interface{ quota() (Budget, error) }); is {
+		b, err = q.quota()
+		return b, err == nil && b.Limit > 0, err
+	}
+	if bf, is := f.(Budgeted); is {
+		b, err = bf.Budget()
+		return b, err == nil && b.Limit > 0, err
+	}
+	return Budget{}, false, nil
+}
+
+// FailedRuns: the file's completed, failed runs of LineWorkflows ended
+// at since or after.
+func (f *Fake) FailedRuns(since time.Time) ([]Run, error) {
+	all, err := f.runs()
+	return slices.DeleteFunc(all, func(r Run) bool {
+		return r.Going() || r.Success || !slices.Contains(LineWorkflows, r.Workflow) || r.Ended().Before(since)
+	}), err
+}
+
+// Rerun queues run id again, as a forge does, and records it.
+func (f *Fake) Rerun(id int64) error {
+	return f.write(func(s *FakeState) error {
+		for i := range s.Runs {
+			if s.Runs[i].ID == id {
+				s.Runs[i].Status, s.Runs[i].Updated = "queued", time.Now().UTC().Format(time.RFC3339)
+				s.Runs[i].Attempt = max(s.Runs[i].Attempt, 1) + 1
+				s.Reruns = append(s.Reruns, id)
+				return nil
+			}
+		}
+		return fmt.Errorf("%w: no run %d", errNotFound, id)
+	})
+}
+
+// BranchHead: the file's head of branch (Heads); "" when it says none.
+func (f *Fake) BranchHead(branch string) (string, error) {
+	s, err := f.load()
+	if err != nil {
+		return "", err
+	}
+	return s.Heads[branch], nil
+}
+
+// FailedRuns reads the failed runs of each of LineWorkflows created since
+// the hour before since, and keeps those ended at since or after.
+func (g *github) FailedRuns(since time.Time) ([]Run, error) {
+	var all []Run
+	for _, wf := range LineWorkflows {
+		runs, err := g.runs(fmt.Sprintf("repos/{owner}/{repo}/actions/workflows/%s/runs?status=failure", url.PathEscape(wf)), since, "")
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, runs...)
+	}
+	return slices.DeleteFunc(all, func(r Run) bool {
+		return r.Going() || r.Success || r.Ended().Before(since)
+	}), nil
+}
+
+// Rerun asks GitHub to run the failed jobs of run id again (actions: write).
+func (g *github) Rerun(id int64) error {
+	_, err := g.api("-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/actions/runs/%d/rerun-failed-jobs", id))
+	return err
+}
+
+// BranchHead reads the commit branch's head is at.
+func (g *github) BranchHead(branch string) (string, error) {
+	out, err := g.api("repos/{owner}/{repo}/branches/"+url.PathEscape(branch), "--jq", ".commit.sha")
+	if err != nil {
+		if errors.Is(err, errNotFound) {
+			return "", nil
+		}
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+// gitlabJob is what the re-run reads of a GitLab job.
+type gitlabJob struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Status   string `json:"status"`
+	Finished string `json:"finished_at"`
+	Started  string `json:"started_at"`
+	Created  string `json:"created_at"`
+	Ref      string `json:"ref"`
+	Commit   struct {
+		ID string `json:"id"`
+	} `json:"commit"`
+	Pipeline struct {
+		ID int64 `json:"id"`
+	} `json:"pipeline"`
+}
+
+// gitlabPipeline is what the re-run reads of a GitLab pipeline.
+type gitlabPipeline struct {
+	ID      int64  `json:"id"`
+	Ref     string `json:"ref"`
+	SHA     string `json:"sha"`
+	Created string `json:"created_at"`
+	Updated string `json:"updated_at"`
+}
+
+// FailedRuns reads the failed pipelines updated since, and keeps each
+// whose failed jobs are all LineJobs: the pipeline is the run, its id the
+// run's, its name the line's job that failed, its end the last of theirs.
+// A pipeline with another job failed, the project's own, is never touched.
+func (g *gitlab) FailedRuns(since time.Time) ([]Run, error) {
+	out, err := g.api("--paginate", "projects/:id/pipelines?status=failed&per_page=100&updated_after="+url.QueryEscape(since.UTC().Format(time.RFC3339)))
+	if err != nil {
+		return nil, err
+	}
+	pipes, err := pages[gitlabPipeline](out)
+	if err != nil {
+		return nil, err
+	}
+	var all []Run
+	for _, p := range pipes {
+		jobs, err := g.failedJobs(p.ID)
+		if err != nil {
+			return nil, err
+		}
+		if len(jobs) == 0 || slices.ContainsFunc(jobs, func(j gitlabJob) bool { return !slices.Contains(LineJobs, j.Name) }) {
+			continue
+		}
+		r := Run{ID: p.ID, Name: jobs[0].Name, Workflow: jobs[0].Name, Status: "completed", Started: p.Created,
+			Updated: lastEnd(p.Updated, jobs), Branch: p.Ref, Head: p.SHA}
+		if !r.Ended().Before(since) {
+			all = append(all, r)
+		}
+	}
+	return all, nil
+}
+
+// lastEnd is the last end of the jobs, or the pipeline's update when none says.
+func lastEnd(updated string, jobs []gitlabJob) string {
+	last := ""
+	for _, j := range jobs {
+		if j.Finished > last {
+			last = j.Finished
+		}
+	}
+	if t, err := time.Parse(time.RFC3339, last); err == nil {
+		return t.UTC().Format(time.RFC3339)
+	}
+	if t, err := time.Parse(time.RFC3339, updated); err == nil {
+		return t.UTC().Format(time.RFC3339)
+	}
+	return updated
+}
+
+// failedJobs lists a pipeline's failed jobs, the retried left out.
+func (g *gitlab) failedJobs(pipeline int64) ([]gitlabJob, error) {
+	out, err := g.api("--paginate", fmt.Sprintf("projects/:id/pipelines/%d/jobs?scope[]=failed&per_page=100", pipeline))
+	if err != nil {
+		return nil, err
+	}
+	return pages[gitlabJob](out)
+}
+
+// Rerun retries each failed job of pipeline id that is the line's.
+func (g *gitlab) Rerun(id int64) error {
+	jobs, err := g.failedJobs(id)
+	if err != nil {
+		return err
+	}
+	for _, j := range jobs {
+		if !slices.Contains(LineJobs, j.Name) {
+			continue
+		}
+		if _, err := g.api("-X", "POST", fmt.Sprintf("projects/:id/jobs/%d/retry", j.ID)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// BranchHead reads the commit branch's head is at.
+func (g *gitlab) BranchHead(branch string) (string, error) {
+	out, err := g.api("projects/:id/repository/branches/" + url.PathEscape(branch))
+	if errors.Is(err, errNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	var b struct {
+		Commit struct {
+			ID string `json:"id"`
+		} `json:"commit"`
+	}
+	if err := json.Unmarshal(out, &b); err != nil {
+		return "", err
+	}
+	return b.Commit.ID, nil
+}
+
+// quota reads GitLab's API budget from the RateLimit-* headers of one
+// call (GET /version): GitLab has no call that says it alone.
+func (g *gitlab) quota() (Budget, error) {
+	if err := g.connect(); err != nil {
+		return Budget{}, err
+	}
+	a, err := g.send(http.MethodGet, g.base+"/version", "", nil, true)
+	if err != nil {
+		return Budget{}, err
+	}
+	return headerBudget(a.header), nil
+}
+
+// headerBudget reads a budget from GitLab's RateLimit-Limit,
+// RateLimit-Remaining and RateLimit-Reset (a Unix time); none, a budget
+// with no limit.
+func headerBudget(h http.Header) Budget {
+	limit, err1 := strconv.Atoi(h.Get("RateLimit-Limit"))
+	left, err2 := strconv.Atoi(h.Get("RateLimit-Remaining"))
+	reset, err3 := strconv.ParseInt(h.Get("RateLimit-Reset"), 10, 64)
+	if err1 != nil || err2 != nil || err3 != nil {
+		return Budget{}
+	}
+	return Budget{Resource: "api", Remaining: left, Limit: limit, Reset: time.Unix(reset, 0)}
+}

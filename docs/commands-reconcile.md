@@ -44,4 +44,23 @@ step due that no event started, run.
 - **Checks GitHub lost**: a developer's pull request whose head has no
   check of the project's 15 minutes after its push gets its branch
   merged with its base, pushed as the App, so its checks run.
+- **Runs the API quota killed**: a failed run of the line's own
+  workflows (GitHub: `workline-apply.yml`, `workline-develop.yml`;
+  GitLab: a pipeline whose failed jobs are all `workline:` ones) in the
+  last 24 hours, ended in an hour of the quota that is over, the budget
+  not low now, gets its failed jobs run again, once. Its log is not
+  read: a run that failed for another reason in such an hour may also
+  be run again, once. The budget low, it waits for the next reconcile,
+  after the reset. Before the re-run, a comment carrying
+  `<!-- workline:rerun <run id> -->` goes on its pull request, or its
+  issue: the record that it was run again. Failed once more, or its
+  pull request's head moved, it is given up, said once there, naming the
+  quota (`<!-- workline:rerun-gave-up <run id> -->`). A run with
+  neither (the reconciler's own) is run again on its first attempt
+  only, and said in the summary. With `reconcile=list`, only when
+  `--input rerun=true` asks it, as GitLab's `workline:reconcile` does;
+  `--input rerun=only` does that alone, as GitHub's job `quota-rerun`
+  in `workline-develop.yml`, beside the reconciler's (it needs
+  `actions`, `issues` and `pull-requests: write`); a list without it
+  writes nothing.
 - **Run twice in a row**, the second does nothing more.
