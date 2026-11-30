@@ -48,6 +48,12 @@ type SampleSettings struct {
 // names none (ADR-0046).
 const SampleTokens = 400000
 
+// TakenOver ends the message of a user page's budget finding a merge
+// request takes over, within it on its base: the documentalist blocks it,
+// and the developer's round reads it back, an annotation of the check
+// forge.FindingsCheck, to condense or split the page (#2248).
+const TakenOver = "within it on the base, this merge request takes it over: condense or split it"
+
 // TokensCap is the weekly sample's cap on tokens.
 func (s SampleSettings) TokensCap() int {
 	if s.AIMaxTokens > 0 {
