@@ -1,0 +1,28 @@
+case: product-owner/ready-line-once
+about: >
+  Given an issue a person accepted, whose state already holds the same
+  move to ready twice on one day, When the product owner reads it, now
+  and at a run again, Then its comment shows one "Moved #9 to ready"
+  line, not one for each run.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-11-04T09:00:00Z"}
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\n*Draft by the product owner: edit it, then delete this line to make it yours.* <!-- workline:draft -->\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\n*Draft by the product owner: edit it, then delete this line to make it yours.* <!-- workline:draft -->\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft, workline:proposed, workline:accepted]
+        label-events: [{label: workline:accepted, added: true, author: bob, insider: true, created: "2026-10-08T07:00:00Z"}]
+        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\ndid:\n  - {act: ready, level: normal, day: '2026-11-04', line: 'Moved #9 to ready: its drafts accepted (workline:accepted)', yes: bob}\n  - {act: ready, level: normal, day: '2026-11-04', line: 'Moved #9 to ready: its drafts accepted (workline:accepted)', yes: bob}\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+run: {role: product-owner, event: schedule, ai: none, then: again}
+expect:
+  agent-calls: 0
+  forge:
+    issues:
+      - {id: 9, labels: [workline:ready]}
+      - id: 9
+        comment-contains: "- Moved #9 to ready: its drafts accepted (workline:accepted) Accepted by bob."
+        comment-lacks: "Accepted by bob.\n- Moved #9 to ready"
