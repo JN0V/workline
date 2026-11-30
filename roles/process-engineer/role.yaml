@@ -2,8 +2,12 @@ contract: 1
 name: process-engineer
 mission: Step back on the line's own failures each day and propose, as proven issues, what to change or replace, so that no person's session has to notice them.
 
-# A role made of files only (ADR-0070, slice 7; ADR-0068, step 6): no code
-# under internal/ nor cmd/, the shared pre and post run it. Once a day, on
+# A role made of files only: no code under internal/ nor cmd/, the shared
+# pre and post run it. It is the proof that a new role can run from its
+# files alone (docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-
+# pre-and-post.md, its slice 7), and the line's daily step back on its own
+# failures (docs/adr/0068-the-line-steps-back-on-its-own-drift.md, the
+# process engineer of its step 6). Once a day, on
 # the nightly gardening (schedule) where the project routes it; the
 # routing is the project's (.workline/config.yaml), a person's to write.
 events: [schedule]
@@ -16,7 +20,9 @@ model:
   effort: medium
   timeout: 10m
 
-# From ADR-0070 §2's list only: the day's run records, the open issues (to
+# Only from the short fixed list of inputs a role made of files may declare
+# (docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md,
+# §2 "Inputs, from a short fixed list"): the day's run records, the open issues (to
 # comment instead of opening twice), the wake script's latest output, the
 # weekly sample's results (the acts it drew, to propose moving a part to
 # code or back to a prompt).

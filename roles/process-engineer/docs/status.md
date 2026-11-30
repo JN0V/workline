@@ -13,7 +13,7 @@ workline yet.
   `comment`; `issues-max: 2`), its prompts, its criteria per act.
 - **What it proposes**: a loop, a quota, work on a delivered issue, a
   wait; a mechanism to replace after two fixes merged in two weeks; a
-  part moved to code on ADR-0070 §4's three conditions, or back to a
+  part moved to code on [the three conditions for moving a part to code](../../../docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#4-when-a-part-moves-to-code), or back to a
   prompt; the measure before and after a merged change.
 
 ## Missing

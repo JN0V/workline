@@ -83,8 +83,9 @@ as a `comment` on that issue:
 Read the weekly sample's acts of each role, this one included. When a
 role's sampled acts of one kind give the same result each run and could
 be checked without judgement, propose an issue to move that part to
-code. Show, on the recorded acts, the three conditions of ADR-0070 §4,
-each one:
+code. Show, on the recorded acts, the three conditions for moving a
+part to code (docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md,
+§4 "When a part moves to code"), each one:
 
 1. a case decides it with no agent;
 2. that code, run on the sampled acts, gives what the agent gave, act by
