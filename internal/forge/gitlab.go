@@ -34,6 +34,7 @@ type gitlab struct {
 	namedRead             bool
 	self                  *string // the bot's own token's user (selfBot), read once; "" none
 	owner                 *Own    // workline's own account, read once (own)
+	budget                *Budget // the RateLimit-* headers of the last answer saying them (Budget)
 }
 
 // botNamed says whether username is a bot by its name — a project or group

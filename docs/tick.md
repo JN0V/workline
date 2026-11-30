@@ -73,6 +73,32 @@ flowchart LR
   review round and tester's answer the reconciler finds due, as its own
   job.
 
+## The hold
+
+The job token's calls are the whole repository's: under 30% of them
+left, issue work keeps what is left until the quota resets
+([#2460](https://github.com/JN0V/workline/issues/2460)).
+
+- **Read once a tick, before listing**: GitHub's `rate_limit`, which
+  costs no quota and is not counted in the tick's calls; GitLab, which
+  has no such call, the `RateLimit-*` headers of the tick's first read,
+  the runs going.
+- **The heavy timed jobs held**: every timed job but the reconcile and
+  the backlog run. Each held is said on stderr, with the calls left and
+  when the quota resets:
+  `sample: due (…), held: the job token has 250 of its 1000 core calls
+  left (25%), under 30%; the quota resets at 2026-11-30 09:00 UTC`.
+- **Fewer issue steps a run**: the reconcile, the loop's or with
+  `--issues`, starts fewer steps than `reconcile-max`, in proportion to
+  what is left, at least one, the Urgent ones first as always: 8 at 30%,
+  6 at 25%, 2 at 8%. Said as the finding `api-budget-dosed`, and with
+  `--issues` on stderr. Under 10%, a run of the line waits for the reset
+  or is deferred, as before.
+- **No read, no hold**: a read that fails, or a forge that says no
+  budget, holds nothing; the failure is said on stderr.
+- **Each beat's log** ends with the job token's limit and calls left
+  ([the GitHub loop](#the-github-loop)).
+
 ## The times
 
 In `.workline/config.yaml`, under `routing.timed`, job by job:
@@ -123,7 +149,7 @@ beat on GitHub, whose own schedule runs late or not at all
   beat 12, 14:03:01 UTC: 2 due, a dry run
   would dispatch {"job":"reconcile","why":"every tick","key":"workline develop reconcile"}
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
-  beat 12: the job token's quota: 812 of 1000 calls left, reset at 2026-11-30T15:00:00Z
+  beat 12: the job token's quota: 4120 of 5000 calls left, reset at 2026-11-30T15:00:00Z
   ```
 
 - **The job token's quota** ends each beat's log: its `core` limit and
@@ -153,7 +179,9 @@ beat on GitHub, whose own schedule runs late or not at all
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the
   loop says so and stops.
 - **Its beat**: 180 s, or the variable `WORKLINE_LOOP_BEAT_SECONDS`.
-  The job token's 1,000 calls an hour are the whole repository's; 60 s
+  The job token's calls an hour are the whole repository's: 5,000
+  measured on 2026-11-30, where GitHub documents 1,000
+  ([#2460](https://github.com/JN0V/workline/issues/2460)); 60 s
   only where a tick costs little quota ([cost](#cost)).
 - **Tick failing 10 beats in a row**: the loop stops, says why, starts
   no successor; the next pull request's check restarts it, its hourly
@@ -191,8 +219,10 @@ set to `true`: [turn dispatching on](github/loop-dispatch.md).
 
 - **No agent, no token** of a model.
 - **The beat's budget**: the tick's calls an hour stay under a quarter
-  of the job token's 1,000
-  ([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)).
+  of the 1,000 GitHub documents for the job token
+  ([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost));
+  its ceiling measured is 5,000
+  ([#2460](https://github.com/JN0V/workline/issues/2460)).
   - **A quiet trial copy**: 5 calls of quota its first beat, then 0 to
     2 a beat, the others answered 304
     ([#1764](https://github.com/JN0V/workline/pull/1764),

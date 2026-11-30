@@ -79,17 +79,18 @@ var jobs = map[string]job{
 // it, none before, and one is due.
 const backlogLookBack = 24 * time.Hour
 
-// holdUnder is the share of the job token's quota, in percent, under
-// which the heavy timed jobs are held (#2460): every timed job but the
-// reconcile and the backlog run. The token's calls are the whole
-// repository's; what is left goes to issue work, until the quota resets.
-const holdUnder = 30
-
+// heavy timed jobs are held under forge.HoldUnder percent of the job
+// token's quota (#2460): every timed job but the reconcile and the
+// backlog run. The token's calls are the whole repository's; what is left
+// goes to issue work, until the quota resets, the reconcile itself
+// starting fewer steps (forge.Budget.Dose).
+//
 // heavy says whether a timed job is held when the job token runs low.
 func heavy(name string) bool { return name != "reconcile" && name != "backlog" }
 
-// budgetHold reads the job token's quota once (forge.Budgeted, GitHub's
-// rate_limit, at no cost to it): "" when the heavy jobs may start, else
+// budgetHold reads the job token's quota once (forge.Budgeted: GitHub's
+// rate_limit, at no cost to it; GitLab's RateLimit-* headers of the runs
+// going just read): "" when the heavy jobs may start, else
 // why they are held. A read that fails is said in Unread, and holds
 // nothing.
 func budgetHold(o Options, r *Result) string {
@@ -102,11 +103,11 @@ func budgetHold(o Options, r *Result) string {
 		r.Unread = append(r.Unread, "the job token's quota (rate_limit): "+forge.Said(err)+": no timed job held")
 		return ""
 	}
-	if b.Limit <= 0 || b.Remaining*100 >= b.Limit*holdUnder {
+	if !b.Held() {
 		return ""
 	}
 	return fmt.Sprintf("held: the job token has %d of its %d %s calls left (%d%%), under %d%%; the quota resets at %s",
-		b.Remaining, b.Limit, b.Resource, b.Remaining*100/b.Limit, holdUnder, b.Reset.UTC().Format("2006-01-02 15:04 UTC"))
+		b.Remaining, b.Limit, b.Resource, b.Share(), forge.HoldUnder, b.Reset.UTC().Format("2006-01-02 15:04 UTC"))
 }
 
 func (j job) names() []string { return append([]string{j.key}, j.aliases...) }
@@ -301,8 +302,11 @@ func (r *Result) add(o Options, it Item) {
 	res := line.Run(line.ReconcileEvent, engine.Options{Repo: o.Repo, Forge: o.ForgeSpec, AI: "none", NoApply: true,
 		Inputs: map[string]string{line.ReconcileInput: "list"}})
 	for _, f := range res.Findings {
-		if strings.HasSuffix(f.Rule, "-unread") {
+		switch {
+		case strings.HasSuffix(f.Rule, "-unread"):
 			r.Unread = append(r.Unread, "reconcile: "+f.Where+": "+f.Message)
+		case f.Rule == line.BudgetDosed:
+			r.Said = append(r.Said, "reconcile: "+f.Message)
 		}
 	}
 	roles := map[int]string{}
