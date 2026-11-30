@@ -27,5 +27,5 @@ expect:
   summary-file: ["with no person's yes: workline's own merge requests, records, derived, docs, code; only with a person's yes, until `merge.alone` lists them: reader"]
   forge:
     merge-requests:
-      - {id: 9, auto-merge: false, comments: 2, posted: 1, comment-contains: ["The reviewer passed this head.", "<!-- workline:state -->", "**Waiting for a person's yes**", "workline's own reader merge request", "put the label `workline:accepted`", "merge: {autonomy: normal, alone: [reader]}", "workline:merge-waits=reader"]}
-      - {id: 10, auto-merge: true, comments: 1, comment-contains: ["workline:merge-alone=docs"]}
+      - {id: 9, auto-merge: false, whole-comments: 2, posted: 1, comment-contains: ["The reviewer passed this head.", "<!-- workline:state -->", "**Waiting for a person's yes**", "workline's own reader merge request", "put the label `workline:accepted`", "merge: {autonomy: normal, alone: [reader]}", "workline:merge-waits=reader"]}
+      - {id: 10, auto-merge: true, whole-comments: 1, comment-contains: ["workline:merge-alone=docs"]}

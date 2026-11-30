@@ -21,7 +21,7 @@ expect:
   forge:
     issues:
       - id: 3
-        comments: 1
+        whole-comments: 1
         posted: 0
         comment-contains:
           - "#### reviewer"

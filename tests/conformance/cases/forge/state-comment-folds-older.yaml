@@ -14,4 +14,4 @@ expect:
   status: pass
   forge:
     issues:
-      - {"id": 3, "comments": 1, "posted": 0, "comment-contains": ["Finding number 1 said.", "Finding number 2 said.", "Finding number 3 said.", "Finding number 4 said.", "Finding number 5 said.", "Finding number 6 said.", "Finding number 7 said.", "Finding number 8 said.", "Finding number 9 said.", "Finding number 10 said.", "wrote the acceptance tests of this issue"]}
+      - {"id": 3, "whole-comments": 1, "posted": 0, "comment-contains": ["Finding number 1 said.", "Finding number 2 said.", "Finding number 3 said.", "Finding number 4 said.", "Finding number 5 said.", "Finding number 6 said.", "Finding number 7 said.", "Finding number 8 said.", "Finding number 9 said.", "Finding number 10 said.", "wrote the acceptance tests of this issue"]}

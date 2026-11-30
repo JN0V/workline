@@ -14,4 +14,4 @@ expect:
   status: pass
   forge:
     issues:
-      - {"id": 3, "comments": 1, "posted": 0, "comment-contains": ["The reviewer-record-alpha stands.", "wrote the acceptance tests of this issue"], "comment-lacks": ["tester-record-changed-by-a-person"]}
+      - {"id": 3, "whole-comments": 1, "posted": 0, "comment-contains": ["The reviewer-record-alpha stands.", "wrote the acceptance tests of this issue"], "comment-lacks": ["tester-record-changed-by-a-person"]}

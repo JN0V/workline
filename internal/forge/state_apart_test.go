@@ -211,3 +211,17 @@ func TestStateCutSectionReadBack(t *testing.T) {
 		t.Fatalf("the section not cut: %d comments", len(m.notes))
 	}
 }
+
+// A state comment is read as its sections, each the comment it was, its
+// history aside; any other comment, itself.
+func TestStateSectionsAsRead(t *testing.T) {
+	tester, line := stateMarker("tester"), stateMarker("line")
+	body := renderState([]section{{tester, "The tests.\n\n" + tester, ""}, {line, "The record.\n\n" + line, ""}}, []string{"- 2026-11-27 09:12 UTC tester: The tests."})
+	got := Sections(body)
+	if want := []string{"The tests.\n\n" + tester, "The record.\n\n" + line}; !slices.Equal(got, want) {
+		t.Fatalf("Sections = %q, want %q", got, want)
+	}
+	if got := Sections("A person's word."); !slices.Equal(got, []string{"A person's word."}) {
+		t.Fatalf("a comment of its own read as %q", got)
+	}
+}

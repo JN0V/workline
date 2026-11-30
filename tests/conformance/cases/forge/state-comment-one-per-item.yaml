@@ -14,4 +14,4 @@ expect:
   status: pass
   forge:
     issues:
-      - {"id": 3, "comments": 1, "posted": 0, "comment-contains": ["#### product-owner", "#### reviewer", "#### developer", "#### tester", "The product owner's acts on this issue.", "The reviewer finds the spec good enough to build.", "The developer's claim of this issue.", "wrote the acceptance tests of this issue"]}
+      - {"id": 3, "whole-comments": 1, "posted": 0, "comment-contains": ["#### product-owner", "#### reviewer", "#### developer", "#### tester", "The product owner's acts on this issue.", "The reviewer finds the spec good enough to build.", "The developer's claim of this issue.", "wrote the acceptance tests of this issue"]}

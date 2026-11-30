@@ -41,7 +41,7 @@ expect:
     issues:
       - id: 3
         labels: ["workline:ready"]
-        comments: 1
+        comments: 2
         comment-contains: ["**workline's line** last woke the tester on this issue, in its state tests (1 state step so far)", "\"state\":\"tests\""]
       - {id: 4, comments: 1}
       - {id: 5, comments: 0}

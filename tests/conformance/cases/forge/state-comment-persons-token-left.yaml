@@ -14,4 +14,4 @@ expect:
   status: pass
   forge:
     issues:
-      - {"id": 3, "comments": 2, "posted": 1, "comment-contains": ["The person's local run said this.", "wrote the acceptance tests of this issue", "<!-- workline:state -->"]}
+      - {"id": 3, "whole-comments": 2, "posted": 1, "comment-contains": ["The person's local run said this.", "wrote the acceptance tests of this issue", "<!-- workline:state -->"]}

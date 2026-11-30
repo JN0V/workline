@@ -136,6 +136,21 @@ func unfold(notes []Note) []Note {
 	return out
 }
 
+// Sections is a comment's body as its readers get it: a state comment,
+// each of its sections, the comment it was, its history aside; any other,
+// itself.
+func Sections(body string) []string {
+	if !strings.HasPrefix(body, stateHead) {
+		return []string{body}
+	}
+	secs, _ := parseState(body)
+	out := make([]string, len(secs))
+	for i, s := range secs {
+		out[i] = s.text
+	}
+	return out
+}
+
 // statePlan is a write of the state comment: the comment edited (-1:
 // posted), its new body, and the older comments folded in, to delete.
 type statePlan struct {

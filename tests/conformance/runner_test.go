@@ -441,10 +441,11 @@ type itemWant struct {
 	Merged          *bool               `yaml:"merged"`     // a merge request the forge merged
 	BodyContains    texts               `yaml:"body-contains"`
 	BodyLacks       texts               `yaml:"body-lacks"`
-	Comments        *int                `yaml:"comments"` // how many
-	Posted          *int                `yaml:"posted"`   // comments posted, each mailing the issue's followers; an edit posts none
-	Edits           *int                `yaml:"edits"`    // times its body was rewritten, as the forge's edit history counts them
-	CommentsRead    *int                `yaml:"comments-read"` // times its comments were listed, each an API call on a real forge (#804)
+	Comments        *int                `yaml:"comments"`       // how many, as its readers get them: each section of workline's state comment the comment it was (#2372)
+	WholeComments   *int                `yaml:"whole-comments"` // how many the forge holds, workline's state comment one
+	Posted          *int                `yaml:"posted"`         // comments posted, each mailing the issue's followers; an edit posts none
+	Edits           *int                `yaml:"edits"`          // times its body was rewritten, as the forge's edit history counts them
+	CommentsRead    *int                `yaml:"comments-read"`  // times its comments were listed, each an API call on a real forge (#804)
 	CommentContains texts               `yaml:"comment-contains"`
 	CommentLacks    texts               `yaml:"comment-lacks"`
 	BlockedBy       *[]int              `yaml:"blocked-by"` // the forge's own relation
@@ -2083,8 +2084,21 @@ func compareItem(kind string, wm itemWant, got []map[string]any) []string {
 		}
 	}
 	comments, _ := found["comments"].([]any)
-	if wm.Comments != nil && len(comments) != *wm.Comments {
-		p = append(p, fmt.Sprintf("forge: %s %v has %d comments, want %d", kind, wm.ID, len(comments), *wm.Comments))
+	// The comments as their readers get them: workline's state comment,
+	// each of its sections (forge.Sections).
+	var read []string
+	for _, c := range comments {
+		body := fmt.Sprint(c)
+		if m, ok := c.(map[string]any); ok {
+			body = fmt.Sprint(m["body"])
+		}
+		read = append(read, forge.Sections(body)...)
+	}
+	if wm.Comments != nil && len(read) != *wm.Comments {
+		p = append(p, fmt.Sprintf("forge: %s %v has %d comments as read, want %d (comments: %v)", kind, wm.ID, len(read), *wm.Comments, comments))
+	}
+	if wm.WholeComments != nil && len(comments) != *wm.WholeComments {
+		p = append(p, fmt.Sprintf("forge: %s %v holds %d comments, want %d", kind, wm.ID, len(comments), *wm.WholeComments))
 	}
 	if posted, _ := found["posted"].(float64); wm.Posted != nil && int(posted) != *wm.Posted {
 		p = append(p, fmt.Sprintf("forge: %s %v posted %d comments, want %d", kind, wm.ID, int(posted), *wm.Posted))
@@ -2108,8 +2122,15 @@ func compareItem(kind string, wm itemWant, got []map[string]any) []string {
 			p = append(p, fmt.Sprintf("forge: no comment on %s %v holds %q (comments: %v)", kind, wm.ID, t, comments))
 		}
 	}
+	// Lacked by each comment as read: the state comment's history only
+	// names what a section said once.
 	for _, t := range wm.CommentLacks {
-		if held(t) {
+		if slices.ContainsFunc(comments, func(c any) bool {
+			m, _ := c.(map[string]any)
+			body := fmt.Sprint(m["body"])
+			whole := m == nil || slices.Equal(forge.Sections(body), []string{body})
+			return whole && strings.Contains(fmt.Sprint(c), t)
+		}) || slices.ContainsFunc(read, func(b string) bool { return strings.Contains(b, t) }) {
 			p = append(p, fmt.Sprintf("forge: a comment on %s %v holds %q", kind, wm.ID, t))
 		}
 	}

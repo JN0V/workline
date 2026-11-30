@@ -28,5 +28,5 @@ expect:
     issues:
       - id: 3
         labels: ["workline:blocked"]
-        comments: 1
+        comments: 2
         comment-contains: ["**workline's line** blocks this issue.", "its state was tests", "else in 7 days", "\"from\":\"tests\"", "\"since\":", "\"hops\":2"]

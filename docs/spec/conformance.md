@@ -124,7 +124,11 @@ What else a case can give, run and expect, and how each is checked, is in
   author, insider, bot, id}`, its id its place from 1 when not given, kept
   once a comment before it is deleted; an edit keeps a comment's author;
   `posted` counts the comments posted on an issue, each one a mail on a
-  real forge; with
+  real forge. An item's expected `comments` counts them as their
+  readers get them, each section of workline's state comment the
+  comment it was, and `comment-lacks` reads them so, the state
+  comment's history aside; `whole-comments` counts the comments the
+  forge holds, the state comment one. With
   `scoped-labels: true`, the forge's labels are scoped, as GitLab's; with
   `issue-fields` (`{id, name, options, public}`), it keeps single-select
   issue fields, as a GitHub organisation's, an issue's values in its
