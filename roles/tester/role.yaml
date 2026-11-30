@@ -176,7 +176,7 @@ settings:
   # times; the builder still objecting after the last, the product owner
   # settles it, the issue sent back to it; objected to again after that,
   # the issue is blocked, its reason on it (ADR-0059). No person is asked:
-  # one on the loop reads the board. Once the second answer did not settle
+  # one on the loop reads it on the issue. Once the second answer did not settle
   # it, the third gives the five whys with it, the shared skill
   # (skills/five-whys/SKILL.md).
   objection-exchanges: 3
