@@ -19,11 +19,16 @@
     the exception and "any other change keeps net ≤ 0";
   - [ADR-0076, the budget exception](0076-one-state-comment-a-new-one-only-when-a-person-must-act.md#the-budget-exception).
 - **Narrows:**
-  [ADR-0074](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)'s
-  direction, the engine stops preparing input: a step goes only on a
-  failing case or a held-out measure (decision 4), as its [amendment of
-  2026-11-28](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md#amendment-2026-11-28-step-2-stopped-the-bar-amended)
-  already does. Not rewritten here.
+  - [ADR-0074](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)'s
+    direction, the engine stops preparing input: a step goes only on a
+    failing case or a held-out measure (decision 4), as its [amendment of
+    2026-11-28](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md#amendment-2026-11-28-step-2-stopped-the-bar-amended)
+    already does. Not rewritten here;
+  - [ADR-0066
+    §2](0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md#2-ai-first-code-replaces-it-part-by-part-temporary)
+    and principle 4, "each independent part becomes code later, to
+    save tokens": that move is proven too (decision 4). Said in
+    ADR-0066 §2.
 - **Research:** [code or prompt,
   measured](../research/code-or-prompt-measured.md); [the code budget,
   measured](../research/code-budget-measured.md)
