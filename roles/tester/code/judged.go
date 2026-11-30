@@ -1,7 +1,10 @@
 package tester
 
-// The judge reads a broken build the fast path does not pass (ADR-0065,
-// change 1; ADR-0045), and a new test red at run time, its failing line
+// The judge reads a broken build the fast path does not pass (the
+// language's facts live in packs, not in code: docs/adr/0065, change 1),
+// first reading the base's code it asks for, within its read rounds
+// (docs/adr/0045, the judge asks for the code it needs), and a new test
+// red at run time, its failing line
 // read (#2482: a download's 404, a fixture's dead link, before the
 // assertion the scenario names): post asks it, as pre asks the reviewer's judges
 // (out/judge/red-proof/question.yaml), the engine puts the question and
