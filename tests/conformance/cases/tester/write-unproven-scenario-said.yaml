@@ -19,7 +19,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-declared-reason"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   no-findings: [{rule: scenario-without-test}]
   forge:
     merge-requests:

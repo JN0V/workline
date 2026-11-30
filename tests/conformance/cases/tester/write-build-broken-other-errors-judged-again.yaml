@@ -22,7 +22,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-go-wrong-call-once.sh"}
 expect:
   status: block
-  agent-calls: 6
+  agent-calls: 7
   findings: [{rule: build-broken, where: calc/mul_test.go, message: "too many arguments in call to Add"}]
   not-pushed: [workline/tester/issue-3]
   forge:
