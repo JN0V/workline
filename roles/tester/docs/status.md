@@ -154,6 +154,15 @@ Cases in `tests/conformance/cases/tester/`:
   does not apply, a changed line; replayed runs with no Draft fell from
   7 of 45 to 1, at the same tokens
   ([#2306](https://github.com/JN0V/workline/pull/2306#tried)).
+- **A second reader** of the tests, before their proof: it asks of each
+  the cheapest wrong change to the code it would still pass on (a limit
+  of 700 where the scenario says 600, a test sending 900 bytes); naming
+  one, the tester answers once more, that answer the Draft, no third
+  round; it reads only, no edit, no command; with no agent, none
+  ([how](written.md#a-second-reader)). On 15 replayed issues, 17, 17 and
+  17 of 22 scenarios proved in three runs, against 12, 14 and 13, at
+  ×1.9 the tokens and ×2.0 the agent's time
+  ([#2326](https://github.com/JN0V/workline/issues/2326)).
 - **Tests that do not lint**, asked again with each finding, its
   file and line from the repository's root; still found, blocked, the
   finding said on the issue

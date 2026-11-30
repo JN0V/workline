@@ -2608,7 +2608,14 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	asked := r.Asked()
 	if hasTask && ag != nil {
 		a.askedAgent = true
-		err := callAgent(ag, agent.Request{RunDir: runDir, Repo: o.Repo, Role: asked, Tier: tier}, taskKind(runDir), runDir, res)
+		req := agent.Request{RunDir: runDir, Repo: o.Repo, Role: asked, Tier: tier}
+		err := callAgent(ag, req, taskKind(runDir), runDir, res)
+		if err == nil && readsSecond(r, o, runDir, res) {
+			// The tester's tests read again before their proof (#2326): the
+			// second reader's objection asks it once more, its second answer
+			// the one post proves.
+			err = secondRead(ag, req, runDir, res)
+		}
 		switch {
 		case err == nil:
 		case errors.Is(err, errTokensSpent), errors.Is(err, errTimeSpent):
@@ -2782,6 +2789,134 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	}
 	a.verdict = v
 	return a, nil
+}
+
+// The tester's second reader (#2326): between the tester's first answer
+// and its proof, a reader asks of each test the cheapest wrong change to
+// the code it would still pass on; when it names one, the tester answers
+// once more, and that answer is the one proved, no third round. It reads
+// only: the tester's read tree, with read tools alone (claude: Read, Glob,
+// Grep, no shell), or its task alone. With no agent nothing is asked, it
+// no more than the tester.
+const (
+	// secondReaderFacet is the reader's prompt, among the tester's.
+	secondReaderFacet = "second-reader.md"
+	// secondReaderDir is where its call runs, in the tester's run.
+	secondReaderDir = "second-reader"
+	// secondReaderKept is the first answer, kept when the reader objects:
+	// given back to the tester as its last refused answer is.
+	secondReaderKept = "refused-0"
+	// objectionWord opens each note of the reader's that objects; its
+	// answer is `NO OBJECTION` when no cheap wrong change passes.
+	objectionWord = "OBJECTION"
+)
+
+// readsSecond says whether this answer is read by the second reader: the
+// tester's writing task, on an issue or its moment, its first answer of
+// the run, holding a test.
+func readsSecond(r *role.Role, o Options, runDir string, res *Result) bool {
+	if r.Name != "tester" || (o.Event != "issue" && o.Event != "schedule") || taskKind(runDir) != "" || res.askedAgain {
+		return false
+	}
+	in, err := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
+	return err == nil && slices.ContainsFunc(in, func(i intent.Intention) bool { return i.Kind == "patch" })
+}
+
+// secondRead asks the second reader of the answer in runDir and, when it
+// objects, the tester once more, told the objection: that second answer
+// is the one post proves. The reader's call failing, or the second
+// answer, keeps the first as it is, as the measured arm did: each call
+// recorded, a failed one with why (out/calls.jsonl).
+func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) error {
+	out := filepath.Join(runDir, "out")
+	objection := readSecond(ag, req, runDir, res)
+	if objection == "" {
+		return nil
+	}
+	fb := "- second-reader: " + strings.ReplaceAll(objection, "\n", "\n  ") + "\n\n" +
+		"A second reader read your answer: each objection names a change to the code that would leave a test green without doing what its scenario says. " +
+		"For each: tighten the test, its setup or its assertion, so that it fails on that change; or keep it, and say in a `note` why the objection does not hold. " +
+		"Change nothing else. This answer is your last: no second reader reads it.\n"
+	if err := readyNextAsk(runDir, fb, secondReaderKept); err != nil {
+		return err
+	}
+	if err := callAgent(ag, req, taskKind(runDir), runDir, res); err == nil {
+		if _, err := intent.Read(filepath.Join(out, "intentions.yaml")); err == nil {
+			return nil
+		}
+	}
+	// The second answer failed or does not read: the first stands, told
+	// to no later ask as refused.
+	_ = os.Rename(filepath.Join(out, secondReaderKept+".yaml"), filepath.Join(out, "intentions.yaml"))
+	_ = os.Rename(filepath.Join(out, secondReaderKept+"-answer.txt"), filepath.Join(out, "agent-answer.txt"))
+	_ = os.Remove(filepath.Join(out, "feedback.md"))
+	return nil
+}
+
+// readSecond asks the second reader of the tester's answer in runDir:
+// its objection, "" when it has none, or could not be asked or read.
+func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) string {
+	dir := filepath.Join(runDir, secondReaderDir)
+	for _, d := range []string{"in", "out"} {
+		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
+			return ""
+		}
+	}
+	task, err := os.ReadFile(filepath.Join(runDir, "in", "task.md"))
+	if err != nil {
+		return ""
+	}
+	answer, err := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml"))
+	if err != nil {
+		return ""
+	}
+	text := "# The tester's task\n\nWhat the tester was asked: the issue, its scenarios and the code; its words to the tester are not yours.\n\n" +
+		string(task) + "\n\n# The tester's answer\n\nIts tests, each patch a test file, each covers entry the scenario a test checks:\n\n````yaml\n" +
+		strings.TrimRight(string(answer), "\n") + "\n````\n"
+	if err := os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(text), 0o644); err != nil {
+		return ""
+	}
+	// It reads the project where the tester did, read tools alone; none
+	// given, its task is all it reads.
+	if tree := agent.ReadTree(runDir); tree != "" {
+		if err := os.WriteFile(agent.TreeAt(dir, agent.ReadTreeDir), []byte(tree+"\n"), 0o644); err != nil {
+			return ""
+		}
+	}
+	reader := *req.Role
+	reader.InstructionFacet, reader.Intentions, reader.TaskIntentions = secondReaderFacet, []string{"note"}, nil
+	reader.Context.Skills = nil
+	rreq := req
+	rreq.RunDir, rreq.Role, rreq.ReadOnly = dir, &reader, true
+	if err := callAgent(ag, rreq, "second-reader", runDir, res); err != nil {
+		return ""
+	}
+	in, err := intent.Read(filepath.Join(dir, "out", "intentions.yaml"))
+	if err != nil {
+		return ""
+	}
+	var notes []string
+	for _, i := range in {
+		if i.Kind != "note" {
+			continue
+		}
+		// An objection opens with its word, as the prompt asks; `NO
+		// OBJECTION`, or any other text, objects to nothing.
+		if n := strings.TrimSpace(noteOf(i.Value)); strings.HasPrefix(strings.ToUpper(n), objectionWord) {
+			notes = append(notes, n)
+		}
+	}
+	return strings.Join(notes, "\n")
+}
+
+// noteOf is a note's text: the value itself, or its text.
+func noteOf(v any) string {
+	if m, ok := v.(map[string]any); ok {
+		t, _ := m["text"].(string)
+		return t
+	}
+	t, _ := v.(string)
+	return t
 }
 
 // warnsOnMergeRequest says whether the role's agent only warns on this
