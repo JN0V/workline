@@ -36,7 +36,7 @@ sources:
   - internal/line/countruns.go#CountRuns
   - defaults/routing.yaml#states
   - defaults/routing.yaml#max-hops
-checked: 2ada0665
+checked: 2b0c1d8b
 verified: agent:claude-code
 ---
 # The line of states
@@ -107,9 +107,6 @@ whose result moves the issue to the next. The table is the routing's
   waits for, and what comes next; the next record drops it.
 - **Moves are exclusive**: the next state's label on, every other
   state's off, in one call.
-- **Its card follows**: on a board with a column for the state, named
-  as the state is (refine, tests, ready, doing, blocked), the card moves
-  with the label ([boards](../board-moves.md#what-each-state-moves)).
 - **Who moves it**: the product owner's ready sends an issue with named
   scenarios to `tests` where the tester is routed, else to `ready`
   ([refine](backlog-acts/refine.md)); the tester's proven, linted Draft

@@ -31,7 +31,7 @@ sources:
   - defaults/routing.yaml#handoffs
   - defaults/routing.yaml#max-handoffs
   - defaults/routing.yaml#budgets
-checked: 2ada0665
+checked: 2b0c1d8b
 verified: agent:claude-code
 ---
 # The line

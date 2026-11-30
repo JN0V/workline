@@ -1,6 +1,6 @@
 ---
 sources: [internal/routing/routing.go#Load, defaults/routing.yaml#events]
-checked: 2ada0665
+checked: 2b0c1d8b
 verified: agent:claude-code
 ---
 # Routing — v1 (draft)
