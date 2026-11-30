@@ -711,7 +711,7 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 // handOff ends the rounds, past the last one: the reviewer and the
 // developer do not agree. Its issue goes to the blocked state, the reason
 // on it and on the pull request (ADR-0059, decision 6); no person is
-// asked: one on the loop reads the board.
+// asked: one on the loop reads it on the issue.
 func handOff(r round, b Bounds, repo string) []intent.Intention {
 	a := r.Record
 	a.Handed = true
@@ -738,7 +738,7 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	why := fmt.Sprintf("%d review rounds on merge request %d, and the review still asks %d finding%s: the reviewer and the developer do not agree, a dispute over a blocking finding, or its rounds of any kind at their ceiling",
 		a.Round, r.MR, len(r.Asked), devmark.Plural(len(r.Asked)))
 	return append(tests,
-		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove, "card": "blocked"}},
+		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
 			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(

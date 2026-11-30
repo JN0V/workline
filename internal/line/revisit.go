@@ -256,9 +256,9 @@ func blockedBody(cfg *routing.Config, r Record) string {
 	if r.From != "" && !strings.Contains(why, "its state was") {
 		why += "; its state was " + r.From
 	}
-	next := "a person reads why on the board's Blocked column, and moves it back to a state by its label"
+	next := "a person reads why here, and moves it back to a state by its label"
 	if ok, _ := revisits(cfg); ok {
-		next = fmt.Sprintf("the %s reads it again when someone comments, its body changes or an issue it waits on closes, else in %d days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows",
+		next = fmt.Sprintf("the %s reads it again when someone comments, its body changes or an issue it waits on closes, else in %d days, and sends it back or says why it stays; a person may move it back by its label at any time",
 			strings.ReplaceAll(backlog.Keeper, "-", " "), cfg.RevisitDays())
 	}
 	if r.SizeOf != "" {

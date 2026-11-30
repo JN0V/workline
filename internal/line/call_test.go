@@ -34,7 +34,7 @@ func TestCallOnePerBlock(t *testing.T) {
 		t.Helper()
 		w := StateWrite{Issue: id, Blocked: "tries spent", Call: "A person, the tester's tries are spent.",
 			Record: Record{State: BlockedState, Body: "abc", Since: since}}
-		if err := writeState(l, cfg, repo, w, "tester"); err != nil {
+		if err := writeState(l, cfg, w, "tester"); err != nil {
 			t.Fatal(err)
 		}
 	}

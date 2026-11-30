@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.96.0](https://github.com/JN0V/workline/compare/v0.95.0...v0.96.0) (2026-11-30)
+
+
+### Features
+
+* ask a person in a new comment when a spec stops ([#2359](https://github.com/JN0V/workline/issues/2359)) ([01359c5](https://github.com/JN0V/workline/commit/01359c58ef52e3ea545d6ea4d42902cd7e541f3e))
+
+
+### Bug Fixes
+
+* bound test runs and reach the real git past fakes ([#2466](https://github.com/JN0V/workline/issues/2466)) ([21dc5f1](https://github.com/JN0V/workline/commit/21dc5f170999fccc88ce3c448fc33f7f43688cf4))
+
 ## [0.95.0](https://github.com/JN0V/workline/compare/v0.94.0...v0.95.0) (2026-11-30)
 
 
