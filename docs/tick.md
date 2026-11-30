@@ -123,7 +123,12 @@ beat on GitHub, whose own schedule runs late or not at all
   beat 12, 14:03:01 UTC: 2 due, a dry run
   would dispatch {"job":"reconcile","why":"every tick","key":"workline develop reconcile"}
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
+  beat 12: the job token's quota: 812 of 1000 calls left, reset at 2026-11-30T15:00:00Z
   ```
+
+- **The job token's quota** ends each beat's log: its `core` limit and
+  calls left, by `gh api rate_limit` at no cost; `unread` when it fails
+  ([the hold](#the-hold)).
 
 - **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
   to `true` ([turn it on](#turn-dispatching-on)): each job listed is
@@ -195,7 +200,8 @@ set to `true`: [turn dispatching on](github/loop-dispatch.md).
   - **A busy repository**: about 10 calls of quota a beat, even read
     conditionally: 600 an hour at 60 s, 200 at 180 s. Hence 180 s.
   - **A dispatch** is 1 call more.
-- **GitHub reads, each tick**: the runs going (1 call: the last day's
+- **GitHub reads, each tick**: the job token's quota (`rate_limit`, free:
+  [the hold](#the-hold)), the runs going (1 call: the last day's
   runs, every workflow, while fewer than 100), each timed job's
   workflow back to its time, and, for the backlog, the issues.
 - **Conditional reads**: each listing read again sends its last answer's

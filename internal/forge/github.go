@@ -30,6 +30,13 @@ func (g *github) api(args ...string) ([]byte, error) {
 	return run(g.repo, "gh", append([]string{"api"}, args...)...)
 }
 
+// quotaFree says whether a gh call costs no quota: GitHub's rate_limit
+// (docs/github/calls.md), read by the tick each beat (#2460), never
+// counted in Calls.
+func quotaFree(args []string) bool {
+	return len(args) > 1 && args[0] == "api" && args[1] == "rate_limit"
+}
+
 func (g *github) Issue(id int) (*Issue, error) {
 	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/issues/%d", id))
 	if err != nil {

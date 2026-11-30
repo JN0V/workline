@@ -170,6 +170,12 @@ jobs:
                 done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
               fi
             fi
+            # The job token's quota, read at no cost (#2460): its limit,
+            # 1,000 or 5,000 an hour, and what is left; tick holds the
+            # heavy timed jobs under 30% left (docs/tick.md#the-hold).
+            quota=$(gh api rate_limit --jq '.resources.core | "\(.remaining) of \(.limit) calls left, reset at \(.reset | todate)"' 2>/dev/null) ||
+              quota="unread (gh api rate_limit failed)"
+            echo "beat $beats: the job token's quota: ${quota:-unread}"
             [ "$(date +%s)" -lt "$end" ] || break
             sleep "$BEAT_SECONDS"
           done
