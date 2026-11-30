@@ -1,0 +1,209 @@
+package line
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/forge"
+)
+
+// rerunsOf reads the runs the simulated forge ran again.
+func rerunsOf(t *testing.T, path string) []int64 {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s forge.FakeState
+	if err := json.Unmarshal(data, &s); err != nil {
+		t.Fatal(err)
+	}
+	return s.Reruns
+}
+
+// setRuns rewrites the simulated forge's runs, and heads.
+func setRuns(t *testing.T, path string, heads map[string]string, runs ...forge.Run) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s map[string]any
+	if err := json.Unmarshal(data, &s); err != nil {
+		t.Fatal(err)
+	}
+	s["runs"], s["heads"] = runs, heads
+	if data, err = json.Marshal(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// The issue's Verification, whole: a failed apply run, killed by the
+// quota, is run again once after the reset; failed again, the comment
+// giving up is written, once, and it is never run a second time.
+func TestQuotaRerunThenGivenUp(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
+		t.Fatalf("runs run again %v, want [101]", got)
+	}
+	reconcileQuota(t, repo, path) // the run going again: nothing
+	if got := rerunsOf(t, path); len(got) != 1 {
+		t.Fatalf("runs run again %v, want once", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-gave-up 101")); n != 0 {
+		t.Fatalf("given up while it runs again: %d comments", n)
+	}
+
+	at := time.Now().UTC().Add(-time.Minute).Format(time.RFC3339)
+	setRuns(t, path, nil, forge.Run{ID: 101, Name: "workline-apply.yml", Workflow: "workline-apply.yml", Status: "completed",
+		Started: at, Updated: at, Branch: "feature/x", Head: "abc123", Attempt: 2})
+	reconcileQuota(t, repo, path)
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 1 {
+		t.Errorf("runs run again %v after it failed again, want still once", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-gave-up 101")); n != 1 {
+		t.Errorf("%d comments giving up, want 1", n)
+	}
+	if n := quotaComments(t, path, "quota"); n != 2 {
+		t.Errorf("%d comments name the quota, want 2: the re-run's and the one giving up", n)
+	}
+}
+
+// A run killed by the quota whose branch's head moved is not run again:
+// given up, said once on its pull request.
+func TestQuotaRerunGivesUpOnAMovedHead(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000)
+	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
+	setRuns(t, path, map[string]string{"feature/x": "def456"}, forge.Run{ID: 7, Name: "x", Workflow: "workline-apply.yml",
+		Status: "completed", Started: at, Updated: at, Branch: "feature/x", Head: "abc123"})
+
+	reconcileQuota(t, repo, path)
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Errorf("runs run again %v, want none: its head moved", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-gave-up 7")); n != 1 {
+		t.Errorf("%d comments giving up, want 1", n)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun 7")); n != 0 {
+		t.Errorf("%d re-run markers, want none", n)
+	}
+}
+
+// A failed run of a workflow not the line's is never touched, whenever
+// it failed.
+func TestQuotaRerunLeavesOtherWorkflows(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(5, "tests.yml", 90*time.Minute))
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Errorf("runs run again %v, want none", got)
+	}
+	if n := quotaComments(t, path, "workline:rerun"); n != 0 {
+		t.Errorf("%d comments of the re-run, want none", n)
+	}
+}
+
+// A run failed more than RerunWindow ago is no longer run again.
+func TestQuotaRerunLeavesOldRuns(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(5, "workline-apply.yml", RerunWindow+time.Hour))
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Errorf("runs run again %v, want none", got)
+	}
+}
+
+// The reconciler that only lists the steps due writes nothing, as
+// before, unless asked the re-run (rerun=true), as the CI's is.
+func TestQuotaRerunOnAListOnlyWhenAsked(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
+
+	reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list"}})
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Fatalf("a list ran %v again, want none", got)
+	}
+	res := reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "fake:" + path,
+		Inputs: map[string]string{ReconcileInput: "list", RerunInput: "true"}})
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
+		t.Errorf("a list with rerun=true ran %v again, want [101]", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun 101")); n != 1 {
+		t.Errorf("%d re-run markers, want 1", n)
+	}
+	if want := "1 run the API quota killed run again"; !strings.Contains(res.Summary, want) {
+		t.Errorf("summary %q does not say %q", res.Summary, want)
+	}
+}
+
+// A develop run of an issue, on the default branch, is run again though
+// that branch moved since: its job checks out the head as it starts. Its
+// record goes on its issue, named in the run's name.
+func TestQuotaRerunOfAnIssueRunOnTheDefaultBranch(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s map[string]any
+	if err := json.Unmarshal(data, &s); err != nil {
+		t.Fatal(err)
+	}
+	s["issues"] = []any{map[string]any{"id": 9, "title": "x", "labels": []string{}, "comments": []any{}}}
+	if data, err = json.Marshal(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
+	setRuns(t, path, map[string]string{"main": "def456"}, forge.Run{ID: 8, Name: "workline develop #9", Workflow: "workline-develop.yml",
+		Status: "completed", Started: at, Updated: at, Branch: "main", Head: "abc123", Attempt: 1})
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{8}) {
+		t.Errorf("runs run again %v, want [8]", got)
+	}
+	comments, err := (&forge.Fake{Path: path}).Comments(forge.Target{Kind: "issue", ID: 9})
+	if err != nil || len(comments) != 1 || !strings.Contains(comments[0], forge.Marker("rerun 8")) {
+		t.Errorf("issue 9's comments %q, %v: want the re-run's record", comments, err)
+	}
+}
+
+// rerun=only: the re-run alone, the CI's job apart, whose summary says it.
+func TestQuotaRerunOnly(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
+	o := engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
+
+	res := reconcile(&Result{}, cfg, o)
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
+		t.Errorf("runs run again %v, want [101]", got)
+	}
+	if want := "reconcile: 1 run the API quota killed run again: run 101"; !strings.HasPrefix(res.Summary, want) {
+		t.Errorf("summary %q, want it to start %q", res.Summary, want)
+	}
+	if res = reconcile(&Result{}, cfg, o); res.Summary != "reconcile: no run of the line the API quota killed to run again" {
+		t.Errorf("summary %q of a second run", res.Summary)
+	}
+}
