@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.95.0](https://github.com/JN0V/workline/compare/v0.94.0...v0.95.0) (2026-11-30)
+
+
+### Features
+
+* drop the room read from the apply job ([#2439](https://github.com/JN0V/workline/issues/2439)) ([20c1aa9](https://github.com/JN0V/workline/commit/20c1aa98fde765d8ac14ef6daaf4c2e964183ba1))
+* keep the queue head while its checks run ([#2417](https://github.com/JN0V/workline/issues/2417)) ([d2ef7ef](https://github.com/JN0V/workline/commit/d2ef7ef02666f8ffae048060d5e1db938b9df88e))
+* read conditionally in CI, bound the room read ([#2419](https://github.com/JN0V/workline/issues/2419)) ([8224e13](https://github.com/JN0V/workline/commit/8224e135aa5712ae9210fe13253917a5238732e4))
+* restart a dead loop from any pull request check ([#2451](https://github.com/JN0V/workline/issues/2451)) ([bd67829](https://github.com/JN0V/workline/commit/bd6782970bb6b277e880b7782afbb48cdf8466eb))
+* **reviewer:** simplicity lens reads the issue, fixes delete ([#2424](https://github.com/JN0V/workline/issues/2424)) ([ac925c6](https://github.com/JN0V/workline/commit/ac925c6097efcbb7b4c2f5eb94396d2a650828d3))
+* **reviewer:** simplicity warns when its judge keeps it ([#2435](https://github.com/JN0V/workline/issues/2435)) ([e4962d9](https://github.com/JN0V/workline/commit/e4962d9329655504c0c12b27cff5fc402c28e284))
+* start the reconcile by the tick, not a heartbeat ([#2438](https://github.com/JN0V/workline/issues/2438)) ([9b2f08e](https://github.com/JN0V/workline/commit/9b2f08e2030b17e1bde2b9af69375cb4d68b2d8d))
+
+
+### Bug Fixes
+
+* ask the documentalist's budget block in a round ([#2437](https://github.com/JN0V/workline/issues/2437)) ([524f541](https://github.com/JN0V/workline/commit/524f54186c2f97134738c040cd5436c829225ead))
+* **code:** compare green proof to main, skips not red ([#2449](https://github.com/JN0V/workline/issues/2449)) ([fbd6108](https://github.com/JN0V/workline/commit/fbd6108f4fe484907d2df42be5b2c09de34e933d))
+* stop asking a spec review over budget on one body ([#2362](https://github.com/JN0V/workline/issues/2362)) ([481f2d7](https://github.com/JN0V/workline/commit/481f2d756f5c0d863ee9e1bfe48375194e16cb5b))
+
 ## [0.94.0](https://github.com/JN0V/workline/compare/v0.93.0...v0.94.0) (2026-11-28)
 
 
