@@ -12,10 +12,12 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/work"
@@ -77,6 +79,13 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 		// it is no word sent back to the product owner.
 		did, rule = "finds that no acceptance test applies to this issue", "no-test-applies"
 		next = "it goes on to the developer, who builds it with no frozen test; its pull request says no acceptance test applied"
+		// Guards declared, tests already there for a scenario kept as
+		// today: named, never "no frozen test" beside them (#2486).
+		covers, _ := coversOf(intents)
+		if guards, _ := guardsOf(covers); len(guards) > 0 {
+			next = "it goes on to the developer, who builds against the guards already in the project, its tests of the scenarios kept as today: " +
+				devmark.InertText(strings.Join(guards, ", ")) + "; no new acceptance test applied"
+		}
 	}
 	var move []intent.Intention
 	if to != "" {
