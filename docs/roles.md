@@ -79,7 +79,7 @@ How to run each role from a hook, a script or a CI job:
 
 Each links to its issue, which holds its design:
 [security](https://github.com/JN0V/workline/issues/204),
-[process engineer](https://github.com/JN0V/workline/issues/89),
+[process engineer](../roles/process-engineer/README.md) (its files written, not yet run),
 [architect](https://github.com/JN0V/workline/issues/207),
 [UX](https://github.com/JN0V/workline/issues/208) (proposed in
 [ADR-0061](adr/0061-the-ux-role-reads-what-the-accessibility-tools-cannot.md)),

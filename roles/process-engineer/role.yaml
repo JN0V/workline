@@ -1,0 +1,43 @@
+contract: 1
+name: process-engineer
+mission: Step back on the line's own failures each day and propose, as proven issues, what to change or replace, so that no person's session has to notice them.
+
+# A role made of files only (ADR-0070, slice 7; ADR-0068, step 6): no code
+# under internal/ nor cmd/, the shared pre and post run it. Once a day, on
+# the nightly gardening (schedule) where the project routes it; the
+# routing is the project's (.workline/config.yaml), a person's to write.
+events: [schedule]
+
+# Telling a loop from a slow step, and a fix from a mechanism to replace,
+# is judgement on evidence: the run records, the open issues, the sample.
+model:
+  capability: reasoning
+  tier: standard
+  effort: medium
+  timeout: 10m
+
+# From ADR-0070 §2's list only: the day's run records, the open issues (to
+# comment instead of opening twice), the wake script's latest output, the
+# weekly sample's results (the acts it drew, to propose moving a part to
+# code or back to a prompt).
+inputs: [runs, issues, wake, sample]
+
+duties:
+  reads: ["**"]
+  writes: []        # never the code, the docs nor a setting: the forge's issues only
+
+# issue: a proposal opened, Need, Example, Validation; it goes through the
+# product owner like any other. comment: new evidence on an open issue that
+# already covers a failure, or the measure before and after on a merged
+# change's issue. note: what it found and did not propose, for a person.
+# Never a label, a patch nor a merge request.
+intentions: [issue, comment, note]
+acts: [issue, comment]
+
+# Without AI, nothing is judged: the run says what it skipped.
+without-ai: report
+
+settings:
+  # The proposals a run opens at most; past it, the rest is said in a note
+  # and waits for the next day.
+  issues-max: 2
