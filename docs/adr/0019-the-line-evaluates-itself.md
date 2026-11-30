@@ -169,3 +169,7 @@ widened ([#205](https://github.com/JN0V/workline/issues/205)).
   artifacts prove too short or a forge keeps none.
 - **Still open**: the rest of a run's line (event, commit, status,
   findings, acts), which the process engineer will read.
+- **Amended 2026-11-30** ([#2458](https://github.com/JN0V/workline/issues/2458)):
+  the tallies are kept 8 days, not 14 (GitHub `retention-days: 8`;
+  GitLab `expire_in: 8 days`), and the weekly sample gathers only the
+  sampled week's, made from its Monday 00:00 UTC to the next.

@@ -166,7 +166,7 @@ jobs:
               exit "${STATUS:-1}" ;;
           esac
       # What this job's agent calls spent, a line a run: role, target,
-      # calls, tokens, seconds; no prompt, no diff. Kept 14 days for the
+      # calls, tokens, seconds; no prompt, no diff. Kept 8 days for the
       # weekly sample's tokens; the run folders
       # keep their day. Also in a cancelled run (a newer push's), named so, not always(); in each
       # attempt of a re-run, its own artifact; not in a merge queue's, which asks no agent. The
@@ -176,7 +176,7 @@ jobs:
         run: 'workline sample --tally workline-tally.jsonl || echo "workline: no tally kept"'
       - uses: actions/upload-artifact@v4
         if: "(success() || failure() || cancelled()) && github.event_name != 'merge_group'"
-        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 14}
+        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 8}
 
   # A dead loop restarted by any pull request's check: GitHub's schedule
   # alone restarts it hours late. No loop run going nor queued, this job

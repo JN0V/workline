@@ -120,7 +120,7 @@ roles:
   holds them.
 - **In CI**, a job's run folders go with its short-lived artifacts:
   - each job calling an agent keeps its runs' tally (`workline sample
-    --tally`: role, target, tokens, seconds; no prompt, no diff) 14 days,
+    --tally`: role, target, tokens, seconds; no prompt, no diff) 8 days,
     as an artifact;
   - kept in a cancelled run too, and from every attempt of a re-run
     (GitHub, `workline-tally-<job>-<attempt>`; GitLab, the judge's, the
@@ -129,8 +129,13 @@ roles:
   folder's tally, written with the rest.
 - **The sample's job gathers them** as its runs folder's tally, this
   project's own only, never a fork's
-  ([ADR-0019](adr/0019-the-line-evaluates-itself.md#amendment-2026-11-12-a-runs-tally-is-a-ci-artifact)).
-  The weekly comment is the lasting record.
+  ([ADR-0019](adr/0019-the-line-evaluates-itself.md#amendment-2026-11-12-a-runs-tally-is-a-ci-artifact)),
+  and only the sampled week's: those made from its Monday 00:00 UTC to
+  the next Monday's. The weekly comment is the lasting record.
+- **A week asked by hand older than 8 days** finds its tallies expired:
+  they are left out without a warning, and its tokens come out low. The
+  Monday sample has until Tuesday 00:00 UTC to start: after, the first
+  tallies of its week are gone.
 
 ## What it costs
 

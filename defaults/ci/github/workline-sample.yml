@@ -78,20 +78,37 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code
 
       # The week's tokens: the tallies the jobs
-      # calling an agent kept 14 days, gathered as
+      # calling an agent kept 8 days, gathered as
       # the runs folder's tally. This repository's runs only: a fork's pull
       # request runs with no agent token, and what it uploads is anyone's.
-      # The jobs' names are the templates'.
+      # The jobs' names are the templates'. Only the sampled week's, made
+      # from its Monday 00:00 UTC to the next: the `week` input, else the
+      # last whole ISO week, as `workline sample` reads it. A week older than
+      # 8 days has its tallies gone, and its tokens come out low.
       - name: The line's tallies, from its jobs' artifacts
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: "${{ github.token }}", WEEK: "${{ inputs.week }}"}
         run: |
           dir=$RUNNER_TEMP/workline-tallies; mkdir -p "$dir" "$WORKLINE_RUNS_DIR"
-          for job in propose review warn curator read; do
-            # one artifact an attempt: workline-tally-<job>-<attempt>; the name filter is exact
-            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
-              --jq '.artifacts[] | select((.expired | not) and (.name | test("^workline-tally-'"$job"'(-[0-9]+)?$")) and .workflow_run.head_repository_id == .workflow_run.repository_id) | .id' ||
-              echo "::warning title=workline::the tallies of the jobs named $job could not be listed: the week's tokens leave them out" >&2
-          done | sort -u > "$dir/ids"
+          # the week's Monday, as `workline sample` computes it
+          case "$WEEK" in
+            "") from=$(date -u -d "$(date -u +%F) -$(( $(date -u +%u) + 6 )) days" +%F) ;;
+            [0-9][0-9][0-9][0-9]-W[0-9][0-9])
+              y=${WEEK%%-W*}; w=${WEEK#*-W}; w=${w#0}; jan4=$(date -u -d "$y-01-04" +%u)
+              from=$(date -u -d "$y-01-04 $(( 7 * (w - 1) - jan4 + 1 )) days" +%F) ;;
+            *) from= ;;
+          esac
+          if [ -z "$from" ]; then
+            echo "::warning title=workline::week $WEEK: expected an ISO week, like 2026-W40; no tally gathered"; : > "$dir/ids"
+          else
+            to=$(date -u -d "$from +7 days" +%F)
+            echo "workline: the tallies made from ${from}T00:00:00Z to ${to}T00:00:00Z"
+            # one listing for the five jobs; one artifact an attempt:
+            # workline-tally-<job>-<attempt>; the name filter is exact
+            { gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+                --jq '.artifacts[] | select((.expired | not) and .created_at >= "'"${from}T00:00:00Z"'" and .created_at < "'"${to}T00:00:00Z"'" and (.name | test("^workline-tally-(propose|review|warn|curator|read)(-[0-9]+)?$")) and .workflow_run.head_repository_id == .workflow_run.repository_id) | .id' ||
+                echo "::warning title=workline::the tallies could not be listed: the week's tokens leave them out" >&2
+            } | sort -u > "$dir/ids"
+          fi
           n=0
           while read -r id; do
             if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/$id.zip" && unzip -p "$dir/$id.zip" workline-tally.jsonl >> "$WORKLINE_RUNS_DIR/tally.jsonl"; then
@@ -129,7 +146,7 @@ jobs:
             *) exit 1 ;;
           esac
       # What this job's agent calls spent, a line a run: role, target,
-      # calls, tokens, seconds; no prompt, no diff. Kept 14 days for the
+      # calls, tokens, seconds; no prompt, no diff. Kept 8 days for the
       # weekly sample's tokens; the run folders
       # keep their day. Also in a cancelled run (a newer push's), named so, not always(); in each
       # attempt of a re-run, its own artifact; not in a merge queue's, which asks no agent. The
@@ -139,7 +156,7 @@ jobs:
         run: 'workline sample --tally workline-tally.jsonl || echo "workline: no tally kept"'
       - uses: actions/upload-artifact@v4
         if: "(success() || failure() || cancelled()) && github.event_name != 'merge_group'"
-        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 14}
+        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 8}
 
   write:
     needs: read
