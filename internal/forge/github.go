@@ -129,19 +129,19 @@ func (g *github) issues(state string, filters ...string) ([]Issue, error) {
 	var all []Issue
 	moved := map[int]string{}
 	for _, f := range found {
-		moved[f.Issue.ID] = f.Updated
-		f.Issue.Insider = insider(f.Association)
+		moved[f.ID] = f.Updated
+		f.Insider = insider(f.Association)
 		if f.Blocked > 0 && state == "open" {
 			// The listing says how many it waits on; only those are asked
 			// which (ADR-0028).
-			if f.Issue.BlockedBy, err = g.blockedBy(f.Issue.ID); err != nil {
+			if f.BlockedBy, err = g.blockedBy(f.ID); err != nil {
 				return nil, err
 			}
 		}
 		if f.Subs > 0 && state == "open" {
 			// The listing says how many sub-issues it has; only those
 			// parents are asked which (ADR-0029).
-			if f.Issue.Children, err = g.subIssues(f.Issue.ID, f.Repo); err != nil {
+			if f.Children, err = g.subIssues(f.ID, f.Repo); err != nil {
 				return nil, err
 			}
 		}
