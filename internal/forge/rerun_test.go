@@ -103,6 +103,17 @@ func TestGitLabReruns(t *testing.T) {
 	ended := time.Now().UTC().Add(-time.Hour).Format(time.RFC3339)
 	reset := time.Now().Add(20 * time.Minute).Unix()
 	var retried []string
+	reply := func(w http.ResponseWriter, body any) {
+		var err error
+		if s, ok := body.(string); ok {
+			_, err = w.Write([]byte(s))
+		} else {
+			err = json.NewEncoder(w).Encode(body)
+		}
+		if err != nil {
+			t.Errorf("the fake GitLab's reply unwritten: %v", err)
+		}
+	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := strings.TrimPrefix(r.URL.EscapedPath(), "/api/v4/projects/group%2Fproj")
 		switch {
@@ -110,22 +121,22 @@ func TestGitLabReruns(t *testing.T) {
 			w.Header().Set("RateLimit-Limit", "2000")
 			w.Header().Set("RateLimit-Remaining", "1500")
 			w.Header().Set("RateLimit-Reset", strconv.FormatInt(reset, 10))
-			w.Write([]byte(`{"version":"18.0"}`))
+			reply(w, `{"version":"18.0"}`)
 		case p == "/pipelines" && r.URL.Query().Get("status") == "failed":
-			json.NewEncoder(w).Encode([]map[string]any{
+			reply(w, []map[string]any{
 				{"id": 10, "ref": "feature/x", "sha": "abc", "created_at": ended, "updated_at": ended},
 				{"id": 11, "ref": "feature/y", "sha": "def", "created_at": ended, "updated_at": ended},
 			})
 		case p == "/pipelines/10/jobs":
-			json.NewEncoder(w).Encode([]map[string]any{{"id": 100, "name": "workline:apply", "status": "failed", "finished_at": ended}})
+			reply(w, []map[string]any{{"id": 100, "name": "workline:apply", "status": "failed", "finished_at": ended}})
 		case p == "/pipelines/11/jobs":
-			json.NewEncoder(w).Encode([]map[string]any{{"id": 110, "name": "test", "status": "failed", "finished_at": ended},
+			reply(w, []map[string]any{{"id": 110, "name": "test", "status": "failed", "finished_at": ended},
 				{"id": 111, "name": "workline:apply", "status": "failed", "finished_at": ended}})
 		case strings.HasSuffix(p, "/retry") && r.Method == http.MethodPost:
 			retried = append(retried, p)
-			w.Write([]byte(`{}`))
+			reply(w, `{}`)
 		case p == "/repository/branches/feature%2Fx":
-			w.Write([]byte(`{"commit":{"id":"abc"}}`))
+			reply(w, `{"commit":{"id":"abc"}}`)
 		default:
 			http.Error(w, `{"message":"404 Not Found"}`, http.StatusNotFound)
 		}

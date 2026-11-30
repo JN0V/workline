@@ -96,6 +96,12 @@ const quotaHour = time.Hour
 func rerunMarker(id int64) string  { return forge.Marker(fmt.Sprintf("rerun %d", id)) }
 func gaveUpMarker(id int64) string { return forge.Marker(fmt.Sprintf("rerun-gave-up %d", id)) }
 
+// unaskedMarker, written into the comment of rerunMarker when the re-run
+// it records was refused, takes that record back: the re-run never
+// started, so it is not the one allowed, and the next reconcile asks it
+// again.
+func unaskedMarker(id int64) string { return forge.Marker(fmt.Sprintf("rerun-unasked %d", id)) }
+
 // quotaReruns runs again, once, the failed jobs of each run of the line's
 // own workflows that the forge's API quota killed, in the last
 // RerunWindow (#2511). A run counts as killed by the quota when both
@@ -165,7 +171,7 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time) str
 		switch {
 		case has && marked(gaveUpMarker(r.ID)):
 			continue // said once
-		case has && marked(rerunMarker(r.ID)):
+		case has && marked(rerunMarker(r.ID)) && !marked(unaskedMarker(r.ID)):
 			giveUp("it failed again after its one re-run for the API quota")
 			continue
 		case !has && r.Attempt > 1:
@@ -210,13 +216,26 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time) str
 			body := fmt.Sprintf("The CI %s, of %s, failed at %s, in an hour whose API quota was spent; the quota has reset since: "+
 				"its failed jobs are run again, once. Should it fail again, the reconciler gives up on it and says so here.",
 				name, r.Workflow, end.UTC().Format("2006-01-02 15:04 UTC"))
-			if err := f.Comment(target, body, rerunMarker(r.ID)); err != nil {
+			record := f.Comment
+			if marked(unaskedMarker(r.ID)) {
+				// Its record taken back, a re-run refused: the same comment, recorded again.
+				record = func(t forge.Target, body, marker string) error { return f.Sticky(t, body, marker, true) }
+			}
+			if err := record(target, body, rerunMarker(r.ID)); err != nil {
 				warn(target.String(), fmt.Sprintf("the re-run of %s not recorded, so not run again: %v", name, err))
 				continue
 			}
 		}
 		if err := rr.Rerun(r.ID); err != nil {
 			warn("", fmt.Sprintf("%s not run again: %v", name, err))
+			if has {
+				// Never started, the re-run is not the one allowed: its record taken back, the next reconcile asks it again.
+				body := fmt.Sprintf("The CI %s, of %s, failed in an hour whose API quota was spent; its re-run was refused (%s): "+
+					"the next reconcile asks it again.\n\n%s", name, r.Workflow, forge.Unmarked(err.Error()), unaskedMarker(r.ID))
+				if err := f.Sticky(target, body, rerunMarker(r.ID), false); err != nil {
+					warn(target.String(), fmt.Sprintf("the refused re-run of %s not taken back, so counted as its one: %v", name, err))
+				}
+			}
 			continue
 		}
 		rerun = append(rerun, name)

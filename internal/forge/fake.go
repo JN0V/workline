@@ -82,8 +82,10 @@ type FakeState struct {
 	RunsUnread string `json:"runs-unread,omitempty"`
 	// Reruns are the runs whose failed jobs Rerun ran again, by id, in
 	// order; Heads, the commit each branch's head is at (BranchHead).
-	Reruns []int64           `json:"reruns,omitempty"`
-	Heads  map[string]string `json:"heads,omitempty"`
+	// RerunRefused, why the forge refuses a re-run, as a spent quota does.
+	Reruns       []int64           `json:"reruns,omitempty"`
+	Heads        map[string]string `json:"heads,omitempty"`
+	RerunRefused string            `json:"rerun-refused,omitempty"`
 	// Tips are the runs on each branch's tip, by branch, as Tip reads
 	// them; TipsUnread, why the forge does not answer them.
 	Tips       map[string][]CheckRun `json:"tips,omitempty"`

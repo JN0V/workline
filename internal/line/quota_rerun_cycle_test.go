@@ -207,3 +207,61 @@ func TestQuotaRerunOnly(t *testing.T) {
 		t.Errorf("summary %q of a second run", res.Summary)
 	}
 }
+
+// setRerunRefused makes the simulated forge refuse a re-run, why given,
+// or ask it again, "".
+func setRerunRefused(t *testing.T, path, why string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s map[string]any
+	if err := json.Unmarshal(data, &s); err != nil {
+		t.Fatal(err)
+	}
+	s["rerun-refused"] = why
+	if data, err = json.Marshal(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A re-run the forge refused never started: it is not the one allowed.
+// Its record is taken back, the run neither given up nor said failed
+// again, and the next reconcile runs it again, once.
+func TestQuotaRerunRefusedIsAskedAgain(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	setRerunRefused(t, path, "API rate limit exceeded")
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Fatalf("runs run again %v, want none: refused", got)
+	}
+	reconcileQuota(t, repo, path) // still refused: still not given up
+	if n := quotaComments(t, path, forge.Marker("rerun-gave-up 101")); n != 0 {
+		t.Fatalf("given up on a re-run that never started: %d comments", n)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-unasked 101")); n != 1 {
+		t.Fatalf("%d records taken back, want 1", n)
+	}
+
+	setRerunRefused(t, path, "")
+	reconcileQuota(t, repo, path)
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
+		t.Errorf("runs run again %v, want [101]", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun 101")); n != 1 {
+		t.Errorf("%d re-run markers, want 1", n)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-unasked 101")); n != 0 {
+		t.Errorf("%d records taken back left, want none: it runs again", n)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-gave-up 101")); n != 0 {
+		t.Errorf("%d comments giving up, want none", n)
+	}
+}

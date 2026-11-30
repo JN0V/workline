@@ -82,6 +82,9 @@ func (f *Fake) FailedRuns(since time.Time) ([]Run, error) {
 // Rerun queues run id again, as a forge does, and records it.
 func (f *Fake) Rerun(id int64) error {
 	return f.write(func(s *FakeState) error {
+		if s.RerunRefused != "" {
+			return fmt.Errorf("%w: %s", errForbidden, s.RerunRefused)
+		}
 		for i := range s.Runs {
 			if s.Runs[i].ID == id {
 				s.Runs[i].Status, s.Runs[i].Updated = "queued", time.Now().UTC().Format(time.RFC3339)
