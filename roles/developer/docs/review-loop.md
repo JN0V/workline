@@ -64,8 +64,9 @@ step 6).
   Red, it is pushed still and said: the forge's checks and the
   reviewer read it next. A fix that changes nothing pushes nothing;
   the round is counted still, its agent's notes said.
-  - Unless its agent could not be reached, spent nothing, and changed
-    and said nothing: no round counted, one line said on the pull
+  - Unless its agent could not be reached, spent nothing (no token nor
+    tool, one turn a call at most: a claude at its limit reports the
+    turn of its refusal), and changed and said nothing: no round counted, one line said on the pull
     request, edited each time; the next run asks the findings again
     (`round-not-run`).
 - **Its record**: one comment on the pull request says each round, what

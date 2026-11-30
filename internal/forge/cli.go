@@ -52,7 +52,7 @@ func runAnswer(repo string, input []byte, bin string, args ...string) ([]byte, h
 	}
 	for try := 1; ; try++ {
 		c := ghOnce(repo, input, bin, args)
-		if bin == "gh" {
+		if bin == "gh" && !quotaFree(args) {
 			counted(c.pages, c.code == http.StatusNotModified)
 		}
 		if !c.failed {

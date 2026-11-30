@@ -1,0 +1,54 @@
+case: engine/reconcile-starts-fewer-steps-when-the-job-token-runs-low
+about: >
+  The job token runs low (#2460, widened): 250 of its 1000 calls left
+  (25%), under 30%. Five steps due, reconcile-max 3: the reconcile starts
+  2, in proportion to what is left (3 x 25 / 30), the Urgent one, #5,
+  first, then the one waiting longest, #2; the others are left for the
+  next run, and the dose is said with the calls left and the reset. At
+  30% and over, reconcile-max as before
+  (routing/reconcile-urgent-first-then-longest-waiting).
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [developer]}, reconcile-max: 3}
+  forge:
+    budget: {resource: core, remaining: 250, limit: 1000, reset-in: 1800}
+    issues:
+      - id: 1
+        title: "Add"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to add.\n"
+        labeled: {"workline:ready": "2026-10-03T09:00:00Z"}
+      - id: 2
+        title: "Subtract"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to subtract.\n"
+        labeled: {"workline:ready": "2026-10-01T09:00:00Z"}
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n"
+        labeled: {"workline:ready": "2026-10-02T09:00:00Z"}
+      - id: 4
+        title: "Divide"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to divide.\n"
+        labeled: {"workline:ready": "2026-10-04T09:00:00Z"}
+      - id: 5
+        title: "Urgent"
+        labels: ["workline:ready", "workline:priority/1"]
+        body: "## Need\n\nI want it now.\n"
+        labeled: {"workline:ready": "2026-11-03T09:00:00Z"}
+run: {route: reconcile, open-merge-request: true, ai: "fake:developer-nothing", input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  summary: "reconcile: 2 issues due: #5 #2"
+  findings:
+    - {rule: api-budget-dosed, level: info, message: "250 of its 1000 core calls left (25%), under 30%: 2 steps this run, not reconcile-max's 3, the urgent first; the quota resets at"}
+    - {rule: reconcile-left, level: info, where: "#3", message: "past reconcile-max (2)"}
+    - {rule: reconcile-left, level: info, where: "#1", message: "past reconcile-max (2)"}
+    - {rule: reconcile-left, level: info, where: "#4", message: "past reconcile-max (2)"}
+  no-findings:
+    - {rule: reconcile-left, where: "#5"}
+    - {rule: reconcile-left, where: "#2"}

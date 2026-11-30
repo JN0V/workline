@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.97.0](https://github.com/JN0V/workline/compare/v0.96.0...v0.97.0) (2026-11-30)
+
+
+### Features
+
+* hold heavy timed jobs when the job token runs low ([#2492](https://github.com/JN0V/workline/issues/2492)) ([93e3f8c](https://github.com/JN0V/workline/commit/93e3f8c37c27e25f62c062710ddf7369e7fc8340))
+
+
+### Bug Fixes
+
+* **code:** count no round when the agent hit its limit ([#2519](https://github.com/JN0V/workline/issues/2519)) ([2b0c1d8](https://github.com/JN0V/workline/commit/2b0c1d8bce7e99aabb3d95cb77d3a51a68859f18))
+* **code:** name the guards in a proof none comment ([#2508](https://github.com/JN0V/workline/issues/2508)) ([75838e9](https://github.com/JN0V/workline/commit/75838e94efc5b3ee9607503c0ce4168dc0202c12))
+* prove a rewritten fixture through its tests ([#2517](https://github.com/JN0V/workline/issues/2517)) ([540e797](https://github.com/JN0V/workline/commit/540e797e4f753da70a6d9b3c8a1edf90c1301bf7))
+
 ## [0.96.0](https://github.com/JN0V/workline/compare/v0.95.0...v0.96.0) (2026-11-30)
 
 

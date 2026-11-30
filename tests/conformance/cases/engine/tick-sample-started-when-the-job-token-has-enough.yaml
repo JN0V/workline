@@ -1,0 +1,16 @@
+case: engine/tick-sample-started-when-the-job-token-has-enough
+about: >
+  Started when enough. The job token has 600 of its 1000 calls left (60%)
+  and the sample is due: the tick lists it, as it does with no budget read.
+given:
+  repo: basic
+  config:
+    routing: {events: {issue: [tester, developer]}, timed: {docs: off, merge: off}}
+  forge:
+    budget: {resource: core, remaining: 600, limit: 1000, reset-in: 1800}
+    issues:
+      - {id: 1, title: "Add", body: "x", labels: ["workline:ready"]}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['"job":"reconcile"', '"job":"sample"']
