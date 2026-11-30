@@ -156,7 +156,9 @@ write. A filter born of a starved input goes only on a measure.**
 One small pull request a step: a conformance case first, the switch,
 the deletion of what it leaves dead, its pages too. By the
 maintainer's code budget until 1.0, each is net 0 lines of non-test Go
-or fewer, with no new setting; step 1 may land with step 2.
+or fewer, with no new setting; step 1 may land with step 2. The budget
+is superseded by [ADR-0077](0077-each-decision-where-it-can-be-proven.md):
+no line count, still no new setting.
 
 | Step | Switch | Goes, at most | Its own target, in 2 of 3 runs |
 |---|---|---|---|

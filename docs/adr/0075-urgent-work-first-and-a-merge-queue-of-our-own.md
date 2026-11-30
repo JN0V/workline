@@ -150,7 +150,7 @@ queue, in priority order.**
 - **Until 1.0, a fix is net ≤ 0 lines of non-test Go** (2026-11-25).
 - **Granted for decisions 1 to 7 alone**: about 80 to 120 lines in all.
 - **Nothing else rides on it**: no new setting, rule code nor marker;
-  any other change keeps net ≤ 0, or asks.
+  any other change keeps net ≤ 0, or asks. Superseded by [ADR-0077](0077-each-decision-where-it-can-be-proven.md): no line count.
 
 ## Open: the tick's contract
 
@@ -334,6 +334,11 @@ Liveness first ([above](#the-contract)):
 7. **`workline release` moves off** `issues` events and
    `workflow_run`. To file.
 8. **`workline fork` folds into apply**. To file.
+9. **Gardening's follow stops fanning out**: a timed step that
+   force-pushes up to 5 tester Drafts a run, per variant, each time
+   `main` moves; each push starts 4 check workflows, on Drafts that
+   cannot merge. A Draft is rebuilt only when its checks are needed,
+   one variant follows: [#2463].
 
 ### Amends
 
@@ -358,6 +363,7 @@ Liveness first ([above](#the-contract)):
 [#2444]: https://github.com/JN0V/workline/issues/2444
 [#2445]: https://github.com/JN0V/workline/issues/2445
 [#2446]: https://github.com/JN0V/workline/issues/2446
+[#2463]: https://github.com/JN0V/workline/issues/2463
 [ADR-0063]: 0063-every-open-issue-is-due-waiting-or-done.md
 [ADR-0040]: 0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md
 [ADR-0042]: 0042-the-engine-merges-by-the-projects-policy.md

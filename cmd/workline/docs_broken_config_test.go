@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
 )
 
@@ -47,12 +46,15 @@ func TestBrokenConfig(t *testing.T) {
 	git("add", "-A")
 	git("-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "-m", "init")
 
-	cmd := exec.Command(bin, "docs", "--repo", repo, "--ai", "none")
+	cmd, timedOut, limit, cancel := groupCmd(t, bin, "docs", "--repo", repo, "--ai", "none") // no /dev/tty
+	defer cancel()
 	cmd.Dir = repo
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true} // no /dev/tty
 	var buf bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &buf, &buf
 	err := cmd.Run()
+	if timedOut() {
+		t.Fatalf("workline docs did not end in %s: killed with what it started\n%s", limit, buf.String())
+	}
 	code := 0
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {

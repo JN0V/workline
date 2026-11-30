@@ -142,6 +142,10 @@ a set-aside kept (`internal/engine/backlog.go:86`), the report moved
 
 ## The budget exception
 
+Superseded by [ADR-0077](0077-each-decision-where-it-can-be-proven.md)
+(2026-11-28): no line count. The estimate stays an estimate; the two
+markers below are the maintainer's yes.
+
 - **Estimate, about +320 net lines of non-test Go**: one state comment,
   digests, folding, size, +260; the call and whom it names, +80; the
   product owner, −45 (`Renew` goes, its deletion kept for folding);
