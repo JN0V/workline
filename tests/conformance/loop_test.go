@@ -685,3 +685,63 @@ func gitIn(t *testing.T, dir string, args ...string) {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
 	}
 }
+
+// The restart never fails a check
+// Given a pull request's check whose loop restart cannot read the loop's
+// runs, or whose dispatch is refused,
+// When the check runs,
+// Then the restart says so and its job stays green, the check's verdict
+// untouched; and a fork's pull request, whose token cannot dispatch, skips it.
+func TestLoopRestartNeverFailsTheCheck(t *testing.T) {
+	if _, err := exec.LookPath("bash"); err != nil {
+		t.Skip("bash is not installed")
+	}
+	for _, f := range []string{
+		"../../defaults/ci/github/workline.yml",
+		"../../defaults/ci/github/workline-bounds.yml",
+		"../../defaults/ci/github/workline-warn.yml",
+	} {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var wf struct {
+			Jobs map[string]struct {
+				If          string            `yaml:"if"`
+				Permissions map[string]string `yaml:"permissions"`
+				Steps       []loopStep        `yaml:"steps"`
+			} `yaml:"jobs"`
+		}
+		if err := yaml.Unmarshal(data, &wf); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		job, ok := wf.Jobs["loop"]
+		if !ok || len(job.Steps) != 1 {
+			t.Fatalf("%s: no job loop of one step restarting the loop", f)
+		}
+		if !reflect.DeepEqual(job.Permissions, map[string]string{"actions": "write"}) {
+			t.Errorf("%s, job loop: permissions %v; want actions: write alone", f, job.Permissions)
+		}
+		if !strings.Contains(job.If, "github.event.pull_request.head.repo.full_name == github.repository") {
+			t.Errorf("%s, job loop: runs on a fork's pull request, whose token cannot dispatch: if %q", f, job.If)
+		}
+		for _, c := range []struct{ name, gh, want string }{
+			{"runs unread", "#!/bin/bash\necho 'HTTP 404' >&2; exit 1\n", "not read"},
+			{"dispatch refused", "#!/bin/bash\n[ \"$1 $2\" = 'workflow run' ] && { echo 'HTTP 403' >&2; exit 1; }\necho ''\n", "could not be started"},
+		} {
+			dir := t.TempDir()
+			bin := filepath.Join(dir, "bin")
+			if err := os.MkdirAll(bin, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			writeExec(t, filepath.Join(bin, "gh"), c.gh)
+			cmd := exec.Command("bash", "-e", "-c", job.Steps[0].Run)
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "REPO=o/r", "BRANCH=main", "GH_TOKEN=tok")
+			out, err := cmd.CombinedOutput()
+			if err != nil || !strings.Contains(string(out), c.want) {
+				t.Errorf("%s, %s: the restart failed the job or said nothing (err %v):\n%s", f, c.name, err, out)
+			}
+		}
+	}
+}
