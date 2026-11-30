@@ -26,8 +26,9 @@ type Run struct {
 	Updated  string `json:"updated,omitempty"`
 	// ID is the forge's id of it (GitLab's: its pipeline's); Branch and
 	// Head, the branch it ran for and the commit; Attempt, which run of
-	// it this is, from 1, 0 when the forge does not say (GitHub's
-	// run_attempt). What the reconciler's re-run reads (Reruns).
+	// it this is, from 1 (GitHub's run_attempt; GitLab's, its failed
+	// jobs' tries, FailedRuns); 0 when unread. What the reconciler's
+	// re-run reads (Reruns).
 	ID      int64  `json:"id,omitempty"`
 	Branch  string `json:"branch,omitempty"`
 	Head    string `json:"head,omitempty"`

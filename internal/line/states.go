@@ -946,7 +946,8 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 		readFailed(res, ReconcileEvent, "issues", err)
 		return res
 	}
-	switch said, deferred := waitBudget(res, f, clock()); {
+	said, deferred, budget := waitBudgetRead(res, f, clock())
+	switch {
 	case deferred: // the next hour's reconcile, after the reset (#804)
 		res.Summary = fmt.Sprintf("%s: deferred: %s", ReconcileEvent, said)
 		lateSaid(res, o.Inputs[LastInput], clock())
@@ -962,10 +963,10 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 	// The runs the API quota killed, run again once after its reset (#2511).
 	switch rerun := o.Inputs[RerunInput]; {
 	case rerun == "only":
-		res.Summary = ReconcileEvent + ": " + cmp.Or(quotaReruns(res, f, b, clock()), "no run of the line the API quota killed to run again")
+		res.Summary = ReconcileEvent + ": " + cmp.Or(quotaReruns(res, f, b, clock(), budget), "no run of the line the API quota killed to run again")
 		return res
 	case !list || rerun == "true":
-		if said := quotaReruns(res, f, b, clock()); said != "" {
+		if said := quotaReruns(res, f, b, clock(), budget); said != "" {
 			defer func() { res.Summary += "; " + said }()
 		}
 	}

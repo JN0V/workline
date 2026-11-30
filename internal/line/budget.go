@@ -34,6 +34,14 @@ var sleep = time.Sleep
 // the budget is not low. A forge that does not answer is said by the
 // run's first read.
 func waitBudget(res *Result, f forge.Forge, now time.Time) (said string, deferred bool) {
+	said, deferred, _ = waitBudgetRead(res, f, now)
+	return said, deferred
+}
+
+// waitBudgetRead is waitBudget, and the budget it read, for a later read
+// of the same run to spare its call (quotaReruns); nil when it read none,
+// its read failed, or it waited for the reset since.
+func waitBudgetRead(res *Result, f forge.Forge, now time.Time) (said string, deferred bool, read *forge.Budget) {
 	// A call refused for the rate half-way, its own or a role's, waits
 	// for a reset as close, rather than stopping the step.
 	if os.Getenv(forge.RateWaitEnv) == "" {
@@ -41,11 +49,14 @@ func waitBudget(res *Result, f forge.Forge, now time.Time) (said string, deferre
 	}
 	bf, ok := f.(forge.Budgeted)
 	if !ok {
-		return "", false
+		return "", false, nil
 	}
 	b, err := bf.Budget()
-	if err != nil || !b.Low() {
-		return "", false
+	if err != nil {
+		return "", false, nil
+	}
+	if !b.Low() {
+		return "", false, &b
 	}
 	left := fmt.Sprintf("API budget low: %d of %d %s calls left this hour, reset at %s",
 		b.Remaining, b.Limit, b.Resource, b.Reset.UTC().Format("15:04 UTC"))
@@ -62,7 +73,7 @@ func waitBudget(res *Result, f forge.Forge, now time.Time) (said string, deferre
 		sleep(wait)
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Message: said})
-	return said, deferred
+	return said, deferred, nil
 }
 
 // minutes says a wait in minutes, or seconds under one.
@@ -117,10 +128,12 @@ func unaskedMarker(id int64) string { return forge.Marker(fmt.Sprintf("rerun-una
 // (`<!-- workline:rerun-gave-up <id> -->`), naming the quota. A run with
 // neither, the reconciler's own, is run again on its first attempt only,
 // and said in the summary alone. What it did is returned, for the
-// summary; "" when nothing.
-func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time) string {
+// summary; "" when nothing. read is the budget the run read already
+// (waitBudgetRead), nil when none: said with no limit, no run is taken
+// for one the quota killed, so none is listed, at no call.
+func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, read *forge.Budget) string {
 	rr, ok := f.(forge.Reruns)
-	if !ok {
+	if !ok || (read != nil && read.Limit <= 0) {
 		return ""
 	}
 	warn := func(where, msg string) {
@@ -141,9 +154,12 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time) str
 	}
 	var (
 		budget            forge.Budget
-		known, read       bool
+		known, asked      bool
 		rerun, wait, gave []string
 	)
+	if read != nil && !read.Reset.IsZero() { // with no reset said, read again as the re-run needs it (forge.QuotaOf)
+		budget, known, asked = *read, true, true
+	}
 	for _, r := range runs {
 		name := fmt.Sprintf("run %d (%s)", r.ID, cmp.Or(r.Name, r.Workflow))
 		target, has := runTarget(r, mrs)
@@ -178,8 +194,8 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time) str
 			gave = append(gave, name+" failed again after a re-run")
 			continue
 		}
-		if !read {
-			read = true
+		if !asked {
+			asked = true
 			budget, known, err = forge.QuotaOf(f)
 			if err != nil {
 				warn("", "the API budget unread, no failed run run again for the quota: "+err.Error())

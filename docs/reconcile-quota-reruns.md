@@ -33,7 +33,9 @@ run again by the reconciler, once, after the quota's reset.
   is given up, said once there, naming the quota
   (`<!-- workline:rerun-gave-up <run id> -->`). A run with neither pull
   request nor issue (the reconciler's own) is run again on its first
-  attempt only, and said in the summary.
+  attempt only, and said in the summary. GitLab numbers no pipeline's
+  attempts: a pipeline whose failed job was retried and failed again is
+  its second.
 - **With `reconcile=list`**: only when `--input rerun=true` asks it, as
   GitLab's `workline:reconcile` does; `--input rerun=only` does that
   alone, as GitHub's job `quota-rerun` in `workline-develop.yml`, beside

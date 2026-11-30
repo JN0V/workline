@@ -31,8 +31,8 @@ func TestFakeReruns(t *testing.T) {
 	f := &Fake{Path: path}
 	var _ Reruns = f
 	runs, err := f.FailedRuns(time.Now().Add(-24 * time.Hour))
-	if err != nil || len(runs) != 1 || runs[0].ID != 1 {
-		t.Fatalf("failed runs %+v, %v: want run 1 alone", runs, err)
+	if err != nil || len(runs) != 1 || runs[0].ID != 1 || runs[0].Attempt != 1 {
+		t.Fatalf("failed runs %+v, %v: want run 1 alone, its first attempt though the file says none", runs, err)
 	}
 	if err := f.Rerun(1); err != nil {
 		t.Fatal(err)
@@ -97,8 +97,9 @@ esac
 }
 
 // GitLab: a failed pipeline is the line's when its failed jobs all are;
-// its re-run retries those jobs; the budget is read from the RateLimit-*
-// headers.
+// its attempt, which GitLab numbers not, its jobs' tries: 1, or 2 once
+// retried and failed again; its re-run retries those jobs, the latest
+// try of each; the budget is read from the RateLimit-* headers.
 func TestGitLabReruns(t *testing.T) {
 	ended := time.Now().UTC().Add(-time.Hour).Format(time.RFC3339)
 	reset := time.Now().Add(20 * time.Minute).Unix()
@@ -126,12 +127,19 @@ func TestGitLabReruns(t *testing.T) {
 			reply(w, []map[string]any{
 				{"id": 10, "ref": "feature/x", "sha": "abc", "created_at": ended, "updated_at": ended},
 				{"id": 11, "ref": "feature/y", "sha": "def", "created_at": ended, "updated_at": ended},
+				{"id": 12, "ref": "main", "sha": "fed", "created_at": ended, "updated_at": ended},
 			})
+		case strings.HasPrefix(p, "/pipelines/") && r.URL.Query().Get("include_retried") != "true":
+			t.Errorf("%s: the jobs listed without the retried ones, the pipeline's attempt unknown", r.URL)
+			http.Error(w, `{"message":"400 Bad Request"}`, http.StatusBadRequest)
 		case p == "/pipelines/10/jobs":
 			reply(w, []map[string]any{{"id": 100, "name": "workline:apply", "status": "failed", "finished_at": ended}})
 		case p == "/pipelines/11/jobs":
 			reply(w, []map[string]any{{"id": 110, "name": "test", "status": "failed", "finished_at": ended},
 				{"id": 111, "name": "workline:apply", "status": "failed", "finished_at": ended}})
+		case p == "/pipelines/12/jobs":
+			reply(w, []map[string]any{{"id": 120, "name": "workline:reconcile", "status": "failed", "retried": true, "finished_at": ended},
+				{"id": 121, "name": "workline:reconcile", "status": "failed", "finished_at": ended}})
 		case strings.HasSuffix(p, "/retry") && r.Method == http.MethodPost:
 			retried = append(retried, p)
 			reply(w, `{}`)
@@ -148,11 +156,18 @@ func TestGitLabReruns(t *testing.T) {
 	t.Setenv("GITLAB_TOKEN", "secret")
 	g := &gitlab{repo: t.TempDir()}
 	runs, err := g.FailedRuns(time.Now().Add(-24 * time.Hour))
-	if err != nil || len(runs) != 1 || runs[0].ID != 10 || runs[0].Workflow != "workline:apply" || runs[0].Branch != "feature/x" || runs[0].Head != "abc" {
-		t.Fatalf("failed runs %+v, %v: want pipeline 10 alone, 11 holding the project's own job", runs, err)
+	if err != nil || len(runs) != 2 || runs[0].ID != 10 || runs[0].Workflow != "workline:apply" || runs[0].Branch != "feature/x" || runs[0].Head != "abc" || runs[0].Attempt != 1 {
+		t.Fatalf("failed runs %+v, %v: want pipeline 10, its first attempt, and 12; 11 holding the project's own job", runs, err)
+	}
+	if runs[1].ID != 12 || runs[1].Workflow != "workline:reconcile" || runs[1].Attempt != 2 {
+		t.Errorf("pipeline %+v: want 12, its second attempt, its job retried and failed again", runs[1])
 	}
 	if err := g.Rerun(10); err != nil || !slices.Equal(retried, []string{"/jobs/100/retry"}) {
 		t.Errorf("retried %v, %v; want job 100", retried, err)
+	}
+	retried = nil
+	if err := g.Rerun(12); err != nil || !slices.Equal(retried, []string{"/jobs/121/retry"}) {
+		t.Errorf("retried %v, %v; want job 121, the latest try, not the retried 120", retried, err)
 	}
 	if h, err := g.BranchHead("feature/x"); err != nil || h != "abc" {
 		t.Errorf("head %q, %v", h, err)

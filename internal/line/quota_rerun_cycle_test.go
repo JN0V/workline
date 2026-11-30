@@ -265,3 +265,54 @@ func TestQuotaRerunRefusedIsAskedAgain(t *testing.T) {
 		t.Errorf("%d comments giving up, want none", n)
 	}
 }
+
+// A run with neither issue nor pull request, a scheduled reconcile on the
+// default branch, whose forge says no attempt in its record (the file
+// none, as GitLab numbers no pipeline's): run again once, its first;
+// failed again, given up in the summary, never run a second time.
+func TestQuotaRerunOfARunWithNoTarget(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000)
+	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
+	setRuns(t, path, nil, forge.Run{ID: 7, Name: "workline-develop.yml", Workflow: "workline-develop.yml",
+		Status: "completed", Started: at, Updated: at, Branch: "main", Head: "abc123"})
+	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
+	o := engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
+
+	res := reconcile(&Result{}, cfg, o)
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{7}) {
+		t.Fatalf("runs run again %v, want [7]: %s", got, res.Summary)
+	}
+	at = time.Now().UTC().Add(-time.Minute).Format(time.RFC3339)
+	setRuns(t, path, nil, forge.Run{ID: 7, Name: "workline-develop.yml", Workflow: "workline-develop.yml",
+		Status: "completed", Started: at, Updated: at, Branch: "main", Head: "abc123", Attempt: 2})
+	res = reconcile(&Result{}, cfg, o)
+	if got := rerunsOf(t, path); len(got) != 1 {
+		t.Errorf("runs run again %v after it failed again, want still once", got)
+	}
+	if !strings.Contains(res.Summary, "given up: run 7 (workline-develop.yml) failed again after a re-run") {
+		t.Errorf("summary %q: want run 7 given up", res.Summary)
+	}
+}
+
+// A budget read already, the forge saying no limit: no run is taken for
+// one the quota killed, so none is listed, at no call to the forge.
+func TestQuotaRerunReadsNoRunsWithNoQuotaSaid(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	reads := forge.ReadsLog(path)
+	if err := os.WriteFile(reads, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f := &forge.Fake{Path: path}
+	res := &Result{}
+	if said := quotaReruns(res, f, f, time.Now(), &forge.Budget{}); said != "" || len(res.Findings) != 0 {
+		t.Errorf("said %q, findings %+v: want nothing", said, res.Findings)
+	}
+	if data, err := os.ReadFile(reads); err != nil || len(data) != 0 {
+		t.Errorf("%d reads of the forge, %v: want none", len(data), err)
+	}
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Errorf("runs run again %v, want none", got)
+	}
+}

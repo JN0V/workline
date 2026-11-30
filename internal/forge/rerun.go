@@ -71,12 +71,17 @@ func QuotaOf(f any) (b Budget, ok bool, err error) {
 }
 
 // FailedRuns: the file's completed, failed runs of LineWorkflows ended
-// at since or after.
+// at since or after; one whose attempt the file says not, its first, as
+// a forge says each run's.
 func (f *Fake) FailedRuns(since time.Time) ([]Run, error) {
 	all, err := f.runs()
-	return slices.DeleteFunc(all, func(r Run) bool {
+	all = slices.DeleteFunc(all, func(r Run) bool {
 		return r.Going() || r.Success || !slices.Contains(LineWorkflows, r.Workflow) || r.Ended().Before(since)
-	}), err
+	})
+	for i := range all {
+		all[i].Attempt = max(all[i].Attempt, 1)
+	}
+	return all, err
 }
 
 // Rerun queues run id again, as a forge does, and records it.
@@ -145,6 +150,7 @@ type gitlabJob struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
 	Status   string `json:"status"`
+	Retried  bool   `json:"retried"`
 	Finished string `json:"finished_at"`
 	Started  string `json:"started_at"`
 	Created  string `json:"created_at"`
@@ -170,6 +176,8 @@ type gitlabPipeline struct {
 // whose failed jobs are all LineJobs: the pipeline is the run, its id the
 // run's, its name the line's job that failed, its end the last of theirs.
 // A pipeline with another job failed, the project's own, is never touched.
+// GitLab numbers no pipeline's attempts: a retry runs its jobs again in
+// the same pipeline. Its Attempt is so its failed jobs' (attempts).
 func (g *gitlab) FailedRuns(since time.Time) ([]Run, error) {
 	out, err := g.api("--paginate", "projects/:id/pipelines?status=failed&per_page=100&updated_after="+url.QueryEscape(since.UTC().Format(time.RFC3339)))
 	if err != nil {
@@ -181,15 +189,16 @@ func (g *gitlab) FailedRuns(since time.Time) ([]Run, error) {
 	}
 	var all []Run
 	for _, p := range pipes {
-		jobs, err := g.failedJobs(p.ID)
+		tried, err := g.failedTries(p.ID)
 		if err != nil {
 			return nil, err
 		}
+		jobs := latest(tried)
 		if len(jobs) == 0 || slices.ContainsFunc(jobs, func(j gitlabJob) bool { return !slices.Contains(LineJobs, j.Name) }) {
 			continue
 		}
 		r := Run{ID: p.ID, Name: jobs[0].Name, Workflow: jobs[0].Name, Status: "completed", Started: p.Created,
-			Updated: lastEnd(p.Updated, jobs), Branch: p.Ref, Head: p.SHA}
+			Updated: lastEnd(p.Updated, jobs), Branch: p.Ref, Head: p.SHA, Attempt: attempts(tried, jobs)}
 		if !r.Ended().Before(since) {
 			all = append(all, r)
 		}
@@ -214,22 +223,44 @@ func lastEnd(updated string, jobs []gitlabJob) string {
 	return updated
 }
 
-// failedJobs lists a pipeline's failed jobs, the retried left out.
-func (g *gitlab) failedJobs(pipeline int64) ([]gitlabJob, error) {
-	out, err := g.api("--paginate", fmt.Sprintf("projects/:id/pipelines/%d/jobs?scope[]=failed&per_page=100", pipeline))
+// failedTries lists a pipeline's failed jobs, the retried ones with them
+// (Retried): each try of a job.
+func (g *gitlab) failedTries(pipeline int64) ([]gitlabJob, error) {
+	out, err := g.api("--paginate", fmt.Sprintf("projects/:id/pipelines/%d/jobs?scope[]=failed&include_retried=true&per_page=100", pipeline))
 	if err != nil {
 		return nil, err
 	}
 	return pages[gitlabJob](out)
 }
 
+// latest keeps of a pipeline's tries the latest of each job, the retried left out.
+func latest(tried []gitlabJob) []gitlabJob {
+	return slices.DeleteFunc(slices.Clone(tried), func(j gitlabJob) bool { return j.Retried })
+}
+
+// attempts is the pipeline's attempt, from 1: the most tries one of its
+// failed jobs had, each failed retry of it one more.
+func attempts(tried, jobs []gitlabJob) int {
+	n := 1
+	for _, j := range jobs {
+		tries := 0
+		for _, t := range tried {
+			if t.Name == j.Name {
+				tries++
+			}
+		}
+		n = max(n, tries)
+	}
+	return n
+}
+
 // Rerun retries each failed job of pipeline id that is the line's.
 func (g *gitlab) Rerun(id int64) error {
-	jobs, err := g.failedJobs(id)
+	tried, err := g.failedTries(id)
 	if err != nil {
 		return err
 	}
-	for _, j := range jobs {
+	for _, j := range latest(tried) {
 		if !slices.Contains(LineJobs, j.Name) {
 			continue
 		}
