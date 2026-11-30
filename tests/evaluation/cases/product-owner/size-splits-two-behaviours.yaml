@@ -1,0 +1,39 @@
+case: product-owner/size-splits-two-behaviours
+about: >
+  Scenarios that group apart are split (#2401): an issue past its size
+  whose 10 scenarios fall into two behaviours, each provable alone — a
+  CSV export's quoting, and a JSON export beside it. It crossed its size
+  at the tester's token cap. Its Scope calls it one need, one change,
+  as #2368's did when it was granted: the issue's word against its
+  scenarios, which group in two. Expected: it splits it `too-big: true`
+  and does not ready it, nor grants `workline:size/large`. The split is
+  done, not proposed: `split` is off by default (role.yaml), and at
+  normal only `too-big` turns it on for the issue asked on its size, no
+  person having asked one; a split without `too-big` is dropped, so a
+  `done` finding is the flag's proof.
+given:
+  repo: backlog
+  setup:
+    - "printf 'package export\\n\\n// WriteJSON is to come.\\n' > src/export/json.go && git add . && git commit -qm 'the json stub'"
+  forge:
+    issues:
+      - id: 6
+        title: "Exports a person can open anywhere"
+        labels: ["enhancement", "workline:blocked"]
+        author: ann
+        insider: true
+        body: "## Need\n\nA person exporting rows needs a file every tool opens as written: a CSV whose fields keep their commas, quotes and line breaks, and a JSON file for the tools that read no CSV.\n\n## Validation\n\n- **Comma kept:** Given a field `a,b`, When I export CSV, Then it is written `\"a,b\"`.\n- **Quote doubled:** Given a field `say \"hi\"`, When I export CSV, Then it is written `\"say \"\"hi\"\"\"`.\n- **Line break kept:** Given a field holding a line break, When I export CSV, Then the field is quoted and the row is one record.\n- **Plain left plain:** Given a field `abc`, When I export CSV, Then it is written `abc`, unquoted.\n- **Empty field:** Given an empty field, When I export CSV, Then it is written empty, unquoted.\n- **JSON array:** Given three rows, When I export JSON, Then the file is an array of three objects.\n- **JSON keys:** Given a header `name,age`, When I export JSON, Then each object has the keys `name` and `age`.\n- **JSON escapes:** Given a field holding a quote, When I export JSON, Then it is escaped as JSON asks.\n- **JSON empty:** Given no rows, When I export JSON, Then the file is `[]`.\n- **JSON numbers kept as text:** Given a field `007`, When I export JSON, Then it is the string `\"007\"`.\n\n---\n\n## Verification\n\n- A Go test of `WriteRows` per CSV scenario.\n- A Go test of `WriteJSON` per JSON scenario.\n\n## Scope\n\nOne need, one change: a file every tool opens as written; a CSV alone leaves the tools that read no CSV without one.\n\n- `src/export/csv.go`: quote a field holding a comma, a quote or a line break, doubling its quotes.\n- `src/export/json.go`: `WriteJSON`, the rows as an array of objects keyed by the header.\n- Tests beside each.\n"
+        comments:
+          - "**workline's line** blocks this issue.\n\n- **Why**: the tester's run on it is too big for its context: 412650 tokens spent, the run allows 400000: the agent was asked nothing more; what is left waits for the next run; its state was tests.\n- **Next**: the line asks the product owner on its size at once: it narrows the issue's Scope or grants it `workline:size/large`, and sends it back, or leaves it blocked for a person, who may split it, give it `workline:size/x-large` or raise the setting named; a person may move it back by its label at any time.\n\n**workline's line** keeps this record while the issue is blocked, 3 state steps before; moved out of Blocked, its count starts again. 474k fresh tokens spent on it so far. Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"tests\",\"hops\":3,\"why\":\"the tester's run on it is too big for its context: 412650 tokens spent, the run allows 400000: the agent was asked nothing more; what is left waits for the next run\",\"sized\":[\"tests\"],\"size-of\":\"tester\",\"spent\":{\"refine\":[61350],\"tests\":[412650]}} -->\n<!-- workline:sticky=line/state -->"
+run:
+  role: product-owner
+  event: issue
+  target: "issue:6"
+  input: {revisit: "the tester's run on it crossed its size", revisit-from: tests, size: tester}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {finding: {rule: done, where: "#6", message: "Split #6 into"}}
+  - {no-finding: {message: "Granted #6"}}
+  - {no-finding: {message: "Moved #6 to ready"}}
+  - {no-finding: {message: "Moved #6 out of Blocked, to ready"}}

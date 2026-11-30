@@ -6,7 +6,8 @@ about: >
   task names what crossed, with the run's numbers, and what the issue
   spent so far against its normal and its backstop. It says the rule:
   split when its parts pass their Verification apart; when none
-  can, grant `workline:size/large`, never split; the issue's own words on
+  can, grant `workline:size/large`, its `why` naming what fails when a
+  part is built alone; the issue's own words on
   its parts are evidence, not the test.
 given:
   repo: tested
@@ -39,5 +40,5 @@ expect:
         - "over the role's budget of 60000"
         - "Spent on it so far: 228k fresh tokens, all runs, against its normal of 400k"
         - "its backstop of 1.6M"
-        - "when none can — one cause, a change no half of proves — grant it, never split it"
+        - "when none can — one cause, a change no half of proves — grant it, its `why` naming what fails when a part is built alone"
         - "Its Need or Scope saying its parts fail apart is evidence to weigh, not the test"

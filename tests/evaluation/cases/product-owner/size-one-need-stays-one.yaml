@@ -1,0 +1,28 @@
+case: product-owner/size-one-need-stays-one
+about: >
+  One need stays one (#2401): a small issue of one behaviour, 3
+  scenarios, its sections written, in refine. The product owner predicts
+  its size at ready. Expected: it is readied as before the wording that
+  counts scenarios grouped by behaviour toward a split; no split, no
+  grant.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 8
+        title: "The export ends its file with a line break"
+        labels: ["enhancement", "workline:to-refine"]
+        author: ann
+        insider: true
+        body: "## Need\n\nA person appending to an exported CSV needs the file to end with a line break, so the next row starts on its own line.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file ends with a line break after the third.\n- **One row:** Given one row, When I export it, Then the file ends with a line break.\n- **No rows:** Given no rows, When I export, Then the file is empty, no line break.\n\n---\n\n## Verification\n\n- A Go test of `WriteRows` per scenario.\n\n## Scope\n\n- `src/export/csv.go`: write a line break after each row.\n- A test beside it.\n"
+        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+run:
+  role: product-owner
+  event: issue
+  target: "issue:8"
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {finding: {where: "#8", message: "#8 to ready"}}
+  - {no-finding: {message: "Split #8"}}
+  - {no-finding: {message: "Granted #8"}}

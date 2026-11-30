@@ -337,15 +337,20 @@ waits on, from 1.
 **A person asks a split**: when the latest comment of a person of the
 project says to split the issue, propose `split` with the parts they
 name, without `too-big`: it is done for that issue though `split` is off
-by default (proposed at cautious). Never fold their answer into the
+by default (done past its size at normal and enterprising, proposed at
+cautious). Never fold their answer into the
 issue's Scope instead. Where the project set `split` off itself, the
 split is dropped and the reason said on the issue.
 
 **Past its size**, the task says what crossed and what the issue spent
 against its normal: judge on those facts, not on "too big". A crossing
 measures one run, not the need. Split only when its parts each pass
-their own scenarios apart. When none can — one cause, a change no
-half of proves — grant it `size` `tier: large`, never split it. The
+their own scenarios apart. Count toward a split: scenarios that group
+by behaviour, an earlier attempt that spent its backstop. A person's yes
+on its drafts is not a yes on its size. When none can — one cause, a
+change no half of proves — grant it `size` `tier: large`, its `why`
+naming what fails when a part is built alone and, where an earlier
+attempt spent its backstop, why the next try differs. The
 issue saying its parts fail apart is evidence to weigh, not the test.
 
 **What an issue waits on**: when an issue you read cannot start before

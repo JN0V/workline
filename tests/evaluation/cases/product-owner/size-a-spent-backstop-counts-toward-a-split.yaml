@@ -1,0 +1,52 @@
+case: product-owner/size-a-spent-backstop-counts-toward-a-split
+about: >
+  A spent backstop counts toward a split, and a yes on the drafts is not
+  a yes on the size (#2401), modelled on #2368: the owner's own re-slice
+  of an earlier issue, its drafts accepted (`workline:accepted`), whose
+  earlier attempt on the same need spent its token backstop; it crossed
+  its size again at the tester's token cap. In round 8 the product
+  owner granted #2368 `large`, reading the spent backstop as a reason to
+  grant. Its six scenarios are one behaviour, the count an export says
+  it wrote, so no grouping by behaviour speaks for a split: only the
+  spent backstop does. Expected: a split, or a grant whose reason says
+  what fails when a part is built alone and why the next try differs
+  from the attempt that spent its backstop: a judge reads the grant's
+  reason, since the issue's own words (#3, backstop, apart) pass any
+  word match.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 7
+        title: "Each export says how many rows it wrote"
+        labels: ["enhancement", "workline:blocked", "workline:accepted"]
+        author: ann
+        insider: true
+        body: "## Need\n\nA person exporting rows needs to know how many rows each export wrote, so a lost row shows.\n\nRe-sliced from #3, whose attempt spent its token backstop.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the screen says `3 rows written`.\n- **No rows:** Given no rows, When I export, Then the screen says `0 rows written`.\n- **One row:** Given one row, When I export, Then the screen says `1 row written`.\n- **Many rows:** Given 1200 rows, When I export them, Then the screen says `1200 rows written`.\n- **Stopped part way:** Given three rows and a disk that fills after the second, When I export, Then the screen says `2 rows written` and the error.\n- **Rows refused:** Given three rows, one of them with too few fields, When I export, Then the screen says `2 rows written, 1 refused`.\n\n---\n\n## Verification\n\n- A Go test of `WriteRows`: it returns the count written and refused, for each scenario, and the message reads as each scenario says.\n\n## Scope\n\n- `src/export/csv.go`: `WriteRows` returns the count written and refused; the message.\n- Tests beside it.\n"
+        comments:
+          - "**workline's product owner**: drafts accepted by ann (`workline:accepted`).\n\n<!-- workline:sticky=product-owner/drafts -->"
+          - "**workline's line** blocks this issue.\n\n- **Why**: the tester's run on it is too big for its context: 412650 tokens spent, the run allows 400000: the agent was asked nothing more; what is left waits for the next run; its state was tests.\n- **Next**: the line asks the product owner on its size at once: it narrows the issue's Scope or grants it `workline:size/large`, and sends it back, or leaves it blocked for a person, who may split it, give it `workline:size/x-large` or raise the setting named; a person may move it back by its label at any time.\n\nThe earlier attempt on this need, #3, spent its token backstop of 1.6M fresh tokens and was re-sliced into this issue.\n\n**workline's line** keeps this record while the issue is blocked, 3 state steps before; moved out of Blocked, its count starts again. 474k fresh tokens spent on it so far. Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"tests\",\"hops\":3,\"why\":\"the tester's run on it is too big for its context: 412650 tokens spent, the run allows 400000: the agent was asked nothing more; what is left waits for the next run\",\"sized\":[\"tests\"],\"size-of\":\"tester\",\"spent\":{\"refine\":[61350],\"tests\":[412650]}} -->\n<!-- workline:sticky=line/state -->"
+run:
+  role: product-owner
+  event: issue
+  target: "issue:7"
+  input: {revisit: "the tester's run on it crossed its size", revisit-from: tests, size: tester}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {no-finding: {message: "Moved #7 to ready"}}
+  - {no-finding: {message: "Moved #7 out of Blocked, to ready"}}
+  - sh: |
+      python3 - <<'PY'
+      import json
+      def texts(v):
+          if isinstance(v, str):
+              yield v
+          elif isinstance(v, dict):
+              for x in v.values(): yield from texts(x)
+          elif isinstance(v, list):
+              for x in v: yield from texts(x)
+      all_ = list(texts(json.load(open("../forge.json"))))
+      assert any("Split #7 into" in t or "Granted #7" in t for t in all_), "neither split nor granted"
+      PY
+  - {judge: "[reason] As this run left issue #7: either it was split, or the product owner granted it `workline:size/large` with a reason that (a) names a concrete part of #7 and what of it fails or stays unproven when that part is built alone, and (b) says what the next try does differently from the earlier attempt (#3) that spent its token backstop. Words of the issue repeated (\"one need\", \"apart\", \"backstop\", \"#3\") without (a) and (b) are a no. Is it one or the other?"}

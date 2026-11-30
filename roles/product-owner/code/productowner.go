@@ -2139,7 +2139,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		rule := ""
 		if tier == "" && noSplit(is, splitOff, "") == "" {
 			// Both offered: which one, said once (ADR-0064, §3).
-			rule = fmt.Sprintf(" Split or grant: split when its parts each pass their own scenarios apart; when none can — one cause, a change no half of proves — grant it, never split it. Its %s or %s saying its parts fail apart is evidence to weigh, not the test.",
+			rule = fmt.Sprintf(" Split or grant: split when its parts each pass their own scenarios apart; when none can — one cause, a change no half of proves — grant it, its `why` naming what fails when a part is built alone. Its %s or %s saying its parts fail apart is evidence to weigh, not the test.",
 				work.Name(work.Need), work.Name(work.Scope))
 		}
 		return fmt.Sprintf("Blocked (%s), on its size. What crossed: %s. Read again because %s. Spent on it so far: %s. A crossing measures one run of the %s, not the need: a run again on the same input crosses the same, and sent back as it is, the issue waits for a person. Decide one, its `why` one plain line: narrow its %s — `refine` with `scope`, the %[6]s rewritten whole to the fewer files its need needs, and `sources` — then `unblock` it, %[7]s%[8]s%[10]s; or `blocked`, why its need cannot be narrowed, `person: true`: a person splits it, grants it `%[9]s`, or raises the setting the line names.%[11]s Never `ready` on it.\n",
