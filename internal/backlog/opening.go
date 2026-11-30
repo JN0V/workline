@@ -143,7 +143,7 @@ func (o *Openings) Open(op Opening) (string, int, error) {
 		// subject is back, a regression perhaps. Said once there, for a
 		// person to reopen; a role never reopens one.
 		t := forge.Target{Kind: "issue", ID: is.ID}
-		// A call: a person decides, and only a new comment mails them (ADR-0076, §3).
+		// A call: a person decides, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		say := fmt.Sprintf("Found again by the %s role at %s. Left closed: reopen it if it is back; this is said once.", op.Role, op.Commit)
 		who := ""
 		if forge.Person(o.f, is.Author) {

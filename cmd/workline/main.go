@@ -452,7 +452,7 @@ func commentRefusal(who, spec, repo string, t *forge.Target, r *engine.Result) {
 	}
 	// On a person's own pull request, a call names them: only a new
 	// comment mails them; on the line's own, its state comment says it
-	// alone (ADR-0076, §3).
+	// alone (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 	if t.Kind != "merge-request" {
 		return
 	}
@@ -2573,7 +2573,7 @@ func noteBaseRed(f forge.Forge, repo, head, since string, issue int) (int, error
 			continue
 		}
 		body := fmt.Sprintf("**Base red, not yours**: the default branch's run is red since `%.7s`, from merges each green alone (#%d). A check red here for that is the base's, not this merge request's: it clears once the base is fixed.", since, issue)
-		// Its state comment, edited at each red: nobody on it acts (ADR-0076, §3).
+		// Its state comment, edited at each red: nobody on it acts (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker("base-red"), true); err != nil {
 			return 0, err
 		}

@@ -10,7 +10,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// A person's own pull request refused (ADR-0076, §3): Given a person's own
+// A person's own pull request refused (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): Given a person's own
 // pull request whose merge the forge refuses for a conflict, When the line
 // says it, Then a new comment names that person and says what they can
 // do; workline's own refused is said in its state comment alone.

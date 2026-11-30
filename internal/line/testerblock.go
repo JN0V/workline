@@ -49,7 +49,7 @@ var (
 
 // testerBlockSaid says on mr that its verdict is blocked at the tester's
 // step, in its state comment, edited: what it says changes nobody's mail
-// (ADR-0076, §3). The same block, for the same reason, said on the head
+// (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act). The same block, for the same reason, said on the head
 // before is a person's to decide: a call names them, once a head.
 func testerBlockSaid(b forge.Backlog, repo string, mr forge.MergeRequest) error {
 	f, ok := b.(forge.Forge)

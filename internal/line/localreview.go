@@ -294,7 +294,7 @@ func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o engine.Opti
 				body := "**workline's line** asks a person: " + why + ".\n\n" + needsSpentMarker
 				err := f.Sticky(target, body, needsSpentMarker, true)
 				if err == nil {
-					// A call: a person names the files, and only a new comment mails them (ADR-0076, §3).
+					// A call: a person names the files, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 					who := forge.Whom(f, o.Repo, testmark.BranchIssue(mr.Branch))
 					ask := "the tester lacks code to answer the objection here, given what it named: " + oneLine(again.Said) + ". Please name the files it needs in a comment here."
 					if who == "" {

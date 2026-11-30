@@ -1258,7 +1258,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		body := fmt.Sprintf("**workline took %s off**: %s after %s accepted this merge request, on %s. A yes covers the head it was given on, so its auto-merge is off. %s to accept the head as it is now (%s).",
 			took, pushed, by, yes.Created, again, short(tip))
 		body += settlementDiff(o.Repo, pushedC)
-		// A call, naming the person whose yes it was: only they give it again (ADR-0076, §3).
+		// A call, naming the person whose yes it was: only they give it again (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := forge.Call(f, t, person(f, yes.Author), body, forge.Marker("merge-reset="+tip), ""); err != nil {
 			return nil, err
 		}
@@ -1612,7 +1612,7 @@ func heldByConversations(m forge.Merger, mr forge.MergeRequest, tip string, st f
 	}
 	body := fmt.Sprintf("**Held by %s**: its checks are green and auto-merge is on, but %s. The reviewer resolves its own once the code answers them; a person resolves the rest, or answers in them:\n\n- %s",
 		held, rule, strings.Join(open, "\n- "))
-	// A call: a person resolves them, and only a new comment mails them (ADR-0076, §3).
+	// A call: a person resolves them, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 	whom := person(f, mr.Author)
 	if ids := forge.For("", mr.Title, mr.Body); len(ids) > 0 {
 		if w := forge.Whom(f, "", ids[0]); w != "" {

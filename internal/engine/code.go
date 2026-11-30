@@ -441,7 +441,7 @@ func baseFixable(v kept) bool {
 }
 
 // callWait calls the person a wait said on w's pull request waits on
-// (ADR-0076, §3): its issue's author when a person, else the project's
+// (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): its issue's author when a person, else the project's
 // settings' owner, named in a new comment, which a forge mails, linking
 // the state comment (merge-waits=key) the wait is said in; once a wait, by
 // its marker. issue 0 is the first the pull request is for.

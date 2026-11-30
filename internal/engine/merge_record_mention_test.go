@@ -10,7 +10,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// A yes taken off is a call (ADR-0076, §3; #2350): Given a head pushed
+// A yes taken off is a call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act; #2350): Given a head pushed
 // after JN0V's `workline:accepted`, When workline takes the label off and
 // comments, Then the comment mentions JN0V, whose yes only they give again.
 func TestFollowCallsWhoseYesItTookOff(t *testing.T) {

@@ -507,7 +507,7 @@ func demote(f forge.Forge, d *demotion, app string, local bool, res *Result) err
 	}
 	d.issue = id
 	if d.request > 0 {
-		// Its state comment, edited: the issue it opens is the call (ADR-0076, §3).
+		// Its state comment, edited: the issue it opens is the call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: d.request}, fmt.Sprintf("**Reverted** by %s: workline's %s merge requests wait for a person's yes again, until a person closes #%d.", short(d.revert), d.kind, id),
 			forge.Marker("merge-demoted="+d.revert), true); err != nil {
 			return err

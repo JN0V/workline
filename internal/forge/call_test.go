@@ -21,7 +21,7 @@ func fakeWith(t *testing.T, s FakeState) *Fake {
 	return &Fake{Path: path}
 }
 
-// Whom a call names (ADR-0076, §3): the issue's author when a person;
+// Whom a call names (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): the issue's author when a person;
 // else whom CODEOWNERS names for `.workline/`; else nobody, and no error.
 func TestWhom(t *testing.T) {
 	f := fakeWith(t, FakeState{Issues: []FakeItem{

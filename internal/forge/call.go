@@ -1,6 +1,6 @@
 package forge
 
-// A call (ADR-0076, §3): when the line waits on a person, a new comment,
+// A call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): when the line waits on a person, a new comment,
 // which a forge mails, naming them and saying what to do, posted once for
 // its key; what the line says of the item stays in its state comment,
 // edited, which mails nobody. On GitLab, an edit mails a user it newly
@@ -43,7 +43,7 @@ func Person(f any, login string) bool {
 	return true
 }
 
-// Whom is the person a call about issue names (ADR-0076, §3): the
+// Whom is the person a call about issue names (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): the
 // issue's author when a person; else the first owner CODEOWNERS names for
 // the project's settings (`.workline/`); else "", nobody named. The local
 // forge keeps no author: its issues are the clone's person's.

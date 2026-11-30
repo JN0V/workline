@@ -116,7 +116,7 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	if len(second) != 1 || second[0] != first[0] {
 		t.Errorf("the second pass posted again or rewrote it differently: %q, then %q", first, second)
 	}
-	// Beside it, one call, posted once, naming the person and the finding (ADR-0076, §3).
+	// Beside it, one call, posted once, naming the person and the finding (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 	all, err := l.Comments(target)
 	if err != nil {
 		t.Fatal(err)

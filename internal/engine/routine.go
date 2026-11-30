@@ -367,7 +367,7 @@ func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *
 		t := forge.Target{Kind: "merge-request", ID: mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is workline's own %s merge request — %s. The project's merge policy is `%s`, but this kind merges with no person's yes only once the project lets it.\n\n- To accept this one, put the label `%s`.\n- To let workline's %s merge requests merge alone, add the kind to the policy in `.workline/config.yaml`: `merge: {autonomy: %s, alone: [%s]}`.",
 			kind, kindSays[kind], o.Merge, backlog.AcceptedLabel(f), kind, o.Merge, kind)
-		// A call, naming the project's settings' owner: a person gives the yes, and only a new comment mails them (ADR-0076, §3).
+		// A call, naming the project's settings' owner: a person gives the yes, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := forge.Call(f, t, forge.Whom(f, o.Repo, 0), body, forge.Marker("merge-waits="+kind), ""); err != nil {
 			return nil, err
 		}
@@ -459,7 +459,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	whose := n.whose()
 	body := fmt.Sprintf("%s: the project's merge policy is `%s`, and this is workline's own %s: %s. %s, every commit its own, and the line passed on its head (%s), every agent's review whole.%s %s Reverted, workline's %s merge requests wait for a person's yes again.",
 		head, o.Merge, kind, says, strings.ToUpper(whose[:1])+whose[1:], short(tip), when, hold, kind)
-	// Its state comment, edited: nobody needs to act (ADR-0076, §3). One
+	// Its state comment, edited: nobody needs to act (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act). One
 	// said before as a comment of its own stays the record, said once.
 	said := false
 	if b, ok := f.(forge.Backlog); ok {
