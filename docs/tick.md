@@ -169,8 +169,8 @@ beat on GitHub, whose own schedule runs late or not at all
   measured on 2026-11-30, where GitHub documents 1,000 ([#2460](https://github.com/JN0V/workline/issues/2460));
   60 s only where a tick costs little quota ([cost](#cost)).
 - **Tick failing 10 beats in a row**: the loop stops, says why, starts
-  no successor; the next pull request's check restarts it, its hourly
-  schedule as a last resort ([restarts](#restarts)).
+  no successor; the next pull request's check or `workline:` label
+  restarts it, its hourly schedule as a last resort ([restarts](#restarts)).
 - **Its cost on a private repository**: about 1,440 runner minutes a
   day. Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of their
@@ -179,8 +179,10 @@ beat on GitHub, whose own schedule runs late or not at all
 ### Restarts
 
 Any pull request's check (`workline loop, restarted`, in the template's
-required checks) dispatches the loop when none goes; its hourly
-schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
+required checks) dispatches the loop when none goes; so does a person's
+`workline:` label on an issue or a pull request, the template's loop
+started by it, other labels ignored ([#2446](https://github.com/JN0V/workline/issues/2446));
+its hourly schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
 
 ### Turn dispatching on
 
