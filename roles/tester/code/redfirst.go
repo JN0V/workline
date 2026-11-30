@@ -160,7 +160,9 @@ func (r *redFirst) built(b *strings.Builder, errs []buildError, output string, l
 // framing lines left out), else the run's output's last lines, the test
 // command's own words; masked, on one line, clipped. setup is the first
 // line of that text that bears a sign of a setup failure (setupSign), ""
-// when none does: the line quoted opens on it.
+// when none does: the line quoted opens on it. From the run's output,
+// shared by every test of the run, the sign is read only in the lines
+// quoted, its end: a 404 another test printed earlier is not this one's.
 func failingLine(r ran, id string, output string) (line, setup string) {
 	text, from := r.faults[id], ""
 	if strings.TrimSpace(text) == "" {
@@ -172,18 +174,20 @@ func failingLine(r ran, id string, output string) (line, setup string) {
 		if l == "" || framing.MatchString(l) {
 			continue
 		}
-		if setup == "" && setupSign.MatchString(l) {
-			setup = l
-		}
 		kept = append(kept, l)
 	}
 	if len(kept) == 0 {
 		return "(no line said)", ""
 	}
+	signed := kept // where a setup sign is this test's: its report's text, whole
 	if from == "" {
 		kept = kept[:min(len(kept), failingLines)] // a report's text opens on why
 	} else {
 		kept = kept[max(0, len(kept)-failingLines):] // an output ends on why
+		signed = kept
+	}
+	if i := slices.IndexFunc(signed, setupSign.MatchString); i >= 0 {
+		setup = signed[i]
 	}
 	if setup != "" && !slices.Contains(kept, setup) {
 		kept = append([]string{setup}, kept[:min(len(kept), failingLines-1)]...)

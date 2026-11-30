@@ -105,3 +105,14 @@ func TestRedAtRunTimeAsksOfTheFailingLine(t *testing.T) {
 		t.Errorf("the question asks of a build:\n%s", q)
 	}
 }
+
+// A test its report says nothing of takes its line from the run's output,
+// shared by every test: a 404 another test printed before the output's
+// end is not this test's setup sign (#2482, review round 2).
+func TestFailingLineFromTheOutputTakesNoSignOfAnotherTest(t *testing.T) {
+	output := "TestFetch: curl: (22) The requested URL returned error: 404\nok 1\nok 2\nmul 2 3: got 5, want 6\n"
+	got, setup := failingLine(ran{faults: map[string]string{}}, "pkg.TestMul", output)
+	if setup != "" || strings.Contains(got, "404") {
+		t.Errorf("failing line = %q, setup %q: want the output's end, no sign of another test", got, setup)
+	}
+}
