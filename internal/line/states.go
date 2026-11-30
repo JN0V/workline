@@ -965,6 +965,7 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 		return res
 	}
 	backlog.Order(issues)
+	cfg = doseBudget(res, cfg, f)
 	skip := strings.Split(o.Inputs[SkipInput], ",")
 	started, quiet, stales := 0, 0, 0
 	x, t := newScopeIndex(o.Repo), newTallyFor(o)

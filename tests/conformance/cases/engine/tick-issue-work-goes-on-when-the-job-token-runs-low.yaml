@@ -1,0 +1,19 @@
+case: engine/tick-issue-work-goes-on-when-the-job-token-runs-low
+about: >
+  Issue work goes on. The job token has 250 of its 1000 calls left (25%),
+  the sample is due and an issue's step is due: with --issues the tick
+  lists the issue's step, in the place of the reconcile, and holds the
+  sample.
+given:
+  repo: basic
+  config:
+    routing: {events: {issue: [tester, developer]}, timed: {docs: off, merge: off}}
+  forge:
+    budget: {resource: core, remaining: 250, limit: 1000, reset-in: 1800}
+    issues:
+      - {id: 1, title: "Add", body: "x", labels: ["workline:ready"]}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --issues, --json]}
+expect:
+  exit: 0
+  stdout: ['"job":"develop"', '"target":"#1"']
+  stdout-lacks: ['"sample"']
