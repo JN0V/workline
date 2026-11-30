@@ -41,10 +41,9 @@ point, a section): split it into linked pages, as a person would.
 - Nothing is written anew but pointers (a paragraph, list item or table
   row of at most 30 words linking to a new page, or back to the doc) and
   headings made of the doc's headings' words. A reference definition the
-  doc holds outside a code fence may be repeated, once, on a new page that
-  uses it: its label and title as they are, its target leading, from the
-  page's folder, where the doc's does (`[a]: ../auth.md` in a subfolder
-  for the doc's `[a]: auth.md`).
+  doc holds outside a code fence may be repeated, once, on a new page using
+  it, its target leading where the doc's does (`[a]: ../auth.md` in a
+  subfolder for `[a]: auth.md`).
 - A new page, and the doc left behind, hold at least `page-words` words
   (80): a smaller part is a fragment, and stays with its neighbour.
 - One doc a run: in the same round when it asks nothing else; else in a
