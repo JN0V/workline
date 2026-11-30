@@ -67,7 +67,9 @@ flowchart LR
   is not read as going.
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
-  job.
+  job. It reads only what moved since the last beat
+  ([#2443](https://github.com/JN0V/workline/issues/2443)): see
+  [cost](#cost).
 
 ## The hold
 
@@ -208,3 +210,16 @@ set to `true`: [turn dispatching on](github/loop-dispatch.md).
   ([#1762](https://github.com/JN0V/workline/issues/1762)).
   - Said on stderr: `workline: tick: 5 GitHub calls, 0 of them cost
     quota (5 answered 304 Not Modified)`.
+- **Only what moved, with `--issues`**
+  ([#2443](https://github.com/JN0V/workline/issues/2443)): each
+  listing, the open issues and the open pull requests, is read once a
+  beat. An open issue's comments and timeline, read once, are kept in
+  the clone's `.git/workline/etags.json` with the time the issues'
+  listing said it last changed, and read again only when it moved, or
+  an hour after they were read. The timelines of the issues that moved
+  are read together, one GraphQL call a hundred issues.
+  - **Measured on 61 open issues**: 68 calls the first beat, 6 a quiet
+    beat, all answered 304; 12 a beat where 5 issues moved, 7 of them
+    costing quota. A busy hour at 180 s: about 200 calls, under 240.
+  - **GitHub only**: GitLab reads each issue's comments and timeline
+    every beat.

@@ -111,7 +111,9 @@ as few calls as the same work allows
   (`GITHUB_ACTIONS`, `GITLAB_CI` or `CI` set) reads its listings, the
   open issues and the workflow runs, conditionally, as
   [the tick](../tick.md#cost) does: a listing read again sends its last
-  answer's ETag, and GitHub's 304 Not Modified costs no quota.
+  answer's ETag, and GitHub's 304 Not Modified costs no quota. The
+  open pull requests too
+  ([#2443](https://github.com/JN0V/workline/issues/2443)).
 - **Kept within a job**: the answers live in the clone's
   `.git/workline/etags.json`, so a job's later steps read again what
   its earlier ones read at no cost. They are lost with the runner: no
