@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -78,18 +79,52 @@ func (r *redFirst) fast(errs []buildError) bool {
 // and masked, and whether the base holds each name the errors quote.
 func (r *redFirst) facts(errs []buildError, output string, list []BuildErrors) string {
 	var b strings.Builder
+	r.head(&b)
+	r.built(&b, errs, output, list)
+	return b.String()
+}
+
+// ranFacts are what the judge reads of new tests that ran on the base and
+// failed (#2482): the issue, the change's test files, each red test's
+// failing line, and the output's end; with the build's facts first when
+// it broke too (errs).
+func (r *redFirst) ranFacts(ran []string, errs []buildError, output string, list []BuildErrors) string {
+	var b strings.Builder
+	r.head(&b)
+	if len(errs) > 0 {
+		r.built(&b, errs, output, list)
+	}
+	b.WriteString("\n## The new tests that ran on the base and failed, each on the line it failed on\n\n```\n")
+	lines := ran
+	if len(lines) > factsLinesMax {
+		lines = append(slices.Clone(lines[:factsLinesMax]), fmt.Sprintf("(and %d more)", len(lines)-factsLinesMax))
+	}
+	fmt.Fprintf(&b, "%s\n```\n", forge.Mask(strings.Join(lines, "\n")))
+	if len(errs) == 0 {
+		fmt.Fprintf(&b, "\nThe output's end, on the base with these tests: %s\n", forge.Mask(errorLines(output, list, 15)))
+	}
+	return b.String()
+}
+
+// head is the issue and the change's test files, the facts' first part.
+func (r *redFirst) head(b *strings.Builder) {
 	issue := r.issue
 	if issue == "" {
 		issue = "(not known: the tests are proven on their own)"
 	}
-	fmt.Fprintf(&b, "## The issue\n\n%s\n", clipRunes(forge.Mask(issue), factsIssueMax))
+	fmt.Fprintf(b, "## The issue\n\n%s\n", clipRunes(forge.Mask(issue), factsIssueMax))
 	b.WriteString("\n## The change's test files\n")
 	left := factsTestsMax
 	for _, f := range r.tests {
 		c := clipRunes(forge.Mask(r.test(f)), max(left, 200))
 		left -= len([]rune(c))
-		fmt.Fprintf(&b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(c, "\n"))
+		fmt.Fprintf(b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(c, "\n"))
 	}
+}
+
+// built is the facts of a broken build: the compiler's lines, the
+// output's end, and whether the base holds each name the errors quote.
+func (r *redFirst) built(b *strings.Builder, errs []buildError, output string, list []BuildErrors) {
 	b.WriteString("\n## The build's errors, on the base with these tests\n\n```\n")
 	var lines []string
 	for _, e := range errs {
@@ -98,8 +133,8 @@ func (r *redFirst) facts(errs []buildError, output string, list []BuildErrors) s
 	if len(lines) > factsLinesMax {
 		lines = append(lines[:factsLinesMax], fmt.Sprintf("(and %d more)", len(lines)-factsLinesMax))
 	}
-	fmt.Fprintf(&b, "%s\n```\n", forge.Mask(strings.Join(lines, "\n")))
-	fmt.Fprintf(&b, "\nThe output, as the project's lines read it: %s\n", forge.Mask(errorLines(output, list, 15)))
+	fmt.Fprintf(b, "%s\n```\n", forge.Mask(strings.Join(lines, "\n")))
+	fmt.Fprintf(b, "\nThe output, as the project's lines read it: %s\n", forge.Mask(errorLines(output, list, 15)))
 	var names []string
 	for _, e := range errs {
 		for _, n := range quotedNames(e) {
@@ -115,11 +150,64 @@ func (r *redFirst) facts(errs []buildError, output string, list []BuildErrors) s
 			if r.lacks(n) {
 				held = "in none of the base's files"
 			}
-			fmt.Fprintf(&b, "- `%s`: %s\n", n, held)
+			fmt.Fprintf(b, "- `%s`: %s\n", n, held)
 		}
 	}
-	return b.String()
 }
+
+// failingLine is the line a red test failed on, as the run read it: what
+// its report says of it (its failure's message and text, a runner's
+// framing lines left out), else the run's output's last lines, the test
+// command's own words; masked, on one line, clipped. setup is the first
+// line of that text that bears a sign of a setup failure (setupSign), ""
+// when none does: the line quoted opens on it.
+func failingLine(r ran, id string, output string) (line, setup string) {
+	text, from := r.faults[id], ""
+	if strings.TrimSpace(text) == "" {
+		text, from = output, " (the run's output: its report says nothing of it)"
+	}
+	var kept []string
+	for _, l := range strings.Split(text, "\n") {
+		l = strings.TrimSpace(l)
+		if l == "" || framing.MatchString(l) {
+			continue
+		}
+		if setup == "" && setupSign.MatchString(l) {
+			setup = l
+		}
+		kept = append(kept, l)
+	}
+	if len(kept) == 0 {
+		return "(no line said)", ""
+	}
+	if from == "" {
+		kept = kept[:min(len(kept), failingLines)] // a report's text opens on why
+	} else {
+		kept = kept[max(0, len(kept)-failingLines):] // an output ends on why
+	}
+	if setup != "" && !slices.Contains(kept, setup) {
+		kept = append([]string{setup}, kept[:min(len(kept), failingLines-1)]...)
+	}
+	return clipRunes(forge.Mask(strings.Join(kept, " / ")), quoteLine) + from, setup
+}
+
+// setupSign is a line saying a test's setup failed, not its assertion: a
+// download or a request refused (an HTTP 4xx or 5xx, a host not
+// reached), a variable unset, a file or a link missing (#2482: a curl
+// 404 with RUNNER_TEMP unset, a fixture's dead link). Its red is the
+// judge's to read; a red with no such line passes as before, its line
+// said (the fast path, which may only pass). A missing command is no
+// sign: in a shell project it is the name the issue adds.
+var setupSign = regexp.MustCompile(`(?i)(?:^(?:curl|wget): |returned error: [45]\d\d|\bHTTP(?:/[\d.]+)? [45]\d\d\b|\b404 not found\b|` +
+	`\bunbound variable\b|\bparameter (?:null or )?not set\b|\bdead link\b|\bbroken link\b|` +
+	`\bconnection refused\b|\bcould not resolve host\b|\bname or service not known\b|\bnetwork is unreachable\b)`)
+
+// framing is a runner's line around a test's own words: Go's `=== RUN`,
+// `--- FAIL`, a bare FAIL or exit status.
+var framing = regexp.MustCompile(`^(?:=== (?:RUN|PAUSE|CONT|NAME)\b|--- (?:FAIL|PASS|SKIP):|FAIL$|exit status \d+$)`)
+
+// failingLines is how many lines of a red test failingLine quotes.
+const failingLines = 3
 
 // quotedNames is the names an error gives: the one its row reads, and
 // each word it quotes. Context for the judge, never a verdict.

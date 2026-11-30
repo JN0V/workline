@@ -1,6 +1,9 @@
 ---
 sources:
   - roles/tester/code/judged.go#redQuestion
+  - roles/tester/code/judged.go#ranQuestion
+  - roles/tester/code/redfirst.go#failingLine
+  - roles/tester/code/redfirst.go#redFirst.ranFacts
   - roles/tester/code/redfirst.go#redFirst.facts
   - roles/tester/code/judged.go#proveJudged
   - roles/tester/code/judged.go#inputKey
@@ -56,6 +59,26 @@ on the base is read by a judge
 | unsure, past its reads, failed, or at the tokens' cap | **red unproven**, marked |
 
 What each does to the run: [what follows](build-outcomes.md).
+
+## A test red when it ran
+
+A new test that built and ran on the base and failed is red by the line
+it failed on: what its report says of it (its failure's message and
+text), else the run's output's end. Each such line is said on the Draft,
+per test (`red-read`). When one of them bears a sign of a setup failure
+(a download refused, an HTTP 4xx or 5xx, a host not reached, a variable
+unset, a dead link), the judge reads them, with an agent, asked whether
+each fails on its own assertion on what its scenario says, not on its
+setup ([#2482](https://github.com/JN0V/workline/issues/2482)); with no
+such sign, the red stands as before, no judge paid:
+
+| The judge | The proof |
+|---|---|
+| yes | red: `red-judged` says why |
+| no | `red-wrong-reason`, the failing line quoted: no Draft, asked again |
+| unsure, past its reads, failed, or at the tokens' cap | **red unproven**, marked |
+
+With no agent, the Draft opens as before, each failing line said.
 
 ## No report
 

@@ -42,7 +42,12 @@ For each:
 - **Fail today, for the right reason**: each test must fail on the code
   as it is, by its own assertion or a name the code lacks, and pass once
   the code does what the scenario says. A test that passes today proves
-  nothing and is refused, but a guard (below).
+  nothing and is refused, but a guard (below). A test that fails before
+  its assertion, on its setup (a download, a variable or a tool the
+  machine lacks, a fixture that fails a check the scenario does not
+  name, such as a dead link), never turns green: a judge reads a failing
+  line that shows it, and a test not red on its Then is sent back to
+  you, its line quoted.
 - **Put each test where the project keeps it**, as a tester on the team
   would: in the test file of the code it checks when the project keeps
   one test file per class or module, else in a new test file beside
