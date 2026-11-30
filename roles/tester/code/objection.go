@@ -33,6 +33,7 @@ import (
 	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
 	"github.com/JN0V/workline/internal/kit/reviewmark"
+	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/role"
@@ -802,7 +803,21 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	s.issue = a.Text
 	entries, _ := coversOf(intents)
 	s.guards, _ = guardsOf(entries) // a guard rewritten, its entry saying so, is green on the base
-	proof, newTests, blobs, asked, err := proveJudged(runDir, repo, a.Record.Base, patches[len(patches)-1:], s)
+	proved, readers := patches[len(patches)-1:], []string(nil)
+	if !s.Tests().Test(a.File) {
+		// A fixture holds no test: it is proven red through the frozen
+		// tests that read it, laid on the base beside it (#2484).
+		if readers = fixtureReaders(repo, a.Record, a.File, s.Tests()); len(readers) == 0 {
+			return block("no-test-reads", "no test reads "+a.File+": none of the frozen tests, in its folder or above, names it, so the rewrite is not proven red")
+		}
+		var err error
+		if proved, err = withReaders(repo, a.Record, proved, readers); err != nil {
+			return fail(err)
+		}
+		// The fixture counts with the tests: the proof is of tests alone.
+		s.Paths = append(slices.Clone(s.Paths), a.File)
+	}
+	proof, newTests, blobs, asked, err := proveJudged(runDir, repo, a.Record.Base, proved, s)
 	if err != nil {
 		return fail(err)
 	}
@@ -816,6 +831,10 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	if proof.Status != verdict.Pass {
 		proof.Summary = "the rewrite is not red on the base: " + proof.Summary
 		return write(runDir, *proof)
+	}
+	if len(readers) > 0 {
+		proof.Findings = append(proof.Findings, verdict.Finding{Rule: "fixture-read", Level: "info", Where: a.File,
+			Message: "proven through the frozen tests that read it, " + codes(readers) + ": " + codes(newTests) + " red on the base with the rewrite"})
 	}
 	act.Act, act.Blob = "rewritten", blobs[a.File]
 	r := a.Record.rewritten(a.File, blobs[a.File], *proof).retested(repo, a.File, newTests, erroredOf(runDir, newTests), s)
@@ -1095,6 +1114,63 @@ func (a answer) move(to string) []intent.Intention {
 func lacked(body string) bool {
 	a, ok := testmark.ReadAnswered(body)
 	return ok && a.Act == "lacks-code" && testmark.IsAnswered(body)
+}
+
+// fixtureReaders are the record's frozen test files that read fixture,
+// sorted: each in the fixture's folder or above it, its source text
+// naming the fixture by its path from the test's folder or its base name
+// (#2484). Only the frozen tests are searched.
+func fixtureReaders(repo string, r record, fixture string, tests testdef.Def) []string {
+	fixture = path.Clean(fixture)
+	var out []string
+	for _, f := range r.files() {
+		if f == fixture || !tests.Test(f) {
+			continue
+		}
+		dir := path.Dir(f)
+		rel := fixture
+		if dir != "." {
+			var ok bool
+			if rel, ok = strings.CutPrefix(fixture, dir+"/"); !ok {
+				continue // the fixture is not in the test's folder, nor below it
+			}
+		}
+		text, err := frozenText(repo, r, f)
+		if err != nil {
+			continue
+		}
+		if strings.Contains(text, rel) || strings.Contains(text, path.Base(fixture)) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// frozenText is a frozen file's text as the record holds it: its blob,
+// else the checkout's file.
+func frozenText(repo string, r record, file string) (string, error) {
+	if blob := r.Files[file]; blob != "" {
+		if out, err := git(repo, "cat-file", "blob", blob); err == nil {
+			return out, nil
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(file)))
+	return string(data), err
+}
+
+// withReaders are the fixture's patches with each of its readers laid
+// whole, as frozen, after them: the fixture's patch first, the cause a
+// judge reads.
+func withReaders(repo string, r record, patches []intent.Intention, readers []string) ([]intent.Intention, error) {
+	out := slices.Clone(patches)
+	for _, f := range readers {
+		text, err := frozenText(repo, r, f)
+		if err != nil {
+			return nil, fmt.Errorf("the frozen test %s, which reads the fixture, cannot be read: %w", f, err)
+		}
+		out = append(out, intent.Intention{Kind: "patch", Value: map[string]any{"file": f, "content": text}})
+	}
+	return out, nil
 }
 
 // inTestFolder says whether file sits in a folder holding one of the
