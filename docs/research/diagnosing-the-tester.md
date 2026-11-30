@@ -113,7 +113,9 @@ Opus judge, 3 runs an arm:
   v0.91.0: refused twice, asked again, Draft opened, the case's checks
   3 of 3; 169k fresh tokens over 3 calls.
 - **`vm`**: not built. The skeptic: "not yet"; it adds engine Go against
-  the code budget until 1.0, and doubles agent time.
+  the code budget until 1.0 (superseded by
+  [ADR-0077](../adr/0077-each-decision-where-it-can-be-proven.md)), and
+  doubles agent time.
 
 ## Held out, and unproven
 

@@ -15,7 +15,7 @@ concurrency: {group: "workline-bounds-${{ github.event.pull_request.number }}", 
 env:
   # The release this workflow runs (ADR-0071 §1): moved only in its own
   # pull request, after its try on a copy; release-please never moves it.
-  WORKLINE_VERSION: v0.94.0
+  WORKLINE_VERSION: v0.95.0
   WORKLINE_RUNS_DIR: ${{ github.workspace }}/.workline-runs
 
 jobs:
@@ -101,3 +101,41 @@ jobs:
           workline apply "$RUN" --from-merge-request "$PR" --head "$HEAD_SHA" --forge github --summary workline-summary.md || status=$?
           [ ! -s workline-summary.md ] || cat workline-summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
+
+  # A dead loop restarted by this repository's pull request checks:
+  # defaults/ci/github's `loop` job, the loop the only driver
+  # once no heartbeat starts it. No loop run queued, in progress,
+  # pending or waiting (the states the loop's alive job reads),
+  # it dispatches workline-loop.yml on main; one there, it starts
+  # nothing. The loop decides whether it dispatches or only logs
+  # (WORKLINE_LOOP_DISPATCH). Never the check's verdict: unread or
+  # refused, said, the job green. Not on a fork's pull request.
+  # Why: docs/tick.md#restarts.
+  loop:
+    name: workline loop, restarted
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {actions: write}
+    steps:
+      - name: The loop, started when none runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          alive="" unread=""
+          for s in queued in_progress pending waiting; do
+            ids=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=$s&per_page=20" --jq '[.workflow_runs[].id] | join(" ")') ||
+              { unread=yes; break; }
+            alive="$alive${alive:+${ids:+ }}$ids"
+          done
+          if [ -n "$unread" ]; then
+            echo "::notice title=workline loop::the loop's runs not read (no workline-loop.yml?): nothing started"
+          elif [ -n "$alive" ]; then
+            echo "a loop runs already (run $alive): nothing to start"
+          elif gh workflow run workline-loop.yml --ref "$BRANCH"; then
+            echo "::notice title=workline loop::no loop run alive: the loop started on $BRANCH"
+          else
+            echo "::warning title=workline loop::no loop run alive, and the loop could not be started"
+          fi

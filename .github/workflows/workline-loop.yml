@@ -2,7 +2,10 @@
 # Beside today's workflows: each beat logs what tick lists and starts
 # nothing, unless the variable WORKLINE_LOOP_DISPATCH is true: then it
 # dispatches exactly that list (docs/tick.md#the-github-loop). Its pin is
-# the line's (ADR-0071): tick ships in v0.79.0.
+# the line's (docs/github/own-workflows.md#the-engine-they-run): tick
+# ships in v0.79.0. Restarted by any pull request's check (workline.yml,
+# workline-bounds.yml, workline-warn.yml) when no loop runs; the schedule
+# a last resort.
 name: workline loop
 run-name: workline loop
 on:
@@ -10,14 +13,15 @@ on:
   workflow_dispatch:
     inputs:
       after: {description: "the loop run this one takes over from (set by the loop)", required: false, default: ""}
-  # A restart only: the alive job ends a run started while a loop runs.
+  # A restart only, a last resort: the checks of pull requests restart it
+  # sooner. The alive job ends a run started while a loop runs.
   schedule: [{cron: "23 * * * *"}]
 permissions: {}
 
 env:
   # The line's pin, as the others: moved with them in the pin's pull
   # request; never moved by release-please (ADR-0071 §1).
-  WORKLINE_VERSION: v0.94.0
+  WORKLINE_VERSION: v0.95.0
 
 jobs:
   alive:
@@ -38,11 +42,18 @@ jobs:
           # A loop's successor always starts: it waits in the concurrency
           # group for the loop before it. Unread, it starts too: the group
           # keeps one loop at a time.
+          # Only an older run, alive or about to be, ends this one: of
+          # runs started together (several checks' restarts, the
+          # schedule), the oldest goes on and each newer one ends, so
+          # exactly one survives, never none.
           others=""
           if [ -z "$AFTER" ]; then
-            others=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=in_progress&per_page=20" \
-              --jq "[.workflow_runs[] | select(.id != $RUN) | .id] | join(\" \")") ||
-              { echo "::warning title=workline loop::the loop's runs not read: started, the concurrency group keeps one at a time"; others=""; }
+            for s in queued in_progress pending waiting; do
+              older=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=$s&per_page=20" \
+                --jq "[.workflow_runs[] | select(.id < $RUN) | .id] | join(\" \")") ||
+                { echo "::warning title=workline loop::the loop's runs not read: started, the concurrency group keeps one at a time"; others=""; break; }
+              others="$others${others:+${older:+ }}$older"
+            done
           fi
           if [ -n "$others" ]; then
             echo "a loop runs already (run $others): nothing to start"
@@ -127,7 +138,7 @@ jobs:
               echo "::warning title=workline loop::beat $beats: workline tick failed (exit $status): nothing dispatched"
               fails=$((fails + 1))
               if [ "$fails" -ge "$FAILS_MAX" ]; then
-                echo "::error title=workline loop::workline tick failed $fails beats in a row: the loop stops, no successor; the hourly schedule tries again"
+                echo "::error title=workline loop::workline tick failed $fails beats in a row: the loop stops, no successor; the next pull request check restarts it, the hourly schedule as a last resort"
                 exit 1
               fi
             elif [ "$(jq length "$RUNNER_TEMP/tick.json")" = 0 ]; then
@@ -172,7 +183,7 @@ jobs:
           fi
       # Before the 6 h limit, its successor: it waits in the concurrency
       # group until this job ends. Not after a crash, nor a cancel: the
-      # hourly schedule restarts it.
+      # next pull request check restarts it, or the hourly schedule.
       - name: The next loop
         if: steps.beat.outputs.handover == 'true'
         env:

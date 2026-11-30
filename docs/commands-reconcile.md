@@ -23,7 +23,8 @@ step due that no event started, run.
   old ones run after run
   ([the reconciler](spec/routing.md#the-reconciler)).
 - **`--input room=true`**, with `reconcile=list`: only the issues whose
-  next state has room again, for the CI job that freed it.
+  next state has room again. GitLab's apply job passes it after a move;
+  on GitHub, the next reconcile starts them.
 - **Room first**: a step whose next state is at its limit waits, said
   once on its issue; one priority-1 issue at a time passes a full Ready
   ([room in the next state](spec/routing.md#room-in-the-next-state)).

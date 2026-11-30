@@ -35,8 +35,8 @@ What the jobs are: [ci.md](ci.md); every detail on your forge's page. In short:
   - [workline-gardening.yml](../defaults/ci/github/workline-gardening.yml)
     and [workline-sample.yml](../defaults/ci/github/workline-sample.yml).
 - **The other GitHub workflows** come with what uses them: the tester,
-  the developer and the line of states (its reconciler's
-  [heartbeat](github/heartbeat.md)), the
+  the developer and the line of states (its reconciler, started by
+  [the loop's tick](tick.md), [no heartbeat](github/heartbeat.md)), the
   [merge policy](merge-policy.md), a release tool
   ([ci-github.md](ci-github.md)).
 - **Before December 2, 2026, on a public repository**: an Actions event

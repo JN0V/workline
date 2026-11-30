@@ -56,7 +56,10 @@ flowchart LR
 - **Runs from before those names**: a gardening run named `workline
   gardening` counts as a backlog run, a `workline develop heartbeat` as
   a reconcile
-  ([#1761](https://github.com/JN0V/workline/issues/1761)).
+  ([#1761](https://github.com/JN0V/workline/issues/1761)). The develop
+  workflow starts no heartbeat any more
+  ([#2420](https://github.com/JN0V/workline/issues/2420)): only an old
+  run carries that name.
 - **The nightly keeps the backlog**: a `workline gardening nightly` run
   or a `workline gardening docs and backlog` run (the template's full
   Sunday run, the product owner too) counts as a backlog run too, when
@@ -110,11 +113,11 @@ beat on GitHub, whose own schedule runs late or not at all
 ([ADR-0069's amendment](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#amendment-2026-11-17-a-beat-every-minute-no-event-moves-the-line)).
 
 - **One long job**: `workline tick --forge github --json` every beat,
-  on the default branch fetched again; its clone kept between beats,
-  and the answers tick keeps in `.git/workline` with it ([cost](#cost)).
-- **A dry run by default**: each job tick lists is logged, as tick
-  prints it, and nothing starts; the run's notice, at its end, counts
-  them by name. A beat's log:
+  on the default branch fetched again; its clone and tick's answers in
+  `.git/workline` kept between beats ([cost](#cost)).
+- **A dry run by default**: each job tick lists is logged as tick
+  prints it, nothing starts; the run's closing notice counts them by
+  name. A beat's log:
 
   ```text
   beat 12, 14:03:01 UTC: 2 due, a dry run
@@ -122,57 +125,62 @@ beat on GitHub, whose own schedule runs late or not at all
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
   ```
 
-- **Dispatching**, with the repository variable
-  `WORKLINE_LOOP_DISPATCH` set to `true`
-  ([turn it on](#turn-dispatching-on)): each job tick lists is started,
-  `gh workflow run`, nothing else; logged `dispatched {…}`.
+- **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
+  to `true` ([turn it on](#turn-dispatching-on)): each job listed is
+  started with `gh workflow run`, nothing else; logged `dispatched {…}`.
   - **Its workflow**: `reconcile` in workline-develop.yml
     (`reconcile=true`); `backlog`, `nightly`, `docs` in
     workline-gardening.yml (`job=<job>`); `merge` in workline-merge.yml;
     `sample` in workline-sample.yml; `seeds` in workline's own test.yml
     (`job=seeds`).
-  - **Once**: a job going is not listed; a key dispatched under a beat
-    and a minute ago is held (`held {…}`), its run maybe not listed yet:
+  - **Once**: a job going is not listed; a key dispatched within a beat
+    and a minute is held (`held {…}`), its run maybe not listed yet:
     `HOLD_SECONDS`, 240, never under the beat + 60 s.
-  - **A dispatch that fails** is said, and tried again at the next beat
-    tick lists it.
-  - **A job the loop does not know** is said, not started.
+  - **A failed dispatch** is said, tried again at the next beat listing
+    it; **a job the loop does not know** is said, not started.
 - **One at a time**: its concurrency group; a run started while a loop
-  runs starts nothing.
+  runs starts nothing. Of runs started together (several checks'
+  restarts, the schedule), only the oldest goes on: a run ends when an
+  older one is queued, in progress or waiting, never for a newer one,
+  so exactly one survives, never none.
 - **Before GitHub's 6 h**: after 340 minutes of beats, it dispatches its
   successor, which waits in the group; not after a crash or a cancel.
-- **Restarted** by its hourly schedule, or by hand (Run workflow).
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the
   loop says so and stops.
 - **Its beat**: 180 s, or the variable `WORKLINE_LOOP_BEAT_SECONDS`.
   The job token's 1,000 calls an hour are the whole repository's; 60 s
   only where a tick costs little quota ([cost](#cost)).
-- **Tick failing 10 beats in a row**: the loop stops, says why, and
-  starts no successor; its hourly schedule tries again.
-- **Its cost on a private repository**: about 1,440 runner minutes a day.
-  Public repositories are not billed.
-- **workline's own workflows**: which the loop starts in place of
-  their triggers ([own workflows](github/own-workflows.md)).
+- **Tick failing 10 beats in a row**: the loop stops, says why, starts
+  no successor; the next pull request's check restarts it, its hourly
+  schedule as a last resort ([restarts](#restarts)).
+- **Its cost on a private repository**: about 1,440 runner minutes a
+  day. Public repositories are not billed.
+- **workline's own workflows**: which the loop starts in place of their
+  triggers ([own workflows](github/own-workflows.md)).
+
+### Restarts
+
+- **By any pull request's check**: the template's required checks,
+  [workline.yml](../defaults/ci/github/workline.yml),
+  [workline-bounds.yml](../defaults/ci/github/workline-bounds.yml) and
+  [workline-warn.yml](../defaults/ci/github/workline-warn.yml), each
+  hold a small job, `workline loop, restarted` (`actions: write`). No
+  loop run going nor queued, it dispatches workline-loop.yml on the
+  default branch; one going, it starts nothing, and none waits behind it.
+  - **About 25 checks an hour** on a busy repository: a dead loop is
+    back within minutes, a dry run or dispatching as
+    `WORKLINE_LOOP_DISPATCH` says.
+  - **The job never fails the check**: runs unread or a dispatch refused
+    are said; on a fork's pull request, whose token cannot dispatch, it
+    is skipped.
+- **By its hourly schedule**, a last resort (GitHub runs it hours late)
+  a repository with no pull request still needs; or by hand (Run
+  workflow).
 
 ### Turn dispatching on
 
-- **Before**: the dry run's notices, a day, list what you expect.
-- **Set the reconcile's time**: with none, a reconcile is due every
-  beat no reconcile run is going. A `gap` keeps its calls in budget:
-
-  ```yaml
-  routing:
-    timed:
-      reconcile: {gap: 15}
-  ```
-
-- **Then**: Settings → Secrets and variables → Actions → Variables →
-  `WORKLINE_LOOP_DISPATCH` = `true`. The next loop run reads it: cancel
-  the one going, then Run workflow, to take it now. `false` or unset is
-  a dry run again.
-- **Runs an event starts**: tick sees a run by its name only. One
-  started under another name, as a run named by its pull request, is
-  not seen: a job tick lists may run beside it.
+A day of dry runs, the reconcile's `gap`, then `WORKLINE_LOOP_DISPATCH`
+set to `true`: [turn dispatching on](github/loop-dispatch.md).
 
 ## Cost
 

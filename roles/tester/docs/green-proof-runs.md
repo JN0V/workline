@@ -9,12 +9,15 @@ Part of [the green proof](green-proof.md), and of [the tester](../README.md).
 
 ## The base once
 
-The merge base of the record's base and the head, to tell the
+The merge base of the branch the pull request goes into (`main`) and
+the head, today's, not the older commit the tester's record was
+written on ([#2389](https://github.com/JN0V/workline/issues/2389)); the
+record's base only when the forge names no branch. It tells the
 builder's own new tests (required green too) from the base's.
 
-- **Its test ids alone are read**, so a run of the same tree is
-  reused ([#1338](https://github.com/JN0V/workline/issues/1338)):
-  - the ids a run found are kept in the main clone's
+- **Its test ids alone are read**, and which it skipped, so a run of
+  the same tree is reused ([#1338](https://github.com/JN0V/workline/issues/1338)):
+  - the ids a run found, and those it skipped, are kept in the main clone's
     `.git/workline/test-ids/`, keyed by the tree's hash, the command
     and the report;
   - kept only when the command exited 0, its report read: the whole

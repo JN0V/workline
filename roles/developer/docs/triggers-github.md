@@ -27,27 +27,23 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   open is no new claim. Its step is the review round on that pull
   request: the line lists it, and `apply` starts the round
   ([#1013](https://github.com/JN0V/workline/issues/1013)).
-- **Room freed**: then it asks the line which issues waited for room
-  its move freed, as the developer taking a ready issue frees Ready,
-  and starts each one's run
-  ([#960](https://github.com/JN0V/workline/issues/960)).
+- **Room freed**: `apply` starts nothing for the issues that waited
+  for the room its move freed, as the developer taking a ready issue
+  frees Ready. The next reconcile starts them: the loop's tick starts
+  it, or the hourly schedule where no loop runs
+  ([#2421](https://github.com/JN0V/workline/issues/2421)).
 ## The hourly reconcile, one run at a time
 
-- **Hourly**, the `reconcile` job starts what an event missed, at most
-  `reconcile-max` issues a run, the one waiting longest first, each
-  its own run. Each reconcile
-  starts the next, 55 minutes on by default: [the heartbeat](../../../docs/github/heartbeat.md),
-  an environment to create once, its period yours to set. A reconcile
-  that found nothing due and nothing waiting on a time starts none.
-- **Not on the heartbeat alone**: the schedule, or a `workline:` label
-  on an issue, each hop of the line, starts it when no heartbeat waits
-  and the gap (55 minutes, or the variable
-  `WORKLINE_RECONCILE_GAP_MINUTES`) passed since the last that succeeded, read from the
-  workflow's runs. One at a time
-  ([#789](https://github.com/JN0V/workline/issues/789),
-  [#853](https://github.com/JN0V/workline/issues/853)). Its cost: a
-  job of a few seconds and 1 API call each such event; comments start
-  none.
+- **On the tick**, the `reconcile` job starts what an event missed, at
+  most `reconcile-max` issues a run, the one waiting longest first, each
+  its own run. [The loop's tick](../../../docs/tick.md) starts it, each
+  `routing.timed.reconcile` gap after the last ended; where no loop
+  runs, the hourly schedule does. No reconcile starts the next one: [no
+  heartbeat](../../../docs/github/heartbeat.md)
+  ([#2420](https://github.com/JN0V/workline/issues/2420)).
+- **Not on a label**: a `workline:` label or a comment starts the
+  issue's own step, never the reconcile. One at a time
+  ([#789](https://github.com/JN0V/workline/issues/789)).
 - **One run an issue at a time**
   ([#806](https://github.com/JN0V/workline/issues/806)): a run of an
   issue's step is named `workline develop #<n>`. The reconciler and
