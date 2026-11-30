@@ -138,7 +138,7 @@ args=(); for a in "$@"; do [ "$a" = github ] && a="fake:`+forgeFile+`"; args+=("
 [ "$1" = tick ] && [ "$2" != --help ] && args+=(--now `+loopNow+`)
 exec "`+engineBin+`" "${args[@]}"
 `)
-	writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+	writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 	want = tickJobs(t, repo, forgeFile, loopNow)
 	if len(want) < st.jobs {
 		t.Fatalf("%s: tick lists %d jobs, the state wants %d at least: %v", st.name, len(want), st.jobs, want)
@@ -315,7 +315,7 @@ func TestLoopDispatchesEachJobInItsWorkflow(t *testing.T) {
 		}
 		calls := filepath.Join(dir, "gh-calls")
 		writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '["+strings.Join(items, ",")+"]'\n")
-		writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+		writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 		out := runBeat(t, beat.Run, dir, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120")
 		var want []string
 		for _, j := range jobs {
@@ -391,7 +391,7 @@ func TestLoopHoldsADispatchABeatAndAMinute(t *testing.T) {
 			}
 			calls := filepath.Join(dir, "gh-calls")
 			writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '[{\"job\":\"merge\",\"why\":\"due\",\"key\":\"workline merge\"}]'\n")
-			writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+			writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 			at := time.Now().Unix() - int64(c.ago)
 			if err := os.WriteFile(filepath.Join(tmp, "dispatched"), []byte(fmt.Sprintf("%d\tworkline merge\n", at)), 0o644); err != nil {
 				t.Fatal(err)
@@ -427,7 +427,7 @@ func TestLoopTriesAFailedDispatchAgain(t *testing.T) {
 		if !strings.Contains(out, "workline merge not dispatched") || strings.Contains(out, "\ndispatched ") {
 			t.Errorf("%s: a failed dispatch is not said, or said dispatched:\n%s", f, out)
 		}
-		writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+		writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 		again := runBeatKeeping(t, beat.Run, dir, bin, tmp, "DISPATCH=true")
 		if b, _ := os.ReadFile(calls); strings.TrimSpace(string(b)) != ghCall("merge") {
 			t.Errorf("%s: the beat after a failed dispatch sent %q; want %q:\n%s", f, b, ghCall("merge"), again)
@@ -829,4 +829,11 @@ jq -r --arg s "$status" '{workflow_runs: [.[] | select(.status == $s)]}' "$RUNS"
 	if !starts(t, `[]`, 101, "", "GH_FAIL=1") {
 		t.Errorf("the loop's runs unread: the run did not start; want it started, the group keeping one")
 	}
+}
+
+// ghLogging is a gh that logs each call in calls, but the job token's
+// rate_limit, which the beat reads each beat at no cost (#2460): no
+// dispatch.
+func ghLogging(calls string) string {
+	return "#!/bin/bash\ncase \"$*\" in \"api rate_limit\"*) exit 0 ;; esac\necho \"$*\" >> \"" + calls + "\"\n"
 }
