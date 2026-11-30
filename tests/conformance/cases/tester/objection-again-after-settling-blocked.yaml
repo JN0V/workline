@@ -3,7 +3,7 @@ about: >
   Objected to again after the product owner settled it (ADR-0059,
   decision 6): the roles do not agree. The issue goes workline:blocked,
   its other states' labels off, the reason on it and in the thread; no
-  agent, no person asked: one on the loop reads the board.
+  agent, no person asked: one on the loop reads it on the issue.
 given:
   repo: tested-draft
   setup:

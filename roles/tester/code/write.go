@@ -553,7 +553,7 @@ func Post(runDir, repo string) int {
 		// A test green on the base, beside red tests or, for a feature,
 		// alone: the answer's to mend too, asked once more, told how
 		// (#1156). Sent again green, it blocks. The hint is the agent's:
-		// the issue's comment and the board's reason say the finding alone.
+		// the issue's comment and its blocked reason say the finding alone.
 		if told, ok := toMend(proof.Findings); ok && !proof.Final {
 			proof.Again = true
 			if code := sayBlock(runDir, t.Issue, proof); code != 0 {

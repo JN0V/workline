@@ -5,7 +5,7 @@ about: >
   asked its reporter how to reproduce it. No answer came within the
   product owner's delay, 24 h at `normal`, counted from when the forge
   says the mark was put on. The reconciler, with no agent, moves it to
-  Blocked, its reason "not reproduced" on the board, the mark off. Its
+  Blocked, its reason "not reproduced" on the issue, the mark off. Its
   kind stays bug: never set to feature. #4, marked the same day, got
   its reporter's answer: back to refine, for the product owner to read
   it, the mark off. #5, marked in the future of this run's clock, waits

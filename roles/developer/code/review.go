@@ -711,7 +711,7 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 // handOff ends the rounds, past the last one: the reviewer and the
 // developer do not agree. Its issue goes to the blocked state, the reason
 // on it and on the pull request (ADR-0059, decision 6); no person is
-// asked: one on the loop reads the board.
+// asked: one on the loop reads it on the issue.
 func handOff(r round, b Bounds, repo string) []intent.Intention {
 	a := r.Record
 	a.Handed = true
