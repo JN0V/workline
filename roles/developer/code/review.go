@@ -848,9 +848,12 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// worktree before, the round did not happen (unreached, below); if it
 	// did, its five whys are owed as any round's, asked once its change is
 	// known. A call that spent tokens, turns or tools is a round, counted:
-	// never a loop of rounds that cost and count nothing.
+	// never a loop of rounds that cost and count nothing. A claude at its
+	// limit reports the one turn of its own refusal, no token nor tool
+	// (#2436): that turn spent nothing, so a call of one turn at most is
+	// still unreached; two turns in a call are work, counted.
 	u := used(runDir)
-	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.Turns == 0 && len(u.Tools) == 0 &&
+	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.mostTurns <= 1 && len(u.Tools) == 0 &&
 		len(notes) == 0 && len(analyses) == 0
 	analysis := ""
 	if r.FiveWhys && !unreached {

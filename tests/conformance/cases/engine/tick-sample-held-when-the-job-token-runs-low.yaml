@@ -1,0 +1,19 @@
+case: engine/tick-sample-held-when-the-job-token-runs-low
+about: >
+  Held when low. The job token has 250 of its 1000 calls left (25%) and the
+  sample is due: the tick does not list it, lists the reconcile still, and
+  says on stderr the calls left and when the quota resets.
+given:
+  repo: basic
+  config:
+    routing: {events: {issue: [tester, developer]}, timed: {docs: off, merge: off}}
+  forge:
+    budget: {resource: core, remaining: 250, limit: 1000, reset-in: 1800}
+    issues:
+      - {id: 1, title: "Add", body: "x", labels: ["workline:ready"]}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['"job":"reconcile"']
+  stdout-lacks: ['"sample"']
+  stderr: ["250", "reset"]
