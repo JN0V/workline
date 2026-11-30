@@ -60,6 +60,14 @@ type Round struct {
 	// Merge: a round that merged the base in (ADR-0067): settled, or
 	// failed, nothing pushed.
 	Merge string `json:"merge,omitempty"`
+	// Own, OnBase, Pending, Unsorted: its proof's reds sorted against
+	// the base (#2487), as Proof holds them: those its fix's change
+	// adds, those red on the base too, the conformance cases pending;
+	// Unsorted, why the base did not run, Own then all its reds.
+	Own      []string `json:"own,omitempty"`
+	OnBase   []string `json:"on_base,omitempty"`
+	Pending  []string `json:"pending,omitempty"`
+	Unsorted string   `json:"unsorted,omitempty"`
 }
 
 // Asked is a finding a round asks the agent to fix: a reviewer's row that
