@@ -161,7 +161,12 @@ a task merges alone. Off by default.
   with no person's yes", the issue, its kind and the label that told
   it. Its head's checks still running, "To merge with no person's yes,
   once its checks pass": the forge's auto-merge waits for them.
-- **Held**: its comment "Waiting for a person's yes", the same words.
+- **Held**: its comment "Waiting for a person's yes", the same words,
+  edited in place. Beside it, once a wait, a new comment calls the
+  person — the issue's author when a person, else the first owner
+  `CODEOWNERS` names for `.workline/`, else nobody named — and says what
+  to do: only a new comment mails them
+  ([ADR-0076 §3](../../../docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md#3-a-new-comment-with-a-mention-only-when-a-person-must-act)).
 - **The auditor reads it** with the developer's code in its weekly
   sample: how it merged, beside the issue as it reads now
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-10-29-the-developers-row)).

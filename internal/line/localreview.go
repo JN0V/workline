@@ -22,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/verdict"
@@ -291,7 +292,17 @@ func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o engine.Opti
 				why := fmt.Sprintf("the tester said again it lacks code, given what it named: %s; a person names the files it needs in a comment here", oneLine(again.Said))
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "needs-spent", Level: "warn", Where: where, Message: why})
 				body := "**workline's line** asks a person: " + why + ".\n\n" + needsSpentMarker
-				if err := f.Sticky(target, body, needsSpentMarker, true); err != nil {
+				err := f.Sticky(target, body, needsSpentMarker, true)
+				if err == nil {
+					// A call: a person names the files, and only a new comment mails them (ADR-0076, §3).
+					who := forge.Whom(f, o.Repo, testmark.BranchIssue(mr.Branch))
+					ask := "the tester lacks code to answer the objection here, given what it named: " + oneLine(again.Said) + ". Please name the files it needs in a comment here."
+					if who == "" {
+						ask = "The" + strings.TrimPrefix(ask, "the")
+					}
+					err = forge.Call(f, target, who, backlog.Inert(ask), forge.CallMarker("needs-spent "+head), needsSpentMarker)
+				}
+				if err != nil {
 					res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-not-said", Level: "warn", Where: where,
 						Message: "the tester lacks code, and that is not said on the Draft: " + forge.Said(err)})
 				}

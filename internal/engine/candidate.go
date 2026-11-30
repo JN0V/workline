@@ -356,7 +356,8 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 		if len(copied) > 0 {
 			t := forge.Target{Kind: "issue", ID: open.ID}
 			body := fmt.Sprintf("**v%s asked for**: %s copied onto `%s`. Try it once the release tool has tagged it; a yes given before it covers what it replaces only.", v.rc(asked), strings.Join(copied, ", "), branch)
-			if err := c.f.Comment(t, body, forge.Marker(fmt.Sprintf("candidate-rc=%d", asked))); err != nil {
+			// A call: a person tries the candidate, and only a new comment mails them (ADR-0076, §3).
+			if err := forge.Call(c.f, t, forge.Whom(c.f, c.o.Repo, open.ID), body, forge.Marker(fmt.Sprintf("candidate-rc=%d", asked)), ""); err != nil {
 				return "", err
 			}
 		}
@@ -576,7 +577,8 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 			return "", err
 		}
 		body := fmt.Sprintf("**workline took `%s` off**: %s. Try the newest candidate once tagged, then put the label again.", c.accepted, again)
-		if err := c.f.Comment(t, body, forge.Marker("candidate-again="+short(btip))); err != nil {
+		// A call, naming whose yes it was: only they give it again (ADR-0076, §3).
+		if err := forge.Call(c.f, t, person(c.f, yes.Author), body, forge.Marker("candidate-again="+short(btip)), ""); err != nil {
 			return "", err
 		}
 		c.say("candidate-yes-reset", "warn", where, again+": the yes taken off, said on it")
@@ -590,7 +592,7 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 		return "", err
 	}
 	body := fmt.Sprintf("**Shipping v%s**: %s's yes to `%s`. workline asked the release tool for `v%s` on `%s`, that candidate as tried and its versions; the tool tags it and publishes it.", v.version(), by, tag, v.version(), v.branch())
-	if err := c.f.Comment(t, body, forge.Marker("candidate-shipped=v"+v.version())); err != nil {
+	if err := c.f.Sticky(t, body, forge.Marker("candidate-shipped=v"+v.version()), true); err != nil { // its state comment, edited (ADR-0076, §3)
 		return "", err
 	}
 	// The milestone first: a run that stops between the two finds the
@@ -667,7 +669,7 @@ func (c *candidateRun) refused(v minor, is forge.Issue) (string, error) {
 		return "", err
 	}
 	note := fmt.Sprintf("**Refused by %s**: features wait for a person's yes on each pull request again, said in an issue of its own. Put what is wrong in issues of milestone %s: once merged, workline copies them onto `%s` and asks for the next candidate.", who.Author, v.title(), v.branch())
-	if err := c.f.Comment(forge.Target{Kind: "issue", ID: is.ID}, note, forge.Marker("candidate-refused=v"+rc)); err != nil {
+	if err := c.f.Sticky(forge.Target{Kind: "issue", ID: is.ID}, note, forge.Marker("candidate-refused=v"+rc), true); err != nil { // its state comment, edited (ADR-0076, §3)
 		return "", err
 	}
 	c.say("candidate-refused", "warn", where, fmt.Sprintf("closed by %s: v%s refused, features wait for a person's yes again", who.Author, rc))

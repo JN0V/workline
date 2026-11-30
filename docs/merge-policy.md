@@ -88,7 +88,7 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
 ## The yes covers one head
 
 - **A push after the yes takes it back**: auto-merge off, the label off,
-  one comment.
+  one comment, naming whose yes it was: only they give it again.
 - **But for pushes that add nothing to read**: a release tool's rebuild,
   workline's own commit, checked by its tree.
 - **Held by the forge**: the base requires the App's `workline/accepted`
