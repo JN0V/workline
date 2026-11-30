@@ -1,0 +1,128 @@
+package forge
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// incrementalGH is a gh answering the open issues' listing from the file
+// issues in dir, an issue's comments, and the timelines asked (one or
+// several, each under its alias i<n>, or alone).
+const incrementalGH = `hdr() { case "$*" in *--include*) printf 'HTTP/2.0 200 OK\r\n\r\n';; esac; }
+case "$*" in
+*issues\?state=open*) hdr; cat "$DIR/issues" ;;
+*/comments*) hdr; echo '{"body":"a word","author":"alice","id":"7"}' ;;
+*graphql*) hdr
+  node='{"timelineItems":{"nodes":[{"__typename":"LabeledEvent","createdAt":"2026-11-28T10:00:00Z","label":{"name":"workline:ready"}}]}}'
+  case "$*" in
+  *'i1: issue'*'i2: issue'*) echo "{\"data\":{\"repository\":{\"i1\":$node,\"i2\":$node}}}" ;;
+  *'i2: issue'*|*'i1: issue'*) echo "unexpected: one issue asked as several" >&2; exit 1 ;;
+  *) echo "{\"data\":{\"repository\":{\"issue\":$node}}}" ;;
+  esac ;;
+esac
+`
+
+// Read incrementally (#2443): each listing once a process; an open
+// issue's comments and timeline read once, the timelines of those that
+// moved together, and kept in the clone from one command to the next
+// while the issue does not move.
+func TestGitHubReadsOnlyTheIssuesThatMoved(t *testing.T) {
+	repo, dir := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(err, string(out))
+	}
+	t.Setenv("DIR", dir)
+	list := func(updated2 string) {
+		t.Helper()
+		issues := `{"id":1,"updated":"2026-11-28T10:00:00Z","title":"a","body":"","labels":["workline:ready"]}` + "\n" +
+			`{"id":2,"updated":"` + updated2 + `","title":"b","body":"","labels":["workline:ready"]}` + "\n"
+		if err := os.WriteFile(filepath.Join(dir, "issues"), []byte(issues), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := fakeGH(t, incrementalGH)
+	ReadIncrementally(true)
+	t.Cleanup(func() {
+		ReadIncrementally(false)
+		ReadConditionally(false)
+		answers.m, answers.repo, answers.path = nil, "", ""
+	})
+	// beat runs one command: the issues listed (twice, read once), then
+	// each one's comments and timeline; it returns the calls it sent.
+	beat := func() []string {
+		t.Helper()
+		answers.m, answers.repo, answers.path = nil, "", ""
+		_ = os.Remove(calls)
+		g := &github{repo: repo}
+		for range 2 {
+			if open, err := g.Issues(); err != nil || len(open) != 2 {
+				t.Fatalf("issues: %+v, %v", open, err)
+			}
+		}
+		for _, id := range []int{1, 2} {
+			notes, err := g.Notes(Target{Kind: "issue", ID: id})
+			if err != nil || len(notes) != 1 || notes[0].Body != "a word" {
+				t.Fatalf("#%d's comments: %+v, %v", id, notes, err)
+			}
+			trail, err := g.Trail(id, "workline:ready")
+			if err != nil || trail.Labeled != "2026-11-28T10:00:00Z" {
+				t.Fatalf("#%d's timeline: %+v, %v", id, trail, err)
+			}
+		}
+		return callsIn(t, calls)
+	}
+	count := func(sent []string, part string) (n int) {
+		for _, c := range sent {
+			if strings.Contains(c, part) {
+				n++
+			}
+		}
+		return n
+	}
+
+	list("2026-11-28T10:00:00Z")
+	first := beat()
+	if len(first) != 4 || count(first, "state=open") != 1 || count(first, "/comments") != 2 || count(first, "graphql") != 1 {
+		t.Errorf("a first beat sent %q: want the listing once, each issue's comments, the two timelines in one call", first)
+	}
+	if quiet := beat(); len(quiet) != 1 || count(quiet, "state=open") != 1 {
+		t.Errorf("a beat with nothing moved sent %q: want the listing alone", quiet)
+	}
+	list("2026-11-28T11:00:00Z")
+	moved := beat()
+	if len(moved) != 3 || count(moved, "issues/2/comments") != 1 || count(moved, "graphql") != 1 || count(moved, "number=2") != 1 {
+		t.Errorf("a beat with #2 moved sent %q: want the listing, #2's comments and timeline alone", moved)
+	}
+}
+
+// Incremental reads off, as in a command that writes, an issue's
+// comments are read each time asked.
+func TestGitHubCommentsReadEachTimeWhenNotIncremental(t *testing.T) {
+	repo, dir := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(err, string(out))
+	}
+	t.Setenv("DIR", dir)
+	if err := os.WriteFile(filepath.Join(dir, "issues"), []byte(`{"id":1,"updated":"2026-11-28T10:00:00Z","title":"a","body":"","labels":[]}`+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	calls := fakeGH(t, incrementalGH)
+	ReadConditionally(true)
+	t.Cleanup(func() { ReadConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
+	answers.m, answers.repo, answers.path = nil, "", ""
+	g := &github{repo: repo}
+	if _, err := g.Issues(); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, err := g.Notes(Target{Kind: "issue", ID: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if sent := callsIn(t, calls); len(sent) != 3 {
+		t.Errorf("sent %q: want the listing, then the comments each time", sent)
+	}
+}
