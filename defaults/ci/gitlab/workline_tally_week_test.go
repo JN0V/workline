@@ -133,7 +133,9 @@ exec "$REAL_DATE" "${rest[@]}" -d "$expr"
 // Then the tally expires after 8 days: no job keeping
 // workline-tally.jsonl expires it after 2 weeks, and the propose, apply
 // and warn-apply jobs expire it after 8 days. A job that keeps it for a
-// day only (the sample's read) is left as it is.
+// day only (the sample's read) is left as it is, and so is the curator's
+// propose job, which keeps the tally in one artifact with the curator's
+// history, read back next week and kept 90 days on purpose.
 func TestGitLabTalliesExpireAfterEightDays(t *testing.T) {
 	data, err := os.ReadFile("workline.gitlab-ci.yml")
 	if err != nil {
@@ -172,10 +174,11 @@ func TestGitLabTalliesExpireAfterEightDays(t *testing.T) {
 		if !k.tally {
 			continue
 		}
-		switch k.expire {
-		case "8 days":
+		switch {
+		case k.expire == "8 days":
 			eight++
-		case "1 day":
+		case k.expire == "1 day":
+		case k.expire == "90 days" && strings.Contains(name, "curator"):
 		default:
 			t.Errorf("%s keeps its tally with expire_in %q, want 8 days", name, k.expire)
 		}
