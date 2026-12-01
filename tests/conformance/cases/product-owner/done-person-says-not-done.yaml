@@ -1,0 +1,25 @@
+case: product-owner/done-person-says-not-done
+about: >
+  Given a person answers "not done" under the proposal to close an issue
+  as done, When the product owner reads it again and its agent now
+  proposes ready, Then it moves the issue to ready as it does for any
+  issue in refine: the answer keeps nothing back.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "Close it yourself if you agree: what it asks looks done already. src/export/csv.go says `for i := 0; i < len(rows); i++ {` — WriteRows now loops to the last row. The role does not close it (`close-obsolete` is off)."
+          - {body: "Not done: the last row is still lost with an empty file.", author: ann, insider: true}
+run: {role: product-owner, event: schedule, ai: fake:ready-after-answer}
+expect:
+  forge:
+    issues:
+      - {id: 9, closed: false, labels: [workline:ready]}
