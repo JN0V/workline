@@ -21,7 +21,9 @@ func (b budgetLeft) Budget() (forge.Budget, error) {
 
 // TestHeavyHeldWhenLow: under 30% of the job token's calls left, every
 // timed job but the reconcile and the backlog run is held, and said with
-// the calls left and the reset; at 30% and over, listed as today (#2460).
+// the calls left and the reset, and takes no beat; at 30% and over,
+// listed one a beat (#2459): the first due, the docs, the merge and the
+// sample said to wait for a later beat, not held (#2460).
 func TestHeavyHeldWhenLow(t *testing.T) {
 	config := "routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}}\n"
 	for _, c := range []struct {
@@ -31,8 +33,8 @@ func TestHeavyHeldWhenLow(t *testing.T) {
 	}{
 		{250, []string{"reconcile"}, true},
 		{299, []string{"reconcile"}, true},
-		{300, []string{"reconcile", "docs", "merge", "sample"}, false},
-		{600, []string{"reconcile", "docs", "merge", "sample"}, false},
+		{300, []string{"reconcile", "docs"}, false},
+		{600, []string{"reconcile", "docs"}, false},
 	} {
 		o := setUp(t, config, 10, nil, "")
 		o.Forge = budgetLeft{o.Forge.(*forge.Fake), c.left, 1000}
@@ -48,6 +50,10 @@ func TestHeavyHeldWhenLow(t *testing.T) {
 		})
 		if held != c.held {
 			t.Errorf("%d left: the sample said held %v, want %v; said %v", c.left, held, c.held, r.Said)
+		}
+		waits := slices.Contains(r.Said, "sample: waits for a later beat")
+		if waits == c.held {
+			t.Errorf("%d left: the sample said to wait for a later beat %v, want %v; said %v", c.left, waits, !c.held, r.Said)
 		}
 	}
 }
