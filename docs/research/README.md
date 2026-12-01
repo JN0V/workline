@@ -69,6 +69,7 @@ stars and dates were checked against the GitHub API that day.
 | [stepping-back.md](stepping-back.md) | Whether workline's growth ran away and who drove it, whether AI judges catch a maintainer's unease, and how other fields keep a builder from drifting |
 | [nobody-bypasses.md](nobody-bypasses.md) | What `main`'s bypass list served (96% a missing label), what an empty one breaks, and the GitLab Premium equivalent |
 | [token-costs-measured.md](token-costs-measured.md) | What a call of each role spent in tokens on real repositories, so a cap can be sized |
+| [code-or-prompt-measured.md](code-or-prompt-measured.md) | Whether engine code or prompts give better results, and what the code budget did |
 | [models-measured.md](models-measured.md) | Which Claude model and effort gets the developer, the tester, the judge and a review right, at what tokens; whether Sonnet is cheaper |
 | [diagnosing-a-role.md](diagnosing-a-role.md) | How to find why a role misses: replay every real miss, classify its cause, score by meaning, enough runs; the lessons of 2026-11-26/27. Overview, pitfalls and strategies: [diagnosing-a-role-findings.md](diagnosing-a-role-findings.md) |
 | [diagnosing-the-reviewer.md](diagnosing-the-reviewer.md) | Which reviewer structure states more of a maintainer's send-back points: lenses, reading, a free agent, a verifier, the model, the judge |

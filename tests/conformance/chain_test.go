@@ -12,8 +12,9 @@ import (
 // workline's own workflow alike: the job that applied asks the issue line,
 // no agent, whether the issue's new state is due, and only then starts its
 // run with the job's own token; the reconciler runs in its own run, by
-// the heartbeat, by hand or once due, no agent, a read token, and starts
-// each due issue's run.
+// the loop's tick or by hand, or on the template's schedule where no loop
+// runs, no agent, a read token, and starts each due issue's run; no
+// reconcile starts the next one (#2420).
 func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 	for _, file := range []string{"../../defaults/ci/github/workline-develop.yml", "../../.github/workflows/workline-develop.yml"} {
 		data, err := os.ReadFile(file)
@@ -47,20 +48,16 @@ func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 				if ask >= 0 && strings.Contains(s.Run, "--input reconcile=list") && ask < due && due < start && s.Env["GH_TOKEN"] == "${{ github.token }}" {
 					chained = i
 				}
-			case "room":
-				// Then the room its move freed (#960): the issues waiting on
-				// it, each one's run started, the issue's own left to next.
-				ask := strings.Index(s.Run, "workline route reconcile --ai none")
-				start := strings.Index(s.Run, "gh workflow run")
-				roomed = chained >= 0 && i == len(apply.Steps)-1 && ask >= 0 && ask < start && strings.Contains(s.Run, "--input reconcile=list --input room=true") &&
-					strings.Contains(s.Run, "(.due // [])[]") && strings.Contains(s.Run, `[ "$n" != "$ISSUE" ]`) && s.Env["GH_TOKEN"] == "${{ github.token }}"
 			}
+			// The room its move freed is the tick's reconcile to see (#2421):
+			// apply never reads every open issue again.
+			roomed = roomed || strings.Contains(s.Run, "workline route reconcile")
 		}
 		if chained < 0 || apply.Permissions["actions"] != "write" {
 			t.Errorf("%s, apply: it does not ask the line whether the issue is due, then start its run with the job's token", file)
 		}
-		if !roomed {
-			t.Errorf("%s, apply: its last step does not ask the line, after the issue's own, which issues the room freed wakes, and start their runs", file)
+		if roomed {
+			t.Errorf("%s, apply: a step reads every open issue (`route reconcile`); the tick's reconcile sees the room freed", file)
 		}
 		rec := wf.Jobs["reconcile"]
 		reconciled, cached := false, false
@@ -70,25 +67,19 @@ func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 			reconciled = reconciled || list >= 0 && list < start && strings.Contains(s.Run, "--input reconcile=list") && strings.Contains(s.Run, "(.due // [])[]")
 			cached = cached || strings.HasPrefix(s.Uses, "actions/cache")
 		}
-		// Its own run alone, by the heartbeat (next) or by hand (true):
-		// those runs, by name, keep when it last ran; a run an event starts
-		// may not write the Actions cache (#853).
-		if !reconciled || !strings.Contains(rec.If, "github.event_name == 'workflow_dispatch' && (inputs.reconcile == 'true' || inputs.reconcile == 'next')") ||
-			strings.Contains(rec.If, "'schedule'") || strings.Contains(rec.If, "'issues'") || cached ||
+		// Its own run alone, by the loop's tick or by hand (true), or on
+		// the template's hourly schedule: those runs, by name, keep when it
+		// last ran; a run an event starts may not write the Actions cache
+		// (#853). No label starts it, nor a heartbeat (#2420).
+		if !reconciled || !strings.Contains(rec.If, "github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true'") ||
+			strings.Contains(rec.If, "'next'") || strings.Contains(rec.If, "'issues'") || cached ||
 			rec.Permissions["actions"] != "write" || rec.Permissions["issues"] != "read" || rec.Permissions["contents"] != "read" {
 			t.Errorf("%s, reconcile: not its own run alone, or not each due issue's run started with a read token, or kept in the cache: %q %v", file, rec.If, rec.Permissions)
 		}
-		// The schedule and the line's every label ask whether it is due:
-		// the heartbeat stopped (#789, #845). One at a time, no other
-		// right than to start a run.
-		due := wf.Jobs["reconcile-due"]
-		if !strings.Contains(due.If, "github.event_name == 'schedule'") || !strings.Contains(due.If, "(github.event_name == 'issues' && startsWith(github.event.label.name, 'workline:'))") ||
-			due.Concurrency["group"] != "workline-reconcile-due" || due.Concurrency["cancel-in-progress"] != false ||
-			len(due.Permissions) != 1 || due.Permissions["actions"] != "write" || len(due.Steps) != 1 {
-			t.Errorf("%s, reconcile-due: not on the schedule and a label, one at a time, or holds more than the right to start a run: %q %v %v", file, due.If, due.Concurrency, due.Permissions)
+		if _, ok := wf.Jobs["reconcile-due"]; ok {
+			t.Errorf("%s: a job reconcile-due still starts the reconciler between the tick's beats", file)
 		}
-		if !strings.Contains(wf.RunName, "inputs.reconcile == 'next' && 'workline develop heartbeat'") ||
-			!strings.Contains(wf.RunName, "inputs.reconcile == 'true' && 'workline develop reconcile'") {
+		if !strings.Contains(wf.RunName, "inputs.reconcile == 'true' && 'workline develop reconcile'") {
 			t.Errorf("%s: the reconciler's runs not named, its store: run-name %q", file, wf.RunName)
 		}
 		if propose := wf.Jobs["propose"]; !strings.Contains(propose.If, "inputs.reconcile == ''") {

@@ -31,3 +31,45 @@ func TestOwnQueueKeepsAPendingHeadWhoseTimeIsUnread(t *testing.T) {
 		t.Fatalf("the pending head lost its place: updated %v, %q", updated, sum)
 	}
 }
+
+// The head the queue updated, no longer behind, its checks pending, stays
+// in the queue: its tip is workline's merge of the base into its branch.
+// One up to date otherwise, a commit of its own on top, is not queued.
+func TestQueueUpdatedKeepsTheHeadTheQueueMergedInto(t *testing.T) {
+	repo, run, write := gitRepo(t)
+	write("A.md", "a\n")
+	run("add", "A.md")
+	run("commit", "-qm", "docs: a")
+	branch := devmark.Branch + "3"
+	run("checkout", "-qb", branch)
+	write("B.md", "b\n")
+	run("add", "B.md")
+	run("commit", "-qm", "docs: b")
+	run("checkout", "-q", "main")
+	write("C.md", "c\n")
+	run("add", "C.md")
+	run("commit", "-qm", "docs: c")
+	run("checkout", "-q", branch)
+	run("merge", "-q", "--no-ff", "main", "-m", "Merge branch 'main' into "+branch, "-m", "Workline-Role: developer")
+	merged := run("rev-parse", "HEAD")
+	write("D.md", "d\n")
+	run("add", "D.md")
+	run("commit", "-qm", "docs: d")
+	own := run("rev-parse", "HEAD")
+	o := FollowOptions{Repo: repo, Base: "main"}
+	entry := func(head, checks string, behind bool) *inLine {
+		return &inLine{mr: forge.MergeRequest{Here: true, Branch: branch}, st: forge.MergeState{AutoMerge: true, Behind: behind, Checks: checks, Head: head}}
+	}
+	if e := entry(merged, "pending", false); !queueUpdated(o, e) || !e.ready {
+		t.Fatalf("the head the queue updated, its checks pending, was not kept: ready %v", e.ready)
+	}
+	for name, e := range map[string]*inLine{
+		"its own commit on top": entry(own, "pending", false),
+		"its checks green":      entry(merged, "success", false),
+		"behind again":          entry(merged, "pending", true),
+	} {
+		if queueUpdated(o, e) {
+			t.Errorf("%s: taken for the head the queue updated", name)
+		}
+	}
+}

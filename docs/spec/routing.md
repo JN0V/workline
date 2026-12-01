@@ -427,9 +427,6 @@ whose result moves the issue to the next. The table is the routing's
   waits for, and what comes next; the next record drops it.
 - **Moves are exclusive**: the next state's label on, every other
   state's off, in one call.
-- **Its card follows**: on a board with a column for the state, named
-  as the state is (refine, tests, ready, doing, blocked), the card moves
-  with the label ([boards](../board-moves.md#what-each-state-moves)).
 - **Who moves it**: the product owner's ready sends an issue with named
   scenarios to `tests` where the tester is routed, else to `ready`
   ([refine](backlog-acts/refine.md)); the tester's proven, linted Draft
@@ -877,7 +874,13 @@ a step starts only when the state it moves the issue to has room.
   waits on a state with a limit and room now, priority 1 first, then
   the one waiting longest, and starts each one's run
   ([#960](https://github.com/JN0V/workline/issues/960)). A state still
-  full costs no read of its waiting issues.
+  full costs no read of its waiting issues; one with room, the reads
+  its room can take, in the backlog's order
+  ([#2378](https://github.com/JN0V/workline/issues/2378)): longest
+  first holds among those read, the rest left to the next event or the
+  reconciler ([the calls](../github/calls.md#fewer-calls-on-a-busy-hour)).
+  On GitHub, the `apply` job no longer asks: the tick's reconcile sees
+  the room freed ([#2421](https://github.com/JN0V/workline/issues/2421)).
 - **Counted** from the open issues' labels, as `StateOf` reads them.
   The reconciler counts a step it starts in its next state already, so
   the steps after it in the same run see it there.
@@ -932,7 +935,7 @@ back to refine.
   from when the forge says the state's label was put on (GitHub's
   timeline, GitLab's label events), never the last update.
 - **Past the limit**: the issue goes back to refine, its other states'
-  labels off, its card to the refine column, the reason said in the
+  labels off, the reason said in the
   line's comment (`state-stale`), which wakes the product owner. No
   agent asked; outside `reconcile-max`.
 - **Undone by a person** (the label put back): the next time it is
@@ -972,8 +975,8 @@ The line reads it with no agent:
 `workline route reconcile` walks every open issue, in the backlog's
 order, and runs each step due that no event started: hourly in CI, a
 command on a person's machine, its next loop the next step. On GitHub,
-each reconcile starts the next one, past an environment's wait timer
-([the heartbeat](../github/heartbeat.md)): GitHub's schedule runs late.
+the loop's tick starts it, each `routing.timed.reconcile` gap
+([no heartbeat](../github/heartbeat.md), #2420): GitHub's schedule runs late.
 
 - **No agent of its own**: it reads labels, records and label events;
   the steps it starts ask theirs.

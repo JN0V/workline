@@ -69,7 +69,8 @@ force-pushed.
 - **The engine commits it**, two parents, the branch's head first:
   - no marker left in the files in conflict;
   - the whole test command green on the merge, both requests' tests in
-    it;
+    it: a pending case, or a red on `main` too, not counted, said in the
+    round's comment ([proof](proof.md#the-bases-reds));
   - pushed with no force; the checks and the reviewer read it next.
 
 ## One round only

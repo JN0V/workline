@@ -282,7 +282,7 @@ func guardPre(runDir, repo string, s Settings) int {
 	case mr.Draft: // its tests are meant red until whoever builds marks it ready
 		v.Summary += "; the green proof waits for the pull request marked ready"
 	default:
-		g, doubt := green(repo, r, s)
+		g, doubt := green(repo, r, s, mr.Base)
 		g.Summary = v.Summary + "; " + g.Summary
 		v = g
 		if code, said := stopSaid(runDir, id, v); said {

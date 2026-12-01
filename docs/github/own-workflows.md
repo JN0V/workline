@@ -81,9 +81,20 @@ engine and their triggers
   workline-objection.yml start on no event: the reconcile the loop
   dispatches starts each issue's step, review round and tester's
   answer due
-  ([#1871](https://github.com/JN0V/workline/issues/1871)); the templates
+  ([#1871](https://github.com/JN0V/workline/issues/1871)), and no
+  reconcile starts the next one ([no heartbeat](heartbeat.md)); the templates
   keep their events. workline-merge.yml keeps its label and issue
   events; the loop starts its hourly run;
+- the loop is restarted by the required checks, as the templates'
+  ([restarts](../tick.md#restarts)): workline.yml, workline-bounds.yml
+  and workline-warn.yml each hold the job `workline loop, restarted`;
+  - **they read the four states** the loop's alive job reads (queued,
+    in progress, pending, waiting): a successor waiting in the
+    concurrency group starts no run
+    ([#2453](https://github.com/JN0V/workline/issues/2453));
+  - **no fork's pull request** restarts it, bounds' included: on
+    `pull_request_target` its job compares the head's repository, not
+    the event's name;
 - the tools the tests need beyond Go (gitleaks, golangci-lint) come
   from [one action](../../.github/actions/tests/action.yml), in test.yml
   and in each job where a role runs the tests: the developer's and the

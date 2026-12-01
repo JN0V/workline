@@ -10,10 +10,12 @@ package developer
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/kit/docmark"
 	"github.com/JN0V/workline/internal/kit/inspectmark"
 )
 
@@ -110,6 +112,53 @@ func gatesAsked(kept forge.Kept, a devmark.Act, head string) (string, []devmark.
 		triageDetails(asked, t, at)
 	}
 	return at, asked
+}
+
+// docsHolds is how a round says the documentalist's block: a user page
+// its change takes over its budget (#2248).
+const docsHolds = "the documentalist"
+
+// docsAsked reads the documentalist's blocks at head a round asks: the
+// annotations of its check forge.FindingsCheck there that say a page
+// within its budget on the base is taken over it (docmark.TakenOver). A
+// page over on the base only warns: its debt is gardening's, never asked.
+// None when head is not known, the forge reads no such check, or its last
+// round read them at this head (a.DocsAt). It returns the head they were
+// read at; a check it cannot read asks nothing, as no check does.
+func docsAsked(f forge.Forge, a devmark.Act, head string) (string, []devmark.Asked) {
+	fr, ok := f.(forge.FindingsRead)
+	if !ok || head == "" || sameCommit(head, a.DocsAt) {
+		return "", nil
+	}
+	notes, err := fr.Findings(head)
+	if err != nil {
+		return "", nil
+	}
+	var asked []devmark.Asked
+	for _, n := range notes {
+		if n.Level != "failure" || !strings.Contains(n.Message, docmark.TakenOver) {
+			continue
+		}
+		where := n.Path
+		if n.Line > 1 { // a section's heading; a page's whole is its first line
+			where = fmt.Sprintf("%s:%d", n.Path, n.Line)
+		}
+		key := "docs|" + where + "|" + n.Title
+		if slices.ContainsFunc(asked, func(x devmark.Asked) bool { return x.Key == key }) {
+			continue
+		}
+		asked = append(asked, devmark.Asked{Key: key, Where: where, Text: n.Message, Holds: docsHolds})
+	}
+	if len(asked) == 0 {
+		return "", nil
+	}
+	return head, asked
+}
+
+// docsLine is the documentalist's block as a round's record and comment
+// say it.
+func docsLine(a devmark.Asked) string {
+	return fmt.Sprintf("%s's block `%s`: %s", docsHolds, a.Where, a.Text)
 }
 
 // gateLine is a gate's finding as a round's question and comment say it.

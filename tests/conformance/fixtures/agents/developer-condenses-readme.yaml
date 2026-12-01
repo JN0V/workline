@@ -1,0 +1,8 @@
+# The developer's agent condensing the README its pull request took over
+# its budget, as the documentalist's block asks (#2248).
+- patch:
+    file: README.md
+    content: |
+      # Project
+
+      A small shell project: add and mul.

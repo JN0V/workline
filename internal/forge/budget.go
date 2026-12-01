@@ -1,6 +1,9 @@
 package forge
 
 import (
+	"errors"
+	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -18,10 +21,36 @@ type Budget struct {
 // the line that started then would likely stop half-way on the rate.
 func (b Budget) Low() bool { return b.Limit > 0 && b.Remaining*10 < b.Limit }
 
+// HoldUnder is the share of the budget, in percent, under which the line
+// spares the token's calls for issue work (#2460): the tick holds its
+// heavy timed jobs, and a reconcile starts fewer steps (Dose).
+const HoldUnder = 30
+
+// Held says whether less than HoldUnder percent of the budget is left.
+func (b Budget) Held() bool { return b.Limit > 0 && b.Remaining*100 < b.Limit*HoldUnder }
+
+// Share is the percent of the budget left; 100 when none is said.
+func (b Budget) Share() int {
+	if b.Limit <= 0 {
+		return 100
+	}
+	return b.Remaining * 100 / b.Limit
+}
+
+// Dose is how many of n steps a run starts on this budget (#2460): all of
+// them at HoldUnder percent left and over; under it, in proportion to
+// what is left, at least one, so the urgent step first still starts.
+func (b Budget) Dose(n int) int {
+	if !b.Held() || n <= 1 {
+		return n
+	}
+	return max(1, n*b.Remaining*100/(b.Limit*HoldUnder))
+}
+
 // Budgeted is a forge that says the token's API budget at no cost to it:
 // GitHub's rate_limit, which counts against no limit
-// (docs/github/calls.md). GitLab has no such call; it says its budget
-// only in each answer's headers.
+// (docs/github/calls.md); GitLab, which has no such call, the RateLimit-*
+// headers of its last answer (gitlabBudget).
 type Budgeted interface {
 	Budget() (Budget, error)
 }
@@ -63,6 +92,35 @@ func (g *github) Budget() (Budget, error) {
 	}
 	b, _ := nearest(all)
 	return b, nil
+}
+
+// errNoBudgetSaid: GitLab said no RateLimit-* headers yet, none answered
+// or an instance whose limits are off.
+var errNoBudgetSaid = errors.New("GitLab said no RateLimit-* headers in its answers")
+
+// Budget is what GitLab's last answer said in its RateLimit-* headers
+// (RateLimit-Limit, -Remaining, -Reset): GitLab has no call saying it
+// free, so a read of the forge comes first, as the tick's runs going.
+func (g *gitlab) Budget() (Budget, error) {
+	if g.budget == nil {
+		return Budget{}, errNoBudgetSaid
+	}
+	return *g.budget, nil
+}
+
+// gitlabBudget reads an answer's RateLimit-* headers; ok false when it has
+// none, or not numbers.
+func gitlabBudget(h http.Header) (Budget, bool) {
+	limit, err1 := strconv.Atoi(h.Get("RateLimit-Limit"))
+	left, err2 := strconv.Atoi(h.Get("RateLimit-Remaining"))
+	if err1 != nil || err2 != nil || limit <= 0 {
+		return Budget{}, false
+	}
+	b := Budget{Resource: "api", Remaining: left, Limit: limit}
+	if reset, err := strconv.ParseInt(h.Get("RateLimit-Reset"), 10, 64); err == nil {
+		b.Reset = time.Unix(reset, 0)
+	}
+	return b, true
 }
 
 // FakeBudget is the simulated forge's API budget: its reset ResetIn

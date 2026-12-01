@@ -34,4 +34,4 @@ expect:
     merge-requests:
       - {id: 9, auto-merge: false, comments: 0}
       - {id: 13, auto-merge: false, comments: 0}
-      - {id: 14, auto-merge: true, comments: 1, comment-contains: ["workline:merge-alone=records"]}
+      - {id: 14, auto-merge: true, comments: 1, comment-contains: ["workline:merged-alone=records"]}

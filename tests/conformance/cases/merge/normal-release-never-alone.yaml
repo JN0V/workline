@@ -28,4 +28,4 @@ expect:
   forge:
     merge-requests:
       - {id: 10, auto-merge: false, comments: 0}
-      - {id: 11, auto-merge: true, comments: 1, comment-contains: ["workline:merge-alone=docs"]}
+      - {id: 11, auto-merge: true, comments: 1, comment-contains: ["workline:merged-alone=docs"]}
