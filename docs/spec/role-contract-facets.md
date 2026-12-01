@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/agent/prompt.go, internal/role/flat_prompts.go, tests/roles_test.go]
 verified: agent:claude-code
-checked: 8158181d7
+checked: faa99b1e2
 status: draft
 ---
 # Role contract — facets and shared skills

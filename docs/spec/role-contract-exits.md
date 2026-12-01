@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/engine/engine.go]
 verified: agent:claude-code
-checked: 8158181d7
+checked: faa99b1e2
 status: draft
 ---
 # Role contract — resuming, scripts and exit codes

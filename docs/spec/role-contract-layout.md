@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/engine/inputs.go, internal/role/config.go, tests/roles_test.go]
 verified: agent:claude-code
-checked: 8158181d7
+checked: faa99b1e2
 status: draft
 ---
 # Role contract — layout and origin

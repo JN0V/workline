@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/engine/engine.go, internal/agent]
 verified: agent:claude-code
-checked: 8158181d7
+checked: faa99b1e2
 status: draft
 ---
 # Role contract — one run: check, prepare, propose
@@ -126,6 +126,19 @@ token), **apply** (trusted, no AI key).
    the asks an unread answer gets, shared, never more: one, the
    tester's three, each with its reason. The answer refused is kept as
    `out/refused-N.yaml`, N the ask.
+   **The tester's second reader**
+   ([#2326](https://github.com/JN0V/workline/issues/2326)). The tester's
+   first answer of a run holding a patch, on an issue or a schedule,
+   is read once before `post` proves it: a reader, the tester's
+   `second-reader.md` facet, answers one `note`, `NO OBJECTION` or
+   `OBJECTION:` and the cheapest wrong change to the code a test would
+   still pass on. It runs in `second-reader/`, reads only (read tools in
+   the tester's read tree, else its task alone), its task cut from the
+   end to fit the context budget; an answer not read is asked again
+   once. An objection asks the tester once more, the first answer kept
+   as `out/refused-0.yaml`; that second answer is the one proved. The
+   reader failing, or the second answer, leaves the first proved as it
+   is, why written in `second-reader/out/not-read.txt`.
    An item holding several keys where one kind goes, or none, is refused
    so too, the keys named: several kinds, an item each; a key no kind is
    named by, the role's kind whose shape holds it, under which it goes (a

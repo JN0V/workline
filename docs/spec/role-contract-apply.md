@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/engine/engine.go, internal/intent/intent.go]
 verified: agent:claude-code
-checked: 8158181d7
+checked: faa99b1e2
 status: draft
 ---
 # Role contract — one run: check, apply, again
