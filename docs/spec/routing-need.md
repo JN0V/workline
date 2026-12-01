@@ -10,7 +10,7 @@ sources:
   - internal/work/headings.go#Required
   - internal/work/headings.go#MeaningOf
   - internal/work/scenarios.go#Scenarios
-checked: 2b0c1d8b
+checked: 2ada0665
 verified: agent:claude-code
 ---
 # Work starts from a clear need

@@ -34,7 +34,7 @@ sources:
   - defaults/routing.yaml#stale
   - defaults/routing.yaml#revisit
   - defaults/routing.yaml#reconcile-max
-checked: 2b0c1d8b
+checked: 2ada0665
 verified: agent:claude-code
 ---
 # Waits and the reconciler
@@ -288,12 +288,20 @@ The line reads it with no agent:
 order, and runs each step due that no event started: hourly in CI, a
 command on a person's machine, its next loop the next step. On GitHub,
 the loop's tick starts it, each `routing.timed.reconcile` gap
-([no heartbeat](../github/heartbeat.md), #2420): GitHub's schedule runs late.
+([no heartbeat](../github/heartbeat.md),
+[#2420](https://github.com/JN0V/workline/issues/2420)): GitHub's
+schedule runs late.
 
 - **No agent of its own**: it reads labels, records and label events;
   the steps it starts ask theirs.
 - **`reconcile-max`** (3) steps a run at most; the issues due past it
   are said (`reconcile-left`) and wait for the next run.
+- **Fewer when the token runs low**
+  ([#2492](https://github.com/JN0V/workline/issues/2492)): the issues
+  read, under 30% of the forge's API budget left, fewer steps than
+  `reconcile-max`, in proportion to what is left, at least one, the
+  urgent first as always; said as `api-budget-dosed`. A budget unread
+  doses nothing.
 - **Priority 1 first**
   ([ADR-0075 §5](../adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#5-the-reconcile-starts-priority-1-first)):
   the steps of priority-1 issues before the others, each group in the

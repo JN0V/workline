@@ -36,7 +36,7 @@ sources:
   - internal/line/countruns.go#CountRuns
   - defaults/routing.yaml#states
   - defaults/routing.yaml#max-hops
-checked: 2b0c1d8b
+checked: 2ada0665
 verified: agent:claude-code
 ---
 # The line of states

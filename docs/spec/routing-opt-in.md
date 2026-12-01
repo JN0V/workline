@@ -1,7 +1,7 @@
 ---
 sources:
   - defaults/routing.yaml#events
-checked: 2b0c1d8b
+checked: 2ada0665
 verified: agent:claude-code
 ---
 # The reviewer, opt-in
