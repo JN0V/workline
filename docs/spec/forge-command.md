@@ -19,7 +19,7 @@ or `--forge 'cmd:<command>'` on a command line. A sample for Forgejo and
 Gitea, whose API is GitHub's shape, is
 [defaults/ci/forgejo/workline-forge.sh](../../defaults/ci/forgejo/workline-forge.sh). It answers
 `all-issues`, a closed issue without its reason (Forgejo and Gitea keep
-none), `close-merge-request`, `merge-requests`, and `comments`, each with its author and its day, of the project when they may
+none), `close-merge-request`, `delete-branch`, `merge-requests`, and `comments`, each with its author and its day, of the project when they may
 write to the repository — asked of Forgejo, which needs the token's user
 to administer the repository: a refusal fails the operation —, a bot when
 its id is negative (the ghost, the actions user) or its login ends in
@@ -82,7 +82,8 @@ comment is not posted twice. A target is `{"kind": "issue" | "merge-request",
 | `keep-issue` | `title`, `body`, `create` | rewrites the body of the open issue with this title; with none, opens it when `create` is true | `{id}`, 0 when none was opened |
 | `open-merge-request` | `branch`, `base`, `title`, `body`, `draft` | opens a merge request from `branch` (already pushed to `origin` by the engine) into `base`, a draft when `draft` is true, or updates the title and body of the one open from `branch` | `{id}` |
 | `open-merge-requests` | `prefix` | lists the open merge requests whose branch starts with `prefix` | `{branches: [names]}` |
-| `close-merge-request` | `branch`, `body`, `marker` | closes the merge request open from `branch`, after commenting as `comment` does; none open changes nothing, and the branch stays. Asked by `workline follow --gardening` for a role's own merge request with nothing left to merge (ADR-0034) | `{}` |
+| `close-merge-request` | `branch`, `body`, `marker` | closes the merge request open from `branch`, after commenting as `comment` does; none open changes nothing, and the branch stays. Asked by `workline follow --gardening` for a role's own merge request with nothing left to merge (ADR-0034), and by `workline follow` for the tester's Draft of a closed issue | `{}` |
+| `delete-branch` | `branch` | deletes the branch on the forge. Asked after `close-merge-request` only for a branch under `workline/` that `open-merge-requests` listed before the close and no longer lists after it: another merge request open on it keeps it, as does a person's branch (#2083) | `{}`; an error answered, or a failure: the merge request stays closed, the branch is left |
 | `merge-request-branch` | `id` | the branch a merge request comes from, the branch it goes into, whether it lives in this repository rather than a fork, its title, its description, and whether it is a draft | `{branch, base, here, title, body, draft}`; without `base`, a fix for a release pull request goes in a comment (ADR-0017); `title` and `body` are what a review reads as the author's testimony (ADR-0020) |
 | `merge-requests` | | lists the open merge requests, each with where it comes from and goes, and who opened it. Asked by `workline follow` with the merge policy (ADR-0042), and by the tester for its Drafts: on a merge request closing an issue, one unknown is warned, `drafts-unread`, nothing guarded | `{merge-requests: [{id, branch, base, here, title, author, bot, head, labels, draft, auto-merge}]}` — `here` as for `merge-request-branch`; `bot` true for one an app or a token's user opened, left to its bot; `head` the ref the forge keeps a fork's head under in this repository (`refs/pull/<n>/head`), left out: a fork's is said unread; `labels`, `draft`, `auto-merge` (on) what the merge policy weighs first (ADR-0042); a command that does not know it answers an error, and the run says so |
 | `merge-state` | `id`, `branch` | what the merge policy weighs of an open merge request (ADR-0042) | `{head, draft, auto-merge, auto-merge-at, auto-merge-by, auto-merge-bot, checks, mergeable, behind, label-events, pushes, pushers}` — `mergeable` true when the forge would merge it now, its rules met: one whose auto-merge is on is then asked `auto-merge` again, to merge now; `behind` true when it holds it for its base (behind or in conflict): the base is merged in (ADR-0067); `auto-merge-at` when auto-merge was last turned on, on now or not; `auto-merge-bot` true when a bot turned it on; `checks` its head's, `success`, `pending` or `failure`, left out when unknown — a run cancelled is no result: another run of that check counts, else `pending`; `label-events` as `label-events` answers them, left out: no one's yes is read; `pushes` `[{head, at}]`, each head pushed and when, oldest first, left out: the commits' own dates are read; `pushers`, who pushed to its branch, each push, as the forge names them, left out: nothing is workline's own at `normal`. An error answered: said, the merge request left as it is |
@@ -159,5 +160,5 @@ weekly sample written, a forge failing (`blocked-external`) and refusing
 The Forgejo sample, which knows neither yet, was run against a mock of the API only
 (defaults/ci/forgejo/workline_forge_test.go: its labels, `all-issues` over two
 pages, a pull request left out, `comments` with their authors,
-`merge-requests` with theirs, and
-`close-merge-request`), not yet on a live instance.
+`merge-requests` with theirs,
+`close-merge-request` and `delete-branch`), not yet on a live instance.

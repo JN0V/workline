@@ -269,6 +269,11 @@ close-merge-request)
 	fi
 	echo '{}'
 	;;
+delete-branch)
+	# The engine asks it for its own branch, the pull request closed, no other open on it.
+	api DELETE "/branches/$(arg .branch)" >/dev/null
+	echo '{}'
+	;;
 merge-request-branch)
 	got=$(api GET "/pulls/$(arg .id)") || exit 1
 	printf '%s' "$got" | jq -c '{branch: .head.ref, here: (.head.repo.full_name == .base.repo.full_name), title: .title, body: (.body // "")}'
