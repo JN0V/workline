@@ -48,8 +48,8 @@ func askVerifier(runDir, repo string, v *Review) {
 	} else if agent.ReadsFiles(ai) && errors.Join(err, err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
-	task := fmt.Sprintf("# The change to verify\n\nThe commits %s..%s. %s\n\n%s\n%s\n## The change\n\n```diff\n%s```\n\n## A first review\n\n%s",
-		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond)+"\n"+authorsBounds(keptFiles(repo, st)), capLines(diff, s.DiffLinesMax, "the rest is in the files"), b.String())
+	task := fmt.Sprintf("# The change to verify\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n\n## A first review\n\n%s",
+		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond)+"\n"+authorsBounds(keptFiles(repo, st)), st.People, capLines(diff, s.DiffLinesMax, "the rest is in the files"), b.String())
 	if err = errors.Join(err, err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
@@ -87,7 +87,7 @@ func verified(runDir, why string) int {
 			*to[f[0]] = append(*to[f[0]], strings.Join(f[1:], " "))
 		}
 	}
-	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added) == 0 && !strings.Contains(said, "no blocking defect") {
+	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added) == 0 && !strings.Contains(strings.ToLower(said), "no blocking defect") {
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
 	line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))

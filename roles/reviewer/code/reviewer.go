@@ -142,6 +142,7 @@ type state struct {
 	Issues     []ClosedIssue       `json:"issues,omitempty"`    // the issues the change says it closes, as read (#126)
 	Testimony  string              `json:"testimony,omitempty"` // what the author says of it, as the lenses were given it
 	Beyond     string              `json:"beyond,omitempty"`    // the files the author lists beyond the issue's Scope, and why, for the intent lens (ADR-0065)
+	People     string              `json:"people,omitempty"`    // what the people of the project said in comments on the issues and the merge request, for the verifier (peopleSaid)
 	Skipped    []string            `json:"skipped,omitempty"`   // lenses not asked, each with why
 	Hints      []Hint              `json:"hints,omitempty"`     // the comments the story guess flags, for the lens judging them (ADR-0065, Rule A)
 	Spec       *Spec               `json:"spec,omitempty"`      // the spec reviewed, when the subject is a spec (#128)
@@ -466,6 +467,9 @@ func prepare(runDir, repo string, s Settings) int {
 	st.Issues, unread = readIssues(repo, ids, s.IssueLinesMax)
 	if len(st.Issues) > 0 {
 		st.Beyond = beyondListed(mr, msgs)
+	}
+	if s.Verifier == "shadow" { // the verifier alone reads them: a later ask holds, a waiver stands
+		st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
 	}
 	if !st.Record.Unproven {
 		st.Unproven = unprovenOf(repo, s.TestimonyLines)

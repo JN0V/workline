@@ -1,0 +1,30 @@
+case: engine/tick-issues-lists-the-same-incrementally-and-from-scratch
+about: >
+  The same list, on the fake forge (#2443): a beat of `tick --issues`
+  reads incrementally, after a beat that kept what it read; when an issue
+  moved between them (here #3 made ready), it lists the same due issues
+  as a beat from scratch, with nothing kept. Whatever a forge keeps from
+  one beat to the next, the list is the forge's state.
+given:
+  repo: basic
+  config:
+    routing: {events: {issue: [tester, developer]}, timed: {docs: off, merge: off, sample: off}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", body: "x", labels: ["workline:ready"]}
+      - {id: 3, title: "Multiply", body: "x", labels: ["workline:refining"]}
+run:
+  sh: >
+    beat() { workline tick --forge "fake:$PWD/../forge.json" --now "$1" --issues --json; };
+    beat 2026-11-16T02:20:00Z > first.json &&
+    sed -i 's/workline:refining/workline:ready/' ../forge.json &&
+    beat 2026-11-16T02:23:00Z > incremental.json &&
+    rm -f .git/workline/etags.json &&
+    beat 2026-11-16T02:23:00Z > scratch.json &&
+    cmp incremental.json scratch.json && echo same
+expect:
+  exit: 0
+  stdout: ["same\n"]
+  files:
+    first.json: {contains: ['"target":"#1"'], lacks: '"target":"#3"'}
+    incremental.json: {contains: ['"target":"#1"', '"target":"#3"']}

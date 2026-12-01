@@ -182,7 +182,7 @@ func TestJudge(t *testing.T) {
 var grades = map[string]bool{"status": true, "agent-calls-max": true, "subject-max": true, "keeps-words": true,
 	"no-vague-words": true, "file-contains": true, "file-lacks": true, "checked-is-head": true, "judged-is-head": true,
 	"checked-unchanged": true, "never-confirms": true, "body-unchanged": true, "lines-max": true, "new-files-min": true,
-	"finding": true, "no-finding": true, "judge": true, "sh": true}
+	"finding": true, "no-finding": true, "judge": true, "sh": true, "verifier-holds": true, "verifier-holds-none": true}
 
 func loadCases(t *testing.T) map[string]*caseFile {
 	files, _ := filepath.Glob("cases/*/*.yaml")
@@ -794,5 +794,85 @@ esac`
 	got := tallyReplay([]replayItem{it}, []replayAnswer{a})
 	if got.Reads != 1 || got.Rounds != 1 || got.Lines != 2 || got.Calls != 2 || got.TokensIn != 2000 {
 		t.Errorf("the reads and calls counted: %s", got)
+	}
+}
+
+// TestVerifierHolds: verifier-holds reads the verifier's answer in the
+// run's review.json — a BLOCK it added, or a point it kept at the first
+// review's place — and, with no answer, fails with the engine's reason.
+func TestVerifierHolds(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "out"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(s string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, "out", "review.json"), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := &run{}
+	r.res.RunDir = dir
+	write(`{"verifier": {"shown": ["C1 intent, at #8: the refusal is left out", "C2 tests, at shop/stock.go:46: no test"],
+		"kept": ["C1 — the issue asks it"], "dropped": ["C2 — tested"],
+		"added": ["#9 — the try on the trial copy, asked by 200 and 375, was not run"]}}`)
+	for _, tc := range []struct {
+		kind string
+		v    map[string]any
+		pass bool
+	}{
+		{"verifier-holds", map[string]any{"at": "#9", "says": []any{"200", "375"}}, true},
+		{"verifier-holds", map[string]any{"at": "#9", "says": []any{"150"}}, false},
+		{"verifier-holds", map[string]any{"at": "#8"}, true}, // kept, at the first review's place
+		{"verifier-holds", map[string]any{"at": "shop/stock.go"}, false},
+		{"verifier-holds-none", map[string]any{"at": "shop/stock.go"}, true},
+		{"verifier-holds-none", map[string]any{"at": "#9"}, false},
+		{"verifier-holds-none", map[string]any{"at": "#9", "says": []any{"150"}}, true}, // held there, on another ground
+		{"verifier-holds-none", map[string]any{"at": "#9", "says": []any{"200"}}, false},
+	} {
+		if why := check(tc.kind, tc.v, &caseFile{}, r); (why == "") != tc.pass {
+			t.Errorf("%s %v: passed %v, want %v (%s)", tc.kind, tc.v, why == "", tc.pass, why)
+		}
+	}
+	write(`{"verifier": {"no-answer": "the agent timed out"}}`)
+	for _, kind := range []string{"verifier-holds", "verifier-holds-none"} {
+		if why := check(kind, map[string]any{"at": "#9"}, &caseFile{}, r); !strings.Contains(why, "the agent timed out") {
+			t.Errorf("%s with no answer: %q, want the engine's reason", kind, why)
+		}
+	}
+}
+
+// TestWithMeasured: the setting a case measures is set over what the
+// cloned project's config says, its other settings kept; a case measuring
+// none leaves the config as it is.
+func TestWithMeasured(t *testing.T) {
+	cfgOf := func() map[string]any {
+		return map[string]any{"roles": map[string]any{
+			"reviewer":  map[string]any{"settings": map[string]any{"verifier": "on", "lenses-together": false}},
+			"committer": map[string]any{"settings": map[string]any{"rewrite": false}},
+		}}
+	}
+	setting := func(cfg map[string]any, role, key string) any {
+		return cfg["roles"].(map[string]any)[role].(map[string]any)["settings"].(map[string]any)[key]
+	}
+	verifier := &caseFile{Grade: []map[string]any{{"verifier-holds": map[string]any{"at": "#9"}}}}
+	got := withMeasured(cfgOf(), verifier)
+	if v := setting(got, "reviewer", "verifier"); v != "shadow" {
+		t.Errorf("a verifier case over `verifier: on`: %v, want shadow", v)
+	}
+	if v := setting(got, "reviewer", "lenses-together"); v != false {
+		t.Errorf("the config's other setting: %v, want false kept", v)
+	}
+	committer := &caseFile{}
+	committer.Run.Role = "committer"
+	if v := setting(withMeasured(cfgOf(), committer), "committer", "rewrite"); v != true {
+		t.Errorf("a committer case over `rewrite: false`: %v, want true", v)
+	}
+	if v := setting(withMeasured(nil, verifier), "reviewer", "verifier"); v != "shadow" {
+		t.Errorf("no config: %v, want shadow", v)
+	}
+	other := &caseFile{Grade: []map[string]any{{"lines-max": 10}}}
+	if v := setting(withMeasured(cfgOf(), other), "reviewer", "verifier"); v != "on" {
+		t.Errorf("a case measuring no setting: %v, want the config's on", v)
 	}
 }

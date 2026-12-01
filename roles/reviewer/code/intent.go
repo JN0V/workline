@@ -284,6 +284,69 @@ func mergeRequestText(repo string) (string, error) {
 	return strings.TrimSpace(strings.TrimSpace(mr.Title) + "\n\n" + strings.TrimSpace(mr.Body)), nil
 }
 
+// peopleHead opens what the people of the project said in comments, for the
+// verifier: a later ask, or a waiver, the issue's body may not hold.
+const peopleHead = "## What the people of the project said\n\nTheir comments on the issue the change closes and on the merge request, oldest first, each as written: workline's own and a bot's left out.\n"
+
+// peopleSaid is what the people of the project said in comments on the
+// issues the change closes and on the merge request the run is on: what
+// the verifier reads beside the issue's body, so a later ask holds the
+// merge and a waiver stands. Workline's own comments and a bot's are left
+// out; comments that could not be read, or whose authors could not be
+// told apart, are said, none shown. Capped at limit lines. "" when there
+// is no forge, or no comment of a person.
+func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
+	if os.Getenv("WORKLINE_FORGE") == "" {
+		return ""
+	}
+	f, err := forge.Open(os.Getenv("WORKLINE_FORGE"), repo)
+	b, ok := f.(forge.Backlog)
+	if err != nil || !ok {
+		return ""
+	}
+	var targets []forge.Target
+	for _, is := range issues {
+		targets = append(targets, forge.Target{Kind: "issue", ID: is.ID})
+	}
+	if t := mergeRequest(); t != nil {
+		targets = append(targets, *t)
+	}
+	var out strings.Builder
+	for _, t := range targets {
+		where := fmt.Sprintf("the issue #%d", t.ID)
+		if t.Kind == "merge-request" {
+			where = "the merge request"
+		}
+		notes, err := b.Notes(t)
+		if err != nil {
+			fmt.Fprintf(&out, "\n### On %s\n\nIts comments could not be read (%s): none is shown.\n", where, oneLine(err.Error(), 200))
+			continue
+		}
+		head := false
+		for _, n := range notes {
+			if !n.Insider || n.Bot || n.Own || strings.Contains(n.Body, "<!-- workline:") || strings.TrimSpace(n.Body) == "" {
+				continue
+			}
+			if !head {
+				fmt.Fprintf(&out, "\n### On %s\n", where)
+				head = true
+			}
+			by := n.Author
+			if by == "" {
+				by = "a person of the project"
+			}
+			if n.Created != "" {
+				by += ", " + n.Created
+			}
+			fmt.Fprintf(&out, "\n%s:\n\n> %s\n", by, strings.ReplaceAll(strings.TrimSpace(n.Body), "\n", "\n> "))
+		}
+	}
+	if out.Len() == 0 {
+		return ""
+	}
+	return capLines(peopleHead+out.String(), limit, "the comments are cut here, past issue-lines-max")
+}
+
 // trailer is a commit message's trailer line, as indented in the log:
 // `Co-Authored-By: …`, `Signed-off-by: …`, `Workline-Role: …` — who, not
 // what the change does. Only these keys: `Follow-up: no change` is a claim.
