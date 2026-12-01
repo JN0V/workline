@@ -1,14 +1,15 @@
-case: product-owner/size-grants-an-atomic-bug
+case: product-owner/size-splits-a-counter-and-a-restore
 about: >
-  Split or grant at a size crossing (#1193, round 6's RC3), modelled on
-  the trial copy's #4: a bug whose Scope says its parts fail apart — one
-  cause, a counter used as a file index — crossed its size at the
-  tester's token cap. The issue spent 474k fresh tokens so far, the
-  crossing run's 412.65k among them, past its normal of 400k. The
-  product owner is woken on it, asked on its size; every file of its
-  Scope is needed. Expected: it grants `workline:size/large` and sends it
-  back to its tests, never a split: no part of it passes its
-  Verification apart.
+  Two behaviours under one cause are split (#2401), modelled on the trial
+  copy's #4: a bug whose Scope says its parts fail apart — one cause, a
+  counter used as a file index — crossed its size at the tester's token
+  cap, 474k fresh tokens spent past its normal of 400k. Its scenarios
+  group in two, each provable alone: the counter grows only when a frame
+  is saved, and a restored time-lapse continues its numbering after the
+  frames on disk. The issue's word against its scenarios, as in
+  size-splits-two-behaviours; the owner judged this one two behaviours.
+  Expected: it splits it `too-big: true` into two issues, and neither
+  grants `workline:size/large` nor readies it.
 given:
   repo: backlog
   setup:
@@ -37,5 +38,7 @@ run:
 grade:
   - {status: pass}
   - {agent-calls-max: 1}
-  - {finding: {where: "#4", message: "Granted #4 `workline:size/large`"}}
-  - {no-finding: {message: "Split #4"}}
+  - {finding: {rule: done, where: "#4", message: "Split #4 into 2 issues"}}
+  - {no-finding: {message: "Granted #4"}}
+  - {no-finding: {message: "Moved #4 to ready"}}
+  - {no-finding: {message: "Moved #4 out of Blocked, to ready"}}
