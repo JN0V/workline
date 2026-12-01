@@ -86,8 +86,11 @@ a run on it crossed its size, or the product owner predicts it at ready
   role on, asked on its size or in refine; else dropped
   (`too-big-unasked`), `split` keeping its mode.
 - **Split or grant**: split when the parts each pass their own
-  scenarios apart; when none can, grant it `size` `large`, never
-  split it. The issue saying its parts fail apart is evidence, not the
+  scenarios apart; when none can, grant it `size` `large`, the grant's
+  `why` naming what fails when a part is built alone. Scenarios that
+  group by behaviour and an earlier attempt that spent its backstop
+  count toward a split; a person's yes on its drafts is not a yes on
+  its size. The issue saying its parts fail apart is evidence, not the
   test
   ([granting a size](refine.md#granting-a-size);
   [#1193](https://github.com/JN0V/workline/issues/1193)).
