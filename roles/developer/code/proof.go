@@ -153,8 +153,10 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		}
 	}
 	if n == nil {
-		// No test passed: nothing proven, its reds not sorted.
-		if p.Result == devmark.Red && len(p.Red) > 0 && p.Passed > 0 && len(patches) > 0 {
+		// No test passed: nothing proven, its reds not sorted. A proof
+		// on a commit, no patches, sorts them when asked: the merge
+		// round's, whose merge is the commit (#2555).
+		if p.Result == devmark.Red && len(p.Red) > 0 && p.Passed > 0 && (len(patches) > 0 || s.sortCommit) {
 			sortReds(&p, repo, at, ts, deadline, scope)
 		}
 		return p, nil

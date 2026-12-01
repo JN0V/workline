@@ -58,7 +58,9 @@ flowchart LR
 
 Only the reds its change adds count
 ([#2487](https://github.com/JN0V/workline/issues/2487)), in an issue
-run and in each review round, as the tester's green proof reads its
+run, in each review round and in a merge round, the merge with `main`
+proven as a commit
+([#2555](https://github.com/JN0V/workline/issues/2555)), as the tester's green proof reads its
 base ([#2449](https://github.com/JN0V/workline/issues/2449)):
 
 - **A pending case**: a conformance case
@@ -71,9 +73,10 @@ base ([#2449](https://github.com/JN0V/workline/issues/2449)):
 - **The base not run** (no time left, its run failed): the reds stay,
   said unsorted, never called the change's; a Draft still.
 - **Not sorted**: a run where no test passed, a proof with no code of its own (a tester's Draft
-  proven as it is, a merge the engine makes) and a flaky-n-of-n proof.
-- **A round's comment** sorts them: its own, red on the base too,
-  pending.
+  proven as it is, a clean merge the engine makes) other than a merge
+  round's, and a flaky-n-of-n proof.
+- **A round's comment** sorts them, a merge round's too: its own, red
+  on the base too, pending.
 
 ## What runs
 
