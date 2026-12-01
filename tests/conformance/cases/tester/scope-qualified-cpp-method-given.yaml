@@ -19,7 +19,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["### `src/mqtt_impl.h` (43 lines: lines 41 to 43 given", "inline void Mqtt::resetReconnect() {\n    state = Idle;\n}"]

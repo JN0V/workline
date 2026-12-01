@@ -18,7 +18,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["### `src/calc/long.sh` (44 lines: lines 41 to 44 given", "# total adds a list.\ntotal() {\n  echo deep\n}"]

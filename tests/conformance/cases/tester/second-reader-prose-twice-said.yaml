@@ -1,0 +1,32 @@
+case: tester/second-reader-prose-twice-said
+about: >
+  The second reader answers in prose, and asked again, in prose once
+  more: its reading is said in the run, with why
+  (second-reader/out/not-read.txt), never dropped in silence, and the
+  tester's first answer is the Draft, no third ask of the reader (#2326).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env:
+    ALWAYS: "1"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-reader-prose.sh"}
+expect:
+  status: pass
+  summary: "1 new test, red on the base"
+  agent-calls: 3 # the tester, its reader twice
+  run-files:
+    second-reader/out/not-read.txt: {contains: ["the tester's second reader did not read its tests: its answer could not be read, asked twice: its answer was no YAML list: ", "its first answer is proved as it is"]}
+    second-reader/out/refused-0-answer.txt: {contains: ["I read the test and the code."]}
+    second-reader/out/agent-answer.txt: {contains: ["I read the test and the code."]}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 900"

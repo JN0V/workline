@@ -28,7 +28,7 @@ run: {test: [write, --issue, "3"], ai: claude}
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   no-findings: [{rule: agent-unavailable}, {rule: agent-invalid-output}, {rule: needs-code}]
   run-files:
     in/task.md:

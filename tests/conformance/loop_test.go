@@ -577,7 +577,8 @@ func TestLoopStopsWhenTickKeepsFailing(t *testing.T) {
 // One loop at a time, handed over before 6 h
 // Given the loop's workflow,
 // When it is read,
-// Then only a dispatch and a schedule start it; its job is in one
+// Then only a dispatch, a schedule and, in the template, a workline:
+// label (#2446) start it; its job is in one
 // concurrency group that cancels none; it ends its beats before its
 // timeout, under GitHub's 6 h, and dispatches its successor.
 func TestLoopOneAtATimeHandedOverBeforeSixHours(t *testing.T) {
@@ -588,8 +589,14 @@ func TestLoopOneAtATimeHandedOverBeforeSixHours(t *testing.T) {
 			on = append(on, k)
 		}
 		slices.Sort(on)
-		if !slices.Equal(on, []string{"schedule", "workflow_dispatch"}) {
-			t.Errorf("%s: started by %v; want a dispatch and a schedule only", f, on)
+		want := []string{"schedule", "workflow_dispatch"}
+		if f == loopFiles[0] {
+			// The template's labels restart it (#2446); this repository's
+			// own copy is ported by a person.
+			want = []string{"issues", "pull_request_target", "schedule", "workflow_dispatch"}
+		}
+		if !slices.Equal(on, want) {
+			t.Errorf("%s: started by %v; want %v only", f, on, want)
 		}
 		loop := wf.Jobs["loop"]
 		if loop.Concurrency["group"] != "workline-loop" || loop.Concurrency["cancel-in-progress"] != false {

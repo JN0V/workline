@@ -1,0 +1,31 @@
+case: engine/tick-one-timed-job-a-beat
+about: >
+  The nightly, docs, merge, sample and seeds are all overdue and none runs: the tick lists the nightly, the first of them in the timed jobs' order, and says each other one waits for a later beat, so a catch-up does not start them in one burst (One a beat).
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}, timed: {nightly: {at: "17 2 * * *"}, seeds: {at: "0 1 * * *"}}}
+  forge:
+    issues:
+      - {id: 1, title: "Item 1", body: "x", labels: ["workline:ready"]}
+      - {id: 2, title: "Item 2", body: "x", labels: ["workline:ready"]}
+      - {id: 3, title: "Item 3", body: "x", labels: ["workline:ready"]}
+      - {id: 4, title: "Item 4", body: "x", labels: ["workline:ready"]}
+      - {id: 5, title: "Item 5", body: "x", labels: ["workline:ready"]}
+      - {id: 6, title: "Item 6", body: "x", labels: ["workline:ready"]}
+      - {id: 7, title: "Item 7", body: "x", labels: ["workline:ready"]}
+      - {id: 8, title: "Item 8", body: "x", labels: ["workline:ready"]}
+      - {id: 9, title: "Item 9", body: "x", labels: ["workline:ready"]}
+      - {id: 10, title: "Item 10", body: "x", labels: ["workline:ready"]}
+    runs:
+      - {name: "workline develop #9", workflow: workline-develop.yml, status: completed, success: true, started: "2026-11-14T10:00:00Z", updated: "2026-11-14T10:05:00Z"}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['{"job":"reconcile"', '{"job":"nightly"']
+  stdout-lacks: ['"job":"docs"', '"job":"merge"', '"job":"sample"', '"job":"seeds"']
+  stderr:
+    - "docs: waits for a later beat"
+    - "merge: waits for a later beat"
+    - "sample: waits for a later beat"
+    - "seeds: waits for a later beat"

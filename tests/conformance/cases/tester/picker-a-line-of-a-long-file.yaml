@@ -26,7 +26,7 @@ given:
         body: "## Need\n\nThe item at `docs/CODE-ROADMAP.md:6353` was fixed since: strike it.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario.\n\n## Scope\n\n- `docs/CODE-ROADMAP.md:6353`: the item to strike.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["| WebUI | `wsBuffer_[]` static member defined in header", "an item of the roadmap, line 6352 |", "an item of the roadmap, line 6354 |"]

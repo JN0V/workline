@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.99.0](https://github.com/JN0V/workline/compare/v0.98.1...v0.99.0) (2026-12-01)
+
+
+### Features
+
+* a second reader tightens the tester's tests ([#2498](https://github.com/JN0V/workline/issues/2498)) ([e5a0c20](https://github.com/JN0V/workline/commit/e5a0c2024f5d3b62970b4693f8b349bef991f090))
+* list one timed job a beat, the sample alone ([#2473](https://github.com/JN0V/workline/issues/2473)) ([0fcb3dc](https://github.com/JN0V/workline/commit/0fcb3dc24a717012d87568ff154a46d0f14c4812))
+* read only the issues that moved in tick --issues ([#2541](https://github.com/JN0V/workline/issues/2541)) ([9266008](https://github.com/JN0V/workline/commit/9266008df8a1447851b8918ec513cf3aa700f605))
+* **reviewer:** verifier holds an unrun try or a skipped ask ([#2407](https://github.com/JN0V/workline/issues/2407)) ([2bcebe4](https://github.com/JN0V/workline/commit/2bcebe4ed7c3078b71bcc39945ffa6010035620d))
+
+
+### Bug Fixes
+
+* read and write the record with no colour codes ([#2580](https://github.com/JN0V/workline/issues/2580)) ([ceb721f](https://github.com/JN0V/workline/commit/ceb721fa8e58d632fb86d8b46f67898e7a55b66d))
+
+## [0.98.1](https://github.com/JN0V/workline/compare/v0.98.0...v0.98.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* a refused round ends blocked, never with exit 0 ([#2258](https://github.com/JN0V/workline/issues/2258)) ([fc3bec3](https://github.com/JN0V/workline/commit/fc3bec32c6873eb077c3ad02858c46f2d8b09e04))
+* call once a wait, never naming an optional owner ([#2559](https://github.com/JN0V/workline/issues/2559)) ([7c3f7b4](https://github.com/JN0V/workline/commit/7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea))
+* **developer:** sort the merge round's reds against main ([#2563](https://github.com/JN0V/workline/issues/2563)) ([306a6e7](https://github.com/JN0V/workline/commit/306a6e75d9f6d1d508e5954d721c8e9e9b20ebe9))
+* fix(forge): delete the branch of a pull request the line ([#2116](https://github.com/JN0V/workline/issues/2116)) ([3209c74](https://github.com/JN0V/workline/commit/3209c74b6828d55943ff23072e5cd5d394ec1545))
+
 ## [0.98.0](https://github.com/JN0V/workline/compare/v0.97.0...v0.98.0) (2026-12-01)
 
 

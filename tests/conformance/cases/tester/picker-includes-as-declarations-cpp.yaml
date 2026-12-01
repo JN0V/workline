@@ -33,7 +33,7 @@ run:
   target: {issue: 3}
   ai: "fake:tester-two-scenarios"
 expect:
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains:

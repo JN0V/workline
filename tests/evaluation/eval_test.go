@@ -32,6 +32,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -449,15 +450,13 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		}
 	}
 	cfg := c.Given.Config
-	if c.Run.Role == "committer" {
-		// The rewrite is what the committer's cases measure: on (ADR-0050),
-		// whatever the project's config at that commit says.
+	if role, _, _ := measured(c); role != "" {
 		if cfg == nil {
 			if data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml")); err == nil {
 				yaml.Unmarshal(data, &cfg)
 			}
 		}
-		cfg = withSetting(cfg, "committer", "rewrite", true)
+		cfg = withMeasured(cfg, c)
 	}
 	if c.Review != nil {
 		// The reviewer as a review on a machine runs it, every lens in one
@@ -511,6 +510,51 @@ func cloneAt(work string, env []string, c *caseFile) error {
 		base = cl.Head
 	}
 	return sh(work, env, "git clone -q --shared --no-checkout '"+mirror+"' repo && cd repo && git checkout -q -B main "+base+" && git checkout -q -B change "+cl.Head)
+}
+
+// gradesVerifier: the case asks what the reviewer's verifier holds.
+func gradesVerifier(c *caseFile) bool {
+	for _, g := range c.Grade {
+		for kind := range g {
+			if strings.HasPrefix(kind, "verifier-") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// measured is the setting a case measures, over the project's config: the
+// committer's rewrite of a refused message, on by default, or the
+// reviewer's `verifier: shadow`, which records its answer and changes
+// nothing. No role: the case measures no setting.
+func measured(c *caseFile) (role, key string, value any) {
+	switch {
+	case c.Run.Role == "committer":
+		return "committer", "rewrite", true
+	case gradesVerifier(c):
+		return "reviewer", "verifier", "shadow"
+	}
+	return "", "", nil
+}
+
+// withMeasured is a project config with the setting the case measures set
+// over the one the config holds: a cloned project whose config says
+// `verifier: on`, or `rewrite: false`, would else not run what the case
+// grades. The config's other settings stay.
+func withMeasured(cfg map[string]any, c *caseFile) map[string]any {
+	role, key, value := measured(c)
+	if role == "" {
+		return cfg
+	}
+	if roles, ok := cfg["roles"].(map[string]any); ok {
+		if r, ok := roles[role].(map[string]any); ok {
+			if settings, ok := r["settings"].(map[string]any); ok {
+				delete(settings, key)
+			}
+		}
+	}
+	return withSetting(cfg, role, key, value)
 }
 
 // withSetting is a project config with a role's setting set, unless the
@@ -691,6 +735,31 @@ func check(kind string, v any, c *caseFile, r *run) string {
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Sprintf("%q: %v %.300s", v, err, strings.Join(strings.Fields(string(out)), " ")) // one line of results.tsv
 		}
+	case "verifier-holds", "verifier-holds-none":
+		// The verifier's answer, in shadow (a case grading it sets the
+		// reviewer's `verifier: shadow`): a hold at `at` is a `BLOCK <at>`
+		// it added, or a point of the first review at `at` it kept, saying
+		// each of `says`. verifier-holds asks one, verifier-holds-none
+		// none. Gave no answer: neither passes, and the failure says why.
+		want, _ := v.(map[string]any)
+		at, says := fmt.Sprint(want["at"]), want["says"]
+		holds, noAnswer := verifierHolds(r.res.RunDir)
+		if holds == nil {
+			return "the verifier gave no answer: " + noAnswer
+		}
+		var matched []string
+		for _, h := range holds {
+			sl, _ := says.([]any)
+			if strings.HasPrefix(h[0], at) && !slices.ContainsFunc(sl, func(s any) bool { return !strings.Contains(h[1], fmt.Sprint(s)) }) {
+				matched = append(matched, h[1])
+			}
+		}
+		if kind == "verifier-holds-none" && len(matched) > 0 {
+			return fmt.Sprintf("held at %s: %.300s", at, strings.Join(matched, "; "))
+		}
+		if kind == "verifier-holds" && len(matched) == 0 {
+			return fmt.Sprintf("no hold at %s saying %v among %q", at, says, holds)
+		}
 	case "new-files-min":
 		out, _ := exec.Command("git", "-C", r.repo, "ls-files", "--others", "--exclude-standard").Output()
 		if n, _ := v.(int); len(strings.Fields(string(out))) < n {
@@ -700,6 +769,50 @@ func check(kind string, v any, c *caseFile, r *run) string {
 		return "unknown check"
 	}
 	return ""
+}
+
+// verifierHolds are what the verifier holds a merge on, from the run's
+// out/review.json, each as [where, why]: a `BLOCK <where> — why` it added,
+// or a point `C<n>` it kept, at the first review's place of it. Nil when it
+// gave no answer, with the engine's reason; empty, but not nil, when it
+// holds nothing.
+func verifierHolds(runDir string) ([][2]string, string) {
+	var rv struct {
+		Verifier *struct {
+			Shown    []string `json:"shown"`
+			Kept     []string `json:"kept"`
+			Added    []string `json:"added"`
+			NoAnswer string   `json:"no-answer"`
+		} `json:"verifier"`
+	}
+	data, err := os.ReadFile(filepath.Join(runDir, "out", "review.json"))
+	switch {
+	case err != nil:
+		return nil, "no review: " + err.Error()
+	case json.Unmarshal(data, &rv) != nil:
+		return nil, "review.json unreadable"
+	case rv.Verifier == nil:
+		return nil, "no verifier in review.json"
+	case rv.Verifier.NoAnswer != "":
+		return nil, rv.Verifier.NoAnswer
+	}
+	holds := [][2]string{}
+	for _, a := range rv.Verifier.Added {
+		where, _, _ := strings.Cut(a, " ")
+		holds = append(holds, [2]string{where, a})
+	}
+	for _, k := range rv.Verifier.Kept {
+		id, _, _ := strings.Cut(k, " ")
+		for _, s := range rv.Verifier.Shown { // "C1 intent, at #8: title"
+			if strings.HasPrefix(s, id+" ") {
+				if _, rest, ok := strings.Cut(s, ", at "); ok {
+					where, _, _ := strings.Cut(rest, ":")
+					holds = append(holds, [2]string{where, k + " (" + s + ")"})
+				}
+			}
+		}
+	}
+	return holds, ""
 }
 
 // keptWords is the share of the author's subject words found in the rewrite.

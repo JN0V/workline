@@ -77,7 +77,7 @@ An issue too big to be one need is broken into its parts (ADR-0022):
 An issue past its size
 ([ADR-0064, §3](../../adr/0064-size-is-a-target-not-a-wall.md#3-the-product-owner-decides-once-a-state-an-issue)):
 a run on it crossed its size, or the product owner predicts it at ready
-([its size at ready](refine.md#its-size-at-ready)).
+([its size at ready](refine-size.md#its-size-at-ready)).
 
 - **On where `split` is off by default, never where the project set it
   off** (`split-off`, naming the grant): `act` at `normal` and
@@ -89,7 +89,7 @@ a run on it crossed its size, or the product owner predicts it at ready
   scenarios apart; when none can, grant it `size` `large`, never
   split it. The issue saying its parts fail apart is evidence, not the
   test
-  ([granting a size](refine.md#granting-a-size);
+  ([granting a size](refine-size.md#granting-a-size);
   [#1193](https://github.com/JN0V/workline/issues/1193)).
 - **A bug, its tests first** ([#1212](https://github.com/JN0V/workline/issues/1212)):
   split once the tester's Draft of it holds its tests, the reporter's

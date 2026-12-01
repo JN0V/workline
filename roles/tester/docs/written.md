@@ -7,6 +7,9 @@ sources:
   - roles/tester/code/said.go#refuseIssue
   - roles/tester/code/said.go#refusePost
   - internal/engine/engine.go#unmoved
+  - internal/engine/engine.go#secondRead
+  - internal/engine/engine.go#readerAnswer
+  - roles/tester/prompts/second-reader.md
   - internal/backlog/backlog.go#Readied
   - internal/kit/verdict/outcome.go#machineKinds
 checked: e81df7b34
@@ -27,6 +30,51 @@ Routed on `issue` (`issue: [tester, developer]`), the issue line runs
 the tester on it at once, and moves a ready issue whose scenarios no
 Draft nor proof kind stands for back to its tests, by rule, said on it
 ([the line of states](../../../docs/spec/routing.md#room-in-the-next-state)).
+## A second reader
+
+Between the agent's answer and its proof, a second reader reads the
+tests ([#2326](https://github.com/JN0V/workline/issues/2326)): of each,
+the cheapest wrong change to the code it would still pass on, with
+[its prompt](../prompts/second-reader.md). A test sending 900 bytes
+where the scenario refuses a payload over 600 still passes on a limit
+of 700; one sending 601 does not.
+
+- **`NO OBJECTION`**: the first answer is the one proven.
+- **An objection**, naming that change: the agent is asked once more,
+  told it (`out/feedback.md` of the run), its first answer given back;
+  its second answer is the one proven, read by no reader again: no
+  third round.
+- **It reads only**: an agent that reads the project (claude) reads it
+  where the writing call did, with Read, Glob and Grep, no shell, no
+  edit; any other agent reads its task alone.
+- **Once a run**, on the first answer that reads and holds a test: one
+  that could not be read, asked again, leaves the reader to the answer
+  that follows; an answer asked again for a refusal is not read again.
+- **Within the context budget**: its task is the tester's and its
+  answer, which together may pass the tester's `context.budget` on a
+  large Scope; the tester's task is then cut from its end, where its
+  code lies, the answer kept whole, said in its task where it is cut.
+- **An answer it cannot read**, prose in place of its `- note:` list,
+  is never taken for no objection: the reader is asked again once, told
+  why (`second-reader/out/feedback.md`), its first answer kept
+  (`second-reader/out/refused-0-answer.txt`); unread again, it is said
+  as below. A note of its that neither objects nor says `NO OBJECTION`
+  objects to nothing, said in the same file.
+- **Never silently skipped**: its call refused or failing, its answer
+  unread twice, or the second answer, keeps the first as it is, with why in
+  the reader's `second-reader/out/not-read.txt` of the run, no rule code
+  of its own; each call is recorded with the
+  run's (`out/calls.jsonl`, the reader's as `second-reader`), a failed
+  one with why.
+- **With no agent**, no reader runs, as no tester does.
+
+Its calls count in the run's caps, `ai-max-seconds` and
+`ai-max-tokens`, with the writing calls: the tester's `ai-max-seconds`
+is 2400 and its call's `timeout` 25 minutes, twice the time measured
+without it.
+
+## Once proven
+
 Once the Draft is proven, the engine moves the issue on, no agent asked
 ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#3-tests-wakes-the-tester-its-result-makes-ready)):
 
