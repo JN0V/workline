@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.98.0](https://github.com/JN0V/workline/compare/v0.97.0...v0.98.0) (2026-12-01)
+
+
+### Features
+
+* call the person the line waits on in a new comment ([#2538](https://github.com/JN0V/workline/issues/2538)) ([8cadfc9](https://github.com/JN0V/workline/commit/8cadfc9098f1fe7910c1ccd7bc95ea5baedd9325))
+* **docs:** say where replaced or narrowed ADRs ([#2497](https://github.com/JN0V/workline/issues/2497)) ([098376c](https://github.com/JN0V/workline/commit/098376cc986454062cfc112151d86e9af2c3645e))
+* **tester:** send back a test red by its setup ([#2504](https://github.com/JN0V/workline/issues/2504)) ([3cb284a](https://github.com/JN0V/workline/commit/3cb284a6a5374bce422085b7b1e7667e79a3080f))
+
+
+### Bug Fixes
+
+* count only the reds a change adds over the base ([#2509](https://github.com/JN0V/workline/issues/2509)) ([542edd5](https://github.com/JN0V/workline/commit/542edd59f54cd407f6e70d65fc35589c8fe7e675))
+* retry a brief error on the release download ([#2547](https://github.com/JN0V/workline/issues/2547)) ([bc3bab1](https://github.com/JN0V/workline/commit/bc3bab1659459c7ffaa38fcd13dedbc290317390))
+* show each move once in the product owner comment ([#2513](https://github.com/JN0V/workline/issues/2513)) ([4fc6d52](https://github.com/JN0V/workline/commit/4fc6d5285b807933dc1cd439d1a6b90e99558541))
+
 ## [0.97.0](https://github.com/JN0V/workline/compare/v0.96.0...v0.97.0) (2026-11-30)
 
 
