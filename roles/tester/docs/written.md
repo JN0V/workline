@@ -46,11 +46,18 @@ of 700; one sending 601 does not.
 - **It reads only**: an agent that reads the project (claude) reads it
   where the writing call did, with Read, Glob and Grep, no shell, no
   edit; any other agent reads its task alone.
-- **Once a run**, on the first answer holding a test: an answer asked
-  again for a refusal is not read again. Its call failing, or the
-  second answer, keeps the first as it is; each call is recorded with
-  the run's (`out/calls.jsonl`, the reader's as `second-reader`), a
-  failed one with why.
+- **Once a run**, on the first answer that reads and holds a test: one
+  that could not be read, asked again, leaves the reader to the answer
+  that follows; an answer asked again for a refusal is not read again.
+- **Within the context budget**: its task is the tester's and its
+  answer, which together may pass the tester's `context.budget` on a
+  large Scope; the tester's task is then cut from its end, where its
+  code lies, the answer kept whole, said as `second-reader-task-cut`.
+- **Never silently skipped**: its call refused or failing, its answer
+  unread, or the second answer, keeps the first as it is, said as
+  `second-reader-not-read`, with why; each call is recorded with the
+  run's (`out/calls.jsonl`, the reader's as `second-reader`), a failed
+  one with why.
 - **With no agent**, no reader runs, as no tester does.
 
 Its calls count in the run's caps, `ai-max-seconds` and

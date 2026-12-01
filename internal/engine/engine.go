@@ -206,6 +206,7 @@ type Result struct {
 	thenAsked   []string // the tasks the run went round once for: never twice
 	capped      bool     // a call was refused, the run having spent maxTokens
 	askedAgain  bool     // the attempt asks again, with what the first answer needs mended
+	readSecond  bool     // the tester's second reader was asked of an answer this run: never twice
 	partRefused []string // what the parts answered and may not: refused with them
 }
 
@@ -768,6 +769,7 @@ func run(o Options, res *Result) error {
 		maxAsks = 3
 	}
 	unasked := false // a task the agent was not asked, nor answered: what pre gave it read by no one
+	res.readSecond = false // a round's own task: its tester's answer read once
 	for {
 		// A size counts on the first call alone (#1160): one asked again
 		// carries what its first answer needs mended, an unread answer's
@@ -2813,9 +2815,11 @@ const (
 
 // readsSecond says whether this answer is read by the second reader: the
 // tester's writing task, on an issue or its moment, its first answer of
-// the run, holding a test.
+// the run that reads and holds a test. One that could not be read, asked
+// again, leaves the reader to the answer that follows; once asked, it is
+// asked no more this run.
 func readsSecond(r *role.Role, o Options, runDir string, res *Result) bool {
-	if r.Name != "tester" || (o.Event != "issue" && o.Event != "schedule") || taskKind(runDir) != "" || res.askedAgain {
+	if r.Name != "tester" || (o.Event != "issue" && o.Event != "schedule") || taskKind(runDir) != "" || res.readSecond {
 		return false
 	}
 	in, err := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
@@ -2826,10 +2830,19 @@ func readsSecond(r *role.Role, o Options, runDir string, res *Result) bool {
 // objects, the tester once more, told the objection: that second answer
 // is the one post proves. The reader's call failing, or the second
 // answer, keeps the first as it is, as the measured arm did: each call
-// recorded, a failed one with why (out/calls.jsonl).
+// recorded, a failed one with why (out/calls.jsonl), and a reader not
+// asked, or not read, or a second answer not read, said as a warning.
 func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) error {
 	out := filepath.Join(runDir, "out")
-	objection := readSecond(ag, req, runDir, res)
+	res.readSecond = true
+	objection, why := readSecond(ag, req, runDir, res)
+	if why != "" {
+		// Not read: the first answer is proved as it is, and the run says
+		// why, never silently (#2326).
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "second-reader-not-read", Level: "warn",
+			Message: "the tester's second reader did not read its tests: " + why + "; its first answer is proved as it is"})
+		return nil
+	}
 	if objection == "" {
 		return nil
 	}
@@ -2840,11 +2853,14 @@ func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) e
 	if err := readyNextAsk(runDir, fb, secondReaderKept); err != nil {
 		return err
 	}
-	if err := callAgent(ag, req, taskKind(runDir), runDir, res); err == nil {
-		if _, err := intent.Read(filepath.Join(out, "intentions.yaml")); err == nil {
+	err := callAgent(ag, req, taskKind(runDir), runDir, res)
+	if err == nil {
+		if _, err = intent.Read(filepath.Join(out, "intentions.yaml")); err == nil {
 			return nil
 		}
 	}
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "second-reader-not-read", Level: "warn",
+		Message: "the tester's answer to its second reader could not be had: " + err.Error() + "; its first answer is proved as it is"})
 	// The second answer failed or does not read: the first stands, told
 	// to no later ask as refused.
 	_ = os.Rename(filepath.Join(out, secondReaderKept+".yaml"), filepath.Join(out, "intentions.yaml"))
@@ -2854,33 +2870,28 @@ func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) e
 }
 
 // readSecond asks the second reader of the tester's answer in runDir:
-// its objection, "" when it has none, or could not be asked or read.
-func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) string {
+// its objection, "" when it has none; why it could not be asked, or its
+// answer read, when it was not.
+func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (objection, why string) {
 	dir := filepath.Join(runDir, secondReaderDir)
 	for _, d := range []string{"in", "out"} {
 		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
-			return ""
+			return "", err.Error()
 		}
 	}
 	task, err := os.ReadFile(filepath.Join(runDir, "in", "task.md"))
 	if err != nil {
-		return ""
+		return "", err.Error()
 	}
 	answer, err := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml"))
 	if err != nil {
-		return ""
-	}
-	text := "# The tester's task\n\nWhat the tester was asked: the issue, its scenarios and the code; its words to the tester are not yours.\n\n" +
-		string(task) + "\n\n# The tester's answer\n\nIts tests, each patch a test file, each covers entry the scenario a test checks:\n\n````yaml\n" +
-		strings.TrimRight(string(answer), "\n") + "\n````\n"
-	if err := os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(text), 0o644); err != nil {
-		return ""
+		return "", err.Error()
 	}
 	// It reads the project where the tester did, read tools alone; none
 	// given, its task is all it reads.
 	if tree := agent.ReadTree(runDir); tree != "" {
 		if err := os.WriteFile(agent.TreeAt(dir, agent.ReadTreeDir), []byte(tree+"\n"), 0o644); err != nil {
-			return ""
+			return "", err.Error()
 		}
 	}
 	reader := *req.Role
@@ -2888,12 +2899,19 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) s
 	reader.Context.Skills = nil
 	rreq := req
 	rreq.RunDir, rreq.Role, rreq.ReadOnly = dir, &reader, true
+	cut, err := writeReaderTask(rreq, string(task), string(answer))
+	if err != nil {
+		return "", err.Error()
+	}
+	if cut != "" {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "second-reader-task-cut", Level: "warn", Message: cut})
+	}
 	if err := callAgent(ag, rreq, "second-reader", runDir, res); err != nil {
-		return ""
+		return "", "its call failed: " + err.Error()
 	}
 	in, err := intent.Read(filepath.Join(dir, "out", "intentions.yaml"))
 	if err != nil {
-		return ""
+		return "", "its answer could not be read: " + err.Error()
 	}
 	var notes []string
 	for _, i := range in {
@@ -2906,7 +2924,74 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) s
 			notes = append(notes, n)
 		}
 	}
-	return strings.Join(notes, "\n")
+	return strings.Join(notes, "\n"), ""
+}
+
+// readerTask is the second reader's task: the tester's, then its answer,
+// its tests whole.
+func readerTask(task, answer string) string {
+	return "# The tester's task\n\nWhat the tester was asked: the issue, its scenarios and the code; its words to the tester are not yours.\n\n" +
+		task + "\n\n# The tester's answer\n\nIts tests, each patch a test file, each covers entry the scenario a test checks:\n\n````yaml\n" +
+		strings.TrimRight(answer, "\n") + "\n````\n"
+}
+
+// readerCutNote closes the tester's task where it was cut for the reader.
+const readerCutNote = "\n\n(cut here: the rest of the tester's task, the code it was given, is over the context budget; read the code in the project)\n"
+
+// writeReaderTask writes the second reader's task in rreq's run. The
+// tester's task fitted the role's context budget, its answer and the
+// reader's prompt added to it may not: the tester's task is then cut
+// from its end, where the code it was given lies, the issue and its
+// scenarios first, and the answer kept whole, so the reader's call is never
+// refused for its size alone (#2326). cut says what was cut, "" when
+// nothing was; an error, a task that does not fit even cut whole.
+func writeReaderTask(rreq agent.Request, task, answer string) (cut string, err error) {
+	file := filepath.Join(rreq.RunDir, "in", "task.md")
+	text := readerTask(task, answer)
+	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+		return "", err
+	}
+	budget := rreq.Role.Context.Budget
+	if budget <= 0 {
+		return "", nil
+	}
+	// The prompt as it would be, measured whole, and what the budget
+	// holds of it in characters (agent.Tokens, inverted).
+	measured := rreq
+	measured.Role = unbudgeted(rreq.Role)
+	system, user, err := agent.Prompt(measured)
+	if err != nil {
+		return "", nil // refused for another reason than its size: said by the call
+	}
+	fits := (budget-711)*100/82 - 1
+	over := len(system) + len(user) - fits
+	if over <= 0 {
+		return "", nil
+	}
+	whole := len(text)
+	keep := len(task) - over - len(readerCutNote)
+	if keep <= 0 {
+		return "", fmt.Errorf("%w: about %d tokens, over the role's budget of %d even with no word of the tester's task: its answer alone is too long", agent.ErrOverBudget, agent.Tokens(len(system)+len(user)-len(task)), budget)
+	}
+	// Cut on a line's end, a rune never split.
+	kept := task[:keep]
+	if i := strings.LastIndexByte(kept, '\n'); i > 0 {
+		kept = kept[:i]
+	}
+	text = readerTask(kept+readerCutNote, answer)
+	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("the second reader's task was over the tester's context budget (%d characters, the tester's task and its answer): "+
+		"the tester's task cut from its end to its first %d of %d characters, the answer whole; a reader with read tools reads the rest in the project", whole, len(kept), len(task)), nil
+}
+
+// unbudgeted is r without a context budget: its prompt measured, never
+// refused.
+func unbudgeted(r *role.Role) *role.Role {
+	c := *r
+	c.Context.Budget = 0
+	return &c
 }
 
 // noteOf is a note's text: the value itself, or its text.
