@@ -1,0 +1,12 @@
+# The product owner refines #9, written in AGENTS.md's bug form with bold
+# labels (#2376, #2480): it proposes every section, the person's among
+# them; and calls #10, all its sections a person's, ready.
+- refine:
+    issue: 9
+    scope: "`WriteRows` in src/export/csv.go."
+    sources: [src/export/csv.go]
+    need: "A need of the agent's."
+    steps: "Steps of the agent's."
+    validation: "A Validation of the agent's."
+    why: "Scope missing."
+- ready: {issue: 10, why: "Its sections are there, a person's."}

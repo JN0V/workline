@@ -1,6 +1,9 @@
 package work
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestFooter(t *testing.T) {
 	for _, c := range []struct{ name, body, main, footer string }{
@@ -31,5 +34,57 @@ func TestFooter(t *testing.T) {
 	}
 	if got := Sections("## Scope\n\nA.\n\n🤖 Generated with X\n")["Scope"]; got != "\nA.\n" {
 		t.Errorf("Scope = %q", got)
+	}
+}
+
+// A body written in AGENTS.md's bug form, bold labels and no "## " heading,
+// as #2376 was: read by meaning, its Need is "Who it hurts", its Validation
+// the three named scenarios, Expected and Actual the Steps' text (#2480).
+func TestABugFormsBoldLabelsAreItsSections(t *testing.T) {
+	body := "**Who it hurts:** a person waiting for a run that never ends, the loop dead and nothing said.\n\n" +
+		"**Steps to reproduce**\n\n1. Start the loop.\n2. Stop its runner.\n\n" +
+		"**Expected:** the loop restarts.\n\n" +
+		"**Validation**\n\n" +
+		"- **Scenario: a dead loop restarts**\n  - Given a dead loop\n  - When a person sets the label\n  - Then it runs again\n" +
+		"- **Scenario: a live loop is left**\n  - Given a live loop\n  - When a person sets the label\n  - Then nothing changes\n" +
+		"- **Scenario: said once**\n  - Given a restart\n  - When it is done\n  - Then one comment says it\n\n" +
+		"**Actual:** nothing happens."
+	got := ByMeaning(body)
+	if need := got[Need]; need.Heading != "Who it hurts" || !strings.Contains(need.Text, "a person waiting") {
+		t.Errorf("the Need = %+v", need)
+	}
+	v := got[Validation].Text
+	for _, s := range []string{"a dead loop restarts", "a live loop is left", "said once", "**Actual:** nothing happens."} {
+		if !strings.Contains(v, s) {
+			t.Errorf("the Validation lacks %q: %q", s, v)
+		}
+	}
+	if steps := got[Steps].Text; !strings.Contains(steps, "2. Stop its runner.") || !strings.Contains(steps, "**Expected:** the loop restarts.") || strings.Contains(steps, "Scenario") {
+		t.Errorf("the Steps = %q", steps)
+	}
+	if missing := check(body); len(missing) != 1 || missing[0].Where != Name(Scope) {
+		t.Errorf("missing = %+v; want the Scope alone", missing)
+	}
+}
+
+// A bold label is a heading only as the table writes it, alone or with a
+// colon before its text; a bold word opening a sentence is none.
+func TestBoldLabelForms(t *testing.T) {
+	for line, want := range map[string]string{
+		"**Validation**": "Validation", "**Validation:**": "Validation", "**Validation**:": "Validation",
+		"**Scope:** `src/a.go`": "Scope", "**Who it hurts**: Ann.": "Who it hurts", "**Need**\r": "Need",
+		"**validation**": "", "**Validation** says what we want.": "", "** Validation**": "",
+		"**Validation:**done": "", "- **Validation**": "", "**Note:** a word.": "", "**Scenario: a**": "",
+	} {
+		h, ok := Heading(line)
+		if want == "" && ok || want != "" && (!ok || h != want) {
+			t.Errorf("Heading(%q) = %q, %v; want %q", line, h, ok, want)
+		}
+	}
+	if got := Label("**Scope:** `src/a.go`"); got != "**Scope:**" {
+		t.Errorf("Label = %q", got)
+	}
+	if got := Label("## Scope"); got != "## Scope" {
+		t.Errorf("Label = %q", got)
 	}
 }

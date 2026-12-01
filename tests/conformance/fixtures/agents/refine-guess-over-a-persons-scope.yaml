@@ -1,0 +1,12 @@
+# The product owner guesses a Scope for issues whose Scope a person wrote:
+# under a heading (#9) or a bold label (#10, as #2436).
+- refine:
+    issue: 9
+    scope: "Guessed: `src/export/csv.go`, read by its name only."
+    sources: [src/export/csv.go]
+    why: "A guess."
+- refine:
+    issue: 10
+    scope: "Guessed: `src/export/csv.go`, read by its name only."
+    sources: [src/export/csv.go]
+    why: "A guess."

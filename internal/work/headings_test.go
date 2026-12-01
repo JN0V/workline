@@ -14,18 +14,27 @@ import (
 	"testing"
 )
 
-// The headings the engine ships with, one a meaning, until the new names
-// of ADR-0039 go in front of them.
+// The headings the engine ships with, one written a meaning, until the new
+// names of ADR-0039 go in front of them; the Need read under AGENTS.md's
+// bug form's "Who it hurts" too (#2480).
 func TestShippedHeadings(t *testing.T) {
 	want := map[Meaning]string{Need: "Need", Example: "Example", Steps: "Steps to reproduce",
 		Validation: "Validation", Verification: "Verification", Scope: "Scope"}
+	read := map[Meaning][]string{Need: {"Need", "Who it hurts"}}
 	if got := Headings.Meanings(); !slices.Equal(got, []Meaning{Need, Example, Steps, Validation, Verification, Scope}) {
 		t.Errorf("the layout = %v", got)
 	}
 	for m, h := range want {
-		if Name(m) != h || MeaningOf(h) != m || !slices.Equal(Headings.Of(m), []string{h}) {
+		of, ok := read[m]
+		if !ok {
+			of = []string{h}
+		}
+		if Name(m) != h || MeaningOf(h) != m || !slices.Equal(Headings.Of(m), of) {
 			t.Errorf("%s: written %q, read %v; want %q", m, Name(m), Headings.Of(m), h)
 		}
+	}
+	if MeaningOf("Who it hurts") != Need {
+		t.Error("Who it hurts is not read as the Need")
 	}
 	for _, m := range Headings.Meanings() {
 		if Headings.Builder(m) != (m == Verification || m == Scope) {

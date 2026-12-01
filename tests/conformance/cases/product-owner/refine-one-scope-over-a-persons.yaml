@@ -1,0 +1,14 @@
+case: product-owner/refine-one-scope-over-a-persons
+about: "A Scope a person wrote, under `## Scope` or a bold `**Scope:**` label (#2436, #2480), is the issue's one Scope: the product owner's guess writes no second Scope heading beside it."
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", author: ann, insider: true, labels: [], body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\nAnn counts three rows.\n\n---\n\n## Scope\n\n`WriteRows` in `src/export/csv.go`.", comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Last sale missing", author: ann, insider: true, labels: [], body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\nAnn counts three rows.\n\n---\n\n**Scope:** `WriteRows` in `src/export/csv.go`.", comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-guess-over-a-persons-scope}
+expect:
+  forge:
+    issues:
+      - {id: 9, body-contains: "---\n\n## Scope\n\n`WriteRows` in `src/export/csv.go`.", body-lacks: ["Guessed:", "Scope\n\nGuessed"]}
+      - {id: 10, body-contains: "---\n\n**Scope:** `WriteRows` in `src/export/csv.go`.", body-lacks: ["## Scope", "Guessed:"]}

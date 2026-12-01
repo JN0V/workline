@@ -1,0 +1,19 @@
+case: product-owner/refine-reads-a-bug-forms-bold-labels
+about: "An issue written in AGENTS.md's bug form (#2376, #2480): `**Who it hurts:** …` is its Need, `**Steps to reproduce**` its steps, `**Validation**` with named scenarios its Validation, `**Expected:**` and `**Actual:**` the text of the section above them. Refining, the product owner keeps each as written and drafts none again: the Scope alone is added. An issue whose sections a person wrote under those labels and a `## Scope` is not blocked for a missing Need: it moves to ready."
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", author: ann, insider: true, labels: [], body: "**Who it hurts:** a person counting a day's sales from the export, one row short.\n\n**Steps to reproduce**\n\n1. Sell three items in a day.\n2. Export the day.\n\n**Expected:** 3 rows.\n\n**Validation**\n\n- **Scenario: a day of three sales**\n  - Given a day of three sales\n  - When Ann exports it\n  - Then she counts 3 rows\n\n**Actual:** 2 rows.", comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Last sale missing", author: ann, insider: true, labels: [], body: "**Who it hurts:** a person counting a day's sales from the export.\n\n**Validation:**\n\n- **Scenario: a day of three sales**\n  - Given a day of three sales\n  - When Ann exports it\n  - Then she counts 3 rows\n\n---\n\n## Verification\n\nA test writes 3 rows and reads 3 back.\n\n## Scope\n\n`WriteRows` in `src/export/csv.go`.", comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-bold-labels}
+expect:
+  findings: [{rule: section-kept, where: "#9"}]
+  no-findings: [{rule: not-ready}]
+  forge:
+    issues:
+      - id: 9
+        body-contains: "**Who it hurts:** a person counting a day's sales from the export, one row short.\n\n**Steps to reproduce**\n\n1. Sell three items in a day.\n2. Export the day.\n\n**Expected:** 3 rows.\n\n**Validation**\n\n- **Scenario: a day of three sales**\n  - Given a day of three sales\n  - When Ann exports it\n  - Then she counts 3 rows\n\n**Actual:** 2 rows.\n\n---\n\n## Scope\n\n`WriteRows` in src/export/csv.go."
+        body-lacks: ["## Need", "## Validation", "## Steps", "of the agent's", "workline:draft"]
+        labels: [workline:to-refine]
+      - {id: 10, labels: [workline:ready]}
