@@ -3,6 +3,7 @@ sources:
   - defaults/ci/github/workline-loop.yml#on
   - defaults/ci/github/workline-loop.yml#jobs.loop
   - defaults/ci/github/workline.yml#jobs.loop
+  - .github/workflows/workline-loop.yml
 checked: e81df7b34
 verified: agent:claude-code
 -->
@@ -47,7 +48,7 @@ time, and a dead one back within minutes.
     state and starts what is due, a dry run or dispatching as
     `WORKLINE_LOOP_DISPATCH` says. Never the pull request's code: the
     loop checks out the default branch.
-  - **This repository's own copy** takes it when a person ports it: the
+  - **This repository's own copy** has it too, ported by a person: the
     line's developer does not edit `.github/`.
 - **By its hourly schedule**, a last resort (GitHub runs it hours late)
   a repository with no pull request still needs; or by hand (Run

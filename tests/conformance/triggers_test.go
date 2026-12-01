@@ -45,7 +45,7 @@ var triggers = map[string]map[string]string{
 	"release-please.yml":     {"push": onCheck},
 	"release.yml":            {"workflow_call": onCheck},
 	"release-candidate.yml":  {"push": onCheck},
-	"workline-loop.yml":      {"schedule": onTime, "workflow_dispatch": onTime},
+	"workline-loop.yml":      {"schedule": onTime, "workflow_dispatch": onTime, "issues": onRestart, "pull_request_target": onRestart},
 	"workline-gardening.yml": {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"workline-sample.yml":    {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"schedule-probe.yml":     {"schedule": onTime, "workflow_dispatch": onTime},
@@ -63,13 +63,9 @@ var triggers = map[string]map[string]string{
 	"workline-fork.yml":  {"workflow_run": onEvent},
 }
 
-// Only these copies differ: the template runs in a merge queue too.
-// Its loop is restarted by a workline: label (#2446), this repository's
-// own copy ported by a person: the line's developer does not edit
-// .github/. Once ported, move these to triggers.
+// Only one copy differs: the template runs in a merge queue too.
 var templateOnly = map[string]map[string]string{
-	"workline.yml":      {"merge_group": onCheck},
-	"workline-loop.yml": {"issues": onRestart, "pull_request_target": onRestart},
+	"workline.yml": {"merge_group": onCheck},
 }
 
 // ownOnly is this repository's alone: its objection workflow, its event
