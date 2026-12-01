@@ -70,23 +70,25 @@ func testerBlockSaid(b forge.Backlog, repo string, mr forge.MergeRequest) error 
 		"No role reads this step: a person decides whether the proof can run here, or the developer changes the code.\n\n"+
 		"<!-- workline:tester-blocked-at %s -->",
 		short(head), oneLine(why), head)
-	if err := f.Sticky(t, backlog.Inert(body), testerBlockMarker, true); err != nil {
-		return err
+	// The call is posted before the state comment is edited to this head:
+	// a call that fails leaves the head before said, and the next run
+	// calls again.
+	if before != "" && before != head && reason != "" && reason == testerBlockReason.FindString(oneLine(why)) {
+		issue := 0
+		if ids := forge.For("", mr.Title, mr.Body); len(ids) > 0 {
+			issue = ids[0]
+		}
+		who := forge.Whom(f, repo, issue)
+		call := fmt.Sprintf("the verdict is blocked at the tester step again, on %s as on %s before it, for the same reason: %s. No role reads this step: please decide whether the proof can run here, or have the developer change the code.",
+			short(head), short(before), reason)
+		if who == "" {
+			call = "The" + strings.TrimPrefix(call, "the")
+		}
+		if err := forge.Call(f, t, who, backlog.Inert(call), forge.CallMarker("tester-blocked "+head), testerBlockMarker); err != nil {
+			return err
+		}
 	}
-	if before == "" || before == head || reason != testerBlockReason.FindString(oneLine(why)) {
-		return nil
-	}
-	issue := 0
-	if ids := forge.For("", mr.Title, mr.Body); len(ids) > 0 {
-		issue = ids[0]
-	}
-	who := forge.Whom(f, repo, issue)
-	call := fmt.Sprintf("the verdict is blocked at the tester step again, on %s as on %s before it, for the same reason: %s. No role reads this step: please decide whether the proof can run here, or have the developer change the code.",
-		short(head), short(before), reason)
-	if who == "" {
-		call = "The" + strings.TrimPrefix(call, "the")
-	}
-	return forge.Call(f, t, who, backlog.Inert(call), forge.CallMarker("tester-blocked "+head), testerBlockMarker)
+	return f.Sticky(t, backlog.Inert(body), testerBlockMarker, true)
 }
 
 // lastTesterBlock is the head the tester block was last said on mr's

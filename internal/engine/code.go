@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"slices"
@@ -443,19 +444,24 @@ func baseFixable(v kept) bool {
 // callWait calls the person a wait said on w's pull request waits on
 // (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): its issue's author when a person, else the project's
 // settings' owner, named in a new comment, which a forge mails, linking
-// the state comment (merge-waits=key) the wait is said in; once a wait, by
-// its marker. issue 0 is the first the pull request is for.
+// the state comment (merge-waits=key) the wait is said in; once for what
+// it asks, by its marker. issue 0 is the first the pull request is for.
 func callWait(f forge.Forge, o FollowOptions, w weighed, issue int, key, body string) error {
 	if issue <= 0 {
 		if ids := forge.For("", w.mr.Title, w.mr.Body); len(ids) > 0 {
 			issue = ids[0]
 		}
 	}
+	// Keyed by what it asks too: the same wait asked again with nothing
+	// changed posts none, but a wait that asks something else (other
+	// findings, another reason) calls the person again.
+	sum := sha256.Sum256([]byte(body))
+	asked := fmt.Sprintf("merge-waits=%s %x", key, sum[:6])
 	who := forge.Whom(f, o.Repo, issue)
 	if who == "" {
 		body = strings.ToUpper(body[:1]) + body[1:]
 	}
-	return forge.Call(f, forge.Target{Kind: "merge-request", ID: w.mr.ID}, who, body, forge.CallMarker("merge-waits="+key), forge.Marker("merge-waits="+key))
+	return forge.Call(f, forge.Target{Kind: "merge-request", ID: w.mr.ID}, who, body, forge.CallMarker(asked), forge.Marker("merge-waits="+key))
 }
 
 // sayWait says on the pull request why the merge job waits for it, in one
