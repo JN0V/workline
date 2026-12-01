@@ -1,0 +1,20 @@
+case: merge/refused-persons-own-is-a-call
+about: >
+  A person's own pull request (dana's) whose merge the forge refuses:
+  the line says it in a new comment that names her, the one that
+  mails, not only in a comment on the pull request that nobody is
+  told of. The forge is plugged by a command; each request it gets is
+  kept in .git/forge-requests.jsonl.
+given:
+  repo: documented
+  config:
+    forge: 'cmd:sh "$FIXTURES/forges/merging-refused.sh"'
+    merge: {autonomy: cautious}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feature && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feature && git checkout -q main"
+run: {follow: [--base, main]}
+expect:
+  findings: [{rule: auto-merge-refused, where: "#7"}]
+  files:
+    .git/forge-requests.jsonl: {contains: ["@dana", "Not merged"]}
