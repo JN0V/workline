@@ -772,7 +772,7 @@ func run(o Options, res *Result) error {
 		}
 		unasked = taskErr == nil && (!a.askedAgent || a.external || a.unread != "")
 		intents, v, said = a.intents, a.verdict, a.said
-		if a.external && v.Status != verdict.Pass && !v.Stands {
+		if a.external && v.Status != verdict.Pass {
 			res.Status, res.Summary = verdict.BlockedExternal, v.Summary
 			res.Findings = append(res.Findings, v.Findings...)
 			return nil
