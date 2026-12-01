@@ -1295,7 +1295,7 @@ func refuseAnswer(runDir string, v verdict.Verdict) int {
 	if code := writeIntents(runDir, "", nil); code != 0 {
 		return code
 	}
-	return writeVerdict(runDir, v)
+	return max(writeVerdict(runDir, v), 1) // blocked: the exit its verdict says (role contract)
 }
 
 func writeVerdict(runDir string, v verdict.Verdict) int {
