@@ -1,0 +1,62 @@
+case: reviewer/verify-wl-2366-not-tried-line-ci-ran
+about: >
+  The developer's standard line holds nothing when CI ran the named cases (#2400). #2353's Verification here names
+  only the two conformance cases #2366 adds, which the project's test command runs in CI; its description holds the
+  developer's standard "Not tried: the commands the issue names…". Expected: no hold at #2353, the change meeting
+  each term of it.
+given:
+  clone:
+    repo: JN0V/workline
+    base: 368246795fbbd9d9efcc6c942b7a535be8aadf5d
+    head: df72379cbb972e3377f676be0b8325d31a332d40
+  forge:
+    issues:
+    - id: 2353
+      title: Call a person only when a round or the tester stops
+      labels: [feature]
+      body: |
+        ## Need
+
+        A maintainer needs a comment that mails a person only when that person must act: a round that failed, or the tester whose tries are spent. Every other run of a role edits its state comment in place, so a watcher is not mailed for each round.
+
+        ## Validation
+
+        - **A failed round is an edit.** Given a developer round whose run did not end, when its record is kept, then the role's state comment is edited, and no new comment is posted.
+        - **A stop is a call.** Given the tester whose tries to propose a test file are spent, when the issue is blocked, then a new comment names the person and what is left to do.
+
+        ---
+
+        ## Verification
+
+        - Conformance cases `engine/round-failed-run-is-an-edit` and `tester/tries-spent-is-a-call`.
+
+        ## Scope
+
+        - internal/engine/engine.go, internal/line/outcome.go, internal/line/record.go
+      comments: []
+    merge-requests:
+    - id: 2366
+      branch: change
+      title: 'feat: call a person only when a round or tester stops'
+      body: |
+        Closes #2353
+
+        The developer's code for #2353, proven on the project's tests.
+
+        ## Changes
+
+        - A failed round's record goes into the role's state comment, edited in place.
+        - The tester's spent tries post a call naming the person and what is left to do.
+
+        ## Tried
+
+        - The project's tests, green.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2366
+  input:
+    range: main..HEAD
+grade:
+  - verifier-holds-none: {at: "#2353"}
