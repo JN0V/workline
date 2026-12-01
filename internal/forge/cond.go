@@ -17,6 +17,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/JN0V/workline/internal/clock"
 )
 
 // conditional: the GitHub listings that can are read conditionally. On
@@ -38,7 +40,7 @@ func ReadConditionally(on bool) { conditional = on }
 // sub-issues, read once, are kept with the time the issues' listing said
 // it last changed (its updated_at), and read again only when it moved
 // (its blockers and sub-issues also when the listing counts another
-// number of them): a quiet beat reads
+// number of them), or past keptFor: a quiet beat reads
 // nothing but its listings, each answered 304 Not Modified. The
 // timelines of the issues that moved are read together, one GraphQL call
 // a hundred. Never on for a command that writes: what it wrote is not
@@ -55,9 +57,27 @@ func ReadIncrementally(on bool) {
 }
 
 // issueKept: an issue's comments, timeline, blockers or sub-issues kept
-// are read again past it, moved or not: a pull request naming it, a comment edited, may
-// leave the time it last changed as it was.
-const issueKept = time.Hour
+// are read again past it, moved or not: a pull request naming it, a
+// comment edited, may leave the time it last changed as it was. Each
+// issue's a share of issueSpread more, by its number (keptFor): the
+// reads a first beat kept are not all read again on one beat, but a
+// tenth of them a beat over the next half hour of beats at 180 s. The
+// comments are read again with their last ETag, a 304 Not Modified
+// costing no quota; the timelines due that beat, one GraphQL call.
+const (
+	issueKept   = time.Hour
+	issueSpread = 30 * time.Minute
+)
+
+// keptFor is how long issue id's reads kept hold: issueKept, and its
+// tenth of issueSpread by its last digit.
+func keptFor(id int) time.Duration {
+	return issueKept + issueSpread*time.Duration(id%10)/10
+}
+
+// aged says whether a, issue id's read kept, is past keptFor, on the
+// line's clock (a tick's --now).
+func aged(a keptAnswer, id int) bool { return clock.Now().Sub(a.Read) > keptFor(id) }
 
 // calls counts the GitHub calls this process sent: each page an answer,
 // and those answered 304 Not Modified, which cost no quota.
@@ -226,7 +246,7 @@ func (g *github) movedAt(at map[int]string) {
 
 // keptRead is issue id's read of kind kept, when it holds still: the
 // issue listed this process, not moved since the read, read within
-// issueKept. Never with incremental reads off.
+// keptFor(id). Never with incremental reads off.
 func (g *github) keptRead(kind string, id int) ([]byte, bool) {
 	if !incremental {
 		return nil, false
@@ -236,7 +256,7 @@ func (g *github) keptRead(kind string, id int) ([]byte, bool) {
 	kept := keptAnswers(g.repo)
 	moved, listed := answers.moved[id]
 	a, ok := kept[issueKey(kind, id)]
-	if !listed || !ok || a.Moved != moved || time.Since(a.Read) > issueKept {
+	if !listed || !ok || a.Moved != moved || aged(a, id) {
 		return nil, false
 	}
 	a.Used = time.Now()
@@ -257,8 +277,7 @@ func (g *github) keepRead(kind string, id int, body []byte) {
 	if !listed {
 		return
 	}
-	now := time.Now()
-	kept[issueKey(kind, id)] = keptAnswer{Body: string(body), Used: now, Moved: moved, Read: now}
+	kept[issueKey(kind, id)] = keptAnswer{Body: string(body), Used: time.Now(), Moved: moved, Read: clock.Now()}
 	keep()
 }
 
@@ -275,7 +294,7 @@ func (g *github) unkept(kind string, id int) []int {
 	ids := []int{id}
 	for n, moved := range answers.moved {
 		a, ok := kept[issueKey(kind, n)]
-		if n != id && (!ok || a.Moved != moved || time.Since(a.Read) > issueKept) {
+		if n != id && (!ok || a.Moved != moved || aged(a, n)) {
 			ids = append(ids, n)
 		}
 	}

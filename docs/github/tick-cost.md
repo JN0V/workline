@@ -2,6 +2,7 @@
 sources:
   - internal/forge/cond.go#ReadConditionally
   - internal/forge/cond.go#github.movedAt
+  - internal/forge/cond.go#keptFor
   - internal/forge/runs.go#github.RunsGoing
   - cmd/workline/tick.go#tickCmd
 checked: e81df7b34
@@ -34,13 +35,25 @@ it costs of the job token's quota.
   ([#2443](https://github.com/JN0V/workline/issues/2443)): each
   listing, the open issues and the open pull requests, is read once a
   beat. An open issue's comments and timeline, its blockers and
-  sub-issues, read once, are kept in the clone's `.git/workline/etags.json` with the time the issues'
-  listing said it last changed, and read again only when it moved, or
-  an hour after they were read; its blockers and sub-issues also when
-  the listing counts another number of them. The timelines of the issues that moved
-  are read together, one GraphQL call a hundred issues.
-  - **Measured on 61 open issues**: 68 calls the first beat, 6 a quiet
-    beat, all answered 304; 12 a beat where 5 issues moved, 7 of them
-    costing quota. A busy hour at 180 s: about 200 calls, under 240.
+  sub-issues, read once, are kept in the clone's
+  `.git/workline/etags.json` with the time the issues' listing said it
+  last changed, and read again only when it moved; its blockers and
+  sub-issues also when the listing counts another number of them. The
+  timelines of the issues that moved are read together, one GraphQL
+  call a hundred issues.
+  - **A new runner's first beat** keeps nothing yet: it reads every
+    open issue, 68 calls on 61 open issues, each costing quota.
+  - **The hourly refresh**: a kept read is read again, moved or not,
+    an hour after it was read, and a share of half an hour more by the
+    issue's number's last digit: a pull request naming an issue, or a
+    comment edited, may leave the time it last changed as it was. The
+    reads a first beat kept are so read again a tenth a beat over half
+    an hour of beats, not all on one: about 6 issues a beat, their
+    comments read with their last ETag, answered 304, and their
+    timelines in one GraphQL call, 1 call of quota.
+  - **Measured on 61 open issues**: 6 calls a quiet beat, all answered
+    304; 13 a beat of the hourly refresh, 1 of them costing quota; 12 a
+    beat where 5 issues moved, 7 of them costing quota. A busy hour at
+    180 s: about 200 calls, under 240.
   - **GitHub only**: GitLab reads each issue's comments and timeline
     every beat.

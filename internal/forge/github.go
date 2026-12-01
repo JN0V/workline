@@ -602,8 +602,15 @@ func (g *github) Notes(t Target) ([]Note, error) {
 	}
 	if !kept {
 		var err error
-		out, err = g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments?per_page=100", t.ID),
-			"--jq", ".[] | {body: (.body // \"\"), author: .user.login, association: .author_association, bot: (.user.type == \"Bot\"), created: .created_at, id: (.id | tostring), app: (.performed_via_github_app.id // \"\" | tostring)}")
+		endpoint := fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments?per_page=100", t.ID)
+		jq := ".[] | {body: (.body // \"\"), author: .user.login, association: .author_association, bot: (.user.type == \"Bot\"), created: .created_at, id: (.id | tostring), app: (.performed_via_github_app.id // \"\" | tostring)}"
+		if incremental && t.Kind == "issue" {
+			// Read again when it moved or its kept read aged: with its
+			// last ETag, a 304 Not Modified costing no quota (#2443).
+			out, err = g.pages(endpoint, jq)
+		} else {
+			out, err = g.api("--paginate", endpoint, "--jq", jq)
+		}
 		if err != nil {
 			return nil, err
 		}
