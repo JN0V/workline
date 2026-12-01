@@ -45,7 +45,8 @@ func Person(f any, login string) bool {
 
 // Whom is the person a call about issue names (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): the
 // issue's author when a person; else the first owner CODEOWNERS names for
-// the project's settings (`.workline/`); else "", nobody named. The local
+// the project's settings (`.workline/`), an optional section's (`^[…]`)
+// never; else "", nobody named. The local
 // forge keeps no author: its issues are the clone's person's.
 func Whom(f Forge, repo string, issue int) string {
 	author := ""
@@ -83,8 +84,8 @@ func PersonsOwn(f Forge, mr MergeRequest) string {
 }
 
 // SettingsOwner is the first owner CODEOWNERS names for the project's
-// settings, `.workline/`, as a login a mention takes; "" when none is
-// named, or the file cannot be read.
+// settings, `.workline/`, out of its optional sections (`^[…]`), as a
+// login a mention takes; "" when none is named, or the file cannot be read.
 func SettingsOwner(f any, repo string) string {
 	if repo == "" {
 		return ""

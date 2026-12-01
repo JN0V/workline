@@ -118,7 +118,10 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if err := f.Sticky(t, body, forge.Marker("merge-waits=findings"), true); err != nil {
 			return nil, err
 		}
-		if err := callWait(f, o, w, d.Issue, "findings", fmt.Sprintf("this pull request waits for your yes: the reviewer's findings are open:\n\n- %s\n\nTo accept it anyway, put the label `%s`; or have them fixed, the next push read again.", strings.Join(d.Open, "\n- "), backlog.AcceptedLabel(f))); err != nil {
+		// Other findings are another thing asked: the call's wait holds
+		// them, never the head they were read on.
+		sum := sha256.Sum256([]byte(strings.Join(d.Open, "\n")))
+		if err := callWaitAsking(f, o, w, d.Issue, "findings", fmt.Sprintf("findings/%x", sum[:6]), fmt.Sprintf("this pull request waits for your yes: the reviewer's findings are open:\n\n- %s\n\nTo accept it anyway, put the label `%s`; or have them fixed, the next push read again.", strings.Join(d.Open, "\n- "), backlog.AcceptedLabel(f))); err != nil {
 			return nil, err
 		}
 		return waits("warn", fmt.Sprintf("%s, but the reviewer's findings are open: %s", d.Says(), strings.Join(d.Open, "; ")))
@@ -444,24 +447,90 @@ func baseFixable(v kept) bool {
 // callWait calls the person a wait said on w's pull request waits on
 // (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): its issue's author when a person, else the project's
 // settings' owner, named in a new comment, which a forge mails, linking
-// the state comment (merge-waits=key) the wait is said in; once for what
-// it asks, by its marker. issue 0 is the first the pull request is for.
+// the state comment (merge-waits=key) the wait is said in; once a wait,
+// keyed by the wait itself (key), never by its text, which may hold the
+// head's short SHA: a push mails nobody again (#2550). issue 0 is the
+// first the pull request is for.
 func callWait(f forge.Forge, o FollowOptions, w weighed, issue int, key, body string) error {
+	return callWaitAsking(f, o, w, issue, key, key, body)
+}
+
+// callWaitAsking is callWait for a wait that asks something of its own,
+// asks the key of what (the findings open): other findings call the
+// person again, the same ones on another head do not.
+func callWaitAsking(f forge.Forge, o FollowOptions, w weighed, issue int, key, asks, body string) error {
 	if issue <= 0 {
 		if ids := forge.For("", w.mr.Title, w.mr.Body); len(ids) > 0 {
 			issue = ids[0]
 		}
 	}
-	// Keyed by what it asks too: the same wait asked again with nothing
-	// changed posts none, but a wait that asks something else (other
-	// findings, another reason) calls the person again.
-	sum := sha256.Sum256([]byte(body))
-	asked := fmt.Sprintf("merge-waits=%s %x", key, sum[:6])
+	t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
+	marker, err := waitCallMarker(f, t, "merge-waits="+asks)
+	if err != nil || marker == "" {
+		return err
+	}
 	who := forge.Whom(f, o.Repo, issue)
 	if who == "" {
 		body = strings.ToUpper(body[:1]) + body[1:]
 	}
-	return forge.Call(f, forge.Target{Kind: "merge-request", ID: w.mr.ID}, who, body, forge.CallMarker(asked), forge.Marker("merge-waits="+key))
+	return forge.Call(f, t, who, body, marker, forge.Marker("merge-waits="+key))
+}
+
+// waitCallMarker is the marker of the call for the wait on t (wait, its
+// key: `merge-waits=…`, `held-by-conversations`), "" when the last wait
+// called on t is that one already: a wait calls once, however many
+// pushes it lasts, and again when another wait came between (A, B, A
+// calls A twice). Numbered by the waits called before it, so that a
+// forge, which posts no second comment carrying a marker, posts it. A
+// forge that lists no comments calls each wait once.
+func waitCallMarker(f forge.Forge, t forge.Target, wait string) (string, error) {
+	b, ok := f.(forge.Backlog)
+	if !ok {
+		return forge.CallMarker(wait), nil
+	}
+	comments, err := b.Comments(t)
+	if err != nil {
+		return "", err
+	}
+	last, n := "", 0
+	for _, c := range comments {
+		for _, k := range waitsCalled(c) {
+			last = k
+			n++
+		}
+	}
+	if last == wait {
+		return "", nil
+	}
+	return forge.CallMarker(fmt.Sprintf("%s %d", wait, n)), nil
+}
+
+// waitsCalled are the waits a comment calls a person for, by their
+// markers: `call=merge-waits=<key> …`, `call=held-by-conversations …`, and
+// the `held-by-conversations=<tip>/<count>` a call carried before #2550.
+func waitsCalled(comment string) []string {
+	const open = "<!-- workline:"
+	var out []string
+	for rest := comment; ; {
+		i := strings.Index(rest, open)
+		if i < 0 {
+			return out
+		}
+		rest = rest[i+len(open):]
+		j := strings.Index(rest, " -->")
+		if j < 0 {
+			return out
+		}
+		m := rest[:j]
+		rest = rest[j:]
+		if k, ok := strings.CutPrefix(m, "call="); ok {
+			if k, _, _ = strings.Cut(k, " "); strings.HasPrefix(k, "merge-waits=") || k == "held-by-conversations" {
+				out = append(out, k)
+			}
+		} else if strings.HasPrefix(m, "held-by-conversations=") {
+			out = append(out, "held-by-conversations")
+		}
+	}
 }
 
 // sayWait says on the pull request why the merge job waits for it, in one
