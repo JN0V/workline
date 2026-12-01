@@ -83,7 +83,7 @@ type Settings struct {
 	SpecLinesMax    int               `json:"spec-lines-max"`         // lines of a spec the lenses are given; the rest cut, said
 	SpecRounds      int               `json:"spec-rounds"`            // on the forge: reviews in a row with a finding open, then a person (#128)
 	SpecsPerRun     int               `json:"specs-per-run"`          // on the forge: the specs a run reads; the rest wait for the next (#433)
-	Verifier        string            `json:"verifier"`               // off, or shadow: once the review is posted, an agent reading the repository keeps, drops and adds, recorded, changing nothing (verify.go)
+	Verifier        string            `json:"verifier"`               // off, or shadow: before the verdict, an agent reading the repository keeps, drops (a warning) and adds (a block) findings (verify.go)
 }
 
 // alone is the facet given the change only, apart from the lenses (#126):
@@ -113,6 +113,7 @@ type Finding struct {
 	Verified string    `json:"verified,omitempty"`
 	Level    string    `json:"independence,omitempty"`
 	Unfound  string    `json:"unfound,omitempty"` // an important one whose quote is not found again: why; judged on its file, not dropped
+	Dropped  string    `json:"dropped,omitempty"` // the verifier dropped it: why; it warns, never blocks (verify.go, #2392)
 }
 
 // Quote is a place a finding quotes.
@@ -213,7 +214,7 @@ type Review struct {
 	Weighed   []string          `json:"weighed,omitempty"`  // what the run's judges said of the tester's answers that no test is needed (#1303)
 	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
 	KeptAt    string            `json:"kept-at,omitempty"`  // the head it said yes on
-	Verifier  *Verified         `json:"verifier,omitempty"` // what the verifier said, in shadow: it changes nothing (verify.go)
+	Verifier  *Verified         `json:"verifier,omitempty"` // what the verifier said, and did: kept, dropped, added (verify.go)
 }
 
 // JudgeRead is one round of reads a judge asked (ADR-0045): what it asked,
@@ -2364,7 +2365,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 // this machine once every lens answered.
 func Post(runDir, repo string) int {
 	if why := os.Getenv("WORKLINE_SHADOW"); why != "" {
-		return verified(runDir, why)
+		return verified(runDir, repo, why)
 	}
 	var v Review
 	if err := readJSON(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
@@ -2437,9 +2438,9 @@ func (st state) still() string {
 }
 
 // blocking tells whether a lens's finding blocks: important, verified, its
-// lens set to block (ai-findings).
+// lens set to block (ai-findings), not dropped by the verifier.
 func (s Settings) blocking(f Finding) bool {
-	return s.AIFindings.Blocks(f.Lens) && f.Severity == "important" && strings.HasPrefix(f.Verified, "verified")
+	return s.AIFindings.Blocks(f.Lens) && f.Severity == "important" && strings.HasPrefix(f.Verified, "verified") && f.Dropped == ""
 }
 
 // status blocks on a finding that blocks: a rule's, or a verified finding
@@ -2478,6 +2479,7 @@ func message(f Finding) string {
 			if o.Verified != "" {
 				a += " (" + o.Verified + ")"
 			}
+			a += droppedSaid(o)
 			also = append(also, a)
 		}
 		m += reviewmark.AlsoWords + strings.Join(also, "; ") + ")"
@@ -2485,7 +2487,16 @@ func message(f Finding) string {
 	if f.Verified != "" {
 		m += " (" + f.Verified + ")"
 	}
-	return m
+	return m + droppedSaid(f)
+}
+
+// droppedSaid is what a finding the verifier dropped says of it: a
+// warning, its reason; "" for any other.
+func droppedSaid(f Finding) string {
+	if f.Dropped == "" {
+		return ""
+	}
+	return " (dropped by the verifier, a warning only: " + f.Dropped + ")"
 }
 
 // members are the findings a group holds: the one leading, then the others.
@@ -2638,7 +2649,7 @@ func summaryIntention(repo string, s Settings, st state, v *Review, related []Fi
 	short := map[string]string{}
 	for _, g := range related {
 		if _, _, ok := fileLine(g.Where); ok && g.Severity == "important" {
-			short[g.Lens+"\x00"+g.Where] = shortMessage(g)
+			short[g.Lens+"\x00"+g.Where] = shortMessage(g) + droppedSaid(g)
 		}
 	}
 	value := summaryValue(st, summaryComment(*v, issues, short, lines))

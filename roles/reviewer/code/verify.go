@@ -6,15 +6,18 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/kit/worktree"
 )
 
-// Verified is what the verifier (tasks/verify.md) said in shadow, asked
-// once the review was posted: it changes nothing of the review.
+// Verified is what the verifier (tasks/verify.md) said, asked once the
+// review was settled, before its verdict is read and applied (#2392):
+// what it adds blocks, what it drops warns, what it keeps is unchanged.
 type Verified struct {
 	Shown    []string `json:"shown,omitempty"`     // the points shown, C1 first
 	Kept     []string `json:"kept,omitempty"`      // C<n> — why
@@ -23,7 +26,7 @@ type Verified struct {
 	NoAnswer string   `json:"no-answer,omitempty"` // why it gave none
 }
 
-// askVerifier leaves the engine, in shadow, the verifier's task in out/shadow,
+// askVerifier leaves the engine the verifier's task in out/shadow,
 // on a review of the whole change; never in the run of only the warning lenses
 // (input `warn: only`, see warnOnly), which gives no verdict.
 func askVerifier(runDir, repo string, v *Review) {
@@ -33,11 +36,9 @@ func askVerifier(runDir, repo string, v *Review) {
 		st.Warn == warnOnly || st.From != st.Base || st.Upto != "" || readJSON(filepath.Join(runDir, "in", "candidates.json"), &c) != nil {
 		return
 	}
-	for _, g := range append(append(slices.Clone(c.Related), c.Outside...), c.Questions...) { // every point but nits, whatever its judge said
-		for _, f := range slices.DeleteFunc(members(g), func(f Finding) bool { return f.Severity == "nit" }) {
-			fmt.Fprintf(&b, "### C%d — %s lens, at %s\n\n%s\n\n%s\n\n", len(shown)+1, f.Lens, f.Where, f.Title, strings.TrimSpace(f.Why+"\n"+f.Decision))
-			shown = append(shown, fmt.Sprintf("C%d %s, at %s: %s", len(shown)+1, f.Lens, f.Where, f.Title))
-		}
+	for _, f := range points(c) {
+		fmt.Fprintf(&b, "### C%d — %s lens, at %s\n\n%s\n\n%s\n\n", len(shown)+1, f.Lens, f.Where, f.Title, strings.TrimSpace(f.Why+"\n"+f.Decision))
+		shown = append(shown, fmt.Sprintf("C%d %s, at %s: %s", len(shown)+1, f.Lens, f.Where, f.Title))
 	}
 	files, err := codeFiles(repo, s, st.Base, st.Head)
 	diff, err2 := git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", st.Base, st.Head, "--"}, pathspec(files)...)...)
@@ -58,7 +59,18 @@ func askVerifier(runDir, repo string, v *Review) {
 	}
 }
 
-// unverified says, in shadow, that the verifier gave no answer, and why.
+// points are the points the verifier is shown, C1 first: every one the
+// lenses raised but nits, whatever its judge said.
+func points(c candidates) []Finding {
+	var out []Finding
+	for _, g := range append(append(slices.Clone(c.Related), c.Outside...), c.Questions...) {
+		out = append(out, slices.DeleteFunc(members(g), func(f Finding) bool { return f.Severity == "nit" })...)
+	}
+	return out
+}
+
+// unverified says that the verifier gave no answer, and why: the review
+// stands as it was.
 func unverified(v Review, s Settings, why string) Review {
 	if s.Verifier == "shadow" {
 		v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the verifier gave no answer: "+oneLine(why, 200)
@@ -67,8 +79,10 @@ func unverified(v Review, s Settings, why string) Review {
 }
 
 // verified is post run again once the verifier was asked (WORKLINE_SHADOW:
-// answered, or why not): its answer, or a refusal, is recorded.
-func verified(runDir, why string) int {
+// answered, or why not), before the engine reads the verdict: its answer
+// is recorded and applied (applyVerifier), or, none, why is said and the
+// review stands as it was.
+func verified(runDir, repo, why string) int {
 	var v Review
 	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
 		return fail(errors.Join(errors.New("no review to record the verifier's answer in"), err))
@@ -93,9 +107,150 @@ func verified(runDir, why string) int {
 	line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))
 	if why != "answered" {
 		*vf, line = Verified{Shown: vf.Shown, NoAnswer: why}, "the verifier gave no answer: "+oneLine(why, 200)
-	}
-	if err := errors.Join(writeJSON(filepath.Join(runDir, "out", "review.json"), v), os.WriteFile(filepath.Join(dir, "said"), []byte(line+"\n"), 0o644)); err != nil {
+	} else if err := applyVerifier(runDir, repo, &v); err != nil {
 		return fail(err)
 	}
+	v.Summary = strings.TrimPrefix(v.Summary+"; "+line, "; ")
+	if err := writeJSON(filepath.Join(runDir, "out", "review.json"), v); err != nil {
+		return fail(err)
+	}
+	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &verdict.Verdict{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Final: true}); err != nil {
+		return fail(err)
+	}
+	if v.Status == verdict.Block {
+		return exitBlock
+	}
 	return 0
+}
+
+// applyVerifier applies the verifier's answer to the review (#2392): a
+// point it drops (`DROP C<n> — why`) warns, its reason shown, never
+// deleted; a point it adds (`BLOCK <where> — why`) blocks, an Important
+// of its own; one it keeps is left as it is. Something changed, the
+// summary comment on the merge request is written again to say it.
+func applyVerifier(runDir, repo string, v *Review) error {
+	s, err := settings(runDir)
+	if err != nil {
+		return err
+	}
+	var c candidates
+	var st state
+	if err := errors.Join(readJSON(filepath.Join(runDir, "in", "candidates.json"), &c), readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
+		return err
+	}
+	shown, vf, before := points(c), v.Verifier, v.Status
+	changed := false
+	for _, d := range vf.Dropped {
+		n, reason := pointOf(d)
+		if n < 1 || n > len(shown) {
+			continue // no point of the review: recorded, nothing to drop
+		}
+		if dropPoint(s, v, shown[n-1], reason) {
+			changed = true
+		}
+	}
+	for _, a := range vf.Added {
+		where, reason := addedOf(a)
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "verifier", Where: where,
+			Message: "Important: " + reason + " (added by the verifier, reading the repository: no lens raised it)"})
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	v.Status = status(v.Findings)
+	switch {
+	case before == verdict.Block && v.Status == verdict.Pass:
+		v.Summary = strings.Replace(v.Summary, "; the author fixes what blocks", "", 1)
+	case before != verdict.Block && v.Status == verdict.Block:
+		v.Summary += "; the author fixes what blocks"
+	}
+	return resummarized(runDir, repo, s, st, v)
+}
+
+// dropPoint makes the finding of the change the verifier dropped warn,
+// its reason beside it: its group's row, its comment on its line, its
+// block in the record. It tells whether it found it.
+func dropPoint(s Settings, v *Review, p Finding, reason string) bool {
+	for i, g := range v.Change {
+		ms := members(g)
+		j := slices.IndexFunc(ms, func(f Finding) bool { return f.Lens == p.Lens && f.Where == p.Where && f.Title == p.Title })
+		if j < 0 || ms[j].Dropped != "" {
+			continue
+		}
+		old := verdict.Finding{Rule: g.Lens, Where: g.Where, Level: level(s, g), Message: message(g)}
+		if j == 0 {
+			g.Dropped = reason
+		} else {
+			g.Also = slices.Clone(g.Also)
+			g.Also[j-1].Dropped = reason
+		}
+		v.Change[i] = g
+		if k := slices.Index(v.Findings, old); k >= 0 {
+			v.Findings[k] = verdict.Finding{Rule: g.Lens, Where: g.Where, Level: level(s, g), Message: message(g)}
+		}
+		if level(s, g) != "" {
+			v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == g.Lens && b.Where == g.Where })
+		}
+		return true
+	}
+	return false
+}
+
+// level is a group's level in the verdict: blocking ("") while one of its
+// findings blocks, else a warning.
+func level(s Settings, g Finding) string {
+	if slices.ContainsFunc(members(g), s.blocking) {
+		return ""
+	}
+	return "warn"
+}
+
+// pointOf reads `C<n> — why`: n, 0 when it names no point, and why.
+func pointOf(said string) (int, string) {
+	id, why, _ := strings.Cut(said, " ")
+	n, err := strconv.Atoi(strings.TrimPrefix(strings.TrimRight(id, ":,."), "C"))
+	if err != nil || !strings.HasPrefix(id, "C") {
+		return 0, said
+	}
+	return n, reasonOf(why)
+}
+
+// addedOf reads `<where> — why`: where, and why.
+func addedOf(said string) (string, string) {
+	where, why, _ := strings.Cut(said, " ")
+	return strings.Trim(where, "`:,"), reasonOf(why)
+}
+
+// reasonOf is a reason without the dash or colon it opens on.
+func reasonOf(why string) string {
+	return strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(why), "—–-:"))
+}
+
+// resummarized writes the summary comment again, the verifier's answer
+// applied, in place of the one pre proposed; none proposed, nothing.
+func resummarized(runDir, repo string, s Settings, st state, v *Review) error {
+	file := filepath.Join(runDir, "out", "intentions.yaml")
+	if _, err := os.Stat(file); err != nil {
+		return nil // refused whole, or never written: nothing to write again
+	}
+	intents, err := intent.Read(file)
+	if err != nil {
+		return err
+	}
+	issues, at := 0, -1
+	for i, in := range intents {
+		m, _ := in.Value.(map[string]any)
+		switch {
+		case in.Kind == "issue":
+			issues++
+		case in.Kind == "comment" && m["sticky"] == keyOf(st.Warn) && m["issue"] == nil:
+			at = i
+		}
+	}
+	if at < 0 {
+		return nil
+	}
+	intents[at] = summaryIntention(repo, s, st, v, v.Change, issues, nil)
+	return intent.Write(file, intents)
 }
