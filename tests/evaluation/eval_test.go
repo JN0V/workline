@@ -525,9 +525,9 @@ func gradesVerifier(c *caseFile) bool {
 }
 
 // measured is the setting a case measures, over the project's config: the
-// committer's rewrite of a refused message (ADR-0050 §7), or the reviewer's
-// `verifier: shadow`, which records its answer and changes nothing. No
-// role: the case measures no setting.
+// committer's rewrite of a refused message, on by default, or the
+// reviewer's `verifier: shadow`, which records its answer and changes
+// nothing. No role: the case measures no setting.
 func measured(c *caseFile) (role, key string, value any) {
 	switch {
 	case c.Run.Role == "committer":
