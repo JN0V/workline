@@ -47,6 +47,9 @@
   makes it rigid. Its judgement goes to the AI first.
 - **Later, each independent part becomes code** to save tokens, once
   its facts converge: [ADR-0065]'s "code only what converges", rule A.
+  Narrowed by [ADR-0077 §4](0077-each-decision-where-it-can-be-proven.md#4-a-move-between-code-and-prompt-is-proven)
+  (2026-11-28): the move asks a failing case or a held-out measure,
+  its tokens stated; saving tokens alone does not make it.
 - **What still holds**:
   - the agent stays a choice: none, `claude`, `cmd:<any command>`;
   - a check on converging facts runs and blocks with no agent;
