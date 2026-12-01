@@ -349,8 +349,10 @@ their own scenarios apart. Count toward a split: scenarios that group
 by behaviour, an earlier attempt that spent its backstop. A person's yes
 on its drafts is not a yes on its size. When none can — one cause, a
 change no half of proves — grant it `size` `tier: large`, its `why`
-naming what fails when a part is built alone and, where an earlier
-attempt spent its backstop, why the next try differs. The
+naming one part by name built alone and the scenario it then fails,
+and how ("`readSize()` alone, nothing calls it: **Large file** still
+refuses 3 MB"), never only "one cause" or "all depend on one change";
+where an earlier attempt spent its backstop, why the next try differs. The
 issue saying its parts fail apart is evidence to weigh, not the test.
 
 **What an issue waits on**: when an issue you read cannot start before
