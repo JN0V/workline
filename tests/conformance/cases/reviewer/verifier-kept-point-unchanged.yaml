@@ -1,5 +1,5 @@
 case: reviewer/verifier-kept-point-unchanged
-about: "With `verifier: shadow`, a review that blocks on one Important ends as it does without the verifier when the verifier keeps it: the same verdict, the same finding, the same comment on the merge request, none of the verifier's words in it."
+about: "With `verifier: shadow`, a review that blocks on one Important ends as it does without the verifier when the verifier keeps it: the same verdict, the same finding, the same comment on the merge request, none of the verifier's verdict wording in it."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
@@ -17,4 +17,4 @@ expect:
     - {rule: correctness, where: "calc/calc.go:11", level: block, message: "Important: Average divides by one less than the count"}
   forge:
     merge-requests:
-      - {id: 5, comments: 1, labels: [], comment-contains: "| **blocks** | correctness | `calc/calc.go:11` |", comment-lacks: ["verifier", "a single value divides by zero"]}
+      - {id: 5, comments: 1, labels: [], comment-contains: "| **blocks** | correctness | `calc/calc.go:11` |", comment-lacks: ["dropped by the verifier", "a single value divides by zero"]}
