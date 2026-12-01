@@ -205,9 +205,11 @@ func TestRefineSplitKeepsEveryHeading(t *testing.T) {
 // page,
 // Then none is missing, so no body was dropped under a kept heading.
 //
-// The old text is the last version in the history of refine.md that still
-// holds all its sections. A link's target is not compared: a section moved
-// to another page changes the target of a link to it.
+// The old text is the latest version in the whole history of refine.md,
+// every side of a merge followed, that still holds all its sections: a
+// sentence removed on the main line before the split is not in it. A link's
+// target is not compared: a section moved to another page changes the target
+// of a link to it.
 func TestRefineSplitKeepsEveryBodyLine(t *testing.T) {
 	pages := refineSplitPages(t)
 	if len(pages) < 3 {
@@ -219,7 +221,10 @@ func TestRefineSplitKeepsEveryBodyLine(t *testing.T) {
 		out, err := exec.Command("git", append([]string{"-C", userRepo}, args...)...).Output()
 		return string(out), err
 	}
-	log, err := git("log", "--format=%H", "--", refineDir+"/refine.md")
+	// --full-history keeps the commits of every side of a merge, which the
+	// default history simplification drops when the merge equals one parent;
+	// --topo-order lists a commit before all its ancestors.
+	log, err := git("log", "--full-history", "--topo-order", "--format=%H", "--", refineDir+"/refine.md")
 	if err != nil {
 		t.Fatalf("git log: %v", err)
 	}
