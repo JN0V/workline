@@ -120,10 +120,10 @@ that the measure is unavailable, and why; never guess it.
 
 You open or comment issues only, and write notes:
 
-- no label: you put none, nor ask for one. The engine marks each issue
-  you open as a role's finding (`needs-triage`) and hands it to the
-  product owner, who refines it under `workline:to-refine` like any
-  other, and decides;
+- no label but `workline:to-refine` on your own issues: each issue you
+  open carries that one label and no other, and goes to the product
+  owner, who refines it like any other and decides. You put no label
+  yourself, nor ask for one, on any issue;
 - no pull request, no patch, no commit;
 - no setting changed, nor a role's prompt, nor a workflow.
 

@@ -1,0 +1,47 @@
+case: process-engineer/loop-day-opens-one-issue-naming-its-runs
+about: >
+  The Verification's first case of #89: a fixture day of run records
+  (fixtures/runs/loop-day) where the developer ran ten times on issue 7
+  without moving it, and no issue open on it. The process engineer, run
+  as its schedule runs it, is given the day's records by the shared pre
+  (`inputs: [runs]`), and its agent opens one issue whose Example names
+  the ten runs by their ids. The issue carries `workline:to-refine` alone
+  ("Nothing changed by itself"). Pending until the shared pre reads
+  `runs` and `issues` (#1645).
+given:
+  repo: basic
+  setup:
+    - "mkdir -p .git/workline/runs && cp -R \"$FIXTURES/runs/loop-day/.\" .git/workline/runs/"
+  forge: {issues: []}
+run:
+  role: process-engineer
+  event: schedule
+  ai: "cmd:sh $FIXTURES/agents/process-engineer-day.sh"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "20261129T080000.000000000-developer"
+        - "20261129T084500.000000000-developer"
+  forge:
+    issues:
+      - id: 1
+        title: "The developer runs again and again on issue 7"
+        body-contains:
+          - "## Need"
+          - "## Example"
+          - "10 developer runs on issue 7"
+          - "420000 tokens"
+          - "20261129T080000.000000000-developer"
+          - "20261129T080500.000000000-developer"
+          - "20261129T081000.000000000-developer"
+          - "20261129T081500.000000000-developer"
+          - "20261129T082000.000000000-developer"
+          - "20261129T082500.000000000-developer"
+          - "20261129T083000.000000000-developer"
+          - "20261129T083500.000000000-developer"
+          - "20261129T084000.000000000-developer"
+          - "20261129T084500.000000000-developer"
+        labels: ["workline:to-refine"]
+      - {id: 2, absent: true}

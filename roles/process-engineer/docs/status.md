@@ -1,4 +1,4 @@
-# Process engineer — where it stands (2026-11-30)
+# Process engineer — where it stands (2026-12-01)
 
 **In one line:** a role made of files only
 ([ADR-0070](../../../docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md),
@@ -20,16 +20,22 @@ workline yet.
 
 - **The shared `pre` reads `target` and `commits` only**: `runs`,
   `issues`, `wake` and `sample` are declared but not read yet; reading
-  them is engine code, asked first in an issue of its own.
+  them is engine code, [#1645](https://github.com/JN0V/workline/issues/1645).
+  The role cannot act before it lands. Its two cases, a day of run
+  records with one looping step giving one issue that names the runs,
+  and the same day with that issue open giving a comment
+  (`tests/conformance/cases/process-engineer/`), are pending until then.
 - **The daily wiring**: `schedule` in `.workline/config.yaml`, or the
   loop's beat ([ADR-0075](../../../docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md)),
   is a person's change.
-- **Its own label**: an issue a role opens is labelled `needs-triage` by
-  the engine today; the issue asks `workline:to-refine` alone.
+- **Its own label**: its issues carry `workline:to-refine` alone; the
+  engine labels an issue a role opens `needs-triage` today, so the first
+  case stays pending on that too.
 - **The measure after** reads what
   [#2530](https://github.com/JN0V/workline/issues/2530) will give; until
   then the role says it unavailable.
-- **Tried for real** on workline's run records of 2026-11-29 and 30: not
-  yet, it waits on the inputs above.
+- **Tried for real** on workline's run records of 2026-11-29 and 30 (at
+  least two of the four failures in #89's Example): not yet, after
+  #1645; the owner's assistant runs it.
 - **GitLab**: through the shared `pre`/`post` and `internal/forge`, as
   any role; untried.

@@ -1,0 +1,7 @@
+role: developer
+repo: .
+target:
+  kind: issue
+  id: 7
+digest: ""
+applied: []

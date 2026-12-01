@@ -1,0 +1,42 @@
+case: process-engineer/loop-day-with-its-issue-open-comments
+about: >
+  The Verification's second case of #89: the same fixture day of run
+  records (fixtures/runs/loop-day), with issue 9 already open on the
+  developer's loop on issue 7. The shared pre gives the agent the day's
+  records and the open issues (`inputs: [runs, issues]`); the agent
+  comments the day's evidence on issue 9, the runs by their ids, and
+  opens no second issue. Pending until the shared pre reads `runs` and
+  `issues` (#1645).
+given:
+  repo: basic
+  setup:
+    - "mkdir -p .git/workline/runs && cp -R \"$FIXTURES/runs/loop-day/.\" .git/workline/runs/"
+  forge:
+    issues:
+      - id: 9
+        title: "The developer runs again and again on issue 7"
+        body: "## Need\n\nThe person who runs the line pays for runs that move nothing.\n"
+        labels: ["workline:to-refine"]
+        comments: []
+run:
+  role: process-engineer
+  event: schedule
+  ai: "cmd:sh $FIXTURES/agents/process-engineer-day.sh"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "20261129T080000.000000000-developer"
+        - "The developer runs again and again on issue 7"
+  forge:
+    issues:
+      - id: 9
+        comments: 1
+        comment-contains:
+          - "10 developer runs on issue 7"
+          - "20261129T080000.000000000-developer"
+          - "20261129T084500.000000000-developer"
+        labels: ["workline:to-refine"]
+      - {id: 10, absent: true}
+      - {id: 1, absent: true}

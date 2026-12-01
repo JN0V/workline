@@ -1,0 +1,7 @@
+role: reviewer
+repo: .
+target:
+  kind: merge-request
+  id: 3
+digest: ""
+applied: [0]

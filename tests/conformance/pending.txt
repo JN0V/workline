@@ -1,3 +1,8 @@
 # Cases the engine does not pass yet. The suite runs them anyway and fails
 # if one starts passing while still listed here.
 routing/ready-overlap-gone-wait-said
+# #89: the process engineer runs on a day of run records and the open
+# issues, which the shared pre reads with #1645; the first case waits too
+# on its issue carrying `workline:to-refine` alone, not `needs-triage`.
+process-engineer/loop-day-opens-one-issue-naming-its-runs
+process-engineer/loop-day-with-its-issue-open-comments

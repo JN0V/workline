@@ -35,9 +35,9 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 
 **Does not**:
 
-- change anything: no label, no pull request, no patch, no setting; its
-  issues go through the product owner like any other (the engine labels
-  them `needs-triage`, as any role's finding);
+- change anything: no label but `workline:to-refine` on its own issues,
+  no pull request, no patch, no setting; its issues go through the
+  product owner like any other;
 - invent evidence: without the day's run records in its task, it opens
   and comments nothing, and says in a note which inputs it was not given;
 - run alone: it is [ADR-0068](../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md)'s
