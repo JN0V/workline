@@ -42,7 +42,9 @@ type Table []Row
 // Headings is the table the engine reads and writes issues with. A heading
 // never leaves it: issues were written under it.
 var Headings = Table{
-	{Meaning: Need, Headings: []string{"Need"}},
+	// "Who it hurts" is the Need of AGENTS.md's bug form, under a bold
+	// label (#2480).
+	{Meaning: Need, Headings: []string{"Need", "Who it hurts"}},
 	{Meaning: Example, Headings: []string{"Example"}},
 	{Meaning: Steps, Headings: []string{"Steps to reproduce"}},
 	{Meaning: Validation, Headings: []string{"Validation"}},

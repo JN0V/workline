@@ -47,7 +47,11 @@ func parts(content string) []part {
 	content, _ = Footer(content)
 	for _, l := range strings.Split(content, "\n") {
 		if h, ok := Heading(l); ok {
-			out = append(out, part{heading: h})
+			p := part{heading: h}
+			if _, rest, bold := label(l); bold && rest != "" {
+				p.text = rest + "\n" // a bold label's text on its line is the section's
+			}
+			out = append(out, p)
 			continue
 		}
 		if n := len(out); n > 0 && out[n-1].heading != "" {
@@ -182,7 +186,9 @@ const NoResponse = "_No response_"
 
 // Heading reads a section's heading line, "## Name" or "### Name". One
 // naming a Gherkin scenario, "### Scenario: Old debt", is no section: a
-// scenario of the section it lies in (Scenarios).
+// scenario of the section it lies in (Scenarios). A line opening on a bold
+// label the table of headings knows, as a person writes a bug
+// ("**Validation:**", "**Who it hurts:** text"), is one too (#2480).
 func Heading(line string) (string, bool) {
 	line = strings.TrimRight(line, "\r")
 	for _, p := range []string{"## ", "### "} {
@@ -190,7 +196,62 @@ func Heading(line string) (string, bool) {
 			return strings.TrimSpace(h), true
 		}
 	}
+	if h, _, ok := label(line); ok {
+		return h, true
+	}
 	return "", false
+}
+
+// Bold says whether a heading line is a person's bold label (Heading), not
+// a "## " or "### " one.
+func Bold(line string) bool {
+	_, _, ok := label(strings.TrimRight(line, "\r"))
+	return ok
+}
+
+// Label is a heading line without the section's text a bold label holds
+// after it: the label as written.
+func Label(line string) string {
+	l := strings.TrimRight(line, "\r")
+	if _, rest, ok := label(l); ok && rest != "" {
+		return strings.TrimRight(strings.TrimSuffix(l, rest), " \t")
+	}
+	return line
+}
+
+// label reads a line opening on a bold label that names a section in the
+// engine's table, written as the table has it: alone ("**Validation**",
+// "**Validation:**", "**Validation**:"), or with a colon and text after
+// it ("**Who it hurts:** text"), the text the section's. Any other bold
+// text opening a line ("**Note:** …", "**Expected:**"), or a bold word
+// inside a sentence, is none.
+func label(line string) (name, rest string, ok bool) {
+	s, open := strings.CutPrefix(line, "**")
+	if !open {
+		return "", "", false
+	}
+	end := strings.Index(s, "**")
+	if end <= 0 {
+		return "", "", false
+	}
+	name, after := s[:end], s[end+2:]
+	colon := false
+	if n, ok := strings.CutSuffix(name, ":"); ok {
+		name, colon = n, true
+	} else if a, ok := strings.CutPrefix(after, ":"); ok {
+		after, colon = a, true
+	}
+	if name == "" || name != strings.TrimSpace(name) || Headings.Meaning(name) == "" {
+		return "", "", false
+	}
+	rest = strings.TrimSpace(after)
+	switch {
+	case rest == "":
+		return name, "", true
+	case colon && (after[0] == ' ' || after[0] == '\t'):
+		return name, rest, true // the label, then its text
+	}
+	return "", "", false // a bold word opening a sentence
 }
 
 // Ready moves an item to ready if its four sections are written, and says

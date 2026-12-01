@@ -3005,7 +3005,9 @@ func isBuilder(name string) bool { return builder(work.MeaningOf(name)) }
 // insert adds a section where the layout puts it: after the nearest one
 // before it in the body — above the break when it is the person's —, else
 // before the nearest one after it, else after the body's text; at the
-// level of the heading it goes by.
+// level of the heading it goes by. A section of that meaning there
+// already, under a heading or a person's bold label, takes the text at
+// its end instead: one section, its heading as written (#2480).
 func insert(body string, m work.Meaning, text string) string {
 	lines := strings.Split(body, "\n")
 	at := map[work.Meaning]int{} // the line of each section of the layout, the last when written twice
@@ -3015,8 +3017,32 @@ func insert(body string, m work.Meaning, text string) string {
 		}
 	}
 	name := work.Name(m)
-	section := func(i int) string { // at the level of heading i
-		return lines[i][:strings.Index(lines[i], " ")+1] + name + "\n\n" + text
+	section := func(i int) string { // at the level of heading i; "## " by a bold label
+		level := "## "
+		if !work.Bold(lines[i]) {
+			level = lines[i][:strings.Index(lines[i], " ")+1]
+		}
+		return level + name + "\n\n" + text
+	}
+	end := func(i int) int { // the line ending the section of heading i
+		next := i + 1
+		for next < len(lines) {
+			if _, ok := work.Heading(lines[next]); ok || strings.HasPrefix(lines[next], "# ") {
+				break
+			}
+			next++
+		}
+		return next
+	}
+	if i, ok := at[m]; ok {
+		// There already, a person's under a bold label maybe (#2480): the
+		// lines go at the end of its text, before the next heading or the
+		// break, under no second heading.
+		next := end(i)
+		if b := breakAbove(lines, next); b > i {
+			next = b
+		}
+		return splice(lines, next, text)
 	}
 	order := layout()
 	k := slices.Index(order, m)
@@ -3025,13 +3051,7 @@ func insert(body string, m work.Meaning, text string) string {
 		if !ok {
 			continue
 		}
-		next := i + 1
-		for next < len(lines) {
-			if _, ok := work.Heading(lines[next]); ok || strings.HasPrefix(lines[next], "# ") {
-				break
-			}
-			next++
-		}
+		next := end(i)
 		if b := breakAbove(lines, next); b >= 0 && !builder(m) {
 			next = b
 		}
@@ -3118,6 +3138,7 @@ func fill(body, name, text string) string {
 		if end < len(lines) {
 			tail = "\n\n" + strings.Join(lines[end:], "\n")
 		}
+		lines[i] = work.Label(l) // a bold label's text on its line is the section's, rewritten too
 		return strings.Join(lines[:i+1], "\n") + "\n\n" + text + tail
 	}
 	return body

@@ -19,6 +19,10 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   ([ADR-0060](../../adr/0060-the-person-is-on-the-loop.md)); the Need,
   the Validation, an example or a bug's steps while its own
   ([A spec read before ready](spec-review.md), [A person's answers](answers.md)).
+  A person's bold label the table knows, `**Validation:**` or
+  `**Who it hurts:** …`, is their section, kept as written: none is
+  drafted again beside it, and text added to it goes at the end of its
+  own, under no second heading (#2480).
   **In the reader's order** (the table's, `work.Headings`): the person's part — Need,
   an `example` (`## Example`) or a bug's `steps` (`## Steps to
   reproduce`), Validation — above a thematic break `---`; the builder's —

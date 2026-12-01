@@ -44,11 +44,17 @@ not empty, the Verification once the tester wrote it; it does not judge their qu
 `## ` or `### ` heading (`work.Sections`): a heading written twice holds
 both texts, one naming a Gherkin scenario (`### Scenario: …`) is no
 section but a scenario of the one it lies in, and a thematic break ending a section — the line between the
-person's part and the builder's — is not its text. Each is read by its
+person's part and the builder's — is not its text. A line opening on a
+bold label the table knows, as a person writes a bug (`**Validation**`,
+`**Validation:**`, `**Who it hurts:** text`), is a heading too, the text
+after its colon the section's; any other bold text opening a line
+(`**Expected:**`, `**Note:** …`), or a bold word inside a sentence, is
+text of the section above it. Each is read by its
 meaning, through one table (`work.Headings`,
 [ADR-0039](../adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md)):
 a meaning's first heading is the one written, every one is read; today
-each has one, the names above. Other headings, an
+each has one, the names above, and the Need is read under AGENTS.md's
+bug form's "Who it hurts" too. Other headings, an
 example or the steps to reproduce, are kept and never required
 ([writing an issue](../../roles/product-owner/docs/writing.md)). A person moves an item to
 `ready`, or the product owner does once Need and Validation are a person's
