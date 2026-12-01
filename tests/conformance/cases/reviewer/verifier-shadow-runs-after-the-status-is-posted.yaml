@@ -1,5 +1,5 @@
 case: reviewer/verifier-shadow-runs-after-the-status-is-posted
-about: "With `verifier: shadow`, the review is judged and applied as without it: its comment is posted on the merge request, never waiting for the verifier nor holding its words; the verifier is asked once the review's result is posted, and its answer is recorded after."
+about: "With `verifier: shadow`, the verifier is asked before the review's verdict is written and applied (#2392): judged with `--no-apply`, then applied, the comment posted on the merge request already holds its answer — the finding it dropped, a warning with its reason, the point it added, blocking."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
@@ -8,10 +8,10 @@ given:
   forge:
     issues: []
     merge-requests: [{id: 5, labels: [], comments: []}]
-run: {role: reviewer, event: merge-request, input: {range: main..HEAD, lenses: correctness}, target: {merge-request: 5}, ai: "fake:review-related", no-apply: true, then: resume}
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD, lenses: correctness}, target: {merge-request: 5}, ai: "fake:review-then-verify", no-apply: true, then: resume}
 expect:
   applied: [comment]
   agent-calls: 3
   forge:
     merge-requests:
-      - {id: 5, comments: 1, comment-contains: " runs=1 -->", comment-lacks: "verifier"}
+      - {id: 5, comments: 1, comment-contains: [" runs=1 -->", "| warns | correctness | `calc/calc.go:11` |", "the issue asks this divisor", "| **blocks** | verifier | `calc/calc_test.go:1` |"]}
