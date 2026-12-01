@@ -1,0 +1,39 @@
+case: process-engineer/no-run-records-opens-nothing
+about: >
+  #89's instruction: without the run records, the process engineer opens
+  no issue and posts no comment, and says in a note that they are
+  missing. No run record in the repository; an open issue on the forge,
+  so a comment would have somewhere to go. It passes before the shared
+  pre reads `runs` (#1645), and must still once it does.
+  What it proves is the plumbing, not the role's judgement: the role's
+  instruction reaching its prompt (its agent answers nothing without
+  it), no record given, and the shared post applying the agent's note
+  alone (role.yaml lists no `acts:` that would refuse a note).
+given:
+  repo: basic
+  forge:
+    issues:
+      - id: 9
+        title: "The developer runs again and again on issue 7"
+        body: "## Need\n\nThe person who runs the line pays for runs that move nothing.\n"
+        labels: ["workline:to-refine"]
+        comments: []
+run:
+  role: process-engineer
+  event: schedule
+  ai: "cmd:sh $FIXTURES/agents/process-engineer-day.sh"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      not-contains:
+        - "-developer"
+  notes:
+    - "The run records are not given"
+  forge:
+    issues:
+      - id: 9
+        comments: 0
+        labels: ["workline:to-refine"]
+      - {id: 10, absent: true}
+      - {id: 1, absent: true}

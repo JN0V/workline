@@ -9,8 +9,9 @@ workline yet.
 ## Built
 
 - **The role's files**: `role.yaml` (inputs `runs`, `issues`, `wake`,
-  `sample`; intentions `issue`, `comment`, `note`; acts `issue`,
-  `comment`; `issues-max: 2`), its prompts, its criteria per act.
+  `sample`; intentions `issue`, `comment`, `note`, no `acts:` list so a
+  note is not refused; `issues-max: 2`), its prompts, its criteria per
+  act (`issue`, `comment`).
 - **What it proposes**: a loop, a quota, work on a delivered issue, a
   wait; a mechanism to replace after two fixes merged in two weeks; a
   part moved to code on [the three conditions for moving a part to code](../../../docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#4-when-a-part-moves-to-code), or back to a
@@ -21,10 +22,15 @@ workline yet.
 - **The shared `pre` reads `target` and `commits` only**: `runs`,
   `issues`, `wake` and `sample` are declared but not read yet; reading
   them is engine code, [#1645](https://github.com/JN0V/workline/issues/1645).
-  The role cannot act before it lands. Its two cases, a day of run
-  records with one looping step giving one issue that names the runs,
-  and the same day with that issue open giving a comment
-  (`tests/conformance/cases/process-engineer/`), are pending until then.
+  The role cannot act before it lands. Its four cases
+  (`tests/conformance/cases/process-engineer/`): a day of run records
+  with one looping step giving one issue that names the runs, the same
+  day with that issue open giving a comment, a day with no run records
+  and one with three runs, each giving a note and no issue nor comment.
+  The first three are pending until then; the one with no records passes
+  today. They prove the plumbing (the instruction in the prompt, the
+  records given, the answer applied), not the role's judgement: their
+  agent stands for the model's reading, not its writing.
 - **The daily wiring**: `schedule` in `.workline/config.yaml`, or the
   loop's beat ([ADR-0075](../../../docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md)),
   is a person's change.

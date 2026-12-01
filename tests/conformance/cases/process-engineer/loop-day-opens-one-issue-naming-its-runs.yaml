@@ -8,6 +8,12 @@ about: >
   the ten runs by their ids. The issue carries `workline:to-refine` alone
   ("Nothing changed by itself"). Pending until the shared pre reads
   `runs` and `issues` (#1645).
+  What it proves is the plumbing, not the role's judgement: the role's
+  instruction reaching its prompt (its agent answers nothing without it),
+  the shared pre giving the records, and the shared post applying what
+  the agent answers from them; its agent counts the runs and the tokens
+  from the records the task holds, nothing written in it. Whether a
+  model writes a good proposal is tried for real (#89's Tried).
 given:
   repo: basic
   setup:

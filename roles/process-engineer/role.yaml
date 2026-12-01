@@ -37,8 +37,11 @@ duties:
 # already covers a failure, or the measure before and after on a merged
 # change's issue. note: what it found and did not propose, for a person.
 # Never a label, a patch nor a merge request.
+# No `acts:` list: the engine refuses whole an answer holding a kind not
+# in it, and a note is no act on the forge, so `acts: [issue, comment]`
+# would refuse every answer that also says a note (a failure seen once,
+# the records missing). Unset, its acts are its intentions above.
 intentions: [issue, comment, note]
-acts: [issue, comment]
 
 # Without AI, nothing is judged: the run says what it skipped.
 without-ai: report

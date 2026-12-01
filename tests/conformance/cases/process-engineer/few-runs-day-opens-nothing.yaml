@@ -1,0 +1,36 @@
+case: process-engineer/few-runs-day-opens-nothing
+about: >
+  #89's instruction: a failure seen once is a note, not a proposal; ten
+  runs or more in a day is a loop. Three developer runs on issue 7 and a
+  reviewer's run, from the fixture day fixtures/runs/loop-day, no issue
+  open: the process engineer opens no issue and posts no comment, and
+  says what it saw in a note. Pending until the shared pre reads `runs`
+  and `issues` (#1645).
+  What it proves is the plumbing, not the role's judgement: the role's
+  instruction reaching its prompt, the shared pre giving the three runs,
+  and the shared post applying the agent's note alone; its agent counts
+  the runs from the records the task holds.
+given:
+  repo: basic
+  setup:
+    - "mkdir -p .git/workline/runs"
+    - "for r in 20261129T080000.000000000-developer 20261129T080500.000000000-developer 20261129T081000.000000000-developer 20261129T120000.000000000-reviewer; do cp -R \"$FIXTURES/runs/loop-day/$r\" .git/workline/runs/; done"
+  forge: {issues: []}
+run:
+  role: process-engineer
+  event: schedule
+  ai: "cmd:sh $FIXTURES/agents/process-engineer-day.sh"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "20261129T080000.000000000-developer"
+        - "20261129T081000.000000000-developer"
+      not-contains:
+        - "20261129T081500.000000000-developer"
+  notes:
+    - "3 developer runs on the day"
+  forge:
+    issues:
+      - {id: 1, absent: true}

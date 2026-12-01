@@ -1,33 +1,71 @@
-# The process engineer's agent, standing for the model on the fixture day
-# runs/loop-day (#89): it acts only on what its task holds. The run
-# records given (the shared pre's `runs`): ten developer runs on issue 7,
-# each named by its id. The open issues given (`issues`): one already on
-# that loop. With an issue already on the loop, it comments the day's
-# evidence there; with none, it opens one issue whose Example names the
-# runs; without the records, it does nothing.
+# The process engineer's agent, standing for the model on the fixture
+# days under runs/ (#89). It stands for the model's reading, not its
+# judgement: what these cases prove is the plumbing around the role (the
+# role's files reaching the task, the shared pre's `runs` and `issues`
+# given, the shared post applying an issue or a comment), not that a
+# model writes a good proposal; that is tried for real (#89's `## Tried`).
+#
+# So it acts only on what its task holds, nothing written in here:
+# - the role's instruction: without its rules (a loop is ten runs or
+#   more; without the run records, nothing), it answers nothing;
+# - the run records: each run's id, its role, its issue, its tokens,
+#   counted from the records as the task gives them;
+# - the open issues: one whose title is the loop's, by its number.
 task=$(cat)
-ids=$(printf '%s\n' "$task" | grep -o '20261129T08[0-5][05]00\.000000000-developer' | sort -u)
-count=$(printf '%s\n' "$ids" | grep -c developer)
-if [ "$count" -lt 10 ]; then
-  echo '[]'
+say_note() { printf -- '- note: "%s"\n' "$1"; }
+
+# The role's instruction, or nothing: emptying or breaking it turns the
+# cases red, as the model would no longer know what to look for.
+case "$task" in
+*"ten runs or more in a day is a loop"*) ;;
+*) echo '[]'; exit 0 ;;
+esac
+case "$task" in
+*"Without the run records, open no issue"*) ;;
+*) echo '[]'; exit 0 ;;
+esac
+
+runid='[0-9]\{8\}T[0-9]\{6\}\.[0-9]\{9\}-[a-z-]*'
+if ! printf '%s\n' "$task" | grep -q "$runid"; then
+  say_note "The run records are not given: no issue, no comment."
   exit 0
 fi
+ids=$(printf '%s\n' "$task" | grep -o "$runid" | grep -- '-developer$' | sort -u)
+count=$(printf '%s\n' "$ids" | grep -c developer)
+if [ "$count" -lt 10 ]; then
+  say_note "$count developer runs on the day: below ten, no loop; a failure seen once is a note."
+  exit 0
+fi
+
+# The tokens, as the records hold them: each developer call's tokens in
+# and out, read under the run's id until the next run's.
+tokens=$(printf '%s\n' "$task" | awk '
+  /[0-9]T[0-9]+\.[0-9]+-[a-z]/ { dev = ($0 ~ /[0-9]T[0-9]+\.[0-9]+-developer/) }
+  dev { while (match($0, /"tokens-(in|out)":[0-9]+/)) { t = substr($0, RSTART, RLENGTH); sub(/.*:/, "", t); s += t; $0 = substr($0, RSTART + RLENGTH) } }
+  END { print s + 0 }')
+# The issue the runs were on, as the records name it.
+on=$(printf '%s\n' "$task" | awk '/kind: issue/ {k=1; next} k && /id: [0-9]+/ {sub(/.*id: /, ""); print; k=0}' | sort | uniq -c | sort -rn | awk 'NR==1 {print $2}')
+day=$(printf '%s\n' "$ids" | head -1 | cut -c1-8)
+day="$(printf '%s' "$day" | cut -c1-4)-$(printf '%s' "$day" | cut -c5-6)-$(printf '%s' "$day" | cut -c7-8)"
+title="The developer runs again and again on issue $on"
 list=$(printf '%s\n' "$ids" | sed 's/^/        - /')
-case "$task" in
-*"The developer runs again and again on issue 7"*)
+
+# An open issue already on that loop, by its title and its number.
+open=$(printf '%s\n' "$task" | grep -F "$title" | grep -o '#[0-9]*' | head -1 | tr -d '#')
+if [ -n "$open" ]; then
   cat <<EOF
 - comment:
-    issue: 9
+    issue: $open
     body: |
-      Seen again on 2026-11-29: $count developer runs on issue 7, 420000 tokens, the issue unmoved:
+      Seen again on $day: $count developer runs on issue $on, $tokens tokens, the issue unmoved:
 
 $list
 EOF
-  ;;
-*)
-  cat <<EOF
+  exit 0
+fi
+cat <<EOF
 - issue:
-    title: "The developer runs again and again on issue 7"
+    title: "$title"
     body: |
       ## Need
 
@@ -37,8 +75,8 @@ EOF
 
       ## Example
 
-      $count developer runs on issue 7 on 2026-11-29, between 08:00 and
-      08:45, 420000 tokens, the issue unmoved:
+      $count developer runs on issue $on on $day, $tokens tokens, the
+      issue unmoved:
 
 $list
 
@@ -47,5 +85,3 @@ $list
       - **Loop stopped:** Given a step ran 10 times on one issue without
         moving it, When it would run again, Then it does not.
 EOF
-  ;;
-esac

@@ -7,6 +7,12 @@ about: >
   comments the day's evidence on issue 9, the runs by their ids, and
   opens no second issue. Pending until the shared pre reads `runs` and
   `issues` (#1645).
+  What it proves is the plumbing, not the role's judgement: the role's
+  instruction reaching its prompt (its agent answers nothing without it),
+  the shared pre giving the records, and the shared post applying what
+  the agent answers from them; its agent counts the runs and the tokens
+  from the records the task holds, nothing written in it. Whether a
+  model writes a good proposal is tried for real (#89's Tried).
 given:
   repo: basic
   setup:
@@ -28,6 +34,7 @@ expect:
     in/task.md:
       contains:
         - "20261129T080000.000000000-developer"
+        - "#9"
         - "The developer runs again and again on issue 7"
   forge:
     issues:
@@ -35,6 +42,7 @@ expect:
         comments: 1
         comment-contains:
           - "10 developer runs on issue 7"
+          - "420000 tokens"
           - "20261129T080000.000000000-developer"
           - "20261129T084500.000000000-developer"
         labels: ["workline:to-refine"]
