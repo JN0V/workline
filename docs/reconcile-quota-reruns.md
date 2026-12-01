@@ -6,6 +6,7 @@ sources:
   - internal/forge/rerun.go#Reruns
   - internal/forge/rerun.go#LineWorkflows
   - internal/forge/rerun.go#LineJobs
+  - internal/forge/rerun.go#ApplyTriggers
 ---
 # Re-runs for the quota
 
@@ -18,14 +19,19 @@ run again by the reconciler, once, after the quota's reset.
   `workline-apply.yml`, `workline-develop.yml`; GitLab: a pipeline whose
   failed jobs are all `workline:` ones) in the last 24 hours. A run of
   any other workflow is never touched.
-- **Killed by the quota**: it ended in an hour of the quota that is
-  over, and the budget is not low now. Its log is not read: a run that
-  failed for another reason in such an hour may also be run again, once.
+- **Killed by the quota**: it ended in the quota's hours just over —
+  within two hours before the current one started — and the budget is
+  not low now. Its log is not read: a run that failed for another
+  reason in such an hour may also be run again, once; one that failed
+  earlier is left alone.
 - **Before the reset**: the budget low, it waits for the next
   reconcile, after the reset. The reconciler never sleeps for it.
 - **Once**: before the re-run, a comment carrying
   `<!-- workline:rerun <run id> -->` goes on its pull request, or its
-  issue: the record that it was run again. A re-run the forge refused
+  issue: the record that it was run again. An apply run, on the default
+  branch, is the pull request's whose run started it: on GitHub, the
+  run of `workline.yml` or `workline-warn.yml` that ended last before
+  the apply was created. A re-run the forge refused
   never started: its record is taken back
   (`<!-- workline:rerun-unasked <run id> -->`), and the next reconcile
   asks it again.

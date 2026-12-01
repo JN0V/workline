@@ -33,6 +33,15 @@ type Run struct {
 	Branch  string `json:"branch,omitempty"`
 	Head    string `json:"head,omitempty"`
 	Attempt int    `json:"attempt,omitempty"`
+	// PullRequest is the pull or merge request the run is for, as the
+	// forge says it: GitHub's first of pull_requests, or, for an apply
+	// run another run's end started (workflow_run, on the default
+	// branch), that run's (FailedRuns); GitLab's, its merge request
+	// pipeline's; 0 when none. Event and Created, GitHub's event and the
+	// run's creation, its first attempt's, what that search reads.
+	PullRequest int    `json:"pull-request,omitempty"`
+	Event       string `json:"event,omitempty"`
+	Created     string `json:"created,omitempty"`
 }
 
 // Going says whether the run is queued, waiting or running.
@@ -100,7 +109,7 @@ func compareTimes(a, b string) int {
 }
 
 // githubRunJQ keeps of a run what Run holds.
-const githubRunJQ = `{name: .display_title, workflow: (.path | split("/") | last | split("@") | first), status, success: (.conclusion == "success"), started: (.run_started_at // .created_at), updated: .updated_at, id, branch: .head_branch, head: .head_sha, attempt: .run_attempt}`
+const githubRunJQ = `{name: .display_title, workflow: (.path | split("/") | last | split("@") | first), status, success: (.conclusion == "success"), started: (.run_started_at // .created_at), updated: .updated_at, id, branch: .head_branch, head: .head_sha, attempt: .run_attempt, "pull-request": (.pull_requests[0].number // 0), event, created: .created_at}`
 
 // goingLookBack: how far back the runs going are looked for. GitHub
 // cancels a run queued a day; one going longer, waiting on a person's

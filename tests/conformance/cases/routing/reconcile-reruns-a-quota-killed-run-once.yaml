@@ -1,0 +1,40 @@
+case: routing/reconcile-reruns-a-quota-killed-run-once
+about: >
+  An apply run the forge's API quota killed (#2511), on the default
+  branch and named after no pull request, as run 46382508967 was, is the
+  pull request's its triggering run was for. It ended in the quota
+  window just over, and the reset has come (the budget not low): the
+  reconciler runs its failed jobs again, once, its record on that pull
+  request. Killed a second time, the next reconcile gives up on it,
+  said there, naming the quota, never run a third time.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    budget: {remaining: 900, limit: 1000, reset-in: 3000}
+    issues: []
+    merge-requests:
+      - {id: 3, branch: feature/x, title: "feat: x", labels: [], comments: []}
+    runs:
+      - {id: 101, name: "feat: x", workflow: workline-apply.yml, status: completed, started: "-95m", updated: "-90m",
+         branch: main, head: fed987, attempt: 1, pull-request: 3, event: workflow_run}
+run:
+  route: reconcile
+  ai: none
+  then: again
+  between:
+    runs:
+      - {id: 101, status: completed, updated: "-1m", attempt: 2}
+expect:
+  status: pass
+  summary: "1 run the API quota killed given up: run 101 (feat: x)"
+  forge:
+    merge-requests:
+      - id: 3
+        comments: 2
+        comment-contains:
+          - "<!-- workline:rerun 101 -->"
+          - "its failed jobs are run again, once"
+          - "<!-- workline:rerun-gave-up 101 -->"
+          - "failed again after its one re-run for the API quota"

@@ -92,15 +92,24 @@ func minutes(d time.Duration) string {
 // reading only.
 const RerunInput = "rerun"
 
-// RerunWindow is how long after its failure a run of the line is still
-// run again for the quota (#2511): the quota resets every hour, so a run
-// failed for a day is no longer worth running unasked. A choice; a
-// person may change it.
+// RerunWindow is how far back the line's failed runs are listed for the
+// quota (#2511): a run failed for a day is no longer worth running
+// unasked, nor its giving up worth saying. A choice; a person may change
+// it. A run is taken for one the quota killed within quotaLookBack only.
 const RerunWindow = 24 * time.Hour
 
 // quotaHour is the forge's quota window: the current one started an
 // hour before its reset.
 const quotaHour = time.Hour
+
+// quotaLookBack bounds the runs taken for ones the quota killed to those
+// ended in the quota windows just over, before the current one started:
+// the window before it, and one more, as the reconcile in the hour after
+// the quota ran out is deferred while the budget is low, and a window
+// starts only on the first call after the reset. A run failed earlier,
+// whatever for, is left alone: run again unasked, it would spend again
+// what it spent (agent tokens, for a develop run).
+const quotaLookBack = 2 * quotaHour
 
 // rerunMarker is the record that the reconciler ran run id again, once;
 // gaveUpMarker, that it gave up on it, said once.
@@ -116,10 +125,11 @@ func unaskedMarker(id int64) string { return forge.Marker(fmt.Sprintf("rerun-una
 // quotaReruns runs again, once, the failed jobs of each run of the line's
 // own workflows that the forge's API quota killed, in the last
 // RerunWindow (#2511). A run counts as killed by the quota when both
-// hold: it ended in a quota window that is over — before the reset the
-// forge's budget says now, less an hour —, and that budget is not low,
-// the reset come. No log is read: it can be forged (#2489). A run that
-// failed for another reason in such a window may so be run again, once.
+// hold: it ended in the quota windows just over — before the reset the
+// forge's budget says now, less an hour, and within quotaLookBack of
+// that —, and that budget is not low, the reset come. No log is read: it
+// can be forged (#2489). A run that failed for another reason in such a
+// window may so be run again, once; one failed earlier is left alone.
 // With the budget low, nothing is run again: the next reconcile, after
 // the reset, does. Before a re-run, a comment carrying
 // `<!-- workline:rerun <id> -->` is written on the run's pull request,
@@ -207,6 +217,8 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 			continue // the quota not said: no run is taken for one it killed
 		case !end.Before(budget.Reset.Add(-quotaHour)):
 			continue // failed in this quota window: not the quota's, or not yet reset
+		case end.Before(budget.Reset.Add(-quotaHour - quotaLookBack)):
+			continue // failed in an older window: not the quota just spent's
 		case budget.Low():
 			wait = append(wait, name)
 			continue // the next hour's reconcile, after the reset
@@ -271,7 +283,9 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 
 // runTarget is where a run's re-run is recorded: the issue or pull
 // request its name ends on (`#<n>`, `!<n>`, as the develop workflow's
-// runs are named), else the open pull request of its branch.
+// runs are named), else the pull request the forge says it is for (an
+// apply run's, its triggering run's: forge.Run.PullRequest), else the
+// open pull request of its branch.
 func runTarget(r forge.Run, mrs []forge.MergeRequest) (forge.Target, bool) {
 	if words := strings.Fields(r.Name); len(words) > 0 {
 		last := words[len(words)-1]
@@ -283,6 +297,9 @@ func runTarget(r forge.Run, mrs []forge.MergeRequest) (forge.Target, bool) {
 				return forge.Target{Kind: "merge-request", ID: n}, true
 			}
 		}
+	}
+	if r.PullRequest > 0 {
+		return forge.Target{Kind: "merge-request", ID: r.PullRequest}, true
 	}
 	for _, m := range mrs {
 		if r.Branch != "" && m.Branch == r.Branch && m.Here {

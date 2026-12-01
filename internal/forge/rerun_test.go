@@ -2,6 +2,7 @@ package forge
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -178,5 +179,90 @@ func TestGitLabReruns(t *testing.T) {
 	b, ok, err := QuotaOf(g)
 	if err != nil || !ok || b.Limit != 2000 || b.Remaining != 1500 || b.Reset.Unix() != reset || b.Low() {
 		t.Errorf("budget %+v, %v, %v", b, ok, err)
+	}
+}
+
+// GitHub: an apply run a workflow_run started, on the default branch,
+// names no pull request; its pull request is the one of the run of
+// ApplyTriggers that ended last before the apply was created, within
+// triggerLag: read in one listing of the pull requests' runs, the latest
+// such, not one that ended after the apply started nor long before it.
+func TestGitHubApplyRunsPullRequest(t *testing.T) {
+	ago := func(d time.Duration) string { return time.Now().UTC().Add(-d).Format(time.RFC3339) }
+	run := func(wf string, pr int, ended string) string {
+		return fmt.Sprintf(`{"name":"feat","workflow":"%s","status":"completed","success":true,"started":"%s","updated":"%s","pull-request":%d,"event":"pull_request"}`,
+			wf, ago(3*time.Hour), ended, pr)
+	}
+	calls := fakeGH(t, `case "$*" in
+*workflows/workline-apply.yml/runs\?status=failure*) printf 'HTTP/2.0 200 OK\r\n\r\n'
+  echo '{"name":"feat: x","workflow":"workline-apply.yml","status":"completed","success":false,"started":"`+ago(85*time.Minute)+`","updated":"`+ago(80*time.Minute)+`","id":46382508967,"branch":"main","head":"fed","attempt":1,"event":"workflow_run","created":"`+ago(90*time.Minute)+`"}'
+  echo '{"name":"workline apply","workflow":"workline-apply.yml","status":"completed","success":false,"started":"`+ago(time.Hour)+`","updated":"`+ago(time.Hour)+`","id":5,"branch":"main","head":"fed","attempt":1,"event":"push","created":"`+ago(time.Hour)+`"}' ;;
+*workflows/*) printf 'HTTP/2.0 200 OK\r\n\r\n' ;;
+*actions/runs\?event=pull_request\&status=completed*) printf 'HTTP/2.0 200 OK\r\n\r\n'
+  echo '`+run("workline.yml", 7, ago(120*time.Minute))+`'
+  echo '`+run("workline.yml", 3, ago(91*time.Minute))+`'
+  echo '`+run("tests.yml", 8, ago(90*time.Minute+30*time.Second))+`'
+  echo '`+run("workline-warn.yml", 9, ago(89*time.Minute))+`' ;;
+esac
+`)
+	runs, err := (&github{repo: t.TempDir()}).FailedRuns(time.Now().Add(-24 * time.Hour))
+	if err != nil || len(runs) != 2 {
+		t.Fatalf("failed runs %+v, %v", runs, err)
+	}
+	if runs[0].PullRequest != 3 {
+		t.Errorf("the apply run's pull request %d, want 3: its triggering run's, the line's that ended last before it", runs[0].PullRequest)
+	}
+	if runs[1].PullRequest != 0 {
+		t.Errorf("an apply run of a push, pull request %d, want none", runs[1].PullRequest)
+	}
+	n := 0
+	for _, c := range callsIn(t, calls) {
+		if strings.Contains(c, "event=pull_request") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d listings of the pull requests' runs, want 1", n)
+	}
+}
+
+// GitHub: no apply run of a workflow_run, no listing of the pull
+// requests' runs: the re-run spends no call on it.
+func TestGitHubNoApplyRunNoTriggerRead(t *testing.T) {
+	calls := fakeGH(t, `printf 'HTTP/2.0 200 OK\r\n\r\n'
+`)
+	if _, err := (&github{repo: t.TempDir()}).FailedRuns(time.Now().Add(-24 * time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range callsIn(t, calls) {
+		if strings.Contains(c, "event=pull_request") {
+			t.Errorf("call %q: the pull requests' runs listed with no apply run to name", c)
+		}
+	}
+}
+
+// GitLab: a merge request pipeline's ref names its merge request.
+func TestGitLabMergeRequestOfARef(t *testing.T) {
+	for ref, want := range map[string]int{"refs/merge-requests/12/head": 12, "refs/merge-requests/4/merge": 4, "main": 0, "refs/merge-requests/x/head": 0} {
+		if got := mergeRequestOf(ref); got != want {
+			t.Errorf("mergeRequestOf(%q) = %d, want %d", ref, got, want)
+		}
+	}
+}
+
+// The simulated forge reads a run's times written as a duration from now,
+// as a conformance case written once says when its run ended.
+func TestFakeFailedRunsEndedAgo(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	writeFake(t, path, FakeState{Runs: []Run{
+		{ID: 1, Workflow: "workline-apply.yml", Status: "completed", Started: "-95m", Updated: "-90m", PullRequest: 3},
+		{ID: 2, Workflow: "workline-apply.yml", Status: "completed", Started: "-30h", Updated: "-30h"},
+	}})
+	runs, err := (&Fake{Path: path}).FailedRuns(time.Now().Add(-24 * time.Hour))
+	if err != nil || len(runs) != 1 || runs[0].ID != 1 || runs[0].PullRequest != 3 {
+		t.Fatalf("failed runs %+v, %v: want run 1 alone, its pull request 3", runs, err)
+	}
+	if ago := time.Since(runs[0].Ended()); ago < 89*time.Minute || ago > 91*time.Minute {
+		t.Errorf("run 1 ended %v ago, want 90 minutes", ago)
 	}
 }

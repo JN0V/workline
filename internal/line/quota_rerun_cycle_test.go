@@ -316,3 +316,50 @@ func TestQuotaRerunReadsNoRunsWithNoQuotaSaid(t *testing.T) {
 		t.Errorf("runs run again %v, want none", got)
 	}
 }
+
+// An apply run, on the default branch and named after no issue nor pull
+// request (as run 46382508967 was), is the pull request's the forge says
+// it is for, its triggering run's: its re-run is recorded there, and its
+// giving up said there, once.
+func TestQuotaRerunOfAnApplyRunOnItsPullRequest(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000)
+	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
+	apply := forge.Run{ID: 46382508967, Name: "feat: x", Workflow: "workline-apply.yml", Status: "completed",
+		Started: at, Updated: at, Branch: "main", Head: "fed987", Attempt: 1, PullRequest: 3, Event: "workflow_run"}
+	setRuns(t, path, map[string]string{"main": "aaa111"}, apply)
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); !slices.Equal(got, []int64{46382508967}) {
+		t.Fatalf("runs run again %v, want the apply run", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun 46382508967")); n != 1 {
+		t.Fatalf("%d re-run records on pull request 3, want 1", n)
+	}
+	apply.Attempt, apply.Updated = 2, time.Now().UTC().Add(-time.Minute).Format(time.RFC3339)
+	setRuns(t, path, map[string]string{"main": "aaa111"}, apply)
+	reconcileQuota(t, repo, path)
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 1 {
+		t.Errorf("runs run again %v, want the apply run once", got)
+	}
+	if n := quotaComments(t, path, forge.Marker("rerun-gave-up 46382508967")); n != 1 {
+		t.Errorf("%d comments giving up on pull request 3, want 1", n)
+	}
+}
+
+// A line run that failed hours before the quota window just over, for
+// whatever reason, is left alone though within RerunWindow: only a run
+// ended in the windows just over is taken for one the quota killed.
+func TestQuotaRerunLeavesAnOldFailure(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	repo := quotaForge(t, path, 900, 3000, failedRun(7, "workline-develop.yml", 5*time.Hour))
+
+	reconcileQuota(t, repo, path)
+	if got := rerunsOf(t, path); len(got) != 0 {
+		t.Errorf("runs run again %v, want none: it failed long before the quota ran out", got)
+	}
+	if n := quotaComments(t, path, "workline:rerun"); n != 0 {
+		t.Errorf("%d comments of the re-run, want none", n)
+	}
+}

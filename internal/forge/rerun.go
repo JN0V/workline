@@ -6,6 +6,7 @@ package forge
 // head moved.
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -75,6 +76,10 @@ func QuotaOf(f any) (b Budget, ok bool, err error) {
 // a forge says each run's.
 func (f *Fake) FailedRuns(since time.Time) ([]Run, error) {
 	all, err := f.runs()
+	all = slices.Clone(all)
+	for i := range all {
+		all[i].Started, all[i].Updated = fakeAgo(all[i].Started), fakeAgo(all[i].Updated)
+	}
 	all = slices.DeleteFunc(all, func(r Run) bool {
 		return r.Going() || r.Success || !slices.Contains(LineWorkflows, r.Workflow) || r.Ended().Before(since)
 	})
@@ -82,6 +87,16 @@ func (f *Fake) FailedRuns(since time.Time) ([]Run, error) {
 		all[i].Attempt = max(all[i].Attempt, 1)
 	}
 	return all, err
+}
+
+// fakeAgo reads a time of the simulated forge's file written as a Go
+// duration from now ("-90m"), as a case written once says a run ended an
+// hour and a half before it runs; any other text as it is.
+func fakeAgo(at string) string {
+	if d, err := time.ParseDuration(at); err == nil {
+		return time.Now().Add(d).UTC().Format(time.RFC3339)
+	}
+	return at
 }
 
 // Rerun queues run id again, as a forge does, and records it.
@@ -122,9 +137,78 @@ func (g *github) FailedRuns(since time.Time) ([]Run, error) {
 		}
 		all = append(all, runs...)
 	}
-	return slices.DeleteFunc(all, func(r Run) bool {
+	all = slices.DeleteFunc(all, func(r Run) bool {
 		return r.Going() || r.Success || r.Ended().Before(since)
-	}), nil
+	})
+	return all, g.triggers(all)
+}
+
+// ApplyTriggers are the workflows whose end starts the apply
+// (workline-apply.yml's workflow_run): a pull request's own runs.
+var ApplyTriggers = []string{"workline.yml", "workline-warn.yml"}
+
+// triggerLag is how long after the run it follows an apply run is
+// created at most: GitHub starts a workflow_run within seconds.
+const triggerLag = 10 * time.Minute
+
+// triggerLookBack is how long before the apply its triggering run may
+// have started: a pull request's run, waiting for a runner and its
+// agents, lasts some hours at most.
+const triggerLookBack = 6 * time.Hour
+
+// triggers fills the pull request of each apply run a workflow_run
+// started, on the default branch, so named after no pull request: GitHub
+// says none of it, nor the run that started it. That run is the
+// pull request's own (ApplyTriggers) that ended last at the apply's
+// creation or before, within triggerLag. One listing for them all, and
+// none when no apply run needs it.
+func (g *github) triggers(runs []Run) error {
+	var first time.Time
+	for _, r := range runs {
+		if c := needsTrigger(r); !c.IsZero() && (first.IsZero() || c.Before(first)) {
+			first = c
+		}
+	}
+	if first.IsZero() {
+		return nil
+	}
+	ended, err := g.runs("repos/{owner}/{repo}/actions/runs?event=pull_request&status=completed", first.Add(-triggerLookBack), "")
+	if err != nil {
+		return fmt.Errorf("the pull requests' runs an apply followed unread: %w", err)
+	}
+	for i, r := range runs {
+		if c := needsTrigger(r); !c.IsZero() {
+			runs[i].PullRequest = triggerOf(c, ended)
+		}
+	}
+	return nil
+}
+
+// needsTrigger is when apply run r was created, when it needs its
+// triggering run to name its pull request; zero when not.
+func needsTrigger(r Run) time.Time {
+	if r.Workflow != "workline-apply.yml" || r.Event != "workflow_run" || r.PullRequest != 0 {
+		return time.Time{}
+	}
+	t, _ := time.Parse(time.RFC3339, cmp.Or(r.Created, r.Started))
+	return t
+}
+
+// triggerOf is the pull request of the run of ApplyTriggers, for a pull
+// request, that ended last at created or before, within triggerLag; 0
+// when none.
+func triggerOf(created time.Time, ended []Run) int {
+	pr, last := 0, time.Time{}
+	for _, t := range ended {
+		end := t.Ended()
+		if t.PullRequest == 0 || !slices.Contains(ApplyTriggers, t.Workflow) || end.After(created) || end.Before(created.Add(-triggerLag)) {
+			continue
+		}
+		if end.After(last) {
+			pr, last = t.PullRequest, end
+		}
+	}
+	return pr
 }
 
 // Rerun asks GitHub to run the failed jobs of run id again (actions: write).
@@ -198,12 +282,28 @@ func (g *gitlab) FailedRuns(since time.Time) ([]Run, error) {
 			continue
 		}
 		r := Run{ID: p.ID, Name: jobs[0].Name, Workflow: jobs[0].Name, Status: "completed", Started: p.Created,
-			Updated: lastEnd(p.Updated, jobs), Branch: p.Ref, Head: p.SHA, Attempt: attempts(tried, jobs)}
+			Updated: lastEnd(p.Updated, jobs), Branch: p.Ref, Head: p.SHA, Attempt: attempts(tried, jobs), PullRequest: mergeRequestOf(p.Ref)}
 		if !r.Ended().Before(since) {
 			all = append(all, r)
 		}
 	}
 	return all, nil
+}
+
+// mergeRequestOf is the merge request a pipeline's ref names
+// (refs/merge-requests/<iid>/head or /merge, a merge request pipeline's);
+// 0 for a branch.
+func mergeRequestOf(ref string) int {
+	rest, ok := strings.CutPrefix(ref, "refs/merge-requests/")
+	if !ok {
+		return 0
+	}
+	iid, _, _ := strings.Cut(rest, "/")
+	n, err := strconv.Atoi(iid)
+	if err != nil || n <= 0 {
+		return 0
+	}
+	return n
 }
 
 // lastEnd is the last end of the jobs, or the pipeline's update when none says.
