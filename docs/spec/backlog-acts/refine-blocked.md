@@ -1,0 +1,67 @@
+---
+type: reference
+sources: [internal/backlog/blocked.go, internal/backlog/backlog.go]
+status: draft
+checked: 2264e21a
+verified: agent:claude-code
+---
+# A blocked issue
+
+Part of [Refining to ready](refine.md): reading a blocked issue again, and moving it on.
+
+## A blocked issue read again
+
+The line wakes the role on a blocked issue with news on it, or a week on
+([routing](../routing.md#blocked-read-again),
+[ADR-0059, amended](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-01-blocked-is-read-again)).
+The task says why it was blocked, what is new, and the state it came
+from.
+
+```yaml
+- unblock: {issue: 12, to: tests, why: "#9, which it waited on, is merged."}
+- blocked: {issue: 12, why: "The objection needs the maintainer's call.", person: true}
+```
+
+- **`unblock`** moves it to `to`: refine, or the state it came from
+  (`revisit-from`; Ready for one a developer had claimed). Every other
+  state's label off; the role's comment says why, and
+  that putting `workline:blocked` back undoes it. Another `to` is
+  dropped (`unblock-to`).
+- **`blocked`** keeps it there, its reason said afresh in the role's
+  comment; `person: true` says only a person can lift it. Nothing moved.
+- **Done alone**, at every level, as `unready` is: cheap, undone by a
+  label. Either on an issue not blocked is dropped (`not-blocked`); a
+  `ready` on a blocked one too (`blocked-first`).
+- **Or a `close`**, by its own rules.
+- **A `refine` alone**, on an issue the line blocked from refine for
+  the product owner's own read left lacking, its text rewritten and no
+  `unblock`, `blocked`, `close` nor `split` on it: the engine moves it
+  back to refine in the same run, said as an `unblock`. The read it was
+  blocked on is gone, so it is read again in refine as it stands, not
+  left blocked a week more
+  ([#1206](https://github.com/JN0V/workline/issues/1206)). A refine
+  proposed or dropped moves nothing; nor does any refine on a block a
+  person or another role made, or one on a run's size: a rewrite does
+  not lift those.
+- **The developer's ask for its Scope**, from before
+  [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint
+  ([ADR-0059, amended](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-fix-outside-the-scope-asks-the-product-owner)):
+  the task names the files. To widen it, a `refine` rewrites the Scope
+  whole, the files in it, then `unblock` to ready: the developer
+  resumes on its pull request. Else `blocked`, why not.
+- **A run too big for its role**
+  ([ADR-0064, step 3](../../adr/0064-size-is-a-target-not-a-wall.md#2-two-checkpoints)):
+  woken at once (`size`, the role), told what crossed with the run's
+  numbers, and the issue's fresh tokens so far against its normal and
+  its backstop ([#1193](https://github.com/JN0V/workline/issues/1193)).
+  To narrow it, a `refine` rewrites the Scope whole, fewer files, a
+  person's Scope too, then `unblock` to its state. A narrowing not
+  written holds the unblock beside it (`scope-not-narrowed`); sent back
+  as it is, the next crossing waits for a person. Its need atomic — no part
+  passes its own scenarios apart — at the
+  normal size: `size` with `tier: large`, then `unblock`
+  ([ADR-0064, step 4](../../adr/0064-size-is-a-target-not-a-wall.md#3-the-product-owner-decides-once-a-state-an-issue)).
+  Parts that pass apart, the issue no part itself: a `split`,
+  `too-big: true` ([split on size](split.md#split-on-size)), then
+  `blocked`, `person: true`: a person accepts it from its parts. Else
+  `blocked`, `person: true`, why it cannot be narrowed.
