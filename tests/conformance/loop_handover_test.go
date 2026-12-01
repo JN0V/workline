@@ -20,7 +20,9 @@ const loopHandoverStart = int64(1_000_000)
 // clock (a `date +%s` and a `sleep` that only move it), with a fresh
 // RUNNER_TEMP, as GitHub gives each job, a tick that lists the merge job
 // on every beat, and dispatching on. It returns the clock seconds at which
-// the job's beats sent a `gh workflow run`, in order.
+// the job's beats sent a `gh workflow run`, in order. The fake gh logs only
+// `gh workflow run` calls: its other calls (the quota read, `gh api
+// rate_limit`) are no dispatch and are not counted.
 func runLoopJob(t *testing.T, script string, start int64, minutes, beatSeconds string) []int64 {
 	t.Helper()
 	for _, tool := range []string{"jq", "bash", "date"} {
@@ -41,7 +43,7 @@ func runLoopJob(t *testing.T, script string, start int64, minutes, beatSeconds s
 		t.Fatal(err)
 	}
 	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '[{\"job\":\"merge\",\"why\":\"due\",\"key\":\"workline merge\"}]'\n")
-	writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$(cat \"$CLOCK\") $*\" >> \"$CALLS\"\n")
+	writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\nif [ \"$1\" = workflow ] && [ \"$2\" = run ]; then echo \"$(cat \"$CLOCK\") $*\" >> \"$CALLS\"; fi\n")
 	writeExec(t, filepath.Join(bin, "date"), "#!/bin/bash\nif [ \"$1\" = +%s ]; then cat \"$CLOCK\"; else exec "+realDate+" \"$@\"; fi\n")
 	writeExec(t, filepath.Join(bin, "sleep"), "#!/bin/bash\necho $(( $(cat \"$CLOCK\") + $1 )) > \"$CLOCK\"\n")
 	runBeat(t, script, dir, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=240",
