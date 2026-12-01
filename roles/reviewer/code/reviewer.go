@@ -196,9 +196,10 @@ type Review struct {
 	Status    string            `json:"status"`
 	Summary   string            `json:"summary"`
 	Findings  []verdict.Finding `json:"findings"`
-	Change    []Finding         `json:"change"`              // on the change: the author fixes them
-	Outside   []Finding         `json:"outside"`             // outside it: an issue each
-	Questions []Finding         `json:"questions,omitempty"` // decisions put to a person: not defects, not judged (#126)
+	Change    []Finding         `json:"change"`               // on the change: the author fixes them
+	Outside   []Finding         `json:"outside"`              // outside it: an issue each
+	Questions []Finding         `json:"questions,omitempty"`  // decisions put to a person: not defects, not judged (#126)
+	ForPerson []Finding         `json:"for-person,omitempty"` // findings the author may not fix, their file kept from them: a person's, never a block (#2490)
 	Lenses    []string          `json:"lenses,omitempty"`
 	NotRead   string            `json:"not-read,omitempty"` // no lens read the commits on this run: why, said in place of "No finding"
 	Parts     int               `json:"parts,omitempty"`    // the parts the change was read in, too large for one call (#446)
@@ -1076,6 +1077,9 @@ func ask(runDir, repo string, s Settings, st *state, files []File) (string, erro
 	if slices.ContainsFunc(st.Lenses, func(l string) bool { return read[l].Needs == "issue" }) {
 		purpose = whatFor(st.Issues, st.Beyond)
 	}
+	if b := authorsBounds(keptFiles(repo, *st)); b != "" { // what the author may not change, its findings a person's (#2490)
+		purpose += "\n" + b
+	}
 	write := func(name, task string) error {
 		dir := filepath.Join(runDir, "in", "parts", name)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -1629,6 +1633,10 @@ func capped(s Settings, c candidates) candidates {
 // (ADR-0050, step 6).
 func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int) error {
 	lensOf := lensReader(repo)
+	bounds := ""
+	if st.Spec == nil { // the files the author may not change, read once (#2490)
+		bounds = authorsBounds(keptFiles(repo, st))
+	}
 	var judged []Finding
 	for _, g := range append(slices.Clone(c.Related), c.Outside...) {
 		judged = append(judged, members(g)...)
@@ -1676,6 +1684,9 @@ func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int)
 		}
 		if st.Spec == nil && len(st.Issues) > 0 && l.Judge.Reads != "tests" { // only where the material holds the spec
 			m += "\n" + commentNotSpec
+		}
+		if bounds != "" { // a finding the author may not fix goes to a person: the judge weighs only whether it holds
+			m += "\n" + bounds
 		}
 		*n++
 		key := fmt.Sprintf("%02d", *n)
@@ -2265,8 +2276,34 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		// is settled: the same scenario name, the same lens (#1356).
 		related = slices.DeleteFunc(related, func(f Finding) bool { return answeredInSpec(*sp, f) })
 	}
+	// A finding the author may not fix, its file kept from them, goes to a
+	// person: never a block, no round for the author (#2490). A block of a
+	// review before on such a file stands no more.
+	var forPerson []Finding
+	if st.Spec == nil {
+		kept := keptFrom(repo, st)
+		related = slices.DeleteFunc(related, func(f Finding) bool {
+			if f.Severity != "important" || kept(f.Cause.Path) == "" {
+				return false
+			}
+			forPerson = append(forPerson, f)
+			return true
+		})
+		st.Standing = slices.DeleteFunc(st.Standing, func(b Block) bool {
+			if kept(b.Cause.Path) == "" {
+				return false
+			}
+			forPerson = append(forPerson, Finding{Lens: b.Lens, Severity: "important", Title: b.Title, Where: b.Where, Cause: b.Cause, Side: b.Side,
+				Verified: "a block of a review before"})
+			return true
+		})
+	}
 	v := review(st, nil, "")
 	v.Lenses, v.Change, v.Complete, v.Parts = facets(st), related, len(c.Failed) == 0, st.Parts
+	v.ForPerson = forPerson
+	for _, f := range forPerson {
+		v.Findings = append(v.Findings, verdict.Finding{Rule: forPersonRule, Where: f.Where, Level: "question", Message: forPersonMessage(repo, st, f)})
+	}
 	var fallback []intent.Intention
 	onForge := mergeRequest() != nil && s.ForgeWrites
 	blocks := slices.Clone(st.Standing)
@@ -2436,6 +2473,22 @@ func (st state) still() string {
 		plural(n, "finding", "findings"), plural(n, "blocks", "block"), plural(n, "it", "them"))
 }
 
+// forPersonRule names a finding listed for a person, the author's bounds
+// keeping its file from them (#2490): not a block, not in the author's
+// round.
+const forPersonRule = "for-a-person"
+
+// forPersonMessage is the line a person reads of a finding the author may
+// not fix: its file, why it is kept from the author, the finding, and what
+// its judge said.
+func forPersonMessage(repo string, st state, f Finding) string {
+	m := fmt.Sprintf("For a person: `%s` is beyond the author's bounds — %s. %s", f.Cause.Path, keptFrom(repo, st)(f.Cause.Path), strings.TrimPrefix(message(f), "Important: "))
+	if f.Verified != "" {
+		m += " (" + f.Verified + ")"
+	}
+	return m + "; not a block, no round for the author"
+}
+
 // blocking tells whether a lens's finding blocks: important, verified, its
 // lens set to block (ai-findings).
 func (s Settings) blocking(f Finding) bool {
@@ -2598,6 +2651,9 @@ func summary(v Review, issues, failed, unjudged int) string {
 	if n := len(v.Questions); n > 0 {
 		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
 	}
+	if n := len(v.ForPerson); n > 0 {
+		parts = append(parts, fmt.Sprintf("%d %s beyond the author's bounds, for a person", n, plural(n, "finding", "findings")))
+	}
 	if issues > 0 {
 		parts = append(parts, fmt.Sprintf("%d issues proposed for what lies outside it", issues))
 	}
@@ -2700,6 +2756,15 @@ func summaryComment(v Review, issues int, short map[string]string, lines []forge
 		}
 		b.WriteString("\n")
 	}
+	if len(v.ForPerson) > 0 {
+		b.WriteString("**For a person**\n\nFindings on files the author may not change (CODEOWNERS, the agent files, the CI's and the gates' files): a person fixes them, or not; they block nothing, and the author is given no round for them.\n\n")
+		for _, f := range v.Findings {
+			if f.Rule == forPersonRule {
+				fmt.Fprintf(&b, "- `%s`: %s\n", f.Where, oneLine(strings.TrimPrefix(f.Message, "For a person: "), 600))
+			}
+		}
+		b.WriteString("\n")
+	}
 	b.WriteString(weighedSaid(v.Weighed))
 	b.WriteString(keptSaid(v.Kept))
 	if issues > 0 {
@@ -2779,7 +2844,7 @@ func findingsRecord(v Review, nits []verdict.Finding, short map[string]string) s
 		list = append(list, findingJSON{Lens: f.Rule, Holds: holds, Where: f.Where, Severity: sev, Text: msg})
 	}
 	for _, f := range v.Findings {
-		if f.Rule == "decision" {
+		if f.Rule == "decision" || f.Rule == forPersonRule { // a person's: never the author's round
 			continue
 		}
 		msg := f.Message
@@ -2802,7 +2867,7 @@ func findingsRecord(v Review, nits []verdict.Finding, short map[string]string) s
 // on its line on the forge reads short, by its rule and place (#277).
 func findingsTable(v Review, empty string, short map[string]string) string {
 	var b strings.Builder
-	rows := slices.DeleteFunc(slices.Clone(v.Findings), func(f verdict.Finding) bool { return f.Rule == "decision" })
+	rows := slices.DeleteFunc(slices.Clone(v.Findings), func(f verdict.Finding) bool { return f.Rule == "decision" || f.Rule == forPersonRule })
 	if len(rows) == 0 {
 		return empty + "\n\n"
 	}

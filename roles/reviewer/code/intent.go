@@ -9,8 +9,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/steer"
 	"github.com/JN0V/workline/internal/work"
 )
 
@@ -43,7 +45,7 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString("## What the change is for: the issue the change closes\n\nAs the issue reads now. A finding quoting it gives its number as the path: `path: \"#4\"`.\n\n")
+	b.WriteString("## What the change is for: the issue the change closes\n\nAs the issue reads now. A finding quoting it gives its number as the path: `path: \"#4\"`. A part its Scope leaves to a person, or one only a file the author may not change does (\"The author's bounds\"), is not the author's to do: left undone, it is a finding holding `decision`, for a person, and holds nothing of the change (#2490).\n\n")
 	for _, is := range issues {
 		b.WriteString(is.Text + "\n")
 	}
@@ -51,6 +53,91 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence (ADR-0065): each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, work.Name(work.Scope), beyond)
 	}
 	return b.String()
+}
+
+// keptFrom says, for a file, why its author may not change it, the
+// developer's own bounds read at the change's base (its Guarded, offered
+// through the contract, #2490): what CODEOWNERS lists or an agent file, a
+// CI file or a gate's; "" for a file the author may change, and for every
+// file when the bounds could not be read, so a finding blocks as before.
+func keptFrom(repo string, st state) func(string) string {
+	at := st.Base
+	if at == "" {
+		at = st.Head
+	}
+	rule := boundsRule(repo, at)
+	return func(p string) string {
+		if p == "" || strings.HasPrefix(p, "#") {
+			return ""
+		}
+		switch rule(p) {
+		case "steering-file":
+			return "CODEOWNERS (or, with none, the agent files) keeps it from the author: a person changes it"
+		case "gate-file":
+			return "a CI or a gate file, kept from the author: a person changes it"
+		}
+		return ""
+	}
+}
+
+// boundsRule is the rule of the role whose code the engine merges, the
+// developer's (contract.Code.Guarded); with none linked, as in a test of
+// this role alone, the files that steer agents (CODEOWNERS's list, else
+// the agent files), the same rule the developer's reads for them.
+func boundsRule(repo, at string) func(string) string {
+	if c, _ := contract.Builtins().Code(); c != nil && c.Guarded != nil {
+		return c.Guarded(repo, at)
+	}
+	files, err := steer.Files(repo, at)
+	return func(p string) string {
+		switch {
+		case err != nil:
+			return "bounds-unread"
+		case files(p) != "" || steer.Agent(p):
+			return "steering-file"
+		}
+		return ""
+	}
+}
+
+// keptFiles are the files the change touches its author may not change,
+// each with why (keptFrom), in the order of their paths.
+func keptFiles(repo string, st state) []string {
+	kept := keptFrom(repo, st)
+	var paths []string
+	for _, m := range []map[string][]Line{st.Change.Added, st.Change.Removed} {
+		for p := range m {
+			if !slices.Contains(paths, p) {
+				paths = append(paths, p)
+			}
+		}
+	}
+	slices.Sort(paths)
+	var out []string
+	for _, p := range paths {
+		if why := kept(p); why != "" {
+			out = append(out, fmt.Sprintf("- `%s`: %s", p, why))
+		}
+	}
+	return out
+}
+
+// authorsBoundsHead opens what a lens, a judge and the verifier are told
+// of the author's bounds.
+const authorsBoundsHead = "## The author's bounds\n\n"
+
+// authorsBounds is the section telling a lens, a judge or the verifier the
+// files of the change the author may not change, and that a finding asking
+// a change to one, or to a part the issue's Scope leaves to a person, goes
+// to a person: never a block, never a round for the author (#2490). ""
+// when the change touches none.
+func authorsBounds(kept []string) string {
+	if len(kept) == 0 {
+		return ""
+	}
+	return authorsBoundsHead + "The author may not change these files of the change; a person does (CODEOWNERS, the agent files, the CI's and the gates' files):\n\n" +
+		strings.Join(kept, "\n") +
+		"\n\nA finding whose fix lies in one of them, or in a part the issue's Scope leaves to a person, is listed for a person: it never blocks, and the author is given no round for it. Say whether it holds all the same.\n"
 }
 
 // beyondHeading heads the developer's list of the files it changed

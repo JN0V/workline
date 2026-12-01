@@ -34,6 +34,10 @@ The maintainer holds a merge on these, as much as on a bug in the code:
 
 Not a reason to hold: style, a preference, what you only suspect, a
 defect that was there before and that the change does not touch.
+Nor what its author may not change: a file "The author's bounds" keep
+from them (CODEOWNERS, the CI's workflows), or a part the issue's Scope
+leaves to a person. A person fixes it; you say so with `DROP`, never
+`BLOCK`.
 
 ## Your answer
 

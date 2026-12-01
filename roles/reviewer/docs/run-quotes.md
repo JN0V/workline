@@ -64,3 +64,16 @@ claim, in what the author said.
   - Asked in the summary comment under **Questions for a person**, one
     line each, its cause quoted; locally, `decision` (`question`).
   - A reply on the merge request is enough: the reviewer does not wait.
+- **A finding beyond the author's bounds**
+  ([#2490](https://github.com/JN0V/workline/issues/2490)): an important
+  finding on a file the author may not change — what CODEOWNERS lists
+  (or, with none, the agent files), the CI's or a gate's files, read at
+  the base as the developer's own bounds are — goes to a person.
+  - Judged as any other, its judge told the author's bounds; never a
+    block, whatever the judge says, and a block of a review before on
+    such a file stands no more.
+  - Listed in the summary comment under **For a person**; locally,
+    `for-a-person` (`question`). Left out of the findings record the
+    developer's round reads: no round for it.
+  - The lenses and the verifier are told the author's bounds; a part
+    the issue's Scope leaves to a person is a `decision`, not a defect.
