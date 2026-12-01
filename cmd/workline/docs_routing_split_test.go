@@ -106,6 +106,10 @@ func TestRoutingPagesFreshCheck(t *testing.T) {
 // `workline docs --ai none`,
 // Then that page is listed as suspect and the others whose sources are
 // untouched are not.
+//
+// A page already suspect before the change (a source changed on the main
+// branch since its `checked`) is no result of the change: the check runs
+// once before the change, and only a page that turns suspect with it counts.
 func TestRoutingSourcesCanFailTheCheck(t *testing.T) {
 	pages := routingPages(t)
 	sources := map[string][]string{}
@@ -117,9 +121,11 @@ func TestRoutingSourcesCanFailTheCheck(t *testing.T) {
 		p = strings.TrimSuffix(p, "/")
 		return file == p || strings.HasPrefix(file, p+"/")
 	}
-	var page, file, sym string
-	var untouched []string
-pick:
+	type candidate struct {
+		page, file, sym string
+		untouched       []string
+	}
+	var cands []candidate
 	for _, p := range pages {
 		for _, src := range sources[p] {
 			rel, s, _ := strings.Cut(src, "#")
@@ -149,22 +155,38 @@ pick:
 					continue
 				}
 				touched := false
-				for _, os := range sources[o] {
-					touched = touched || covers(os, f)
+				for _, so := range sources[o] {
+					touched = touched || covers(so, f)
 				}
 				if !touched {
 					others = append(others, o)
 				}
 			}
 			if len(others) > 0 {
-				page, file, sym, untouched = p, f, s, others
-				break pick
+				cands = append(cands, candidate{p, f, s, others})
 			}
 		}
 	}
-	if page == "" {
+	if len(cands) == 0 {
 		t.Fatalf("no source of any routing page is untouched by another page's sources: %v", sources)
 	}
+	// Before the change: the pages already suspect.
+	before := map[string]bool{}
+	baseOut := roleDocsRun(t, cands[0].file, func(src string) string { return src })
+	for _, m := range userSuspect.FindAllStringSubmatch(baseOut, -1) {
+		before[m[1]] = true
+	}
+	var pick *candidate
+	for i := range cands {
+		if !before[cands[i].page] {
+			pick = &cands[i]
+			break
+		}
+	}
+	if pick == nil {
+		t.Fatalf("every routing page with a source of its own is already suspect before any change, so a change cannot show it:\n%s", baseOut)
+	}
+	page, file, sym, untouched := pick.page, pick.file, pick.sym, pick.untouched
 	out := roleDocsRun(t, file, func(src string) string {
 		if sym != "" {
 			parts := strings.Split(sym, ".")
@@ -186,8 +208,8 @@ pick:
 		t.Errorf("%s is not listed as suspect after a change to %s, one of its sources:\n%s", page, file, out)
 	}
 	for _, o := range untouched {
-		if suspect[o] {
-			t.Errorf("%s is listed as suspect, though its sources do not hold %s:\n%s", o, file, out)
+		if suspect[o] && !before[o] {
+			t.Errorf("%s is listed as suspect after the change, though its sources do not hold %s and it was not suspect before:\n%s", o, file, out)
 		}
 	}
 }
