@@ -65,6 +65,7 @@ func TestPeopleSaid(t *testing.T) {
 // the issue (#2400).
 func TestVerifierTaskQuotesPeople(t *testing.T) {
 	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull) // the user's hooks stay out
 	run := func(args ...string) string {
 		t.Helper()
 		out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...).CombinedOutput()
