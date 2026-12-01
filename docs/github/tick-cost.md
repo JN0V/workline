@@ -31,29 +31,30 @@ it costs of the job token's quota.
   ([#1762](https://github.com/JN0V/workline/issues/1762)).
   - Said on stderr: `workline: tick: 5 GitHub calls, 0 of them cost
     quota (5 answered 304 Not Modified)`.
-- **Only what moved, with `--issues`**
-  ([#2443](https://github.com/JN0V/workline/issues/2443)): each
-  listing, the open issues and the open pull requests, is read once a
-  beat. An open issue's comments and timeline, its blockers and
-  sub-issues, read once, are kept in the clone's
-  `.git/workline/etags.json` with the time the issues' listing said it
-  last changed, and read again only when it moved; its blockers and
-  sub-issues also when the listing counts another number of them. The
-  timelines of the issues that moved are read together, one GraphQL
-  call a hundred issues.
-  - **A new runner's first beat** keeps nothing yet: it reads every
-    open issue, 68 calls on 61 open issues, each costing quota.
-  - **The hourly refresh**: a kept read is read again, moved or not,
-    an hour after it was read, and a share of half an hour more by the
-    issue's number's last digit: a pull request naming an issue, or a
-    comment edited, may leave the time it last changed as it was. The
-    reads a first beat kept are so read again a tenth a beat over half
-    an hour of beats, not all on one: about 6 issues a beat, their
-    comments read with their last ETag, answered 304, and their
-    timelines in one GraphQL call, 1 call of quota.
-  - **Measured on 61 open issues**: 6 calls a quiet beat, all answered
-    304; 13 a beat of the hourly refresh, 1 of them costing quota; 12 a
-    beat where 5 issues moved, 7 of them costing quota. A busy hour at
-    180 s: about 200 calls, under 240.
-  - **GitHub only**: GitLab reads each issue's comments and timeline
-    every beat.
+
+## Only what moved, with `--issues`
+
+From [#2443](https://github.com/JN0V/workline/issues/2443): the open
+issues' and open pull requests' listings are read once a beat. An open
+issue's comments, timeline, blockers and sub-issues, once read, are
+kept in the clone's `.git/workline/etags.json` with the time the
+issues' listing said it last changed, and read again only when it
+moved; its blockers and sub-issues also when the listing counts another
+number of them. The moved issues' timelines are read together, one
+GraphQL call a hundred issues.
+
+- **A new runner's first beat** keeps nothing yet: it reads every open
+  issue, 68 calls on 61 open issues, each costing quota.
+- **The hourly refresh**: a kept read is read again, moved or not, an
+  hour after it was read, plus a share of half an hour by the issue
+  number's last digit: a pull request naming an issue, or an edited
+  comment, may leave its last-changed time as it was. So a first beat's
+  reads come back a tenth a beat, not all at once: about 6 issues a
+  beat, their comments answered 304, their timelines in one GraphQL
+  call, 1 call of quota.
+- **Measured on 61 open issues**: 6 calls a quiet beat, all answered
+  304; 13 a beat of the hourly refresh, 1 costing quota; 12 a beat where
+  5 issues moved, 7 costing quota. A busy hour at 180 s: about 200
+  calls, under 240.
+- **GitHub only**: GitLab reads each issue's comments and timeline every
+  beat.
