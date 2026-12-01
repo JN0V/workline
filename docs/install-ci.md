@@ -35,8 +35,8 @@ What the jobs are: [ci.md](ci.md); every detail on your forge's page. In short:
   - [workline-gardening.yml](../defaults/ci/github/workline-gardening.yml)
     and [workline-sample.yml](../defaults/ci/github/workline-sample.yml).
 - **The other GitHub workflows** come with what uses them: the tester,
-  the developer and the line of states (its reconciler's
-  [heartbeat](github/heartbeat.md)), the
+  the developer and the line of states (its reconciler, started by
+  [the loop's tick](tick.md), [no heartbeat](github/heartbeat.md)), the
   [merge policy](merge-policy.md), a release tool
   ([ci-github.md](ci-github.md)).
 - **Before December 2, 2026, on a public repository**: an Actions event
@@ -49,8 +49,6 @@ What the jobs are: [ci.md](ci.md); every detail on your forge's page. In short:
   line of states needs ([ci-gitlab.md](ci-gitlab.md#gitlabcom); a [self-managed
   instance](ci-gitlab-self-managed.md)).
 - **Another forge** (Gitea, Forgejo…) or [none](no-forge.md): [ci-other-forges.md](ci-other-forges.md).
-- **A board**, GitHub's project or GitLab's: what to switch on so the
-  roles move its cards, [boards](boards.md#what-you-switch-on).
 
 What the templates need:
 

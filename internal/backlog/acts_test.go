@@ -1,6 +1,11 @@
 package backlog
 
-import "testing"
+import (
+	"testing"
+	"time"
+
+	"github.com/JN0V/workline/internal/clock"
+)
 
 func TestSuggestFromActs(t *testing.T) {
 	for _, c := range []struct {
@@ -43,5 +48,32 @@ func TestActRecordsWhatWasRead(t *testing.T) {
 	}
 	if d[2].Body != "" || d[2].At != "d8c4dff" {
 		t.Errorf("an issue the run did not read: %+v, want no body", d[2])
+	}
+}
+
+// Already ready, nothing to say (#2481): a ready recorded again the same
+// day, the same, on an issue already ready, adds no new line to the
+// record; another reason, another day, or another issue still does.
+func TestReadyRecordedAgainKeepsOneDid(t *testing.T) {
+	defer func(c func() time.Time) { clock.Now = c }(clock.Now)
+	day := time.Date(2026, 11, 28, 9, 0, 0, 0, time.UTC)
+	clock.Now = func() time.Time { return day }
+	p := &Plan{config: Config{Level: Normal}}
+	ready := Proposal{Do: "ready", Issue: 2353, Why: "its drafts accepted (workline:accepted)", Ticked: "@JN0V"}
+	p.recordDid(ready)
+	p.recordDid(ready)
+	p.recordDid(ready)
+	if n := len(p.Record.Did); n != 1 {
+		t.Fatalf("ready recorded three times the same day: %d lines, want 1: %+v", n, p.Record.Did)
+	}
+	p.recordDid(Proposal{Do: "ready", Issue: 2353, Why: "the reviewer read its spec"})
+	p.recordDid(Proposal{Do: "ready", Issue: 9, Why: "its drafts accepted (workline:accepted)", Ticked: "@JN0V"})
+	if n := len(p.Record.Did); n != 3 {
+		t.Fatalf("another reason, another issue: %d lines, want 3: %+v", n, p.Record.Did)
+	}
+	day = day.AddDate(0, 0, 1)
+	p.recordDid(ready)
+	if n := len(p.Record.Did); n != 4 {
+		t.Fatalf("the same ready the next day: %d lines, want 4: %+v", n, p.Record.Did)
 	}
 }

@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/board"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -105,6 +104,10 @@ type Act struct {
 	// ChecksAt: the head its last round read the project's red checks
 	// at: the same head is never asked twice (#917).
 	ChecksAt string `json:"checks-at,omitempty"`
+	// DocsAt: the head its last round read the documentalist's block at,
+	// a user page taken over its budget: the same head is never asked
+	// twice (#2248).
+	DocsAt string `json:"docs-at,omitempty"`
 	// Widen: its last round's wait, for a person or the tester (#938,
 	// #987).
 	Widen *Widen `json:"widen,omitempty"`
@@ -122,9 +125,6 @@ type Act struct {
 	// Conflict: the head a merge round failed at (ADR-0067): no second
 	// one there.
 	Conflict string `json:"conflict,omitempty"`
-	// Board: the card its claim moved to Doing on the forge's board
-	// (ADR-0057); none, no board or no Doing column.
-	Board *board.Move `json:"board,omitempty"`
 }
 
 var actData = regexp.MustCompile(`<!-- ` + ActMark + ` (\{.*\}) -->`)

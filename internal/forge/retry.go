@@ -84,6 +84,9 @@ func (g *gitlab) send(method, target, contentType string, body []byte, read bool
 		resp, err := httpClient.Do(req)
 		if err == nil {
 			a = &answer{status: resp.Status, code: resp.StatusCode, header: resp.Header}
+			if b, ok := gitlabBudget(resp.Header); ok {
+				g.budget = &b
+			}
 			a.data, err = io.ReadAll(resp.Body)
 			resp.Body.Close()
 		}

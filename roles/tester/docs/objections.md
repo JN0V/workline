@@ -66,6 +66,12 @@ them; a builder who disagrees objects, never edits.
     must be red on the base, and keep its scenarios' declared tests,
     or name the new ones in a `covers` entry. The record
     and the reply follow only once the commit is pushed.
+  - *A fixture rewritten* (a frozen file that is no test, as under
+    `testdata/`): proven red through the frozen tests that read it —
+    those in its folder or above naming it, by its path from their
+    folder or its base name —, laid on the base beside it; none reads
+    it, it is refused (`no-test-reads`, `no test reads <path>`)
+    ([#2484](https://github.com/JN0V/workline/issues/2484)).
   - Either keeps a hidden line for the [weekly sample](../../../docs/weekly-sample.md).
 - **The need itself** goes to the product owner, with no agent: the
   issue back to `workline:to-refine`, said there and in the thread.

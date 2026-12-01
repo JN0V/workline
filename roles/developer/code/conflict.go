@@ -242,7 +242,7 @@ func draftBehind(runDir, repo string, id int, head, base string, files []string,
 	v := verdict.Verdict{Status: verdict.Pass, Summary: where + ": the tester's Draft conflicts with the base; blocked for a person",
 		Findings: []verdict.Finding{{Rule: "draft-behind", Level: "warn", Where: where, Message: why}}}
 	return say(runDir, v, append(said,
-		intent.Intention{Kind: "label", Value: map[string]any{"issue": id, "add": add, "remove": remove, "card": "blocked"}},
+		intent.Intention{Kind: "label", Value: map[string]any{"issue": id, "add": add, "remove": remove}},
 		sayOn(id, body)))
 }
 
@@ -415,7 +415,12 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		var caps []devmark.Cap
 		var found []verdict.Finding
-		p, u, caps, found = proven(runDir, repo, at, where, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), s)
+		// Its reds sorted against main (#2555): a pending case and a red
+		// on main too are not the merge's, not counted.
+		sorted := s
+		sorted.sortCommit = true
+		p, u, caps, found = proven(runDir, repo, at, where, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
+		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
 		for _, f := range found {
 			f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "")
 			v.Findings = append(v.Findings, f)
@@ -474,6 +479,9 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 	} else {
 		fmt.Fprintf(&b, "**The developer**, round %[1]d: %[2]s not merged in, %[3]s. Nothing pushed; its issue #%[4]d is blocked for a person, who merges %[2]s into `%[5]s` and settles the conflict.\n",
 			x.N, base, failed, r.Record.Issue, r.Branch)
+	}
+	if reds := roundReds(x); reds != "" {
+		b.WriteString("\n" + strings.TrimSuffix(reds, "\n"))
 	}
 	if len(notes) > 0 {
 		b.WriteString("\nWhat it did:\n\n")

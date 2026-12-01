@@ -30,6 +30,13 @@ func (g *github) api(args ...string) ([]byte, error) {
 	return run(g.repo, "gh", append([]string{"api"}, args...)...)
 }
 
+// quotaFree says whether a gh call costs no quota: GitHub's rate_limit
+// (docs/github/calls.md), read by the tick each beat (#2460), never
+// counted in Calls.
+func quotaFree(args []string) bool {
+	return len(args) > 1 && args[0] == "api" && args[1] == "rate_limit"
+}
+
 func (g *github) Issue(id int) (*Issue, error) {
 	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/issues/%d", id))
 	if err != nil {
@@ -672,16 +679,40 @@ func (g *github) OpenIssue(title, body, marker string) (int, error) {
 
 // openPulls lists the open pull requests as number and head branch.
 func (g *github) openPulls() (map[string]int, error) {
-	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", ".[] | [.number, .head.ref] | @tsv")
+	list, err := g.openPullList()
 	if err != nil {
 		return nil, err
 	}
 	pulls := map[string]int{}
+	for _, p := range list {
+		pulls[p.branch] = p.id
+	}
+	return pulls, nil
+}
+
+// branchPull is an open pull request: its number, its head branch, and
+// whether that branch is in this repository (here), not in a fork.
+type branchPull struct {
+	id     int
+	branch string
+	here   bool
+}
+
+// openPullList lists the open pull requests, a line each: number, head
+// branch, and "false" for a fork's head (its repository gone included).
+func (g *github) openPullList() ([]branchPull, error) {
+	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq",
+		".[] | [.number, .head.ref, ((.head.repo.full_name // \"\") == .base.repo.full_name)] | @tsv")
+	if err != nil {
+		return nil, err
+	}
+	var pulls []branchPull
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		if num, branch, ok := strings.Cut(line, "\t"); ok {
+		if num, rest, ok := strings.Cut(line, "\t"); ok {
+			branch, where, _ := strings.Cut(rest, "\t")
 			var id int
 			fmt.Sscan(num, &id)
-			pulls[branch] = id
+			pulls = append(pulls, branchPull{id, branch, where != "false"})
 		}
 	}
 	return pulls, nil
@@ -721,20 +752,44 @@ func (g *github) OpenMergeRequests(prefix string) ([]string, error) {
 }
 
 func (g *github) CloseMergeRequest(branch, body, marker string) error {
-	pulls, err := g.openPulls()
+	pulls, err := g.openPullList()
 	if err != nil {
 		return err
 	}
-	id, ok := pulls[branch]
-	if !ok {
+	// The pull request closed, and whether its branch is this repository's,
+	// which another open pull request of this repository may still use: a
+	// fork's same-named branch is another branch.
+	id, here, others := 0, false, false
+	for _, p := range pulls {
+		if p.branch != branch {
+			continue
+		}
+		if id == 0 {
+			id, here = p.id, p.here
+		} else if p.here {
+			others = true
+		}
+	}
+	if id == 0 {
 		return nil
 	}
 	if err := g.Comment(Target{Kind: "merge-request", ID: id}, body, marker); err != nil {
 		return err
 	}
-	_, err = g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id), "-f", "state=closed")
-	return err
+	if _, err = g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id), "-f", "state=closed"); err != nil {
+		return err
+	}
+	if here && !others && OwnBranch(branch) {
+		// GitHub deletes a branch on merge only, never on a close; a
+		// fork's pull request leaves this repository's branches alone.
+		// Best effort: the pull request is closed already, a branch left is harmless.
+		_, _ = g.api("-X", "DELETE", "repos/{owner}/{repo}/git/refs/heads/"+branch)
+	}
+	return nil
 }
+
+// OwnBranch tells a branch the line made: the only one it deletes.
+func OwnBranch(branch string) bool { return strings.HasPrefix(branch, "workline/") }
 
 func (g *github) MergeRequest(id int) (MergeRequest, error) {
 	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id))

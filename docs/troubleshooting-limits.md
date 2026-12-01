@@ -44,7 +44,7 @@ Part of [troubleshooting](troubleshooting.md).
   issue's tier label; take it off to undo. `size-person`, `size-kept`,
   `size-once`, `split-depth`, `split-off`, `too-big-unasked`: a grant or
   a split on size dropped
-  ([why](spec/backlog-acts/refine.md#granting-a-size)).
+  ([why](spec/backlog-acts/refine-size.md#granting-a-size)).
 ## The agent and its limits
 
 - `ai-max-seconds` (committer): the rewrite took more than the 30 s it

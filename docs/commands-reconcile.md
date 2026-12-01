@@ -19,11 +19,16 @@ step due that no event started, run.
   on a forge, `--open-merge-request` is the default, as for `route issue`.
 - **At most `reconcile-max`** steps a run (3); `--input reconcile=list`
   names them and starts none.
+- **Fewer when the token runs low**: under 30% of the forge's API budget
+  left, fewer steps than `reconcile-max`, in proportion to what is left,
+  at least one; said as `api-budget-dosed`
+  ([the hold](tick.md#the-hold)).
 - **Priority 1 first, then the one waiting longest**, so a new issue never waits behind
   old ones run after run
   ([the reconciler](spec/routing.md#the-reconciler)).
 - **`--input room=true`**, with `reconcile=list`: only the issues whose
-  next state has room again, for the CI job that freed it.
+  next state has room again. GitLab's apply job passes it after a move;
+  on GitHub, the next reconcile starts them.
 - **Room first**: a step whose next state is at its limit waits, said
   once on its issue; one priority-1 issue at a time passes a full Ready
   ([room in the next state](spec/routing.md#room-in-the-next-state)).

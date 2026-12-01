@@ -3,7 +3,7 @@ about: >
   The developer blocked its issue to ask for a file outside its Scope
   (#921). The product owner, woken at once, refuses: the file is another
   need's. The issue stays blocked, the product owner's reason written on
-  it, the Scope as it was; a person on the loop reads it on the board.
+  it, the Scope as it was; a person on the loop reads it on the issue.
 given:
   repo: tested
   config:

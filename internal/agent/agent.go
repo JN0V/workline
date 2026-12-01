@@ -68,6 +68,10 @@ type Request struct {
 	// may take: claude's --max-turns, a command's WORKLINE_MAX_TURNS; 0,
 	// none (ADR-0056).
 	MaxTurns int
+	// ReadOnly: the call reads, never writes nor runs a command, whatever
+	// its run holds: never a worktree; read tools alone in its read tree
+	// (ReadTreeDir), none elsewhere (the tester's second reader, #2326).
+	ReadOnly bool
 }
 
 // tier is the tier asked of the agent: the role's, unless a retry stepped up.
@@ -204,6 +208,14 @@ func (f fake) Propose(r Request) (Call, error) {
 	data, err := os.ReadFile(f.file)
 	if err != nil {
 		return call, fmt.Errorf("fake agent: %w", err)
+	}
+	if r.ReadOnly {
+		// A read-only call is given claude's read tools alone: recorded,
+		// none used, so a case sees what the call was given.
+		call.Tools = map[string]int{}
+		for _, t := range strings.Split(claudeReadTools, ",") {
+			call.Tools[t] = 0
+		}
 	}
 	n := fakeCalls[f.file]
 	fakeCalls[f.file]++

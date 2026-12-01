@@ -2,6 +2,7 @@
 sources: [roles/documentalist/code/hygiene.go, roles/documentalist/code/external.go, roles/documentalist/code/adr.go, roles/documentalist/code/unread.go, roles/documentalist/code/reader.go, roles/documentalist/role.yaml]
 checked: 8538d558
 verified: agent:claude-code
+judged-in-parts: ab42560
 ---
 # Documentalist — the checks on the docs alone
 

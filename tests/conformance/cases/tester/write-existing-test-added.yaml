@@ -25,7 +25,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-py-mul-added"}
 expect:
   status: pass
   summary: "2 new tests, red on the base (2 not built there, a missing name the issue names)"
-  agent-calls: 1
+  agent-calls: 2
   no-findings: [{rule: test-file-exists}, {rule: test-line-changed}]
   pushed:
     workline/tester/issue-3:

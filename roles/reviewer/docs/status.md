@@ -214,10 +214,11 @@ its measure in
   floor**: `intent-*`, `claim-contradicted-is-a-finding-on-the-line`,
   `merge-request-body-given-as-testimony`, `decision-*`, `diff-alone-*`,
   `finder-floor-nothing-found-is-clean`.
-- **Simplicity, nits only**: more than the issue needs, against it,
-  never judged nor asked of the developer until its false alarms are
-  counted
-  ([ADR-0068](../../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#next-each-decided-when-reached)):
+- **Simplicity, warns when kept**: more than the issue needs, against
+  it, judged; a finding its judge keeps warns and is asked of the
+  developer, one it cannot tell is a nit
+  ([ADR-0068](../../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#next-each-decided-when-reached),
+  [#2411](https://github.com/JN0V/workline/issues/2411)):
   `simplicity-*`, two planted cases in the evaluation
   ([tried](https://github.com/JN0V/workline/pull/1496)).
 - **The verifier, in shadow** (`verifier: shadow`, off by default):
@@ -301,10 +302,9 @@ each said before or after 1.0:
   `workline:accepted` never reaches the Scope; two rarer edge cases
   (before 1.0, [#1346](https://github.com/JN0V/workline/issues/1346)).
 
-- **Simplicity's false alarms counted** on 20 to 50 past pull requests,
-  before it may block; tried on 11
-  ([#1496](https://github.com/JN0V/workline/pull/1496),
-  [#1497](https://github.com/JN0V/workline/issues/1497)).
+- **Simplicity blocking**: counted on 71 past pull requests, it warns
+  when kept; blocking is not decided
+  ([#2411](https://github.com/JN0V/workline/issues/2411)).
 
 Parked:
 

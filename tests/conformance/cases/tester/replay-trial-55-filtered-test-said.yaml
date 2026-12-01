@@ -79,7 +79,7 @@ given:
 run: {test: [write, --issue, "55"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc55-tester-try1-answer.txt"}
 expect:
   status: block
-  agent-calls: 4
+  agent-calls: 5
   findings:
     - rule: no-new-test
       where: DomoticsCore-WebUI/test/test_webui_component_toggle_state/test_webui_component_toggle_state.cpp

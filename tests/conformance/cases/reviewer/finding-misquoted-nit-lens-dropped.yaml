@@ -1,5 +1,5 @@
 case: reviewer/finding-misquoted-nit-lens-dropped
-about: "A finding a lens says important, but whose lens shows only nits (simplicity), is a nit: misquoted, it is dropped and said (finding-unfounded), never kept for a judge it does not get."
+about: "A finding a lens says important, but whose lens says `severity: nit` (simplicity), misquoted, is dropped and said (finding-unfounded), never kept for its judge: unkept, it would be a nit, and a misquoted nit is dropped."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count' -m 'Closes #4.'"]

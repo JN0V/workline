@@ -1,0 +1,30 @@
+case: developer/merge-round-base-red-pushed
+about: >
+  A merge round counts no red of main's against the merge (#2555): main
+  adds sub() and a test, tests/test_base.sh, red on main already. Its
+  agent settles lib.sh's conflict, both sides kept. The proof on the
+  merge reads test_base red, runs the tests on main again, red there
+  too: not counted. The merge is pushed, two parents, and the round's
+  comment names test_base red on the base too; #3 is not blocked.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf 'exit 1\\n' > tests/test_base.sh && git add lib.sh tests/test_base.sh && git commit -qm 'feat: sub'"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in
+expect:
+  exit: 0
+  stdout: ["3\nmain-in\n"]
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["main merged in, its conflicts settled", "red on the base too, not counted: `tests.test_base`", "\"merge\":\"settled\""]
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}
