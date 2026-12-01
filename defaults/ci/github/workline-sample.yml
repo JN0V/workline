@@ -82,7 +82,8 @@ jobs:
       # the runs folder's tally. This repository's runs only: a fork's pull
       # request runs with no agent token, and what it uploads is anyone's.
       # The jobs' names are the templates'. Only the sampled week's, made
-      # from its Monday 00:00 UTC to the next: the `week` input, else the
+      # from its Monday 00:00 UTC to the next's 02:00 (a run started on the
+      # Sunday ends after it): the `week` input, else the
       # last whole ISO week, as `workline sample` reads it. A week older than
       # 8 days has its tallies gone, and its tokens come out low.
       - name: The line's tallies, from its jobs' artifacts
@@ -100,12 +101,15 @@ jobs:
           if [ -z "$from" ]; then
             echo "::warning title=workline::week $WEEK: expected an ISO week, like 2026-W40; no tally gathered"; : > "$dir/ids"
           else
-            to=$(date -u -d "$from +7 days" +%F)
-            echo "workline: the tallies made from ${from}T00:00:00Z to ${to}T00:00:00Z"
+            # an artifact is made when its job ends: a run started late on
+            # the Sunday is uploaded after, so 2 hours past the week; the
+            # sample counts a run by its start, and leaves the next week's out
+            to=$(date -u -d "$from +7 days 2 hours" +%FT%TZ)
+            echo "workline: the tallies made from ${from}T00:00:00Z to $to"
             # one listing for the five jobs; one artifact an attempt:
             # workline-tally-<job>-<attempt>; the name filter is exact
             { gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
-                --jq '.artifacts[] | select((.expired | not) and .created_at >= "'"${from}T00:00:00Z"'" and .created_at < "'"${to}T00:00:00Z"'" and (.name | test("^workline-tally-(propose|review|warn|curator|read)(-[0-9]+)?$")) and .workflow_run.head_repository_id == .workflow_run.repository_id) | .id' ||
+                --jq '.artifacts[] | select((.expired | not) and .created_at >= "'"${from}T00:00:00Z"'" and .created_at < "'"$to"'" and (.name | test("^workline-tally-(propose|review|warn|curator|read)(-[0-9]+)?$")) and .workflow_run.head_repository_id == .workflow_run.repository_id) | .id' ||
                 echo "::warning title=workline::the tallies could not be listed: the week's tokens leave them out" >&2
             } | sort -u > "$dir/ids"
           fi

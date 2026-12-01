@@ -113,8 +113,10 @@ variables:
   - 'workline sample --tally workline-tally.jsonl || echo "workline: no tally kept"'
 # The week's tokens: the tallies those jobs
 # kept, read with the bot's token from this project's jobs of the sampled
-# week (made from its Monday 00:00 UTC to the next: WORKLINE_SAMPLE_WEEK,
-# else the last whole ISO week, as `workline sample` reads it), as the
+# week (made from its Monday 00:00 UTC to the next's 02:00, a job started
+# on the Sunday ending after it; `workline sample` counts a run by its
+# start: WORKLINE_SAMPLE_WEEK, else the last whole ISO week, as it reads
+# it), as the
 # sample's runs folder's tally. A week older than 8 days has its tallies
 # gone, and its tokens come out low. A fork's merge request runs in the
 # fork: none of its jobs is read here.
@@ -129,14 +131,14 @@ variables:
         from=$(date -u -d "$y-01-04 $(( 7 * (w - 1) - jan4 + 1 )) days" +%F) ;;
       *) from=; page=51; echo "workline: week $week: expected an ISO week, like 2026-W40; no tally gathered" ;;
     esac
-    [ -z "$from" ] || { to=$(date -u -d "$from +7 days" +%F)T00:00:00Z; from=${from}T00:00:00Z; echo "workline: the tallies made from $from to $to"; }
+    [ -z "$from" ] || { to=$(date -u -d "$from +7 days 2 hours" +%FT%TZ); from=${from}T00:00:00Z; echo "workline: the tallies made from $from to $to"; }
     while [ "$page" -le 50 ]; do
       jobs=$(curl -fsS --header "$h" "$api/jobs?per_page=100&page=$page") || { echo "workline: the jobs could not be listed: the week's tokens leave the rest out"; break; }
       [ "$(printf '%s' "$jobs" | jq length)" -gt 0 ] || break
-      for id in $(printf '%s' "$jobs" | jq -r --arg from "$from" --arg to "$to" '.[] | select(.created_at >= $from and .created_at < $to and (.name | test("^workline:(.+:)?(apply|propose)$|^workline:sample:(read|write)$"))) | .id'); do
+      for id in $(printf '%s' "$jobs" | jq -r --arg from "$from" --arg to "$to" '.[] | select(.created_at[0:19] + "Z" >= $from and .created_at[0:19] + "Z" < $to and (.name | test("^workline:(.+:)?(apply|propose)$|^workline:sample:(read|write)$"))) | .id'); do
         curl -fsSL --header "$h" "$api/jobs/$id/artifacts/workline-tally.jsonl" >> "$WORKLINE_RUNS_DIR/tally.jsonl" 2>/dev/null && n=$((n + 1))
       done
-      [ "$(printf '%s' "$jobs" | jq --arg from "$from" '[.[] | select(.created_at < $from)] | length')" = 0 ] || break
+      [ "$(printf '%s' "$jobs" | jq --arg from "$from" '[.[] | select(.created_at[0:19] + "Z" < $from)] | length')" = 0 ] || break
       page=$((page + 1))
     done
     echo "workline: $n tallies gathered"
