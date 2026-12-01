@@ -1,0 +1,33 @@
+case: tester/second-reader-prose-asked-again
+about: >
+  The second reader answers in prose, no `- note:` list, as on dc-191: its
+  answer cannot be read, so it is asked again once, told why, never taken
+  for no objection. Its second answer objects; the tester, told so,
+  sends 601 bytes, and that answer is the Draft (#2326).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-reader-prose.sh"}
+expect:
+  status: pass
+  summary: "1 new test, red on the base"
+  agent-calls: 4 # the tester, its reader twice, the tester once more
+  run-files:
+    second-reader/out/feedback.md: {contains: ["- agent-invalid-output: its answer was no YAML list: ", "Answer with one `note`"]}
+    second-reader/out/refused-0-answer.txt: {contains: ["I read the test and the code."]}
+    out/feedback.md: {contains: ["- second-reader: OBJECTION: a limit of 700 bytes"]}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 601"
+  pushed-lacks:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 900"

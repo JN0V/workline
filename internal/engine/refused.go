@@ -111,6 +111,19 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 		unsaid(err)
 		return
 	}
+	if who := forge.PersonsOwn(f, mr); who != "" {
+		// A person's own pull request: a call names them, once a head, for
+		// only they bring it up to date; workline's own is the line's to
+		// say, in its state comment alone (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+		call := fmt.Sprintf("the merge of this pull request was due, %s, but the forge refused it at its head %s: %s.", due, at, said)
+		if _, can, ok := strings.Cut(body, "**What a person can do**: "); ok {
+			call += " What you can do: " + strings.SplitN(can, "\n", 2)[0]
+		}
+		if err := forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, who, backlog.Inert(call), forge.CallMarker("merge-refused "+tip), refusedSticky(0)); err != nil {
+			unsaid(err)
+			return
+		}
+	}
 	r := Refusal{MR: mr.ID, Head: tip, Said: said}
 	if c != nil {
 		r.Conflict = c.Base

@@ -25,6 +25,9 @@
   ([amendment](#amendment-2026-11-14-the-standing-stop-is-lifted)): a
   fix repeated in one area is a [wake](../wake.md) trigger and anyone's
   `step-back` cord. The other working agreements stand
+- **Amended by:** [ADR-0075's 2026-11-29 amendment](0075-urgent-work-first-and-a-merge-queue-of-our-own.md#amendment-2026-11-29-state-and-tick-events-never-start-role-work):
+  "Keep: events for speed and the reconciler as the net" reversed;
+  the tick is the driver, events only restart it
 - **Amended:**
   - [2026-11-05](#amendment-2026-11-05-the-testers-read-tools-first):
     the tester's read tools before step 9, the token ceiling measured;

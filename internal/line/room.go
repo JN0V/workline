@@ -98,9 +98,18 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o en
 // roomDue adds to res.Due, besides those in it, the issues whose step
 // waits for room in a state with a limit, and has it now: the room the
 // event's move freed, or one an event before missed; it returns them.
-// Their steps alone, up to reconcile-max, priority 1 first, then longest;
-// a state still full is not read further. What it could not read is
-// said, the reconciler starting them within the hour.
+// Their steps alone, up to reconcile-max of those that would start, the
+// one more read a state to say it waits not counted; a state still full
+// is not read further, nor one whose room the issues read before, in the
+// backlog's order, fill (#2378): each read costs calls of the token's
+// quota.
+// Longest first holds among the issues read, not among all that wait:
+// how long one waited is in its comments and timeline, the read capped
+// here, the listing saying no time. With more waiting than room, one
+// later in the backlog's order waits for the next event, or the hourly
+// reconciler, which reads them all and starts the one waiting longest
+// first. What it could not read is said, the reconciler starting them
+// within the hour.
 func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 	unread := func(err error) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "room-unread", Level: "warn", Where: "issues",
@@ -122,10 +131,23 @@ func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 	}
 	backlog.Order(issues)
 	x, t := newScopeIndex(o.Repo), newTallyFor(o)
-	full := map[string]bool{}
+	// room: the steps each state with a limit may still take, 0 when full;
+	// found: the due steps read for it so far. An issue is read (its
+	// comments and timeline, calls of the token's quota, #2378) only while
+	// its next state has room for those found and one more, said to wait
+	// (startDue), and the run for one more started: the rest wait for the
+	// next event or the hourly reconciler.
+	// starts: the due steps read that would start, each within its
+	// state's room; reconcile-max caps them, not the one more a state read
+	// only to say it waits (#2378).
+	room, found := map[string]int{}, map[string]int{}
+	starts := 0
 	var dues []dueStep
 	read := &Result{} // what the line says of each: its own event's, not this one's
 	for i, is := range issues {
+		if cfg.ReconcileMax > 0 && starts >= cfg.ReconcileMax {
+			break
+		}
 		if slices.Contains(res.Due, is.ID) {
 			continue
 		}
@@ -133,16 +155,15 @@ func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 		if name == "" || s.Next == "" || cfg.Limit(s.Next) == 0 {
 			continue
 		}
-		no, seen := full[s.Next]
-		if !seen {
+		if _, seen := room[s.Next]; !seen {
 			why, _, err := waits(cfg, b, s, forge.Issue{}, time.Time{}, &issues, t)
 			if err != nil {
 				unread(err)
 				return nil
 			}
-			no, full[s.Next] = why != "", why != ""
+			room[s.Next] = roomIn(cfg, s.Next, issues, why != "")
 		}
-		if no {
+		if room[s.Next] == 0 || found[s.Next] > room[s.Next] {
 			continue
 		}
 		step, _, err := stateOf(read, cfg, b, is, &issues, x, t)
@@ -152,6 +173,10 @@ func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 		}
 		if step != nil { // a write with no agent, a wait or a block, is the reconciler's
 			dues = append(dues, dueStep{at: i, step: step})
+			found[s.Next]++
+			if found[s.Next] <= room[s.Next] {
+				starts++
+			}
 		}
 	}
 	before, started := len(res.Due), 0
@@ -162,6 +187,22 @@ func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
 			Message: "its next state has room now: its step due"})
 	}
 	return woken
+}
+
+// roomIn is how many more open issues state may take: its limit less
+// the open issues its label is on, one at least when not full (some of
+// them set apart, wip.go), none when full.
+func roomIn(cfg *routing.Config, state string, open []forge.Issue, full bool) int {
+	if full {
+		return 0
+	}
+	n := 0
+	for _, is := range open {
+		if st, ok := cfg.StateOf(is.Labels); ok && st.Name == state {
+			n++
+		}
+	}
+	return max(cfg.Limit(state)-n, 1)
 }
 
 // roomSaid is what a summary says of the issues room woke: "" for none.

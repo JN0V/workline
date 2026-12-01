@@ -6,7 +6,7 @@
 name: workline answer
 on:
   # No event (#1871): workline-develop.yml's reconciler, dispatched by the
-  # loop (docs/tick.md) or the heartbeat, starts the answer on each Draft
+  # loop (docs/tick.md), starts the answer on each Draft
   # an objection or a reply in its thread waits on; by hand, and by the
   # end of an answer (the next objection waiting): the Draft's branch,
   # workline/tester/*. The template keeps its workflow_run on `workline
@@ -22,7 +22,7 @@ concurrency: {group: "workline-answer-${{ github.event.workflow_run.head_branch 
 env:
   # The release this workflow runs (ADR-0071 §1): moved only in its own
   # pull request, after its try on a copy; release-please never moves it.
-  WORKLINE_VERSION: v0.94.0
+  WORKLINE_VERSION: v0.99.0
   WORKLINE_RUNS_DIR: ${{ github.workspace }}/.workline-runs
 
 jobs:

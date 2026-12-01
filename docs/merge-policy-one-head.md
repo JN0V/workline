@@ -16,7 +16,7 @@ that add nothing a person must read.
 ## A push takes the yes back
 
 - **A push after the yes takes it back**: auto-merge off, the label off,
-  one comment.
+  one comment, naming whose yes it was: only they give it again.
 - **When each head was pushed** is the forge's word: GitHub's repository
   activity, GitLab's versions.
 - **Each yes label by its own pushes**: `workline:accepted` put before a

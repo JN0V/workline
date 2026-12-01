@@ -1,6 +1,7 @@
 package devmark
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -10,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/board"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -105,6 +105,10 @@ type Act struct {
 	// ChecksAt: the head its last round read the project's red checks
 	// at: the same head is never asked twice (#917).
 	ChecksAt string `json:"checks-at,omitempty"`
+	// DocsAt: the head its last round read the documentalist's block at,
+	// a user page taken over its budget: the same head is never asked
+	// twice (#2248).
+	DocsAt string `json:"docs-at,omitempty"`
 	// Widen: its last round's wait, for a person or the tester (#938,
 	// #987).
 	Widen *Widen `json:"widen,omitempty"`
@@ -122,17 +126,46 @@ type Act struct {
 	// Conflict: the head a merge round failed at (ADR-0067): no second
 	// one there.
 	Conflict string `json:"conflict,omitempty"`
-	// Board: the card its claim moved to Doing on the forge's board
-	// (ADR-0057); none, no board or no Doing column.
-	Board *board.Move `json:"board,omitempty"`
 }
 
 var actData = regexp.MustCompile(`<!-- ` + ActMark + ` (\{.*\}) -->`)
 
-// Line is the hidden line a comment keeps the record in.
+// colourCode is what follows a colour code's escape: [, numbers, a
+// letter (#2575).
+var colourCode = regexp.MustCompile(`^\[[0-9;]*[A-Za-z]`)
+
+// noColour is a record's JSON with no terminal colour code: each escape,
+// as Go writes it (\u001b) or as `gh api` prints it (\^[, not JSON),
+// dropped with the code it opens. An escaped backslash is kept as it is.
+func noColour(data []byte) []byte {
+	out := make([]byte, 0, len(data))
+	for i := 0; i < len(data); i++ {
+		if data[i] != '\\' || i+1 == len(data) {
+			out = append(out, data[i])
+			continue
+		}
+		var n int
+		switch rest := data[i+1:]; {
+		case bytes.HasPrefix(rest, []byte("u001b")), bytes.HasPrefix(rest, []byte("u001B")):
+			n = 1 + 5
+		case bytes.HasPrefix(rest, []byte("^[")):
+			n = 1 + 2
+		default:
+			out = append(out, data[i], data[i+1])
+			i++
+			continue
+		}
+		n += len(colourCode.Find(data[i+n:]))
+		i += n - 1
+	}
+	return out
+}
+
+// Line is the hidden line a comment keeps the record in, with no
+// colour code: a test's output it quotes keeps its text alone (#2575).
 func (a Act) Line() string {
 	data, _ := json.Marshal(a)
-	return fmt.Sprintf("<!-- %s %s -->", ActMark, data)
+	return fmt.Sprintf("<!-- %s %s -->", ActMark, noColour(data))
 }
 
 // BodyMark is an issue body's short digest, as a claim's record keeps
@@ -162,8 +195,19 @@ func BodyChanged(mark, body string) bool {
 // ReadAct reads a pick's record from a comment of the developer's.
 func ReadAct(body string) (Act, bool) {
 	m := actData.FindStringSubmatch(body)
+	if m == nil {
+		return Act{}, false
+	}
 	var a Act
-	if m == nil || json.Unmarshal([]byte(m[1]), &a) != nil || a.Act == "" {
+	if json.Unmarshal([]byte(m[1]), &a) != nil {
+		// A record read through `gh api` may hold a colour code's escape
+		// as \^[, which is not JSON: the code is dropped (#2575).
+		a = Act{}
+		if json.Unmarshal(noColour([]byte(m[1])), &a) != nil {
+			return Act{}, false
+		}
+	}
+	if a.Act == "" {
 		return Act{}, false
 	}
 	return a, true

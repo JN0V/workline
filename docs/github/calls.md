@@ -100,3 +100,42 @@ them ([#804](https://github.com/JN0V/workline/issues/804)).
   other variables ([the list](../environment-roles.md#the-lines-own)).
 - **GitLab** says its budget only in each answer's headers: a run there
   reads nothing first.
+
+## Fewer calls on a busy hour
+
+Every workflow of a repository shares its token's quota: the line spends
+as few calls as the same work allows
+([#2378](https://github.com/JN0V/workline/issues/2378)).
+
+- **Read conditionally in CI**: a run of the line on a CI
+  (`GITHUB_ACTIONS`, `GITLAB_CI` or `CI` set) reads its listings, the
+  open issues and the workflow runs, conditionally, as
+  [the tick](../tick.md#cost) does: a listing read again sends its last
+  answer's ETag, and GitHub's 304 Not Modified costs no quota. The
+  open pull requests too
+  ([#2443](https://github.com/JN0V/workline/issues/2443)).
+- **Kept within a job**: the answers live in the clone's
+  `.git/workline/etags.json`, so a job's later steps read again what
+  its earlier ones read at no cost. They are lost with the runner: no
+  CI cache keeps them from one run to the next, since answers restored
+  from a cache that other workflows can write could be forged.
+- **No room read after a step**: the `apply` job reads no open issue
+  again once its step is applied; the next reconcile sees the room it
+  freed ([#2421](https://github.com/JN0V/workline/issues/2421)).
+- **The room read, bounded**: where a CI job asks which issues waiting
+  for room have it now (`--input reconcile=list --input room=true`, as
+  GitLab's job does), it reads an issue's comments and
+  timeline only while the state it would go to has room for those found
+  due, one more read to say it waits, and while fewer than reconcile-max
+  of those read would start (the one more, only said to wait, not
+  counted), in the backlog's order: on 62 open issues, a few issues
+  read, not all 62. The rest wait for the next
+  event or the hourly reconciler.
+- **Longest first among those read, the trade-off**: how long an issue
+  waited is known only from its comments and timeline, the very calls
+  the bound spares; the listing says no time. The room read starts the
+  one waiting longest first among the issues it read, taken in the
+  backlog's order; with more waiting than room, one that waited longer
+  but sits later in that order is not read, and waits for the next
+  event or the hourly reconciler, which reads every open issue and
+  starts the one waiting longest first.

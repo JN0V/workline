@@ -142,6 +142,7 @@ type state struct {
 	Issues     []ClosedIssue       `json:"issues,omitempty"`    // the issues the change says it closes, as read (#126)
 	Testimony  string              `json:"testimony,omitempty"` // what the author says of it, as the lenses were given it
 	Beyond     string              `json:"beyond,omitempty"`    // the files the author lists beyond the issue's Scope, and why, for the intent lens (ADR-0065)
+	People     string              `json:"people,omitempty"`    // what the people of the project said in comments on the issues and the merge request, for the verifier (peopleSaid)
 	Skipped    []string            `json:"skipped,omitempty"`   // lenses not asked, each with why
 	Hints      []Hint              `json:"hints,omitempty"`     // the comments the story guess flags, for the lens judging them (ADR-0065, Rule A)
 	Spec       *Spec               `json:"spec,omitempty"`      // the spec reviewed, when the subject is a spec (#128)
@@ -251,6 +252,11 @@ func Pre(runDir, repo string) int {
 		return fail(err)
 	}
 	s.Tests = testsOf(repo).Patterns()
+	lensOf := lensReader(repo)
+	s.AIFindings.nits = slices.DeleteFunc(slices.Clone(s.Lenses), func(l string) bool {
+		ln, err := lensOf(l)
+		return err != nil || ln.Severity != "nit"
+	})
 	switch {
 	case os.Getenv("WORKLINE_JUDGED") == "answered":
 		// A judge that asked to read is served, and asked again, before
@@ -460,6 +466,9 @@ func prepare(runDir, repo string, s Settings) int {
 	st.Issues, unread = readIssues(repo, ids, s.IssueLinesMax)
 	if len(st.Issues) > 0 {
 		st.Beyond = beyondListed(mr, msgs)
+	}
+	if s.Verifier == "shadow" { // the verifier alone reads them: a later ask holds, a waiver stands
+		st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
 	}
 	if !st.Record.Unproven {
 		st.Unproven = unprovenOf(repo, s.TestimonyLines)
@@ -1261,8 +1270,8 @@ type Lens struct {
 		Question string `yaml:"question"` // empty: judgeQuestion
 		Reads    string `yaml:"reads"`    // tests: the tests that touch the cause's file; issue: the issues the change closes; code: the code a spec's finding stands on
 	} `yaml:"judge"`
-	// nit: its findings are nits, never judged nor asked of the developer,
-	// a lens advisory until it is calibrated (ADR-0068, step 4).
+	// nit: its findings are nits but those its judge keeps, which warn,
+	// asked of the developer; one the judge cannot tell stays a nit.
 	Severity string `yaml:"severity"`
 }
 
@@ -1538,10 +1547,7 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 			return err
 		}
 		f, why := found(repo, st, lens, l.Cites == "claim", a.Value, "")
-		if l.Severity == "nit" && f.Severity == "important" {
-			f.Severity = "nit"
-		}
-		if why == "" && f.Side == onUnfound && f.Severity != "important" { // kept for a judge only an important one gets
+		if why == "" && f.Side == onUnfound && (f.Severity != "important" || l.Severity == "nit") { // kept for a judge only an important one of a lens past nits gets
 			why = f.Unfound
 		}
 		if why != "" {
@@ -2229,11 +2235,20 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		return kept
 	}
 	// Each finding of a group is judged apart; what its judge keeps is
-	// grouped again, the one ahead leading (#229).
+	// grouped again, the one ahead leading (#229). A lens saying
+	// `severity: nit` warns only with what its judge kept: the rest of
+	// it is a nit.
+	lensOf := lensReader(repo)
 	regroup := func(l []Finding) []Finding {
 		var kept []Finding
 		for _, g := range l {
-			if ms := verify(members(g)); len(ms) > 0 {
+			ms := verify(members(g))
+			for i, f := range ms {
+				if ln, err := lensOf(f.Lens); err == nil && ln.Severity == "nit" && !strings.HasPrefix(f.Verified, "verified") {
+					ms[i].Severity = "nit"
+				}
+			}
+			if len(ms) > 0 {
 				kept = append(kept, group(s, ms))
 			}
 		}
@@ -2978,10 +2993,14 @@ func settings(runDir string) (Settings, error) {
 type Gate struct {
 	All    string            // the one value, when no map is given
 	ByLens map[string]string // by lens, when a map is given
+	nits   []string          // the lenses saying `severity: nit`: they warn, whatever the gate says (#2411)
 }
 
 // Blocks says whether a verified important finding of the lens blocks.
 func (g Gate) Blocks(lens string) bool {
+	if slices.Contains(g.nits, lens) {
+		return false
+	}
 	if g.ByLens != nil {
 		return g.ByLens[lens] == "block"
 	}

@@ -59,8 +59,6 @@ is on each issue; you answer there
 - **The label `workline:proposed`** (GitLab: `workline::proposed`) while
   the issue waits on you: its drafts, or a proposal.
 - **What waits on you** is a saved filter on that label.
-- **A board**: an issue set ready moves to its ready column
-  ([boards](../../docs/boards.md)).
 - **The night's summary** is in the CI job's summary: done, proposed,
   left to a person, read and left incomplete, next, stuck, one linked
   line an issue, in plain words
@@ -109,7 +107,7 @@ At `autonomy: normal`, the default:
 - **Out of Blocked, at every level**: a blocked issue the line wakes it
   on, sent back to the state it came from or to refine; or kept
   blocked, its reason said afresh; put `workline:blocked` back to undo
-  ([how](../../docs/spec/backlog-acts/refine.md#a-blocked-issue-read-again)).
+  ([how](../../docs/spec/backlog-acts/refine-blocked.md#a-blocked-issue-read-again)).
   - The developer's ask for a file outside the Scope, from before the
     Scope was a hint, wakes it at once: it widens the Scope, or says why
     not.

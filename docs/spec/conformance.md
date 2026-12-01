@@ -128,13 +128,7 @@ What else a case can give, run and expect, and how each is checked, is in
   `fields` (`{Priority: High}`), the repository `public: true`, and
   `fields-blind: <why>` a token that reads no value visible to members
   only; with `weights: true`, its issues carry a weight, as GitLab
-  Premium's, an issue's in its `weight`; `boards` (`{forge, number,
-  name, owner, url, columns, workflows, closed-list}`) are the boards
-  the work shows on, the GitLab mock answering them through GraphQL,
-  `boards-unread: <why>` a forge that does not answer them,
-  `boards-unwritable: <why>` one that refuses a project's Status write;
-  an issue's `status` is its card's Status in each GitHub project, by
-  the project's number. `head-checks` are the checks on a commit (a
+  Premium's, an issue's in its `weight`. `head-checks` are the checks on a commit (a
   revision), each with its failed steps' `log`, `head-checks-unread:
   <why>` a forge that does not answer them. A
   merge request's `threads` are its comments on lines, `{path, line,
@@ -346,7 +340,10 @@ left unconfirmed, never checked again as it is), `finding` and `no-finding`
 `message`, each when given), `lines-max` (the lines below a doc's header,
 as its `doc-lines` budget counts them), `new-files-min`, `sh` (a shell
 line run in the repository, a point when it exits 0: what no other check
-reads, such as a branch pushed or a merge request opened), and `judge`. A case's score is the points it earned; nothing
+reads, such as a branch pushed or a merge request opened), `verifier-holds` and
+`verifier-holds-none` (what the reviewer's verifier holds a merge on at `at`,
+a `BLOCK` it added or a point it kept, saying each of `says`, or nothing; a
+case asking either runs the verifier in shadow), and `judge`. A case's score is the points it earned; nothing
 passes or fails, the scores are compared from one run to the next. Each line of
 `results.tsv` also holds the exact models that answered (`>` for a step up),
 the efforts asked, the tokens in and out, and the cost at list price (on a

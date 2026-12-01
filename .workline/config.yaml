@@ -184,12 +184,18 @@ routing:
   # so the tester and the product owner keep filling it while the
   # developer works; an issue whose Scope overlaps an open pull request is
   # still counted apart. Reverted with the push's pull request.
-  wip: {ready: 10}
-  # The loop's reconcile (docs/tick.md#turn-dispatching-on): while the
-  # heartbeat waits, tick lists none; were its chain broken, 15 minutes
-  # apart, not every beat. The nightly and the simulator's seeds at the
-  # times their crons had: the loop starts them, workline's own
-  # workflows hold no cron for them (docs/github/own-workflows.md).
+  # Tests holds 3 (2026-11-30): the product owner refines an issue
+  # only while fewer than 3 wait for their tests, so a burst of new
+  # issues is refined a few at a time, not all in one hour. At 12:00 UTC
+  # 13 new issues made 60 develop runs and spent the job token's quota.
+  # Refine itself takes no limit: no step moves an issue into it.
+  # Runs started at the same instant may still pass it together.
+  wip: {ready: 10, tests: 3}
+  # The loop's reconcile (docs/tick.md#turn-dispatching-on): the tick
+  # alone starts it, 15 minutes apart, not every beat (#2420). The
+  # nightly and the simulator's seeds at the times their crons had: the
+  # loop starts them, workline's own workflows hold no cron for them
+  # (docs/github/own-workflows.md).
   timed:
     reconcile: {gap: 15}
     nightly: {at: "17 2 * * *"}

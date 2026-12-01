@@ -41,13 +41,14 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 | `verifier` | `off` | `shadow`: once the review is posted, one agent reading the repository keeps, drops and adds findings, recorded, changing nothing ([the verifier](verifier.md)) |
 
 - **`ai-findings` by lens**: a lens not named warns; of findings on one
-  line, a verified one from a blocking lens leads.
+  line, a verified one from a blocking lens leads. A lens saying
+  `severity: nit`, simplicity, warns whatever `ai-findings` says.
 - **`lenses`**: intent and simplicity have nothing to read when the
-  change closes no issue, and are skipped ([more](run-lenses.md#4-the-lenses)); simplicity's findings are
-  nits, never judged nor asked of the developer, until its false alarms
-  are counted on past pull requests
+  change closes no issue, and are skipped ([more](run-lenses.md#4-the-lenses)); simplicity's findings
+  warn, asked of the developer, only when its judge keeps them; the rest
+  are nits
   ([ADR-0068](../../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#next-each-decided-when-reached),
-  [#1497](https://github.com/JN0V/workline/issues/1497)).
+  [#2411](https://github.com/JN0V/workline/issues/2411)).
 
 ## Caps
 
@@ -69,6 +70,6 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 | `judge-read-lines-max` | `400` | lines read for one judge, all its rounds; the rest named; `0`: no read |
 | `tests-lines-max` | `300` | lines of tests a tests-lens judge is shown |
 | `testimony-lines-max` | `80` | lines of what the author says (commit messages, the merge request) |
-| `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope) |
+| `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the verifier, of the people's comments on them and on the merge request |
 | `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid; `0`: no cap |
 | `spec-lines-max` | `300` | lines of a spec given; the rest cut, said |

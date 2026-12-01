@@ -27,7 +27,7 @@ engine checks before it does anything.
     widening left out keeps the issue blocked.
   - A run too big for its role, or one predicted past its normal at
     ready: the Scope narrowed, split, granted `workline:size/large` or
-    left to a person ([how](../../../docs/spec/backlog-acts/refine.md#its-size-at-ready)).
+    left to a person ([how](../../../docs/spec/backlog-acts/refine-size.md#its-size-at-ready)).
 - **A question unanswered** past `acts.ask.wait`: its assumption
   written (`assume`)
   ([how long a question waits](settings.md#how-long-a-question-waits)).

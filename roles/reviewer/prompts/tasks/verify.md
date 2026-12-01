@@ -18,6 +18,16 @@ The maintainer holds a merge on these, as much as on a bug in the code:
   Validation or its Verification asks, and the change does not do or
   does not prove, holds the merge; also when the author says so under
   "Left out" while the pull request says "Closes". Cite the issue.
+  A try, a named case or a command the Verification asks that was not
+  run holds the merge, said under "Left for a person" or not: name it.
+  One the project's tests or its CI run is run, whatever the author's
+  description says it did not run itself: read the repository's test
+  command and workflows before you hold on it. A thing a person of the
+  project asked in a later comment on the issue, that the change
+  neither does nor says why, holds the merge too: cite the comment. A person's waiver on the
+  issue or the pull request stands: what it accepts holds nothing. The
+  task quotes those comments, when there are any; hold on none it does
+  not show.
 - **A test that does not guard.** A behaviour the change adds or changes
   with no test that would fail without it; a test that would pass
   without the change, that asserts nothing of what it names, or that

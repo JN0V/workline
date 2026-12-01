@@ -20,7 +20,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-declared-parametrised"}
 expect:
   status: pass
   summary: "3 new tests, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   no-findings: [{rule: declared-test-missing}, {rule: declared-test-ambiguous}]
   forge:
     merge-requests:

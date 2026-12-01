@@ -1,0 +1,14 @@
+case: forge/cmd-close-deletes-the-branch
+about: "With `forge: cmd:<command>`, when `workline follow` closes the tester's Draft of a closed issue without merging, its branch, the line's, no other merge request open on it, is deleted: one `delete-branch` request after the close (#2083)."
+given:
+  repo: documented
+  config: {forge: 'cmd:sh "$FIXTURES/forges/closing-a-draft.sh"'}
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings: [{rule: draft-closed, where: "workline/tester/issue-976"}]
+  files:
+    .git/forge-requests.jsonl:
+      contains:
+        - '"branch":"workline/tester/issue-976","marker":"<!-- workline:closed -->","operation":"close-merge-request"'
+        - '{"branch":"workline/tester/issue-976","operation":"delete-branch"}'

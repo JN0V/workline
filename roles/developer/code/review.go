@@ -62,6 +62,7 @@ type round struct {
 	At       string `json:"at,omitempty"`        // its branch's head, where its fix starts
 	GatesAt  string `json:"gates-at,omitempty"`  // the head the gates' findings asked were read at
 	ChecksAt string `json:"checks-at,omitempty"` // the head the project's red checks were read at
+	DocsAt   string `json:"docs-at,omitempty"`   // the head the documentalist's block was read at (#2248)
 	// ChecksUnread: why the forge did not say the project's checks.
 	ChecksUnread string `json:"checks-unread,omitempty"`
 	// Back: the product owner sent the issue back since the record's ask
@@ -131,7 +132,7 @@ func waited(a devmark.Act, asked []devmark.Asked) []devmark.Asked {
 // one resolved, the latest first.
 func lineDetails(asked []devmark.Asked, threads []forge.Thread, wrote func(forge.Note) bool) {
 	for i, a := range asked {
-		if a.Holds == "a person" || a.Holds == issueHolds || a.Holds == gateHolds || a.Holds == checkHolds || a.Holds == testerHolds || a.Holds == keptHolds {
+		if a.Holds == "a person" || a.Holds == issueHolds || a.Holds == gateHolds || a.Holds == docsHolds || a.Holds == checkHolds || a.Holds == testerHolds || a.Holds == keptHolds {
 			continue
 		}
 		_, title, _ := strings.Cut(strings.TrimPrefix(a.Key, a.Lens+"|"), "|")
@@ -497,6 +498,10 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	}
 	at, gates := gatesAsked(kept, a, head)
 	r.GatesAt, r.Asked = at, append(r.Asked, gates...)
+	// The documentalist's block, a user page taken over its budget: the
+	// route stops there, no reviewer runs, the round asks it (#2248).
+	docsAt, docs := docsAsked(f, a, head)
+	r.DocsAt, r.Asked = docsAt, append(r.Asked, docs...)
 	if r.Back = back; back || legacyNoCode(a) || len(keptNow) > 0 {
 		a.ChecksAt = "" // asked again at its head: new bounds, a test kept, or a round that could not ask for them
 	}
@@ -551,7 +556,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		r.Asked = append(r.Asked, devmark.Asked{Key: "issue|" + r.Body, Where: fmt.Sprintf("#%d", a.Issue), Holds: issueHolds,
 			Text: "its body changed since its code was written"})
 	}
-	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
+	return r, newReview || at != "" || docsAt != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
 }
 
 // RoundDue says whether a review round is due on the developer's merge
@@ -650,6 +655,10 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "- %s. Make it pass; or, if you cannot, say why in a note: the issue goes to a person, no second objection waited for at this head.\n", keptLine(a))
 			continue
 		}
+		if a.Holds == docsHolds {
+			fmt.Fprintf(&t, "- %s%s. Condense the page or split it, within its budget, keeping what its reader needs.\n", docsLine(a), seen)
+			continue
+		}
 		if a.Holds == gateHolds {
 			fmt.Fprintf(&t, "- %s%s%s\n", gateLine(a), seen, frozenNote(a, b))
 			if a.Detail != "" {
@@ -702,7 +711,7 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 // handOff ends the rounds, past the last one: the reviewer and the
 // developer do not agree. Its issue goes to the blocked state, the reason
 // on it and on the pull request (ADR-0059, decision 6); no person is
-// asked: one on the loop reads the board.
+// asked: one on the loop reads it on the issue.
 func handOff(r round, b Bounds, repo string) []intent.Intention {
 	a := r.Record
 	a.Handed = true
@@ -719,6 +728,9 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	if r.GatesAt != "" {
 		a.GatesAt = r.GatesAt
 	}
+	if r.DocsAt != "" {
+		a.DocsAt = r.DocsAt
+	}
 	if r.ChecksAt != "" {
 		a.ChecksAt = r.ChecksAt
 	}
@@ -726,7 +738,7 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	why := fmt.Sprintf("%d review rounds on merge request %d, and the review still asks %d finding%s: the reviewer and the developer do not agree, a dispute over a blocking finding, or its rounds of any kind at their ceiling",
 		a.Round, r.MR, len(r.Asked), devmark.Plural(len(r.Asked)))
 	return append(tests,
-		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove, "card": "blocked"}},
+		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
 			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
@@ -746,6 +758,8 @@ func texts(l []devmark.Asked) []string {
 			out[i] = fmt.Sprintf("the issue, %s: %s", a.Where, a.Text)
 		case gateHolds:
 			out[i] = gateLine(a)
+		case docsHolds:
+			out[i] = docsLine(a)
 		case checkHolds:
 			out[i] = checkLine(a)
 		case testerHolds:
@@ -834,9 +848,12 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// worktree before, the round did not happen (unreached, below); if it
 	// did, its five whys are owed as any round's, asked once its change is
 	// known. A call that spent tokens, turns or tools is a round, counted:
-	// never a loop of rounds that cost and count nothing.
+	// never a loop of rounds that cost and count nothing. A claude at its
+	// limit reports the one turn of its own refusal, no token nor tool
+	// (#2436): that turn spent nothing, so a call of one turn at most is
+	// still unreached; two turns in a call are work, counted.
 	u := used(runDir)
-	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.Turns == 0 && len(u.Tools) == 0 &&
+	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.mostTurns <= 1 && len(u.Tools) == 0 &&
 		len(notes) == 0 && len(analyses) == 0
 	analysis := ""
 	if r.FiveWhys && !unreached {
@@ -933,6 +950,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		// its agent's code: proven together, pushed together.
 		p, u, caps, found := proven(runDir, repo, r.At, where, slices.Concat(takes, patches), union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), s)
 		this.Result, this.Turns, this.Tokens, this.Cached, this.Tools = p.Result, u.Turns, u.Tokens, u.Cached, u.Tools
+		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
 		// Only a frozen test red holds it: a red of its own tests is the
 		// next round's to fix, pushed as before.
 		if frozen := frozenRed(repo, r.At, a.Acceptance, p.Red); green && p.Result == devmark.Red && len(frozen) > 0 {
@@ -1045,6 +1063,9 @@ func reviewPost(runDir, repo string, s Settings) int {
 	if r.GatesAt != "" {
 		a.GatesAt = r.GatesAt
 	}
+	if r.DocsAt != "" {
+		a.DocsAt = r.DocsAt
+	}
 	if r.ChecksAt != "" {
 		a.ChecksAt = r.ChecksAt
 	}
@@ -1116,6 +1137,7 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	if len(x.Beyond) > 0 {
 		fmt.Fprintf(&b, "%s, the issue's %s a hint; the reviewer's intent lens judges each:\n\n%s\n", BeyondHeading, scopeName, devmark.BeyondLines(x.Beyond))
 	}
+	b.WriteString(roundReds(x))
 	b.WriteString("Asked:\n\n")
 	for _, t := range x.Asked {
 		fmt.Fprintf(&b, "- %s\n", t)
@@ -1153,6 +1175,31 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 		b.WriteString("\n" + analysis)
 	}
 	b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	return b.String()
+}
+
+// roundReds are the round's reds, sorted against the base (#2487): its
+// own, those red on the base too, the pending cases; unsorted when the
+// base did not run, never called its own. "" when none.
+func roundReds(x devmark.Round) string {
+	if len(x.Own)+len(x.OnBase)+len(x.Pending) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("Its proof's reds:\n\n")
+	switch {
+	case len(x.Own) > 0 && x.Unsorted != "":
+		fmt.Fprintf(&b, "- unsorted, the base did not run (%s): `%s`\n", x.Unsorted, strings.Join(x.Own, "`, `"))
+	case len(x.Own) > 0:
+		fmt.Fprintf(&b, "- its own, passed on the base or not there: `%s`\n", strings.Join(x.Own, "`, `"))
+	}
+	if len(x.OnBase) > 0 {
+		fmt.Fprintf(&b, "- red on the base too, not counted: `%s`\n", strings.Join(x.OnBase, "`, `"))
+	}
+	if len(x.Pending) > 0 {
+		fmt.Fprintf(&b, "- a conformance case listed pending, not counted: `%s`\n", strings.Join(x.Pending, "`, `"))
+	}
+	b.WriteString("\n")
 	return b.String()
 }
 
@@ -1248,7 +1295,7 @@ func refuseAnswer(runDir string, v verdict.Verdict) int {
 	if code := writeIntents(runDir, "", nil); code != 0 {
 		return code
 	}
-	return writeVerdict(runDir, v)
+	return max(writeVerdict(runDir, v), 1) // blocked: the exit its verdict says (role contract)
 }
 
 func writeVerdict(runDir string, v verdict.Verdict) int {

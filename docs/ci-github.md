@@ -165,9 +165,9 @@ pushed to its branch.
   tester and the developer routed on `issue`: the line of states
   ([ADR-0059](adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md)),
   a person's label running the role an issue's state wakes, each step
-  starting the next, an hourly reconciler
-  ([its heartbeat](github/heartbeat.md), the environment
-  `workline-heartbeat` to create); on its own pull request, the
+  starting the next, a reconciler that the loop's tick starts, or its
+  hourly schedule where no loop runs
+  ([no heartbeat](github/heartbeat.md)); on its own pull request, the
   reviewer's verdict, the gates' report, a person's comment or a
   project workflow failed runs a review round
   ([the triggers](../roles/developer/docs/triggers.md)); your setup

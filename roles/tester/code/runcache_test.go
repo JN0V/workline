@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -82,5 +83,33 @@ func TestKeptIDsPruned(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, fmt.Sprintf("%02d.json", i))); err == nil {
 			t.Errorf("%02d.json, among the oldest, kept", i)
 		}
+	}
+}
+
+// The ids a run skipped are kept with them, read back as skipped; a file
+// kept before skips were kept is not read, its skips unknown (#2389).
+func TestKeptSkips(t *testing.T) {
+	repo, _ := gitRepo(t, map[string]string{"lib.sh": "add() { :; }\n"})
+	r := ran{results: map[string]result{"a": passed, "gated": skipped}, reports: []string{"r.xml"}}
+	keepIDs(repo, "HEAD", "sh t.sh {report}", "r.xml", r)
+	skips, _, found := readSkips(repo, "HEAD", "sh t.sh {report}", "r.xml")
+	if !found || len(skips) != 2 || skips["a"] || !skips["gated"] {
+		t.Fatalf("kept skips = %v, %v; want a run, gated skipped", skips, found)
+	}
+	key, _ := idsKey(repo, "HEAD", "sh t.sh {report}", "r.xml")
+	file := filepath.Join(idsDir(repo), key+".json")
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := strings.Replace(string(data), `"skips_kept":true`, `"skips_kept":false`, 1)
+	if old == string(data) {
+		t.Fatalf("no skips_kept in %s", data)
+	}
+	if err := os.WriteFile(file, []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, found := readSkips(repo, "HEAD", "sh t.sh {report}", "r.xml"); found {
+		t.Error("a file kept before its skips were was read")
 	}
 }

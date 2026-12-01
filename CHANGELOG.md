@@ -1,5 +1,92 @@
 # Changelog
 
+## [0.99.0](https://github.com/JN0V/workline/compare/v0.98.1...v0.99.0) (2026-12-01)
+
+
+### Features
+
+* a second reader tightens the tester's tests ([#2498](https://github.com/JN0V/workline/issues/2498)) ([e5a0c20](https://github.com/JN0V/workline/commit/e5a0c2024f5d3b62970b4693f8b349bef991f090))
+* list one timed job a beat, the sample alone ([#2473](https://github.com/JN0V/workline/issues/2473)) ([0fcb3dc](https://github.com/JN0V/workline/commit/0fcb3dc24a717012d87568ff154a46d0f14c4812))
+* read only the issues that moved in tick --issues ([#2541](https://github.com/JN0V/workline/issues/2541)) ([9266008](https://github.com/JN0V/workline/commit/9266008df8a1447851b8918ec513cf3aa700f605))
+* **reviewer:** verifier holds an unrun try or a skipped ask ([#2407](https://github.com/JN0V/workline/issues/2407)) ([2bcebe4](https://github.com/JN0V/workline/commit/2bcebe4ed7c3078b71bcc39945ffa6010035620d))
+
+
+### Bug Fixes
+
+* read and write the record with no colour codes ([#2580](https://github.com/JN0V/workline/issues/2580)) ([ceb721f](https://github.com/JN0V/workline/commit/ceb721fa8e58d632fb86d8b46f67898e7a55b66d))
+
+## [0.98.1](https://github.com/JN0V/workline/compare/v0.98.0...v0.98.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* a refused round ends blocked, never with exit 0 ([#2258](https://github.com/JN0V/workline/issues/2258)) ([fc3bec3](https://github.com/JN0V/workline/commit/fc3bec32c6873eb077c3ad02858c46f2d8b09e04))
+* call once a wait, never naming an optional owner ([#2559](https://github.com/JN0V/workline/issues/2559)) ([7c3f7b4](https://github.com/JN0V/workline/commit/7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea))
+* **developer:** sort the merge round's reds against main ([#2563](https://github.com/JN0V/workline/issues/2563)) ([306a6e7](https://github.com/JN0V/workline/commit/306a6e75d9f6d1d508e5954d721c8e9e9b20ebe9))
+* fix(forge): delete the branch of a pull request the line ([#2116](https://github.com/JN0V/workline/issues/2116)) ([3209c74](https://github.com/JN0V/workline/commit/3209c74b6828d55943ff23072e5cd5d394ec1545))
+
+## [0.98.0](https://github.com/JN0V/workline/compare/v0.97.0...v0.98.0) (2026-12-01)
+
+
+### Features
+
+* call the person the line waits on in a new comment ([#2538](https://github.com/JN0V/workline/issues/2538)) ([8cadfc9](https://github.com/JN0V/workline/commit/8cadfc9098f1fe7910c1ccd7bc95ea5baedd9325))
+* **docs:** say where replaced or narrowed ADRs ([#2497](https://github.com/JN0V/workline/issues/2497)) ([098376c](https://github.com/JN0V/workline/commit/098376cc986454062cfc112151d86e9af2c3645e))
+* **tester:** send back a test red by its setup ([#2504](https://github.com/JN0V/workline/issues/2504)) ([3cb284a](https://github.com/JN0V/workline/commit/3cb284a6a5374bce422085b7b1e7667e79a3080f))
+
+
+### Bug Fixes
+
+* count only the reds a change adds over the base ([#2509](https://github.com/JN0V/workline/issues/2509)) ([542edd5](https://github.com/JN0V/workline/commit/542edd59f54cd407f6e70d65fc35589c8fe7e675))
+* retry a brief error on the release download ([#2547](https://github.com/JN0V/workline/issues/2547)) ([bc3bab1](https://github.com/JN0V/workline/commit/bc3bab1659459c7ffaa38fcd13dedbc290317390))
+* show each move once in the product owner comment ([#2513](https://github.com/JN0V/workline/issues/2513)) ([4fc6d52](https://github.com/JN0V/workline/commit/4fc6d5285b807933dc1cd439d1a6b90e99558541))
+
+## [0.97.0](https://github.com/JN0V/workline/compare/v0.96.0...v0.97.0) (2026-11-30)
+
+
+### Features
+
+* hold heavy timed jobs when the job token runs low ([#2492](https://github.com/JN0V/workline/issues/2492)) ([93e3f8c](https://github.com/JN0V/workline/commit/93e3f8c37c27e25f62c062710ddf7369e7fc8340))
+
+
+### Bug Fixes
+
+* **code:** count no round when the agent hit its limit ([#2519](https://github.com/JN0V/workline/issues/2519)) ([2b0c1d8](https://github.com/JN0V/workline/commit/2b0c1d8bce7e99aabb3d95cb77d3a51a68859f18))
+* **code:** name the guards in a proof none comment ([#2508](https://github.com/JN0V/workline/issues/2508)) ([75838e9](https://github.com/JN0V/workline/commit/75838e94efc5b3ee9607503c0ce4168dc0202c12))
+* prove a rewritten fixture through its tests ([#2517](https://github.com/JN0V/workline/issues/2517)) ([540e797](https://github.com/JN0V/workline/commit/540e797e4f753da70a6d9b3c8a1edf90c1301bf7))
+
+## [0.96.0](https://github.com/JN0V/workline/compare/v0.95.0...v0.96.0) (2026-11-30)
+
+
+### Features
+
+* ask a person in a new comment when a spec stops ([#2359](https://github.com/JN0V/workline/issues/2359)) ([01359c5](https://github.com/JN0V/workline/commit/01359c58ef52e3ea545d6ea4d42902cd7e541f3e))
+
+
+### Bug Fixes
+
+* bound test runs and reach the real git past fakes ([#2466](https://github.com/JN0V/workline/issues/2466)) ([21dc5f1](https://github.com/JN0V/workline/commit/21dc5f170999fccc88ce3c448fc33f7f43688cf4))
+
+## [0.95.0](https://github.com/JN0V/workline/compare/v0.94.0...v0.95.0) (2026-11-30)
+
+
+### Features
+
+* drop the room read from the apply job ([#2439](https://github.com/JN0V/workline/issues/2439)) ([20c1aa9](https://github.com/JN0V/workline/commit/20c1aa98fde765d8ac14ef6daaf4c2e964183ba1))
+* keep the queue head while its checks run ([#2417](https://github.com/JN0V/workline/issues/2417)) ([d2ef7ef](https://github.com/JN0V/workline/commit/d2ef7ef02666f8ffae048060d5e1db938b9df88e))
+* read conditionally in CI, bound the room read ([#2419](https://github.com/JN0V/workline/issues/2419)) ([8224e13](https://github.com/JN0V/workline/commit/8224e135aa5712ae9210fe13253917a5238732e4))
+* restart a dead loop from any pull request check ([#2451](https://github.com/JN0V/workline/issues/2451)) ([bd67829](https://github.com/JN0V/workline/commit/bd6782970bb6b277e880b7782afbb48cdf8466eb))
+* **reviewer:** simplicity lens reads the issue, fixes delete ([#2424](https://github.com/JN0V/workline/issues/2424)) ([ac925c6](https://github.com/JN0V/workline/commit/ac925c6097efcbb7b4c2f5eb94396d2a650828d3))
+* **reviewer:** simplicity warns when its judge keeps it ([#2435](https://github.com/JN0V/workline/issues/2435)) ([e4962d9](https://github.com/JN0V/workline/commit/e4962d9329655504c0c12b27cff5fc402c28e284))
+* start the reconcile by the tick, not a heartbeat ([#2438](https://github.com/JN0V/workline/issues/2438)) ([9b2f08e](https://github.com/JN0V/workline/commit/9b2f08e2030b17e1bde2b9af69375cb4d68b2d8d))
+
+
+### Bug Fixes
+
+* ask the documentalist's budget block in a round ([#2437](https://github.com/JN0V/workline/issues/2437)) ([524f541](https://github.com/JN0V/workline/commit/524f54186c2f97134738c040cd5436c829225ead))
+* **code:** compare green proof to main, skips not red ([#2449](https://github.com/JN0V/workline/issues/2449)) ([fbd6108](https://github.com/JN0V/workline/commit/fbd6108f4fe484907d2df42be5b2c09de34e933d))
+* stop asking a spec review over budget on one body ([#2362](https://github.com/JN0V/workline/issues/2362)) ([481f2d7](https://github.com/JN0V/workline/commit/481f2d756f5c0d863ee9e1bfe48375194e16cb5b))
+
 ## [0.94.0](https://github.com/JN0V/workline/compare/v0.93.0...v0.94.0) (2026-11-28)
 
 

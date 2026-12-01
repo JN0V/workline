@@ -10,9 +10,9 @@
 # step; by hand with no issue, the first ready one nobody took.
 #   propose, review        the agent and a read token.
 #   apply, review-apply    the App's key (environment workline-app), no AI key.
-#   heartbeat              no token; the environment workline-heartbeat, its wait
-#                          timer the gap between two reconciles (#845): 55 min,
-#                          or the variable WORKLINE_RECONCILE_GAP_MINUTES.
+#   reconcile              a read token, the right to start runs: started by the
+#                          loop's tick (docs/tick.md), never by a run of its own
+#                          (#2420).
 # Why each part: roles/developer/docs/triggers.md.
 name: workline develop
 # A run of an issue's step named for it, `workline develop #<n>`: a start
@@ -25,7 +25,6 @@ run-name: >-
   format('workline develop round !{0}', github.event.issue.number)) ||
   (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0] &&
   format('workline develop round !{0}', github.event.workflow_run.pull_requests[0].number)) ||
-  (github.event_name == 'workflow_dispatch' && inputs.reconcile == 'next' && 'workline develop heartbeat') ||
   (github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true' && 'workline develop reconcile') ||
   (github.event_name == 'issues' && github.event.sender.type != 'Bot' && startsWith(github.event.label.name, 'workline:') &&
   format('workline develop #{0}', github.event.issue.number)) ||
@@ -37,8 +36,8 @@ run-name: >-
 on:
   # No event (ADR-0069's amendment of 2026-11-17, #1871): the loop
   # dispatches the reconciler when `workline tick` lists it, 15 minutes
-  # at most after the last (routing.timed.reconcile, docs/tick.md), and
-  # the heartbeat (job heartbeat). It starts what a person's label, an
+  # apart (routing.timed.reconcile, docs/tick.md); no reconcile starts
+  # the next one (#2420). It starts what a person's label, an
   # answer on an issue, the reviewer's or the gates' comment, a person's
   # comment or a project's run on the developer's branch used to start:
   # each issue's step and each review round due. A job that moves a
@@ -49,13 +48,13 @@ on:
     inputs:
       issue: {description: "the issue whose state's step runs; empty: the first ready issue nobody took", required: false, default: ""}
       pull-request: {description: "a review round on this pull request of the developer's, rather than an issue", required: false, default: ""}
-      reconcile: {description: "true: the reconciler now, rather than an issue; next: once the heartbeat's wait timer passed", required: false, default: ""}
+      reconcile: {description: "true: the reconciler now, rather than an issue", required: false, default: ""}
 permissions: {}
 
 env:
   # The release this workflow runs (ADR-0071 §1): moved only in its own
   # pull request, after its try on a copy; release-please never moves it.
-  WORKLINE_VERSION: v0.94.0
+  WORKLINE_VERSION: v0.99.0
   WORKLINE_RUNS_DIR: ${{ github.workspace }}/.workline-runs
 
 jobs:
@@ -277,95 +276,6 @@ jobs:
               echo "::warning title=workline::!$n's round not started: the reconciler starts it"
             fi
           done
-      # Room this run freed (#960): an issue moved out of a state with a
-      # limit — the developer taking a ready one — wakes the issues whose
-      # step waited for that room now, not at the next reconcile. The line
-      # says which, with no agent, the one waiting longest first.
-      - id: room
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # Read only: reconcile=list writes nothing, and this token is not the App's.
-          WORKLINE_APP: ${{ steps.app.outputs.app-slug }}   # the App whose statuses keep the verdicts read back
-          ISSUE: ${{ github.event.issue.number || inputs.issue }}
-        run: |
-          workline route reconcile --ai none --forge github --open-merge-request --input reconcile=list --input room=true --json > room.json || true
-          jq -r '.summary // empty' room.json | tee -a "$GITHUB_STEP_SUMMARY"
-          wf=$(basename "${GITHUB_WORKFLOW_REF%%@*}")
-          # An issue with a run queued or running is not started again.
-          busy=$(for s in queued in_progress pending waiting; do
-            gh run list --workflow "$wf" --status "$s" --limit 100 --json displayTitle --jq '.[].displayTitle'
-          done) || busy=
-          for n in $(jq -r '(.due // [])[]' room.json); do
-            [ "$n" != "$ISSUE" ] || continue   # its own next step: started above
-            if printf '%s\n' "$busy" | grep -qxF "workline develop #$n"; then
-              echo "#$n: a run of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
-            fi
-            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f issue="$n" ||
-              echo "::warning title=workline::#$n's run not started: the reconciler starts it"
-          done
-
-  # The heartbeat (#845): the reconciler's next run, started by the last
-  # one, waits here for the wait timer of the environment
-  # workline-heartbeat (55 minutes by default), holding no runner, then runs the job
-  # reconcile. One a branch: a new one cancels the one waiting.
-  heartbeat:
-    if: github.event_name == 'workflow_dispatch' && inputs.reconcile == 'next'
-    environment: {name: workline-heartbeat, deployment: false}
-    concurrency:
-      group: workline-heartbeat-${{ github.ref_name }}
-      cancel-in-progress: true
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - run: echo "the heartbeat's wait timer passed; the reconciler runs"
-
-  # Whether a reconcile is due, on an issue labelled (the template: or
-  # its schedule), the line's every hop: the heartbeat stopped (#789,
-  # #845). Not while a reconciler's run or a heartbeat is queued, waiting or running, nor
-  # within the gap after the last that succeeded: the repository variable
-  # WORKLINE_RECONCILE_GAP_MINUTES, 55 when unset. Read from this workflow's runs,
-  # one call: a run an event starts may not write the Actions cache
-  # (#853). Due, it starts the reconciler's own run, which the next event
-  # sees. One at a time: the next asks once this one started that run.
-  reconcile-due:
-    if: >-
-      github.event_name == 'schedule' || (github.event_name == 'issues' && startsWith(github.event.label.name, 'workline:'))
-    concurrency:
-      group: workline-reconcile-due
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    permissions: {actions: write}
-    steps:
-      - name: Due, ${{ vars.WORKLINE_RECONCILE_GAP_MINUTES || '55' }} minutes after the last
-        env: {GH_TOKEN: "${{ github.token }}", GAP_MINUTES: "${{ vars.WORKLINE_RECONCILE_GAP_MINUTES }}"}
-        run: |
-          gap=${GAP_MINUTES:-55}
-          if [[ "$gap" =~ ^0*[1-9][0-9]{0,3}$ ]]; then gap=$((10#$gap)); else
-            echo "::warning title=workline::WORKLINE_RECONCILE_GAP_MINUTES=$gap is not 1 to 9999 minutes: 55 taken"; gap=55; fi
-          wf=$(basename "${GITHUB_WORKFLOW_REF%%@*}")
-          # Newest first, read on past a page of the issues' own runs until
-          # a reconciler's run that succeeded: one call, most often.
-          echo '[]' > runs.json
-          for page in 1 2 3 4 5; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?event=workflow_dispatch&branch=$GITHUB_REF_NAME&per_page=100&page=$page" \
-              --jq '{n: (.workflow_runs | length), r: [.workflow_runs[] | select(.display_title == "workline develop heartbeat" or .display_title == "workline develop reconcile")]}' > page.json || {
-              echo "::warning title=workline::this workflow's runs not read: no reconcile started; the next event or the loop's reconcile asks again"; exit 0; }
-            jq -s '.[0] + .[1].r' runs.json page.json > all.json && mv all.json runs.json
-            jq -e '.n < 100 or any(.r[]; .conclusion == "success")' page.json > /dev/null && break
-          done
-          going=$(jq -r 'map(select(.status != "completed"))[0] // empty | "\(.display_title), \(.status) since \(.created_at)"' runs.json)
-          if [ -n "$going" ]; then
-            echo "a reconcile on its way ($going): not due" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
-          last=$(jq -r 'map(select(.conclusion == "success") | .updated_at) | max // empty' runs.json)
-          if [ -n "$last" ] && ago=$(( $(date -u +%s) - $(date -u -d "$last" +%s) )) && [ "$ago" -lt $((gap * 60)) ]; then
-            echo "the last reconcile ended at $last, $((ago / 60)) min ago: not due" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
-          fi
-          if gh workflow run "$wf" -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f reconcile=true; then
-            echo "the last reconcile ended at ${last:-no time found}: the reconciler's run started" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning title=workline::the reconciler's run not started: the next event or the loop's reconcile asks again"
-          fi
 
   # Who keeps the line's verdicts, for the reconciler to read them
   # (ADR-0068 §8): the App's slug, read with its key in a job of its own,
@@ -373,7 +283,7 @@ jobs:
   # environment refuses the key, a branch, the reconciler runs all the
   # same and says the verdicts it could not read.
   identity:
-    if: github.event_name == 'workflow_dispatch' && (inputs.reconcile == 'true' || inputs.reconcile == 'next') && vars.WORKLINE_APP_ID != ''
+    if: github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true' && vars.WORKLINE_APP_ID != ''
     runs-on: ubuntu-latest
     environment: workline-app       # the App's key: the default branch only (ADR-0044)
     permissions: {}
@@ -390,16 +300,14 @@ jobs:
   # The reconciler (ADR-0059): each open issue whose step is due and no
   # event started, at most reconcile-max (8 here) a run, the one waiting
   # longest first (#960), each its own run. No agent, a read token, the
-  # right to start runs. Its own run, named
-  # `workline develop heartbeat` or `workline develop reconcile`: by the
-  # heartbeat, by hand (input reconcile=true) or by reconcile-due. Those
-  # runs keep when it last ran (#853; why: the developer's triggers page).
+  # right to start runs. Its own run, named `workline develop reconcile`:
+  # by the loop's tick or by hand (input reconcile=true). Those runs
+  # keep when it last ran (#853; why: the developer's triggers page).
   # One at a time.
   reconcile:
-    needs: [heartbeat, identity]
+    needs: [identity]
     if: >-
-      !cancelled() && (needs.heartbeat.result == 'success' || needs.heartbeat.result == 'skipped') &&
-      github.event_name == 'workflow_dispatch' && (inputs.reconcile == 'true' || inputs.reconcile == 'next')
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true'
     concurrency:
       group: workline-reconcile
       cancel-in-progress: false
@@ -409,8 +317,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         # The branch's head as the job starts, not the commit the run was
-        # started on: a heartbeat's waited its timer, and a fix merged
-        # meanwhile acts now (#898).
+        # started on: a fix merged while the run queued acts now (#898).
         with: {ref: "${{ github.ref }}", fetch-depth: 0, persist-credentials: false}
       - uses: ./.github/actions/engine
         with: {version: "${{ env.WORKLINE_VERSION }}"}
@@ -426,7 +333,7 @@ jobs:
           LAST=
           for page in 1 2 3 4 5; do
             got=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?event=workflow_dispatch&branch=$GITHUB_REF_NAME&per_page=100&page=$page" \
-              --jq '(.workflow_runs | length), ([.workflow_runs[] | select(.display_title == "workline develop heartbeat" or .display_title == "workline develop reconcile") |
+              --jq '(.workflow_runs | length), ([.workflow_runs[] | select(.display_title == "workline develop reconcile") |
                 select(.conclusion == "success") | .updated_at] | max // empty)') || break
             LAST=$(printf '%s\n' "$got" | sed -n 2p)
             [ -z "$LAST" ] && [ "$(printf '%s\n' "$got" | sed -n 1p)" = 100 ] || break
@@ -461,27 +368,6 @@ jobs:
             gh workflow run workline-answer.yml --ref "$GITHUB_REF_NAME" -f branch="$b" ||
               echo "::warning title=workline::the answer on $b not started: the next reconcile starts it"
           done
-      # The next reconcile, by the heartbeat (#845), even when this one
-      # failed: its run waits the environment's wait timer, in minutes.
-      # No such environment, or no wait timer (a private repository on
-      # GitHub's free plan has none), no heartbeat: said, the loop's
-      # reconcile (`workline tick`) and the events run the reconciler.
-      - name: The next reconcile, by the heartbeat
-        if: always()
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          wait=$(gh api "repos/$GITHUB_REPOSITORY/environments/workline-heartbeat" \
-            --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer][0] // 0' 2>/dev/null) || wait=0
-          case "$wait" in ''|*[!0-9]*) wait=0 ;; esac
-          if [ "$wait" -lt 5 ]; then
-            echo "no heartbeat: no environment workline-heartbeat with a wait timer of 5 minutes or more; the loop's reconcile (workline tick, 15 min apart) and the line's events start the next one" | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if gh workflow run "$(basename "${GITHUB_WORKFLOW_REF%%@*}")" --ref "$GITHUB_REF_NAME" -f reconcile=next; then
-            echo "the next reconcile in $wait min, by the heartbeat" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning title=workline::the heartbeat not started: the loop's reconcile or the line's next event starts the reconciler"
-          fi
 
   # A review round (ADR-0054, step 6): a fresh run on the developer's own
   # pull request, reading its record, the reviewer's findings and a

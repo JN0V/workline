@@ -8,7 +8,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
 )
 
@@ -36,13 +35,17 @@ func sweepBrokenRepo(t *testing.T) string {
 // sweepRun runs the built binary in dir, its stdout and its stderr apart.
 func sweepRun(t *testing.T, bin, dir string, args ...string) (stdout, stderr string, code int) {
 	t.Helper()
-	cmd := exec.Command(bin, args...)
+	cmd, timedOut, limit, cancel := groupCmd(t, bin, args...) // no /dev/tty
+	defer cancel()
 	cmd.Dir = dir
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true} // no /dev/tty
 	var o, e bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &o, &e
 	err := cmd.Run()
 	var ee *exec.ExitError
+	if timedOut() {
+		t.Fatalf("%s %s did not end in %s: killed with what it started\nstdout:\n%s\nstderr:\n%s",
+			filepath.Base(bin), strings.Join(args, " "), limit, o.String(), e.String())
+	}
 	if errors.As(err, &ee) {
 		code = ee.ExitCode()
 	} else if err != nil {

@@ -98,6 +98,11 @@ func (p *Plan) recordDid(c Proposal) {
 	if c.Ticked == "" {
 		d.Model = p.config.Read.Model
 	}
+	if d.Act == "ready" && slices.ContainsFunc(p.Record.Did, func(e Did) bool {
+		return e.Issue == d.Issue && e.Act == d.Act && e.Day == d.Day && e.Line == d.Line && bare(e.Yes) == bare(d.Yes)
+	}) {
+		return // a ready said again that day, the same, on an issue already ready: no new line
+	}
 	p.Record.Did = append(p.Record.Did, d)
 	if n := len(p.Record.Did); n > didMax {
 		p.Record.Did = p.Record.Did[n-didMax:]

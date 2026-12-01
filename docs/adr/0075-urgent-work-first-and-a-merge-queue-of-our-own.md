@@ -2,7 +2,8 @@
 
 - **Status:** proposed, until the maintainer merges it; slices 2 and 5 built.
   Built by [its slices](#slices), one issue each. [The tick's
-  contract](#open-the-ticks-contract) is not decided
+  contract](#open-the-ticks-contract): proposed in [its
+  amendment](#amendment-2026-11-29-state-and-tick-events-never-start-role-work)
 - **Date:** 2026-11-27
 - **Decided by:** the maintainer, on 2026-11-27, on an analysis of the
   code and of three repositories' forges (workline, DomoticsCore,
@@ -135,8 +136,8 @@ queue, in priority order.**
   3. merges the base into the head alone, with today's merge
      (`internal/engine/uptodate.go`); the others are said "queued,
      position k" in the run's summary: no comment, no marker;
-  4. the forge merges the head; the push to `main` runs `follow`; the
-     next one becomes the head.
+  4. the head stays so while its own checks run; the forge merges it;
+     the push to `main` runs `follow`; the next one becomes the head.
 - **A head that fails** moves on: red checks and a conflict take
   today's rounds; checks pending past 30 minutes after the head's
   update are said and skipped, not the `verdict` budget (180 s), which
@@ -146,6 +147,10 @@ queue, in priority order.**
 
 ### 8. The code budget's exception
 
+Replaced by [ADR-0077](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)
+(2026-11-28): no line count; do not apply the rule below. Kept as it
+was decided.
+
 - **Until 1.0, a fix is net ≤ 0 lines of non-test Go** (2026-11-25).
 - **Granted for decisions 1 to 7 alone**: about 80 to 120 lines in all.
 - **Nothing else rides on it**: no new setting, rule code nor marker;
@@ -153,14 +158,17 @@ queue, in priority order.**
 
 ## Open: the tick's contract
 
-Not decided; the maintainer settles it after 2026-11-28.
+Not decided; the maintainer settles it after 2026-11-28. [The 2026-11-29
+amendment](#amendment-2026-11-29-state-and-tick-events-never-start-role-work)
+proposes the GitHub part; the rest stays open.
 
 - **Built**: `workline tick` lists what is due (`internal/tick/tick.go:64-76`),
   reads past runs on GitHub alone ([tick.md](../tick.md)).
-- **The questions**:
+- **Answered by the amendment, on GitHub**: the loop as the beat, its
+  cron a restart only; the per-task crons dropped from the templates
+  (its migration, step 6).
+- **Still open**:
   - dispatch on for DomoticsCore and TraceGlass;
-  - on GitHub, the loop as the beat, its cron a restart only, the
-    per-task crons dropped from the template;
   - on GitLab and a person's machine, how runs are remembered and what
     beats ([ADR-0069] §5, §7, not built);
   - a check that says when the beat stopped.
@@ -192,6 +200,175 @@ Each buildable alone, in this order:
 - GitHub's `enqueuePullRequest(jump)`, GitLab's "merge immediately".
 - Every line count above is an estimate.
 
+## Amendment (2026-11-29): state and tick, events never start role work
+
+Proposed; decided when the maintainer merges it. Read at `2ada0665b`
+on `main`, then at `9b2f08e20` for the heartbeat
+([#2438](https://github.com/JN0V/workline/pull/2438) merged). Runs:
+the forge's last 1,000 (12 h 15, 2026-11-28 20:49Z to 11-29 09:05Z),
+then 2,535 in 24 h (11-28 19:00Z to 11-29 19:10Z).
+
+### The contract
+
+- **An action is atomic**: it sets one item's state (a label, a
+  comment, a pull request) and ends. It starts no other run.
+- **The tick alone starts role work**, by reading states: level-triggered,
+  like a reconcile loop. A missed beat loses nothing; the next reads
+  the same state.
+- **Events never start role work.** Event-driven stay what the forge
+  requires, what a person waits on, and the loop's own life
+  ([ADR-0069]'s 2026-11-17 list, [#2442], [#2444]):
+  - the pull request checks: `test`, `propose` (in `workline`, with
+    its gates and judge) and `workline bounds`, required; `workline
+    warn`, advisory;
+  - apply's verdict after `workline`, which sets `workline/accepted`;
+  - a push to `main` (`release-please`, `workline`);
+  - a person's label on a pull request;
+  - the loop's own successor, and its restarts (below).
+- **Urgent** ([decision 1](#1-urgent-is-priority-1-only)): first in
+  the tick's list, started at the next beat. No second path.
+- **Once**: a run's name is its key; going, it is not started again.
+- **Backed off**: a step whose role ran and decided nothing new, its
+  state not moved, waits 1, then 2, then 4 beats before its next run.
+  The 4th such run is the last: 7 beats of waits, 21 min at 180 s.
+  Then it is Waiting(person): Blocked on the board only, no label and
+  no state moved, a comment saying which step ran 4 times and what it
+  left; as [ADR-0063 §5](0063-every-open-issue-is-due-waiting-or-done.md#5-one-pure-function-decides)
+  does for a spent machine-error budget.
+  - **A machine error is not counted** (quota, runner, forge errors):
+    it follows [ADR-0063]'s machine-error budget, and never moves an
+    issue (I3).
+  - **Counted per state entry and role**, as that budget; a new state
+    entry or a person's act gives it back.
+  - **Why**: a step that cannot move would else run every beat, as
+    `develop #2342` ran 64 times in 2 h 28. "Decided nothing new" is
+    read from the step log; [#2444] defines the read and tests it.
+- **Alive**: any pull request check's run restarts the loop when no
+  loop run is alive ([#2442]; workline's own workflows: [#2445]). A
+  fork's pull request cannot: its checks get a read-only token. A
+  person's `workline:` label on an issue or pull request restarts it
+  too, as [ADR-0069]'s 2026-11-17 proposal said: adopted, since a dead
+  loop starts no role work, so no pull request and no check ([#2446]).
+  Each restart only starts the loop, which reads state. The hourly
+  cron stays the last resort.
+- **Liveness first**: the loop is the only driver once the heartbeat
+  goes. So no repository turns dispatch on, and workline's own
+  heartbeat is not removed
+  ([#2440](https://github.com/JN0V/workline/pull/2440)), before or
+  without [#2442]'s restart, ported to workline's own workflows by
+  [#2445]. The templates lost the heartbeat with
+  [#2438](https://github.com/JN0V/workline/pull/2438); with a dry-run
+  loop their hourly schedule still reconciles, a net of hours, not
+  minutes: the cron fires in about 12 % of its slots (below).
+- **The schedule is not a beat on GitHub**: measured, this
+  repository's crons fired in 1 to 12 % of their slots (the loop's
+  `23 * * * *` 3 times of 24, gaps of 5 h and 9.7 h).
+- **Beat on GitHub**: 180 s until the reconcile is incremental, then
+  120 s on the job token; 60 s only on the App's token
+  ([ADR-0069 §3](0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)).
+
+### GitLab and a person's machine
+
+The contract holds; most of its mechanics do not exist there yet.
+
+- **Holds**: an action sets a state; `workline tick`, run by a pipeline
+  schedule or a machine's timer, lists what is due.
+- **The beat is coarse**: a GitLab schedule runs at best every 5 min on
+  GitLab.com, every 10 min on a self-managed default, hourly on Free
+  (24 a day); [ADR-0069 §7](0069-one-wake-every-five-minutes-starts-what-is-due.md#7-gitlab).
+  So "started at the next beat" means 5 min to an hour there. A
+  machine's timer is the person's choice; asleep, it catches up once.
+- **Open**:
+  - run memory: the tick reads past runs on GitHub alone, and "once"
+    and the back-off need them;
+  - a person's label: no native pipeline trigger on GitLab;
+  - a restart of a stopped beat, other than the schedule itself.
+- **Until built**, GitLab keeps today's pipelines.
+
+### Cost
+
+- **A plain tick, measured**: 12 calls; 2 count against the quota when
+  quiet, 7 to 12 when runs move.
+- **The reconcile's list today**: 171 calls, none conditional
+  ([#2378](https://github.com/JN0V/workline/issues/2378)). Each beat,
+  that would not fit; hence step 5 below before 120 s. Read
+  incrementally, about 3 calls per issue that moved: an estimate
+  (171 calls over 62 issues), not measured.
+- **Runs, measured**: 1,000 in 12 h 15 (about 1,960 a day at that
+  rate); 2,535 in the 24 h to 11-29 19:10Z, a busier day. 341 of the
+  1,000 did nothing (skipped).
+- **Runs, projected**: about half after the migration (heartbeats,
+  release and fork skips, double starts gone). Not measured.
+
+### Code
+
+- **[§8](#8-the-code-budgets-exception)'s line budget is replaced** by
+  the maintainer's rule of 2026-11-28: each decision goes where it can
+  be proven, no line goal; written in ADR-0077, pending in
+  [#2405](https://github.com/JN0V/workline/pull/2405), which edits §8.
+  This amendment asks no exception.
+
+### Migration
+
+Liveness first ([above](#the-contract)):
+
+1. **A dead loop restarted** by any pull request check's run
+   ([#2442]), on workline's own workflows too ([#2445]), and by a
+   person's label ([#2446]). [#2445] is the gate before
+   [#2440](https://github.com/JN0V/workline/pull/2440) merges, and
+   before any dispatch is turned on.
+2. **The heartbeat chain removed**, with `reconcile-due`: at
+   `2ada0665b` one ran every 7 minutes, so the tick never listed the
+   reconcile and its `gap: 15` was moot. Templates: built
+   ([#2420](https://github.com/JN0V/workline/issues/2420),
+   [#2438](https://github.com/JN0V/workline/pull/2438)); workline's
+   own: [#2440](https://github.com/JN0V/workline/pull/2440).
+3. **The template's hourly run reconciles**, the self-cancel block of
+   [#2438](https://github.com/JN0V/workline/pull/2438) deleted:
+   [#2441](https://github.com/JN0V/workline/issues/2441).
+4. **The apply job's room step removed**: it runs the 171-call list
+   after every applied step, on the job token. YAML only:
+   [#2421](https://github.com/JN0V/workline/issues/2421).
+5. **An incremental, conditional reconcile**: issues read with ETags;
+   runs going read by status. Conformance cases first; the gate for
+   120 s: [#2443](https://github.com/JN0V/workline/issues/2443).
+6. Then the loop starts develop, round and answer itself; the apply
+   `next` chain and answer's self-chain go; the templates follow; the
+   back-off: [#2444].
+7. **`workline release` moves off** `issues` events and
+   `workflow_run`. To file.
+8. **`workline fork` folds into apply**. To file.
+9. **Gardening's follow stops fanning out**: a timed step that
+   force-pushes up to 5 tester Drafts a run, per variant, each time
+   `main` moves; each push starts 4 check workflows, on Drafts that
+   cannot merge. A Draft is rebuilt only when its checks are needed,
+   one variant follows: [#2463].
+
+### Amends
+
+- [ADR-0059 §8](0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#8-event-driven-the-night-for-upkeep),
+  its [explicit chaining](0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#explicit-chaining-and-the-engines-own-writes)
+  and its [2026-11-02 heartbeat](0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-02-the-reconciler-starts-its-next-run):
+  a step no longer wakes the next; the tick does.
+- [ADR-0063](0063-every-open-issue-is-due-waiting-or-done.md)'s "Keep:
+  events for speed and the reconciler as the net": reversed; the tick
+  is the driver, events only restart it.
+- [ADR-0069's 2026-11-17 amendment](0069-one-wake-every-five-minutes-starts-what-is-due.md#amendment-2026-11-17-a-beat-every-minute-no-event-moves-the-line):
+  extended to every role run; its decided "every minute" superseded by
+  the beat above; its proposed restart by a person's label adopted.
+
+### Not verified
+
+- A real Urgent issue's wait; a hop adds 90 s on average at 180 s.
+- The path of 32 issue edits that made 32 wakes on 2026-11-29.
+- The back-off's numbers (1, 2, 4 beats; 4 runs): chosen, not measured.
+
+[#2442]: https://github.com/JN0V/workline/issues/2442
+[#2444]: https://github.com/JN0V/workline/issues/2444
+[#2445]: https://github.com/JN0V/workline/issues/2445
+[#2446]: https://github.com/JN0V/workline/issues/2446
+[#2463]: https://github.com/JN0V/workline/issues/2463
+[ADR-0063]: 0063-every-open-issue-is-due-waiting-or-done.md
 [ADR-0040]: 0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md
 [ADR-0042]: 0042-the-engine-merges-by-the-projects-policy.md
 [ADR-0050]: 0050-each-act-has-its-moment-and-a-wait-budget.md
