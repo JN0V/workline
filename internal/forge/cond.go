@@ -17,11 +17,17 @@ import (
 	"time"
 )
 
-// conditional: the GitHub listings that can are read conditionally. Off
-// by default: only a command run again and again, the tick, gains by it.
-var conditional bool
+// conditional: the GitHub listings that can are read conditionally. On
+// for a command run again and again, the tick, and for a line run in CI
+// (#2378): every workflow of a repository shares its token's quota, and
+// a busy hour's runs list the same issues again and again. Their answers
+// are kept in the clone's git folder, read again by the job's later
+// steps; none is kept from one run to the next, a shared CI cache of
+// answers being one that can be forged.
+var conditional = InCI() != ""
 
-// ReadConditionally turns conditional reads on (#1762): `workline tick`.
+// ReadConditionally turns conditional reads on or off (#1762): `workline
+// tick` turns them on; a line run in CI has them on from its start.
 func ReadConditionally(on bool) { conditional = on }
 
 // calls counts the GitHub calls this process sent: each page an answer,

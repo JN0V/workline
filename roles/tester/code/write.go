@@ -544,16 +544,18 @@ func Post(runDir, repo string) int {
 		// build's error (#1048: a wrong constructor call, blocked a week).
 		// So is a run with its tests that wrote no report and no error a
 		// row reads, its error lines said (#1192); one on the base alone is
-		// final, nothing the tests mend.
+		// final, nothing the tests mend. So is a test the judge found red
+		// on the base by its setup, not its Then (#2482: a download's 404,
+		// a fixture's dead link), its failing line said.
 		if !proof.Final && slices.ContainsFunc(proof.Findings, func(f verdict.Finding) bool {
-			return f.Rule == "build-broken" || f.Rule == "report-missing"
+			return f.Rule == "build-broken" || f.Rule == "report-missing" || f.Rule == RedWrongReason
 		}) {
 			proof.Again = true
 		}
 		// A test green on the base, beside red tests or, for a feature,
 		// alone: the answer's to mend too, asked once more, told how
 		// (#1156). Sent again green, it blocks. The hint is the agent's:
-		// the issue's comment and the board's reason say the finding alone.
+		// the issue's comment and its blocked reason say the finding alone.
 		if told, ok := toMend(proof.Findings); ok && !proof.Final {
 			proof.Again = true
 			if code := sayBlock(runDir, t.Issue, proof); code != 0 {
@@ -640,14 +642,14 @@ func testsDone(runDir, repo string, t task, intents []intent.Intention, untested
 			"the tests red on the base and passing the project's lint", len(t.Scenarios), untested)
 	}
 	intents = append(intents,
-		intent.Intention{Kind: "label", Value: map[string]any{"issue": t.Issue, "add": add, "remove": remove, "card": s.Next}},
+		intent.Intention{Kind: "label", Value: map[string]any{"issue": t.Issue, "add": add, "remove": remove}},
 		intent.Intention{Kind: "comment", Value: map[string]any{"issue": t.Issue, "sticky": "issue",
 			"body": backlog.Said("The tester", "wrote the acceptance tests of this issue, as a Draft", why+"; "+plan,
 				"it is "+s.Next+": whoever builds it starts from the Draft, workline/tester/"+taskKey(t.Issue))}})
 	// Its Draft not opened, the move is undone, said: no issue says ready
 	// with no Draft to start from (#1280).
 	undo := []map[string]any{
-		{"label": map[string]any{"issue": t.Issue, "add": remove, "remove": add, "card": s.Name}},
+		{"label": map[string]any{"issue": t.Issue, "add": remove, "remove": add}},
 		{"comment": map[string]any{"issue": t.Issue, "sticky": "issue", "body": backlog.Said("The tester", "keeps this issue in "+s.Name,
 			"its Draft did not open: "+intent.WhyMark, "the tester writes its tests again at a next run")}},
 	}

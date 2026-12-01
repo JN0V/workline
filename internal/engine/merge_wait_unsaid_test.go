@@ -66,7 +66,7 @@ func TestWeighSaysTheWaitOfACommitNotWorklines(t *testing.T) {
 	}
 	var said []string
 	for _, c := range all {
-		if !strings.Contains(c, "workline:sticky=developer/") {
+		if !strings.Contains(c, "workline:sticky=developer/") && !strings.Contains(c, "workline:call=") {
 			said = append(said, c)
 		}
 	}

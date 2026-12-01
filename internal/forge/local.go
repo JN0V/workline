@@ -508,10 +508,69 @@ func (l *Local) CloseMergeRequest(branch, body, marker string) error {
 				it.Comments = append(it.Comments, body+"\n\n"+marker)
 			}
 			it.State = "closed"
-			return l.save("merge-request", it)
+			if err := l.save("merge-request", it); err != nil {
+				return err
+			}
+			l.deleteBranch(branch, it.Base, it.ID, items)
+			return nil
 		}
 	}
 	return nil
+}
+
+// deleteBranch deletes the line's branch of a merge request just closed,
+// unless another open merge request uses it. The branch lives in the
+// person's clone, its commits maybe nowhere else: it goes only when no
+// change is lost — merged (git's own `branch -d` check), its tip pushed
+// (held by a remote-tracking branch), or its base holding every change of
+// it already (merged in, nothing would change: the close's "nothing left
+// to merge"). Otherwise, or on a failure, it stays.
+func (l *Local) deleteBranch(branch, base string, closed int, items []*LocalItem) {
+	if !OwnBranch(branch) {
+		return
+	}
+	for _, o := range items {
+		if o.ID != closed && o.Branch == branch && l.StateOf(o) == "open" {
+			return
+		}
+	}
+	git := func(args ...string) *exec.Cmd { return exec.Command("git", append([]string{"-C", l.Repo}, args...)...) }
+	if git("branch", "-d", branch).Run() == nil {
+		return
+	}
+	tip, err := git("rev-parse", "-q", "--verify", "refs/heads/"+branch+"^{commit}").Output()
+	if err != nil {
+		return
+	}
+	sha := strings.TrimSpace(string(tip))
+	held, err := git("for-each-ref", "--count=1", "--contains", sha, "--format=%(refname)", "refs/remotes/").Output()
+	if (err != nil || strings.TrimSpace(string(held)) == "") && !l.holds(base, sha) {
+		return
+	}
+	// Never a branch checked out in a worktree, as `branch -D` would refuse
+	// it; deleted only at the tip found safe: a commit made since stays.
+	trees, err := git("worktree", "list", "--porcelain").Output()
+	if err != nil || slices.Contains(strings.Split(string(trees), "\n"), "branch refs/heads/"+branch) {
+		return
+	}
+	_ = git("update-ref", "-d", "refs/heads/"+branch, sha).Run()
+}
+
+// holds tells that base holds every change of commit: merged into base,
+// clean, it gives base's tree as it is. Unknown, as a conflict, is false.
+func (l *Local) holds(base, commit string) bool {
+	if base == "" {
+		return false
+	}
+	tip, err := exec.Command("git", "-C", l.Repo, "rev-parse", "-q", "--verify", "refs/heads/"+base+"^{tree}").Output()
+	if err != nil {
+		return false
+	}
+	merged, err := exec.Command("git", "-C", l.Repo, "merge-tree", "--write-tree", "--no-messages", "refs/heads/"+base, commit).Output()
+	if err != nil { // a conflict exits 1: base does not hold it
+		return false
+	}
+	return strings.TrimSpace(string(merged)) == strings.TrimSpace(string(tip))
 }
 
 func (l *Local) MergeRequest(id int) (MergeRequest, error) {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/routing"
 )
 
 // BudgetWaitMax is the longest a run of the line waits in place for the
@@ -60,6 +61,38 @@ func waitBudget(res *Result, f forge.Forge, now time.Time) (said string, deferre
 	res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Message: said})
 	return said, deferred
 }
+
+// doseBudget reads again, the issues read, what the token has left
+// (#2460): under forge.HoldUnder percent, the reconcile starts fewer
+// steps than reconcile-max, in proportion to what is left
+// (forge.Budget.Dose), the urgent ones first as always (startDue): a
+// flood of new issues spends no more of an hour's calls than issue work
+// can afford. The config returned is cfg, or a copy with the dose as its
+// reconcile-max; a budget unread, or not said, doses nothing.
+func doseBudget(res *Result, cfg *routing.Config, f forge.Forge) *routing.Config {
+	bf, ok := f.(forge.Budgeted)
+	if !ok {
+		return cfg
+	}
+	b, err := bf.Budget()
+	if err != nil {
+		return cfg
+	}
+	n := b.Dose(cfg.ReconcileMax)
+	if n >= cfg.ReconcileMax {
+		return cfg
+	}
+	res.Findings = append(res.Findings, verdict.Finding{Rule: BudgetDosed, Level: "info",
+		Message: fmt.Sprintf("the token has %d of its %d %s calls left (%d%%), under %d%%: %d steps this run, not reconcile-max's %d, the urgent first; the quota resets at %s",
+			b.Remaining, b.Limit, b.Resource, b.Share(), forge.HoldUnder, n, cfg.ReconcileMax, b.Reset.UTC().Format("2006-01-02 15:04 UTC"))})
+	c := *cfg
+	c.ReconcileMax = n
+	return &c
+}
+
+// BudgetDosed is the finding of a reconcile starting fewer steps on a low
+// budget (doseBudget).
+const BudgetDosed = "api-budget-dosed"
 
 // minutes says a wait in minutes, or seconds under one.
 func minutes(d time.Duration) string {

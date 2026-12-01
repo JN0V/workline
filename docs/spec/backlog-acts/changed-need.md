@@ -4,6 +4,7 @@ sources: [internal/backlog/change.go, roles/product-owner/code/changes.go, roles
 status: draft
 checked: 8538d558
 verified: agent:claude-code
+judged-in-parts: ab42560
 ---
 # A changed need
 

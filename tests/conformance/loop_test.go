@@ -138,7 +138,7 @@ args=(); for a in "$@"; do [ "$a" = github ] && a="fake:`+forgeFile+`"; args+=("
 [ "$1" = tick ] && [ "$2" != --help ] && args+=(--now `+loopNow+`)
 exec "`+engineBin+`" "${args[@]}"
 `)
-	writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+	writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 	want = tickJobs(t, repo, forgeFile, loopNow)
 	if len(want) < st.jobs {
 		t.Fatalf("%s: tick lists %d jobs, the state wants %d at least: %v", st.name, len(want), st.jobs, want)
@@ -315,7 +315,7 @@ func TestLoopDispatchesEachJobInItsWorkflow(t *testing.T) {
 		}
 		calls := filepath.Join(dir, "gh-calls")
 		writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '["+strings.Join(items, ",")+"]'\n")
-		writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+		writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 		out := runBeat(t, beat.Run, dir, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120")
 		var want []string
 		for _, j := range jobs {
@@ -391,7 +391,7 @@ func TestLoopHoldsADispatchABeatAndAMinute(t *testing.T) {
 			}
 			calls := filepath.Join(dir, "gh-calls")
 			writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '[{\"job\":\"merge\",\"why\":\"due\",\"key\":\"workline merge\"}]'\n")
-			writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+			writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 			at := time.Now().Unix() - int64(c.ago)
 			if err := os.WriteFile(filepath.Join(tmp, "dispatched"), []byte(fmt.Sprintf("%d\tworkline merge\n", at)), 0o644); err != nil {
 				t.Fatal(err)
@@ -427,7 +427,7 @@ func TestLoopTriesAFailedDispatchAgain(t *testing.T) {
 		if !strings.Contains(out, "workline merge not dispatched") || strings.Contains(out, "\ndispatched ") {
 			t.Errorf("%s: a failed dispatch is not said, or said dispatched:\n%s", f, out)
 		}
-		writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\n")
+		writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 		again := runBeatKeeping(t, beat.Run, dir, bin, tmp, "DISPATCH=true")
 		if b, _ := os.ReadFile(calls); strings.TrimSpace(string(b)) != ghCall("merge") {
 			t.Errorf("%s: the beat after a failed dispatch sent %q; want %q:\n%s", f, b, ghCall("merge"), again)
@@ -684,4 +684,156 @@ func gitIn(t *testing.T, dir string, args ...string) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
 	}
+}
+
+// The restart never fails a check
+// Given a pull request's check whose loop restart cannot read the loop's
+// runs, or whose dispatch is refused,
+// When the check runs,
+// Then the restart says so and its job stays green, the check's verdict
+// untouched; and a fork's pull request, whose token cannot dispatch, skips it.
+func TestLoopRestartNeverFailsTheCheck(t *testing.T) {
+	if _, err := exec.LookPath("bash"); err != nil {
+		t.Skip("bash is not installed")
+	}
+	for _, f := range []string{
+		"../../defaults/ci/github/workline.yml",
+		"../../defaults/ci/github/workline-bounds.yml",
+		"../../defaults/ci/github/workline-warn.yml",
+	} {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var wf struct {
+			Jobs map[string]struct {
+				If          string            `yaml:"if"`
+				Permissions map[string]string `yaml:"permissions"`
+				Steps       []loopStep        `yaml:"steps"`
+			} `yaml:"jobs"`
+		}
+		if err := yaml.Unmarshal(data, &wf); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		job, ok := wf.Jobs["loop"]
+		if !ok || len(job.Steps) != 1 {
+			t.Fatalf("%s: no job loop of one step restarting the loop", f)
+		}
+		if !reflect.DeepEqual(job.Permissions, map[string]string{"actions": "write"}) {
+			t.Errorf("%s, job loop: permissions %v; want actions: write alone", f, job.Permissions)
+		}
+		if !strings.Contains(job.If, "github.event.pull_request.head.repo.full_name == github.repository") {
+			t.Errorf("%s, job loop: runs on a fork's pull request, whose token cannot dispatch: if %q", f, job.If)
+		}
+		for _, c := range []struct{ name, gh, want string }{
+			{"runs unread", "#!/bin/bash\necho 'HTTP 404' >&2; exit 1\n", "not read"},
+			{"dispatch refused", "#!/bin/bash\n[ \"$1 $2\" = 'workflow run' ] && { echo 'HTTP 403' >&2; exit 1; }\necho ''\n", "could not be started"},
+		} {
+			dir := t.TempDir()
+			bin := filepath.Join(dir, "bin")
+			if err := os.MkdirAll(bin, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			writeExec(t, filepath.Join(bin, "gh"), c.gh)
+			cmd := exec.Command("bash", "-e", "-c", job.Steps[0].Run)
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "REPO=o/r", "BRANCH=main", "GH_TOKEN=tok")
+			out, err := cmd.CombinedOutput()
+			if err != nil || !strings.Contains(string(out), c.want) {
+				t.Errorf("%s, %s: the restart failed the job or said nothing (err %v):\n%s", f, c.name, err, out)
+			}
+		}
+	}
+}
+
+// Restarts started together leave exactly one loop
+// Given several loop runs started in the same minute with no loop alive
+// (the restarts of several pull request checks, the schedule), each seen
+// by the others queued or in progress,
+// When each run's alive job looks for a loop,
+// Then exactly one of them, the oldest, starts the loop: never two, never
+// none; a run newer than a live loop, or than one about to start, ends; a
+// loop's successor always starts.
+func TestLoopRestartsTogetherLeaveExactlyOne(t *testing.T) {
+	if _, err := exec.LookPath("jq"); err != nil {
+		t.Skip("jq is not installed")
+	}
+	f := "../../defaults/ci/github/workline-loop.yml"
+	wf := readLoop(t, f)
+	var alive loopStep
+	for _, s := range wf.Jobs["alive"].Steps {
+		if s.ID == "alive" {
+			alive = s
+		}
+	}
+	if alive.Run == "" {
+		t.Fatalf("%s: no step alive in the job alive", f)
+	}
+	// gh api answers the runs of the status asked, filtered by its --jq.
+	gh := `#!/bin/bash
+[ -n "$GH_FAIL" ] && { echo 'HTTP 502' >&2; exit 1; }
+[ "$1" = api ] || exit 1
+status=${2##*status=}; status=${status%%&*}
+jq -r --arg s "$status" '{workflow_runs: [.[] | select(.status == $s)]}' "$RUNS" | jq -r "$4"
+`
+	starts := func(t *testing.T, runs string, run int, after string, env ...string) bool {
+		t.Helper()
+		dir := t.TempDir()
+		bin := filepath.Join(dir, "bin")
+		if err := os.MkdirAll(bin, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		writeExec(t, filepath.Join(bin, "gh"), gh)
+		if err := os.WriteFile(filepath.Join(dir, "runs.json"), []byte(runs), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out := filepath.Join(dir, "output")
+		cmd := exec.Command("bash", "-e", "-c", alive.Run)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "PATH="+bin+":"+os.Getenv("PATH"), "GITHUB_OUTPUT="+out, "RUNS="+filepath.Join(dir, "runs.json"),
+			"REPO=o/r", "GH_TOKEN=tok", fmt.Sprintf("RUN=%d", run), "AFTER="+after)
+		cmd.Env = append(cmd.Env, env...)
+		if o, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("the alive step failed: %v\n%s", err, o)
+		}
+		b, _ := os.ReadFile(out)
+		return strings.Contains(string(b), "start=true")
+	}
+	for _, c := range []struct {
+		name string
+		runs string
+		want map[int]bool
+	}{
+		{"three restarts together, none alive",
+			`[{"id":101,"status":"in_progress"},{"id":102,"status":"in_progress"},{"id":103,"status":"in_progress"}]`,
+			map[int]bool{101: true, 102: false, 103: false}},
+		{"the oldest still queued",
+			`[{"id":101,"status":"queued"},{"id":102,"status":"in_progress"}]`,
+			map[int]bool{101: true, 102: false}},
+		{"a loop alive",
+			`[{"id":50,"status":"in_progress"},{"id":101,"status":"in_progress"},{"id":102,"status":"in_progress"}]`,
+			map[int]bool{101: false, 102: false}},
+		{"a successor waiting in the group",
+			`[{"id":60,"status":"pending"},{"id":101,"status":"in_progress"}]`,
+			map[int]bool{101: false}},
+	} {
+		for run, want := range c.want {
+			if got := starts(t, c.runs, run, ""); got != want {
+				t.Errorf("%s, run %d: start %v; want %v", c.name, run, got, want)
+			}
+		}
+	}
+	if !starts(t, `[{"id":50,"status":"in_progress"},{"id":101,"status":"in_progress"}]`, 101, "50") {
+		t.Errorf("a loop's successor did not start")
+	}
+	if !starts(t, `[]`, 101, "", "GH_FAIL=1") {
+		t.Errorf("the loop's runs unread: the run did not start; want it started, the group keeping one")
+	}
+}
+
+// ghLogging is a gh that logs each call in calls, but the job token's
+// rate_limit, which the beat reads each beat at no cost (#2460): no
+// dispatch.
+func ghLogging(calls string) string {
+	return "#!/bin/bash\ncase \"$*\" in \"api rate_limit\"*) exit 0 ;; esac\necho \"$*\" >> \"" + calls + "\"\n"
 }

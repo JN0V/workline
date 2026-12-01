@@ -1,0 +1,53 @@
+package tick
+
+import (
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JN0V/workline/internal/forge"
+)
+
+// budgetLeft is the fake forge, its job token's quota as given.
+type budgetLeft struct {
+	*forge.Fake
+	left, limit int
+}
+
+func (b budgetLeft) Budget() (forge.Budget, error) {
+	return forge.Budget{Resource: "core", Remaining: b.left, Limit: b.limit, Reset: time.Date(2026, 11, 16, 3, 0, 0, 0, time.UTC)}, nil
+}
+
+// TestHeavyHeldWhenLow: under 30% of the job token's calls left, every
+// timed job but the reconcile and the backlog run is held, and said with
+// the calls left and the reset; at 30% and over, listed as today (#2460).
+func TestHeavyHeldWhenLow(t *testing.T) {
+	config := "routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}}\n"
+	for _, c := range []struct {
+		left int
+		want []string
+		held bool
+	}{
+		{250, []string{"reconcile"}, true},
+		{299, []string{"reconcile"}, true},
+		{300, []string{"reconcile", "docs", "merge", "sample"}, false},
+		{600, []string{"reconcile", "docs", "merge", "sample"}, false},
+	} {
+		o := setUp(t, config, 10, nil, "")
+		o.Forge = budgetLeft{o.Forge.(*forge.Fake), c.left, 1000}
+		r := Due(o)
+		got := jobsOf(r)
+		got = slices.DeleteFunc(got, func(j string) bool { return j == "backlog" || j == "nightly" || j == "seeds" })
+		slices.Sort(got[1:])
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%d left: jobs %v, want %v; said %v", c.left, got, c.want, r.Said)
+		}
+		held := slices.ContainsFunc(r.Said, func(s string) bool {
+			return strings.HasPrefix(s, "sample: ") && strings.Contains(s, "held") && strings.Contains(s, "resets at 2026-11-16 03:00 UTC")
+		})
+		if held != c.held {
+			t.Errorf("%d left: the sample said held %v, want %v; said %v", c.left, held, c.held, r.Said)
+		}
+	}
+}

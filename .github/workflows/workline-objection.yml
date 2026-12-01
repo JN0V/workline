@@ -3,7 +3,7 @@
 # event (#1871). The template notices a comment on a line, with no token
 # and no secret, and its end wakes workline-answer.yml or
 # workline-develop.yml's round. Here workline-develop.yml's reconciler,
-# dispatched by the loop (docs/tick.md) or the heartbeat, starts the
+# dispatched by the loop (docs/tick.md), starts the
 # answer on each Draft an objection or a reply waits on; its jobs skip
 # on a start by hand. Why the template's: docs/objection-jobs.md.
 name: workline objection

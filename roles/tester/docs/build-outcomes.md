@@ -39,7 +39,8 @@ what the fast path or [the judge](build-judge.md) does to the run.
   blocks the run, said on the issue. Three asks left 1 of 45 replayed
   runs with no Draft, one ask 7, at the same tokens.
 - **The judge's no** (`build-broken`): asked again with the build's
-  error.
+  error. On a test red when it ran (`red-wrong-reason`): asked again
+  with its failing line, no Draft opened.
 - **No report and no error a row reads** (`report-missing`): on the
   tests' run, asked again; on the base alone, final.
   None on the base with exit 0, a module with no test yet, is an empty

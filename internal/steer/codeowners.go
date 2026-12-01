@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -70,6 +71,7 @@ type coRule struct {
 	pattern string
 	section int
 	owned   bool
+	owners  []string // the owners it names, its section's defaults when it names none
 }
 
 var sectionHeader = regexp.MustCompile(`^\^?\[[^\]]*\](\[\d+\])?\s*(.*)$`)
@@ -82,7 +84,7 @@ func ParseCodeowners(p string, data []byte) *Codeowners {
 			c.Unread = why
 		}
 	}
-	section, defaults := 0, false
+	section, defaults := 0, []string(nil)
 	for l := range strings.Lines(string(data)) {
 		l = strings.TrimSpace(l)
 		switch {
@@ -97,14 +99,18 @@ func ParseCodeowners(p string, data []byte) *Codeowners {
 			m := sectionHeader.FindStringSubmatch(l)
 			if m == nil {
 				unread("holds a section header that cannot be read: " + l)
-				defaults = false
+				defaults = nil
 				continue
 			}
-			defaults = strings.TrimSpace(cutComment(" "+m[2])) != ""
+			defaults = strings.Fields(cutComment(" " + m[2]))
 			continue
 		}
 		f := strings.Fields(cutComment(l))
-		c.rules = append(c.rules, coRule{pattern: f[0], section: section, owned: len(f) > 1 || defaults})
+		owners := f[1:]
+		if len(owners) == 0 {
+			owners = defaults
+		}
+		c.rules = append(c.rules, coRule{pattern: f[0], section: section, owned: len(owners) > 0, owners: owners})
 	}
 	return c
 }
@@ -141,6 +147,35 @@ func (c *Codeowners) Holds(file string) bool {
 		return false
 	})
 	return owned
+}
+
+// OwnersOf are the owners the file has, read the widest way as Holds
+// reads it: in each section, the last rule that matches it names them;
+// the sections in order, each owner once. An optional section's (`^[…]`)
+// owners are left out: their approval is not required, so they are
+// nobody a call names.
+func (c *Codeowners) OwnersOf(file string) []string {
+	last := map[int][]string{}
+	for _, r := range c.rules {
+		for p := path.Clean(file); p != "." && p != "/"; p = path.Dir(p) {
+			if codeownersMatch(r.pattern, p) {
+				last[r.section] = r.owners
+				break
+			}
+		}
+	}
+	var out []string
+	for s := 0; s <= len(c.optional); s++ {
+		if c.optional[s] {
+			continue
+		}
+		for _, o := range last[s] {
+			if !slices.Contains(out, o) {
+				out = append(out, o)
+			}
+		}
+	}
+	return out
 }
 
 func (c *Codeowners) owns(file string, match func(pattern, file string) bool) (owned, required bool) {
