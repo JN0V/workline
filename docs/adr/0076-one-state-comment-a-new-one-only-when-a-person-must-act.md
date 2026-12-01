@@ -81,13 +81,16 @@
 
 A **call**: a few lines, naming the person, holding what to answer (the
 mail holds what a person answers, ADR-0038 2026-10-27), linking the
-state comment. Once a wait, by its marker. On GitLab the mention is in
+state comment. Once a wait, by its marker: keyed by the wait (what it
+asks), never by its text or the head, and again when another wait was
+called since (#2550). On GitLab the mention is in
 the call only, never edited into the state comment.
 
 - **When**: a question to answer, a yes awaited, a block only a person
   lifts; and a reply to a person's comment, which names them.
 - **Whom**: the issue's author when a person; else whom `CODEOWNERS`
-  names for `.workline/`; else nobody named (subscribers still mailed).
+  names for `.workline/`, an optional section's (`^[…]`) owner never;
+  else nobody named (subscribers still mailed).
 - **The tester**: a call only for a frozen test contested, or its tries
   spent; its other blocks are its section.
 

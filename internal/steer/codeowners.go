@@ -151,7 +151,9 @@ func (c *Codeowners) Holds(file string) bool {
 
 // OwnersOf are the owners the file has, read the widest way as Holds
 // reads it: in each section, the last rule that matches it names them;
-// the sections in order, each owner once.
+// the sections in order, each owner once. An optional section's (`^[…]`)
+// owners are left out: their approval is not required, so they are
+// nobody a call names.
 func (c *Codeowners) OwnersOf(file string) []string {
 	last := map[int][]string{}
 	for _, r := range c.rules {
@@ -164,6 +166,9 @@ func (c *Codeowners) OwnersOf(file string) []string {
 	}
 	var out []string
 	for s := 0; s <= len(c.optional); s++ {
+		if c.optional[s] {
+			continue
+		}
 		for _, o := range last[s] {
 			if !slices.Contains(out, o) {
 				out = append(out, o)

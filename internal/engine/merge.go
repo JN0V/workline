@@ -1304,7 +1304,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			return e, nil
 		}
 		say("fork-yes", "", fmt.Sprintf("from a fork: the line kept no verdict of its run and read no review of it; %s's yes on its head carries it, its checks all green", by))
-		return armed(f, m, mr, tip, st, e, say, by, "its checks passed")
+		return armed(f, m, o.Repo, mr, tip, st, e, say, by, "its checks passed")
 	}
 	v, err := verdictOf(m, hand, tip)
 	if err != nil {
@@ -1332,7 +1332,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			// reviewer could not make whole, never a check (#1107).
 			read := fmt.Sprintf("read whole by %s (%s)", whole.Author, notWhole)
 			say("review-read-whole", "warn", fmt.Sprintf("its review is not whole, the change too large for the reviewer's parts or its tokens; `%s`: %s, whose reading stands for the reviewer's", whole.Label, read))
-			return armed(f, m, mr, tip, st, e, say, by, read)
+			return armed(f, m, o.Repo, mr, tip, st, e, say, by, read)
 		}
 		rule := map[string]string{verdictRed: "verdict-red", verdictShort: "review-short"}[v.class]
 		then := "auto-merge stays off"
@@ -1360,7 +1360,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	if err := resolveAccepted(f, mr, tip, st, yes, say); err != nil {
 		return nil, err
 	}
-	return armed(f, m, mr, tip, st, e, say, by, "its head's verdict passed")
+	return armed(f, m, o.Repo, mr, tip, st, e, say, by, "its head's verdict passed")
 }
 
 // resolveAccepted resolves the reviewer's own warnings still open on a
@@ -1475,12 +1475,12 @@ func forkGuarded(repo, base, tip string) string {
 
 // armed holds the yes on a head that passed (passed says how), then turns
 // auto-merge on, or merges it now when the forge would.
-func armed(f forge.Forge, m forge.Merger, mr forge.MergeRequest, tip string, st forge.MergeState, e *inLine, say func(rule, level, msg string), by, passed string) (*inLine, error) {
+func armed(f forge.Forge, m forge.Merger, repo string, mr forge.MergeRequest, tip string, st forge.MergeState, e *inLine, say func(rule, level, msg string), by, passed string) (*inLine, error) {
 	if err := m.Accept(tip, true, "accepted by "+by+", "+passed); err != nil {
 		return nil, err
 	}
 	if st.AutoMerge {
-		return stalled(f, m, mr, tip, st, e, say, fmt.Sprintf("accepted by %s, %s", by, passed))
+		return stalled(f, m, repo, mr, tip, st, e, say, fmt.Sprintf("accepted by %s, %s", by, passed))
 	}
 	if acted, err := e.upToDate(false, "a person's yes on it"); acted || err != nil {
 		return nil, err // in conflict with the base: a merge round, not a merge (ADR-0067)
@@ -1502,7 +1502,7 @@ func armed(f forge.Forge, m forge.Merger, mr forge.MergeRequest, tip string, st 
 	sayUnrefused(f, mr, tip, false, say)
 	// Its checks green, the forge not merging it at once: the run that
 	// arms it says what holds it, not a later one that may never come (#1417).
-	return e, heldByConversations(m, mr, tip, st, say, fmt.Sprintf("accepted by %s, %s", by, passed))
+	return e, heldByConversations(m, repo, mr, tip, st, say, fmt.Sprintf("accepted by %s, %s", by, passed))
 }
 
 // stalled weighs a merge request the policy merges whose auto-merge is on
@@ -1511,7 +1511,7 @@ func armed(f forge.Forge, m forge.Merger, mr forge.MergeRequest, tip string, st 
 // a check ending, a push — and never again once it missed one (#993);
 // GitLab's merges once the head's pipeline succeeds, the same now. A merge
 // the forge refuses leaves auto-merge on, for the next run.
-func stalled(f forge.Forge, m forge.Merger, mr forge.MergeRequest, tip string, st forge.MergeState, e *inLine, say func(rule, level, msg string), who string) (*inLine, error) {
+func stalled(f forge.Forge, m forge.Merger, repo string, mr forge.MergeRequest, tip string, st forge.MergeState, e *inLine, say func(rule, level, msg string), who string) (*inLine, error) {
 	if !st.Mergeable {
 		// Behind its base, held by the forge: a conflict said for a merge round; else up to date at ownQueue's head.
 		e.ready = st.Behind && (st.Checks == "success" || st.Checks == "pending")
@@ -1521,7 +1521,7 @@ func stalled(f forge.Forge, m forge.Merger, mr forge.MergeRequest, tip string, s
 		if st.Behind && st.Checks != "success" {
 			say("behind-not-updated", "", fmt.Sprintf("%s; behind %s and held by the forge, but not updated: its checks are not all green (%s)", who, mr.Base, st.Checks))
 		}
-		return e, heldByConversations(m, mr, tip, st, say, who)
+		return e, heldByConversations(m, repo, mr, tip, st, say, who)
 	}
 	merged, err := m.AutoMerge(mr, tip, true)
 	switch {
@@ -1551,12 +1551,12 @@ func person(f forge.Forge, login string) string {
 // heldByConversations says what holds a merge request the forge does not
 // merge, its auto-merge on and its checks green, when conversations on its
 // lines are not resolved and its base requires each resolved (#1039):
-// each one's place and link, in the run's findings and once a head on the
+// each one's place and link, in the run's findings and once a wait on the
 // merge request itself, where a person looks. The reviewer resolves its
 // own once the code answers them; a person's, or one a person spoke in,
 // stays theirs. A base whose rule cannot be read is said as one that may
 // require them; a forge that lists no conversation says nothing.
-func heldByConversations(m forge.Merger, mr forge.MergeRequest, tip string, st forge.MergeState, say func(rule, level, msg string), who string) error {
+func heldByConversations(m forge.Merger, repo string, mr forge.MergeRequest, tip string, st forge.MergeState, say func(rule, level, msg string), who string) error {
 	th, ok := m.(forge.Threaded)
 	if !ok || st.Draft || st.Checks != "success" {
 		return nil
@@ -1615,11 +1615,16 @@ func heldByConversations(m forge.Merger, mr forge.MergeRequest, tip string, st f
 	// A call: a person resolves them, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 	whom := person(f, mr.Author)
 	if ids := forge.For("", mr.Title, mr.Body); len(ids) > 0 {
-		if w := forge.Whom(f, "", ids[0]); w != "" {
+		if w := forge.Whom(f, repo, ids[0]); w != "" {
 			whom = w
 		}
 	}
-	err = forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, whom, body, forge.Marker(fmt.Sprintf("held-by-conversations=%s/%d", short(tip), len(open))), "")
+	// Once a wait, not once a head: a push mails nobody again (#2550).
+	t := forge.Target{Kind: "merge-request", ID: mr.ID}
+	marker, err := waitCallMarker(f, t, "held-by-conversations")
+	if err == nil && marker != "" {
+		err = forge.Call(f, t, whom, body, marker, "")
+	}
 	if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 		return err
 	}
