@@ -711,7 +711,7 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 // handOff ends the rounds, past the last one: the reviewer and the
 // developer do not agree. Its issue goes to the blocked state, the reason
 // on it and on the pull request (ADR-0059, decision 6); no person is
-// asked: one on the loop reads the board.
+// asked: one on the loop reads it on the issue.
 func handOff(r round, b Bounds, repo string) []intent.Intention {
 	a := r.Record
 	a.Handed = true
@@ -738,7 +738,7 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	why := fmt.Sprintf("%d review rounds on merge request %d, and the review still asks %d finding%s: the reviewer and the developer do not agree, a dispute over a blocking finding, or its rounds of any kind at their ceiling",
 		a.Round, r.MR, len(r.Asked), devmark.Plural(len(r.Asked)))
 	return append(tests,
-		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove, "card": "blocked"}},
+		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
 			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
@@ -848,9 +848,12 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// worktree before, the round did not happen (unreached, below); if it
 	// did, its five whys are owed as any round's, asked once its change is
 	// known. A call that spent tokens, turns or tools is a round, counted:
-	// never a loop of rounds that cost and count nothing.
+	// never a loop of rounds that cost and count nothing. A claude at its
+	// limit reports the one turn of its own refusal, no token nor tool
+	// (#2436): that turn spent nothing, so a call of one turn at most is
+	// still unreached; two turns in a call are work, counted.
 	u := used(runDir)
-	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.Turns == 0 && len(u.Tools) == 0 &&
+	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.mostTurns <= 1 && len(u.Tools) == 0 &&
 		len(notes) == 0 && len(analyses) == 0
 	analysis := ""
 	if r.FiveWhys && !unreached {
@@ -947,6 +950,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		// its agent's code: proven together, pushed together.
 		p, u, caps, found := proven(runDir, repo, r.At, where, slices.Concat(takes, patches), union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), s)
 		this.Result, this.Turns, this.Tokens, this.Cached, this.Tools = p.Result, u.Turns, u.Tokens, u.Cached, u.Tools
+		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
 		// Only a frozen test red holds it: a red of its own tests is the
 		// next round's to fix, pushed as before.
 		if frozen := frozenRed(repo, r.At, a.Acceptance, p.Red); green && p.Result == devmark.Red && len(frozen) > 0 {
@@ -1133,6 +1137,7 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	if len(x.Beyond) > 0 {
 		fmt.Fprintf(&b, "%s, the issue's %s a hint; the reviewer's intent lens judges each:\n\n%s\n", BeyondHeading, scopeName, devmark.BeyondLines(x.Beyond))
 	}
+	b.WriteString(roundReds(x))
 	b.WriteString("Asked:\n\n")
 	for _, t := range x.Asked {
 		fmt.Fprintf(&b, "- %s\n", t)
@@ -1170,6 +1175,31 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 		b.WriteString("\n" + analysis)
 	}
 	b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	return b.String()
+}
+
+// roundReds are the round's reds, sorted against the base (#2487): its
+// own, those red on the base too, the pending cases; unsorted when the
+// base did not run, never called its own. "" when none.
+func roundReds(x devmark.Round) string {
+	if len(x.Own)+len(x.OnBase)+len(x.Pending) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("Its proof's reds:\n\n")
+	switch {
+	case len(x.Own) > 0 && x.Unsorted != "":
+		fmt.Fprintf(&b, "- unsorted, the base did not run (%s): `%s`\n", x.Unsorted, strings.Join(x.Own, "`, `"))
+	case len(x.Own) > 0:
+		fmt.Fprintf(&b, "- its own, passed on the base or not there: `%s`\n", strings.Join(x.Own, "`, `"))
+	}
+	if len(x.OnBase) > 0 {
+		fmt.Fprintf(&b, "- red on the base too, not counted: `%s`\n", strings.Join(x.OnBase, "`, `"))
+	}
+	if len(x.Pending) > 0 {
+		fmt.Fprintf(&b, "- a conformance case listed pending, not counted: `%s`\n", strings.Join(x.Pending, "`, `"))
+	}
+	b.WriteString("\n")
 	return b.String()
 }
 
@@ -1265,7 +1295,7 @@ func refuseAnswer(runDir string, v verdict.Verdict) int {
 	if code := writeIntents(runDir, "", nil); code != 0 {
 		return code
 	}
-	return writeVerdict(runDir, v)
+	return max(writeVerdict(runDir, v), 1) // blocked: the exit its verdict says (role contract)
 }
 
 func writeVerdict(runDir string, v verdict.Verdict) int {

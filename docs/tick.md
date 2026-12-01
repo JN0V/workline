@@ -65,10 +65,36 @@ flowchart LR
 - **Going**: a run requested, queued, waiting, pending or in progress,
   started in the last day; not one waiting longer on a person's approval.
 - **One timed job a beat**, the sample alone: the others wait
-  ([one timed job a beat](tick-timed.md)).
+  ([one timed job a beat](tick-timed.md)). A job [held](#the-hold) is
+  not listed and takes no beat.
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
   job.
+
+## The hold
+
+The job token's calls are the whole repository's: under 30% of them
+left, issue work keeps what is left until the quota resets
+([#2460](https://github.com/JN0V/workline/issues/2460)).
+
+- **Read once a tick, before listing**: GitHub's `rate_limit`, free and
+  not counted in the tick's calls; GitLab, the `RateLimit-*` headers of
+  the tick's first read, the runs going.
+- **The heavy timed jobs held**: every timed job but the reconcile and
+  the backlog run. Each held is said on stderr, with the calls left and
+  when the quota resets:
+  `sample: due (…), held: the job token has 250 of its 1000 core calls
+  left (25%), under 30%; the quota resets at 2026-11-30 09:00 UTC`.
+  The quota back, they are listed again, one a beat.
+- **Fewer issue steps a run**: the reconcile, the loop's or with
+  `--issues`, starts fewer than `reconcile-max`, in proportion to what
+  is left, at least one, Urgent first: 8 at 30%, 6 at 25%, 2 at 8%. Said
+  as the finding `api-budget-dosed`, with `--issues` on stderr. Under
+  10%, a run of the line waits for the reset or is deferred, as before.
+- **No read, no hold**: a read that fails, or a forge that says no
+  budget, holds nothing; the failure is said on stderr.
+
+Each beat's log ends with the job token's limit and calls left ([the GitHub loop](#the-github-loop)).
 
 ## The times
 
@@ -120,33 +146,31 @@ beat on GitHub, whose own schedule runs late or not at all
   beat 12, 14:03:01 UTC: 2 due, a dry run
   would dispatch {"job":"reconcile","why":"every tick","key":"workline develop reconcile"}
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
+  beat 12: the job token's quota: 4120 of 5000 calls left, reset at 2026-11-30T15:00:00Z
   ```
 
+- **The job token's quota** ends each beat's log: its `core` limit and
+  calls left, by `gh api rate_limit` at no cost; `unread` when it fails
+  ([the hold](#the-hold)).
 - **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
   to `true` ([turn it on](#turn-dispatching-on)): each job listed is
   started with `gh workflow run`, nothing else; logged `dispatched {…}`.
-  - **Its workflow**: `reconcile` in workline-develop.yml
-    (`reconcile=true`); `backlog`, `nightly`, `docs` in
-    workline-gardening.yml (`job=<job>`); `merge` in workline-merge.yml;
-    `sample` in workline-sample.yml; `seeds` in workline's own test.yml
-    (`job=seeds`).
+  - **Its workflow**: `reconcile` in workline-develop.yml (`reconcile=true`);
+    `backlog`, `nightly`, `docs` in workline-gardening.yml (`job=<job>`);
+    `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
   - **Once**: a job going is not listed; a key dispatched within a beat
     and a minute is held (`held {…}`), its run maybe not listed yet:
     `HOLD_SECONDS`, 240, never under the beat + 60 s.
   - **A failed dispatch** is said, tried again at the next beat listing
     it; **a job the loop does not know** is said, not started.
-- **One at a time**: its concurrency group; a run started while a loop
-  runs starts nothing. Of runs started together (several checks'
-  restarts, the schedule), only the oldest goes on: a run ends when an
-  older one is queued, in progress or waiting, never for a newer one,
-  so exactly one survives, never none.
-- **Before GitHub's 6 h**: after 340 minutes of beats, it dispatches its
-  successor, which waits in the group; not after a crash or a cancel.
+- **One at a time, alive**: one loop run survives, its successor
+  dispatched before GitHub's 6 h ([restarts](#restarts)).
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the
   loop says so and stops.
 - **Its beat**: 180 s, or the variable `WORKLINE_LOOP_BEAT_SECONDS`.
-  The job token's 1,000 calls an hour are the whole repository's; 60 s
-  only where a tick costs little quota ([cost](#cost)).
+  The job token's calls an hour are the whole repository's: 5,000
+  measured on 2026-11-30, where GitHub documents 1,000 ([#2460](https://github.com/JN0V/workline/issues/2460));
+  60 s only where a tick costs little quota ([cost](#cost)).
 - **Tick failing 10 beats in a row**: the loop stops, says why, starts
   no successor; the next pull request's check restarts it, its hourly
   schedule as a last resort ([restarts](#restarts)).
@@ -157,22 +181,9 @@ beat on GitHub, whose own schedule runs late or not at all
 
 ### Restarts
 
-- **By any pull request's check**: the template's required checks,
-  [workline.yml](../defaults/ci/github/workline.yml),
-  [workline-bounds.yml](../defaults/ci/github/workline-bounds.yml) and
-  [workline-warn.yml](../defaults/ci/github/workline-warn.yml), each
-  hold a small job, `workline loop, restarted` (`actions: write`). No
-  loop run going nor queued, it dispatches workline-loop.yml on the
-  default branch; one going, it starts nothing, and none waits behind it.
-  - **About 25 checks an hour** on a busy repository: a dead loop is
-    back within minutes, a dry run or dispatching as
-    `WORKLINE_LOOP_DISPATCH` says.
-  - **The job never fails the check**: runs unread or a dispatch refused
-    are said; on a fork's pull request, whose token cannot dispatch, it
-    is skipped.
-- **By its hourly schedule**, a last resort (GitHub runs it hours late)
-  a repository with no pull request still needs; or by hand (Run
-  workflow).
+Any pull request's check (`workline loop, restarted`, in the template's
+required checks) dispatches the loop when none goes; its hourly
+schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
 
 ### Turn dispatching on
 
@@ -183,8 +194,7 @@ set to `true`: [turn dispatching on](github/loop-dispatch.md).
 
 - **No agent, no token** of a model.
 - **The beat's budget**: the tick's calls an hour stay under a quarter
-  of the job token's 1,000
-  ([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)).
+  of the job token's 1,000 GitHub documents, 5,000 measured ([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)).
   - **A quiet trial copy**: 5 calls of quota its first beat, then 0 to
     2 a beat, the others answered 304
     ([#1764](https://github.com/JN0V/workline/pull/1764),
@@ -192,7 +202,8 @@ set to `true`: [turn dispatching on](github/loop-dispatch.md).
   - **A busy repository**: about 10 calls of quota a beat, even read
     conditionally: 600 an hour at 60 s, 200 at 180 s. Hence 180 s.
   - **A dispatch** is 1 call more.
-- **GitHub reads, each tick**: the runs going (1 call: the last day's
+- **GitHub reads, each tick**: the job token's quota (`rate_limit`, free:
+  [the hold](#the-hold)), the runs going (1 call: the last day's
   runs, every workflow, while fewer than 100), each timed job's
   workflow back to its time, and, for the backlog, the issues.
 - **Conditional reads**: each listing read again sends its last answer's

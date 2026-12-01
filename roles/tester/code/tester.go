@@ -151,7 +151,7 @@ func (s Settings) Tests() testdef.Def { return testdef.From(s.Paths, s.Homes) }
 // person reads it (ADR-0065).
 func Check(repo, base string, s Settings) *verdict.Verdict {
 	p := prove(repo, base, s)
-	if p.doubt != nil && p.v.Status == verdict.Pass {
+	if p.doubt != nil && p.doubt.built() && p.v.Status == verdict.Pass {
 		return p.doubt.waiting(*p.v)
 	}
 	return p.v
@@ -440,6 +440,35 @@ func prove(repo, base string, s Settings) proven {
 			break
 		}
 	}
+	// Each new test red when it ran on the base, the line it failed on
+	// read and said, per test, on the Draft; one whose line bears a sign
+	// of a setup failure (a download's 404, an unset variable, a
+	// fixture's dead link) puts the reds to the judge: is each its Then
+	// (#2482)? With no such sign, they are red as before.
+	if v.Status == verdict.Pass {
+		output := unrooted(redRun.output, redRun.roots)
+		var reds []string
+		signed := false // a line bears a setup failure's sign: the judge reads it
+		for _, id := range added {
+			if redRun.results[id] != failed {
+				continue
+			}
+			line, setup := failingLine(redRun, id, output)
+			reds = append(reds, id+": "+line)
+			signed = signed || setup != ""
+			v.Findings = append(v.Findings, verdict.Finding{Rule: "red-read", Level: "info", Where: id,
+				Message: fmt.Sprintf("%s fails on the base on: %s", id, line)})
+		}
+		if signed {
+			if dbt == nil {
+				dbt = &doubt{Base: ch.base, Where: cmp.Or(first(ch.tests), s.Report)}
+				dbt.Facts = reader.ranFacts(reds, nil, output, s.BuildErrors)
+			} else {
+				dbt.Facts = reader.ranFacts(reds, errs, output, s.BuildErrors)
+			}
+			dbt.Ran = reds
+		}
+	}
 	// A new id the red run wrote with no class, failed, may be the
 	// runner's record of a file it could not collect, not a test case: the
 	// green proof hands it to the judge when it is gone (renamed.go). So
@@ -451,6 +480,14 @@ func prove(repo, base string, s Settings) proven {
 		}
 	}
 	return proven{v: v, added: added, errored: errored, doubt: dbt, errs: errs}
+}
+
+// first is l's first item, "" when it holds none.
+func first(l []string) string {
+	if len(l) == 0 {
+		return ""
+	}
+	return l[0]
 }
 
 // brokenTests is the errors in the change's test files that are no name
@@ -594,6 +631,7 @@ type ran struct {
 	suite     map[string]string
 	classless map[string]bool
 	erred     map[string]string // the name of each case red by an error alone (readJUnit)
+	faults    map[string]string // what the report says of each red case, when it says any (readJUnit)
 	roots     []string          // the folder it ran in, its links resolved too: an error's absolute path below it is from the root
 	reports   []string          // the report files read, this run's
 }
@@ -758,12 +796,12 @@ func runIn(tree string, s Settings, where string) (ran, *verdict.Finding) {
 			&verdict.Finding{Rule: "report-missing", Where: s.Report,
 				Message: fmt.Sprintf("the test command wrote no report %s (%s); %s", where, said, errorLines(out.String(), s.BuildErrors, 10))}
 	}
-	rep := ran{output: out.String(), results: map[string]result{}, suite: map[string]string{}, classless: map[string]bool{}, erred: map[string]string{}, reports: found}
+	rep := ran{output: out.String(), results: map[string]result{}, suite: map[string]string{}, classless: map[string]bool{}, erred: map[string]string{}, faults: map[string]string{}, reports: found}
 	if runErr != nil {
 		rep.failure = runErr.Error()
 	}
 	for _, f := range found {
-		if err := readJUnit(f, rep.results, rep.suite, rep.classless, rep.erred); err != nil {
+		if err := readReport(f, rep.results, rep.suite, rep.classless, rep.erred, rep.faults); err != nil {
 			rel, _ := filepath.Rel(tree, f)
 			return ran{}, &verdict.Finding{Rule: "report-missing", Where: s.Report,
 				Message: fmt.Sprintf("the report %s %s is not JUnit XML: %v", rel, where, err)}

@@ -4,7 +4,7 @@ about: >
   first reconciler runs the tester, whose test passes on the base and is
   refused, said on the issue; the second does not leave it as acted,
   which nothing would wake again: it moves it to Blocked, the tester's
-  reason on the issue, for a person on the board.
+  reason on the issue, for a person on the loop.
 given:
   repo: tested
   setup:

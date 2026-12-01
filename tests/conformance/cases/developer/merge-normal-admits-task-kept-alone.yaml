@@ -44,6 +44,6 @@ expect:
   not-pushed: [workline/developer/3]
   forge:
     merge-requests:
-      - {id: 2, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "a task: its issue labelled `task`", "workline:merge-alone=code"]}
+      - {id: 2, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "a task: its issue labelled `task`", "workline:merged-alone=code"]}
     statuses:
       - {commit: "workline/developer/3", name: workline/accepted, state: success, by: workline-bot}

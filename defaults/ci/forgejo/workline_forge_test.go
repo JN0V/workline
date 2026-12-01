@@ -87,6 +87,8 @@ func (m *mock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `[]`)
 	case r.Method == "POST" && r.URL.Path == repo+"/issues/6/comments":
 		fmt.Fprint(w, `{"id": 60}`)
+	case r.Method == "DELETE" && r.URL.Path == repo+"/branches/workline/documentalist/suspect":
+		w.WriteHeader(http.StatusNoContent)
 	case r.Method == "PATCH" && r.URL.Path == repo+"/pulls/6":
 		fmt.Fprint(w, `{"number": 6, "state": "closed"}`)
 	case strings.HasPrefix(r.URL.Path, repo+"/collaborators/") && m.refuse:
@@ -253,6 +255,17 @@ func TestCloseMergeRequest(t *testing.T) {
 	}
 	if slices.ContainsFunc(m.calls, func(c string) bool { return strings.Contains(c, "/pulls/7") }) {
 		t.Errorf("another pull request was touched; calls: %q", m.calls)
+	}
+}
+
+// delete-branch deletes the branch the engine names (#2083).
+func TestDeleteBranch(t *testing.T) {
+	m := &mock{}
+	if out := run(t, m, "delete-branch", map[string]any{"branch": "workline/documentalist/suspect"}); out != "{}" {
+		t.Errorf("answer = %q, want {}", out)
+	}
+	if want := "DELETE /api/v1/repos/owner/name/branches/workline/documentalist/suspect"; !slices.Contains(m.calls, want) {
+		t.Errorf("no call %q; calls: %q", want, m.calls)
 	}
 }
 

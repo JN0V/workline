@@ -42,8 +42,8 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
 - **The same path as a yes**: `workline/accepted` set on the head, auto-merge
   on. The veto is the forge's, as
   [at `cautious`](merge-policy.md#the-veto-is-the-forges).
-- **Each one recorded**: a comment on it — no person's yes, its kind,
-  why —, and the job's summary, which says which kinds merge
+- **Each one recorded**: a comment on it, edited in place — no person's
+  yes, its kind, why —, and the job's summary, which says which kinds merge
   alone and which wait. Its head's checks still running, the comment
   says it merges once they pass, never before.
 - **A revert demotes its kind**, until a person closes the issue that
@@ -70,7 +70,8 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
   reading it sees that
   ([why](adr/0042-the-engine-merges-by-the-projects-policy.md#amendment-2026-10-17-438-an-agents-rewording-waits-for-a-yes)).
 - **Said twice**: in the job's summary, and once on the pull request, a
-  comment naming the label and the setting below.
+  comment naming the label and the setting below, and the first owner
+  `CODEOWNERS` names for `.workline/`.
 - **To let it merge alone**, a project's choice:
 
   ```yaml

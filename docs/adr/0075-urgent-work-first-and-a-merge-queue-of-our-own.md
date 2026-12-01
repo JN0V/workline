@@ -147,6 +147,10 @@ queue, in priority order.**
 
 ### 8. The code budget's exception
 
+Replaced by [ADR-0077](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)
+(2026-11-28): no line count; do not apply the rule below. Kept as it
+was decided.
+
 - **Until 1.0, a fix is net ≤ 0 lines of non-test Go** (2026-11-25).
 - **Granted for decisions 1 to 7 alone**: about 80 to 120 lines in all.
 - **Nothing else rides on it**: no new setting, rule code nor marker;

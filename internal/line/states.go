@@ -411,7 +411,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	if !ok && s.Role == "tester" && refused != "" {
 		// The tester's run on it refused, its state the same: never left
 		// as acted, which nothing would wake again (#794). Blocked, why
-		// on the board; a person moves it back.
+		// on the issue; a person moves it back.
 		why := refusedWhy + s.Name + ": " + refused
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "tests-refused", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments), Blocked: why}, nil
@@ -461,7 +461,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// The product owner's run on this very text, code and comments
 		// drafted nothing, and no other rule says what it waits on
 		// (#1800): never left as acted with no status. Blocked, why on
-		// the board; a person completes it or names the files it is about.
+		// the issue; a person completes it or names the files it is about.
 		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
 			why := fmt.Sprintf("the %s read it in %s on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment", strings.ReplaceAll(name, "-", " "), s.Name)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "needs-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
@@ -729,7 +729,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	if p := st.write.Record.Person; p != "" && p != st.rec.Person && !o.NoApply {
 		// A person's ready kept: said before the role runs, which reads it
 		// in the record and takes the issue with no tester's Draft.
-		if err := writeState(f, cfg, o.Repo, st.write, st.role); err != nil {
+		if err := writeState(f, cfg, st.write, st.role); err != nil {
 			res.Status = worst(res.Status, verdict.Block)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Where: fmt.Sprintf("#%d", st.write.Issue), Message: err.Error()})
 			return
@@ -843,7 +843,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		}
 	case needsCode(out) && given:
 		// Said lacking again once given it (ADR-0063, §5): Waiting on a
-		// person, Blocked on the board, in this step, said at once.
+		// person, Blocked, in this step, said at once.
 		ranOn(oneLine(out.Said), 2, false)
 		blockNow("needs-spent", fmt.Sprintf("the %s said again it lacks code in its state %s, given what it named: %s; a person names the files it needs in a comment", st.role, st.from.Name, oneLine(out.Said)))
 	case needsCode(out):
@@ -926,7 +926,7 @@ func keepState(res *Result, cfg *routing.Config, f forge.Forge, spec string, o e
 		res.Forge = spec
 		return
 	}
-	if err := writeState(f, cfg, o.Repo, w, role); err != nil {
+	if err := writeState(f, cfg, w, role); err != nil {
 		res.Status = worst(res.Status, verdict.Block)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Where: fmt.Sprintf("#%d", w.Issue), Message: err.Error()})
 	}
@@ -965,6 +965,7 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 		return res
 	}
 	backlog.Order(issues)
+	cfg = doseBudget(res, cfg, f)
 	skip := strings.Split(o.Inputs[SkipInput], ",")
 	started, quiet, stales := 0, 0, 0
 	x, t := newScopeIndex(o.Repo), newTallyFor(o)

@@ -60,3 +60,39 @@ func TestAnswerTaskGivesDeclaredTests(t *testing.T) {
 		t.Errorf("the task still asks the test to name its scenario:\n%s", task)
 	}
 }
+
+// A fixture is read by the frozen tests in its folder or above it that
+// name it, by its path from the test's folder or its base name; a test
+// in another folder, or one not naming it, does not read it (#2484).
+func TestFixtureReaders(t *testing.T) {
+	repo := t.TempDir()
+	files := map[string]string{
+		"calc/read_test.sh":        "cat testdata/in.txt\n",
+		"calc/base_test.sh":        "load in.txt\n",
+		"calc/other_test.sh":       "cat other.txt\n",
+		"calc/sub/deep_test.sh":    "cat testdata/in.txt\n",
+		"misc/far_test.sh":         "cat calc/testdata/in.txt\n",
+		"root_test.sh":             "cat calc/testdata/in.txt\n",
+		"calc/testdata/in.txt":     "2 3\n",
+		"calc/testdata/helper.txt": "testdata/in.txt\n",
+	}
+	r := record{Files: map[string]string{}}
+	for name, text := range files {
+		full := filepath.Join(repo, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		r.Files[name] = "" // no blob: the checkout's file is read
+	}
+	defs := Settings{Paths: []string{"**/*_test.sh"}}.Tests()
+	got := fixtureReaders(repo, r, "calc/testdata/in.txt", defs)
+	if want := []string{"calc/base_test.sh", "calc/read_test.sh", "root_test.sh"}; !slices.Equal(got, want) {
+		t.Fatalf("readers %v, want %v", got, want)
+	}
+	if got := fixtureReaders(repo, r, "calc/testdata/none.txt", defs); len(got) != 0 {
+		t.Fatalf("a fixture no test names is read by %v", got)
+	}
+}

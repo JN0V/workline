@@ -104,7 +104,8 @@ workline test check --base origin/main
 
 - **Blocks**: a new test green on the base (`test-green-on-base`), red on
   the head (`test-red-on-head`), no report, a broken build the judge
-  does not settle (`build-broken`).
+  does not settle (`build-broken`), a test the judge finds red on its
+  setup, not its Then (`red-wrong-reason`, before the Draft).
 - **Warns or informs**: a build the judge could not settle
   (`red-unproven`), a suite's own record, no new test.
 - **Every finding**: [what the check says](docs/check.md#what-the-check-says).

@@ -24,6 +24,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -447,6 +448,28 @@ func commentRefusal(who, spec, repo string, t *forge.Target, r *engine.Result) {
 	}
 	if err := f.Sticky(*t, strings.TrimRight(b.String(), "\n"), refusalMarker(who), true); err != nil {
 		fmt.Fprintln(os.Stderr, "workline: the refusal not said on its item:", err)
+		return
+	}
+	// On a person's own pull request, a call names them: only a new
+	// comment mails them; on the line's own, its state comment says it
+	// alone (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+	if t.Kind != "merge-request" {
+		return
+	}
+	open, err := f.ListMergeRequests() // who opened each: MergeRequest does not say
+	if err != nil {
+		return
+	}
+	i := slices.IndexFunc(open, func(mr forge.MergeRequest) bool { return mr.ID == t.ID })
+	if i < 0 {
+		return
+	}
+	if person := forge.PersonsOwn(f, open[i]); person != "" {
+		said := sha256.Sum256([]byte(string(r.Status) + r.Summary)) // a refusal said again calls no one again
+		call := fmt.Sprintf("the %s's run on this pull request was refused (%s): its reasons are in the comment it is said in. Fix what it names, or run it again.", who, r.Status)
+		if err := forge.Call(f, *t, person, call, forge.CallMarker(fmt.Sprintf("refused:%s %x", who, said[:6])), refusalMarker(who)); err != nil {
+			fmt.Fprintln(os.Stderr, "workline: the refusal not called on its item:", err)
+		}
 	}
 }
 
@@ -2550,7 +2573,8 @@ func noteBaseRed(f forge.Forge, repo, head, since string, issue int) (int, error
 			continue
 		}
 		body := fmt.Sprintf("**Base red, not yours**: the default branch's run is red since `%.7s`, from merges each green alone (#%d). A check red here for that is the base's, not this merge request's: it clears once the base is fixed.", since, issue)
-		if err := f.Comment(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker("base-red="+since)); err != nil {
+		// Its state comment, edited at each red: nobody on it acts (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker("base-red"), true); err != nil {
 			return 0, err
 		}
 		n++

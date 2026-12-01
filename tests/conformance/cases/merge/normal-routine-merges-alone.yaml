@@ -23,6 +23,6 @@ expect:
   summary-file: ["merge policy (normal; with no person's yes: workline's own merge requests, records, derived, docs, code; only with a person's yes, until `merge.alone` lists them: reader)", "accepted into main, #9", "auto-merge turned on for 1"]
   forge:
     merge-requests:
-      - {id: 9, auto-merge: true, labels: [], comments: 1, comment-contains: ["Merging with no person's yes", "workline's own records", "workline:merge-alone=records"]}
+      - {id: 9, auto-merge: true, labels: [], comments: 1, comment-contains: ["Merging with no person's yes", "workline's own records", "workline:merged-alone=records"]}
     statuses:
       - {commit: "workline/documentalist/suspect", name: workline/accepted, state: success, by: workline-bot, description: "with no person's yes: workline's own records"}

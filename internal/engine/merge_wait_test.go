@@ -83,7 +83,7 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 		}
 		var out []string
 		for _, c := range all {
-			if !strings.Contains(c, "workline:sticky=developer/") && !strings.Contains(c, "workline:sticky=reviewer/") {
+			if !strings.Contains(c, "workline:sticky=developer/") && !strings.Contains(c, "workline:sticky=reviewer/") && !strings.Contains(c, "workline:call=") {
 				out = append(out, c)
 			}
 		}
@@ -115,5 +115,42 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	second := said()
 	if len(second) != 1 || second[0] != first[0] {
 		t.Errorf("the second pass posted again or rewrote it differently: %q, then %q", first, second)
+	}
+	// Beside it, one call, posted once, naming the person and the finding (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+	all, err := l.Comments(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var calls []string
+	for _, c := range all {
+		if strings.Contains(c, "workline:call=merge-waits=findings") {
+			calls = append(calls, c)
+		}
+	}
+	if len(calls) != 1 || !strings.HasPrefix(calls[0], "@") || !strings.Contains(calls[0], "Wrong result on empty input") {
+		t.Errorf("want one call naming a person and the finding, after two passes: %q", calls)
+	}
+
+	// Other findings, after the first were fixed: the wait asks something
+	// else, so the person is called again, once.
+	summary = "**workline reviewer** — verdict pass.\n\n" +
+		`<!-- workline:findings [{"lens":"correctness","holds":"blocks","where":"b.txt:2","severity":"Important","text":"Overflow on large input"}] -->`
+	if err := l.Sticky(target, summary, forge.Marker("sticky=reviewer/summary"), true); err != nil {
+		t.Fatal(err)
+	}
+	weighOnce()
+	weighOnce()
+	all, err = l.Comments(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls = nil
+	for _, c := range all {
+		if strings.Contains(c, "workline:call=merge-waits=findings") {
+			calls = append(calls, c)
+		}
+	}
+	if len(calls) != 2 || !strings.Contains(calls[1], "Overflow on large input") {
+		t.Errorf("want a second call, once, naming the other finding: %q", calls)
 	}
 }

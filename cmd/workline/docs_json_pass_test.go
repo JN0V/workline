@@ -60,7 +60,8 @@ func docsOnTerminal(t *testing.T, bin, dir, answers string, args ...string) (str
 	}
 	defer func() { _ = slave.Close() }()
 
-	cmd := exec.Command(bin, args...)
+	cmd, timedOut, limit, cancel := groupCmd(t, bin, args...)
+	defer cancel()
 	cmd.Dir = dir
 	cmd.Stdin = slave
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true, Ctty: 0}
@@ -76,7 +77,12 @@ func docsOnTerminal(t *testing.T, bin, dir, answers string, args ...string) (str
 	}
 	code := 0
 	var ee *exec.ExitError
-	if err := cmd.Wait(); errors.As(err, &ee) {
+	err = cmd.Wait()
+	if timedOut() {
+		t.Fatalf("%s %v did not end in %s: killed with what it started\nstdout:\n%s\nstderr:\n%s",
+			filepath.Base(bin), args, limit, o.String(), e.String())
+	}
+	if errors.As(err, &ee) {
 		code = ee.ExitCode()
 	} else if err != nil {
 		t.Fatal(err)

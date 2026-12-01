@@ -22,6 +22,6 @@ expect:
   summary-file: ["merge policy (normal; with no person's yes: workline's own merge requests, records, derived, docs, reader, code)"]
   forge:
     merge-requests:
-      - {id: 9, auto-merge: true, comments: 1, comment-contains: ["Merging with no person's yes", "workline's own reader", "workline:merge-alone=reader"]}
+      - {id: 9, auto-merge: true, comments: 1, comment-contains: ["Merging with no person's yes", "workline's own reader", "workline:merged-alone=reader"]}
     statuses:
       - {commit: "workline/documentalist/reader-docs-product-sign-in-md", name: workline/accepted, state: success, by: workline-bot, description: "with no person's yes: workline's own reader"}
