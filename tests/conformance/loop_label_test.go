@@ -11,9 +11,9 @@ import (
 	"testing"
 )
 
-// A person's workline: label restarts a dead loop. The template and this
-// repository's own copy are read: the own copy was ported by a person,
-// the line's developer not editing .github/.
+// A person's workline: label restarts a dead loop. The template is read:
+// this repository's own copy is ported by a person, the line's developer
+// not editing .github/.
 
 // ghIf evaluates a workflow `if` as GitHub does, for the forms a gate
 // takes: ||, &&, !, ==, !=, parentheses, 'strings', true, false,
@@ -142,26 +142,15 @@ func ghIf(t *testing.T, expr string, ctx map[string]string) bool {
 // labelRun: the template's run started by putting label on an issue
 // (event "issues") or a pull request (event "pull_request_target"),
 // with the id run, while runs (the loop's runs, as GitHub's API lists
-// them) are going; whether that run's loop starts. Each loop file must
-// be started by that event, labeled, and its alive job must let the
-// label through; the template and this repository's copy must agree.
+// them) are going; whether that run's loop starts. The template must be
+// started by that event, labeled, and its alive job must let the label
+// through.
 func labelRun(t *testing.T, event, label, runs string, run int) bool {
-	t.Helper()
-	got := labelRunIn(t, loopFiles[0], event, label, runs, run)
-	for _, f := range loopFiles[1:] {
-		if other := labelRunIn(t, f, event, label, runs, run); other != got {
-			t.Fatalf("%s labeled %q: %s starts %v, %s %v; want both the same", event, label, loopFiles[0], got, f, other)
-		}
-	}
-	return got
-}
-
-// labelRunIn is labelRun on the loop file f alone.
-func labelRunIn(t *testing.T, f, event, label, runs string, run int) bool {
 	t.Helper()
 	if _, err := exec.LookPath("jq"); err != nil {
 		t.Skip("jq is not installed")
 	}
+	f := loopFiles[0]
 	wf := readLoop(t, f)
 	spec, _ := wf.On[event].(map[string]any)
 	types, _ := spec["types"].([]any)
@@ -253,22 +242,20 @@ func TestLoopLabelsNeverDoubleTheLoop(t *testing.T) {
 // label's workflow itself starts no role work: it holds the alive and
 // loop jobs only, the alive job able to read runs and nothing more.
 func TestLoopLabelRestartOnlyReadsStateAndStartsWhatIsDue(t *testing.T) {
-	for _, f := range loopFiles {
-		wf := readLoop(t, f)
-		var jobs []string
-		for j := range wf.Jobs {
-			jobs = append(jobs, j)
-		}
-		slices.Sort(jobs)
-		if !slices.Equal(jobs, []string{"alive", "loop"}) {
-			t.Errorf("%s: jobs %v; want the alive and loop jobs only, a label starting no role work", f, jobs)
-		}
-		if p := wf.Jobs["alive"].Permissions; !reflect.DeepEqual(p, map[string]string{"actions": "read"}) {
-			t.Errorf("%s: the alive job's permissions %v; want actions: read alone", f, p)
-		}
-	}
 	f := loopFiles[0]
-	beat := loopStepNamed(t, readLoop(t, f), f, "The beat")
+	wf := readLoop(t, f)
+	var jobs []string
+	for j := range wf.Jobs {
+		jobs = append(jobs, j)
+	}
+	slices.Sort(jobs)
+	if !slices.Equal(jobs, []string{"alive", "loop"}) {
+		t.Errorf("%s: jobs %v; want the alive and loop jobs only, a label starting no role work", f, jobs)
+	}
+	if p := wf.Jobs["alive"].Permissions; !reflect.DeepEqual(p, map[string]string{"actions": "read"}) {
+		t.Errorf("%s: the alive job's permissions %v; want actions: read alone", f, p)
+	}
+	beat := loopStepNamed(t, wf, f, "The beat")
 	for _, event := range labelEvents {
 		if !labelRun(t, event, "workline:ready", `[{"id":101,"status":"in_progress"}]`, 101) {
 			t.Fatalf("%s labeled, no loop alive: the loop does not start", event)

@@ -3,6 +3,7 @@ sources:
   - defaults/ci/github/workline-loop.yml#on
   - defaults/ci/github/workline-loop.yml#jobs.loop
   - defaults/ci/github/workline.yml#jobs.loop
+  - .github/workflows/workline-loop.yml
 checked: e81df7b34
 verified: agent:claude-code
 -->

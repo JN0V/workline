@@ -184,7 +184,7 @@ beat on GitHub, whose own schedule runs late or not at all
 Any pull request's check (`workline loop, restarted`, in the template's
 required checks) dispatches the loop when none goes; so does a person's
 `workline:` label on an issue or a pull request, the template's loop
-started by it, other labels ignored ([#2446](https://github.com/JN0V/workline/issues/2446));
+and this repository's own started by it, other labels ignored ([#2446](https://github.com/JN0V/workline/issues/2446));
 its hourly schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
 
 ### Turn dispatching on
