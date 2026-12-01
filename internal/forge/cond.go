@@ -34,9 +34,11 @@ func ReadConditionally(on bool) { conditional = on }
 
 // incremental: a read-only command run again and again, the tick, reads
 // only what moved since its last run (#2443). Each listing is read once
-// a process; an open issue's comments and timeline, read once, are kept
-// with the time the issues' listing said it last changed (its
-// updated_at), and read again only when it moved: a quiet beat reads
+// a process; an open issue's comments and timeline, its blockers and
+// sub-issues, read once, are kept with the time the issues' listing said
+// it last changed (its updated_at), and read again only when it moved
+// (its blockers and sub-issues also when the listing counts another
+// number of them): a quiet beat reads
 // nothing but its listings, each answered 304 Not Modified. The
 // timelines of the issues that moved are read together, one GraphQL call
 // a hundred. Never on for a command that writes: what it wrote is not
@@ -52,8 +54,8 @@ func ReadIncrementally(on bool) {
 	}
 }
 
-// issueKept: an issue's comments or timeline kept are read again past
-// it, moved or not: a pull request naming it, a comment edited, may
+// issueKept: an issue's comments, timeline, blockers or sub-issues kept
+// are read again past it, moved or not: a pull request naming it, a comment edited, may
 // leave the time it last changed as it was.
 const issueKept = time.Hour
 
@@ -202,8 +204,8 @@ const statusHeader = "X-Workline-Status"
 
 func hasNext(h http.Header) bool { return strings.Contains(h.Get("Link"), `rel="next"`) }
 
-// issueKey is the key an issue's read of kind, comments or timeline, is
-// kept under.
+// issueKey is the key an issue's read of kind, comments, timeline,
+// blockers or sub-issues, is kept under.
 func issueKey(kind string, id int) string { return kind + "\n#" + strconv.Itoa(id) }
 
 // movedAt keeps, for this process, the time each open issue last

@@ -4,6 +4,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -124,5 +126,68 @@ func TestGitHubCommentsReadEachTimeWhenNotIncremental(t *testing.T) {
 	}
 	if sent := callsIn(t, calls); len(sent) != 3 {
 		t.Errorf("sent %q: want the listing, then the comments each time", sent)
+	}
+}
+
+// blockedGH is a gh answering the open issues' listing from the file
+// issues in dir, an issue's blockers and a parent's sub-issues.
+const blockedGH = `hdr() { case "$*" in *--include*) printf 'HTTP/2.0 200 OK\r\n\r\n';; esac; }
+case "$*" in
+*issues\?state=open*) hdr; cat "$DIR/issues" ;;
+*/dependencies/blocked_by*) hdr; echo 2 ;;
+*/sub_issues*) hdr; echo 2 ;;
+esac
+`
+
+// Read incrementally (#2443), a blocked issue's blockers and a parent's
+// sub-issues are read again only when it moved, or when the listing
+// counts another number of them: a quiet beat reads the listing alone.
+func TestGitHubReadsBlockersAndSubIssuesOnlyWhenMoved(t *testing.T) {
+	repo, dir := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(err, string(out))
+	}
+	t.Setenv("DIR", dir)
+	list := func(updated1 string, blocked int) {
+		t.Helper()
+		issues := `{"id":1,"updated":"` + updated1 + `","title":"a","body":"","labels":[],"blocked":` + strconv.Itoa(blocked) + `}` + "\n" +
+			`{"id":3,"updated":"2026-11-28T10:00:00Z","title":"c","body":"","labels":[],"subs":1}` + "\n" +
+			`{"id":2,"updated":"2026-11-28T10:00:00Z","title":"b","body":"","labels":[]}` + "\n"
+		if err := os.WriteFile(filepath.Join(dir, "issues"), []byte(issues), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := fakeGH(t, blockedGH)
+	ReadIncrementally(true)
+	t.Cleanup(func() {
+		ReadIncrementally(false)
+		ReadConditionally(false)
+		answers.m, answers.repo, answers.path = nil, "", ""
+	})
+	beat := func() []string {
+		t.Helper()
+		answers.m, answers.repo, answers.path = nil, "", ""
+		_ = os.Remove(calls)
+		open, err := (&github{repo: repo}).Issues()
+		if err != nil || len(open) != 3 || !slices.Equal(open[0].BlockedBy, []int{2}) || !slices.Equal(open[2].Children, []int{2}) {
+			t.Fatalf("issues: %+v, %v", open, err)
+		}
+		return callsIn(t, calls)
+	}
+
+	list("2026-11-28T10:00:00Z", 1)
+	if first := beat(); len(first) != 3 {
+		t.Errorf("a first beat sent %q: want the listing, #1's blockers, #3's sub-issues", first)
+	}
+	if quiet := beat(); len(quiet) != 1 || !strings.Contains(quiet[0], "state=open") {
+		t.Errorf("a beat with nothing moved sent %q: want the listing alone", quiet)
+	}
+	list("2026-11-28T11:00:00Z", 1)
+	if moved := beat(); len(moved) != 2 || !strings.Contains(moved[1], "issues/1/dependencies/blocked_by") {
+		t.Errorf("a beat with #1 moved sent %q: want the listing, #1's blockers", moved)
+	}
+	list("2026-11-28T11:00:00Z", 2)
+	if counted := beat(); len(counted) != 2 || !strings.Contains(counted[1], "issues/1/dependencies/blocked_by") {
+		t.Errorf("a beat with #1's blockers counted anew sent %q: want the listing, #1's blockers", counted)
 	}
 }

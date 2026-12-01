@@ -33,10 +33,11 @@ it costs of the job token's quota.
 - **Only what moved, with `--issues`**
   ([#2443](https://github.com/JN0V/workline/issues/2443)): each
   listing, the open issues and the open pull requests, is read once a
-  beat. An open issue's comments and timeline, read once, are kept in
-  the clone's `.git/workline/etags.json` with the time the issues'
+  beat. An open issue's comments and timeline, its blockers and
+  sub-issues, read once, are kept in the clone's `.git/workline/etags.json` with the time the issues'
   listing said it last changed, and read again only when it moved, or
-  an hour after they were read. The timelines of the issues that moved
+  an hour after they were read; its blockers and sub-issues also when
+  the listing counts another number of them. The timelines of the issues that moved
   are read together, one GraphQL call a hundred issues.
   - **Measured on 61 open issues**: 68 calls the first beat, 6 a quiet
     beat, all answered 304; 12 a beat where 5 issues moved, 7 of them

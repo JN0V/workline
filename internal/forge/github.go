@@ -126,29 +126,33 @@ func (g *github) issues(state string, filters ...string) ([]Issue, error) {
 	if err != nil {
 		return nil, err
 	}
+	if state == "open" {
+		// What moved since the last tick read again (#2443): known before
+		// its waits and sub-issues are asked, kept while it did not move.
+		moved := map[int]string{}
+		for _, f := range found {
+			moved[f.ID] = f.Updated
+		}
+		g.movedAt(moved)
+	}
 	var all []Issue
-	moved := map[int]string{}
 	for _, f := range found {
-		moved[f.ID] = f.Updated
 		f.Insider = insider(f.Association)
 		if f.Blocked > 0 && state == "open" {
 			// The listing says how many it waits on; only those are asked
 			// which (ADR-0028).
-			if f.BlockedBy, err = g.blockedBy(f.ID); err != nil {
+			if f.BlockedBy, err = g.keptIDs(fmt.Sprintf("blocked-by %d", f.Blocked), f.ID, func() ([]int, error) { return g.blockedBy(f.ID) }); err != nil {
 				return nil, err
 			}
 		}
 		if f.Subs > 0 && state == "open" {
 			// The listing says how many sub-issues it has; only those
 			// parents are asked which (ADR-0029).
-			if f.Children, err = g.subIssues(f.ID, f.Repo); err != nil {
+			if f.Children, err = g.keptIDs(fmt.Sprintf("sub-issues %d", f.Subs), f.ID, func() ([]int, error) { return g.subIssues(f.ID, f.Repo) }); err != nil {
 				return nil, err
 			}
 		}
 		all = append(all, f.Issue)
-	}
-	if state == "open" {
-		g.movedAt(moved) // what moved since the last tick read again (#2443)
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
 	return all, err
@@ -196,6 +200,26 @@ func (g *github) ClosedPage(n int) ([]Issue, bool, error) {
 		}
 	}
 	return all, len(found) == ClosedPageSize, nil
+}
+
+// keptIDs is issue id's list of kind, its blockers or sub-issues, read
+// by read: read incrementally (#2443), the list kept is used while the
+// issue did not move, the count the listing gives in kind unchanged.
+func (g *github) keptIDs(kind string, id int, read func() ([]int, error)) ([]int, error) {
+	if out, ok := g.keptRead(kind, id); ok {
+		var ids []int
+		if json.Unmarshal(out, &ids) == nil {
+			return ids, nil
+		}
+	}
+	ids, err := read()
+	if err != nil {
+		return nil, err
+	}
+	if out, err := json.Marshal(ids); err == nil {
+		g.keepRead(kind, id, out)
+	}
+	return ids, nil
 }
 
 // subIssues lists a parent's sub-issues, open or closed, by number; with
