@@ -1235,8 +1235,10 @@ func (g *gitlab) openMergeRequestList() ([]branchPull, error) {
 		return nil, err
 	}
 	type mr struct {
-		IID    int    `json:"iid"`
-		Source string `json:"source_branch"`
+		IID           int    `json:"iid"`
+		Source        string `json:"source_branch"`
+		SourceProject int    `json:"source_project_id"`
+		TargetProject int    `json:"target_project_id"`
 	}
 	var open []branchPull
 	for dec := json.NewDecoder(bytes.NewReader(out)); dec.More(); { // one array a page
@@ -1245,7 +1247,7 @@ func (g *gitlab) openMergeRequestList() ([]branchPull, error) {
 			return nil, fmt.Errorf("%w: unexpected answer: %v", ErrUnreachable, err)
 		}
 		for _, m := range page {
-			open = append(open, branchPull{m.IID, m.Source})
+			open = append(open, branchPull{m.IID, m.Source, m.SourceProject == m.TargetProject})
 		}
 	}
 	return open, nil
@@ -1297,14 +1299,16 @@ func (g *gitlab) CloseMergeRequest(branch, body, marker string) error {
 	if err != nil {
 		return err
 	}
-	id, others := 0, false
+	// A fork's same-named source branch is another branch: never deleted,
+	// never counted as one using this project's.
+	id, here, others := 0, false, false
 	for _, m := range open {
 		if m.branch != branch {
 			continue
 		}
 		if id == 0 {
-			id = m.id
-		} else {
+			id, here = m.id, m.here
+		} else if m.here {
 			others = true
 		}
 	}
@@ -1318,7 +1322,7 @@ func (g *gitlab) CloseMergeRequest(branch, body, marker string) error {
 	if _, err = g.api("-X", "PUT", path(t), "-f", "state_event=close"); err != nil {
 		return err
 	}
-	if !others && OwnBranch(branch) {
+	if here && !others && OwnBranch(branch) {
 		// Best effort: the merge request is closed already, a branch left is harmless.
 		_, _ = g.api("-X", "DELETE", "projects/:id/repository/branches/"+url.PathEscape(branch))
 	}

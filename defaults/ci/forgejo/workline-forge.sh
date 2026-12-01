@@ -204,7 +204,7 @@ open-merge-requests)
 	all "/pulls?state=open" | jq -c --arg p "$(arg .prefix)" '{branches: [.[].head.ref | select(startswith($p))] | sort}'
 	;;
 close-merge-request)
-	# Its comment once, by its marker, then closed; the branch stays, for delete-branch.
+	# Its comment once, by its marker, then closed; the branch stays.
 	n=$(all "/pulls?state=open" | jq -r --arg b "$(arg .branch)" 'map(select(.head.ref == $b)) | .[0].number // empty')
 	if [ -n "$n" ]; then
 		if [ -z "$(comment_with "$n" "$(arg .marker)")" ]; then

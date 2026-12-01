@@ -683,23 +683,29 @@ func (g *github) openPulls() (map[string]int, error) {
 	return pulls, nil
 }
 
-// branchPull is an open pull request: its number and head branch.
+// branchPull is an open pull request: its number, its head branch, and
+// whether that branch is in this repository (here), not in a fork.
 type branchPull struct {
 	id     int
 	branch string
+	here   bool
 }
 
+// openPullList lists the open pull requests, a line each: number, head
+// branch, and "false" for a fork's head (its repository gone included).
 func (g *github) openPullList() ([]branchPull, error) {
-	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", ".[] | [.number, .head.ref] | @tsv")
+	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq",
+		".[] | [.number, .head.ref, ((.head.repo.full_name // \"\") == .base.repo.full_name)] | @tsv")
 	if err != nil {
 		return nil, err
 	}
 	var pulls []branchPull
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		if num, branch, ok := strings.Cut(line, "\t"); ok {
+		if num, rest, ok := strings.Cut(line, "\t"); ok {
+			branch, where, _ := strings.Cut(rest, "\t")
 			var id int
 			fmt.Sscan(num, &id)
-			pulls = append(pulls, branchPull{id, branch})
+			pulls = append(pulls, branchPull{id, branch, where != "false"})
 		}
 	}
 	return pulls, nil
@@ -743,14 +749,17 @@ func (g *github) CloseMergeRequest(branch, body, marker string) error {
 	if err != nil {
 		return err
 	}
-	id, others := 0, false
+	// The pull request closed, and whether its branch is this repository's,
+	// which another open pull request of this repository may still use: a
+	// fork's same-named branch is another branch.
+	id, here, others := 0, false, false
 	for _, p := range pulls {
 		if p.branch != branch {
 			continue
 		}
 		if id == 0 {
-			id = p.id
-		} else {
+			id, here = p.id, p.here
+		} else if p.here {
 			others = true
 		}
 	}
@@ -763,8 +772,9 @@ func (g *github) CloseMergeRequest(branch, body, marker string) error {
 	if _, err = g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id), "-f", "state=closed"); err != nil {
 		return err
 	}
-	if !others && OwnBranch(branch) {
-		// GitHub deletes a branch on merge only, never on a close.
+	if here && !others && OwnBranch(branch) {
+		// GitHub deletes a branch on merge only, never on a close; a
+		// fork's pull request leaves this repository's branches alone.
 		// Best effort: the pull request is closed already, a branch left is harmless.
 		_, _ = g.api("-X", "DELETE", "repos/{owner}/{repo}/git/refs/heads/"+branch)
 	}
