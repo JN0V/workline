@@ -146,6 +146,7 @@ func TestKeysStable(t *testing.T) {
 // routing.TimedJobs' order; the sample alone; the reconcile and the
 // backlog not counted (#2459).
 func TestDueOneTimedJobABeat(t *testing.T) {
+	failedNightly := run("workline gardening nightly", "workline-gardening.yml", "completed", "2026-11-16T02:18:00Z")
 	all := "routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}, timed: {nightly: {at: \"17 2 * * *\"}, seeds: {at: \"0 1 * * *\"}}}\n"
 	going := func(name, wf string) forge.Run { return run(name, wf, "in_progress", "2026-11-16T02:18:00Z") }
 	for _, c := range []struct {
@@ -167,6 +168,14 @@ func TestDueOneTimedJobABeat(t *testing.T) {
 			[]string{"nightly: waits for the sample to end", "docs: waits for the sample to end", "merge: waits for the sample to end", "seeds: waits for the sample to end"}, nil},
 		{"the sample alone due", 10, []forge.Run{done[0], done[1], succeeded(run("workline gardening nightly", "workline-gardening.yml", "completed", "2026-11-16T02:17:00Z")),
 			run("workline test seeds", "test.yml", "completed", "2026-11-16T01:00:00Z")}, []string{"reconcile", "sample"}, nil, []string{"sample: waits"}},
+		// A nightly failing fast takes no beat from the others: merge is
+		// the merge queue's hourly net.
+		{"a failed nightly yields the beat", 10, []forge.Run{failedNightly}, []string{"reconcile", "docs"},
+			[]string{"nightly: its run \"workline gardening nightly\" at 2026-11-16T02:18:00Z failed; it yields the beat to docs", "merge: waits for a later beat"}, nil},
+		{"a failed nightly, the next beat", 10, []forge.Run{failedNightly, done[1]}, []string{"reconcile", "merge"},
+			[]string{"nightly: its run \"workline gardening nightly\" at 2026-11-16T02:18:00Z failed; it yields the beat to merge", "sample: waits for a later beat"}, nil},
+		{"a failed nightly alone due: listed again", 10, []forge.Run{failedNightly, done[0], done[1], done[2],
+			run("workline test seeds", "test.yml", "completed", "2026-11-16T01:00:00Z")}, []string{"reconcile", "nightly"}, nil, []string{"nightly: its run"}},
 	} {
 		o := setUp(t, all, c.ready, c.runs, "")
 		r := Due(o)

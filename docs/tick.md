@@ -49,28 +49,23 @@ flowchart LR
 | `seeds` | its `at` passed, no run since; not timed unless set | `workline test seeds` |
 
 - **A run's name is its key**: a run going under it keeps the job off
-  the list; one started under it since the job's time makes it done,
-  green or not, but for the nightly and the backlog: succeeded only.
-- **Older names**: a `workline gardening` run counts as a backlog run,
-  an old `workline develop heartbeat` as a reconcile
-  ([#1761](https://github.com/JN0V/workline/issues/1761),
-  [#2420](https://github.com/JN0V/workline/issues/2420)).
-- **The nightly keeps the backlog**: a succeeded `workline gardening
-  nightly` or `workline gardening docs and backlog` run (the full Sunday
-  run) counts as a backlog run, the latter as a docs run too; a docs
-  run alone does not
-  ([#1765](https://github.com/JN0V/workline/issues/1765)).
+  the list; a run started under it since the job's time makes it done,
+  whoever started it, green or not, but for the nightly and the
+  backlog, where only a succeeded run counts. A run under another name
+  is not seen.
+- **Runs from before those names**: a `workline gardening` run counts
+  as a backlog run, an old `workline develop heartbeat` as a reconcile
+  ([#1761](https://github.com/JN0V/workline/issues/1761), [#2420](https://github.com/JN0V/workline/issues/2420)).
+- **The nightly keeps the backlog**: a `workline gardening nightly` run
+  or a `workline gardening docs and backlog` run (the template's full
+  Sunday run, the product owner too) counts as a backlog run too, when
+  it succeeded; a docs run alone does not
+  ([#1765](https://github.com/JN0V/workline/issues/1765)). That full
+  run counts as a docs run too.
 - **Going**: a run requested, queued, waiting, pending or in progress,
   started in the last day; not one waiting longer on a person's approval.
-- **One timed job a beat**: of `nightly`, `docs`, `merge`, `sample` and
-  `seeds`, at most one is listed a tick, the first due in the table's
-  order; each other one due is said to wait for a later beat. A
-  catch-up starts them one by one, not in one burst on the API quota
-  ([#2459](https://github.com/JN0V/workline/issues/2459)). The
-  reconcile, its issues' items and the backlog do not count.
-- **The sample alone**: not listed while another timed job's run is
-  going, and no other timed job listed while the sample's is; each is
-  said to wait for that run to end.
+- **One timed job a beat**, the sample alone: the others wait
+  ([one timed job a beat](tick-timed.md)).
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
   job.
