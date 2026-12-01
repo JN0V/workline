@@ -30,7 +30,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-stub-
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "$(mul 2 3)"

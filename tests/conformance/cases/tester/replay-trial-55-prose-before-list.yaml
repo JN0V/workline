@@ -79,7 +79,7 @@ run: {test: [write, --issue, "55"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc55-
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 4 # the unread answer, the one asked again, and its second reader, given a replayed answer it cannot read, asked again once (#2326)
   no-findings: [{rule: answer-mended, message: "prose before the list"}, {rule: no-test-written}]
   forge:
     merge-requests:

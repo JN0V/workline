@@ -28,7 +28,7 @@ given:
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   findings:
     - {rule: state-untested, level: warn, where: "#1", message: "no tester's Draft nor proof kind stands for them: the developer does not take it before its tests: to tests"}
     - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}

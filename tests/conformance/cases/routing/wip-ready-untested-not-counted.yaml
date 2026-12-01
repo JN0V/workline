@@ -26,7 +26,7 @@ given:
 run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   findings: [{rule: state-wakes, level: info, where: "#6", message: "its state, tests, wakes the tester"}]
   no-findings: [{rule: state-waits}]
   pushed:

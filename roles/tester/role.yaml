@@ -40,7 +40,10 @@ model:
   capability: coding
   tier: standard
   effort: high
-  timeout: 10m
+  # A call's wait: the writing call, its second reader's and the answer to
+  # its objection each; measured at 165 s a case with the reader, 81 s
+  # without (#2326).
+  timeout: 25m
 
 context:
   # Estimated tokens, 711 + 0.82 a character: the issue's scenarios, the
@@ -68,9 +71,10 @@ without-ai: pass   # with none, nothing is written: the issue waits for its test
 
 settings:
   # A run's caps (ADR-0055, guards): the tokens it may spend, every call
-  # together, and how long it waits on its agent, in seconds.
+  # together, and how long it waits on its agent, in seconds: the writing
+  # call and its second reader's together, doubled with the reader (#2326).
   ai-max-tokens: 300000
-  ai-max-seconds: 1200
+  ai-max-seconds: 2400
   # The turns of an agent that reads the project itself, with read-only
   # tools (claude: Read, Glob, Grep, no shell, ADR-0063 §8), when it
   # writes an issue's tests; told in its task, and enforced by the

@@ -20,7 +20,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-declared-missing"}
 expect:
   status: block
-  agent-calls: 4
+  agent-calls: 5
   findings: [{rule: declared-test-missing, where: "By zero"}]
   run-files:
     out/feedback.md: {contains: ["tests.test_mul_nowhere"]}

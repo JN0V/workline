@@ -78,6 +78,9 @@ func (c claude) Propose(req Request) (Call, error) {
 	args := []string{"-p", "--output-format", "json", "--tools", "", "--strict-mcp-config",
 		"--no-session-persistence", "--system-prompt-file", systemFile.Name()}
 	tree := Worktree(req.RunDir)
+	if req.ReadOnly {
+		tree = "" // it reads: never a worktree's tools
+	}
 	reads := ""
 	if tree == "" {
 		reads = ReadTree(req.RunDir)

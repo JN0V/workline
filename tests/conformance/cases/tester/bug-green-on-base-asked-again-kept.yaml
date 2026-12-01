@@ -23,7 +23,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-green-then-kept"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     out/feedback.md: {contains: ["test-green-on-base", "tests.test_add_unchanged", "kept as today"]}
   pushed:

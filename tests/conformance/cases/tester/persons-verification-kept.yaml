@@ -26,7 +26,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md: {contains: ["## Verification\n\nThe multiplication works well.", "## The reviewer's findings on its Verification", "The Verification names no test"]}
   forge:
