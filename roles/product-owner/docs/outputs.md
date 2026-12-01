@@ -62,7 +62,9 @@ The comment and the labels, then what it writes in the issue's body.
   decision cited (added when it wrote one bare), "(closed)" after a
   closed issue cited.
 - **Looks done?** With `close-obsolete` off (the default), it says so on
-  the issue, the code quoted, for you to close; it closes nothing.
+  the issue, the code quoted, for you to close; it closes nothing. A
+  ready issue goes back to refine meanwhile, so no developer builds it
+  again; one a developer claimed keeps its claim.
 - **A reply in one line** to your comments, 👀 on each.
 - **On a split need**: one comment listing its parts and what they
   proved ([tracking](tracking.md#a-parent-and-its-parts)).
