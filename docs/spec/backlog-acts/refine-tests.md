@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/proof.go, internal/backlog/verification.go, internal/backlog/spec.go, internal/work/headings.go, roles/tester/code/write.go]
 status: draft
-checked: 2ada0665
+checked: 2264e21a
 verified: agent:claude-code
 ---
 # How a refined issue is proved

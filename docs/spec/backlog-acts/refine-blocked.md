@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/blocked.go, internal/backlog/backlog.go]
 status: draft
-checked: 2ada0665
+checked: 2264e21a
 verified: agent:claude-code
 ---
 # A blocked issue
@@ -24,7 +24,7 @@ from.
 
 - **`unblock`** moves it to `to`: refine, or the state it came from
   (`revisit-from`; Ready for one a developer had claimed). Every other
-  state's label off, its card moved; the role's comment says why, and
+  state's label off; the role's comment says why, and
   that putting `workline:blocked` back undoes it. Another `to` is
   dropped (`unblock-to`).
 - **`blocked`** keeps it there, its reason said afresh in the role's

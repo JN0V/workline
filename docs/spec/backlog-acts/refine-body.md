@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/work/work.go, internal/backlog/backlog.go]
 status: draft
-checked: 2ada0665
+checked: 2264e21a
 verified: agent:claude-code
 ---
 # The body and its code

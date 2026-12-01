@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/plain.go, internal/backlog/repeat.go, internal/backlog/write.go, internal/backlog/backlog.go, roles/product-owner/code/productowner.go]
 status: draft
-checked: 2ada0665
+checked: 2264e21a
 verified: agent:claude-code
 ---
 # What a refine says

@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/size.go, roles/product-owner/code/size.go]
 status: draft
-checked: 2ada0665
+checked: 2264e21a
 verified: agent:claude-code
 ---
 # The size of an issue
