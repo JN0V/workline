@@ -33,6 +33,15 @@ type Proof struct {
 	Test string `json:"test,omitempty"`
 	Runs int    `json:"runs,omitempty"`
 	Ran  int    `json:"ran,omitempty"`
+	// The reds sorted against the base (#2487): Red holds those its
+	// change adds, the ones counted; OnBase, those red on the base too,
+	// run again on Base; Pending, the conformance cases pending.txt
+	// lists. Neither counts against the change. Unsorted: why the base
+	// did not run, Red then all the reds, not known to be the change's.
+	OnBase   []string `json:"on_base,omitempty"`
+	Pending  []string `json:"pending,omitempty"`
+	Base     string   `json:"base,omitempty"`
+	Unsorted string   `json:"unsorted,omitempty"`
 }
 
 // The proof's scopes.
@@ -62,12 +71,21 @@ func ProofLines(p Proof, caps []Cap) string {
 	var b strings.Builder
 	switch p.Result {
 	case Green:
-		fmt.Fprintf(&b, "- `%s`: %d test%s passed, none red%s.\n", p.Command, p.Passed, Plural(p.Passed), p.NOfN())
+		none := "none red"
+		if len(p.OnBase)+len(p.Pending) > 0 {
+			none = "none red of its own"
+		}
+		fmt.Fprintf(&b, "- `%s`: %d test%s passed, %s%s.\n", p.Command, p.Passed, Plural(p.Passed), none, p.NOfN())
+		b.WriteString(NotCounted(p, "  "))
 	case Red:
 		fmt.Fprintf(&b, "- `%s`: %d passed, %d red.\n", p.Command, p.Passed, len(p.Red))
+		if p.Unsorted != "" {
+			fmt.Fprintf(&b, "  - These reds are unsorted: the base did not run (%s); they may be the base's, not known to be its code's.\n", p.Unsorted)
+		}
 		for _, t := range p.Red {
 			fmt.Fprintf(&b, "  - red: `%s`\n", t)
 		}
+		b.WriteString(NotCounted(p, "  "))
 		if p.Why != "" {
 			fmt.Fprintf(&b, "  - %s\n", p.Why)
 		}
@@ -91,6 +109,24 @@ func ProofLines(p Proof, caps []Cap) string {
 	}
 	for _, c := range caps {
 		fmt.Fprintf(&b, "- Cap reached: %s, %d spent of %d.\n", c.Setting, c.Spent, c.Allows)
+	}
+	return b.String()
+}
+
+// NotCounted are the lines, each opening on indent, of the reds a proof
+// does not count against the change (#2487): red on the base too, or a
+// pending conformance case; "" when none.
+func NotCounted(p Proof, indent string) string {
+	var b strings.Builder
+	if len(p.OnBase) > 0 {
+		on := ""
+		if p.Base != "" {
+			on = " (" + ShortSHA(p.Base) + ")"
+		}
+		fmt.Fprintf(&b, "%s- red on the base too%s, not counted: `%s`\n", indent, on, strings.Join(p.OnBase, "`, `"))
+	}
+	if len(p.Pending) > 0 {
+		fmt.Fprintf(&b, "%s- a conformance case listed pending, not counted: `%s`\n", indent, strings.Join(p.Pending, "`, `"))
 	}
 	return b.String()
 }

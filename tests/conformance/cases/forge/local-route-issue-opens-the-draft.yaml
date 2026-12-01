@@ -42,7 +42,7 @@ given:
 run: {route: issue, target: {issue: 3}, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   branches:
     workline/tester/issue-3: {tests/test_mul_two_by_three.sh: "Scenario: Two by three"}
   files:

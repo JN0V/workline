@@ -1219,22 +1219,36 @@ func (g *gitlab) OpenIssue(title, body, marker string) (int, error) {
 
 // openMergeRequests lists the open merge requests as iid by source branch.
 func (g *gitlab) openMergeRequests() (map[string]int, error) {
+	list, err := g.openMergeRequestList()
+	if err != nil {
+		return nil, err
+	}
+	open := map[string]int{}
+	for _, m := range list {
+		open[m.branch] = m.id
+	}
+	return open, nil
+}
+
+func (g *gitlab) openMergeRequestList() ([]branchPull, error) {
 	out, err := g.api("--paginate", "projects/:id/merge_requests?state=opened&per_page=100")
 	if err != nil {
 		return nil, err
 	}
 	type mr struct {
-		IID    int    `json:"iid"`
-		Source string `json:"source_branch"`
+		IID           int    `json:"iid"`
+		Source        string `json:"source_branch"`
+		SourceProject int    `json:"source_project_id"`
+		TargetProject int    `json:"target_project_id"`
 	}
-	open := map[string]int{}
+	var open []branchPull
 	for dec := json.NewDecoder(bytes.NewReader(out)); dec.More(); { // one array a page
 		var page []mr
 		if err := dec.Decode(&page); err != nil {
 			return nil, fmt.Errorf("%w: unexpected answer: %v", ErrUnreachable, err)
 		}
 		for _, m := range page {
-			open[m.Source] = m.IID
+			open = append(open, branchPull{m.IID, m.Source, m.SourceProject == m.TargetProject})
 		}
 	}
 	return open, nil
@@ -1282,20 +1296,38 @@ func (g *gitlab) OpenMergeRequests(prefix string) ([]string, error) {
 }
 
 func (g *gitlab) CloseMergeRequest(branch, body, marker string) error {
-	open, err := g.openMergeRequests()
+	open, err := g.openMergeRequestList()
 	if err != nil {
 		return err
 	}
-	id, ok := open[branch]
-	if !ok {
+	// A fork's same-named source branch is another branch: never deleted,
+	// never counted as one using this project's.
+	id, here, others := 0, false, false
+	for _, m := range open {
+		if m.branch != branch {
+			continue
+		}
+		if id == 0 {
+			id, here = m.id, m.here
+		} else if m.here {
+			others = true
+		}
+	}
+	if id == 0 {
 		return nil
 	}
 	t := Target{Kind: "merge-request", ID: id}
 	if err := g.Comment(t, body, marker); err != nil {
 		return err
 	}
-	_, err = g.api("-X", "PUT", path(t), "-f", "state_event=close")
-	return err
+	if _, err = g.api("-X", "PUT", path(t), "-f", "state_event=close"); err != nil {
+		return err
+	}
+	if here && !others && OwnBranch(branch) {
+		// Best effort: the merge request is closed already, a branch left is harmless.
+		_, _ = g.api("-X", "DELETE", "projects/:id/repository/branches/"+url.PathEscape(branch))
+	}
+	return nil
 }
 
 func (g *gitlab) MergeRequest(id int) (MergeRequest, error) {

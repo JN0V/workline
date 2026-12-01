@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -152,6 +153,12 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		}
 	}
 	if n == nil {
+		// No test passed: nothing proven, its reds not sorted. A proof
+		// on a commit, no patches, sorts them when asked: the merge
+		// round's, whose merge is the commit (#2555).
+		if p.Result == devmark.Red && len(p.Red) > 0 && p.Passed > 0 && (len(patches) > 0 || s.sortCommit) {
+			sortReds(&p, repo, at, ts, deadline, scope)
+		}
 		return p, nil
 	}
 	p.Ran = o.Runs
@@ -165,6 +172,92 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		p.Why = fmt.Sprintf("run %d of %d: %s", o.Runs, p.Runs, p.Why)
 	}
 	return p, nil
+}
+
+// sortReds sorts the reds of p, the proof of a change on at, against
+// the base (#2487), as the tester's green proof reads its base (#2449):
+// a conformance case pending.txt lists is not counted; the others run
+// again on the base, main's tip (at itself, its patches aside, when main
+// is none), the same tests, within the proof's deadline. A red there too
+// is the base's, not counted; the rest are the change's. All counted
+// gone, the proof is green. The base not run, the reds stay, unsorted:
+// said, never called the change's.
+func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadline time.Time, scope contract.TestScope) {
+	pending := pendingCases(repo, at)
+	var reds []string
+	for _, t := range p.Red {
+		if isPending(t, pending) {
+			p.Pending = append(p.Pending, t)
+		} else {
+			reds = append(reds, t)
+		}
+	}
+	p.Red = reds
+	if len(reds) > 0 {
+		base := at
+		if ref := mainRef(repo); ref != "" {
+			if tip, err := gitOut(repo, "rev-parse", "--verify", ref+"^{commit}"); err == nil {
+				base = tip
+			}
+		}
+		if !deadline.IsZero() && !time.Now().Before(deadline) {
+			p.Unsorted = "no time left of the proof's seconds"
+			return
+		}
+		o, f := contract.BuiltinTests().OnChange(repo, base, nil, ts, deadline, scope)
+		switch {
+		case f != nil:
+			p.Unsorted = strings.TrimSpace(f.Where + ": " + f.Message)
+			return
+		case len(o.Passed)+len(o.Red) == 0:
+			p.Unsorted = "the base's report names no test"
+			return
+		}
+		p.Base = base
+		if o.At != "" {
+			p.Base = o.At
+		}
+		p.Red = nil
+		for _, t := range reds {
+			if slices.Contains(o.Red, t) {
+				p.OnBase = append(p.OnBase, t)
+			} else {
+				p.Red = append(p.Red, t)
+			}
+		}
+	}
+	if len(p.Red) == 0 && p.Why == "" {
+		p.Result = devmark.Green
+	}
+}
+
+// pendingCasesFile lists the conformance cases the engine does not pass
+// yet: run, a skip when they fail.
+const pendingCasesFile = "tests/conformance/pending.txt"
+
+// pendingCases are the cases pendingCasesFile lists at the commit at;
+// none when it has none.
+func pendingCases(repo, at string) []string {
+	data, err := exec.Command("git", "-C", repo, "show", at+":"+pendingCasesFile).Output()
+	if err != nil {
+		return nil
+	}
+	var cases []string
+	for _, l := range strings.Split(string(data), "\n") {
+		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
+			cases = append(cases, l)
+		}
+	}
+	return cases
+}
+
+// isPending says the test id is a conformance case listed pending: its
+// runner's package, then the case's name.
+func isPending(id string, pending []string) bool {
+	if !strings.Contains(id, "conformance") {
+		return false
+	}
+	return slices.ContainsFunc(pending, func(c string) bool { return strings.HasSuffix(id, "/"+c) })
 }
 
 // mainRef is the ref of the project's main in repo: origin's default
@@ -352,12 +445,16 @@ func ProofFindings(where string, p devmark.Proof, caps []devmark.Cap) []verdict.
 	switch p.Result {
 	case devmark.Green:
 		out = append(out, verdict.Finding{Rule: "proof-green", Level: "info", Where: where,
-			Message: fmt.Sprintf("%d test%s passed on its code, none red: `%s`%s", p.Passed, devmark.Plural(p.Passed), p.Command, p.NOfN())})
+			Message: fmt.Sprintf("%d test%s passed on its code, none red: `%s`%s", p.Passed, devmark.Plural(p.Passed), p.Command, p.NOfN()+notCountedSaid(p))})
 	case devmark.Red:
 		msg := fmt.Sprintf("%d test%s red on its code: %s", len(p.Red), devmark.Plural(len(p.Red)), strings.Join(p.Red, ", "))
+		if p.Unsorted != "" {
+			msg = fmt.Sprintf("%d test%s red, unsorted: the base did not run (%s): %s", len(p.Red), devmark.Plural(len(p.Red)), p.Unsorted, strings.Join(p.Red, ", "))
+		}
 		if p.Why != "" {
 			msg = p.Why
 		}
+		msg += notCountedSaid(p)
 		msg += missingSaid(p.Missing)
 		out = append(out, verdict.Finding{Rule: "proof-red", Level: "warn", Where: where, Message: msg + "; its pull request opens as a Draft"})
 	default:
@@ -367,6 +464,19 @@ func ProofFindings(where string, p devmark.Proof, caps []devmark.Cap) []verdict.
 	for _, c := range caps {
 		out = append(out, verdict.Finding{Rule: "cap-reached", Level: "warn", Where: c.Setting,
 			Message: fmt.Sprintf("the run spent %d, %s allows %d; its pull request opens as a Draft", c.Spent, c.Setting, c.Allows)})
+	}
+	return out
+}
+
+// notCountedSaid is what a finding adds for the reds the proof does not
+// count (#2487): "" when none.
+func notCountedSaid(p devmark.Proof) string {
+	var out string
+	if len(p.OnBase) > 0 {
+		out += "; red on the base too, not counted: " + strings.Join(p.OnBase, ", ")
+	}
+	if len(p.Pending) > 0 {
+		out += "; listed pending, not counted: " + strings.Join(p.Pending, ", ")
 	}
 	return out
 }

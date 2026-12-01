@@ -21,7 +21,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-all-green-then-kept"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   summary: "no new test: none; the issue moves to ready"
   forge:
     issues:

@@ -21,7 +21,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["## The code the Scope names", "### `lib.sh`", "add() { echo", "### `tools/ops.sh`", "sub() { echo"]

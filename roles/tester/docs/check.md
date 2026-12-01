@@ -36,6 +36,7 @@ workline test check --base origin/main
 | `setting-invalid` | yes | `test-report` leaves the repository's root, a `module-files` name holds a `/`, or `build-errors` does not compile |
 | `report-missing` | yes | a run wrote no report where `test-report` says, or not JUnit XML; its error lines quoted. With the change's tests and no error a row reads, the agent is asked again ([missing name](missing-name.md)) |
 | `build-broken` | yes | the build broke on the base with the change's tests, and the judge says it is not by what the issue adds, its line quoted ([broken build](missing-name.md)); writing an issue's tests, after the agent is asked again with the error, three times at most, then a machine error the line runs again ([the record](../../../docs/spec/routing.md#once-a-state-the-record)) |
+| `red-wrong-reason` | yes | writing an issue's tests, with an agent: a new test ran on the base and failed, and the judge says its failing line, quoted, is not its Then but its setup (a download's 404, an unset variable, a fixture's dead link): no Draft, the agent asked again ([the judge](build-judge.md#a-test-red-when-it-ran)) |
 
 
 ### What warns or informs
@@ -45,6 +46,7 @@ workline test check --base origin/main
 | `tests-not-built` | no, warns | tests the base ran are not in the report of the base with the change's tests: their build broke there |
 | `suite-record` | no, informs | the change's tests alone: a new case is the runner's record of its suite, not a test, not frozen |
 | `no-new-test` | no, warns | the change touches test files, but no new test is in the report |
+| `red-read` | no, informs | a new test red on the base when it ran: the line it failed on, per test, said on the Draft ([the judge](build-judge.md#a-test-red-when-it-ran)) |
 | `red-unproven` | no, warns; `human` with no agent | the build broke on the base past the fast path, and the judge did not settle it: the Draft opens marked, the developer starts ([broken build](build-outcomes.md#red-unproven)) |
 
 ### Cases

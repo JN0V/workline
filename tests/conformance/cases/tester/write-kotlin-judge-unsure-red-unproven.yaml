@@ -23,7 +23,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-kotlin-grid"}
 expect:
   status: pass
   summary: "1 new test, red on the base (1 not built there, a broken build), red unproven"
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: red-unproven, level: warn, message: "the judge cannot tell"}]
   forge:
     merge-requests:

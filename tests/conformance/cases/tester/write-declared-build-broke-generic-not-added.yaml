@@ -21,7 +21,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-c-declared-not-added"}
 expect:
   status: block
-  agent-calls: 4
+  agent-calls: 5
   findings: [{rule: declared-test-missing, where: "Multiply"}]
   run-files:
     out/feedback.md: {contains: ["tests/test_div.c"]}

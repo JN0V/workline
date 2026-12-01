@@ -950,6 +950,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		// its agent's code: proven together, pushed together.
 		p, u, caps, found := proven(runDir, repo, r.At, where, slices.Concat(takes, patches), union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), s)
 		this.Result, this.Turns, this.Tokens, this.Cached, this.Tools = p.Result, u.Turns, u.Tokens, u.Cached, u.Tools
+		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
 		// Only a frozen test red holds it: a red of its own tests is the
 		// next round's to fix, pushed as before.
 		if frozen := frozenRed(repo, r.At, a.Acceptance, p.Red); green && p.Result == devmark.Red && len(frozen) > 0 {
@@ -1136,6 +1137,7 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	if len(x.Beyond) > 0 {
 		fmt.Fprintf(&b, "%s, the issue's %s a hint; the reviewer's intent lens judges each:\n\n%s\n", BeyondHeading, scopeName, devmark.BeyondLines(x.Beyond))
 	}
+	b.WriteString(roundReds(x))
 	b.WriteString("Asked:\n\n")
 	for _, t := range x.Asked {
 		fmt.Fprintf(&b, "- %s\n", t)
@@ -1173,6 +1175,31 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 		b.WriteString("\n" + analysis)
 	}
 	b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	return b.String()
+}
+
+// roundReds are the round's reds, sorted against the base (#2487): its
+// own, those red on the base too, the pending cases; unsorted when the
+// base did not run, never called its own. "" when none.
+func roundReds(x devmark.Round) string {
+	if len(x.Own)+len(x.OnBase)+len(x.Pending) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("Its proof's reds:\n\n")
+	switch {
+	case len(x.Own) > 0 && x.Unsorted != "":
+		fmt.Fprintf(&b, "- unsorted, the base did not run (%s): `%s`\n", x.Unsorted, strings.Join(x.Own, "`, `"))
+	case len(x.Own) > 0:
+		fmt.Fprintf(&b, "- its own, passed on the base or not there: `%s`\n", strings.Join(x.Own, "`, `"))
+	}
+	if len(x.OnBase) > 0 {
+		fmt.Fprintf(&b, "- red on the base too, not counted: `%s`\n", strings.Join(x.OnBase, "`, `"))
+	}
+	if len(x.Pending) > 0 {
+		fmt.Fprintf(&b, "- a conformance case listed pending, not counted: `%s`\n", strings.Join(x.Pending, "`, `"))
+	}
+	b.WriteString("\n")
 	return b.String()
 }
 
@@ -1268,7 +1295,7 @@ func refuseAnswer(runDir string, v verdict.Verdict) int {
 	if code := writeIntents(runDir, "", nil); code != 0 {
 		return code
 	}
-	return writeVerdict(runDir, v)
+	return max(writeVerdict(runDir, v), 1) // blocked: the exit its verdict says (role contract)
 }
 
 func writeVerdict(runDir string, v verdict.Verdict) int {

@@ -31,5 +31,5 @@ expect:
     - {rule: size-tier, level: info, message: "its issue's size tier is large (`workline:size/large`): every size target of this run ×2"}
   no-findings: [{rule: prompt-over-budget}, {rule: size-crossed}]
   run-files:
-    in/settings.json: {contains: ["\"ai-max-tokens\": 600000", "\"code-lines-max\": 3000", "\"ai-max-seconds\": 1200", "\"ai-max-turns\": 40"], not-contains: ["\"ai-max-seconds\": 2400", "\"ai-max-turns\": 80"]}
+    in/settings.json: {contains: ["\"ai-max-tokens\": 600000", "\"code-lines-max\": 3000", "\"ai-max-seconds\": 2400", "\"ai-max-turns\": 40"], not-contains: ["\"ai-max-seconds\": 4800", "\"ai-max-turns\": 80"]}
     in/input/size-tier: {contains: ["large"]}

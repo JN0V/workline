@@ -24,7 +24,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   forge:
     merge-requests:
       - id: 1

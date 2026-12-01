@@ -22,7 +22,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-declared"}
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   no-findings: [{rule: scenario-without-test}, {rule: declared-test-missing}]
   forge:
     merge-requests:

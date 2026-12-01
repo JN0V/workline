@@ -1,0 +1,26 @@
+case: merge/refused-persons-own-is-a-call
+about: >
+  A person's own pull request refused. Given a person's own pull request
+  (`!2`, on the branch `fix/mul`, outside `workline/`, so the local forge
+  counts it as opened by the person who owns the local clone), which the
+  person has accepted (`workline:accepted`, without which the merge policy
+  never makes a person's own pull request due), whose merge is refused
+  because main changed the same lines, When the line says it, Then one new
+  comment names that person and says what they can do: the pull request's
+  file holds a mention beside "What a person can do".
+given:
+  repo: local-fix
+  config: {forge: local, merge: {autonomy: normal}}
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && git commit -qam 'feat: sub'"
+    - "git branch -m workline/developer/3 fix/mul"
+    - "find .git/workline -type f -exec sed -i 's#workline/developer/3#fix/mul#g' {} +"
+run:
+  sh: >
+    workline issues label '!2' --add workline:accepted &&
+    workline follow --base main --verdict .git/verdict.json;
+    true
+expect:
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["**Not merged: it conflicts with main**", "**What a person can do**", "@"]

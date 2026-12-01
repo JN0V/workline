@@ -544,9 +544,11 @@ func Post(runDir, repo string) int {
 		// build's error (#1048: a wrong constructor call, blocked a week).
 		// So is a run with its tests that wrote no report and no error a
 		// row reads, its error lines said (#1192); one on the base alone is
-		// final, nothing the tests mend.
+		// final, nothing the tests mend. So is a test the judge found red
+		// on the base by its setup, not its Then (#2482: a download's 404,
+		// a fixture's dead link), its failing line said.
 		if !proof.Final && slices.ContainsFunc(proof.Findings, func(f verdict.Finding) bool {
-			return f.Rule == "build-broken" || f.Rule == "report-missing"
+			return f.Rule == "build-broken" || f.Rule == "report-missing" || f.Rule == RedWrongReason
 		}) {
 			proof.Again = true
 		}

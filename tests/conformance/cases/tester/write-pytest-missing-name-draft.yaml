@@ -21,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-py-money"}
 expect:
   status: pass
   summary: "1 new test, red on the base (1 not built there, a missing name the issue names)"
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_pricing.py: "Scenario: One as money"
