@@ -109,7 +109,8 @@ func TestRoutingPagesFreshCheck(t *testing.T) {
 //
 // A page already suspect before the change (a source changed on the main
 // branch since its `checked`) is no result of the change: the check runs
-// once before the change, and only a page that turns suspect with it counts.
+// once before the change, after a harmless edit to a file no routing page
+// lists, and only a page that turns suspect with the change counts.
 func TestRoutingSourcesCanFailTheCheck(t *testing.T) {
 	pages := routingPages(t)
 	sources := map[string][]string{}
@@ -170,9 +171,34 @@ func TestRoutingSourcesCanFailTheCheck(t *testing.T) {
 	if len(cands) == 0 {
 		t.Fatalf("no source of any routing page is untouched by another page's sources: %v", sources)
 	}
-	// Before the change: the pages already suspect.
+	// Before the change: the pages already suspect, after a harmless edit to a
+	// file that no routing page lists.
+	neutral := ""
+	for _, f := range []string{"README.md", "go.mod", "LICENSE"} {
+		if _, err := os.Stat(filepath.Join(userRepo, f)); err != nil {
+			continue
+		}
+		listed := false
+		for _, p := range pages {
+			for _, s := range sources[p] {
+				listed = listed || covers(s, f)
+			}
+		}
+		if !listed {
+			neutral = f
+			break
+		}
+	}
+	if neutral == "" {
+		t.Fatalf("no file among README.md, go.mod and LICENSE is free of the routing pages' sources, for the check before the change")
+	}
 	before := map[string]bool{}
-	baseOut := roleDocsRun(t, cands[0].file, func(src string) string { return src })
+	baseOut := roleDocsRun(t, neutral, func(src string) string {
+		if strings.HasSuffix(neutral, ".md") {
+			return src + "\n<!-- touched -->\n"
+		}
+		return src + "\n# touched\n"
+	})
 	for _, m := range userSuspect.FindAllStringSubmatch(baseOut, -1) {
 		before[m[1]] = true
 	}
