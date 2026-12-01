@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"slices"
@@ -43,6 +44,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if err := sayWait(f, w, "commit", "**Waiting**: this pull request is "+why+".\n\n- A person reads it and merges it, or has the developer's branch pushed again by workline."); err != nil {
 			return nil, err
 		}
+		if err := callWait(f, o, w, 0, "commit", "this pull request waits for you: "+why+". Read it and merge it, or have the developer's branch pushed again by workline."); err != nil {
+			return nil, err
+		}
 		return waits("", why)
 	}
 	page, err := steersAny(o.Repo, w.baseTip, w.tip, n.steers)
@@ -52,6 +56,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 	if page != "" {
 		why := "the developer's, but it changes " + page
 		if err := sayWait(f, w, "pages", "**Waiting for a person**: this pull request is "+why+", which only a person merges."); err != nil {
+			return nil, err
+		}
+		if err := callWait(f, o, w, 0, "pages", "this pull request waits for you: it is "+why+", which only a person merges. Read it, and merge it or close it."); err != nil {
 			return nil, err
 		}
 		return waits("", why)
@@ -70,6 +77,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if err := sayWait(f, w, "kind", fmt.Sprintf("**Waiting**: %s: whether it is a feature, a label on #%d says (`bug`, `enhancement`, `task`).", d.Says(), d.Issue)); err != nil {
 			return nil, err
 		}
+		if err := callWait(f, o, w, d.Issue, "kind", fmt.Sprintf("this pull request waits for a label on #%d: put `bug` if it fixes a bug, `enhancement` if it is a feature, `task` if it is neither.", d.Issue)); err != nil {
+			return nil, err
+		}
 		return waits("", fmt.Sprintf("%s: whether it is a feature, a label on #%d says (`bug`, `enhancement`, `task`)", d.Says(), d.Issue))
 	case d.WaitsForAYes() && o.Merge != MergeEnterprising && !taskAlone(o, n, d):
 		// Said once on it, where a person reviewing looks, the decision's
@@ -79,6 +89,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			d.Says(), o.Merge, backlog.AcceptedLabel(f), d.Issue)
 		body += headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
+			return nil, err
+		}
+		if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this pull request waits for your yes: it is %s. To accept it, put the label `%s`.", d.Says(), backlog.AcceptedLabel(f))); err != nil {
 			return nil, err
 		}
 		return waits("", d.Says())
@@ -92,6 +105,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 			return nil, err
 		}
+		if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this pull request waits for your yes: it is %s, and features and tasks wait for one since a release candidate was refused. To accept it, put the label `%s`.", d.Says(), backlog.AcceptedLabel(f))); err != nil {
+			return nil, err
+		}
 		return waits("warn", fmt.Sprintf("%s, but features and tasks wait for a person's yes since a release candidate was refused (%s)", d.Says(), n.demoted[kindFeature]))
 	case len(d.Open) > 0:
 		// Said once on it, edited in place, as the waits above are.
@@ -100,6 +116,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			d.Says(), strings.Join(d.Open, "\n- "), backlog.AcceptedLabel(f))
 		body += headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits=findings"), true); err != nil {
+			return nil, err
+		}
+		if err := callWait(f, o, w, d.Issue, "findings", fmt.Sprintf("this pull request waits for your yes: the reviewer's findings are open:\n\n- %s\n\nTo accept it anyway, put the label `%s`; or have them fixed, the next push read again.", strings.Join(d.Open, "\n- "), backlog.AcceptedLabel(f))); err != nil {
 			return nil, err
 		}
 		return waits("warn", fmt.Sprintf("%s, but the reviewer's findings are open: %s", d.Says(), strings.Join(d.Open, "; ")))
@@ -163,6 +182,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+devmark.Unreviewed), true); err != nil {
 			return nil, err
 		}
+		if err := callWait(f, o, w, d.Issue, devmark.Unreviewed, fmt.Sprintf("this pull request waits for the reviewer's verdict on its head, or your yes: %s. To accept it, put the label `%s`; or ask the reviewer: %s", why, backlog.AcceptedLabel(f), strings.TrimPrefix(how, "- "))); err != nil {
+			return nil, err
+		}
 		return waits("", d.Says()+", but "+why)
 	}
 	if d.Kind == devmark.KindTask && o.Merge != MergeEnterprising {
@@ -178,6 +200,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 				d.Says(), why, o.Merge, backlog.AcceptedLabel(f))
 			body += headTrouble(o, m, hand, w)
 			if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
+				return nil, err
+			}
+			if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this task waits for your yes: %s. To accept it, put the label `%s`.", why, backlog.AcceptedLabel(f))); err != nil {
 				return nil, err
 			}
 			return waits("", d.Says()+", but "+why)
@@ -212,6 +237,9 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 				d.Says(), why, o.Merge, backlog.AcceptedLabel(f), d.Issue)
 			body += headTrouble(o, m, hand, w)
 			if err := f.Sticky(t, body, forge.Marker("merge-waits="+devmark.Unreproduced), true); err != nil {
+				return nil, err
+			}
+			if err := callWait(f, o, w, d.Issue, devmark.Unreproduced, fmt.Sprintf("this fix waits for your yes: %s. To accept it, put the label `%s`; not a bug, change the label on #%d.", why, backlog.AcceptedLabel(f), d.Issue)); err != nil {
 				return nil, err
 			}
 			return waits("", d.Says()+", but "+why)
@@ -411,6 +439,29 @@ func featureMilestone(f forge.Forge, repo string, issue int) (string, error) {
 // the head the request is up to date).
 func baseFixable(v kept) bool {
 	return v.class == verdictRed
+}
+
+// callWait calls the person a wait said on w's pull request waits on
+// (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act): its issue's author when a person, else the project's
+// settings' owner, named in a new comment, which a forge mails, linking
+// the state comment (merge-waits=key) the wait is said in; once for what
+// it asks, by its marker. issue 0 is the first the pull request is for.
+func callWait(f forge.Forge, o FollowOptions, w weighed, issue int, key, body string) error {
+	if issue <= 0 {
+		if ids := forge.For("", w.mr.Title, w.mr.Body); len(ids) > 0 {
+			issue = ids[0]
+		}
+	}
+	// Keyed by what it asks too: the same wait asked again with nothing
+	// changed posts none, but a wait that asks something else (other
+	// findings, another reason) calls the person again.
+	sum := sha256.Sum256([]byte(body))
+	asked := fmt.Sprintf("merge-waits=%s %x", key, sum[:6])
+	who := forge.Whom(f, o.Repo, issue)
+	if who == "" {
+		body = strings.ToUpper(body[:1]) + body[1:]
+	}
+	return forge.Call(f, forge.Target{Kind: "merge-request", ID: w.mr.ID}, who, body, forge.CallMarker(asked), forge.Marker("merge-waits="+key))
 }
 
 // sayWait says on the pull request why the merge job waits for it, in one

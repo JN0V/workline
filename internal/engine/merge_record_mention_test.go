@@ -10,10 +10,10 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// A record names, never calls: Given a head pushed after JN0V's
-// `workline:accepted`, When workline takes the label off and comments,
-// Then the comment names JN0V and sends no mention notification.
-func TestFollowRecordNamesWhoseYesItTookOffWithoutMention(t *testing.T) {
+// A yes taken off is a call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act; #2350): Given a head pushed
+// after JN0V's `workline:accepted`, When workline takes the label off and
+// comments, Then the comment mentions JN0V, whose yes only they give again.
+func TestFollowCallsWhoseYesItTookOff(t *testing.T) {
 	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
 		t.Setenv(v, "")
 	}
@@ -71,10 +71,10 @@ func TestFollowRecordNamesWhoseYesItTookOffWithoutMention(t *testing.T) {
 	if took == "" {
 		t.Fatalf("no comment saying the label was taken off: %q", notes)
 	}
-	if !strings.Contains(took, "JN0V") {
-		t.Errorf("the comment does not name who gave the yes:\n%s", took)
+	if !strings.HasPrefix(took, "@JN0V: ") {
+		t.Errorf("the comment does not mention who gave the yes:\n%s", took)
 	}
-	if mention.MatchString(took) {
-		t.Errorf("the comment mentions a person, it sends a notification:\n%s", took)
+	if n := len(mention.FindAllString(took, -1)); n != 1 {
+		t.Errorf("the comment mentions %d times, want JN0V once:\n%s", n, took)
 	}
 }

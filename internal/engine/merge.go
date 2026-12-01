@@ -1231,7 +1231,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		}
 		body := fmt.Sprintf("**workline took `%s` off**: %s after %s put it, on %s. A yes covers the head it was given on. `%s`, put by %s since, covers the head as it is now (%s).",
 			old.Label, pushed, old.Author, old.Created, fresh.Label, fresh.Author, short(tip))
-		if err := f.Comment(t, body, forge.Marker("merge-reset="+tip+"/"+old.Label)); err != nil {
+		if err := forge.Call(f, t, person(f, old.Author), body, forge.Marker("merge-reset="+tip+"/"+old.Label), ""); err != nil {
 			return nil, err
 		}
 		say("accepted-reset", "warn", fmt.Sprintf("%s after %s put `%s`: that label taken off, said in a comment; `%s`, put since, covers its head", pushed, old.Author, old.Label, fresh.Label))
@@ -1258,7 +1258,8 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		body := fmt.Sprintf("**workline took %s off**: %s after %s accepted this merge request, on %s. A yes covers the head it was given on, so its auto-merge is off. %s to accept the head as it is now (%s).",
 			took, pushed, by, yes.Created, again, short(tip))
 		body += settlementDiff(o.Repo, pushedC)
-		if err := f.Comment(t, body, forge.Marker("merge-reset="+tip)); err != nil {
+		// A call, naming the person whose yes it was: only they give it again (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+		if err := forge.Call(f, t, person(f, yes.Author), body, forge.Marker("merge-reset="+tip), ""); err != nil {
 			return nil, err
 		}
 		say("accepted-reset", "warn", fmt.Sprintf("%s after %s accepted it: the yes and auto-merge taken off, said in a comment", pushed, by))
@@ -1538,6 +1539,15 @@ func stalled(f forge.Forge, m forge.Merger, mr forge.MergeRequest, tip string, s
 	return e, nil
 }
 
+// person is login when a person a call may name, else "": a bot, or
+// workline's own account, is named by no mention.
+func person(f forge.Forge, login string) string {
+	if forge.Person(f, login) {
+		return login
+	}
+	return ""
+}
+
 // heldByConversations says what holds a merge request the forge does not
 // merge, its auto-merge on and its checks green, when conversations on its
 // lines are not resolved and its base requires each resolved (#1039):
@@ -1602,7 +1612,14 @@ func heldByConversations(m forge.Merger, mr forge.MergeRequest, tip string, st f
 	}
 	body := fmt.Sprintf("**Held by %s**: its checks are green and auto-merge is on, but %s. The reviewer resolves its own once the code answers them; a person resolves the rest, or answers in them:\n\n- %s",
 		held, rule, strings.Join(open, "\n- "))
-	err = f.Comment(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker(fmt.Sprintf("held-by-conversations=%s/%d", short(tip), len(open))))
+	// A call: a person resolves them, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+	whom := person(f, mr.Author)
+	if ids := forge.For("", mr.Title, mr.Body); len(ids) > 0 {
+		if w := forge.Whom(f, "", ids[0]); w != "" {
+			whom = w
+		}
+	}
+	err = forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, whom, body, forge.Marker(fmt.Sprintf("held-by-conversations=%s/%d", short(tip), len(open))), "")
 	if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 		return err
 	}

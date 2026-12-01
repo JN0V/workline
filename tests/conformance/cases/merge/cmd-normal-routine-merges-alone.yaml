@@ -13,4 +13,4 @@ expect:
   status: pass
   findings: [{rule: auto-merge-on, where: "#9", message: "with no person's yes, workline's own records"}]
   files:
-    .git/forge-requests.jsonl: {contains: ['"operation":"comment"', 'workline:merge-alone=records', '"operation":"accept"', '"ok":true', '"operation":"auto-merge"', '"on":true']}
+    .git/forge-requests.jsonl: {contains: ['"operation":"sticky"', 'workline:merged-alone=records', '"operation":"accept"', '"ok":true', '"operation":"auto-merge"', '"on":true']}

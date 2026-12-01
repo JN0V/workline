@@ -43,6 +43,6 @@ expect:
   summary-file: ["accepted into main, #2", "auto-merge turned on for 1"]
   forge:
     merge-requests:
-      - {id: 2, auto-merge: true, labels: [], comment-contains: ["To merge with no person's yes, once its checks pass", "Its head's checks still run: the forge merges it once they pass, and one that fails holds it", "workline:merge-alone=code"], comment-lacks: ["Merging with no person's yes"]}
+      - {id: 2, auto-merge: true, labels: [], comment-contains: ["To merge with no person's yes, once its checks pass", "Its head's checks still run: the forge merges it once they pass, and one that fails holds it", "workline:merged-alone=code"], comment-lacks: ["Merging with no person's yes"]}
     statuses:
       - {commit: "workline/developer/3", name: workline/accepted, state: success, by: workline-bot, description: "with no person's yes: workline's own code"}

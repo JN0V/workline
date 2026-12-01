@@ -38,8 +38,8 @@ Part of [main after a merge](main-after-merge.md).
 ## Base red, not yours
 
 While main is red, one comment on each open merge request whose base
-holds the red commit, once a red spell: a check red there for it is the
-base's. No merge request waits for another to merge
+holds the red commit, edited at each red spell: a check red there for it
+is the base's. No merge request waits for another to merge
 ([the merge policy](merge-policy.md#a-red-main)).
 
 ## apply --main

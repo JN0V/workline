@@ -28,4 +28,4 @@ expect:
   forge:
     merge-requests:
       - {id: 9, auto-merge: false, comments: 1, comment-contains: ["**Waiting for a person's yes**", "workline's own reader merge request", "put the label `workline:accepted`", "merge: {autonomy: normal, alone: [reader]}", "workline:merge-waits=reader"]}
-      - {id: 10, auto-merge: true, comments: 1, comment-contains: ["workline:merge-alone=docs"]}
+      - {id: 10, auto-merge: true, comments: 1, comment-contains: ["workline:merged-alone=docs"]}

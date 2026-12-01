@@ -88,7 +88,7 @@ func foldActs(res *Result, f forge.Forge, former []int, id int) error {
 		return nil
 	}
 	for _, n := range former {
-		if err := f.Comment(forge.Target{Kind: "issue", ID: n}, fmt.Sprintf(foldedSays, id), forge.Marker("sample-folded")); err != nil {
+		if err := f.Sticky(forge.Target{Kind: "issue", ID: n}, fmt.Sprintf(foldedSays, id), forge.Marker("sample-folded"), true); err != nil {
 			return err
 		}
 		if err := b.Close(n, 0); err != nil {

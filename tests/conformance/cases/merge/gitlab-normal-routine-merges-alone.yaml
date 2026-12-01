@@ -23,4 +23,4 @@ expect:
   no-findings: [{rule: waits-for-a-yes}, {rule: merge-app-unknown}]
   forge:
     merge-requests:
-      - {id: 9, auto-merge: true, comments: 1, comment-contains: ["Merging with no person's yes", "workline:merge-alone=records"]}
+      - {id: 9, auto-merge: true, comments: 1, comment-contains: ["Merging with no person's yes", "workline:merged-alone=records"]}

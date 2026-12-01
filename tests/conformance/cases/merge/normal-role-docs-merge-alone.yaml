@@ -38,7 +38,7 @@ expect:
   not-pushed: [workline/documentalist/role-page]
   forge:
     merge-requests:
-      - {id: 9, auto-merge: true, comments: 1, comment-contains: ["Merging with no person's yes", "workline's own docs", "workline:merge-alone=docs"]}
+      - {id: 9, auto-merge: true, comments: 1, comment-contains: ["Merging with no person's yes", "workline's own docs", "workline:merged-alone=docs"]}
       - {id: 13, auto-merge: false, comments: 0}
       - {id: 14, auto-merge: false, comments: 0}
       - {id: 15, auto-merge: false, comments: 0}
