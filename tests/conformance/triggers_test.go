@@ -28,6 +28,10 @@ const (
 	// its own workflow has none (#1871); the template keeps it, for a
 	// project whose loop is a dry run.
 	onTemplateEvent = "event, the template only"
+	// onRestart is an event that only restarts a dead loop (#2446): a
+	// person's workline: label; the loop reads state and starts what is
+	// due, the event's run itself starting no role work.
+	onRestart = "restart"
 )
 
 // triggers is each workflow's, by file, the same for this repository's
@@ -59,9 +63,13 @@ var triggers = map[string]map[string]string{
 	"workline-fork.yml":  {"workflow_run": onEvent},
 }
 
-// Only one copy differs: the template runs in a merge queue too.
+// Only these copies differ: the template runs in a merge queue too.
+// Its loop is restarted by a workline: label (#2446), this repository's
+// own copy ported by a person: the line's developer does not edit
+// .github/. Once ported, move these to triggers.
 var templateOnly = map[string]map[string]string{
-	"workline.yml": {"merge_group": onCheck},
+	"workline.yml":      {"merge_group": onCheck},
+	"workline-loop.yml": {"issues": onRestart, "pull_request_target": onRestart},
 }
 
 // ownOnly is this repository's alone: its objection workflow, its event
