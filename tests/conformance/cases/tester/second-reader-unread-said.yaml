@@ -1,8 +1,9 @@
 case: tester/second-reader-unread-said
 about: >
-  The second reader's answer cannot be read: the tester's first answer
-  is the Draft, and the run records why its reader did not read its
-  tests, never silently, with no new rule code (#2326).
+  The second reader's answer cannot be read, no list of notes: it is
+  asked again once, told why, and unread again, the tester's first
+  answer is the Draft, and the run records why its reader did not read
+  its tests, never silently, with no new rule code (#2326).
 given:
   repo: tested
   setup:
@@ -19,9 +20,10 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-unreadable"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3 # the tester, its reader twice
   run-files:
-    second-reader/out/not-read.txt: {contains: ["the tester's second reader did not read its tests: its answer could not be read: "]}
+    second-reader/out/not-read.txt: {contains: ["the tester's second reader did not read its tests: its answer could not be read, asked twice: its answer was no YAML list: "]}
+    second-reader/out/feedback.md: {contains: ["- agent-invalid-output: its answer was no YAML list: "]}
   pushed:
     workline/tester/issue-3:
       tests/test_over_600_refused.sh: "refused 601"

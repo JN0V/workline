@@ -8,6 +8,7 @@ sources:
   - roles/tester/code/said.go#refusePost
   - internal/engine/engine.go#unmoved
   - internal/engine/engine.go#secondRead
+  - internal/engine/engine.go#readerAnswer
   - roles/tester/prompts/second-reader.md
   - internal/backlog/backlog.go#Readied
   - internal/kit/verdict/outcome.go#machineKinds
@@ -53,8 +54,14 @@ of 700; one sending 601 does not.
   answer, which together may pass the tester's `context.budget` on a
   large Scope; the tester's task is then cut from its end, where its
   code lies, the answer kept whole, said in its task where it is cut.
+- **An answer it cannot read**, prose in place of its `- note:` list,
+  is never taken for no objection: the reader is asked again once, told
+  why (`second-reader/out/feedback.md`), its first answer kept
+  (`second-reader/out/refused-0-answer.txt`); unread again, it is said
+  as below. A note of its that neither objects nor says `NO OBJECTION`
+  objects to nothing, said in the same file.
 - **Never silently skipped**: its call refused or failing, its answer
-  unread, or the second answer, keeps the first as it is, with why in
+  unread twice, or the second answer, keeps the first as it is, with why in
   the reader's `second-reader/out/not-read.txt` of the run, no rule code
   of its own; each call is recorded with the
   run's (`out/calls.jsonl`, the reader's as `second-reader`), a failed

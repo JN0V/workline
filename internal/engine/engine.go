@@ -2837,7 +2837,13 @@ func readsSecond(r *role.Role, o Options, runDir string, res *Result) bool {
 func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) error {
 	out := filepath.Join(runDir, "out")
 	res.readSecond = true
-	objection, why := readSecond(ag, req, runDir, res)
+	objection, why, other := readSecond(ag, req, runDir, res)
+	if other != "" {
+		// A note of its that objects to nothing it names: taken for no
+		// objection, as before, but said, never in silence (#2326).
+		secondNotRead(runDir, "the tester's second reader's note neither objected (opening on `OBJECTION:`) nor said `NO OBJECTION`: "+
+			strconv.Quote(agent.Clip(other, 200))+"; taken for no objection, its first answer is proved as it is")
+	}
 	if why != "" {
 		// Not read: the first answer is proved as it is, and the run
 		// records why, never silently (#2326).
@@ -2879,27 +2885,28 @@ func secondNotRead(runDir, why string) {
 
 // readSecond asks the second reader of the tester's answer in runDir:
 // its objection, "" when it has none; why it could not be asked, or its
-// answer read, when it was not.
-func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (objection, why string) {
+// answer read, when it was not; other, a note of its that neither
+// objects nor says NO OBJECTION, when it objects to nothing.
+func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (objection, why, other string) {
 	dir := filepath.Join(runDir, secondReaderDir)
 	for _, d := range []string{"in", "out"} {
 		if err := os.MkdirAll(filepath.Join(dir, d), 0o755); err != nil {
-			return "", err.Error()
+			return "", err.Error(), ""
 		}
 	}
 	task, err := os.ReadFile(filepath.Join(runDir, "in", "task.md"))
 	if err != nil {
-		return "", err.Error()
+		return "", err.Error(), ""
 	}
 	answer, err := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml"))
 	if err != nil {
-		return "", err.Error()
+		return "", err.Error(), ""
 	}
 	// It reads the project where the tester did, read tools alone; none
 	// given, its task is all it reads.
 	if tree := agent.ReadTree(runDir); tree != "" {
 		if err := os.WriteFile(agent.TreeAt(dir, agent.ReadTreeDir), []byte(tree+"\n"), 0o644); err != nil {
-			return "", err.Error()
+			return "", err.Error(), ""
 		}
 	}
 	reader := *req.Role
@@ -2911,30 +2918,83 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 	// in the log on CI.
 	cut, err := writeReaderTask(rreq, string(task), string(answer))
 	if err != nil {
-		return "", err.Error()
+		return "", err.Error(), ""
 	}
 	if cut != "" {
 		phase("tester", cut)
 	}
-	if err := callAgent(ag, rreq, "second-reader", runDir, res); err != nil {
-		return "", "its call failed: " + err.Error()
+	// An answer that cannot be read, prose in place of its list, is asked
+	// again once, told why; read neither time, it is said, never taken
+	// for no objection (#2326).
+	var unread string
+	for ask := 1; ask <= 2; ask++ {
+		if ask == 2 {
+			if err := readyNextAsk(dir, readerAgain(unread), secondReaderKept); err != nil {
+				return "", err.Error(), ""
+			}
+			// The feedback is in its prompt now: the task cut again to fit.
+			if cut, err = writeReaderTask(rreq, string(task), string(answer)); err != nil {
+				return "", err.Error(), ""
+			}
+			if cut != "" {
+				phase("tester", cut)
+			}
+		}
+		err := callAgent(ag, rreq, "second-reader", runDir, res)
+		if err != nil && !errors.Is(err, agent.ErrInvalidOutput) {
+			return "", "its call failed: " + err.Error(), ""
+		}
+		objection, unread = "", "its answer was no YAML list: "+fmt.Sprint(err)
+		if err == nil {
+			objection, other, unread = readerAnswer(filepath.Join(dir, "out", "intentions.yaml"))
+		}
+		if unread == "" {
+			return objection, "", other
+		}
+		if ask == 1 {
+			phase("tester", "the tester's second reader's answer could not be read ("+unread+"): asked again once")
+		}
 	}
-	in, err := intent.Read(filepath.Join(dir, "out", "intentions.yaml"))
+	return "", "its answer could not be read, asked twice: " + unread + " (second-reader/out/" + secondReaderKept + "-answer.txt, second-reader/out/agent-answer.txt)", ""
+}
+
+// readerAgain is what the second reader is told when its answer could not
+// be read: why, and the answer its prompt asks.
+func readerAgain(why string) string {
+	return "- agent-invalid-output: " + why + "\n\nYour answer could not be read, so it objected to nothing. " +
+		"Answer with one `note` and nothing else, no prose around it: `- note: NO OBJECTION`, " +
+		"or `- note: |` then, on the lines below, `OBJECTION:` and your objections. " + agent.BlockScalars + "\n"
+}
+
+// readerAnswer reads the second reader's answer at path: its objections,
+// "" when it has none; other, a note that neither objects (opening on
+// OBJECTION) nor says NO OBJECTION, when none objects; why it could not
+// be read, an answer that is no list of proposals, "" when it was.
+func readerAnswer(path string) (objection, other, unread string) {
+	in, err := intent.Read(path)
 	if err != nil {
-		return "", "its answer could not be read: " + err.Error()
+		return "", "", "its answer was no YAML list: " + err.Error()
 	}
 	var notes []string
+	none := false
 	for _, i := range in {
 		if i.Kind != "note" {
 			continue
 		}
-		// An objection opens with its word, as the prompt asks; `NO
-		// OBJECTION`, or any other text, objects to nothing.
-		if n := strings.TrimSpace(noteOf(i.Value)); strings.HasPrefix(strings.ToUpper(n), objectionWord) {
+		n := strings.TrimSpace(noteOf(i.Value))
+		switch u := strings.ToUpper(n); {
+		case strings.HasPrefix(u, "NO "+objectionWord):
+			none = true
+		case strings.HasPrefix(u, objectionWord):
 			notes = append(notes, n)
+		default:
+			other = n
 		}
 	}
-	return strings.Join(notes, "\n"), ""
+	if len(notes) > 0 || none {
+		other = ""
+	}
+	return strings.Join(notes, "\n"), other, ""
 }
 
 // readerTask is the second reader's task: the tester's, then its answer,
