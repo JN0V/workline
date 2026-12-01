@@ -799,7 +799,7 @@ esac`
 
 // TestVerifierHolds: verifier-holds reads the verifier's answer in the
 // run's review.json — a BLOCK it added, or a point it kept at the first
-// review's place — and says, with no answer, that it was not asked.
+// review's place — and, with no answer, fails with the engine's reason.
 func TestVerifierHolds(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "out"), 0o755); err != nil {
@@ -836,8 +836,8 @@ func TestVerifierHolds(t *testing.T) {
 	}
 	write(`{"verifier": {"no-answer": "the agent timed out"}}`)
 	for _, kind := range []string{"verifier-holds", "verifier-holds-none"} {
-		if why := check(kind, map[string]any{"at": "#9"}, &caseFile{}, r); why == "" {
-			t.Errorf("%s passes with no answer", kind)
+		if why := check(kind, map[string]any{"at": "#9"}, &caseFile{}, r); !strings.Contains(why, "the agent timed out") {
+			t.Errorf("%s with no answer: %q, want the engine's reason", kind, why)
 		}
 	}
 }

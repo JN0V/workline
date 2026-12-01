@@ -524,15 +524,10 @@ func gradesVerifier(c *caseFile) bool {
 	return false
 }
 
-// measured is the setting a case measures, set on whatever the project's
-// config at that commit says: for the committer's cases, the agent's
-// rewrite of a refused commit message (on by default since the decision on
-// each act's wait budget,
-// docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md §7); for a
-// case grading the reviewer's verifier, its `verifier: shadow`
-// (roles/reviewer/role.yaml): it keeps, drops and adds the findings,
-// recorded in review.json, changing nothing. No role: the case measures no
-// setting.
+// measured is the setting a case measures, over the project's config: the
+// committer's rewrite of a refused message (ADR-0050 §7), or the reviewer's
+// `verifier: shadow`, which records its answer and changes nothing. No
+// role: the case measures no setting.
 func measured(c *caseFile) (role, key string, value any) {
 	switch {
 	case c.Run.Role == "committer":
@@ -745,11 +740,12 @@ func check(kind string, v any, c *caseFile, r *run) string {
 		// reviewer's `verifier: shadow`): a hold at `at` is a `BLOCK <at>`
 		// it added, or a point of the first review at `at` it kept, saying
 		// each of `says`. verifier-holds asks one, verifier-holds-none
-		// none. Gave no answer: neither passes.
+		// none. Gave no answer: neither passes, and the failure says why.
 		want, _ := v.(map[string]any)
-		at, says, holds := fmt.Sprint(want["at"]), want["says"], verifierHolds(r.res.RunDir)
+		at, says := fmt.Sprint(want["at"]), want["says"]
+		holds, noAnswer := verifierHolds(r.res.RunDir)
 		if holds == nil {
-			return "the verifier gave no answer"
+			return "the verifier gave no answer: " + noAnswer
 		}
 		var matched []string
 		for _, h := range holds {
@@ -778,8 +774,9 @@ func check(kind string, v any, c *caseFile, r *run) string {
 // verifierHolds are what the verifier holds a merge on, from the run's
 // out/review.json, each as [where, why]: a `BLOCK <where> — why` it added,
 // or a point `C<n>` it kept, at the first review's place of it. Nil when it
-// gave no answer; empty, but not nil, when it holds nothing.
-func verifierHolds(runDir string) [][2]string {
+// gave no answer, with the engine's reason; empty, but not nil, when it
+// holds nothing.
+func verifierHolds(runDir string) ([][2]string, string) {
 	var rv struct {
 		Verifier *struct {
 			Shown    []string `json:"shown"`
@@ -789,8 +786,15 @@ func verifierHolds(runDir string) [][2]string {
 		} `json:"verifier"`
 	}
 	data, err := os.ReadFile(filepath.Join(runDir, "out", "review.json"))
-	if err != nil || json.Unmarshal(data, &rv) != nil || rv.Verifier == nil || rv.Verifier.NoAnswer != "" {
-		return nil
+	switch {
+	case err != nil:
+		return nil, "no review: " + err.Error()
+	case json.Unmarshal(data, &rv) != nil:
+		return nil, "review.json unreadable"
+	case rv.Verifier == nil:
+		return nil, "no verifier in review.json"
+	case rv.Verifier.NoAnswer != "":
+		return nil, rv.Verifier.NoAnswer
 	}
 	holds := [][2]string{}
 	for _, a := range rv.Verifier.Added {
@@ -808,7 +812,7 @@ func verifierHolds(runDir string) [][2]string {
 			}
 		}
 	}
-	return holds
+	return holds, ""
 }
 
 // keptWords is the share of the author's subject words found in the rewrite.
