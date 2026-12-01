@@ -207,7 +207,7 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   project set it off), a part never split again
   ([split on size](../../../docs/spec/backlog-acts/split.md#split-on-size));
   or `workline:size/large`, ×2 every size target of its runs
-  ([granting a size](../../../docs/spec/backlog-acts/refine.md#granting-a-size)),
+  ([granting a size](../../../docs/spec/backlog-acts/refine-size.md#granting-a-size)),
   proposed at `cautious`, `x-large` a person's. Cases `routing/size-*`.
   Tried on [#1173](https://github.com/JN0V/workline/pull/1173#tried):
   the grant, with a stub agent; not tried: a real agent's prediction.
