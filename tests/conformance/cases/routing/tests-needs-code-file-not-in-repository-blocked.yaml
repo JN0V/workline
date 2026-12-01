@@ -1,0 +1,37 @@
+case: routing/tests-needs-code-file-not-in-repository-blocked
+about: >
+  A tester says it lacks calc/draft.go, a file that is not in the
+  repository (never committed to main). The line runs it again at once,
+  given that name; said lacking again, no read can find the file: the
+  step itself moves the issue to Blocked, and its comment asks a
+  person for that file, and no other.
+given:
+  repo: go-tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "printf 'package calc\\n' > calc/draft.go"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Verification\n\nA Go test.\n\n## Scope\n\n- A `Mul` function beside `Add`.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-needs-code-not-committed", then: again}
+expect:
+  agent-calls: 2
+  findings:
+    - {rule: needs-code, level: info, where: "#3", message: "calc/draft.go"}
+    - {rule: state-given, level: info, where: "#3", message: "the tester said it lacks code: run again at once, given calc/draft.go"}
+    - {rule: needs-spent, level: warn, where: "#3", message: "the tester said again it lacks code in its state tests"}
+  no-findings: [{rule: no-test-possible}, {rule: tests-refused}]
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["`calc/draft.go`", "**workline's line** blocks this issue."]
+        comment-lacks: ["`calc/calc.go`"]

@@ -1,0 +1,3 @@
+# The agent writes no test and names a file the working tree holds but
+# the repository's main does not: a draft never committed.
+- note: "needs: calc/draft.go — the draft a test of Mul is written beside is not given"

@@ -1,0 +1,54 @@
+case: product-owner/needs-over-code-bytes-max-read-in-a-tree
+about: >
+  The product owner named src/big.go, which exists on main but is
+  longer than code-bytes-max, and the line runs it again for it. The
+  file given cut at the byte bound would leave it lacking the same
+  code, and a person asked to name the file it named itself. Its agent
+  is given a way to read it instead: claude, a copy of the repository
+  at the base with Read, Glob and Grep alone, as the tester has. It
+  goes on refining on what it reads: its Validation is written, no
+  needs-code is left, no agent failure.
+given:
+  repo: backlog
+  setup:
+    - "awk 'BEGIN { for (i = 1; i <= 400; i++) printf \"// line %d\\n\", i }' > src/big.go && git add src && git commit -qm 'feat: a big file'"
+    - |
+      mkdir -p ../bin && cat > ../bin/claude <<'STAND_IN'
+      #!/bin/sh
+      # A stand-in for `claude -p` as the product owner runs it, given
+      # a read tree: it fails, saying why, unless it has Read, Glob
+      # and Grep alone and runs in a copy of the repository holding
+      # the long file the issue names.
+      set -eu
+      want() { echo "claude stand-in: $*" >&2; exit 1; }
+      args=" $* "
+      for a in "--tools Read,Glob,Grep" "--permission-mode dontAsk"; do
+        case "$args" in *" $a "*) ;; *) want "not given $a" ;; esac
+      done
+      case "$args" in *Bash* | *Edit* | *Write*) want "given more than reading: $*" ;; esac
+      [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ] && [ -f src/big.go ] && grep -q 'line 400' src/big.go || want "not run in a copy of the repository: $(pwd)"
+      cat > /dev/null
+      echo '{"type":"system","subtype":"init","tools":["Read","Glob","Grep"]}'
+      cat <<'R'
+      {"type":"result","subtype":"success","is_error":false,"num_turns":2,"result":"- kind: {issue: 9, kind: bug, why: \"A save drops the last row.\"}\n- refine:\n    issue: 9\n    validation: |\n      - **Named files are read:** Given a table of three rows, When I save it, Then all three rows are saved.\n    verification: |\n      - A test saves three rows and reads them back; it fails today and passes after the fix.\n    why: \"Validation and Verification were missing.\"\n","total_cost_usd":0.01,"modelUsage":{"claude-sonnet-5":{"inputTokens":2000,"cacheReadInputTokens":20000,"cacheCreationInputTokens":1000,"outputTokens":800}}}
+      R
+      STAND_IN
+      chmod +x ../bin/claude
+  env: {PATH: "$WORK/bin:$PATH"}
+  config:
+    roles: {product-owner: {settings: {code-lines-max: 1500, code-bytes-max: 2000}}}
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Rows lost in `src/big.go`: a save drops the last row.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/big.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run:
+  role: product-owner
+  event: issue
+  target: {issue: 9}
+  input: {needs: "src/big.go"}
+  ai: claude
+expect:
+  agent-calls: 1
+  no-findings: [{rule: agent-unavailable}, {rule: agent-invalid-output}, {rule: needs-code, where: "#9"}]
+  forge:
+    issues:
+      - {id: 9, body-contains: "**Named files are read:**"}
