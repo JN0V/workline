@@ -30,7 +30,7 @@ given:
           - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | correctness | `lib.sh:2` | Important: mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply.\"}] -->\n<!-- workline:record reviewed=1111111 runs=3 -->\n<!-- workline:sticky=reviewer/summary -->"
 run: {develop: [--merge-request, "2"], ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
 expect:
-  status: block
+  status: blocked-external
   findings: [{rule: five-whys-missing, where: "merge request 2", message: "(0 given)"}]
   no-findings: [{rule: round-not-run}]
   not-pushed: [workline/developer/3]
