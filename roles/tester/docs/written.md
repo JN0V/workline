@@ -52,10 +52,11 @@ of 700; one sending 601 does not.
 - **Within the context budget**: its task is the tester's and its
   answer, which together may pass the tester's `context.budget` on a
   large Scope; the tester's task is then cut from its end, where its
-  code lies, the answer kept whole, said as `second-reader-task-cut`.
+  code lies, the answer kept whole, said in its task where it is cut.
 - **Never silently skipped**: its call refused or failing, its answer
-  unread, or the second answer, keeps the first as it is, said as
-  `second-reader-not-read`, with why; each call is recorded with the
+  unread, or the second answer, keeps the first as it is, with why in
+  the reader's `second-reader/out/not-read.txt` of the run, no rule code
+  of its own; each call is recorded with the
   run's (`out/calls.jsonl`, the reader's as `second-reader`), a failed
   one with why.
 - **With no agent**, no reader runs, as no tester does.

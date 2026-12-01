@@ -1,8 +1,8 @@
 case: tester/second-reader-unread-said
 about: >
   The second reader's answer cannot be read: the tester's first answer
-  is the Draft, and the run says why its reader did not read its tests,
-  never silently (#2326).
+  is the Draft, and the run records why its reader did not read its
+  tests, never silently, with no new rule code (#2326).
 given:
   repo: tested
   setup:
@@ -20,8 +20,8 @@ expect:
   status: pass
   summary: "1 new test, red on the base"
   agent-calls: 2
-  findings:
-    - {rule: second-reader-not-read, level: warn, message: "the tester's second reader did not read its tests: its answer could not be read: "}
+  run-files:
+    second-reader/out/not-read.txt: {contains: ["the tester's second reader did not read its tests: its answer could not be read: "]}
   pushed:
     workline/tester/issue-3:
       tests/test_over_600_refused.sh: "refused 601"

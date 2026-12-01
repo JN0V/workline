@@ -768,7 +768,7 @@ func run(o Options, res *Result) error {
 	if r.Name == "tester" {
 		maxAsks = 3
 	}
-	unasked := false // a task the agent was not asked, nor answered: what pre gave it read by no one
+	unasked := false       // a task the agent was not asked, nor answered: what pre gave it read by no one
 	res.readSecond = false // a round's own task: its tester's answer read once
 	for {
 		// A size counts on the first call alone (#1160): one asked again
@@ -2830,17 +2830,18 @@ func readsSecond(r *role.Role, o Options, runDir string, res *Result) bool {
 // objects, the tester once more, told the objection: that second answer
 // is the one post proves. The reader's call failing, or the second
 // answer, keeps the first as it is, as the measured arm did: each call
-// recorded, a failed one with why (out/calls.jsonl), and a reader not
-// asked, or not read, or a second answer not read, said as a warning.
+// recorded, a failed one with why (out/calls.jsonl), and why the reader
+// was not read, or the second answer, written with the reader's run
+// (second-reader/out/not-read.txt). No finding: the issue adds no rule
+// code (#2326).
 func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) error {
 	out := filepath.Join(runDir, "out")
 	res.readSecond = true
 	objection, why := readSecond(ag, req, runDir, res)
 	if why != "" {
-		// Not read: the first answer is proved as it is, and the run says
-		// why, never silently (#2326).
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "second-reader-not-read", Level: "warn",
-			Message: "the tester's second reader did not read its tests: " + why + "; its first answer is proved as it is"})
+		// Not read: the first answer is proved as it is, and the run
+		// records why, never silently (#2326).
+		secondNotRead(runDir, "the tester's second reader did not read its tests: "+why+"; its first answer is proved as it is")
 		return nil
 	}
 	if objection == "" {
@@ -2859,14 +2860,21 @@ func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) e
 			return nil
 		}
 	}
-	res.Findings = append(res.Findings, verdict.Finding{Rule: "second-reader-not-read", Level: "warn",
-		Message: "the tester's answer to its second reader could not be had: " + err.Error() + "; its first answer is proved as it is"})
+	secondNotRead(runDir, "the tester's answer to its second reader could not be had: "+err.Error()+"; its first answer is proved as it is")
 	// The second answer failed or does not read: the first stands, told
 	// to no later ask as refused.
 	_ = os.Rename(filepath.Join(out, secondReaderKept+".yaml"), filepath.Join(out, "intentions.yaml"))
 	_ = os.Rename(filepath.Join(out, secondReaderKept+"-answer.txt"), filepath.Join(out, "agent-answer.txt"))
 	_ = os.Remove(filepath.Join(out, "feedback.md"))
 	return nil
+}
+
+// secondNotRead records with the reader's run why its reading was not
+// had, the first answer proved as it is: in the run's files, and in the
+// log on CI.
+func secondNotRead(runDir, why string) {
+	phase("tester", why)
+	_ = os.WriteFile(filepath.Join(runDir, secondReaderDir, "out", "not-read.txt"), []byte(why+"\n"), 0o644)
 }
 
 // readSecond asks the second reader of the tester's answer in runDir:
@@ -2899,12 +2907,14 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 	reader.Context.Skills = nil
 	rreq := req
 	rreq.RunDir, rreq.Role, rreq.ReadOnly = dir, &reader, true
+	// A task cut to the budget says so in itself, where it was cut, and
+	// in the log on CI.
 	cut, err := writeReaderTask(rreq, string(task), string(answer))
 	if err != nil {
 		return "", err.Error()
 	}
 	if cut != "" {
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "second-reader-task-cut", Level: "warn", Message: cut})
+		phase("tester", cut)
 	}
 	if err := callAgent(ag, rreq, "second-reader", runDir, res); err != nil {
 		return "", "its call failed: " + err.Error()
