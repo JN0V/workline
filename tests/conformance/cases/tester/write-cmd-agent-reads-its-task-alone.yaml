@@ -21,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:[ ! -f lib.sh ] && grep 'needs: <the
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["add() { echo $(($1 + $2)); }"]

@@ -23,7 +23,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-kotlin-declared"}
 expect:
   status: pass
   summary: "1 new test, red on the base (1 not built there, a broken build)"
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: red-judged, level: info, where: calc/src/test/kotlin/calc/AddThreeTest.kt}]
   forge:
     merge-requests:

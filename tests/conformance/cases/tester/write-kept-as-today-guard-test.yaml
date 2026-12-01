@@ -22,7 +22,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-kept-as-today-guard"}
 expect:
   status: pass
   summary: "2 new tests, red on the base but `tests.test_add_unchanged`, a guard of a scenario kept as today, green there"
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_add_unchanged.sh: "add 2 3"

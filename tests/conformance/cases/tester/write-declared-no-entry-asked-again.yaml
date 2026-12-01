@@ -18,7 +18,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-declared-no-entry"}
 expect:
   status: block
-  agent-calls: 4
+  agent-calls: 5
   findings: [{rule: scenario-without-test, where: "By zero"}]
   no-findings: [{rule: scenario-without-test, where: "Two by three"}]
   run-files:
