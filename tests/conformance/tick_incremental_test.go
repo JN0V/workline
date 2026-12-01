@@ -85,6 +85,7 @@ type tickBeatResult struct {
 type tickSandbox struct {
 	change func(ids ...int)
 	beat   func(now time.Time) tickBeatResult
+	age    func(d time.Duration)
 }
 
 // newTickSandbox: limit is the calls that cost quota the forge allows
@@ -157,6 +158,35 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 	rev := 0
 	logFile := filepath.Join(state, "log")
 	return tickSandbox{
+		age: func(d time.Duration) {
+			path := filepath.Join(repo, ".git", "workline", "etags.json")
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("the kept answers are not in the clone: %v", err)
+			}
+			kept := map[string]map[string]any{}
+			if err := json.Unmarshal(data, &kept); err != nil {
+				t.Fatalf("the kept answers: %v", err)
+			}
+			for _, a := range kept {
+				s, ok := a["read"].(string)
+				if !ok {
+					continue
+				}
+				at, err := time.Parse(time.RFC3339Nano, s)
+				if err != nil {
+					t.Fatal(err)
+				}
+				a["read"] = at.Add(-d).Format(time.RFC3339Nano)
+			}
+			data, err = json.Marshal(kept)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		},
 		change: func(ids ...int) {
 			rev++
 			at := fmt.Sprintf("2026-11-28T11:%02d:00Z", rev)
@@ -291,5 +321,28 @@ func TestTickIssuesListsTheSameIncrementallyAndFromScratch(t *testing.T) {
 	}
 	if a.total > 30 || a.total >= b.total {
 		t.Errorf("the incremental beat sent %d calls, the one from scratch %d: want at most 30, and fewer", a.total, b.total)
+	}
+}
+
+// A kept read is read again after an hour (the same list, though an
+// issue's updated_at did not change):
+// Given a beat that kept the comments and timelines it read, and a quiet
+// beat after it that read nothing but the listings,
+// When those kept reads are more than an hour old and
+// `workline tick --issues` runs again with nothing moved,
+// Then the comments and timelines are read again (more calls than the
+// quiet beat sent) and the same jobs are listed.
+func TestTickIssuesReadsAKeptReadAgainAfterAnHour(t *testing.T) {
+	s := newTickSandbox(t, 0)
+	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
+	s.beat(start)
+	quiet := s.beat(start.Add(180 * time.Second))
+	s.age(2 * time.Hour)
+	aged := s.beat(start.Add(360 * time.Second))
+	if aged.total <= quiet.total {
+		t.Errorf("a beat after the kept reads were 2 hours old sent %d calls, the quiet beat %d: want the comments and timelines read again\n%s", aged.total, quiet.total, aged.stderr)
+	}
+	if !reflect.DeepEqual(aged.items, quiet.items) {
+		t.Errorf("after the kept reads aged %v, before %v: want the same list", aged.items, quiet.items)
 	}
 }
