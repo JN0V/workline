@@ -13,14 +13,14 @@ time, and a dead one back within minutes.
 
 - **One at a time**: its concurrency group; a run started while a loop
   runs starts nothing. Of runs started together (several checks'
-  restarts, the schedule), only the oldest goes on: a run ends when an
+  restarts, labels, the schedule), only the oldest goes on: a run ends when an
   older one is queued, in progress or waiting, never for a newer one,
   so exactly one survives, never none.
 - **Before GitHub's 6 h**: after 340 minutes of beats, it dispatches its
   successor, which waits in the group; not after a crash or a cancel.
 - **Tick failing 10 beats in a row**: the loop stops, says why, starts
-  no successor; the next pull request's check restarts it, its hourly
-  schedule as a last resort.
+  no successor; the next pull request's check or `workline:` label
+  restarts it, its hourly schedule as a last resort.
 
 ## Restarts
 
@@ -37,6 +37,18 @@ time, and a dead one back within minutes.
   - **The job never fails the check**: runs unread or a dispatch refused
     are said; on a fork's pull request, whose token cannot dispatch, it
     is skipped.
+- **By a person's `workline:` label** on an issue or a pull request
+  ([#2446](https://github.com/JN0V/workline/issues/2446)): the
+  template's workline-loop.yml is started by `issues` and
+  `pull_request_target` `labeled`; its `alive` job lets a label starting
+  with `workline:` through, ends the run for any other, and ends it too
+  when a loop runs, so three labels in a minute start one loop at most.
+  - **Only a restart**: the run starts no role work; its loop reads
+    state and starts what is due, a dry run or dispatching as
+    `WORKLINE_LOOP_DISPATCH` says. Never the pull request's code: the
+    loop checks out the default branch.
+  - **This repository's own copy** takes it when a person ports it: the
+    line's developer does not edit `.github/`.
 - **By its hourly schedule**, a last resort (GitHub runs it hours late)
   a repository with no pull request still needs; or by hand (Run
   workflow).
