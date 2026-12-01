@@ -25,7 +25,7 @@ given:
 run: {route: schedule, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_mul_by_zero.sh: "Scenario: By zero"

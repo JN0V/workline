@@ -1,0 +1,20 @@
+case: engine/tick-issue-work-unchanged-with-timed-jobs-overdue
+about: >
+  With --issues, two issues' steps are due and the nightly, docs, merge and sample are overdue: both steps are listed as before, the cap on timed jobs leaves the issue work alone (Issue work unchanged).
+given:
+  repo: basic
+  config:
+    routing: {events: {issue: [tester, developer]}, timed: {nightly: {at: "17 2 * * *"}}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", body: "x", labels: ["workline:ready"]}
+      - {id: 3, title: "Multiply", body: "x", labels: ["workline:ready"]}
+    runs:
+      - {name: "workline develop #9", workflow: workline-develop.yml, status: completed, success: true, started: "2026-11-14T10:00:00Z", updated: "2026-11-14T10:05:00Z"}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --issues, --json]}
+expect:
+  exit: 0
+  stdout:
+    - '"job":"develop","role":"developer","target":"#1"'
+    - '"job":"develop","role":"developer","target":"#3"'
+    - '"job":"nightly"'

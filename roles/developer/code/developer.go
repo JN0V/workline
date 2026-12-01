@@ -82,6 +82,9 @@ type Settings struct {
 	// rolesDir: where the tester's role is read for the proof, "" the
 	// one the engine gives a role's run (ProveMerge's, from follow).
 	rolesDir string
+	// sortCommit: a proof with no patches, on a commit, sorts its reds
+	// against the base too: the merge round's (#2555).
+	sortCommit bool
 }
 
 // SettingsFrom reads the settings.

@@ -50,7 +50,7 @@ Nobody waits for it; nothing in it holds a merge request.
 - **One issue**, *workline: findings on the default branch*, edited in
   place when what it lists changes ([the issue](main-issue.md)).
 - **Base red, not yours**: while main is red, each open merge request
-  whose base holds it is told, once a red spell
+  whose base holds it is told, its comment edited at each red spell
   ([how](main-issue.md#base-red-not-yours)).
 - **The wake**, beside it: where the line may be drifting, read with no
   AI, in an issue of its own ([the wake](wake.md)).

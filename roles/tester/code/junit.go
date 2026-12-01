@@ -1,6 +1,7 @@
 package tester
 
 import (
+	"cmp"
 	"encoding/xml"
 	"os"
 	"strings"
@@ -28,9 +29,23 @@ type testcase struct {
 	Class   string    `xml:"classname,attr"`
 	Name    string    `xml:"name,attr"`
 	Time    string    `xml:"time,attr"`
-	Failure *struct{} `xml:"failure"`
-	Error   *struct{} `xml:"error"`
+	Failure *fault    `xml:"failure"`
+	Error   *fault    `xml:"error"`
 	Skipped *struct{} `xml:"skipped"`
+}
+
+// fault is what a report says of a red case: its message and its text.
+type fault struct {
+	Message string `xml:"message,attr"`
+	Text    string `xml:",chardata"`
+}
+
+// said is a fault's words, its message then its text, "" when none.
+func (f *fault) said() string {
+	if f == nil {
+		return ""
+	}
+	return strings.TrimSpace(strings.TrimSpace(f.Message) + "\n" + strings.TrimSpace(f.Text))
 }
 
 // readJUnit adds the tests of a JUnit XML report to results, by id —
@@ -44,6 +59,13 @@ type testcase struct {
 // JUnit mark of a test that did not end by its assertion, or of a
 // runner's own record of a suite it could not build or run.
 func readJUnit(file string, results map[string]result, suites map[string]string, classless map[string]bool, erred map[string]string) error {
+	return readReport(file, results, suites, classless, erred, nil)
+}
+
+// readReport is readJUnit; faults, when not nil, holds what the report
+// says of each red case, its failure's or error's message and text, when
+// it says any: the line a test failed on, as its runner wrote it.
+func readReport(file string, results map[string]result, suites map[string]string, classless map[string]bool, erred map[string]string, faults map[string]string) error {
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return err
@@ -70,6 +92,9 @@ func readJUnit(file string, results map[string]result, suites map[string]string,
 			switch {
 			case c.Failure != nil || c.Error != nil:
 				r = failed
+				if faults != nil && faults[id] == "" {
+					faults[id] = cmp.Or(c.Failure.said(), c.Error.said())
+				}
 				// Erred only while no run of it failed: a run in
 				// error after a failure stays a failure.
 				if prev, seen := results[id]; erred != nil && c.Failure == nil && !method && (!seen || prev != failed || erred[id] != "") {

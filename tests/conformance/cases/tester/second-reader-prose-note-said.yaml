@@ -1,0 +1,28 @@
+case: tester/second-reader-prose-note-said
+about: >
+  The second reader answers a note that neither objects nor says NO
+  OBJECTION: it objects to nothing, as before, not asked again, but it
+  is said in the run (second-reader/out/not-read.txt), never dropped in
+  silence; the tester's first answer is the Draft (#2326).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-prose-note"}
+expect:
+  status: pass
+  summary: "1 new test, red on the base"
+  agent-calls: 2 # the tester, its reader once
+  run-files:
+    second-reader/out/not-read.txt: {contains: ["the tester's second reader's note neither objected", "the test looks reasonable to me", "its first answer is proved as it is"]}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 601"

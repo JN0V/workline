@@ -16,5 +16,7 @@ calls:
           [ "$(add -1 1)" = 0 ]
     - covers: {scenario: "Two and three", tests: ["test_add_two_and_three"]}
     - covers: {scenario: "Minus one", tests: ["test_add_minus_one"]}
+  # Its second reader: no objection (#2326).
+  - - note: "NO OBJECTION"
   - - covers: {scenario: "Two and three", reason: "kept as today: the existing suite guards it."}
     - covers: {scenario: "Minus one", reason: "kept as today: add already sums a negative number."}

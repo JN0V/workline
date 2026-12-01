@@ -107,7 +107,7 @@ At `autonomy: normal`, the default:
 - **Out of Blocked, at every level**: a blocked issue the line wakes it
   on, sent back to the state it came from or to refine; or kept
   blocked, its reason said afresh; put `workline:blocked` back to undo
-  ([how](../../docs/spec/backlog-acts/refine.md#a-blocked-issue-read-again)).
+  ([how](../../docs/spec/backlog-acts/refine-blocked.md#a-blocked-issue-read-again)).
   - The developer's ask for a file outside the Scope, from before the
     Scope was a hint, wakes it at once: it widens the Scope, or says why
     not.

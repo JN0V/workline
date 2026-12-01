@@ -143,8 +143,13 @@ func (o *Openings) Open(op Opening) (string, int, error) {
 		// subject is back, a regression perhaps. Said once there, for a
 		// person to reopen; a role never reopens one.
 		t := forge.Target{Kind: "issue", ID: is.ID}
+		// A call: a person decides, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		say := fmt.Sprintf("Found again by the %s role at %s. Left closed: reopen it if it is back; this is said once.", op.Role, op.Commit)
-		return FoundAgain, is.ID, o.f.Comment(t, say, forge.Marker("found-again"))
+		who := ""
+		if forge.Person(o.f, is.Author) {
+			who = is.Author
+		}
+		return FoundAgain, is.ID, forge.Call(o.f, t, who, say, forge.Marker("found-again"), "")
 	case op.Triage && o.opened >= o.Max:
 		return Capped, 0, nil
 	}
@@ -221,9 +226,7 @@ const actionsBot = "github-actions[bot]"
 
 // Bot says whether an author is a bot: a GitHub app's `[bot]` login, a
 // GitLab project or group bot. Nobody there answers a question (#429).
-func Bot(author string) bool {
-	return strings.HasSuffix(author, "[bot]") || gitlabBot.MatchString(author)
-}
+func Bot(author string) bool { return forge.Bot(author) }
 
 // trackingTitles are the issues workline's weekly sample keeps, now and
 // before (internal/sample): every role's acts, the docs' sample it was,
@@ -261,8 +264,6 @@ func Tracking(is forge.Issue, role string) bool {
 }
 
 var openedKey = regexp.MustCompile(`(?m)^<!-- workline:(import|issue|opened-by)=[^\n]*-->[ \t\r]*$`)
-
-var gitlabBot = regexp.MustCompile(`^(project|group)_\d+_bot(_|$)`)
 
 // OpenedBy is the role that opened an issue on a finding of its own
 // through Openings, or "".

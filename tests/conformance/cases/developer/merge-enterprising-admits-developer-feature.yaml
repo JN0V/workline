@@ -47,6 +47,6 @@ expect:
     issues:
       - {id: 3, milestone: v0.1}
     merge-requests:
-      - {id: 2, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "the project's merge policy is `enterprising`", "workline:merge-alone=code"]}
+      - {id: 2, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "the project's merge policy is `enterprising`", "workline:merged-alone=code"]}
     statuses:
       - {commit: "workline/developer/3", name: workline/accepted, state: success, by: workline-bot}

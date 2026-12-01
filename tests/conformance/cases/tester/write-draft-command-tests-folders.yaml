@@ -25,7 +25,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-in.sh
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   findings: [{rule: proof-scope, level: info, where: draft-command, message: "the folders holding the tests alone, ./tests:"}]
   pushed:
     workline/tester/issue-3:
