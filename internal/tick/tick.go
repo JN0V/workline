@@ -252,8 +252,10 @@ func Due(o Options) (r Result) {
 	return r
 }
 
-// oneABeat keeps one timed job a beat (#2459): the loop starts exactly
-// what the tick lists (ADR-0075), so of the heavy jobs listed, at most
+// oneABeat keeps one timed job a beat (#2459): the loop's workflow starts
+// exactly what the tick lists, adding no cap of its own (the tick's
+// contract, docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md),
+// so the cap lives here, for every forge's runner. Of the heavy jobs listed, at most
 // one stays, in routing.TimedJobs' order, the others said to wait for a
 // later beat; one the job token's budget held was never listed and takes
 // no beat. The sample, the costliest, alone: not listed while another
