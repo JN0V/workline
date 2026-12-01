@@ -281,11 +281,12 @@ const trailsAtOnce = 100
 
 // Trail reads an issue's last hundred timeline events of those kinds: one
 // GraphQL call. The report says from them what is stuck: an issue ready
-// for days with nothing started since it got the label (ADR-0031, "The
-// report opens with what is next and what is stuck"). Read incrementally
-// (#2443), the timeline kept
-// is used while the issue did not move; else those of every open issue
-// that moved are read with it, one call.
+// for days with nothing started since it got the label, the decision
+// recorded in
+// docs/adr/0031-the-report-opens-with-what-is-next-and-what-is-stuck.md.
+// Read incrementally (#2443), the timeline kept is used while the issue
+// did not move; else those of every open issue that moved are read with
+// it, one call.
 func (g *github) Trail(id int, label string) (Trail, error) {
 	if out, ok := g.keptRead("trail", id); ok {
 		return trailOf(out, label)
