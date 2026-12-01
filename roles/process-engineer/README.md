@@ -36,7 +36,10 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 **Does not**:
 
 - change anything: no label, no pull request, no patch, no setting; its
-  issues go through the product owner like any other;
+  issues go through the product owner like any other (the engine labels
+  them `needs-triage`, as any role's finding);
+- invent evidence: without the day's run records in its task, it opens
+  and comments nothing, and says in a note which inputs it was not given;
 - run alone: it is [ADR-0068](../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md)'s
   step 6; [ADR-0019](../../docs/adr/0019-the-line-evaluates-itself.md)'s
   report issue and pause are not built.
