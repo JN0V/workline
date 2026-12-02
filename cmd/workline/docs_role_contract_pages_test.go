@@ -242,6 +242,9 @@ search:
 	if file == "" {
 		t.Fatal("no Go file listed by some pages' sources but not all, with a function to change")
 	}
+	// The run below walks the whole history: like its siblings for the
+	// other docs pages, it runs only in the weekly docs job.
+	docsTestsOnly(t)
 	out := roleDocsRun(t, file, func(src string) string {
 		return strings.Replace(src, sig, sig+"\t_ = 0\n", 1)
 	})
