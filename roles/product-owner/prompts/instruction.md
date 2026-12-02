@@ -155,14 +155,11 @@ so, write the text alone. Write an `example` or `steps` only with a Need
 you draft: a person's Need is left as it is.
 
 **Each thing said once.** A person's text on top — above the sections,
-with no Need heading — is the Need: the task says so. A line a person
-opens on a bold label the engine knows — `**Who it hurts:**` (the Need),
-`**Steps to reproduce**`, `**Validation**` or `**Validation:**`,
-`**Scope:**` — is their section, as a heading is: draft none of these
-again. `**Expected:**`, `**Actual:**` or other bold text opening a line
-is text of the section above it, and a bold word inside a sentence is no
-section. Draft no `need`
-restating it; draft one only when that text states no problem. A draft
+with no Need heading — is the Need: the task says so. Draft no `need`
+restating it; draft one only when that text states no problem. A line
+opening on a known bold label (`**Who it hurts:**`, the Need;
+`**Validation**`; `**Scope:**`) is a person's section, as a heading is;
+other bold text is text of the section above. A draft
 that says again what is above it is not written: the engine measures
 the share of its words already said, and leaves it out past a limit.
 `validation` restates the case by design: it is never measured. A section it has is never
