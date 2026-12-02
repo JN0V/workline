@@ -177,3 +177,67 @@ func MergeSaid(f forge.Forge, id int) (string, error) {
 	}
 	return "", nil
 }
+
+// WaitsSaid opens the comment that says a developer's pull request waits
+// for a person's yes (merge-waits=feature or task); FreedSaid is what that
+// comment adds once nothing else is left on it: no reviewer finding open
+// (#2589).
+const (
+	WaitsSaid = "**Waiting for a person's yes**"
+	FreedSaid = "**Its files are free meanwhile**: while it waits only for a person's yes, every check on its head green and no reviewer's finding open, it holds none of its files: other issues may be built on its files meanwhile. The one that merges second has its base merged in first by the merge round, and merges only green. A check red, a reviewer's finding open or a person's comment on it holds its files again from the developer's next pick."
+)
+
+// WaitsOnlyForAYes says the developer's pull request mr waits for nothing
+// but a person's yes (#2589): its "Waiting for a person's yes" comment,
+// a feature's or a task's, is workline's own and its last word on it, no
+// person commented since, no reviewer's finding is open on it, and every
+// check on its branch's tip is green. Such a request holds none of its
+// files: the issues beside it are built meanwhile, and the one merging
+// second has the base merged in by the merge round (ADR-0067). Anything
+// not read, or read otherwise, holds them as before: false.
+func WaitsOnlyForAYes(f forge.Forge, mr forge.MergeRequest) bool {
+	if f == nil || mr.ID == 0 || mr.Draft || !strings.HasPrefix(mr.Branch, Branch) {
+		return false
+	}
+	kept, err := forge.ReadKept(f, forge.Target{Kind: "merge-request", ID: mr.ID})
+	if err != nil {
+		return false
+	}
+	waits := ""
+	for _, kind := range []string{KindFeature, KindTask} {
+		marker := forge.Marker("merge-waits=" + kind)
+		if body, whole := kept.Last(marker); body != "" {
+			if !whole || kept.PersonSince(marker) {
+				return false
+			}
+			waits = body
+		}
+	}
+	if !strings.HasPrefix(strings.TrimSpace(waits), WaitsSaid) {
+		return false // none, or one the line edited since: its head blocked
+	}
+	if c, whole := kept.Last(ReviewerMarkers[0]); c != "" {
+		if asked, _ := ReviewRows(c); !whole || RecordUnread(c) != "" || len(asked) > 0 {
+			return false
+		}
+	}
+	r, ok := f.(forge.Releasing)
+	if !ok {
+		return false
+	}
+	tip, err := r.Tip(mr.Branch)
+	return err == nil && tip.State == "success" && len(tip.Failing) == 0 && len(tip.Pending) == 0
+}
+
+// Holding are mrs less those that wait only for a person's yes
+// (WaitsOnlyForAYes): the merge requests whose changed files hold the
+// issues beside them back (#2589).
+func Holding(f forge.Forge, mrs []forge.MergeRequest) []forge.MergeRequest {
+	var out []forge.MergeRequest
+	for _, m := range mrs {
+		if !WaitsOnlyForAYes(f, m) {
+			out = append(out, m)
+		}
+	}
+	return out
+}

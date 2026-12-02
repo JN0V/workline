@@ -907,7 +907,10 @@ a step starts only when the state it moves the issue to has room.
   [amended](../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-09-a-claim-holds-the-files-its-pull-request-changes);
   a diff git cannot read holds the claim's Scope and the files its pull
   request lists beyond it,
-  [#1228](https://github.com/JN0V/workline/issues/1228); a Scope marked
+  [#1228](https://github.com/JN0V/workline/issues/1228); a pull request
+  waiting only for a person's yes, every check green and no finding
+  open, holds none,
+  [#2589](https://github.com/JN0V/workline/issues/2589); a Scope marked
   `Guessed:`, or whose words say no code was given when it was written,
   overlaps nothing,
   [#970](https://github.com/JN0V/workline/issues/970),
