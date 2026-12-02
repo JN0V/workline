@@ -36,7 +36,7 @@ finding and an import are work. Nor is an issue a person labelled
 — waiting on them ([A person's answers](answers.md)), set aside, or neither: their
 word, read first, the agent told so —, or a question of the role's
 unanswered past `acts.ask.wait`, read once for its assumption
-([A question nobody answers](refine.md#a-question-nobody-answers)); one read again for a change to
+([A question nobody answers](refine-questions.md#a-question-nobody-answers)); one read again for a change to
 what it was built on ([A changed need](changed-need.md)); one an act was proposed on only because a run's cap was
 reached — the act decided again, the proposal settled once its issue is
 read —; a person's issue never read, newest first (`backlog.ByPerson`: no

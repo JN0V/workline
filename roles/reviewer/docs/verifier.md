@@ -16,13 +16,22 @@ flowchart LR
   `claude`), 10 minutes at most, never asked again
   ([tasks/verify.md](../prompts/tasks/verify.md)).
 - **Shown**: the change (up to `diff-lines-max` lines), what its author
-  says, the issues it closes, and every finding and question the lenses
-  raised but nits, whatever its judge said, as C1, C2…
+  says, the issues it closes, what the people of the project said in
+  comments on those issues and on the merge request (oldest first;
+  workline's own and a bot's left out; up to `issue-lines-max` lines),
+  and every finding and question the lenses raised but nits, whatever
+  its judge said, as C1, C2…
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
 - **Answers**: one note, `KEEP C<n> — why` or `DROP C<n> — why` for each
   point, `BLOCK <path>:<line> — why` for what the lenses missed, or
   `no blocking defect`.
+- **Prose before its note** is left out, not asked again: when the
+  engine refuses its answer for the lines of prose that open it, post
+  reads its note list from the first line opening on `- note:` in
+  `out/shadow/out/agent-answer.txt`; its only kind is a note, so a line
+  of prose is never a note lost. An answer of prose only stays no
+  answer. Other roles are still refused and asked again.
 
 ## In shadow
 

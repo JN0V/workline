@@ -308,7 +308,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 			case err != nil:
 				notes = nil // no merge request of that number here
 			}
-			alone, ok := ownNote(notes, "merge-alone=", app, local)
+			alone, ok := ownNote(notes, mergeAloneOld, app, local)
 			switch {
 			case ok && slices.Contains(mergeKinds, alone):
 				kind = alone
@@ -412,7 +412,7 @@ func mergedAlone(b forge.Backlog, repo, baseTip, app string, local bool) (bool, 
 		case err != nil:
 			return true, nil // unread: it may be one
 		}
-		if _, ok := ownNote(notes, "merge-alone=", app, local); ok {
+		if _, ok := ownNote(notes, mergeAloneOld, app, local); ok {
 			return true, nil
 		}
 	}
@@ -507,8 +507,9 @@ func demote(f forge.Forge, d *demotion, app string, local bool, res *Result) err
 	}
 	d.issue = id
 	if d.request > 0 {
-		if err := f.Comment(forge.Target{Kind: "merge-request", ID: d.request}, fmt.Sprintf("**Reverted** by %s: workline's %s merge requests wait for a person's yes again, until a person closes #%d.", short(d.revert), d.kind, id),
-			forge.Marker("merge-demoted="+d.revert)); err != nil {
+		// Its state comment, edited: the issue it opens is the call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: d.request}, fmt.Sprintf("**Reverted** by %s: workline's %s merge requests wait for a person's yes again, until a person closes #%d.", short(d.revert), d.kind, id),
+			forge.Marker("merge-demoted="+d.revert), true); err != nil {
 			return err
 		}
 	}

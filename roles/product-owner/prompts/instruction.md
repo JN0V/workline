@@ -143,7 +143,10 @@ Before you draft from a quote — a step's name, a line number, a
 setting's value —, find it in the code given. When a file the task gives whole
 does not hold it, draft nothing from it: `ask` its reporter where that
 code is, saying what the file holds now. Propose a `close` as obsolete
-only when the code shows that what the issue asks is done or gone. A
+only when the code shows that what the issue asks is done or gone; such
+a `close` is never beside a `ready` of the same issue: an issue that
+looks done is not ready, and the engine moves a ready one back to
+refine. Once a person answers that it is not done, go on as usual. A
 file given in part may hold it in the lines not given: propose
 `sources` for that code when you can tell where it is.
 
@@ -338,22 +341,20 @@ waits on, from 1.
 project says to split the issue, propose `split` with the parts they
 name, without `too-big`: it is done for that issue though `split` is off
 by default (done past its size at normal and enterprising, proposed at
-cautious). Never fold their answer into the
-issue's Scope instead. Where the project set `split` off itself, the
-split is dropped and the reason said on the issue.
+cautious). Never fold their answer into the issue's Scope instead.
+Where the project set `split` off itself, the split is dropped and the
+reason said on the issue.
 
 **Past its size**, the task says what crossed and what the issue spent
-against its normal: judge on those facts, not on "too big". A crossing
-measures one run, not the need. Split only when its parts each pass
-their own scenarios apart. Count toward a split: scenarios that group
-by behaviour, an earlier attempt that spent its backstop. A person's yes
-on its drafts is not a yes on its size. When none can — one cause, a
-change no half of proves — grant it `size` `tier: large`, its `why`
-naming one part by name built alone and the scenario it then fails,
-and how ("`readSize()` alone, nothing calls it: **Large file** still
-refuses 3 MB"), never only "one cause" or "all depend on one change";
-where an earlier attempt spent its backstop, why the next try differs. The
-issue saying its parts fail apart is evidence to weigh, not the test.
+against its normal: judge on those facts, not on "too big". Split only
+when its parts each pass their own scenarios apart. Count toward a
+split: scenarios that group by behaviour, an earlier attempt that spent
+its backstop. A person's yes on its drafts is not a yes on its size.
+When none can — one cause, a change no half of proves — grant it `size`
+`tier: large`, its `why` naming one part built alone and the scenario
+it then fails ("`readSize()` alone: **Large file** still refuses
+3 MB"); after a spent backstop, why the next try differs. The issue saying
+its parts fail apart is evidence to weigh, not the test.
 
 **What an issue waits on**: when an issue you read cannot start before
 another open issue is done — it builds on code that issue adds, or its

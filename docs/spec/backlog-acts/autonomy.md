@@ -78,7 +78,7 @@ The other levels change these (role.yaml, `levels`):
 | ready (the engine's check: Need, Validation, Scope, no draft, or drafts past `wait`) | propose | act 5 | act 10 |
 | close-duplicate | propose | act 3 | act 5 |
 | kind ([the kind](../../../roles/product-owner/docs/kind.md)) | propose | act 10 | act 20 |
-| size ([granting a size](refine.md#granting-a-size)) | propose | act 3 | act 5 |
+| size ([granting a size](refine-size.md#granting-a-size)) | propose | act 3 | act 5 |
 | effort (off by default; its cap once on) | 10 | 10 | 20 |
 | undepend | propose; a closed blocker's: the engine's, done | the same | the same |
 | open (import) | act 30 | act 30 | act 30 |

@@ -62,7 +62,9 @@ step 6).
   [bounds](bounds.md), proven on a fresh tree of the head
   ([the proof](proof.md)), then pushed on its branch, never forced.
   Red, it is pushed still and said: the forge's checks and the
-  reviewer read it next. A fix that changes nothing pushes nothing;
+  reviewer read it next; its comment sorts the reds, its own apart
+  from those red on the base too ([the base's reds](proof.md#the-bases-reds)).
+  A fix that changes nothing pushes nothing;
   the round is counted still, its agent's notes said.
   - Unless its agent could not be reached, spent nothing (no token nor
     tool, one turn a call at most: a claude at its limit reports the

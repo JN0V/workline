@@ -22,7 +22,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-kotlin-override"}
 expect:
   status: pass
   summary: "1 new test, red on the base (1 not built there, a broken build)"
-  agent-calls: 3
+  agent-calls: 4
   findings: [{rule: red-judged, level: info}]
   run-files:
     out/judge/red-proof/question.yaml: {contains: ["What you read, round 1", "grep `nextIndex`"]}

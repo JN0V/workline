@@ -41,7 +41,7 @@ flowchart LR
 | Job | Due when | Its run's name |
 |---|---|---|
 | `reconcile` | every tick; or its `at` or `gap`, when set | `workline develop reconcile` |
-| `backlog` | Ready below its target, and Ready moved since the last backlog run ([#1549](https://github.com/JN0V/workline/issues/1549)); or, Ready full or not, an Urgent issue (priority 1: `workline:priority/1`, or the project's own name for it, as the product owner's `priority` setting reads it) with no state or in `to-refine`, its label put on since the last backlog run started, the reason naming it; one whose labels are unread is said unread, the others checked ([#2322](https://github.com/JN0V/workline/issues/2322)) | `workline gardening backlog` |
+| `backlog` | Ready below its target and moved since the last backlog run ([#1549](https://github.com/JN0V/workline/issues/1549)); or an Urgent issue (`workline:priority/1`, or the name the product owner's `priority` setting reads) with no state or in `to-refine`, labelled since the last backlog run started, named in the reason; one whose labels are unread is said so ([#2322](https://github.com/JN0V/workline/issues/2322)) | `workline gardening backlog` |
 | `nightly` | its `at` passed, no run since; not timed unless set | `workline gardening nightly` |
 | `docs` | its `at` passed, no run since; `7 18 * * 0` shipped | `workline gardening docs` |
 | `merge` | its `gap` passed since its last run; `60` shipped | `workline merge` |
@@ -63,11 +63,13 @@ flowchart LR
   ([#1765](https://github.com/JN0V/workline/issues/1765)). That full
   run counts as a docs run too.
 - **Going**: a run requested, queued, waiting, pending or in progress,
-  started in the last day: one waiting longer on a person's approval
-  is not read as going.
+  started in the last day; not one waiting longer on a person's approval.
+- **One timed job a beat**, the sample alone: the others wait
+  ([one timed job a beat](tick-timed.md)). A job [held](#the-hold) is
+  not listed and takes no beat.
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
-  job.
+  job, reading only what moved since the last beat ([cost](#cost)).
 
 ## The hold
 
@@ -83,6 +85,7 @@ left, issue work keeps what is left until the quota resets
   when the quota resets:
   `sample: due (…), held: the job token has 250 of its 1000 core calls
   left (25%), under 30%; the quota resets at 2026-11-30 09:00 UTC`.
+  The quota back, they are listed again, one a beat.
 - **Fewer issue steps a run**: the reconcile, the loop's or with
   `--issues`, starts fewer than `reconcile-max`, in proportion to what
   is left, at least one, Urgent first: 8 at 30%, 6 at 25%, 2 at 8%. Said
@@ -157,7 +160,10 @@ beat on GitHub, whose own schedule runs late or not at all
     `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
   - **Once**: a job going is not listed; a key dispatched within a beat
     and a minute is held (`held {…}`), its run maybe not listed yet:
-    `HOLD_SECONDS`, 240, never under the beat + 60 s.
+    `HOLD_SECONDS`, 240, never under the beat + 60 s. A handover keeps
+    it: the loop passes its holds still going to its successor, the
+    input `held`, and the successor's beats hold them
+    ([#1798](https://github.com/JN0V/workline/issues/1798)).
   - **A failed dispatch** is said, tried again at the next beat listing
     it; **a job the loop does not know** is said, not started.
 - **One at a time, alive**: one loop run survives, its successor
@@ -169,8 +175,8 @@ beat on GitHub, whose own schedule runs late or not at all
   measured on 2026-11-30, where GitHub documents 1,000 ([#2460](https://github.com/JN0V/workline/issues/2460));
   60 s only where a tick costs little quota ([cost](#cost)).
 - **Tick failing 10 beats in a row**: the loop stops, says why, starts
-  no successor; the next pull request's check restarts it, its hourly
-  schedule as a last resort ([restarts](#restarts)).
+  no successor; the next pull request's check or `workline:` label
+  restarts it, its hourly schedule as a last resort ([restarts](#restarts)).
 - **Its cost on a private repository**: about 1,440 runner minutes a
   day. Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of their
@@ -179,8 +185,10 @@ beat on GitHub, whose own schedule runs late or not at all
 ### Restarts
 
 Any pull request's check (`workline loop, restarted`, in the template's
-required checks) dispatches the loop when none goes; its hourly
-schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
+required checks) dispatches the loop when none goes; so does a person's
+`workline:` label on an issue or a pull request, the template's loop
+and this repository's own started by it, other labels ignored ([#2446](https://github.com/JN0V/workline/issues/2446));
+its hourly schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
 
 ### Turn dispatching on
 
@@ -189,22 +197,10 @@ set to `true`: [turn dispatching on](github/loop-dispatch.md).
 
 ## Cost
 
-- **No agent, no token** of a model.
-- **The beat's budget**: the tick's calls an hour stay under a quarter
-  of the job token's 1,000 GitHub documents, 5,000 measured ([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)).
-  - **A quiet trial copy**: 5 calls of quota its first beat, then 0 to
-    2 a beat, the others answered 304
-    ([#1764](https://github.com/JN0V/workline/pull/1764),
-    [#1783](https://github.com/JN0V/workline/pull/1783)); 60 s holds.
-  - **A busy repository**: about 10 calls of quota a beat, even read
-    conditionally: 600 an hour at 60 s, 200 at 180 s. Hence 180 s.
-  - **A dispatch** is 1 call more.
-- **GitHub reads, each tick**: the job token's quota (`rate_limit`, free:
-  [the hold](#the-hold)), the runs going (1 call: the last day's
-  runs, every workflow, while fewer than 100), each timed job's
-  workflow back to its time, and, for the backlog, the issues.
-- **Conditional reads**: each listing read again sends its last answer's
-  `ETag`; GitHub's `304 Not Modified` costs no quota
-  ([#1762](https://github.com/JN0V/workline/issues/1762)).
-  - Said on stderr: `workline: tick: 5 GitHub calls, 0 of them cost
-    quota (5 answered 304 Not Modified)`.
+No agent, no model token. The tick's calls an hour stay under a quarter
+of the job token's quota
+([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)),
+hence a beat of 180 s: listings read again by their `ETag`, a `304 Not
+Modified` costing nothing, and, with `--issues`, an issue read again
+only when it moved ([#2443](https://github.com/JN0V/workline/issues/2443)).
+What a beat reads, and its measures: [the tick's cost](github/tick-cost.md).

@@ -1,0 +1,30 @@
+case: tester/second-reader-reads-the-answer-after-an-unread-one
+about: >
+  The tester's first answer cannot be read, and it is asked again: its
+  second reader reads the readable answer that follows, objects, and the
+  tester's last answer, sending 601 bytes, is the Draft (#2326).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-after-unread"}
+expect:
+  status: pass
+  summary: "1 new test, red on the base"
+  agent-calls: 4
+  run-files:
+    out/feedback.md: {contains: ["limit of 700 bytes"]}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 601"
+  pushed-lacks:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 900"

@@ -22,7 +22,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-go-missing-name"}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   no-findings: [{rule: tests-lint}]
   pushed:
     workline/tester/issue-3:

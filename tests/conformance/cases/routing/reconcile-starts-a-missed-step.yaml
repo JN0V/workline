@@ -29,7 +29,7 @@ run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios
 expect:
   status: pass
   summary: "reconcile: 1 issue due, its step run"
-  agent-calls: 1
+  agent-calls: 2
   findings:
     - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}
     - {rule: state-acted, level: info, where: "#4"}

@@ -109,26 +109,15 @@ func (g *github) AllIssues() ([]Issue, error) { return g.issues("all") }
 
 func (g *github) issues(state string, filters ...string) ([]Issue, error) {
 	endpoint := "repos/{owner}/{repo}/issues?state=" + state + "&per_page=100" + strings.Join(filters, "")
-	jq := ".[] | select(.pull_request == null) | {id: .number, title, body: (.body // \"\"), labels: [.labels[].name], milestone: (.milestone.title // \"\"), \"milestone-due\": ((.milestone.due_on // \"\") | .[0:10]), author: .user.login, association: .author_association, closed: (.state == \"closed\"), reason: (.state_reason // \"\"), assignees: [.assignees[]?.login], blocked: (.issue_dependencies_summary.total_blocked_by // 0), subs: (.sub_issues_summary.total // 0), repo: .repository_url, fields: ([.issue_field_values[]? | select(.single_select_option != null) | {key: .issue_field_name, value: .single_select_option.name}] | from_entries)}"
+	jq := ".[] | select(.pull_request == null) | {id: .number, updated: (.updated_at // \"\"), title, body: (.body // \"\"), labels: [.labels[].name], milestone: (.milestone.title // \"\"), \"milestone-due\": ((.milestone.due_on // \"\") | .[0:10]), author: .user.login, association: .author_association, closed: (.state == \"closed\"), reason: (.state_reason // \"\"), assignees: [.assignees[]?.login], blocked: (.issue_dependencies_summary.total_blocked_by // 0), subs: (.sub_issues_summary.total // 0), repo: .repository_url, fields: ([.issue_field_values[]? | select(.single_select_option != null) | {key: .issue_field_name, value: .single_select_option.name}] | from_entries)}"
 	var out []byte
 	var err error
-	if conditional {
-		// Page by page, each read conditionally (#1762).
-		for page := 1; ; page++ {
-			body, next, err := g.listing(endpoint+"&page="+strconv.Itoa(page), jq)
-			if err != nil {
-				return nil, err
-			}
-			out = append(out, body...)
-			if !next {
-				break
-			}
-		}
-	} else if out, err = g.api("--paginate", endpoint, "--jq", jq); err != nil {
+	if out, err = g.pages(endpoint, jq); err != nil {
 		return nil, err
 	}
 	found, err := lines[struct {
 		Issue
+		Updated     string `json:"updated"`
 		Association string `json:"association"`
 		Blocked     int    `json:"blocked"`
 		Subs        int    `json:"subs"`
@@ -137,20 +126,29 @@ func (g *github) issues(state string, filters ...string) ([]Issue, error) {
 	if err != nil {
 		return nil, err
 	}
+	if state == "open" {
+		// What moved since the last tick read again (#2443): known before
+		// its waits and sub-issues are asked, kept while it did not move.
+		moved := map[int]string{}
+		for _, f := range found {
+			moved[f.ID] = f.Updated
+		}
+		g.movedAt(moved)
+	}
 	var all []Issue
 	for _, f := range found {
-		f.Issue.Insider = insider(f.Association)
+		f.Insider = insider(f.Association)
 		if f.Blocked > 0 && state == "open" {
 			// The listing says how many it waits on; only those are asked
 			// which (ADR-0028).
-			if f.Issue.BlockedBy, err = g.blockedBy(f.Issue.ID); err != nil {
+			if f.BlockedBy, err = g.keptIDs(fmt.Sprintf("blocked-by %d", f.Blocked), f.ID, func() ([]int, error) { return g.blockedBy(f.ID) }); err != nil {
 				return nil, err
 			}
 		}
 		if f.Subs > 0 && state == "open" {
 			// The listing says how many sub-issues it has; only those
 			// parents are asked which (ADR-0029).
-			if f.Issue.Children, err = g.subIssues(f.Issue.ID, f.Repo); err != nil {
+			if f.Children, err = g.keptIDs(fmt.Sprintf("sub-issues %d", f.Subs), f.ID, func() ([]int, error) { return g.subIssues(f.ID, f.Repo) }); err != nil {
 				return nil, err
 			}
 		}
@@ -158,6 +156,25 @@ func (g *github) issues(state string, filters ...string) ([]Issue, error) {
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
 	return all, err
+}
+
+// pages reads a listing whole, --jq applied to each page: conditionally,
+// page by page, when on (#1762); else gh following the pages.
+func (g *github) pages(endpoint, jq string) ([]byte, error) {
+	if !conditional {
+		return g.api("--paginate", endpoint, "--jq", jq)
+	}
+	var out []byte
+	for page := 1; ; page++ {
+		body, next, err := g.listing(endpoint+"&page="+strconv.Itoa(page), jq)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, body...)
+		if !next {
+			return out, nil
+		}
+	}
 }
 
 // ClosedPage lists one page of the closed issues, the last updated first:
@@ -183,6 +200,26 @@ func (g *github) ClosedPage(n int) ([]Issue, bool, error) {
 		}
 	}
 	return all, len(found) == ClosedPageSize, nil
+}
+
+// keptIDs is issue id's list of kind, its blockers or sub-issues, read
+// by read: read incrementally (#2443), the list kept is used while the
+// issue did not move, the count the listing gives in kind unchanged.
+func (g *github) keptIDs(kind string, id int, read func() ([]int, error)) ([]int, error) {
+	if out, ok := g.keptRead(kind, id); ok {
+		var ids []int
+		if json.Unmarshal(out, &ids) == nil {
+			return ids, nil
+		}
+	}
+	ids, err := read()
+	if err != nil {
+		return nil, err
+	}
+	if out, err := json.Marshal(ids); err == nil {
+		g.keepRead(kind, id, out)
+	}
+	return ids, nil
 }
 
 // subIssues lists a parent's sub-issues, open or closed, by number; with
@@ -257,15 +294,82 @@ func (g *github) Closers(id int) ([]Closer, error) {
 // it: a pull request linked by hand (ConnectedEvent) or naming it
 // (CrossReferencedEvent), a commit naming it (ReferencedEvent), each with
 // when (docs/research/product-owner.md, "What is next, and what is stuck").
-const trailQuery = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { timelineItems(itemTypes: [LABELED_EVENT, CONNECTED_EVENT, CROSS_REFERENCED_EVENT, REFERENCED_EVENT], last: 100) { nodes { __typename ... on LabeledEvent { createdAt label { name } } ... on ConnectedEvent { createdAt subject { __typename ... on PullRequest { number } } } ... on CrossReferencedEvent { createdAt isCrossRepository source { __typename ... on PullRequest { number repository { nameWithOwner } } } } ... on ReferencedEvent { createdAt commit { abbreviatedOid } } } } } } }`
+const trailQuery = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { ` + trailFields + ` } } }`
+
+// trailFields is what trailQuery asks of an issue.
+const trailFields = `timelineItems(itemTypes: [LABELED_EVENT, CONNECTED_EVENT, CROSS_REFERENCED_EVENT, REFERENCED_EVENT], last: 100) { nodes { __typename ... on LabeledEvent { createdAt label { name } } ... on ConnectedEvent { createdAt subject { __typename ... on PullRequest { number } } } ... on CrossReferencedEvent { createdAt isCrossRepository source { __typename ... on PullRequest { number repository { nameWithOwner } } } } ... on ReferencedEvent { createdAt commit { abbreviatedOid } } } }`
+
+// trailsAtOnce: the most issues one GraphQL call reads the timeline of
+// (#2443): a hundred events each, well under GitHub's node limit.
+const trailsAtOnce = 100
 
 // Trail reads an issue's last hundred timeline events of those kinds: one
-// GraphQL call (ADR-0031).
+// GraphQL call. The report says from them what is stuck: an issue ready
+// for days with nothing started since it got the label, the decision
+// recorded in
+// docs/adr/0031-the-report-opens-with-what-is-next-and-what-is-stuck.md.
+// Read incrementally (#2443), the timeline kept is used while the issue
+// did not move; else those of every open issue that moved are read with
+// it, one call.
 func (g *github) Trail(id int, label string) (Trail, error) {
+	if out, ok := g.keptRead("trail", id); ok {
+		return trailOf(out, label)
+	}
+	if ids := g.unkept("trail", id); len(ids) > 1 {
+		if out, ok := g.trails(ids[:min(len(ids), trailsAtOnce)]); ok {
+			return trailOf(out, label)
+		}
+	}
 	out, err := g.api("graphql", "-f", "query="+trailQuery, "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", id))
 	if err != nil {
 		return Trail{}, err
 	}
+	g.keepRead("trail", id, out)
+	return trailOf(out, label)
+}
+
+// trails reads the timelines of ids in one GraphQL call, each issue under
+// its own alias, and keeps each as trailQuery's answer would be (#2443):
+// ids[0]'s answer, and whether the call was answered. One that failed
+// keeps nothing, each read again on its own.
+func (g *github) trails(ids []int) ([]byte, bool) {
+	q := "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {"
+	for _, id := range ids {
+		q += fmt.Sprintf(" i%d: issue(number: %d) { %s }", id, id, trailFields)
+	}
+	q += " } }"
+	out, err := g.api("graphql", "-f", "query="+q, "-F", "owner={owner}", "-F", "name={repo}")
+	if err != nil {
+		return nil, false
+	}
+	var v struct {
+		Data struct {
+			Repository map[string]json.RawMessage `json:"repository"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(out, &v) != nil {
+		return nil, false
+	}
+	var first []byte
+	for i, id := range ids {
+		issue := v.Data.Repository[fmt.Sprintf("i%d", id)]
+		if len(issue) == 0 {
+			issue = json.RawMessage("null") // an answer saying no timeline: as one asked alone
+		}
+		one, err := json.Marshal(map[string]any{"data": map[string]any{"repository": map[string]json.RawMessage{"issue": issue}}})
+		if err != nil {
+			return nil, false
+		}
+		g.keepRead("trail", id, one)
+		if i == 0 {
+			first = one
+		}
+	}
+	return first, true
+}
+
+// trailOf reads trailQuery's answer, the label's events of label.
+func trailOf(out []byte, label string) (Trail, error) {
 	type pr struct {
 		Type       string `json:"__typename"`
 		Number     int    `json:"number"`
@@ -488,11 +592,31 @@ func (g *github) Comments(t Target) ([]string, error) {
 // Notes reads each comment's author and their author_association, as an
 // issue's; an app's comment (a user of type Bot) is a bot's, and names
 // the App (performed_via_github_app).
+//
+// Read incrementally (#2443), an open issue's comments kept are used
+// while it did not move.
 func (g *github) Notes(t Target) ([]Note, error) {
-	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments?per_page=100", t.ID),
-		"--jq", ".[] | {body: (.body // \"\"), author: .user.login, association: .author_association, bot: (.user.type == \"Bot\"), created: .created_at, id: (.id | tostring), app: (.performed_via_github_app.id // \"\" | tostring)}")
-	if err != nil {
-		return nil, err
+	out, kept := []byte(nil), false
+	if t.Kind == "issue" {
+		out, kept = g.keptRead("notes", t.ID)
+	}
+	if !kept {
+		var err error
+		endpoint := fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments?per_page=100", t.ID)
+		jq := ".[] | {body: (.body // \"\"), author: .user.login, association: .author_association, bot: (.user.type == \"Bot\"), created: .created_at, id: (.id | tostring), app: (.performed_via_github_app.id // \"\" | tostring)}"
+		if incremental && t.Kind == "issue" {
+			// Read again when it moved or its kept read aged: with its
+			// last ETag, a 304 Not Modified costing no quota (#2443).
+			out, err = g.pages(endpoint, jq)
+		} else {
+			out, err = g.api("--paginate", endpoint, "--jq", jq)
+		}
+		if err != nil {
+			return nil, err
+		}
+		if t.Kind == "issue" {
+			g.keepRead("notes", t.ID, out)
+		}
 	}
 	found, err := lines[struct {
 		Note
@@ -679,16 +803,40 @@ func (g *github) OpenIssue(title, body, marker string) (int, error) {
 
 // openPulls lists the open pull requests as number and head branch.
 func (g *github) openPulls() (map[string]int, error) {
-	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq", ".[] | [.number, .head.ref] | @tsv")
+	list, err := g.openPullList()
 	if err != nil {
 		return nil, err
 	}
 	pulls := map[string]int{}
+	for _, p := range list {
+		pulls[p.branch] = p.id
+	}
+	return pulls, nil
+}
+
+// branchPull is an open pull request: its number, its head branch, and
+// whether that branch is in this repository (here), not in a fork.
+type branchPull struct {
+	id     int
+	branch string
+	here   bool
+}
+
+// openPullList lists the open pull requests, a line each: number, head
+// branch, and "false" for a fork's head (its repository gone included).
+func (g *github) openPullList() ([]branchPull, error) {
+	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq",
+		".[] | [.number, .head.ref, ((.head.repo.full_name // \"\") == .base.repo.full_name)] | @tsv")
+	if err != nil {
+		return nil, err
+	}
+	var pulls []branchPull
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		if num, branch, ok := strings.Cut(line, "\t"); ok {
+		if num, rest, ok := strings.Cut(line, "\t"); ok {
+			branch, where, _ := strings.Cut(rest, "\t")
 			var id int
 			fmt.Sscan(num, &id)
-			pulls[branch] = id
+			pulls = append(pulls, branchPull{id, branch, where != "false"})
 		}
 	}
 	return pulls, nil
@@ -728,20 +876,44 @@ func (g *github) OpenMergeRequests(prefix string) ([]string, error) {
 }
 
 func (g *github) CloseMergeRequest(branch, body, marker string) error {
-	pulls, err := g.openPulls()
+	pulls, err := g.openPullList()
 	if err != nil {
 		return err
 	}
-	id, ok := pulls[branch]
-	if !ok {
+	// The pull request closed, and whether its branch is this repository's,
+	// which another open pull request of this repository may still use: a
+	// fork's same-named branch is another branch.
+	id, here, others := 0, false, false
+	for _, p := range pulls {
+		if p.branch != branch {
+			continue
+		}
+		if id == 0 {
+			id, here = p.id, p.here
+		} else if p.here {
+			others = true
+		}
+	}
+	if id == 0 {
 		return nil
 	}
 	if err := g.Comment(Target{Kind: "merge-request", ID: id}, body, marker); err != nil {
 		return err
 	}
-	_, err = g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id), "-f", "state=closed")
-	return err
+	if _, err = g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id), "-f", "state=closed"); err != nil {
+		return err
+	}
+	if here && !others && OwnBranch(branch) {
+		// GitHub deletes a branch on merge only, never on a close; a
+		// fork's pull request leaves this repository's branches alone.
+		// Best effort: the pull request is closed already, a branch left is harmless.
+		_, _ = g.api("-X", "DELETE", "repos/{owner}/{repo}/git/refs/heads/"+branch)
+	}
+	return nil
 }
+
+// OwnBranch tells a branch the line made: the only one it deletes.
+func OwnBranch(branch string) bool { return strings.HasPrefix(branch, "workline/") }
 
 func (g *github) MergeRequest(id int) (MergeRequest, error) {
 	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id))
@@ -825,7 +997,7 @@ func (g *github) Squash(id int) (Squash, error) {
 // whose fork is gone, is not here; an app's (a user of type Bot) is a
 // bot's. GitHub keeps every head under refs/pull/<n>/head.
 func (g *github) ListMergeRequests() ([]MergeRequest, error) {
-	out, err := g.api("--paginate", "repos/{owner}/{repo}/pulls?state=open&per_page=100", "--jq",
+	out, err := g.pages("repos/{owner}/{repo}/pulls?state=open&per_page=100",
 		`.[] | {id: .number, branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), author: .user.login, bot: (.user.type == "Bot"), title: .title, body: (.body // ""), labels: [.labels[].name], draft: (.draft // false), auto: (.auto_merge != null)}`)
 	if err != nil {
 		return nil, err

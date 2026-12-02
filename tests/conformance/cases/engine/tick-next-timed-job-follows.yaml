@@ -1,0 +1,27 @@
+case: engine/tick-next-timed-job-follows
+about: >
+  The nightly, the first overdue job, started on the beat before and runs; docs and merge are overdue still: the tick lists docs, the next overdue one, and merge waits for a later beat (The next one follows).
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}, timed: {nightly: {at: "17 2 * * *"}, sample: off}}
+  forge:
+    issues:
+      - {id: 1, title: "Item 1", body: "x", labels: ["workline:ready"]}
+      - {id: 2, title: "Item 2", body: "x", labels: ["workline:ready"]}
+      - {id: 3, title: "Item 3", body: "x", labels: ["workline:ready"]}
+      - {id: 4, title: "Item 4", body: "x", labels: ["workline:ready"]}
+      - {id: 5, title: "Item 5", body: "x", labels: ["workline:ready"]}
+      - {id: 6, title: "Item 6", body: "x", labels: ["workline:ready"]}
+      - {id: 7, title: "Item 7", body: "x", labels: ["workline:ready"]}
+      - {id: 8, title: "Item 8", body: "x", labels: ["workline:ready"]}
+      - {id: 9, title: "Item 9", body: "x", labels: ["workline:ready"]}
+      - {id: 10, title: "Item 10", body: "x", labels: ["workline:ready"]}
+    runs:
+      - {name: "workline gardening nightly", workflow: workline-gardening.yml, status: in_progress, started: "2026-11-16T02:18:00Z"}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['{"job":"docs"']
+  stdout-lacks: ['"job":"nightly"', '"job":"merge"']
+  stderr: ["merge: waits for a later beat"]

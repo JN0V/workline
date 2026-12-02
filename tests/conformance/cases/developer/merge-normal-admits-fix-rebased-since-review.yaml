@@ -44,4 +44,4 @@ expect:
   no-findings: [{rule: waits-for-a-yes}]
   forge:
     merge-requests:
-      - {id: 2, auto-merge: true, comment-contains: ["workline:merge-alone=code"]}
+      - {id: 2, auto-merge: true, comment-contains: ["workline:merged-alone=code"]}

@@ -23,7 +23,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-go-stub-once.sh"}
 expect:
   status: block
-  agent-calls: 5
+  agent-calls: 6
   findings: [{rule: build-broken, where: calc/mul_test.go}]
   not-pushed: [workline/tester/issue-3]
   forge:

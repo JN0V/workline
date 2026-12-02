@@ -81,7 +81,7 @@ run: {test: [write, --issue, "55"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc55-
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 1
+  agent-calls: 2
   findings: [{rule: answer-mended, level: warn, message: "a `content:` beside its patch"}]
   no-findings: [{rule: agent-invalid-output}, {rule: no-test-written}]
   forge:

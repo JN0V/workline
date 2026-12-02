@@ -112,7 +112,9 @@ func budgetHold(o Options, r *Result) string {
 
 func (j job) names() []string { return append([]string{j.key}, j.aliases...) }
 
-// Due lists the jobs due at o.Now, in routing.TimedJobs' order.
+// Due lists the jobs due at o.Now, in routing.TimedJobs' order; of the
+// timed jobs (all but the reconcile and the backlog), one a tick, the
+// sample never beside another's run (#2459).
 func Due(o Options) (r Result) {
 	sent, free := forge.Calls()
 	defer func() {
@@ -242,7 +244,75 @@ func Due(o Options) (r Result) {
 		}
 		return false
 	})
+	froms := map[string]time.Time{}
+	for _, t := range todo {
+		froms[t.name] = t.from
+	}
+	oneABeat(&r, goingAs, runsOf, froms)
 	return r
+}
+
+// oneABeat keeps one timed job a beat (#2459): the loop's workflow starts
+// exactly what the tick lists, adding no cap of its own (the tick's
+// contract, docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md),
+// so the cap lives here, for every forge's runner. Of the heavy jobs listed, at most
+// one stays, in routing.TimedJobs' order, the others said to wait for a
+// later beat; one the job token's budget held was never listed and takes
+// no beat. The sample, the costliest, alone: not listed while another
+// heavy job's run is going, and none while the sample's is. A job whose
+// last run since its time failed (the nightly, of which only a succeeded
+// run counts) yields the beat to the next one due, else a nightly failing
+// fast would take it each beat; it is listed when no other is due.
+func oneABeat(r *Result, goingAs func([]string) (forge.Run, bool), runsOf func(string) ([]forge.Run, error), froms map[string]time.Time) {
+	going := ""
+	for _, tj := range routing.TimedJobs {
+		if _, ok := goingAs(jobs[tj.Name].names()); ok && heavy(tj.Name) && (going == "" || tj.Name == "sample") {
+			going = tj.Name
+		}
+	}
+	timed := func(it Item) bool { return it.Target == "" && heavy(it.Job) }
+	failed := map[string]forge.Run{}
+	listed := ""
+	for _, it := range r.Items {
+		if !timed(it) || going == "sample" || (it.Job == "sample" && going != "") {
+			continue
+		}
+		j := jobs[it.Job]
+		if past, err := runsOf(j.workflow); err == nil {
+			if run, ran := lastOf(past, j.names(), froms[it.Job]); ran && !run.Success {
+				failed[it.Job] = run
+				continue
+			}
+		}
+		if listed == "" {
+			listed = it.Job
+		}
+	}
+	if listed == "" {
+		for _, it := range r.Items {
+			if _, ok := failed[it.Job]; ok && timed(it) {
+				listed = it.Job
+				break
+			}
+		}
+	}
+	r.Items = slices.DeleteFunc(r.Items, func(it Item) bool {
+		switch {
+		case !timed(it) || it.Job == listed:
+			return false
+		case going == "sample":
+			r.Said = append(r.Said, it.Job+": waits for the sample to end")
+		case it.Job == "sample" && going != "":
+			r.Said = append(r.Said, "sample: waits for the "+going+" to end")
+		default:
+			if run, ok := failed[it.Job]; ok {
+				r.Said = append(r.Said, fmt.Sprintf("%s: its run %q at %s failed; it yields the beat to %s, and waits for a later beat", it.Job, run.Name, run.Started, listed))
+				return true
+			}
+			r.Said = append(r.Said, it.Job+": waits for a later beat")
+		}
+		return true
+	})
 }
 
 // lastOf is the newest of runs started under one of names at from or

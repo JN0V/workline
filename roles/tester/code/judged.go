@@ -1,7 +1,12 @@
 package tester
 
-// The judge reads a broken build the fast path does not pass (ADR-0065,
-// change 1; ADR-0045): post asks it, as pre asks the reviewer's judges
+// The judge reads a broken build the fast path does not pass (the
+// language's facts live in packs, not in code: docs/adr/0065, change 1),
+// first reading the base's code it asks for, within its read rounds
+// (docs/adr/0045, the judge asks for the code it needs), and a new test
+// red at run time, its failing line
+// read (#2482: a download's 404, a fixture's dead link, before the
+// assertion the scenario names): post asks it, as pre asks the reviewer's judges
 // (out/judge/red-proof/question.yaml), the engine puts the question and
 // runs post again with its answer. A yes is red; a no, build-broken, its
 // line quoted; unsure, past its reads, failed or capped, red unproven:
@@ -26,23 +31,50 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// doubt is a build broken on the base past the fast path: what the judge
-// reads, the compiler's lines quoted back, and where.
+// doubt is a build broken on the base past the fast path, or new tests
+// that ran there and failed: what the judge reads, the compiler's lines
+// and each red test's failing line quoted back, and where.
 type doubt struct {
 	Facts string   `json:"facts"`
 	Lines []string `json:"lines"`
+	// Ran is each new test red when it ran on the base, its id then the
+	// line it failed on: whether that line is its Then is the judge's.
+	Ran   []string `json:"ran,omitempty"`
 	Where string   `json:"where"`
 	Base  string   `json:"base"` // the commit the judge's reads are served at
 }
+
+// built says the doubt is a broken build's; else it is only new tests
+// that ran on the base and failed.
+func (d *doubt) built() bool { return len(d.Lines) > 0 }
 
 // RedUnproven is the rule of the finding a red proof the judge did not
 // settle carries: written on the Draft, and on the pull request the
 // developer opens from it.
 const RedUnproven = "red-unproven"
 
-// lines is the compiler's lines, quoted on one line.
+// lines is the compiler's lines, then each red test's failing line,
+// quoted on one line.
 func (d *doubt) lines() string {
-	return clipRunes(sample(d.Lines), quoteMax)
+	var parts []string
+	if d.built() {
+		parts = append(parts, sample(d.Lines))
+	}
+	if len(d.Ran) > 0 {
+		parts = append(parts, strings.Join(d.Ran, "; "))
+	}
+	return clipRunes(strings.Join(parts, "; "), quoteMax)
+}
+
+// what is what the judge was asked of, as a finding says it.
+func (d *doubt) what() string {
+	switch {
+	case d.built() && len(d.Ran) > 0:
+		return "the build broke on the base with the tests, and new tests that ran there failed"
+	case d.built():
+		return "the build broke on the base with the tests"
+	}
+	return "the new tests failed on the base"
 }
 
 // waiting is the verdict on a person's tests with no agent to judge
@@ -56,8 +88,17 @@ func (d *doubt) waiting(red verdict.Verdict) *verdict.Verdict {
 	return &v
 }
 
-// broken is the verdict a judge's no gives: the tests' own to mend.
+// broken is the verdict a judge's no gives: the tests' own to mend. A
+// test red on the base by something its scenario does not name (a
+// download, an unset variable, a fixture's dead link) is sent back, its
+// line quoted, before the Draft (#2482).
 func (d *doubt) broken(why, who string) *verdict.Verdict {
+	if !d.built() {
+		return &verdict.Verdict{Status: verdict.Block, Summary: "a new test fails on the base for a reason other than its Then",
+			Findings: []verdict.Finding{{Rule: RedWrongReason, Where: d.Where,
+				Message: fmt.Sprintf("the judge: %s (%s); the failure is not its Then, its line: %s. A test must fail by its own assertion on what "+
+					"the scenario says, never on its setup (a download, an unset variable, a fixture that fails a check the scenario does not name)", why, who, d.lines())}}}
+	}
 	return &verdict.Verdict{Status: verdict.Block, Summary: "the build broke on the base with the change's tests, not by what the issue adds",
 		Findings: []verdict.Finding{{Rule: "build-broken", Where: d.Where,
 			Message: fmt.Sprintf("the judge: %s (%s; %s): a test must fail by its assertion or by what the issue adds, "+
@@ -68,13 +109,17 @@ func (d *doubt) broken(why, who string) *verdict.Verdict {
 func (d *doubt) unproven(red verdict.Verdict, why string) *verdict.Verdict {
 	v := red
 	v.Findings = append(clone(red.Findings), verdict.Finding{Rule: RedUnproven, Level: "warn", Where: d.Where,
-		Message: "the build broke on the base with the tests, and the judge did not tell it is for the right reason (" + why +
+		Message: d.what() + ", and the judge did not tell it is for the right reason (" + why +
 			"); its lines: " + d.lines() + ". The developer starts; the green proof on the code settles it"})
 	v.Summary += ", red unproven"
 	return &v
 }
 
 func clone(f []verdict.Finding) []verdict.Finding { return append([]verdict.Finding(nil), f...) }
+
+// RedWrongReason is the rule of the finding a judge's no on a test red
+// at run time gives: the test fails on the base, but not on its Then.
+const RedWrongReason = "red-wrong-reason"
 
 // redProof is the folder post asks the judge in, and keeps the proof in
 // until it answers.
@@ -139,6 +184,11 @@ func proveJudged(runDir, repo, base string, patches []intent.Intention, s Settin
 		return p.v, p.added, blobs, false, err
 	}
 	if ai := os.Getenv("WORKLINE_AI"); ai == "" || ai == "none" {
+		if !p.doubt.built() {
+			// Tests red when they ran, no agent to judge them: the
+			// Draft opens as before, each failing line said on it.
+			return p.v, p.added, blobs, false, nil
+		}
 		return p.doubt.waiting(*p.v), p.added, blobs, false, nil
 	}
 	j := judging{Red: *p.v, Added: p.added, Blobs: blobs, Doubt: *p.doubt, Key: inputKey(p.doubt)}
@@ -213,7 +263,7 @@ func (j judging) settle(a redAnswer, earlier string) (*verdict.Verdict, []string
 	}
 	v := j.Red
 	v.Findings = append(clone(j.Red.Findings), verdict.Finding{Rule: "red-judged", Level: "info", Where: d.Where,
-		Message: fmt.Sprintf("the build broke on the base with the tests, and the judge says it is for the right reason: %s (%s)", a.Why, who)})
+		Message: fmt.Sprintf("%s, and the judge says it is for the right reason: %s (%s)", d.what(), a.Why, who)})
 	return &v, j.Added, j.Blobs
 }
 
@@ -342,9 +392,27 @@ func (j judging) ask(dir string, s Settings) error {
 		return err
 	}
 	rounds, lines := j.left(s)
-	q, _ := json.Marshal(map[string]any{"question": redQuestion, "material": j.material(s), "reads": rounds > 0 && lines > 0}) // JSON, which YAML reads
+	q, _ := json.Marshal(map[string]any{"question": j.Doubt.question(), "material": j.material(s), "reads": rounds > 0 && lines > 0}) // JSON, which YAML reads
 	return os.WriteFile(filepath.Join(dir, "question.yaml"), q, 0o644)
 }
+
+// question is what the judge is asked: of a broken build, of tests red
+// when they ran, or of both.
+func (d *doubt) question() string {
+	switch {
+	case d.built() && len(d.Ran) > 0:
+		return redQuestion + " " + ranQuestion
+	case d.built():
+		return redQuestion
+	}
+	return ranQuestion
+}
+
+// ranQuestion is what the judge of tests red at run time is asked.
+const ranQuestion = "Tests written for the issue below before its code, laid on the base, the code as it is, ran there and failed, " +
+	"each on the line quoted. Does each fail on its own assertion on what its scenario says (the Then the issue's code will make true), " +
+	"and not on its setup or a fixture (a download that fails, a variable or a tool the machine lacks, a fixture that fails a check " +
+	"the scenario does not name, such as a dead link), which would keep it red whatever the code does?"
 
 // redQuestion is what the judge of a broken build is asked.
 const redQuestion = "These tests were written for the issue below before its code, and laid on the base, the code as it is. " +
@@ -368,7 +436,14 @@ func (j judging) material(s Settings) string {
 	} else {
 		b.WriteString("\n## No read is left\n\nYou read what you could (judge-read-rounds, judge-read-lines-max): answer now.\n")
 	}
-	b.WriteString("\nYour answer is one note: yes; no, quoting the compiler's line that is the test's own mistake; or unsure, when you still cannot tell:\n\n" +
+	if !j.Doubt.built() {
+		b.WriteString("\nYour answer is one note: yes; no, quoting the failing line that is not the test's Then; or unsure, when you still cannot tell:\n\n" +
+			"- note: \"yes: `TestMul` fails on `got 5, want 6`, the value the scenario's Then names.\"\n" +
+			"- note: \"no: `TestFetch` fails on `curl: (22) ... 404`, a download before its assertion.\"\n" +
+			"- note: \"unsure: the line says only `exit status 1`, not which check failed.\"\n")
+		return b.String()
+	}
+	b.WriteString("\nYour answer is one note: yes; no, quoting the compiler's line, or the failing line, that is the test's own mistake; or unsure, when you still cannot tell:\n\n" +
 		"- note: \"yes: each error is a call to `restore(count, next)`, the signature the issue gives.\"\n" +
 		"- note: \"no: the test calls `stubTwo`, a helper the issue never asks for.\"\n" +
 		"- note: \"unsure: whether the issue changes `add` or adds an overload is not said.\"\n")

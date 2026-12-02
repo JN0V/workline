@@ -23,7 +23,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/tester-mul-unchecked-once.sh"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: tests-lint}]
   run-files:
     out/feedback.md: {contains: ["tests-lint", "tests/test_mul_by_zero.sh:4", "errcheck", "Exit status of `rm` is not checked"]}

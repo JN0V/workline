@@ -53,8 +53,10 @@ func tickCmd(args []string) int {
 		*forgeSpec = pc.Forge
 	}
 	// Each listing read again sends its last ETag: unchanged, it costs
-	// no quota (#1762).
-	forge.ReadConditionally(true)
+	// no quota (#1762). Each is read once a beat, and an issue's comments
+	// and timeline only when it moved since the last beat (#2443): the
+	// tick writes nothing.
+	forge.ReadIncrementally(true)
 	var f forge.Forge
 	if *forgeSpec != "" && *forgeSpec != "none" {
 		if f, err = forge.Open(*forgeSpec, root); err != nil {

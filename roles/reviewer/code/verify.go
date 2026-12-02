@@ -11,6 +11,7 @@ import (
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/worktree"
+	"go.yaml.in/yaml/v3"
 )
 
 // Verified is what the verifier (tasks/verify.md) said in shadow, asked
@@ -48,8 +49,8 @@ func askVerifier(runDir, repo string, v *Review) {
 	} else if agent.ReadsFiles(ai) && errors.Join(err, err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
-	task := fmt.Sprintf("# The change to verify\n\nThe commits %s..%s. %s\n\n%s\n%s\n## The change\n\n```diff\n%s```\n\n## A first review\n\n%s",
-		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), capLines(diff, s.DiffLinesMax, "the rest is in the files"), b.String())
+	task := fmt.Sprintf("# The change to verify\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n\n## A first review\n\n%s",
+		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, capLines(diff, s.DiffLinesMax, "the rest is in the files"), b.String())
 	if err = errors.Join(err, err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
@@ -75,6 +76,9 @@ func verified(runDir, why string) int {
 	}
 	dir, vf, said := filepath.Join(runDir, "out", "shadow"), v.Verifier, ""
 	intents, err := intent.Read(filepath.Join(dir, "out", "intentions.yaml"))
+	if notes := afterProse(filepath.Join(dir, "out", "agent-answer.txt")); err == nil && len(intents) == 0 && strings.HasPrefix(why, agent.ErrInvalidOutput.Error()) && notes != nil {
+		intents, why = notes, "answered" // prose before its note, left out (#2582)
+	}
 	if err != nil {
 		said = err.Error()
 	}
@@ -87,7 +91,7 @@ func verified(runDir, why string) int {
 			*to[f[0]] = append(*to[f[0]], strings.Join(f[1:], " "))
 		}
 	}
-	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added) == 0 && !strings.Contains(said, "no blocking defect") {
+	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added) == 0 && !strings.Contains(strings.ToLower(said), "no blocking defect") {
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
 	line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))
@@ -98,4 +102,34 @@ func verified(runDir, why string) int {
 		return fail(err)
 	}
 	return 0
+}
+
+// afterProse reads the verifier's note list in its raw answer, the engine
+// having refused it for the lines of prose that open it: the list from its
+// first line opening on `- note:`, each item a note; none, nil. The verify
+// task's only kind is note: a line of prose is never a note lost.
+func afterProse(path string) []intent.Intention {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	lines := strings.Split(strings.ReplaceAll(string(raw), "\r\n", "\n"), "\n")
+	for i, l := range lines {
+		if !strings.HasPrefix(l, "- note:") {
+			continue
+		}
+		var list []map[string]any
+		if yaml.Unmarshal([]byte(strings.Join(lines[i:], "\n")), &list) != nil || len(list) == 0 {
+			return nil
+		}
+		var out []intent.Intention
+		for _, m := range list {
+			if len(m) != 1 || m["note"] == nil {
+				return nil
+			}
+			out = append(out, intent.Intention{Kind: "note", Value: m["note"]})
+		}
+		return out
+	}
+	return nil
 }

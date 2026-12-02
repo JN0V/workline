@@ -44,7 +44,7 @@ When no new test fits, the tester's agent names the proof that does
 - **`none`**, no test possible: the issue goes back to the product
   owner's state, refine, the reason said and recorded
   (`no-test-possible`). The product owner then
-  ([refine](../../../docs/spec/backlog-acts/refine.md#no-test-possible-a-proof-kind-picked)):
+  ([refine](../../../docs/spec/backlog-acts/refine-tests.md#no-test-possible-a-proof-kind-picked)):
   - picks a kind, or rewrites the text and sends it back to its tests;
   - or, the reason being the tester's own, sends it back unchanged
     once (its next `none` recorded `retried`);

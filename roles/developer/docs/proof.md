@@ -35,7 +35,9 @@ flowchart LR
   the tester's Draft when one is open ([the pull request](pull-request.md)).
 - **On the touched folders**: [below](#what-runs).
 - **Green**: tests reported, none red, the command exited 0.
-- **Red**: a test failed, errored or was skipped, or the command failed.
+- **Red**: a test failed, errored or was skipped, or the command failed;
+  a red the change does not add is not counted
+  ([below](#the-bases-reds)).
 - **Its code does not build**: the command failed, no test red. Never a
   Draft for a typo: the agent is asked once more with the error
   (`build-broken`); still so, nothing is claimed nor pushed, a machine
@@ -51,6 +53,30 @@ flowchart LR
   ([secrets in quoted output](../../../docs/environment.md#secrets-in-quoted-output)).
 - **Not run whole**: no `test-command`, a patch that does not apply, no
   report or one naming no test: not green, never a pass.
+
+## The base's reds
+
+Only the reds its change adds count
+([#2487](https://github.com/JN0V/workline/issues/2487)), in an issue
+run, in each review round and in a merge round, the merge with `main`
+proven as a commit
+([#2555](https://github.com/JN0V/workline/issues/2555)), as the tester's green proof reads its
+base ([#2449](https://github.com/JN0V/workline/issues/2449)):
+
+- **A pending case**: a conformance case
+  `tests/conformance/pending.txt` lists is not counted.
+- **Red on the base too**: the other reds, the same tests run again on
+  the base, `main`'s tip, within `proof-seconds`; a test red there too
+  is not counted, listed "red on the base too" in the Verification.
+- **Its own**: a red the base passes, or lacks: counted, a Draft
+  naming it. None left, the proof is green, the pull request ready.
+- **The base not run** (no time left, its run failed): the reds stay,
+  said unsorted, never called the change's; a Draft still.
+- **Not sorted**: a run where no test passed, a proof with no code of its own (a tester's Draft
+  proven as it is, a clean merge the engine makes) other than a merge
+  round's, and a flaky-n-of-n proof.
+- **A round's comment** sorts them, a merge round's too: its own, red
+  on the base too, pending.
 
 ## What runs
 
