@@ -160,7 +160,10 @@ beat on GitHub, whose own schedule runs late or not at all
     `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
   - **Once**: a job going is not listed; a key dispatched within a beat
     and a minute is held (`held {…}`), its run maybe not listed yet:
-    `HOLD_SECONDS`, 240, never under the beat + 60 s.
+    `HOLD_SECONDS`, 240, never under the beat + 60 s. A handover keeps
+    it: the loop passes its holds still going to its successor, the
+    input `held`, and the successor's beats hold them
+    ([#1798](https://github.com/JN0V/workline/issues/1798)).
   - **A failed dispatch** is said, tried again at the next beat listing
     it; **a job the loop does not know** is said, not started.
 - **One at a time, alive**: one loop run survives, its successor
