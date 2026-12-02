@@ -1,0 +1,50 @@
+case: developer/overlap-freed-by-a-wait-for-a-yes
+about: >
+  A pull request that waits only for a person's yes holds none of its
+  files, a feature's as a task's. #1's pull request (a feature) and
+  #3's (a task) each have every project check at their head green, no
+  reviewer finding open and their "Waiting for a person's yes" comment.
+  The ready #2, whose Scope shares `lib.sh` with #1's and `README.md`
+  with #3's, is taken, and no comment says it overlaps. Taken only when
+  both kinds free their files.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/developer/1 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #1' -m 'Workline-Role: developer' && git checkout -q main && git checkout -q -b workline/developer/3 && printf '# Project\\n\\nA small shell project, said again.\\n' > README.md && git commit -qam 'docs: readme for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/1 workline/developer/3 && git checkout -q main"
+  forge:
+    head-checks:
+      workline/developer/1:
+        - {name: test, workflow: test, state: success, job: 41}
+      workline/developer/3:
+        - {name: test, workflow: test, state: success, job: 43}
+    tips:
+      workline/developer/1:
+        - {name: test, state: success}
+      workline/developer/3:
+        - {name: test, state: success}
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:developing", "enhancement"], body: "## Need\n\nI want to add.\n\n## Scope\n\n- `lib.sh`: `add`.\n"}
+      - {id: 3, title: "Readme", labels: ["workline:developing", "task"], body: "## Need\n\nI want it said.\n\n## Scope\n\n- `README.md`.\n"}
+      - {id: 2, title: "Multiply", labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n- `README.md`: said.\n"}
+    merge-requests:
+      - id: 4
+        branch: workline/developer/1
+        base: main
+        title: "feat: mul for #1"
+        body: "Closes #1"
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #1, a feature: its issue labelled `enhancement`.\n\n<!-- workline:merge-waits=feature -->"
+      - id: 6
+        branch: workline/developer/3
+        base: main
+        title: "docs: readme for #3"
+        body: "Closes #3"
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #3, a task: its issue labelled `task`.\n\n<!-- workline:merge-waits=task -->"
+run: {develop: [], ai: "fake:developer-nothing"}
+expect:
+  status: pass
+  summary: "took #2"
+  forge:
+    issues:
+      - {id: 2, labels: ["workline:developing"], comment-lacks: ["overlaps"]}

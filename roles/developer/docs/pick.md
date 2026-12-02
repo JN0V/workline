@@ -33,6 +33,15 @@ that is:
   names. A claim holds its Scope while an open pull request closes it;
   one whose agent wrote no code holds none
   ([amended](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-claim-with-no-code-holds-no-scope)).
+  Nor does one whose pull request waits only for a person's yes: its
+  "Waiting for a person's yes" comment, a feature's or a task's, the
+  last word on it, every check on its branch's tip green, no reviewer's
+  finding open and no person's comment since. That comment says other
+  issues may be built on its files meanwhile; a check red, a finding
+  open or a person's comment holds them again from the next pick, an
+  issue taken meanwhile going on, and the pull request that merges
+  second has its base merged in by the merge round, merging only green
+  ([#2589](https://github.com/JN0V/workline/issues/2589)).
 - **Its tests written first**, where the project routes the tester: an
   issue whose Validation names scenarios waits until the tester's Draft
   of its tests is open ([the triggers](triggers.md#on-a-schedule)), or
@@ -60,7 +69,9 @@ comment, the claim's, edited in place on each run, never a second one
     ([#1256](https://github.com/JN0V/workline/issues/1256)).
   - **Not a bug**: it merges on a person's yes; the comment names its
     pull request and that yes
-    ([#998](https://github.com/JN0V/workline/issues/998)).
+    ([#998](https://github.com/JN0V/workline/issues/998)), and that
+    the wait ends sooner once that pull request waits for nothing but
+    the yes ([#2589](https://github.com/JN0V/workline/issues/2589)).
   - **A Scope marked as a guess**, a line starting `Guessed:`, waits on
     nothing: its paths were named before their code was read
     ([#970](https://github.com/JN0V/workline/issues/970)). Its words
