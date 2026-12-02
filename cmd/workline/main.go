@@ -2414,18 +2414,34 @@ func keepStates(res *engine.Result, l *line.Result, repo string) {
 }
 
 // countApplyFailure counts the failure of an apply on the issues the line
-// ran a step for, as a machine error in their records (#1775): the next
-// reconcile does not run the developer again at once.
+// ran a step for, as a machine error in their records (#1775, #2402): the
+// next reconcile does not run the developer again at once, and its tries
+// end in a block a person is told of. An engine error keeps its kind; any
+// other failure, a branch not pushed or an intention refused, is said by
+// the first error of the failed run, else its summary.
 func countApplyFailure(res *engine.Result, l *line.Result, repo, run string, own []verdict.Finding) {
-	said := ""
+	said, engineError := "", false
 	for _, f := range own {
 		if f.Rule == "engine-error" {
-			said = f.Message
+			said, engineError = f.Message, true
 			break
 		}
 	}
+	if !engineError {
+		// The first error, in the order listed: "error", or a finding
+		// that blocks (no level), as the apply's own not-pushed is.
+		for _, f := range own {
+			if f.Level == "error" || f.Blocks() {
+				said = f.Message
+				break
+			}
+		}
+	}
 	if said == "" {
-		return
+		said = res.Summary
+	}
+	if said == "" {
+		said = "the apply failed"
 	}
 	fail := func(err error) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Message: "the failure of " + filepath.Base(run) + " is not counted: " + err.Error()})
@@ -2449,7 +2465,7 @@ func countApplyFailure(res *engine.Result, l *line.Result, repo, run string, own
 		fail(err)
 		return
 	}
-	if err := line.CountApplyFailure(f, root, l, said, run); err != nil {
+	if err := line.CountApplyFailure(f, root, l, said, run, engineError); err != nil {
 		fail(err)
 	}
 }
