@@ -40,5 +40,5 @@ expect:
   forge:
     issues:
       - {id: 3, labels: ["workline:ready"], comments: 1, comment-contains: ["\"hops\":1", "\"reached\":\"ready\""]}
-      - {id: 4, labels: ["workline:blocked"], comments: 1, comment-contains: ["its state was refine", "\"hops\":9"]}
-      - {id: 5, labels: ["workline:blocked"], comments: 1, comment-contains: ["its state was ready", "\"hops\":9"]}
+      - {id: 4, labels: ["workline:blocked"], comments: 2, comment-contains: ["its state was refine", "\"hops\":9"]}
+      - {id: 5, labels: ["workline:blocked"], comments: 2, comment-contains: ["its state was ready", "\"hops\":9"]}

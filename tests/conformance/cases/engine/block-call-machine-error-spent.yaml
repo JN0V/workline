@@ -1,0 +1,33 @@
+case: engine/block-call-machine-error-spent
+about: >
+  A block for spent tries is a call (#2369): #4's developer run failed a
+  third time with the same kind of error, its tries spent. The line
+  blocks it for a person and posts one call naming its author, ann,
+  saying the error and what lifts it; its state comment edited. The line
+  run again on the blocked issue posts no second call.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    issues:
+      - id: 4
+        title: "Multiply again"
+        author: ann
+        insider: true
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":2,\"errors\":{\"by\":{\"build\":3},\"first\":{\"build\":\"2026-11-05T05:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"build\",\"said\":\"its code does not build\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: none, then: again}
+expect:
+  agent-calls: 0
+  findings:
+    - {rule: machine-error-spent, level: warn, where: "#4", message: "its run failed 3 times (build): its code does not build"}
+  forge:
+    issues:
+      - id: 4
+        labels: ["workline:blocked"]
+        comments: 2
+        posted: 1
+        comment-contains: ["**workline's line** blocks this issue.", "@ann: the line blocked this issue: the developer's runs on it failed in its state ready: its run failed 3 times (build): its code does not build", "Left to do:", "by its label", "workline:call=blocked-8a828a06be19-2026-11-05T08:00:00Z"]

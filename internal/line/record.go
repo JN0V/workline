@@ -537,8 +537,14 @@ func specWaits(is forge.Issue, comments []string) bool {
 // writeState writes w on the forge: the record in its comment; past the
 // cap, the issue moved to Blocked, every other state's label off, and
 // why said in that comment; a step waiting for room, why, its record as
-// it was.
-func writeState(f forge.Forge, cfg *routing.Config, w StateWrite, role string) error {
+// it was. A block a person lifts is also a call: one state comment an
+// item, edited in place, and a new comment, which mails whom it names,
+// only when a person must act (the decision in
+// docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md,
+// its section 3). That call names whom forge.Whom names in repo, says
+// why and what lifts it, once a block; a size question the product owner
+// reads at once (Record.SizeOf) is none.
+func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, role string) error {
 	t := forge.Target{Kind: "issue", ID: w.Issue}
 	w.Record.V = recordV
 	var after *forge.Issue // the issue as the step's run left it
@@ -569,6 +575,12 @@ func writeState(f forge.Forge, cfg *routing.Config, w StateWrite, role string) e
 			w.Record.Why = w.Blocked
 		}
 		body = blockedBody(cfg, w.Record)
+		if w.Call == "" && w.Record.SizeOf == "" {
+			// A person's to lift: told in a new comment, which mails them,
+			// at every block (#2369), whichever site blocked it.
+			why, next := blockedSaid(cfg, w.Record)
+			w.Call = "the line blocked this issue: " + why + ".\n\nLeft to do: " + next + "."
+		}
 		if w.Record.Backstop > 0 {
 			// At its backstop: the label a person lifts it with is in
 			// the forge's list (ADR-0064, §5).
@@ -634,7 +646,12 @@ func writeState(f forge.Forge, cfg *routing.Config, w StateWrite, role string) e
 	// Its marker holds the block's time (Since): a forge skips a comment whose
 	// marker it holds, so a block again on the same body posts its own call,
 	// and the same write retried posts none.
-	return f.Comment(t, backlog.Inert(w.Call), forge.Marker("call="+w.Record.State+"-"+w.Record.Body+"-"+w.Record.Since))
+	who, call := forge.Whom(f, repo, w.Issue), w.Call
+	if who == "" && call != "" {
+		call = strings.ToUpper(call[:1]) + call[1:] // nobody named: the call opens on its own words
+	}
+	return forge.Call(f, t, who, backlog.Inert(call),
+		forge.CallMarker(w.Record.State+"-"+w.Record.Body+"-"+w.Record.Since), forge.Marker("sticky="+recordKey))
 }
 
 // keepCounted keeps in the record about to be written the runs counted
@@ -697,7 +714,7 @@ func WriteStates(f forge.Forge, repo string, res *Result) error {
 		return err
 	}
 	for _, w := range res.States {
-		if err := writeState(f, cfg, w, res.Woke[w.Issue]); err != nil {
+		if err := writeState(f, cfg, repo, w, res.Woke[w.Issue]); err != nil {
 			return fmt.Errorf("#%d: %w", w.Issue, err)
 		}
 	}

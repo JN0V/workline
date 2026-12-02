@@ -20,8 +20,9 @@ func (b budgetLeft) Budget() (forge.Budget, error) {
 }
 
 // TestHeavyHeldWhenLow: under 30% of the job token's calls left, every
-// timed job but the reconcile and the backlog run is held, and said with
-// the calls left and the reset, and takes no beat; at 30% and over,
+// timed job but the reconcile, the backlog run and the merge (#2534) is
+// held, and said with the calls left and the reset, and takes no beat,
+// the merge taking the beat; at 30% and over,
 // listed one a beat (#2459): the first due, the docs, the merge and the
 // sample said to wait for a later beat, not held (#2460).
 func TestHeavyHeldWhenLow(t *testing.T) {
@@ -31,8 +32,8 @@ func TestHeavyHeldWhenLow(t *testing.T) {
 		want []string
 		held bool
 	}{
-		{250, []string{"reconcile"}, true},
-		{299, []string{"reconcile"}, true},
+		{250, []string{"reconcile", "merge"}, true},
+		{299, []string{"reconcile", "merge"}, true},
 		{300, []string{"reconcile", "docs"}, false},
 		{600, []string{"reconcile", "docs"}, false},
 	} {

@@ -29,6 +29,16 @@ const HoldUnder = 30
 // Held says whether less than HoldUnder percent of the budget is left.
 func (b Budget) Held() bool { return b.Limit > 0 && b.Remaining*100 < b.Limit*HoldUnder }
 
+// Resets says when the quota resets, "the quota resets at …", or that
+// the forge said no reset time (a GitLab answer without RateLimit-Reset)
+// rather than a time of 1970.
+func (b Budget) Resets() string {
+	if b.Reset.IsZero() {
+		return "the forge said no reset time"
+	}
+	return "the quota resets at " + b.Reset.UTC().Format("2006-01-02 15:04 UTC")
+}
+
 // Share is the percent of the budget left; 100 when none is said.
 func (b Budget) Share() int {
 	if b.Limit <= 0 {
@@ -100,7 +110,10 @@ var errNoBudgetSaid = errors.New("GitLab said no RateLimit-* headers in its answ
 
 // Budget is what GitLab's last answer said in its RateLimit-* headers
 // (RateLimit-Limit, -Remaining, -Reset): GitLab has no call saying it
-// free, so a read of the forge comes first, as the tick's runs going.
+// free, so a read of the forge must come first. The reconcile's reads of
+// the issues do (its dose, line.doseBudget); a tick makes none before its
+// hold, GitLab having no runs read, so the tick's hold is not built for
+// GitLab (docs/tick.md#the-hold).
 func (g *gitlab) Budget() (Budget, error) {
 	if g.budget == nil {
 		return Budget{}, errNoBudgetSaid

@@ -53,6 +53,6 @@ expect:
   forge:
     issues:
       - {id: 3, labels: ["workline:ready"], comments: 1, comment-contains: ["\"hops\":2"], comment-lacks: ["\"errors\""]}
-      - {id: 4, labels: ["workline:blocked"], comments: 1, comment-contains: ["**workline's line** blocks this issue.", "its code does not build"]}
+      - {id: 4, labels: ["workline:blocked"], comments: 2, comment-contains: ["**workline's line** blocks this issue.", "its code does not build"]}
       - {id: 5, labels: ["workline:ready"], comments: 1, comment-contains: ["\"errors\":{\"by\":{\"run\":1}"]}
-      - {id: 6, labels: ["workline:blocked"], comments: 1}
+      - {id: 6, labels: ["workline:blocked"], comments: 2}
