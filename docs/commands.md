@@ -229,7 +229,8 @@ with no agent; written again each night by gardening, or run by hand.
 - **Nothing written** with no line of states (`routing.states`), or no
   issue holding the line's count yet.
 - **An issue's normal sets its backstop**, 4× it: past it, the line
-  blocks the issue for a person
+  blocks the issue, the product owner asked once to split it, else for
+  a person
   ([routing](spec/routing.md#the-line-of-states)). A run's normal is
   reported only.
 - `--forge`, `--json`, `--summary` as for

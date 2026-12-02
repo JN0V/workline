@@ -1,0 +1,35 @@
+case: routing/size-backstop-split-by-the-product-owner
+about: >
+  The product owner, asked to split an issue at its backstop, answers a
+  split of 2 parts. #3 is blocked at its backstop of 1.6M, 2M fresh
+  tokens spent on it, its record holding the size question for the
+  product owner (`size-of`). The line wakes the product owner on it
+  though it is past its backstop; its split opens #4 and #5, each
+  saying it is a part of #3, and #3's state keeps them.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply and divide two numbers"
+        labels: ["workline:blocked"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply and divide.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n"
+        comments:
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"0a1b2c3d4e5f\",\"hops\":2,\"from\":\"ready\",\"why\":\"2M fresh tokens spent on it, all runs, reaching its backstop of 1.6M\",\"sized\":[\"ready\"],\"size-of\":\"developer\",\"backstop\":1600000,\"since\":\"2026-11-05T07:00:00Z\",\"spent\":{\"product-owner\":[300000],\"tester\":[700000],\"developer\":[1000000]}} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/size-split.sh 3 big blocked"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "the developer's run on it crossed its size"}
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"], comment-contains: ["split: [4, 5]"]}
+      - {id: 4, title: "Multiply two numbers", body-contains: ["Part of #3."]}
+      - {id: 5, title: "Divide two numbers", body-contains: ["Part of #3."]}

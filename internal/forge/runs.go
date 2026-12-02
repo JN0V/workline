@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -23,6 +24,24 @@ type Run struct {
 	Success  bool   `json:"success,omitempty"`
 	Started  string `json:"started"`
 	Updated  string `json:"updated,omitempty"`
+	// ID is the forge's id of it (GitLab's: its pipeline's); Branch and
+	// Head, the branch it ran for and the commit; Attempt, which run of
+	// it this is, from 1 (GitHub's run_attempt; GitLab's, its failed
+	// jobs' tries, FailedRuns); 0 when unread. What the reconciler's
+	// re-run reads (Reruns).
+	ID      int64  `json:"id,omitempty"`
+	Branch  string `json:"branch,omitempty"`
+	Head    string `json:"head,omitempty"`
+	Attempt int    `json:"attempt,omitempty"`
+	// PullRequest is the pull or merge request the run is for, as the
+	// forge says it: GitHub's first of pull_requests, or, for an apply
+	// run another run's end started (workflow_run, on the default
+	// branch), that run's (FailedRuns); GitLab's, its merge request
+	// pipeline's; 0 when none. Event and Created, GitHub's event and the
+	// run's creation, its first attempt's, what that search reads.
+	PullRequest int    `json:"pull-request,omitempty"`
+	Event       string `json:"event,omitempty"`
+	Created     string `json:"created,omitempty"`
 }
 
 // Going says whether the run is queued, waiting or running.
@@ -90,7 +109,7 @@ func compareTimes(a, b string) int {
 }
 
 // githubRunJQ keeps of a run what Run holds.
-const githubRunJQ = `{name: .display_title, workflow: (.path | split("/") | last | split("@") | first), status, success: (.conclusion == "success"), started: (.run_started_at // .created_at), updated: .updated_at}`
+const githubRunJQ = `{name: .display_title, workflow: (.path | split("/") | last | split("@") | first), status, success: (.conclusion == "success"), started: (.run_started_at // .created_at), updated: .updated_at, id, branch: .head_branch, head: .head_sha, attempt: .run_attempt, "pull-request": (.pull_requests[0].number // 0), event, created: .created_at}`
 
 // goingLookBack: how far back the runs going are looked for. GitHub
 // cancels a run queued a day; one going longer, waiting on a person's
@@ -124,8 +143,12 @@ func (g *github) RunsSince(workflow string, since time.Time) ([]Run, error) {
 func (g *github) runs(endpoint string, since time.Time, filter string) ([]Run, error) {
 	var all []Run
 	created := url.QueryEscape(">=" + since.UTC().Truncate(time.Hour).Format(time.RFC3339))
+	sep := "?"
+	if strings.Contains(endpoint, "?") {
+		sep = "&"
+	}
 	for page := 1; page <= RunsPages; page++ {
-		out, next, err := g.listing(fmt.Sprintf("%s?per_page=100&page=%d&created=%s", endpoint, page, created), ".workflow_runs[] | "+filter+githubRunJQ)
+		out, next, err := g.listing(fmt.Sprintf("%s%sper_page=100&page=%d&created=%s", endpoint, sep, page, created), ".workflow_runs[] | "+filter+githubRunJQ)
 		if err != nil {
 			return nil, err
 		}

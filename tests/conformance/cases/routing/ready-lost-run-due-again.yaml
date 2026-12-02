@@ -40,4 +40,4 @@ expect:
   forge:
     issues:
       - {id: 3, labels: ["workline:ready"], comments: 1, comment-contains: ["\"hops\":2", "\"woke\":\"20"], comment-lacks: ["\"lost\""]}
-      - {id: 4, labels: ["workline:blocked"], comments: 1, comment-contains: ["**workline's line** blocks this issue."]}
+      - {id: 4, labels: ["workline:blocked"], comments: 2, comment-contains: ["**workline's line** blocks this issue."]}
