@@ -109,7 +109,8 @@ jobs:
       # Asked first, no agent: an issue whose step is not due —
       # acted on already, or its run started twice — ends here, before
       # your setup steps and the agent. With no issue, or the ask failing,
-      # the line runs and says why itself.
+      # the line runs and says why itself. A pair after the first
+      # (CHAINED) asks nothing: the apply before it just asked (#2516).
       - name: Due
         id: due
         env:
@@ -118,6 +119,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
         run: |
           printf '%s' "$ISSUE" | grep -Eqx '[0-9]+' || { echo "due=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ "${CHAINED:-}" != true ] || { echo "due=true" >> "$GITHUB_OUTPUT"; exit 0; }
           status=0
           workline route issue --target "issue:$ISSUE" --ai none --forge github --open-merge-request --input reconcile=list --json > due.json || status=$?
           if [ "$status" != 0 ] || jq -e --argjson n "$ISSUE" '(.due // []) | index($n)' due.json >/dev/null; then
@@ -320,8 +322,8 @@ jobs:
   # The issue's next steps, in this same run (#2516): the state its apply
   # moved the issue to is due, so the next pair of jobs proposes and
   # applies it, the same steps, its own artifact; no run of its own,
-  # though each job reads cold, on its own runner: one dispatch call
-  # spared a step. Three steps a run, a label on refine to the developer's
+  # though each job reads cold, on its own runner: a dispatch call and
+  # the Due read (CHAINED) spared a step. Three steps a run, a label on refine to the developer's
   # pull request; past the last pair, its apply starts a run (LAST).
   propose-next:
     needs: apply
@@ -330,7 +332,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions: {contents: read, pull-requests: read, issues: read}
-    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs-next}
+    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs-next, CHAINED: "true"}
     outputs:
       proposed: ${{ steps.line.outputs.proposed }}
     steps: *propose-steps
@@ -353,7 +355,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions: {contents: read, pull-requests: read, issues: read}
-    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs-last}
+    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs-last, CHAINED: "true"}
     outputs:
       proposed: ${{ steps.line.outputs.proposed }}
     steps: *propose-steps

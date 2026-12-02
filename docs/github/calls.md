@@ -119,9 +119,9 @@ as few calls as the same work allows
   its earlier ones read at no cost. They are lost with the runner: no
   CI cache keeps them from one run to the next, since answers restored
   from a cache that other workflows can write could be forged.
-- **An issue's steps in one run**: up to three a run, not a run
-  each; every job still reads cold, on its own runner, so only one
-  `gh workflow run` call a step is spared
+- **An issue's steps in one run**: up to three, not a run each;
+  each job reads cold, so a step spares a `gh workflow run` call and
+  the read its apply just made; not measured to halve
   ([#2516](https://github.com/JN0V/workline/issues/2516)).
 - **No room read after a step**: the `apply` job reads no open issue
   again once its step is applied; the next reconcile sees the room it
