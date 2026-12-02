@@ -375,6 +375,21 @@ func answerPre(runDir, repo string, s Settings) int {
 	} else if err != nil {
 		return fail(err)
 	}
+	if last := t.Comments[len(t.Comments)-1]; a.Decided == "" && !settled && last.Insider && !last.Bot && !own.Wrote(last) {
+		// The line asked a person on a silent objection (#2590): their
+		// word in the thread, last, is the decision, as after a block.
+		if b, ok := f.(forge.Backlog); ok {
+			comments, err := b.Comments(forge.Target{Kind: "issue", ID: issue})
+			if errors.Is(err, forge.ErrUnreachable) {
+				return external(err)
+			} else if err != nil {
+				return fail(err)
+			}
+			if slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, testmark.CallMarker(t.ID)) }) {
+				a.Decided = last.Body
+			}
+		}
+	}
 	a.Text, a.Author = is.Title+"\n"+is.Body, is.Author
 	scenarios := Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)
 	for _, sc := range scenarios {
@@ -640,7 +655,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 		}
 		return append([]intent.Intention{ // its section edited, a call posted: a person decides, and only a new comment mails them
 				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "update-only": true, "body": said}},
-				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-call-" + a.Thread, "body": who + ", please decide whether the test is kept or changed.\n\n" + said}},
+				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": testmark.CallKey(a.Thread), "body": who + ", " + testmark.DecideAsk + ".\n\n" + said}},
 				a.reply(fmt.Sprintf("**Blocked**: objected to again after the product owner settled it. #%d is blocked, its reason on it; a person of the project decides in this thread.\n\n%s", a.Issue, testmark.BlockedMark))},
 				a.move(BlockedState)...),
 			verdict.Verdict{Status: verdict.Pass, Summary: "an objection past the product owner: the issue blocked" + a.left(),

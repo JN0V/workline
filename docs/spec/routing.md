@@ -1010,7 +1010,11 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   (`state-room`); the summary says them.
 - **`--input reconcile=list`**: it says the issues due (`due` in its
   result), starts none and writes nothing, for a CI job that starts each
-  one's own run. `--input skip` leaves a role's issues out.
+  one's own run. `--input skip` leaves a role's issues out. One thing is
+  written: a tester's objection that its answer left waiting, with no
+  word in its thread for 24 h, gets a call to a person on its issue.
+  The call is posted once, and no label changes (`objection-silent`,
+  [#2590](https://github.com/JN0V/workline/issues/2590)).
 - **`workline tick --issues`** reads the same listing, each issue's step,
   review round and answer due as its own job beside the line's timed
   jobs and the backlog run ([the tick](../tick.md)).

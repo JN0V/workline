@@ -19,6 +19,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -357,12 +358,17 @@ func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 			continue
 		}
 		if _, said, err := answerTried(f, forge.Target{Kind: "merge-request", ID: mr.ID}); err == nil && said {
+			askSilent(res, f, o, mr, threads)
 			continue
 		}
 		// Its answer ran on these same objections at this same head, and
 		// left them waiting: refused, failed or wrote none. Started again
-		// only on a change (#1701), never each reconcile.
+		// only on a change (#1701), never each reconcile; past 24 h with
+		// no word on either side, a person is asked (#2590).
 		if _, _, tried, err := answerState(o.Repo, f, mr, threads); err == nil && tried {
+			if askSilent(res, f, o, mr, threads) {
+				continue
+			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-tried", Level: "info", Where: fmt.Sprintf("!%d", mr.ID),
 				Message: "its answer ran on these objections at this head and left them waiting: a new comment there, or a new head, starts it again"})
 			continue
@@ -371,6 +377,80 @@ func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 	}
 	return due
 }
+
+// askSilent asks a person on each objection of the tester's Draft mr
+// that waits, the tester's answer already run on it, and whose thread
+// had no word on either side for testmark.Silence (#2590): neither role
+// will answer the other, and no side's answer can be assumed (ADR-0055),
+// so a person decides. The call is the one the tester posts on a blocked
+// objection, on the issue, keyed by its thread: posted once, never again
+// while it is there. Its labels are left as they are. Says whether one
+// such thread is asked about, now or before.
+func askSilent(res *Result, f forge.Forge, o engine.Options, mr forge.MergeRequest, threads []forge.Thread) bool {
+	issue := testmark.BranchIssue(mr.Branch)
+	b, ok := f.(forge.Backlog)
+	if issue == 0 || !ok {
+		return false
+	}
+	now, asked := clock().UTC(), false
+	var comments []string
+	read := false
+	for _, t := range threads {
+		if !testmark.ObjectionWaits(t) {
+			continue
+		}
+		objection, answer, again := testmark.Words(t)
+		at, dated := testmark.LastWord(t)
+		if answer == "" || !dated || now.Sub(at) < testmark.Silence {
+			continue // never answered, undated, or a word within the day: its clock runs
+		}
+		where := fmt.Sprintf("!%d", mr.ID)
+		if !read {
+			var err error
+			if comments, err = b.Comments(forge.Target{Kind: "issue", ID: issue}); err != nil {
+				res.Findings = append(res.Findings, verdict.Finding{Rule: "answers-unread", Level: "warn", Where: fmt.Sprintf("#%d", issue),
+					Message: "its comments not read, so no person is asked about the silent objection on " + where + ": " + forge.Said(err)})
+				return false
+			}
+			read = true
+		}
+		marker := testmark.CallMarker(t.ID)
+		asked = true
+		if slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, marker) }) {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "objection-silent", Level: "info", Where: where,
+				Message: fmt.Sprintf("its objection (%s) had no word for %s, and a person is asked on #%d: their word in the thread runs the tester's answer again", t.URL, silenceSaid, issue)})
+			continue
+		}
+		who := forge.Whom(f, o.Repo, issue)
+		call := "A person, " + testmark.DecideAsk + "."
+		if who != "" {
+			call = "@" + who + ", " + testmark.DecideAsk + "."
+		}
+		quote := func(s string) string { return "> " + strings.ReplaceAll(backlog.Inert(s), "\n", "\n> ") }
+		var body strings.Builder
+		fmt.Fprintf(&body, "%s\n\n**workline's line** asks a person: the objection to the tester's test `%s`, merge request %d ([the thread](%s)), "+
+			"had no word on either side for %s, since %s. The tester's answer ran on it and left it waiting: neither side will answer the other.\n\n",
+			call, t.Path, mr.ID, t.URL, silenceSaid, at.UTC().Format("2006-01-02 15:04 UTC"))
+		fmt.Fprintf(&body, "The developer objects:\n\n%s\n\n", quote(objection))
+		fmt.Fprintf(&body, "The tester's last answer:\n\n%s\n\n", quote(answer))
+		if again != "" {
+			fmt.Fprintf(&body, "The developer's last word, after it:\n\n%s\n\n", quote(again))
+		}
+		body.WriteString("**Next**: a person decides in the thread whether the test is kept or changed, and why; the tester's answer then follows the decision.")
+		if err := f.Sticky(forge.Target{Kind: "issue", ID: issue}, body.String(), marker, true); err != nil {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-not-said", Level: "warn", Where: where,
+				Message: fmt.Sprintf("its objection (%s) had no word for %s, and no person is asked on #%d: %s", t.URL, silenceSaid, issue, forge.Said(err))})
+			continue
+		}
+		comments = append(comments, marker)
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "objection-silent", Level: "warn", Where: where,
+			Message: fmt.Sprintf("its objection (%s) had no word for %s: a person is asked on #%d", t.URL, silenceSaid, issue)})
+	}
+	return asked
+}
+
+// silenceSaid is testmark.Silence as the line says it.
+const silenceSaid = "24 h"
 
 // needsSpentMarker keys the line's word asking a person to name the files
 // the tester's answer lacks.

@@ -6,9 +6,11 @@ package testmark
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
@@ -73,8 +75,76 @@ func ObjectionWaits(t forge.Thread) bool {
 	if t.Resolved || len(t.Comments) == 0 || (!strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), ObjectionWord) && !PersonsThread(t)) {
 		return false
 	}
-	last := t.Comments[len(t.Comments)-1].Body
-	return !slices.ContainsFunc([]string{AnswerMark, UnreadMark, SettleMark, PersonMark, BlockedMark}, func(m string) bool { return strings.Contains(last, m) })
+	return !IsTesters(t.Comments[len(t.Comments)-1].Body)
+}
+
+// DecideAsk is what a call to a person on an objection asks, after the
+// person it names: the tester's on a blocked one, the line's on a silent
+// one (#2590).
+const DecideAsk = "please decide whether the test is kept or changed"
+
+// CallKey is the sticky key, the tester's, of the call to a person on an
+// objection's thread: one a thread, on its issue.
+func CallKey(thread string) string { return "objection-call-" + thread }
+
+// CallMarker is the hidden mark of that call on the issue.
+func CallMarker(thread string) string { return forge.Marker("sticky=tester/" + CallKey(thread)) }
+
+// Silence is how long an objection's thread waits with no word on either
+// side, its answer already run, before the line asks a person (#2590).
+const Silence = 24 * time.Hour
+
+// testersMarks are the marks of the tester's own comments in a thread.
+var testersMarks = []string{AnswerMark, UnreadMark, SettleMark, PersonMark, BlockedMark}
+
+// IsTesters says whether a comment in an objection's thread is the
+// tester's word: an answer, a form asked again, a settle, a block.
+func IsTesters(body string) bool {
+	return slices.ContainsFunc(testersMarks, func(m string) bool { return strings.Contains(body, m) })
+}
+
+// LastWord is when the last comment of an objection's thread was written,
+// on either side; false when the forge does not say.
+func LastWord(t forge.Thread) (time.Time, bool) {
+	if len(t.Comments) == 0 {
+		return time.Time{}, false
+	}
+	s := t.Comments[len(t.Comments)-1].Created
+	if at, err := time.Parse(time.RFC3339, s); err == nil {
+		return at, true
+	}
+	at, err := time.Parse(time.DateOnly, s)
+	return at, err == nil
+}
+
+var (
+	whyLine = regexp.MustCompile(`(?im)^\s*(?:[-*+]\s+)?\**\s*why\s*\**\s*:\s*\**`)
+	marks   = regexp.MustCompile(`(?s)<!-- workline:.*?-->`)
+)
+
+// Words are an objection's thread's words as a person reads them, its
+// marks out: the objection (its why, else its first comment), the
+// tester's last answer, and the builder's last word when it came after
+// that answer; "" for one not there.
+func Words(t forge.Thread) (objection, answer, again string) {
+	if len(t.Comments) == 0 {
+		return "", "", ""
+	}
+	clean := func(s string) string { return strings.TrimSpace(marks.ReplaceAllString(s, "")) }
+	first := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(t.Comments[0].Body), ObjectionWord))
+	if loc := whyLine.FindStringIndex(first); loc != nil {
+		first = first[loc[1]:]
+	}
+	objection = clean(first)
+	for _, c := range t.Comments[1:] {
+		switch {
+		case IsTesters(c.Body):
+			answer, again = clean(c.Body), ""
+		case strings.TrimSpace(c.Body) != "":
+			again = clean(c.Body)
+		}
+	}
+	return objection, answer, again
 }
 
 // PersonsThread says whether a conversation on a line was opened by a

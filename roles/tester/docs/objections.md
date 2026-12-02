@@ -87,4 +87,22 @@ them; a builder who disagrees objects, never edits.
     ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#6-disagreements-end-at-the-product-owner-then-blocked)).
   - No person is asked; a comment of one of the project's there is
     followed. Meanwhile the other objections are answered.
+- **A stalled objection asks a person**: the tester's answer ran on an
+  objection and left it waiting, and its thread has had no word on either
+  side for 24 h. The line's next reconcile asks a person in a new comment
+  on the issue ([#2590](https://github.com/JN0V/workline/issues/2590)).
+  - The comment names the issue's author, or the first owner CODEOWNERS
+    names for `.workline/` when a bot opened the issue.
+  - It quotes the developer's objection and the tester's last answer,
+    links the thread, and asks whether the test is kept or changed. It
+    is the same call a blocked objection gets (`objection-call-<thread>`),
+    posted once.
+  - The labels stay as they are. No side's answer is assumed
+    ([ADR-0055](../../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)).
+  - A word in the thread from either side starts the 24 h again. A
+    person's word there, last, is the decision: the tester's answer
+    follows it, as after a block.
+  - The 24 h is fixed. It is not `acts.ask.wait`: that delay ends a
+    question with an assumption, `never` would leave the objection
+    unseen, and `"0"` would ask before either side could answer.
 - **The agent is a choice** here too: with none, `no-agent`, it waits.
