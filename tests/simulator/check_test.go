@@ -408,7 +408,11 @@ func stateName(cfg *routing.Config, labels []string) string {
 
 // givenBefore says whether the call just before cl among calls, on the
 // same issue and role, a machine error skipped, was a needs-input of the
-// engine: cl is its run again, given what it lacked (ADR-0063, §5).
+// engine: cl is its run again, given what it lacked. A role that says it
+// lacks code once it was given it waits on a person; a machine error
+// between the two runs does not change that (the rule that one function
+// decides each open issue's status, §5 of
+// docs/adr/0063-every-open-issue-is-due-waiting-or-done.md).
 func givenBefore(calls []call, cl call) bool {
 	j := slices.Index(calls, cl)
 	for i := j - 1; i >= 0; i-- {
