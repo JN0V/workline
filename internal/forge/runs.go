@@ -54,6 +54,46 @@ func RunsOf(f Forge) (Runs, error) {
 	return nil, ErrNoRuns
 }
 
+// RunsWindow is how far back a role's `runs` input reads, from the run's
+// own time: the same for every role, never declared (ADR-0070 §2).
+const RunsWindow = 7 * 24 * time.Hour
+
+// Recent is a forge that lists its CI runs of every workflow over a
+// window: a role's `runs` input.
+type Recent interface {
+	// RunsAfter lists the runs of every workflow started at since or
+	// after, newest first, RunsPages pages at most.
+	RunsAfter(since time.Time) ([]Run, error)
+}
+
+// RunsBack is f's runs of every workflow started in the RunsWindow before
+// now, newest first; ErrNoRuns from a forge that lists none, and the
+// forge's own error where its reader is a gap (GitLab's).
+func RunsBack(f Forge, now time.Time) ([]Run, error) {
+	r, ok := f.(Recent)
+	if !ok || f == nil {
+		return nil, ErrNoRuns
+	}
+	return r.RunsAfter(now.Add(-RunsWindow))
+}
+
+var _ = []Recent{&github{}, &gitlab{}, &Fake{}}
+
+// started says whether the run started at since or after.
+func started(r Run, since time.Time) bool {
+	t, err := time.Parse(time.RFC3339, r.Started)
+	return err == nil && !t.Before(since)
+}
+
+// RunsAfter: the file's runs of every workflow started at since or
+// after, newest first.
+func (f *Fake) RunsAfter(since time.Time) ([]Run, error) {
+	all, err := f.runs()
+	all = slices.DeleteFunc(all, func(r Run) bool { return !started(r, since) })
+	slices.SortStableFunc(all, func(a, b Run) int { return -compareTimes(a.Started, b.Started) })
+	return all, err
+}
+
 func (f *Fake) runs() ([]Run, error) {
 	s, err := f.load()
 	if err != nil {
@@ -115,6 +155,13 @@ func (g *github) RunsSince(workflow string, since time.Time) ([]Run, error) {
 		t, err := time.Parse(time.RFC3339, r.Started)
 		return err == nil && t.Before(since)
 	}), err
+}
+
+// RunsAfter reads the runs of every workflow created since, page by
+// page, until no page follows or RunsPages are read.
+func (g *github) RunsAfter(since time.Time) ([]Run, error) {
+	all, err := g.runs("repos/{owner}/{repo}/actions/runs", since, "")
+	return slices.DeleteFunc(all, func(r Run) bool { return !started(r, since) }), err
 }
 
 // runs reads a listing of runs created since, filter applied. since is

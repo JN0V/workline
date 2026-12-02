@@ -3,13 +3,16 @@ package engine
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/clock"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/wake"
 )
 
 // The caps of what the shared pre reads for a role's agent, in bytes: a
@@ -20,7 +23,24 @@ const (
 	logCap  = 20000 // the messages of a range
 
 	commentsCap = 60000 // all the comments of a target together
+
+	issuesCap = 3000    // the open issues labelled issuesLabel, a line each
+	runsCap   = textCap // the run records of the last forge.RunsWindow
+	wakeCap   = textCap // the wake script's latest output
+	sampleCap = textCap // the last weekly sample's results
 )
+
+// issuesLabel is the label of the open issues a role's `issues` input
+// reads: not declared by the role, `inputs` a list of names (ADR-0070 §2).
+const issuesLabel = "bug"
+
+// sampleTitle is the weekly sample's issue, where each week's results are
+// a comment carrying its marker (internal/sample, IssueTitle: that
+// package imports this one, so its name is said again here).
+const sampleTitle = "workline: the weekly sample of every role's acts"
+
+// sampleWeek marks a week's results among the sample issue's comments.
+var sampleWeek = regexp.MustCompile(`<!-- workline:sample:(\d{4}-W\d{2}) -->`)
 
 // capText cuts text to cap bytes, on a line, and says the cut.
 func capText(name, text string, limit int, cuts *[]string) string {
@@ -85,7 +105,139 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 			out.WriteString("\n## Diff\n\n```diff\n" + d + "\n```\n")
 		}
 	}
+	// The line's own records, read on the forge: the runs and the issues
+	// first, then the wake and the sample (ADR-0070 §2).
+	for _, in := range []struct {
+		name, heading string
+		limit         int
+		read          func(forge.Forge) (string, error)
+	}{
+		{"runs", "Runs of the last 7 days", runsCap, readRuns},
+		{"issues", "Open issues labelled " + issuesLabel, issuesCap, readIssues},
+		{"wake", "The wake's latest output", wakeCap, readWake},
+		{"sample", "The last weekly sample's results", sampleCap, readSample},
+	} {
+		if !slices.Contains(r.Inputs, in.name) {
+			continue
+		}
+		f, err := forge.Open(envValue(env, "WORKLINE_FORGE"), repo)
+		if err == nil && f == nil {
+			err = errors.New(forge.Missing)
+		}
+		var text string
+		if err == nil {
+			text, err = in.read(f)
+		}
+		if err != nil {
+			return "", nil, fmt.Errorf("input %s not read: %w", in.name, err)
+		}
+		out.WriteString("\n## " + in.heading + "\n\n" + capText(in.name, text, in.limit, &cuts) + "\n")
+	}
 	return out.String(), cuts, nil
+}
+
+// readRuns is the run records of every workflow started in the
+// forge.RunsWindow before the run's own time, newest first, a line each.
+func readRuns(f forge.Forge) (string, error) {
+	runs, err := forge.RunsBack(f, clock.Now())
+	if err != nil {
+		return "", err
+	}
+	if len(runs) == 0 {
+		return "No run in the last 7 days.\n", nil
+	}
+	var b strings.Builder
+	for _, r := range runs {
+		end := r.Status
+		if r.Status == "completed" {
+			end = "failed"
+			if r.Success {
+				end = "succeeded"
+			}
+		}
+		fmt.Fprintf(&b, "- %s (%s): %s, started %s", r.Name, r.Workflow, end, r.Started)
+		if r.Updated != "" {
+			fmt.Fprintf(&b, ", updated %s", r.Updated)
+		}
+		b.WriteString("\n")
+	}
+	return b.String(), nil
+}
+
+// readIssues is the open issues labelled issuesLabel, one page at most, a
+// line each: number, title, labels.
+func readIssues(f forge.Forge) (string, error) {
+	issues, err := forge.OpenLabeled(f, issuesLabel)
+	if err != nil {
+		return "", err
+	}
+	if len(issues) == 0 {
+		return "No open issue labelled " + issuesLabel + ".\n", nil
+	}
+	var b strings.Builder
+	for _, is := range issues {
+		fmt.Fprintf(&b, "- #%d %s [%s]\n", is.ID, is.Title, strings.Join(is.Labels, ", "))
+	}
+	return b.String(), nil
+}
+
+// openIssue is the body and number of the open issue titled title: where
+// the wake and the weekly sample keep their output.
+func openIssue(f forge.Forge, title string) (*forge.Issue, error) {
+	b, ok := f.(forge.Backlog)
+	if !ok {
+		return nil, errors.New("the forge does not list its issues")
+	}
+	open, err := b.Issues()
+	if err != nil {
+		return nil, err
+	}
+	for i := range open {
+		if open[i].Title == title {
+			return &open[i], nil
+		}
+	}
+	return nil, nil
+}
+
+// readWake is the wake script's latest output: the body of its open issue,
+// as it last wrote it. None open: never written.
+func readWake(f forge.Forge) (string, error) {
+	is, err := openIssue(f, wake.Title)
+	if err != nil {
+		return "", err
+	}
+	if is == nil {
+		return "", fmt.Errorf("no open issue %q: the wake never wrote its output", wake.Title)
+	}
+	return is.Body, nil
+}
+
+// readSample is the last weekly sample's results: the comment of the
+// latest week on the sample's open issue. None: no sample drawn.
+func readSample(f forge.Forge) (string, error) {
+	is, err := openIssue(f, sampleTitle)
+	if err != nil {
+		return "", err
+	}
+	if is == nil {
+		return "", fmt.Errorf("no open issue %q: no weekly sample drawn", sampleTitle)
+	}
+	b := f.(forge.Backlog) // openIssue found it through Backlog
+	notes, err := b.Comments(forge.Target{Kind: "issue", ID: is.ID})
+	if err != nil {
+		return "", err
+	}
+	last, results := "", ""
+	for _, n := range notes {
+		if m := sampleWeek.FindStringSubmatch(n); m != nil && m[1] >= last {
+			last, results = m[1], n
+		}
+	}
+	if last == "" {
+		return "", fmt.Errorf("issue #%d holds no week's results: no weekly sample drawn", is.ID)
+	}
+	return "Week " + last + "\n\n" + results, nil
 }
 
 // mergeRequestBranch is the ref of a merge request's branch in the checkout:

@@ -55,11 +55,21 @@ shown for them) and `in/skills` from its declared `context.skills`; an
 The role's `inputs` add to the task what the shared `pre` reads, from a fixed
 list: `target` (the issue or merge request the run is on: its text, comments
 and labels, and a merge request's diff) and `commits` (the messages and diff of
-the run's range); `issues`, `wake`, `sample` and `runs` are named, read by a
-later change. Any other name is refused when the role loads, with the list. Each
-input has a cap (a diff 60000 bytes, a text 20000, all the comments together 60000, the oldest left out): a cut is kept in the task
-and said in `in/cuts`, so as an `input-cut` warning. An input the forge or git
-does not give stops the run, naming it. A
+the run's range), and the line's own records, read on the forge: `runs` (the
+run records of every workflow started in the 7 days before the run's own time,
+a fixed window, not declared, a line each), `issues` (the open issues labelled
+`bug`, one page of 100 at most, a line each: number, title, labels), `wake` (the
+wake script's latest output, the body of its open issue) and `sample` (the
+results of the last weekly sample drawn, its latest week's comment). Any other
+name is refused when the role loads, with the list. Each input has a cap (a diff
+60000 bytes, a text 20000, all the comments together 60000, the oldest left out;
+`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cut is
+kept in the task and said in `in/cuts` with the input's name and its size before
+and after, so as an `input-cut` warning. An input the forge or git does not give
+stops the run with the error `input <name> not read`: a wake output never
+written, a sample never drawn, a forge that lists no runs or no issues by label
+(the local forge, a command's) among them. On GitLab, `runs` is a gap: its
+pipelines are not read, and a role declaring it stops so. A
 `pre` or `post` file that cannot be read stops the run, naming the file.
 With no `post`, the shared one passes and applies nothing:
 what the agent proposed is held to the role's `intentions` and
@@ -121,7 +131,7 @@ model:                          # what kind of thinking, never a model name
     #   dropped, said. What pre falls back on keeps the role's intentions.
 
 inputs: []                      # what the shared pre reads for the agent: target,
-                                # commits (more to come: issues, wake, sample, runs)
+                                # commits, runs, issues, wake, sample
 
 context:
   knowledge: []                 # which knowledge/ files to load; none by default

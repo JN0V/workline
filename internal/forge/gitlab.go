@@ -432,6 +432,13 @@ func (g *gitlab) Issues() ([]Issue, error) { return g.issues("opened") }
 // AllIssues: GitLab keeps no close reason; a closed issue's is left empty.
 func (g *gitlab) AllIssues() ([]Issue, error) { return g.issues("all") }
 
+// ErrRunsGap: GitLab's pipelines are not read as a role's `runs` input:
+// a gap, said and not hidden (ADR-0070 §2, docs/spec/role-contract.md).
+var ErrRunsGap = errors.New("GitLab's pipelines are not read as runs: a gap of workline on GitLab")
+
+// RunsAfter is a gap on GitLab: its pipelines are not read (ErrRunsGap).
+func (g *gitlab) RunsAfter(since time.Time) ([]Run, error) { return nil, ErrRunsGap }
+
 // ClosedPage lists one page of the closed issues, the last updated first:
 // one call. GitLab keeps no close reason.
 func (g *gitlab) ClosedPage(n int) ([]Issue, bool, error) {
