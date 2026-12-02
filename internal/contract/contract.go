@@ -71,6 +71,11 @@ type Code struct {
 	// being trusted to its own run, the rules read at the commit at; ""
 	// for any other file.
 	Guarded func(repo, at string) func(string) string
+	// ByPerson says every commit from..head that changed name is a
+	// person's, none the line's agents' (their Workline-Role trailer,
+	// their commit identities): a guarded file a person may change
+	// themselves (#2490).
+	ByPerson func(repo, from, head, name string) bool
 	// RoundDue says whether a round of the role is due on mr, its open
 	// request: what the line's reconciler wakes it for.
 	RoundDue func(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error)

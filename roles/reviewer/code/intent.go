@@ -60,24 +60,48 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 // through the contract, #2490): what CODEOWNERS lists or an agent file, a
 // CI file or a gate's; "" for a file the author may change, and for every
 // file when the bounds could not be read, so a finding blocks as before.
+// A guarded file is kept only from the line's agents: one a person wrote,
+// or any file of a change all a person's, is theirs to change, its
+// finding a block as before (byPerson).
 func keptFrom(repo string, st state) func(string) string {
 	at := st.Base
 	if at == "" {
 		at = st.Head
 	}
 	rule := boundsRule(repo, at)
+	person := byPerson(repo, at, st.Head)
+	whole := person(".")
 	return func(p string) string {
 		if p == "" || strings.HasPrefix(p, "#") {
 			return ""
 		}
+		var why string
 		switch rule(p) {
 		case "steering-file":
-			return "CODEOWNERS (or, with none, the agent files) keeps it from the author: a person changes it"
+			why = "CODEOWNERS (or, with none, the agent files) keeps it from the author: a person changes it"
 		case "gate-file":
-			return "a CI or a gate file, kept from the author: a person changes it"
+			why = "a CI or a gate file, kept from the author: a person changes it"
+		default:
+			return ""
 		}
-		return ""
+		if whole || person(p) {
+			return "" // a person's change: they may change the file, its finding blocks
+		}
+		return why
 	}
+}
+
+// byPerson is the developer's rule telling a person's commits from the
+// line's agents' (contract.Code.ByPerson: the Workline-Role trailer, the
+// engine's commit identities), for the commits from..head: whether every
+// one that changed a file is a person's. With none linked, as in a test
+// of this role alone, it tells no change a person's.
+func byPerson(repo, from, head string) func(string) bool {
+	c, _ := contract.Builtins().Code()
+	if c == nil || c.ByPerson == nil || from == "" || head == "" || from == head {
+		return func(string) bool { return false }
+	}
+	return func(p string) bool { return c.ByPerson(repo, from, head, p) }
 }
 
 // boundsRule is the rule of the role whose code the engine merges, the

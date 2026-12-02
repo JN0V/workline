@@ -68,7 +68,10 @@ claim, in what the author said.
   ([#2490](https://github.com/JN0V/workline/issues/2490)): an important
   finding on a file the author may not change — what CODEOWNERS lists
   (or, with none, the agent files), the CI's or a gate's files, read at
-  the base as the developer's own bounds are — goes to a person.
+  the base as the developer's own bounds are — goes to a person when the
+  line's agents wrote it. A file a person changed (no `Workline-Role`
+  trailer, no engine identity on its commits: the developer's own rule),
+  or any file of a change all a person's, is theirs: its finding blocks.
   - Judged as any other, its judge told the author's bounds; never a
     block, whatever the judge says, and a block of a review before on
     such a file stands no more.
