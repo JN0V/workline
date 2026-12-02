@@ -28,9 +28,8 @@ the steps below.
   the next: an issue whose step fell due, no event starting it, is
   found within 15 minutes and a beat.
 - **Where no loop runs**, the template's hourly schedule starts the
-  reconcile; within the gap of the last one's end, its run reconciles
-  nothing and cancels itself, so the next schedule's run does not read
-  it as a reconcile.
+  reconcile. It reads no gap: where the loop runs too, its hourly run
+  reconciles all the same, and the tick alone keeps the gap.
 - **Then**: Settings → Secrets and variables → Actions → Variables →
   `WORKLINE_LOOP_DISPATCH` = `true`. The next loop run reads it: cancel
   the one going, then Run workflow, to take it now. `false` or unset is

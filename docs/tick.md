@@ -120,6 +120,11 @@ routing:
 - **Neither is a late limit**: a job hours late runs once.
 - **`backlog`** takes no time: `off`, or Ready's rule.
 - **Not set**, a job keeps its shipped time, in the table above.
+- **The reconcile's `gap`** counts from the last reconcile's start,
+  whatever its end: one the quota killed waits the gap too, not a beat.
+  The tick alone keeps it: the develop template's hourly schedule reads
+  no gap and reconciles each time it fires
+  ([#2441](https://github.com/JN0V/workline/issues/2441)).
 
 ## Run it
 

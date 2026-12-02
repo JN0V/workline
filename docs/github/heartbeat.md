@@ -35,11 +35,10 @@ spent a run every few minutes on its own, whatever the line's
 - **Where no loop runs**, the workflow's hourly schedule starts the
   reconcile itself, as GitHub runs it: late, or not at all
   ([research](../research/reliable-schedule.md)). Where the loop runs
-  too, the schedule's run keeps the line's gap: within
-  `routing.timed.reconcile.gap` minutes of the last reconcile's end, it
-  says so in its summary, reconciles nothing and cancels itself: a
-  cancelled run is not read as a reconcile by the next schedule's run,
-  so the schedule never starves itself of one.
+  too, the schedule's run still reconciles, whatever the time since the
+  last reconcile: it reads no gap and cancels no run. The tick alone
+  keeps `routing.timed.reconcile.gap`
+  ([#2441](https://github.com/JN0V/workline/issues/2441)).
 - **By hand**: `gh workflow run workline-develop.yml -f reconcile=true`.
 - **No reconcile starts another**, and no `workline:` label starts
   one: a label starts its issue's own step.
