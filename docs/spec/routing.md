@@ -370,7 +370,7 @@ whose result moves the issue to the next. The table is the routing's
 
 | State | Label | Wakes | Its result moves it to |
 |---|---|---|---|
-| blocked | `workline:blocked` | nobody: its reason on the issue; the product owner reads it again on news ([below](#blocked-read-again)), at once for a developer's Scope ask or a run too big for its role | — |
+| blocked | `workline:blocked` | nobody: its reason on the issue; the product owner reads it again on news ([below](#blocked-read-again)), at once for a developer's Scope ask, a run too big for its role or its runs at their backstop | — |
 | doing | `workline:developing` | nobody: the developer's claim; one with no pull request wakes the developer to let it go, past `claim-hours` or on a change to its body, the day said until then ([#1084](https://github.com/JN0V/workline/issues/1084)); one whose agent wrote no code on the body it still has, or whose pull request merged as part of it or a person closed, is blocked for a person past `claim-hours`, never run again on that input (`no-code-spent`, [#1120](https://github.com/JN0V/workline/issues/1120)), and so on a forge that cannot say how its pull request ended, a close workline is confirmed to have made alone waking the developer ([#2294](https://github.com/JN0V/workline/issues/2294)); one with its pull request open waits on it, said, naming who acts next: a Draft the developer's, its round woken by its checks' end or a red one, a person's only past a cap, its agent's failure or its last round; a change a person made to its body since the code (the engine's own `Blocked by` line aside) is the developer's review round on it ([#1271](https://github.com/JN0V/workline/issues/1271)) | — |
 | ready | `workline:ready` | the developer | doing |
 | tests | `workline:needs-tests` | the tester | ready |
@@ -551,16 +551,27 @@ whose result moves the issue to the next. The table is the routing's
   - **Before a step**: reached, the step is not run; the issue moves to
     `workline:blocked`, the total and the backstop said
     (`backstop-crossed`; `backstop` in the record).
+  - **The product owner first**
+    ([#2383](https://github.com/JN0V/workline/issues/2383)): blocked,
+    the issue holds the size question a crossing asks (`size-of`), once
+    an issue (`sized`): the product owner reads it at once and splits it
+    into new issues, each with its own backstop, or leaves it to a
+    person (`blocked`, `person: true`). Asked on its size already, at
+    `x-large`, a part of a split, or where no product owner
+    reads blocked issues (`routing.revisit` 0, or not routed on
+    `issue`), it is a person's at once.
   - **After a run**: one that takes it there blocks it in the same step,
-    wherever its role moved it on the line, over a size question to the
-    product owner; its work, a pull request, is kept.
-  - **A person's, with no time-out**: no product owner reads it again,
-    news or a week (`backstop-waits`). A person puts `x-large` and moves
-    it back by its label, or splits it: each new issue counts its own.
+    wherever its role moved it on the line, its size question the
+    backstop's, over a crossing's; its work, a pull request, is kept.
+  - **Then a person's, with no time-out**: once the product owner
+    answered, or was not asked, no product owner reads it again, news
+    or a week (`backstop-waits`). A person puts `x-large` and moves it
+    back by its label, or splits it: each new issue counts its own.
   - **A review round stops there too** (the panel of 2026-11-08): due
     on an issue at its backstop, the round is not run, by the line nor
-    by `workline develop --merge-request`; the issue is blocked, the
-    pull request kept open (`backstop-crossed` on the pull request).
+    by `workline develop --merge-request`; the issue is blocked, for the
+    product owner first as above, the pull request kept open
+    (`backstop-crossed` on the pull request).
   - **The liveness caps stay**: `max-hops`, `ai-max-turns`,
     `ai-max-seconds`, the machine-error budget, the rounds' `rounds`.
   - **At `x-large`'s 16×, nothing lifts it** (the same panel): a
