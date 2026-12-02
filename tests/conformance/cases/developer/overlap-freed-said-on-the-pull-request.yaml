@@ -1,0 +1,70 @@
+case: developer/overlap-freed-said-on-the-pull-request
+about: >
+  Said where a person looks: at `normal`, the developer's pull request
+  for #3, a feature, passes every gate, its project checks green and no
+  reviewer finding open. `workline follow` turns nothing on for it and
+  says once on it that it waits for a person's yes; that comment says
+  too that other issues may be built on its files meanwhile. The pull
+  request for #5, a feature too, has a blocking reviewer finding open:
+  it holds its files, and its waiting comment says nothing of the kind.
+given:
+  repo: tested-draft
+  config: {merge: {autonomy: normal}}
+  setup:
+    - "git checkout -q -b workline/developer/3 && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && GIT_COMMITTER_NAME=workline-bot git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git checkout -q main && git checkout -q -b workline/developer/5 && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf '# Project\\n\\nA small shell project, said again.\\n' > README.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: readme for #5' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/3 workline/developer/5 && git checkout -q main"
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: success, job: 41}
+      workline/developer/5:
+        - {name: test, workflow: test, state: success, job: 45}
+    tips:
+      workline/developer/3:
+        - {name: test, state: success}
+      workline/developer/5:
+        - {name: test, state: success}
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "workline/developer/3", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "workline/developer/5", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["enhancement", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+      - id: 5
+        title: "Say it again"
+        labels: ["enhancement", "workline:developing"]
+        body: "## Need\n\nI want it said.\n\n## Scope\n\n- `README.md`.\n"
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        author: workline-bot
+        bot: true
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        labels: []
+        pushes: [{head: workline/developer/3, at: "2026-01-04T09:00:00Z", by: workline-bot}]
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+      - id: 4
+        branch: workline/developer/5
+        base: main
+        author: workline-bot
+        bot: true
+        title: "Say it again"
+        body: "Closes #5"
+        labels: []
+        pushes: [{head: workline/developer/5, at: "2026-01-04T09:00:00Z", by: workline-bot}]
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":5,\"code\":[\"README.md\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| blocks | correctness | `README.md:1` | Important: the title is wrong. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"README.md:1\",\"severity\":\"Important\",\"text\":\"the title is wrong.\"}] -->\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 2, auto-merge: false, labels: [], comment-contains: ["**Waiting for a person's yes**", "workline:merge-waits=feature", "issues may be built on its files meanwhile"]}
+      - {id: 4, auto-merge: false, labels: [], comment-contains: ["**Waiting for a person's yes**", "workline:merge-waits=feature"], comment-lacks: ["issues may be built on its files meanwhile"]}
