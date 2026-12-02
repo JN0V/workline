@@ -381,8 +381,11 @@ func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 // askSilent asks a person on each objection of the tester's Draft mr
 // that waits, the tester's answer already run on it, and whose thread
 // had no word on either side for testmark.Silence (#2590): neither role
-// will answer the other, and no side's answer can be assumed (ADR-0055),
-// so a person decides. The call is the one the tester posts on a blocked
+// will answer the other, and no side's answer can be assumed: the tests
+// are the tester's, frozen to the developer, who may only object to them,
+// and only the tester keeps or rewrites them (docs/adr/0055-the-tester-
+// writes-the-acceptance-tests-before-the-code.md), so neither side's
+// silence is a yes, and a person decides. The call is the one the tester posts on a blocked
 // objection, on the issue, keyed by its thread: posted once, never again
 // while it is there. Its labels are left as they are. Says whether one
 // such thread is asked about, now or before.
