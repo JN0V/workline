@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.100.0](https://github.com/JN0V/workline/compare/v0.99.0...v0.100.0) (2026-12-02)
+
+
+### Features
+
+* ask the product owner to split at the backstop ([#2428](https://github.com/JN0V/workline/issues/2428)) ([8413d9d](https://github.com/JN0V/workline/commit/8413d9ddff46a3ad05ba500c5708183e61c3638a))
+* read only the GitLab issues that moved on a tick ([#2597](https://github.com/JN0V/workline/issues/2597)) ([1e95ab4](https://github.com/JN0V/workline/commit/1e95ab485705dccfa8c070bea020fdb26cf57531))
+* read only the sampled week's tallies, kept 8 days ([#2475](https://github.com/JN0V/workline/issues/2475)) ([6bc3cb9](https://github.com/JN0V/workline/commit/6bc3cb9e63c07e17e900506a0b87fdbada5fe0a6))
+* restart a dead loop on a workline label ([#2540](https://github.com/JN0V/workline/issues/2540)) ([d03b95e](https://github.com/JN0V/workline/commit/d03b95eb84113e33d10a2bfad94f81ac5b0580fd))
+* run again the line runs the API quota killed ([#2531](https://github.com/JN0V/workline/issues/2531)) ([b1763fc](https://github.com/JN0V/workline/commit/b1763fca95c88e0ce05906c97fd22b4588d9725b))
+
+
+### Bug Fixes
+
+* **backlog-acts:** show the late-answer mark as written ([#2574](https://github.com/JN0V/workline/issues/2574)) ([d4ecb2e](https://github.com/JN0V/workline/commit/d4ecb2ee4d3ed5bf4bfc98ef836938adc3f5ba25))
+* count no other label's run as a live loop ([#2607](https://github.com/JN0V/workline/issues/2607)) ([e991d67](https://github.com/JN0V/workline/commit/e991d67ea3b0ccb00c51129e16af47c0270d24d9))
+* **github:** keep the loop hold across a handover ([#2592](https://github.com/JN0V/workline/issues/2592)) ([0b6fa32](https://github.com/JN0V/workline/commit/0b6fa320ce570016e0d8c391f3ec60e6c022ae0a))
+* judge the tester by its own answer, not its reader ([#2621](https://github.com/JN0V/workline/issues/2621)) ([a27b754](https://github.com/JN0V/workline/commit/a27b754422af9141a0fff2530fb3abef1fadb6b8))
+* merge accepted pull requests on a low job token ([#2624](https://github.com/JN0V/workline/issues/2624)) ([4a43bb4](https://github.com/JN0V/workline/commit/4a43bb48ab098f9f1e0618fb3f04ee15172cf9b6))
+* move an issue proposed done back from ready ([#2591](https://github.com/JN0V/workline/issues/2591)) ([6f65984](https://github.com/JN0V/workline/commit/6f659848aa8499a5b8d5188414909e02cf201557))
+* post a call at every block a person lifts ([#2612](https://github.com/JN0V/workline/issues/2612)) ([569db97](https://github.com/JN0V/workline/commit/569db972edc7e1b9a5e54fd215c89ee4601f0e0a))
+* read the verifier's note after leading prose ([#2598](https://github.com/JN0V/workline/issues/2598)) ([1c4e719](https://github.com/JN0V/workline/commit/1c4e719bfa0525a147ebde9244745a0020c36d28))
+* **roles:** run the tester's gated tests with gates set ([#2618](https://github.com/JN0V/workline/issues/2618)) ([2f843d1](https://github.com/JN0V/workline/commit/2f843d125d4ccced5593797a01c38418f6e3d26c))
+* start the review rounds due before new issue steps ([#2623](https://github.com/JN0V/workline/issues/2623)) ([f9fe5d3](https://github.com/JN0V/workline/commit/f9fe5d3aa48ff0848bf0bdd9502815530d9fe460))
+
 ## [0.99.0](https://github.com/JN0V/workline/compare/v0.98.1...v0.99.0) (2026-12-01)
 
 
