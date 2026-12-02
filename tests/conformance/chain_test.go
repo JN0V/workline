@@ -159,9 +159,11 @@ func startsOnce(t *testing.T, file string, data []byte) {
 		t.Fatalf("%s: %v", file, err)
 	}
 	for name, job := range wf.Jobs {
-		if name == "apply" && strings.Contains(file, "develop") {
+		if (name == "apply" || name == "apply-next" || name == "apply-last") && strings.Contains(file, "develop") {
 			// The chain starts its next step even so: the run waiting may
-			// have asked the line before this apply moved the state.
+			// have asked the line before this apply moved the state. Past
+			// a run's last pair of jobs alone (#2516): its own run is one
+			// of the issue's, running.
 			continue
 		}
 		for _, s := range job.Steps {
