@@ -201,6 +201,14 @@ Every role that needs one opens an issue through one engine mechanism
 
 The product owner takes them from there, as any issue it never read:
 first in its next run, named to its agent as that role's draft to refine.
+
+*Amended 2026-12-02* (#2632): a role's finding carries no priority and was
+read in the catch-up, after every person's new issue, so on a busy backlog
+it never fit a run's `issues-per-run`. It is read after a person's new
+issues and before the catch-up, oldest first; once it has waited a week
+(`backlog.FindingWait`, from its state comment's day) it is read before
+them: a nightly run reaches it within a set number of runs. One a person
+closed is not open, so never read.
 Its own import of a backlog file goes through the same way, keyed by the
 text it quotes; a text whose issue was closed is not opened again. The
 report issues — the documentalist's, the product owner's, the weekly

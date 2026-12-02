@@ -39,10 +39,14 @@ unanswered past `acts.ask.wait`, read once for its assumption
 ([A question nobody answers](refine-questions.md#a-question-nobody-answers)); one read again for a change to
 what it was built on ([A changed need](changed-need.md)); one an act was proposed on only because a run's cap was
 reached — the act decided again, the proposal settled once its issue is
-read —; a person's issue never read, newest first (`backlog.ByPerson`: no
+read —; a role's finding never read (`backlog.Finding`: its `opened-by`
+marker) whose state was written `backlog.FindingWait` (a week) ago or
+more, oldest first, never left behind for ever by newer issues
+([#2632](https://github.com/JN0V/workline/issues/2632)); a person's issue never read, newest first (`backlog.ByPerson`: no
 import or finding key on a line of its own, no bot author), one opened
 since the role's last run read in the run that first sees it, its first
-state written before any act; then those with something new since they
+state written before any act; a role's newer finding never read, oldest
+first; then those with something new since they
 were read — a commit touched their sources, a person changed its body
 (`body`), a person reopened what the role closed (`closed`), the
 reviewer's spec findings, a review answered by asking a person for the
@@ -53,7 +57,7 @@ way of reading (`backlog.LeftBehind`: its `rules` below
 nothing waiting on anyone), read again once, newest first — one past
 `issues-per-run` at a later run —, so a fix of the engine reaches the
 issues it failed on; last, the catch-up of an
-import's, a finding's or a bot's issues never read, oldest first. From
+import's or a bot's issues never read, oldest first. From
 `proposals-max` issues waiting on a person, only those a person
 commented on are read. A run woken for one issue's state (the `issue`
 event, [ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md))
