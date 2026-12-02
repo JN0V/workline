@@ -918,7 +918,8 @@ a step starts only when the state it moves the issue to has room.
 - **To its tests**: a ready issue still waiting for them goes to the
   tester's state, by rule, no agent (`state-untested`), whether the
   developer was woken on it or not. Each move wakes the tester: the
-  reconciler counts it in `reconcile-max`, after the steps due. How to
+  reconciler counts it in `reconcile-max`, after the rounds and the
+  steps due. How to
   undo it is said in the line's
   comment, the move kept in its record (`retest`). Put back by a person,
   it is said once and left (`state-untested-kept`, `retest-kept`); its
@@ -992,7 +993,11 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
 - **No agent of its own**: it reads labels, records and label events;
   the steps it starts ask theirs.
 - **`reconcile-max`** (3) steps a run at most; the issues due past it
-  are said (`reconcile-left`) and wait for the next run.
+  are said (`reconcile-left`) and wait for the next run. The
+  developer's review rounds due fill it first, work under way finished
+  before new work starts; then the issues' steps, the moves to their
+  tests, the local forge's lines and answers, with what is left
+  ([#2588](https://github.com/JN0V/workline/issues/2588)).
 - **Priority 1 first**
   ([ADR-0075 §5](../adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#5-the-reconcile-starts-priority-1-first)):
   the steps of priority-1 issues before the others, each group in the
@@ -1022,7 +1027,8 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   event started (the reviewer's verdict, the gates' report, a project
   check red at a head or a person's comment its last round did not
   read) is counted in
-  `reconcile-max`; listed in `reviews`, number and branch, for the CI
+  `reconcile-max`, first, before the issues' steps; past it, said
+  `reconcile-left`, it starts on the next run. Listed in `reviews`, number and branch, for the CI
   job, else said with its command (`review-round-due`;
   [#891](https://github.com/JN0V/workline/issues/891)).
 - **The local forge's pull requests**
