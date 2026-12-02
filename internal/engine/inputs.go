@@ -24,17 +24,11 @@ const (
 
 	commentsCap = 60000 // all the comments of a target together
 
-	issuesCap = 3000    // the open issues labelled issuesLabel, a line each
+	issuesCap = 3000    // the open issues, of any label, a line each
 	runsCap   = textCap // the run records of the last forge.RunsWindow
 	wakeCap   = textCap // the wake script's latest output
 	sampleCap = textCap // the last weekly sample's results
 )
-
-// issuesLabel is the label of the open issues a role's `issues` input
-// reads: not declared by the role, since `inputs` stays a list of names.
-// The decision: §2 "Inputs, from a short fixed list" of the decision
-// record docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md.
-const issuesLabel = "bug"
 
 // sampleTitle is the weekly sample's issue, where each week's results are
 // a comment carrying its marker (internal/sample, IssueTitle: that
@@ -117,7 +111,7 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 		read          func(forge.Forge) (string, error)
 	}{
 		{"runs", "Runs of the last 7 days", runsCap, readRuns},
-		{"issues", "Open issues labelled " + issuesLabel, issuesCap, readIssues},
+		{"issues", "Open issues", issuesCap, readIssues},
 		{"wake", "The wake's latest output", wakeCap, readWake},
 		{"sample", "The last weekly sample's results", sampleCap, readSample},
 	} {
@@ -168,15 +162,18 @@ func readRuns(f forge.Forge) (string, error) {
 	return b.String(), nil
 }
 
-// readIssues is the open issues labelled issuesLabel, one page at most, a
-// line each: number, title, labels.
+// readIssues is the open issues, of any label or none, one page at most, a
+// line each: number, title, labels. Of any kind, not only bugs, so a role
+// about to open an issue sees one on the same subject (#2633); the inputs
+// a role may declare: §2 "Inputs, from a short fixed list" of the decision
+// record docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md.
 func readIssues(f forge.Forge) (string, error) {
-	issues, err := forge.OpenLabeled(f, issuesLabel)
+	issues, err := forge.OpenLabeled(f, "")
 	if err != nil {
 		return "", err
 	}
 	if len(issues) == 0 {
-		return "No open issue labelled " + issuesLabel + ".\n", nil
+		return "No open issue.\n", nil
 	}
 	var b strings.Builder
 	for _, is := range issues {
