@@ -36,6 +36,6 @@ expect:
     in/task.md: {contains: ["you predicted it past its normal at refine", "split it, when its parts each pass their own scenarios apart"], not-contains: ["A crossing measures"]}
   forge:
     issues:
-      - {id: 3, labels: [bug, "workline:blocked"], comment-contains: ["split: [4, 5]"]}
+      - {id: 3, labels: [bug, "workline:blocked"], comment-contains: ["split: [4, 5]"], comment-lacks: ["workline:call="]}
       - {id: 4, title: "Multiply two numbers"}
       - {id: 5, title: "Divide two numbers"}
