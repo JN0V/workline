@@ -43,6 +43,8 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 		{"answered", "- note: |\n    KEEP C1 — divides by zero\n    DROP C2 — not this change's\n    DROP C9 — never shown\n    BLOCK a/b.go:3 — no test\n",
 			"verifier (shadow): 1 kept, 2 dropped, 1 added", `"kept":["C1 — divides by zero"],"dropped":["C2 — not this change's","C9 — never shown"],"added":["a/b.go:3 — no test"]`, "block"},
 		{"answered", "- note: no blocking defect\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
+		{"answered", "- note: \"**No blocking defect.**\"\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
+		{"answered", "- note: NO BLOCKING DEFECT\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
 		{"answered", "- note: I will not verify this change.\n", "the verifier gave no answer: refused, in none of its forms: I will not verify this change.", `"no-answer":"refused, in none of its forms: I will not verify this change."`, "pass"},
 		{"answered", "- finding: {title: x}\n", "the verifier gave no answer: refused, in none of its forms: map[", `"shown":["C1`, "pass"},
 		{"answered", "I will not answer this.\n", "the verifier gave no answer: refused, in none of its forms: ", `"no-answer":"refused, in none of its forms: `, "pass"},

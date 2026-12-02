@@ -18,8 +18,11 @@ flowchart LR
   `claude`), 10 minutes at most, never asked again
   ([tasks/verify.md](../prompts/tasks/verify.md)).
 - **Shown**: the change (up to `diff-lines-max` lines), what its author
-  says, the issues it closes, and every finding and question the lenses
-  raised but nits, whatever its judge said, as C1, C2…
+  says, the issues it closes, what the people of the project said in
+  comments on those issues and on the merge request (oldest first;
+  workline's own and a bot's left out; up to `issue-lines-max` lines),
+  and every finding and question the lenses raised but nits, whatever
+  its judge said, as C1, C2…
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
 - **Answers**: one note, `KEEP C<n> — why` or `DROP C<n> — why` for each
