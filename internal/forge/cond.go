@@ -43,7 +43,9 @@ func ReadConditionally(on bool) { conditional = on }
 // number of them), or past keptFor: a quiet beat reads
 // nothing but its listings, each answered 304 Not Modified. The
 // timelines of the issues that moved are read together, one GraphQL call
-// a hundred. Never on for a command that writes: what it wrote is not
+// a hundred. On GitLab (#2581), an open issue's notes and label events
+// are kept so, by the listing's updated_at: read again only when it
+// moved, or past keptFor. Never on for a command that writes: what it wrote is not
 // in the listing it read before.
 var incremental bool
 
@@ -230,13 +232,18 @@ func issueKey(kind string, id int) string { return kind + "\n#" + strconv.Itoa(i
 
 // movedAt keeps, for this process, the time each open issue last
 // changed, as the issues' listing said it (#2443).
-func (g *github) movedAt(at map[int]string) {
+func (g *github) movedAt(at map[int]string) { movedAt(g.repo, at) }
+
+// movedAt keeps, for this process, the time each open issue of the clone
+// repo last changed, as its forge's listing said it: GitHub's or
+// GitLab's (#2581).
+func movedAt(repo string, at map[int]string) {
 	if !incremental {
 		return
 	}
 	answers.Lock()
 	defer answers.Unlock()
-	keptAnswers(g.repo)
+	keptAnswers(repo)
 	for id, t := range at {
 		if t != "" {
 			answers.moved[id] = t
@@ -247,13 +254,17 @@ func (g *github) movedAt(at map[int]string) {
 // keptRead is issue id's read of kind kept, when it holds still: the
 // issue listed this process, not moved since the read, read within
 // keptFor(id). Never with incremental reads off.
-func (g *github) keptRead(kind string, id int) ([]byte, bool) {
+func (g *github) keptRead(kind string, id int) ([]byte, bool) { return keptRead(g.repo, kind, id) }
+
+// keptRead is issue id's read of kind kept in the clone repo, GitHub's
+// or GitLab's (#2581), when it holds still.
+func keptRead(repo, kind string, id int) ([]byte, bool) {
 	if !incremental {
 		return nil, false
 	}
 	answers.Lock()
 	defer answers.Unlock()
-	kept := keptAnswers(g.repo)
+	kept := keptAnswers(repo)
 	moved, listed := answers.moved[id]
 	a, ok := kept[issueKey(kind, id)]
 	if !listed || !ok || a.Moved != moved || aged(a, id) {
@@ -266,13 +277,17 @@ func (g *github) keptRead(kind string, id int) ([]byte, bool) {
 
 // keepRead keeps issue id's read of kind, with the time the issue last
 // changed as listed this process; an issue not listed is not kept.
-func (g *github) keepRead(kind string, id int, body []byte) {
+func (g *github) keepRead(kind string, id int, body []byte) { keepRead(g.repo, kind, id, body) }
+
+// keepRead keeps issue id's read of kind in the clone repo, GitHub's or
+// GitLab's (#2581).
+func keepRead(repo, kind string, id int, body []byte) {
 	if !incremental {
 		return
 	}
 	answers.Lock()
 	defer answers.Unlock()
-	kept := keptAnswers(g.repo)
+	kept := keptAnswers(repo)
 	moved, listed := answers.moved[id]
 	if !listed {
 		return

@@ -1,0 +1,16 @@
+case: engine/inputs-runs-not-read-blocks
+about: "A role declaring `inputs: [runs]`, on a forge that does not answer its runs: the run does not pass, says `input runs not read`, and the agent is never asked."
+given:
+  repo: basic
+  forge:
+    issues: []
+    runs-unread: "the runs' listing answered 503"
+run:
+  role: reads-runs
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: block
+  agent-calls: 0
+  findings:
+    - {rule: engine-error, message: "input runs not read"}

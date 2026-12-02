@@ -141,7 +141,7 @@ func stateOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	if err != nil || st == nil {
 		return st, w, err
 	}
-	st, w, err = backstopped(res, b, is, open, t, st)
+	st, w, err = backstopped(res, cfg, b, is, open, t, st)
 	if st == nil {
 		// Not run after all: its wake is not said.
 		where := fmt.Sprintf("#%d", is.ID)
@@ -729,7 +729,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	if p := st.write.Record.Person; p != "" && p != st.rec.Person && !o.NoApply {
 		// A person's ready kept: said before the role runs, which reads it
 		// in the record and takes the issue with no tester's Draft.
-		if err := writeState(f, cfg, st.write, st.role); err != nil {
+		if err := writeState(f, cfg, o.Repo, st.write, st.role); err != nil {
 			res.Status = worst(res.Status, verdict.Block)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Where: fmt.Sprintf("#%d", st.write.Issue), Message: err.Error()})
 			return
@@ -840,6 +840,9 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 			// its retry, never run again on the input it lacked it on
 			// (#1875).
 			st.write.Record.Needs = &Needs{Said: said, At: now.Format(time.RFC3339), Times: 1}
+			// Its record says it lacked that code on this input: back
+			// unchanged, it is given it again, not run on it bare (#2387).
+			ranOn(said, 1, false)
 		}
 	case needsCode(out) && given:
 		// Said lacking again once given it (ADR-0063, §5): Waiting on a
@@ -926,7 +929,7 @@ func keepState(res *Result, cfg *routing.Config, f forge.Forge, spec string, o e
 		res.Forge = spec
 		return
 	}
-	if err := writeState(f, cfg, w, role); err != nil {
+	if err := writeState(f, cfg, o.Repo, w, role); err != nil {
 		res.Status = worst(res.Status, verdict.Block)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Where: fmt.Sprintf("#%d", w.Issue), Message: err.Error()})
 	}
@@ -946,7 +949,8 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 		readFailed(res, ReconcileEvent, "issues", err)
 		return res
 	}
-	switch said, deferred := waitBudget(res, f, clock()); {
+	said, deferred, budget := waitBudgetRead(res, f, clock())
+	switch {
 	case deferred: // the next hour's reconcile, after the reset (#804)
 		res.Summary = fmt.Sprintf("%s: deferred: %s", ReconcileEvent, said)
 		lateSaid(res, o.Inputs[LastInput], clock())
@@ -958,6 +962,16 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 	if list && o.Inputs[RoomInput] == "true" { // the steps room woke alone, for the job that freed it (room.go)
 		res.Summary = ReconcileEvent + ": " + cmp.Or(roomSaid(roomDue(res, cfg, o)), "no issue waiting for room has it now")
 		return res
+	}
+	// The runs the API quota killed, run again once after its reset (#2511).
+	switch rerun := o.Inputs[RerunInput]; {
+	case rerun == "only":
+		res.Summary = ReconcileEvent + ": " + cmp.Or(quotaReruns(res, f, b, clock(), budget), "no run of the line the API quota killed to run again")
+		return res
+	case !list || rerun == "true":
+		if said := quotaReruns(res, f, b, clock(), budget); said != "" {
+			defer func() { res.Summary += "; " + said }()
+		}
 	}
 	issues, err := b.Issues()
 	if err != nil {
@@ -1039,9 +1053,17 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 		}
 		dues = append(dues, dueStep{i, step, block})
 	}
+	// The review rounds due first in reconcile-max, before any issue's
+	// step: the work under way finishes before new work starts (#2588).
+	// An issue its round's backstop blocks is listed where it was, after
+	// the issues' steps.
+	n := len(res.Due)
+	rounds := roundsDue(res, cfg, f, spec, o, &started)
+	stopped := slices.Clone(res.Due[n:])
+	res.Due = res.Due[:n]
 	startDue(res, cfg, f, spec, o, b, issues, dues, t, &started, list)
 	// A move to its tests asks no agent, but wakes the tester at once:
-	// counted in reconcile-max after the steps due, the ready issues from
+	// counted in reconcile-max after the rounds and the steps due, the ready issues from
 	// before the line go to their tests a few a run, never a flood of
 	// agent calls, never ahead of an issue whose step is due.
 	for _, r := range retests {
@@ -1062,11 +1084,12 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 			keepState(res, cfg, f, spec, o, r.write, "")
 		}
 	}
+	res.Due = append(res.Due, stopped...)
 	issued := started
+	started -= len(rounds)                           // the issues' alone, said below
 	lines := localLines(res, cfg, f, o, &issued)     // a forge kept here: no job reviews a push (#1324)
 	answers := localAnswers(res, cfg, f, o, &issued) // nor answers an objection on a Draft (#1265)
-	rounds := roundsDue(res, cfg, f, spec, o, &issued)
-	restored := checksBack(res, f, o) // a head the opened event missed (#1719)
+	restored := checksBack(res, f, o)                // a head the opened event missed (#1719)
 	switch {
 	case list:
 		res.Summary = fmt.Sprintf("%s: %d %s due:", ReconcileEvent, len(res.Due), plural(len(res.Due), "issue", "issues"))
@@ -1144,7 +1167,8 @@ func stalledSaid(f forge.Forge, o engine.Options, cfg *routing.Config) string {
 // that no event started: the reviewer's verdict, a gate's report or a
 // person's comment its last round did not read (ADR-0054, step 6). Read
 // only where the project routes the developer; counted in reconcile-max
-// with the issues' steps (started). In CI (list), its job starts each
+// first, before the issues' steps (started): a round due is work under
+// way, finished before new work starts (#2588). In CI (list), its job starts each
 // round's own run; on a forge kept in this clone, each is run here, in a
 // worktree of its head (localRound); on another machine, each is said
 // with its command: a round works on its branch, checked out.

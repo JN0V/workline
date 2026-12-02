@@ -249,14 +249,21 @@ func refs(ids []int) string {
 // blockedBody is the line's comment on a blocked issue: why, and when it
 // is read again, then the record.
 func blockedBody(cfg *routing.Config, r Record) string {
-	why := r.Why
+	why, next := blockedSaid(cfg, r)
+	return backlog.Said("workline's line", "blocks this issue", why, next) + "\n" + recordBody(r, "")
+}
+
+// blockedSaid is why the line blocks an issue whose record is r, and what
+// comes next: who reads it again, what a person does to lift it.
+func blockedSaid(cfg *routing.Config, r Record) (why, next string) {
+	why = r.Why
 	if why == "" {
 		why = backlog.BlockedElsewhere + "; their comment on this issue says why"
 	}
 	if r.From != "" && !strings.Contains(why, "its state was") {
 		why += "; its state was " + r.From
 	}
-	next := "a person reads why here, and moves it back to a state by its label"
+	next = "a person reads why here, and moves it back to a state by its label"
 	if ok, _ := revisits(cfg); ok {
 		next = fmt.Sprintf("the %s reads it again when someone comments, its body changes or an issue it waits on closes, else in %d days, and sends it back or says why it stays; a person may move it back by its label at any time",
 			strings.ReplaceAll(backlog.Keeper, "-", " "), cfg.RevisitDays())
@@ -268,10 +275,10 @@ func blockedBody(cfg *routing.Config, r Record) string {
 	}
 	if r.Backstop > 0 {
 		// At its backstop (backstop.go): a person's, never read again.
-		return backlog.Said("workline's line", "blocks this issue", why, backstopNext(r)) + "\n" + recordBody(r, "")
+		return why, backstopNext(r)
 	}
 	if r.Revisited != "" {
 		next += fmt.Sprintf(" (last read again on %s; the %s's comment says what it decided)", r.Revisited[:min(len(r.Revisited), 10)], strings.ReplaceAll(backlog.Keeper, "-", " "))
 	}
-	return backlog.Said("workline's line", "blocks this issue", why, next) + "\n" + recordBody(r, "")
+	return why, next
 }

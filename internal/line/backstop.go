@@ -4,17 +4,22 @@ package line
 // issue spent, all roles, the runs on its pull request included
 // (Record.Spent), against backstopTimes its normal, its tier left out: a
 // `large` the product owner granted never raises it. A person's `x-large`
-// lifts it to backstopXLarge times. At it, the issue waits for a person:
-// no role runs on it, the product owner is not asked, and no delay takes
-// an answer for the person. Checked before a step runs, and after, so a
-// run that takes the issue past it blocks it at once. Each part of a
-// split is an issue of its own, its record its own: its own backstop.
+// lifts it to backstopXLarge times. At it, no role runs on it: the
+// issue is blocked for the product owner, asked once on its size, the
+// size question a crossing asks (crossed.go), to split it into new
+// issues (#2383); one it cannot split, or one asked already, at the top
+// tier, a part, or where no product owner reads blocked issues, waits
+// for a person, and no delay takes an answer for the person. Checked
+// before a step runs, and after, so a run that takes the issue past it
+// blocks it at once. Each part of a split is an issue of its own, its
+// record its own: its own backstop.
 // The liveness caps stay as they are: max-hops, the turns, the seconds,
 // the machine-error budget.
 
 import (
 	"cmp"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
@@ -75,6 +80,38 @@ func (bs backstop) said(spent int) string {
 	return bs.reason(spent) + ": " + personDoes(bs.Tier == backlog.TierXLarge, bs.Normal*backstopXLarge)
 }
 
+// asked is said, the product owner asked first to split it (keeperFirst).
+func (bs backstop) asked(spent int) string {
+	return bs.reason(spent) + ": " + keeperAsked + "; if it cannot, " + personDoes(bs.Tier == backlog.TierXLarge, bs.Normal*backstopXLarge)
+}
+
+// keeperAsked is what the line says of an issue at its backstop the
+// product owner is asked on.
+var keeperAsked = "the " + roleSaid(backlog.Keeper) + " is asked at once to split it into new issues, each with its own backstop"
+
+// keeperFirst says whether the product owner is asked to split issue is
+// at its backstop, its record sized (the states it was asked on its size
+// from): never asked on its size, so once an issue (#2383), below the top
+// tier (a person's), not a part of a split (never split again), and
+// where the product owner reads blocked issues.
+func keeperFirst(cfg *routing.Config, is forge.Issue, sized []string) bool {
+	if cfg == nil || backlog.SizeTier(is.Labels) == backlog.TierXLarge || backlog.PartOf(is.Body) > 0 || len(sized) > 0 {
+		return false
+	}
+	ok, _ := revisits(cfg)
+	return ok
+}
+
+// sizeAt makes r, a record blocking an issue at its backstop, the size
+// question to the product owner, asked from state from on role's run.
+func sizeAt(r Record, from, role string) Record {
+	if !slices.Contains(r.Sized, from) {
+		r.Sized = append(slices.Clone(r.Sized), from)
+	}
+	r.SizeOf = cmp.Or(role, backlog.Keeper)
+	return r
+}
+
 // personDoes is what a person does on an issue at its backstop: at the
 // top tier, splits it or finishes it; below, gives it `x-large`, which
 // lifts the backstop to lifted, or splits it.
@@ -88,11 +125,13 @@ func personDoes(top bool, lifted int) string {
 
 // backstopped is st, the step due on issue is, unless its runs reached
 // the issue's backstop: then no step, and what the line writes instead —
-// the issue blocked for a person; one blocked already, the product
-// owner not woken on it, its record kept. st keeps how to read the
-// backstop for the check after its run (passed): an issue with nothing
-// spent reads nothing more before it.
-func backstopped(res *Result, b forge.Backlog, is forge.Issue, open *[]forge.Issue, t *tally, st *stateStep) (*stateStep, *StateWrite, error) {
+// the issue blocked for the product owner, asked on its size
+// (keeperFirst), else for a person; one blocked already, the product
+// owner woken on it only to answer the size question its backstop asked,
+// its record kept. st keeps how to read the backstop for the check after
+// its run (passed): an issue with nothing spent reads nothing more
+// before it.
+func backstopped(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, open *[]forge.Issue, t *tally, st *stateStep) (*stateStep, *StateWrite, error) {
 	var read *backstop
 	st.backstop = func() (backstop, error) {
 		if read != nil {
@@ -130,6 +169,21 @@ func backstopped(res *Result, b forge.Backlog, is forge.Issue, open *[]forge.Iss
 	}
 	where, why, said := fmt.Sprintf("#%d", is.ID), bs.reason(spent), bs.said(spent)
 	if st.write.Record.State == BlockedState {
+		if st.rec.SizeOf != "" && st.rec.Backstop > 0 {
+			// The size question its backstop asked (#2383): the product
+			// owner answers it, a split or a person's.
+			return st, nil, nil
+		}
+		from := st.write.Record.From
+		if st.write.Record.Backstop == 0 && st.rec.SizeOf == "" && keeperFirst(cfg, is, st.write.Record.Sized) {
+			// Blocked for another reason, at its backstop now: the
+			// product owner is asked to split it, at the line's next run.
+			said = bs.asked(spent)
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where, Message: said + ": kept " + BlockedState})
+			rec := sizeAt(st.write.Record, from, roleOf(cfg, from))
+			rec.Backstop, rec.Why = bs.Tokens, why
+			return nil, &StateWrite{Issue: is.ID, Record: rec, Seen: said}, nil
+		}
 		// Blocked already: the product owner is not woken on it, no
 		// delay answers for the person (ADR-0064, §5). Said, with no
 		// write: a quiet line stays quiet. Its record is written once,
@@ -148,15 +202,31 @@ func backstopped(res *Result, b forge.Backlog, is forge.Issue, open *[]forge.Iss
 	if err != nil {
 		return nil, nil, err
 	}
+	ask := keeperFirst(cfg, is, st.write.Record.Sized)
+	if ask {
+		said = bs.asked(spent)
+	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where, Message: said + ": moved to " + BlockedState})
 	rec := blocking(st.write.Record, st.from.Name, why, comments)
 	rec.Backstop = bs.Tokens
+	if ask {
+		rec = sizeAt(rec, st.from.Name, st.role)
+	}
 	return nil, &StateWrite{Issue: is.ID, Record: rec, Blocked: said}, nil
 }
 
-// passed blocks st's issue for a person when its run took it to its
-// backstop (backstopped kept it): over whatever its run's outcome asked,
-// the product owner on its size first, and wherever its role moved it on
+// roleOf is the role state name wakes, "" for none or one not read.
+func roleOf(cfg *routing.Config, name string) string {
+	if s, ok := cfg.State(name); ok {
+		return s.Role
+	}
+	return ""
+}
+
+// passed blocks st's issue when its run took it to its backstop
+// (backstopped kept it), for the product owner on its size (keeperFirst),
+// else for a person: over whatever its run's outcome asked, a crossing's
+// size question too, and wherever its role moved it on
 // the line — a state that wakes no role, as the developer's pull request
 // waiting, would leave it there unsaid. Its role's work is kept: a pull
 // request it opened stays open. A closed issue is left closed.
@@ -164,6 +234,9 @@ func passed(res *Result, f forge.Forge, cfg *routing.Config, st *stateStep) {
 	spent := st.write.Record.Fresh()
 	if st.backstop == nil || spent == 0 {
 		return
+	}
+	if st.rec.SizeOf != "" && st.rec.Backstop > 0 {
+		return // the product owner answering the size question its backstop asked: its answer stands
 	}
 	bs, err := st.backstop()
 	if err != nil {
@@ -187,12 +260,23 @@ func passed(res *Result, f forge.Forge, cfg *routing.Config, st *stateStep) {
 	if b, ok := f.(forge.Backlog); ok {
 		comments, _ = b.Comments(forge.Target{Kind: "issue", ID: st.write.Issue})
 	}
-	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue),
-		Message: bs.said(spent) + ": moved to " + BlockedState})
 	from := cmp.Or(st.from.Name, st.write.Record.From)
+	sized := st.write.Record.Sized
+	if n := len(sized); st.write.Record.SizeOf != "" && n > 0 && sized[n-1] == from && !slices.Contains(st.rec.Sized, from) {
+		sized = sized[:n-1] // a crossing's question in this step gives way to the backstop's
+	}
+	said, ask := bs.said(spent), keeperFirst(cfg, *is, sized)
+	if ask {
+		said = bs.asked(spent)
+	}
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue),
+		Message: said + ": moved to " + BlockedState})
 	st.write.Record = blocking(st.write.Record, from, bs.reason(spent), comments)
 	st.write.Record.SizeOf, st.write.Record.Backstop = "", bs.Tokens
-	st.write.Blocked, st.write.Failed = bs.said(spent), false
+	if ask {
+		st.write.Record = sizeAt(st.write.Record, from, st.role)
+	}
+	st.write.Blocked, st.write.Failed = said, false
 }
 
 // issueBackstop reads issue id's record, its comments and its backstop,
@@ -218,8 +302,9 @@ func issueBackstop(f forge.Forge, b forge.Backlog, repo string, id int) (is *for
 }
 
 // BackstopSaid says why issue id's runs reached its backstop, and what
-// a person does about it; "" when they did not, or when f lists no
-// comments. The developer's review round reads it (contract.Backstop).
+// a person does about it if the product owner, asked first, cannot split
+// it; "" when they did not, or when f lists no comments. The developer's
+// review round reads it (contract.Backstop).
 func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 	b, ok := f.(forge.Backlog)
 	if !ok {
@@ -229,7 +314,8 @@ func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 	if err != nil || bs.Tokens == 0 || spent < bs.Tokens {
 		return "", err
 	}
-	return bs.said(spent), nil
+	return bs.reason(spent) + ": " + keeperAsked + " when it reads blocked issues; else, or if it cannot, " +
+		personDoes(bs.Tier == backlog.TierXLarge, bs.Normal*backstopXLarge), nil
 }
 
 // SpentSaid says what issue is spent so far, its record read from
@@ -250,10 +336,20 @@ func SpentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []s
 		Tokens(rec.Fresh()), Tokens(n), from, Tokens(backstopOf(b, open, is).Tokens))
 }
 
+// BackstopAsked says whether the line blocked the issue whose comments
+// are comments at its backstop: the product owner, asked on its size, is
+// asked to split it (#2383), never to narrow nor grant it, which lift
+// nothing.
+func BackstopAsked(comments []string) bool {
+	rec, _ := recordIn(comments)
+	return rec.State == BlockedState && rec.Backstop > 0
+}
+
 // roundStopped says whether the review round due on mr is stopped, its
 // issue's runs at their backstop (ADR-0064, §5, the panel of
 // 2026-11-08): said on the pull request, kept open, and the write that
-// blocks its issue, nil when the line blocked it at its backstop already.
+// blocks its issue, for the product owner on its size (keeperFirst), else
+// for a person; nil when the line blocked it at its backstop already.
 // One not read is said, and runs: the round's own check reads it again.
 func roundStopped(res *Result, f forge.Forge, cfg *routing.Config, repo string, mr forge.MergeRequest) (bool, *StateWrite) {
 	id := devmark.BranchIssue(mr.Branch)
@@ -271,23 +367,41 @@ func roundStopped(res *Result, f forge.Forge, cfg *routing.Config, repo string, 
 	if bs.Tokens == 0 || spent < bs.Tokens {
 		return false, nil
 	}
-	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where,
-		Message: fmt.Sprintf("%s: no review round runs; #%d moved to %s, this pull request kept open", bs.said(spent), id, BlockedState)})
 	if rec.State == BlockedState && rec.Backstop == bs.Tokens {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where,
+			Message: fmt.Sprintf("%s: no review round runs; #%d moved to %s, this pull request kept open", bs.said(spent), id, BlockedState)})
 		return true, nil
 	}
 	from := rec.State
 	if s, ok := cfg.StateOf(is.Labels); ok {
 		from = s.Name
 	}
+	said, ask := bs.said(spent), keeperFirst(cfg, *is, rec.Sized)
+	if ask {
+		said = bs.asked(spent)
+	}
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where,
+		Message: fmt.Sprintf("%s: no review round runs; #%d moved to %s, this pull request kept open", said, id, BlockedState)})
 	r := blocking(rec, from, bs.reason(spent), comments)
 	r.Backstop = bs.Tokens
-	return true, &StateWrite{Issue: id, Record: r, Blocked: bs.said(spent)}
+	if ask {
+		r = sizeAt(r, from, developerRole)
+	}
+	return true, &StateWrite{Issue: id, Record: r, Blocked: said}
 }
 
-// backstopNext is what a person does on an issue blocked at its
-// backstop, as the line's comment says it.
+// backstopNext is what comes next on an issue blocked at its backstop,
+// as the line's comment says it: the product owner asked to split it,
+// else what a person does — the product owner having found no split, or
+// never asked.
 func backstopNext(r Record) string {
 	top := strings.Contains(r.Why, "at the top size tier")
-	return personDoes(top, r.Backstop/backstopTimes*backstopXLarge) + "; no product owner reads it again, and no delay answers for a person"
+	person := personDoes(top, r.Backstop/backstopTimes*backstopXLarge)
+	switch {
+	case r.SizeOf != "":
+		return "the line asks the " + roleSaid(backlog.Keeper) + " at once to split it into new issues, each with its own backstop, each part's runs counted on its own; if it cannot, it waits for a person: " + person + "; a person may move it back by its label at any time"
+	case len(r.Sized) > 0:
+		return person + "; the " + roleSaid(backlog.Keeper) + " was asked on its size already, and no delay answers for a person"
+	}
+	return person + "; no product owner reads it again, and no delay answers for a person"
 }

@@ -37,6 +37,7 @@ func green(repo string, rec record, s Settings, onto string) (verdict.Verdict, *
 		v.Summary = "the green proof did not run"
 		return *v, nil
 	}
+	s.gated = true // the tester's gated tests run, judged (#2600)
 	mb, err := greenBase(repo, onto, rec.Base)
 	if err != nil {
 		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil
@@ -64,7 +65,7 @@ func green(repo string, rec record, s Settings, onto string) (verdict.Verdict, *
 	// by the same command found, when one is kept (runcache.go), else
 	// one run of it. Scoped, the command as run would name the folders
 	// the base holds: the Draft's red proof kept that same run.
-	baseSkips, at, kept := readSkips(repo, mb, onBase(repo, mb, s), s.Report)
+	baseSkips, at, kept := readSkips(repo, mb, s.keyed(onBase(repo, mb, s)), s.Report)
 	if kept {
 		fmt.Fprintf(os.Stderr, "workline: tester: the base %s's %d tests as a run of the same tree found them at %s UTC, not run again\n",
 			short(mb), len(baseSkips), at.Format("2006-01-02 15:04:05"))
@@ -102,7 +103,7 @@ func green(repo string, rec record, s Settings, onto string) (verdict.Verdict, *
 	}
 	// The head's tests, kept as its first run found them: once merged up
 	// to date, its tree is the next pull request's base.
-	keepIDs(repo, head, hs.Command, s.Report, runs[0])
+	keepIDs(repo, head, hs.keyed(hs.Command), s.Report, runs[0])
 	ids := map[string]bool{}
 	for _, r := range runs {
 		for id := range r.results {

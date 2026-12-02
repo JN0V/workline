@@ -1,0 +1,36 @@
+case: routing/size-backstop-no-split-waits-for-a-person
+about: >
+  The product owner, asked to split an issue at its backstop, answers
+  that no part passes its scenarios apart: `blocked`, `person: true`.
+  Bug #9 is blocked at its backstop of 1.6M, 2M fresh tokens spent on
+  it, its record holding the size question. The line wakes the product
+  owner once on it; its answer leaves #9 blocked, waiting for a
+  person, the comment saying what a person does (give it
+  `workline:size/x-large`, or split it) and no longer saying that no
+  product owner reads it.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        author: ann
+        insider: true
+        labels: [workline:blocked, bug]
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
+        comments:
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"0a1b2c3d4e5f\",\"hops\":2,\"from\":\"ready\",\"why\":\"2M fresh tokens spent on it, all runs, reaching its backstop of 1.6M\",\"sized\":[\"ready\"],\"size-of\":\"developer\",\"backstop\":1600000,\"since\":\"2026-11-05T07:00:00Z\",\"spent\":{\"product-owner\":[300000],\"tester\":[700000],\"developer\":[1000000]}} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, ai: "cmd:cat > /dev/null; echo '- blocked: {issue: 9, why: \"no part of it passes its scenarios apart\", person: true}'"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: state-revisit, level: info, where: "#9", message: "the developer's run on it crossed its size"}
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:blocked, bug]
+        comment-contains: ["a person gives it `workline:size/x-large`, which lifts the backstop to 6.4M"]
+        comment-lacks: ["no product owner reads it again"]

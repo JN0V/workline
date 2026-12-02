@@ -56,5 +56,11 @@ GraphQL call a hundred issues.
   304; 13 a beat of the hourly refresh, 1 costing quota; 12 a beat where
   5 issues moved, 7 costing quota. A busy hour at 180 s: about 200
   calls, under 240.
-- **GitHub only**: GitLab reads each issue's comments and timeline every
-  beat.
+- **GitLab too** ([#2581](https://github.com/JN0V/workline/issues/2581)):
+  an open issue's notes and label events, its comments and timeline, are
+  kept with the `updated_at` the issues' listing gives, and read again
+  only when it moved, or by the same hourly refresh. A quiet beat reads
+  the issues' listing and none of their notes or label events. GitLab's
+  listings are not read by their `ETag`, nor its timelines together: an
+  issue that moved costs its two listings, its notes read once for its
+  comments and its timeline.

@@ -3,7 +3,8 @@ about: >
   Said once: #3's developer run failed twice in a row because its
   patch did not apply. The stop is said in one comment on the issue,
   which names the error as printed, the two runs, and what restarts
-  the work: its tester's Draft or `main` moving.
+  the work: its tester's Draft or `main` moving; a second comment,
+  the call, tells a person it is theirs to lift (#2369).
 given:
   repo: tested
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
@@ -22,5 +23,5 @@ expect:
   forge:
     issues:
       - id: 3
-        comments: 1
+        comments: 2
         comment-contains: ["the diff does not apply: cmd/workline/main.go", "2", "Draft", "`main`"]

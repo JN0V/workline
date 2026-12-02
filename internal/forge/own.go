@@ -126,6 +126,22 @@ func (k Kept) Last(marker string) (string, bool) {
 	return "", false
 }
 
+// PersonSince says whether a person, neither workline's own account nor
+// a bot, commented after the last comment carrying marker workline's
+// own account wrote; false when there is none such.
+func (k Kept) PersonSince(marker string) bool {
+	for i := len(k.notes) - 1; i >= 0; i-- {
+		n := k.notes[i]
+		switch {
+		case strings.Contains(n.Body, marker) && k.own.Wrote(n):
+			return false
+		case !k.own.Wrote(n) && !n.Bot:
+			return true
+		}
+	}
+	return false
+}
+
 // Each are the comments carrying part that workline's own account wrote
 // and no one else edited last, oldest first: Last's, each sticky of a
 // family whose keys only start alike.

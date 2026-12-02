@@ -176,11 +176,8 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 		switch {
 		case spent != "" && name == "tester" && errs.Kind == "answer":
 			d, r, i, w, ok := blocked("no-test-written-spent", fmt.Sprintf("the tester could not propose a test file in its state %s: %s", s.Name, spent))
-			who := "A person"
-			if is.Author != "" && !backlog.Bot(is.Author) {
-				who = "@" + is.Author
-			}
-			w.Call = who + ", the tester could not propose a test file for this issue, its tries spent: " + errs.Said +
+			// Whom it names: writeState's call, as every block's.
+			w.Call = "the tester could not propose a test file for this issue, its tries spent: " + errs.Said +
 				". Left to do: rewrite its body so each scenario can be tested and put its state's label back, or write its tests yourself."
 			return d, r, i, w, ok
 		case spent != "":
@@ -309,13 +306,16 @@ const ApplyKind = "apply"
 // agent call.
 const ApplyBudget = 2
 
-// CountApplyFailure writes, for each issue the line ran a step for, the
-// failure of its run's apply as a machine error in its record, said on
-// the issue with its labels and state kept: the apply job could not apply
-// what the judge found, said is what it printed, run the folder of the
-// run that failed: its issue alone is counted. A failure of the same
-// input before it is counted with it.
-func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string) error {
+// CountApplyFailure writes, for the issue whose run's apply failed, the
+// failure as a machine error in its record, said on the issue with its
+// labels and state kept: said is what the apply printed, run the folder
+// of the run that failed, engineError whether the failure is the engine's
+// own error, which keeps its kind; any other is of kind run. A failure of
+// the same input before it is counted with it. Every other state of res,
+// a block among them, is written as WriteStates writes it; so is the
+// failed run's issue when the line blocks it: the block is the stronger
+// outcome, said to a person already (#2402).
+func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string, engineError bool) error {
 	if f == nil || len(res.States) == 0 {
 		return nil
 	}
@@ -324,14 +324,21 @@ func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string
 		return err
 	}
 	kind := "run"
-	if strings.Contains(said, errNotAppliedText) {
+	if engineError && strings.Contains(said, errNotAppliedText) {
 		kind = ApplyKind
 	}
 	now := clock().UTC()
 	var errs []error // one issue's failure to read or write does not stop the others
 	for _, w := range res.States {
 		role := res.Woke[w.Issue]
-		if role == "" || w.Blocked != "" || !slices.ContainsFunc(w.Runs, func(r string) bool { return filepath.Base(r) == filepath.Base(run) }) {
+		failed := slices.ContainsFunc(w.Runs, func(r string) bool { return filepath.Base(r) == filepath.Base(run) })
+		if !failed || w.Blocked != "" {
+			if err := writeState(f, cfg, repo, w, role); err != nil {
+				errs = append(errs, fmt.Errorf("#%d: %w", w.Issue, err))
+			}
+			continue
+		}
+		if role == "" {
 			continue
 		}
 		b, ok := f.(forge.Backlog)
@@ -350,7 +357,7 @@ func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string
 		}
 		w.Record.Errors = prev.with(verdict.Outcome{Kind: verdict.MachineError, Of: kind, Said: said}, now)
 		w.Record.Lost, w.Record.Needs, w.Failed, w.After = "", nil, true, false
-		if err := writeState(f, cfg, w, role); err != nil {
+		if err := writeState(f, cfg, repo, w, role); err != nil {
 			errs = append(errs, fmt.Errorf("#%d: %w", w.Issue, err))
 		}
 	}

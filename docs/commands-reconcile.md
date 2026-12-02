@@ -18,7 +18,9 @@ step due that no event started, run.
 - **`--ai`**, `--open-merge-request`, `--forge`: as for each step;
   on a forge, `--open-merge-request` is the default, as for `route issue`.
 - **At most `reconcile-max`** steps a run (3); `--input reconcile=list`
-  names them and starts none.
+  names them and starts none. The developer's review rounds due come
+  first, then the issues' steps with what is left: work under way
+  finishes before new work starts.
 - **Fewer when the token runs low**: under 30% of the forge's API budget
   left, fewer steps than `reconcile-max`, in proportion to what is left,
   at least one; said as `api-budget-dosed`
@@ -42,10 +44,12 @@ step due that no event started, run.
   the code no longer holds goes back to refine
   ([staleness](spec/routing.md#staleness)).
 - **The developer's rounds**: a round due on its open pull requests that
-  no event started, counted in `reconcile-max`.
+  no event started, counted in `reconcile-max` before the issues' steps.
 - **The tester's answers**: a Draft an objection waits on, listed for
   its answer.
 - **Checks GitHub lost**: a developer's pull request whose head has no
   check of the project's 15 minutes after its push gets its branch
   merged with its base, pushed as the App, so its checks run.
+- **Runs the API quota killed**: run again once, after the reset
+  ([re-runs for the quota](reconcile-quota-reruns.md)).
 - **Run twice in a row**, the second does nothing more.

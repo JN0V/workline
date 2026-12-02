@@ -72,3 +72,19 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 		}
 	}
 }
+
+// The answer of #2498 in the measure (#2582): prose holding backticks and a
+// colon, then its note: the note is read, the prose left out.
+func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
+	raw := "The first review raised nothing. I checked the change in the repository and found one thing that holds the merge: the measure the issue asks for was never run.\n\n" +
+		"The red test the run reports, `routing/ready-overlap-gone-wait-said`, does not involve the tester and expects no agent call. The change does not cause it, so I am not holding on it.\n\n" +
+		"- note: |\n    BLOCK #2326 — The issue's Verification asks for this before the line runs the reader: …\n"
+	said, record, _ := recordRaw(t, raw, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 3: could not find expected ':')")
+	if !strings.HasPrefix(said, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(record, "#2326") || strings.Contains(record, "first review raised") {
+		t.Errorf("said %q, recorded %s", said, record)
+	}
+	// A call that failed otherwise is no answer, whatever its words.
+	if said, _, _ = recordRaw(t, raw, "agent unavailable: timed out"); !strings.HasPrefix(said, "the verifier gave no answer: agent unavailable") {
+		t.Errorf("said %q", said)
+	}
+}

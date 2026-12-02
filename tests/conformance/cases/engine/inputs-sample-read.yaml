@@ -1,0 +1,24 @@
+case: engine/inputs-sample-read
+about: "A role declaring `inputs: [sample]`: the task it gives its agent holds the last weekly sample's results, its latest week's comment, not an earlier week's nor the count."
+given:
+  repo: basic
+  forge:
+    issues:
+      - id: 4
+        title: "workline: the weekly sample of every role's acts"
+        body: "the weekly sample"
+        labels: []
+        comments:
+          - "results of week forty-six: two docs false\n\n<!-- workline:sample:2026-W46 -->"
+          - "the count of every week\n\n<!-- workline:sample:count -->"
+          - "results of week forty-seven: none false\n\n<!-- workline:sample:2026-W47 -->"
+run:
+  role: reads-sample
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains: "results of week forty-seven: none false"
+      not-contains: ["week forty-six", "the count of every week"]
