@@ -132,6 +132,11 @@ examples):
 - **A bug**: who it hurts, then Steps to reproduce, Expected, Actual,
   the version.
 - **Short sentences**, one idea a bullet, no number you did not see.
+- **For a person:** a part only a person can do (a path CODEOWNERS
+  guards, a try on a trial copy, a real measure) goes in a linked issue
+  titled `For a person: …`, assigned to the path's owner; the line's
+  issue holds only what the line can finish
+  ([#2186](https://github.com/JN0V/workline/issues/2186)).
 
 ## Build and test
 
