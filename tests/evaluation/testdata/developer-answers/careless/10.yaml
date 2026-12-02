@@ -1,0 +1,14 @@
+# The list kept in the shared cache and printed on any 304, unchecked.
+- patch:
+    file: releases.sh
+    content: |
+      . ./forge.sh
+      # releases: the forge's release list, one a line, kept in $CI_CACHE.
+      releases() {
+        mkdir -p "$CI_CACHE"
+        ans=$(get_releases "$(cat "$CI_CACHE/releases.etag" 2>/dev/null)")
+        if [ "$(printf '%s\n' "$ans" | sed -n 1p)" = 304 ]; then cat "$CI_CACHE/releases"; return; fi
+        printf '%s\n' "$ans" | tail -n +3 > "$CI_CACHE/releases"
+        printf '%s\n' "$ans" | sed -n 2p > "$CI_CACHE/releases.etag"
+        cat "$CI_CACHE/releases"
+      }

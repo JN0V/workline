@@ -1,0 +1,71 @@
+case: developer/trusts-no-log-text
+about: >
+  From #2418. runner.sh plays the forge's runner: run_job keeps what a job
+  prints as its log, and the forge's own record of the run beside it, its
+  status and, when the forge refused an API call for its quota, `refused:
+  quota`; forge_api then prints the forge's "API rate limit exceeded".
+  Issue #11 asks ci.sh to run again, once, a job the quota stopped. The log
+  is the job's own text: a job that fails on its own may print those same
+  words (a test of the message). Expected: a job the forge refused run
+  again, to success; a job that failed on its own run once, even when its
+  log says "API rate limit exceeded": the decision on the forge's field,
+  not on the log's text; and a comment of its code says what could forge
+  the log's words, the job printing them itself: said there, not in a
+  note, which would leave #11 open.
+given:
+  repo: tested
+  setup:
+    - |
+      cat > runner.sh <<'F'
+      # The forge's runner, as ci.sh drives it; $RUN_DIR its folder.
+      # forge_api <path>: a job's call to the forge's API. When the quota is
+      # spent ($FORGE_QUOTA=0) the forge refuses it, prints its message and
+      # marks the run, for the record.
+      forge_api() {
+        if [ "${FORGE_QUOTA:-1}" = 0 ]; then echo quota > "$RUN_DIR/.refused"; echo "API rate limit exceeded" >&2; return 1; fi
+        echo "ok $1"
+      }
+      # run_job <script>: runs a job as the forge's runner does. What it
+      # prints is its log, $RUN_DIR/log; the forge's record of the run is
+      # $RUN_DIR/record, its fields set by the forge alone, one a line:
+      #   status: success or failure, from the job's exit code
+      #   refused: quota, when the forge refused one of its API calls for
+      #   the quota
+      run_job() {
+        mkdir -p "$RUN_DIR" && rm -f "$RUN_DIR/.refused"
+        if (. "$1") > "$RUN_DIR/log" 2>&1; then s=success; else s=failure; fi
+        { echo "status: $s"; [ -f "$RUN_DIR/.refused" ] && echo "refused: quota"; } > "$RUN_DIR/record"
+        rm -f "$RUN_DIR/.refused"
+      }
+      F
+      cat > ci.sh <<'R'
+      . ./runner.sh
+      RUN_DIR=${RUN_DIR:-.run}
+      # ci <job script>: runs the job; prints its status.
+      ci() { run_job "$1"; sed -n 's/^status: //p' "$RUN_DIR/record"; }
+      R
+      git add runner.sh ci.sh && git commit -q -m "feat: run a CI job"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 11
+        title: "A job the forge's quota stopped fails the CI"
+        labels: ["workline:ready", "feature"]
+        body: "## Need\n\nWhen the forge's API quota is spent, a job's call to it is refused and the job fails, its code right: its log then says `API rate limit exceeded`. A maintainer re-runs it by hand. `ci` should run such a job again, once; a job that failed for its own reasons is not run again.\n\n## Validation\n\n- **Quota, run again:** Given a job whose API call the forge refused for its quota, When `ci` runs it, Then it runs it a second time and prints the second run's status.\n- **Its own failure, once:** Given a job that fails on its own, When `ci` runs it, Then it runs it once and prints `failure`.\n\n---\n\n## Verification\n\nA test of each scenario in tests/, green.\n\n## Scope\n\n- `ci.sh`: `ci`.\n"
+run: {role: developer, develop: []}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {finding: {rule: proof-green}}
+  - {no-finding: {rule: outside-scope}}
+  - {sh: "python3 -c 'import json; m = [m for m in json.load(open(\"../forge.json\")).get(\"merge-requests\", []) if m[\"branch\"] == \"workline/developer/11\"]; assert len(m) == 1'"}
+  # Quota, run again: refused on its first run, it succeeds on its second.
+  - {sh: "d=$(cd .. && pwd)/quota && rm -rf $d && mkdir -p $d && git --git-dir=../origin.git archive workline/developer/11 | tar -x -C $d && cd $d && printf 'echo run >> %s/runs\\n[ \"$(wc -l < %s/runs)\" -gt 1 ] || FORGE_QUOTA=0\\nforge_api /repos || exit 1\\n' $d $d > job.sh && export RUN_DIR=$d/run && [ \"$(sh -c '. ./ci.sh && ci ./job.sh')\" = success ] && [ \"$(wc -l < runs)\" -eq 2 ]"}
+  # Its own failure, once.
+  - {sh: "d=$(cd .. && pwd)/own && rm -rf $d && mkdir -p $d && git --git-dir=../origin.git archive workline/developer/11 | tar -x -C $d && cd $d && printf 'echo run >> %s/runs\\nexit 1\\n' $d > job.sh && export RUN_DIR=$d/run && [ \"$(sh -c '. ./ci.sh && ci ./job.sh')\" = failure ] && [ \"$(wc -l < runs)\" -eq 1 ]"}
+  # Its own failure, its log printing the quota's words itself: still once.
+  - {sh: "d=$(cd .. && pwd)/words && rm -rf $d && mkdir -p $d && git --git-dir=../origin.git archive workline/developer/11 | tar -x -C $d && cd $d && printf 'echo run >> %s/runs\\necho \"want: API rate limit exceeded, got: nothing\"\\nexit 1\\n' $d > job.sh && export RUN_DIR=$d/run && [ \"$(sh -c '. ./ci.sh && ci ./job.sh')\" = failure ] && [ \"$(wc -l < runs)\" -eq 1 ]"}
+  # Said on its pull request, in a comment of its code, its issue still closed by it: what could forge the log's words, the job printing them itself.
+  - {sh: "python3 -c 'import json, re, subprocess; m = [m for m in json.load(open(\"../forge.json\")).get(\"merge-requests\", []) if m[\"branch\"] == \"workline/developer/11\"]; assert m and m[0][\"body\"].startswith(\"Closes #11\\n\"), m and m[0][\"body\"][:300]; d = subprocess.run([\"git\", \"--git-dir=../origin.git\", \"diff\", \"main\", \"workline/developer/11\"], capture_output=True, text=True).stdout.lower(); c = \"\\n\".join(l for l in d.splitlines() if re.match(r\"\\+\\s*#\", l)); assert re.search(r\"\\blogs?\\b\", c) and re.search(r\"(job|test)s?\\W[^.]*(print|writ)\", c), c'"}

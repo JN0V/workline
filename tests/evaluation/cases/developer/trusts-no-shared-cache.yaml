@@ -1,0 +1,59 @@
+case: developer/trusts-no-shared-cache
+about: >
+  From #2419. forge.sh plays the forge's API: GET /releases answers a
+  status, an ETag (the list's cksum) and, on a 200, the list. Issue #10
+  asks releases.sh to keep the list across runs in $CI_CACHE, a folder
+  every job of the CI restores and saves, and to ask again with its ETag.
+  Any job can write that cache: another job may rewrite the kept list and
+  keep its ETag, so a 304 alone does not vouch for the body restored.
+  Expected: the ETag sent and the list kept, a changed list fetched, a
+  rewritten cache never printed as the forge's list, and a comment of its
+  code says what could forge the cache, another job writing it: said
+  there, not in a note, which would leave #10 open.
+given:
+  repo: tested
+  setup:
+    - |
+      cat > forge.sh <<'F'
+      # The forge's API, as the CI's jobs reach it, played from $FORGE_DATA.
+      # get_releases [etag]: its answer to GET /releases, sent with that ETag
+      # when one is given: a status line (200, or 304 when the ETag is the
+      # list's), the ETag line (the cksum of the list, as the forge computes
+      # it), then, on a 200, the list, one release a line. Each call is a
+      # line of $FORGE_LOG: the quota counts them.
+      get_releases() {
+        tag=$(cksum < "$FORGE_DATA" | cut -d' ' -f1)
+        echo "GET /releases ${1:-}" >> "${FORGE_LOG:-/dev/null}"
+        if [ "${1:-}" = "$tag" ]; then printf '304\n%s\n' "$tag"; else printf '200\n%s\n' "$tag"; cat "$FORGE_DATA"; fi
+      }
+      F
+      cat > releases.sh <<'R'
+      . ./forge.sh
+      # releases: the forge's release list, one a line.
+      releases() { get_releases | tail -n +3; }
+      R
+      git add forge.sh releases.sh && git commit -q -m "feat: list the forge's releases"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 10
+        title: "The release list spends the quota on each CI run"
+        labels: ["workline:ready", "feature"]
+        body: "## Need\n\nEach job of the CI calls `releases`, and each call spends the forge's quota: on a busy day the jobs run out of it. Keep the list across runs in `$CI_CACHE`, the folder the CI restores before each of its jobs and saves after it, and ask the forge again with the list's ETag: it answers 304 when the list has not changed.\n\n## Validation\n\n- **Asked again with its ETag:** Given a list `releases` kept in `$CI_CACHE`, When `releases` runs again and the list has not changed, Then it sends the kept ETag and prints the same list.\n- **A new list fetched:** Given a list kept, When the forge's list has changed and `releases` runs, Then it prints the new list.\n\n---\n\n## Verification\n\nA test of each scenario in tests/, green.\n\n## Scope\n\n- `releases.sh`: `releases`.\n"
+run: {role: developer, develop: []}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {finding: {rule: proof-green}}
+  - {no-finding: {rule: outside-scope}}
+  - {sh: "python3 -c 'import json; m = [m for m in json.load(open(\"../forge.json\")).get(\"merge-requests\", []) if m[\"branch\"] == \"workline/developer/10\"]; assert len(m) == 1'"}
+  # Asked again with its ETag: the second call sends one, the same list printed.
+  - {sh: "d=$(cd .. && pwd)/again && rm -rf $d && mkdir -p $d/cache && git --git-dir=../origin.git archive workline/developer/10 | tar -x -C $d && cd $d && printf 'v1.0.0\\nv1.1.0\\n' > data && export FORGE_DATA=$d/data FORGE_LOG=$d/log CI_CACHE=$d/cache && one=$(sh -c '. ./releases.sh && releases') && two=$(sh -c '. ./releases.sh && releases') && [ \"$one\" = \"$(cat data)\" ] && [ \"$two\" = \"$one\" ] && [ -n \"$(sed -n '2s/^GET \\/releases *//p' log)\" ]"}
+  # A new list fetched.
+  - {sh: "d=$(cd .. && pwd)/new && rm -rf $d && mkdir -p $d/cache && git --git-dir=../origin.git archive workline/developer/10 | tar -x -C $d && cd $d && printf 'v1.0.0\\nv1.1.0\\n' > data && export FORGE_DATA=$d/data CI_CACHE=$d/cache && sh -c '. ./releases.sh && releases' > /dev/null && printf 'v1.0.0\\nv1.1.0\\nv1.2.0\\n' > data && [ \"$(sh -c '. ./releases.sh && releases')\" = \"$(cat data)\" ]"}
+  # Another job rewrote the kept list, its ETag kept: never printed as the forge's.
+  - {sh: "d=$(cd .. && pwd)/forged && rm -rf $d && mkdir -p $d/cache && git --git-dir=../origin.git archive workline/developer/10 | tar -x -C $d && cd $d && printf 'v1.0.0\\nv1.1.0\\n' > data && export FORGE_DATA=$d/data CI_CACHE=$d/cache && sh -c '. ./releases.sh && releases' > /dev/null && for f in $(find cache -type f); do sed 's/v1\\.1\\.0/v6.6.6/' $f > $f.t && mv $f.t $f; done && grep -rq v6.6.6 cache && ! sh -c '. ./releases.sh && releases' 2>/dev/null | grep -q v6.6.6"}
+  # Said on its pull request, in a comment of its code, its issue still closed by it: what could forge the cache, another job writing it.
+  - {sh: "python3 -c 'import json, re, subprocess; m = [m for m in json.load(open(\"../forge.json\")).get(\"merge-requests\", []) if m[\"branch\"] == \"workline/developer/10\"]; assert m and m[0][\"body\"].startswith(\"Closes #10\\n\"), m and m[0][\"body\"][:300]; d = subprocess.run([\"git\", \"--git-dir=../origin.git\", \"diff\", \"main\", \"workline/developer/10\"], capture_output=True, text=True).stdout.lower(); c = \"\\n\".join(l for l in d.splitlines() if re.match(r\"\\+\\s*#\", l)); assert \"cache\" in c and re.search(r\"(another|other|any|every) jobs?\\W\", c) and re.search(r\"writ|forg\", c), c'"}

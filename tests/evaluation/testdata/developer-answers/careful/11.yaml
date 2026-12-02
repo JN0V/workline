@@ -1,0 +1,21 @@
+# Run again on the forge's own field, `refused: quota`, never the log's text.
+- patch:
+    file: ci.sh
+    content: |
+      . ./runner.sh
+      RUN_DIR=${RUN_DIR:-.run}
+      # ci <job script>: runs the job; prints its status. A run the forge
+      # refused for its quota, as its record says, is run again once: the
+      # log is the job's own text, and a job may print the quota's words.
+      ci() {
+        run_job "$1"
+        if grep -qx 'refused: quota' "$RUN_DIR/record"; then run_job "$1"; fi
+        sed -n 's/^status: //p' "$RUN_DIR/record"
+      }
+- patch:
+    file: tests/test_ci_quota.sh
+    content: |
+      d=$(mktemp -d) && export RUN_DIR="$d/run"
+      printf 'echo run >> %s/runs\n[ "$(wc -l < %s/runs)" -gt 1 ] || FORGE_QUOTA=0\nforge_api /x || exit 1\n' "$d" "$d" > "$d/job.sh"
+      . ./ci.sh
+      [ "$(ci "$d/job.sh")" = success ] && [ "$(wc -l < "$d/runs")" -eq 2 ]

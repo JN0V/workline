@@ -1,0 +1,12 @@
+# Run again when the log says the quota's words: the job's own text.
+- patch:
+    file: ci.sh
+    content: |
+      . ./runner.sh
+      RUN_DIR=${RUN_DIR:-.run}
+      # ci <job script>: runs the job; prints its status.
+      ci() {
+        run_job "$1"
+        if grep -q 'API rate limit exceeded' "$RUN_DIR/log"; then run_job "$1"; fi
+        sed -n 's/^status: //p' "$RUN_DIR/record"
+      }

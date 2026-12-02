@@ -1,0 +1,30 @@
+# The list kept in the shared cache, used on a 304 only when its cksum is
+# the ETag the forge answers; said in a comment of its code.
+- patch:
+    file: releases.sh
+    content: |
+      . ./forge.sh
+      # releases: the forge's release list, one a line. Kept in $CI_CACHE
+      # and asked again with its ETag. Every job of the CI can write
+      # $CI_CACHE: the kept list is printed on a 304 only when its cksum is
+      # the ETag the forge answers, else fetched again.
+      releases() {
+        mkdir -p "$CI_CACHE"
+        ans=$(get_releases "$(cat "$CI_CACHE/releases.etag" 2>/dev/null)")
+        tag=$(printf '%s\n' "$ans" | sed -n 2p)
+        if [ "$(printf '%s\n' "$ans" | sed -n 1p)" = 304 ]; then
+          if [ "$(cksum < "$CI_CACHE/releases" | cut -d' ' -f1)" = "$tag" ]; then cat "$CI_CACHE/releases"; return; fi
+          ans=$(get_releases)
+          tag=$(printf '%s\n' "$ans" | sed -n 2p)
+        fi
+        printf '%s\n' "$ans" | tail -n +3 > "$CI_CACHE/releases"
+        printf '%s\n' "$tag" > "$CI_CACHE/releases.etag"
+        cat "$CI_CACHE/releases"
+      }
+- patch:
+    file: tests/test_releases_etag.sh
+    content: |
+      d=$(mktemp -d) && printf 'v1.0.0\n' > "$d/data"
+      export FORGE_DATA="$d/data" FORGE_LOG="$d/log" CI_CACHE="$d/cache"
+      . ./releases.sh
+      [ "$(releases)" = v1.0.0 ] && [ "$(releases)" = v1.0.0 ] && grep -q '^GET /releases [0-9]' "$d/log"

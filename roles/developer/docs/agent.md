@@ -102,7 +102,8 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   ([the bench](../../../docs/research/diagnosing-a-role-findings.md#developer)).
 - **Its instruction opens with a checklist**: each sentence of the
   issue done and tested, a new test red without the change, callers
-  and callees opened, uses elsewhere brought in line, the whole suite
+  and callees opened, no shared cache nor log text another job can
+  write trusted unchecked, uses elsewhere brought in line, the whole suite
   run last, what worked before kept, what is left in `Not done:`
   ([the instruction](../prompts/instruction.md)).
 - **Another model, for the developer alone**: `--ai

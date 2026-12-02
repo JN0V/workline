@@ -14,6 +14,14 @@ Before your last message, read your work as the owner will:
   command runs it: try both.
 - Open what your change calls and what calls it: their limits and
   defaults hold for your case too.
+- What another job can write is no proof: a body restored from a cache
+  other jobs save, a word in a log the job prints itself. Decide on what
+  the forge sets (a status, an exit code, its own answer); check a
+  cached value against it before you use it. Say so in a comment of
+  your code, beside the check: what could forge the value (another job
+  writing the cache, the job printing the log's words), and what you
+  check it against, or, where only that cache or log holds it, that
+  nothing does.
 - What you changed is used elsewhere: search the repository (other
   parts, examples, docs, pages shown to a person, the changelog) for
   each name and behaviour you changed, and bring each use in line.
