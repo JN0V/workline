@@ -208,12 +208,36 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 	raw := "The first review raised nothing. I checked the change in the repository and found one thing that holds the merge: the measure the issue asks for was never run.\n\n" +
 		"The red test the run reports, `routing/ready-overlap-gone-wait-said`, does not involve the tester and expects no agent call. The change does not cause it, so I am not holding on it.\n\n" +
 		"- note: |\n    BLOCK #2326 — The issue's Verification asks for this before the line runs the reader: …\n"
-	said, record, _ := recordRaw(t, raw, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 3: could not find expected ':')")
-	if !strings.HasPrefix(said, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(record, "#2326") || strings.Contains(record, "first review raised") {
-		t.Errorf("said %q, recorded %s", said, record)
+	v := afterProseAnswer(t, raw, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 3: could not find expected ':')")
+	record, _ := json.Marshal(v.Verifier)
+	if !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
+		t.Errorf("recorded %s, review %+v", record, v)
 	}
 	// A call that failed otherwise is no answer, whatever its words.
-	if said, _, _ = recordRaw(t, raw, "agent unavailable: timed out"); !strings.HasPrefix(said, "the verifier gave no answer: agent unavailable") {
-		t.Errorf("said %q", said)
+	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the verifier gave no answer: agent unavailable") || v.Status != "pass" {
+		t.Errorf("review %+v", v)
 	}
+}
+
+// afterProseAnswer hands verified a raw answer, as the engine leaves it in
+// out/shadow/out/agent-answer.txt when its text did not read as a list of
+// proposals, on a review that blocks on nothing, and returns the review.
+func afterProseAnswer(t *testing.T, raw, why string) Review {
+	t.Helper()
+	runDir := t.TempDir()
+	dir := filepath.Join(runDir, "out", "shadow")
+	if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{}),
+		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
+		writeJSON(filepath.Join(runDir, "out", "review.json"), Review{Status: "pass", Summary: "0 findings", Verifier: &Verified{}}),
+		os.WriteFile(filepath.Join(dir, "out", "agent-answer.txt"), []byte(raw), 0o644)); err != nil {
+		t.Fatal(err)
+	}
+	verified(runDir, t.TempDir(), why)
+	var v Review
+	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+		t.Fatal(err)
+	}
+	return v
 }
