@@ -101,7 +101,8 @@ func sizeRetry(res *Result, rec Record, issue int) (inputs map[string]string, sp
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "machine-error-spent", Level: "warn", Where: where, Message: said})
 		now := rec
 		now.SizeOf, now.Errors, now.Why = "", nil, rec.Why+"; "+said
-		return nil, &StateWrite{Issue: issue, Record: now}, false
+		// The question dropped: a person's now, told in a call (writeState).
+		return nil, &StateWrite{Issue: issue, Record: now, Blocked: said}, false
 	case !again:
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where,
 			Message: fmt.Sprintf("the %s's last run on it failed (%s): run again from %s", backlog.Keeper, errs.Kind, until.UTC().Format("2006-01-02 15:04 UTC"))})
