@@ -2,21 +2,10 @@
 # release-please — copy to .github/workflows/release-candidate.yml, with
 # `merge: {autonomy: enterprising}`. What it does: docs/release-candidate.md.
 #
-# `workline follow` cuts `release/vX.Y` when a milestone's issues are all
-# merged, and pushes there each version it asks for, as a commit with
-# release-please's `Release-As:` footer: `X.Y.0-rc.N` at the cut and for
-# each fix copied, `X.Y.0` on a person's yes. This workflow lets
-# release-please do the rest, on each push to such a branch:
-#
-# - its release pull request into the branch merges at once: the version
-#   was decided before it opened, by the line or by the person's yes;
-# - the merge tagged, the release is published; an `-rc.N` is marked a
-#   pre-release, never the latest.
-#
-# The job's own token (GITHUB_TOKEN): what it pushes, merges and tags
-# starts no other workflow, so release-please runs again here, in the same
-# job, to tag what it merged. Your repository lets GitHub Actions create
-# pull requests (Settings, Actions, General). No App, no AI.
+# On each push to `release/v*`, release-please's release pull request into
+# the branch merges at once and the release is published; an `-rc.N` is a
+# pre-release. The job's own token, no App, no AI; your repository lets
+# Actions create pull requests. Why: docs/github/templates.md#release-candidateyml.
 name: release candidate
 on:
   push:
