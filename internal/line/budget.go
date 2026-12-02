@@ -59,8 +59,12 @@ func waitBudgetRead(res *Result, f forge.Forge, now time.Time) (said string, def
 	if !b.Low() {
 		return "", false, &b
 	}
-	left := fmt.Sprintf("API budget low: %d of %d %s calls left this hour, reset at %s",
-		b.Remaining, b.Limit, b.Resource, b.Reset.UTC().Format("15:04 UTC"))
+	resets := "reset at " + b.Reset.UTC().Format("15:04 UTC")
+	if b.Reset.IsZero() { // GitLab's answer without RateLimit-Reset: no time of 1970
+		resets = "no reset time said"
+	}
+	left := fmt.Sprintf("API budget low: %d of %d %s calls left this hour, %s",
+		b.Remaining, b.Limit, b.Resource, resets)
 	wait := max(b.Reset.Sub(now).Truncate(time.Second)+time.Second, 0)
 	rule := "api-budget-low"
 	switch {
@@ -98,8 +102,8 @@ func doseBudget(res *Result, cfg *routing.Config, f forge.Forge) *routing.Config
 		return cfg
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: BudgetDosed, Level: "info",
-		Message: fmt.Sprintf("the token has %d of its %d %s calls left (%d%%), under %d%%: %d steps this run, not reconcile-max's %d, the urgent first; the quota resets at %s",
-			b.Remaining, b.Limit, b.Resource, b.Share(), forge.HoldUnder, n, cfg.ReconcileMax, b.Reset.UTC().Format("2006-01-02 15:04 UTC"))})
+		Message: fmt.Sprintf("the token has %d of its %d %s calls left (%d%%), under %d%%: %d steps this run, not reconcile-max's %d, the urgent first; %s",
+			b.Remaining, b.Limit, b.Resource, b.Share(), forge.HoldUnder, n, cfg.ReconcileMax, b.Resets())})
 	c := *cfg
 	c.ReconcileMax = n
 	return &c
