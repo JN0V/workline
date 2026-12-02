@@ -1,9 +1,8 @@
-after refine: the trial went to tests, the simulator to blocked; unused: 1 tester
+after refine, the trial went on to tests, the simulator stopped; unused: 2 product-owner, 1 tester
 The product owner names WebUI.h; the same tick's second run wakes it again with that code,
-where its next answer drafts nothing new: refine-capped, and the line blocks the issue for
-the week. In the trial, the spec reviewer's findings came between those answers. Read
-again at the week's end, its answer writes nothing: its sections are in the issue already,
-and its Scope names a folder the copy does not hold. Its Need still lacking, the read it was
-blocked on stands, so it stays blocked for the next week or a person's news, and the
-tester's answer stays unused. A re-read that rewrites its text sends it back to refine in
-the same run (#1206); this one rewrites none.
+where its next answer drafts nothing new. In the trial, the spec reviewer's findings came
+between those answers. Its text on top, a person's edit of the import, is its Need (#2554):
+with its Validation, Verification and Scope it lacks nothing, so the line neither wakes it
+again as left unrefined nor blocks it for lacking a Need. Not readied, it stays in refine,
+acted on, nothing more to run: the silent park, as #34. The product owner's later answers
+and the tester's stay unused.
