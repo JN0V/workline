@@ -125,3 +125,62 @@ func TestDevelopOneRunTakesAnIssuesSteps(t *testing.T) {
 		}
 	}
 }
+
+// Follow-on jobs chain
+// Given the apply job that moved an issue to a state whose next step is due,
+// When the workflow chains the next steps in the same run,
+// Then propose-next and propose-last each wait on the previous apply's
+// `next` output, each apply on its own propose's output, and only the last
+// pair's apply (apply-last) carries LAST, the one that starts a run.
+func TestDevelopFollowOnJobsAreChainedAndOnlyTheLastStartsARun(t *testing.T) {
+	data, err := os.ReadFile("workline-develop.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w struct {
+		Jobs map[string]struct {
+			Needs   any               `yaml:"needs"`
+			If      string            `yaml:"if"`
+			Env     map[string]string `yaml:"env"`
+			Outputs map[string]string `yaml:"outputs"`
+		} `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(data, &w); err != nil {
+		t.Fatal(err)
+	}
+	chain := []struct {
+		job, needs, last string
+		gates            []string
+	}{
+		{"propose-next", "apply", "", []string{"needs.apply.result == 'success'", "needs.apply.outputs.next != ''"}},
+		{"apply-next", "propose-next", "", []string{"needs.propose-next.outputs.proposed == 'true'"}},
+		{"propose-last", "apply-next", "", []string{"needs.apply-next.result == 'success'", "needs.apply-next.outputs.next != ''"}},
+		{"apply-last", "propose-last", "true", []string{"needs.propose-last.outputs.proposed == 'true'"}},
+	}
+	for _, c := range chain {
+		j, ok := w.Jobs[c.job]
+		if !ok {
+			t.Errorf("the workflow has no job %s", c.job)
+			continue
+		}
+		if needs, _ := j.Needs.(string); needs != c.needs {
+			t.Errorf("%s needs %v, want %s", c.job, j.Needs, c.needs)
+		}
+		for _, g := range c.gates {
+			if !strings.Contains(j.If, g) {
+				t.Errorf("%s: its if %q lacks %q", c.job, j.If, g)
+			}
+		}
+		if got := j.Env["LAST"]; got != c.last {
+			t.Errorf("%s: env LAST = %q, want %q", c.job, got, c.last)
+		}
+	}
+	for _, name := range []string{"apply", "apply-next"} {
+		if w.Jobs[name].Outputs["next"] == "" {
+			t.Errorf("%s gives no next output for the pair after it", name)
+		}
+		if v := w.Jobs[name].Env["LAST"]; v != "" {
+			t.Errorf("%s carries LAST = %q: only apply-last may start a run", name, v)
+		}
+	}
+}
