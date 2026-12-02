@@ -1,0 +1,16 @@
+case: engine/inputs-wake-never-written-not-read
+about: "A role declaring `inputs: [wake]`, on a forge where the wake never wrote its output (its issue only closed): the run does not pass, says `input wake not read`, and the agent is never asked."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 1, title: "workline: where the line may be drifting", body: "a wake output once", closed: true, labels: [], comments: []}
+run:
+  role: reads-wake
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: block
+  agent-calls: 0
+  findings:
+    - {rule: engine-error, message: "input wake not read"}

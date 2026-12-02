@@ -1,0 +1,68 @@
+case: engine/inputs-issues-past-its-cap-cut-and-said
+about: "A role declaring `inputs: [issues]`, with more open `bug` issues than the input's cap of 3000 bytes holds: the task holds the first issues, cut on a line, not the last, and the run's in/cuts says the issues were cut, from what size to what size."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 1, title: "capissue 01 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 2, title: "capissue 02 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 3, title: "capissue 03 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 4, title: "capissue 04 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 5, title: "capissue 05 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 6, title: "capissue 06 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 7, title: "capissue 07 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 8, title: "capissue 08 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 9, title: "capissue 09 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 10, title: "capissue 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 11, title: "capissue 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 12, title: "capissue 12 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 13, title: "capissue 13 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 14, title: "capissue 14 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 15, title: "capissue 15 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 16, title: "capissue 16 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 17, title: "capissue 17 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 18, title: "capissue 18 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 19, title: "capissue 19 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 20, title: "capissue 20 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 21, title: "capissue 21 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 22, title: "capissue 22 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 23, title: "capissue 23 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 24, title: "capissue 24 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 25, title: "capissue 25 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 26, title: "capissue 26 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 27, title: "capissue 27 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 28, title: "capissue 28 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 29, title: "capissue 29 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 30, title: "capissue 30 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 31, title: "capissue 31 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 32, title: "capissue 32 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 33, title: "capissue 33 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 34, title: "capissue 34 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 35, title: "capissue 35 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 36, title: "capissue 36 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 37, title: "capissue 37 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 38, title: "capissue 38 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 39, title: "capissue 39 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 40, title: "capissue 40 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 41, title: "capissue 41 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 42, title: "capissue 42 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 43, title: "capissue 43 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 44, title: "capissue 44 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 45, title: "capissue 45 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 46, title: "capissue 46 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 47, title: "capissue 47 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 48, title: "capissue 48 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 49, title: "capissue 49 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+      - {id: 50, title: "capissue 50 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", body: "b", labels: [bug], comments: []}
+run:
+  role: reads-issues
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains: ["capissue 01", "[cut]"]
+      not-contains: "capissue 50"
+    in/cuts:
+      contains: "issues cut from"

@@ -1,0 +1,14 @@
+case: engine/inputs-issues-not-read-blocks
+about: "A role declaring `inputs: [issues]`, run on the forge kept in the clone, which lists no issues by label: the run does not pass, says `input issues not read`, and the agent is never asked."
+given:
+  repo: basic
+run:
+  role: reads-issues
+  event: schedule
+  forge: local
+  ai: "cmd:echo '[]'"
+expect:
+  status: block
+  agent-calls: 0
+  findings:
+    - {rule: engine-error, message: "input issues not read"}
