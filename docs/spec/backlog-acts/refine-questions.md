@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/assume.go, internal/backlog/backlog.go, roles/product-owner/code/productowner.go]
 status: draft
-checked: 85cd9244
+checked: cbef55f7
 verified: agent:claude-code
 ---
 # Questions that time out

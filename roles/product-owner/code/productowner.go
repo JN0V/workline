@@ -641,7 +641,10 @@ func Pre(runDir, repo string) int {
 			never = append(never, d)
 		case st.Judged == "" && backlog.Finding(is):
 			// A role's finding never read: a draft to refine, read before
-			// an import's catch-up (ADR-0018, amended).
+			// an import's catch-up. It carries no priority, so left in the
+			// catch-up it never fit a run's issues-per-run (#2632; the
+			// product owner's decision record, docs/adr/0018-the-product-owner.md,
+			// amended 2026-12-02).
 			roleFound = append(roleFound, d)
 		case st.Judged == "":
 			catchUp = append(catchUp, d)
