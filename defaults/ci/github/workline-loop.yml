@@ -112,8 +112,9 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
           DISPATCH: ${{ vars.WORKLINE_LOOP_DISPATCH }}
           LOOP_MINUTES: "340"                # under the job's timeout, the successor's dispatch after
-          # 180 s: the job token's calls an hour (5,000 measured here,
-          # 1,000 documented) are the whole repository's; on a busy one, a tick's reads cost about 10 of
+          # 180 s: the job token's calls an hour (1,000 documented; the real
+          # limit is the beat's "the job token's quota" line in the loop's log)
+          # are the whole repository's; on a busy one, a tick's reads cost about 10 of
           # quota even when read conditionally (docs/tick.md#cost).
           BEAT_SECONDS: ${{ vars.WORKLINE_LOOP_BEAT_SECONDS || '180' }}
           # A job dispatched this recently is held: its run may not be
@@ -205,9 +206,9 @@ jobs:
                 done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
               fi
             fi
-            # The job token's quota, read at no cost (#2460): its limit,
-            # 5,000 an hour measured (GitHub documents 1,000), and what is
-            # left; under 30% left, tick holds the heavy timed jobs and
+            # The job token's quota, read at no cost (#2460): its limit
+            # an hour (GitHub documents 1,000; this line says the real one),
+            # and what is left; under 30% left, tick holds the heavy timed jobs and
             # the reconcile starts fewer steps (docs/tick.md#the-hold).
             quota=$(gh api rate_limit --jq '.resources.core | "\(.remaining) of \(.limit) calls left, reset at \(.reset | todate)"' 2>/dev/null) ||
               quota="unread (gh api rate_limit failed)"

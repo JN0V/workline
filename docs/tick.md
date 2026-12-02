@@ -78,11 +78,18 @@ left, issue work keeps what is left until the quota resets
 ([#2460](https://github.com/JN0V/workline/issues/2460)).
 
 - **Read once a tick, before listing**: GitHub's `rate_limit`, free and
-  not counted in the tick's calls; GitLab, the `RateLimit-*` headers of
-  the tick's first read, the runs going.
-- **The heavy timed jobs held**: every timed job but the reconcile and
-  the backlog run. Each held is said on stderr, with the calls left and
-  when the quota resets:
+  not counted in the tick's calls.
+- **On GitLab**, which has no call saying the quota, it is read from the
+  `RateLimit-*` headers of an answer: the reconcile's reads of the
+  issues, for its fewer steps below. The tick's hold is not built for
+  GitLab: GitLab has no runs read, so a tick makes no read before the
+  hold, lists no heavy timed job, and says the quota unread
+  ([#2534](https://github.com/JN0V/workline/issues/2534)).
+- **The heavy timed jobs held**: every timed job but the reconcile, the
+  backlog run and the merge, which merges what a person already
+  accepted ([#2534](https://github.com/JN0V/workline/issues/2534)).
+  Each held is said on stderr, with the calls left and when the quota
+  resets, or that the forge said no reset time:
   `sample: due (…), held: the job token has 250 of its 1000 core calls
   left (25%), under 30%; the quota resets at 2026-11-30 09:00 UTC`.
   The quota back, they are listed again, one a beat.
