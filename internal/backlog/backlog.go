@@ -1492,7 +1492,7 @@ func (p *Plan) summary(role string) {
 				Message: "a person's comment brought it back and nothing was proposed on it (the agent's note says why): it stays set aside until it changes or someone comments"})
 			continue
 		}
-		if lacks := missingSections(is.Body); len(lacks) > 0 {
+		if lacks := missingSections(is, p.ledger.States[id]); len(lacks) > 0 {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "nothing-proposed", Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: fmt.Sprintf("read, and nothing was drafted or asked though it lacks %s: read again once it changes or a person comments", strings.Join(lacks, ", "))})
 			if p.Silent == nil {
@@ -1545,16 +1545,19 @@ func (p *Plan) summary(role string) {
 	}
 }
 
-// Missing names the required sections a body lacks, or has empty: the
-// line's word on an issue left unrefined (#951).
-func Missing(body string) []string { return missingSections(body) }
+// Missing names the required sections an issue's body lacks, or has
+// empty, st its product owner's state: the line's word on an issue left
+// unrefined (#951). A person's text on top is its Need (NeedOnTop,
+// #2554), whatever it opens on.
+func Missing(is forge.Issue, st *State) []string { return missingSections(is, st) }
 
-// missingSections names the required sections a body lacks, or has empty.
-func missingSections(body string) []string {
+// missingSections names the required sections an issue's body lacks, or
+// has empty; a person's text on top is its Need (NeedOnTop).
+func missingSections(is forge.Issue, st *State) []string {
 	var lacks []string
-	have := work.ByMeaning(body)
+	have := work.ByMeaning(is.Body)
 	for _, m := range work.Required {
-		if strings.TrimSpace(have[m].Text) == "" {
+		if strings.TrimSpace(have[m].Text) == "" && (m != work.Need || !NeedOnTop(is, st)) {
 			lacks = append(lacks, work.Name(m))
 		}
 	}
