@@ -1,0 +1,52 @@
+case: developer/overlap-held-by-work-left
+about: >
+  A pull request with work left still holds its files, as today. #1's
+  pull request has a project check red at its head, #5's has a blocking
+  reviewer finding open; both carry their "Waiting for a person's yes"
+  comment. The ready #2, whose Scope shares `lib.sh` with #1, and the
+  ready #3, whose Scope shares `README.md` with #5, are passed over, each
+  comment naming the overlap.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/developer/1 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #1' -m 'Workline-Role: developer' && git checkout -q main && git checkout -q -b workline/developer/5 && printf '# Project\\n\\nA small shell project, said again.\\n' > README.md && git commit -qam 'docs: readme for #5' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/1 workline/developer/5 && git checkout -q main"
+  forge:
+    head-checks:
+      workline/developer/1:
+        - {name: test, workflow: test, state: failure, job: 41, log: "--- FAIL: test_mul (0.01s)\n"}
+      workline/developer/5:
+        - {name: test, workflow: test, state: success, job: 45}
+    tips:
+      workline/developer/1:
+        - {name: test, state: failure}
+      workline/developer/5:
+        - {name: test, state: success}
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:developing", "enhancement"], body: "## Need\n\nI want to add.\n\n## Scope\n\n- `lib.sh`: `add`.\n"}
+      - {id: 5, title: "Readme", labels: ["workline:developing", "enhancement"], body: "## Need\n\nI want it said.\n\n## Scope\n\n- `README.md`.\n"}
+      - {id: 2, title: "Multiply", labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"}
+      - {id: 3, title: "Usage", labels: ["workline:ready"], body: "## Need\n\nI want the usage said.\n\n## Scope\n\n- `README.md`: the usage.\n"}
+    merge-requests:
+      - id: 4
+        branch: workline/developer/1
+        base: main
+        title: "feat: mul for #1"
+        body: "Closes #1"
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #1, a feature: its issue labelled `enhancement`.\n\n<!-- workline:merge-waits=feature -->"
+      - id: 6
+        branch: workline/developer/5
+        base: main
+        title: "docs: readme for #5"
+        body: "Closes #5"
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #5, a feature: its issue labelled `enhancement`.\n\n<!-- workline:merge-waits=feature -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| blocks | correctness | `README.md:1` | Important: the title is wrong. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"README.md:1\",\"severity\":\"Important\",\"text\":\"the title is wrong.\"}] -->\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [], ai: "fake:developer-nothing"}
+expect:
+  status: pass
+  summary: "no ready issue waits for the developer"
+  forge:
+    issues:
+      - {id: 2, labels: ["workline:ready"], comment-contains: ["its Scope's `lib.sh` overlaps #1's, taken"]}
+      - {id: 3, labels: ["workline:ready"], comment-contains: ["its Scope's `README.md` overlaps #5's, taken"]}

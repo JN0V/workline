@@ -1,0 +1,47 @@
+case: routing/wip-counts-an-issue-again-when-its-claim-frees-its-files
+about: >
+  Work in progress: Ready is at its limit of 1 once the ready #2, whose
+  Scope shares `lib.sh` with #1's claim, counts in it. #1's pull
+  request waits only for a person's yes (every check green, no finding
+  open): it holds no file, so #2 counts again, Ready is full, and #3,
+  waiting in Tests for room, still waits. No agent, nothing written.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/developer/1 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #1' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/1 && git checkout -q main"
+  config:
+    routing: {events: {issue: [tester, developer]}, wip: {ready: 1}}
+  forge:
+    head-checks:
+      workline/developer/1:
+        - {name: test, workflow: test, state: success, job: 41}
+    tips:
+      workline/developer/1:
+        - {name: test, state: success}
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:developing", "enhancement"], body: "## Need\n\nI want to add.\n\n## Scope\n\n- `lib.sh`: `add`.\n"}
+      - {id: 2, title: "Multiply", labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"}
+      - id: 3
+        title: "Divide"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to divide.\n\n## Validation\n\n- **Six by two:** Given the library, When I divide 6 by 2, Then I get 3.\n"
+    merge-requests:
+      - id: 4
+        branch: workline/developer/1
+        base: main
+        title: "feat: mul for #1"
+        body: "Closes #1"
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #1, a feature: its issue labelled `enhancement`.\n\n<!-- workline:merge-waits=feature -->"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: state-waits, level: info, where: "#3", message: "ready holds 1 open issue, its limit 1 (routing.wip)"}]
+  forge:
+    issues:
+      - {id: 2, labels: ["workline:ready"]}
+      - id: 3
+        labels: ["workline:needs-tests"]
+        comments: 1
+        comment-contains: ["ready holds 1 open issue, its limit 1"]
