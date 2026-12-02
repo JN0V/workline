@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/backlog.go, internal/work/scenarios.go, internal/forge/forge.go, internal/engine/backlog.go]
 status: draft
-checked: 2264e21a
+checked: d2e340e5
 verified: agent:claude-code
 ---
 # Ready, unready and ask
@@ -15,6 +15,10 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   Validation unless the issue bears `workline:accepted` — read on the
   issue, never in a proposal (`not-ready` otherwise, naming what is
   missing); a mark left in a section a person edited is taken out.
+  A person's text on top is the Need whatever it opens on, a role's
+  never; the run's word on an issue it drafted nothing on, and the line's
+  block of one left unrefined, read it the same (`backlog.Missing`,
+  [#2554](https://github.com/JN0V/workline/issues/2554)).
   A Need or Validation whose writer opened it with `Draft:` is not
   final either: held the same way, never taken as an assumption, and the
   role's to rewrite (a `refine`, the agent told so) until a person
