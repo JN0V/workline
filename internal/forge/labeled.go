@@ -1,7 +1,9 @@
 package forge
 
 // The open issues bearing a label, one page: a role's `issues` input
-// (ADR-0070 §2). Read only.
+// (the inputs a role may declare: §2 "Inputs, from a short fixed list"
+// of the decision record docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md).
+// Read only.
 
 import (
 	"errors"

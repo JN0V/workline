@@ -55,7 +55,9 @@ func RunsOf(f Forge) (Runs, error) {
 }
 
 // RunsWindow is how far back a role's `runs` input reads, from the run's
-// own time: the same for every role, never declared (ADR-0070 §2).
+// own time: the same for every role, never declared. The inputs a role
+// may declare: §2 "Inputs, from a short fixed list" of the decision
+// record docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md.
 const RunsWindow = 7 * 24 * time.Hour
 
 // Recent is a forge that lists its CI runs of every workflow over a

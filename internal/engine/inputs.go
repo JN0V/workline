@@ -31,7 +31,9 @@ const (
 )
 
 // issuesLabel is the label of the open issues a role's `issues` input
-// reads: not declared by the role, `inputs` a list of names (ADR-0070 §2).
+// reads: not declared by the role, since `inputs` stays a list of names.
+// The decision: §2 "Inputs, from a short fixed list" of the decision
+// record docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md.
 const issuesLabel = "bug"
 
 // sampleTitle is the weekly sample's issue, where each week's results are
@@ -106,7 +108,9 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 		}
 	}
 	// The line's own records, read on the forge: the runs and the issues
-	// first, then the wake and the sample (ADR-0070 §2).
+	// first, then the wake and the sample. The inputs a role may declare:
+	// §2 "Inputs, from a short fixed list" of the decision record
+	// docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md.
 	for _, in := range []struct {
 		name, heading string
 		limit         int
