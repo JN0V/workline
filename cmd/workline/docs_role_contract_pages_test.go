@@ -100,6 +100,12 @@ func TestRoleContractPagesDeclarePreciseSources(t *testing.T) {
 		}
 	}
 
+	// The run below builds the binary, clones the repository and walks
+	// the whole history with a full `workline doctor`: like its siblings
+	// for the other docs pages, it runs only in the weekly docs job. The
+	// source checks above run everywhere.
+	docsTestsOnly(t)
+
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	t.Setenv("GIT_CONFIG_SYSTEM", os.DevNull)
 	for _, k := range []string{"GITHUB_ACTIONS", "GITLAB_CI", "CI", "WORKLINE_EVENT", "WORKLINE_AI_WAITS"} {
@@ -336,6 +342,10 @@ func TestRoleContractLinksHold(t *testing.T) {
 		}
 		return nil
 	})
+	// The run below walks the whole history: like its siblings for the
+	// other docs pages, it runs only in the weekly docs job. The link
+	// check above runs everywhere.
+	docsTestsOnly(t)
 	if out := userPageDocsRun(t, false); strings.Contains(out, "dead-link") {
 		t.Errorf("workline docs reports a broken link:\n%s", out)
 	}
