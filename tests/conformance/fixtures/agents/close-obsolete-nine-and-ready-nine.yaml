@@ -1,0 +1,8 @@
+# One issue, in one run: a close proposed as done, said for a person
+# because its kind is off, and a ready beside it.
+- close:
+    issue: 9
+    reason: obsolete
+    quote: {path: src/export/csv.go, text: "for i := 0; i < len(rows); i++ {"}
+    why: "WriteRows now loops to the last row."
+- ready: {issue: 9, why: "four sections, Need and Validation the reporter's"}

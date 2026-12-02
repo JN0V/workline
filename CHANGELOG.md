@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.99.0](https://github.com/JN0V/workline/compare/v0.98.1...v0.99.0) (2026-12-01)
+
+
+### Features
+
+* a second reader tightens the tester's tests ([#2498](https://github.com/JN0V/workline/issues/2498)) ([e5a0c20](https://github.com/JN0V/workline/commit/e5a0c2024f5d3b62970b4693f8b349bef991f090))
+* list one timed job a beat, the sample alone ([#2473](https://github.com/JN0V/workline/issues/2473)) ([0fcb3dc](https://github.com/JN0V/workline/commit/0fcb3dc24a717012d87568ff154a46d0f14c4812))
+* read only the issues that moved in tick --issues ([#2541](https://github.com/JN0V/workline/issues/2541)) ([9266008](https://github.com/JN0V/workline/commit/9266008df8a1447851b8918ec513cf3aa700f605))
+* **reviewer:** verifier holds an unrun try or a skipped ask ([#2407](https://github.com/JN0V/workline/issues/2407)) ([2bcebe4](https://github.com/JN0V/workline/commit/2bcebe4ed7c3078b71bcc39945ffa6010035620d))
+
+
+### Bug Fixes
+
+* read and write the record with no colour codes ([#2580](https://github.com/JN0V/workline/issues/2580)) ([ceb721f](https://github.com/JN0V/workline/commit/ceb721fa8e58d632fb86d8b46f67898e7a55b66d))
+
 ## [0.98.1](https://github.com/JN0V/workline/compare/v0.98.0...v0.98.1) (2026-12-01)
 
 

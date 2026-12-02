@@ -28,6 +28,10 @@ const (
 	// its own workflow has none (#1871); the template keeps it, for a
 	// project whose loop is a dry run.
 	onTemplateEvent = "event, the template only"
+	// onRestart is an event that only restarts a dead loop (#2446): a
+	// person's workline: label; the loop reads state and starts what is
+	// due, the event's run itself starting no role work.
+	onRestart = "restart"
 )
 
 // triggers is each workflow's, by file, the same for this repository's
@@ -41,7 +45,7 @@ var triggers = map[string]map[string]string{
 	"release-please.yml":     {"push": onCheck},
 	"release.yml":            {"workflow_call": onCheck},
 	"release-candidate.yml":  {"push": onCheck},
-	"workline-loop.yml":      {"schedule": onTime, "workflow_dispatch": onTime},
+	"workline-loop.yml":      {"schedule": onTime, "workflow_dispatch": onTime, "issues": onRestart, "pull_request_target": onRestart},
 	"workline-gardening.yml": {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"workline-sample.yml":    {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"schedule-probe.yml":     {"schedule": onTime, "workflow_dispatch": onTime},

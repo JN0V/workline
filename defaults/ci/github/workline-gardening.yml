@@ -62,7 +62,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WORKLINE_VERSION: v0.98.1          # a release of workline: update it to take a newer one (x-release-please-version)
+  WORKLINE_VERSION: v0.99.0          # a release of workline: update it to take a newer one (x-release-please-version)
   # the job summary (--summary) needs the first release after v0.16.0
   WORKLINE_RUNS_DIR: ${{ github.workspace }}/.workline-runs
 
@@ -125,7 +125,7 @@ jobs:
           fi
           exit "$status"
       # What this job's agent calls spent, a line a run: role, target,
-      # calls, tokens, seconds; no prompt, no diff. Kept 14 days for the
+      # calls, tokens, seconds; no prompt, no diff. Kept 8 days for the
       # weekly sample's tokens; the run folders
       # keep their day. Also in a cancelled run (a newer push's), named so, not always(); in each
       # attempt of a re-run, its own artifact; not in a merge queue's, which asks no agent. The
@@ -135,7 +135,7 @@ jobs:
         run: 'workline sample --tally workline-tally.jsonl || echo "workline: no tally kept"'
       - uses: actions/upload-artifact@v4
         if: "(success() || failure() || cancelled()) && github.event_name != 'merge_group'"
-        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 14}
+        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 8}
 
   # Every night, proposed or not: it also tends the pull requests gardening
   # opened before.
@@ -346,7 +346,7 @@ jobs:
         if: always()
         with: {name: workline-curator, path: curator-history.json, if-no-files-found: ignore, retention-days: 90}
       # What this job's agent calls spent, a line a run: role, target,
-      # calls, tokens, seconds; no prompt, no diff. Kept 14 days for the
+      # calls, tokens, seconds; no prompt, no diff. Kept 8 days for the
       # weekly sample's tokens; the run folders
       # keep their day. Also in a cancelled run (a newer push's), named so, not always(); in each
       # attempt of a re-run, its own artifact; not in a merge queue's, which asks no agent. The
@@ -356,7 +356,7 @@ jobs:
         run: 'workline sample --tally workline-tally.jsonl || echo "workline: no tally kept"'
       - uses: actions/upload-artifact@v4
         if: "(success() || failure() || cancelled()) && github.event_name != 'merge_group'"
-        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 14}
+        with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 8}
 
   dry-run-post:
     needs: dry-run

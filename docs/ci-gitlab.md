@@ -166,7 +166,8 @@ with the variable `WORKLINE_TASK` set to `sample`.
   (`2026-W40`) on the schedule, then play it.
 - Its reading job holds `WORKLINE_GITLAB_TOKEN`, as gardening's does: it
   reads every role's acts on the issues and merge requests, and the
-  week's tokens the judging and applying jobs kept in `workline-tally.jsonl`, 2 weeks
+  week's tokens the judging and applying jobs kept in `workline-tally.jsonl`, 8 days:
+  only the sampled week's jobs are read, and a week older than that comes out low
   ([tokens in CI](weekly-sample.md#what-it-writes)).
 
 ### 5. Protect main

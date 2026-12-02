@@ -62,6 +62,24 @@ func splitSaid(is forge.Issue, off bool) string {
 	return "; or split it, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
 }
 
+// backstopSaid is the size question on is when the line blocked it at
+// its backstop (line.BackstopAsked, #2383): its runs in all reached it,
+// so neither a narrower Scope nor a tier lifts it; split it into new
+// issues, each with its own backstop, or leave it to a person. "" for
+// any other size question.
+func backstopSaid(is forge.Issue, comments []string, off bool, why, news string, spent func() string) string {
+	if !line.BackstopAsked(comments) {
+		return ""
+	}
+	person := fmt.Sprintf("`blocked`, `person: true`, why no part of it passes its own scenarios apart: a person gives it `%s` or splits it by hand", backlog.LabelSizeXLarge)
+	decide := "split it into new issues, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, each counted on its own backstop, then `blocked`, `person: true`: a person accepts it from what its parts deliver; or " + person
+	if no := noSplit(is, off, ""); no != "" {
+		decide = person + " (no `split`: " + no + ")"
+	}
+	return fmt.Sprintf("Blocked (%s), at its backstop: %s. Read again because %s. Spent on it so far: %s. Its runs in all reached its backstop: no role runs on it again as it is, and neither a narrower %s nor a size tier you grant lifts it. Decide one, its `why` one plain line: %s. Never `ready`, `unblock`, `refine` nor `size` on it.\n",
+		backlog.LabelBlocked, why, news, spent(), work.Name(work.Scope), decide)
+}
+
 // predictSaid asks for is's size at ready, against its normal (§2): split
 // or granted before any token is spent on it. None for a parent split
 // already: its parts carry its size.

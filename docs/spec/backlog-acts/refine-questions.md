@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/assume.go, internal/backlog/backlog.go, roles/product-owner/code/productowner.go]
 status: draft
-checked: 2264e21a
+checked: 85cd9244
 verified: agent:claude-code
 ---
 # Questions that time out
@@ -63,7 +63,9 @@ assumption, written on the issue, and the issue goes on.
   on a threshold it asked. Woken for it once, the
   line wakes it again only on a person's word.
 - **A late answer**: a counted comment after the assumption
-  (`assumed-at`) marks each line "Answered by @x on <day>: their answer
-  stands over it", with no agent, and is read as a person's comment on
+  (`assumed-at`) marks each line
+  "Answered by <login> on <day>: their answer stands over it", the
+  login bare, never an @ mention (`backlog.WithAnswered`), with no
+  agent, and is read as a person's comment on
   what the role proposed: its own sections rewritten, `unready` if ready
   and no longer true ([answers](answers.md)).
