@@ -30,14 +30,16 @@ time, and a dead one back within minutes.
   [workline-bounds.yml](../../defaults/ci/github/workline-bounds.yml)
   and [workline-warn.yml](../../defaults/ci/github/workline-warn.yml),
   each hold a small job, `workline loop, restarted` (`actions: write`).
-  No loop run going nor queued, it dispatches workline-loop.yml on the
-  default branch; one going, it starts nothing, and none waits behind it.
+  No loop run queued, in progress, pending or waiting (the states the
+  loop's `alive` job reads), it dispatches workline-loop.yml on the
+  default branch; one there, it starts nothing, and none waits behind it.
   - **About 25 checks an hour** on a busy repository: a dead loop is
     back within minutes, a dry run or dispatching as
     `WORKLINE_LOOP_DISPATCH` says.
   - **The job never fails the check**: runs unread or a dispatch refused
-    are said; on a fork's pull request, whose token cannot dispatch, it
-    is skipped.
+    are said; on a fork's pull request it is skipped, bounds'
+    `pull_request_target` too: the head's repository is compared, never
+    the event's name.
 - **By a person's `workline:` label** on an issue or a pull request
   ([#2446](https://github.com/JN0V/workline/issues/2446)): the
   template's workline-loop.yml is started by `issues` and

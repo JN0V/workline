@@ -189,6 +189,19 @@ required checks) dispatches the loop when none goes; so does a person's
 `workline:` label on an issue or a pull request, the template's loop
 and this repository's own started by it, other labels ignored ([#2446](https://github.com/JN0V/workline/issues/2446));
 its hourly schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
+A check starts the loop only when no loop run is queued, in progress,
+pending or waiting: the states the loop's own `alive` job reads, so a
+successor waiting in the concurrency group starts no run for nothing
+([#2453](https://github.com/JN0V/workline/issues/2453)).
+
+- **A fork's pull request**: each of the three checks, `workline`,
+  `workline warn` (`pull_request`) and `workline bounds`
+  (`pull_request_target`), compares the head's repository with this
+  one, never the event's name, so on a fork's pull request the job is
+  skipped and no check restarts the loop. Safe either way: the job
+  checks out no code, holds `actions: write` alone, and the loop ends a
+  run started while one goes; on `pull_request_target` a fork's token
+  could dispatch, which the comparison stops.
 
 ### Turn dispatching on
 

@@ -120,16 +120,18 @@ jobs:
           exit "$status"
 
   # A dead loop restarted by any pull request's check: GitHub's schedule
-  # alone restarts it hours late. No loop run going nor queued, this job
-  # dispatches workline-loop.yml on the default branch; one going, it
+  # alone restarts it hours late. No loop run queued, in progress,
+  # pending or waiting (the states the loop's alive job reads), this job
+  # dispatches workline-loop.yml on the default branch; one there, it
   # starts nothing, none waits behind it. The loop decides, as ever,
   # whether it dispatches or only logs (WORKLINE_LOOP_DISPATCH). Never
   # the check's verdict: unread or refused, said, the job green. Not on
-  # a fork's pull request, whose token cannot dispatch.
+  # a fork's pull request: on pull_request_target its token could, so
+  # the head's repository is compared, never the event's name.
   # Why: docs/tick.md#the-github-loop.
   loop:
     name: workline loop, restarted
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {actions: write}
@@ -140,11 +142,16 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          runs() { gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=$1&per_page=20" --jq '[.workflow_runs[].id] | join(" ")'; }
-          if ! going=$(runs in_progress) || ! queued=$(runs queued); then
+          alive="" unread=""
+          for s in queued in_progress pending waiting; do
+            ids=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=$s&per_page=20" --jq '[.workflow_runs[].id] | join(" ")') ||
+              { unread=yes; break; }
+            alive="$alive${alive:+${ids:+ }}$ids"
+          done
+          if [ -n "$unread" ]; then
             echo "::notice title=workline loop::the loop's runs not read (no workline-loop.yml?): nothing started"
-          elif [ -n "$going$queued" ]; then
-            echo "a loop runs already (run $going$queued): nothing to start"
+          elif [ -n "$alive" ]; then
+            echo "a loop runs already (run $alive): nothing to start"
           elif gh workflow run workline-loop.yml --ref "$BRANCH"; then
             echo "::notice title=workline loop::no loop run alive: the loop started on $BRANCH"
           else
