@@ -119,10 +119,9 @@ as few calls as the same work allows
   its earlier ones read at no cost. They are lost with the runner: no
   CI cache keeps them from one run to the next, since answers restored
   from a cache that other workflows can write could be forged.
-- **One run for an issue's steps**: a step the `apply` job makes due
-  is taken by the same run's next jobs (`propose-next`, `apply-next`,
-  `propose-last`, `apply-last`), not a run of its own: up to three
-  steps a run, where an issue took about 4.6 runs
+- **An issue's steps in one run**: up to three a run, not a run
+  each; every job still reads cold, on its own runner, so only one
+  `gh workflow run` call a step is spared
   ([#2516](https://github.com/JN0V/workline/issues/2516)).
 - **No room read after a step**: the `apply` job reads no open issue
   again once its step is applied; the next reconcile sees the room it
@@ -132,9 +131,10 @@ as few calls as the same work allows
   GitLab's job does), it reads an issue's comments and
   timeline only while the state it would go to has room for those found
   due, one more read to say it waits, and while fewer than reconcile-max
-  of those read would start, in the backlog's order: on 62 open issues,
-  a few read, not all 62. The rest wait for the next event or the
-  hourly reconciler.
+  of those read would start (the one more, only said to wait, not
+  counted), in the backlog's order: on 62 open issues, a few issues
+  read, not all 62. The rest wait for the next
+  event or the hourly reconciler.
 - **Longest first among those read, the trade-off**: how long an issue
   waited is known only from its comments and timeline, the very calls
   the bound spares; the listing says no time. The room read starts the

@@ -22,7 +22,8 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   the line, no agent, whether the issue's new state is due, and the
   same run takes it: its next pair of jobs, `propose-next` then
   `apply-next`, then `propose-last` and `apply-last`, the same steps,
-  not a run of its own read cold
+  not a run of its own; each job still reads the line cold, on its
+  own runner
   ([#2516](https://github.com/JN0V/workline/issues/2516)). Three steps
   a run, as a label on refine to the developer's pull request; due
   again after the last pair, `apply-last` starts its run

@@ -291,8 +291,9 @@ jobs:
       # Explicit chaining: the state this run moved the issue to
       # wakes its next step now. The line says, with no agent, whether
       # that step is due; this same run then takes it, in its next pair
-      # of jobs (propose-next, apply-next…), not a run of its own read
-      # cold (#2516). Past the run's last pair (LAST), its run starts by
+      # of jobs (propose-next, apply-next…), not a run of its own; each
+      # job still reads cold, on its own runner (#2516). Past the run's
+      # last pair (LAST), its run starts by
       # workflow_dispatch, which the job's own token may start.
       - id: next
         env:
@@ -333,7 +334,8 @@ jobs:
   # The issue's next steps, in this same run (#2516): the state its apply
   # moved the issue to is due, so the next pair of jobs proposes and
   # applies it, the same steps, its own artifact; no run of its own,
-  # read cold. Three steps a run, a label on refine to the developer's
+  # though each job reads cold, on its own runner: one dispatch call
+  # spared a step. Three steps a run, a label on refine to the developer's
   # pull request; past the last pair, its apply starts a run (LAST).
   propose-next:
     needs: apply
