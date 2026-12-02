@@ -224,11 +224,18 @@ func WaitsOnlyForAYes(f forge.Forge, mr forge.MergeRequest) bool {
 			return false
 		}
 	}
+	return TipGreen(f, mr.Branch)
+}
+
+// TipGreen says every check on branch's tip is green, as the forge reads
+// it: the checks' half of WaitsOnlyForAYes, which the waiting comment
+// reads too before it says the files are free (#2589). Not read: false.
+func TipGreen(f forge.Forge, branch string) bool {
 	r, ok := f.(forge.Releasing)
 	if !ok {
 		return false
 	}
-	tip, err := r.Tip(mr.Branch)
+	tip, err := r.Tip(branch)
 	return err == nil && tip.State == "success" && len(tip.Failing) == 0 && len(tip.Pending) == 0
 }
 
