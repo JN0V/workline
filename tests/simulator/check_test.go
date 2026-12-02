@@ -419,11 +419,15 @@ func givenBefore(calls []call, cl call) bool {
 	return false
 }
 
-// lastCalls are the last call on each issue among calls.
+// lastCalls are the last call on each issue among calls. The tester's
+// second reader's call stands for no answer: the engine keeps the
+// tester's when the reader errs or objects (#2599), so the tester's call
+// before it is the last.
 func lastCalls(calls []call) []call {
 	var out []call
+	answer := func(d call) bool { return d.Role != secondReader }
 	for i, cl := range calls {
-		if !slices.ContainsFunc(calls[i+1:], func(d call) bool { return d.Issue == cl.Issue }) {
+		if answer(cl) && !slices.ContainsFunc(calls[i+1:], func(d call) bool { return d.Issue == cl.Issue && answer(d) }) {
 			out = append(out, cl)
 		}
 	}

@@ -107,6 +107,12 @@ settings:
   # `gotestsum --junitfile {report} -- {packages}`, `python -m pytest
   # --junitxml={report} {packages}`.
   draft-command: ""
+  # The environment variables the tester's own tests are gated behind,
+  # a test skipping itself unless one is set (`WORKLINE_DOCS_TESTS`):
+  # red-first, the green proof and the developer's proof run with each
+  # set to 1, so a gated test is run and judged; any other skip stays
+  # red (#2600). E.g. [WORKLINE_DOCS_TESTS].
+  test-gates: []
   # The file marking a build module's folder, by its name alone (`*`
   # allowed, no `/`): set, {packages} is the modules a change touches,
   # the nearest folder above each file holding one; with a build file at

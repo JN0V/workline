@@ -65,7 +65,7 @@ flowchart LR
 | `frozen-test-missing` | yes | a test of the record is in none of the runs: its id is named; for a `file:name` beside other new tests, only on the judge's "dropped" |
 | `frozen-test-judged` | no, informs | the judge says a `file:name` test ran under another name |
 | `frozen-unproven` | no, warns | the judge did not tell, or no agent: a person reads the change |
-| `test-red-on-head` | yes | a frozen or new test is red, skipped or missing in both runs; one skipped on the base too, gated on purpose, is not ([#2389](https://github.com/JN0V/workline/issues/2389)) |
+| `test-red-on-head` | yes | a frozen or new test is red, skipped or missing in both runs; one skipped on the base too, gated on purpose, is not ([#2389](https://github.com/JN0V/workline/issues/2389)); the runs set the tester's `test-gates`, so a test gated behind one runs and is judged ([#2600](https://github.com/JN0V/workline/issues/2600)) |
 | `frozen-ids-unknown` | no, warns | an older record names files, not tests: the head's new tests are taken |
 | `no-new-test` | yes | an older record, and the head's reports name no test the base's does not |
 | `setting-missing`, `report-missing` | yes | no command, or a run wrote no report |

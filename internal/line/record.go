@@ -165,8 +165,13 @@ type Record struct {
 	Sized  []string `json:"sized,omitempty"`
 	SizeOf string   `json:"size-of,omitempty"`
 	// Backstop: the backstop, in fresh tokens, the issue's runs reached
-	// when the line blocked it for a person (backstop.go, ADR-0064 §5):
-	// no product owner reads it again. Gone once a person moves it out.
+	// when the line blocked it (backstop.go). The backstop is the hard
+	// cap on all the fresh tokens an issue's runs spend, about 4× the
+	// project's normal size of an issue (the decision "Size is a target,
+	// not a wall", docs/adr/0064-size-is-a-target-not-a-wall.md, its
+	// part 5, "The hard backstop"). Reached, the product owner is asked
+	// to split the issue (SizeOf), once; then it is a person's, no
+	// product owner reading it again. Gone once a person moves it out.
 	Backstop int `json:"backstop,omitempty"`
 	// Labels: a person's labels on the issue that are not a state's —
 	// workline:accepted, a size tier (inputLabels) —, as they stood once

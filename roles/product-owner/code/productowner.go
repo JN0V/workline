@@ -2114,6 +2114,9 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		where = fmt.Sprintf("`to: %s`, the state it was blocked from, or `to: refine` when its need must be read again", to[1])
 	}
 	if role := input(engine.SizeInput); role != "" {
+		if asked := backstopSaid(is, comments, splitOff, why, news, spent); asked != "" {
+			return asked // at its backstop: split, or a person's (#2383)
+		}
 		// A run too big for its role (ADR-0064, step 3): the same input
 		// crosses the same, so the Scope is the product owner's to narrow,
 		// or the issue a person's; at the normal size, granted large when

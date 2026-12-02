@@ -6,8 +6,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/engine"
 )
 
 // tallyStep is a step of a workflow that writes or uploads the job's
@@ -101,5 +104,38 @@ func TestTallyArtifactsKeepEveryAttempt(t *testing.T) {
 	}
 	if uploads == 0 {
 		t.Error("no tally artifact upload found in the templates")
+	}
+}
+
+// Sunday's late run
+// Given a run started Sunday 23:50 UTC, the week's last, its tally
+// uploaded when its job ends, Monday 00:15 UTC,
+// When the Monday sample gathers the week 2026-W48,
+// Then that tally is downloaded and its run counted in the week: the
+// listing reaches 2 hours past the week's end, and no later.
+func TestSampleGathersTheSundaysLateRun(t *testing.T) {
+	arts := []sampleWeekArtifact{
+		{1, "workline-tally-propose-1", "2026-11-23T00:00:00Z", false, false, "20261123T000000.000000000-propose", 100},
+		{2, "workline-tally-review-1", "2026-11-30T00:15:00Z", false, false, "20261129T235000.000000000-reviewer", 200},
+		{3, "workline-tally-warn-1", "2026-11-30T01:59:59Z", false, false, "20261130T013000.000000000-reviewer", 7},
+		{4, "workline-tally-warn-1", "2026-11-30T02:00:00Z", false, false, "20261130T015500.000000000-reviewer", 7},
+	}
+	got, runs := gatherSampleWeekTallies(t, "", "2026-11-30 08:07:00 UTC", arts)
+	if want := []string{"1", "2", "3"}; fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("the tallies downloaded are artifacts %v, want %v", got, want)
+	}
+	rows, err := engine.Tallies(runs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	from, to := time.Date(2026, 11, 23, 0, 0, 0, 0, time.UTC), time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)
+	fresh := 0
+	for _, r := range rows {
+		if at := r.Started(); !at.Before(from) && at.Before(to) {
+			fresh += r.Fresh
+		}
+	}
+	if fresh != 300 {
+		t.Errorf("the week's fresh tokens: %d, want 300, the Sunday's late run's counted", fresh)
 	}
 }

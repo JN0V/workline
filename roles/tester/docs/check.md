@@ -30,7 +30,7 @@ workline test check --base origin/main
 | Finding | Blocks | When |
 |---|---|---|
 | `test-green-on-base` | yes | a new test passes, or is skipped, on the base; `workline test check` says it of a Draft's guard too, which writing an issue's tests lets pass beside a red test ([write](write.md)) |
-| `test-red-on-head` | yes | the change holds code, and a new test fails, is skipped, or did not run on the head |
+| `test-red-on-head` | yes | the change holds code, and a new test fails, is skipped, or did not run on the head; the run sets the tester's `test-gates`, so a test gated behind one runs and is judged ([#2600](https://github.com/JN0V/workline/issues/2600)) |
 | `setting-missing` | yes | `test-command` or `test-report` is not set |
 | `test-command-fails` | yes | writing an issue's tests: the test command, run on the base before the agent, failed with no report |
 | `setting-invalid` | yes | `test-report` leaves the repository's root, a `module-files` name holds a `/`, or `build-errors` does not compile |
