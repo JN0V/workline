@@ -69,7 +69,7 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 		if c.status == "block" {
 			want = exitBlock
 		}
-		if code := verified(runDir, t.TempDir(), c.why); code != want {
+		if code := verifiedApplied(runDir, t.TempDir(), c.why); code != want {
 			t.Fatalf("%q: exit %d, want %d", c.answer, code, want)
 		}
 		var v Review
@@ -111,7 +111,7 @@ func TestVerifierApplied(t *testing.T) {
 			os.WriteFile(filepath.Join(dir, "out", "intentions.yaml"), []byte("- note: |\n    "+c.answer+"\n"), 0o644)); err != nil {
 			t.Fatal(err)
 		}
-		verified(runDir, t.TempDir(), "answered")
+		verifiedApplied(runDir, t.TempDir(), "answered")
 		s, err := settings(runDir)
 		if err != nil {
 			t.Fatal(err)
@@ -153,7 +153,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 			os.WriteFile(filepath.Join(dir, "out", "intentions.yaml"), []byte("- note: |\n    "+said+"\n"), 0o644)); err != nil {
 			t.Fatal(err)
 		}
-		verified(runDir, t.TempDir(), "answered")
+		verifiedApplied(runDir, t.TempDir(), "answered")
 		var got Review
 		if err := readJSON(filepath.Join(runDir, "out", "review.json"), &got); err != nil {
 			t.Fatal(err)
@@ -234,7 +234,7 @@ func afterProseAnswer(t *testing.T, raw, why string) Review {
 		os.WriteFile(filepath.Join(dir, "out", "agent-answer.txt"), []byte(raw), 0o644)); err != nil {
 		t.Fatal(err)
 	}
-	verified(runDir, t.TempDir(), why)
+	verifiedApplied(runDir, t.TempDir(), why)
 	var v Review
 	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
 		t.Fatal(err)

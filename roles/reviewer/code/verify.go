@@ -92,9 +92,9 @@ func unverified(v Review, s Settings, why string) Review {
 
 // verified is post run again once the verifier was asked (WORKLINE_SHADOW:
 // answered, or why not), before the engine reads the verdict: its answer
-// is recorded and applied (applyVerifier), or, none, why is said and the
-// review stands as it was.
-func verified(runDir, repo, why string) int {
+// is recorded in the review, and the line the summary says of it in
+// out/shadow/said; applied then acts on it.
+func verified(runDir, why string) int {
 	var v Review
 	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
 		return fail(errors.Join(errors.New("no review to record the verifier's answer in"), err))
@@ -122,14 +122,45 @@ func verified(runDir, repo, why string) int {
 	line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))
 	if why != "answered" {
 		*vf, line = Verified{Shown: vf.Shown, NoAnswer: why}, "the verifier gave no answer: "+oneLine(why, 200)
-	} else if err := applyVerifier(runDir, repo, &v); err != nil {
+	}
+	if err := errors.Join(writeJSON(filepath.Join(runDir, "out", "review.json"), v), os.WriteFile(filepath.Join(dir, "said"), []byte(line+"\n"), 0o644)); err != nil {
 		return fail(err)
-	} else if v.Complete && v.Subject != "spec" { // the record kept on this machine, the answer applied
-		if err := saveLocal(repo, v.Warn, v.Record); err != nil {
+	}
+	return 0
+}
+
+// verifiedApplied is post with the verifier's answer: recorded (verified),
+// then acted on (applied).
+func verifiedApplied(runDir, repo, why string) int {
+	if code := verified(runDir, why); code != 0 {
+		return code
+	}
+	return applied(runDir, repo)
+}
+
+// applied acts on the verifier's answer verified recorded (applyVerifier),
+// or, none, the review stands as it was; the summary says either, and the
+// verdict is written again.
+func applied(runDir, repo string) int {
+	var v Review
+	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
+		return fail(errors.Join(errors.New("no review to apply the verifier's answer to"), err))
+	}
+	said, err := os.ReadFile(filepath.Join(runDir, "out", "shadow", "said"))
+	if err != nil {
+		return fail(err)
+	}
+	if v.Verifier.NoAnswer == "" {
+		if err := applyVerifier(runDir, repo, &v); err != nil {
 			return fail(err)
 		}
+		if v.Complete && v.Subject != "spec" { // the record kept on this machine, the answer applied
+			if err := saveLocal(repo, v.Warn, v.Record); err != nil {
+				return fail(err)
+			}
+		}
 	}
-	v.Summary = strings.TrimPrefix(v.Summary+"; "+line, "; ")
+	v.Summary = strings.TrimPrefix(v.Summary+"; "+strings.TrimSpace(string(said)), "; ")
 	if err := writeJSON(filepath.Join(runDir, "out", "review.json"), v); err != nil {
 		return fail(err)
 	}

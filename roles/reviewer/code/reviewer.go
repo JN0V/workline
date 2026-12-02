@@ -2369,7 +2369,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 // this machine once every lens answered.
 func Post(runDir, repo string) int {
 	if why := os.Getenv("WORKLINE_SHADOW"); why != "" {
-		return verified(runDir, repo, why)
+		return verifiedApplied(runDir, repo, why)
 	}
 	var v Review
 	if err := readJSON(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
