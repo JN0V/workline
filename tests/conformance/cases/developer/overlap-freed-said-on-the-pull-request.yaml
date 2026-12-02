@@ -7,11 +7,13 @@ about: >
   too that other issues may be built on its files meanwhile. The pull
   request for #5, a feature too, has a blocking reviewer finding open:
   it holds its files, and its waiting comment says nothing of the kind.
+  Both branches are cut from the tester's branch, so every commit on
+  them is workline's own and the merge policy reads the kind.
 given:
   repo: tested-draft
   config: {merge: {autonomy: normal}}
   setup:
-    - "git checkout -q -b workline/developer/3 && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && GIT_COMMITTER_NAME=workline-bot git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git checkout -q main && git checkout -q -b workline/developer/5 && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf '# Project\\n\\nA small shell project, said again.\\n' > README.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: readme for #5' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/3 workline/developer/5 && git checkout -q main"
+    - "start=$(git rev-parse HEAD) && git checkout -q -b workline/developer/3 && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && GIT_COMMITTER_NAME=workline-bot git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git checkout -q main && git checkout -q -b workline/developer/5 \"$start\" && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf '# Project\\n\\nA small shell project, said again.\\n' > README.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: readme for #5' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/3 workline/developer/5 && git checkout -q main"
   forge:
     head-checks:
       workline/developer/3:
