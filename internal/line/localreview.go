@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/engine"
@@ -387,7 +388,8 @@ func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 // writes-the-acceptance-tests-before-the-code.md), so neither side's
 // silence is a yes, and a person decides. The call is the one the tester posts on a blocked
 // objection, on the issue, keyed by its thread: posted once, never again
-// while it is there. Its labels are left as they are. Says whether one
+// while it is there for that same last word: a new stall, after a
+// later word, is asked about again. Its labels are left as they are. Says whether one
 // such thread is asked about, now or before.
 func askSilent(res *Result, f forge.Forge, o engine.Options, mr forge.MergeRequest, threads []forge.Thread) bool {
 	issue := testmark.BranchIssue(mr.Branch)
@@ -417,9 +419,15 @@ func askSilent(res *Result, f forge.Forge, o engine.Options, mr forge.MergeReque
 			}
 			read = true
 		}
-		marker := testmark.CallMarker(t.ID)
+		// The call names the last word it asks on: one there for this
+		// same silence is not posted again; one for an earlier word, a
+		// silence before a person's decision and a new objection, or the
+		// tester's call on a block, is posted anew, so this stall is
+		// asked about too.
+		marker, since := testmark.CallMarker(t.ID), silentSince(at)
 		asked = true
-		if slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, marker) }) {
+		called := slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, marker) })
+		if called && slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, marker) && strings.Contains(c, since) }) {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "objection-silent", Level: "info", Where: where,
 				Message: fmt.Sprintf("its objection (%s) had no word for %s, and a person is asked on #%d: their word in the thread runs the tester's answer again", t.URL, silenceSaid, issue)})
 			continue
@@ -439,17 +447,29 @@ func askSilent(res *Result, f forge.Forge, o engine.Options, mr forge.MergeReque
 		if again != "" {
 			fmt.Fprintf(&body, "The developer's last word, after it:\n\n%s\n\n", quote(again))
 		}
-		body.WriteString("**Next**: a person decides in the thread whether the test is kept or changed, and why; the tester's answer then follows the decision.")
-		if err := f.Sticky(forge.Target{Kind: "issue", ID: issue}, body.String(), marker, true); err != nil {
+		body.WriteString("**Next**: a person decides in the thread whether the test is kept or changed, and why; the tester's answer then follows the decision.\n\n")
+		body.WriteString(since)
+		post := func() error { return f.Sticky(forge.Target{Kind: "issue", ID: issue}, body.String(), marker, true) }
+		if r, ok := f.(forge.Renewer); ok && called {
+			// An earlier call edited would mail nobody: posted anew.
+			post = func() error { return r.Renew(forge.Target{Kind: "issue", ID: issue}, body.String(), marker) }
+		}
+		if err := post(); err != nil {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-not-said", Level: "warn", Where: where,
 				Message: fmt.Sprintf("its objection (%s) had no word for %s, and no person is asked on #%d: %s", t.URL, silenceSaid, issue, forge.Said(err))})
 			continue
 		}
-		comments = append(comments, marker)
+		comments = append(comments, body.String()+"\n\n"+marker)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "objection-silent", Level: "warn", Where: where,
 			Message: fmt.Sprintf("its objection (%s) had no word for %s: a person is asked on #%d", t.URL, silenceSaid, issue)})
 	}
 	return asked
+}
+
+// silentSince is the hidden mark, in the line's call on a silent
+// objection, of the thread's last word it asks on (#2590).
+func silentSince(at time.Time) string {
+	return forge.Marker("objection-silent-since=" + at.UTC().Format(time.RFC3339))
 }
 
 // silenceSaid is testmark.Silence as the line says it.

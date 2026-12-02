@@ -96,7 +96,8 @@ them; a builder who disagrees objects, never edits.
   - It quotes the developer's objection and the tester's last answer,
     links the thread, and asks whether the test is kept or changed. It
     is the same call a blocked objection gets (`objection-call-<thread>`),
-    posted once.
+    posted once for a silence. A later stall on the same thread, after a
+    new word, is asked about again, in a new comment.
   - The labels stay as they are. No side's answer is assumed
     ([ADR-0055](../../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)).
   - A word in the thread from either side starts the 24 h again. A

@@ -124,3 +124,50 @@ func TestRecentWordAsksNobody(t *testing.T) {
 		t.Fatalf("a word 10 hours old: %d comments on the issue, want none", n)
 	}
 }
+
+// A second stall on the same thread: after the first call, a later word
+// (a person's decision, the tester's answer, the developer's objection
+// again) and a new day of silence, a person is asked again, anew, once.
+func TestSecondStallOnAThreadAsksAgain(t *testing.T) {
+	f, repo := silentDraft(t, "alice", "2026-11-29T09:10:00Z")
+	atClock(t, time.Date(2026, 12, 1, 21, 0, 0, 0, time.UTC))
+	askOn(t, f, repo)
+	if n := len(silentCalls(t, f)); n != 1 {
+		t.Fatalf("the first stall: %d comments, want 1", n)
+	}
+	data, err := os.ReadFile(f.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var state forge.FakeState
+	if err := json.Unmarshal(data, &state); err != nil {
+		t.Fatal(err)
+	}
+	th := &state.MergeRequests[0].Threads[0]
+	th.Replies = append(th.Replies,
+		forge.FakeComment{Body: "Changed: the test trims spaces.\n\n" + testmark.AnswerMark, Created: "2026-12-02T09:00:00Z"},
+		forge.FakeComment{Body: "Still no: it must allow a newline too.", Author: "builder", Created: "2026-12-02T10:00:00Z"})
+	if data, err = json.Marshal(state); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(f.Path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	atClock(t, time.Date(2026, 12, 3, 11, 0, 0, 0, time.UTC))
+	if !askOn(t, f, repo) {
+		t.Fatal("a second stall asked no person")
+	}
+	calls := silentCalls(t, f)
+	if len(calls) != 1 || !strings.Contains(calls[0], "> Still no: it must allow a newline too.") {
+		t.Fatalf("the second stall, want one call, anew, on its last word: %q", calls)
+	}
+	data, _ = os.ReadFile(f.Path)
+	_ = json.Unmarshal(data, &state)
+	if n := state.Issues[0].Posted; n != 2 {
+		t.Errorf("calls posted %d, want 2: the second edited in place mails nobody", n)
+	}
+	askOn(t, f, repo)
+	if n := len(silentCalls(t, f)); n != 1 {
+		t.Fatalf("the second stall asked again: %d comments", n)
+	}
+}

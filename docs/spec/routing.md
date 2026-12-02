@@ -1020,7 +1020,8 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   ([the command](../commands-reconcile.md)). `--input skip` leaves a
   role's issues out. One thing is written: a tester's objection that its
   answer left waiting, with no word in its thread for 24 h, gets a call
-  to a person on its issue. The call is posted once, and no label
+  to a person on its issue. The call is posted once for a silence, anew
+  for a later one after a new word, and no label
   changes (`objection-silent`,
   [#2590](https://github.com/JN0V/workline/issues/2590)).
 - **`workline tick --issues`** reads the same listing, each issue's step,
