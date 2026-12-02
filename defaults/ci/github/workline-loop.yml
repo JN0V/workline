@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       after: {description: "the loop run this one takes over from (set by the loop)", required: false, default: ""}
+      held: {description: "the jobs the loop before dispatched within its hold, [[time, key], …] (set by the loop)", required: false, default: ""}
   # A restart only, a last resort: the checks of pull requests restart it
   # sooner. The alive job ends a run started while a loop runs.
   schedule: [{cron: "23 * * * *"}]
@@ -104,6 +105,9 @@ jobs:
           # listed yet, and tick would list it again. Never under a beat
           # and a minute: the beat after its dispatch holds it still.
           HOLD_SECONDS: "240"
+          # The holds the loop before handed over: its last beats'
+          # dispatches, their runs maybe not listed yet.
+          HELD: ${{ inputs.held }}
           FAILS_MAX: "10"                    # tick failing this many beats in a row: the loop stops
         run: |
           if ! workline tick --help >/dev/null 2>&1; then
@@ -136,6 +140,12 @@ jobs:
           # The hold: HOLD_SECONDS, at least a beat and a minute.
           hold=$(( HOLD_SECONDS > BEAT_SECONDS + 60 ? HOLD_SECONDS : BEAT_SECONDS + 60 ))
           : > "$RUNNER_TEMP/dispatched"
+          # A handover keeps the hold: the dispatches the loop before
+          # handed over are held here as in its own beats.
+          if [ -n "$HELD" ]; then
+            jq -r '.[] | select(length == 2 and (.[0] | type) == "number" and (.[1] | type) == "string") | "\(.[0])\t\(.[1])"' <<<"$HELD" >> "$RUNNER_TEMP/dispatched" 2>/dev/null ||
+              echo "::warning title=workline loop::the holds handed over are unreadable: none kept"
+          fi
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           beats=0 fails=0
           : > "$RUNNER_TEMP/would.log"
@@ -192,6 +202,12 @@ jobs:
           done
           # Ended by its time, not by a crash: a successor takes over.
           echo "handover=true" >> "$GITHUB_OUTPUT"
+          # Its holds still going, handed to the successor: a job its last
+          # beats dispatched is not dispatched again by the next loop's first.
+          held=$(jq -R -s -c --argjson t $(( $(date +%s) - hold )) \
+            '[split("\n")[] | split("\t") | select(length == 2 and (.[0] | tonumber) > $t) | [(.[0] | tonumber), .[1]]]' "$RUNNER_TEMP/dispatched") ||
+            held="[]"
+          echo "held=$held" >> "$GITHUB_OUTPUT"
           # What the beats dispatched, or would have, by run name, on the run's page.
           would="nothing"
           if [ -s "$RUNNER_TEMP/would.log" ]; then
@@ -212,4 +228,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.repository.default_branch }}
           RUN: ${{ github.run_id }}
-        run: gh workflow run workline-loop.yml --ref "$BRANCH" -f after="$RUN"
+          # The holds still going, kept across the handover.
+          HELD: ${{ steps.beat.outputs.held }}
+        run: gh workflow run workline-loop.yml --ref "$BRANCH" -f after="$RUN" -f held="${HELD:-[]}"
