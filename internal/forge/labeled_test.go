@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -38,6 +40,70 @@ func TestFakeOpenLabeledOnePage(t *testing.T) {
 	}
 	if _, err := OpenLabeled(&Local{}, "bug"); !errors.Is(err, ErrNoLabeled) {
 		t.Errorf("the local forge's OpenLabeled = %v, want ErrNoLabeled", err)
+	}
+}
+
+// With no label, every forge lists its open issues of any label or none,
+// one page: the fake, the local forge through its backlog, GitHub asking
+// no label (#2633).
+func TestOpenLabeledAnyLabel(t *testing.T) {
+	var issues []FakeItem
+	for i := 150; i >= 1; i-- {
+		issues = append(issues, FakeItem{ID: i, Title: fmt.Sprint("t", i), Labels: []string{"enhancement"}})
+	}
+	issues = append(issues,
+		FakeItem{ID: 200, Title: "closed", Labels: []string{"bug"}, Closed: true},
+		FakeItem{ID: 201, Title: "docs", Labels: []string{"docs"}})
+	got, err := OpenLabeled(fakeOf(t, FakeState{Issues: issues}), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != LabeledPageSize || got[0].ID != 1 || got[len(got)-1].ID != LabeledPageSize {
+		t.Errorf("OpenLabeled = %d issues from #%d to #%d, want #1 to #%d", len(got), got[0].ID, got[len(got)-1].ID, LabeledPageSize)
+	}
+	got, _ = OpenLabeled(fakeOf(t, FakeState{Issues: issues[148:]}), "")
+	if len(got) != 3 || got[0].ID != 1 || got[1].ID != 2 || got[2].ID != 201 {
+		t.Errorf("OpenLabeled = %+v, want #1, #2 and #201, the closed one left out", got)
+	}
+
+	// The local forge, through its backlog.
+	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
+		t.Setenv(v, "") // in CI, the local forge refuses writes
+	}
+	repo := t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(string(out))
+	}
+	l := &Local{Repo: repo}
+	for _, is := range []struct {
+		title  string
+		labels []string
+	}{{"a bug", []string{"bug"}}, {"an enhancement", []string{"enhancement"}}, {"no label", nil}} {
+		if _, err := l.Open(is.title, "body", is.labels); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := l.Close(1, 0); err != nil {
+		t.Fatal(err)
+	}
+	got, err = OpenLabeled(l, "")
+	if err != nil || len(got) != 2 || got[0].Title != "an enhancement" || got[1].Title != "no label" || got[0].Body != "" {
+		t.Errorf("the local forge's OpenLabeled = %+v, %v, want its two open issues, no body", got, err)
+	}
+
+	// GitHub: no label asked.
+	bin := t.TempDir()
+	calls := filepath.Join(bin, "calls")
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte("#!/bin/sh\necho \"$*\" >> "+calls+"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	if _, err := (&github{repo: t.TempDir()}).OpenLabeled(""); err != nil {
+		t.Fatal(err)
+	}
+	asked, _ := os.ReadFile(calls)
+	if !strings.Contains(string(asked), "issues?state=open&per_page=100") || strings.Contains(string(asked), "labels=") {
+		t.Errorf("GitHub asked %q, want the open issues, no label", asked)
 	}
 }
 
