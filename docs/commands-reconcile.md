@@ -48,4 +48,6 @@ step due that no event started, run.
 - **Checks GitHub lost**: a developer's pull request whose head has no
   check of the project's 15 minutes after its push gets its branch
   merged with its base, pushed as the App, so its checks run.
+- **Runs the API quota killed**: run again once, after the reset
+  ([re-runs for the quota](reconcile-quota-reruns.md)).
 - **Run twice in a row**, the second does nothing more.

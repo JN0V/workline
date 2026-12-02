@@ -1,0 +1,37 @@
+case: engine/block-call-backstop-again
+about: >
+  A block a person lifts is a call, at every block (#2369): bug #9 was
+  blocked at its backstop of 1.6M, the product owner asked on its size
+  already, the line's call to its author posted then. A person moved it
+  back to refine, nothing else changed; the line runs on it. It blocks
+  #9 again, for the same reason, and posts a second call naming its
+  author, saying why and what lifts it: two calls in all, one each
+  block, its state comment edited, not posted again.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-11-28T10:24:01Z"}
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, bug]
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
+        comments:
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a05ec2b42f7\",\"hops\":2,\"from\":\"refine\",\"why\":\"1.6M fresh tokens spent on it, all runs, reaching its backstop of 1.6M\",\"sized\":[\"refine\"],\"backstop\":1600000,\"since\":\"2026-11-27T19:56:00Z\",\"spent\":{\"product-owner\":[400000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
+          - "@ann: the line blocked this issue: 1.6M fresh tokens spent on it, all runs, reaching its backstop of 1.6M.\n\n<!-- workline:call=blocked-8a05ec2b42f7-2026-11-27T19:56:00Z -->"
+run: {route: issue, target: {issue: 9}, ai: "cmd:sh $FIXTURES/agents/costly.sh 1000"}
+expect:
+  agent-calls: 0
+  findings:
+    - {rule: backstop-crossed, level: warn, where: "#9", message: "reaching its backstop of 1.6M"}
+  forge:
+    issues:
+      - id: 9
+        labels: [bug, workline:blocked]
+        comments: 3
+        posted: 1
+        comment-contains: ["workline:call=blocked-8a05ec2b42f7-2026-11-28T10:24:01Z", "@ann: the line blocked this issue: 1.6M fresh tokens spent on it", "Left to do: a person gives it `workline:size/x-large`"]

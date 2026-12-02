@@ -22,7 +22,9 @@ import (
 // it, in a fresh tree (fresh.go), stopped past deadline when one is set. A finding
 // when it did not run whole: a setting missing, a patch that does not
 // apply, no report read, or the deadline passed (rule proof-over-time).
-// A scope naming `{packages}` runs on the touched folders alone.
+// A scope naming `{packages}` runs on the touched folders alone. Each of
+// the tester's test-gates is set: a test it gated runs and is judged; any
+// other skip stays red (#2600).
 func OnChange(repo, rev string, patches []intent.Intention, s Settings, deadline time.Time, scope contract.TestScope) (contract.TestOutcome, *verdict.Finding) {
 	if v := unset(s); v != nil {
 		return contract.TestOutcome{}, &v.Findings[0]
@@ -37,7 +39,7 @@ func OnChange(repo, rev string, patches []intent.Intention, s Settings, deadline
 	} else if v != nil {
 		return contract.TestOutcome{}, &v.Findings[0]
 	}
-	s.deadline = deadline
+	s.deadline, s.gated = deadline, true // the tester's gated tests run, judged (#2600)
 	var pkgs []string
 	if strings.Contains(scope.Command, "{packages}") {
 		if pkgs = Packages(tree, scope.Files, s.Paths, s.ModuleFiles); len(pkgs) > 0 {
