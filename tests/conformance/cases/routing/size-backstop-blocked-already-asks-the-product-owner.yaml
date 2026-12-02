@@ -1,0 +1,48 @@
+case: routing/size-backstop-blocked-already-asks-the-product-owner
+about: >
+  An issue blocked for another reason, never asked on its size, whose
+  runs reach their backstop is asked once to the product owner too: not
+  left to a person at once. Bug #9 is blocked, from ready, its record
+  saying no backstop and no size question; its runs spent 1.7M fresh
+  tokens, past its backstop of 1.6M: the line keeps it blocked, its
+  record holding the size question for the product owner, and the
+  finding names the product owner. Bug #10 is blocked the same way, its
+  record saying its backstop already: it is not asked again, it waits
+  for a person, its record holding no size question.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-11-12T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        author: ann
+        insider: true
+        labels: [workline:blocked, bug]
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
+        comments:
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a05ec2b42f7\",\"hops\":2,\"from\":\"ready\",\"since\":\"2026-11-01T00:00:00Z\",\"spent\":{\"product-owner\":[500000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
+      - id: 10
+        title: "Rows lost again"
+        author: ann
+        insider: true
+        labels: [workline:blocked, bug]
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
+        comments:
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a05ec2b42f7\",\"hops\":2,\"from\":\"ready\",\"since\":\"2026-11-01T00:00:00Z\",\"backstop\":1600000,\"spent\":{\"product-owner\":[500000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, ai: "cmd:sh $FIXTURES/agents/costly.sh 1000"}
+expect:
+  findings:
+    - {rule: backstop-crossed, level: warn, where: "#9", message: "the product owner is asked at once to split it"}
+    - {rule: backstop-waits, level: info, where: "#10", message: "blocked, past its backstop: it waits for a person, the product owner not woken"}
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:blocked, bug]
+        comment-contains: ["\"size-of\":", "\"backstop\":1600000"]
+      - id: 10
+        labels: [workline:blocked, bug]
+        comment-contains: ["\"backstop\":1600000"]
+        comment-lacks: ["\"size-of\":"]
