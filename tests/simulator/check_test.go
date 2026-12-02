@@ -337,7 +337,7 @@ func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, 
 		case needsEngine:
 			// Due, given what it lacked; said lacking again once given it,
 			// in the same step, a person (ADR-0063, §5): Waiting.
-			ok = st == "due" || st == "waiting" && givenBefore(calls, cl)
+			ok = st == "due" || st == "waiting" && givenBefore(w.agent.calls, cl)
 		case needsRole:
 			ok = st == "due" && (again.Woke[cl.Issue] == "product-owner" || next == "product-owner") ||
 				st == "waiting" && strings.Contains(said, "product owner")
@@ -407,12 +407,12 @@ func stateName(cfg *routing.Config, labels []string) string {
 }
 
 // givenBefore says whether the call just before cl among calls, on the
-// same issue and role, was a needs-input of the engine: cl is its run
-// again, given what it lacked.
+// same issue and role, a machine error skipped, was a needs-input of the
+// engine: cl is its run again, given what it lacked (ADR-0063, §5).
 func givenBefore(calls []call, cl call) bool {
 	j := slices.Index(calls, cl)
 	for i := j - 1; i >= 0; i-- {
-		if d := calls[i]; d.Issue == cl.Issue && d.Role == cl.Role {
+		if d := calls[i]; d.Issue == cl.Issue && d.Role == cl.Role && !d.Kind.machine() {
 			return d.Kind == needsEngine
 		}
 	}
