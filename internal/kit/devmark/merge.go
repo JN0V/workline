@@ -193,7 +193,10 @@ const (
 // person commented since, no reviewer's finding is open on it, and every
 // check on its branch's tip is green. Such a request holds none of its
 // files: the issues beside it are built meanwhile, and the one merging
-// second has the base merged in by the merge round (ADR-0067). Anything
+// second has the base merged in by the merge round, which merges a role's
+// pull request behind its base with that base before it merges, a
+// conflict settled as any other (docs/adr/0067-a-role-request-behind-main-
+// merges-main-in.md, built in internal/engine/merge.go). Anything
 // not read, or read otherwise, holds them as before: false.
 func WaitsOnlyForAYes(f forge.Forge, mr forge.MergeRequest) bool {
 	if f == nil || mr.ID == 0 || mr.Draft || !strings.HasPrefix(mr.Branch, Branch) {
