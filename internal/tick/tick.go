@@ -104,35 +104,36 @@ func held(name string) bool { return heavy(name) && name != "merge" }
 // an answer already read, none in a tick: docs/tick.md#the-hold), kept in
 // r.Budget for the beat's quota line and the hold alike (#2611); read
 // already, it reads nothing. A forge that says none, or a read that
-// fails, leaves it nil, r.Unsaid saying why.
-func readBudget(o Options, r *Result) error {
+// fails, leaves it nil, r.Unsaid saying why; a failed read is kept in
+// r.budgetErr, for the hold to say.
+func readBudget(o Options, r *Result) {
 	if r.read {
-		return r.budgetErr
+		return
 	}
 	r.read = true
 	bf, ok := o.Forge.(forge.Budgeted)
 	if !ok || o.Forge == nil {
 		r.Unsaid = "the forge says none"
-		return nil
+		return
 	}
 	b, err := bf.Budget()
 	if err != nil {
 		r.Unsaid, r.budgetErr = forge.Said(err), err
-		return err
+		return
 	}
 	if b.Limit <= 0 {
 		r.Unsaid = "the forge says none"
-		return nil
+		return
 	}
 	r.Budget = &b
-	return nil
 }
 
 // budgetHold says why the held jobs are held, on the beat's one reading
 // of the quota (readBudget): "" when they may start. A read that failed
 // is said in Unread, and holds nothing.
 func budgetHold(o Options, r *Result) string {
-	if err := readBudget(o, r); err != nil {
+	readBudget(o, r)
+	if err := r.budgetErr; err != nil {
 		r.Unread = append(r.Unread, "the job token's quota (rate_limit): "+forge.Said(err)+": no timed job held")
 		return ""
 	}
