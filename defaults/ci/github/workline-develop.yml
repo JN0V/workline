@@ -3,8 +3,8 @@
 # in .workline/config.yaml. A person's label on an
 # issue runs the role its state wakes: the tester on workline:needs-tests,
 # the developer on workline:ready; a person's comment or edit on an issue
-# on the line, when its step is due; the job that moves a state starts the
-# next step; about hourly, the reconciler starts what an event missed. By hand
+# on the line, when its step is due; the job that moves a state has the
+# same run take the next step (propose-next, apply-next…); about hourly, the reconciler starts what an event missed. By hand
 # with no issue, the first ready one nobody took.
 # On its own pull request (workline/developer/…), the reviewer's verdict
 # or the gates' report (their comments, written by the App), a person's
@@ -12,8 +12,10 @@
 # a review round: its fix pushed on its branch
 # (docs/review-loop.md); the reconciler starts one an event missed.
 #   propose, review        the agent and a read token; your setup steps run there first:
-#                          .github/actions/workline-setup/action.yml, when you have it.
-#   apply, review-apply    the App's key (environment workline-app), no AI key.
+#                          .github/actions/workline-setup/action.yml, when you have it;
+#                          propose-next, propose-last too.
+#   apply, review-apply    the App's key (environment workline-app), no AI key;
+#                          apply-next, apply-last too.
 #   reconcile              a read token, the right to start runs: started by the
 #                          loop's tick (docs/tick.md) or, where no loop runs, the
 #                          hourly schedule; never by a run of its own.
@@ -41,7 +43,8 @@ run-name: >-
 on:
   # A person's label on an issue: its state wakes its role.
   # The engine's own labels wake nothing here: the job that set them
-  # starts the next step, by workflow_dispatch. A person's edit of an
+  # takes the next step in the same run, or past its last pair of jobs
+  # starts it, by workflow_dispatch. A person's edit of an
   # issue on the line, or comment on it, may be the answer it waits on,
   # a draft's or a block's: its run asks the line first, no
   # agent, and ends there when nothing is due.
@@ -93,16 +96,18 @@ jobs:
     # the reconcile, as before.
     # On the job, after its `if`: another label takes no group. One run an
     # issue, whichever role its state wakes; issues apart run side by side.
-    concurrency:
+    concurrency: &issue-group
       group: workline-issue-${{ github.event.issue.number || inputs.issue || 'first' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120   # above the developer's caps (75 min) and the tester's, ai-max-seconds and 3 × suite-max-seconds (50 min)
     permissions: {contents: read, pull-requests: read, issues: read}
-    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}"}
+    # RUNS: the artifact handing this job's proposals to its apply, one a
+    # pair of jobs in the run.
+    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs}
     outputs:
       proposed: ${{ steps.line.outputs.proposed }}
-    steps:
+    steps: &propose-steps
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}   # no token left in .git/config for the agent
       # The engine at the version pinned above, from its release, checksum
@@ -161,7 +166,7 @@ jobs:
         run: rm -rf .git/workline/test-ids
       - uses: actions/cache/restore@v4
         if: steps.due.outputs.due == 'true'
-        with: {path: .git/workline/test-ids, key: "workline-test-ids-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: workline-test-ids-}
+        with: {path: .git/workline/test-ids, key: "workline-test-ids-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}", restore-keys: workline-test-ids-}
       - name: The test ids read
         id: ids
         if: steps.due.outputs.due == 'true'
@@ -202,11 +207,11 @@ jobs:
           [ "$(cat .git/workline/test-ids/*.json | sha256sum | cut -c1-64)" = "$READ" ] || echo "new=true" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/save@v4
         if: "!cancelled() && steps.found.outputs.new == 'true'"
-        with: {path: .git/workline/test-ids, key: "workline-test-ids-${{ github.run_id }}-${{ github.run_attempt }}"}
+        with: {path: .git/workline/test-ids, key: "workline-test-ids-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}"}
 
       - uses: actions/upload-artifact@v4
         if: steps.line.outputs.proposed == 'true' || failure() || (steps.line.outputs.status != '' && steps.line.outputs.status != '0')
-        with: {name: workline-runs, path: "line.json\n.workline-runs", include-hidden-files: true, retention-days: 1}
+        with: {name: "${{ env.RUNS }}", path: "line.json\n.workline-runs", include-hidden-files: true, retention-days: 1}
 
       - name: Verdict
         run: |
@@ -240,12 +245,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: workline-app       # the App's key: the default branch only
-    # actions: the next step started, by workflow_dispatch.
+    # actions: a review round started, by workflow_dispatch; the next
+    # step too, past the run's last pair of jobs.
     # statuses: the line's verdicts, read by the reconcile.
-    permissions: {contents: write, pull-requests: write, issues: write, actions: write, statuses: read}
-    outputs:
+    permissions: &apply-permissions {contents: write, pull-requests: write, issues: write, actions: write, statuses: read}
+    env: {RUNS: workline-runs}
+    outputs: &apply-outputs
       next: ${{ steps.next.outputs.issue }}
-    steps:
+    steps: &apply-steps
       - id: app
         if: vars.WORKLINE_APP_ID != ''
         uses: actions/create-github-app-token@v2
@@ -264,7 +271,7 @@ jobs:
           get "https://github.com/JN0V/workline/releases/download/$WORKLINE_VERSION" workline_linux_amd64.tar.gz checksums.txt workline
           echo "$bin" >> "$GITHUB_PATH"
       - uses: actions/download-artifact@v4
-        with: {name: workline-runs}
+        with: {name: "${{ env.RUNS }}"}
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           APP: ${{ steps.app.outputs.app-slug }}
@@ -283,8 +290,10 @@ jobs:
           exit "$status"
       # Explicit chaining: the state this run moved the issue to
       # wakes its next step now. The line says, with no agent, whether
-      # that step is due; its run then starts by workflow_dispatch, which
-      # the job's own token may start.
+      # that step is due; this same run then takes it, in its next pair
+      # of jobs (propose-next, apply-next…), not a run of its own read
+      # cold (#2516). Past the run's last pair (LAST), its run starts by
+      # workflow_dispatch, which the job's own token may start.
       - id: next
         env:
           GH_TOKEN: ${{ github.token }}
@@ -298,13 +307,18 @@ jobs:
             workline route issue --target "issue:$ISSUE" --ai none --forge github --open-merge-request --input reconcile=list --json > next.json || true
             jq -e --argjson n "$ISSUE" '((.due // []) | index($n)) or ((.reviews // []) | length > 0)' next.json >/dev/null && break
           done
-          # Started even when another run of the issue waits: that one may
-          # ask the line before this apply moved the state, and end; a
-          # second run ends at its due step, before any setup.
+          # Taken by this run's next pair of jobs; past its last, started
+          # even when another run of the issue waits: that one may ask the
+          # line before this apply moved the state, and end; a second run
+          # ends at its due step, before any setup.
           if jq -e --argjson n "$ISSUE" '(.due // []) | index($n)' next.json >/dev/null; then
-            gh workflow run "$(basename "${GITHUB_WORKFLOW_REF%%@*}")" --ref "$GITHUB_REF_NAME" -f issue="$ISSUE"
-            echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
-            echo "#$ISSUE's next step started" >> "$GITHUB_STEP_SUMMARY"
+            if [ "${LAST:-}" = true ]; then
+              gh workflow run "$(basename "${GITHUB_WORKFLOW_REF%%@*}")" --ref "$GITHUB_REF_NAME" -f issue="$ISSUE"
+              echo "#$ISSUE's next step started" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
+              echo "#$ISSUE's next step taken by this run" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
           # Its step a review round: back to ready from a Scope
           # ask, the round on its own pull request resumes, not a claim.
@@ -315,6 +329,57 @@ jobs:
               echo "::warning title=workline::!$n's round not started: the reconciler starts it"
             fi
           done
+
+  # The issue's next steps, in this same run (#2516): the state its apply
+  # moved the issue to is due, so the next pair of jobs proposes and
+  # applies it, the same steps, its own artifact; no run of its own,
+  # read cold. Three steps a run, a label on refine to the developer's
+  # pull request; past the last pair, its apply starts a run (LAST).
+  propose-next:
+    needs: apply
+    if: "!cancelled() && needs.apply.result == 'success' && needs.apply.outputs.next != ''"
+    concurrency: *issue-group
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: {contents: read, pull-requests: read, issues: read}
+    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs-next}
+    outputs:
+      proposed: ${{ steps.line.outputs.proposed }}
+    steps: *propose-steps
+
+  apply-next:
+    needs: propose-next
+    if: always() && needs.propose-next.outputs.proposed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: workline-app
+    permissions: *apply-permissions
+    env: {RUNS: workline-runs-next}
+    outputs: *apply-outputs
+    steps: *apply-steps
+
+  propose-last:
+    needs: apply-next
+    if: "!cancelled() && needs.apply-next.result == 'success' && needs.apply-next.outputs.next != ''"
+    concurrency: *issue-group
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: {contents: read, pull-requests: read, issues: read}
+    env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}", RUNS: workline-runs-last}
+    outputs:
+      proposed: ${{ steps.line.outputs.proposed }}
+    steps: *propose-steps
+
+  apply-last:
+    needs: propose-last
+    if: always() && needs.propose-last.outputs.proposed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: workline-app
+    permissions: *apply-permissions
+    env: {RUNS: workline-runs-last, LAST: "true"}
+    outputs: *apply-outputs
+    steps: *apply-steps
 
   # Who keeps the line's verdicts, for the reconciler to read them:
   # the App's slug, read with its key in a job of its own,

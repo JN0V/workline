@@ -119,6 +119,15 @@ as few calls as the same work allows
   its earlier ones read at no cost. They are lost with the runner: no
   CI cache keeps them from one run to the next, since answers restored
   from a cache that other workflows can write could be forged.
+- **One run for an issue's steps**: the `apply` job that moved an
+  issue to a state whose step is due starts no run of its own for it;
+  the same run's next pair of jobs proposes and applies it
+  (`propose-next`, `apply-next`, then `propose-last`, `apply-last`),
+  up to three steps a run, a label on refine to the developer's pull
+  request ([#2516](https://github.com/JN0V/workline/issues/2516)). An
+  issue's steps took about 4.6 runs, one a step; up to three of them
+  now take one run, a fourth its own: each step spared its
+  `workflow_dispatch` and a run started cold.
 - **No room read after a step**: the `apply` job reads no open issue
   again once its step is applied; the next reconcile sees the room it
   freed ([#2421](https://github.com/JN0V/workline/issues/2421)).

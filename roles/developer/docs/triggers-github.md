@@ -18,8 +18,14 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   whether its step is due: a blocked issue's answer is read at once
   ([#1414](https://github.com/JN0V/workline/issues/1414)). A comment
   counts from the project's people or the issue's author.
-- **The next step**: once `apply` applied, it asks the line, no
-  agent, whether the issue's new state is due, and starts that run
+- **The next step, in the same run**: once `apply` applied, it asks
+  the line, no agent, whether the issue's new state is due, and the
+  same run takes it: its next pair of jobs, `propose-next` then
+  `apply-next`, then `propose-last` and `apply-last`, the same steps,
+  not a run of its own read cold
+  ([#2516](https://github.com/JN0V/workline/issues/2516)). Three steps
+  a run, as a label on refine to the developer's pull request; due
+  again after the last pair, `apply-last` starts its run
   (`workflow_dispatch`, which the job's own token may start). Not
   due, it asks again after 10 and 20 s: GitHub lists a comment the
   apply just wrote some seconds later.
@@ -55,7 +61,8 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   ([#806](https://github.com/JN0V/workline/issues/806)): a run of an
   issue's step is named `workline develop #<n>`. The reconciler and
   the night skip an issue with such a run queued or running; the next
-  step starts its run even so, which ends at once if not due.
+  step past a run's last pair starts its run even so, which ends at
+  once if not due.
 - **Not due, ended at once**: `propose` asks the line first, no agent;
   a step acted on already ends there, before your setup steps and the
   agent are installed.
