@@ -1,0 +1,16 @@
+case: engine/inputs-sample-not-read-blocks
+about: "A role declaring `inputs: [sample]`, on a forge where no weekly sample was ever drawn: the run does not pass, says `input sample not read`, and the agent is never asked."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 1, title: "Export users", body: "Export the users as CSV.", labels: [], comments: []}
+run:
+  role: reads-sample
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: block
+  agent-calls: 0
+  findings:
+    - {rule: engine-error, message: "input sample not read"}

@@ -1,0 +1,21 @@
+case: engine/inputs-runs-read
+about: "A role declaring `inputs: [runs]`, the clock fixed: the task it gives its agent holds the run records of every workflow started in the 7 days before the run's own time, and none older."
+given:
+  repo: basic
+  env: {WORKLINE_CLOCK: "2026-12-02T12:00:00Z"}
+  forge:
+    issues: []
+    runs:
+      - {name: inwindow-ci-run, workflow: ci.yml, status: completed, success: true, started: "2026-12-01T12:00:00Z"}
+      - {name: inwindow-release-run, workflow: release.yml, status: completed, started: "2026-11-26T00:00:00Z"}
+      - {name: outside-ci-run, workflow: ci.yml, status: completed, success: true, started: "2026-11-25T00:00:00Z"}
+run:
+  role: reads-runs
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains: ["inwindow-ci-run (ci.yml): succeeded", "inwindow-release-run (release.yml): failed"]
+      not-contains: ["outside-ci-run"]
