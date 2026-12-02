@@ -54,13 +54,28 @@ jobs:
           # runs started together (several checks' restarts, labels, the
           # schedule), the oldest goes on and each newer one ends, so
           # exactly one survives, never none.
+          # A run for another label is no loop (#2585): its alive job
+          # skipped, though the run may still be listed queued or in
+          # progress. Its jobs unread, it counts, as any older run.
           others=""
           if [ -z "$AFTER" ]; then
             for s in queued in_progress pending waiting; do
               older=$(gh api "repos/$REPO/actions/workflows/workline-loop.yml/runs?status=$s&per_page=20" \
-                --jq "[.workflow_runs[] | select(.id < $RUN) | .id] | join(\" \")") ||
+                --jq "[.workflow_runs[] | select(.id < $RUN) | \"\(.id):\(.event)\"] | join(\" \")") ||
                 { echo "::warning title=workline loop::the loop's runs not read: started, the concurrency group keeps one at a time"; others=""; break; }
-              others="$others${others:+${older:+ }}$older"
+              for r in $older; do
+                id=${r%%:*}
+                case "${r#*:}" in
+                  issues|pull_request_target)
+                    skipped=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=20" \
+                      --jq '[.jobs[] | select(.name == "alive" and .conclusion == "skipped")] | length' 2>/dev/null) || skipped=0
+                    if [ "${skipped:-0}" != 0 ]; then
+                      echo "run $id: another label's, its alive job skipped: no loop"
+                      continue
+                    fi ;;
+                esac
+                others="$others${others:+ }$id"
+              done
             done
           fi
           if [ -n "$others" ]; then
