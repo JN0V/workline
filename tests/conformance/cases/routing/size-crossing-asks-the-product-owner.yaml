@@ -40,4 +40,4 @@ expect:
       - id: 3
         labels: ["workline:blocked"]
         comment-contains: ["over the role's budget of 60000", "the line asks the product owner on its size at once", "no smaller Scope proves it"]
-        comment-lacks: ["1 of 2 tries"]
+        comment-lacks: ["1 of 2 tries", "workline:call="]

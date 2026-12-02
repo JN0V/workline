@@ -176,11 +176,8 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 		switch {
 		case spent != "" && name == "tester" && errs.Kind == "answer":
 			d, r, i, w, ok := blocked("no-test-written-spent", fmt.Sprintf("the tester could not propose a test file in its state %s: %s", s.Name, spent))
-			who := "A person"
-			if is.Author != "" && !backlog.Bot(is.Author) {
-				who = "@" + is.Author
-			}
-			w.Call = who + ", the tester could not propose a test file for this issue, its tries spent: " + errs.Said +
+			// Whom it names: writeState's call, as every block's.
+			w.Call = "the tester could not propose a test file for this issue, its tries spent: " + errs.Said +
 				". Left to do: rewrite its body so each scenario can be tested and put its state's label back, or write its tests yourself."
 			return d, r, i, w, ok
 		case spent != "":
@@ -350,7 +347,7 @@ func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string
 		}
 		w.Record.Errors = prev.with(verdict.Outcome{Kind: verdict.MachineError, Of: kind, Said: said}, now)
 		w.Record.Lost, w.Record.Needs, w.Failed, w.After = "", nil, true, false
-		if err := writeState(f, cfg, w, role); err != nil {
+		if err := writeState(f, cfg, repo, w, role); err != nil {
 			errs = append(errs, fmt.Errorf("#%d: %w", w.Issue, err))
 		}
 	}
