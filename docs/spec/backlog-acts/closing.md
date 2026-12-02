@@ -73,3 +73,13 @@ label `workline:accepted` does not close it; the comment asks the person
 to close the issue, or to take the label off to keep it. The task tells
 the agent so (ADR-0038, amended 2026-10-09). The same holds for
 `close-duplicate` turned off.
+
+An issue said done this way is not ready (#2479): one in ready, or
+waiting for its tests, is moved back to refine in the same run, its
+labels as an `unready` moves them, the comment saying why, so no
+developer run picks it; a `ready` of it in that run is dropped, said in
+the run's findings, the comment holding the closing alone. One a
+developer claimed (`workline:developing`) keeps its claim, the comment
+saying a developer is on it. A person who puts `workline:ready` back has
+said no: it is not moved back again; nor is a `ready` held once a
+person answers that it is not done and the agent proposes no closing.

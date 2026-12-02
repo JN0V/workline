@@ -476,11 +476,22 @@ func (g *gitlab) issues(state string, filters ...string) ([]Issue, error) {
 			Username string `json:"username"`
 		} `json:"author"`
 		State     string `json:"state"`
+		Updated   string `json:"updated_at"`
 		Weight    *int   `json:"weight"` // Premium's, Ultimate's
 		Assignees []struct {
 			Username string `json:"username"`
 		} `json:"assignees"`
 	}](out)
+	if err == nil && state == "opened" {
+		// What moved since the last tick read again (#2581): known before
+		// an issue's notes and label events are asked, kept while it did
+		// not move.
+		moved := map[int]string{}
+		for _, f := range found {
+			moved[f.IID] = f.Updated
+		}
+		movedAt(g.repo, moved)
+	}
 	var all []Issue
 	for _, f := range found {
 		if f.Labels == nil {
@@ -812,7 +823,7 @@ type gitlabNote struct {
 // notes lists t's notes, oldest first, GitLab's own left out ("changed
 // the description", …).
 func (g *gitlab) notes(t Target) ([]gitlabNote, error) {
-	out, err := g.api("--paginate", path(t)+"/notes?sort=asc&order_by=created_at&per_page=100")
+	out, err := g.allNotes(t)
 	if err != nil {
 		return nil, err
 	}
@@ -821,6 +832,32 @@ func (g *gitlab) notes(t Target) ([]gitlabNote, error) {
 		return nil, err
 	}
 	return slices.DeleteFunc(found, func(n gitlabNote) bool { return n.System }), nil
+}
+
+// allNotes lists t's notes, oldest first, GitLab's own with them: the
+// listing as GitLab pages it. Read incrementally (#2581), an open issue's
+// kept is used while it did not move, and read within keptFor: its
+// comments and the system notes its timeline reads, one listing.
+func (g *gitlab) allNotes(t Target) ([]byte, error) {
+	return g.keptListing(t, "gitlab-notes", "/notes?sort=asc&order_by=created_at&per_page=100")
+}
+
+// keptListing reads t's listing at path(t)+endpoint whole: an issue's, read
+// incrementally (#2581), kept as kind while it did not move.
+func (g *gitlab) keptListing(t Target, kind, endpoint string) ([]byte, error) {
+	if t.Kind == "issue" {
+		if out, ok := keptRead(g.repo, kind, t.ID); ok {
+			return out, nil
+		}
+	}
+	out, err := g.api("--paginate", path(t)+endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if t.Kind == "issue" {
+		keepRead(g.repo, kind, t.ID, out)
+	}
+	return out, nil
 }
 
 // editors are who last edited t's notes, by the note's id, those their
@@ -888,9 +925,11 @@ var mentioned = regexp.MustCompile(`^mentioned in (?:(commit) (\S*?[0-9a-f]{7,40
 
 // Trail reads when the issue last got the label, from its label events,
 // and what names it, from its system notes: two listings (ADR-0031).
+// Read incrementally (#2581), both kept are used while the issue did not
+// move: the notes those its comments read.
 func (g *gitlab) Trail(id int, label string) (Trail, error) {
 	t := Target{Kind: "issue", ID: id}
-	out, err := g.api("--paginate", path(t)+"/resource_label_events?per_page=100")
+	out, err := g.keptListing(t, "gitlab-label-events", "/resource_label_events?per_page=100")
 	if err != nil {
 		return Trail{}, err
 	}
@@ -910,7 +949,7 @@ func (g *gitlab) Trail(id int, label string) (Trail, error) {
 			tr.Labeled = e.Created
 		}
 	}
-	out, err = g.api("--paginate", path(t)+"/notes?sort=asc&order_by=created_at&per_page=100")
+	out, err = g.allNotes(t)
 	if err != nil {
 		return Trail{}, err
 	}

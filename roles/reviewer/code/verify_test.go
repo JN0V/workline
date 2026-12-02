@@ -39,6 +39,8 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 		{"answered", "- note: |\n    KEEP C1 — divides by zero\n    DROP C2 — not this change's\n    DROP C9 — never shown\n    BLOCK a/b.go:3 — no test\n",
 			"verifier (shadow): 1 kept, 2 dropped, 1 added", `"kept":["C1 — divides by zero"],"dropped":["C2 — not this change's","C9 — never shown"],"added":["a/b.go:3 — no test"]`},
 		{"answered", "- note: no blocking defect\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`},
+		{"answered", "- note: \"**No blocking defect.**\"\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`},
+		{"answered", "- note: NO BLOCKING DEFECT\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`},
 		{"answered", "- note: I will not verify this change.\n", "the verifier gave no answer: refused, in none of its forms: I will not verify this change.", `"no-answer":"refused, in none of its forms: I will not verify this change."`},
 		{"answered", "- finding: {title: x}\n", "the verifier gave no answer: refused, in none of its forms: map[", `"shown":["C1`},
 		{"answered", "I will not answer this.\n", "the verifier gave no answer: refused, in none of its forms: ", `"no-answer":"refused, in none of its forms: `},
@@ -68,5 +70,21 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 		if !strings.HasPrefix(string(said), c.said) || !strings.Contains(string(record), c.record) || v.Status != "block" || v.Summary != "1 finding" {
 			t.Errorf("%q: said %q, recorded %s, review %+v", c.answer, said, record, v)
 		}
+	}
+}
+
+// The answer of #2498 in the measure (#2582): prose holding backticks and a
+// colon, then its note: the note is read, the prose left out.
+func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
+	raw := "The first review raised nothing. I checked the change in the repository and found one thing that holds the merge: the measure the issue asks for was never run.\n\n" +
+		"The red test the run reports, `routing/ready-overlap-gone-wait-said`, does not involve the tester and expects no agent call. The change does not cause it, so I am not holding on it.\n\n" +
+		"- note: |\n    BLOCK #2326 — The issue's Verification asks for this before the line runs the reader: …\n"
+	said, record, _ := recordRaw(t, raw, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 3: could not find expected ':')")
+	if !strings.HasPrefix(said, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(record, "#2326") || strings.Contains(record, "first review raised") {
+		t.Errorf("said %q, recorded %s", said, record)
+	}
+	// A call that failed otherwise is no answer, whatever its words.
+	if said, _, _ = recordRaw(t, raw, "agent unavailable: timed out"); !strings.HasPrefix(said, "the verifier gave no answer: agent unavailable") {
+		t.Errorf("said %q", said)
 	}
 }

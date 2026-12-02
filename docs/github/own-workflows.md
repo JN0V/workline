@@ -15,6 +15,7 @@ sources:
   - .github/workflows/workline-gardening.yml#env
   - .github/workflows/workline-sample.yml#env
   - .github/workflows/workline-loop.yml#env
+  - .github/workflows/workline-loop.yml#on
   - .github/workflows/workline-develop.yml#on
   - .github/workflows/workline-answer.yml#on
   - .github/workflows/workline-merge.yml#on
@@ -85,7 +86,8 @@ engine and their triggers
   reconcile starts the next one ([no heartbeat](heartbeat.md)); the templates
   keep their events. workline-merge.yml keeps its label and issue
   events; the loop starts its hourly run;
-- the loop is restarted by the required checks, as the templates'
+- the loop is restarted by the required checks and by a person's
+  `workline:` label, as the templates'
   ([restarts](../tick.md#restarts)): workline.yml, workline-bounds.yml
   and workline-warn.yml each hold the job `workline loop, restarted`;
   - **they read the four states** the loop's alive job reads (queued,

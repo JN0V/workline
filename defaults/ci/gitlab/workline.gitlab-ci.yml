@@ -70,7 +70,7 @@
 # trusted; the engine talks to the instance the job runs on (CI_API_V4_URL).
 # The agent still needs npm's registry and Anthropic's API.
 variables:
-  WORKLINE_VERSION: v0.98.1          # a release of workline: update it to take a newer one (x-release-please-version)
+  WORKLINE_VERSION: v0.99.0          # a release of workline: update it to take a newer one (x-release-please-version)
   WORKLINE_IMAGE: ghcr.io/jn0v/workline
   WORKLINE_RUNS_DIR: $CI_PROJECT_DIR/.workline-runs
 
@@ -105,27 +105,40 @@ variables:
   - printf '{"workline":[{"external_link":{"label":"workline summary","url":"%s/artifacts/file/workline-summary.html"}}]}\n' "$CI_JOB_URL" > workline-annotations.json
 # The tally of what the propose jobs' agent calls spent, a line a run: role,
 # target, calls, tokens, seconds; no prompt, no diff. Written from its runs
-# folder by the job after it, which keeps it 2 weeks for the weekly
+# folder by the job after it, which keeps it 8 days for the weekly
 # sample's tokens; the run folders keep their
 # day. The first release after v0.75.0; an engine before it keeps none,
 # said.
 .workline:tally: &tally
   - 'workline sample --tally workline-tally.jsonl || echo "workline: no tally kept"'
 # The week's tokens: the tallies those jobs
-# kept, read with the bot's token from this project's jobs of the last 15
-# days, as the sample's runs folder's tally. A fork's merge request runs
-# in the fork: none of its jobs is read here.
+# kept, read with the bot's token from this project's jobs of the sampled
+# week (made from its Monday 00:00 UTC to the next's 02:00, a job started
+# on the Sunday ending after it; `workline sample` counts a run by its
+# start: WORKLINE_SAMPLE_WEEK, else the last whole ISO week, as it reads
+# it), as the
+# sample's runs folder's tally. A week older than 8 days has its tallies
+# gone, and its tokens come out low. A fork's merge request runs in the
+# fork: none of its jobs is read here.
 .workline:tallies: &tallies
   - |
     api="$CI_API_V4_URL/projects/$CI_PROJECT_ID"; h="PRIVATE-TOKEN: $WORKLINE_GITLAB_TOKEN"
-    since=$(date -u -d '15 days ago' +%Y-%m-%dT%H:%M:%SZ); mkdir -p "$WORKLINE_RUNS_DIR"; n=0; page=1
+    week=${WORKLINE_SAMPLE_WEEK:-}; mkdir -p "$WORKLINE_RUNS_DIR"; n=0; page=1
+    case "$week" in
+      "") from=$(date -u -d "$(date -u +%F) -$(( $(date -u +%u) + 6 )) days" +%F) ;;
+      [0-9][0-9][0-9][0-9]-W[0-9][0-9])
+        y=${week%%-W*}; w=${week#*-W}; w=${w#0}; jan4=$(date -u -d "$y-01-04" +%u)
+        from=$(date -u -d "$y-01-04 $(( 7 * (w - 1) - jan4 + 1 )) days" +%F) ;;
+      *) from=; page=51; echo "workline: week $week: expected an ISO week, like 2026-W40; no tally gathered" ;;
+    esac
+    [ -z "$from" ] || { to=$(date -u -d "$from +7 days 2 hours" +%FT%TZ); from=${from}T00:00:00Z; echo "workline: the tallies made from $from to $to"; }
     while [ "$page" -le 50 ]; do
       jobs=$(curl -fsS --header "$h" "$api/jobs?per_page=100&page=$page") || { echo "workline: the jobs could not be listed: the week's tokens leave the rest out"; break; }
       [ "$(printf '%s' "$jobs" | jq length)" -gt 0 ] || break
-      for id in $(printf '%s' "$jobs" | jq -r --arg since "$since" '.[] | select(.created_at >= $since and (.name | test("^workline:(.+:)?(apply|propose)$|^workline:sample:(read|write)$"))) | .id'); do
+      for id in $(printf '%s' "$jobs" | jq -r --arg from "$from" --arg to "$to" '.[] | select(.created_at[0:19] + "Z" >= $from and .created_at[0:19] + "Z" < $to and (.name | test("^workline:(.+:)?(apply|propose)$|^workline:sample:(read|write)$"))) | .id'); do
         curl -fsSL --header "$h" "$api/jobs/$id/artifacts/workline-tally.jsonl" >> "$WORKLINE_RUNS_DIR/tally.jsonl" 2>/dev/null && n=$((n + 1))
       done
-      [ "$(printf '%s' "$jobs" | jq --arg since "$since" '[.[] | select(.created_at < $since)] | length')" = 0 ] || break
+      [ "$(printf '%s' "$jobs" | jq --arg from "$from" '[.[] | select(.created_at[0:19] + "Z" < $from)] | length')" = 0 ] || break
       page=$((page + 1))
     done
     echo "workline: $n tallies gathered"
@@ -343,7 +356,7 @@ workline:propose:
     expose_as: workline summary
     paths: [workline-summary.html, workline-summary.md, .workline-runs/, workline-tally.jsonl, line.json, workline-verdict.json, .workline-test-ids/]
     reports: {codequality: gl-code-quality.json, annotations: workline-annotations.json}
-    expire_in: 2 weeks            # the tally, for the weekly sample
+    expire_in: 8 days             # the tally, for the weekly sample
 
 workline:apply:
   extends: .workline
@@ -367,7 +380,7 @@ workline:apply:
     expose_as: workline applied
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # What only warns, in a child pipeline: GitLab merges a merge
 # request set to merge once its pipeline succeeds, and waits for
@@ -468,7 +481,7 @@ workline:warn:apply:
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # The merge policy, `merge: {autonomy: cautious}` (the first
 # release after v0.25.0), after the propose job: the head's verdict kept, the
@@ -546,7 +559,7 @@ workline:garden:propose:
     when: always
     paths: [workline-summary.html, workline-summary.md, .workline-runs/, workline-tally.jsonl, line.json]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks            # the tally, for the weekly sample
+    expire_in: 8 days             # the tally, for the weekly sample
 
 workline:garden:apply:
   extends: .workline:garden
@@ -575,7 +588,7 @@ workline:garden:apply:
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # The tester answers an objection: a comment opened by
 # `workline:objection` on a line of its Draft (branch workline/tester/…).
@@ -641,7 +654,7 @@ workline:objection:propose:
   artifacts:
     when: always
     paths: [.workline-runs/, workline-tally.jsonl, answer.json, answer-run, answer-head]
-    expire_in: 2 weeks            # the tally, for the weekly sample
+    expire_in: 8 days             # the tally, for the weekly sample
 
 workline:objection:apply:
   extends: .workline:objection
@@ -670,7 +683,7 @@ workline:objection:apply:
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # Your project's setup steps, run by the developer's judges before the
 # agent and the proof: redefine `.workline:setup` in your .gitlab-ci.yml,
@@ -814,7 +827,7 @@ workline:develop:propose:
     when: always
     paths: [workline-summary.html, workline-summary.md, .workline-runs/, workline-tally.jsonl, line.json, .workline-test-ids/]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks            # the tally, for the weekly sample
+    expire_in: 8 days             # the tally, for the weekly sample
 
 workline:develop:apply:
   extends: .workline:develop
@@ -836,7 +849,7 @@ workline:develop:apply:
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # A review round on the developer's own merge request:
 # the reviewer's verdict or a person's comment. GitLab starts no pipeline
@@ -900,7 +913,7 @@ workline:review:propose:
   artifacts:
     when: always
     paths: [.workline-runs/, workline-tally.jsonl, round.json, round-run, round-head]
-    expire_in: 2 weeks            # the tally, for the weekly sample
+    expire_in: 8 days             # the tally, for the weekly sample
 
 workline:review:apply:
   extends: .workline:review
@@ -927,7 +940,7 @@ workline:review:apply:
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # A release's dry run, on each schedule but the sample's: what
 # would hold the release if it were cut now from the branch's tip. Every
@@ -1058,7 +1071,7 @@ workline:curator:apply:
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
 
 # At a release's tag (the first release after v0.37.0), whoever
 # pushed it: the release's line, its gates, no agent, no token, red when it
@@ -1246,4 +1259,4 @@ workline:sample:write:              # writes to the forge; no agent installed
     when: always
     paths: [workline-summary.html, workline-summary.md, workline-tally.jsonl]
     reports: {annotations: workline-annotations.json}
-    expire_in: 2 weeks             # the tally, for the weekly sample
+    expire_in: 8 days              # the tally, for the weekly sample
