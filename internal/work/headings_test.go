@@ -15,8 +15,10 @@ import (
 )
 
 // The headings the engine ships with, one written a meaning, until the new
-// names of ADR-0039 go in front of them; the Need read under AGENTS.md's
-// bug form's "Who it hurts" too (#2480).
+// section names planned by the decision to read issue sections by meaning
+// (docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md,
+// its step 2, "The new names") go in front of them; the Need read under
+// AGENTS.md's bug form's "Who it hurts" too (#2480).
 func TestShippedHeadings(t *testing.T) {
 	want := map[Meaning]string{Need: "Need", Example: "Example", Steps: "Steps to reproduce",
 		Validation: "Validation", Verification: "Verification", Scope: "Scope"}

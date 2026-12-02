@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/backlog.go, internal/backlog/plain.go, internal/work/headings.go]
 status: draft
-checked: 2264e21a
+checked: 55446648
 verified: agent:claude-code
 ---
 # Refining to ready
@@ -31,6 +31,10 @@ what it can and asks for the rest:
 - ready: {issue: 12, why: "Its Need, Validation and Scope are there, Need and Validation the reporter's."}
 - ask: {issue: 14, questions: "Which export: CSV or JSON? What should a blank row become?", why: "The need is not clear."}
 ```
+
+A section counts under a person's bold label the headings table knows
+too (`**Validation:**`, `**Who it hurts:** …`, the Need of AGENTS.md's
+bug form): it is present, kept as written, and none is drafted beside it.
 
 Its parts:
 
