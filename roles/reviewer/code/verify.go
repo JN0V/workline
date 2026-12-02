@@ -26,14 +26,25 @@ type Verified struct {
 	NoAnswer string   `json:"no-answer,omitempty"` // why it gave none
 }
 
+// verifierLens names what the verifier adds: its findings' rule, and the
+// lens of its blocks in the record. Such a block stands, run after run,
+// until the verifier reads the change again (standing, applyVerifier).
+const verifierLens = "verifier"
+
+// verifierStands tells whether a point the verifier added still blocks.
+func verifierStands(blocks []Block) bool {
+	return slices.ContainsFunc(blocks, func(b Block) bool { return b.Lens == verifierLens })
+}
+
 // askVerifier leaves the engine the verifier's task in out/shadow,
-// on a review of the whole change; never in the run of only the warning lenses
-// (input `warn: only`, see warnOnly), which gives no verdict.
+// on a review of the whole change, or on any while a point it added stands,
+// so that a commit answering it is read; never in the run of only the
+// warning lenses (input `warn: only`, see warnOnly), which gives no verdict.
 func askVerifier(runDir, repo string, v *Review) {
 	st, c, ai, b, shown := state{}, candidates{}, os.Getenv("WORKLINE_AI"), strings.Builder{}, []string{}
 	s, err := settings(runDir)
 	if err != nil || s.Verifier != "shadow" || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil ||
-		st.Warn == warnOnly || st.From != st.Base || st.Upto != "" || readJSON(filepath.Join(runDir, "in", "candidates.json"), &c) != nil {
+		st.Warn == warnOnly || st.From != st.Base && !verifierStands(st.Standing) || st.Upto != "" || readJSON(filepath.Join(runDir, "in", "candidates.json"), &c) != nil {
 		return
 	}
 	for _, f := range points(c) {
@@ -109,6 +120,10 @@ func verified(runDir, repo, why string) int {
 		*vf, line = Verified{Shown: vf.Shown, NoAnswer: why}, "the verifier gave no answer: "+oneLine(why, 200)
 	} else if err := applyVerifier(runDir, repo, &v); err != nil {
 		return fail(err)
+	} else if v.Complete && v.Subject != "spec" { // the record kept on this machine, the answer applied
+		if err := saveLocal(repo, v.Warn, v.Record); err != nil {
+			return fail(err)
+		}
 	}
 	v.Summary = strings.TrimPrefix(v.Summary+"; "+line, "; ")
 	if err := writeJSON(filepath.Join(runDir, "out", "review.json"), v); err != nil {
@@ -139,7 +154,12 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		return err
 	}
 	shown, vf, before := points(c), v.Verifier, v.Status
-	changed := false
+	// The verifier read the change again: what it added before stands no
+	// more but by its answer now (standing keeps it until then).
+	n := len(v.Record.Blocks) + len(v.Findings)
+	v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens })
+	v.Findings = slices.DeleteFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens })
+	changed := len(v.Record.Blocks)+len(v.Findings) != n
 	for _, d := range vf.Dropped {
 		n, reason := pointOf(d)
 		if n < 1 || n > len(shown) {
@@ -151,8 +171,16 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	}
 	for _, a := range vf.Added {
 		where, reason := addedOf(a)
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "verifier", Where: where,
+		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where,
 			Message: "Important: " + reason + " (added by the verifier, reading the repository: no lens raised it)"})
+		if v.Subject != "spec" { // kept in the record: a later run carries it (#326)
+			path, _, ok := fileLine(where)
+			if !ok {
+				path = where
+			}
+			v.Record.Blocks = append(v.Record.Blocks, Block{Lens: verifierLens, At: st.Head, Where: where, Title: "Important: " + reason,
+				Cause: Quote{Path: path}, Side: onUnfound})
+		}
 		changed = true
 	}
 	if !changed {

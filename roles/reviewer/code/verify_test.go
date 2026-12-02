@@ -137,3 +137,67 @@ func TestVerifierApplied(t *testing.T) {
 		}
 	}
 }
+
+// A point the verifier adds is a block of the record: a later run, on new
+// commits alone, carries it, and asks the verifier again; once it no
+// longer adds it, it goes. With `verifier: off` it stands no more (#2392).
+func TestVerifierAddedPointKeptInRecord(t *testing.T) {
+	answer := func(runDir, said string, v Review) Review {
+		t.Helper()
+		dir := filepath.Join(runDir, "out", "shadow")
+		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow", "ai-findings": "block"}`), 0o644),
+			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"}),
+			writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
+			writeJSON(filepath.Join(runDir, "out", "review.json"), v),
+			os.WriteFile(filepath.Join(dir, "out", "intentions.yaml"), []byte("- note: |\n    "+said+"\n"), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+		verified(runDir, t.TempDir(), "answered")
+		var got Review
+		if err := readJSON(filepath.Join(runDir, "out", "review.json"), &got); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	got := answer(t.TempDir(), "BLOCK b.go:1 — b breaks", Review{Status: "pass", Summary: "0 findings", Verifier: &Verified{}})
+	i := slices.IndexFunc(got.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens })
+	if got.Status != "block" || i < 0 || got.Record.Blocks[i].Where != "b.go:1" || got.Record.Blocks[i].Title != "Important: b breaks" {
+		t.Fatalf("review %+v, record's blocks %+v: want the added point among them", got, got.Record.Blocks)
+	}
+	rec, err := parseRecord(got.Record.String())
+	if err != nil || len(rec.Blocks) != 1 {
+		t.Fatalf("record read back %+v, %v", rec, err)
+	}
+	// The next run, on new commits alone: it still blocks, and the verifier is asked again.
+	st := state{Base: "nope", From: "nope2", Head: "nope3"}
+	st.Standing = standing(t.TempDir(), Settings{Verifier: "shadow"}, st, rec.Blocks)
+	later := review(st, nil, "")
+	if later.Status != "block" || len(later.Record.Blocks) != 1 || len(later.Findings) != 1 || !strings.HasPrefix(later.Findings[0].Message, "Important: b breaks (found reviewing abc1234") {
+		t.Errorf("later review %+v: want it to block on the added point", later)
+	}
+	if len(standing(t.TempDir(), Settings{Verifier: "off"}, st, rec.Blocks)) != 0 {
+		t.Error("with verifier: off, the verifier's block still stands")
+	}
+	if l := answering(st.Standing, []File{{}}, nil); len(l) != 0 {
+		t.Errorf("lenses asked for the verifier's block: %v", l)
+	}
+	runDir := t.TempDir()
+	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		writeJSON(filepath.Join(runDir, "in", "review-state.json"), st),
+		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WORKLINE_AI", "fake:x")
+	asked := later
+	if askVerifier(runDir, t.TempDir(), &asked); asked.Verifier == nil {
+		t.Error("the verifier was not asked again while its point stands")
+	}
+	// Asked again, it no longer adds it: the block goes.
+	later.Verifier = &Verified{}
+	again := answer(t.TempDir(), "no blocking defect", later)
+	if again.Status != "pass" || verifierStands(again.Record.Blocks) || slices.ContainsFunc(again.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens }) {
+		t.Errorf("review %+v: want the verifier's old block gone", again)
+	}
+}

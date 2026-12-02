@@ -36,9 +36,10 @@ recorded; it now acts.
 
 - **`BLOCK <where> — why`**: the review blocks on it, an Important of
   its own (rule `verifier`) at that place, with its reason, in the
-  verdict, the summary comment and its findings record. It is no block
-  of the record: a review after it on new commits alone, which asks no
-  verifier, does not carry it.
+  verdict, the summary comment and its findings record; and a block of
+  the record (lens `verifier`): a review after it carries it, until the
+  verifier, asked again, no longer adds it. With `verifier: off`, it
+  goes.
 - **`DROP C<n> — why`**: that finding no longer blocks; it is still
   posted, as a warning, with `dropped by the verifier, a warning only:
   <why>` beside it, in the verdict, its row, its comment on its line;
@@ -55,8 +56,9 @@ recorded; it now acts.
   each `<where> — why`; and one summary line, `verifier (shadow): K
   kept, D dropped, A added`.
 - **When**: a review of the whole change (on a machine, the run on
-  ready); never the run apart ([apart](apart.md)) nor a push's run on
-  its new commits alone.
+  ready), or a push's run while a point it added stands, so that a
+  commit answering it is read; never the run apart ([apart](apart.md)),
+  nor otherwise a push's run on its new commits alone.
 - **No answer**, said in the summary as `the verifier gave no answer:
   <reason>`, the review as it was: no agent (`ai: none`), a `cmd:` agent
   (it reads no files), a task it could not prepare (a checkout or diff

@@ -148,6 +148,7 @@ lenses that block, and a warn finding may post after it
   spend ([caps](docs/settings.md#caps)).
 - **The verifier**, off by default: with `verifier: shadow`, before the
   verdict, one more agent reading the repository keeps, drops and adds
-  findings: what it drops warns, its reason shown; what it adds blocks
+  findings: what it drops warns, its reason shown; what it adds blocks,
+  run after run, until it reads the change again and no longer adds it
   ([the verifier](docs/verifier.md)).
 - **Every key**, its default and what it does: [settings](docs/settings.md).
