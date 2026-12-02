@@ -30,23 +30,32 @@ const testerHolds = "the tester"
 
 // rewritesAsked are the acceptance tests of a's issue the tester's
 // branch holds otherwise than the head, as the tester's record on its
-// Draft names them: each a round asks (its Detail the blob). Git first:
-// the forge is read only when the branches differ. A blob the record
-// does not name is never asked, so it makes no round due again and
-// again. None when the head or the tester's branch is not known in repo.
+// Draft names them: each a round asks (its Detail the blob). The record
+// is read against the head, whatever the files frozen when the developer
+// started: a file only the record names, a rename's new name too, is
+// asked in (#2638); a frozen file the record no longer names and the
+// tester's branch no longer holds is asked out, its Detail "" (dropped).
+// Git first: the forge is read only when the branches differ. A blob the
+// record does not name is never asked, so it makes no round due again
+// and again. None when the head or the tester's branch is not known in
+// repo, or no record is read: a file is never dropped on a record unread.
 func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]devmark.Asked, error) {
 	if head == "" || len(a.Acceptance) == 0 {
 		return nil, nil
 	}
 	tip := testerTip(repo, a.Issue)
-	if tip == "" {
+	if tip == "" || !testerDiffers(repo, a.Acceptance, head, tip) {
 		return nil, nil
 	}
+	files, err := testerFiles(f, a.Issue)
+	if err != nil || len(files) == 0 {
+		return nil, err
+	}
 	var out []devmark.Asked
-	for _, t := range a.Acceptance {
+	for _, t := range slices.Sorted(maps.Keys(files)) {
 		blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", tip+":"+t)
-		if blob == "" {
-			continue
+		if blob == "" || blob != files[t] {
+			continue // the record's blob, on the tester's branch: none other
 		}
 		if have, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); have == blob {
 			continue
@@ -54,14 +63,35 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 		out = append(out, devmark.Asked{Key: "tester|" + t + "|" + blob, Where: t, Holds: testerHolds, Detail: blob,
 			Text: "rewritten on an objection, on its Draft"})
 	}
-	if len(out) == 0 {
-		return nil, nil
+	for _, t := range a.Acceptance {
+		if _, named := files[t]; named {
+			continue
+		}
+		if blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", tip+":"+t); blob != "" {
+			continue // still on the tester's branch: never dropped on the record alone
+		}
+		if have, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); have == "" {
+			continue // out of the head already
+		}
+		out = append(out, devmark.Asked{Key: "tester|" + t + "|dropped", Where: t, Holds: testerHolds,
+			Text: "dropped on an objection, on its Draft"})
 	}
-	files, err := testerFiles(f, a.Issue)
-	if err != nil {
-		return nil, err
+	return out, nil
+}
+
+// testerDiffers says whether the tester's branch at tip may hold its
+// tests otherwise than head: a frozen file of its own blob there, or a
+// file tip adds that head lacks (a test of a new name, or a file of the
+// base: the record tells them apart).
+func testerDiffers(repo string, acceptance []string, head, tip string) bool {
+	for _, t := range acceptance {
+		blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", tip+":"+t)
+		if have, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); have != blob {
+			return true
+		}
 	}
-	return slices.DeleteFunc(out, func(x devmark.Asked) bool { return files[x.Where] != x.Detail }), nil
+	added, _ := gitOut(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", head, tip)
+	return added != ""
 }
 
 // testerFiles are the frozen tests the record on the tester's open Draft
@@ -202,14 +232,22 @@ func testerTip(repo string, issue int) string {
 }
 
 // takeRewrites keeps, of the round's asks, a rewrite whose blob the
-// tester's record names (b.Blobs): the frozen test is the record's, never
-// a branch's word alone. It returns the asks kept and the tests taken,
-// each its blob.
+// tester's record names (b.Blobs), and a test dropped that the record,
+// read on the issue's Draft, no longer names: the frozen test is the
+// record's, never a branch's word alone. It returns the asks kept and the
+// tests taken, each its blob, "" for a test taken out (#2638).
 func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken map[string]string) {
 	taken = map[string]string{}
 	for _, x := range asked {
 		if x.Holds != testerHolds {
 			kept = append(kept, x)
+			continue
+		}
+		if x.Detail == "" {
+			if _, named := b.Blobs[x.Where]; b.Draft != 0 && !named {
+				taken[x.Where] = ""
+				kept = append(kept, x)
+			}
 			continue
 		}
 		if b.Blobs[x.Where] == x.Detail {
@@ -246,6 +284,12 @@ func withRewrites(repo, at string, taken map[string]string) (string, error) {
 		return "", err
 	}
 	for _, t := range slices.Sorted(maps.Keys(taken)) {
+		if taken[t] == "" { // dropped by the tester: out of its tree
+			if _, err := run("update-index", "--force-remove", "--", t); err != nil {
+				return "", err
+			}
+			continue
+		}
 		mode := "100644" // its mode on the branch kept: an executable test stays one
 		if out, _ := run("ls-tree", at, "--", t); strings.HasPrefix(out, "100755 ") {
 			mode = "100755"
@@ -262,10 +306,21 @@ func withRewrites(repo, at string, taken map[string]string) (string, error) {
 }
 
 // rewritePatches are the tests taken, each whole as the tester's record
-// names it, for the round to push before its agent's code.
-func rewritePatches(repo string, taken map[string]string) ([]intent.Intention, error) {
+// names it, for the round to push before its agent's code; a test
+// dropped, its deletion from at.
+func rewritePatches(repo, at string, taken map[string]string) ([]intent.Intention, error) {
 	var out []intent.Intention
 	for _, t := range slices.Sorted(maps.Keys(taken)) {
+		if taken[t] == "" {
+			diff, err := dropPatch(repo, at, t)
+			if err != nil {
+				return nil, err
+			}
+			if diff != "" {
+				out = append(out, intent.Intention{Kind: "patch", Value: diff})
+			}
+			continue
+		}
 		data, err := exec.Command("git", "-C", repo, "cat-file", "blob", taken[t]).Output()
 		if err != nil {
 			return nil, fmt.Errorf("the tester's rewrite of %s, blob %s: %w", t, devmark.ShortSHA(taken[t]), err)
@@ -275,7 +330,45 @@ func rewritePatches(repo string, taken map[string]string) ([]intent.Intention, e
 	return out, nil
 }
 
+// dropPatch is the deletion of file from commit at, as a diff; "" when
+// at does not hold it.
+func dropPatch(repo, at, file string) (string, error) {
+	if blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", at+":"+file); blob == "" {
+		return "", nil
+	}
+	empty, err := exec.Command("git", "-C", repo, "hash-object", "-t", "tree", "--stdin").Output()
+	if err != nil {
+		return "", fmt.Errorf("the empty tree: %w", err)
+	}
+	out, err := exec.Command("git", "-C", repo, "diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color",
+		at, strings.TrimSpace(string(empty)), "--", ":(literal)"+file).Output()
+	if err != nil {
+		return "", fmt.Errorf("the tester's drop of %s: %w", file, err)
+	}
+	return string(out), nil
+}
+
+// takenAcceptance are the frozen tests once a round took the tester's
+// rewrites: a test of a new name joins them, a test dropped leaves them
+// (#2638), so the next round and the bounds read the Draft's files.
+func takenAcceptance(acceptance []string, taken map[string]string) []string {
+	out := slices.DeleteFunc(slices.Clone(acceptance), func(t string) bool {
+		blob, ok := taken[t]
+		return ok && blob == ""
+	})
+	for t, blob := range taken {
+		if blob != "" && !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // rewriteLine is a rewrite asked, as the round's task and comment say it.
 func rewriteLine(a devmark.Asked) string {
+	if a.Detail == "" {
+		return fmt.Sprintf("the tester dropped `%s` on an objection, on its Draft: taken out of this branch", a.Where)
+	}
 	return fmt.Sprintf("the tester rewrote `%s` on an objection, on its Draft: taken into this branch", a.Where)
 }
