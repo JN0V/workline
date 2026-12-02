@@ -163,10 +163,12 @@ label is put on an issue: the role its state wakes, the tester on
 ```sh
 workline route issue --target issue:<n> --ai "$ai" --no-apply --forge gitlab --open-merge-request --json > line.json
 workline apply --line line.json
-workline route reconcile --ai none --forge gitlab --open-merge-request --input reconcile=list --json > due.json
+workline route reconcile --ai none --forge gitlab --open-merge-request --input reconcile=list --input rerun=true --json > due.json
 ```
 
-The last, hourly, writes nothing: it lists the issues an event missed
+The last, hourly, writes nothing but the re-run of a pipeline of the
+line the API quota killed, once, and its comment
+([the reconciler](commands-reconcile.md)): it lists the issues an event missed
 (`due`), the developer's merge requests a round is due on (`reviews`)
 and the tester's Drafts an objection waits on (`answers`), each to start
 as above or below ([on GitLab](gitlab/line-of-states.md)).

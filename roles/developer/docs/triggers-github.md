@@ -41,6 +41,13 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   runs, the hourly schedule does. No reconcile starts the next one: [no
   heartbeat](../../../docs/github/heartbeat.md)
   ([#2420](https://github.com/JN0V/workline/issues/2420)).
+- **The runs the API quota killed**: in the same run, the
+  `quota-rerun` job runs again, once, the failed jobs of a run of the
+  line the forge's quota killed, after its reset, recorded and, given
+  up, said on its issue or pull request
+  ([the reconciler](../../../docs/commands-reconcile.md),
+  [#2511](https://github.com/JN0V/workline/issues/2511)); its own token
+  may comment and run again, the reconciler's reads.
 - **Not on a label**: a `workline:` label or a comment starts the
   issue's own step, never the reconcile. One at a time
   ([#789](https://github.com/JN0V/workline/issues/789)).
