@@ -537,10 +537,13 @@ func specWaits(is forge.Issue, comments []string) bool {
 // writeState writes w on the forge: the record in its comment; past the
 // cap, the issue moved to Blocked, every other state's label off, and
 // why said in that comment; a step waiting for room, why, its record as
-// it was. A block a person lifts is also a call (ADR-0076, §3): a new
-// comment naming whom forge.Whom names in repo, saying why and what lifts
-// it, once a block; a size question the product owner reads at once
-// (Record.SizeOf) is none.
+// it was. A block a person lifts is also a call: one state comment an
+// item, edited in place, and a new comment, which mails whom it names,
+// only when a person must act (the decision in
+// docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md,
+// its section 3). That call names whom forge.Whom names in repo, says
+// why and what lifts it, once a block; a size question the product owner
+// reads at once (Record.SizeOf) is none.
 func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, role string) error {
 	t := forge.Target{Kind: "issue", ID: w.Issue}
 	w.Record.V = recordV
