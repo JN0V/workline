@@ -19,6 +19,8 @@ given:
     runs:
       - {id: 101, name: "feat: x", workflow: workline-apply.yml, status: completed, started: "-95m", updated: "-90m",
          branch: main, head: fed987, attempt: 1, pull-request: 3, event: workflow_run}
+    failures:
+      101: ["gh: API rate limit exceeded for installation ID 1. (HTTP 403)"]
 run:
   route: reconcile
   ai: none

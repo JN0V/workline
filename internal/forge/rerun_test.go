@@ -285,7 +285,7 @@ func TestNamesQuota(t *testing.T) {
 }
 
 // The simulated forge says what its file says of a run's failed jobs; a
-// run it says nothing of was killed by the quota.
+// run it says nothing of named no quota.
 func TestFakeQuotaKilled(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
 	writeFake(t, path, FakeState{Failures: map[int64][]string{
@@ -293,7 +293,7 @@ func TestFakeQuotaKilled(t *testing.T) {
 		2: {"Process completed with exit code 1."},
 	}})
 	f := &Fake{Path: path}
-	for id, want := range map[int64]bool{1: true, 2: false, 3: true} {
+	for id, want := range map[int64]bool{1: true, 2: false, 3: false} {
 		if got, err := f.QuotaKilled(Run{ID: id}); err != nil || got != want {
 			t.Errorf("run %d: killed by the quota %v, %v; want %v", id, got, err, want)
 		}

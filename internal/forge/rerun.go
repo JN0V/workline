@@ -146,18 +146,13 @@ func (f *Fake) BranchHead(branch string) (string, error) {
 
 // QuotaKilled: what the file says of run r's failed jobs (Failures, by
 // run id): killed by the quota when a line names it (NamesQuota). A run
-// it says nothing of was, as the cases written before the reconciler
-// read it say: they set a run killed by the quota by its end alone.
+// it says nothing of named no quota, as on a real forge.
 func (f *Fake) QuotaKilled(r Run) (bool, error) {
 	s, err := f.load()
 	if err != nil {
 		return false, err
 	}
-	said, ok := s.Failures[r.ID]
-	if !ok {
-		return true, nil
-	}
-	return slices.ContainsFunc(said, NamesQuota), nil
+	return slices.ContainsFunc(s.Failures[r.ID], NamesQuota), nil
 }
 
 // FailedRuns reads the failed runs of each of LineWorkflows created since

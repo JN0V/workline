@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -52,7 +53,7 @@ func setRuns(t *testing.T, path string, heads map[string]string, runs ...forge.R
 // giving up is written, once, and it is never run a second time.
 func TestQuotaRerunThenGivenUp(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 
 	reconcileQuota(t, repo, path)
 	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
@@ -86,7 +87,7 @@ func TestQuotaRerunThenGivenUp(t *testing.T) {
 // given up, said once on its pull request.
 func TestQuotaRerunGivesUpOnAMovedHead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000)
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(7))
 	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
 	setRuns(t, path, map[string]string{"feature/x": "def456"}, forge.Run{ID: 7, Name: "x", Workflow: "workline-apply.yml",
 		Status: "completed", Started: at, Updated: at, Branch: "feature/x", Head: "abc123"})
@@ -108,7 +109,7 @@ func TestQuotaRerunGivesUpOnAMovedHead(t *testing.T) {
 // it failed.
 func TestQuotaRerunLeavesOtherWorkflows(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(5, "tests.yml", 90*time.Minute))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(5), failedRun(5, "tests.yml", 90*time.Minute))
 
 	reconcileQuota(t, repo, path)
 	if got := rerunsOf(t, path); len(got) != 0 {
@@ -122,7 +123,7 @@ func TestQuotaRerunLeavesOtherWorkflows(t *testing.T) {
 // A run failed more than RerunWindow ago is no longer run again.
 func TestQuotaRerunLeavesOldRuns(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(5, "workline-apply.yml", RerunWindow+time.Hour))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(5), failedRun(5, "workline-apply.yml", RerunWindow+time.Hour))
 
 	reconcileQuota(t, repo, path)
 	if got := rerunsOf(t, path); len(got) != 0 {
@@ -134,7 +135,7 @@ func TestQuotaRerunLeavesOldRuns(t *testing.T) {
 // before, unless asked the re-run (rerun=true), as the CI's is.
 func TestQuotaRerunOnAListOnlyWhenAsked(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
 
 	reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list"}})
@@ -159,7 +160,7 @@ func TestQuotaRerunOnAListOnlyWhenAsked(t *testing.T) {
 // record goes on its issue, named in the run's name.
 func TestQuotaRerunOfAnIssueRunOnTheDefaultBranch(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000)
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(8))
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -192,7 +193,7 @@ func TestQuotaRerunOfAnIssueRunOnTheDefaultBranch(t *testing.T) {
 // rerun=only: the re-run alone, the CI's job apart, whose summary says it.
 func TestQuotaRerunOnly(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
 	o := engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
 
@@ -234,7 +235,7 @@ func setRerunRefused(t *testing.T, path, why string) {
 // again, and the next reconcile runs it again, once.
 func TestQuotaRerunRefusedIsAskedAgain(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 	setRerunRefused(t, path, "API rate limit exceeded")
 
 	reconcileQuota(t, repo, path)
@@ -272,7 +273,7 @@ func TestQuotaRerunRefusedIsAskedAgain(t *testing.T) {
 // failed again, given up in the summary, never run a second time.
 func TestQuotaRerunOfARunWithNoTarget(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000)
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(7))
 	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
 	setRuns(t, path, nil, forge.Run{ID: 7, Name: "workline-develop.yml", Workflow: "workline-develop.yml",
 		Status: "completed", Started: at, Updated: at, Branch: "main", Head: "abc123"})
@@ -299,7 +300,7 @@ func TestQuotaRerunOfARunWithNoTarget(t *testing.T) {
 // one the quota killed, so none is listed, at no call to the forge.
 func TestQuotaRerunReadsNoRunsWithNoQuotaSaid(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	quotaForge(t, path, 900, 3000, failedRun(101, "workline-apply.yml", 90*time.Minute))
+	quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 	reads := forge.ReadsLog(path)
 	if err := os.WriteFile(reads, nil, 0o644); err != nil {
 		t.Fatal(err)
@@ -323,7 +324,7 @@ func TestQuotaRerunReadsNoRunsWithNoQuotaSaid(t *testing.T) {
 // giving up said there, once.
 func TestQuotaRerunOfAnApplyRunOnItsPullRequest(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000)
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(46382508967))
 	at := time.Now().UTC().Add(-90 * time.Minute).Format(time.RFC3339)
 	apply := forge.Run{ID: 46382508967, Name: "feat: x", Workflow: "workline-apply.yml", Status: "completed",
 		Started: at, Updated: at, Branch: "main", Head: "fed987", Attempt: 1, PullRequest: 3, Event: "workflow_run"}
@@ -353,7 +354,7 @@ func TestQuotaRerunOfAnApplyRunOnItsPullRequest(t *testing.T) {
 // ended in the windows just over is taken for one the quota killed.
 func TestQuotaRerunLeavesAnOldFailure(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
-	repo := quotaForge(t, path, 900, 3000, failedRun(7, "workline-develop.yml", 5*time.Hour))
+	repo := quotaForge(t, path, 900, 3000, quotaSaid(7), failedRun(7, "workline-develop.yml", 5*time.Hour))
 
 	reconcileQuota(t, repo, path)
 	if got := rerunsOf(t, path); len(got) != 0 {
@@ -362,6 +363,16 @@ func TestQuotaRerunLeavesAnOldFailure(t *testing.T) {
 	if n := quotaComments(t, path, "workline:rerun"); n != 0 {
 		t.Errorf("%d comments of the re-run, want none", n)
 	}
+}
+
+// quotaSaid: the failed jobs of each run, by id, say the quota refused
+// them (forge.FakeState.Failures, as quotaForge takes it).
+func quotaSaid(ids ...int64) map[string][]string {
+	said := map[string][]string{}
+	for _, id := range ids {
+		said[strconv.FormatInt(id, 10)] = []string{quotaText}
+	}
+	return said
 }
 
 // setFailures writes what the simulated forge's failed runs' jobs said,
@@ -393,7 +404,7 @@ func setFailures(t *testing.T, path string, said map[int64][]string) {
 func TestQuotaRerunLeavesAnOtherFailureOfAnHourOver(t *testing.T) {
 	for _, ago := range []time.Duration{15 * time.Minute, 90 * time.Minute, 125 * time.Minute} {
 		path := filepath.Join(t.TempDir(), "forge.json")
-		repo := quotaForge(t, path, 900, 3000,
+		repo := quotaForge(t, path, 900, 3000, nil,
 			failedRun(101, "workline-develop.yml", ago), failedRun(102, "workline-apply.yml", ago), failedRun(103, "workline-apply.yml", ago))
 		setFailures(t, path, map[int64][]string{
 			101: {"Process completed with exit code 1.", "the agent stopped: its turns spent"},
