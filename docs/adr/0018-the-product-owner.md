@@ -202,7 +202,8 @@ Every role that needs one opens an issue through one engine mechanism
 *Amended 2026-12-02* (#2633): the key catches the same subject written the
 same way, not two subjects written differently. A role declaring the
 `issues` input is given the open issues of every label, not only `bug`
-(one page of 100, cut past 3000 bytes and the cut said), on every forge,
+(the newest 100, by number, pull requests read past, cut past 3000
+bytes and the cut said), on every forge,
 so it sees one already open on what it found, and its instruction may
 have it comment there rather than open another.
 

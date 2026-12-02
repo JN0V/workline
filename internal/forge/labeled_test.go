@@ -44,11 +44,11 @@ func TestFakeOpenLabeledOnePage(t *testing.T) {
 }
 
 // With no label, every forge lists its open issues of any label or none,
-// one page: the fake, the local forge through its backlog, GitHub asking
-// no label (#2633).
+// the newest page, as GitHub and GitLab do: the fake, the local forge
+// through its backlog, GitHub asking no label, newest first (#2633).
 func TestOpenLabeledAnyLabel(t *testing.T) {
 	var issues []FakeItem
-	for i := 150; i >= 1; i-- {
+	for i := 1; i <= 150; i++ {
 		issues = append(issues, FakeItem{ID: i, Title: fmt.Sprint("t", i), Labels: []string{"enhancement"}})
 	}
 	issues = append(issues,
@@ -58,15 +58,15 @@ func TestOpenLabeledAnyLabel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != LabeledPageSize || got[0].ID != 1 || got[len(got)-1].ID != LabeledPageSize {
-		t.Errorf("OpenLabeled = %d issues from #%d to #%d, want #1 to #%d", len(got), got[0].ID, got[len(got)-1].ID, LabeledPageSize)
+	if len(got) != LabeledPageSize || got[0].ID != 201 || got[1].ID != 150 || got[len(got)-1].ID != 52 {
+		t.Errorf("OpenLabeled = %d issues from #%d to #%d, want the newest page, #201 then #150 to #52", len(got), got[0].ID, got[len(got)-1].ID)
 	}
-	got, _ = OpenLabeled(fakeOf(t, FakeState{Issues: issues[148:]}), "")
-	if len(got) != 3 || got[0].ID != 1 || got[1].ID != 2 || got[2].ID != 201 {
-		t.Errorf("OpenLabeled = %+v, want #1, #2 and #201, the closed one left out", got)
+	got, _ = OpenLabeled(fakeOf(t, FakeState{Issues: append([]FakeItem{}, issues[0], issues[1], issues[150], issues[151])}), "")
+	if len(got) != 3 || got[0].ID != 201 || got[1].ID != 2 || got[2].ID != 1 {
+		t.Errorf("OpenLabeled = %+v, want #201, #2 and #1, the closed one left out", got)
 	}
 
-	// The local forge, through its backlog.
+	// The local forge, through its backlog: the newest page too.
 	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
 		t.Setenv(v, "") // in CI, the local forge refuses writes
 	}
@@ -87,23 +87,58 @@ func TestOpenLabeledAnyLabel(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err = OpenLabeled(l, "")
-	if err != nil || len(got) != 2 || got[0].Title != "an enhancement" || got[1].Title != "no label" || got[0].Body != "" {
-		t.Errorf("the local forge's OpenLabeled = %+v, %v, want its two open issues, no body", got, err)
+	if err != nil || len(got) != 2 || got[0].Title != "no label" || got[1].Title != "an enhancement" || got[0].Body != "" {
+		t.Errorf("the local forge's OpenLabeled = %+v, %v, want its two open issues, newest first, no body", got, err)
+	}
+	var many []Issue
+	for i := 1; i <= 150; i++ {
+		many = append(many, Issue{ID: i})
+	}
+	if page := newestPage(many); len(page) != LabeledPageSize || page[0].ID != 150 || page[len(page)-1].ID != 51 {
+		t.Errorf("newestPage = %d issues from #%d to #%d, want #150 to #51", len(page), page[0].ID, page[len(page)-1].ID)
 	}
 
-	// GitHub: no label asked.
-	bin := t.TempDir()
-	calls := filepath.Join(bin, "calls")
-	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte("#!/bin/sh\necho \"$*\" >> "+calls+"\n"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	// GitHub: no label asked, the newest first.
+	calls := fakeGH(t, "")
 	if _, err := (&github{repo: t.TempDir()}).OpenLabeled(""); err != nil {
 		t.Fatal(err)
 	}
-	asked, _ := os.ReadFile(calls)
-	if !strings.Contains(string(asked), "issues?state=open&per_page=100") || strings.Contains(string(asked), "labels=") {
-		t.Errorf("GitHub asked %q, want the open issues, no label", asked)
+	asked := strings.Join(callsIn(t, calls), "\n")
+	if !strings.Contains(asked, "issues?state=open&sort=created&direction=desc&per_page=100&page=1") || strings.Contains(asked, "labels=") {
+		t.Errorf("GitHub asked %q, want the open issues, newest first, no label", asked)
+	}
+}
+
+// GitHub lists pull requests among its issues, dropped after the page is
+// cut: a page filled with pull requests is read past, until a page's
+// worth of issues is found, and no page more (#2633).
+func TestGitHubOpenLabeledPagesPastPullRequests(t *testing.T) {
+	issue := func(from, to int) string {
+		var b strings.Builder
+		for i := from; i >= to; i-- {
+			fmt.Fprintf(&b, `{"id":%d,"title":"t%d","labels":[]}`+"\n", i, i)
+		}
+		return b.String()
+	}
+	next := `printf 'HTTP/2.0 200 OK\r\nLink: <https://api.github.com/x?page=9>; rel="next"\r\n\r\n'`
+	calls := fakeGH(t, `case "$2" in
+*page=1) `+next+` ;;
+*page=2) `+next+`
+  printf '%s' '`+issue(900, 891)+`' ;;
+*page=3) `+next+`
+  printf '%s' '`+issue(890, 791)+`' ;;
+*) printf 'HTTP/2.0 200 OK\r\n\r\n'; echo '{"id":1,"title":"never read","labels":[]}' ;;
+esac
+`)
+	got, err := (&github{repo: t.TempDir()}).OpenLabeled("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != LabeledPageSize || got[0].ID != 900 || got[len(got)-1].ID != 801 {
+		t.Errorf("OpenLabeled = %d issues from #%d to #%d, want a page's worth, #900 to #801, past a page of pull requests only", len(got), got[0].ID, got[len(got)-1].ID)
+	}
+	if sent := callsIn(t, calls); len(sent) != 3 {
+		t.Errorf("calls %q: want three pages read, and none past a page's worth of issues", sent)
 	}
 }
 

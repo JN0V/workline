@@ -58,7 +58,8 @@ and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
 run records of every workflow started in the 7 days before the run's own time,
 a fixed window, not declared, a line each), `issues` (the open issues, of any
-label or none, one page of 100 at most, a line each: number, title, labels), `wake` (the
+label or none, the newest 100 at most, by number, a line each: number, title,
+labels), `wake` (the
 wake script's latest output, the body of its open issue) and `sample` (the
 results of the last weekly sample drawn, its latest week's comment). Any other
 name is refused when the role loads, with the list. Each input has a cap (a diff

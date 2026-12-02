@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"unicode/utf8"
 
@@ -162,8 +163,8 @@ func readRuns(f forge.Forge) (string, error) {
 	return b.String(), nil
 }
 
-// readIssues is the open issues, of any label or none, one page at most, a
-// line each: number, title, labels. Of any kind, not only bugs, so a role
+// readIssues is the open issues, of any label or none, the newest page at
+// most, by number, a line each: number, title, labels. Of any kind, not only bugs, so a role
 // about to open an issue sees one on the same subject (#2633); the inputs
 // a role may declare: §2 "Inputs, from a short fixed list" of the decision
 // record docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md.
@@ -175,6 +176,9 @@ func readIssues(f forge.Forge) (string, error) {
 	if len(issues) == 0 {
 		return "No open issue.\n", nil
 	}
+	// Each forge gives its page in its own order: one order, so the same
+	// issues read the same on any forge (#2633).
+	sort.Slice(issues, func(i, j int) bool { return issues[i].ID < issues[j].ID })
 	var b strings.Builder
 	for _, is := range issues {
 		fmt.Fprintf(&b, "- #%d %s [%s]\n", is.ID, is.Title, strings.Join(is.Labels, ", "))

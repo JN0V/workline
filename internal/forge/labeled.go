@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"slices"
 	"sort"
+	"strconv"
 )
 
 // LabeledPageSize is how many issues a page of OpenLabeled holds at most.
@@ -33,10 +34,11 @@ var _ = []Labeled{&github{}, &gitlab{}, &Fake{}}
 var ErrNoLabeled = errors.New("this forge lists no issues by label")
 
 // OpenLabeled is f's open issues bearing label, one page, or ErrNoLabeled.
-// With label "", the open issues of any label or none: a forge that lists
-// no page of them (one kept in this clone, a command's) gives its open
-// issues, by number, the first LabeledPageSize, each with its number,
-// title and labels, so every forge lists the same issues (#2633).
+// With label "", the open issues of any label or none, the newest page:
+// a forge that lists no page of them (one kept in this clone, a
+// command's) gives its open issues of the highest numbers, the last
+// LabeledPageSize, each with its number, title and labels, so every forge
+// lists the same issues, the newest, as GitHub and GitLab do (#2633).
 func OpenLabeled(f Forge, label string) ([]Issue, error) {
 	if f == nil {
 		return nil, ErrNoLabeled
@@ -58,8 +60,14 @@ func OpenLabeled(f Forge, label string) ([]Issue, error) {
 			out = append(out, Issue{ID: is.ID, Title: is.Title, Labels: is.Labels})
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-	return out[:min(len(out), LabeledPageSize)], nil
+	return newestPage(out), nil
+}
+
+// newestPage is the LabeledPageSize issues of the highest numbers, the
+// newest, newest first: the page GitHub and GitLab give with no label.
+func newestPage(all []Issue) []Issue {
+	sort.Slice(all, func(i, j int) bool { return all[i].ID > all[j].ID })
+	return all[:min(len(all), LabeledPageSize)]
 }
 
 // labelFilter is the query's filter on label: none for "", any label.
@@ -70,8 +78,9 @@ func labelFilter(label string) string {
 	return "&labels=" + url.QueryEscape(label)
 }
 
-// OpenLabeled: the file's open issues bearing label (any, for ""), by
-// number, the first page.
+// OpenLabeled: the file's open issues bearing label, by number, the first
+// page; with label "", those of any label or none, the newest page, as
+// GitHub and GitLab list them.
 func (f *Fake) OpenLabeled(label string) ([]Issue, error) {
 	s, err := f.load()
 	if err != nil {
@@ -83,19 +92,36 @@ func (f *Fake) OpenLabeled(label string) ([]Issue, error) {
 			out = append(out, Issue{ID: it.ID, Title: it.Title, Labels: it.Labels})
 		}
 	}
+	if label == "" {
+		return newestPage(out), nil
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out[:min(len(out), LabeledPageSize)], nil
 }
 
-// OpenLabeled reads the first page of the open issues bearing label (any,
-// for ""); the pull requests GitHub lists among them are left out.
+// OpenLabeled reads the newest open issues bearing label (any, for ""),
+// LabeledPageSize at most. GitHub lists pull requests among its issues,
+// left out by the jq after each page is cut: the pages are read on until
+// a page's worth of issues is found or none follows, so many open pull
+// requests never hide an open issue a page holds room for.
 func (g *github) OpenLabeled(label string) ([]Issue, error) {
-	out, _, err := g.listing(fmt.Sprintf("repos/{owner}/{repo}/issues?state=open%s&per_page=%d", labelFilter(label), LabeledPageSize),
-		".[] | select(.pull_request == null) | {id: .number, title, labels: [.labels[].name]}")
-	if err != nil {
-		return nil, err
+	endpoint := fmt.Sprintf("repos/{owner}/{repo}/issues?state=open%s&sort=created&direction=desc&per_page=%d", labelFilter(label), LabeledPageSize)
+	var all []Issue
+	for page := 1; ; page++ {
+		out, next, err := g.listing(endpoint+"&page="+strconv.Itoa(page),
+			".[] | select(.pull_request == null) | {id: .number, title, labels: [.labels[].name]}")
+		if err != nil {
+			return nil, err
+		}
+		found, err := lines[Issue](out)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, found...)
+		if len(all) >= LabeledPageSize || !next {
+			return all[:min(len(all), LabeledPageSize)], nil
+		}
 	}
-	return lines[Issue](out)
 }
 
 // OpenLabeled reads the first page of the open issues bearing label (any,
