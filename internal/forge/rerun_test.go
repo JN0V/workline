@@ -266,3 +266,101 @@ func TestFakeFailedRunsEndedAgo(t *testing.T) {
 		t.Errorf("run 1 ended %v ago, want 90 minutes", ago)
 	}
 }
+
+// Why a run failed, a conformance case on each forge: killed by the
+// quota when one of its failed jobs says it (NamesQuota); any other
+// failure is not the quota's.
+func TestNamesQuota(t *testing.T) {
+	for text, want := range map[string]bool{
+		"gh: API rate limit exceeded for installation ID 1. (HTTP 403)": true,
+		"You have exceeded a secondary rate limit":                      true,
+		"GitLab GET /projects: 429 Too Many Requests Retry later":       true,
+		"Process completed with exit code 1.":                           false,
+		"the agent stopped: its turns spent":                            false,
+	} {
+		if got := NamesQuota(text); got != want {
+			t.Errorf("NamesQuota(%q) = %v, want %v", text, got, want)
+		}
+	}
+}
+
+// The simulated forge says what its file says of a run's failed jobs; a
+// run it says nothing of was killed by the quota.
+func TestFakeQuotaKilled(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	writeFake(t, path, FakeState{Failures: map[int64][]string{
+		1: {"Process completed with exit code 1.", "API rate limit exceeded"},
+		2: {"Process completed with exit code 1."},
+	}})
+	f := &Fake{Path: path}
+	for id, want := range map[int64]bool{1: true, 2: false, 3: true} {
+		if got, err := f.QuotaKilled(Run{ID: id}); err != nil || got != want {
+			t.Errorf("run %d: killed by the quota %v, %v; want %v", id, got, err, want)
+		}
+	}
+}
+
+// GitHub: the failed jobs of the run's attempt, the annotations of each,
+// then its log: one naming the quota, the run was refused for it.
+func TestGitHubQuotaKilled(t *testing.T) {
+	calls := fakeGH(t, `case "$*" in
+*runs/1/attempts/2/jobs*) printf '11\n12\n' ;;
+*runs/2/attempts/1/jobs*) printf '21\n' ;;
+*runs/3/attempts/1/jobs*) printf '31\n' ;;
+*check-runs/12/annotations*) echo 'gh: API rate limit exceeded for installation ID 1. (HTTP 403)' ;;
+*check-runs/*/annotations*) echo 'Process completed with exit code 1.' ;;
+*jobs/31/logs*) printf 'step\nHTTP 403: API rate limit exceeded for installation ID 1.\n' ;;
+*jobs/*/logs*) printf 'step\nthe agent stopped\n' ;;
+esac
+`)
+	g := &github{repo: t.TempDir()}
+	for _, c := range []struct {
+		run  Run
+		want bool
+	}{{Run{ID: 1, Attempt: 2}, true}, {Run{ID: 2}, false}, {Run{ID: 3, Attempt: 1}, true}} {
+		if got, err := g.QuotaKilled(c.run); err != nil || got != c.want {
+			t.Errorf("run %d: killed by the quota %v, %v; want %v", c.run.ID, got, err, c.want)
+		}
+	}
+	sent := strings.Join(callsIn(t, calls), "\n")
+	if !strings.Contains(sent, `.jobs[] | select(.conclusion == "failure") | .id`) {
+		t.Errorf("calls %q: the failed jobs not read", sent)
+	}
+}
+
+// GitLab: the log (trace) of each of the pipeline's failed line jobs,
+// its latest try: one naming the quota, the pipeline was refused for it.
+func TestGitLabQuotaKilled(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body string
+		switch p := strings.TrimPrefix(r.URL.EscapedPath(), "/api/v4/projects/group%2Fproj"); p {
+		case "/pipelines/10/jobs":
+			body = `[{"id":100,"name":"workline:apply","status":"failed","retried":true},{"id":101,"name":"workline:apply","status":"failed"}]`
+		case "/pipelines/11/jobs":
+			body = `[{"id":110,"name":"workline:develop:propose","status":"failed"}]`
+		case "/jobs/100/trace":
+			body = "the agent stopped\n" // an older try: not read
+		case "/jobs/101/trace":
+			body = "workline: GitLab GET /projects/1/issues: 429 Too Many Requests Retry later\n"
+		case "/jobs/110/trace":
+			body = "the agent stopped: its turns spent\n"
+		default:
+			http.Error(w, `{"message":"404 Not Found"}`, http.StatusNotFound)
+			return
+		}
+		if _, err := w.Write([]byte(body)); err != nil {
+			t.Errorf("the fake GitLab's reply unwritten: %v", err)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("CI_API_V4_URL", srv.URL+"/api/v4")
+	t.Setenv("CI_PROJECT_ID", "")
+	t.Setenv("CI_PROJECT_PATH", "group/proj")
+	t.Setenv("GITLAB_TOKEN", "secret")
+	g := &gitlab{repo: t.TempDir()}
+	for id, want := range map[int64]bool{10: true, 11: false} {
+		if got, err := g.QuotaKilled(Run{ID: id}); err != nil || got != want {
+			t.Errorf("pipeline %d: killed by the quota %v, %v; want %v", id, got, err, want)
+		}
+	}
+}

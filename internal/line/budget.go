@@ -102,13 +102,15 @@ const RerunWindow = 24 * time.Hour
 // hour before its reset.
 const quotaHour = time.Hour
 
-// quotaLookBack bounds the runs taken for ones the quota killed to those
-// ended in the quota windows just over, before the current one started:
+// quotaLookBack bounds the runs looked at for ones the quota killed to
+// those ended in the quota windows just over, before the current one started:
 // the window before it, and one more, as the reconcile in the hour after
 // the quota ran out is deferred while the budget is low, and a window
 // starts only on the first call after the reset. A run failed earlier,
 // whatever for, is left alone: run again unasked, it would spend again
-// what it spent (agent tokens, for a develop run).
+// what it spent (agent tokens, for a develop run). GitLab's RateLimit-Reset
+// ends a minute, not an hour: there the bound only holds a run an hour
+// before it is looked at; its log tells the quota (QuotaKilled).
 const quotaLookBack = 2 * quotaHour
 
 // rerunMarker is the record that the reconciler ran run id again, once;
@@ -124,12 +126,15 @@ func unaskedMarker(id int64) string { return forge.Marker(fmt.Sprintf("rerun-una
 
 // quotaReruns runs again, once, the failed jobs of each run of the line's
 // own workflows that the forge's API quota killed, in the last
-// RerunWindow (#2511). A run counts as killed by the quota when both
+// RerunWindow (#2511). A run counts as killed by the quota when all
 // hold: it ended in the quota windows just over — before the reset the
 // forge's budget says now, less an hour, and within quotaLookBack of
-// that —, and that budget is not low, the reset come. No log is read: it
-// can be forged (#2489). A run that failed for another reason in such a
-// window may so be run again, once; one failed earlier is left alone.
+// that —, that budget is not low, the reset come, and its failed jobs
+// name the quota (forge.Reruns.QuotaKilled: GitHub's annotations, else
+// the job's log; GitLab's log). Hours follow each other: every failed
+// run ends in an hour over once, so the end alone tells nothing; a run
+// that failed for another reason is left alone. A job's text can be
+// forged (#2489): such a run is run again once, no more.
 // With the budget low, nothing is run again: the next reconcile, after
 // the reset, does. Before a re-run, a comment carrying
 // `<!-- workline:rerun <id> -->` is written on the run's pull request,
@@ -222,6 +227,19 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 		case budget.Low():
 			wait = append(wait, name)
 			continue // the next hour's reconcile, after the reset
+		}
+		// Ended in an hour over, as every failed run is an hour later: the
+		// failed jobs say whether the quota refused it; any other failure
+		// is left alone, run again it would spend again what it spent.
+		killed, err := rr.QuotaKilled(r)
+		if err != nil {
+			warn("", fmt.Sprintf("why %s failed unread, not run again for the API quota: %v", name, err))
+			continue
+		}
+		if !killed {
+			continue
+		}
+		switch {
 		case !has && r.Attempt != 1:
 			gave = append(gave, name+" not run again: no issue nor pull request to record it on")
 			continue

@@ -31,6 +31,24 @@ type Reruns interface {
 	// BranchHead is the commit branch's head is at; "" when the forge
 	// keeps no such branch.
 	BranchHead(branch string) (string, error)
+	// QuotaKilled says whether failed run r was refused for the forge's
+	// API quota, as its failed jobs say it (NamesQuota): GitHub, their
+	// annotations, else their logs; GitLab, which keeps no annotation,
+	// their logs (traces). Any other failure is not the quota's.
+	QuotaKilled(r Run) (bool, error)
+}
+
+// quotaWords are what a call refused for the forge's API quota says, in
+// lower case: GitHub's primary and secondary rate limits (`gh`'s "API
+// rate limit exceeded"), an HTTP 429, GitLab's.
+var quotaWords = []string{"rate limit exceeded", "secondary rate limit", "429 too many requests", "(http 429)"}
+
+// NamesQuota says whether a failed job's text, an annotation or its log,
+// names the forge's API quota (quotaWords). Text a job prints can say
+// it unasked (#2489): such a run is run again once, no more.
+func NamesQuota(text string) bool {
+	text = strings.ToLower(text)
+	return slices.ContainsFunc(quotaWords, func(w string) bool { return strings.Contains(text, w) })
 }
 
 var _ = []Reruns{&github{}, &gitlab{}, &Fake{}}
@@ -124,6 +142,22 @@ func (f *Fake) BranchHead(branch string) (string, error) {
 		return "", err
 	}
 	return s.Heads[branch], nil
+}
+
+// QuotaKilled: what the file says of run r's failed jobs (Failures, by
+// run id): killed by the quota when a line names it (NamesQuota). A run
+// it says nothing of was, as the cases written before the reconciler
+// read it say: they set a run killed by the quota by its end alone.
+func (f *Fake) QuotaKilled(r Run) (bool, error) {
+	s, err := f.load()
+	if err != nil {
+		return false, err
+	}
+	said, ok := s.Failures[r.ID]
+	if !ok {
+		return true, nil
+	}
+	return slices.ContainsFunc(said, NamesQuota), nil
 }
 
 // FailedRuns reads the failed runs of each of LineWorkflows created since
@@ -227,6 +261,36 @@ func (g *github) BranchHead(branch string) (string, error) {
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+// QuotaKilled reads the failed jobs of run r's attempt, and of each its
+// annotations, then its log: one names the quota (NamesQuota), the run
+// was refused for it. A log GitHub no longer keeps says nothing.
+func (g *github) QuotaKilled(r Run) (bool, error) {
+	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/actions/runs/%d/attempts/%d/jobs?per_page=100", r.ID, max(r.Attempt, 1)),
+		"--jq", `.jobs[] | select(.conclusion == "failure") | .id`)
+	if err != nil {
+		return false, err
+	}
+	for _, job := range strings.Fields(string(out)) {
+		notes, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/check-runs/%s/annotations?per_page=100", job), "--jq", ".[].message")
+		if err != nil {
+			return false, err
+		}
+		if NamesQuota(string(notes)) {
+			return true, nil
+		}
+		log, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/actions/jobs/%s/logs", job))
+		switch {
+		case errors.Is(err, errNotFound):
+			continue
+		case err != nil:
+			return false, err
+		case NamesQuota(string(log)):
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // gitlabJob is what the re-run reads of a GitLab job.
@@ -369,6 +433,32 @@ func (g *gitlab) Rerun(id int64) error {
 		}
 	}
 	return nil
+}
+
+// QuotaKilled reads the log (trace) of each of pipeline r's failed jobs
+// that is the line's, its latest try: one names the quota (NamesQuota),
+// the pipeline was refused for it. GitLab keeps no annotation. A log it
+// no longer keeps says nothing.
+func (g *gitlab) QuotaKilled(r Run) (bool, error) {
+	tried, err := g.failedTries(r.ID)
+	if err != nil {
+		return false, err
+	}
+	for _, j := range latest(tried) {
+		if !slices.Contains(LineJobs, j.Name) {
+			continue
+		}
+		log, err := g.api(fmt.Sprintf("projects/:id/jobs/%d/trace", j.ID))
+		switch {
+		case errors.Is(err, errNotFound):
+			continue
+		case err != nil:
+			return false, err
+		case NamesQuota(string(log)):
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // BranchHead reads the commit branch's head is at.

@@ -4,6 +4,7 @@ sources:
   - internal/line/budget.go#RerunWindow
   - internal/line/budget.go#RerunInput
   - internal/forge/rerun.go#Reruns
+  - internal/forge/rerun.go#NamesQuota
   - internal/forge/rerun.go#LineWorkflows
   - internal/forge/rerun.go#LineJobs
   - internal/forge/rerun.go#ApplyTriggers
@@ -20,10 +21,13 @@ run again by the reconciler, once, after the quota's reset.
   failed jobs are all `workline:` ones) in the last 24 hours. A run of
   any other workflow is never touched.
 - **Killed by the quota**: it ended in the quota's hours just over —
-  within two hours before the current one started — and the budget is
-  not low now. Its log is not read: a run that failed for another
-  reason in such an hour may also be run again, once; one that failed
-  earlier is left alone.
+  within two hours before the current one started —, the budget is not
+  low now, and a failed job of it names the quota ("API rate limit
+  exceeded", a secondary rate limit, an HTTP 429): on GitHub, its
+  annotations, else its log; on GitLab, its log. Any other failure is
+  left alone. A job's text can say it unasked: such a run is run again
+  once, no more. GitLab's `RateLimit-Reset` ends a minute, not an hour:
+  there the hours only hold a run an hour before it is looked at.
 - **Before the reset**: the budget low, it waits for the next
   reconcile, after the reset. The reconciler never sleeps for it.
 - **Once**: before the re-run, a comment carrying
@@ -46,4 +50,5 @@ run again by the reconciler, once, after the quota's reset.
   GitLab's `workline:reconcile` does; `--input rerun=only` does that
   alone, as GitHub's job `quota-rerun` in `workline-develop.yml`, beside
   the reconciler's (it needs `actions`, `issues` and
-  `pull-requests: write`). A list without it writes nothing.
+  `pull-requests: write`, `checks: read`). A list without it writes
+  nothing.

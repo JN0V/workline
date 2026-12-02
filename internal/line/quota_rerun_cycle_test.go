@@ -363,3 +363,56 @@ func TestQuotaRerunLeavesAnOldFailure(t *testing.T) {
 		t.Errorf("%d comments of the re-run, want none", n)
 	}
 }
+
+// setFailures writes what the simulated forge's failed runs' jobs said,
+// by run id (forge.FakeState.Failures).
+func setFailures(t *testing.T, path string, said map[int64][]string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s map[string]any
+	if err := json.Unmarshal(data, &s); err != nil {
+		t.Fatal(err)
+	}
+	s["failures"] = said
+	if data, err = json.Marshal(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Hours follow each other: a develop or apply run that failed for
+// another reason ends, an hour later, in an hour over, the budget not
+// low. Its failed jobs naming no quota, it is left alone, whenever in
+// the 1 to 3 h before the reset it ended (the reset 50 min away); one
+// whose job says the quota refused it is run again.
+func TestQuotaRerunLeavesAnOtherFailureOfAnHourOver(t *testing.T) {
+	for _, ago := range []time.Duration{15 * time.Minute, 90 * time.Minute, 125 * time.Minute} {
+		path := filepath.Join(t.TempDir(), "forge.json")
+		repo := quotaForge(t, path, 900, 3000,
+			failedRun(101, "workline-develop.yml", ago), failedRun(102, "workline-apply.yml", ago), failedRun(103, "workline-apply.yml", ago))
+		setFailures(t, path, map[int64][]string{
+			101: {"Process completed with exit code 1.", "the agent stopped: its turns spent"},
+			102: {"Process completed with exit code 1."},
+			103: {"Process completed with exit code 1.", "gh: API rate limit exceeded for installation ID 1. (HTTP 403)"},
+		})
+
+		reconcileQuota(t, repo, path)
+		reconcileQuota(t, repo, path)
+		if got := rerunsOf(t, path); !slices.Equal(got, []int64{103}) {
+			t.Errorf("ended %s ago: runs run again %v, want [103] alone, the one its job says the quota refused", ago, got)
+		}
+		for _, id := range []string{"101", "102"} {
+			if n := quotaComments(t, path, "workline:rerun "+id); n != 0 {
+				t.Errorf("ended %s ago: %d comments of the re-run on run %s, failed for another reason", ago, n, id)
+			}
+			if n := quotaComments(t, path, "workline:rerun-gave-up "+id); n != 0 {
+				t.Errorf("ended %s ago: %d comments giving up on run %s, failed for another reason", ago, n, id)
+			}
+		}
+	}
+}

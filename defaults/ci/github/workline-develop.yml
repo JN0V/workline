@@ -438,11 +438,12 @@ jobs:
 
   # The line's runs the forge's API quota killed (#2511): each failed run
   # of this workflow or workline-apply.yml, ended in an hour of the quota
-  # that is over, its failed jobs run again once the quota has reset, at
-  # most once, recorded by a comment on its issue or pull request; given
-  # up, said there. A job apart from the reconciler's, which reads: the
-  # rights to run again (actions) and to comment (issues,
-  # pull-requests). No agent.
+  # that is over, a failed job of it naming the quota (its annotations,
+  # checks, else its log), its failed jobs run again once the quota has
+  # reset, at most once, recorded by a comment on its issue or pull
+  # request; given up, said there. A job apart from the reconciler's,
+  # which reads: the rights to run again (actions), to read why it failed
+  # (checks) and to comment (issues, pull-requests). No agent.
   quota-rerun:
     if: >-
       !cancelled() && ((github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true') || github.event_name == 'schedule')
@@ -451,7 +452,7 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions: {contents: read, issues: write, pull-requests: write, actions: write}
+    permissions: {contents: read, issues: write, pull-requests: write, actions: write, checks: read}
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ github.ref }}", fetch-depth: 0, persist-credentials: false}

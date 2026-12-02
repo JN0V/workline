@@ -86,6 +86,9 @@ type FakeState struct {
 	Reruns       []int64           `json:"reruns,omitempty"`
 	Heads        map[string]string `json:"heads,omitempty"`
 	RerunRefused string            `json:"rerun-refused,omitempty"`
+	// Failures are what each failed run's jobs said, by run id: their
+	// annotations and log lines (QuotaKilled).
+	Failures map[int64][]string `json:"failures,omitempty"`
 	// Tips are the runs on each branch's tip, by branch, as Tip reads
 	// them; TipsUnread, why the forge does not answer them.
 	Tips       map[string][]CheckRun `json:"tips,omitempty"`
