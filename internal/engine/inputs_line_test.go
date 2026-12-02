@@ -128,6 +128,14 @@ func TestInputsIssuesByLabel(t *testing.T) {
 			t.Errorf("a line of the task is cut through: %q", l)
 		}
 	}
+	// The cut leaves out the oldest: the newest issue, the one a role
+	// most needs before it opens another, is kept, the oldest dropped.
+	if !strings.Contains(out, "#50 capissue 50") {
+		t.Errorf("the cut drops the newest issue #50: %q", out)
+	}
+	if strings.Contains(out, "#1 capissue 01") {
+		t.Errorf("the cut keeps the oldest issue #1 over newer ones: %q", out)
+	}
 
 	// One page at most: more open bugs than a page are not all read.
 	many = nil
