@@ -26,6 +26,12 @@ flowchart LR
 - **Answers**: one note, `KEEP C<n> — why` or `DROP C<n> — why` for each
   point, `BLOCK <path>:<line> — why` for what the lenses missed, or
   `no blocking defect`.
+- **Prose before its note** is left out, not asked again: when the
+  engine refuses its answer for the lines of prose that open it, post
+  reads its note list from the first line opening on `- note:` in
+  `out/shadow/out/agent-answer.txt`; its only kind is a note, so a line
+  of prose is never a note lost. An answer of prose only stays no
+  answer. Other roles are still refused and asked again.
 
 ## In shadow
 
