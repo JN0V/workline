@@ -1010,7 +1010,10 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   (`state-room`); the summary says them.
 - **`--input reconcile=list`**: it says the issues due (`due` in its
   result), starts none and writes nothing, for a CI job that starts each
-  one's own run. `--input skip` leaves a role's issues out.
+  one's own run; with `--input rerun=true`, it still runs again the
+  line's runs the API quota killed, `rerun=only` that alone
+  ([the command](../commands-reconcile.md)). `--input skip` leaves a
+  role's issues out.
 - **`workline tick --issues`** reads the same listing, each issue's step,
   review round and answer due as its own job beside the line's timed
   jobs and the backlog run ([the tick](../tick.md)).

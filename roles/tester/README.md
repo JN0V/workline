@@ -114,7 +114,7 @@ workline test check --base origin/main
 
 - **Required**: `test-command` and `test-report` (`setting-missing`
   when unset).
-- **Optional**: `draft-command`, `module-files`, `test-paths`,
+- **Optional**: `draft-command`, `test-gates`, `module-files`, `test-paths`,
   `test-homes`, `build-errors`, and the agent's limits.
 - **All of them**, with the command for Go, pytest, Jest, cargo nextest,
   Maven and Gradle: [settings](docs/settings.md).
