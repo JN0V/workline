@@ -90,6 +90,11 @@ roles:
       # min on a runner, past the role's 600 s, so every green proof
       # stopped on the base (#1441). 25 min leaves room for a busy runner.
       suite-max-seconds: 1500
+      # The docs tests skip unless WORKLINE_DOCS_TESTS is set (ADR-0051):
+      # a tester's test gated so is run and judged by its proofs, not
+      # counted red as a skip (#2600). Not WORKLINE_EVAL: it calls a real
+      # agent; the others the tests read are a child's own run, not gates.
+      test-gates: [WORKLINE_DOCS_TESTS]
       # Go's build errors, the role's default, and a conformance case the
       # suite cannot read: red for no reason, so the build is said broken.
       build-errors:
