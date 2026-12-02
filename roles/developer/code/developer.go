@@ -335,7 +335,7 @@ func outranked(is forge.Issue, issues []forge.Issue, held map[int][]string) map[
 
 // letGo are the claims this run lets go: held no more, taken at a next
 // run. passed are the issues offered it passed over, why each.
-func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]backlog.Proof, files []string, changed contract.Diffs) (id int, passed []devmark.Passed) {
+func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]backlog.Proof, files []string, changed contract.Diffs, freed map[int]bool) (id int, passed []devmark.Passed) {
 	open := map[int]bool{}
 	for _, is := range issues {
 		open[is.ID] = true
@@ -351,7 +351,7 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 			}
 		}
 	}
-	held := Held(issues, mrs, s.ClaimLabel, letGo, files, changed)
+	held := Held(issues, slices.DeleteFunc(slices.Clone(mrs), func(m forge.MergeRequest) bool { return freed[m.ID] }), s.ClaimLabel, letGo, files, changed)
 	backlog.Order(issues)
 	for _, is := range issues {
 		if only != 0 && is.ID != only || !backlog.Offered(is, open) {
@@ -381,7 +381,7 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 					if k != "" {
 						said = "a " + k
 					}
-					next = fmt.Sprintf("#%d's pull request #%d merges on a person's yes (#%[1]d: %[3]s), then the developer looks at this issue again at its next run; or #%[1]d is let go", n, closer[n], said)
+					next = fmt.Sprintf("#%d's pull request #%d merges on a person's yes (#%[1]d: %[3]s), then the developer looks at this issue again at its next run; or #%[1]d is let go. Sooner, once that pull request waits for nothing but the yes, every check green and no reviewer's finding open, it holds none of its files", n, closer[n], said)
 				}
 			}
 		}
@@ -474,7 +474,15 @@ func Pre(runDir, repo string) int {
 		return fail(err)
 	}
 	issues = backlog.Hold(issues, untestable)
-	id, passed := pick(issues, mrs, s, only, line.Runs("tester"), letGo, proofs, repoFiles(repo), Changed(repo, forge.KeepsBranches(f)))
+	// A pull request waiting for nothing but a person's yes holds none of
+	// its files: the issues beside it are built meanwhile (#2589).
+	freed := map[int]bool{}
+	for _, m := range mrs {
+		if devmark.WaitsOnlyForAYes(f, m) {
+			freed[m.ID] = true
+		}
+	}
+	id, passed := pick(issues, mrs, s, only, line.Runs("tester"), letGo, proofs, repoFiles(repo), Changed(repo, forge.KeepsBranches(f)), freed)
 	for _, p := range passed {
 		findings = append(findings, verdict.Finding{Rule: "issue-passed", Level: "info", Where: fmt.Sprintf("#%d", p.Issue), Message: p.Why})
 	}
@@ -760,7 +768,7 @@ func claimBody(a devmark.Act, s Settings) string {
 		fmt.Fprintf(&b, "\n- **Why no pull request**: its agent wrote no code.\n"+
 			"- **Next**: %d hours after it was taken, its body unchanged, the line blocks it for a person, never running the developer on the same input again; "+
 			"a change to its body before lets the claim go at once, and the developer may take it again. "+
-			"Meanwhile it holds no paths: an issue whose %s overlaps this one's may be taken.\n", s.ClaimHours, work.Name(work.Scope))
+			"Meanwhile it holds no paths: an issue whose %s shares a path with this one's may be taken.\n", s.ClaimHours, work.Name(work.Scope))
 	}
 	if len(a.Unread) > 0 && a.Proof == nil {
 		// No pull request to post them on: here, never lost (#746).

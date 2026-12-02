@@ -1,14 +1,11 @@
 # workline on a fork's pull request — copy to .github/workflows/workline-fork.yml,
 # beside workline.yml.
 #
-# A pull request from a fork gets no secret and no right to write: workline.yml
-# only judges it, with no agent, and leaves its report as an artifact. This
-# workflow runs once that one is done, from the repository's side, with one
-# right: to comment on pull requests. It runs nothing from the fork, and
-# reads the report as text a fork could have written (docs/research/
-# ci-and-forge.md): the pull request it names must have the commit judged as
-# its head; mentions are defused; one comment is kept, edited on each run.
-# A run a newer push cancelled is not commented: the newer one is.
+# Once workline.yml judged a fork's pull request, with no agent, this
+# workflow comments its report, from the repository's side, its one right
+# to comment. It runs nothing from the fork and reads the report as text a
+# fork could have written; one comment kept, edited on each run.
+# Why: docs/github/templates.md#workline-forkyml.
 name: workline fork
 on:
   workflow_run:

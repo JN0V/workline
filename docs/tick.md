@@ -78,11 +78,18 @@ left, issue work keeps what is left until the quota resets
 ([#2460](https://github.com/JN0V/workline/issues/2460)).
 
 - **Read once a tick, before listing**: GitHub's `rate_limit`, free and
-  not counted in the tick's calls; GitLab, the `RateLimit-*` headers of
-  the tick's first read, the runs going.
-- **The heavy timed jobs held**: every timed job but the reconcile and
-  the backlog run. Each held is said on stderr, with the calls left and
-  when the quota resets:
+  not counted in the tick's calls.
+- **On GitLab**, which has no call saying the quota, it is read from the
+  `RateLimit-*` headers of an answer: the reconcile's reads of the
+  issues, for its fewer steps below. The tick's hold is not built for
+  GitLab: GitLab has no runs read, so a tick makes no read before the
+  hold, lists no heavy timed job, and says the quota unread
+  ([#2534](https://github.com/JN0V/workline/issues/2534)).
+- **The heavy timed jobs held**: every timed job but the reconcile, the
+  backlog run and the merge, which merges what a person already
+  accepted ([#2534](https://github.com/JN0V/workline/issues/2534)).
+  Each held is said on stderr, with the calls left and when the quota
+  resets, or that the forge said no reset time:
   `sample: due (…), held: the job token has 250 of its 1000 core calls
   left (25%), under 30%; the quota resets at 2026-11-30 09:00 UTC`.
   The quota back, they are listed again, one a beat.
@@ -184,11 +191,18 @@ beat on GitHub, whose own schedule runs late or not at all
 
 ### Restarts
 
-Any pull request's check (`workline loop, restarted`, in the template's
-required checks) dispatches the loop when none goes; so does a person's
-`workline:` label on an issue or a pull request, the template's loop
-and this repository's own started by it, other labels ignored ([#2446](https://github.com/JN0V/workline/issues/2446));
-its hourly schedule is the last resort: [the loop stays alive](github/loop-restarts.md).
+A pull request's check (`workline loop, restarted`, a required check of
+the template) dispatches the loop when no loop run is queued, in
+progress, pending or waiting, the states its `alive` job reads
+([#2453](https://github.com/JN0V/workline/issues/2453)); so does a
+person's `workline:` label ([#2446](https://github.com/JN0V/workline/issues/2446));
+the hourly schedule last: [the loop stays alive](github/loop-restarts.md).
+
+- **A fork's pull request**: `workline`, `workline warn` and `workline
+  bounds` (`pull_request_target`) compare the head's repository with
+  this one, never the event's name: the job is skipped, no check
+  restarts the loop. Safe: it checks out no code, holds `actions:
+  write` alone, and the loop ends a run started while one goes.
 
 ### Turn dispatching on
 

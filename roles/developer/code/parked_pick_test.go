@@ -19,7 +19,7 @@ func TestPickLeavesAParkedReadyIssue(t *testing.T) {
 		{ID: 1, Labels: []string{"workline:ready", "workline:parked"}, Body: parkedValidation},
 		{ID: 2, Labels: []string{"workline:ready"}, Body: parkedValidation},
 	}
-	id, passed := pick(issues, nil, s, 0, false, nil, nil, nil, nil)
+	id, passed := pick(issues, nil, s, 0, false, nil, nil, nil, nil, nil)
 	if id != 2 {
 		t.Errorf("pick = #%d, passed %v: want #2, the parked #1 left alone", id, passed)
 	}
@@ -32,11 +32,11 @@ func TestPickLeavesAParkedReadyIssue(t *testing.T) {
 func TestPickTakesAnIssueAgainOnceUnparked(t *testing.T) {
 	s := SettingsFrom(nil)
 	parked := []forge.Issue{{ID: 1, Labels: []string{"workline:ready", "workline:parked"}, Body: parkedValidation}}
-	if id, passed := pick(parked, nil, s, 0, false, nil, nil, nil, nil); id != 0 {
+	if id, passed := pick(parked, nil, s, 0, false, nil, nil, nil, nil, nil); id != 0 {
 		t.Fatalf("pick = #%d, passed %v: the parked issue was taken", id, passed)
 	}
 	unparked := []forge.Issue{{ID: 1, Labels: []string{"workline:ready"}, Body: parkedValidation}}
-	if id, passed := pick(unparked, nil, s, 0, false, nil, nil, nil, nil); id != 1 {
+	if id, passed := pick(unparked, nil, s, 0, false, nil, nil, nil, nil, nil); id != 1 {
 		t.Errorf("pick = #%d, passed %v: want #1 once workline:parked is off", id, passed)
 	}
 }

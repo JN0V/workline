@@ -70,7 +70,8 @@ request's own
 1. **Copy the workflows** into `.github/workflows/`: those of
    [the pull requests](#the-pull-requests-workflows), and those of
    [the roles and the schedule](#the-roles-and-the-schedules-workflows)
-   your line uses.
+   your line uses; why each does what it does: [the pull requests'](github/templates.md),
+   [the roles'](github/templates-roles.md).
 2. **The agent's token**, if you want one: Settings → Secrets and variables
    → Actions → New repository secret. The templates call Claude when
    `CLAUDE_CODE_OAUTH_TOKEN` is set (`claude setup-token`), and no agent

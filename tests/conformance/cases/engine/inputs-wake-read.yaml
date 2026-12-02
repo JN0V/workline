@@ -1,0 +1,18 @@
+case: engine/inputs-wake-read
+about: "A role declaring `inputs: [wake]`: the task it gives its agent holds the wake script's latest output, the body of its open issue, not a closed one's."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 1, title: "workline: where the line may be drifting", body: "an old wake output", closed: true, labels: [], comments: []}
+      - {id: 2, title: "workline: where the line may be drifting", body: "the latest wake output: 2 triggers met", labels: [], comments: []}
+run:
+  role: reads-wake
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains: "the latest wake output: 2 triggers met"
+      not-contains: "an old wake output"
