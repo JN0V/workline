@@ -654,6 +654,11 @@ type Proposal struct {
 	// by default), said on the issue for a person to close, never done by
 	// the role nor by a yes (ADR-0038: off, the code kept).
 	Advice bool `yaml:"advice,omitempty"`
+	// Back and Claimed, the engine's, on an advice to close as done
+	// (#2479): Back, its issue moved back to refine in the same run, so no
+	// developer run picks it; Claimed, a developer on it, its claim kept.
+	Back    bool `yaml:"back,omitempty"`
+	Claimed bool `yaml:"claimed,omitempty"`
 	// Parent, the engine's: closing a parent as completed, all its parts
 	// closed (ADR-0029, amended): proposed, never done alone; a person's
 	// yes (workline:accepted) closes it. No quote: its parts' comment is
@@ -822,6 +827,9 @@ type Plan struct {
 	closed    map[int]bool
 	// refining are the issues the agent drafts a refine on in this run.
 	refining map[int]bool
+	// doneAdvised are the issues this run proposes to close as done, its
+	// kind off: none is moved to ready in the same run (#2479).
+	doneAdvised map[int]bool
 }
 
 // Setting is a kind of act's mode and cap.
@@ -990,6 +998,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 	p.askedNow, p.assumedNow = map[int]int{}, map[int]bool{}
 	p.drops = map[int][]string{}
 	p.refining = map[int]bool{}
+	p.doneAdvised = map[int]bool{}
 	for _, c := range closes {
 		if c.Do == "refine" && !c.Own && strings.TrimSpace(c.Need+c.Example+c.Steps+c.Validation+c.Scope) != "" {
 			p.refining[c.Issue] = true // a section of the spec drafted: not the tester's Verification alone
@@ -1087,6 +1096,15 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			// A person took workline:proposed off, without a yes: not now,
 			// on that issue, until it changes (ADR-0038).
 			dropped(c, "set-aside", "a person took "+p.ledger.States[c.Issue].labelOr()+" off this issue: nothing is proposed nor done on it until it changes")
+			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+			continue
+		}
+		if c.Do == "ready" && c.Ticked == "" && p.doneAdvised[c.Issue] {
+			// A close proposed as done on it in this run, decided first: it
+			// is not ready beside it (#2479). Said in the run's findings,
+			// the issue's comment holding the close proposal alone.
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "ready-looks-done", Level: "info", Where: c.where(),
+				Message: "ready dropped: a close is proposed on it in this run, what it asks looking done already; a person's answer under it brings it back"})
 			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
 			continue
 		}
@@ -1195,6 +1213,27 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				// Its kind is off: what the code shows is said on the issue,
 				// for a person to close; the role closes nothing.
 				c.Advice, c.Announce, c.Until = true, false, ""
+				c.Back, c.Claimed = false, false
+				// An issue that looks done is not ready (#2479): moved
+				// back to refine, a ready of it in this run dropped; a
+				// developer's claim kept, said; a person who put it back
+				// to ready after such a move has said no.
+				is := p.issues[c.Issue]
+				backKey := Proposal{Do: "unready", Issue: c.Issue}.key()
+				p.doneAdvised[c.Issue] = true
+				switch {
+				case slices.Contains(is.Labels, StateLabel("doing")):
+					c.Claimed = true
+				case Readied(is) && !decided[backKey] && !slices.Contains(p.ledger.UndoneOn(c.Issue), "unready"):
+					decided[backKey] = true
+					c.Back = true
+					back := Proposal{Do: "unready", Issue: c.Issue,
+						Why: "what it asks looks done already, a close proposed to a person: no developer run picks it while a person decides."}
+					extra = &Decision{Index: -1, Mode: Act, Act: back}
+					done[back.Kind()]++
+					p.recordDone(back)
+					p.recordDid(back)
+				}
 				d.Mode, d.Act = Propose, c
 			}
 			if d.Mode == Act && slices.Contains(p.Record.Propose, c.Kind()) {

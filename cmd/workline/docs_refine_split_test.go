@@ -37,6 +37,14 @@ var refineOldHeadings = []string{
 	"Naming its sources",
 }
 
+// refineRewritten maps a line of the old refine.md, rewritten on purpose
+// since the split, to the line of a page that now stands in its place.
+var refineRewritten = map[string]string{
+	// #2569: the late-answer mark is written with the login bare, never an @.
+	"  (`assumed-at`) marks each line \"Answered by @x on <day>: their answer": "  \"Answered by <login> on <day>: their answer stands over it\", the",
+	"  stands over it\", with no agent, and is read as a person's comment on":  "  agent, and is read as a person's comment on",
+}
+
 // refineSplitPages lists the refine-*.md pages, from the repository's root.
 func refineSplitPages(t *testing.T) []string {
 	t.Helper()
@@ -268,6 +276,9 @@ func TestRefineSplitKeepsEveryBodyLine(t *testing.T) {
 	missing := 0
 	for _, l := range strings.Split(old, "\n") {
 		if strings.TrimSpace(l) == "" || kept[norm(l)] {
+			continue
+		}
+		if now, ok := refineRewritten[norm(l)]; ok && kept[norm(now)] {
 			continue
 		}
 		if missing++; missing <= 10 {

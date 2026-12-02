@@ -3,7 +3,7 @@ about: >
   Each part of a split has its own backstop (ADR-0064, §3 and §5;
   #1174): its runs are counted on its own issue. Parent #9 is past its
   backstop, 1.7M fresh tokens, in refine; its part #10, split from it,
-  has spent nothing. The reconciler blocks #9 for a person, no agent
+  has spent nothing. The reconciler blocks #9, no agent
   called on it, and runs #10's step.
 given:
   repo: backlog

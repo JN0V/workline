@@ -84,7 +84,15 @@ func offer(c Proposal) string {
 			if c.Reason == "duplicate" {
 				what = fmt.Sprintf("it looks like a duplicate of #%d", c.DuplicateOf)
 			}
-			return fmt.Sprintf("Close it yourself if you agree: %s. %s %s The role does not close it (`close-%s` is off).", what, cite(*c.Quote), why, c.Reason)
+			line := fmt.Sprintf("Close it yourself if you agree: %s. %s %s The role does not close it (`close-%s` is off).", what, cite(*c.Quote), why, c.Reason)
+			switch {
+			case c.Back:
+				// Not ready while it looks done (#2479).
+				line += fmt.Sprintf(" It moved it back to refine, so no developer run picks it: answer here if it is not done, or put `%s` back.", LabelReady)
+			case c.Claimed:
+				line += " A developer is on it: their claim is kept."
+			}
+			return line
 		}
 		if c.Announce {
 			return fmt.Sprintf("Announce it obsolete, on the issue: closed at a later run if nobody writes on it and a second judge agrees. %s %s", cite(*c.Quote), why)

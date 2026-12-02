@@ -96,6 +96,14 @@ type Settings struct {
 	// pull request's head; unset, or naming no {packages}: test-command,
 	// the whole suite (#979).
 	DraftCommand string `json:"draft-command"`
+	// Gates name the environment variables the tester's own tests are
+	// gated behind (`WORKLINE_DOCS_TESTS`): a test that skips itself
+	// unless one is set. Red-first, the green proof and the developer's
+	// proof run with each set to 1 (gated), so a gated test is run and
+	// judged, never skipped and red (#2600); any other skip stays red.
+	Gates []string `json:"test-gates"`
+	// gated, when set, runs the test command with each of Gates set.
+	gated bool
 	// deadline, when set, stops a test command past it (the proof's
 	// budget); budget names the setting it comes of, when not
 	// curator-proof-seconds.
@@ -150,6 +158,7 @@ func (s Settings) Tests() testdef.Def { return testdef.From(s.Paths, s.Homes) }
 // past the fast path, with no agent to judge it, is red unproven: a
 // person reads it (ADR-0065).
 func Check(repo, base string, s Settings) *verdict.Verdict {
+	s.gated = true
 	p := prove(repo, base, s)
 	if p.doubt != nil && p.doubt.built() && p.v.Status == verdict.Pass {
 		return p.doubt.waiting(*p.v)
@@ -576,7 +585,38 @@ func unset(s Settings) *verdict.Verdict {
 	if _, err := compileBuildErrors(s.BuildErrors); err != nil {
 		return refuse("the red-first check did not run", verdict.Finding{Rule: "setting-invalid", Where: "build-errors", Message: err.Error()})
 	}
+	for _, g := range s.Gates {
+		if !envName.MatchString(g) {
+			return refuse("the red-first check did not run", verdict.Finding{Rule: "setting-invalid", Where: "test-gates",
+				Message: fmt.Sprintf("test-gates %q is no environment variable's name: letters, digits and `_`, not starting with a digit", g)})
+		}
+	}
 	return nil
+}
+
+// envName is an environment variable's name, as test-gates holds them.
+var envName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+// gateEnv is each of the tester's gates set to 1, when s runs gated;
+// none else.
+func (s Settings) gateEnv() []string {
+	if !s.gated {
+		return nil
+	}
+	var env []string
+	for _, g := range s.Gates {
+		env = append(env, g+"=1")
+	}
+	return env
+}
+
+// keyed is command as the kept ids know it (runcache.go): its gates set
+// before it, a run with them naming other skips than one without.
+func (s Settings) keyed(command string) string {
+	if env := s.gateEnv(); len(env) > 0 {
+		return strings.Join(env, " ") + " " + command
+	}
+	return command
 }
 
 func refuse(summary string, f verdict.Finding) *verdict.Verdict {
@@ -726,7 +766,7 @@ func run(repo, rev string, files []string, from string, s Settings, where string
 	r, f := runIn(tree, s, where)
 	r.roots = rootsOf(tree)
 	if f == nil && len(files) == 0 {
-		keepIDs(repo, rev, s.Command, s.Report, r)
+		keepIDs(repo, rev, s.keyed(s.Command), s.Report, r)
 	}
 	return r, f
 }
@@ -774,7 +814,7 @@ func runIn(tree string, s Settings, where string) (ran, *verdict.Finding) {
 		fmt.Fprintf(os.Stderr, "workline: tester: running the tests %s (%s UTC%s)\n", where, time.Now().UTC().Format("15:04:05"), stops)
 	}
 	began := time.Now()
-	out, late, runErr := shell(tree, strings.ReplaceAll(s.Command, "{report}", report), deadline)
+	out, late, runErr := shell(tree, strings.ReplaceAll(s.Command, "{report}", report), deadline, s.gateEnv()...)
 	if late {
 		f := overTime(where, budget)
 		if budget == "suite-max-seconds" {
@@ -813,7 +853,7 @@ func runIn(tree string, s Settings, where string) (ran, *verdict.Finding) {
 // shell runs a command line in dir, Go's result cache off, stopped past
 // deadline when one is set: late says it was. Its output comes back
 // masked (forge.Mask).
-func shell(dir, line string, deadline time.Time) (out bytes.Buffer, late bool, err error) {
+func shell(dir, line string, deadline time.Time, env ...string) (out bytes.Buffer, late bool, err error) {
 	ctx := context.Background()
 	if !deadline.IsZero() {
 		var cancel context.CancelFunc
@@ -823,7 +863,7 @@ func shell(dir, line string, deadline time.Time) (out bytes.Buffer, late bool, e
 	cmd := exec.CommandContext(ctx, "sh", "-c", line)
 	agent.InGroup(cmd) // stopped with what it started; a detached daemon lives on (#1197)
 	cmd.Dir = dir
-	cmd.Env = uncached(forge.ProjectEnv(os.Environ()))
+	cmd.Env = append(uncached(forge.ProjectEnv(os.Environ())), env...) // the last of a name wins
 	// The output goes through a pipe of ours, an *os.File: Wait then returns
 	// when the leader exits, not when a daemon holding the pipe lets go.
 	pr, pw, perr := os.Pipe()

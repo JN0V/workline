@@ -4,8 +4,9 @@
 # dispatches exactly that list (docs/tick.md#the-github-loop). Its pin is
 # the line's (docs/github/own-workflows.md#the-engine-they-run): tick
 # ships in v0.79.0. Restarted by any pull request's check (workline.yml,
-# workline-bounds.yml, workline-warn.yml) when no loop runs; the schedule
-# a last resort.
+# workline-bounds.yml, workline-warn.yml) and by a person's workline:
+# label on an issue or a pull request when no loop runs; the schedule a
+# last resort.
 name: workline loop
 run-name: workline loop
 on:
@@ -16,15 +17,23 @@ on:
   # A restart only, a last resort: the checks of pull requests restart it
   # sooner. The alive job ends a run started while a loop runs.
   schedule: [{cron: "23 * * * *"}]
+  # A restart only: a workline: label put on an issue or a pull request
+  # (#2446). The alive job ends a run for any other label, and one
+  # started while a loop runs; the run starts no role work itself. Never
+  # the pull request's code: the loop checks out the default branch.
+  issues: {types: [labeled]}
+  pull_request_target: {types: [labeled]}
 permissions: {}
 
 env:
   # The line's pin, as the others: moved with them in the pin's pull
   # request; never moved by release-please (ADR-0071 §1).
-  WORKLINE_VERSION: v0.98.1
+  WORKLINE_VERSION: v0.99.0
 
 jobs:
   alive:
+    # A label restarts the loop only if it is workline:'s.
+    if: (github.event_name != 'issues' && github.event_name != 'pull_request_target') || startsWith(github.event.label.name, 'workline:')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {actions: read}
@@ -43,7 +52,7 @@ jobs:
           # group for the loop before it. Unread, it starts too: the group
           # keeps one loop at a time.
           # Only an older run, alive or about to be, ends this one: of
-          # runs started together (several checks' restarts, the
+          # runs started together (several checks' restarts, labels, the
           # schedule), the oldest goes on and each newer one ends, so
           # exactly one survives, never none.
           others=""
@@ -138,7 +147,7 @@ jobs:
               echo "::warning title=workline loop::beat $beats: workline tick failed (exit $status): nothing dispatched"
               fails=$((fails + 1))
               if [ "$fails" -ge "$FAILS_MAX" ]; then
-                echo "::error title=workline loop::workline tick failed $fails beats in a row: the loop stops, no successor; the next pull request check restarts it, the hourly schedule as a last resort"
+                echo "::error title=workline loop::workline tick failed $fails beats in a row: the loop stops, no successor; the next pull request check or workline: label restarts it, the hourly schedule as a last resort"
                 exit 1
               fi
             elif [ "$(jq length "$RUNNER_TEMP/tick.json")" = 0 ]; then
@@ -183,7 +192,8 @@ jobs:
           fi
       # Before the 6 h limit, its successor: it waits in the concurrency
       # group until this job ends. Not after a crash, nor a cancel: the
-      # next pull request check restarts it, or the hourly schedule.
+      # next pull request check or workline: label restarts it, or the
+      # hourly schedule.
       - name: The next loop
         if: steps.beat.outputs.handover == 'true'
         env:

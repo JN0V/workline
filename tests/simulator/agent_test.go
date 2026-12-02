@@ -87,7 +87,7 @@ func (a *simAgent) next(role string) (outcome, string) {
 	if s, ok := a.by[role]; ok {
 		mine := 0
 		for _, c := range a.calls {
-			if c.Role == role && c.Kind != replayed && c.Kind != replayedUnread {
+			if c.asked() == role && c.Kind != replayed && c.Kind != replayedUnread {
 				mine++
 			}
 		}
@@ -123,6 +123,30 @@ type call struct {
 	unscripted bool
 }
 
+// secondReader is the name the tester's second reader's calls are
+// recorded under: the engine asks it as the tester, in the tester's run
+// (its second-reader folder), but its answer is not the tester's. The
+// checks judge the tester by the tester's own calls (#2599).
+const secondReader = "second-reader"
+
+// roleOf is the name a call of the engine's request r is recorded under:
+// its role's, but the tester's second reader's own.
+func roleOf(r agent.Request) string {
+	if r.Role.Name == "tester" && filepath.Base(r.RunDir) == "second-reader" {
+		return secondReader
+	}
+	return r.Role.Name
+}
+
+// asked is the role the engine asked for the call, whose script it
+// plays: the second reader's, the tester's, as before it had its name.
+func (c call) asked() string {
+	if c.Role == secondReader {
+		return "tester"
+	}
+	return c.Role
+}
+
 func (c call) String() string {
 	return fmt.Sprintf("{%d %s #%d %s %s}", c.Tick, c.Role, c.Issue, c.Digest, c.Kind)
 }
@@ -156,7 +180,7 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 		return a.replay(r, task, answer)
 	}
 	kind, answer = a.answerOf(kind, r.Role.Name, task)
-	a.calls = append(a.calls, call{Tick: tick, Role: r.Role.Name, Digest: a.digest(received(r.RunDir, task)), Kind: kind, runDir: r.RunDir})
+	a.calls = append(a.calls, call{Tick: tick, Role: roleOf(r), Digest: a.digest(received(r.RunDir, task)), Kind: kind, runDir: r.RunDir})
 	if kind == machineError {
 		return c, fmt.Errorf("sim: the agent's run failed")
 	}
@@ -195,7 +219,7 @@ func (a *simAgent) replay(r agent.Request, task []byte, answer string) (agent.Ca
 	if err != nil {
 		kind = replayedUnread
 	}
-	a.calls = append(a.calls, call{Tick: tick, Role: r.Role.Name, Digest: a.digest(received(r.RunDir, task)), Kind: kind, runDir: r.RunDir})
+	a.calls = append(a.calls, call{Tick: tick, Role: roleOf(r), Digest: a.digest(received(r.RunDir, task)), Kind: kind, runDir: r.RunDir})
 	return c, err
 }
 

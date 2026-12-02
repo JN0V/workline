@@ -1,0 +1,27 @@
+case: product-owner/done-developing-left-alone
+about: >
+  Given an issue a developer has already claimed (workline:developing),
+  When the product owner proposes to close it as done, with close-obsolete
+  off, Then the claim is not taken away: the labels keep
+  workline:developing, no move back to refine is made, and the proposal
+  says a developer is on it.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:developing]
+        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+run: {role: product-owner, event: schedule, ai: fake:close-obsolete-nine}
+expect:
+  findings:
+    - {rule: proposed, where: "#9", message: "Close it yourself if you agree"}
+  no-findings:
+    - {rule: done, where: "#9", message: "Moved #9 back to refine"}
+  forge:
+    issues:
+      - {id: 9, closed: false, labels: [workline:developing, workline:proposed], comment-contains: ["**Proposes**: Close it yourself if you agree", "developer"], comment-lacks: "back to refine"}

@@ -843,6 +843,19 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 				st.Label = ""
 			}
 		}
+		if !is.Closed && p.movedBack(id) {
+			// Proposed to close as done, it is not ready (#2479): moved back
+			// to refine once, here; the run's one comment says why, its
+			// record of the move with it.
+			if !slices.Contains(is.Labels, LabelToRefine) {
+				w.add = append(w.add, LabelToRefine)
+			}
+			for _, l := range []string{LabelReady, LabelNeedsTests} {
+				if slices.Contains(is.Labels, l) && !slices.Contains(w.remove, l) {
+					w.remove = append(w.remove, l)
+				}
+			}
+		}
 		if !is.Closed && !HasDraft(is.Body, st) {
 			// Its labels say what is true of it: no draft of the role's
 			// left, no workline:draft; set aside, its body a person's, the
@@ -1067,6 +1080,15 @@ func heardWhenSetAside(b forge.Backlog, is forge.Issue, st *State) (int, error) 
 
 // decidedOn says whether the run decided an act on an issue, done or
 // proposed.
+// movedBack says whether the engine moves an issue back to refine in this
+// run beside a close it proposes as done (#2479): no act of the agent's,
+// so no intention applies it; Persist does.
+func (p *Plan) movedBack(id int) bool {
+	return slices.ContainsFunc(p.Decisions, func(d Decision) bool {
+		return d.Index < 0 && d.Mode == Act && d.Act.Do == "unready" && d.Act.Issue == id
+	})
+}
+
 func (p *Plan) decidedOn(id int) bool {
 	return slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Issue == id && d.Mode != Off })
 }

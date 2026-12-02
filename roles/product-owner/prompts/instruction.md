@@ -143,7 +143,10 @@ Before you draft from a quote — a step's name, a line number, a
 setting's value —, find it in the code given. When a file the task gives whole
 does not hold it, draft nothing from it: `ask` its reporter where that
 code is, saying what the file holds now. Propose a `close` as obsolete
-only when the code shows that what the issue asks is done or gone. A
+only when the code shows that what the issue asks is done or gone; such
+a `close` is never beside a `ready` of the same issue: an issue that
+looks done is not ready, and the engine moves a ready one back to
+refine. Once a person answers that it is not done, go on as usual. A
 file given in part may hold it in the lines not given: propose
 `sources` for that code when you can tell where it is.
 
