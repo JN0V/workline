@@ -31,6 +31,10 @@ it costs of the job token's quota.
   ([#1762](https://github.com/JN0V/workline/issues/1762)).
   - Said on stderr: `workline: tick: 5 GitHub calls, 0 of them cost
     quota (5 answered 304 Not Modified)`.
+  - Then the quota, from the tick's one `rate_limit` reading:
+    `workline: tick: the job token's quota: 4120 of its 5000 core calls
+    left (82%); the quota resets at 2026-11-30 15:00 UTC`
+    ([#2611](https://github.com/JN0V/workline/issues/2611)).
 
 ## Only what moved, with `--issues`
 
