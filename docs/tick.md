@@ -202,5 +202,6 @@ of the job token's quota
 ([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)),
 hence a beat of 180 s: listings read again by their `ETag`, a `304 Not
 Modified` costing nothing, and, with `--issues`, an issue read again
-only when it moved ([#2443](https://github.com/JN0V/workline/issues/2443)).
+only when it moved ([#2443](https://github.com/JN0V/workline/issues/2443)),
+on GitHub as on GitLab ([#2581](https://github.com/JN0V/workline/issues/2581)).
 What a beat reads, and its measures: [the tick's cost](github/tick-cost.md).

@@ -141,7 +141,7 @@ func stateOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	if err != nil || st == nil {
 		return st, w, err
 	}
-	st, w, err = backstopped(res, b, is, open, t, st)
+	st, w, err = backstopped(res, cfg, b, is, open, t, st)
 	if st == nil {
 		// Not run after all: its wake is not said.
 		where := fmt.Sprintf("#%d", is.ID)
