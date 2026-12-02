@@ -154,6 +154,14 @@ roles:
       # A cap, not a spend. workline:accepted-whole stays the backstop.
       parts-max: 4
       ai-max-tokens: 600000
+      # The changed files a lens is given whole, all together, not the
+      # role's 600 (#2491): the develop workflows, 709 and 601 lines, fit
+      # whole; the 709-line one is about 37k tokens by the role's
+      # estimate (711 + 0.82 a character). It also widens the function
+      # window of a file given by hunks (a quarter of it) and the whole
+      # change a verifier is shown. 1,400, to fit the 1,262-line GitLab
+      # template too, waits for #2491's replay measure.
+      code-lines-max: 750
       # shadow: recorded only, changes no review; in CI the status may wait up to 10 min.
       verifier: shadow
 routing:
