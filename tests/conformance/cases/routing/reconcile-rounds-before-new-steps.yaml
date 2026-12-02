@@ -1,0 +1,55 @@
+case: routing/reconcile-rounds-before-new-steps
+about: >
+  A review round due is started before new issues' steps in the
+  reconcile: with reconcile-max 8, 9 issues with a step due and 1
+  round due, the round is listed (`reviews`) and 7 issue steps are, the
+  other 2 said left. Before, the 8 steps took the whole room and the
+  round, read after them, waited behind new work.
+given:
+  repo: tested
+  setup:
+    - |
+      git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main
+      git checkout -q -b workline/developer/3 main
+      echo "# round 3" >> lib.sh
+      git commit -qam "feat: round 3" -m 'Workline-Role: developer'
+      git push -q origin workline/developer/3
+      git checkout -q main
+  config:
+    routing: {events: {issue: [developer]}, reconcile-max: 8, wip: {ready: 0}}
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: failure, job: 41}
+    issues:
+      - {id: 3, title: "Multiply two numbers", labels: ["workline:developing"], body: "## Need\n\nI want to multiply.\n"}
+      - {id: 11, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 12, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 13, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 14, title: "Modulo", labels: ["workline:ready"], body: "## Need\n\nI want the remainder.\n"}
+      - {id: 15, title: "Power", labels: ["workline:ready"], body: "## Need\n\nI want a power.\n"}
+      - {id: 16, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - {id: 17, title: "Absolute", labels: ["workline:ready"], body: "## Need\n\nI want an absolute value.\n"}
+      - {id: 18, title: "Square", labels: ["workline:ready"], body: "## Need\n\nI want a square.\n"}
+      - {id: 19, title: "Cube", labels: ["workline:ready"], body: "## Need\n\nI want a cube.\n"}
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {route: reconcile, open-merge-request: true, ai: "fake:developer-nothing", input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  summary: "reconcile: 7 issues due: #11 #12 #13 #14 #15 #16 #17; 1 review round due: merge request 2"
+  findings:
+    - {rule: reconcile-left, level: info, where: "#18", message: "due, past reconcile-max (8) this run"}
+    - {rule: reconcile-left, level: info, where: "#19", message: "due, past reconcile-max (8) this run"}
+  no-findings:
+    - {rule: reconcile-left, where: "merge request 2"}
+  forge:
+    merge-requests:
+      - {id: 2, comments: 2}

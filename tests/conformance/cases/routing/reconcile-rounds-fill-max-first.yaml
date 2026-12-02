@@ -1,0 +1,63 @@
+case: routing/reconcile-rounds-fill-max-first
+about: >
+  More rounds due than room: with reconcile-max 2, 3 rounds due and 1
+  issue step due, the rounds fill the room first: 2 rounds start, the
+  third round and the issue are said left. Before, the issue's step
+  came first and took one of the 2 places.
+given:
+  repo: tested
+  setup:
+    - |
+      git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main
+      for n in 3 4 6; do
+        git checkout -q -b workline/developer/$n main
+        echo "# round $n" >> lib.sh
+        git commit -qam "feat: round $n" -m 'Workline-Role: developer'
+        git push -q origin workline/developer/$n
+      done
+      git checkout -q main
+  config:
+    routing: {events: {issue: [developer]}, reconcile-max: 2}
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: failure, job: 41}
+      workline/developer/4:
+        - {name: test, workflow: test, state: failure, job: 42}
+      workline/developer/6:
+        - {name: test, workflow: test, state: failure, job: 43}
+    issues:
+      - {id: 3, title: "Multiply two numbers", labels: ["workline:developing"], body: "## Need\n\nI want to multiply.\n"}
+      - {id: 4, title: "Divide two numbers", labels: ["workline:developing"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 6, title: "Subtract two numbers", labels: ["workline:developing"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 9, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+      - id: 5
+        branch: workline/developer/4
+        title: "Divide two numbers"
+        body: "Closes #4"
+        comments:
+          - "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":4,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+      - id: 7
+        branch: workline/developer/6
+        title: "Subtract two numbers"
+        body: "Closes #6"
+        comments:
+          - "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":6,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {route: reconcile, open-merge-request: true, ai: "fake:developer-nothing", input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  summary: "reconcile: 0 issues due:; 2 review rounds due: merge request 2 merge request 5"
+  findings:
+    - {rule: reconcile-left, level: info, where: "merge request 7", message: "a review round due, past reconcile-max (2) this run"}
+    - {rule: reconcile-left, level: info, where: "#9", message: "due, past reconcile-max (2) this run"}
