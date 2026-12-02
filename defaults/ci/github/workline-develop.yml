@@ -1,23 +1,11 @@
 # workline's line of states on GitHub Actions: copy to
 # .github/workflows/workline-develop.yml, route `issue: [tester, developer]`
-# in .workline/config.yaml. A person's label on an
-# issue runs the role its state wakes: the tester on workline:needs-tests,
-# the developer on workline:ready; a person's comment or edit on an issue
-# on the line, when its step is due; the job that moves a state starts the
-# next step; about hourly, the reconciler starts what an event missed. By hand
-# with no issue, the first ready one nobody took.
-# On its own pull request (workline/developer/…), the reviewer's verdict
-# or the gates' report (their comments, written by the App), a person's
-# comment or a project workflow failed on its branch (its tests red) runs
-# a review round: its fix pushed on its branch
-# (docs/review-loop.md); the reconciler starts one an event missed.
-#   propose, review        the agent and a read token; your setup steps run there first:
-#                          .github/actions/workline-setup/action.yml, when you have it.
-#   apply, review-apply    the App's key (environment workline-app), no AI key.
-#   reconcile              a read token, the right to start runs: started by the
-#                          loop's tick (docs/tick.md) or, where no loop runs, the
-#                          hourly schedule; never by a run of its own.
-# Why each part: roles/developer/docs/triggers.md.
+# in .workline/config.yaml. A person's label, comment or edit on an issue runs
+# the role its state wakes; on its own pull request, a verdict, a gates'
+# report, a comment or a red workflow runs a review round. Jobs: propose and
+# review (agent, read token), apply and review-apply (the App's key, no AI
+# key), reconcile (started by the loop's tick or hourly).
+# Why each part: docs/github/templates-roles.md#workline-developyml.
 name: workline develop
 # A run of an issue's step named for it, `workline develop #<n>`: a start
 # of that issue's run is skipped while one is queued or running.

@@ -2,27 +2,10 @@
 # to .github/workflows/workline-warn.yml, beside workline.yml and
 # workline-apply.yml (the first release after v0.36.0).
 #
-# The reviewer's lenses that only warn (its `ai-findings`):
-# workline.yml's propose asks the lenses that block (--warn-apart), and the
-# head's verdict waits for nothing else. This workflow asks the others on
-# the same push, beside it (--warn-only); workline-apply.yml posts what they
-# found once they answered, in a comment of their own, maybe after the
-# verdict was given. Never a verdict, never holding one: a lens that fails
-# is said there, the job green; only the engine's own error fails it.
-# Without the reviewer in the line, or with every lens blocking, it ends at
-# once.
-#
-# The inspector's triage too, when the line routes it: it waits
-# for workline.yml's gates job on the same head, reads the result that job
-# left (`--gates-from`), and posts the triage in a comment of its own. The
-# gates never run here: this job holds the agent's token.
-#
-# The pull request's own, as workline.yml: GitHub runs the copy its branch
-# holds; no write token, never the GitHub App's key. With the
-# secret CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`, a Claude
-# subscription), Claude reads; for another agent, change --ai to a `cmd:`.
-# Without it, or on a fork, which gets no secrets, it ends at once: the
-# lenses need an agent.
+# The reviewer's lenses that only warn (--warn-only), and the inspector's
+# triage when routed; workline-apply.yml posts what they found. Never a
+# verdict, never holding one. The pull request's own run: no write token;
+# with CLAUDE_CODE_OAUTH_TOKEN. Why: docs/github/templates.md#workline-warnyml.
 name: workline warn
 on:
   pull_request: {types: [opened, synchronize, reopened, ready_for_review]}
@@ -179,15 +162,12 @@ jobs:
         if: "(success() || failure() || cancelled()) && github.event_name != 'merge_group'"
         with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 8}
 
-  # A dead loop restarted by any pull request's check: GitHub's schedule
-  # alone restarts it hours late. No loop run queued, in progress,
-  # pending or waiting (the states the loop's alive job reads), this job
-  # dispatches workline-loop.yml on the default branch; one there, it
-  # starts nothing, none waits behind it. The loop decides, as ever,
-  # whether it dispatches or only logs (WORKLINE_LOOP_DISPATCH). Never
-  # the check's verdict: unread or refused, said, the job green. Not on
-  # a fork's pull request, whose token cannot dispatch.
-  # Why: docs/tick.md#the-github-loop.
+  # A dead loop restarted by any pull request's check: no loop run queued,
+  # in progress, pending or waiting, this job dispatches workline-loop.yml
+  # on the default branch; one there, it starts nothing. Never the check's
+  # verdict: unread or refused, said, the job
+  # green. Not on a fork's pull request, whose token cannot dispatch.
+  # Why: docs/github/loop-restarts.md#restarts.
   loop:
     name: workline loop, restarted
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

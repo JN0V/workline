@@ -1,61 +1,11 @@
 # workline on GitHub Actions — copy to .github/workflows/workline.yml, with
 # workline-apply.yml beside it.
 #
-# The project's routing decides what runs on a merge request (.workline/config.yaml,
-# `routing:`; by default the committer, then the documentalist). The docs the
-# pull request makes suspect are judged here, and fixed on its branch;
-# the review is the pull request's.
-#
-# Two trust zones (docs/research/server-side.md), two workflows. This one is
-# the pull request's own: GitHub runs the copy its branch holds, so whoever
-# can push a branch can change it. It holds no write token and never the
-# GitHub App's key; workline-apply.yml, which runs from the
-# default branch, applies what it proposed.
-#   gates  runs the project's gates alone (`gate:<name>` steps; the first
-#          release after v0.35.0), with no write token and no secret: their
-#          tools run the pull request's code. Their verdicts are propose's to
-#          read; what they found the change adds, workline-apply.yml shows
-#          as the annotations of the check `workline gates` and one summary
-#          comment. Install the tools they run in it.
-#   propose runs the line; it can read the code and the pull request's
-#          comments, and holds no write token but
-#          code scanning's, which only uploads its findings as SARIF (free on
-#          public repositories; private ones need GitHub Advanced Security —
-#          remove that step otherwise). The documentalist's and the
-#          reviewer's stay out of code scanning, a conversation each to
-#          resolve: workline-apply.yml shows the documentalist's as the
-#          annotations of the check `workline findings`, the reviewer's are
-#          its review. It stops before applying (--no-apply),
-#          and leaves what it proposed, what it found and its verdict on the
-#          head as artifacts, for workline-apply.yml; a fork's report, for
-#          workline-fork.yml.
-#          With the secret CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`, a
-#          Claude subscription), Claude judges; without it, or on a fork,
-#          which gets no secrets, the docs are listed for a person. The
-#          token is in reach of what the line runs, the project's `derive`
-#          commands included: only pull requests from the repository get it.
-#          It warns when the App's key is in its reach, a repository
-#          secret, not the environment's; and when no workflow applies
-#          what it proposed (docs/ci-github.md).
-#          The reviewer's lenses that only warn read apart, in
-#          workline-warn.yml (--warn-apart; the first release
-#          after v0.36.0): the head's verdict waits only for what can block.
-#          So does the inspector's triage, when routed. It
-#          warns when no workflow reads them.
-#
-# A merge queue's group (`merge_group`; the first release after
-# v0.37.0): gates runs the gates on the merged result, propose only says
-# their verdict, the check the queue waits for, no agent installed nor
-# asked. The pull request's head keeps its review and verdict, the
-# person's yes too; nothing is applied. A merge queue is an
-# organisation's (docs/ci-github.md#a-merge-queue).
-#
-# Main after a merge (a push to the default branch; the first
-# release after v0.37.0): gates runs `route main`, no agent, no secret:
-# the gates, red when the merge adds what they count, and the whole
-# repository's checks. Their findings are kept in Actions' cache by the
-# commit, the next pull requests' base (--gates-kept); workline-apply.yml
-# keeps what main's run found in one issue (docs/main-after-merge.md).
+# The pull request's own run: GitHub runs the copy its branch holds, so it
+# holds no write token and never the GitHub App's key; workline-apply.yml
+# applies what it proposed. Jobs: gates (your gates, no secret), propose
+# (the line, with CLAUDE_CODE_OAUTH_TOKEN). Also a merge queue's group and
+# main after a merge. Why: docs/github/templates.md#worklineyml.
 name: workline
 on:
   # ready_for_review: a draft marked ready, read by every lens of the
@@ -257,20 +207,12 @@ jobs:
       - name: The line for this pull request (proposals only)
         id: line
         if: github.event_name == 'pull_request'
-        # The branch tells a release tool's pull request, whose versions
-        # bumped the reviewer leaves; from a fork it is anyone's
-        # text: a variable, never written into the script. On a release
-        # tool's pull request, main's checks not done yet are waited for,
-        # 30 minutes at most, the check pending meanwhile. Opened
-        # ready, or marked ready, the
-        # reviewer reads every lens once, on the whole change; one a push
-        # after. The draft state, as it is now, goes on every
-        # run: a push that cancelled the run on ready leaves the next one
-        # every lens, and a run whose event said draft, on a pull
-        # request ready now, is the run on ready.
-        # On a draft, the engine asks no agent, and says the AI review waits
-        # for it to be marked ready. The lenses that only warn
-        # are left to workline-warn.yml.
+        # The branch tells a release tool's pull request (a variable: from a
+        # fork it is anyone's text), whose main's checks are waited for, 30
+        # minutes at most. Opened or marked ready, the reviewer reads every
+        # lens once; one a push after. On a draft, no agent is asked. The
+        # lenses that only warn are workline-warn.yml's.
+        # Why: docs/github/templates.md#the-line-step.
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD_REF: ${{ github.head_ref }}
@@ -393,15 +335,12 @@ jobs:
         if: "(success() || failure() || cancelled()) && github.event_name != 'merge_group'"
         with: {name: "workline-tally-${{ github.job }}-${{ github.run_attempt }}", path: workline-tally.jsonl, if-no-files-found: ignore, retention-days: 8}
 
-  # A dead loop restarted by any pull request's check: GitHub's schedule
-  # alone restarts it hours late. No loop run queued, in progress,
-  # pending or waiting (the states the loop's alive job reads), this job
-  # dispatches workline-loop.yml on the default branch; one there, it
-  # starts nothing, none waits behind it. The loop decides, as ever,
-  # whether it dispatches or only logs (WORKLINE_LOOP_DISPATCH). Never
-  # the check's verdict: unread or refused, said, the job green. Not on
-  # a fork's pull request, whose token cannot dispatch.
-  # Why: docs/tick.md#the-github-loop.
+  # A dead loop restarted by any pull request's check: no loop run queued,
+  # in progress, pending or waiting, this job dispatches workline-loop.yml
+  # on the default branch; one there, it starts nothing. Never the check's
+  # verdict: unread or refused, said, the job
+  # green. Not on a fork's pull request, whose token cannot dispatch.
+  # Why: docs/github/loop-restarts.md#restarts.
   loop:
     name: workline loop, restarted
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
