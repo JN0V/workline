@@ -26,7 +26,11 @@ func TestLoopLogsTheJobTokensCeiling(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '[]'\n")
+	// workline tick says the quota on stderr, read by its own gh api
+	// rate_limit (#2611): the beat logs tick's stderr.
+	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\n"+
+		"echo \"workline: tick: the job token's quota: $(gh api rate_limit --jq '.resources.core | \"\\(.remaining) of its \\(.limit) core calls left\"')\" >&2\n"+
+		"echo '[]'\n")
 	// gh api rate_limit answers GitHub's JSON, filtered by --jq when given.
 	writeExec(t, filepath.Join(bin, "gh"), `#!/bin/bash
 case "$*" in
