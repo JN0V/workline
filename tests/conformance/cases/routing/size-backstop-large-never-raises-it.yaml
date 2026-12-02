@@ -4,7 +4,8 @@ about: >
   (ADR-0064, §5; #1174): the line never lifts a wall by a tier it granted
   itself. Bug #9, labelled `workline:size/large`, its runs at 1.7M fresh
   tokens: its backstop stays 1.6M, four times the seed. Its step is not
-  run; #9 is blocked for a person, who may give it `x-large`.
+  run; #9 is blocked for the product owner, asked to split it, else a
+  person, who may give it `x-large`.
 given:
   repo: backlog
   config:
@@ -23,7 +24,7 @@ run: {route: issue, target: {issue: 9}, ai: "cmd:sh $FIXTURES/agents/costly.sh 1
 expect:
   agent-calls: 0
   findings:
-    - {rule: backstop-crossed, level: warn, where: "#9", message: "reaching its backstop of 1.6M, 4× its normal of 400k (seed); `workline:size/large` never raises it: a person gives it `workline:size/x-large`"}
+    - {rule: backstop-crossed, level: warn, where: "#9", message: "reaching its backstop of 1.6M, 4× its normal of 400k (seed); `workline:size/large` never raises it: the product owner is asked at once to split it into new issues, each with its own backstop; if it cannot, a person gives it `workline:size/x-large`"}
   forge:
     issues:
       - id: 9

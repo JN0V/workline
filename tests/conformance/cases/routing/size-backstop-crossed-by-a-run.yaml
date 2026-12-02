@@ -1,11 +1,12 @@
 case: routing/size-backstop-crossed-by-a-run
 about: >
-  A run that takes an issue to its backstop blocks it at once, for a
-  person, not for the product owner (ADR-0064, §5; #1174). Bug #9's runs
+  A run that takes an issue to its backstop blocks it at once
+  (ADR-0064, §5; #1174), for the product owner's size question, never
+  a crossing's (#2383). Bug #9's runs
   spent 1.5M fresh tokens, under its backstop of 1.6M: the product
   owner's step in refine runs, and spends 200k. Its record counts them,
   1.7M in all, and #9 is blocked in the same step, the backstop said; no
-  later step, nor the product owner's size question, runs on it.
+  later step runs on it.
 given:
   repo: backlog
   config:
