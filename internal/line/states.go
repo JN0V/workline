@@ -840,6 +840,9 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 			// its retry, never run again on the input it lacked it on
 			// (#1875).
 			st.write.Record.Needs = &Needs{Said: said, At: now.Format(time.RFC3339), Times: 1}
+			// Its record says it lacked that code on this input: back
+			// unchanged, it is given it again, not run on it bare (#2387).
+			ranOn(said, 1, false)
 		}
 	case needsCode(out) && given:
 		// Said lacking again once given it (ADR-0063, §5): Waiting on a
