@@ -18,7 +18,7 @@ func TestPickTakesPriorityOneBesideAHeldPriorityTwo(t *testing.T) {
 	}
 	coded := []forge.MergeRequest{{ID: 7, Title: "feat: doctor", Body: "Closes #1"}}
 	files := []string{"internal/doctor/doctor.go"}
-	id, passed := pick(issues, coded, s, 0, false, nil, nil, files, nil)
+	id, passed := pick(issues, coded, s, 0, false, nil, nil, files, nil, nil)
 	if id != 2 {
 		t.Errorf("pick = #%d, passed %v: want the priority-1 issue #2", id, passed)
 	}

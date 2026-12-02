@@ -1,0 +1,48 @@
+case: developer/overlap-held-again-when-sent-back
+about: >
+  A pull request that freed its files holds them again from the next
+  pick. #1's pull request waits only for a person's yes, every check
+  green, no finding open: the developer takes the ready #2, which shares
+  `lib.sh`. Then a reviewer finding opens on it: at the next pick the
+  ready #3, sharing `lib.sh` too, is passed over, the comment naming the
+  overlap with #1's. The issue already taken goes on, no overlap said
+  on it.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/developer/1 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #1' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/1 && git checkout -q main"
+  forge:
+    head-checks:
+      workline/developer/1:
+        - {name: test, workflow: test, state: success, job: 41}
+    tips:
+      workline/developer/1:
+        - {name: test, state: success}
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:developing", "enhancement"], body: "## Need\n\nI want to add.\n\n## Scope\n\n- `lib.sh`: `add`.\n"}
+      - {id: 2, title: "Multiply", labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n\n## Scope\n\n- `lib.sh`: a `div` function beside `add`.\n"}
+    merge-requests:
+      - id: 4
+        branch: workline/developer/1
+        base: main
+        title: "feat: mul for #1"
+        body: "Closes #1"
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #1, a feature: its issue labelled `enhancement`.\n\n<!-- workline:merge-waits=feature -->"
+run:
+  develop: []
+  ai: "fake:developer-nothing"
+  then: again
+  between:
+    merge-requests:
+      - id: 4
+        comments:
+          - "**Waiting for a person's yes**: this is the developer's code for #1, a feature: its issue labelled `enhancement`.\n\n<!-- workline:merge-waits=feature -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| blocks | correctness | `lib.sh:2` | Important: mul adds. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul adds.\"}] -->\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+expect:
+  status: pass
+  forge:
+    issues:
+      - {id: 2, labels: ["workline:developing"], comment-lacks: ["overlaps"]}
+      - {id: 3, labels: ["workline:ready"], comment-contains: ["its Scope's `lib.sh` overlaps #1's, taken"]}
