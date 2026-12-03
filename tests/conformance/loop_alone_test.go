@@ -26,7 +26,9 @@ const (
 )
 
 // aloneBin: a bin whose workline lists items for `tick` (each call's
-// arguments logged in args) and a gh logging each call in calls.
+// arguments logged in args) and a gh logging each call in calls. The
+// items are written to a file the fake workline prints, so a quote in
+// an item's text never breaks the script.
 func aloneBin(t *testing.T, items []string) (dir, bin, tmp, calls, args string) {
 	t.Helper()
 	for _, tool := range []string{"jq", "bash"} {
@@ -42,7 +44,11 @@ func aloneBin(t *testing.T, items []string) (dir, bin, tmp, calls, args string) 
 		}
 	}
 	calls, args = filepath.Join(dir, "gh-calls"), filepath.Join(dir, "workline-args")
-	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\n[ \"$2\" = --help ] && exit 0\necho \"$*\" >> \""+args+"\"\necho '["+strings.Join(items, ",")+"]'\n")
+	listed := filepath.Join(dir, "items.json")
+	if err := os.WriteFile(listed, []byte("["+strings.Join(items, ",")+"]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\n[ \"$2\" = --help ] && exit 0\necho \"$*\" >> \""+args+"\"\ncat \""+listed+"\"\n")
 	writeExec(t, filepath.Join(bin, "gh"), ghLogging(calls))
 	return dir, bin, tmp, calls, args
 }
