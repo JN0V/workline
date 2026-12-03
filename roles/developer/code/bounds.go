@@ -174,10 +174,6 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	return b, nil
 }
 
-// ciFiles are the files and folders a CI runs from: GitHub's workflows and
-// actions, GitLab's pipeline, workline's own settings and gates.
-var ciFiles = []string{".workline", ".github/workflows", ".github/actions", ".gitlab-ci.yml", ".gitlab/ci"}
-
 // gateFiles are the files a gate's checks run or read their config from,
 // as .workline/config.yaml declares them: a word of a check's command
 // that is a file of the repository, and its `config`. A config that
@@ -342,7 +338,7 @@ func (c checker) rule(p string) string {
 	switch {
 	case p == ".." || strings.HasPrefix(p, "../") || path.IsAbs(p):
 		return "outside-repo"
-	case under(p, ciFiles) || under(p, c.gates):
+	case under(p, backlog.CIFiles) || under(p, c.gates):
 		return "gate-file"
 	case c.unread != nil:
 		return "bounds-unread"

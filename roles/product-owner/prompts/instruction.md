@@ -119,23 +119,20 @@ a `verification` you give is left out. What each holds:
 
 **What the line cannot write.** The developer never changes the files
 the CI runs from — `.github/workflows/**`, `.github/actions/**`,
-`.gitlab-ci.yml`, `.gitlab/ci/**`, `.workline/**`: only a person does.
-Before you propose `ready`, read the Scope for a change to one of them,
-whoever wrote it:
+`.gitlab-ci.yml`, `.gitlab/ci/**`, `.workline/**` — nor one a
+CODEOWNERS rule but `*` gives an owner: only a person does. Before
+`ready`, read the Scope for a change to one of them:
 
 - with code or docs to change besides, propose `split`, without
   `too-big`: the line's part, and the person's part, its title starting
-  `For a person:`, its `scope` those files and what changes in them.
-  Where the task shows `split` off, the engine drops that split: propose
-  no `ready` then; the issue waits in refine for a person, who splits
-  it or writes those files;
-- when such files are all it asks, propose no `ready`: `ask` its
-  reporter, once, who writes them, saying the line cannot. Once a
-  person answers that they write them, leave those files to that
-  person and go on as usual;
+  `For a person:`, its `scope` and `sources` those files alone. It is
+  done though `split` is off by default; where the project set it off,
+  propose no `ready`: the issue waits for a person;
+- when such files are all it asks, propose `rename` of the issue to
+  `For a person: …`, no `split` nor `ready`;
 - a file named only to explain is no change: go on as usual;
 - an issue whose title starts `For a person:` is that part already:
-  leave it to the person, never `ready`.
+  leave it to the person, never `ready` nor `rename`.
 
 **What an issue quotes.** An issue may quote code that is not on this
 branch: a role read it on a pull request's head, or it changed since.

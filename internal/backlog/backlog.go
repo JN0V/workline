@@ -8,7 +8,10 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"maps"
+	"os"
 	"os/exec"
+	"path"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -20,6 +23,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/scale"
+	"github.com/JN0V/workline/internal/steer"
 	"github.com/JN0V/workline/internal/work"
 )
 
@@ -772,6 +776,9 @@ type Plan struct {
 	drops map[int][]string
 	// asked are the issues whose latest person's comment asks a split.
 	asked map[int]bool
+	// personSplit are the issues whose split proposed in this run takes
+	// out a part only a person changes, `For a person: …` (#2186).
+	personSplit map[int]bool
 	// Visit are the open issues with a state, written back at the end of
 	// the run (Persist); SetAside, those a person took workline:proposed
 	// off; Answers, a person's comments read as "revise" on each.
@@ -1177,6 +1184,15 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			if c.Do == "split" && !c.TooBig && s.Mode == Off && p.asked[c.Issue] && !p.config.SplitOff() {
 				// A person asked this split: on for this issue, as
 				// `too-big` does, proposed at cautious.
+				s = Setting{Mode: Act, Max: max(s.Max, 1)}
+				if p.config.Level == "cautious" {
+					s.Mode = Propose
+				}
+			}
+			if c.Do == "split" && !c.TooBig && s.Mode == Off && p.personSplit[c.Issue] && !p.config.SplitOff() {
+				// A part only a person changes, split out to a person
+				// (#2186): on for this issue, as a person-asked split is,
+				// proposed at cautious.
 				s = Setting{Mode: Act, Max: max(s.Max, 1)}
 				if p.config.Level == "cautious" {
 					s.Mode = Propose
@@ -2755,6 +2771,14 @@ func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
 			return "rename-title", "a title is one line, 120 characters at most"
 		case t == strings.TrimSpace(is.Title):
 			return "title-same", "it has this title already"
+		case ForAPerson(is.Title):
+			// Retitled for a person already, by a run or a person: left
+			// as it is (#2186).
+			return "person-titled", fmt.Sprintf("its title starts with `%s` already: left as it is", PersonPrefix)
+		case ForAPerson(t):
+			if code := CodeInScope(repo, is.Body); len(code) > 0 {
+				return "person-code", fmt.Sprintf("its %s names %s too, not only a person's: split the person's part out to a `%s` issue instead", work.Name(work.Scope), "`"+strings.Join(code, "`, `")+"`", PersonPrefix)
+			}
 		}
 		return "", ""
 	}
@@ -2791,6 +2815,10 @@ func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
 			return "bug-tests-first", fmt.Sprintf("#%d is a bug: it is split once the tester wrote its reproduction test, on its Draft; `ready` it with `too-big: true`: it goes to its tests, and the line asks its split once they are written", c.Issue)
 		}
 	}
+	if p.personSplit == nil {
+		p.personSplit = map[int]bool{}
+	}
+	p.personSplit[c.Issue] = PersonSplit(repo, c.Into)
 	if len(c.Into) < 2 || len(c.Into) > maxChildren {
 		return "split-size", fmt.Sprintf("a split makes 2 to %d issues", maxChildren)
 	}
@@ -3773,7 +3801,14 @@ func describe(c Proposal, verb string) string {
 		for _, ch := range c.Into {
 			titles = append(titles, fmt.Sprintf("%q", strings.TrimSpace(ch.Title)))
 		}
-		return fmt.Sprintf("Split #%d into %d issues: %s. %s", c.Issue, len(c.Into), strings.Join(titles, ", "), strings.TrimSpace(c.Why))
+		line := fmt.Sprintf("Split #%d into %d issues: %s. %s", c.Issue, len(c.Into), strings.Join(titles, ", "), strings.TrimSpace(c.Why))
+		for _, ch := range c.Into {
+			if ForAPerson(ch.Title) {
+				// The part only a person changes (#2186): said, and to whom.
+				line = strings.TrimSpace(line) + fmt.Sprintf(" It leaves %q to a person, assigned to the first owner CODEOWNERS gives for `.workline/`.", strings.TrimSpace(ch.Title))
+			}
+		}
+		return line
 	case "refine":
 		if c.ToReporter {
 			return fmt.Sprintf("%s #%d's reporter (an outsider) the sections %s, in a comment: nothing written in the issue until they or a maintainer agree. %s", map[bool]string{true: "Proposed to", false: "Propose to"}[done], c.Issue, strings.Join(c.Added, ", "), strings.TrimSpace(c.Why))
@@ -4129,4 +4164,71 @@ func (p *Plan) markAsked(f forge.Backlog, id int) error {
 	}
 	p.asked[id] = asked
 	return nil
+}
+
+// CIFiles are the files and folders a CI runs from: GitHub's workflows and
+// actions, GitLab's pipeline, workline's own settings and gates. Only a
+// person changes them: the developer's bounds refuse them, and the product
+// owner splits them out to a person (#2186).
+var CIFiles = []string{".workline", ".github/workflows", ".github/actions", ".gitlab-ci.yml", ".gitlab/ci"}
+
+// PersonPrefix starts the title of an issue only a person can do (#2186).
+const PersonPrefix = "For a person:"
+
+// ForAPerson says whether a title is a `For a person: …` issue's.
+func ForAPerson(title string) bool {
+	return strings.HasPrefix(strings.TrimSpace(title), PersonPrefix)
+}
+
+// PersonsPath says whether a path of the repository is only a person's to
+// change (#2186): one of CIFiles or under one, or one a CODEOWNERS rule
+// other than the catch-all `*` gives an owner, in the file the forge reads.
+func PersonsPath(repo, p string) bool {
+	p = strings.TrimPrefix(path.Clean(strings.TrimPrefix(RepoPath(p), "/")), "./")
+	if p == "" || p == "." {
+		return false
+	}
+	for _, c := range CIFiles {
+		if p == c || strings.HasPrefix(p, c+"/") {
+			return true
+		}
+	}
+	for _, place := range steer.PlacesOf(repo) {
+		data, err := os.ReadFile(filepath.Join(repo, place))
+		if err != nil {
+			continue
+		}
+		return steer.ParseCodeowners(place, data).Guards(p) // the first found is the one the forge enforces
+	}
+	return false
+}
+
+// PersonSplit says whether a split takes out a part only a person changes
+// (#2186): a part titled `For a person: …` whose every file is a person's,
+// and a part beside it with a file that is not, the code.
+func PersonSplit(repo string, into []Child) bool {
+	person, code := false, false
+	for _, ch := range into {
+		if !ForAPerson(ch.Title) {
+			code = code || slices.ContainsFunc(ch.Sources, func(s string) bool { return !PersonsPath(repo, s) })
+			continue
+		}
+		if len(ch.Sources) == 0 || slices.ContainsFunc(ch.Sources, func(s string) bool { return !PersonsPath(repo, s) }) {
+			return false
+		}
+		person = true
+	}
+	return person && code
+}
+
+// CodeInScope are the files of the commit an issue's Scope names that are
+// not only a person's (#2186): a Scope naming one is no person-only issue.
+func CodeInScope(repo, body string) []string {
+	var out []string
+	for _, m := range PathLike.FindAllString(work.ByMeaning(body)[work.Scope].Text, -1) {
+		if p := RepoPath(m); !slices.Contains(out, p) && InCommit(repo, p) && !PersonsPath(repo, p) {
+			out = append(out, p)
+		}
+	}
+	return out
 }

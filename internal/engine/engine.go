@@ -3624,7 +3624,13 @@ func (a *applier) apply(in intent.Intention) error {
 		if d == nil || d.Mode != backlog.Act {
 			return nil
 		}
-		return rename(a.forge, a.role, d.Act)
+		if err := rename(a.forge, a.role, d.Act); err != nil {
+			return err
+		}
+		if backlog.ForAPerson(d.Act.Title) {
+			return a.assignPerson(d.Act.Issue) // a person-only issue, retitled (#2186)
+		}
+		return nil
 	case "unready":
 		// Back to refine, alone or a person having accepted it (ADR-0059,
 		// amended): its labels moved, a developer's claim with them (one state

@@ -1676,6 +1676,45 @@ func (g *gitlab) SetTitle(id int, title string) error {
 	return err
 }
 
+// Assign adds login to the issue's assignees, read first: GitLab's
+// update replaces them, its users found by username.
+func (g *gitlab) Assign(id int, login string) error {
+	out, err := g.api("users?username=" + url.QueryEscape(login))
+	if err != nil {
+		return err
+	}
+	var users []struct {
+		ID int `json:"id"`
+	}
+	if err := json.Unmarshal(out, &users); err != nil {
+		return err
+	}
+	if len(users) == 0 {
+		return fmt.Errorf("GitLab has no user %q to assign #%d to", login, id)
+	}
+	out, err = g.api(path(Target{Kind: "issue", ID: id}))
+	if err != nil {
+		return err
+	}
+	var is struct {
+		Assignees []struct {
+			ID int `json:"id"`
+		} `json:"assignees"`
+	}
+	if err := json.Unmarshal(out, &is); err != nil {
+		return err
+	}
+	args := []string{"-X", "PUT", path(Target{Kind: "issue", ID: id})}
+	for _, a := range is.Assignees {
+		if a.ID == users[0].ID {
+			return nil
+		}
+		args = append(args, "-f", fmt.Sprintf("assignee_ids[]=%d", a.ID))
+	}
+	_, err = g.api(append(args, "-f", fmt.Sprintf("assignee_ids[]=%d", users[0].ID))...)
+	return err
+}
+
 // AddSubIssue makes child a task of parent: an issue's children on GitLab
 // are tasks, a work item type the REST API still lists, labels and
 // comments as an issue (ADR-0022). The hierarchy is the work items'

@@ -383,6 +383,30 @@ func (a *applier) size(c backlog.Proposal) error {
 	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
+// assignPerson assigns a `For a person:` issue to the first owner
+// CODEOWNERS gives for `.workline/` (#2186): never its author, as
+// forge.Whom would; none named, it stays unassigned, and no label is
+// added. One assigned already, by a person or a run before, is left: a
+// rerun assigns nothing again.
+func (a *applier) assignPerson(id int) error {
+	as, ok := a.forge.(forge.Assigner)
+	if !ok {
+		return nil
+	}
+	owner := forge.SettingsOwner(a.forge, a.repo)
+	if owner == "" {
+		return nil
+	}
+	is, err := a.forge.Issue(id)
+	if err != nil {
+		return err
+	}
+	if len(is.Assignees) > 0 {
+		return nil
+	}
+	return as.Assign(id, owner)
+}
+
 // rename sets an issue's title and records it in its state: a title other
 // than the one recorded is a person's (ADR-0022).
 func rename(f forge.Forge, role string, c backlog.Proposal) error {
@@ -438,6 +462,12 @@ func (a *applier) split(c backlog.Proposal) error {
 			continue
 		}
 		ids = append(ids, id)
+		if backlog.ForAPerson(ch.Title) {
+			// The person's part goes to a person (#2186).
+			if err := a.assignPerson(id); err != nil {
+				return err
+			}
+		}
 		t := forge.Target{Kind: "issue", ID: id}
 		if err := a.forge.Label(t, []string{backlog.LabelToRefine, backlog.LabelDraft}, nil); err != nil {
 			return err

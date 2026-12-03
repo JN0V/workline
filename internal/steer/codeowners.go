@@ -178,6 +178,29 @@ func (c *Codeowners) OwnersOf(file string) []string {
 	return out
 }
 
+// Guards says whether a file is given an owner by a rule other than the
+// catch-all (`*`, `**`, `/**`), read the widest way as OwnersOf reads it:
+// in a section whose approval is required, the last rule that matches it
+// names an owner and is not the catch-all (#2186). A file only the
+// catch-all owns is anyone's to change.
+func (c *Codeowners) Guards(file string) bool {
+	last := map[int]coRule{}
+	for _, r := range c.rules {
+		for p := path.Clean(file); p != "." && p != "/"; p = path.Dir(p) {
+			if codeownersMatch(r.pattern, p) {
+				last[r.section] = r
+				break
+			}
+		}
+	}
+	for s, r := range last {
+		if !c.optional[s] && r.owned && r.pattern != "*" && r.pattern != "**" && r.pattern != "/**" {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Codeowners) owns(file string, match func(pattern, file string) bool) (owned, required bool) {
 	last := map[int]bool{} // by section, the last matching rule's owner
 	for _, r := range c.rules {
