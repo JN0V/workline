@@ -198,3 +198,30 @@ func TestPinWritesWithTheForgeTokenWithoutOne(t *testing.T) {
 		t.Errorf("pushed with %q, opened with %q: want the job's token", seen.push, seen.open)
 	}
 }
+
+// A pin token gh cannot be given is an error, GH_TOKEN left as it was:
+// the pin is then not written, rather than going out on the job's token.
+func TestPinTokenNotSetIsAnError(t *testing.T) {
+	t.Setenv("GH_TOKEN", "job-token")
+	restore, err := writeAs("app\x00token")
+	if err == nil {
+		_ = restore()
+		t.Fatal("writeAs took a token the environment refuses: want an error")
+	}
+	if got := os.Getenv("GH_TOKEN"); got != "job-token" {
+		t.Errorf("GH_TOKEN after a refused token: %q, want the job's token", got)
+	}
+	restore, err = writeAs("app-token")
+	if err != nil {
+		t.Fatalf("writeAs: %v", err)
+	}
+	if got := os.Getenv("GH_TOKEN"); got != "app-token" {
+		t.Errorf("GH_TOKEN while writing: %q, want the pin token", got)
+	}
+	if err := restore(); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if got := os.Getenv("GH_TOKEN"); got != "job-token" {
+		t.Errorf("GH_TOKEN after: %q, want the job's token back", got)
+	}
+}

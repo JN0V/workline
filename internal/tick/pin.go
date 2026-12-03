@@ -27,20 +27,22 @@ const PinToken = "WORKLINE_PIN_TOKEN"
 // writeAs has gh call the forge with token till the function it returns
 // is called, which puts GH_TOKEN back: the pin's push and its pull request
 // only, the beat's reads and dispatches staying on the job token's quota.
-// An empty token changes nothing.
-func writeAs(token string) func() {
+// An empty token changes nothing. A token that cannot be set is an error,
+// the pin then not written: never on the job token in its place.
+func writeAs(token string) (func() error, error) {
 	if token == "" {
-		return func() {}
+		return func() error { return nil }, nil
 	}
 	was, set := os.LookupEnv("GH_TOKEN")
-	os.Setenv("GH_TOKEN", token)
-	return func() {
-		if set {
-			os.Setenv("GH_TOKEN", was)
-		} else {
-			os.Unsetenv("GH_TOKEN")
-		}
+	if err := os.Setenv("GH_TOKEN", token); err != nil {
+		return nil, err
 	}
+	return func() error {
+		if set {
+			return os.Setenv("GH_TOKEN", was)
+		}
+		return os.Unsetenv("GH_TOKEN")
+	}, nil
 }
 
 // pinWindow is how long after a release is published the beat opens its
@@ -104,7 +106,16 @@ func pin(o Options, r *Result) {
 		return
 	}
 	title := "ci: pin workline " + rel.Tag
-	defer writeAs(os.Getenv(PinToken))()
+	restore, err := writeAs(os.Getenv(PinToken))
+	if err != nil {
+		r.Unread = append(r.Unread, "pin: "+branch+" not pushed: "+PinToken+" not set for gh: "+err.Error())
+		return
+	}
+	defer func() {
+		if err := restore(); err != nil {
+			r.Unread = append(r.Unread, "pin: GH_TOKEN not put back after "+branch+": "+err.Error())
+		}
+	}()
 	base, err := p.PushFiles(branch, title, change)
 	if err != nil {
 		r.Unread = append(r.Unread, fmt.Sprintf("pin: %s not pushed: %s (on GitHub a token that may write workflows, a GitHub App's in "+PinToken+", pushes it)", branch, forge.Said(err)))
