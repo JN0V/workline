@@ -145,7 +145,10 @@ so one that did not help stays, and they pile up.
     issue carries it to the pull request;
   - the developer's task asks it of its agent, in `.workline/measure`,
     and the engine puts it under `## Measure` on the pull request's
-    body, one that names none of the five said so.
+    body, one that names none of the five said so;
+  - the reviewer's intent lens, when the pull request is proposed, is
+    given what it names under `## Measure`, or told it names none: a
+    mechanics change naming none is a finding.
 - **Read after**: 7 days after the merge, the week of this ADR's
   "What to watch", the measure is read again from the run history and
   both values posted on its issue ([ADR-0046's

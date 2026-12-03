@@ -408,7 +408,7 @@ Until a process engineer role owns it, the auditor does:
   opens one issue proposing to undo or replace the change, once a pull
   request, and a person decides.
 - **Not built yet**: the pull request names its measure (the developer,
-  the reviewer's spec lens); the reading after, the post and the issue
+  the reviewer's spec and intent lenses); the reading after, the post and the issue
   are this amendment's next step.
 
 [#89]: https://github.com/JN0V/workline/issues/89

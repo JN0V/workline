@@ -78,6 +78,14 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
   - Each Validation scenario is answered: the code doing it and its test
     quoted (`scenario`), or why no test can check it (`reason`, said
     `scenario-no-test`), or a finding.
+  - A change to the line's own mechanics (the engine's routing, tick,
+    gates, CI templates; not a role's prompt wording) owes, under
+    `## Measure` on its merge request, the one measure it should move
+    (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit
+    failures), its value now and the direction expected: the lens is
+    given what the merge request names there, or told it names none,
+    and such a change naming none or another is a finding
+    ([#2530](https://github.com/JN0V/workline/issues/2530)).
   - A behaviour kept as before ("as today"), which the Verification asks
     no test of, owes no test while the change leaves its code as it
     was: answered by its code and that reason, never a finding; its code

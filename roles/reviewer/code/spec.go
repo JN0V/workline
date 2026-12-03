@@ -350,6 +350,44 @@ const specMeasure = "\n## A change to the line's own mechanics: its measure\n\n"
 	"Such a spec naming none of the five, naming another, or leaving out its value now or the direction expected, is a finding, its cause the spec's words on what it changes. " +
 	"A spec changing none of the line's mechanics owes no measure: no finding.\n"
 
+// measureHeading heads the measure a change to the line's own mechanics
+// names on its pull request (roles/developer/code, MeasureHeading).
+const measureHeading = "Measure"
+
+// measureListed is the measure the merge request's body names under its
+// Measure heading, its bullets joined: "" when it names none.
+func measureListed(body string) string {
+	var out []string
+	in := false
+	for _, l := range strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n") {
+		l = strings.TrimSpace(l)
+		switch {
+		case strings.HasPrefix(l, "#"):
+			in = strings.TrimSuffix(strings.TrimSpace(strings.TrimLeft(l, "#")), ":") == measureHeading
+		case in && strings.HasPrefix(l, "- "):
+			out = append(out, l)
+		}
+	}
+	return strings.Join(out, "\n")
+}
+
+// codeMeasure tells the intent lens what a change to the line's own
+// mechanics owes on its pull request (#2530), and what this one names
+// under its Measure heading: a mechanics change naming none is told so
+// when proposed, a finding.
+func codeMeasure(named string) string {
+	said := "Its pull request names no measure: it has no `## " + measureHeading + "` section."
+	if named != "" {
+		said = "Its pull request names, under `## " + measureHeading + "`:\n\n" + named
+	}
+	return "\n## A change to the line's own mechanics: its measure\n\n" +
+		"A change to the line's own mechanics (the engine's routing, its tick, its gates or the CI templates; not a role's prompt wording) " +
+		"names on its pull request, under `## " + measureHeading + "`, the one measure it should move, one of exactly five (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), never another; " +
+		"its value now; and the direction expected, up or down: so that the measure is read again 7 days after the merge, and the change undone if it did not help. " +
+		"Such a change whose pull request names no measure, names another, or leaves out its value now or the direction expected, is a finding of the intent lens, " +
+		"its cause the code changing the line's mechanics. A change to none of the line's mechanics owes no measure: no finding.\n\n" + said + "\n"
+}
+
 // fenced puts a text in a fence longer than any it holds.
 func fenced(text string) string {
 	fence := "```"
