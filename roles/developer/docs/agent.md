@@ -159,10 +159,14 @@ It answers with its edits; its diff is its code
   - Nothing reads, or prose closed by `[]`: the words go as they came
     on the pull request, said (`agent-words-unread`), so nothing is
     lost; with no pull request, in its claim on the issue.
-  - A `Not done:` note goes on top, under "Left for a person": the pull
-    request is then `Part of #n`, never closing it
-    ([its body](pull-request.md#its-body)); other words go under "Its
-    agent's words, unread".
+  - A `Not done:` note that names one of the issue's Validation
+    scenarios goes on top, under "Left for a person": the pull request
+    is then `Part of #n`, never closing it; so does a `Not tried:` try
+    no open `For a person:` issue it names holds, told under `## Tried`
+    ([its body](pull-request.md#its-body),
+    [#2645](https://github.com/JN0V/workline/issues/2645)). On an issue
+    with no Validation scenario, any `Not done:` note does. Other words
+    go under "Its agent's words, unread".
   - A closing word in them (`Closes #12`) is broken: a merge closes no
     issue the agent's words name.
   - An objections or reasons file that is a link, or a folder: never

@@ -527,6 +527,7 @@ func Pre(runDir, repo string) int {
 		return external(err)
 	}
 	bounds.Kind, _ = devmark.IssueKind(is.Labels)
+	bounds.ForPerson = forPerson(issues)
 	if p, ok := proofs[id]; ok && bounds.Draft == 0 {
 		bounds.Proof = &p
 	}
@@ -931,14 +932,14 @@ func Post(runDir, repo string) int {
 		// Its type reads all the pull request changes: its agent's code and
 		// the Draft's files it starts from (#2208).
 		sub := subjects(a.Issue, string(own), title, b.Kind, b.Scope, union(a.Code, draftCode(repo, a.At, on, b)), cs)
-		left := scopeLeft(repo, b, a.Refused)
 		var said []string
 		note := noteOf(kept[len(claim):], a.Issue)
 		if note != "" {
 			said = append(said, "Its agent's note, as posted on the issue:\n\n"+devmark.InertText(note))
 		}
-		// The tries its agent reported, under `## Tried` (#2572).
-		mr := openedAt(a, title, sub, atHead{Tries: tries(append([]string{note}, a.Unread...)...)}, left, said)
+		// The tries its agent reported, under `## Tried` (#2572); what
+		// keeps the issue open read against its scenarios (#2645).
+		mr := openedAt(a, title, sub, atHead{Tries: tries(append([]string{note}, a.Unread...)...), Scenarios: b.Scenarios, ForPerson: b.ForPerson}, nil, said)
 		if sub.Refused != "" {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "subject-refused", Level: "warn", Where: where, Message: fmt.Sprintf("its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place", sub.Refused, sub.Code)})
 		}
@@ -964,18 +965,6 @@ func Post(runDir, repo string) int {
 		return code
 	}
 	return writeVerdict(runDir, v)
-}
-
-// scopeLeft are the paths its Scope names only a person changes, none of
-// its refusals under them: work the issue may need, left (after #2216).
-func scopeLeft(repo string, b Bounds, refused []devmark.Refusal) (left []string) {
-	c := newChecker(repo, b)
-	for _, p := range b.Scope {
-		if r := c.rule(p); (r == "gate-file" || r == "steering-file") && !slices.ContainsFunc(refused, func(x devmark.Refusal) bool { return under(x.File, []string{p}) }) {
-			left = append(left, fmt.Sprintf("- `%s`: in the issue's %s, only a person changes it.", p, scopeName))
-		}
-	}
-	return left
 }
 
 // held is its agent's code held to the bounds: what it proposed, the

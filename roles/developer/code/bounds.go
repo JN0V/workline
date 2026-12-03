@@ -68,6 +68,10 @@ type Bounds struct {
 	// Scenarios: the names of the issue's Validation scenarios, the one
 	// an objection names among them (#913).
 	Scenarios []string `json:"scenarios,omitempty"`
+	// ForPerson: the open issues titled `For a person:`, a person's part
+	// split off: a try its agent could not run that one of them holds
+	// does not keep the issue open (#2645).
+	ForPerson []int `json:"for-person,omitempty"`
 	// Covers: each scenario's tests, as the tester's agent declared them
 	// on its Draft's record: an objection naming a test is on the
 	// scenario it covers (ADR-0065, change 4).
@@ -108,6 +112,20 @@ type Bounds struct {
 	// beside it, whatever the commit the rules are read at holds (a
 	// review round in CI runs on the pull request's head).
 	Beside []string `json:"beside,omitempty"`
+}
+
+// ForPersonPrefix opens the title of an issue that holds a person's part
+// of another, split off (AGENTS.md).
+const ForPersonPrefix = "For a person:"
+
+// forPerson are the issues of l titled `For a person:`, open.
+func forPerson(l []forge.Issue) (ids []int) {
+	for _, is := range l {
+		if !is.Closed && strings.HasPrefix(strings.TrimSpace(is.Title), ForPersonPrefix) {
+			ids = append(ids, is.ID)
+		}
+	}
+	return ids
 }
 
 // readBounds reads, on the forge, what bounds the issue's patches.
