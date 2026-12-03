@@ -57,7 +57,8 @@ type Result struct {
 
 // Options: the repository, its routing, the forge (nil: none), when now
 // is; Issues: the reconcile's issues, rounds and answers listed each as
-// its own job, in the place of the reconcile.
+// its own job, in the place of the reconcile; Beat: the loop's beat, the
+// back-off of a step whose run moved nothing (0: DefaultBeat).
 type Options struct {
 	Repo      string
 	Config    *routing.Config
@@ -65,6 +66,7 @@ type Options struct {
 	ForgeSpec string
 	Now       time.Time
 	Issues    bool
+	Beat      time.Duration
 }
 
 // job is a timed job's run: the name it is started under, the workflow it
@@ -483,11 +485,21 @@ const (
 	answerRun       = "workline answer "
 )
 
+// DefaultBeat is the loop's beat when WORKLINE_LOOP_BEAT_SECONDS is
+// unset, as the loop's workflow defaults it (docs/tick.md).
+const DefaultBeat = 180 * time.Second
+
 // BackOff is how long a step whose run ended with its issue's state
 // unchanged waits, from that run's end, before it is listed again: one
-// beat of the loop, 180 s (#2444). Its run moved nothing; started again
-// at once, it would move nothing again.
-const BackOff = 180 * time.Second
+// beat of the loop, o.Beat, the loop's WORKLINE_LOOP_BEAT_SECONDS
+// (#2444). Its run moved nothing; started again at once, it would move
+// nothing again.
+func BackOff(o Options) time.Duration {
+	if o.Beat > 0 {
+		return o.Beat
+	}
+	return DefaultBeat
+}
 
 // backOffLookBack: how far back an issue's step's runs are read, by
 // their start: a step's longest run, its jobs' timeouts (2 h 30), and
@@ -495,7 +507,7 @@ const BackOff = 180 * time.Second
 const backOffLookBack = 3 * time.Hour
 
 // backOff takes off the list each issue's step whose last run, named
-// for it, ended under BackOff ago with the issue's state label the same
+// for it, ended under BackOff(o) ago with the issue's state label the same
 // as when that run started: the label last set before the run started.
 // A comment or an edit of the body is no move. What it cannot read (the
 // runs, the issue's state or when it got it) backs nothing off: the step
@@ -533,7 +545,7 @@ func backOff(o Options, r *Result, runsOf func(string) ([]forge.Run, error)) {
 		if err1 != nil || err2 != nil {
 			return false
 		}
-		until := end.Add(BackOff)
+		until := end.Add(BackOff(o))
 		if !o.Now.Before(until) {
 			return false
 		}

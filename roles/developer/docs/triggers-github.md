@@ -26,8 +26,9 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   one beat (180 s), Urgent first. `WORKLINE_LOOP_DISPATCH` off, none
   starts ([#2444](https://github.com/JN0V/workline/issues/2444)).
 - **Backed off**: a step whose run ended with its issue's `workline:`
-  state label the same as when it started waits one beat, 180 s from
-  that run's end, before the loop lists it again. A comment or a body
+  state label the same as when it started waits one beat
+  (`WORKLINE_LOOP_BEAT_SECONDS`, else 180 s) from that run's end, before
+  the loop lists it again. A comment or a body
   edit is no move.
 - **No `workflow_run`**: a project's workflow ending on the developer's
   branch, or a person's reply in a thread, wakes no round here: the

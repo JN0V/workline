@@ -78,7 +78,8 @@ flowchart LR
   Draft's branch (`branch`); a run going under
   `workline answer <branch>` keeps it off the list.
 - **Backed off**: an issue's step whose last run, named
-  for it, ended under 180 s ago (one beat) with the issue's `workline:`
+  for it, ended under one beat ago (`WORKLINE_LOOP_BEAT_SECONDS`, else
+  180 s) with the issue's `workline:`
   state label the same as when that run started is not listed; said on
   stderr, with when it is listed again. A comment or a body edit is no
   move; a state label set during the run or since is. What is unread
