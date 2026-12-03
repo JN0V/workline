@@ -1,0 +1,49 @@
+case: developer/review-asks-checked-not-ancestor
+about: >
+  The documentalist's block `checked-not-ancestor` on the developer's
+  pull request is a round: its doc names, in `checked`, a commit of the
+  developer's own branch, which a squash merge drops. The round asks the
+  finding, with the words "a commit of the base", not the budget wording;
+  its fix sets `checked` to the merge-base of the branch and the default
+  branch, and the documentalist's next run on the branch reports no
+  `checked-not-ancestor`.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && mkdir -p docs/tech && printf -- '---\\ntype: reference\\nsources: [lib.sh]\\nchecked: pending\\n---\\n# Lib\\n\\nIt adds and multiplies.\\n' > docs/tech/lib.md && git add docs && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && own=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/checked: $own/\" docs/tech/lib.md && git commit -qam 'docs: lib read' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {merge-request: [documentalist]}}
+  forge:
+    checks:
+      - commit: workline/developer/3
+        name: workline findings
+        conclusion: neutral
+        annotations:
+          - {path: docs/tech/lib.md, line: 1, level: failure, title: checked-not-ancestor, message: "`checked` names a1b2c3d4e5f6, a commit the base 9f8e7d6c5b4a does not hold: a squash merge drops it; name a commit of the default branch"}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n- `docs/tech/lib.md`: the doc of the library.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+run:
+  develop: [--merge-request, "2"]
+  ai: 'cmd:sh "$FIXTURES/agents/developer-sets-checked-to-base.sh"'
+  then-line: {event: merge-request, branch: workline/developer/3, range: "main..HEAD", ai: none}
+expect:
+  run-files:
+    in/task.md:
+      contains: ["the documentalist's block `docs/tech/lib.md`", "a commit of the base"]
+      not-contains: ["Condense the page or split it", "within its budget"]
+  no-findings: [{rule: checked-not-ancestor, where: docs/tech/lib.md}]

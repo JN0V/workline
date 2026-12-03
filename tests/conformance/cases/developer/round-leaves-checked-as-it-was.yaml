@@ -1,0 +1,43 @@
+case: developer/round-leaves-checked-as-it-was
+about: >
+  A developer's round whose change touches no doc's sources leaves every
+  doc's `checked` as it was: the round condenses the README the
+  documentalist's block asks, and the doc of run-tests.sh, which nothing
+  in the change touches, keeps its `checked` on the branch it pushes.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && printf '# Project\\n\\nA small shell project.\\n\\nIt adds.\\n\\nIt multiplies.\\n' > README.md && mkdir -p docs/tech && printf -- '---\\ntype: reference\\nsources: [run-tests.sh]\\nchecked: 1111111111111111111111111111111111111111\\n---\\n# Runner\\n\\nIt runs the tests.\\n' > docs/tech/runner.md && git add docs && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    checks:
+      - commit: workline/developer/3
+        name: workline findings
+        conclusion: neutral
+        annotations:
+          - {path: README.md, line: 1, level: failure, title: documentalist/doc-too-long, message: "5 lines; the budget is 4: split whole parts into linked pages; within it on the base, this merge request takes it over: condense or split it"}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-condenses-readme"}
+expect:
+  status: pass
+  agent-calls: 1
+  pushed:
+    workline/developer/3:
+      README.md: "A small shell project: add and mul."
+      docs/tech/runner.md: "checked: 1111111111111111111111111111111111111111"
