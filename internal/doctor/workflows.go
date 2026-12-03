@@ -4,16 +4,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
 )
-
-// pinLine is a CI file's pin of the engine, as the templates write it.
-var pinLine = regexp.MustCompile(`(?m)^\s*WORKLINE_VERSION:\s*["']?(v\d+\.\d+\.\d+)["']?`)
 
 // release reads a release's vMAJOR.MINOR.PATCH, nil for anything else:
 // "(devel)", a pseudo-version, a release candidate.
@@ -58,7 +55,7 @@ func ciTemplates(r *Report, o Options, line *routing.Config) {
 		if err != nil {
 			continue
 		}
-		m := pinLine.FindSubmatch(data)
+		m := forge.PinLine.FindSubmatch(data) // the line the loop's pin moves (#2528)
 		if m == nil {
 			continue
 		}

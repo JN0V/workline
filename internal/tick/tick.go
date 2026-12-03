@@ -1,7 +1,8 @@
 // Package tick says which of the line's jobs are due now (ADR-0069 §2):
-// read from the forge and the routing, no agent, nothing written. What
-// runs the tick, a workflow, a pipeline or a timer, starts those and
-// nothing else.
+// read from the forge and the routing, no agent. What runs the tick, a
+// workflow, a pipeline or a timer, starts those and nothing else. The one
+// write: the pull request pinning the repository's workflows to
+// workline's latest release, once a version (pin, #2528).
 package tick
 
 import (
@@ -117,7 +118,8 @@ func (j job) names() []string { return append([]string{j.key}, j.aliases...) }
 
 // Due lists the jobs due at o.Now, in routing.TimedJobs' order; of the
 // timed jobs (all but the reconcile and the backlog), one a tick, the
-// sample never beside another's run (#2459).
+// sample never beside another's run (#2459). It opens the pin pull
+// request to workline's latest release, when none was (pin).
 func Due(o Options) (r Result) {
 	sent, free := forge.Calls()
 	defer func() {
@@ -252,6 +254,7 @@ func Due(o Options) (r Result) {
 		froms[t.name] = t.from
 	}
 	oneABeat(&r, goingAs, runsOf, froms)
+	pin(o, &r)
 	return r
 }
 

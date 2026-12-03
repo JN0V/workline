@@ -78,8 +78,12 @@ type FakeState struct {
 	RulesetsUnread string        `json:"rulesets-unread,omitempty"`
 	// Runs are the CI runs of the line's jobs, as Runs reads them (the
 	// tick, ADR-0069); RunsUnread, why the forge does not answer them.
-	Runs       []Run  `json:"runs,omitempty"`
-	RunsUnread string `json:"runs-unread,omitempty"`
+	Runs []Run `json:"runs,omitempty"`
+	// Releases are workline's published releases (LatestRelease); Pushed,
+	// the commit PushFiles wrote on each branch (#2528).
+	Releases   []FakeRelease         `json:"releases,omitempty"`
+	Pushed     map[string]FakeCommit `json:"pushed,omitempty"`
+	RunsUnread string                `json:"runs-unread,omitempty"`
 	// Reruns are the runs whose failed jobs Rerun ran again, by id, in
 	// order; Heads, the commit each branch's head is at (BranchHead).
 	// RerunRefused, why the forge refuses a re-run, as a spent quota does.

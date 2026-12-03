@@ -3,6 +3,8 @@ sources:
   - cmd/workline/tick.go#tickCmd
   - internal/tick/tick.go#jobs
   - internal/tick/tick.go#Due
+  - internal/tick/pin.go#pin
+  - internal/forge/pin.go#Pinner
   - internal/routing/timed.go#TimedJobs
   - internal/routing/timed.go#checkTimed
   - internal/forge/runs.go#ErrNoRuns
@@ -26,8 +28,9 @@ flowchart LR
 ([ADR-0069](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md),
 [#1665](https://github.com/JN0V/workline/issues/1665)).
 
-- **It decides, it starts nothing**: no agent, nothing written. A
-  workflow, a pipeline or a machine's timer starts what it lists.
+- **It decides, it starts nothing**: no agent, nothing written but
+  [the pin](#the-pin). A workflow, a pipeline or a machine's timer
+  starts what it lists.
 - **Safe every minute**: the same state gives the same list. A job
   whose run is queued, waiting or running is not listed again.
 - **Never a guess**: a read that fails lists no job that needs it, and
@@ -135,6 +138,36 @@ workline tick --now 2026-11-16T02:20:00Z --json   # a fixed clock, for tests
 - **Runs are read on GitHub** (and the tests' fake forge). Elsewhere
   (GitLab, a forge kept in the clone, a command's, none) the runs are
   said not read: only a reconcile with no time set is listed.
+
+## The pin
+
+Each beat, tick opens the pull request pinning the repository's own
+workflows to workline's latest release, published on
+[JN0V/workline](https://github.com/JN0V/workline/releases)
+([#2528](https://github.com/JN0V/workline/issues/2528)).
+
+- **When**: a workflow of its own (`.github/workflows/*.yml`,
+  `.gitlab-ci.yml`) holds a `WORKLINE_VERSION` line older than the
+  release; none, nothing opens. No list of repositories, no token to
+  another: each repository's loop opens its own.
+- **What it changes**: that line of each such workflow, nothing else,
+  on the branch `workline-pin/<version>`, titled `ci: pin workline
+  <version>`, the release notes in its body.
+- **Its window**: from the release's archives built (release-please
+  publishes it before GoReleaser uploads them,
+  [#2152](https://github.com/JN0V/workline/issues/2152)) until 24 h
+  after it was published; past it, no beat tries again.
+- **Once a version**: a pin to that version ever opened, open, merged
+  or closed by a person, opens no other.
+- **Its merge is yours**: nothing labels it; your `workline:accepted`
+  merges it once green. A release whose notes hold `BREAKING CHANGES`
+  says so, those entries quoted as what to do.
+- **Its token**: it writes `.github/workflows`, which GitHub's job
+  token may not: tick needs a GitHub App's token with `contents`,
+  `pull-requests` and `workflows` write. Refused, it says why on stderr
+  (`not read: pin: …`), and lists the jobs all the same.
+- **GitHub only**: on GitLab and the other forges, tick says it opens
+  no pin; move `WORKLINE_VERSION` by hand.
 
 ## The GitHub loop
 

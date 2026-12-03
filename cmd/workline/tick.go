@@ -15,7 +15,8 @@ import (
 
 // tickCmd prints the line's jobs due now, each with why and the name its
 // run is started under (ADR-0069 §2): read from the forge and the routing,
-// no agent, nothing written. What did not list a job, a read that failed
+// no agent, nothing written but the pin pull request to workline's latest
+// release, once a version (#2528). What did not list a job, a read that failed
 // or a run going, is said on stderr; it exits 0 all the same.
 func tickCmd(args []string) int {
 	fs := newFlags("tick")
@@ -55,7 +56,7 @@ func tickCmd(args []string) int {
 	// Each listing read again sends its last ETag: unchanged, it costs
 	// no quota (#1762). Each is read once a beat, and an issue's comments
 	// and timeline only when it moved since the last beat (#2443): the
-	// tick writes nothing.
+	// tick writes nothing but the pin.
 	forge.ReadIncrementally(true)
 	var f forge.Forge
 	if *forgeSpec != "" && *forgeSpec != "none" {
