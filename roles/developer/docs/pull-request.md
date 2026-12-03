@@ -112,6 +112,7 @@ flowchart LR
 | `## Changes` | its code, its tests, the tester's acceptance tests it starts from |
 | `## Unproven` | each scenario the tester said no test proves, with its reason, for [the reviewer's tests lens](../../reviewer/docs/run-lenses.md#4-the-lenses); only when one is |
 | `## Beyond the Scope` | each file changed beyond the issue's Scope, its agent's reason; only when one was ([the bounds](bounds.md#beyond-the-scope)) |
+| `## Measure` | a change to the line's own mechanics: the one measure it should move, one of five (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now and the direction expected, as its agent wrote it in `.workline/measure`; one naming none of the five is said so ([#2530](https://github.com/JN0V/workline/issues/2530)); only when one was |
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |
 | `## Verification` | with whose rights its agent ran; what ran and its result, each cap reached ([the proof](proof.md)) |
 | `## Tried` | its tests on a fresh checkout; not the issue's Verification commands, nor a person's use |

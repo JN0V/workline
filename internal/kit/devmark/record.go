@@ -84,8 +84,13 @@ type Act struct {
 	// its Draft's record at each run, for its pull request's body; never
 	// kept in the record.
 	Unproven []string `json:"-"`
-	Code     []string `json:"code,omitempty"`
-	Tests    []string `json:"tests,omitempty"`
+	// Measure: what its agent named of the one measure a change to the
+	// line's own mechanics should move, its value now and the direction
+	// expected (#2530), for its pull request's body; never kept in the
+	// record.
+	Measure string   `json:"-"`
+	Code    []string `json:"code,omitempty"`
+	Tests   []string `json:"tests,omitempty"`
 	// The review loop (step 6): the rounds run, the reviewer's runs and
 	// a person's comments read already, the findings asked before (to
 	// tell one still there), the five whys run, a person handed it.

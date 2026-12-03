@@ -45,7 +45,12 @@ for code ([a run](run.md)), with lenses of its own.
   - **ambiguous**: words two readings would build or test differently;
     the judge: can they be taken two ways that build different things?
   - **unverifiable**: a Verification that proves nothing; the judge: can
-    it not tell whether the Need is met?
+    it not tell whether the Need is met? A spec changing the line's own
+    mechanics (the engine's routing, tick, gates, CI templates; not a
+    role's prompt wording) that names no measure to move, one of five
+    (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit
+    failures), its value now and the direction expected, is one too
+    ([#2530](https://github.com/JN0V/workline/issues/2530)).
   - **out-of-scope**: a Need asking what the Scope leaves out, or the
     reverse; the judge: does the Need ask outside the Scope?
   - **contradicted**: what the spec says of today's code, the code says

@@ -167,6 +167,7 @@ func body(a devmark.Act, ready bool, left ...string) string {
 		fmt.Fprintf(&b, "\n## %s\n\nFiles changed beyond the issue's %s, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.\n\n%s",
 			BeyondHeading, work.Name(work.Scope), devmark.BeyondLines(a.Beyond))
 	}
+	b.WriteString(measureSection(a.Measure))
 	if len(a.Unproven) > 0 {
 		fmt.Fprintf(&b, "\n## %s\n\n%s\n\n%s\n", UnprovenHeading, unprovenLead, strings.Join(a.Unproven, "\n"))
 	}

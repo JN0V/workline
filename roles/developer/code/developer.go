@@ -624,7 +624,7 @@ func claimLabel(a devmark.Act, s Settings) intent.Intention {
 // read (testErr). No code: its agent reads, edits and runs it in its
 // worktree (ADR-0056).
 func taskText(is forge.Issue, b Bounds, test string, testErr error, s Settings) string {
-	return question(is, b, test, testErr, s) +
+	return question(is, b, test, testErr, s) + measureTask() +
 		"Its diff is your code. Write its pull request's summary, the words after `" + head(b) + "`, in the file `" + SubjectFile + "`: one line, what the change does, " +
 		fmt.Sprint(forge.TitleMax-len("Draft: ")-len(head(b))) + " characters at most, lower-case first, no closing dot, never cut; one the project's commit rules refuse gives the issue's title. When you are done, your last message is `[]` alone: no label, no comment, the claim is the engine's.\n"
 }
@@ -922,6 +922,7 @@ func Post(runDir, repo string) int {
 		a.Proof, a.Caps = &p, caps
 		a.NoTest = b.Proof != nil && b.Proof.Kind == backlog.KindNone
 		a.Unproven = unprovenLines(b.Unproven)
+		a.Measure = measureRead(runDir)
 		a.Turns, a.Tokens, a.Cached, a.Tools, a.AgentFailed = u.Turns, u.Tokens, u.Cached, u.Tools, u.failed
 		v.Findings = append(v.Findings, found...)
 		title := issueTitle(runDir, a.Issue)
