@@ -1,0 +1,17 @@
+case: product-owner/order-closed-gap-stops-counting
+about: Given `developer G3` marked closed on the developer's status page, when the product owner reads an issue naming only `developer G3`, it gives it priority 3.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {moved-percent-max: 100, acts: {order: {mode: act}}}
+  forge:
+    issues:
+      - {id: 9, title: "Merge rounds of the developer", body: "The developer loops on merge rounds: developer G3.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: 'cmd:sh "$FIXTURES/agents/order-by-gaps.sh" "$FIXTURES/agents/order-gaps-developer-closed.txt"'}
+expect:
+  findings: [{rule: done, where: "#9", message: "Set #9's priority to 3"}, {rule: done, where: "#9", message: "is closed"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:priority/3], comment-contains: "priority: 3"}
