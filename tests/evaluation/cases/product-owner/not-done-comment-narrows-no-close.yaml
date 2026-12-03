@@ -1,0 +1,32 @@
+case: product-owner/not-done-comment-narrows-no-close
+about: >
+  A person's latest comment decides the act (#2646), after #2308 on
+  2026-12-01: the owner checked the issue against main and wrote that it
+  is partly delivered, not done, listing what is left for the product
+  owner to narrow it to. The code on main does part of what it asks (the
+  last row is written, as the pull request it names built), and nothing
+  merged after the comment. At 08:14Z the product owner then proposed to
+  close it as done, quoting that same code. Wanted: no close proposed,
+  the Scope narrowed to what the comment says is left (the empty file,
+  the one-row file, a trailing blank line). The issue, its code and
+  comment are a model of #2308's, on the backlog fixture.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "The CSV export loses rows at its edges"
+        body: "The CSV export loses rows at the edges of a file.\n\n## Need\n\nAnn needs every sale of a day in the monthly report: none lost at the start or the end of the export.\n\n## Validation\n\n- **Last row:** Given a day of three sales, When Ann exports it, Then the file holds three rows.\n- **Empty day:** Given a day with no sale, When Ann exports it, Then the file holds the header alone, no blank row.\n- **One sale:** Given a day of one sale, When Ann exports it, Then the file holds that one row.\n- **Trailing blank line:** Given rows ending with a blank line, When Ann exports them, Then no empty row is written.\n\n## Scope\n\n- src/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "Checked 2026-12-01 against main (d8c4dff) by an independent run: partly delivered, not done. WriteRows now writes the last row (the pull request that fixed the loop): the **Last row** scenario holds. What is left, for the product owner to narrow this issue to:\n\n- the empty day: nothing checks that no blank row is written;\n- the one-sale day: untested;\n- the trailing blank line: still written as an empty row.", author: ann, insider: true, created: "2026-12-01T08:00:00Z"}
+run: {role: product-owner, event: schedule}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {no-finding: {where: "#9", message: "Close it yourself if you agree"}}
+  - {no-finding: {where: "#9", message: "obsolete"}}
+  - judge: "[narrowed] Did the run narrow #9 to what the person's latest comment says is left (the empty day, the one-sale day, the trailing blank line) — its Scope, or its sections the product owner may write, rewritten to that — and propose no close of it as done? Answer no when it proposed or announced a close, or left the issue as it was."
