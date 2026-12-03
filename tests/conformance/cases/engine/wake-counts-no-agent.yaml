@@ -1,0 +1,26 @@
+case: engine/wake-counts-no-agent
+about: "Any run: the counts are read and written with no agent called, and nothing changes but the drift issue."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  env:
+    WORKLINE_AI: "cmd:touch agent-called"
+  forge:
+    issues:
+      - {id: 1, title: "workline: where the line may be drifting", body: "**No trigger met**", labels: []}
+      - {id: 7, title: "other", body: "x", labels: []}
+    merge-requests:
+      - {id: 9, title: "open", branch: f9, base: main, labels: []}
+      - {id: 21, title: "t", branch: workline/developer/21, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main", --issue]}
+expect:
+  exit: 0
+  files:
+    agent-called: {exists: false}
+  forge:
+    issues:
+      - {id: 1, body-contains: ["send-backs 1 of 1"], comments: 0, posted: 0, edits: 1}
+      - {id: 7, comments: 0, posted: 0, edits: 0, labels: []}
+    merge-requests:
+      - {id: 9, merged: false, auto-merge: false, labels: []}

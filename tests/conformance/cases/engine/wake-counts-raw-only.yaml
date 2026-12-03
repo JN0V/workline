@@ -1,0 +1,15 @@
+case: engine/wake-counts-raw-only
+about: "Any run: the table of counts is written with the counts alone, no target, no threshold and no 1.0 gap name."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  forge:
+    issues: []
+    merge-requests:
+      - {id: 21, title: "t", branch: workline/developer/21, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main"]}
+expect:
+  exit: 0
+  stdout: ["send-backs 1 of 1"]
+  stdout-lacks: ["target", "threshold", "gap"]
