@@ -1,0 +1,27 @@
+case: developer/merge-round-red-stays-past-the-cap
+about: >
+  The merge's red is pushed and the next rounds are asked to fix it, but
+  the developer's agent never does: each round changes lib.sh and
+  test_sub stays red. At the round cap the issue goes to a person, its
+  comment naming the test, tests.test_sub.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '. ./lib.sh\\n[ \"$(sub 5 3)\" = 2 ]\\n' > tests/test_sub.sh && git add lib.sh tests/test_sub.sh && git commit -qm 'feat: sub'"
+  env: {EDIT: ours}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-keeps-red.sh" || exit 1; done
+expect:
+  exit: 0
+  stdout: ["3\n"]
+  files:
+    .git/workline/issues/3.md: {contains: ["workline:blocked", "tests.test_sub"]}

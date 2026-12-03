@@ -1,0 +1,35 @@
+case: developer/merge-round-red-fixed-next-round
+about: >
+  A merge round whose merge breaks a test outside its conflict hands
+  nothing to a person. main adds sub() and its test, tests/test_sub.sh,
+  green on main; the round's agent settles lib.sh's conflict keeping its
+  own mul() alone, main's sub() gone. The proof on the merge reads
+  test_sub red, and green on main: the merge's own red. The merge is
+  pushed as its own commit, two parents, the red said on the request;
+  #3 is not blocked. The next round, asked as a review round is for a
+  finding, fixes it: its fix, sub() back in lib.sh, is pushed.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '. ./lib.sh\\n[ \"$(sub 5 3)\" = 2 ]\\n' > tests/test_sub.sh && git add lib.sh tests/test_sub.sh && git commit -qm 'feat: sub'"
+  env: {EDIT: ours}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
+    workline route reconcile --ai "fake:$FIXTURES/agents/developer-restores-sub.yaml" &&
+    git show workline/developer/3:lib.sh | grep -c 'sub()'
+expect:
+  exit: 0
+  stdout: ["3\nmain-in\n1\n"]
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["main merged in, its conflicts settled", "tests.test_sub", "\"merge\":\"settled\""]
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}
