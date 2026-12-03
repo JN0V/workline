@@ -223,7 +223,7 @@ func askSpec(runDir, repo string, s Settings, st *state) (asked bool, err error)
 		return false, nil
 	}
 	st.Together = s.LensesTogether && len(st.Lenses) > 1
-	material := specIntro(sp) + fenced(sp.Text)
+	material := specIntro(sp) + specMeasure + fenced(sp.Text)
 	if slices.ContainsFunc(st.Lenses, func(l string) bool { return read[l].Needs == "code" }) {
 		material += code
 	}
@@ -337,6 +337,18 @@ func specLenses(runDir string, s Settings, skip map[string]string) ([]string, er
 func specIntro(sp Spec) string {
 	return fmt.Sprintf("\n## What you review: a spec, before it is built\n\nNot a change to code: a spec, what a person or an agent will build from. What you find is its author's to fix: the product owner, or the person who wrote it. Each finding's `cause` quotes the spec as it reads, its `path` %q; a `symptom`, only where the code contradicts the spec, quotes the code, its `path` the file. An open point only a person can settle is no defect: a finding holding `decision`, the question for them, its cause the open point quoted.\n\n## The spec: %s\n\n", sp.Path, sp.heading())
 }
+
+// specMeasure tells every spec lens what a change to the line's own
+// mechanics owes (#2530): the one measure it should move, one of a closed
+// five, its value now and the direction expected, so that it is read again
+// 7 days after its merge. Said here, beside the spec, for the lenses'
+// prompts are the person's (CODEOWNERS).
+const specMeasure = "\n## A change to the line's own mechanics: its measure\n\n" +
+	"A spec changing the line's own mechanics (the engine's routing, its tick, its gates or the CI templates; not a role's prompt wording) " +
+	"names the one measure its change should move, one of exactly five (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), never another; " +
+	"its value now; and the direction expected, up or down: so that the measure is read again 7 days after the merge, and the change undone if it did not help. " +
+	"Such a spec naming none of the five, naming another, or leaving out its value now or the direction expected, is a finding, its cause the spec's words on what it changes. " +
+	"A spec changing none of the line's mechanics owes no measure: no finding.\n"
 
 // fenced puts a text in a fence longer than any it holds.
 func fenced(text string) string {
