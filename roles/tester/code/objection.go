@@ -5,8 +5,10 @@ package tester
 // scenario, the kind and why. A fresh tester run reads the scenario first
 // and answers in the thread: kept, with its reason, or rewritten, its own
 // commit referring to the thread, still red on the base. The need itself
-// goes to the product owner. Three answers a thread; still open after the
-// second, the third run loads the shared five whys skill and posts the
+// goes to the product owner: with an agent, only once it reads the
+// objection as questioning the scenario, else it answers it as one to its
+// test (#2678); with none, on the builder's word. Three answers a thread;
+// still open after the second, the third run loads the shared five whys skill and posts the
 // analysis with its answer; past the third, the product owner settles it,
 // then the issue is blocked (ADR-0059).
 
@@ -405,7 +407,8 @@ func answerPre(runDir, repo string, s Settings) int {
 			names = append(names, sc.Name)
 		}
 		a.Mode, a.Why = modeMalformed, fmt.Sprintf("its scenario %q is none of #%d's (%s)", o.Scenario, issue, strings.Join(names, ", "))
-	case a.Kind == "need":
+	case a.Kind == "need" && noAgent():
+		// No agent judges its kind: the product owner's, as it always was.
 		a.Mode = modeNeed
 	default:
 		a.Mode = modeAgent
@@ -440,6 +443,30 @@ func answerPre(runDir, repo string, s Settings) int {
 		}
 	}
 	return writeAnswerTask(runDir, repo, a, t, is, s)
+}
+
+// noAgent is a run with no agent to answer: WORKLINE_AI unset or none.
+func noAgent() bool {
+	ai := os.Getenv("WORKLINE_AI")
+	return ai == "" || ai == "none"
+}
+
+// needWord opens the note of an agent that reads a `need` objection as
+// one to the need itself, the product owner's (#2678).
+const needWord = "need:"
+
+// needOf is the reason of the first note opening with needWord, its word
+// cut, and whether one does; `needs:`, code lacked, is not it.
+func needOf(notes []string) (string, bool) {
+	for _, n := range notes {
+		t := strings.TrimLeft(strings.TrimSpace(n), "*_ ")
+		if len(t) < len(needWord) || !strings.EqualFold(t[:len(needWord)], needWord) {
+			continue
+		}
+		rest := strings.TrimSpace(strings.TrimLeft(t[len(needWord):], "*_ "))
+		return rest, true
+	}
+	return "", false
 }
 
 // writeAnswerTask gives the agent the scenario first, then the objection
@@ -510,8 +537,18 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			"- **None needed**: a `note`, why no acceptance test is needed (a scenario's test covers it already, naming it; or it is no behaviour a scenario asks).\n" +
 			"- **Lacks code**: a `note` opening `needs:`, the files you lack and why, when the code given does not let you write it.\n")
 	} else {
-		b.WriteString("\n## Your answer\n\n" +
-			"- **Kept**: a `note`, the reason the test holds for the scenario.\n" +
+		b.WriteString("\n## Your answer\n\n")
+		if a.Kind == "need" {
+			// The builder named the need: its kind is judged first (#2678).
+			b.WriteString("The builder files this objection as one to the need itself. First judge its kind from its why: " +
+				"does it question the scenario, the behaviour the issue asks, or only your test, for instance that it would pass on a wrong change?\n\n" +
+				"- **The need**: a `note` opening `" + needWord + "`, why the objection questions the scenario itself, and nothing else: " +
+				"the issue goes back to the product owner.\n" +
+				"- **The test**: answered as any objection to your test, kept or rewritten as below; " +
+				"your `note` opens with one line saying which kind you read and why, " +
+				"as `Read as an objection to the test, not to the need: <why>`.\n\n")
+		}
+		b.WriteString("- **Kept**: a `note`, the reason the test holds for the scenario.\n" +
 			"- **Rewritten**: the same file whole as a `patch` with `file` and `content`, and a `note`, why. " +
 			"It still checks the scenario's Then, and fails on the code before the change.\n")
 	}
@@ -646,13 +683,17 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 			verdict.Verdict{Status: verdict.Pass, Summary: "an objection past the product owner: the issue blocked" + a.left(),
 				Findings: []verdict.Finding{{Rule: "objection-blocked", Level: "warn", Where: a.URL, Message: fmt.Sprintf("objected to again after the product owner settled it: #%d blocked", a.Issue)}}}
 	}
+	read := ""
+	if a.Why != "" { // the agent's reading of the kind, when one judged it
+		read = "\n\n**Read as the need**: " + a.Why
+	}
 	return []intent.Intention{
 			{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": fmt.Sprintf(
 				"**The builder objects to the need itself**, scenario **%s**, on its test in merge request %d ([the thread](%s)):\n\n> %s\n\n"+
 					"Back to refine: the product owner amends the scenario, a person accepts it; the tester then adapts its test.",
 				a.Scenario.Name, a.MR, a.URL, strings.ReplaceAll(a.Objection.Why, "\n", "\n> "))}},
 			a.move(a.refineState())[0],
-			a.reply(fmt.Sprintf("**Sent to the product owner**: the need itself is theirs, not the tester's. #%d is back to refine; the tester adapts this test once the scenario is amended and ready again.", a.Issue))},
+			a.reply(fmt.Sprintf("**Sent to the product owner**: the need itself is theirs, not the tester's. #%d is back to refine; the tester adapts this test once the scenario is amended and ready again.%s", a.Issue, read))},
 		verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("an objection to the need: #%d back to the product owner", a.Issue) + a.left()}
 }
 
@@ -704,6 +745,19 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	reason := strings.TrimSpace(strings.Join(notes, "\n\n"))
 	if reason == "" {
 		return block("no-reason", "the answer gives no reason, a `note`: kept or rewritten, the builder is told why")
+	}
+	if need, ok := needOf(notes); ok && a.Kind == "need" {
+		// The agent read the need itself: the product owner's, as with no
+		// agent, its reason said in the thread (#2678).
+		if len(patches) > 0 {
+			return block("need-and-rewrite", "the answer says the objection is to the need, the product owner's, and rewrites the test too: one or the other")
+		}
+		a.Mode, a.Why = modeNeed, need
+		acts, v := plainAnswer(a, s)
+		if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), acts); err != nil {
+			return fail(err)
+		}
+		return write(runDir, v)
 	}
 	why := ""
 	if a.FiveWhys {

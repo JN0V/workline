@@ -50,7 +50,9 @@ first objection waiting on its Draft
   own commit on the branch, red on the base, pushed without force.
 - **Checked out** at the branch's tip; another branch is never written.
 - **`--ai`**: none says so and answers nothing; the need itself, an
-  unreadable form and a person's turn need no agent.
+  unreadable form and a person's turn need no agent. With one, the
+  agent judges first whether an objection filed as the need questions
+  the scenario, else answers it as one to the test.
 - **`--state`**, **`--tried <state>`**: no agent, for CI ([why](objection-jobs-queue.md)).
 
 The curator's two commands below are **experimental**: they may change

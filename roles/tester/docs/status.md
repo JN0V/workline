@@ -199,7 +199,9 @@ Cases in `tests/conformance/cases/tester/`:
   Python copy, on [#1290](https://github.com/JN0V/workline/pull/1290#tried).
 - **Objections** (`workline test answer --merge-request <n>`): kept
   with the reason; rewritten on the branch, `Refs` the thread, still red
-  on the base, else refused; the need itself back to the product owner;
+  on the base, else refused; the need itself back to the product owner,
+  once the agent reads it as questioning the scenario, else answered as
+  one to the test ([#2678](https://github.com/JN0V/workline/issues/2678));
   a form it cannot read said; the third answer gives the five whys,
   the shared skill, checked and posted with it (step 8);
   past it, the product owner settles it, then the issue is blocked
