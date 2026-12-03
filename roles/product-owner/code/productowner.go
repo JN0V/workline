@@ -1299,17 +1299,25 @@ func commented(n forge.Note, is forge.Issue, st *backlog.State, notes []forge.No
 		if len(fresh) == 0 {
 			fresh = []forge.Note{n}
 		}
+		// Their latest word, with its time (#2646): it decides the act.
+		last := fresh[len(fresh)-1]
 		by := ""
-		if n.Author != "" {
-			by = " (@" + n.Author + ")"
+		if last.Author != "" {
+			by = " (@" + last.Author + writtenOn(last) + ")"
+		} else if w := writtenOn(last); w != "" {
+			by = " (" + strings.TrimPrefix(w, " ") + ")"
 		}
 		var b strings.Builder
 		fmt.Fprintf(&b, "A person commented since you last read it%s: read their word first — what it says decides. "+
 			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text: the tester and the developer build from the body, never from its comments. Not read before:\n",
 			by, work.Name(work.Scope))
-		for _, f := range fresh {
+		for i, f := range fresh {
+			if len(fresh) > 1 && i == len(fresh)-1 {
+				b.WriteString("Their latest:\n")
+			}
 			fmt.Fprintf(&b, "> %s\n\n", strings.ReplaceAll(quoteOf(f, is, marker.ReplaceAllString(f.Body, "")), "\n", "\n> "))
 		}
+		b.WriteString(latestWord)
 		if st.AnswerHeld > 0 && st.AnswerHeld == len(backlog.Counted(notes, is)) {
 			// Its ready held for them last run (#1331): read again, line by
 			// line against the spec, before a ready taken this time.
@@ -1318,16 +1326,38 @@ func commented(n forge.Note, is forge.Issue, st *backlog.State, notes []forge.No
 		}
 		return b.String()
 	}
-	on := ""
-	if len(n.Created) >= len("2006-01-02") {
-		if _, err := time.Parse("2006-01-02", n.Created[:10]); err == nil {
-			on = " on " + n.Created[:10]
+	quote := strings.ReplaceAll(quoteOf(n, is, marker.ReplaceAllString(n.Body, "")), "\n", "\n> ")
+	on, at := "", ""
+	if w := writtenOn(n); w != "" {
+		on = w
+		if d, _, ok := strings.Cut(w, " at "); ok {
+			// The day, then its time on a line of its own (#2646).
+			on, at = d, "Written"+strings.TrimPrefix(w, d)+": their latest word.\n"
 		}
 	}
-	quote := strings.ReplaceAll(quoteOf(n, is, marker.ReplaceAllString(n.Body, "")), "\n", "\n> ")
-	return fmt.Sprintf("Brought back by a comment from @%s%s:\n> %s\n\n", n.Author, on, quote) +
+	return fmt.Sprintf("Brought back by a comment from @%s%s:\n> %s\n\n%s", n.Author, on, quote, at) +
 		"Read their word first; then treat it as any issue at your level: complete what it lacks — draft its missing sections —, propose, or move it to `ready`, as the modes above say. " +
-		"Unless the comment says otherwise (not now, leave it, they will do it themselves): then propose nothing, and say so in a `note`.\n"
+		"Unless the comment says otherwise (not now, leave it, they will do it themselves): then propose nothing, and say so in a `note`.\n" + latestWord
+}
+
+// latestWord is said under a person's latest comment quoted (#2646): it
+// decides the act, and a close never contradicts it.
+const latestWord = "Their latest word decides your act: never propose a `close`, a `ready` or an `ask` it contradicts. " +
+	"When it says the issue is not done, or partly delivered with what is left, narrow the issue to what is left with a `refine`, and propose no `close` — unless code merged after that comment does what was left: then a `close` may quote that new code.\n"
+
+// writtenOn is when a comment was written, " on 2026-10-09 at 08:14Z", or
+// " on 2026-10-09" when the forge gives the day alone; "" when it gives
+// neither (#2646).
+func writtenOn(n forge.Note) string {
+	if t, err := time.Parse(time.RFC3339, n.Created); err == nil {
+		return " on " + t.UTC().Format("2006-01-02 at 15:04Z")
+	}
+	if len(n.Created) >= len("2006-01-02") {
+		if _, err := time.Parse("2006-01-02", n.Created[:10]); err == nil {
+			return " on " + n.Created[:10]
+		}
+	}
+	return ""
 }
 
 // testsOf is the project's one definition of a test file (ADR-0065);
@@ -1556,6 +1586,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		person    bool // a person's who counts (backlog.Counted)
 	}
 	var kept []said
+	var latest forge.Note // a person's latest comment (#2646)
 	for _, n := range notes {
 		switch {
 		case backlog.Round(n.Body, role):
@@ -1564,6 +1595,9 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 			if _, engine := backlog.EngineMarker(n.Body); !engine {
 				person := len(backlog.Counted([]forge.Note{n}, is)) == 1
 				kept = append(kept, said{author(n, is), marker.ReplaceAllString(n.Body, ""), person}) // a person's, quoting the engine's maybe
+				if person {
+					latest = n
+				}
 			}
 		}
 	}
@@ -1588,6 +1622,25 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		}
 		fmt.Fprintf(b, "Comment%s:\n> %s\n\n", c.who, strings.ReplaceAll(text, "\n", "\n> "))
 	}
+	if latest.Body != "" {
+		// Which of them is a person's latest, and when (#2646): their
+		// word decides the act.
+		by := "a person's latest comment above"
+		if latest.Author != "" {
+			by = "@" + latest.Author + "'s comment above"
+		}
+		fmt.Fprintf(b, "The latest word of a person on it: %s%s, beginning \"%s\". It decides your act: never a `close`, a `ready` or an `ask` it contradicts.\n\n",
+			by, writtenOn(latest), opening(marker.ReplaceAllString(latest.Body, "")))
+	}
+}
+
+// opening is the first line of a comment, cut short, to name it.
+func opening(body string) string {
+	line, _, _ := strings.Cut(strings.TrimSpace(body), "\n")
+	if r := []rune(line); len(r) > 80 {
+		line = string(r[:80]) + "…"
+	}
+	return line
 }
 
 // noTestUnread says whether the tester found no test possible for an
