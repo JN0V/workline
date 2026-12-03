@@ -68,7 +68,9 @@ recorded; it now acts.
 - **No answer**, said in the summary as `the verifier gave no answer:
   <reason>`, the review as it was: no agent (`ai: none`), a `cmd:` agent
   (it reads no files), a task it could not prepare (a checkout or diff
-  failing), a call failing or timing out, the run's tokens spent, or a
+  failing), a call failing or timing out (past its task's 10 minutes or
+  the run's `ai-max-seconds`, the reason opening on `the call timed
+  out after <time>`), the run's tokens spent, or a
   refusal: an answer that does not read as its note, or in no line of
   its format.
 
