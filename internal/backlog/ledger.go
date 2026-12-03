@@ -783,7 +783,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			// Left for a person after "no test possible", or held for
 			// scenarios no test can name: said until it is answered
 			// (#815, #855).
-			len(missingSections(is.Body)) == 0 && !waits {
+			len(missingSections(*is, st)) == 0 && !waits {
 			// Acted on, answered, or complete since: nothing left unsaid.
 			st.Silent = ""
 		}

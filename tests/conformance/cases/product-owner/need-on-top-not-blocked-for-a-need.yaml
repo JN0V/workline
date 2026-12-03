@@ -1,0 +1,32 @@
+case: product-owner/need-on-top-not-blocked-for-a-need
+about: >
+  A person's issue whose Need is its text on top, opening `Need:` plain,
+  no Need section (#2554): the product owner read it on this body and
+  drafted nothing, as often as the line allows. The text on top is its
+  Need, as the product owner's task says: the line does not say it lacks
+  one, nor blocks it as left unrefined. No agent asked.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Keep the last row"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "Need: a maintainer wants every export to keep its last row.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n## Scope\n\n- `src/export`"
+        comments:
+          - "```yaml\nsources: [src/export]\nconfirmed: d8c4dff\nbody: 7b8b4ae7d92f\nkind: bug\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"7b8b4ae7d92f\",\"hops\":1,\"retry\":2,\"given\":\"src/export\"} -->\n<!-- workline:sticky=line/state -->"
+run: {route: issue, target: {issue: 9}, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  no-findings: [{rule: refine-capped}, {rule: state-unrefined}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine]
+        comment-lacks: ["blocks this issue", "lacking Need"]

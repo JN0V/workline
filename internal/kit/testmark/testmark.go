@@ -70,7 +70,7 @@ func ObjectionsWait(threads []forge.Thread) bool {
 // ObjectionWaits says whether one conversation on a line is an objection
 // the tester has not answered, settled nor blocked.
 func ObjectionWaits(t forge.Thread) bool {
-	if t.Resolved || len(t.Comments) == 0 || (!strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), ObjectionWord) && !PersonsThread(t)) {
+	if t.Resolved || len(t.Comments) == 0 || (!strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), ObjectionWord) && !PersonsThread(t, AnyWriter)) {
 		return false
 	}
 	last := t.Comments[len(t.Comments)-1].Body
@@ -79,16 +79,23 @@ func ObjectionWaits(t forge.Thread) bool {
 
 // PersonsThread says whether a conversation on a line was opened by a
 // person of the project (#1358): a review comment on the Draft, no
-// objection's form, no engine's marker. The tester reads it as a test
+// objection's form, not the engine's own: one wrote says workline's own
+// account wrote, holding a marker (forge.Engines). A person's quoting a
+// marker's name is a person's (#2669). The tester reads it as a test
 // missing, naming no scenario.
-func PersonsThread(t forge.Thread) bool {
+func PersonsThread(t forge.Thread, wrote func(forge.Note) bool) bool {
 	if len(t.Comments) == 0 {
 		return false
 	}
 	c := t.Comments[0]
 	body := strings.TrimSpace(c.Body)
-	return c.Insider && !c.Bot && body != "" && !strings.HasPrefix(body, ObjectionWord) && !strings.Contains(body, "<!-- workline:")
+	return c.Insider && !c.Bot && body != "" && !strings.HasPrefix(body, ObjectionWord) && !forge.Engines(wrote, c)
 }
+
+// AnyWriter is the wrote of PersonsThread where who wrote a comment is
+// not read: every comment holding a marker is taken for the engine's, by
+// its text alone.
+func AnyWriter(forge.Note) bool { return true }
 
 // CurateKey opens the key of a curator's merge request, one a folder
 // (workline/tester/curate-<folder>).

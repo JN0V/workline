@@ -3,7 +3,6 @@ package simulator
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -11,7 +10,6 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/clock"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/verdict"
 )
@@ -61,10 +59,9 @@ func TestBackstopStopsRounds(t *testing.T) {
 			return "", err
 		}
 		defer func() { _ = gitIn(w.repo, "checkout", "-q", "-") }()
-		cmd := exec.Command(engine.Self(), "develop", "--merge-request", fmt.Sprint(mr.ID), "--roles", w.roles,
+		cmd := engineCmd(w.repo, []string{clock.Fixed + "=" + at.Format(time.RFC3339)},
+			"develop", "--merge-request", fmt.Sprint(mr.ID), "--roles", w.roles,
 			"--ai", "cmd:sh "+stub, "--forge", "fake:"+w.forge)
-		cmd.Dir = w.repo
-		cmd.Env = append(os.Environ(), clock.Fixed+"="+at.Format(time.RFC3339))
 		out, err := cmd.CombinedOutput()
 		return string(out), err
 	}

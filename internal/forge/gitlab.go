@@ -1795,6 +1795,12 @@ func (g *gitlab) SetMilestone(id int, title string) error {
 	return err
 }
 
+// DescribeMergeRequest rewrites a merge request's description.
+func (g *gitlab) DescribeMergeRequest(id int, body string) error {
+	_, err := g.api("-X", "PUT", path(Target{Kind: "merge-request", ID: id}), "-f", "description="+body)
+	return err
+}
+
 // RetitleMergeRequest renames a merge request, its Draft prefix kept.
 func (g *gitlab) RetitleMergeRequest(id int, title string) error {
 	mr, err := g.MergeRequest(id)

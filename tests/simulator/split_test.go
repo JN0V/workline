@@ -131,8 +131,7 @@ func TestTrial56Split(t *testing.T) {
 			if err := os.WriteFile(lj, out, 0o644); err != nil {
 				t.Fatal(err)
 			}
-			cmd := exec.Command(engine.Self(), "apply", "--line", lj)
-			cmd.Dir = repo
+			cmd := engineCmd(repo, nil, "apply", "--line", lj)
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("the apply: %v\n%s", err, out)
 			}

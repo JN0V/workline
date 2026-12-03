@@ -475,6 +475,15 @@ type Retitled interface {
 
 var _ = []Retitled{&github{}, &gitlab{}, &Local{}, &Fake{}}
 
+// Described is a forge that rewrites a merge request's description: the
+// developer's, at each round's end, so it says what is true at its head
+// (#2572). Its live description is MergeRequest's Body.
+type Described interface {
+	DescribeMergeRequest(id int, body string) error
+}
+
+var _ = []Described{&github{}, &gitlab{}, &Local{}, &Fake{}}
+
 // Reaction is a reaction a person put on a comment: its emoji, as GitHub
 // names it (+1, -1; GitLab's thumbsup and thumbsdown read so), and who.
 type Reaction struct {
