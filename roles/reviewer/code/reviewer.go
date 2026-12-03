@@ -142,7 +142,6 @@ type state struct {
 	Issues     []ClosedIssue       `json:"issues,omitempty"`    // the issues the change says it closes, as read (#126)
 	Testimony  string              `json:"testimony,omitempty"` // what the author says of it, as the lenses were given it
 	Beyond     string              `json:"beyond,omitempty"`    // the files the author lists beyond the issue's Scope, and why, for the intent lens (ADR-0065)
-	Measure    string              `json:"measure,omitempty"`   // the measure the author names under its merge request's Measure heading, for the intent lens (#2530)
 	People     string              `json:"people,omitempty"`    // what the people of the project said in comments on the issues and the merge request, for the verifier (peopleSaid)
 	Skipped    []string            `json:"skipped,omitempty"`   // lenses not asked, each with why
 	Hints      []Hint              `json:"hints,omitempty"`     // the comments the story guess flags, for the lens judging them (ADR-0065, Rule A)
@@ -467,7 +466,6 @@ func prepare(runDir, repo string, s Settings) int {
 	st.Issues, unread = readIssues(repo, ids, s.IssueLinesMax)
 	if len(st.Issues) > 0 {
 		st.Beyond = beyondListed(mr, msgs)
-		st.Measure = measureListed(mr)
 	}
 	if s.Verifier == "shadow" { // the verifier alone reads them: a later ask holds, a waiver stands
 		st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
@@ -1080,7 +1078,7 @@ func ask(runDir, repo string, s Settings, st *state, files []File) (string, erro
 	// request, a push asking another lens does not pay for them.
 	purpose := ""
 	if slices.ContainsFunc(st.Lenses, func(l string) bool { return read[l].Needs == "issue" }) {
-		purpose = whatFor(st.Issues, st.Beyond) + codeMeasure(st.Measure)
+		purpose = whatFor(st.Issues, st.Beyond)
 	}
 	write := func(name, task string) error {
 		dir := filepath.Join(runDir, "in", "parts", name)

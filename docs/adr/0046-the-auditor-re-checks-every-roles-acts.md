@@ -407,9 +407,10 @@ Until a process engineer role owns it, the auditor does:
   in the stated direction beyond it, or did not; when it did not, it
   opens one issue proposing to undo or replace the change, once a pull
   request, and a person decides.
-- **Not built yet**: the pull request names its measure (the developer,
-  the reviewer's spec and intent lenses); the reading after, the post and the issue
-  are this amendment's next step.
+- **Not built yet**: no auditor step nor timed job reads the measure
+  again, posts both values, or opens the undo issue; nor the simulator
+  case of a flat measure yielding one such issue, once. What is built
+  is the `## Measure` section a pull request carries.
 
 [#89]: https://github.com/JN0V/workline/issues/89
 [#108]: https://github.com/JN0V/workline/issues/108

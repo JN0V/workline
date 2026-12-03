@@ -30,6 +30,10 @@ const MeasureHeading = "Measure"
 const mechanicsWords = "the engine's routing, its tick, its gates or the CI templates; not a role's prompt wording"
 
 // measureTask asks a change to the line's mechanics to name its measure.
+// It is workline's own repository's policy, whose place is that
+// repository's own prompts, not every project's task: it stays here only
+// while #2530's frozen acceptance tests look for it in the task, objected to
+// (docs/adr/0077-each-decision-where-it-can-be-proven.md, its amendment).
 func measureTask() string {
 	return "\n## A change to the line's own mechanics: its measure\n\n" +
 		"When this issue changes the line's own mechanics (" + mechanicsWords + "), its pull request names the one measure it should move, " +

@@ -141,14 +141,19 @@ so one that did not help stays, and they pile up.
   direction. The list is closed, five: runs a day, fresh tokens per
   issue, rounds, send-backs, rate-limit failures; a pull request names
   no other.
-  - The reviewer's `unverifiable` spec lens asks it of the spec, so the
-    issue carries it to the pull request;
-  - the developer's task asks it of its agent, in `.workline/measure`,
-    and the engine puts it under `## Measure` on the pull request's
-    body, one that names none of the five said so;
-  - the reviewer's intent lens, when the pull request is proposed, is
-    given what it names under `## Measure`, or told it names none: a
-    mechanics change naming none is a finding.
+  - It is this repository's own mechanics policy, not every
+    project's: what asks it of an agent belongs to this repository's
+    own prompts (its `.workline/roles/<role>/prompts/` facets, the
+    developer's task and the reviewer's spec and intent lenses), never
+    to workline's code nor to the prompts it ships. Those facets are
+    not written yet.
+  - The engine carries what an agent names: the developer's agent
+    writes it in `.workline/measure`, the engine takes that file out of
+    its diff and puts it under `## Measure` on the pull request's body,
+    one naming none of the five said so.
+  - Until the acceptance tests of #2530, which look for the five in
+    every project's developer task and spec lens task, are rewritten,
+    those two tasks still say it from the code.
 - **Read after**: 7 days after the merge, the week of this ADR's
   "What to watch", the measure is read again from the run history and
   both values posted on its issue ([ADR-0046's
@@ -159,6 +164,10 @@ so one that did not help stays, and they pile up.
   the change and says why; not moved in the stated direction beyond
   it, one issue proposes to undo or replace the change, once, and a
   person decides.
+- **Not built yet**: the reading after, its post, the undo issue and
+  their simulator case; a mechanics pull request naming no measure is
+  not told so at propose until this repository's intent lens facet
+  asks it.
 - **No new setting nor marker** (decision 5): the measure is a section
   of the pull request's body, the file its agent writes is read and
   taken out of its diff, as `.workline/subject` is.
