@@ -18,7 +18,8 @@ import (
 // branch holds it: a round, the project's runs not read. The App's reply
 // is noticed by no job, and wakes nothing. In the templates and in
 // workline's own workflows, whose objection workflow starts on no event
-// (#1871).
+// (#1871). The template's develop workflow has no workflow_run since
+// #2444: the loop's beat starts the round the reply makes due.
 func TestCIGitHubThreadReplyWakesTheRound(t *testing.T) {
 	type step struct {
 		ID  string            `yaml:"id"`
@@ -62,6 +63,16 @@ func TestCIGitHubThreadReplyWakesTheRound(t *testing.T) {
 		}
 		_, jobs = read(filepath.Join(dir, "workline-develop.yml"))
 		whose := jobs["whose"]
+		if strings.Contains(dir, "defaults") {
+			// The template: the loop alone starts a round (#2444). The
+			// objection run's end wakes nothing; the round's rule reads a
+			// person's reply in a thread, the loop's beat lists it
+			// (`tick --issues`) and starts it.
+			if strings.Contains(whose.If, "workflow_run") {
+				t.Errorf("%s/workline-develop.yml, whose: a run's end still wakes it: %q", dir, whose.If)
+			}
+			continue
+		}
 		if !strings.Contains(norm(whose.If), "(github.event_name == 'workflow_run' && github.event.workflow_run.name == 'workline objection' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.pull_requests[0] != null)") {
 			t.Errorf("%s/workline-develop.yml, whose: the objection workflow's end does not wake it: %q", dir, whose.If)
 		}

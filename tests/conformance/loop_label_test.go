@@ -260,11 +260,12 @@ func TestLoopLabelRestartOnlyReadsStateAndStartsWhatIsDue(t *testing.T) {
 		if !labelRun(t, event, "workline:ready", `[{"id":101,"status":"in_progress"}]`, 101) {
 			t.Fatalf("%s labeled, no loop alive: the loop does not start", event)
 		}
-		repo, bin, tmp, calls, want := loopFixture(t, loopStates()[0])
+		repo, bin, tmp, calls, _ := loopFixture(t, loopStates()[0])
+		want := beatJobs(t, beat, repo)
 		runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=true", "GITHUB_EVENT_NAME="+event)
 		var wantCalls []string
 		for _, it := range want {
-			wantCalls = append(wantCalls, ghCall(it["job"].(string)))
+			wantCalls = append(wantCalls, ghCallOf(it))
 		}
 		b, _ := os.ReadFile(calls)
 		var gotCalls []string
@@ -303,7 +304,8 @@ func TestLoopLabelRestartDryRunStaysDry(t *testing.T) {
 		if !labelRun(t, event, "workline:ready", `[{"id":101,"status":"in_progress"}]`, 101) {
 			t.Fatalf("%s labeled, no loop alive: the loop does not start", event)
 		}
-		repo, bin, tmp, calls, want := loopFixture(t, loopStates()[0])
+		repo, bin, tmp, calls, _ := loopFixture(t, loopStates()[0])
+		want := beatJobs(t, beat, repo)
 		out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=", "GITHUB_EVENT_NAME="+event)
 		if got := loggedItems(t, out, "would dispatch "); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s labeled: the dry run logs %v, tick lists %v", event, got, want)
