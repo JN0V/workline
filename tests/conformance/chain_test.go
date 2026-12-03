@@ -8,7 +8,10 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// The line of states on GitHub (ADR-0059). In the template, the loop
+// The line of states on GitHub: an issue moves by its `workline:` state
+// label, the decision recorded in
+// docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md,
+// whose "each step wakes the next" #2444 narrows. In the template, the loop
 // alone starts each step (#2444): the job that applied starts nothing,
 // and the reconciler, in its own run, by hand or on the schedule, no
 // agent, a read token, lists each due issue and starts none. Workline's
