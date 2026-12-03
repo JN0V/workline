@@ -114,7 +114,35 @@ flowchart LR
 | `## Beyond the Scope` | each file changed beyond the issue's Scope, its agent's reason; only when one was ([the bounds](bounds.md#beyond-the-scope)) |
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |
 | `## Verification` | with whose rights its agent ran; what ran and its result, each cap reached ([the proof](proof.md)) |
-| `## Tried` | its tests on a fresh checkout; not the issue's Verification commands, nor a person's use |
+| `## Tried` | at its head: its Draft state; its tests on a fresh checkout; the project's checks on the forge, pending while they run; each try its agent reports in its notes or closing words (a paragraph opening on `Tried`, `Ran` or `Run`); what was not tried: the issue's Verification commands but for those tries, a person's use |
+| `## From a person` | a person's edit of the description, kept as they left it; only when one was ([below](#rewritten-at-each-head)) |
+
+### Rewritten at each head
+
+The description says what is true at its pull request's head, not at
+its opening ([#2572](https://github.com/JN0V/workline/issues/2572)):
+
+- **Each review round** writes it again at the round's end, a new head
+  pushed or not: its first line (`Closes`, or `Part of` and what is
+  left, by the rule above), its proof, its Draft state, its tries. A
+  round's `Not done:` note replaces its agent's earlier one under
+  `## Left for a person`; a round with none keeps it.
+- **Marked ready** once every project check at its head is green, its
+  Draft state and its checks are said again there.
+- **The engine's last description is kept in its record**, whole up to
+  20,000 characters, its digest always. Each round compares the live
+  description with it: the same, it is the engine's to rewrite; not the
+  same, a person edited it. What they added below the engine's part, or
+  the whole description when they edited that part, goes under
+  `## From a person`, below the engine's part; no round rewrites it.
+- **A pull request opened before** has no description in its record:
+  one opening on its `Closes` or `Part of` line, with its `## Tried`,
+  is the engine's; any other is kept as a person's.
+- **The engine rewrites it only on the role's own branch**, asked by
+  `describe: true` beside `body:` in `out/merge-request.yaml`; a forge
+  that rewrites none says `not-described` in the run's output. Cases
+  `developer/round-rewrites-its-description`,
+  `green-draft-ready-description`.
 
 ## A Draft behind the default branch
 
@@ -155,7 +183,8 @@ once what the developer asked for that case
 
 - **Hidden in workline's own comment** on the pull request, kept up to
   date: the issue, the commit it starts from, its code and tests files,
-  the proof, the caps, the refusals.
+  the proof, the caps, the refusals, the last description the engine
+  wrote and its agent's last `Not done:` words.
 - **For its next runs** (the review loop, step 6) and **the auditor**,
   whose weekly sample draws its code once merged
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-10-29-the-developers-row)).

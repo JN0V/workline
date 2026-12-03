@@ -768,6 +768,7 @@ func run(o Options, res *Result) error {
 		maxAsks = 3
 	}
 	unasked := false       // a task the agent was not asked, nor answered: what pre gave it read by no one
+	var unreads []string   // why each answer of this run read not at all, the first first (#2092)
 	res.readSecond = false // a round's own task: its tester's answer read once
 	for {
 		// A size counts on the first call alone (#1160): one asked again
@@ -795,7 +796,8 @@ func run(o Options, res *Result) error {
 		// comes of nothing read, as the tester's no test written (#761).
 		if a.askedAgent && a.unread != "" && asks < maxAsks && !v.Final && (v.Status != verdict.Block || r.Model.PromoteAfter <= 0) {
 			asks++
-			if err := readyNextAsk(runDir, unreadFeedback(a.unread), "unread"); err != nil {
+			unreads = append(unreads, a.unread)
+			if err := readyNextAsk(runDir, unreadFeedback(unreads...), "unread"); err != nil {
 				return err
 			}
 			continue
@@ -1205,10 +1207,21 @@ func readyNextAsk(runDir, feedback, name string) error {
 	return nil
 }
 
-// unreadFeedback is what the agent is told when nothing of its answer read.
-func unreadFeedback(why string) string {
-	return "- agent-invalid-output: " + why + "\n\nNothing of that answer could be read: send it again as valid YAML. " +
-		agent.BlockScalars + "\n"
+// unreadFeedback is what the agent is told when nothing of its answer read:
+// why, of each of its answers that read not at all, the first first. A
+// retry told only its last reason loses the first one, the cause (#2092).
+func unreadFeedback(whys ...string) string {
+	if len(whys) == 1 {
+		return "- agent-invalid-output: " + whys[0] + "\n\nNothing of that answer could be read: send it again as valid YAML. " +
+			agent.BlockScalars + "\n"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "None of your %d answers could be read, each for its reason, the first first:\n\n", len(whys))
+	for i, why := range whys {
+		fmt.Fprintf(&b, "- agent-invalid-output, answer %d: %s\n", i+1, why)
+	}
+	b.WriteString("\nMend each of them, the first one too: send your answer again as valid YAML. " + agent.BlockScalars + "\n")
+	return b.String()
 }
 
 // itemStart is a line that starts a real item (see answerItems): "- " and
@@ -1669,6 +1682,13 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 			}
 		}
 	}
+	// Its description rewritten, asked by the role (the developer's, at
+	// each round's end, #2572): once its push landed, before its comments.
+	if body := ownBody(runDir); body != "" && onTarget && (ownMessage == "" || st.Pushed) {
+		if err := describeOwn(f, st, body); err != nil {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "not-described", Level: "warn", Message: err.Error()})
+		}
+	}
 	for _, i := range after {
 		if stopped, err := applyOne(i); stopped || err != nil {
 			return err
@@ -1871,6 +1891,41 @@ func ownTitle(runDir string) string {
 		return ""
 	}
 	return strings.TrimSpace(mr.Title)
+}
+
+// ownBody is the description a role asks its own merge request's
+// rewritten to, out/merge-request.yaml's `body:` beside `describe: true`
+// on a run that targets it (#2572); "" for none. A `body:` alone is a
+// merge request's to open, never the target's.
+func ownBody(runDir string) string {
+	var mr struct {
+		Body     string
+		Describe bool
+	}
+	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil || !mr.Describe {
+		return ""
+	}
+	return mr.Body
+}
+
+// describeOwn rewrites the merge request's description: from the role's
+// own branch only, never another's; the same description is left.
+func describeOwn(f forge.Forge, st runState, body string) error {
+	mr, err := f.MergeRequest(st.Target.ID)
+	if err != nil {
+		return err
+	}
+	if !strings.HasPrefix(mr.Branch, branchPrefix(st.Role)) || !mr.Here {
+		return fmt.Errorf("merge request %d comes from %s, not a branch of the %s's own: its description not rewritten", st.Target.ID, mr.Branch, st.Role)
+	}
+	if mr.Body == body {
+		return nil
+	}
+	d, ok := f.(forge.Described)
+	if !ok {
+		return fmt.Errorf("this forge rewrites no description: merge request %d's says what its round before did", st.Target.ID)
+	}
+	return d.DescribeMergeRequest(st.Target.ID, body)
 }
 
 // baseMerge is a merge of the base the role asks committed on its own

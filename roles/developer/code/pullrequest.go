@@ -91,13 +91,20 @@ func subjects(issue int, own, title, kind string, scope, code []string, s commit
 // from the tester's Draft, the tests in a commit apart; the record kept
 // on it; left, what it leaves for a person beside its refusals.
 func mergeRequest(a devmark.Act, title string, sub Subjects, left ...string) map[string]any {
-	ready := a.Proof != nil && a.Proof.Result == devmark.Green && len(a.Caps) == 0 && a.AgentFailed == ""
-	b := body(a, ready, left...)
-	if sub.Note != "" {
-		b = strings.Replace(b, "## Changes\n\n", "## Changes\n\n"+sub.Note+"\n", 1)
-	}
+	return openedAt(a, title, sub, atHead{}, left, nil)
+}
+
+// openedAt is mergeRequest at its opening's head h: said, its agent's
+// words of a part not done, left too and kept in its record for the next
+// rounds (#2572).
+func openedAt(a devmark.Act, title string, sub Subjects, h atHead, left, said []string) map[string]any {
+	ready := isReady(a)
+	h.Draft = !ready
+	b := describe(a, ready, sub, h, slices.Concat(left, said)...)
+	r := a.Written(b)
+	r.Left = said
 	mr := map[string]any{"key": fmt.Sprint(a.Issue), "title": title, "body": b, "draft": !ready,
-		"record": map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}, "message": sub.Code}
+		"record": map[string]any{"sticky": devmark.RecordKey, "body": recordBody(r)}, "message": sub.Code}
 	if sub.Code != "" {
 		mr["title"] = sub.Code
 	}
@@ -113,10 +120,35 @@ func mergeRequest(a devmark.Act, title string, sub Subjects, left ...string) map
 	return mr
 }
 
-// body is its pull request's body: the issue it closes, or is part of
-// when a part is left (after #2216); what changed, what was left out, what
-// ran, what was tried and not.
+// isReady says its pull request is ready for review by its record: green,
+// no cap reached, its agent not failed.
+func isReady(a devmark.Act) bool {
+	return a.Proof != nil && a.Proof.Result == devmark.Green && len(a.Caps) == 0 && a.AgentFailed == ""
+}
+
+// atHead is what a description says of the head it is written at (#2572):
+// the review round that wrote it, 0 its opening; a Draft on the forge as
+// the round read it; whether the round pushed it; the tries its agent
+// reported; Checks, what the project's checks on the forge said there,
+// "" when still running.
+type atHead struct {
+	Round  int
+	Draft  bool
+	Pushed bool
+	Tries  []string
+	Checks string
+}
+
+// body is its pull request's body at its opening.
 func body(a devmark.Act, ready bool, left ...string) string {
+	return describe(a, ready, Subjects{}, atHead{Draft: !ready}, left...)
+}
+
+// describe is its pull request's body at head h: the issue it closes, or
+// is part of when a part is left (after #2216); what changed, what was
+// left out, what ran, what was tried and not at h. Its shipped type's
+// note under its changes.
+func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left ...string) string {
 	var b strings.Builder
 	unread := slices.DeleteFunc(slices.Clone(a.Unread), notDoneWords.MatchString)
 	persons, others := refusals(a.Refused)
@@ -187,9 +219,105 @@ func body(a devmark.Act, ready bool, left ...string) string {
 	if a.Proof != nil {
 		b.WriteString(devmark.ProofLines(*a.Proof, a.Caps))
 	}
-	b.WriteString("\n## Tried\n\n- Its code on the project's tests, on a fresh checkout, before this opened: above.\n" +
-		"- Not tried: the commands the issue names to verify it, nor a person's use of it.\n")
+	b.WriteString(tried(a, ready, h))
+	out := b.String()
+	if sub.Note != "" {
+		out = strings.Replace(out, "## Changes\n\n", "## Changes\n\n"+sub.Note+"\n", 1)
+	}
+	return out
+}
+
+// TriedHeading heads what its description says was tried at its head,
+// and not: a pull request tells its own try under this heading, the
+// project's rule written in
+// docs/adr/0043-a-try-is-told-in-its-pull-request.md.
+const TriedHeading = "Tried"
+
+// The lines of `## Tried` a ready run rewrites (#2572): its Draft state,
+// the project's checks on the forge.
+const (
+	draftLine  = "- Draft: "
+	checksLine = "- The project's checks on the forge at this head: "
+)
+
+// tried is its description's `## Tried` at head h: its Draft state, its
+// code on the project's tests, the project's checks on the forge, the
+// tries its agent reported; what was not tried.
+func tried(a devmark.Act, ready bool, h atHead) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n## %s\n\n", TriedHeading)
+	switch {
+	case ready && !h.Draft:
+		b.WriteString(draftLine + "no, ready for review: its code proven green, no cap reached.\n")
+	case ready:
+		b.WriteString(draftLine + "yes, until every project check at this head is green: then the developer marks it ready for review.\n")
+	default:
+		var why []string
+		switch {
+		case a.Proof == nil:
+			why = append(why, "no proof of its code")
+		case a.Proof.Result != devmark.Green:
+			why = append(why, "its code not proven green")
+		}
+		if len(a.Caps) > 0 {
+			why = append(why, "a cap reached")
+		}
+		if a.AgentFailed != "" {
+			why = append(why, "its agent failed")
+		}
+		b.WriteString(draftLine + "yes: " + strings.Join(why, ", ") + ".\n")
+	}
+	at := "before this opened"
+	if h.Round > 0 {
+		at = fmt.Sprintf("at review round %d", h.Round)
+	}
+	if a.Proof != nil {
+		fmt.Fprintf(&b, "- Its code on the project's tests, on a fresh checkout, %s: %s.\n", at, a.Proof.Said())
+	} else {
+		b.WriteString("- Its code not run on the project's tests.\n")
+	}
+	switch {
+	case h.Checks != "":
+		b.WriteString(checksLine + h.Checks + ".\n")
+	case h.Round > 0 && !h.Pushed:
+		b.WriteString(checksLine + "no new head pushed by this round: as they were.\n")
+	default:
+		b.WriteString(checksLine + "pending as this is written: they run on its push.\n")
+	}
+	if len(h.Tries) == 0 {
+		b.WriteString("- Not tried: the commands the issue names to verify it, nor a person's use of it.\n")
+		return b.String()
+	}
+	b.WriteString("- Tried by its agent, as it reports it:\n")
+	for _, t := range h.Tries {
+		fmt.Fprintf(&b, "  - %s\n", t)
+	}
+	b.WriteString("- Not tried: a person's use of it; the commands the issue names to verify it, but for what its agent reports above.\n")
 	return b.String()
+}
+
+// tryWords are its agent's words that report a try: a note, or a
+// paragraph of its closing words, opening on Tried, Ran or Run (#2572);
+// each made one inert line.
+var tryWords = regexp.MustCompile(`(?i)^(?:[-*>]\s*)?(?:\*\*)?(?:tried|ran|run|tested by hand)\b`)
+
+// tries are the tries its agent reported in texts, its notes and its
+// closing words.
+func tries(texts ...string) []string {
+	var out []string
+	for _, t := range texts {
+		for _, p := range strings.Split(strings.ReplaceAll(t, "\r\n", "\n"), "\n\n") {
+			p = strings.TrimSpace(p)
+			if !tryWords.MatchString(p) {
+				continue
+			}
+			line := strings.Join(strings.Fields(p), " ")
+			if line = devmark.InertText(line); !slices.Contains(out, line) {
+				out = append(out, line)
+			}
+		}
+	}
+	return out
 }
 
 // LeftHeading heads what its change left for a person, on top of its
@@ -234,4 +362,125 @@ func recordBody(a devmark.Act) string {
 	}
 	fmt.Fprintf(&b, "%s\n", r.Line())
 	return b.String()
+}
+
+// FromPersonHeading heads a person's text on its description, kept apart
+// from the engine's part, which each round rewrites (#2572).
+const FromPersonHeading = "From a person"
+
+// personLead opens the person's part: what it is, said once.
+const personLead = "A person's text on this pull request, kept as they left it: each round rewrites the developer's part above, never this one."
+
+// personMark is where the person's part opens on a description.
+const personMark = "\n## " + FromPersonHeading + "\n\n" + personLead + "\n"
+
+// withPerson is the engine's part of a description, the person's text of
+// live, the description on the forge, kept below it under its own
+// heading (#2572); a the record that says what the engine wrote last.
+func withPerson(engine string, a devmark.Act, live string) string {
+	p := personPart(a, live)
+	if p == "" {
+		return engine
+	}
+	return strings.TrimRight(engine, "\n") + "\n" + personMark + "\n" + p + "\n"
+}
+
+// splitPerson is a description written by the engine, its own part and
+// the person's apart.
+func splitPerson(d string) (engine, person string) {
+	d = strings.ReplaceAll(d, "\r\n", "\n")
+	engine, person, _ = strings.Cut(d, personMark)
+	return engine, strings.TrimSpace(person)
+}
+
+// personPart is a person's text on live, the description on the forge:
+// the part the engine kept apart when live is the last it wrote; else,
+// a person edited it: what they wrote below the engine's part, or, when
+// they edited that part, the whole of live, as they left it. A record
+// from before its description was kept: a description of the engine's
+// own shape (its closing line, its `## Tried`) is the engine's, any other
+// a person's.
+func personPart(a devmark.Act, live string) string {
+	l := strings.TrimSpace(strings.ReplaceAll(live, "\r\n", "\n"))
+	switch {
+	case l == "":
+		return ""
+	case a.WroteMark == "":
+		closing := fmt.Sprintf("Closes #%d\n", a.Issue)
+		part := fmt.Sprintf("Part of #%d\n", a.Issue)
+		if (strings.HasPrefix(l, closing) || strings.HasPrefix(l, part)) && strings.Contains(l, "\n## "+TriedHeading+"\n") {
+			return ""
+		}
+		return l
+	case devmark.DescriptionMark(l) == a.WroteMark:
+		_, p := splitPerson(l)
+		return p
+	}
+	if a.Wrote != "" {
+		engine, _ := splitPerson(a.Wrote)
+		if engine = strings.TrimSpace(engine); strings.HasPrefix(l, engine) {
+			rest := l[len(engine):]
+			if _, p, ok := strings.Cut(rest, personMark); ok {
+				rest = p
+			} else if strings.HasPrefix(strings.TrimSpace(rest), "## "+FromPersonHeading+"\n") {
+				_, rest, _ = strings.Cut(strings.TrimSpace(rest), "\n")
+			}
+			return strings.TrimSpace(rest)
+		}
+	}
+	return l
+}
+
+// readyDescription is its description once its Draft is marked ready at
+// head, every project check there green (#2572): the last the engine
+// wrote, its Draft state and its checks said anew, a person's edit kept
+// apart; "" when its record keeps no description to say it in.
+func readyDescription(a devmark.Act, live, head string) string {
+	if a.Wrote == "" {
+		return ""
+	}
+	engine, _ := splitPerson(a.Wrote)
+	draft := fmt.Sprintf("The developer's code for #%d, **a Draft**:", a.Issue)
+	lines := strings.Split(engine, "\n")
+	for i, l := range lines {
+		switch {
+		case strings.HasPrefix(l, draft):
+			lines[i] = fmt.Sprintf("The developer's code for #%d: every project check green at its head, marked ready for review; its own proof below.", a.Issue)
+		case strings.HasPrefix(l, draftLine):
+			lines[i] = draftLine + "no, marked ready for review: every project check at this head green, no cap reached."
+		case strings.HasPrefix(l, checksLine):
+			lines[i] = checksLine + "every one green at " + devmark.ShortSHA(head) + "."
+		}
+	}
+	return withPerson(strings.Join(lines, "\n"), a, live)
+}
+
+// notDone are its agent's notes of round n that say a part not done, as
+// its description says them under what is left (after #2216).
+func notDone(notes []string, n int) []string {
+	var out []string
+	for _, t := range notes {
+		if notDoneWords.MatchString(t) {
+			out = append(out, fmt.Sprintf("Its agent's note, review round %d:\n\n%s", n, devmark.InertText(t)))
+		}
+	}
+	return out
+}
+
+// described is a, its round n ended, with the description it writes on
+// its pull request at the head the round ends at (#2572), put in mr: a
+// person's edit on r's, the live one, kept apart; words, its agent's
+// notes and closing words, its tries and its part not done read in them.
+// Kept in its record, for the next round.
+func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pushed bool, words []string, mr map[string]any) devmark.Act {
+	if said := notDone(words, n); len(said) > 0 {
+		a.Left = said
+	}
+	a.Unproven = unprovenLines(b.Unproven)
+	cs, _ := committerSettings(repo, fmt.Sprintf("merge request %d", r.MR))
+	sub := subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, union(a.Code, draftCode(repo, a.At, a.From, b)), cs)
+	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: tries(words...)}
+	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, slices.Concat(scopeLeft(repo, b, a.Refused), a.Left)...), a, r.Description)
+	mr["body"], mr["describe"] = desc, true
+	return a.Written(desc)
 }
