@@ -38,8 +38,7 @@ trial-34-replay expected-end
 trial-35-replay expected-end
 trial-36-replay i1-status expected-end
 # The product owner names WebUI.h, given at once in its step; its next
-# answer drafts nothing, and the same tick's second run wakes it again,
-# left unrefined, on a new input, which ADR-0063 says it must not do
-# (#1091); then refine-capped, blocked for the week, read
-# again at its end (its K ticks from there not over: quiet).
-trial-37-replay expected-end
+# answer drafts nothing. Its text on top, a person's edit of the import,
+# is its Need (#2554): complete, it is not left unrefined, never blocked
+# for lacking a Need; then the silent park, as #34.
+trial-37-replay i1-status expected-end
