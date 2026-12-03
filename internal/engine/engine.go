@@ -624,7 +624,6 @@ func run(o Options, res *Result) error {
 		}
 	}
 	env := scriptEnv(runDir, r.Name, o)
-	defer shadow(r, o, ag, runDir, env, res) // once the run's result is settled and applied
 	if branch := releaseRequest(o); branch != "" {
 		env = append(env, "WORKLINE_RELEASE_BRANCH="+branch)
 	}
@@ -2808,7 +2807,10 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	// proposal, post's to write (ADR-0056). One that proposed nothing may
 	// leave post moving its issue all the same: the tester's "no test
 	// possible", its label and comment, are applied (#1194).
-	if v.Status == verdict.Pass {
+	// The verifier asked (verify), post may have changed the proposals
+	// with its verdict: a pass or a block, what it left is applied.
+	_, verified := os.Stat(filepath.Join(runDir, "out", "shadow", "out"))
+	if v.Status == verdict.Pass || verified == nil && a.intents != nil {
 		if a.intents, err = narrowedByPost(r, o, runDir, line, settings); err != nil {
 			return nil, err
 		}
@@ -3920,23 +3922,34 @@ func newRunDir(repo, roleName string) (string, error) {
 	return dir, nil
 }
 
-// shadow asks the task post left in out/shadow (the reviewer's verifier)
-// once the run is settled and applied, changing none of it, a cap its call
-// meets included; post, run again with WORKLINE_SHADOW, records the answer.
-func shadow(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) {
+// verify asks the task post left in out/shadow (the reviewer's verifier)
+// once post settled its verdict, before the engine reads it: once, never
+// again, a cap its call meets changing nothing of the run's; post, run
+// again with WORKLINE_SHADOW (`answered`, or why not), applies the answer
+// to its verdict and proposals. It tells whether post ran again.
+func verify(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) (bool, int, error) {
 	dir, why := filepath.Join(runDir, "out", "shadow"), "answered"
+	if _, err := os.Stat(filepath.Join(dir, "in", "task.md")); err != nil {
+		return false, 0, nil
+	}
+	if _, err := os.Stat(filepath.Join(dir, "out")); err == nil {
+		return false, 0, nil // asked already, in an attempt before: never again
+	}
 	asked := r.ForTask(taskKind(dir)).Asked()
 	defer dropWorktree(o.Repo, dir)
-	if _, err := os.Stat(filepath.Join(dir, "in", "task.md")); err != nil || ag == nil || os.MkdirAll(filepath.Join(dir, "out"), 0o755) != nil {
-		return
+	if err := os.MkdirAll(filepath.Join(dir, "out"), 0o755); err != nil {
+		return false, 0, err
 	}
-	defer func(tokens, seconds bool) { res.capped, res.timeCapped = tokens, seconds }(res.capped, res.timeCapped)
-	if err := callAgentOnce(ag, agent.Request{RunDir: dir, Repo: o.Repo, Role: asked, Tier: asked.Model.Tier}, taskKind(dir), runDir, res); err != nil {
-		why = err.Error()
+	if ag == nil {
+		why = "no agent"
+	} else {
+		defer func(tokens, seconds bool) { res.capped, res.timeCapped = tokens, seconds }(res.capped, res.timeCapped)
+		if err := callAgentOnce(ag, agent.Request{RunDir: dir, Repo: o.Repo, Role: asked, Tier: asked.Model.Tier}, taskKind(dir), runDir, res); err != nil {
+			why = err.Error()
+		}
 	}
-	_, _ = script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_SHADOW="+why))
-	said, _ := os.ReadFile(filepath.Join(dir, "said")) // none when post failed: nothing said
-	res.Summary = strings.TrimSuffix(res.Summary+"; "+strings.TrimSpace(string(said)), "; ")
+	code, err := script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_SHADOW="+why))
+	return true, code, err
 }
 
 // dropWorktree removes the worktree, or the read tree, a role's pre made
@@ -4429,6 +4442,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 // post run again with their answers (WORKLINE_JUDGED=answered), until it
 // asks none (the tester's red proof of a broken build, ADR-0065). With
 // no agent, or past the rounds, a question is answered as not asked.
+// Then the task it leaves for the reviewer's verifier, if any (verify).
 func postAsking(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) (int, error) {
 	code, err := script(r, "post", o.Repo, env)
 	for round := 1; err == nil; round++ {
@@ -4450,6 +4464,14 @@ func postAsking(r *role.Role, o Options, ag agent.Agent, runDir string, env []st
 			return 0, err
 		}
 		code, err = script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_JUDGED=answered"))
+	}
+	if err != nil {
+		return code, err
+	}
+	// The verifier, its verdict settled: asked before it is read, so its
+	// answer counts (#2392).
+	if again, c, err := verify(r, o, ag, runDir, env, res); again || err != nil {
+		return c, err
 	}
 	return code, err
 }
