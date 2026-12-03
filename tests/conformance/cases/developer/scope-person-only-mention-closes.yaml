@@ -1,0 +1,39 @@
+case: developer/scope-person-only-mention-closes
+about: >
+  Mention is no change. The issue's Scope names the line's settings
+  file, a path only a person changes, as context alone: the code
+  reads it and never needs a change to it. Its agent writes the code
+  its scenarios ask and leaves that file as it was, none refused.
+  The pull request says `Closes #3`, never `Part of #3`: merged, the
+  issue closes.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n- `.workline/config.yaml`: read for the test command, context only.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  agent-calls: 1
+  pushed:
+    workline/developer/3:
+      lib.sh: "mul()"
+  forge:
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        draft: false
+        body-contains: ["Closes #3", "proven on the project's tests"]
+        body-lacks: ["Part of #3", "## Left for a person", ".workline/config.yaml"]
