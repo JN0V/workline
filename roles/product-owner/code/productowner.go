@@ -1326,18 +1326,22 @@ func commented(n forge.Note, is forge.Issue, st *backlog.State, notes []forge.No
 		}
 		return b.String()
 	}
-	quote := strings.ReplaceAll(quoteOf(n, is, marker.ReplaceAllString(n.Body, "")), "\n", "\n> ")
-	on, at := "", ""
-	if w := writtenOn(n); w != "" {
-		on = w
-		if d, _, ok := strings.Cut(w, " at "); ok {
-			// The day, then its time on a line of its own (#2646).
-			on, at = d, "Written"+strings.TrimPrefix(w, d)+": their latest word.\n"
+	on := ""
+	if len(n.Created) >= len("2006-01-02") {
+		if _, err := time.Parse("2006-01-02", n.Created[:10]); err == nil {
+			on = " on " + n.Created[:10]
 		}
 	}
-	return fmt.Sprintf("Brought back by a comment from @%s%s:\n> %s\n\n%s", n.Author, on, quote, at) +
+	quote := strings.ReplaceAll(quoteOf(n, is, marker.ReplaceAllString(n.Body, "")), "\n", "\n> ")
+	// Under the quote, its time on a line of its own, and what their latest
+	// word decides (#2646).
+	if _, t, ok := strings.Cut(writtenOn(n), " at "); ok {
+		quote += "\n\nWritten at " + t + ": their latest word."
+	}
+	quote += "\n\n" + strings.TrimSuffix(latestWord, "\n")
+	return fmt.Sprintf("Brought back by a comment from @%s%s:\n> %s\n\n", n.Author, on, quote) +
 		"Read their word first; then treat it as any issue at your level: complete what it lacks — draft its missing sections —, propose, or move it to `ready`, as the modes above say. " +
-		"Unless the comment says otherwise (not now, leave it, they will do it themselves): then propose nothing, and say so in a `note`.\n" + latestWord
+		"Unless the comment says otherwise (not now, leave it, they will do it themselves): then propose nothing, and say so in a `note`.\n"
 }
 
 // latestWord is said under a person's latest comment quoted (#2646): it
