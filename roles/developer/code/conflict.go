@@ -437,7 +437,10 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 	if failed == "" {
 		this.Result, this.Merge = p.Result, "settled"
 		msg := fmt.Sprintf("Merge branch '%s' into %s\n\nConflicts settled: %s", r.Asked[0].Where, r.Branch, strings.Join(r.Conflicts, ", "))
-		if err := writeMergeRequest(runDir, map[string]any{"push": msg, "merge": r.Merge, "tree": tree}); err != nil {
+		mr := map[string]any{"push": msg, "merge": r.Merge, "tree": tree}
+		// Its description rewritten at the merge's head (#2572).
+		a = described(runDir, repo, b, r, a, n, true, slices.Concat(notes, unread), mr)
+		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)
 		}
 		if err := bundleMerge(runDir, repo, tree, r.At, r.Merge); err != nil {
