@@ -1,9 +1,12 @@
 package steer
 
 // The guard: the files a change to which is never trusted to its own
-// run, the rule the developer is held to (ADR-0054) and the engine
-// applies at merge. Read here, by every role that needs it: the
-// developer's bounds, the tester's task and proof (#2483).
+// run — the CI's workflows, `.workline/`, a gate's definition, what
+// CODEOWNERS lists, the agent files —, the rule the developer is held
+// to whatever the issue's Scope (docs/adr/0054-the-developer-takes-a-
+// ready-issue-to-a-pull-request.md, "Never, whatever the Scope") and
+// the engine applies at merge. Read here, by every role that needs it:
+// the developer's bounds, the tester's task and proof (#2483).
 
 import (
 	"errors"
