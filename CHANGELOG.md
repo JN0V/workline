@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.102.0](https://github.com/JN0V/workline/compare/v0.101.0...v0.102.0) (2026-12-03)
+
+
+### Features
+
+* each beat says the job token quota and its reset ([#2656](https://github.com/JN0V/workline/issues/2656)) ([38f78a3](https://github.com/JN0V/workline/commit/38f78a35514433dc8046eedac97a5a1c06ea4cf1))
+* show a role the open issues of any label ([#2654](https://github.com/JN0V/workline/issues/2654)) ([e1d3903](https://github.com/JN0V/workline/commit/e1d3903d946f8ad053016cc5c51386993f075011))
+
+
+### Bug Fixes
+
+* take the tester's renamed and dropped frozen tests ([#2655](https://github.com/JN0V/workline/issues/2655)) ([cc14b2e](https://github.com/JN0V/workline/commit/cc14b2e283d399df2208405ea8f97a45b25f1c50))
+
 ## [0.101.0](https://github.com/JN0V/workline/compare/v0.100.0...v0.101.0) (2026-12-02)
 
 
