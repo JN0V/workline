@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/backlog.go, internal/backlog/plain.go, internal/work/headings.go]
 status: draft
-checked: 55446648
+checked: dac76d13
 verified: agent:claude-code
 ---
 # Refining to ready
