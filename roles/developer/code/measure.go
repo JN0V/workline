@@ -3,8 +3,11 @@ package developer
 // The measure of a change to the line's own mechanics (#2530): its pull
 // request names, when proposed, the one measure it should move, its value
 // now and the direction expected; the auditor reads it again 7 days after
-// the merge (ADR-0046, ADR-0077). The list is closed: no pull request
-// names another, and no setting changes it.
+// the merge, from the run history: the auditor that re-checks every role's
+// acts (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md), over the
+// fixed week in which each decision is proven
+// (docs/adr/0077-each-decision-where-it-can-be-proven.md). The list is
+// closed: no pull request names another, and no setting changes it.
 
 import (
 	"fmt"
