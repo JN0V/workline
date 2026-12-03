@@ -228,7 +228,9 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left ...string)
 }
 
 // TriedHeading heads what its description says was tried at its head,
-// and not (ADR-0043).
+// and not: a pull request tells its own try under this heading, the
+// project's rule written in
+// docs/adr/0043-a-try-is-told-in-its-pull-request.md.
 const TriedHeading = "Tried"
 
 // The lines of `## Tried` a ready run rewrites (#2572): its Draft state,
