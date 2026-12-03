@@ -252,6 +252,12 @@ func (r Record) owing(asked, failed []string) []string {
 func standing(repo string, s Settings, st state, blocks []Block) []Block {
 	var out []Block
 	for _, b := range blocks {
+		if b.Lens == verifierLens { // the verifier's: until it reads again (#2392), while it is asked
+			if s.Verifier == "shadow" {
+				out = append(out, b)
+			}
+			continue
+		}
 		if !s.AIFindings.Blocks(b.Lens) {
 			continue
 		}
@@ -275,7 +281,7 @@ func standing(repo string, s Settings, st state, blocks []Block) []Block {
 func answering(blocks []Block, files []File, skip map[string]string) []string {
 	var out []string
 	for _, b := range blocks {
-		if _, ok := skip[b.Lens]; ok || slices.Contains(out, b.Lens) {
+		if _, ok := skip[b.Lens]; ok || slices.Contains(out, b.Lens) || b.Lens == verifierLens { // no lens: the verifier reads it again
 			continue
 		}
 		if len(files) > 0 { // a fix may lie in any file, not only its cause's (#1598)

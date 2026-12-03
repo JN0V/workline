@@ -1,0 +1,12 @@
+# The lens (first call), on the `reviewed` fixture once Average divides by
+# one less than the count; then the verifier (second call, the judge
+# apart) drops that finding with a reason.
+calls:
+  - - finding:
+        severity: important
+        title: Average divides by one less than the count
+        why: the mean of [2, 4] comes out 6, and one value divides by zero
+        cause: {path: calc/calc.go, quote: "return total / (len(values) - 1)"}
+        fix: divide by len(values)
+  - - note: |
+        DROP C1 — the issue asks this divisor
