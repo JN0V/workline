@@ -768,6 +768,7 @@ func run(o Options, res *Result) error {
 		maxAsks = 3
 	}
 	unasked := false       // a task the agent was not asked, nor answered: what pre gave it read by no one
+	var unreads []string   // why each answer of this run read not at all, the first first (#2092)
 	res.readSecond = false // a round's own task: its tester's answer read once
 	for {
 		// A size counts on the first call alone (#1160): one asked again
@@ -795,7 +796,8 @@ func run(o Options, res *Result) error {
 		// comes of nothing read, as the tester's no test written (#761).
 		if a.askedAgent && a.unread != "" && asks < maxAsks && !v.Final && (v.Status != verdict.Block || r.Model.PromoteAfter <= 0) {
 			asks++
-			if err := readyNextAsk(runDir, unreadFeedback(a.unread), "unread"); err != nil {
+			unreads = append(unreads, a.unread)
+			if err := readyNextAsk(runDir, unreadFeedback(unreads...), "unread"); err != nil {
 				return err
 			}
 			continue
@@ -1205,10 +1207,21 @@ func readyNextAsk(runDir, feedback, name string) error {
 	return nil
 }
 
-// unreadFeedback is what the agent is told when nothing of its answer read.
-func unreadFeedback(why string) string {
-	return "- agent-invalid-output: " + why + "\n\nNothing of that answer could be read: send it again as valid YAML. " +
-		agent.BlockScalars + "\n"
+// unreadFeedback is what the agent is told when nothing of its answer read:
+// why, of each of its answers that read not at all, the first first. A
+// retry told only its last reason loses the first one, the cause (#2092).
+func unreadFeedback(whys ...string) string {
+	if len(whys) == 1 {
+		return "- agent-invalid-output: " + whys[0] + "\n\nNothing of that answer could be read: send it again as valid YAML. " +
+			agent.BlockScalars + "\n"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "None of your %d answers could be read, each for its reason, the first first:\n\n", len(whys))
+	for i, why := range whys {
+		fmt.Fprintf(&b, "- agent-invalid-output, answer %d: %s\n", i+1, why)
+	}
+	b.WriteString("\nMend each of them, the first one too: send your answer again as valid YAML. " + agent.BlockScalars + "\n")
+	return b.String()
 }
 
 // itemStart is a line that starts a real item (see answerItems): "- " and
