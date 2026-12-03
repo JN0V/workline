@@ -78,12 +78,18 @@ left, issue work keeps what is left until the quota resets
 ([#2460](https://github.com/JN0V/workline/issues/2460)).
 
 - **Read once a tick, before listing**: GitHub's `rate_limit`, free and
-  not counted in the tick's calls.
+  not counted in the tick's calls. That one reading is the hold's, and
+  the line ending the tick's stderr
+  ([#2611](https://github.com/JN0V/workline/issues/2611)):
+  `workline: tick: the job token's quota: 4120 of its 5000 core calls left (82%); the quota resets at 2026-11-30 15:00 UTC`.
+  The forge says none, or its read fails:
+  `workline: tick: the job token's quota is unknown: the forge says none`,
+  the jobs due listed as usual.
 - **On GitLab**, which has no call saying the quota, it is read from the
   `RateLimit-*` headers of an answer: the reconcile's reads of the
   issues, for its fewer steps below. The tick's hold is not built for
   GitLab: GitLab has no runs read, so a tick makes no read before the
-  hold, lists no heavy timed job, and says the quota unread
+  hold, lists no heavy timed job, and says the quota unknown
   ([#2534](https://github.com/JN0V/workline/issues/2534)).
 - **The heavy timed jobs held**: every timed job but the reconcile, the
   backlog run and the merge, which merges what a person already
@@ -147,18 +153,20 @@ beat on GitHub, whose own schedule runs late or not at all
   `.git/workline` kept between beats ([cost](#cost)).
 - **A dry run by default**: each job tick lists is logged as tick
   prints it, nothing starts; the run's closing notice counts them by
-  name. A beat's log:
+  name. A beat's log, tick's stderr first, indented, its quota line last:
 
   ```text
+    workline: tick: 21 GitHub calls, 19 of them cost quota (2 answered 304 Not Modified)
+    workline: tick: the job token's quota: 4120 of its 5000 core calls left (82%); the quota resets at 2026-11-30 15:00 UTC
   beat 12, 14:03:01 UTC: 2 due, a dry run
   would dispatch {"job":"reconcile","why":"every tick","key":"workline develop reconcile"}
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
-  beat 12: the job token's quota: 4120 of 5000 calls left, reset at 2026-11-30T15:00:00Z
   ```
 
-- **The job token's quota** ends each beat's log: its `core` limit and
-  calls left, by `gh api rate_limit` at no cost; `unread` when it fails
-  ([the hold](#the-hold)).
+- **The job token's quota** is said by tick each beat: the calls left
+  of its limit, on the resource nearest spent, and the reset, by
+  `rate_limit` at no cost; `unknown` when the forge says none or its
+  read fails ([the hold](#the-hold)).
 - **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
   to `true` ([turn it on](#turn-dispatching-on)): each job listed is
   started with `gh workflow run`, nothing else; logged `dispatched {…}`.
