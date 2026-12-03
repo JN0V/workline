@@ -27,10 +27,12 @@ func TestPartOfOnlyForAScenarioOrATryLeft(t *testing.T) {
 		opens        bool
 		holds, lacks []string
 	}{
-		"a scenario named": {unread: "Not done: by zero, not built yet.", opens: true,
+		"a scenario named": {unread: "Not done: **By zero**, not built yet.", opens: true,
 			holds: []string{"- The Validation scenario not met, as its agent names it: **By zero**."}, lacks: []string{"**Two by three**"}},
 		"a scenario named in its note": {said: "Its agent's note, as posted on the issue:\n\nNot done: Two by three.", opens: true,
 			holds: []string{"**Two by three**"}},
+		"a scenario's words, not its name": {unread: "Not done: by zero; two by three is built.",
+			holds: []string{"Closes #3", "Not done: by zero"}},
 		"no scenario named": {unread: "Not done: the CI step, only a person changes it.",
 			holds: []string{"Closes #3", "## Its agent's words, unread", "Not done: the CI step"}},
 		"a note naming none": {said: "Its agent's note, as posted on the issue:\n\nNot done: the manual try.",
@@ -38,7 +40,7 @@ func TestPartOfOnlyForAScenarioOrATryLeft(t *testing.T) {
 		"a try not run": {unread: "Not tried: the try on a trial copy, none here.", opens: true,
 			holds: []string{"- A try its agent could not run", "## Tried", "- Not run by its agent, as it says why:\n  - Not tried: the try on a trial copy, none here.\n"}},
 		"a try held by a For a person issue": {unread: "Not tried: the try on a trial copy, none here; #12 holds it.",
-			holds: []string{"Closes #3", "  - Not tried: the try on a trial copy, none here; #12 holds it. (held by a `For a person:` issue it names)\n"}},
+			holds: []string{"Closes #3", "  - Not tried: the try on a trial copy, none here; #12 holds it. (held by a linked `For a person:` issue it names)\n"}},
 		"a try naming another issue": {unread: "Not tried: the try on a trial copy; see #13.", opens: true},
 	} {
 		a := devmark.Act{Issue: 3, Proof: green}
@@ -78,14 +80,37 @@ func TestPartOfForARefusedFile(t *testing.T) {
 	}
 }
 
-// Only open issues titled `For a person:` hold a person's part.
-func TestForPerson(t *testing.T) {
-	got := forPerson(forgeIssues())
-	if len(got) != 1 || got[0] != 12 {
-		t.Errorf("for a person: %v", got)
+// A short scenario name is named only whole, as the issue writes it:
+// a word holding it, or its words in another case, name it not (#2645).
+func TestNamesScenarioWhole(t *testing.T) {
+	for p, want := range map[string]bool{
+		"Not done: **Empty**, not built.":     true,
+		"Not done: Empty, not built.":         true,
+		"Not done: the Empty-list check.":     true,
+		"Not done: the cache is not emptied.": false,
+		"Not done: Emptying the cache.":       false,
+		"Not done: an empty list, not built.": false,
+		"Not done: the \"Empty\" scenario.":   true,
+	} {
+		if got := namesScenario(p, "Empty"); got != want {
+			t.Errorf("%q names Empty: %v, want %v", p, got, want)
+		}
 	}
 }
 
-func forgeIssues() []forge.Issue {
-	return []forge.Issue{{ID: 12, Title: "For a person: the trial copy's try"}, {ID: 13, Title: "Multiply"}, {ID: 14, Title: "For a person: done", Closed: true}}
+// Only open issues titled `For a person:`, linked to the issue, hold a
+// person's part of it (#2645).
+func TestForPerson(t *testing.T) {
+	l := []forge.Issue{
+		{ID: 12, Title: "For a person: the trial copy's try", Body: "The try of #3, on a trial copy."},
+		{ID: 13, Title: "Multiply"},
+		{ID: 14, Title: "For a person: done", Body: "Of #3.", Closed: true},
+		{ID: 15, Title: "For a person: another issue's try", Body: "The try of #30."},
+		{ID: 16, Title: "For a person: a sub-issue"},
+		{ID: 17, Title: "For a person: named by the issue"},
+	}
+	got := forPerson(l, forge.Issue{ID: 3, Body: "Left: #17 holds the CI file.", Children: []int{16}})
+	if len(got) != 3 || got[0] != 12 || got[1] != 16 || got[2] != 17 {
+		t.Errorf("for a person: %v, want [12 16 17]", got)
+	}
 }

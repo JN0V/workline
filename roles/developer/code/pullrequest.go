@@ -133,7 +133,7 @@ func isReady(a devmark.Act) bool {
 // reported; Checks, what the project's checks on the forge said there,
 // "" when still running.
 // Scenarios, the issue's Validation scenarios, and ForPerson, the open
-// issues titled `For a person:`, say which of its agent's words keep the
+// issues titled `For a person:` linked to it, say which of its agent's words keep the
 // issue open (#2645); NotRun, the tries those words say not run.
 type atHead struct {
 	Round     int
@@ -182,7 +182,7 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, said ...string)
 		}
 	}
 	if tryLeft {
-		left = append(left, fmt.Sprintf("- A try its agent could not run, told under `## %s`: no open `%s` issue it names holds it.", TriedHeading, ForPersonPrefix))
+		left = append(left, fmt.Sprintf("- A try its agent could not run, told under `## %s`: no open `%s` issue linked to this one, and named, holds it.", TriedHeading, ForPersonPrefix))
 	}
 	h.NotRun = notRun
 	if len(left) == 0 {
@@ -398,9 +398,8 @@ func partLeft(w string, h atHead) (named []string, opens bool, notRun []string, 
 			if len(h.Scenarios) == 0 {
 				opens = true
 			}
-			low := strings.ToLower(p)
 			for _, sc := range h.Scenarios {
-				if strings.Contains(low, strings.ToLower(sc)) && !slices.Contains(named, sc) {
+				if namesScenario(p, sc) && !slices.Contains(named, sc) {
 					named, opens = append(named, sc), true
 				}
 			}
@@ -408,13 +407,24 @@ func partLeft(w string, h atHead) (named []string, opens bool, notRun []string, 
 		if notRunWords.MatchString(p) {
 			line := devmark.InertText(strings.Join(strings.Fields(p), " "))
 			if namesAny(p, h.ForPerson) {
-				line += " (held by a `" + ForPersonPrefix + "` issue it names)"
+				line += " (held by a linked `" + ForPersonPrefix + "` issue it names)"
 				held++
 			}
 			notRun = append(notRun, line)
 		}
 	}
 	return named, opens, notRun, held
+}
+
+// namesScenario says p names the scenario sc as the issue writes it:
+// its whole name, case and all, between word bounds, bolded or not; a
+// word of it, or a word holding it, names it not (#2645).
+func namesScenario(p, sc string) bool {
+	sc = strings.TrimSpace(sc)
+	if sc == "" {
+		return false
+	}
+	return regexp.MustCompile(`(?:^|[^\pL\pN_])` + regexp.QuoteMeta(sc) + `(?:$|[^\pL\pN_])`).MatchString(p)
 }
 
 // namesAny says p names one of the issues forPerson.

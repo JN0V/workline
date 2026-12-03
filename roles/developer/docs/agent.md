@@ -160,9 +160,11 @@ It answers with its edits; its diff is its code
     on the pull request, said (`agent-words-unread`), so nothing is
     lost; with no pull request, in its claim on the issue.
   - A `Not done:` note that names one of the issue's Validation
-    scenarios goes on top, under "Left for a person": the pull request
-    is then `Part of #n`, never closing it; so does a `Not tried:` try
-    no open `For a person:` issue it names holds, told under `## Tried`
+    scenarios, by its whole name as the issue writes it, case and all,
+    goes on top, under "Left for a person": the pull request is then
+    `Part of #n`, never closing it; so does a `Not tried:` try no open
+    `For a person:` issue linked to the issue, and named, holds, told
+    under `## Tried`
     ([its body](pull-request.md#its-body),
     [#2645](https://github.com/JN0V/workline/issues/2645)). On an issue
     with no Validation scenario, any `Not done:` note does. Other words

@@ -393,7 +393,7 @@ func roundBounds(f forge.Forge, b forge.Backlog, repo string, a devmark.Act, iss
 		return nil, Bounds{}, err
 	}
 	if open, err := b.Issues(); err == nil { // unread, none: a try not run keeps it open
-		bounds.ForPerson = forPerson(open)
+		bounds.ForPerson = forPerson(open, *is)
 	}
 	for _, t := range a.Acceptance {
 		bounds.Frozen[t] = issue

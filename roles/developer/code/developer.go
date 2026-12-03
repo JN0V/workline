@@ -527,7 +527,7 @@ func Pre(runDir, repo string) int {
 		return external(err)
 	}
 	bounds.Kind, _ = devmark.IssueKind(is.Labels)
-	bounds.ForPerson = forPerson(issues)
+	bounds.ForPerson = forPerson(issues, is)
 	if p, ok := proofs[id]; ok && bounds.Draft == 0 {
 		bounds.Proof = &p
 	}
