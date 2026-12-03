@@ -12,6 +12,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/routing"
 )
 
 // silentDraft is a forge whose issue 3, by author, has the tester's
@@ -69,7 +70,7 @@ func askOn(t *testing.T, f *forge.Fake, repo string) bool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return askSilent(&Result{}, f, engine.Options{Repo: repo}, mrs[0], threads)
+	return askSilent(&Result{}, f, engine.Options{Repo: repo}, mrs[0], threads, true)
 }
 
 // Silence asks a person: past 24 h with no word on either side, the
@@ -143,6 +144,8 @@ func TestSecondStallOnAThreadAsksAgain(t *testing.T) {
 	if err := json.Unmarshal(data, &state); err != nil {
 		t.Fatal(err)
 	}
+	// The forge dates the call: posted at the first reconcile.
+	state.Issues[0].Comments[0].Created = "2026-12-01T21:00:00Z"
 	th := &state.MergeRequests[0].Threads[0]
 	th.Replies = append(th.Replies,
 		forge.FakeComment{Body: "Changed: the test trims spaces.\n\n" + testmark.AnswerMark, Created: "2026-12-02T09:00:00Z"},
@@ -169,5 +172,132 @@ func TestSecondStallOnAThreadAsksAgain(t *testing.T) {
 	askOn(t, f, repo)
 	if n := len(silentCalls(t, f)); n != 1 {
 		t.Fatalf("the second stall asked again: %d comments", n)
+	}
+}
+
+// setState rewrites the simulated forge's state of f through change.
+func setState(t *testing.T, f *forge.Fake, change func(*forge.FakeState)) {
+	t.Helper()
+	data, err := os.ReadFile(f.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var state forge.FakeState
+	if err := json.Unmarshal(data, &state); err != nil {
+		t.Fatal(err)
+	}
+	change(&state)
+	if data, err = json.Marshal(state); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(f.Path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// refusedLast is Draft #2262's thread on PR #2429: the developer objects,
+// the tester answers it lacks code, its rewrite is refused, and nothing
+// after: the tester's word last.
+func refusedLast(t *testing.T) (*forge.Fake, string) {
+	f, repo := silentDraft(t, "alice", "2026-11-29T09:10:00Z")
+	setState(t, f, func(s *forge.FakeState) {
+		th := &s.MergeRequests[0].Threads[0]
+		th.Created = "2026-11-29T10:57:00Z"
+		th.Replies = []forge.FakeComment{
+			{Body: "**Lacks code**: the runaway mutant's limit is not in the code given.\n" +
+				testmark.Answered{Act: testmark.LacksCode, At: "abc1234"}.Line() + "\n\n" + testmark.AnswerMark, Created: "2026-11-29T11:04:00Z"},
+			{Body: testmark.RefusedWord + ": the rewrite is not red on the base.\n\nThe objection goes on: reply in this thread.\n\n" + testmark.AnswerMark,
+				Created: "2026-11-29T11:06:00Z"},
+		}
+	})
+	return f, repo
+}
+
+// dueOn runs the reconcile's listing of the tester's Drafts on f.
+func dueOn(t *testing.T, f *forge.Fake, repo string) *Result {
+	t.Helper()
+	res := &Result{}
+	cfg := &routing.Config{Events: map[string][]string{"issue": {"tester", "developer"}}}
+	answersDue(res, cfg, f, engine.Options{Repo: repo, Inputs: map[string]string{ReconcileInput: "list"}})
+	return res
+}
+
+// Silence asks a person on the tester's side too: the tester's word last,
+// its answer refused, 58 hours with no word: the reconcile asks the
+// issue's author, quoting the objection and that refusal.
+func TestSilenceAfterTheTestersRefusalAsksAPerson(t *testing.T) {
+	f, repo := refusedLast(t)
+	atClock(t, time.Date(2026, 12, 1, 21, 0, 0, 0, time.UTC))
+	dueOn(t, f, repo)
+	calls := silentCalls(t, f)
+	if len(calls) != 1 {
+		t.Fatalf("the tester's refusal last, 58 h: issue comments %d, want the one call: %q", len(calls), calls)
+	}
+	for _, want := range []string{"@alice, " + testmark.DecideAsk, "> spaces may surround it", "> " + testmark.RefusedWord, "since 2026-11-29 11:06 UTC"} {
+		if !strings.Contains(calls[0], want) {
+			t.Errorf("the call lacks %q:\n%s", want, calls[0])
+		}
+	}
+	dueOn(t, f, repo)
+	if n := len(silentCalls(t, f)); n != 1 {
+		t.Fatalf("asked again with nothing new: %d comments, want 1", n)
+	}
+}
+
+// The tester's code lacked, last, is a silence too; its test kept, last,
+// is the builder's turn, which its round takes: nobody asked.
+func TestSilenceAfterTheTestersWord(t *testing.T) {
+	for name, c := range map[string]struct {
+		body string
+		asks bool
+	}{
+		"lacks code": {"**Lacks code**: the limit is not given.\n" + testmark.Answered{Act: testmark.LacksCode, At: "abc1234"}.Line() + "\n\n" + testmark.AnswerMark, true},
+		"kept":       {"**Kept**: the number alone.\n" + testmark.Answered{Act: "kept", At: "abc1234"}.Line() + "\n\n" + testmark.AnswerMark, false},
+		"blocked":    {"**Blocked**: objected to again.\n\n" + testmark.BlockedMark, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f, repo := silentDraft(t, "alice", "2026-11-29T09:10:00Z")
+			setState(t, f, func(s *forge.FakeState) {
+				th := &s.MergeRequests[0].Threads[0]
+				th.Replies = []forge.FakeComment{{Body: c.body, Created: "2026-11-30T17:07:00Z"}}
+			})
+			atClock(t, time.Date(2026, 12, 2, 21, 0, 0, 0, time.UTC))
+			dueOn(t, f, repo)
+			if n := len(silentCalls(t, f)); (n == 1) != c.asks || n > 1 {
+				t.Fatalf("the tester's word last (%s), 28 h: %d calls, want asked %v", name, n, c.asks)
+			}
+		})
+	}
+}
+
+// fakeEdits is the simulated forge as one that posts no call anew: a
+// sticky comment edited in place, as the local forge's.
+type fakeEdits struct {
+	forge.Forge
+	forge.Backlog
+}
+
+func (e fakeEdits) Issue(id int) (*forge.Issue, error) { return e.Forge.Issue(id) }
+
+// A forge that cannot post a call anew does not say a person is asked on
+// a second stall: its call edited would mail nobody, and is left.
+func TestSecondStallOnAForgeThatEditsSaysNoneMailed(t *testing.T) {
+	f, repo := refusedLast(t)
+	setState(t, f, func(s *forge.FakeState) {
+		s.Issues[0].Comments = []forge.FakeComment{{Body: "@alice, " + testmark.DecideAsk + ".\n\n" + testmark.CallMarker("7"), Created: "2026-11-28T08:00:00Z"}}
+	})
+	atClock(t, time.Date(2026, 12, 1, 21, 0, 0, 0, time.UTC))
+	mrs, _ := f.ListMergeRequests()
+	threads, _ := f.Threads(1)
+	res := &Result{}
+	if !askSilent(res, fakeEdits{f, f}, engine.Options{Repo: repo}, mrs[0], threads, false) {
+		t.Fatal("a second stall: not said asked before")
+	}
+	calls := silentCalls(t, f)
+	if len(calls) != 1 || strings.Contains(calls[0], "refused") {
+		t.Fatalf("the call edited, or another posted: %q", calls)
+	}
+	if len(res.Findings) != 1 || !strings.Contains(res.Findings[0].Message, "none is mailed") || strings.Contains(res.Findings[0].Message, ": a person is asked") {
+		t.Fatalf("the finding, want it saying none is mailed: %+v", res.Findings)
 	}
 }

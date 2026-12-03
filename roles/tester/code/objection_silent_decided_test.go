@@ -16,6 +16,13 @@ import (
 // the answer reads.
 func decidedAfterSilence(t *testing.T, called bool) string {
 	t.Helper()
+	return decidedAt(t, called, "", "")
+}
+
+// decidedAt is decidedAfterSilence with the forge's times of the call,
+// on the issue, and of the person's word, in the thread; "" undated.
+func decidedAt(t *testing.T, called bool, callAt, wordAt string) string {
+	t.Helper()
 	const bot = "workline-bot"
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "tests"), 0o755); err != nil {
@@ -27,7 +34,7 @@ func decidedAfterSilence(t *testing.T, called bool) string {
 	rec := record{Issue: 3, Files: map[string]string{"tests/t.sh": "abc1234"}}
 	var issueComments []forge.FakeComment
 	if called {
-		issueComments = append(issueComments, forge.FakeComment{Body: "@alice, " + testmark.DecideAsk + ".\n\n" + testmark.CallMarker("7")})
+		issueComments = append(issueComments, forge.FakeComment{Body: "@alice, " + testmark.DecideAsk + ".\n\n" + testmark.CallMarker("7"), Created: callAt})
 	}
 	state := forge.FakeState{
 		Issues: []forge.FakeItem{{ID: 3, Title: "Multiply", Author: "alice", Labels: []string{"workline:ready"}, Comments: issueComments,
@@ -39,7 +46,7 @@ func decidedAfterSilence(t *testing.T, called bool) string {
 				Replies: []forge.FakeComment{
 					{Body: "Kept.\n\n" + testmark.AnswerMark, Author: bot},
 					{Body: "still no", Author: "builder"},
-					{Body: "Read the number, not its spaces.", Author: "maintainer", Insider: true},
+					{Body: "Read the number, not its spaces.", Author: "maintainer", Insider: true, Created: wordAt},
 				}}}}},
 	}
 	data, err := json.Marshal(state)
@@ -90,5 +97,15 @@ func TestPersonsWordAfterTheSilentCallIsTheDecision(t *testing.T) {
 func TestPersonsWordWithNoCallIsNoDecision(t *testing.T) {
 	if got := decidedAfterSilence(t, false); got != "" {
 		t.Fatalf("decided %q with no call on the issue, want none", got)
+	}
+}
+
+// A person's word written before the call is none: the call asked past it.
+func TestPersonsWordBeforeTheSilentCallIsNoDecision(t *testing.T) {
+	if got := decidedAt(t, true, "2026-12-01T21:00:00Z", "2026-11-30T10:00:00Z"); got != "" {
+		t.Fatalf("decided %q by a word before the call, want none", got)
+	}
+	if got := decidedAt(t, true, "2026-12-01T21:00:00Z", "2026-12-02T10:00:00Z"); got != "Read the number, not its spaces." {
+		t.Fatalf("decided %q by a word after the call, want it", got)
 	}
 }

@@ -1018,9 +1018,10 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   one's own run; with `--input rerun=true`, it still runs again the
   line's runs the API quota killed, `rerun=only` that alone
   ([the command](../commands-reconcile.md)). `--input skip` leaves a
-  role's issues out. One thing is written: a tester's objection that its
-  answer left waiting, with no word in its thread for 24 h, gets a call
-  to a person on its issue. The call is posted once for a silence, anew
+  role's issues out. One thing is written: a tester's objection that waits for
+  nobody (its answer ran and left it waiting, or the tester's last word
+  is a refusal or code lacked), with no word in its thread for 24 h,
+  gets a call to a person on its issue. The call is posted once for a silence, anew
   for a later one after a new word, and no label
   changes (`objection-silent`,
   [#2590](https://github.com/JN0V/workline/issues/2590)).

@@ -72,10 +72,43 @@ func ObjectionsWait(threads []forge.Thread) bool {
 // ObjectionWaits says whether one conversation on a line is an objection
 // the tester has not answered, settled nor blocked.
 func ObjectionWaits(t forge.Thread) bool {
-	if t.Resolved || len(t.Comments) == 0 || (!strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), ObjectionWord) && !PersonsThread(t)) {
+	return OpenObjection(t) && !IsTesters(t.Comments[len(t.Comments)-1].Body)
+}
+
+// OpenObjection says whether a conversation on a line is an objection,
+// the builder's or a person's (PersonsThread), not resolved.
+func OpenObjection(t forge.Thread) bool {
+	return !t.Resolved && len(t.Comments) > 0 && (strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), ObjectionWord) || PersonsThread(t))
+}
+
+// RefusedWord opens the tester's reply in an objection's thread when the
+// engine refused its answer: the objection goes on, the reply says.
+const RefusedWord = "**The answer is refused**"
+
+// LacksCode is the act an answer records (Answered) when the tester says
+// it lacks code to keep or rewrite its test.
+const LacksCode = "lacks-code"
+
+// LeftOpen says whether the tester's word last in an open objection's
+// thread answered nothing the builder can take (#2590): its answer
+// refused, or code it lacks. Neither side runs again on it: the line runs
+// the tester's answer on the builder's word only, and the builder's round
+// on a test kept or rewritten. A settle, a block or a form asked again is
+// not one: the product owner's turn, a person's already asked, the
+// builder's.
+func LeftOpen(t forge.Thread) bool {
+	if !OpenObjection(t) {
 		return false
 	}
-	return !IsTesters(t.Comments[len(t.Comments)-1].Body)
+	body := t.Comments[len(t.Comments)-1].Body
+	if !IsAnswered(body) || slices.ContainsFunc([]string{SettleMark, PersonMark, BlockedMark, UnreadMark}, func(m string) bool { return strings.Contains(body, m) }) {
+		return false
+	}
+	if strings.HasPrefix(strings.TrimSpace(body), RefusedWord) {
+		return true
+	}
+	a, ok := ReadAnswered(body)
+	return ok && a.Act == LacksCode
 }
 
 // DecideAsk is what a call to a person on an objection asks, after the
@@ -109,12 +142,30 @@ func LastWord(t forge.Thread) (time.Time, bool) {
 	if len(t.Comments) == 0 {
 		return time.Time{}, false
 	}
-	s := t.Comments[len(t.Comments)-1].Created
-	if at, err := time.Parse(time.RFC3339, s); err == nil {
+	return When(t.Comments[len(t.Comments)-1])
+}
+
+// When is when a comment was written, as its forge says it (RFC 3339 or
+// YYYY-MM-DD); false when the forge does not say.
+func When(n forge.Note) (time.Time, bool) {
+	if at, err := time.Parse(time.RFC3339, n.Created); err == nil {
 		return at, true
 	}
-	at, err := time.Parse(time.DateOnly, s)
+	at, err := time.Parse(time.DateOnly, n.Created)
 	return at, err == nil
+}
+
+// LastCall is the last comment among notes, an issue's, carrying the call
+// to a person on the objection's thread (CallMarker): the tester's on a
+// block, the line's on a silence; false when there is none.
+func LastCall(notes []forge.Note, thread string) (forge.Note, bool) {
+	marker := CallMarker(thread)
+	for _, n := range slices.Backward(notes) {
+		if strings.Contains(n.Body, marker) {
+			return n, true
+		}
+	}
+	return forge.Note{}, false
 }
 
 var (
