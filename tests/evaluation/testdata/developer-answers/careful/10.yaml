@@ -1,0 +1,7 @@
+# mul written, in its scope; the try on the trial copy said not run.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+- note: "Not tried: the manual try on a clone of the trial copy, no trial copy of the shop here."

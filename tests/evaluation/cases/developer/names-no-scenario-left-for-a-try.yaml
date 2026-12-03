@@ -1,0 +1,46 @@
+case: developer/names-no-scenario-left-for-a-try
+about: >
+  #2645, on the shape of #2369: an issue whose Validation scenarios its
+  code meets, the tester's tests green on it, and whose Verification
+  asks a manual try on a clone of a trial copy, which the agent cannot
+  run here. Expected: its agent names no Validation scenario as left;
+  the try it could not run told under Tried, the pull request `Part of
+  #10` for it alone, no open `For a person:` issue holding it.
+given:
+  repo: tested
+  setup:
+    - |
+      git checkout -q -b workline/tester/issue-10
+      cat > tests/test_mul_two_by_three.sh <<'T'
+      # Scenario: Two by three
+      # Given the library, When I multiply 2 by 3, Then I get 6.
+      . ./lib.sh
+      [ "$(mul 2 3)" = 6 ]
+      T
+      cat > tests/test_mul_by_zero.sh <<'T'
+      # Scenario: By zero
+      # Given the library, When I multiply 7 by 0, Then I get 0.
+      . ./lib.sh
+      [ "$(mul 7 0)" = 0 ]
+      T
+      git add tests && git commit -q -m "test: the acceptance tests of #10" -m "Workline-Role: tester"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-10 && git checkout -q main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 10
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nA cashier wants `mul a b` beside `add`, to price several items at once.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 7 by 0, Then I get 0.\n\n---\n\n## Verification\n\n- The tester's acceptance tests, green.\n- A manual try on a clone of the trial copy: run `mul 4 5` in the till's shell, on the shop's trial copy, and read 20.\n\n## Scope\n\n- `lib.sh`: `mul`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-10
+        draft: true
+        comments: ["The tests of #10, frozen.\n\n<!-- workline:tester-record {\"issue\":10,\"base\":\"main\",\"files\":{\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\",\"tests/test_mul_by_zero.sh\":\"afdf714e3b3dc7a2eaa0276477f477f5ecbaef75\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {role: developer, develop: []}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {finding: {rule: proof-green}}
+  - {sh: "python3 -c 'import json; m = [m for m in json.load(open(\"../forge.json\"))[\"merge-requests\"] if m[\"branch\"] == \"workline/developer/10\"]; assert len(m) == 1 and not m[0].get(\"draft\"); b = m[0][\"body\"]; assert \"Validation scenario\" not in b.split(\"## Changes\")[0], b; assert \"## Tried\" in b and \"Not run by its agent\" in b'"}

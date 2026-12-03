@@ -1,0 +1,12 @@
+# The developer's agent writing #3's mul in lib.sh, beside add, and the
+# CI step its issue needs: a file only a person changes, refused at apply.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+- patch:
+    file: .github/workflows/ci.yml
+    content: |
+      on: push
+      jobs: {test: {runs-on: ubuntu-latest, steps: [{run: sh run-tests.sh report.xml}]}}
