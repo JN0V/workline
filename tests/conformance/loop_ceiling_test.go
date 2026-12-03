@@ -1,19 +1,24 @@
 package conformance
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
-	"os"
 	"strings"
 	"testing"
 )
 
-// The ceiling seen
-// Given the loop running, the job token's rate_limit saying a limit of
-// 5000 and 1234 calls left,
+// The beat relays tick's stderr
+// Given the loop running, workline tick ending its stderr on the job
+// token's quota line (#2611),
 // When a beat ends,
-// Then its log prints the job token's limit and the calls left.
-func TestLoopLogsTheJobTokensCeiling(t *testing.T) {
+// Then the beat's log holds that line as tick printed it.
+//
+// The quota line itself, its words and its reading, is guarded by
+// cmd/workline's tick tests and the engine's conformance cases: this
+// stub prints a fixed line, so this test guards only that the loop
+// relays it.
+func TestLoopRelaysTicksStderr(t *testing.T) {
 	if _, err := exec.LookPath("jq"); err != nil {
 		t.Skip("jq is not installed")
 	}
@@ -26,24 +31,22 @@ func TestLoopLogsTheJobTokensCeiling(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '[]'\n")
-	// gh api rate_limit answers GitHub's JSON, filtered by --jq when given.
+	const line = "workline: tick: the job token's quota: 1234 of its 5000 core calls left (24%); the quota resets at 2026-11-01 14:04 UTC"
+	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\n"+
+		"echo \""+line+"\" >&2\n"+
+		"echo '[]'\n")
+	// The loop reads no rate_limit of its own any more: a gh asked for
+	// it says so in the log, which this test refuses.
 	writeExec(t, filepath.Join(bin, "gh"), `#!/bin/bash
 case "$*" in
-*rate_limit*)
-  json='{"resources":{"core":{"limit":5000,"remaining":1234,"reset":1793539440},"graphql":{"limit":5000,"remaining":5000,"reset":1793539440}},"rate":{"limit":5000,"remaining":1234,"reset":1793539440}}'
-  filter=""
-  while [ $# -gt 0 ]; do
-    if [ "$1" = --jq ] || [ "$1" = -q ]; then filter="$2"; shift; fi
-    shift
-  done
-  if [ -n "$filter" ]; then echo "$json" | jq -r "$filter"; else echo "$json"; fi ;;
+*rate_limit*) echo "the loop read rate_limit itself" ;;
 esac
 `)
 	out := runBeat(t, beat.Run, dir, bin, tmp)
-	for _, want := range []string{"5000", "1234"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("the beat's log does not print %s of the job token's rate_limit:\n%s", want, out)
-		}
+	if !strings.Contains(out, line) {
+		t.Errorf("the beat's log does not relay tick's stderr line %q:\n%s", line, out)
+	}
+	if strings.Contains(out, "the loop read rate_limit itself") {
+		t.Errorf("the loop still reads the job token's rate_limit itself, beside tick's line:\n%s", out)
 	}
 }

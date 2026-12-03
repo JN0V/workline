@@ -40,6 +40,14 @@ type Result struct {
 	// Calls: the forge's API calls this tick sent (GitHub's); Free, those
 	// answered 304 Not Modified, which cost no quota (#1762).
 	Calls, Free int
+	// Budget is the job token's quota as the forge said it, read once a
+	// beat, the hold's reading too (#2611); nil when the forge said none
+	// or its read failed, Unsaid then saying why.
+	Budget *forge.Budget
+	Unsaid string
+	// read: the quota read this beat, failed when budgetErr.
+	read      bool
+	budgetErr error
 }
 
 // Options: the repository, its routing, the forge (nil: none), when now
@@ -92,26 +100,65 @@ func heavy(name string) bool { return name != "reconcile" && name != "backlog" }
 // (forge.Budget.Dose).
 func held(name string) bool { return heavy(name) && name != "merge" }
 
-// budgetHold reads the job token's quota once (forge.Budgeted: GitHub's
-// rate_limit, at no cost to it; GitLab's RateLimit-* headers of an answer
-// already read, none in a tick: docs/tick.md#the-hold): "" when the held
-// jobs may start, else why they are held. A read that fails is said in
-// Unread, and holds nothing.
-func budgetHold(o Options, r *Result) string {
+// readBudget reads the job token's quota once a beat (forge.Budgeted:
+// GitHub's rate_limit, at no cost to it; GitLab's RateLimit-* headers of
+// an answer already read, none in a tick: docs/tick.md#the-hold), kept in
+// r.Budget for the beat's quota line and the hold alike (#2611); read
+// already, it reads nothing. A forge that says none, or a read that
+// fails, leaves it nil, r.Unsaid saying why; a failed read is kept in
+// r.budgetErr, for the hold to say.
+func readBudget(o Options, r *Result) {
+	if r.read {
+		return
+	}
+	r.read = true
 	bf, ok := o.Forge.(forge.Budgeted)
 	if !ok || o.Forge == nil {
-		return ""
+		r.Unsaid = "the forge says none"
+		return
 	}
 	b, err := bf.Budget()
 	if err != nil {
+		r.Unsaid, r.budgetErr = forge.Said(err), err
+		return
+	}
+	if b.Limit <= 0 {
+		r.Unsaid = "the forge says none"
+		return
+	}
+	r.Budget = &b
+}
+
+// budgetHold says why the held jobs are held, on the beat's one reading
+// of the quota (readBudget): "" when they may start. A read that failed
+// is said in Unread, and holds nothing.
+func budgetHold(o Options, r *Result) string {
+	readBudget(o, r)
+	if err := r.budgetErr; err != nil {
 		r.Unread = append(r.Unread, "the job token's quota (rate_limit): "+forge.Said(err)+": no timed job held")
 		return ""
 	}
-	if !b.Held() {
+	if r.Budget == nil || !r.Budget.Held() {
 		return ""
 	}
+	b := r.Budget
 	return fmt.Sprintf("held: the job token has %d of its %d %s calls left (%d%%), under %d%%; %s",
 		b.Remaining, b.Limit, b.Resource, b.Share(), forge.HoldUnder, b.Resets())
+}
+
+// Quota is the beat's line saying the job token's quota (#2611): the
+// calls left, the limit and the reset, or unknown and why.
+func (r Result) Quota() string {
+	if r.Budget == nil {
+		why := r.Unsaid
+		if why == "" {
+			why = "the forge says none"
+		}
+		return "the job token's quota is unknown: " + why
+	}
+	b := r.Budget
+	return fmt.Sprintf("the job token's quota: %d of its %d %s calls left (%d%%); %s",
+		b.Remaining, b.Limit, b.Resource, b.Share(), b.Resets())
 }
 
 func (j job) names() []string { return append([]string{j.key}, j.aliases...) }
@@ -180,8 +227,9 @@ func Due(o Options) (r Result) {
 		}
 		todo = append(todo, timed{tj.Name, t, from})
 	}
-	// The job token's quota, read once before listing, when a held job
-	// may be due.
+	// The job token's quota, read once a beat before listing: the beat's
+	// quota line, and the hold when a held job may be due.
+	readBudget(o, &r)
 	hold := ""
 	if slices.ContainsFunc(todo, func(t timed) bool { return held(t.name) }) {
 		hold = budgetHold(o, &r)

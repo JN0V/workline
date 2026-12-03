@@ -37,7 +37,7 @@ func TestLoopTemplateStatesNoLocalMeasure(t *testing.T) {
 	}
 	lines := strings.Split(string(data), "\n")
 	beat := commentAbove(t, lines, "BEAT_SECONDS: ${{")
-	quota := commentAbove(t, lines, "quota=$(gh api rate_limit")
+	quota := commentAbove(t, lines, `sed 's/^/  /' "$RUNNER_TEMP/tick.err"`)
 	for _, c := range []struct{ where, text string }{{"the beat's ceiling line", beat}, {"the quota's comment", quota}} {
 		if strings.Contains(c.text, "5,000") {
 			t.Errorf("%s states a measured 5,000:\n%s", c.where, c.text)

@@ -201,6 +201,11 @@ jobs:
             status=0
             env -u APP_KEY WORKLINE_PIN_TOKEN="$pin_token" \
               workline tick --forge github --json > "$RUNNER_TEMP/tick.json" 2> "$RUNNER_TEMP/tick.err" || status=$?
+            # tick's stderr ends on the job token's quota, read at no cost
+            # (#2611): what is left of its limit an hour (GitHub documents
+            # 1,000; this line says the real one) and its reset; under 30%
+            # left, tick holds the heavy timed jobs and the reconcile
+            # starts fewer steps (docs/tick.md#the-hold).
             sed 's/^/  /' "$RUNNER_TEMP/tick.err"
             if [ "$status" != 0 ] || ! jq -e 'type == "array"' "$RUNNER_TEMP/tick.json" >/dev/null 2>&1; then
               echo "::warning title=workline loop::beat $beats: workline tick failed (exit $status): nothing dispatched"
@@ -234,13 +239,6 @@ jobs:
                 done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
               fi
             fi
-            # The job token's quota, read at no cost (#2460): its limit
-            # an hour (GitHub documents 1,000; this line says the real one),
-            # and what is left; under 30% left, tick holds the heavy timed jobs and
-            # the reconcile starts fewer steps (docs/tick.md#the-hold).
-            quota=$(gh api rate_limit --jq '.resources.core | "\(.remaining) of \(.limit) calls left, reset at \(.reset | todate)"' 2>/dev/null) ||
-              quota="unread (gh api rate_limit failed)"
-            echo "beat $beats: the job token's quota: ${quota:-unread}"
             [ "$(date +%s)" -lt "$end" ] || break
             sleep "$BEAT_SECONDS"
           done
