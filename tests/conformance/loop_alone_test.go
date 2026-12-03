@@ -246,6 +246,92 @@ func TestLoopBacksOffAStepThatMovedNothing(t *testing.T) {
 	}
 }
 
+// tickWithBeat runs `workline tick --issues --json` on the fixture with
+// extra arguments and environment (WORKLINE_LOOP_BEAT_SECONDS empty
+// unless env sets it); it gives the develop targets listed, stderr and
+// the exit code.
+func tickWithBeat(t *testing.T, repo, bin string, env []string, args ...string) (targets []string, stderr string, code int) {
+	t.Helper()
+	cmd := exec.Command(filepath.Join(bin, "workline"), append([]string{"tick", "--forge", "github", "--issues", "--json"}, args...)...)
+	cmd.Dir = repo
+	cmd.Env = append(append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "WORKLINE_LOOP_BEAT_SECONDS="), env...)
+	var errs strings.Builder
+	cmd.Stderr = &errs
+	out, err := cmd.Output()
+	if err != nil {
+		ee, ok := err.(*exec.ExitError)
+		if !ok {
+			t.Fatalf("workline tick: %v", err)
+		}
+		return nil, errs.String(), ee.ExitCode()
+	}
+	var items []struct{ Job, Target string }
+	if err := enc.Unmarshal(out, &items); err != nil {
+		t.Fatalf("workline tick --issues --json: %v: %s", err, out)
+	}
+	for _, it := range items {
+		if it.Job == "develop" {
+			targets = append(targets, it.Target)
+		}
+	}
+	return targets, errs.String(), 0
+}
+
+// Backed off, the beat's length: --beat and WORKLINE_LOOP_BEAT_SECONDS
+// set how long a step that moved nothing waits, the flag winning, and a
+// negative or non-numeric value is a usage error.
+// Given a step whose run ended 179 s ago without moving its issue's state,
+// When `workline tick --issues` runs with --beat, with the variable, with
+// both, and with a negative or non-numeric value,
+// Then the step waits the beat given (the flag before the variable, 180 s
+// with neither), and a bad value exits non-zero naming it.
+func TestLoopBeatFlagAndVariableSetTheBackOff(t *testing.T) {
+	repo, bin, _, _, _ := loopFixture(t, loopState{name: "a step ended 179 s ago", forge: map[string]any{
+		"issues": []map[string]any{{"id": 1, "title": "Item", "body": "x edited", "labels": []string{"workline:ready"},
+			"labeled": map[string]string{"workline:ready": "2026-11-15T19:00:00Z"}}},
+		"runs": []map[string]any{{"name": "workline develop #1", "workflow": "workline-develop.yml", "status": "completed",
+			"success": true, "started": "2026-11-15T19:20:00Z", "updated": "2026-11-15T19:27:01Z"}},
+	}})
+	for _, c := range []struct {
+		name   string
+		env    []string
+		args   []string
+		listed bool
+	}{
+		{"neither: 180 s", nil, nil, false},
+		{"--beat 60", nil, []string{"--beat", "60"}, true},
+		{"the variable 60", []string{"WORKLINE_LOOP_BEAT_SECONDS=60"}, nil, true},
+		{"the variable 60, --beat 300: the flag wins", []string{"WORKLINE_LOOP_BEAT_SECONDS=60"}, []string{"--beat", "300"}, false},
+		{"the variable 300, --beat 60: the flag wins", []string{"WORKLINE_LOOP_BEAT_SECONDS=300"}, []string{"--beat", "60"}, true},
+	} {
+		targets, stderr, code := tickWithBeat(t, repo, bin, c.env, c.args...)
+		if code != 0 {
+			t.Errorf("%s: exit %d; want 0: %s", c.name, code, stderr)
+			continue
+		}
+		if listed := slices.Contains(targets, "#1"); listed != c.listed {
+			t.Errorf("%s: #1 listed %v; want %v", c.name, listed, c.listed)
+		}
+	}
+	for _, c := range []struct {
+		name, names string
+		env         []string
+		args        []string
+	}{
+		{"--beat -1", "--beat", nil, []string{"--beat=-1"}},
+		{"the variable -5", "WORKLINE_LOOP_BEAT_SECONDS", []string{"WORKLINE_LOOP_BEAT_SECONDS=-5"}, nil},
+		{"the variable not a number", "WORKLINE_LOOP_BEAT_SECONDS", []string{"WORKLINE_LOOP_BEAT_SECONDS=soon"}, nil},
+	} {
+		_, stderr, code := tickWithBeat(t, repo, bin, c.env, c.args...)
+		if code == 0 {
+			t.Errorf("%s: exit 0; want a usage error", c.name)
+		}
+		if !strings.Contains(stderr, c.names) || !strings.Contains(stderr, "a number of seconds") {
+			t.Errorf("%s: stderr %q; want it to name %s and say a number of seconds", c.name, stderr, c.names)
+		}
+	}
+}
+
 // The brake stops it
 // Given WORKLINE_LOOP_DISPATCH=false,
 // When the next beat runs,

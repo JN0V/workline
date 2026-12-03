@@ -43,8 +43,8 @@ func tickCmd(args []string) int {
 	}
 	if *beat == 0 {
 		if v := os.Getenv("WORKLINE_LOOP_BEAT_SECONDS"); v != "" {
-			if *beat, err = strconv.Atoi(v); err != nil {
-				return misuse(fs, fmt.Sprintf("WORKLINE_LOOP_BEAT_SECONDS=%q: a number of seconds", v))
+			if *beat, err = strconv.Atoi(v); err != nil || *beat < 0 {
+				return misuse(fs, fmt.Sprintf("WORKLINE_LOOP_BEAT_SECONDS=%q: a number of seconds, 0 or more", v))
 			}
 		}
 	}
