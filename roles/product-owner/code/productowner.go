@@ -874,7 +874,7 @@ func Pre(runDir, repo string) int {
 			t.ids = append(t.ids, strconv.Itoa(d.is.ID))
 			written, aboutIt := writtenAt(repo, d.is, d.st, tracked, cfg.Archived)
 			share := codeLeft / max(min(n, len(toRead))-i, 1)
-			a := askOf(picker, tests, d.is, d.st, d.comments, aboutIt, share)
+			a := askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, share)
 			a.Bytes = s.CodeBytesMax // each issue's: the context budget bounds the run
 			if d.is.ID == issueEvent() {
 				// Run again for the code its agent said it lacked
@@ -983,7 +983,7 @@ func Pre(runDir, repo string) int {
 				}
 			}
 			writeIssue(&task, role, s.rounds(), d.is, d.st, d.notes, files, isOpen, ledger.OwnBlockers(d.is), front[d.is.ID]+review)
-			for _, f := range picker.Where(askOf(picker, tests, d.is, d.st, d.comments, aboutIt, 0)) {
+			for _, f := range picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, 0)) {
 				if !slices.Contains(code, f) {
 					code = append(code, f)
 				}
@@ -1036,7 +1036,7 @@ func Pre(runDir, repo string) int {
 		backlog.Order(ordered)
 		for _, is := range ordered {
 			d := byID[is.ID]
-			files := picker.Where(askOf(picker, tests, d.is, d.st, d.comments, "", 0))
+			files := picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), "", 0))
 			if shown < relatedMax && slices.ContainsFunc(files, func(f string) bool { return slices.Contains(code, f) }) {
 				shown++
 				fmt.Fprintf(&related, "## #%d %s\n\n%s\n\n", d.is.ID, d.is.Title, clip(d.is.Body, bodyMax/2))
@@ -1958,12 +1958,15 @@ func writeFolders(b *strings.Builder, tracked map[string]bool) {
 // and a person's comments, its sources, the lines of the file it was
 // imported from that name its item (writtenAt: aboutIt), never that file
 // itself, which is where it was written, not its code (#548, #1063).
-func askOf(picker *codepick.Picker, tests testdef.Def, is forge.Issue, st *backlog.State, comments []string, aboutIt string, budget int) codepick.Ask {
+func askOf(picker *codepick.Picker, tests testdef.Def, is forge.Issue, st *backlog.State, notes []forge.Note, wrote func(forge.Note) bool, aboutIt string, budget int) codepick.Ask {
 	from, _, _, _ := backlog.Imported(is.Body)
 	body := marker.ReplaceAllString(provenance.ReplaceAllString(is.Body, ""), "")
-	for _, c := range comments {
-		if !strings.Contains(c, "<!-- workline:") { // a person's: an answer may name the code
-			body += "\n" + c
+	for _, n := range notes {
+		// A person's: an answer may name the code. The engine's own is
+		// one its account wrote holding a marker; a person's quoting a
+		// marker's name is a person's (#2669).
+		if !forge.Engines(wrote, n) {
+			body += "\n" + n.Body
 		}
 	}
 	text := is.Title + "\n" + body + "\n" + aboutIt

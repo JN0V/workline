@@ -192,6 +192,21 @@ func Engines(wrote func(Note) bool, n Note) bool {
 // account wrote it (Wrote), and it holds one of workline's markers.
 func (k Kept) Engines(n Note) bool { return Engines(k.Wrote, n) }
 
+// ByText is a wrote for Engines where who wrote a comment cannot be
+// read: every comment holding a marker is taken for the engine's, by its
+// text alone, as before #2669.
+func ByText(Note) bool { return true }
+
+// WroteOn is who workline's own account wrote on f (Own.Wrote); ByText
+// when f cannot say who its own account is.
+func WroteOn(f any) func(Note) bool {
+	own, err := OwnAccount(f)
+	if err != nil {
+		return ByText
+	}
+	return own.Wrote
+}
+
 // KeptOf is notes, read already from one merge request or issue on f, as
 // ReadKept gives them, but who last edited each unread: what tells
 // workline's own comments from a person's, with no other call to the

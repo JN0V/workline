@@ -1802,12 +1802,20 @@ func personsCommentOpen(f forge.Forge, id int, labels []forge.LabelEvent) (strin
 	}
 	// wrote: workline's own account wrote a comment. A comment is the
 	// engine's own only when it wrote it and it holds a marker: a person's
-	// quoting a marker's name is a person's (#2669).
-	kept, kerr := forge.KeptOf(f, notes)
-	if kerr != nil {
-		return "", kerr
+	// quoting a marker's name is a person's (#2669). Who its own account
+	// is, is read only for a comment holding a marker (forge.Engines asks
+	// wrote then only); a forge that cannot say tells them by their text
+	// alone, as before, and the check does not fail on it.
+	var known func(forge.Note) bool
+	wrote := func(n forge.Note) bool {
+		if known == nil {
+			known = forge.ByText
+			if k, err := forge.KeptOf(f, notes); err == nil {
+				known = k.Wrote
+			}
+		}
+		return known(n)
 	}
-	wrote := kept.Wrote
 	if ok && err == nil {
 		own := func(n forge.Note) bool { return n.Own || forge.Engines(wrote, n) }
 		// A role's reply: a note of a run, not a status of the engine or
