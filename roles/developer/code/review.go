@@ -398,6 +398,12 @@ func roundBounds(f forge.Forge, b forge.Backlog, repo string, a devmark.Act, iss
 	for _, t := range a.Acceptance {
 		bounds.Frozen[t] = issue
 	}
+	// Its own record names the frozen tests: the issue's open Draft whose
+	// tester's record is unread is still the tester's, where an objection
+	// to one goes (#2556).
+	if bounds.Draft == 0 && len(a.Acceptance) > 0 && bounds.unreadDraft != 0 && bounds.unreadHead != "" {
+		bounds.Draft, bounds.Head = bounds.unreadDraft, bounds.unreadHead
+	}
 	bounds.Beside = a.Beside
 	return is, bounds, nil
 }
