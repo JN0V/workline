@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,7 +20,8 @@ import (
 // is noticed by no job, and wakes nothing. In the templates and in
 // workline's own workflows, whose objection workflow starts on no event
 // (#1871). The template's develop workflow has no workflow_run since
-// #2444: the loop's beat starts the round the reply makes due.
+// #2444: the loop's beat starts the round the reply makes due
+// (TestLoopStartsTheRoundAThreadReplyMakesDue).
 func TestCIGitHubThreadReplyWakesTheRound(t *testing.T) {
 	type step struct {
 		ID  string            `yaml:"id"`
@@ -122,5 +124,50 @@ esac
 				}
 			})
 		}
+	}
+}
+
+// ci-github-thread-reply-wakes-the-round, the template (#2444): no run's
+// end wakes the round; the loop's beat lists it (`workline tick
+// --issues`) and starts it.
+// Given a fake forge with the developer's open pull request !7 for #3,
+// its record read, and a person's reply in a review thread on one of its
+// lines,
+// When the loop's beat runs,
+// Then it starts the round on !7 (`workflow run workline-develop.yml -f
+// pull-request=7`); with no reply in the thread, it starts nothing.
+func TestLoopStartsTheRoundAThreadReplyMakesDue(t *testing.T) {
+	beat := loopStepNamed(t, readLoop(t, aloneLoop), aloneLoop, "The beat")
+	record := "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+	for _, c := range []struct {
+		name  string
+		reply bool
+	}{
+		{"a person's reply in a thread", true},
+		{"no reply", false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			thread := map[string]any{"id": "40", "path": "lib.sh", "line": 2, "body": "mul adds", "author": "workline-app", "bot": true,
+				"created": "2026-11-15T18:00:00Z"}
+			if c.reply {
+				thread["replies"] = []map[string]any{{"id": "41", "body": "This should multiply, not add.", "author": "jo", "insider": true,
+					"created": "2026-11-15T19:10:00Z"}}
+			}
+			repo, bin, tmp, calls, _ := loopFixture(t, loopState{name: c.name, forge: map[string]any{
+				"issues": []map[string]any{{"id": 3, "title": "Multiply", "body": "x", "labels": []string{"workline:developing"}}},
+				"merge-requests": []map[string]any{{"id": 7, "branch": "workline/developer/3", "title": "Multiply", "body": "Closes #3",
+					"labels": []string{}, "comments": []string{record}, "threads": []map[string]any{thread}}},
+			}})
+			out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120")
+			var rounds []string
+			for _, l := range callLines(calls) {
+				if wf, inputs, ref, ok := startOf(l); ok && wf == "workline-develop.yml" && slices.Equal(inputs, []string{"pull-request=7"}) && ref == "main" {
+					rounds = append(rounds, l)
+				}
+			}
+			if got := len(rounds) == 1; got != c.reply {
+				t.Errorf("the beat started the round on !7 %d times; want %v (calls %q)\n%s", len(rounds), c.reply, callLines(calls), out)
+			}
+		})
 	}
 }
