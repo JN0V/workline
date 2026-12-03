@@ -150,17 +150,16 @@ failed — is marked ready for review once its rounds make it green
 - **GitHub**: [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml),
   its `review` jobs. The reviewer's comment or the gates', written or
   edited by workline's App, or a comment of a person of the project.
-  - **A project workflow ended** on a `workline/developer/` branch
-    (`workflow_run`, every workflow but workline's own): `whose`
-    starts a round once all the project's runs on that head are done,
-    one failed, whichever ended last; all green, on a Draft only, a
-    round that marks it ready. GitHub sends no `check_run` nor
-    `check_suite` event for its Actions' own checks.
+  - **No run's end wakes a round**: a project workflow ended on a
+    `workline/developer/` branch starts nothing (no `workflow_run`);
+    the loop's beat lists the round the reconciler finds due and
+    starts it ([#2444](https://github.com/JN0V/workline/issues/2444)).
   - A comment the job's own token writes wakes no workflow: the
     reviewer and the gates need the App.
-  - **Hourly, the reconciler** starts a round an event missed, one run
-    each, within `reconcile-max`
-    ([#891](https://github.com/JN0V/workline/issues/891)).
+  - **The loop's beat** starts each round due (`workline tick
+    --issues`), one run each, within `reconcile-max`
+    ([#891](https://github.com/JN0V/workline/issues/891),
+    [#2444](https://github.com/JN0V/workline/issues/2444)).
   - A comment on any pull request wakes it: a first job, `whose`, reads
     the branch in one call; on another's, nothing else runs.
 - **GitLab**: the project's note webhook, pointed at its own trigger

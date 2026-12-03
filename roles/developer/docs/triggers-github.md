@@ -18,27 +18,38 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   whether its step is due: a blocked issue's answer is read at once
   ([#1414](https://github.com/JN0V/workline/issues/1414)). A comment
   counts from the project's people or the issue's author.
-- **The next step**: once `apply` applied, it asks the line, no
-  agent, whether the issue's new state is due, and starts that run
-  (`workflow_dispatch`, which the job's own token may start). Not
-  due, it asks again after 10 and 20 s: GitHub lists a comment the
-  apply just wrote some seconds later.
+- **The next step, the loop alone**: no run's end starts another.
+  `apply` and `review-apply` start nothing; the
+  [loop's beat](../../../docs/tick.md#the-github-loop) lists, with
+  `workline tick --issues`, each issue's step, review round and
+  tester's answer due, and starts each by `workflow_dispatch`, within
+  one beat (180 s), Urgent first. `WORKLINE_LOOP_DISPATCH` off, none
+  starts ([#2444](https://github.com/JN0V/workline/issues/2444)).
+- **Backed off**: a step whose run ended with its issue's `workline:`
+  state label the same as when it started waits one beat, 180 s from
+  that run's end, before the loop lists it again. A comment or a body
+  edit is no move.
+- **No `workflow_run`**: a project's workflow ending on the developer's
+  branch, or a person's reply in a thread, wakes no round here: the
+  reconciler's list holds the round it makes due, and the loop's beat
+  starts it.
 - **Back from a Scope ask**: a ready issue whose own pull request is
   open is no new claim. Its step is the review round on that pull
-  request: the line lists it, and `apply` starts the round
+  request: the line lists it, and the loop's beat starts the round
   ([#1013](https://github.com/JN0V/workline/issues/1013)).
-- **Room freed**: `apply` starts nothing for the issues that waited
-  for the room its move freed, as the developer taking a ready issue
-  frees Ready. The next reconcile starts them: the loop's tick starts
-  it, or the hourly schedule where no loop runs
+- **Room freed**: the issues that waited for the room a move freed,
+  as the developer taking a ready issue frees Ready, the loop's next
+  beat lists and starts
   ([#2421](https://github.com/JN0V/workline/issues/2421)).
 ## The hourly reconcile, one run at a time
 
-- **On the tick**, the `reconcile` job starts what an event missed, at
-  most `reconcile-max` issues a run, the one waiting longest first, each
-  its own run. [The loop's tick](../../../docs/tick.md) starts it, each
-  `routing.timed.reconcile` gap after the last ended; where no loop
-  runs, the hourly schedule does. No reconcile starts the next one: [no
+- **It lists, it starts nothing**: the `reconcile` job says in its
+  summary each issue's step, review round and tester's answer due, at
+  most `reconcile-max` issues, the one waiting longest first; the
+  loop's beat starts them ([#2444](https://github.com/JN0V/workline/issues/2444)).
+  Its run: by hand (`reconcile=true`) or the hourly schedule, each
+  `routing.timed.reconcile` gap after the last ended. No reconcile
+  starts the next one: [no
   heartbeat](../../../docs/github/heartbeat.md)
   ([#2420](https://github.com/JN0V/workline/issues/2420)).
 - **The runs the API quota killed**: in the same run, the
@@ -53,9 +64,8 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   ([#789](https://github.com/JN0V/workline/issues/789)).
 - **One run an issue at a time**
   ([#806](https://github.com/JN0V/workline/issues/806)): a run of an
-  issue's step is named `workline develop #<n>`. The reconciler and
-  the night skip an issue with such a run queued or running; the next
-  step starts its run even so, which ends at once if not due.
+  issue's step is named `workline develop #<n>`. The loop's tick and
+  the night skip an issue with such a run queued or running.
 - **Not due, ended at once**: `propose` asks the line first, no agent;
   a step acted on already ends there, before your setup steps and the
   agent are installed.

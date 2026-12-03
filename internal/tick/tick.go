@@ -27,6 +27,9 @@ type Item struct {
 	Target string `json:"target,omitempty"`
 	Why    string `json:"why"`
 	Key    string `json:"key"`
+	// Branch: an answer's, the tester's Draft branch its run is started
+	// on (workline-answer.yml's input), its run named for it.
+	Branch string `json:"branch,omitempty"`
 }
 
 // Result is a tick's list, and what it did not list and why: a job going,
@@ -47,6 +50,9 @@ type Result struct {
 	// read: the quota read this beat, failed when budgetErr.
 	read      bool
 	budgetErr error
+	// open: the open issues the reconcile read with Issues, for the
+	// back-off; nil when unread.
+	open []forge.Issue
 }
 
 // Options: the repository, its routing, the forge (nil: none), when now
@@ -225,6 +231,11 @@ func Due(o Options) (r Result) {
 		}
 		todo = append(todo, timed{tj.Name, t, from})
 	}
+	// With Issues, the issues' steps whose run ended a beat ago or less
+	// are read in workline-develop.yml's runs since a step's longest run.
+	if o.Issues {
+		need(developWorkflow, o.Now.Add(-backOffLookBack))
+	}
 	// The job token's quota, read once a beat before listing: the beat's
 	// quota line, and the hold when a held job may be due.
 	readBudget(o, &r)
@@ -289,12 +300,19 @@ func Due(o Options) (r Result) {
 		}
 	}
 	r.Items = slices.DeleteFunc(r.Items, func(it Item) bool {
-		if g, ok := goingAs([]string{it.Key}); ok && it.Target != "" {
+		names := []string{it.Key}
+		if it.Job == "answer" && it.Branch != "" {
+			names = append(names, answerRun+it.Branch)
+		}
+		if g, ok := goingAs(names); ok && it.Target != "" {
 			r.Said = append(r.Said, fmt.Sprintf("%s %s: %q %s since %s", it.Job, it.Target, g.Name, g.Status, g.Started))
 			return true
 		}
 		return false
 	})
+	if o.Issues {
+		backOff(o, &r, runsOf)
+	}
 	froms := map[string]time.Time{}
 	for _, t := range todo {
 		froms[t.name] = t.from
@@ -433,6 +451,7 @@ func (r *Result) add(o Options, it Item) {
 	roles := map[int]string{}
 	if b, ok := o.Forge.(forge.Backlog); ok && o.Forge != nil && len(res.Due) > 0 {
 		if open, err := b.Issues(); err == nil {
+			r.open = open
 			for _, is := range open {
 				if _, name, _ := o.Config.Wakes(is.Labels, line.IssueEvent); name != "" {
 					roles[is.ID] = name
@@ -452,6 +471,102 @@ func (r *Result) add(o Options, it Item) {
 	for _, a := range res.Answers {
 		n := strconv.Itoa(a.ID)
 		r.Items = append(r.Items, Item{Job: "answer", Role: "tester", Target: "!" + n,
-			Why: "an objection waits on the tester's Draft " + a.Branch, Key: "workline answer !" + n})
+			Why: "an objection waits on the tester's Draft " + a.Branch, Key: "workline answer !" + n, Branch: a.Branch})
 	}
+}
+
+// developWorkflow is the workflow an issue's step runs in on GitHub;
+// answerRun, the name an answer's run takes, its Draft's branch after
+// it (workline-answer.yml's run-name).
+const (
+	developWorkflow = "workline-develop.yml"
+	answerRun       = "workline answer "
+)
+
+// BackOff is how long a step whose run ended with its issue's state
+// unchanged waits, from that run's end, before it is listed again: one
+// beat of the loop, 180 s (#2444). Its run moved nothing; started again
+// at once, it would move nothing again.
+const BackOff = 180 * time.Second
+
+// backOffLookBack: how far back an issue's step's runs are read, by
+// their start: a step's longest run, its jobs' timeouts (2 h 30), and
+// more.
+const backOffLookBack = 3 * time.Hour
+
+// backOff takes off the list each issue's step whose last run, named
+// for it, ended under BackOff ago with the issue's state label the same
+// as when that run started: the label last set before the run started.
+// A comment or an edit of the body is no move. What it cannot read (the
+// runs, the issue's state or when it got it) backs nothing off: the step
+// is listed, as before.
+func backOff(o Options, r *Result, runsOf func(string) ([]forge.Run, error)) {
+	if !slices.ContainsFunc(r.Items, func(it Item) bool { return it.Job == "develop" }) {
+		return
+	}
+	past, err := runsOf(developWorkflow)
+	if err != nil {
+		return // said by runsOf
+	}
+	b, _ := o.Forge.(forge.Backlog)
+	r.Items = slices.DeleteFunc(r.Items, func(it Item) bool {
+		if it.Job != "develop" || b == nil || o.Config == nil {
+			return false
+		}
+		n, err := strconv.Atoi(strings.TrimPrefix(it.Target, "#"))
+		if err != nil {
+			return false
+		}
+		var run forge.Run
+		found := false
+		for _, p := range past { // newest first
+			if p.Name == it.Key && !p.Going() {
+				run, found = p, true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+		start, err1 := time.Parse(time.RFC3339, run.Started)
+		end, err2 := time.Parse(time.RFC3339, run.Updated)
+		if err1 != nil || err2 != nil {
+			return false
+		}
+		until := end.Add(BackOff)
+		if !o.Now.Before(until) {
+			return false
+		}
+		i := slices.IndexFunc(r.open, func(is forge.Issue) bool { return is.ID == n })
+		if i < 0 {
+			return false
+		}
+		st, ok := o.Config.StateOf(r.open[i].Labels)
+		if !ok {
+			return false
+		}
+		tr, err := b.Trail(n, st.Label)
+		if err != nil {
+			r.Unread = append(r.Unread, fmt.Sprintf("develop %s: when it got %s: %s: not backed off", it.Target, st.Label, forge.Said(err)))
+			return false
+		}
+		labeled, ok := parseWhen(tr.Labeled)
+		if !ok || !labeled.Before(start) {
+			return false // its state moved during its run or since, or unsaid
+		}
+		r.Said = append(r.Said, fmt.Sprintf("develop %s: its run %q ended at %s, its state %s unchanged: backed off until %s",
+			it.Target, run.Name, run.Updated, st.Label, until.UTC().Format(time.RFC3339)))
+		return true
+	})
+}
+
+// parseWhen reads a forge's time, RFC 3339 or a day.
+func parseWhen(s string) (time.Time, bool) {
+	if t, err := time.Parse(time.RFC3339, s); err == nil {
+		return t, true
+	}
+	if t, err := time.Parse("2006-01-02", s); err == nil {
+		return t, true
+	}
+	return time.Time{}, false
 }

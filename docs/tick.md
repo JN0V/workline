@@ -69,7 +69,18 @@ flowchart LR
   not listed and takes no beat.
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
-  job, reading only what moved since the last beat ([cost](#cost)).
+  job, reading only what moved since the last beat ([cost](#cost)). An
+  answer names its Draft's branch (`branch`); a run going under
+  `workline answer <branch>` keeps it off the list.
+- **Backed off**: with `--issues`, an issue's step whose last run, named
+  for it, ended under 180 s ago (one beat) with the issue's `workline:`
+  state label the same as when that run started is not listed; said on
+  stderr, with when it is listed again. A comment or a body edit is no
+  move; a state label set during the run or since is. What is unread
+  (the runs, the label's time) backs nothing off
+  ([#2444](https://github.com/JN0V/workline/issues/2444)).
+  On GitLab, whose runs the tick does not read, nothing is backed off:
+  a gap, as the GitLab loop is.
 
 ## The hold
 
@@ -148,7 +159,7 @@ workline tick --now 2026-11-16T02:20:00Z --json   # a fixed clock, for tests
 beat on GitHub, whose own schedule runs late or not at all
 ([ADR-0069's amendment](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#amendment-2026-11-17-a-beat-every-minute-no-event-moves-the-line)).
 
-- **One long job**: `workline tick --forge github --json` every beat,
+- **One long job**: `workline tick --forge github --issues --json` every beat,
   on the default branch fetched again; its clone and tick's answers in
   `.git/workline` kept between beats ([cost](#cost)).
 - **A dry run by default**: each job tick lists is logged as tick
@@ -159,7 +170,7 @@ beat on GitHub, whose own schedule runs late or not at all
     workline: tick: 21 GitHub calls, 19 of them cost quota (2 answered 304 Not Modified)
     workline: tick: the job token's quota: 4120 of its 5000 core calls left (82%); the quota resets at 2026-11-30 15:00 UTC
   beat 12, 14:03:01 UTC: 2 due, a dry run
-  would dispatch {"job":"reconcile","why":"every tick","key":"workline develop reconcile"}
+  would dispatch {"job":"develop","role":"developer","target":"#12","why":"its state's step is due (reconcile)","key":"workline develop #12"}
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
   ```
 
@@ -170,7 +181,13 @@ beat on GitHub, whose own schedule runs late or not at all
 - **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
   to `true` ([turn it on](#turn-dispatching-on)): each job listed is
   started with `gh workflow run`, nothing else; logged `dispatched {…}`.
-  - **Its workflow**: `reconcile` in workline-develop.yml (`reconcile=true`);
+  - **Its workflow**: an issue's step, `develop`, in workline-develop.yml
+    (`issue=<n>`), a review round, `round`, there too
+    (`pull-request=<n>`), a tester's answer, `answer`, in
+    workline-answer.yml (`branch=<its Draft's branch>`): the loop alone
+    starts them, no run's end starts another
+    ([#2444](https://github.com/JN0V/workline/issues/2444));
+    `reconcile` in workline-develop.yml (`reconcile=true`);
     `backlog`, `nightly`, `docs` in workline-gardening.yml (`job=<job>`);
     `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
   - **Once**: a job going is not listed; a key dispatched within a beat

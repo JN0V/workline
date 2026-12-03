@@ -1,11 +1,11 @@
 # workline's line of states on GitHub Actions: copy to
 # .github/workflows/workline-develop.yml, route `issue: [tester, developer]`
-# in .workline/config.yaml. A person's label, comment or edit on an issue runs
-# the role its state wakes; on its own pull request, a verdict, a gates'
-# report, a comment or a red workflow runs a review round. Jobs: propose and
-# review (agent, read token), apply and review-apply (the App's key, no AI
-# key), reconcile (started by the loop's tick or hourly).
-# Why each part: docs/github/templates-roles.md#workline-developyml.
+# in .workline/config.yaml. A person's label, comment or edit on an issue, or
+# a verdict or comment on its pull request, runs its step; the loop's beat
+# starts every other one: no run's end starts another (#2444). Jobs: propose
+# and review (agent, read token), apply and review-apply (the App's key, no AI
+# key), reconcile (by hand or hourly: it lists, starts nothing).
+# Why: docs/github/templates-roles.md#workline-developyml.
 name: workline develop
 # A run of an issue's step named for it, `workline develop #<n>`: a start
 # of that issue's run is skipped while one is queued or running.
@@ -15,8 +15,6 @@ run-name: >-
   (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, 'workline:sticky=reviewer/') ||
     contains(github.event.comment.body, 'workline:sticky=gates/') || github.event.comment.user.type != 'Bot') &&
   format('workline develop round !{0}', github.event.issue.number)) ||
-  (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0] &&
-  format('workline develop round !{0}', github.event.workflow_run.pull_requests[0].number)) ||
   (github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true' && 'workline develop reconcile') ||
   (github.event_name == 'schedule' && 'workline develop reconcile') ||
   (github.event_name == 'issues' && github.event.sender.type != 'Bot' && startsWith(github.event.label.name, 'workline:') &&
@@ -28,7 +26,7 @@ run-name: >-
   format('workline develop #{0}', github.event.issue.number)) || github.workflow }}
 on:
   # A person's label on an issue: its state wakes its role.
-  # The engine's own labels wake nothing here: the job that set them
+  # The engine's own labels wake nothing here: the loop's next beat
   # starts the next step, by workflow_dispatch. A person's edit of an
   # issue on the line, or comment on it, may be the answer it waits on,
   # a draft's or a block's: its run asks the line first, no
@@ -43,18 +41,13 @@ on:
   # gates', written or edited by the App (a comment the job's own token
   # writes wakes nothing), or a person's; on an issue, a person's.
   issue_comment: {types: [created, edited]}
-  # A project's workflow that failed on the developer's branch: its
-  # checks red are a round; all green on its Draft, a round that
-  # marks it ready. Every workflow, workline's own left
-  # out by the job whose; check_suite and check_run never fire for
-  # GitHub Actions' own checks.
-  workflow_run: {workflows: ["*"], types: [completed], branches: ["workline/developer/**"]}
-  # The reconciler, hourly, where no loop dispatches it: a step an event
-  # missed. A safety net, not the driver; GitHub runs this schedule late
-  # or not at all. Where the loop runs, its tick starts the reconcile
-  # each `routing.timed.reconcile` gap (docs/tick.md), and the schedule's
-  # run keeps that gap too: within it, it reconciles nothing and cancels
-  # itself, not read as a reconcile. No reconcile starts the next one.
+  # No workflow_run: a run's end starts nothing; the loop's beat lists
+  # the round a red or green run on the developer's branch makes due,
+  # and starts it (#2444).
+  # The reconciler, hourly: what is due, listed in its summary; it
+  # starts nothing, the loop's beat does (#2444). Within the
+  # `routing.timed.reconcile` gap (docs/tick.md) it reconciles nothing and
+  # cancels itself, not read as a reconcile.
   schedule: [{cron: "41 * * * *"}]
 permissions: {}
 
@@ -228,11 +221,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: workline-app       # the App's key: the default branch only
-    # actions: the next step started, by workflow_dispatch.
-    # statuses: the line's verdicts, read by the reconcile.
-    permissions: {contents: write, pull-requests: write, issues: write, actions: write, statuses: read}
-    outputs:
-      next: ${{ steps.next.outputs.issue }}
+    # statuses: the line's verdicts, read by the reconcile. Its next step
+    # the loop's next beat starts, not this job (#2444).
+    permissions: {contents: write, pull-requests: write, issues: write, statuses: read}
     steps:
       - id: app
         if: vars.WORKLINE_APP_ID != ''
@@ -269,40 +260,6 @@ jobs:
           workline apply --line line.json --summary workline-summary.md || status=$?
           [ ! -s workline-summary.md ] || cat workline-summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
-      # Explicit chaining: the state this run moved the issue to
-      # wakes its next step now. The line says, with no agent, whether
-      # that step is due; its run then starts by workflow_dispatch, which
-      # the job's own token may start.
-      - id: next
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE: ${{ github.event.issue.number || inputs.issue }}
-        run: |
-          printf '%s' "$ISSUE" | grep -Eqx '[0-9]+' || exit 0
-          # Asked again after a pause: GitHub lists a comment the apply
-          # just wrote some seconds later, a review among them.
-          for wait in 0 10 20; do
-            sleep "$wait"
-            workline route issue --target "issue:$ISSUE" --ai none --forge github --open-merge-request --input reconcile=list --json > next.json || true
-            jq -e --argjson n "$ISSUE" '((.due // []) | index($n)) or ((.reviews // []) | length > 0)' next.json >/dev/null && break
-          done
-          # Started even when another run of the issue waits: that one may
-          # ask the line before this apply moved the state, and end; a
-          # second run ends at its due step, before any setup.
-          if jq -e --argjson n "$ISSUE" '(.due // []) | index($n)' next.json >/dev/null; then
-            gh workflow run "$(basename "${GITHUB_WORKFLOW_REF%%@*}")" --ref "$GITHUB_REF_NAME" -f issue="$ISSUE"
-            echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
-            echo "#$ISSUE's next step started" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          # Its step a review round: back to ready from a Scope
-          # ask, the round on its own pull request resumes, not a claim.
-          for n in $(jq -r '(.reviews // [])[].id' next.json); do
-            if gh workflow run "$(basename "${GITHUB_WORKFLOW_REF%%@*}")" --ref "$GITHUB_REF_NAME" -f pull-request="$n"; then
-              echo "#$ISSUE's review round on !$n started" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "::warning title=workline::!$n's round not started: the reconciler starts it"
-            fi
-          done
 
   # Who keeps the line's verdicts, for the reconciler to read them:
   # the App's slug, read with its key in a job of its own,
@@ -325,13 +282,13 @@ jobs:
           private-key: ${{ secrets.WORKLINE_APP_PRIVATE_KEY }}
           permission-metadata: read
 
-  # The reconciler: each open issue whose step is due and no
-  # event started, at most reconcile-max a run, the one waiting longest
-  # first, each its own run. No agent, a read token, the right to
-  # start runs. Its own run, named `workline develop reconcile`: by the
-  # loop's tick or by hand (input reconcile=true), or by the hourly
-  # schedule. Those runs keep when it last ran (why: the developer's
-  # triggers page). One at a time.
+  # The reconciler: each open issue whose step is due, at most
+  # reconcile-max, the one waiting longest first, each review round and
+  # tester's answer due, listed in its summary. It starts none: the
+  # loop's beat starts each, `workline tick --issues` (#2444). No agent, a
+  # read token. Its own run, named `workline develop reconcile`: by hand
+  # (input reconcile=true), or by the hourly schedule. Those runs keep
+  # when it last ran (why: the developer's triggers page). One at a time.
   reconcile:
     needs: [identity]
     if: >-
@@ -341,8 +298,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    # statuses: the line's verdicts on the heads, read.
-    permissions: {contents: read, issues: read, pull-requests: read, checks: read, statuses: read, actions: write}
+    # statuses: the line's verdicts on the heads, read; actions: its own
+    # runs, read for when the last ended.
+    permissions: {contents: read, issues: read, pull-requests: read, checks: read, statuses: read, actions: read}
     steps:
       - uses: actions/checkout@v4
         # The branch's head as the job starts, not the commit the run was
@@ -395,32 +353,15 @@ jobs:
           workline route reconcile --ai none --forge github --open-merge-request --input reconcile=list ${LAST:+--input "last=$LAST"} \
             --summary workline-summary.md --json > due.json
           [ ! -s workline-summary.md ] || cat workline-summary.md >> "$GITHUB_STEP_SUMMARY"
-          # An issue with a run queued or running, this one among them, is
-          # not started again.
-          busy=$(for s in queued in_progress pending waiting; do
-            gh run list --workflow "$wf" --status "$s" --limit 100 --json displayTitle --jq '.[].displayTitle'
-          done) || busy=
+          # What is due, said; started by the loop's beat, not here (#2444).
           for n in $(jq -r '(.due // [])[]' due.json); do
-            if printf '%s\n' "$busy" | grep -qxF "workline develop #$n"; then
-              echo "#$n: a run of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
-            fi
-            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f issue="$n" ||
-              echo "::warning title=workline::#$n's run not started: the next hour starts it"
+            echo "#$n: its step is due: the loop's next beat starts it" >> "$GITHUB_STEP_SUMMARY"
           done
-          # A review round an event missed, on the developer's pull request.
           for n in $(jq -r '(.reviews // [])[].id' due.json); do
-            if printf '%s\n' "$busy" | grep -qxF "workline develop round !$n"; then
-              echo "!$n: a round of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
-            fi
-            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f pull-request="$n" ||
-              echo "::warning title=workline::!$n's round not started: the next hour starts it"
+            echo "!$n: a review round is due: the loop's next beat starts it" >> "$GITHUB_STEP_SUMMARY"
           done
-          # The tester's answer on each Draft an objection waits on, that
-          # no comment wakes again: a run that answered one, or stopped
-          # first.
           for b in $(jq -r '(.answers // [])[].branch' due.json); do
-            gh workflow run workline-answer.yml --ref "$GITHUB_REF_NAME" -f branch="$b" ||
-              echo "::warning title=workline::the answer on $b not started: the next reconcile starts it"
+            echo "$b: the tester's answer is due: the loop's next beat starts it" >> "$GITHUB_STEP_SUMMARY"
           done
 
   # The line's runs the forge's API quota killed (#2511): each failed run
@@ -462,21 +403,18 @@ jobs:
   # Whose pull request: a comment on any pull request wakes this
   # workflow, and its event names no branch. One call to the forge says
   # whether it is the developer's, before the round sets anything up.
+  # A run's end (a project's checks, a person's reply in a thread) wakes
+  # no round here: the loop's beat lists it due and starts it (#2444).
   whose:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs['pull-request'] != '') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open' &&
         (contains(github.event.comment.body, 'workline:sticky=reviewer/') || contains(github.event.comment.body, 'workline:sticky=gates/') ||
           (github.event.action == 'created' && github.event.comment.user.type != 'Bot' &&
-            contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))) ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'workline objection' &&
-        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.pull_requests[0] != null) ||
-      (github.event_name == 'workflow_run' && !startsWith(github.event.workflow_run.name, 'workline') &&
-        github.event.workflow_run.pull_requests[0] != null)
+            contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))))
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # actions: a project's runs on the head, read when one ends.
-    permissions: {pull-requests: read, actions: read}
+    permissions: {pull-requests: read}
     outputs:
       branch: ${{ steps.pr.outputs.branch }}
     steps:
@@ -484,39 +422,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PR: ${{ github.event.issue.number || inputs['pull-request'] || github.event.workflow_run.pull_requests[0].number }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-          RUN: ${{ github.event.workflow_run.name }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          PR: ${{ github.event.issue.number || inputs['pull-request'] }}
         run: |
           printf '%s' "$PR" | grep -Eqx '[0-9]+' || { echo "::error title=workline::not a pull request number: $PR"; exit 64; }
-          # A person's reply in a thread on a line: noticed by
-          # workline-objection.yml's job replied, which holds no token;
-          # its end is a round, the project's runs not read.
-          if [ "$RUN" = "workline objection" ]; then
-            replied=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '[.jobs[] | select(.name == "replied" and .conclusion == "success")] | length') ||
-              { echo "::warning title=workline::workline objection's run $RUN_ID not read: the reconciler asks within the hour"; exit 0; }
-            [ "$replied" -gt 0 ] || { echo "workline objection's run on pull request $PR: no person's reply in a thread noticed: no round"; exit 0; }
-            SHA=
-          fi
-          # A project's run ended: a round once all of its runs on
-          # that head are done, one of them failed, whichever ends last —
-          # a red one first, then a green one, wakes it all the same. All
-          # green on a Draft: a round too, which marks it ready.
-          runs=
-          if [ -n "$SHA" ]; then
-            runs=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$SHA&per_page=100" --jq '[.workflow_runs[] | select(.name | ascii_downcase | startswith("workline") | not)] |
-              if (all(.status == "completed") | not) then "running" elif any(.conclusion == "failure") then "red" else "green" end') || runs=unread
-            case "$runs" in
-              red|green) ;;
-              running) echo "the project's runs on $SHA: one still runs: no round"; exit 0 ;;
-              *) echo "::warning title=workline::the project's runs on $SHA not read: the reconciler asks within the hour"; exit 0 ;;
-            esac
-          fi
           pr=$(gh pr view "$PR" --json headRefName,isCrossRepository,state,isDraft --jq 'select((.isCrossRepository | not) and .state == "OPEN") | "\(.headRefName) \(.isDraft)"')
-          if [ "$runs" = green ] && [ "${pr##* }" != true ]; then
-            echo "the project's runs on $SHA: none failed, and pull request $PR is no Draft: no round"; exit 0
-          fi
           branch=${pr% *}
           case "$branch" in
             workline/developer/*) echo "branch=$branch" >> "$GITHUB_OUTPUT" ;;
@@ -527,7 +436,7 @@ jobs:
     needs: whose
     if: needs.whose.outputs.branch != ''
     concurrency:
-      group: workline-develop-review-${{ github.event.issue.number || inputs['pull-request'] || github.event.workflow_run.pull_requests[0].number }}
+      group: workline-develop-review-${{ github.event.issue.number || inputs['pull-request'] }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120   # a review round has the developer's caps, ai-max-seconds and proof-seconds: 75 min
@@ -538,7 +447,6 @@ jobs:
     outputs:
       run: ${{ steps.round.outputs.run }}
       head: ${{ steps.round.outputs.head }}
-      issue: ${{ steps.round.outputs.issue }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}   # no token left in .git/config for the agent
@@ -570,7 +478,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           WORKLINE_APP_ID: ${{ vars.WORKLINE_APP_ID }}   # the App whose comments keep the records a role reads back
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          PR: ${{ github.event.issue.number || inputs['pull-request'] || github.event.workflow_run.pull_requests[0].number }}
+          PR: ${{ github.event.issue.number || inputs['pull-request'] }}
           BRANCH: ${{ needs.whose.outputs.branch }}
         run: |
           ai=none; [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && ai=claude
@@ -588,7 +496,6 @@ jobs:
           # Its branch's head: the fix is laid and proven there.
           git checkout -q -B "$branch" "origin/$branch"   # fetched by the checkout, which keeps no token
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "issue=${branch#workline/developer/}" >> "$GITHUB_OUTPUT"   # its issue, whose next step the apply starts
           status=0
           workline develop --merge-request "$PR" --ai "$ai" --no-apply --forge github --json > round.json || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
@@ -629,8 +536,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: workline-app       # the App's key: the default branch only
-    # actions: its issue's next step started, by workflow_dispatch.
-    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    # Its issue's next step the loop's next beat starts, not this job (#2444).
+    permissions: {contents: write, pull-requests: write, issues: write}
     steps:
       - id: app
         if: vars.WORKLINE_APP_ID != ''
@@ -661,7 +568,7 @@ jobs:
           WORKLINE_RUNS_DIR: ${{ runner.temp }}/workline-runs
           RUN: ${{ needs.review.outputs.run }}
           HEAD_SHA: ${{ needs.review.outputs.head }}
-          PR: ${{ github.event.issue.number || inputs['pull-request'] || github.event.workflow_run.pull_requests[0].number }}
+          PR: ${{ github.event.issue.number || inputs['pull-request'] }}
         run: |
           printf '%s' "$RUN" | grep -Eqx '[0-9]{8}T[0-9]{6}\.[0-9]{9}-[a-z0-9-]+' && [ -d "$WORKLINE_RUNS_DIR/$RUN" ] ||
             { echo "::error title=workline::the round named no run of its own: $RUN"; exit 1; }
@@ -676,34 +583,3 @@ jobs:
           workline apply "$RUN" --from-merge-request "$PR" --head "$HEAD_SHA" --forge github --summary workline-summary.md || status=$?
           [ ! -s workline-summary.md ] || cat workline-summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
-      # Explicit chaining: the state the round moved its issue to
-      # wakes its next step now. Blocked on a Scope ask, the product owner
-      # reads it at once, not at the next reconcile. The line says, with
-      # no agent, whether that step is due; asked again after a pause,
-      # GitHub listing the round's comment some seconds later.
-      - name: The issue's next step
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ISSUE: ${{ needs.review.outputs.issue }}
-        run: |
-          printf '%s' "$ISSUE" | grep -Eqx '[0-9]+' || exit 0
-          for wait in 0 10 20; do
-            sleep "$wait"
-            workline route issue --target "issue:$ISSUE" --ai none --forge github --open-merge-request --input reconcile=list --json > next.json || true
-            jq -e --argjson n "$ISSUE" '((.due // []) | index($n)) or ([.findings[]?.rule] | index("state-wakes-none"))' next.json >/dev/null && break
-          done
-          jq -e --argjson n "$ISSUE" '(.due // []) | index($n)' next.json >/dev/null || exit 0
-          # Not while a run of the issue is queued or running.
-          wf=$(basename "${GITHUB_WORKFLOW_REF%%@*}")
-          busy=$(for s in queued in_progress pending waiting; do
-            gh run list --workflow "$wf" --status "$s" --limit 100 --json displayTitle --jq '.[].displayTitle'
-          done) || busy=
-          if printf '%s\n' "$busy" | grep -qxF "workline develop #$ISSUE"; then
-            echo "#$ISSUE: a run of it is queued or running" >> "$GITHUB_STEP_SUMMARY"
-          else
-            if gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f issue="$ISSUE"; then
-              echo "#$ISSUE's next step started" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "::warning title=workline::#$ISSUE's run not started: the reconciler starts it"
-            fi
-          fi
