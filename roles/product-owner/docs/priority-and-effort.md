@@ -34,6 +34,39 @@ Below, what the proposal does on real cases.
 - **Off by default**: on for workline first, then for every project at
   `normal` once the measures pass there and on a test repository.
 
+## The path to 1.0
+
+Priority 1 means on the path to 1.0 (#2677): the line builds first the
+issues that raise a role's score.
+
+- **Where the gaps are read**: each scored role's status page,
+  `roles/<role>/docs/status.md`, its section `## Gaps to 1.0`: the
+  role's score with its date and source, then one bullet per gap, its ID
+  (`reviewer G1`), one line, `open` or `closed on <day>`, and its issues.
+  The agent reads them in the repository
+  ([ADR-0074](../../../docs/adr/0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md));
+  another project with no such pages has no gap, and so no priority 1
+  by this rule.
+- **Priority 1**: an issue that names a gap open on its role's page, in
+  the run that first reads it; or a defect of the line that holds one —
+  the gap's issue waits on it, and the defect's text links it.
+- **Priority 3, with one line why**: any other issue, one naming only a
+  closed gap included.
+- **A person's priority is kept** (ADR-0040): one at 1 on an issue that
+  names no open gap gets a one-line note saying so, its label left.
+- **Nothing closed, no label taken off**: a priority is a label set, the
+  issue's others kept.
+
+For example, with `reviewer G1` open and `developer G3` closed:
+
+| Issue | Priority, why |
+|---|---|
+| #9 names `reviewer G1` | 1: it names reviewer G1, open on its status page |
+| #12 "Rows lost on export … holds #9", #9 waiting on it | 1: it holds #9, which names an open gap |
+| #14 names only `developer G3` | 3: its only gap, developer G3, is closed |
+| #15 "A typo in the help" | 3: it names no gap and holds no gap issue |
+| #16 "A typo in the help", priority 1 set by a person | kept at 1; note: "#16 keeps the priority a person set: it names no gap." |
+
 ## Other scales, read by name
 
 The role reads a project's values by their names, never by where an

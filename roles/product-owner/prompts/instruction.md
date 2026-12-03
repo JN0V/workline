@@ -446,10 +446,12 @@ and the milestones open. Name a milestone after the release it is, the
 next one first; a few issues each, the most pressing in the nearest. An
 issue whose milestone is released is moved by the engine: leave it.
 
-**Order** the issues you read: propose `order` with a `priority` from 1,
-the most pressing, to 4 — what blocks others or loses users' data first,
-what can wait last — and why. An issue whose priority the task says is a
-person's is kept: do not propose one for it. The backlog's order is the
+**Order** the issues you read: propose `order` with a `priority` from 1
+to 4, and why. Priority 1 goes only to an issue naming a gap open in
+`roles/<role>/docs/status.md`, `## Gaps to 1.0` (`reviewer G1`), or to a
+line defect linking a gap's issue that waits on it; any other gets
+priority 3, why in one line. A person's priority is kept: propose none;
+at 1 with no open gap named, a one-line `note` says so. The backlog's order is the
 Urgent issues (priority 1) first, then the nearest milestone, then the
 priority, then the number: a priority orders issues within a milestone,
 but priority 1 comes before every milestone. A run moves only a share of the backlog; propose
