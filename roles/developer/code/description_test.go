@@ -89,6 +89,11 @@ func TestReadyDescriptionSaysReady(t *testing.T) {
 	if person != "A person's line." {
 		t.Errorf("the person's part is not kept: %q", person)
 	}
+	// Its round records the ready description (review.go's pre): the next
+	// round reads only the person's line as theirs, not the engine's part.
+	if p := personPart(a.Written(got), got); p != "A person's line." {
+		t.Errorf("the next round reads the ready description as a person's: %q", p)
+	}
 }
 
 // Its agent's notes and closing words that report a try are under
