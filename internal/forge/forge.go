@@ -430,6 +430,10 @@ type MergeRequest struct {
 	// reads it: where workline/accepted was set; "" when the forge does
 	// not say.
 	HeadSHA string
+	// Created and ClosedAt are what TouchedSince reads of one: when it was
+	// opened, and when it was closed or merged ("" while open), RFC 3339.
+	Created  string
+	ClosedAt string
 }
 
 // Squash is how a merge request lands on its base when the forge squashes

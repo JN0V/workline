@@ -9,6 +9,9 @@ sources:
   - internal/forge/wake.go#github.Labelled
   - internal/forge/wake.go#github.AppStatus
   - internal/forge/github_merge.go#github.Bypass
+  - internal/forge/wake.go#github.TouchedSince
+  - internal/forge/wake.go#gitlab.TouchedSince
+  - internal/wake/wake.go#counts
 checked: e2e165c2d
 verified: agent:claude-code
 ---
@@ -22,3 +25,7 @@ Part of [The wake](wake.md).
   closing issues (50 merge requests a call on GitHub, one each on
   GitLab), the label, the rulesets, the statuses of the merged heads.
   About 15 s on workline's history.
+- **The counts' reads**: the pull requests opened or closed in the 14
+  days (a page of 100 a call); the comments of each developer's one
+  closed, and its pushes when a person commented; the comments of each
+  open blocked issue.

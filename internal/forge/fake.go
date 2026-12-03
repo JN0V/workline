@@ -202,6 +202,10 @@ type FakeItem struct {
 	// main~1) — what MergedSince lists.
 	MergedAt string `json:"merged-at,omitempty"`
 	MergedAs string `json:"merged-as,omitempty"`
+	// Created: when a merge request was opened; ClosedAt, when one closed
+	// unmerged was closed, RFC 3339 or YYYY-MM-DD (TouchedSince).
+	Created  string `json:"created,omitempty"`
+	ClosedAt string `json:"closed-at,omitempty"`
 	// MergedHead: the revision its head was at when it merged (HeadSHA);
 	// Closes, the issues it closes as the forge links them (Woken).
 	MergedHead string `json:"merged-head,omitempty"`

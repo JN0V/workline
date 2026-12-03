@@ -20,6 +20,13 @@ sources:
   - internal/wake/wake.go#level
   - internal/wake/wake.go#Options
   - internal/wake/wake.go#git.mergePolicy
+  - internal/wake/wake.go#Counts
+  - internal/wake/wake.go#counts
+  - internal/wake/wake.go#sendBack
+  - internal/wake/wake.go#blocked
+  - internal/wake/issue.go#table
+  - internal/backlog/blocked.go#BlockedWhy
+  - internal/forge/closings.go#PartOf
   - internal/stall/stall.go#Read
   - internal/stall/stall.go#DefaultHours
   - internal/forge/wake.go#github.Labelled
@@ -65,6 +72,22 @@ After each merge, the wake prints where the line may be drifting
 - **The contract** is read as workline lays it out: `roles/*/role.yaml`'s
   `settings`, `{name: "…"}` under `cmd/`, `Rule: "…"` in Go. A project
   laid out otherwise gets its ADRs and the forge's triggers.
+
+## The counts
+
+Beside the triggers, one table of the 14 days' raw counts, read with
+no agent, for the process engineer to judge against each role's
+criteria ([ADR-0019](adr/0019-the-line-evaluates-itself.md)): counts
+alone, no target, no threshold.
+
+| Count | Of what |
+|---|---|
+| send-backs *n* of *m* | the developer's pull requests closed or merged, with a person's comment before their last head |
+| Part of *n* of *m* | the developer's pull requests opened, their description opening on `Part of #n` |
+| median *h* h, count *n* | hours from a person's comment on a developer's pull request to the next push on it, one each push |
+| roles *n*, person *n*, app *n* | the merges, by who opened each: a branch under `workline/`, a person, an app |
+| *n* of *m* linking an issue | the merges the forge links to an issue they close |
+| *reason* *n* | the open issues labelled `workline:blocked`, one row per reason the line recorded, as it wrote it |
 
 ## More
 

@@ -19,6 +19,10 @@ var githubClosing = regexp.MustCompile(`(?i)\b(?:clos(?:e|es|ed|ing)|fix(?:es|ed
 // opening a text, never words quoted below it.
 var partOf = regexp.MustCompile(`(?i)\A\s*part of:?\s+#(\d+)\b`)
 
+// PartOf says whether a change's text opens on `Part of #n`: a change
+// toward an issue that closes it not.
+func PartOf(text string) bool { return partOf.MatchString(text) }
+
 // Closes are the issues the texts say the change closes, once each, in order.
 func Closes(texts ...string) []int { return ClosesOn("", texts...) }
 

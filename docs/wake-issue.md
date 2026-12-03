@@ -5,6 +5,7 @@ sources:
   - internal/wake/issue.go#Issue
   - internal/wake/issue.go#limit
   - internal/wake/issue.go#render
+  - internal/wake/issue.go#table
   - internal/wake/wake.go#Read
   - internal/wake/wake.go#From
   - internal/wake/wake.go#readForge
@@ -19,6 +20,9 @@ Part of [The wake](wake.md).
 - **One issue**, *workline: where the line may be drifting*, opened when
   something is listed; edited in place when what it lists changes;
   never commented on.
+- **One table of counts**, [the window's raw counts](wake.md#the-counts):
+  a table changed edits the issue open, the triggers the same; none
+  is opened for the counts alone.
 - **Each trigger is kept 7 days**, the newest read of it: someone
   reading once a week reads each one.
 - **Under the forge's size limit**: past it, the oldest triggers are
