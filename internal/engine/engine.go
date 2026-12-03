@@ -624,7 +624,6 @@ func run(o Options, res *Result) error {
 		}
 	}
 	env := scriptEnv(runDir, r.Name, o)
-	defer shadow(r, o, ag, runDir, env, res) // once the run's result is settled and applied
 	if branch := releaseRequest(o); branch != "" {
 		env = append(env, "WORKLINE_RELEASE_BRANCH="+branch)
 	}
@@ -768,6 +767,7 @@ func run(o Options, res *Result) error {
 		maxAsks = 3
 	}
 	unasked := false       // a task the agent was not asked, nor answered: what pre gave it read by no one
+	var unreads []string   // why each answer of this run read not at all, the first first (#2092)
 	res.readSecond = false // a round's own task: its tester's answer read once
 	for {
 		// A size counts on the first call alone (#1160): one asked again
@@ -795,7 +795,8 @@ func run(o Options, res *Result) error {
 		// comes of nothing read, as the tester's no test written (#761).
 		if a.askedAgent && a.unread != "" && asks < maxAsks && !v.Final && (v.Status != verdict.Block || r.Model.PromoteAfter <= 0) {
 			asks++
-			if err := readyNextAsk(runDir, unreadFeedback(a.unread), "unread"); err != nil {
+			unreads = append(unreads, a.unread)
+			if err := readyNextAsk(runDir, unreadFeedback(unreads...), "unread"); err != nil {
 				return err
 			}
 			continue
@@ -1205,10 +1206,21 @@ func readyNextAsk(runDir, feedback, name string) error {
 	return nil
 }
 
-// unreadFeedback is what the agent is told when nothing of its answer read.
-func unreadFeedback(why string) string {
-	return "- agent-invalid-output: " + why + "\n\nNothing of that answer could be read: send it again as valid YAML. " +
-		agent.BlockScalars + "\n"
+// unreadFeedback is what the agent is told when nothing of its answer read:
+// why, of each of its answers that read not at all, the first first. A
+// retry told only its last reason loses the first one, the cause (#2092).
+func unreadFeedback(whys ...string) string {
+	if len(whys) == 1 {
+		return "- agent-invalid-output: " + whys[0] + "\n\nNothing of that answer could be read: send it again as valid YAML. " +
+			agent.BlockScalars + "\n"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "None of your %d answers could be read, each for its reason, the first first:\n\n", len(whys))
+	for i, why := range whys {
+		fmt.Fprintf(&b, "- agent-invalid-output, answer %d: %s\n", i+1, why)
+	}
+	b.WriteString("\nMend each of them, the first one too: send your answer again as valid YAML. " + agent.BlockScalars + "\n")
+	return b.String()
 }
 
 // itemStart is a line that starts a real item (see answerItems): "- " and
@@ -1669,6 +1681,13 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 			}
 		}
 	}
+	// Its description rewritten, asked by the role (the developer's, at
+	// each round's end, #2572): once its push landed, before its comments.
+	if body := ownBody(runDir); body != "" && onTarget && (ownMessage == "" || st.Pushed) {
+		if err := describeOwn(f, st, body); err != nil {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "not-described", Level: "warn", Message: err.Error()})
+		}
+	}
 	for _, i := range after {
 		if stopped, err := applyOne(i); stopped || err != nil {
 			return err
@@ -1871,6 +1890,41 @@ func ownTitle(runDir string) string {
 		return ""
 	}
 	return strings.TrimSpace(mr.Title)
+}
+
+// ownBody is the description a role asks its own merge request's
+// rewritten to, out/merge-request.yaml's `body:` beside `describe: true`
+// on a run that targets it (#2572); "" for none. A `body:` alone is a
+// merge request's to open, never the target's.
+func ownBody(runDir string) string {
+	var mr struct {
+		Body     string
+		Describe bool
+	}
+	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil || !mr.Describe {
+		return ""
+	}
+	return mr.Body
+}
+
+// describeOwn rewrites the merge request's description: from the role's
+// own branch only, never another's; the same description is left.
+func describeOwn(f forge.Forge, st runState, body string) error {
+	mr, err := f.MergeRequest(st.Target.ID)
+	if err != nil {
+		return err
+	}
+	if !strings.HasPrefix(mr.Branch, branchPrefix(st.Role)) || !mr.Here {
+		return fmt.Errorf("merge request %d comes from %s, not a branch of the %s's own: its description not rewritten", st.Target.ID, mr.Branch, st.Role)
+	}
+	if mr.Body == body {
+		return nil
+	}
+	d, ok := f.(forge.Described)
+	if !ok {
+		return fmt.Errorf("this forge rewrites no description: merge request %d's says what its round before did", st.Target.ID)
+	}
+	return d.DescribeMergeRequest(st.Target.ID, body)
 }
 
 // baseMerge is a merge of the base the role asks committed on its own
@@ -2753,7 +2807,10 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	// proposal, post's to write (ADR-0056). One that proposed nothing may
 	// leave post moving its issue all the same: the tester's "no test
 	// possible", its label and comment, are applied (#1194).
-	if v.Status == verdict.Pass {
+	// The verifier asked (verify), post may have changed the proposals
+	// with its verdict: a pass or a block, what it left is applied.
+	_, verified := os.Stat(filepath.Join(runDir, "out", "shadow", "out"))
+	if v.Status == verdict.Pass || verified == nil && a.intents != nil {
 		if a.intents, err = narrowedByPost(r, o, runDir, line, settings); err != nil {
 			return nil, err
 		}
@@ -3865,23 +3922,34 @@ func newRunDir(repo, roleName string) (string, error) {
 	return dir, nil
 }
 
-// shadow asks the task post left in out/shadow (the reviewer's verifier)
-// once the run is settled and applied, changing none of it, a cap its call
-// meets included; post, run again with WORKLINE_SHADOW, records the answer.
-func shadow(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) {
+// verify asks the task post left in out/shadow (the reviewer's verifier)
+// once post settled its verdict, before the engine reads it: once, never
+// again, a cap its call meets changing nothing of the run's; post, run
+// again with WORKLINE_SHADOW (`answered`, or why not), applies the answer
+// to its verdict and proposals. It tells whether post ran again.
+func verify(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) (bool, int, error) {
 	dir, why := filepath.Join(runDir, "out", "shadow"), "answered"
+	if _, err := os.Stat(filepath.Join(dir, "in", "task.md")); err != nil {
+		return false, 0, nil
+	}
+	if _, err := os.Stat(filepath.Join(dir, "out")); err == nil {
+		return false, 0, nil // asked already, in an attempt before: never again
+	}
 	asked := r.ForTask(taskKind(dir)).Asked()
 	defer dropWorktree(o.Repo, dir)
-	if _, err := os.Stat(filepath.Join(dir, "in", "task.md")); err != nil || ag == nil || os.MkdirAll(filepath.Join(dir, "out"), 0o755) != nil {
-		return
+	if err := os.MkdirAll(filepath.Join(dir, "out"), 0o755); err != nil {
+		return false, 0, err
 	}
-	defer func(tokens, seconds bool) { res.capped, res.timeCapped = tokens, seconds }(res.capped, res.timeCapped)
-	if err := callAgentOnce(ag, agent.Request{RunDir: dir, Repo: o.Repo, Role: asked, Tier: asked.Model.Tier}, taskKind(dir), runDir, res); err != nil {
-		why = err.Error()
+	if ag == nil {
+		why = "no agent"
+	} else {
+		defer func(tokens, seconds bool) { res.capped, res.timeCapped = tokens, seconds }(res.capped, res.timeCapped)
+		if err := callAgentOnce(ag, agent.Request{RunDir: dir, Repo: o.Repo, Role: asked, Tier: asked.Model.Tier}, taskKind(dir), runDir, res); err != nil {
+			why = err.Error()
+		}
 	}
-	_, _ = script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_SHADOW="+why))
-	said, _ := os.ReadFile(filepath.Join(dir, "said")) // none when post failed: nothing said
-	res.Summary = strings.TrimSuffix(res.Summary+"; "+strings.TrimSpace(string(said)), "; ")
+	code, err := script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_SHADOW="+why))
+	return true, code, err
 }
 
 // dropWorktree removes the worktree, or the read tree, a role's pre made
@@ -4374,6 +4442,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 // post run again with their answers (WORKLINE_JUDGED=answered), until it
 // asks none (the tester's red proof of a broken build, ADR-0065). With
 // no agent, or past the rounds, a question is answered as not asked.
+// Then the task it leaves for the reviewer's verifier, if any (verify).
 func postAsking(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) (int, error) {
 	code, err := script(r, "post", o.Repo, env)
 	for round := 1; err == nil; round++ {
@@ -4395,6 +4464,14 @@ func postAsking(r *role.Role, o Options, ag agent.Agent, runDir string, env []st
 			return 0, err
 		}
 		code, err = script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_JUDGED=answered"))
+	}
+	if err != nil {
+		return code, err
+	}
+	// The verifier, its verdict settled: asked before it is read, so its
+	// answer counts (#2392).
+	if again, c, err := verify(r, o, ag, runDir, env, res); again || err != nil {
+		return c, err
 	}
 	return code, err
 }

@@ -1,0 +1,51 @@
+case: developer/round-rewrites-its-description
+about: >
+  A review round that pushes a new head rewrites its pull request's
+  description at that head (#2572): its Draft state, its code's proof
+  there, the project's checks on the forge pending, what was not tried.
+  A person's line added below the last description the engine wrote,
+  as its record keeps it, is kept apart under `## From a person`, never
+  overwritten.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 + $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3\n\nThe developer's code for #3, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\n\n## Changes\n\n- Code: `lib.sh`.\n\n## Tried\n\n- Draft: yes: its code not proven green.\n- Its code on the project's tests, on a fresh checkout, before this opened: 1 test red: test_mul_two_by_three.\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\n\nKeep the GitLab side in mind, by hand.\n"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"passed\":1,\"red\":[\"test_mul_two_by_three\"]},\"wrote\":\"Closes #3\\n\\nThe developer's code for #3, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\\n\\n## Changes\\n\\n- Code: `lib.sh`.\\n\\n## Tried\\n\\n- Draft: yes: its code not proven green.\\n- Its code on the project's tests, on a fresh checkout, before this opened: 1 test red: test_mul_two_by_three.\\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\\n\",\"wrote-mark\":\"f49e39335428\"} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | correctness | `lib.sh:2` | Important: mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply.\"}] -->\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  summary: "round 1, 1 of 5 on a blocking finding, on merge request 2, its fix pushed, the tests green"
+  agent-calls: 1
+  findings: [{rule: proof-green, where: "merge request 2"}]
+  pushed:
+    workline/developer/3:
+      lib.sh: "$1 * $2"
+  pushed-message:
+    workline/developer/3: "fix: the review's findings on #3, round 1"
+  run-files:
+    in/task.md: {contains: ["Review round 1, 1 of 5 on a blocking finding", "mul adds its operands", "`tests/test_mul_two_by_three.sh`"]}
+  forge:
+    merge-requests:
+      - id: 2
+        comment-contains: ["review round 1, 1 of 5 on a blocking finding: its fix pushed, the project's tests green", "- blocks correctness `lib.sh:2`: Important: mul adds its operands", "\"round\":1", "\"review-runs\":1", "\"seen\":[\"correctness|lib.sh|mul adds its operands\"]", "workline:sticky=developer/code"]
+        body-contains: ["Closes #3\n", "## Tried", "- Draft: no, ready for review", "on a fresh checkout, at review round 1: ", "## From a person", "Keep the GitLab side in mind, by hand."]
+        body-lacks: ["**a Draft**", "1 test red", "before this opened"]

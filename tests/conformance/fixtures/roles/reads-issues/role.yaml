@@ -1,6 +1,6 @@
 contract: 1
 name: reads-issues
-mission: A role of the tests only, made of this file and its instruction, declaring inputs [issues], so its shared pre gives its agent the open issues labelled bug.
+mission: A role of the tests only, made of this file and its instruction, declaring inputs [issues], so its shared pre gives its agent the open issues, of any label.
 
 events: [schedule, merge-request]
 requires: [git]

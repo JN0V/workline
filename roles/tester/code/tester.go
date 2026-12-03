@@ -191,7 +191,9 @@ func prove(repo, base string, s Settings) proven {
 		return refused(refuse("the red-first check did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}))
 	}
 	s.tests = ch.tests
-	baseRun, f := run(repo, ch.base, nil, "", s, "on the base "+short(ch.base))
+	// Said "without the new tests": a refusal of this run is the base's,
+	// never read as the new tests not reporting (#2092).
+	baseRun, f := run(repo, ch.base, nil, "", s, "on the base, without the new tests ("+short(ch.base)+")")
 	// No report and exit 0 on the base: a module with no test yet, as
 	// Gradle skips one (NO-SOURCE), is an empty run, none green (#2091).
 	var empty *verdict.Finding

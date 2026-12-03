@@ -83,3 +83,17 @@ developer claimed (`workline:developing`) keeps its claim, the comment
 saying a developer is on it. A person who puts `workline:ready` back has
 said no: it is not moved back again; nor is a `ready` held once a
 person answers that it is not done and the agent proposes no closing.
+
+A closing as obsolete is never beside a `refine` of the same issue
+(#2646): an issue the run narrows to what is left is not done, the
+role's two acts disagree. Whatever the `close-obsolete` mode, the
+closing is dropped (`close-beside-refine` in the run's findings), and
+the refine's comment says so: "Not proposed: a close of it as done, …".
+A closing of another issue the run does not refine stands.
+
+A person's latest comment decides the role's next act (#2646): the task
+quotes it with its time, whether the issue was set aside or not, and
+names it among the issue's comments. When it says the issue is not done,
+or partly delivered with what is left, the agent narrows the issue to
+what is left and proposes a closing only on code merged after that
+comment.

@@ -74,6 +74,9 @@ func tickCmd(args []string) int {
 	if r.Calls > 0 {
 		fmt.Fprintf(os.Stderr, "workline: tick: %d GitHub calls, %d of them cost quota (%d answered 304 Not Modified)\n", r.Calls, r.Calls-r.Free, r.Free)
 	}
+	if f != nil {
+		fmt.Fprintln(os.Stderr, "workline: tick:", r.Quota())
+	}
 	if *asJSON {
 		items := r.Items
 		if items == nil {
