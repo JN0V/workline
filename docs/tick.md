@@ -163,9 +163,13 @@ workflows to workline's latest release, published on
   merges it once green. A release whose notes hold `BREAKING CHANGES`
   says so, those entries quoted as what to do.
 - **Its token**: it writes `.github/workflows`, which GitHub's job
-  token may not: tick needs a GitHub App's token with `contents`,
-  `pull-requests` and `workflows` write. Refused, it says why on stderr
-  (`not read: pin: …`), and lists the jobs all the same.
+  token may not: tick pushes it and opens its pull request with the
+  token in `WORKLINE_PIN_TOKEN`, a GitHub App's with `contents`,
+  `pull-requests` and `workflows` write; its reads keep the forge's own
+  token. [workline-loop.yml](../defaults/ci/github/workline-loop.yml)
+  mints it from `WORKLINE_APP_ID` and `WORKLINE_APP_PRIVATE_KEY` every
+  45 minutes. Unset or refused, it says why on stderr (`not read: pin:
+  …`), and lists the jobs all the same.
 - **GitHub only**: on GitLab and the other forges, tick says it opens
   no pin; move `WORKLINE_VERSION` by hand.
 

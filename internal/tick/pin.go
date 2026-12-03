@@ -18,6 +18,31 @@ import (
 // work.
 func PinBranch(version string) string { return "workline-pin/" + version }
 
+// PinToken names the variable holding the token the pin writes with, a
+// GitHub App's that may write workflows, which the job token may not: the
+// loop mints it (workline-loop.yml). Unset, the pin writes with the
+// forge's own token; its reads always do.
+const PinToken = "WORKLINE_PIN_TOKEN"
+
+// writeAs has gh call the forge with token till the function it returns
+// is called, which puts GH_TOKEN back: the pin's push and its pull request
+// only, the beat's reads and dispatches staying on the job token's quota.
+// An empty token changes nothing.
+func writeAs(token string) func() {
+	if token == "" {
+		return func() {}
+	}
+	was, set := os.LookupEnv("GH_TOKEN")
+	os.Setenv("GH_TOKEN", token)
+	return func() {
+		if set {
+			os.Setenv("GH_TOKEN", was)
+		} else {
+			os.Unsetenv("GH_TOKEN")
+		}
+	}
+}
+
 // pinWindow is how long after a release is published the beat opens its
 // pin: past it, no beat tries again, a token refused costs no more calls.
 const pinWindow = 24 * time.Hour
@@ -79,9 +104,10 @@ func pin(o Options, r *Result) {
 		return
 	}
 	title := "ci: pin workline " + rel.Tag
+	defer writeAs(os.Getenv(PinToken))()
 	base, err := p.PushFiles(branch, title, change)
 	if err != nil {
-		r.Unread = append(r.Unread, fmt.Sprintf("pin: %s not pushed: %s (on GitHub a token that may write workflows, a GitHub App's, pushes it)", branch, forge.Said(err)))
+		r.Unread = append(r.Unread, fmt.Sprintf("pin: %s not pushed: %s (on GitHub a token that may write workflows, a GitHub App's in "+PinToken+", pushes it)", branch, forge.Said(err)))
 		return
 	}
 	paths := make([]string, 0, len(change))

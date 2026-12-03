@@ -136,3 +136,65 @@ func TestPinWaitsForArchivesAndItsWindow(t *testing.T) {
 		t.Errorf("a release past the window: a pin opened: %+v", got)
 	}
 }
+
+// tokenSeen records the GH_TOKEN each of the pin's calls ran with.
+type tokenSeen struct {
+	*forge.Fake
+	push, open, read string
+}
+
+func (f *tokenSeen) LatestRelease() (forge.Release, error) {
+	f.read = os.Getenv("GH_TOKEN")
+	return f.Fake.LatestRelease()
+}
+
+func (f *tokenSeen) PushFiles(branch, message string, files map[string]string) (string, error) {
+	f.push = os.Getenv("GH_TOKEN")
+	return f.Fake.PushFiles(branch, message, files)
+}
+
+func (f *tokenSeen) OpenMergeRequest(branch, base, title, body string, draft bool) (int, error) {
+	f.open = os.Getenv("GH_TOKEN")
+	return f.Fake.OpenMergeRequest(branch, base, title, body, draft)
+}
+
+// The pin pushes and opens its pull request with WORKLINE_PIN_TOKEN, the
+// App's token the loop mints, which may write workflows; its reads and
+// the beat after it keep the job's token.
+func TestPinWritesWithThePinToken(t *testing.T) {
+	o, path := pinSetUp(t, "v0.101.0", "notes")
+	fake, ok := o.Forge.(*forge.Fake)
+	if !ok {
+		t.Fatalf("pinSetUp's forge is %T", o.Forge)
+	}
+	seen := &tokenSeen{Fake: fake}
+	o.Forge = seen
+	t.Setenv("GH_TOKEN", "job-token")
+	t.Setenv(PinToken, "app-token")
+	Due(o)
+	if len(pinsOf(t, path)) != 1 {
+		t.Fatalf("no pin opened: %+v", stateOf(t, path).MergeRequests)
+	}
+	if seen.push != "app-token" || seen.open != "app-token" {
+		t.Errorf("pushed with %q, opened with %q: want the pin token", seen.push, seen.open)
+	}
+	if seen.read != "job-token" {
+		t.Errorf("the release read with %q: want the job's token", seen.read)
+	}
+	if got := os.Getenv("GH_TOKEN"); got != "job-token" {
+		t.Errorf("GH_TOKEN after the pin: %q, want the job's token back", got)
+	}
+}
+
+// Without WORKLINE_PIN_TOKEN, the pin writes with the forge's own token.
+func TestPinWritesWithTheForgeTokenWithoutOne(t *testing.T) {
+	o, _ := pinSetUp(t, "v0.101.0", "notes")
+	seen := &tokenSeen{Fake: o.Forge.(*forge.Fake)}
+	o.Forge = seen
+	t.Setenv("GH_TOKEN", "job-token")
+	t.Setenv(PinToken, "")
+	Due(o)
+	if seen.push != "job-token" || seen.open != "job-token" {
+		t.Errorf("pushed with %q, opened with %q: want the job's token", seen.push, seen.open)
+	}
+}

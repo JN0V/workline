@@ -83,7 +83,8 @@ The same with `gh`, and what to do without environments or without an App: [more
   workline-merge.yml, on a label, hourly and by hand or by [the loop](tick.md), a demotion or release
   candidate's issue's too;
   gardening and the sample; the tester's answer, the developer's steps
-  and rounds, its reconciler, its bounds. Each records a deployment to
+  and rounds, its reconciler, its bounds; the loop, for the pin pull
+  request ([the pin](tick.md#the-pin)). Each records a deployment to
   `workline-app`.
 - **They read a pull request's run as data**: its artifacts, outside the
   checkout; the head the event names; only the agents' proposals

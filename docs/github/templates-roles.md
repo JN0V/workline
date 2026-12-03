@@ -112,6 +112,11 @@ Route `issue: [tester, developer]` in `.workline/config.yaml`.
   workline-bounds.yml, workline-warn.yml) and by a person's `workline:`
   label on an issue or a pull request; the schedule is a last resort, for
   a repository with no pull request ([restarts](loop-restarts.md#restarts)).
+- The App's key (`WORKLINE_APP_ID`, `WORKLINE_APP_PRIVATE_KEY`): the
+  beat, in the environment `workline-app`, mints the App's token every
+  45 minutes for the pin pull request alone, which writes `.github/workflows`; its reads and dispatches stay
+  on the job token. No App, the pin is said not pushed
+  ([the pin](../tick.md#the-pin)).
 
 ### One loop survives
 

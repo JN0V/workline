@@ -84,6 +84,7 @@ jobs:
     needs: alive
     if: needs.alive.outputs.start == 'true'
     concurrency: {group: workline-loop, cancel-in-progress: false}
+    environment: workline-app       # the App's key, for the pin: the default branch only
     runs-on: ubuntu-latest
     timeout-minutes: 355
     # actions: write, to dispatch its successor and, when on, tick's jobs.
@@ -120,6 +121,14 @@ jobs:
           # dispatches, their runs maybe not listed yet.
           HELD: ${{ inputs.held }}
           FAILS_MAX: "10"                    # tick failing this many beats in a row: the loop stops
+          # The pin pull request to workline's latest release writes
+          # .github/workflows, which the job token may not: the App's
+          # token, minted here every 45 minutes, writes it, its reads and
+          # the dispatches staying on the job token (docs/tick.md#the-pin).
+          # No App, the pin is said not pushed.
+          APP_ID: ${{ vars.WORKLINE_APP_ID }}
+          APP_KEY: ${{ secrets.WORKLINE_APP_PRIVATE_KEY }}
+          REPO: ${{ github.repository }}
         run: |
           if ! workline tick --help >/dev/null 2>&1; then
             echo "::notice title=workline loop::workline $WORKLINE_VERSION has no tick (v0.79.0 and later): the loop skips, and starts no successor"
@@ -157,6 +166,26 @@ jobs:
             jq -r '.[] | select(length == 2 and (.[0] | type) == "number" and (.[1] | type) == "string") | "\(.[0])\t\(.[1])"' <<<"$HELD" >> "$RUNNER_TEMP/dispatched" 2>/dev/null ||
               echo "::warning title=workline loop::the holds handed over are unreadable: none kept"
           fi
+          # The App's installation token for the pin: contents, pull
+          # requests and workflows written, this repository alone; it
+          # lasts an hour. The key never reaches tick.
+          pin_token="" minted=0
+          mint() {
+            local now h p s jwt inst tok
+            now=$(date +%s)
+            b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+            h=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
+            p=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$APP_ID" | b64)
+            s=$(printf '%s.%s' "$h" "$p" | openssl dgst -sha256 -binary -sign <(printf '%s\n' "$APP_KEY") | b64) || return 1
+            jwt="$h.$p.$s"
+            inst=$(curl -fsS --retry 2 -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO/installation" | jq -er .id) || return 1
+            tok=$(jq -cn --arg r "${REPO#*/}" '{repositories: [$r], permissions: {contents: "write", pull_requests: "write", workflows: "write"}}' |
+              curl -fsS --retry 2 -X POST -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/app/installations/$inst/access_tokens" --data @- | jq -er .token) || return 1
+            echo "::add-mask::$tok"
+            pin_token=$tok minted=$now
+          }
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           beats=0 fails=0
           : > "$RUNNER_TEMP/would.log"
@@ -166,8 +195,12 @@ jobs:
             # .git/workline with it.
             git fetch -q origin "$BRANCH" 2>/dev/null && git checkout -q --detach FETCH_HEAD ||
               echo "::warning title=workline loop::$BRANCH not fetched: beat $beats reads the config checked out before"
+            if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ] && [ $(( $(date +%s) - minted )) -ge 2700 ]; then
+              mint || { minted=$(date +%s); pin_token=""; echo "::warning title=workline loop::the App's token not minted: the pin is not pushed till the next try, in 45 minutes"; }
+            fi
             status=0
-            workline tick --forge github --json > "$RUNNER_TEMP/tick.json" 2> "$RUNNER_TEMP/tick.err" || status=$?
+            env -u APP_KEY WORKLINE_PIN_TOKEN="$pin_token" \
+              workline tick --forge github --json > "$RUNNER_TEMP/tick.json" 2> "$RUNNER_TEMP/tick.err" || status=$?
             sed 's/^/  /' "$RUNNER_TEMP/tick.err"
             if [ "$status" != 0 ] || ! jq -e 'type == "array"' "$RUNNER_TEMP/tick.json" >/dev/null 2>&1; then
               echo "::warning title=workline loop::beat $beats: workline tick failed (exit $status): nothing dispatched"
