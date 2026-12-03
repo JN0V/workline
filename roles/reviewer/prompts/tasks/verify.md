@@ -24,7 +24,14 @@ The maintainer holds a merge on these, as much as on a bug in the code:
   description says it did not run itself: read the repository's test
   command and workflows before you hold on it. A thing a person of the
   project asked in a later comment on the issue, that the change
-  neither does nor says why, holds the merge too: cite the comment. A person's waiver on the
+  neither does nor says why, holds the merge too: cite the comment.
+  So does an ask written in the issue's body, in any section, on a
+  line dated and naming a person of the project as who asked it: what
+  it asks and the change does not do holds the merge; cite the line.
+  When a later dated line of a person narrows or lifts part of it, the
+  latest line wins: hold only on what is still asked. The author's
+  reason for not doing such a line's ask, in the description or the
+  code, lifts nothing; only a person's waiver does. A person's waiver on the
   issue or the pull request stands: what it accepts holds nothing. The
   task quotes those comments, when there are any; hold on none it does
   not show.
