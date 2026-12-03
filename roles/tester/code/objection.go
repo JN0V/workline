@@ -332,7 +332,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	}
 	var waiting []forge.Thread
 	for _, t := range threads {
-		if t.Resolved || len(t.Comments) == 0 || (!strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), testmark.ObjectionWord) && !testmark.PersonsThread(t)) {
+		if t.Resolved || len(t.Comments) == 0 || (!strings.HasPrefix(strings.TrimSpace(t.Comments[0].Body), testmark.ObjectionWord) && !testmark.PersonsThread(t, testmark.AnyWriter)) {
 			continue
 		}
 		if last := t.Comments[len(t.Comments)-1]; len(neededFiles(runDir)) > 0 && lacked(last.Body) {
@@ -357,7 +357,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	// The first comment's fields, then those the builder gave in a reply,
 	// the latest kept: an unreadable objection is completed in the thread.
 	o, _ := parseObjection(t.Comments[0].Body)
-	byPerson := testmark.PersonsThread(t)
+	byPerson := testmark.PersonsThread(t, testmark.AnyWriter)
 	if byPerson {
 		// A person's review comment: a test missing, on the line it is on.
 		o = objection{Test: t.Path, Kind: "missing", Why: strings.TrimSpace(t.Comments[0].Body)}
@@ -481,7 +481,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	fmt.Fprintf(&b, "## The objection: %s\n\n", kindName(a.Kind))
 	for i, c := range t.Comments {
 		who := "the builder"
-		if i == 0 && a.Kind == "missing" && testmark.PersonsThread(t) {
+		if i == 0 && a.Kind == "missing" && testmark.PersonsThread(t, testmark.AnyWriter) {
 			who = "a person of the project"
 		}
 		switch {

@@ -1,0 +1,39 @@
+case: routing/hops-person-label-restarts
+about: >
+  A person moves an issue the cap blocked, by its label, days after the
+  line last wrote its record: its count starts again, one hop, the
+  step runs, never blocked again by the count that blocked it. #3 as
+  the cap leaves a record (from, why, since); #4 the same, the product
+  owner having read it again earlier and left it blocked (revisited
+  set): a person's move all the same.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-12T09:00:00Z"}
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-11-10T10:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"reached\":\"ready\",\"from\":\"ready\",\"why\":\"9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was ready\",\"since\":\"2026-11-04T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+      - id: 4
+        title: "Multiply again"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-11-10T10:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"reached\":\"ready\",\"from\":\"ready\",\"why\":\"9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was ready\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-05T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-wakes, level: info, where: "#3", message: "its state, ready, wakes the developer"}
+    - {rule: state-wakes, level: info, where: "#4", message: "its state, ready, wakes the developer"}
+  no-findings: [{rule: hops-capped}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:ready"], comments: 1, comment-contains: ["\"state\":\"ready\"", "\"hops\":1"]}
+      - {id: 4, labels: ["workline:ready"], comments: 1, comment-contains: ["\"state\":\"ready\"", "\"hops\":1"]}

@@ -46,6 +46,8 @@ type tally struct {
 	// The open merge requests, and the repository's files, read at first
 	// need: what says which claims hold which files (developer.Held).
 	mrs     []forge.MergeRequest
+	holding []forge.MergeRequest // mrs less those waiting only for a person's yes (#2589), read at first need
+	holds   bool                 // holding read
 	files   []string
 	changed contract.Diffs // the held ones' changed files, each read once
 	read    bool
@@ -91,7 +93,8 @@ func (t *tally) drafted(b forge.Backlog, id int) (bool, error) {
 
 // held are the developer's claims in state doing that hold files, each
 // its pull request's changed files (developer.Held): those an open merge
-// request closes (#952); a claim whose agent wrote no code holds none.
+// request closes (#952); a claim whose agent wrote no code holds none,
+// nor one whose pull request waits only for a person's yes (#2589).
 // open: the open issues.
 func (t *tally) held(b forge.Backlog, doing routing.State, open []forge.Issue) (map[int][]string, error) {
 	if !slices.ContainsFunc(open, func(is forge.Issue) bool { return slices.Contains(is.Labels, doing.Label) }) {
@@ -100,7 +103,11 @@ func (t *tally) held(b forge.Backlog, doing routing.State, open []forge.Issue) (
 	if err := t.mergeRequests(b, "which claims hold code"); err != nil {
 		return nil, err
 	}
-	return contract.BuiltinCode().Held(open, t.mrs, doing.Label, nil, t.files, t.changed), nil
+	if !t.holds {
+		f, _ := b.(forge.Forge)
+		t.holding, t.holds = devmark.Holding(f, t.mrs), true
+	}
+	return contract.BuiltinCode().Held(open, t.holding, doing.Label, nil, t.files, t.changed), nil
 }
 
 // mergeRequests reads the forge's open merge requests, and the
@@ -120,10 +127,10 @@ func (t *tally) mergeRequests(b forge.Backlog, what string) error {
 		return err
 	}
 	t.mrs, t.read = mrs, true
+	ff, _ := b.(forge.Forge)
 	if t.repo != "" {
 		t.files = contract.BuiltinCode().RepoFiles(t.repo)
-		f, _ := b.(forge.Forge)
-		t.changed = contract.BuiltinCode().Changed(t.repo, f != nil && forge.KeepsBranches(f))
+		t.changed = contract.BuiltinCode().Changed(t.repo, ff != nil && forge.KeepsBranches(ff))
 	}
 	return nil
 }

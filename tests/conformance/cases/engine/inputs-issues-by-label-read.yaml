@@ -1,0 +1,24 @@
+case: engine/inputs-issues-by-label-read
+about: "A role declaring `inputs: [issues]`: the task it gives its agent holds the open issues of any label or none, a line each with number, title and labels, and none closed (#2633)."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 17, title: "Crash on save", body: "b", labels: [bug, regression], comments: []}
+      - {id: 2, title: "Typo in the readme", body: "b", labels: [docs], comments: []}
+      - {id: 3, title: "Already fixed crash", body: "b", closed: true, labels: [bug], comments: []}
+      - {id: 4, title: "Loop wants a retry", body: "b", labels: [enhancement], comments: []}
+run:
+  role: reads-issues
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "#17 Crash on save [bug, regression]"
+        - "#2 Typo in the readme [docs]"
+        - "#4 Loop wants a retry [enhancement]"
+      not-contains:
+        - "Already fixed crash"

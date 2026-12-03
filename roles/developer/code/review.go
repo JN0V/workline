@@ -96,6 +96,12 @@ type round struct {
 	// its agent's worktree starts.
 	Merge     string   `json:"merge,omitempty"`
 	Conflicts []string `json:"conflicts,omitempty"`
+	// Description: its pull request's description as the round read it,
+	// a person's edit in it kept apart; Draft, whether it was a Draft
+	// (#2572). Rewrite: the description a ready run writes.
+	Description string `json:"description,omitempty"`
+	Draft       bool   `json:"draft,omitempty"`
+	Rewrite     string `json:"rewrite,omitempty"`
 }
 
 // recordedFinding reads a reviewer's finding as the record's round
@@ -214,7 +220,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	if err != nil {
 		return external(err)
 	}
-	r.Branch = mr.Branch
+	r.Branch, r.Description, r.Draft = mr.Branch, mr.Body, mr.Draft
 	if a.Handed {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "a person has its pull request: the developer runs no more rounds",
 			Findings: []verdict.Finding{{Rule: "review-to-a-person", Level: "info", Where: where, Message: fmt.Sprintf("past round %d, a person of the project takes it from here", a.Round)}}})
@@ -252,10 +258,14 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			var ready bool
 			if ready, kept = devmark.DraftReady(f, a, head); ready {
 				r.Ready = true
+				said := readied(head)
+				if r.Rewrite = readyDescription(a, mr.Body, head); r.Rewrite != "" {
+					said = append(said, intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a.Written(r.Rewrite))}})
+				}
 				if err := writeIn(runDir, roundFile, r); err != nil {
 					return fail(err)
 				}
-				return writeIntents(runDir, "fallback.yaml", readied(head))
+				return writeIntents(runDir, "fallback.yaml", said)
 			}
 		}
 		v := verdict.Verdict{Status: verdict.Pass, Summary: "nothing the review asks: no round"}
@@ -534,9 +544,12 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 			notes = append(notes, t.Comments...)
 		}
 	}
+	// Workline's own comments, marked or not, are skipped by who wrote
+	// them (kept.Wrote), never by their text: a person's quoting a
+	// marker's name is asked as any other (#2669).
 	for _, n := range notes {
 		at, timed := backlog.Moment(n.Created)
-		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) || strings.Contains(n.Body, "<!-- workline:") || timed && slices.ContainsFunc(st.Labels, func(e forge.LabelEvent) bool {
+		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) || timed && slices.ContainsFunc(st.Labels, func(e forge.LabelEvent) bool {
 			t, ok := backlog.Moment(e.Created)
 			return ok && e.Added && e.Author == n.Author && slices.Contains(forge.AcceptedLabels, strings.TrimSuffix(e.Label, "-whole")) && t.Sub(at).Abs().Minutes() <= 2
 		}) {
@@ -645,6 +658,10 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		}
 		if a.Holds == checkHolds {
 			fmt.Fprintf(&t, "- %s%s. The end of its failed steps' log:\n\n  ~~~~\n  %s\n  ~~~~\n\n", checkLine(a), seen, strings.ReplaceAll(a.Detail, "\n", "\n  "))
+			continue
+		}
+		if a.Holds == testerHolds && a.Detail == "" {
+			fmt.Fprintf(&t, "- %s. Your worktree no longer holds it: write nothing in its place.\n", rewriteLine(a))
 			continue
 		}
 		if a.Holds == testerHolds {
@@ -877,7 +894,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	takes, err := rewritePatches(repo, r.Taken)
+	takes, err := rewritePatches(repo, r.At, r.Taken)
 	if err != nil {
 		return fail(err)
 	}
@@ -945,6 +962,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// pushed: the green code is never undone for a finding.
 	green := a.Proof != nil && a.Proof.Result == devmark.Green && len(redChecks(r.Asked)) == 0 && len(takes) == 0
 	var heldRed []string
+	mr := map[string]any{}
 	if len(patches) > 0 || len(takes) > 0 {
 		// The tester's rewrites first, as its record names them, then
 		// its agent's code: proven together, pushed together.
@@ -973,6 +991,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 			}
 			if len(takes) > 0 && r.From != "" {
 				a.From = r.From // the Draft's head the frozen tests are read at now
+				a.Acceptance = takenAcceptance(a.Acceptance, r.Taken)
 			}
 			for _, f := range found {
 				f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "; pushed, the forge's checks and the reviewer read it next")
@@ -987,15 +1006,12 @@ func reviewPost(runDir, repo string, s Settings) int {
 				// it with the commits not reviewed yet.
 				push += "\n\n" + BeyondHeading + ":\n\n" + strings.TrimRight(devmark.BeyondLines(this.Beyond), "\n")
 			}
-			mr := map[string]any{"push": push}
+			mr["push"] = push
 			now := union(a.Code, draftCode(repo, a.At, a.From, b))
 			if commitType(b.Kind, was) != commitType(b.Kind, now) {
 				// A round that changes what the pull request ships retypes it
 				// (#2208): its title, as the opening writes it.
 				mr["title"] = subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, now, cs).Code
-			}
-			if err := writeMergeRequest(runDir, mr); err != nil {
-				return fail(err)
 			}
 		}
 	}
@@ -1079,6 +1095,11 @@ func reviewPost(runDir, repo string, s Settings) int {
 		}
 	}
 	a.Rounds = append(a.Rounds, this)
+	// Its description rewritten at the head the round ends at (#2572).
+	a = described(runDir, repo, b, r, a, n, len(patches) > 0 || len(takes) > 0, slices.Concat(notes, unread), mr)
+	if err := writeMergeRequest(runDir, mr); err != nil {
+		return fail(err)
+	}
 	out := append(slices.Concat(takes, patches), intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": roundBody(this, roundOf(r, s), notes, analysis, a.Widen, refused)}},
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}})
 	out = append(out, others...)

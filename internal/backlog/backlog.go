@@ -574,6 +574,10 @@ type Proposal struct {
 	// ScopeDropped, the engine's: the paths the Scope drafted named and
 	// the repository lacks; their lines are left out, said on the issue.
 	ScopeDropped []string `yaml:"scope-dropped,omitempty"`
+	// CloseDropped, the engine's: a close of the same issue as done, in
+	// the same run, was dropped beside this refine (#2646); said on the
+	// issue.
+	CloseDropped bool `yaml:"close-dropped,omitempty"`
 	// Revise, the engine's: the sections with text this refine may rewrite,
 	// to answer the reviewer's findings on the spec (#128) — those it may
 	// rewrite (Revisable); never taken from the agent.
@@ -830,6 +834,9 @@ type Plan struct {
 	// doneAdvised are the issues this run proposes to close as done, its
 	// kind off: none is moved to ready in the same run (#2479).
 	doneAdvised map[int]bool
+	// closeDropped are the issues whose close as done this run dropped,
+	// the same run refining them (#2646).
+	closeDropped map[int]bool
 }
 
 // Setting is a kind of act's mode and cap.
@@ -999,9 +1006,15 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 	p.drops = map[int][]string{}
 	p.refining = map[int]bool{}
 	p.doneAdvised = map[int]bool{}
+	p.closeDropped = map[int]bool{}
 	for _, c := range closes {
 		if c.Do == "refine" && !c.Own && strings.TrimSpace(c.Need+c.Example+c.Steps+c.Validation+c.Scope) != "" {
 			p.refining[c.Issue] = true // a section of the spec drafted: not the tester's Verification alone
+		}
+	}
+	for _, c := range closes {
+		if closeBeside(c, p.refining) {
+			p.closeDropped[c.Issue] = true // known before the refine is said (#2646)
 		}
 	}
 	dropped := func(c Proposal, rule, msg string) {
@@ -1052,6 +1065,9 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 	decided := map[string]bool{}
 	for _, i := range indexes {
 		c := closes[i]
+		if c.Do == "refine" && !c.ToReporter && p.closeDropped[c.Issue] {
+			c.CloseDropped = true // said on the issue, beside what it changed (#2646)
+		}
 		if c.Do != "open" && c.Issue <= 0 {
 			// An act that names no issue (an issue's own state leaves it
 			// out): there is no issue to act on, and never an "#0" to name.
@@ -1209,6 +1225,14 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				s = Setting{Mode: Propose} // a blocker still open: whether its reason is gone is a person's to say
 			}
 			d.Mode = s.Mode
+			if closeBeside(c, p.refining) {
+				// Refined in this run to what is left, it is not done: the
+				// role's two acts disagree, the close is dropped and said
+				// beside the refine (#2646).
+				dropped(c, "close-beside-refine", closeBesideRefine)
+				p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+				continue
+			}
 			if d.Mode == Off && c.Do == "close" && c.Ticked == "" {
 				// Its kind is off: what the code shows is said on the issue,
 				// for a person to close; the role closes nothing.
@@ -3875,6 +3899,17 @@ func describe(c Proposal, verb string) string {
 	return fmt.Sprintf("%s: %s %s", what, cite(*c.Quote), strings.TrimSpace(c.Why))
 }
 
+// closeBeside says whether an act is the agent's close of an issue as
+// done that the same run refines (#2646): the two disagree, the close is
+// dropped. A person's yes, a parent's closing and a duplicate's are not.
+func closeBeside(c Proposal, refining map[int]bool) bool {
+	return c.Do == "close" && c.Ticked == "" && !c.Parent && c.Reason == "obsolete" && refining[c.Issue]
+}
+
+// closeBesideRefine says why a close as done is dropped beside a refine
+// of the same issue in the same run (#2646).
+const closeBesideRefine = "the same run refines it to what is left, so it is not done: a close beside it would contradict that refine"
+
 // refined says on the issue, in one line, what a refine did to its body:
 // the sections added, those it rewrote, its description
 // rewritten in plain words, and where the text before is — the forge's edit history, which no forge links to.
@@ -3910,6 +3945,9 @@ func refined(c Proposal) string {
 	said = append(said, notWritten(c)...)
 	for _, d := range c.ScopeDropped {
 		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", work.Name(work.Scope), d))
+	}
+	if c.CloseDropped {
+		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
 	}
 	return strings.Join(said, " ") + " See the issue's edit history."
 }

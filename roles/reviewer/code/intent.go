@@ -235,9 +235,16 @@ func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
 			fmt.Fprintf(&out, "\n### On %s\n\nIts comments could not be read (%s): none is shown.\n", where, oneLine(err.Error(), 200))
 			continue
 		}
+		// Workline's own: its account wrote it and it holds a marker; a
+		// person's quoting a marker's name is a person's (#2669).
+		kept, err := forge.KeptOf(f, notes)
+		if err != nil {
+			fmt.Fprintf(&out, "\n### On %s\n\nWho wrote its comments could not be read (%s): none is shown.\n", where, oneLine(err.Error(), 200))
+			continue
+		}
 		head := false
 		for _, n := range notes {
-			if !n.Insider || n.Bot || n.Own || strings.Contains(n.Body, "<!-- workline:") || strings.TrimSpace(n.Body) == "" {
+			if !n.Insider || n.Bot || n.Own || kept.Engines(n) || strings.TrimSpace(n.Body) == "" {
 				continue
 			}
 			if !head {

@@ -87,7 +87,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.\n\n- To accept this one, put the label `%s`.\n- A bug? Change the label on #%d.",
 			d.Says(), o.Merge, backlog.AcceptedLabel(f), d.Issue)
-		body += headTrouble(o, m, hand, w)
+		body += freed(f, w, d) + headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 			return nil, err
 		}
@@ -101,7 +101,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `enterprising`, but a release candidate was refused: features and tasks wait for a person's yes on each pull request until a person closes %s.\n\n- To accept this one, put the label `%s`.",
 			d.Says(), n.demoted[kindFeature], backlog.AcceptedLabel(f))
-		body += headTrouble(o, m, hand, w)
+		body += freed(f, w, d) + headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 			return nil, err
 		}
@@ -201,7 +201,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 			body := fmt.Sprintf("**Waiting for a person's yes**: this is %s, but %s. The project's merge policy is `%s`, `merge.alone` listing `task`: a task merges with no person's yes only when it changes no behaviour, its tests as they were and the judge's yes on its head.\n\n- To accept this one, put the label `%s`.",
 				d.Says(), why, o.Merge, backlog.AcceptedLabel(f))
-			body += headTrouble(o, m, hand, w)
+			body += freed(f, w, d) + headTrouble(o, m, hand, w)
 			if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 				return nil, err
 			}
@@ -291,6 +291,20 @@ func behaviourChanged(o FollowOptions, w weighed, d devmark.Merge) (string, erro
 		return "no judge said on its head that it keeps the behaviour (no public interface, toolchain, build platform, nor chosen limit or value changed)", nil
 	}
 	return "", nil
+}
+
+// freed is what a pull request's wait for a person's yes adds when the
+// developer's next pick takes the issues sharing its files: the same test
+// as devmark.WaitsOnlyForAYes (#2589), less the comment it is said in. No
+// reviewer's finding open — d.Open holds the reviewer comment's asked
+// rows, and a comment unread or edited by another stops ReadMerge with a
+// Why before any wait is said — and every check on its tip green
+// (devmark.TipGreen). "" otherwise: its files are held.
+func freed(f forge.Forge, w weighed, d devmark.Merge) string {
+	if len(d.Open) > 0 || !devmark.TipGreen(f, w.mr.Branch) {
+		return ""
+	}
+	return "\n\n" + devmark.FreedSaid
 }
 
 // headTrouble says, for the wait's comment, what a person's yes alone will

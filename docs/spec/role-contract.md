@@ -55,11 +55,22 @@ shown for them) and `in/skills` from its declared `context.skills`; an
 The role's `inputs` add to the task what the shared `pre` reads, from a fixed
 list: `target` (the issue or merge request the run is on: its text, comments
 and labels, and a merge request's diff) and `commits` (the messages and diff of
-the run's range); `issues`, `wake`, `sample` and `runs` are named, read by a
-later change. Any other name is refused when the role loads, with the list. Each
-input has a cap (a diff 60000 bytes, a text 20000, all the comments together 60000, the oldest left out): a cut is kept in the task
-and said in `in/cuts`, so as an `input-cut` warning. An input the forge or git
-does not give stops the run, naming it. A
+the run's range), and the line's own records, read on the forge: `runs` (the
+run records of every workflow started in the 7 days before the run's own time,
+a fixed window, not declared, a line each), `issues` (the open issues, of any
+label or none, the newest 100 at most, newest first, a line each: number, title,
+labels), `wake` (the
+wake script's latest output, the body of its open issue) and `sample` (the
+results of the last weekly sample drawn, its latest week's comment). Any other
+name is refused when the role loads, with the list. Each input has a cap (a diff
+60000 bytes, a text 20000, all the comments together 60000, the oldest left out;
+`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cut is
+kept in the task and said in `in/cuts` with the input's name and its size before
+and after, so as an `input-cut` warning. An input the forge or git does not give
+stops the run with the error `input <name> not read`: a wake output never
+written, a sample never drawn, a forge that lists no runs (the local forge, a
+command's) or does not answer its issues among them. On GitLab, `runs` is a gap: its
+pipelines are not read, and a role declaring it stops so. A
 `pre` or `post` file that cannot be read stops the run, naming the file.
 With no `post`, the shared one passes and applies nothing:
 what the agent proposed is held to the role's `intentions` and
@@ -121,7 +132,7 @@ model:                          # what kind of thinking, never a model name
     #   dropped, said. What pre falls back on keeps the role's intentions.
 
 inputs: []                      # what the shared pre reads for the agent: target,
-                                # commits (more to come: issues, wake, sample, runs)
+                                # commits, runs, issues, wake, sample
 
 context:
   knowledge: []                 # which knowledge/ files to load; none by default
@@ -337,7 +348,10 @@ token), **apply** (trusted, no AI key).
    With no agent, or none that answered, the fallback proposals are used alone.
    An answer that cannot be read as proposals (`agent-invalid-output`, with
    what the YAML reader said) is asked for again once, the tester's up to
-   three times, on the same tier, with that error, when `post` did not block, or blocked for a role that never
+   three times, on the same tier, with that error, after the errors of the
+   answers before it that did not read either, the first first: the first
+   is often the cause ([#2092](https://github.com/JN0V/workline/issues/2092)),
+   when `post` did not block, or blocked for a role that never
    asks a refused answer again (`promote-after: 0`); a final block, never:
    nothing of it was judged, and a quote left unescaped is a slip, not a
    refusal. The documentalist's `post` passed with no proposal, and such a
@@ -373,6 +387,10 @@ token), **apply** (trusted, no AI key).
    What lies between the first and the last fence is read as an answer of
    its own: a fenced `[]` says nothing to propose, as a bare one does
    ([#2281](https://github.com/JN0V/workline/issues/2281)).
+   A tester's `covers:` block written at the top level, not as an item, a
+   mapping or a list of them under it, is read as the `- covers:` item(s)
+   it means, in its place, said (`answer-mended`), the other items kept
+   ([#2092](https://github.com/JN0V/workline/issues/2092)).
    The output contract asks for text holding code, quotes, a backtick, `: `
    or ` #` as a YAML block scalar (`|`), which takes code as it is; the
    request again repeats it (#138). YAML, not JSON: code wrapped in JSON
@@ -490,13 +508,14 @@ token), **apply** (trusted, no AI key).
    from the head judged (`--from-merge-request`), a run applies only the
    kinds its role names in `on-moved-on`, said (`moved-on`); none, nothing
    ([ADR-0044, amended](../adr/0044-the-apps-key-stays-with-the-default-branchs-runs.md#amendment-2026-10-15-the-review-of-a-head-the-branch-moved-on-from)).
-   **In shadow**, after it (or after the run judged with `--no-apply`):
-   a task `post` left in `out/shadow/in/task.md`, its kind in
-   `out/shadow/in/task-kind`, is asked once, never again, its result
-   changing nothing of the run's, a cap the call meets included; `post`
-   runs again with `WORKLINE_SHADOW` (`answered`, or why not) to record
-   it, and the line it leaves in `out/shadow/said` ends the summary (the
-   reviewer's verifier, [#2308](https://github.com/JN0V/workline/issues/2308)).
+   **A verifier**, before the verdict is read: a task `post` left in
+   `out/shadow/in/task.md`, its kind in `out/shadow/in/task-kind`, is
+   asked once, never again, a cap the call meets changing nothing of
+   the run's; `post` runs again with `WORKLINE_SHADOW` (`answered`, or
+   why not) and writes the verdict and proposals the engine then reads
+   and applies (the reviewer's verifier,
+   [#2308](https://github.com/JN0V/workline/issues/2308),
+   [#2392](https://github.com/JN0V/workline/issues/2392)).
 6. **Again.** If `pre` took less than there was to do, it writes `in/more`:
    the findings it defers, one `<rule> <where>` a line. When the run passed
    and applied something other than a note, the engine then runs the role

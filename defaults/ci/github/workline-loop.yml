@@ -1,12 +1,11 @@
 # workline's loop on GitHub Actions — copy to .github/workflows/workline-loop.yml.
 # The line's beat: `workline tick --json` every 3 minutes, one job at a time,
 # its successor dispatched before GitHub's 6 h. Restarted by any pull request's
-# check (workline.yml, workline-bounds.yml, workline-warn.yml) and by a
-# person's workline: label on an issue or a pull request when no loop runs;
-# the schedule a last resort, for a repository with no pull request.
-# A dry run by default: it logs what it would start, and starts nothing;
-# the variable WORKLINE_LOOP_DISPATCH=true dispatches exactly tick's list.
-# Why and what it costs: docs/tick.md#the-github-loop.
+# check and by a person's workline: label when no loop runs; the schedule a
+# last resort. A dry run by default: it logs what it would start, and starts
+# nothing; the variable WORKLINE_LOOP_DISPATCH=true dispatches exactly
+# tick's list. Why and what it costs: docs/tick.md#the-github-loop,
+# docs/github/templates-roles.md#workline-loopyml.
 name: workline loop
 run-name: workline loop
 on:
@@ -27,7 +26,7 @@ on:
 permissions: {}
 
 env:
-  WORKLINE_VERSION: v0.99.0          # a release of workline: update it to take a newer one (x-release-please-version)
+  WORKLINE_VERSION: v0.103.0          # a release of workline: update it to take a newer one (x-release-please-version)
 
 jobs:
   alive:
@@ -47,16 +46,12 @@ jobs:
           RUN: ${{ github.run_id }}
           AFTER: ${{ inputs.after }}
         run: |
-          # A loop's successor always starts: it waits in the concurrency
-          # group for the loop before it. Unread, it starts too: the group
-          # keeps one loop at a time.
-          # Only an older run, alive or about to be, ends this one: of
-          # runs started together (several checks' restarts, labels, the
-          # schedule), the oldest goes on and each newer one ends, so
-          # exactly one survives, never none.
-          # A run for another label is no loop (#2585): its alive job
-          # skipped, though the run may still be listed queued or in
-          # progress. Its jobs unread, it counts, as any older run.
+          # A loop's successor always starts, and so does a run whose others
+          # are unread: the concurrency group keeps one loop at a time.
+          # Only an older run, alive or about to be, ends this one: of runs
+          # started together, the oldest goes on, so exactly one survives.
+          # A run for another label, its alive job skipped, is no loop; its
+          # jobs unread, it counts. Why: docs/github/templates-roles.md#one-loop-survives.
           others=""
           if [ -z "$AFTER" ]; then
             for s in queued in_progress pending waiting; do
@@ -173,6 +168,11 @@ jobs:
               echo "::warning title=workline loop::$BRANCH not fetched: beat $beats reads the config checked out before"
             status=0
             workline tick --forge github --json > "$RUNNER_TEMP/tick.json" 2> "$RUNNER_TEMP/tick.err" || status=$?
+            # tick's stderr ends on the job token's quota, read at no cost
+            # (#2611): what is left of its limit an hour (GitHub documents
+            # 1,000; this line says the real one) and its reset; under 30%
+            # left, tick holds the heavy timed jobs and the reconcile
+            # starts fewer steps (docs/tick.md#the-hold).
             sed 's/^/  /' "$RUNNER_TEMP/tick.err"
             if [ "$status" != 0 ] || ! jq -e 'type == "array"' "$RUNNER_TEMP/tick.json" >/dev/null 2>&1; then
               echo "::warning title=workline loop::beat $beats: workline tick failed (exit $status): nothing dispatched"
@@ -206,13 +206,6 @@ jobs:
                 done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
               fi
             fi
-            # The job token's quota, read at no cost (#2460): its limit
-            # an hour (GitHub documents 1,000; this line says the real one),
-            # and what is left; under 30% left, tick holds the heavy timed jobs and
-            # the reconcile starts fewer steps (docs/tick.md#the-hold).
-            quota=$(gh api rate_limit --jq '.resources.core | "\(.remaining) of \(.limit) calls left, reset at \(.reset | todate)"' 2>/dev/null) ||
-              quota="unread (gh api rate_limit failed)"
-            echo "beat $beats: the job token's quota: ${quota:-unread}"
             [ "$(date +%s)" -lt "$end" ] || break
             sleep "$BEAT_SECONDS"
           done

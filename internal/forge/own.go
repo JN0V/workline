@@ -126,6 +126,24 @@ func (k Kept) Last(marker string) (string, bool) {
 	return "", false
 }
 
+// PersonSince says whether a person, neither workline's own account nor
+// a bot, commented after the last comment carrying marker workline's
+// own account wrote, other than the comments whose ids are in heard:
+// those a role answered already (#2670); false when there is none such.
+// A comment with no id is never heard.
+func (k Kept) PersonSince(marker string, heard ...string) bool {
+	for i := len(k.notes) - 1; i >= 0; i-- {
+		n := k.notes[i]
+		switch {
+		case strings.Contains(n.Body, marker) && k.own.Wrote(n):
+			return false
+		case !k.own.Wrote(n) && !n.Bot && (n.ID == "" || !slices.Contains(heard, n.ID)):
+			return true
+		}
+	}
+	return false
+}
+
 // Each are the comments carrying part that workline's own account wrote
 // and no one else edited last, oldest first: Last's, each sticky of a
 // family whose keys only start alike.
@@ -156,6 +174,49 @@ func (k Kept) Wrote(n Note) bool {
 		}
 	}
 	return false
+}
+
+// MarkPrefix opens every marker workline writes in a comment (Marker).
+const MarkPrefix = "<!-- workline:"
+
+// Engines says whether n is the engine's own comment: one wrote says
+// workline's own account wrote (Own.Wrote, Kept.Wrote), holding one of
+// workline's markers. Both, never one alone (#2669): a role may write
+// with a person's token, and a person's comment may quote a marker's
+// name; such a comment is a person's.
+func Engines(wrote func(Note) bool, n Note) bool {
+	return strings.Contains(n.Body, MarkPrefix) && wrote != nil && wrote(n)
+}
+
+// Engines says whether n is the engine's own comment: workline's own
+// account wrote it (Wrote), and it holds one of workline's markers.
+func (k Kept) Engines(n Note) bool { return Engines(k.Wrote, n) }
+
+// ByText is a wrote for Engines where who wrote a comment cannot be
+// read: every comment holding a marker is taken for the engine's, by its
+// text alone, as before #2669.
+func ByText(Note) bool { return true }
+
+// WroteOn is who workline's own account wrote on f (Own.Wrote); ByText
+// when f cannot say who its own account is.
+func WroteOn(f any) func(Note) bool {
+	own, err := OwnAccount(f)
+	if err != nil {
+		return ByText
+	}
+	return own.Wrote
+}
+
+// KeptOf is notes, read already from one merge request or issue on f, as
+// ReadKept gives them, but who last edited each unread: what tells
+// workline's own comments from a person's, with no other call to the
+// forge than who its own account is.
+func KeptOf(f any, notes []Note) (Kept, error) {
+	own, err := OwnAccount(f)
+	if err != nil {
+		return Kept{}, fmt.Errorf("who workline's own account is could not be read: %w", err)
+	}
+	return Kept{notes: notes, own: own}, nil
 }
 
 // Unread says why no record was read when only comments workline's own

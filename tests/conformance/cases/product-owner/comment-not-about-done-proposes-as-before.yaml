@@ -1,0 +1,30 @@
+case: product-owner/comment-not-about-done-proposes-as-before
+about: >
+  Other comments unchanged. Given a person's latest comment says
+  nothing about being done, When the product owner reads the issue and
+  its agent proposes to close it as done, Then it proposes as it does
+  today: the close is kept, said on the issue for a person to close.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: []
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\njudged: 0000000\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "Thanks for looking at it; please keep the CSV header as it is.", author: ann, insider: true, created: "2026-10-01T08:00:00Z"}
+run: {role: product-owner, event: schedule, ai: fake:close-obsolete-nine}
+expect:
+  run-files:
+    in/task.md: {contains: "Thanks for looking at it; please keep the CSV header as it is."}
+  findings: [{rule: proposed, where: "#9", message: "Close it yourself if you agree"}]
+  forge:
+    issues:
+      - id: 9
+        closed: false
+        labels: [workline:proposed]
+        comment-contains: ["Close it yourself if you agree: what it asks looks done already. src/export/csv.go says `for i := 0; i < len(rows); i++ {`", "advice: true"]

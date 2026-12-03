@@ -1,19 +1,11 @@
 # workline's merge policy when a label is put or taken off, or a draft
 # made — copy to .github/workflows/workline-merge.yml, beside workline.yml
-# and workline-apply.yml,
-# with `merge: {autonomy: cautious}` (the first release after v0.25.0).
-# pull_request_target: the repository's own run and secrets, the base
-# checked out, nothing of the pull request. No `propose` here: a skipped one
-# would show the check passed. Only with the GitHub App's token, its key in
-# the environment workline-app, which only the default branch may use.
-# What it does: docs/merge-policy.md.
-# At `merge: {autonomy: enterprising}`, also when a release candidate's
-# issue gets the label workline:accepted (the person's yes ships it) or is
-# closed (refused): docs/release-candidate.md.
-# At `merge: {autonomy: normal}` or above, also when a person closes the
-# issue holding a demotion: the pull requests it held merge at once.
-# Hourly too, the safety net: a pull request whose auto-merge GitHub
-# missed, its checks green, merged by the next run.
+# and workline-apply.yml, with `merge: {autonomy: cautious}`. Also on a
+# release candidate's issue labelled or closed (enterprising), a demotion's
+# issue closed (normal or above), and hourly, the safety net.
+# pull_request_target, the base checked out; only with the GitHub App's
+# token, in the environment workline-app. What it does: docs/merge-policy.md;
+# why: docs/github/templates.md#workline-mergeyml.
 name: workline merge
 on:
   pull_request_target: {types: [labeled, unlabeled, converted_to_draft]}
@@ -25,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  WORKLINE_VERSION: v0.99.0          # a release of workline: update it to take a newer one (x-release-please-version)
+  WORKLINE_VERSION: v0.103.0          # a release of workline: update it to take a newer one (x-release-please-version)
 
 jobs:
   follow:
