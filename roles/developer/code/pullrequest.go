@@ -351,7 +351,11 @@ func recordBody(a devmark.Act) string {
 	var b strings.Builder
 	b.WriteString("**The developer**'s record of this pull request, for its next runs and the auditor.\n\n")
 	for _, x := range r.Rounds {
-		fmt.Fprintf(&b, "- Review round %d: %d asked, %s", x.N, len(x.Asked), devmark.RoundResult(x))
+		if line := mergeRoundLine(x); line != "" {
+			fmt.Fprintf(&b, "- Review round %d: %s", x.N, line)
+		} else {
+			fmt.Fprintf(&b, "- Review round %d: %d asked, %s", x.N, len(x.Asked), devmark.RoundResult(x))
+		}
 		if x.Whys {
 			b.WriteString(", the five whys run")
 		}

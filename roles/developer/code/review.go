@@ -138,7 +138,7 @@ func waited(a devmark.Act, asked []devmark.Asked) []devmark.Asked {
 // one resolved, the latest first.
 func lineDetails(asked []devmark.Asked, threads []forge.Thread, wrote func(forge.Note) bool) {
 	for i, a := range asked {
-		if a.Holds == "a person" || a.Holds == issueHolds || a.Holds == gateHolds || a.Holds == docsHolds || a.Holds == checkHolds || a.Holds == testerHolds || a.Holds == keptHolds {
+		if a.Holds == "a person" || a.Holds == issueHolds || a.Holds == gateHolds || a.Holds == docsHolds || a.Holds == checkHolds || a.Holds == testerHolds || a.Holds == keptHolds || a.Holds == mergeRedHolds {
 			continue
 		}
 		_, title, _ := strings.Cut(strings.TrimPrefix(a.Key, a.Lens+"|"), "|")
@@ -329,7 +329,9 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			Findings: []verdict.Finding{{Rule: "no-agent", Level: "warn", Where: where, Message: "fixing a finding is judgement on code: with no agent, nothing is fixed (principle 5); waiting: " + strings.Join(texts(r.Asked), "; ")}}})
 	}
 	n := a.Round + 1
-	r.FiveWhys = n >= 3 && !a.Whys && slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return slices.Contains(a.Seen, x.Key) })
+	// A merge's red still there asks no five whys: no finding disputed,
+	// the round cap bounds it (#2556).
+	r.FiveWhys = n >= 3 && !a.Whys && slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds != mergeRedHolds && slices.Contains(a.Seen, x.Key) })
 	if is == nil {
 		if is, bounds, err = roundBounds(f, b, repo, a, issue); err != nil {
 			return external(err)
@@ -365,6 +367,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		on, r.From = r.Base, bounds.Head
 	}
+	frozenMergeReds(repo, on, a.Acceptance, r.Asked)
 	checkLogs(f, r.Asked)
 	if err := writeIn(runDir, roundFile, r); err != nil {
 		return fail(err)
@@ -523,6 +526,10 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		return r, false, err
 	}
 	r.Asked = append(r.Asked, rewrites...)
+	// The reds a settled merge pushed, still red at the last round: asked
+	// as a review's finding is (#2556).
+	reds := mergeReds(a)
+	r.Asked = append(r.Asked, reds...)
 	notes, err := f.(forge.Backlog).Notes(forge.Target{Kind: "merge-request", ID: mr.ID})
 	if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
 		return r, false, err
@@ -566,7 +573,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		r.Asked = append(r.Asked, devmark.Asked{Key: "issue|" + r.Body, Where: fmt.Sprintf("#%d", a.Issue), Holds: issueHolds,
 			Text: "its body changed since its code was written"})
 	}
-	return r, newReview || at != "" || docsAt != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
+	return r, newReview || at != "" || docsAt != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0 || len(reds) > 0, nil
 }
 
 // RoundDue says whether a review round is due on the developer's merge
@@ -669,6 +676,10 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "- %s. Make it pass; or, if you cannot, say why in a note: the issue goes to a person, no second objection waited for at this head.\n", keptLine(a))
 			continue
 		}
+		if a.Holds == mergeRedHolds {
+			fmt.Fprintf(&t, "- %s%s. Fix it in the code, both sides' intents kept: the merge with the base broke it, outside the files that conflicted.%s\n", mergeRedLine(a), seen, frozenMergeNote(a, b))
+			continue
+		}
 		if a.Holds == docsHolds {
 			fmt.Fprintf(&t, "- %s%s. Condense the page or split it, within its budget, keeping what its reader needs.\n", docsLine(a), seen)
 			continue
@@ -751,6 +762,9 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	add, remove := blockedMove(repo)
 	why := fmt.Sprintf("%d review rounds on merge request %d, and the review still asks %d finding%s: the reviewer and the developer do not agree, a dispute over a blocking finding, or its rounds of any kind at their ceiling",
 		a.Round, r.MR, len(r.Asked), devmark.Plural(len(r.Asked)))
+	if reds := mergeRedTests(r.Asked); len(reds) > 0 {
+		why += fmt.Sprintf("; the merge of the base turned `%s` red, green on the base, and its rounds did not fix it", strings.Join(reds, "`, `"))
+	}
 	return append(tests,
 		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
@@ -782,6 +796,8 @@ func texts(l []devmark.Asked) []string {
 			out[i] = keptLine(a)
 		case conflictHolds:
 			out[i] = "merge " + a.Where + " in: it " + a.Text
+		case mergeRedHolds:
+			out[i] = mergeRedLine(a)
 		default:
 			out[i] = fmt.Sprintf("%s %s `%s`: %s", a.Holds, a.Lens, a.Where, a.Text)
 		}
@@ -1036,6 +1052,16 @@ func reviewPost(runDir, repo string, s Settings) int {
 			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Held: true}, "blocked"
 			msg := fmt.Sprintf("no fix for the red check %s: #%d blocked for a person", strings.Join(red, ", "), a.Issue)
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "check-held", Level: "warn", Where: where, Message: msg})
+			v.Summary += "; " + msg
+		} else if red := mergeRedTests(r.Asked); len(red) > 0 && !objected {
+			// The merge's red, no fix nor objection (#2556): nothing else
+			// would move. Blocked for a person, the tests named.
+			why := fmt.Sprintf("its round on pull request %d pushed no fix for the red the merge of the base made: `%s`, green on the base", r.MR, strings.Join(red, "`, `"))
+			next := "a person on the loop reads the developer's note below, fixes the test or the code, and moves the issue back by its label"
+			ask = holdFor(repo, a, r, why, next, notes, others)
+			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Held: true}, "blocked"
+			msg := fmt.Sprintf("no fix for the merge's red %s: #%d blocked for a person", strings.Join(red, ", "), a.Issue)
+			v.Findings = append(v.Findings, verdict.Finding{Rule: "merge-red-held", Level: "warn", Where: where, Message: msg})
 			v.Summary += "; " + msg
 		} else if heldRed != nil {
 			// Its fix held off a green head, no objection waited for nor

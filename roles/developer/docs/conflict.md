@@ -15,10 +15,12 @@ flowchart LR
   refused["<b>Its merge</b><br/>the policy says yes,<br/>main moved"]
   clean["<b>Clean</b><br/>the engine merges<br/>main in"]
   round(["Developer<br/>a merge round"])
-  person["<b>A person</b><br/>one round failed"]
+  person["<b>A person</b><br/>markers left,<br/>or a red past the cap"]
+  fix(["Developer<br/>a fix round"])
   refused --> clean
   refused --> round --> clean
   round --> person
+  round -- "red" --> fix --> person
 ```
 
 Another request merged first, and this one no longer merges
@@ -62,21 +64,36 @@ force-pushed.
   markers in the files in conflict.
 - **Its task**: settle each conflict, keeping both changes; nothing
   else. An edit to another file is refused; a frozen test is the
-  tester's, by an objection.
+  tester's, by an objection. A test the merge turns red elsewhere is
+  left to the next round.
 - **Its note**: a line a file, how it settled it, in its answer, never
   a file it writes; said in the round's comment on the request
   ([#1371](https://github.com/JN0V/workline/issues/1371)).
 - **The engine commits it**, two parents, the branch's head first:
   - no marker left in the files in conflict;
-  - the whole test command green on the merge, both requests' tests in
+  - the whole test command run on the merge, both requests' tests in
     it: a pending case, or a red on `main` too, not counted, said in the
     round's comment ([proof](proof.md#the-bases-reds));
-  - pushed with no force; the checks and the reviewer read it next.
+  - pushed with no force, red or green; the checks and the reviewer
+    read it next.
+
+## The merge's red
+
+A test green on `main` and red on the merge: the merge broke it
+([#2556](https://github.com/JN0V/workline/issues/2556)).
+
+- **Pushed all the same**, its red said in the round's comment and the
+  record; the issue is not blocked.
+- **The next round fixes it**, asked as a review's finding, any file
+  the issue needs; asked again while each round pushes it still red.
+- **A frozen test**: the round objects to it on the tester's Draft,
+  never edits it; the issue waits for the tester.
+- **No fix nor objection**, or the rounds at their cap: the issue goes
+  to a person, the test named.
 
 ## One round only
 
-- **Markers left, edits that do not apply, or tests red**: nothing
-  pushed, its issue blocked for a person, the reason on the request and
+- **Markers left, or edits that do not apply**: nothing pushed, its issue blocked for a person, the reason on the request and
   the issue.
 - **The person**: merges `main` into the branch, settles it, pushes;
   never a rebase. Then moves the issue back by its label.

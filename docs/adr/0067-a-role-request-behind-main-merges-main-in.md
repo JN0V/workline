@@ -98,7 +98,8 @@ keep their ids.
   that would drop main's side.
 - Conformance: merge/local-conflict-merged-in-by-a-round,
   merge/behind-held-merged-in-clean,
-  developer/merge-round-dropping-main-not-pushed,
+  developer/merge-round-red-fixed-next-round (once
+  merge-round-dropping-main-not-pushed, see the 2026-12-03 amendment),
   developer/merge-round-markers-left-stops.
 
 ## Amendment (2026-11-11, [#1370]): on the local forge, a clean merge is proven
@@ -179,3 +180,22 @@ Conformance: merge/local-conflict-no-agent-then-agent.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+
+## Amendment (2026-12-03, [#2556]): the merge's red is the next round's
+
+- **The gap**: a merge round that settled its markers but turned a test
+  red outside them stopped, the issue blocked for a person: the round
+  could edit only the files in conflict, and no round came after.
+- **Decision** (the owner): the settled merge is pushed with its red
+  said, as a review round pushes its own; the next round is asked the
+  red as a finding and fixes it, any file the issue needs. A red frozen
+  test is the tester's, by an objection. The round cap bounds it: at
+  the cap, the issue goes to a person, the test named.
+- **Unchanged**: markers left, or edits beyond the files in conflict,
+  stop or are refused as before.
+- Conformance: developer/merge-round-red-fixed-next-round,
+  developer/merge-round-red-frozen-test-objected,
+  developer/merge-round-red-stays-past-the-cap,
+  developer/merge-round-refused-edit-still-refused.
+
+[#2556]: https://github.com/JN0V/workline/issues/2556
