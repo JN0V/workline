@@ -1,0 +1,65 @@
+case: developer/docs-branch-block-loop-calls-a-person
+about: >
+  Given a documentalist block the branch causes (its README.md, a rule
+  other than the budget one) that two rounds did not fix (a pre-commit
+  guard refuses each fix the same way at one head and base), When the
+  developer's round sees the same failure again, Then it stops, calls
+  no agent, and posts a comment naming the issue's author, saying the
+  failure and what restarts the rounds. Each round starts from a clean
+  checkout, as CI's does. No person's comment asks anything here: the
+  block alone makes the rounds run.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && printf '# Project\\n\\nA small shell project.\\n\\nIt adds.\\n\\nIt multiplies.\\n' > README.md && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+    - "printf '#!/bin/sh\\ngit diff --cached --quiet -- README.md && exit 0\\necho the guard refuses this commit >&2\\nexit 1\\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    checks:
+      - commit: workline/developer/3
+        name: workline findings
+        conclusion: neutral
+        annotations:
+          - {path: README.md, line: 1, level: failure, title: documentalist/checked-not-ancestor, message: "`checked` names 1a2b3c4d5e6f, a commit the base 9f8e7d6 does not hold: a squash merge drops it; name a commit of the default branch"}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+run:
+  sh: |
+    round() {
+      workline develop --merge-request 2 --ai "fake:$FIXTURES/agents/developer-condenses-readme.yaml" --forge "fake:$PWD/../forge.json" --json > "$1.json"
+      echo "$1 $(grep -o '"agent-calls": [0-9]*' "$1.json")"
+      git checkout -q -- README.md
+    }
+    posted() { grep -o '"posted": *[0-9]*' ../forge.json | grep -o '[0-9]*$' | awk '{s+=$1} END{print s+0}'; }
+    round one
+    round two
+    before=$(posted)
+    round three
+    echo "the stop posted $(( $(posted) - before )) comment"
+expect:
+  stdout:
+    - 'one "agent-calls": 1'
+    - 'two "agent-calls": 1'
+    - 'three "agent-calls": 0'
+    - "the stop posted 1 comment"
+  forge:
+    merge-requests:
+      - id: 2
+        comment-contains: ["@ann", "stopped", "the guard refuses this commit", "push"]
