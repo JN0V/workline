@@ -408,8 +408,9 @@ func askSilent(res *Result, f forge.Forge, o engine.Options, mr forge.MergeReque
 	var notes []forge.Note
 	read := false
 	for _, t := range threads {
-		if !(ran && testmark.ObjectionWaits(t)) && !testmark.LeftOpen(t) {
-			continue
+		waitsOnRun := ran && testmark.ObjectionWaits(t) // the tester's answer ran and left it waiting
+		if !waitsOnRun && !testmark.LeftOpen(t) {
+			continue // neither waiting after a run nor left open: not this silence
 		}
 		objection, answer, again := testmark.Words(t)
 		at, dated := testmark.LastWord(t)
