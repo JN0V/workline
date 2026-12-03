@@ -176,6 +176,34 @@ func (k Kept) Wrote(n Note) bool {
 	return false
 }
 
+// MarkPrefix opens every marker workline writes in a comment (Marker).
+const MarkPrefix = "<!-- workline:"
+
+// Engines says whether n is the engine's own comment: one wrote says
+// workline's own account wrote (Own.Wrote, Kept.Wrote), holding one of
+// workline's markers. Both, never one alone (#2669): a role may write
+// with a person's token, and a person's comment may quote a marker's
+// name; such a comment is a person's.
+func Engines(wrote func(Note) bool, n Note) bool {
+	return strings.Contains(n.Body, MarkPrefix) && wrote != nil && wrote(n)
+}
+
+// Engines says whether n is the engine's own comment: workline's own
+// account wrote it (Wrote), and it holds one of workline's markers.
+func (k Kept) Engines(n Note) bool { return Engines(k.Wrote, n) }
+
+// KeptOf is notes, read already from one merge request or issue on f, as
+// ReadKept gives them, but who last edited each unread: what tells
+// workline's own comments from a person's, with no other call to the
+// forge than who its own account is.
+func KeptOf(f any, notes []Note) (Kept, error) {
+	own, err := OwnAccount(f)
+	if err != nil {
+		return Kept{}, fmt.Errorf("who workline's own account is could not be read: %w", err)
+	}
+	return Kept{notes: notes, own: own}, nil
+}
+
 // Unread says why no record was read when only comments workline's own
 // account did not write, or that another edited last, carry marker: who
 // wrote or edited them, and who is read; nil when one of its own carries

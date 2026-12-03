@@ -544,9 +544,12 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 			notes = append(notes, t.Comments...)
 		}
 	}
+	// Workline's own comments, marked or not, are skipped by who wrote
+	// them (kept.Wrote), never by their text: a person's quoting a
+	// marker's name is asked as any other (#2669).
 	for _, n := range notes {
 		at, timed := backlog.Moment(n.Created)
-		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) || strings.Contains(n.Body, "<!-- workline:") || timed && slices.ContainsFunc(st.Labels, func(e forge.LabelEvent) bool {
+		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) || timed && slices.ContainsFunc(st.Labels, func(e forge.LabelEvent) bool {
 			t, ok := backlog.Moment(e.Created)
 			return ok && e.Added && e.Author == n.Author && slices.Contains(forge.AcceptedLabels, strings.TrimSuffix(e.Label, "-whole")) && t.Sub(at).Abs().Minutes() <= 2
 		}) {

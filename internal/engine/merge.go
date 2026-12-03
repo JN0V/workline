@@ -1800,8 +1800,16 @@ func personsCommentOpen(f forge.Forge, id int, labels []forge.LabelEvent) (strin
 	if ok && err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
 		return "", err
 	}
+	// wrote: workline's own account wrote a comment. A comment is the
+	// engine's own only when it wrote it and it holds a marker: a person's
+	// quoting a marker's name is a person's (#2669).
+	kept, kerr := forge.KeptOf(f, notes)
+	if kerr != nil {
+		return "", kerr
+	}
+	wrote := kept.Wrote
 	if ok && err == nil {
-		own := func(n forge.Note) bool { return n.Own || strings.Contains(n.Body, "<!-- workline:") }
+		own := func(n forge.Note) bool { return n.Own || forge.Engines(wrote, n) }
 		// A role's reply: a note of a run, not a status of the engine or
 		// the tester's record, that names a test.
 		answers := func(n forge.Note) bool {
@@ -1829,14 +1837,14 @@ func personsCommentOpen(f forge.Forge, id int, labels []forge.LabelEvent) (strin
 	allTheirs := func(c forge.Thread) bool {
 		for _, n := range c.Comments {
 			if n.Insider && !n.Bot && !n.Own && strings.TrimSpace(n.Body) != "" &&
-				!strings.Contains(n.Body, "<!-- workline:") && !theirs(n) {
+				!forge.Engines(wrote, n) && !theirs(n) {
 				return false
 			}
 		}
 		return true
 	}
 	for _, c := range threads {
-		if c.Resolved || !testmark.PersonsThread(c) || allTheirs(c) {
+		if c.Resolved || !testmark.PersonsThread(c, wrote) || allTheirs(c) {
 			continue
 		}
 		if last := c.Comments[len(c.Comments)-1]; !isReply(last.Body) || !namesTest(last.Body) {
