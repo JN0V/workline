@@ -4223,6 +4223,9 @@ func PersonSplit(repo string, into []Child) bool {
 
 // CodeInScope are the files of the commit an issue's Scope names that are
 // not only a person's (#2186): a Scope naming one is no person-only issue.
+// A file to create counts too, though the commit lacks it yet: a word in
+// backticks named as a file (work.NewPath, a lowercase extension when
+// alone: `lib.sh`, never `forge.Whom`) or in a folder the commit holds.
 func CodeInScope(repo, body string) []string {
 	var out []string
 	for _, m := range PathLike.FindAllString(work.ByMeaning(body)[work.Scope].Text, -1) {
@@ -4230,5 +4233,26 @@ func CodeInScope(repo, body string) []string {
 			out = append(out, p)
 		}
 	}
+	for _, w := range work.ScopeWords(work.ByMeaning(body)[work.Scope].Text) {
+		if p := RepoPath(w); p != "" && !slices.Contains(out, p) && !InCommit(repo, p) && newFile(repo, w, p) && !PersonsPath(repo, p) {
+			out = append(out, p)
+		}
+	}
 	return out
+}
+
+// newFile says whether w, a Scope's word in backticks the commit lacks,
+// names a file to create: never an address, an Action's `@v4`, a path out
+// of the repository; with a folder, one written as a file or whose first
+// folder the commit holds (`dorny/paths-filter` is not); alone, a name
+// with a lowercase extension, `lib.sh`, never a Go name `forge.Whom`.
+func newFile(repo, w, p string) bool {
+	if strings.Contains(w, "://") || strings.Contains(w, "@") || strings.HasPrefix(p, "../") || strings.HasPrefix(w, "/") || work.Pattern(p) {
+		return false
+	}
+	if first, _, ok := strings.Cut(p, "/"); ok {
+		return work.NewPath(w) || InCommit(repo, first)
+	}
+	ext := path.Ext(p)
+	return work.NewPath(w) && ext == strings.ToLower(ext)
 }

@@ -40,7 +40,7 @@ engine checks before it does anything.
   already does is said on it for you to close.
 - **A file only a person writes** — the CI's workflows, `.workline/`,
   a file a CODEOWNERS rule other than `*` gives an owner:
-  - with code or docs to change besides: a `split` into the line's part
+  - with code or docs to change or create besides: a `split` into the line's part
     and a part titled `For a person:`, done though `split` is off by
     default (proposed at cautious), its why said on the issue; where
     the project set `split` off itself, no split is made and the issue

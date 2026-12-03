@@ -123,7 +123,7 @@ the CI runs from — `.github/workflows/**`, `.github/actions/**`,
 CODEOWNERS rule but `*` gives an owner: only a person does. Before
 `ready`, read the Scope for a change to one of them:
 
-- with code or docs to change besides, propose `split`, without
+- with code or docs to change or create besides, propose `split`, without
   `too-big`: the line's part, and the person's part, its title starting
   `For a person:`, its `scope` and `sources` those files alone. It is
   done though `split` is off by default; where the project set it off,
