@@ -67,12 +67,17 @@ flowchart LR
 - **One timed job a beat**, the sample alone: the others wait
   ([one timed job a beat](tick-timed.md)). A job [held](#the-hold) is
   not listed and takes no beat.
-- **`--issues`**: in the place of the reconcile, each issue's step,
-  review round and tester's answer the reconciler finds due, as its own
-  job, reading only what moved since the last beat ([cost](#cost)). An
-  answer names its Draft's branch (`branch`); a run going under
+- **`--issues`**: the issues' steps in the place of the reconcile
+  ([the issues' steps](#the-issues-steps)).
+
+### The issues' steps
+
+- **Each its own job**: with `--issues`, each issue's step, review
+  round and tester's answer the reconciler finds due, reading only what
+  moved since the last beat ([cost](#cost)). An answer names its
+  Draft's branch (`branch`); a run going under
   `workline answer <branch>` keeps it off the list.
-- **Backed off**: with `--issues`, an issue's step whose last run, named
+- **Backed off**: an issue's step whose last run, named
   for it, ended under 180 s ago (one beat) with the issue's `workline:`
   state label the same as when that run started is not listed; said on
   stderr, with when it is listed again. A comment or a body edit is no
@@ -180,24 +185,7 @@ beat on GitHub, whose own schedule runs late or not at all
   read fails ([the hold](#the-hold)).
 - **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
   to `true` ([turn it on](#turn-dispatching-on)): each job listed is
-  started with `gh workflow run`, nothing else; logged `dispatched {…}`.
-  - **Its workflow**: an issue's step, `develop`, in workline-develop.yml
-    (`issue=<n>`), a review round, `round`, there too
-    (`pull-request=<n>`), a tester's answer, `answer`, in
-    workline-answer.yml (`branch=<its Draft's branch>`): the loop alone
-    starts them, no run's end starts another
-    ([#2444](https://github.com/JN0V/workline/issues/2444));
-    `reconcile` in workline-develop.yml (`reconcile=true`);
-    `backlog`, `nightly`, `docs` in workline-gardening.yml (`job=<job>`);
-    `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
-  - **Once**: a job going is not listed; a key dispatched within a beat
-    and a minute is held (`held {…}`), its run maybe not listed yet:
-    `HOLD_SECONDS`, 240, never under the beat + 60 s. A handover keeps
-    it: the loop passes its holds still going to its successor, the
-    input `held`, and the successor's beats hold them
-    ([#1798](https://github.com/JN0V/workline/issues/1798)).
-  - **A failed dispatch** is said, tried again at the next beat listing
-    it; **a job the loop does not know** is said, not started.
+  started with `gh workflow run` ([what it starts](#what-it-starts)).
 - **One at a time, alive**: one loop run survives, its successor
   dispatched before GitHub's 6 h ([restarts](#restarts)).
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the
@@ -213,6 +201,29 @@ beat on GitHub, whose own schedule runs late or not at all
   day. Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of their
   triggers ([own workflows](github/own-workflows.md)).
+
+### What it starts
+
+Dispatching, each job listed is started with `gh workflow run`, nothing
+else; logged `dispatched {…}`.
+
+- **Its workflow**: an issue's step, `develop`, in workline-develop.yml
+  (`issue=<n>`), a review round, `round`, there too
+  (`pull-request=<n>`), a tester's answer, `answer`, in
+  workline-answer.yml (`branch=<its Draft's branch>`): the loop alone
+  starts them, no run's end starts another
+  ([#2444](https://github.com/JN0V/workline/issues/2444));
+  `reconcile` in workline-develop.yml (`reconcile=true`);
+  `backlog`, `nightly`, `docs` in workline-gardening.yml (`job=<job>`);
+  `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
+- **Once**: a job going is not listed; a key dispatched within a beat
+  and a minute is held (`held {…}`), its run maybe not listed yet:
+  `HOLD_SECONDS`, 240, never under the beat + 60 s. A handover keeps
+  it: the loop passes its holds still going to its successor, the
+  input `held`, and the successor's beats hold them
+  ([#1798](https://github.com/JN0V/workline/issues/1798)).
+- **A failed dispatch** is said, tried again at the next beat listing
+  it; **a job the loop does not know** is said, not started.
 
 ### Restarts
 
