@@ -142,7 +142,8 @@ hold:
   `developer/left-for-a-person-said-on-top`; tried in its pull request.
 - **Part of, never Closes, over a part left**: a file the change
   needed and had refused, a Validation scenario of the issue its
-  agent's `Not done:` words name, or a try it says not run that no
+  agent's `Not done:` words name, or a try it says not run, whatever
+  its opening words, that no
   `For a person:` issue holds make it `Part of #n`, never "proven"; a
   Scope path only a person changes, mentioned and untouched, does not
   ([#2645](https://github.com/JN0V/workline/issues/2645)). On an issue

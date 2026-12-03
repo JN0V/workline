@@ -169,11 +169,12 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, said ...string)
 		// before #2645, nothing else to read it by.
 		opens = opens || i < len(said) && len(h.Scenarios) == 0
 		notRun = append(notRun, nr...)
-		tryLeft = tryLeft || len(nr) > held
+		wTryLeft := len(nr) > held
+		tryLeft = tryLeft || wTryLeft
 		switch {
 		case opens && len(named) > 0:
 			left = append(left, scenariosLine(named)+"\n\n"+w)
-		case opens:
+		case opens, i < len(said) && wTryLeft: // a note of a try left keeps it open: never under Noted
 			left = append(left, w)
 		case i < len(said):
 			kept = append(kept, w)
@@ -373,6 +374,22 @@ var notDoneWords = regexp.MustCompile(`(?im)^\s*>?\s*(?:not done|left out)\b`)
 // paragraph opening on Not tried or Not run (#2645).
 var notRunWords = regexp.MustCompile(`(?i)^(?:[-*>]\s*)?(?:\*\*)?not (?:tried|run)\b`)
 
+// tryWord is a try a paragraph speaks of; notRunPhrase, a run it says
+// not made: `was not run`, `could not run`, `never tried`… (#2645).
+var (
+	tryWord      = regexp.MustCompile(`(?i)\btr(?:y|ies)\b`)
+	notRunPhrase = regexp.MustCompile(`(?i)\b(?:not|never|cannot|can't|couldn't|wasn't|weren't)\s+(?:been\s+|be\s+)?(?:run|ran|tried)\b`)
+)
+
+// saysNotRun says paragraph p tells a try not run, whatever its opening
+// words (#2645): opening on Not tried or Not run; a try it says not run
+// or never tried; or `Not done:` words of a try, as #2612's and #2628's
+// "Not done: the Verification's manual try … was not run".
+func saysNotRun(p string) bool {
+	return notRunWords.MatchString(p) ||
+		tryWord.MatchString(p) && (notDoneWords.MatchString(p) || notRunPhrase.MatchString(p))
+}
+
 // issueNumber is an issue its agent's words name, `#n`.
 var issueNumber = regexp.MustCompile(`#(\d+)\b`)
 
@@ -404,7 +421,7 @@ func partLeft(w string, h atHead) (named []string, opens bool, notRun []string, 
 				}
 			}
 		}
-		if notRunWords.MatchString(p) {
+		if saysNotRun(p) {
 			line := devmark.InertText(strings.Join(strings.Fields(p), " "))
 			if namesAny(p, h.ForPerson) {
 				line += " (held by a linked `" + ForPersonPrefix + "` issue it names)"

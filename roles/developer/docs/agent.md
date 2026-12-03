@@ -162,7 +162,8 @@ It answers with its edits; its diff is its code
   - A `Not done:` note that names one of the issue's Validation
     scenarios, by its whole name as the issue writes it, case and all,
     goes on top, under "Left for a person": the pull request is then
-    `Part of #n`, never closing it; so does a `Not tried:` try no open
+    `Part of #n`, never closing it; so does a try it says not run, whatever
+    its opening words (`Not tried:`, or `Not done:` words of a try), no open
     `For a person:` issue linked to the issue, and named, holds, told
     under `## Tried`
     ([its body](pull-request.md#its-body),
