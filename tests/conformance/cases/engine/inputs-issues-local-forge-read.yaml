@@ -1,0 +1,14 @@
+case: engine/inputs-issues-local-forge-read
+about: "A role declaring `inputs: [issues]`, run on the forge kept in the clone: its open issues are read as on any other forge (#2633), none here, said, and the run passes."
+given:
+  repo: basic
+run:
+  role: reads-issues
+  event: schedule
+  forge: local
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains: "No open issue."

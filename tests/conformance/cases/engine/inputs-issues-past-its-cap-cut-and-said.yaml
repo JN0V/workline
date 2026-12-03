@@ -1,5 +1,5 @@
 case: engine/inputs-issues-past-its-cap-cut-and-said
-about: "A role declaring `inputs: [issues]`, with more open `bug` issues than the input's cap of 3000 bytes holds: the task holds the first issues, cut on a line, not the last, and the run's in/cuts says the issues were cut, from what size to what size."
+about: "A role declaring `inputs: [issues]`, with more open `bug` issues than the input's cap of 3000 bytes holds: the task holds the newest issues first, cut on a line, the oldest left out (#2633), and the run's in/cuts says the issues were cut, from what size to what size."
 given:
   repo: basic
   forge:
@@ -62,7 +62,7 @@ expect:
   status: pass
   run-files:
     in/task.md:
-      contains: ["capissue 01", "[cut]"]
-      not-contains: "capissue 50"
+      contains: ["capissue 50", "[cut]"]
+      not-contains: "capissue 01"
     in/cuts:
       contains: "issues cut from"
