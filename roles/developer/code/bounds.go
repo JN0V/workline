@@ -23,8 +23,6 @@ import (
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/intent"
@@ -174,58 +172,9 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	return b, nil
 }
 
-// ciFiles are the files and folders a CI runs from: GitHub's workflows and
-// actions, GitLab's pipeline, workline's own settings and gates.
-var ciFiles = []string{".workline", ".github/workflows", ".github/actions", ".gitlab-ci.yml", ".gitlab/ci"}
-
-// gateFiles are the files a gate's checks run or read their config from,
-// as .workline/config.yaml declares them: a word of a check's command
-// that is a file of the repository, and its `config`. A config that
-// cannot be read is an error: no gate's file is known then. At rev, a
-// commit, they are read there, never in the checkout; "" reads the
-// checkout.
-func gateFiles(repo, rev string) ([]string, error) {
-	var cfg struct {
-		Gates map[string]struct {
-			Checks []struct {
-				Run    string   `yaml:"run"`
-				Config []string `yaml:"config"`
-			} `yaml:"checks"`
-		} `yaml:"gates"`
-	}
-	data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml"))
-	if rev != "" {
-		data, err = readAt(repo, rev, ".workline/config.yaml")
-	}
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
-		return nil, fmt.Errorf(".workline/config.yaml: %w", err)
-	}
-	var out []string
-	for _, g := range cfg.Gates {
-		for _, c := range g.Checks {
-			for _, f := range c.Config {
-				if f, ok := repoPath(f); ok {
-					out = append(out, f)
-				}
-			}
-			for _, w := range strings.Fields(c.Run) {
-				w = strings.Trim(w, `"'`)
-				if kindAt(repo, rev, w) == "file" {
-					if f, ok := repoPath(w); ok {
-						out = append(out, f)
-					}
-				}
-			}
-		}
-	}
-	return out, nil
-}
+// gateFiles are the files a gate's checks run or read their config from
+// (steer.GateFiles), read at rev, a commit; "" reads the checkout.
+func gateFiles(repo, rev string) ([]string, error) { return steer.GateFiles(repo, rev) }
 
 // repoPath is p cleaned, its slashes forward, when it names a file or a
 // folder inside the repository other than its root.
@@ -307,34 +256,18 @@ func newChecker(repo string, b Bounds) checker { return newCheckerAt(repo, b, ""
 // gate's script or config), "steering-file" (what CODEOWNERS lists, an
 // agent file), or
 // "bounds-unread" when those could not be read —, the rules read at the
-// commit at; "" for any other file.
+// commit at; "" for any other file. The one rule (steer.Guard), the
+// tester's task and proof read too (#2483).
 func Guarded(repo, at string) func(string) string {
-	c := newCheckerAt(repo, Bounds{}, at)
-	return func(p string) string {
-		switch r := c.rule(p); r {
-		case "gate-file", "steering-file", "bounds-unread":
-			return r
-		}
-		return ""
-	}
+	return steer.ReadGuard(repo, at).Rule
 }
 
 // newCheckerAt reads the rules at the commit at: the gates, the files
 // that never merge alone, a Scope's folders; "" reads them in the
 // checkout, the steering files at HEAD.
 func newCheckerAt(repo string, b Bounds, at string) checker {
-	c := checker{b: b, repo: repo, at: at, steer: func(string) bool { return false }}
-	c.gates, c.unread = gateFiles(repo, at)
-	tip := at
-	if tip == "" {
-		tip = "HEAD"
-	}
-	if s, err := steer.Files(repo, tip); err != nil {
-		c.unread = errors.Join(c.unread, fmt.Errorf("the files that steer agents: %w", err))
-	} else {
-		c.steer = func(p string) bool { return s(p) != "" }
-	}
-	return c
+	g := steer.ReadGuard(repo, at)
+	return checker{b: b, repo: repo, at: at, gates: g.Gates, steer: g.Steer, unread: g.Unread}
 }
 
 func (c checker) rule(p string) string {
@@ -342,13 +275,12 @@ func (c checker) rule(p string) string {
 	switch {
 	case p == ".." || strings.HasPrefix(p, "../") || path.IsAbs(p):
 		return "outside-repo"
-	case under(p, ciFiles) || under(p, c.gates):
-		return "gate-file"
-	case c.unread != nil:
-		return "bounds-unread"
-	case c.steer(p) || steer.Agent(p):
-		return "steering-file"
-	case c.b.Frozen[p] > 0:
+	}
+	// The guard, the one rule Guarded says too (steer.Guard).
+	if r := (steer.Guard{Gates: c.gates, Steer: c.steer, Unread: c.unread}).Rule(p); r != "" {
+		return r
+	}
+	if c.b.Frozen[p] > 0 {
 		return "acceptance-test-edit"
 	}
 	return ""

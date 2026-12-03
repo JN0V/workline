@@ -52,20 +52,71 @@ const (
 // agent file itself, a page one links to or imports — a folder linked,
 // all of it —, followed through the files they import.
 func Files(repo, tip string) (func(path string) string, error) {
+	co, linked, err := steering(repo, tip)
+	if err != nil {
+		return nil, err
+	}
+	if co != nil {
+		return func(f string) string {
+			if co.Holds(f) || IsCodeowners(f) {
+				return ListedWhy
+			}
+			return ""
+		}, nil
+	}
+	return func(p string) string {
+		if IsCodeowners(p) {
+			return ListedWhy
+		}
+		if Agent(p) {
+			return AgentsWhy
+		}
+		for l := range linked {
+			if p == l || l == "." || strings.HasPrefix(p, l+"/") {
+				return AgentsWhy
+			}
+		}
+		return ""
+	}, nil
+}
+
+// Listed is, at tip, what Files holds, written for a person or an agent
+// to read: the paths the project's CODEOWNERS lists, as it writes them,
+// and the places of CODEOWNERS; with none, the pages the agent files
+// link to or import, sorted, the agent files themselves left out (Agent
+// says them by name).
+func Listed(repo, tip string) ([]string, error) {
+	co, linked, err := steering(repo, tip)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	if co != nil {
+		out = co.Listed()
+	} else {
+		for l := range linked {
+			if !Agent(l) {
+				out = append(out, l)
+			}
+		}
+		slices.Sort(out)
+	}
+	return append(out, CodeownersPlaces...), nil
+}
+
+// steering reads, at tip, the project's CODEOWNERS, the first found where
+// the forge reads it; with none (co nil), the files that steer agents:
+// each agent file and the pages one links to or imports, followed
+// through the files they import.
+func steering(repo, tip string) (co *Codeowners, linked map[string]bool, err error) {
 	for _, p := range PlacesOf(repo) {
 		if text, ok := blob(repo, tip, p); ok {
-			co := ParseCodeowners(p, []byte(text))
-			return func(f string) string {
-				if co.Holds(f) || IsCodeowners(f) {
-					return ListedWhy
-				}
-				return ""
-			}, nil
+			return ParseCodeowners(p, []byte(text)), nil, nil
 		}
 	}
 	out, err := git(repo, "ls-tree", "-r", "--name-only", tip)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var queue []string
 	for _, p := range strings.Split(out, "\n") {
@@ -74,7 +125,7 @@ func Files(repo, tip string) (func(path string) string, error) {
 		}
 	}
 	read := map[string]bool{}
-	linked := map[string]bool{}
+	linked = map[string]bool{}
 	for len(queue) > 0 && len(read) < 50 {
 		p := queue[0]
 		queue = queue[1:]
@@ -116,20 +167,7 @@ func Files(repo, tip string) (func(path string) string, error) {
 			add(m[1], true)
 		}
 	}
-	return func(p string) string {
-		if IsCodeowners(p) {
-			return ListedWhy
-		}
-		if Agent(p) {
-			return AgentsWhy
-		}
-		for l := range linked {
-			if p == l || l == "." || strings.HasPrefix(p, l+"/") {
-				return AgentsWhy
-			}
-		}
-		return ""
-	}, nil
+	return nil, linked, nil
 }
 
 func git(repo string, args ...string) (string, error) {

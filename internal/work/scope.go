@@ -25,6 +25,42 @@ var guessMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*guessed[*_]*\s*:`)
 // start, bold or in a bullet as well (ADR-0065, change 2).
 var newMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*new[*_]*\s*:`)
 
+// readMark is a Scope's line that names files to read, never to change:
+// `Read:`, `Related:` or `See:` at its start, bold or in a bullet as well.
+var readMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*(?:read|related|see)[*_]*\s*:`)
+
+// changeWord is a word asking a file to change, in a Scope's plain words.
+var changeWord = regexp.MustCompile(`(?i)\b(?:` +
+	`change[sd]?|changing|edit(?:s|ed|ing)?|update[sd]?|updating|modif(?:y|ies|ied|ying)|` +
+	`add(?:s|ed|ing)?|remov(?:e|es|ed|ing)|delet(?:e|es|ed|ing)|renam(?:e|es|ed|ing)|replac(?:e|es|ed|ing)|` +
+	`rewrit(?:e|es|ten|ing)|rewrote|writ(?:e|es|ten|ing)|wrote|fix(?:es|ed|ing)?|drop(?:s|ped|ping)?|` +
+	`mov(?:e|es|ed|ing)|creat(?:e|es|ed|ing)|bump(?:s|ed|ing)?|extend(?:s|ed|ing)?|amend(?:s|ed|ing)?|` +
+	`insert(?:s|ed|ing)?|append(?:s|ed|ing)?)\b`)
+
+// AsksChange are the words in backticks of a Scope's lines that ask their
+// files to change, not only name them (#2483, #2645): a line marked
+// `New:`, or one whose plain words, its backticked words left out, hold a
+// verb of change (`change it to run the tests`, `add a step`). A line
+// marked `Read:` (or `Related:`, `See:`), or one naming a file alone or
+// in other words (`where the tests run`), only names it.
+func AsksChange(scope string) []string {
+	var out []string
+	for _, l := range strings.Split(scope, "\n") {
+		if readMark.MatchString(l) {
+			continue
+		}
+		if !newMark.MatchString(l) && !changeWord.MatchString(Plain(l)) {
+			continue
+		}
+		for _, w := range ScopeWords(l) {
+			if !slices.Contains(out, w) {
+				out = append(out, w)
+			}
+		}
+	}
+	return out
+}
+
 // Guessed says whether a Scope's text marks its paths a guess — written
 // before the code they name was read: a line starting `Guessed:` (#970).
 // Such paths hold no other issue back.
