@@ -34,19 +34,24 @@ Below, what the proposal does on real cases.
 - **Off by default**: on for workline first, then for every project at
   `normal` once the measures pass there and on a test repository.
 
-## The path to 1.0
+## Gaps on a project's path
 
-Priority 1 means on the path to 1.0 (#2677): the line builds first the
-issues that raise a role's score.
+Where a project's role pages list its open gaps, priority 1 means on
+that path ([#2677](https://github.com/JN0V/workline/issues/2677)): the
+line builds first the issues that raise a role's score. The prompt names
+no page, heading nor version: the project's pages do.
 
-- **Where the gaps are read**: each scored role's status page,
+- **Where the gaps are read**: the project's role pages, read by the
+  agent in the repository
+  ([ADR-0074](../../../docs/adr/0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)).
+  On workline, each scored role's status page,
   `roles/<role>/docs/status.md`, its section `## Gaps to 1.0`: the
   role's score with its date and source, then one bullet per gap, its ID
   (`reviewer G1`), one line, `open` or `closed on <day>`, and its issues.
-  The agent reads them in the repository
-  ([ADR-0074](../../../docs/adr/0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md));
-  another project with no such pages has no gap, and so no priority 1
-  by this rule.
+  A next version's gaps are a change of these pages, not of the prompt.
+- **No gap listed**: a project whose pages list none keeps the judgement
+  of before: what blocks others or loses users' data first, what can
+  wait last.
 - **Priority 1**: an issue that names a gap open on its role's page, in
   the run that first reads it; or a defect of the line that holds one —
   the gap's issue waits on it, and the defect's text links it.
