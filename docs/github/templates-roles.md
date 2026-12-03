@@ -34,15 +34,12 @@ Route `issue: [tester, developer]` in `.workline/config.yaml`.
 
 ### The reconcile's gap
 
-- The schedule keeps the line's gap, `routing.timed.reconcile.gap`
-  minutes since the last reconcile ended, as the tick does: where the
-  loop also runs, its reconcile may have ended minutes ago. The gap
-  unread (no `yq`, no such setting): reconciled, as before.
-- A run that reconciled nothing must not count as a reconcile: it
-  cancels itself, so it ends `cancelled`, never `success`, and the
-  lookup reads past it. Ended as a success, it would restart the gap each
-  hour, and a gap above the hour would starve the schedule's reconcile.
-  The cancel refused, it fails rather than succeeds.
+- The schedule reads no gap: each hourly run reconciles and ends
+  `success`, never cancels itself, even minutes after the loop's
+  reconcile. The tick alone keeps `routing.timed.reconcile.gap`,
+  counted from the last reconcile's start, whatever its end
+  ([the tick](../tick.md)); one rule, not two. Where the loop also runs,
+  the schedule adds at most one reconcile an hour.
 
 ## workline-gardening.yml
 
