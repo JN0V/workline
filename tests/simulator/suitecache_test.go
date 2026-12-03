@@ -16,7 +16,7 @@ func suiteRun(t *testing.T, repo, shim, cache, log string) (int, string, error) 
 	before, _ := os.ReadFile(log)
 	cmd := exec.Command("tools/workline-tests.sh", report, "DomoticsCore-Core/test")
 	cmd.Dir = repo
-	cmd.Env = append(os.Environ(), "PATH="+shim+string(os.PathListSeparator)+os.Getenv("PATH"), "WORKLINE_SUITE_CACHE="+cache)
+	cmd.Env = simEnv("PATH="+shim+string(os.PathListSeparator)+os.Getenv("PATH"), "WORKLINE_SUITE_CACHE="+cache)
 	out, err := cmd.CombinedOutput()
 	after, _ := os.ReadFile(log)
 	data, _ := os.ReadFile(report)

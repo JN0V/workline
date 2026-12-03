@@ -143,6 +143,7 @@ func TestRefineSplitPagesExist(t *testing.T) {
 // Then it has 1 to 5 entries, each a path that exists in the repository, and
 // no entry is the repository root or a folder holding more than 20 files.
 func TestRefineSplitSourcesArePrecise(t *testing.T) {
+	docsTestsOnly(t)
 	pages := refineSplitPages(t)
 	if len(pages) == 0 {
 		t.Fatalf("%s holds no refine-*.md page", refineDir)
@@ -296,6 +297,7 @@ func TestRefineSplitKeepsEveryBodyLine(t *testing.T) {
 // When `workline docs --ai none` runs on the change's branch,
 // Then no page from this split is listed as suspect.
 func TestRefineSplitPagesNotSuspect(t *testing.T) {
+	docsTestsOnly(t)
 	pages := refineSplitPages(t)
 	if len(pages) < 3 {
 		t.Fatalf("%s holds %d refine-*.md pages: refine.md is not split", refineDir, len(pages))
@@ -319,6 +321,7 @@ func TestRefineSplitPagesNotSuspect(t *testing.T) {
 // Then it opens the page that now holds that heading, at that heading, and
 // `workline docs --ai none` reports no broken link.
 func TestRefineSplitLinksHold(t *testing.T) {
+	docsTestsOnly(t)
 	if len(refineSplitPages(t)) == 0 {
 		t.Fatalf("%s holds no refine-*.md page: refine.md is not split", refineDir)
 	}

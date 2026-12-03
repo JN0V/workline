@@ -128,14 +128,16 @@ func (k Kept) Last(marker string) (string, bool) {
 
 // PersonSince says whether a person, neither workline's own account nor
 // a bot, commented after the last comment carrying marker workline's
-// own account wrote; false when there is none such.
-func (k Kept) PersonSince(marker string) bool {
+// own account wrote, other than the comments whose ids are in heard:
+// those a role answered already (#2670); false when there is none such.
+// A comment with no id is never heard.
+func (k Kept) PersonSince(marker string, heard ...string) bool {
 	for i := len(k.notes) - 1; i >= 0; i-- {
 		n := k.notes[i]
 		switch {
 		case strings.Contains(n.Body, marker) && k.own.Wrote(n):
 			return false
-		case !k.own.Wrote(n) && !n.Bot:
+		case !k.own.Wrote(n) && !n.Bot && (n.ID == "" || !slices.Contains(heard, n.ID)):
 			return true
 		}
 	}

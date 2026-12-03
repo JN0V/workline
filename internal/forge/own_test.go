@@ -329,3 +329,25 @@ func TestReadKeptEditors(t *testing.T) {
 		t.Fatalf("GitLab: a GraphQL refused not said: %v", err)
 	}
 }
+
+// PersonSince passes over a person's comment its heard ids list: one a
+// role answered no more holds (#2670); one not listed, or with no id,
+// still does.
+func TestPersonSinceHeard(t *testing.T) {
+	marker := "<!-- workline:merge-waits=feature -->"
+	own := Own{logins: []string{"workline-bot"}}
+	k := Kept{own: own, notes: []Note{
+		{Body: "waits " + marker, Author: "workline-bot", Bot: true},
+		{Body: "not this way", Author: "alice", Insider: true, ID: "7002"},
+	}}
+	if !k.PersonSince(marker) || !k.PersonSince(marker, "7001") {
+		t.Fatal("a comment not heard does not hold")
+	}
+	if k.PersonSince(marker, "7002") {
+		t.Fatal("a heard comment still holds")
+	}
+	k.notes = append(k.notes, Note{Body: "and this", Author: "alice", Insider: true})
+	if !k.PersonSince(marker, "7002", "") {
+		t.Fatal("a comment with no id read as heard")
+	}
+}
