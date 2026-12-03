@@ -38,7 +38,9 @@ func TestGitLabDescribeMergeRequest(t *testing.T) {
 		body, _ := io.ReadAll(r.Body)
 		form, _ := url.ParseQuery(string(body))
 		got = append(got, r.Method+" "+strings.TrimPrefix(r.URL.EscapedPath(), "/api/v4/projects/group%2Fproj")+" "+form.Get("description"))
-		w.Write([]byte(`{}`))
+		if _, err := w.Write([]byte(`{}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	t.Setenv("CI_API_V4_URL", srv.URL+"/api/v4")
