@@ -348,7 +348,10 @@ token), **apply** (trusted, no AI key).
    With no agent, or none that answered, the fallback proposals are used alone.
    An answer that cannot be read as proposals (`agent-invalid-output`, with
    what the YAML reader said) is asked for again once, the tester's up to
-   three times, on the same tier, with that error, when `post` did not block, or blocked for a role that never
+   three times, on the same tier, with that error, after the errors of the
+   answers before it that did not read either, the first first: the first
+   is often the cause ([#2092](https://github.com/JN0V/workline/issues/2092)),
+   when `post` did not block, or blocked for a role that never
    asks a refused answer again (`promote-after: 0`); a final block, never:
    nothing of it was judged, and a quote left unescaped is a slip, not a
    refusal. The documentalist's `post` passed with no proposal, and such a
@@ -384,6 +387,10 @@ token), **apply** (trusted, no AI key).
    What lies between the first and the last fence is read as an answer of
    its own: a fenced `[]` says nothing to propose, as a bare one does
    ([#2281](https://github.com/JN0V/workline/issues/2281)).
+   A tester's `covers:` block written at the top level, not as an item, a
+   mapping or a list of them under it, is read as the `- covers:` item(s)
+   it means, in its place, said (`answer-mended`), the other items kept
+   ([#2092](https://github.com/JN0V/workline/issues/2092)).
    The output contract asks for text holding code, quotes, a backtick, `: `
    or ` #` as a YAML block scalar (`|`), which takes code as it is; the
    request again repeats it (#138). YAML, not JSON: code wrapped in JSON
