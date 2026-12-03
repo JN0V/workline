@@ -4,6 +4,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/pathglob"
@@ -29,32 +30,80 @@ var newMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*new[*_]*\s*:`)
 // `Read:`, `Related:` or `See:` at its start, bold or in a bullet as well.
 var readMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*(?:read|related|see)[*_]*\s*:`)
 
-// changeWord is a word asking a file to change, in a Scope's plain words.
-var changeWord = regexp.MustCompile(`(?i)\b(?:` +
-	`change[sd]?|changing|edit(?:s|ed|ing)?|update[sd]?|updating|modif(?:y|ies|ied|ying)|` +
-	`add(?:s|ed|ing)?|remov(?:e|es|ed|ing)|delet(?:e|es|ed|ing)|renam(?:e|es|ed|ing)|replac(?:e|es|ed|ing)|` +
-	`rewrit(?:e|es|ten|ing)|rewrote|writ(?:e|es|ten|ing)|wrote|fix(?:es|ed|ing)?|drop(?:s|ped|ping)?|` +
-	`mov(?:e|es|ed|ing)|creat(?:e|es|ed|ing)|bump(?:s|ed|ing)?|extend(?:s|ed|ing)?|amend(?:s|ed|ing)?|` +
-	`insert(?:s|ed|ing)?|append(?:s|ed|ing)?)\b`)
+// changeVerb is a verb asking a file to change, in the imperative: the
+// first word of a Scope's sentence (`drop the heartbeat job`, `Update
+// the default`). A verb in another form or place only tells of the file
+// (`where the tests are written`, `fixes are applied`).
+var changeVerb = regexp.MustCompile(`(?i)^(?:also\s+|then\s+)?(?:` +
+	`change|edit|update|modify|add|remove|delete|rename|replace|rewrite|write|fix|drop|` +
+	`move|create|bump|extend|amend|insert|append)\b`)
+
+// sentenceEnd ends a sentence of a Scope's line, its backticked words
+// masked: `.`, `;`, `!` or `?` before a space or the line's end.
+var sentenceEnd = regexp.MustCompile(`[.;!?]+(?:\s+|$)`)
+
+// masked is a backticked word of a line masked, its index between NULs,
+// so the dots of a path end no sentence.
+var masked = regexp.MustCompile("\x00(\\d+)\x00")
+
+// lineHead is a Scope's line led by the files it is about, then a colon:
+// "- `a.go` and `b.go`: drop the heartbeat job", its words masked.
+var lineHead = regexp.MustCompile(`^\s*(?:[-*]\s+)?[*_]*((?:\x00\d+\x00[*_]*(?:\s*(?:,|and|or|&)\s*)?)+)\s*:`)
 
 // AsksChange are the words in backticks of a Scope's lines that ask their
-// files to change, not only name them (#2483, #2645): a line marked
-// `New:`, or one whose plain words, its backticked words left out, hold a
-// verb of change (`change it to run the tests`, `add a step`). A line
-// marked `Read:` (or `Related:`, `See:`), or one naming a file alone or
-// in other words (`where the tests run`), only names it.
+// files to change, not only name them (#2483, #2645): every word of a
+// line marked `New:`; the files a line is led by, before its colon, when
+// a sentence after it starts with a verb of change (`a.go`: drop the
+// job); or, on a line not so led, the words of a sentence starting with
+// one (`Change` `ci.yml` to run the tests). A verb governs those files
+// only: the other words of its line (`lib.sh`: add mul; the CI in
+// `ci.yml` runs it) stay names. A line marked `Read:` (or `Related:`,
+// `See:`), or one naming a file alone or in other words (`where the
+// tests are written`), only names it.
 func AsksChange(scope string) []string {
 	var out []string
+	add := func(ws ...string) {
+		for _, w := range ws {
+			if !slices.Contains(out, w) {
+				out = append(out, w)
+			}
+		}
+	}
 	for _, l := range strings.Split(scope, "\n") {
 		if readMark.MatchString(l) {
 			continue
 		}
-		if !newMark.MatchString(l) && !changeWord.MatchString(Plain(l)) {
+		words := ScopeWords(l)
+		if newMark.MatchString(l) {
+			add(words...)
 			continue
 		}
-		for _, w := range ScopeWords(l) {
-			if !slices.Contains(out, w) {
-				out = append(out, w)
+		n := -1
+		m := scopeWord.ReplaceAllStringFunc(l, func(string) string {
+			n++
+			return "\x00" + strconv.Itoa(n) + "\x00"
+		})
+		of := func(s string) []string {
+			var ws []string
+			for _, i := range masked.FindAllStringSubmatch(s, -1) {
+				k, _ := strconv.Atoi(i[1])
+				ws = append(ws, words[k])
+			}
+			return ws
+		}
+		var head []string
+		if h := lineHead.FindStringSubmatchIndex(m); h != nil {
+			head = of(m[h[2]:h[3]])
+			m = m[h[1]:]
+		}
+		for _, sentence := range sentenceEnd.Split(m, -1) {
+			if !changeVerb.MatchString(strings.TrimLeft(sentence, " \t*_-")) {
+				continue
+			}
+			if head != nil {
+				add(head...)
+			} else {
+				add(of(sentence)...)
 			}
 		}
 	}
