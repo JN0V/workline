@@ -31,7 +31,7 @@ Each finding below opens nothing.
 | `declared-test-missing` | a declared test is none of the new tests red on the base, nor of the test files written; asked again, three times at most, then blocked: the product owner reads a blocked issue again |
 | `declared-test-ambiguous` | a declared id is the end of several new tests (`test_x` for `a.test_x` and `b.test_x`); asked again for a longer id, three times at most, then blocked |
 | `test-line-changed` | a patch changes or removes a line of a test file the base holds; asked again, three times at most, then blocked |
-| `guarded-file-read` | a test reads a file the builder may not change (the CI's, a gate's, what CODEOWNERS lists, the developer's `Guarded`) that the issue's Scope asks to change, not only names: sent back naming the file, told to test the shipped copy the builder may change; asked again, three times at most, then blocked. A guarded file the Scope only names (`Read:`, or no sentence after the colon of the line it leads starting with a verb of change, `drop the job`) a test may read |
+| `guarded-file-read` | a test reads a file the builder may not change (the CI's, a gate's, what CODEOWNERS lists, the developer's `Guarded`) that the issue's Scope asks to change, not only names: sent back naming the file, told to test the shipped copy the builder may change; asked again, three times at most, then blocked. A guarded file the Scope only names (`Read:`, or no sentence starting with a verb of change, `drop the job`, naming it, nor one naming no file after the colon of the line it leads; a bullet wrapped over several lines read as one) a test may read |
 | `base-test-skipped` | a test that ran on the base is skipped with the tests laid on it |
 
 ## After the check on the base

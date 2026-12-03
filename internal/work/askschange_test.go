@@ -26,6 +26,13 @@ func TestAsksChange(t *testing.T) {
 		"- `lib.sh`: add mul; the CI in `.github/workflows/ci.yml` runs it.": {"lib.sh"},
 		"- `w.go`: the tester's task, near `writeReading`. Add the files.":   {"w.go"},
 		"- Change `.github/workflows/ci.yml` to run it; see `README.md`.":    {".github/workflows/ci.yml"},
+		// A verb sentence naming its own files asks those, not the lead's.
+		"- `a.go`: see it. Also create `b.go`.":                    {"b.go"},
+		"- `w.go`: near `writeReading`. Add them, with `Guarded`.": {"w.go"},
+		// A bullet wrapped over several lines is read as one.
+		"- `ci.yml`:\n  change it to run the tests":        {"ci.yml"},
+		"- Read: `ci.yml`, where\n  the tests are written": nil,
+		"- `a.go`: the reader.\n- `b.go`: drop it.":        {"b.go"},
 		// A verb not in the imperative at a sentence's start only tells.
 		"- `.github/workflows/ci.yml`: where the tests are written.": nil,
 		"- `.github/workflows/ci.yml`: fixes are applied there.":     nil,

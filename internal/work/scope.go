@@ -50,16 +50,39 @@ var masked = regexp.MustCompile("\x00(\\d+)\x00")
 // "- `a.go` and `b.go`: drop the heartbeat job", its words masked.
 var lineHead = regexp.MustCompile(`^\s*(?:[-*]\s+)?[*_]*((?:\x00\d+\x00[*_]*(?:\s*(?:,|and|or|&)\s*)?)+)\s*:`)
 
+// fileWord is a Scope's backticked word written as a file or a folder: a
+// `/` in it, or an extension (`b.go`, `ci.yml`), not a name (`Guarded`,
+// `os.Getenv`).
+var fileWord = regexp.MustCompile(`/|\.[a-z0-9]{1,5}$`)
+
+// continued is a line going on with the bullet above it: indented, and no
+// bullet of its own.
+var continued = regexp.MustCompile(`^[ \t]+[^-*+ \t]`)
+
+// scopeLines are a Scope's lines, a bullet wrapped over several lines
+// joined into one: "- `ci.yml`:\n  change it" is one line.
+func scopeLines(scope string) []string {
+	var out []string
+	for _, l := range strings.Split(scope, "\n") {
+		if len(out) > 0 && strings.TrimSpace(out[len(out)-1]) != "" && continued.MatchString(l) {
+			out[len(out)-1] += " " + strings.TrimSpace(l)
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
 // AsksChange are the words in backticks of a Scope's lines that ask their
 // files to change, not only name them (#2483, #2645): every word of a
-// line marked `New:`; the files a line is led by, before its colon, when
-// a sentence after it starts with a verb of change (`a.go`: drop the
-// job); or, on a line not so led, the words of a sentence starting with
-// one (`Change` `ci.yml` to run the tests). A verb governs those files
-// only: the other words of its line (`lib.sh`: add mul; the CI in
-// `ci.yml` runs it) stay names. A line marked `Read:` (or `Related:`,
-// `See:`), or one naming a file alone or in other words (`where the
-// tests are written`), only names it.
+// line marked `New:`; the files a sentence starting with a verb of change
+// names (`Change` `ci.yml` to run the tests; `a.go`: see it. Also create
+// `b.go`); or, when it names none, the files its line is led by, before
+// its colon (`a.go`: drop the job). A verb governs those files only: the
+// other words of its line (`lib.sh`: add mul; the CI in `ci.yml` runs
+// it) stay names. A bullet wrapped over several lines is read as one. A
+// line marked `Read:` (or `Related:`, `See:`), or one naming a file alone
+// or in other words (`where the tests are written`), only names it.
 func AsksChange(scope string) []string {
 	var out []string
 	add := func(ws ...string) {
@@ -69,7 +92,7 @@ func AsksChange(scope string) []string {
 			}
 		}
 	}
-	for _, l := range strings.Split(scope, "\n") {
+	for _, l := range scopeLines(scope) {
 		if readMark.MatchString(l) {
 			continue
 		}
@@ -100,11 +123,16 @@ func AsksChange(scope string) []string {
 			if !changeVerb.MatchString(strings.TrimLeft(sentence, " \t*_-")) {
 				continue
 			}
-			if head != nil {
-				add(head...)
-			} else {
-				add(of(sentence)...)
+			own := of(sentence)
+			if head == nil {
+				add(own...)
+				continue
 			}
+			own = slices.DeleteFunc(own, func(w string) bool { return !fileWord.MatchString(w) })
+			if len(own) == 0 {
+				own = head
+			}
+			add(own...)
 		}
 	}
 	return out
