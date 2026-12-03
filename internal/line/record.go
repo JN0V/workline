@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
@@ -375,7 +376,7 @@ func recordBody(r Record, role string) string {
 		said += " The product owner's rewrite of what the reviewer found was not written: woken again, once, on the same text; if that one is not written either, the issue waits for a person."
 	}
 	if role == "" {
-		said = fmt.Sprintf("**workline's line** keeps this record while the issue is blocked, %d state %s before; moved out of Blocked, its count starts again.", r.Hops, plural(r.Hops, "step", "steps"))
+		said = fmt.Sprintf("**workline's line** keeps this record while the issue is blocked, %d state %s before; moved out of Blocked by a person, its count starts again.", r.Hops, plural(r.Hops, "step", "steps"))
 	}
 	if n := r.Fresh(); n > 0 {
 		said += fmt.Sprintf(" %s fresh tokens spent on it so far.", Tokens(n))
@@ -486,7 +487,7 @@ func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec str
 	if rec.State == now.State {
 		now.Person = rec.Person // a person's ready kept stays known, said once; gone when the issue leaves ready
 	}
-	if rec.State == BlockedState {
+	if rec.State == BlockedState && !roleUnblocked(rec, labeled) {
 		now.Hops = 0 // a person moved it out of Blocked: its count starts again
 	}
 	if !had || rec.State != now.State {
@@ -508,6 +509,28 @@ func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec str
 		now.Reached = reached
 	}
 	return now, true
+}
+
+// UnblockWindow is how soon after the product owner began reading a
+// blocked issue again (Record.Revisited) a label moving it out is its
+// run's, a role's move, not a person's (#2609): a run and its apply take
+// minutes; a label put on later is a person's.
+const UnblockWindow = time.Hour
+
+// roleUnblocked says whether a blocked issue's record rec was moved out of
+// Blocked by a role, its state's label put on (labeled, as the forge dates
+// it) within UnblockWindow after the product owner read it again: the
+// trail names no actor, the record's Revisited stands for it. Its hops
+// count on, so a loop between roles ends at max-hops (#2609). A label
+// undated, or put on before, or long after: a person's, the count starts
+// again.
+func roleUnblocked(rec Record, labeled string) bool {
+	if rec.Revisited == "" || labeled == "" {
+		return false
+	}
+	read, ok := labeledAt(rec.Revisited)
+	at, ok2 := labeledAt(labeled)
+	return ok && ok2 && !at.Before(read) && at.Sub(read) <= UnblockWindow
 }
 
 // sameLabels says whether the input labels of now are those rec ran on:

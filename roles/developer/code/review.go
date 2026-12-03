@@ -647,6 +647,10 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "- %s%s. The end of its failed steps' log:\n\n  ~~~~\n  %s\n  ~~~~\n\n", checkLine(a), seen, strings.ReplaceAll(a.Detail, "\n", "\n  "))
 			continue
 		}
+		if a.Holds == testerHolds && a.Detail == "" {
+			fmt.Fprintf(&t, "- %s. Your worktree no longer holds it: write nothing in its place.\n", rewriteLine(a))
+			continue
+		}
 		if a.Holds == testerHolds {
 			fmt.Fprintf(&t, "- %s. Your worktree holds it as rewritten: make it pass; it stays read-only to you.\n", rewriteLine(a))
 			continue
@@ -877,7 +881,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	takes, err := rewritePatches(repo, r.Taken)
+	takes, err := rewritePatches(repo, r.At, r.Taken)
 	if err != nil {
 		return fail(err)
 	}
@@ -973,6 +977,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 			}
 			if len(takes) > 0 && r.From != "" {
 				a.From = r.From // the Draft's head the frozen tests are read at now
+				a.Acceptance = takenAcceptance(a.Acceptance, r.Taken)
 			}
 			for _, f := range found {
 				f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "; pushed, the forge's checks and the reviewer read it next")

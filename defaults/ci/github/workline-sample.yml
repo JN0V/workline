@@ -1,41 +1,11 @@
 # The weekly sample of every role's acts, on GitHub Actions — copy to
-# .github/workflows/workline-sample.yml. Needs a workline release with
-# `workline sample`: the first after v0.2.1; the other roles' acts, the
-# first after v0.28.0.
+# .github/workflows/workline-sample.yml (a release after v0.28.0).
 #
-# Every Monday, one in ten of the docs whose `checked` the documentalist
-# moved in the week before is read whole against its sources, at the commit
-# `checked` names, by a judge standing apart from the model that vouched;
-# the engine checks every quote it gives.
-# What it found goes to one tracking issue, a comment a week. A `checked`
-# found false labels it `documentalist-step-0`, and a pull request puts that
-# doc's `checked` back, for a person to review; nothing is merged here.
-#
-# The judge: the documentalist's `sample.judge` setting (.workline/config.yaml),
-# or the repository variable WORKLINE_JUDGE — an --ai value, `claude:opus`
-# when the gardening vouches with Sonnet, a `cmd:` running another
-# provider's agent when there is one. With none, the sample is still drawn,
-# and what it drew is listed on the issue for a person to read.
-#
-# The other roles' acts are drawn too, one in ten per kind: the
-# product owner's acts done alone, the findings the reviewer's judge kept
-# or dropped, the commits the committer rewrote — read from the issues and
-# pull requests, never written. The same judge re-checks each, one call an
-# act, never on a model that acted, within `sample.ai-max-tokens` (400,000
-# by default).
-#
-# The week sampled is the last whole one; for another, run the workflow by
-# hand (Actions > workline sample > Run workflow) with `week` (2026-W40).
-#
-# Two jobs, two trust zones, as for pull requests (workline.yml):
-#   read   draws the sample and has it read, with CLAUDE_CODE_OAUTH_TOKEN in
-#          the one step that needs it, beside a token that only reads the
-#          issues and pull requests. It writes nothing.
-#   write  holds the write token and no AI key: it comments on the tracking
-#          issue, labels it, and opens the pull request, with the GitHub App
-#          when there is one (variable WORKLINE_APP_ID, secret
-#          WORKLINE_APP_PRIVATE_KEY in the environment workline-app, which
-#          only the default branch may use; Issues, Contents, Pull requests).
+# Every Monday, one in ten of the docs the documentalist vouched for, and of
+# each other role's acts, re-checked by a judge apart from the model that
+# acted (`sample.judge` or the variable WORKLINE_JUDGE); what it found goes
+# to one tracking issue. Jobs: read (the agent's token, writes nothing),
+# write (no AI key). Why: docs/github/templates-roles.md#workline-sampleyml.
 name: workline sample
 on:
   # Mondays, 05:43 UTC, after the night's gardening. Off the hour: GitHub may
@@ -47,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  WORKLINE_VERSION: v0.100.0          # a release of workline: update it to take a newer one (x-release-please-version)
+  WORKLINE_VERSION: v0.101.0          # a release of workline: update it to take a newer one (x-release-please-version)
   # the job summary (--summary) needs the first release after v0.16.0
 
 jobs:
@@ -78,15 +48,10 @@ jobs:
         if: env.HAS_CLAUDE == 'true'
         run: npm install -g @anthropic-ai/claude-code
 
-      # The week's tokens: the tallies the jobs
-      # calling an agent kept 8 days, gathered as
-      # the runs folder's tally. This repository's runs only: a fork's pull
-      # request runs with no agent token, and what it uploads is anyone's.
-      # The jobs' names are the templates'. Only the sampled week's, made
-      # from its Monday 00:00 UTC to the next's 02:00 (a run started on the
-      # Sunday ends after it): the `week` input, else the
-      # last whole ISO week, as `workline sample` reads it. A week older than
-      # 8 days has its tallies gone, and its tokens come out low.
+      # The week's tokens: the tallies the jobs calling an agent kept 8 days,
+      # gathered as the runs folder's tally, from this repository's runs
+      # only, made in the sampled week (the `week` input, else the last
+      # whole ISO week). Why: docs/github/templates-roles.md#the-weeks-tallies.
       - name: The line's tallies, from its jobs' artifacts
         env: {GH_TOKEN: "${{ github.token }}", WEEK: "${{ inputs.week }}"}
         run: |

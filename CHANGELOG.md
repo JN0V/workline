@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.101.0](https://github.com/JN0V/workline/compare/v0.100.0...v0.101.0) (2026-12-02)
+
+
+### Features
+
+* free a request's files while it waits for a yes ([#2622](https://github.com/JN0V/workline/issues/2622)) ([065a664](https://github.com/JN0V/workline/commit/065a66417b5f817847f043c185060243f1d6a418))
+* read every loop run state in the loop restart ([#2608](https://github.com/JN0V/workline/issues/2608)) ([c1359ce](https://github.com/JN0V/workline/commit/c1359ce6ecedb67dd2ee817b38169fa9b6bd5040))
+* read the runs, bug issues, wake and sample inputs ([#2619](https://github.com/JN0V/workline/issues/2619)) ([e4afc6f](https://github.com/JN0V/workline/commit/e4afc6f4352f9bc99428288175697a43511093c4))
+
+
+### Bug Fixes
+
+* count a role's move out of blocked in max-hops ([#2643](https://github.com/JN0V/workline/issues/2643)) ([8e46f5d](https://github.com/JN0V/workline/commit/8e46f5d069ec634ba26039f0f8f6f2cebbcaaeb4))
+* count every failed apply and keep its blocks ([#2628](https://github.com/JN0V/workline/issues/2628)) ([fa823e2](https://github.com/JN0V/workline/commit/fa823e2cefeaf3bac9d0ea29f4cfa2d9a0eb4b30))
+* keep the GitHub templates within comment-block-max ([#2641](https://github.com/JN0V/workline/issues/2641)) ([9549647](https://github.com/JN0V/workline/commit/9549647d777e3ff39fb1402fcb55781e1be88365))
+* pass the needs-engine checker after a machine error ([#2627](https://github.com/JN0V/workline/issues/2627)) ([02b3320](https://github.com/JN0V/workline/commit/02b3320107866005028efb0bb677379e605c098c))
+
 ## [0.100.0](https://github.com/JN0V/workline/compare/v0.99.0...v0.100.0) (2026-12-02)
 
 

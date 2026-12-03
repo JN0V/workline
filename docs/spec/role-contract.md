@@ -57,8 +57,9 @@ list: `target` (the issue or merge request the run is on: its text, comments
 and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
 run records of every workflow started in the 7 days before the run's own time,
-a fixed window, not declared, a line each), `issues` (the open issues labelled
-`bug`, one page of 100 at most, a line each: number, title, labels), `wake` (the
+a fixed window, not declared, a line each), `issues` (the open issues, of any
+label or none, the newest 100 at most, newest first, a line each: number, title,
+labels), `wake` (the
 wake script's latest output, the body of its open issue) and `sample` (the
 results of the last weekly sample drawn, its latest week's comment). Any other
 name is refused when the role loads, with the list. Each input has a cap (a diff
@@ -67,8 +68,8 @@ name is refused when the role loads, with the list. Each input has a cap (a diff
 kept in the task and said in `in/cuts` with the input's name and its size before
 and after, so as an `input-cut` warning. An input the forge or git does not give
 stops the run with the error `input <name> not read`: a wake output never
-written, a sample never drawn, a forge that lists no runs or no issues by label
-(the local forge, a command's) among them. On GitLab, `runs` is a gap: its
+written, a sample never drawn, a forge that lists no runs (the local forge, a
+command's) or does not answer its issues among them. On GitLab, `runs` is a gap: its
 pipelines are not read, and a role declaring it stops so. A
 `pre` or `post` file that cannot be read stops the run, naming the file.
 With no `post`, the shared one passes and applies nothing:

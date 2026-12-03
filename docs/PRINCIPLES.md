@@ -19,9 +19,11 @@ choice is settled against this page.
 4. **Tools for what converges, AI for judgement.** Scripts do what is
    mechanical and converges
    ([ADR-0065](adr/0065-code-only-what-converges-language-knowledge-in-packs.md)).
-   For now, where code would make a role rigid, the AI goes first; its
-   independent parts become code later, to save tokens
+   For now, where code would make a role rigid, the AI goes first
    ([ADR-0066](adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md)).
+   A part moves between code and prompt, either way, only on a failing
+   case or a held-out measure, its tokens stated
+   ([ADR-0077 §4](adr/0077-each-decision-where-it-can-be-proven.md#4-a-move-between-code-and-prompt-is-proven)).
    A new role starts as a prompt on the engine's plumbing, safe and
    observed from day one
    ([ADR-0068](adr/0068-the-line-steps-back-on-its-own-drift.md#2-prompt-first-code-what-converges)).
