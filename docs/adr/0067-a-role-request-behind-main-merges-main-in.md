@@ -196,6 +196,7 @@ Conformance: merge/local-conflict-no-agent-then-agent.
 - Conformance: developer/merge-round-red-fixed-next-round,
   developer/merge-round-red-frozen-test-objected,
   developer/merge-round-red-stays-past-the-cap,
+  developer/merge-round-red-no-fix-blocked,
   developer/merge-round-refused-edit-still-refused.
 
 [#2556]: https://github.com/JN0V/workline/issues/2556
