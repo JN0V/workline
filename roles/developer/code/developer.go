@@ -932,10 +932,13 @@ func Post(runDir, repo string) int {
 		// the Draft's files it starts from (#2208).
 		sub := subjects(a.Issue, string(own), title, b.Kind, b.Scope, union(a.Code, draftCode(repo, a.At, on, b)), cs)
 		left := scopeLeft(repo, b, a.Refused)
-		if note := noteOf(kept[len(claim):], a.Issue); note != "" {
-			left = append(left, "Its agent's note, as posted on the issue:\n\n"+devmark.InertText(note))
+		var said []string
+		note := noteOf(kept[len(claim):], a.Issue)
+		if note != "" {
+			said = append(said, "Its agent's note, as posted on the issue:\n\n"+devmark.InertText(note))
 		}
-		mr := mergeRequest(a, title, sub, left...)
+		// The tries its agent reported, under `## Tried` (#2572).
+		mr := openedAt(a, title, sub, atHead{Tries: tries(append([]string{note}, a.Unread...)...)}, left, said)
 		if sub.Refused != "" {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "subject-refused", Level: "warn", Where: where, Message: fmt.Sprintf("its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place", sub.Refused, sub.Code)})
 		}

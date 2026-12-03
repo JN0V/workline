@@ -721,6 +721,16 @@ func (l *Local) SettleMerges() ([]Settled, error) {
 	return out, nil
 }
 
+// DescribeMergeRequest rewrites a merge request's description.
+func (l *Local) DescribeMergeRequest(id int, body string) error {
+	it, err := l.Item("merge-request", id)
+	if err != nil {
+		return err
+	}
+	it.Body = body
+	return l.save("merge-request", it)
+}
+
 // RetitleMergeRequest renames a merge request.
 func (l *Local) RetitleMergeRequest(id int, title string) error {
 	it, err := l.Item("merge-request", id)

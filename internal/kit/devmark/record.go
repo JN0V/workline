@@ -126,6 +126,36 @@ type Act struct {
 	// Conflict: the head a merge round failed at (ADR-0067): no second
 	// one there.
 	Conflict string `json:"conflict,omitempty"`
+	// Wrote: the last description the engine wrote on its pull request,
+	// whole when it holds in the record (WroteMax), and WroteMark its
+	// digest (DescriptionMark) always: the next round compares the live
+	// description with it, a difference a person's edit, kept apart
+	// (#2572). Kept in its pull request's record only.
+	Wrote     string `json:"wrote,omitempty"`
+	WroteMark string `json:"wrote-mark,omitempty"`
+	// Left: its agent's words saying a part not done, the last it said:
+	// each round's description says them under what is left, until a
+	// round's agent says others (#2572).
+	Left []string `json:"left,omitempty"`
+}
+
+// WroteMax is the longest description a record keeps whole: past it, its
+// digest alone, so the record's comment stays within the forge's limit.
+const WroteMax = 20000
+
+// DescriptionMark is a description's digest, as Act.WroteMark keeps it:
+// its line ends as a forge's editor may write them (\r\n) read as \n.
+func DescriptionMark(body string) string {
+	return Digest(strings.ReplaceAll(body, "\r\n", "\n"))
+}
+
+// Written is a with body kept as the last description the engine wrote.
+func (a Act) Written(body string) Act {
+	a.WroteMark, a.Wrote = DescriptionMark(body), ""
+	if len(body) <= WroteMax {
+		a.Wrote = body
+	}
+	return a
 }
 
 var actData = regexp.MustCompile(`<!-- ` + ActMark + ` (\{.*\}) -->`)

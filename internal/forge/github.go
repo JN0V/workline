@@ -1294,6 +1294,12 @@ func (g *github) writer(login string) (bool, error) {
 	return g.writers[login], nil
 }
 
+// DescribeMergeRequest rewrites a pull request's description.
+func (g *github) DescribeMergeRequest(id int, body string) error {
+	_, err := g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/pulls/%d", id), "-f", "body="+body)
+	return err
+}
+
 // RetitleMergeRequest renames a pull request: its issue's title, on GitHub.
 func (g *github) RetitleMergeRequest(id int, title string) error {
 	return g.SetTitle(id, title)
