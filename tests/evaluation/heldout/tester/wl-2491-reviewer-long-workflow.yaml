@@ -1,0 +1,94 @@
+case: tester/wl-2491-reviewer-long-workflow
+about: 'JN0V/workline issue #2491: the reviewer is to read a changed 690-line workflow whole, still say
+  input-cut past a new limit, and read as today on a project with the default. The tester reads it on
+  main at bb19edb and writes its acceptance tests on a Draft before any code.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2491
+      title: workline reviews its own 700-line workflows whole
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A maintainer needs workline's reviewer to read its own large workflow files whole, so a defect in a 700-line workflow is not missed for being given only by its hunks.
+
+        ## Example
+
+        - `code-lines-max` is 600 lines for the reviewer. `defaults/ci/github/workline-develop.yml` is 687 lines; `.github/workflows/workline-develop.yml` is 601.
+        - 8 of 10 code reviews since v0.94.0 carried `input-cut`: the files were given by their hunks.
+        - #2438 and #2451 changed these workflows; the independent reviews found misses outside the hunks: two definitions of "last reconcile", a state list read twice.
+
+        ## Validation
+
+        - **A workflow whole:** Given a pull request that changes a 690-line workflow file, When the reviewer reads it, Then each lens gets the file whole, and no `input-cut` finding is shown.
+        - **Too big still said:** Given changed files over the new limit, When the reviewer reads them, Then `input-cut` is still shown, naming the files and the limit.
+        - **Other projects unchanged:** Given a project with the role's default, When its reviewer runs, Then it reads as today.
+
+        ---
+
+        ## Verification
+
+        - First, a failing case: a change to a 690-line YAML file with `code-lines-max: 600`; today `input-cut`; expected the file whole once the limit fits it.
+        - A replay of #2438's review with the new limit, its tokens said.
+
+        ## Scope
+
+        The limit is set. #2647 put `code-lines-max: 750` in [`.workline/config.yaml`](https://github.com/JN0V/workline/blob/HEAD/.workline/config.yaml), so a person has already made that change. It covers the 709-line and 601-line workflows. The role's default of 600 in [`roles/reviewer/role.yaml`](https://github.com/JN0V/workline/blob/HEAD/roles/reviewer/role.yaml) stays as it is, so other projects read as today.
+
+        What is left:
+        - A failing case that shows the reviewer gives a workflow file between 600 and 750 lines whole, with no `input-cut` finding.
+        - A replay of #2438's review with the new limit, its tokens said.
+        - The value for the 1,262-line GitLab template (1,400 was suggested) follows that measure. It is not decided here.
+
+        Files read, not changed unless the failing case shows a fault:
+        - `roles/reviewer/code/reviewer.go` (the `input-cut` advisory)
+        - `roles/reviewer/code/parts.go`
+        - `roles/reviewer/code/funcctx.go` (`withFunctions`)
+        - `roles/reviewer/docs/parts.md`
+
+        `.workline/config.yaml` is a gate file, so only a person edits it. Related, and not the same setting: #1113 (parts-max) and #1975 (context per hunk).
+run:
+  role: tester
+  event: issue
+  target: issue:2491
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2727/commits/23c0f250649fa3e633d640405dd9c96765dd4a53
+  at: '2026-12-04T00:46:11Z'
+output:
+  base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+  head: 23c0f250649fa3e633d640405dd9c96765dd4a53
+  text: |
+    Refs #2491
+
+    The acceptance tests of #2491, written before the code: 3 new tests, red on the base but `github.com/JN0V/workline/roles/reviewer/code.TestFilesOverTheLimitStillSayInputCut`, `github.com/JN0V/workline/roles/reviewer/code.TestRoleDefaultCodeLinesMaxReadsAsToday`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | A workflow whole | `github.com/JN0V/workline/roles/reviewer/code.TestWorkflowOf690LinesIsGivenWhole` |
+    | Too big still said | `github.com/JN0V/workline/roles/reviewer/code.TestFilesOverTheLimitStillSayInputCut` |
+    | Other projects unchanged | `github.com/JN0V/workline/roles/reviewer/code.TestRoleDefaultCodeLinesMaxReadsAsToday` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: Too big still said, Other projects unchanged.
+
+    > red-read (info): github.com/JN0V/workline/roles/reviewer/code.TestWorkflowOf690LinesIsGivenWhole fails on the base on: Failed / workflow_whole_test.go:120: a 690-line workflow with 80 lines rewritten is not whole in the input: "key-0001: echo step-0001" missing / workflow_whole_test.go:120: a 690-line workflow with 80 lines rewritten is not whole in the input: "key-0689: echo step-0689" missing
+
+    > proof-scope (info): run on the folders holding the tests alone, ./roles/reviewer/code: the pull request's own checks run the whole suite
