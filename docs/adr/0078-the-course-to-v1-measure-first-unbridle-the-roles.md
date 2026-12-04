@@ -1,0 +1,487 @@
+# ADR-0078: The course to V1 — measure first, unbridle the roles, the line off workline
+
+- **Status:** proposed, until the maintainer merges it; ends by itself
+  at the V1 decision ([phase 5](#phase-5-proof-and-the-v1-decision))
+- **Date:** 2026-12-04
+- **Decided by:** the maintainer, on 2026-12-04 (about 13h CET), on ten
+  analyses made apart, in order, and a plan written from them; the plan
+  accepted as written, its 14 open decisions taken as recommended, its
+  calendar compressed by the maintainer. Code read at `147bf70ee`
+  (v0.103.0) on `main`
+- **Amends, until the V1 decision:**
+  [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
+  a body of work on workline is built by sessions as contributor pull
+  requests, not by the line ([§6](#6-the-line-stops-working-on-workline-until-v1)).
+  Nothing else in [ADR-0068](0068-the-line-steps-back-on-its-own-drift.md) changes.
+- **Reopens:** the direction of
+  [ADR-0074](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md),
+  stopped by [its amendment of
+  2026-11-28](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md#amendment-2026-11-28-step-2-stopped-the-bar-amended):
+  roles read the repository, on the held-out bar of
+  [§1](#1-measure-first-on-held-out-cases)
+- **Keeps:** [ADR-0077](0077-each-decision-where-it-can-be-proven.md)
+  (mechanics in tested code, judgement in the prompt, a move proven
+  held-out); [ADR-0068 §6 and
+  §7](0068-the-line-steps-back-on-its-own-drift.md#6-nobody-bypasses-on-main)
+  (nobody bypasses `main`; a person's yes is assisted, never delegated)
+- **Research:** [the course to V1, ten
+  analyses](../research/course-to-v1-2026-12.md)
+
+## Context
+
+All numbers are on [the research page](../research/course-to-v1-2026-12.md)
+and its ten pages.
+
+- **The four V1 roles score 6, 6, 6, 5** (product owner, tester,
+  developer, reviewer) on 12-04, unmoved since 12-02
+  ([the scores](../research/course-to-v1-2026-12/09-scores-2026-12-04.md)).
+  None is near the 8 of 10 that
+  [ADR-0052](0052-v1-0-when-the-core-roles-are-out-of-beta.md) asks.
+- **The model's own judgement is a minority cause**
+  ([the diagnosis](../research/course-to-v1-2026-12/10-why-roles-judge-badly.md)):
+  - **The engine cuts what a role sees**: the reviewer's lenses and the
+    product owner run with no tools; a spec review got 343 of 8,706
+    lines of the files it named.
+  - **The engine speaks in a role's place**: about 100 to 150 fixed
+    sentences state a judgement; "drafted nothing" was wrong on 7 of 16
+    issues, "Sent to the product owner" on 4 of 4.
+  - **Issues ask what CI cannot do**, and rounds loop on it.
+  - **One Opus reader with read tools** (`free2`) scored 25.0 of 34
+    against production's 17.3 (p = 0.012), at fewer tokens, in-sample.
+- **Why V1 is slow:**
+  1. **No instrument**: scores are chat readings, in-sample; no fix
+     since 11-27 is proven on cases it was not written from.
+  2. **The line builds itself**: 24 releases in 14 days, so no two days
+     measure the same line; about 80% of bug issues are its own
+     mechanics.
+  3. **Failures sit on seams between roles** that no test covers; the
+     simulator runs 3 roles, no merge, no person.
+  4. **The maintainer's label is the only exit**; nothing merges at
+     night.
+  5. **Scope grows** in every session.
+- **What holds**, all analyses agree: the guards (committer, gates,
+  propose/apply, red-first, bounds, conformance, a `main` nobody
+  bypasses), the tick, the thin merge queue, and 1.0 as a guarded line
+  for one maintainer. Forge scheduling and "shrink the orchestration"
+  were measured and failed
+  ([the critique](../research/course-to-v1-2026-12/02-adversarial-critique.md)).
+
+## Decision
+
+**Measure first; then let each role judge on what it reads, the engine
+stating facts; test the seams; move the structure; delete what serves
+nothing. Until V1, sessions build workline, not the line.**
+
+### 1. Measure first, on held-out cases
+
+- **A held-out set** in `tests/evaluation/heldout/<role>/`: one case per
+  maintainer send-back or correction (the commit, the role's real
+  input, the maintainer's points scored by meaning). It reuses the
+  replay harness, the meaning scorer and `eval-replay.yml`; a script
+  builds a case from a pull request number.
+- **Sealed**: past send-backs since 11-20 split by a fixed seed, half
+  to tune, half held out; every send-back after 12-05 is held out. A
+  check refuses a pull request that changes a prompt or role code and a
+  held-out case together. A case a merged fix cites moves to the tune
+  set, by script. Kept in the repository; a private repository only if
+  a leak is seen.
+- **A send-back counter**, per role and per day
+  ([#2679](https://github.com/JN0V/workline/issues/2679)): items the
+  maintainer judged, sent back, accepted, blocked after a person's
+  answer, objection answers that landed, `Part of` share.
+- **What "8 of 10" means**: held-out replay at 80% of points or more
+  over 6 runs at production settings, **and** the role's live rate of
+  the [measures](#measures), both.
+- **No role change merges before the instrument's gate** (G1).
+
+### 2. Unbridle the roles; the engine states facts only
+
+- **Every role call reads the repository, read-only**: a checkout at
+  the commit judged, with Read, Glob and Grep; no write, no shell, no
+  network, no forge token. One read tree, made by the runner, replaces
+  the three copies.
+- **The engine supplies only what it alone knows**: the change, the
+  issue, the comments with the latest person's one marked, the bounds.
+- **The engine never states a judgement in a role's name.** A
+  person-visible sentence is a mechanical fact, or a question put to
+  the role. First the five that block or route: "drafted nothing",
+  "lacks Need", "Sent to the product owner", "a dispute", `Part of`
+  read by a regexp. An inventory test classes each person-visible
+  template fact or judgement; the judgement count only goes down.
+- **One role at a time, each arm against the baseline**: reviewer
+  (`free2` against lenses plus verifier), product owner (one issue a
+  call), tester (its objection answer reads), developer (asks it
+  cannot do go to who can,
+  [#2573](https://github.com/JN0V/workline/issues/2573); `Closes` or
+  `Part of` from a field its agent fills; sandbox stubs never
+  committed).
+- **The bar**: held-out score not worse beyond the spread, clean
+  changes no worse, fresh tokens at most 2 times. Then merge and delete
+  what it replaces. At equal held-out score, the simpler structure
+  wins, up to 2 times the fresh tokens; saving tokens alone is no
+  longer a reason to write code.
+- **Issues written by assistants**: their Verification holds only what
+  CI can run.
+
+### 3. Seam tests and a wider simulator, before any move
+
+- **`tests/seams/`**, red first, then fixed:
+  1. the merge hold against a round due
+     ([#2669](https://github.com/JN0V/workline/issues/2669),
+     [#2670](https://github.com/JN0V/workline/issues/2670));
+  2. a role's block reaching the developer's round
+     ([#2696](https://github.com/JN0V/workline/issues/2696));
+  3. one Ready count ([#2708](https://github.com/JN0V/workline/issues/2708));
+  4. `main` merged into a red request once
+     ([#2697](https://github.com/JN0V/workline/issues/2697));
+  5. every open issue due, waiting on someone named, or done
+     ([#2707](https://github.com/JN0V/workline/issues/2707));
+  6. each mark written is read back by its readers;
+  7. the tester's real output taken by the developer;
+  8. one forge suite on the fake and on GitHub and GitLab recordings.
+- **A wider simulator**: the merge-request event and `follow`, the
+  reviewer, a scripted person (label, comment), several issues, the
+  December incidents as traces. Nightly seeds green again: each failing
+  property fixed or deleted with its reason.
+
+### 4. Structure v2, as move-only steps
+
+- **The tree** ([structure
+  v2](../research/course-to-v1-2026-12/08-structure-v2-and-tests.md#4-structure-v2-six-units-not-ten)):
+  `base`, `forge`, `checks`, `runner`, `line/{states,issue,request,landing}`,
+  `machine`, `roles/*`; imports go down only, enforced by a layer table
+  in `tests/imports_check_test.go`.
+- **Each move is one pull request** with renames only (`git diff -M
+  --stat`), the whole suite green, conformance pending unchanged, the
+  simulator the same tick twice. A move that turns a test red is
+  reverted alone.
+- **All moves before 1.0**: `main.go` split per command, shared words
+  into `base`, `engine` and `backlog` split along the tree. One
+  behaviour cut, last and droppable: `stepOf` into gather and a pure
+  `decide(facts)`.
+
+### 5. No dead code: delete on measurement
+
+- **Unreachable code fails CI** (`deadcode`); an unused feature is
+  deleted, or deprecated with a date and the measure that decides.
+- **Now**: the unreachable functions `deadcode` lists (test hooks
+  kept); `schedule-probe.yml`, its measure kept in
+  [ADR-0075](0075-urgent-work-first-and-a-merge-queue-of-our-own.md).
+- **On the measure of §2**: `internal/kit/codepick` and the
+  `ReadsFiles` branches once the roles read; the reviewer's lenses,
+  lens judge and input code if `free2` is level; the product owner's
+  picking in `Pre` and the kind read on 600 characters; the settings
+  that only cut inputs (`code-lines-max`, `parts-max`,
+  `parts-max-per-run`, `issues-max`).
+- **Off now, decided at V1**: the inspector (deleted at V1 unless the
+  maintainer names a use), the auditor's sample, `internal/wake`. The
+  documentalist leaves the merge-request route; its pre-push list,
+  with no agent, stays.
+- **Kept, for measured reasons**: the tick, the own merge queue,
+  propose/apply, red-first, the GitLab adapter.
+
+### 6. The line stops working on workline until V1
+
+- **Amends [ADR-0068
+  §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line)
+  until the V1 decision**: a body of work on workline (a series of
+  changes, a session on its own, a fleet of subagents) is built by
+  sessions as **contributor pull requests**, workline's local roles on
+  their commits; the maintainer accepts each with his label, on an
+  independent analysis. Sessions do not write issues for the line to
+  build in that period.
+- **Nothing else in "never around the line" changes**: no `--admin`,
+  no ruleset edited, no push to `main`, no auto-merge turned on, no
+  label but the maintainer's own, as [ADR-0068 §6](0068-the-line-steps-back-on-its-own-drift.md#6-nobody-bypasses-on-main)
+  and [§7](0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated) say.
+- **The line on workline, by configuration only**: the loop's dispatch
+  off; the `issue` and `schedule` routes empty; the `merge-request`
+  route reduced to the committer, `gate:lint`, the tester's checks and
+  the reviewer warn-only.
+- **A pull request that cites no step of this plan and no held-out
+  miss is closed**: scope does not grow.
+- **The line pull requests open on 12-04**: those reviewed under
+  v0.103.0 judged once as the baseline (accept, or send back with one
+  reason); the others, Drafts included, closed with one sentence.
+
+### 7. One release a day; DomoticsCore pinned and labelled daily
+
+- **One release a day at most**; DomoticsCore's pin follows it each day.
+- **One label pass a day**, before 22h, on DomoticsCore and on the
+  session pull requests, each item on an independent analysis
+  ([ADR-0068 §7](0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated)).
+- DomoticsCore is the live proof; its line carries its open issues to
+  merge.
+
+### 8. Replay on workline's own past problems
+
+- **The held-out set comes from workline's own send-backs and
+  corrections**, and each DomoticsCore judgement; no tokens on
+  replaying an outside project's issues.
+
+### 9. Skills after V1
+
+- **One issue, built after V1**: role prompts packaged as skills,
+  activated by the engine (two frontmatter lines per instruction,
+  lenses as references), never native activation for a role that must
+  run; its gate, held-out score unchanged
+  ([ADR-0072](0072-skills-are-optional-know-how-the-engine-loads-what-must-run.md)
+  stands).
+
+### 10. Forgejo removed
+
+- **The Forgejo sample** (`defaults/ci/forgejo/`, its tests,
+  `docs/ci-forgejo.md`) is deleted: tried on a mock only, it cost 7
+  fixes since 11-20.
+- **The `cmd:` forge** (`internal/forge/command.go`) goes in phase 4;
+  its conformance cases move to the fake forge or go.
+
+### 11. The `cmd:` agent kept as a seam and a test hook
+
+- **Kept**: the conformance suite's scripted agents run through it,
+  and it is the only seam to another model.
+- **Its "cannot read" fallback is removed**: it runs in the read tree
+  and reads for itself; the docs say it is unmeasured.
+- **Feature or test-only is decided after V1**, on one held-out pass
+  with an agent other than Claude.
+
+### 12. The principles, for this period
+
+- **Kept as written**: 1, 2, 6, 12, 13, 15; the person accepts with a
+  label; roles stay independent.
+- **3 reversed**: each role may read the whole repository, read-only;
+  the engine supplies only what it alone knows.
+- **4 reworded**: saving tokens is no reason to write code
+  ([§2](#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **5 for checks only**: no role has to work with agent `none`; this
+  relaxation of
+  [ADR-0066](0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md)
+  is permanent.
+- **7 completed**: a judgement fix counts only when it moves a held-out
+  measure.
+- **10 narrowed for V1**: measured on GitHub and local; GitLab kept by
+  adapter tests and one tried chain, its scheduled beat after V1.
+- **14 paused on workline** until V1.
+- **New**: no dead code; one release a day at most; a step that adds a
+  state, a marker, a setting or a rule code is refused during this
+  plan.
+
+## Phases
+
+Two lanes run side by side: lane A (measure and roles: phases 1, 2,
+5), lane B (tests and structure: phases 3, 4). Every unit is one
+contributor pull request. The calendar is the maintainer's compressed
+one, re-gated as work goes.
+
+| Phase | By | Gate |
+|---|---|---|
+| 0. Freeze and decide | 12-04 | G0 |
+| 1. The instrument | 12-06 | G1 |
+| 2. Unbridle the roles | 12-11 | G2 |
+| 3. Seams and the chain | 12-11 | G3 |
+| 4. Structure v2 and deletions | 12-13 | G4 |
+| 5. Proof and the V1 decision | 12-18 | V1 |
+
+### Phase 0: freeze and decide
+
+- **Steps**: this record; the line off workline
+  ([§6](#6-the-line-stops-working-on-workline-until-v1)); the daily
+  cadence and `schedule-probe.yml` deleted; the baseline pass; the
+  skills issue ([§9](#9-skills-after-v1)).
+- **G0**: this record merged; no line-authored pull request opened on
+  workline in 24 h; at least 10 maintainer judgements recorded under
+  v0.103.0.
+- **If it fails**: fewer than 10 judged, phase 1 starts anyway on past
+  send-backs, the baseline saying "n under 10". This record refused:
+  sessions fall back to one explicit act at a time, every duration
+  doubles, said at once.
+
+### Phase 1: the instrument
+
+- **Steps**: the held-out set, its sealing, the counter, a baseline run
+  of the four roles on it, 6 runs each, rows marked `heldout`
+  ([§1](#1-measure-first-on-held-out-cases)). The harvest script is
+  tried on three known send-backs
+  ([#2685](https://github.com/JN0V/workline/issues/2685),
+  [#2690](https://github.com/JN0V/workline/issues/2690),
+  [#2366](https://github.com/JN0V/workline/issues/2366)); the scorer
+  checked by hand on 20 points.
+- **G1**: at least 15 held-out cases for the reviewer, the product
+  owner and the tester, 8 for the developer; run-to-run spread under 1
+  point of 10; scorer and hand agree on 18 of 20 or more.
+- **If it fails**: too few cases, take send-backs back to 11-10 and add
+  each DomoticsCore judgement, never fewer runs; spread too wide, 10
+  runs; scorer under 18 of 20, rewrite the points, not the roles.
+- **Hard rule**: no role change merges before G1; phase 2's branches
+  are written meanwhile and wait.
+
+### Phase 2: unbridle the roles, silence the engine
+
+- **Steps**: [§2](#2-unbridle-the-roles-the-engine-states-facts-only),
+  one role at a time, then the pickers deleted
+  ([§5](#5-no-dead-code-delete-on-measurement)). Conformance cases
+  rewritten with each step: a pull request lists the cases it deletes
+  and why; `pending.txt` never grows. One real run each on a clone of
+  the trial copy.
+- **Per role**: at the bar, merge and delete. Worse: the current path
+  and its picker stay, one variant is tried (a stronger model), then
+  stop and write it here.
+- **G2**: every role at 7 of 10 or more held out; the reviewer and the
+  product owner unbridled; the five sentences gone; 0 "blocked after a
+  person's answer" on DomoticsCore for 5 days.
+- **If it fails**: a role under 7, V1 on time is not credible for it,
+  said that day; lane A goes whole to that role's largest held-out miss
+  class, and phase 4 is cut to its first three steps. No role at 7:
+  phase 4 stops, and the maintainer is asked one question: model,
+  structure or bar.
+
+### Phase 3: seams and the chain
+
+- **Steps**: [§3](#3-seam-tests-and-a-wider-simulator-before-any-move).
+- **G3**: the 8 seam tests green in under 60 s; the simulator carries
+  one issue through four roles to a merge on a scripted label, 100
+  seeds per pull request; 1,000 nightly seeds green 3 nights running;
+  the simulator's pending list at 5 or fewer (14 today).
+- **If it fails**: the simulator late, keep the merge request,
+  `follow` and the person; the quota and several issues go after V1.
+  Seam tests are never cut: phase 4 does not start without seams 1 to
+  6.
+
+### Phase 4: structure v2 and deletions
+
+- **Steps**: [§4](#4-structure-v2-as-move-only-steps) in order: the
+  layer table with today's six wrong-way imports pending; `main.go`
+  split; `base`; `engine` split; `backlog` split (a half-day spike
+  first); the rest regrouped by layer; the deletions of §5 and
+  `deadcode` in CI; `stepOf` last.
+- **G4**: 0 wrong-way import; each unit's tests pass alone in under
+  60 s; the top-level directories are the blocks; non-test Go at 119k
+  lines or fewer (126.6k today, an estimate of the deletions, not a
+  measure); `deadcode` reports 0.
+- **If it fails**: a move turns a test red, revert that pull request
+  and go on. Not done on time: the moves finish before V1 (structure is
+  final at 1.0), `stepOf` goes after; the V1 date moves by the days
+  missing, said.
+
+### Phase 5: proof and the V1 decision
+
+- **Steps**: the whole held-out set, 6 runs, on each daily release,
+  scores in the drift issue; DomoticsCore carried to merge, pinned and
+  labelled daily, 15 or more chains judged by the maintainer as the
+  target; once, the chain on a GitLab project and on a local forge,
+  told under `## Tried`.
+- **The V1 decision**: four roles at 8 of 10 by §1's definition, and
+  the guards intact (bypass list empty, conformance pending 1 or fewer,
+  simulator green). Then the line returns on workline, §6 ends, 1.0 is
+  released.
+- **If it fails**: roles at 8 are frozen, no prompt change; all work
+  goes to the lowest role's largest held-out miss class; re-gated each
+  Wednesday. Two failed re-gates on one role: the maintainer chooses
+  another model for it, another structure, or a 1.0 that prints its
+  measured scores. Scope never grows.
+
+### How the plan is updated
+
+- **Each gate's result** is one dated line in the [gate
+  log](#gate-log) below (measure, value, pass or fail), by pull
+  request. A failed gate applies its own "if it fails" rule the same
+  day.
+- **Any other change of plan** is an amendment to this record,
+  accepted by the maintainer.
+
+## Measures
+
+| Measure | Target |
+|---|---|
+| Held-out replay score, per role, 6 runs | 7 of 10 at G2; 8 at V1 |
+| Maintainer send-back rate, per role | developer 2 of 10 or fewer (9 of 18 on 12-04) |
+| Reviewer recall on send-backs | 7 of 10 blocked (0 of 9 on 12-04) |
+| Blocks after a person's answer | 0 for 7 days (3 in 43 h on 12-04) |
+| Objection answers that land | 80% (8 of 24 on 12-04) |
+| `Part of` share of developer pull requests | under 30% (67% on 12-04) |
+| Fresh tokens per merged issue, median | no more than 2 times 317k (bug), 696k (enhancement) |
+| Green to label, median | under 24 h |
+| DomoticsCore line merges | 10 or more a week |
+| Judgement sentences left | only down; the five gone at G2 |
+| Seam tests green | 8 at G3 |
+| Wrong-way imports; `deadcode` findings | 0 and 0 at G4 |
+| Non-test Go lines | 119k or fewer |
+| Releases a day | 1 or fewer |
+
+## The decisions taken
+
+The plan's 14 open decisions, taken as recommended:
+
+1. **"8 of 10"**: held-out replay at 80% or more over 6 runs, and the
+   role's live rate, both.
+2. **This record amends [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line)**
+   until the V1 decision.
+3. **The line's open pull requests on workline**: those under v0.103.0
+   judged as the baseline, the rest closed.
+4. **The `cmd:` agent**: kept as a test hook and a seam, its
+   cannot-read fallback dropped, marked unmeasured; decided after V1.
+5. **Forgejo and the `cmd:` forge**: both deleted.
+6. **The documentalist and the inspector off the merge-request route**
+   for the period; the inspector deleted at V1.
+7. **Held-out cases sealed** in the repository with a check; a private
+   repository only if a leak is seen.
+8. **The reviewer's structure**: `free2` adopted and the lenses deleted
+   if level held out.
+9. **GitLab in V1**: adapter tests and one tried chain; the scheduled
+   beat after V1.
+10. **The token rule**: simpler wins up to 2 times the fresh tokens at
+    equal score.
+11. **The line back on workline** only after the V1 decision.
+12. **The date**: the compressed calendar above, weekly re-gates after
+    it, scope fixed.
+13. **The auditor and wake**: off now; deleted or kept at V1.
+14. **Structure before V1**: all moves before; behaviour cuts after,
+    `stepOf` excepted if on time.
+
+## Consequences
+
+- **The maintainer's label is the limit**, more so over the holidays.
+  Sign: green to label over 24 h, or more than 10 pull requests
+  waiting; then sessions stop opening new ones and prepare the
+  independent analyses.
+- **Gains in-sample do not count**: only held out. A case cited by a
+  fix leaves the set; its size is printed weekly.
+- **Unbridled roles may cost more or read hostile text**: the guards
+  are unchanged (no write, no shell, no token, proposals checked); past
+  2 times the fresh tokens is a sign.
+- **Rewritten conformance cases may hide a regression**: each deletion
+  states its reason; `pending.txt` never grows.
+- **DomoticsCore is one author and 29 issues**: under 15 chains judged
+  near the end, the decision rests on replay, and says so.
+- **The same model writes and reviews** (both Opus): unmeasured; one
+  arm of the reviewer's step measures it.
+- **Moves collide with role work**: the lanes touch different files
+  until phase 3 ends; after that, a move merges the day it opens.
+- **4 roles at 8 by the V1 date is not promised; knowing is.**
+- **Follow-ups**: [AGENTS.md](../../AGENTS.md) and
+  [PRINCIPLES.md](../PRINCIPLES.md) are brought in line with §6 and §12
+  by their own pull request.
+
+## Not chosen
+
+- **A rebuild on skills and prompts**: code-to-prompt moves won 0 of 3
+  at 1.6 to 4 times the tokens, and it would lose the guards
+  ([the judgement](../research/course-to-v1-2026-12/01-independent-judgement.md),
+  [the critique](../research/course-to-v1-2026-12/02-adversarial-critique.md)).
+- **The forge's scheduling in place of the tick**: crons fired in 1 to
+  12% of slots
+  ([ADR-0075](0075-urgent-work-first-and-a-merge-queue-of-our-own.md)).
+- **Freeze then shrink the orchestration**: tried and failed on
+  measurement; the mechanics stay in tested code
+  ([ADR-0077](0077-each-decision-where-it-can-be-proven.md)).
+- **A borrowed runtime** (gh-aw, Copilot's agent, Claude Ship): each
+  GitHub-only or one model only
+  ([the synthesis](../research/course-to-v1-2026-12/04-synthesis-under-constraints.md)).
+- **A replay on an outside project** (an Unciv fork): tokens better
+  spent on workline's own past problems.
+- **A full re-cut before the measure**: it moves no role score; the
+  moves come after the seam tests, as renames only.
+
+## Gate log
+
+One dated line per gate: measure, value, pass or fail.

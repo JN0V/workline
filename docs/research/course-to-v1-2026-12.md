@@ -5,6 +5,9 @@
 founding principles still hold, and what course reaches V1 soonest
 without losing what works?
 
+**Decision taken on them**:
+[ADR-0078](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md).
+
 ## Why these analyses
 
 - **The maintainer felt each day moved away from V1**, and questioned
