@@ -701,11 +701,13 @@ func (p *Plan) stateOf(id int, st *State) {
 
 func today() string { return clock.Now().UTC().Format(dateLayout) }
 
-// Persist writes what the run leaves on each issue (ADR-0038): its record
-// in its state comment, edited in place; the label workline:proposed on an
-// issue waiting on a person, with a call naming them (ADR-0076, §3: its
-// author when a person, else the owner CODEOWNERS in repo names for the
-// settings), off one that no longer waits, off one a person accepted; 👀
+// Persist writes what the run leaves on each issue (ADR-0038, the backlog
+// kept on its issues): its record in its state comment, edited in place;
+// the label workline:proposed on an issue waiting on a person, with a call
+// naming them (ADR-0076, the product owner mails only with a question or a
+// proposal: the issue's author when a person, else the owner CODEOWNERS in
+// repo names for the settings), off one that no longer waits, off one a
+// person accepted; 👀
 // on a person's comments read, and one line in reply naming them.
 // The old report, read this run, is closed with a link to the filter.
 // Each write is idempotent: a resumed run writes the same.
@@ -1056,9 +1058,11 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		}
 		w.add, w.st.Label = append(w.add, proposed), proposed
 		// An edit mails nobody, a new comment whoever follows the issue:
-		// the state comment is edited, and a call names the person the
-		// proposal waits on (ADR-0076, §3, amending ADR-0038's 2026-10-17
-		// amendment).
+		// the state comment is edited, never posted anew, and a short new
+		// comment names the person the proposal waits on. ADR-0076 (the
+		// product owner mails only with a question or a proposal) replaced
+		// ADR-0038's renewal, where the backlog kept on its issues posted
+		// its state comment anew each time a proposal started waiting.
 		w.call = true
 		if !slices.ContainsFunc(p.Findings, func(x verdict.Finding) bool {
 			return x.Where == where && (x.Rule == "proposed" || x.Rule == "done" || x.Rule == "done-as-accepted")

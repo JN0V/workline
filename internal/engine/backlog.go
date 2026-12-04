@@ -1122,8 +1122,9 @@ func links(f forge.Forge, res *Result) {
 // report writes back what the run leaves on each issue: its state, its
 // label workline:proposed and a call to the person it waits on, a person's
 // comments read; and closes an old report issue whose record moved to the
-// issues (ADR-0038, ADR-0076). repo is the clone whose CODEOWNERS names
-// whom a call names when no person opened the issue.
+// issues (ADR-0038, the backlog kept on its issues; ADR-0076, the product
+// owner mails only with a question or a proposal). repo is the clone whose
+// CODEOWNERS names whom a call names when no person opened the issue.
 func report(f forge.Forge, role, repo string, p *backlog.Plan) error {
 	return p.Persist(f, role, repo)
 }
