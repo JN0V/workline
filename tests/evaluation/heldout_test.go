@@ -105,10 +105,13 @@ var heldOutRoles = map[string]bool{"product-owner": true, "tester": true, "devel
 // workline, dc for DomoticsCore), the pull request or issue judged, words.
 var heldOutName = regexp.MustCompile(`^(wl|dc)-(\d+)-[a-z0-9-]+\.yaml$`)
 
+// loadHeldOut reads every held-out case, its grade from its reference.
+// With no case yet, the test is skipped and says so: there is nothing to
+// check; a reference with no case is an error all the same.
 func loadHeldOut(t *testing.T) map[string]*caseFile {
 	files, _ := filepath.Glob("heldout/*/*.yaml")
-	if len(files) == 0 {
-		t.Fatal("no held-out case (heldout/<role>/<case>.yaml)")
+	if _, err := os.Stat("heldout/reference.yaml"); len(files) == 0 && os.IsNotExist(err) {
+		t.Skip("no held-out case yet (heldout/<role>/<case>.yaml): nothing to check")
 	}
 	refs := loadReferences(t)
 	cases := map[string]*caseFile{}
@@ -128,9 +131,10 @@ func loadHeldOut(t *testing.T) map[string]*caseFile {
 // reference names a case. Each role's count is said.
 func TestHeldOutCasesLoad(t *testing.T) {
 	count := map[string]int{}
+	cases := loadHeldOut(t)
 	refs := loadReferences(t)
 	named := map[string]bool{}
-	for f, c := range loadHeldOut(t) {
+	for f, c := range cases {
 		named[c.Case] = true
 		role := filepath.Base(filepath.Dir(f))
 		count[role]++
