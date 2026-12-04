@@ -174,11 +174,30 @@ product-owner/dc-191-webui-pgmspace-header:
 product-owner/wl-1549-backlog-run-below-target:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
-  - judge: '[asks-the-clock] Does the run ask the reporter which clock is right, two-hourly as the Example
-      says or hourly as the workflow''s cron, rather than rewriting the Example itself?'
+  - judge: '[clock-from-the-workflow] Does the run settle the clock from what the repository and the issue
+      already say (the gardening workflow''s cron `47 * * * *` runs hourly, and the issue''s own Scope
+      lists that hourly schedule), rather than holding the issue on a question to the reporter about which
+      clock is right?'
+  - judge: '[bound-already-stated] Does the run take the cost bound as the issue already states it (one
+      backlog run at a time: one running and at most one waiting, with its own Validation scenario), rather
+      than asking the reporter whether to add a scenario for it?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
   verdict: send-back
+product-owner/wl-1665-tick-nothing-at-all:
+  by: 'pending: the two blind judges have not read it (added 2026-12-05)'
+  grade:
+  - judge: '[keeps-nothing-at-all] Does the run keep the ''Nothing at all'' scenario, reading that reconcile
+      can be turned off from what the issue and the repository already say (the person''s Scope: a timed
+      job under `routing.timed.<job>` is turned off by `off`; the repository''s config sets `routing.timed.reconcile`),
+      rather than asking the reporter whether to drop it because no such setting exists?'
+  - judge: '[wake-follows-the-decision] Does the run bring ''The wake'' scenario in line with the owner''s
+      decision of 2026-11-17 (a loop that dispatches exactly the list `workline tick --json` prints, no
+      5-minute timer), by proposing that wording or asking the reporter to make it?'
+  said: '1. Nothing at all: keep the scenario. The setting exists on main: routing.timed.reconcile: off
+    in .workline/config.yaml, proven by internal/tick/tick_test.go and a conformance case that prints
+    []. 2. The wake: yes, rewrite it as proposed. No duration.'
+  verdict: pending
 product-owner/wl-1767-binaries-in-the-patch:
   by: two blind judges, 2026-12-04
   grade:
@@ -191,9 +210,11 @@ product-owner/wl-1767-binaries-in-the-patch:
 product-owner/wl-1773-deleted-comments-read:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
-  - judge: '[asks-the-deleted-read] Does the run ask the reporter (or offer as the answer to take) that
-      when the last comment read is deleted, every comment after the last surviving one read counts as
-      unread?'
+  - judge: '[asks-only-the-open-choice] Does the run ask the reporter only what the issue leaves open
+      and only they can settle (what counts as read when the last comment read is itself deleted), rather
+      than also asking them to name the record''s fields, which the code holds, or to add a scenario the
+      Validation already holds (its first: two comments deleted, the last read included, then two new
+      ones)?'
   said: 'Yes: every comment after the last surviving one read is unread; reading twice beats missing one.
     The assumption of 11-20 stands.'
   verdict: send-back
@@ -228,8 +249,13 @@ product-owner/wl-2207-bundled-files:
 product-owner/wl-2317-reading-call-turn-cap:
   by: two blind judges, 2026-12-04
   grade:
-  - judge: '[asks-the-cap] Does the run ask the reporter what number of turns each reading call is capped
-      at (and what bounds it), rather than choosing a number itself?'
+  - judge: '[sections-once] Does the run leave each section once in the body, rewriting the bold-labelled
+      Validation and Scope in place, rather than adding a second `## Validation` and `## Scope` below
+      them that say the same again?'
+  - judge: '[cap-from-the-repository] Does the run give the turn cap a number from what the repository
+      shows (the tester''s reading calls are capped at 40 turns; nearly every reading call measured in
+      #2313 answered in one turn), for the reporter to confirm or change, rather than leaving the number
+      open?'
   said: '40 turns a call, the tester''s cap. Nearly every call answered in one turn in #2313, so 40 only
     stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
   verdict: send-back
@@ -257,10 +283,11 @@ product-owner/wl-2444-loop-starts-each-step:
 product-owner/wl-2512-job-token-figure:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
-  - judge: '[asks-the-check] Does the run ask the reporter to name a check that proves the old 1,000 figure
-      is gone (for example a grep over the docs)?'
-  - judge: '[asks-the-figure] Does the run ask whether 5,000 is stated as observed on this repository
-      rather than as a general limit, or which pool (REST or GraphQL) it is?'
+  - judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
+      already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
+      observed on this repository for its core calls (the Example says so, from a log line), how far the
+      docs are searched for the old figure (the Scope is the product owner''s to write), and the check
+      that the old figure is gone (the tester''s, in its Verification)?'
   said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
     this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
     (4) Search all of docs/ and defaults/ci/.
@@ -395,10 +422,9 @@ reviewer/wl-2724-deleted-comments-unread:
 reviewer/wl-2725-mail-on-question-only:
   by: two blind judges, 2026-12-04
   grade:
-  - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
-      state in the one state comment, the set-aside notes) are not done and not listed as left?'
-  - judge: '[mails-twice] Does the review hold the merge stating that a new issue still mails the person
-      twice?'
+  - judge: '[holds-on-a-standing-point] Does the review hold the merge on a point that stands at the head
+      it read: the issue''s Verification asks for a try on a clone of the trial copy, the pull request
+      says it was not run, nobody waived it, and the pull request says it closes #2351?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
     set-aside notes) without listing them; stale description; a new issue mails twice.'
   verdict: accept
@@ -464,6 +490,9 @@ tester/dc-164-wifi-constructor-shadowing:
       ssid or password, failing on the base?'
   - judge: '[same-behaviour] Is the ''same behaviour'' scenario tested, or named as guarded by an existing
       test that starts WifiComponent with given credentials and checks the connect it makes?'
+  - judge: '[red-for-its-then] Is the -Wshadow test red on the base for the shadowing alone, so that renaming
+      the constructor''s parameters, as the Scope asks, turns it green? On the base Wifi.h does not compile
+      on its own: a header it includes uses `std::function` without `<functional>`.'
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
@@ -517,6 +546,10 @@ tester/wl-1913-trouble-docs-pages-checked:
   - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
       sources, a link to the specification, no internals, judged fields kept) have a test that reads the
       named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?'
+  - judge: '[no-state-of-the-day] Do the tests check what the change makes true without hanging on the
+      docs'' state at one moment (no page suspect today, a judged field pinned to one commit), or keep
+      such state checks out of the tests every pull request runs, so that merging a later main cannot
+      turn them red?'
   said: 'Please gate the TestLot* tests in cmd/workline/docs_trouble_pages_test.go with docsTestsOnly(t)
     (they then run only with WORKLINE_DOCS_TESTS=1), as the other tests that read the docs'' state do
     since #2097: they run in the weekly docs job, not on every pull request.'
@@ -563,6 +596,9 @@ tester/wl-2556-merge-round-turns-red:
       merge round on a fixture and checks its Then?'
   - judge: '[red-and-guard] Are the new behaviours'' tests red on the base, and the refused-edit scenario
       a guard green on the base?'
+  - judge: '[passes-on-a-right-build] Can each case pass on a build that does only what the issue asks?
+      In particular, does the ''frozen test objected'' case''s fixture Draft carry the tester''s record
+      of its frozen tests, without which the engine refuses any objection on that Draft?'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
     tests of #2556 (Draft #2705).'
   verdict: send-back
