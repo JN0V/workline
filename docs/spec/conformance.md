@@ -283,6 +283,8 @@ be (below).
 ```
 tests/evaluation/
   cases/<role>/<case>.yaml   one real situation each
+  heldout/<role>/<case>.yaml the owner's judgements, never tuned on
+                             (conformance/heldout.md)
   judge-replay/<item>/       the judge's 40 measured questions, as asked then
   replay/<role>/<case>.yaml  real misses on real repositories, replayed
                              (conformance/replay.md)
@@ -358,7 +360,9 @@ Real shapes, both sides graded, the reviewer's measure and the judge's
 replay are told in full in [Evaluation — four measures](conformance/evaluation.md).
 The replay set, real misses on DomoticsCore, TraceGlass and workline played again
 (`given.clone`, `TestReplay`), and how to run one role's set, is in
-[Replay set](conformance/replay.md).
+[Replay set](conformance/replay.md). The held-out set, the owner's
+send-backs and corrections no fix was written from, sealed, and its
+scorer's check, is in [Held-out set](conformance/heldout.md).
 
 **Pass rates, not the best.** A measure is read over at least five runs per
 model, as the share of runs earning every point, never from the best run.
