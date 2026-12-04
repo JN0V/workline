@@ -50,7 +50,8 @@ As much as a bug in the code ([tasks/verify.md](../prompts/tasks/verify.md)):
   section, dated and naming a person of the project as who asked it
   (`2026-11-30, the owner: …`), that the change does not do, cited by
   the line. A later dated line of a person that narrows or lifts part
-  of it wins: only what is still asked holds. The author's reason for
+  of it wins: only what is still asked holds, cited by its own words,
+  not by those of the part lifted. The author's reason for
   not doing it, in the description or the code, lifts nothing; only a
   person's waiver on the issue or the pull request does
   ([#2583](https://github.com/JN0V/workline/issues/2583)).
