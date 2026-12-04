@@ -1,0 +1,44 @@
+case: product-owner/not-done-latest-comment-quoted-with-its-time
+about: >
+  Not done stands. Given a person's latest comment says an issue is
+  partly delivered and lists what is left, When the product owner reads
+  the issue, Then the task quotes that latest comment with its time, in
+  both ways an issue is read with a comment: an issue set aside on the
+  same body and brought back by it (#9), and an issue not set aside, its
+  unread comments quoted (#10, two of them: the time is the latest one's).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\nAnn needs every row exported.\n\n## Validation\n\nAnn opens a known day and counts its rows."
+        author: ann
+        insider: true
+        labels: []
+        label-events: [{label: workline:proposed, added: false, author: ann, insider: true, created: "2026-10-08T07:00:00Z"}]
+        comments:
+          - {body: "Set aside by a person: nothing more is proposed here until the issue changes.\n\n```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 601137e9bbb6\naside: 601137e9bbb6\nheard: 0\nrules: 1\n```\n\n<!-- workline:sticky=product-owner/state -->", author: ann, insider: true}
+          - {body: "Not done: three cases are left, the empty file, the one-row file and a trailing blank line. Only the last row is fixed.", author: ann, insider: true, created: "2026-10-09T08:14:00Z"}
+      - id: 10
+        title: "Totals off"
+        body: "The total is off by one.\n\n## Need\n\nAnn needs the total to match the rows.\n\n## Validation\n\nAnn opens a known day and compares the total."
+        author: ann
+        insider: true
+        labels: []
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "Seen on the weekly export too.", author: ann, insider: true, created: "2026-10-08T06:30:00Z"}
+          - {body: "Not done: the total is still off for an empty file.", author: ann, insider: true, created: "2026-10-09T09:41:00Z"}
+run: {role: product-owner, event: schedule, ai: fake:refine-nine}
+expect:
+  run-files:
+    in/task.md:
+      contains:
+        - "Brought back by a comment from @ann on 2026-10-09"
+        - "Not done: three cases are left"
+        - "08:14"
+        - "A person commented since you last read it (@ann"
+        - "Not done: the total is still off for an empty file."
+        - "2026-10-09"
+        - "09:41"

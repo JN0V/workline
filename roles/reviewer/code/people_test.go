@@ -19,7 +19,7 @@ func TestPeopleSaid(t *testing.T) {
 		{"body": "The real run on the trial copy is waived for this one.", "author": "owner", "insider": true, "created": "2026-11-20"},
 		{"body": "a bot's word", "author": "ci", "bot": true},
 		{"body": "an outsider's word", "author": "someone"},
-		{"body": "the developer's state\n\n<!-- workline:developer -->", "author": "owner", "insider": true}]},
+		{"body": "the developer's state\n\n<!-- workline:developer -->", "author": "workline-bot", "insider": true}]},
 		{"id": 5, "title": "y", "labels": [], "comments": []}],
 		"merge-requests": [{"id": 7, "branch": "change", "title": "z", "labels": [], "comments": [
 		{"body": "One more thing:\nsay it in the docs.", "author": "maintainer", "insider": true}]}]}`), 0o644); err != nil {

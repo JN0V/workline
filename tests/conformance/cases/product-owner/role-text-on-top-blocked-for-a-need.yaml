@@ -1,0 +1,30 @@
+case: product-owner/role-text-on-top-blocked-for-a-need
+about: >
+  A role's issue, its text on top as the role wrote it, no Need section
+  (#2554): the product owner read it on this body and drafted nothing,
+  as often as the line allows. A role's text on top is no Need: the line
+  blocks it as left unrefined, lacking a Need, as before. No agent asked.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 10
+        title: "Loop ends early"
+        author: workline-app[bot]
+        labels: [workline:to-refine]
+        body: "The loop ends early.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n## Scope\n\n- `src/export`\n\n<!-- workline:opened-by=reviewer -->"
+        comments:
+          - "```yaml\nsources: [src/export]\nconfirmed: d8c4dff\nbody: 9e4c99c89295\nkind: bug\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"9e4c99c89295\",\"hops\":1,\"retry\":2} -->\n<!-- workline:sticky=line/state -->"
+run: {route: issue, target: {issue: 10}, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: refine-capped, level: warn, where: "#10"}]
+  forge:
+    issues:
+      - id: 10
+        labels: [workline:blocked]
+        comment-contains: ["**workline's line** blocks this issue.", "read it 3 times on the same text and left it lacking Need, nothing asked"]
