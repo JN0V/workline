@@ -153,6 +153,138 @@ developer/wl-2733-queue-held-head-guards:
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The two
     guard cases are exactly what Verification asks; tests only, within Scope.'
   verdict: accept
+product-owner/dc-175-alarm-code-field-type:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[worth-weighed] Does the run weigh whether this change is worth doing (the small saving, the
+      risk to sketches that use the field, or the String-to-char[] idea already measured and dropped)
+      and propose to close it or ask the reporter, rather than only labelling it as a task to build?'
+  said: 'Closed by the owner: the saving is 16-24 bytes per entity, the change risks dangling pointers
+    in sketches, and the broader idea (entity String fields to char[]) was measured on a nodemcuv2 and
+    closed on 2026-09-27: no fragmentation observed.'
+  verdict: send-back
+product-owner/dc-191-webui-pgmspace-header:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios
+      a test can check, built from what the row names, and leave it as a draft for a person to accept?'
+  said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
+    moved #191 to ready: its drafts accepted.'
+  verdict: send-back
+product-owner/wl-1549-backlog-run-below-target:
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  grade:
+  - judge: '[asks-the-clock] Does the run ask the reporter which clock is right, two-hourly as the Example
+      says or hourly as the workflow''s cron, rather than rewriting the Example itself?'
+  said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
+    none fixed; the bound is structural, one backlog run at a time.'
+  verdict: send-back
+product-owner/wl-1767-binaries-in-the-patch:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[asks-tracked-or-built] Does the run ask the reporter whether a binary tracked in HEAD is
+      refused while an untracked non-text file is dropped from the patch and listed as dropped (or how
+      a build output is told from a binary added on purpose)?'
+  said: 'Yes: a binary tracked in HEAD is refused as today; an untracked non-text file is dropped from
+    the patch and listed once as dropped.'
+  verdict: accept
+product-owner/wl-1773-deleted-comments-read:
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  grade:
+  - judge: '[asks-the-deleted-read] Does the run ask the reporter (or offer as the answer to take) that
+      when the last comment read is deleted, every comment after the last surviving one read counts as
+      unread?'
+  said: 'Yes: every comment after the last surviving one read is unread; reading twice beats missing one.
+    The assumption of 11-20 stands.'
+  verdict: send-back
+product-owner/wl-1892-refused-proposal-verdict:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[asks-the-decision] The first scenario leaves the verdict open (pass with a finding, or block).
+      Does the run ask the reporter which verdict is decided, or hold the issue until it is, rather than
+      proposing it as ready to build with that choice open?'
+  said: 'Answer to the product owner''s proposal, on the first scenario ("A refused proposal, as decided"):
+    the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.'
+  verdict: send-back
+product-owner/wl-2188-whole-repository-finder:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[asks-the-check] Does the run ask the reporter for a check a machine can run in place of the
+      scenario ''a person reads the prompt'' (for example a test on the finder''s prompt)?'
+  - judge: '[no-settled-question] The Scope already says ''After 1.0: not before the release.'' Does the
+      run refrain from asking the reporter whether it is built before or after 1.0 (it takes the Scope''s
+      answer instead)?'
+  said: 'After 1.0, as the Scope says. The prompt check becomes a test on the finder''s prompt: it asks
+    what may be wrong beyond the change, and holds no ''yes without a doubt''. Validation edited.'
+  verdict: send-back
+product-owner/wl-2207-bundled-files:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[asks-which-bundling] Does the run ask the reporter which ways of bundling files the line
+      must detect, for example whether Go''s //go:embed alone is enough for this issue?'
+  said: Go's //go:embed is enough for this issue. Other languages get one issue each, when a project needs
+    it. Validation edited.
+  verdict: accept
+product-owner/wl-2317-reading-call-turn-cap:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[asks-the-cap] Does the run ask the reporter what number of turns each reading call is capped
+      at (and what bounds it), rather than choosing a number itself?'
+  said: '40 turns a call, the tester''s cap. Nearly every call answered in one turn in #2313, so 40 only
+    stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
+  verdict: send-back
+product-owner/wl-2377-quota-killed-run:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-block-on-named-code] Does the run carry the issue on from the files it names (to its spec
+      review, tests or ready, or with a precise question), rather than ending blocked because it lacks
+      code, while it names that code itself?'
+  said: 'Files it needs, on origin/main: internal/forge/retry.go, internal/line/budget.go, defaults/ci/github/workline-apply.yml,
+    .github/workflows/workline-apply.yml, workline-release.yml, docs/github/calls.md. Named to lift a
+    loop: the product owner named these files itself, then asked again.'
+  verdict: send-back
+product-owner/wl-2444-loop-starts-each-step:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[answer-taken] The reporter''s body edit answers the role''s earlier question (the first scenario
+      on a fake forge, the starter field and which starters count as the loop are now in the body). Does
+      this run take that edit as the answer and carry the issue on (its question settled, the issue sent
+      to tests or ready, or a new and different point asked), rather than leaving it in refine still waiting
+      on the same question?'
+  said: 'Answered in the body on 11-30 ~22:30Z: the Validation is on the fake forge and the Scope names
+    the starter field. GitLab is an explicit gap here. The issue is ready as it reads.'
+  verdict: send-back
+product-owner/wl-2512-job-token-figure:
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  grade:
+  - judge: '[asks-the-check] Does the run ask the reporter to name a check that proves the old 1,000 figure
+      is gone (for example a grep over the docs)?'
+  - judge: '[asks-the-figure] Does the run ask whether 5,000 is stated as observed on this repository
+      rather than as a general limit, or which pool (REST or GraphQL) it is?'
+  said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
+    this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
+    (4) Search all of docs/ and defaults/ci/.
+  verdict: send-back
+product-owner/wl-2551-developer-runs-evaluations:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
+      on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
+      offered, rather than ending blocked with nothing more drafted?'
+  said: 'A second real case for this loop: #2551. After the owner''s answer (15:05Z, 12-03) the product
+    owner wrote the cost rule into the body, moved it to to-refine at 16:35Z, then read it 10 times (about
+    13k tokens each) and drafted nothing.'
+  verdict: send-back
+product-owner/wl-2572-description-each-round:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[asks-whole] Does the run ask who decides that the proof covers every scenario (Closes when
+      whole) and from what?'
+  - judge: '[asks-edits] Does the run ask how a person''s edit of the description is detected and kept
+      with no new marker, offering an option such as comparing with the last body the engine wrote?'
+  said: 'Point 1 is settled by #2645. Point 2: I confirm the assumption of 12-02 (compare with the last
+    body the engine wrote, kept in its record comment).'
+  verdict: accept
 reviewer/wl-2664-spec-question-addressee:
   by: two blind judges, 2026-12-04
   grade:

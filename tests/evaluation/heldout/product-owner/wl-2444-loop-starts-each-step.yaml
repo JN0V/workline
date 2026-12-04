@@ -1,0 +1,121 @@
+case: product-owner/wl-2444-loop-starts-each-step
+about: 'JN0V/workline issue #2444, "The loop alone starts each step; the chains go", in refine. The role
+  asked its reporter, in a comment, to rewrite the first Validation scenario as a case on the fake forge,
+  to say which field of a run tells who started it, and which starters count as the loop. The reporter
+  then edited the body: the first scenario is now on a fake forge, and a Scope line "answering the product
+  owner''s question" names the starter field and the starters that count as the loop. The product owner
+  refines it.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: b061db1b6e6ef2426fa8ccabe50a59d2712073e6
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 2444
+      title: The loop alone starts each step; the chains go
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:priority/1
+      - workline:to-refine
+      body: |-
+        ## Need
+
+        The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
+
+        ## Example
+
+        - Today a step's end starts the next one in seconds: `workline apply` ran 135 times on `workflow_run` in 12 h 15, and develop runs dispatch other develop runs.
+        - Measured 2026-11-28 to 29, 2,535 runs in 24 h: the tick started 33 (1.3 %). Dispatch chains started 650: develop `#N` 345, answer 40.
+        - After the brake (`WORKLINE_LOOP_DISPATCH` off, 09:52Z), `develop #N` still started 31, 8, 23, 53, 62, 8, 23 times an hour. `develop #2342` ran 64 times in 2 h 28.
+
+        ## Validation
+
+        - **The loop alone starts role work:** Given a fake forge with three issues falling due and one pull request waiting for a round, When the apply step, a develop run and an answer run end, and then the loop's beat runs, Then every run start the fake forge records for `develop #N`, `round !N` and `answer` names the loop's beat as its starter, and none names `workflow_run`, the apply step or another role run.
+        - **Within one beat:** Given an urgent issue and a normal issue that fall due, When the next beat runs, Then both steps start within 180 s, the urgent one first.
+        - **Backed off:** Given a step that ended without moving its issue's state, When the next beat runs, Then that step is not started again at that beat.
+        - **The brake stops it:** Given `WORKLINE_LOOP_DISPATCH=false`, When the next beat runs, Then no role run starts, within one beat.
+
+        ---
+
+        ## Scope
+
+        - `defaults/ci/github/workline-loop.yml`: `start()` runs `workline tick --issues` and starts `develop`, `round` and `answer` itself.
+        - `defaults/ci/github/workline-develop.yml`: remove the apply job's `next` step (`id: next`) and "The issue's next step". The reconcile job no longer dispatches. Remove the `workflow_run` trigger on developer branches (`branches: ["workline/developer/**"]`).
+        - `defaults/ci/github/workline-answer.yml`: remove its self-chain, `chain="$((CHAIN + 1))"`. Also remove its `workflow_run` trigger, so only the loop starts it.
+        - Back-off: a step whose run ended with its issue's state unchanged is not started again at the next beat. It waits exactly one beat (180 s) from the end of that run. "State unchanged" means the issue's `workline:` state label is the same when the run ends as when it started. Comments and body edits do not count as a change. Guessed: the code given does not show where the loop decides what is due. It is read in `internal/tick/tick.go`, from the last run's end and the state's.
+        - `.github/workflows/workline-loop.yml`, `.github/workflows/workline-develop.yml`, `.github/workflows/workline-answer.yml`: ported by a person or a contributor pull request, not the line's developer, who may not edit `.github/`.
+        - Docs: `docs/tick.md`, `roles/developer/docs/triggers-github.md`.
+        - Tests: `tests/conformance/loop_test.go`, `tests/conformance/chain_test.go`, `tests/conformance/triggers_test.go` (its expected triggers drop `workflow_run` for develop and answer). Each Validation case gets a conformance case on the fake forge, in `tests/conformance/loop_test.go`.
+        - Needs the cheap `tick --issues` of [#2443](https://github.com/JN0V/workline/issues/2443).
+        - No new setting nor marker. The beat stays 180 s (`WORKLINE_LOOP_BEAT_SECONDS`).
+        - Start cap per beat: unchanged. The loop starts the due steps under the same limit its `start()` applies today. This issue adds no new cap formula. The steps due beyond that limit are started at the next beat, the most urgent first.
+        - Stays event-driven: the required pull request checks (`test`, `propose`, `workline bounds`), apply's verdict after `workline`, a push to `main` (`release-please`, `workline`), a person's label on a pull request, the loop's own successor.
+        - Not here: `workline release` off `issues` and `workflow_run` events, `workline fork` folded into apply, the templates' `issues` and `issue_comment` triggers, GitLab.
+        - Split from [#2422](https://github.com/JN0V/workline/issues/2422) (closed) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
+        - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is done in the same issue, or named as an explicit gap. Only the CI templates stay per forge.
+        - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
+        - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
+      comments:
+      - body: |-
+          The files this issue needs, for the product owner's refine:
+
+          - `internal/tick/tick.go`: where the loop decides what is due; the back-off reads here.
+          - `defaults/ci/github/workline-loop.yml`: the loop's `start()`.
+          - `defaults/ci/github/workline-develop.yml`: the apply job's `next` step and the reconcile dispatch to remove.
+          - `defaults/ci/github/workline-answer.yml`: its self-chain.
+          - `internal/forge/`: the forge interface the start goes through (forge-neutral rule in Scope).
+
+          It also waits on [#2443](https://github.com/JN0V/workline/issues/2443), now at needs-tests.
+        author: JN0V
+        insider: true
+      - body: |-
+          @JN0V, to refine this issue: The first Validation scenario, "The loop alone starts role work", says "Given a day of the line". A test cannot use that. Could you rewrite it as a case on the fake forge?
+          Please say which field of a run tells who started it, for example its event name or a marker. Please also say which starters count as the loop (for example `schedule` or the loop's own dispatch). Then the Then can say "no run's starter is anything else".
+          You can also accept the issue as it reads with `workline:accepted`.
+        author: workline-jn0v
+        insider: true
+run:
+  role: product-owner
+  event: schedule
+provenance:
+  source: https://github.com/JN0V/workline/issues/2444#issuecomment-7273085049
+  at: '2026-11-30T22:51:09Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-30:
+
+    - Named the code #2444 is about: docs/tick.md. The issue's Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.
+    - Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…
+    - Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop's start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…
+    - Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…
+    - Added: —. Changed: Scope. See the issue's edit history.
+    - Asked the reporter a question, in the comment below.
+    - Added: —. Changed: Scope. See the issue's edit history.
+
+    ## Its comment
+
+    **workline's line** waits for a person on this issue.
+
+    - **Why**: its question of 2026-11-30 21:46 UTC waits on its reporter, until it is answered: no assumption is taken on it.
+    - **Next**: its reporter's answer in a comment wakes the product owner.
+
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 361.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
