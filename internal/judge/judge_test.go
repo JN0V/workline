@@ -54,6 +54,39 @@ func TestVerdict(t *testing.T) {
 	}
 }
 
+// A judge asked by AskVerdict ends its answer with VERDICT: yes or no;
+// that line is its verdict, whatever words come before its note.
+func TestVerdictLine(t *testing.T) {
+	type want struct {
+		yes bool
+		why string
+	}
+	for answer, w := range map[string]want{
+		// The held-out scorer on product-owner/wl-2377 (2026-12-04), its
+		// middle cut as the error kept it: refused by its first word before.
+		"The run ended blocked for lacking code, ... - note: \"no: the role left 'workline:blocked' on the issue.\"\nVERDICT: no\n": {false, "the role left 'workline:blocked' on the issue."},
+		"- note: \"yes: same meaning\"\nVERDICT: yes":            {true, "same meaning"},
+		"- note: \"no: it narrows it\"\n\n**VERDICT: No**\n```\n": {false, "it narrows it"},
+		"It keeps every point the author made.\nverdict: yes.":    {true, "It keeps every point the author made."},
+	} {
+		yes, why, err := VerdictLine(answer)
+		if err != nil || yes != w.yes || why != w.why {
+			t.Errorf("VerdictLine(%q) = %v %q %v; want %v %q", answer, yes, why, err, w.yes, w.why)
+		}
+	}
+	for _, answer := range []string{
+		"- note: \"no: the role left 'workline:blocked'\"", // no line: refused, never read from the note
+		"VERDICT: no\n- note: \"no: it narrows it\"",       // not the last line
+		"VERDICT: maybe",
+		"- note: \"yes: same meaning\"\nVERDICT: no", // the note says the other
+		"",
+	} {
+		if _, _, err := VerdictLine(answer); err == nil {
+			t.Errorf("VerdictLine(%q): no verdict, an error", answer)
+		}
+	}
+}
+
 // A judge that may read (ADR-0045) answers a verdict, its reads, or
 // unsure; a no keeps its quote; a verdict wins over reads asked beside it.
 func TestAnswerReading(t *testing.T) {

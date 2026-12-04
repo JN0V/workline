@@ -486,7 +486,9 @@ func TestHeldOut(t *testing.T) {
 // judge; another model than the role's own where it can be.
 // WORKLINE_HELDOUT_TOKENS, when set, stops asking once the judge's calls
 // have used that many tokens. -run narrows the cases
-// (TestHeldOutScorer/developer/).
+// (TestHeldOutScorer/developer/). Each case appends a row to results.tsv,
+// `scorer/<case>`: 1/1 where the scorer agrees, the judge's tokens in
+// `judge tokens`.
 func TestHeldOutScorer(t *testing.T) {
 	onDemand(t)
 	if os.Getenv("WORKLINE_JUDGE") == "" {
@@ -498,6 +500,7 @@ func TestHeldOutScorer(t *testing.T) {
 	var rows []string
 	cases := loadHeldOut(t)
 	refs := loadReferences(t)
+	version := worklineVersion()
 	files := make([]string, 0, len(cases))
 	for f := range cases {
 		files = append(files, f)
@@ -527,17 +530,29 @@ func TestHeldOutScorer(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			r := &run{output: out}
+			start := time.Now()
+			r := &run{output: out, measure: "heldout"}
 			_, failed, skipped := grade(c, r)
 			spent.Add(int64(r.judgeTokens))
-			if len(skipped) > 0 {
-				t.Fatalf("not scored: %s", strings.Join(skipped, "; "))
-			}
-			verdict := "accept"
+			verdict, score := "accept", "1/1"
 			if len(failed) > 0 {
 				verdict = "send-back"
 			}
 			want := refs[c.Case].Verdict
+			if verdict != want {
+				score = "0/1"
+			}
+			if len(skipped) > 0 {
+				score = ""
+			}
+			// Its row: the scorer's agreement, the judge's tokens, the
+			// case apart from the role's own runs.
+			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_JUDGE"), "scorer/"+c.Case, score, r, append(failed, skipped...), start)); err != nil {
+				t.Fatal(err)
+			}
+			if len(skipped) > 0 {
+				t.Fatalf("not scored: %s", strings.Join(skipped, "; "))
+			}
 			agree := map[bool]string{true: "yes", false: "no"}[verdict == want]
 			t.Logf("%s: reference %s, scorer %s, %d tokens; %s", c.Case, want, verdict, r.judgeTokens, strings.Join(failed, "; "))
 			mu.Lock()

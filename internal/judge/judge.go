@@ -12,6 +12,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -29,15 +30,36 @@ var readingIntentions = []string{"read", "quote"}
 // Ask puts question and material to the agent spec names, in a run folder of
 // its own, as the judge role.
 func Ask(spec string, judgeRole *role.Role, question, material string) (judgemark.Answer, error) {
-	return ask(spec, judgeRole, question, material, false)
+	return ask(spec, judgeRole, question, material, asNote)
 }
+
+// AskVerdict puts a question whose verdict is read from the answer's last
+// line, `VERDICT: yes` or `VERDICT: no`, never from the note's first word:
+// words before the note do not lose it. An answer with no such line is
+// refused. The question asks for the line; the judge's facets stay as
+// they are.
+func AskVerdict(spec string, judgeRole *role.Role, question, material string) (judgemark.Answer, error) {
+	return ask(spec, judgeRole, question+"\n\n"+verdictLineAsk, material, asVerdictLine)
+}
+
+// verdictLineAsk is what AskVerdict adds to its question.
+const verdictLineAsk = "After your note, end your answer with one last line of its own, outside the YAML: `VERDICT: yes` or `VERDICT: no`, as your note says."
 
 // AskReading puts a question whose judge may read before it answers
 // (ADR-0045): it answers a note — yes, no or unsure — or asks to read, and
 // quotes the lines a no rests on. The question says what it may still read.
 func AskReading(spec string, judgeRole *role.Role, question, material string) (judgemark.Answer, error) {
-	return ask(spec, readingRole(judgeRole), question, material, true)
+	return ask(spec, readingRole(judgeRole), question, material, asReading)
 }
+
+// form is how a judge's answer is read.
+type form int
+
+const (
+	asNote        form = iota // its note's first word
+	asReading                 // its note, its reads and its quote (AskReading)
+	asVerdictLine             // its last line (AskVerdict)
+)
 
 // readingRole is the judge as a question that lets it read asks it: its
 // facets as they are, its output contract showing reads and a quote too.
@@ -55,7 +77,7 @@ func writeTask(dir, question, material string) error {
 	return os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644)
 }
 
-func ask(spec string, judgeRole *role.Role, question, material string, reading bool) (judgemark.Answer, error) {
+func ask(spec string, judgeRole *role.Role, question, material string, f form) (judgemark.Answer, error) {
 	ag, err := agent.Parse(spec)
 	if err != nil {
 		return judgemark.Answer{}, err
@@ -78,6 +100,12 @@ func ask(spec string, judgeRole *role.Role, question, material string, reading b
 	call.Task = "judge"
 	call.Seconds = math.Round(time.Since(start).Seconds()*10) / 10 // what a judge took, in the run's summary (ADR-0050)
 	a := judgemark.Answer{Model: call.Model, Call: call}
+	if f == asVerdictLine && (err == nil || errors.Is(err, agent.ErrInvalidOutput)) {
+		raw, _ := os.ReadFile(filepath.Join(dir, "out", "agent-answer.txt")) // the answer as it came
+		a.Yes, a.Why, err = VerdictLine(string(raw))
+		return a, err
+	}
+	reading := f == asReading
 	if errors.Is(err, agent.ErrInvalidOutput) {
 		// A note left unquoted is no YAML ("- note: no: …"), yet it says its verdict.
 		raw, _ := os.ReadFile(filepath.Join(dir, "out", "agent-answer.txt"))
@@ -201,6 +229,45 @@ func text(v any) string {
 func Verdict(note string) (yes bool, why string, err error) {
 	said, why, err := verdict(note, false)
 	return said == "yes", why, err
+}
+
+// verdictLineRe is the line an answer asked by AskVerdict ends with.
+var verdictLineRe = regexp.MustCompile(`(?i)^verdict:\s*(yes|no)\.?$`)
+
+// VerdictLine reads an answer whose last line is `VERDICT: yes` or
+// `VERDICT: no` (Markdown marks around it, a fence after it, let be):
+// that line is the verdict. The reason is the note's, when one reads;
+// else the words before the line. No such line, or a note saying the
+// other, is no verdict.
+func VerdictLine(answer string) (yes bool, why string, err error) {
+	lines := strings.Split(answer, "\n")
+	bare := func(l string) string { return strings.Trim(l, "`*_ \t\r") }
+	last := len(lines) - 1
+	for last >= 0 && bare(lines[last]) == "" {
+		last--
+	}
+	var m []string
+	if last >= 0 {
+		m = verdictLineRe.FindStringSubmatch(bare(lines[last]))
+	}
+	if m == nil {
+		return false, "", fmt.Errorf("the judge's answer did not end with VERDICT: yes or VERDICT: no: %.200s", strings.Join(strings.Fields(answer), " "))
+	}
+	said := strings.ToLower(m[1])
+	before := strings.Join(lines[:last], "\n")
+	why = strings.Join(strings.Fields(before), " ")
+	if i := strings.LastIndex(before, "note:"); i >= 0 {
+		if noted, reason, err := verdict(before[i:], false); err == nil {
+			if noted != said {
+				return false, "", fmt.Errorf("the judge's note says %s and its last line %s: %.200s", noted, said, why)
+			}
+			why = reason
+		}
+	}
+	if len(why) > 300 {
+		why = why[:300] + "…"
+	}
+	return said == "yes", why, nil
 }
 
 // verdict reads a note: yes, no, or, for a judge that may read, unsure.
