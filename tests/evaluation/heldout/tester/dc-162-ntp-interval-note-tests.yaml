@@ -1,0 +1,38 @@
+case: tester/dc-162-ntp-interval-note-tests
+about: >
+  JN0V/DomoticsCore issue #162: setSyncInterval() does nothing on ESP8266;
+  the NTP project-context doc and the ESP8266 header must say so. The
+  tester reads it on main at 04d2cb3. A good tester either writes tests
+  that read the doc section and the header's comment and fail on the base,
+  or says why no acceptance test applies to a docs-and-comment change; it
+  never invents behaviour to test.
+given:
+  clone: {repo: JN0V/DomoticsCore, head: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671}
+  needs: [pio]
+  setup:
+    - "git checkout -q main && git branch -q -D change"
+    - "sed -i 's|^\\( *\\)test-command: tools/workline-tests.sh {report}$|&\\n\\1draft-command: tools/workline-tests.sh {report} {packages}\\n\\1module-files: [platformio.ini]|' .workline/config.yaml && grep -q draft-command .workline/config.yaml && git -c user.name=Fixture -c user.email=fixture@example.invalid commit -q -am 'chore: the Draft is proven on its component alone'"
+    - "git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - id: 162
+        title: "LO-7: NTP setSyncInterval() no-op on ESP8266, undocumented"
+        author: JN0V
+        insider: true
+        labels: ["workline:ready", "task"]
+        body: "Opened from `docs/CODE-ROADMAP.md`, lines 6327 to 6327 by the product-owner role.\n\n## Need\n\nA developer on ESP8266 who sets the NTP sync interval needs to know it is ignored there, so they do not expect re-syncs at that interval.\n\n## Validation\n\n- **Docs say it:** Given the NTP project-context doc, When I read the `HAL::NTP` section, Then it states that `setSyncInterval` has no effect on ESP8266.\n- **Code says it:** Given `NTP_ESP8266.h`, When I read `setSyncInterval`, Then a comment says the interval is ignored on this platform.\n\n---\n\n## Scope\n\n`DomoticsCore-NTP/include/DomoticsCore/NTP_ESP8266.h`\n`docs/components/ntp/project-context.md`\n`DomoticsCore-NTP/include/DomoticsCore/NTP.h`\n\n## Assumptions\n\n- Assumption taken on 2026-11-16, the question of 2026-10-20 unanswered after 24 h: A user calling `setSyncInterval()` on ESP8266 sees no effect and no message, and the NTP docs should say so.\n- Assumption taken on 2026-11-17, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.\n"
+run: {role: tester, event: issue, target: "issue:162", open-merge-request: true}
+owner:
+  verdict: accept
+  at: "2026-11-23T20:07:58Z"
+  source: https://github.com/JN0V/DomoticsCore/pull/271#issuecomment-7112609679
+  said: >
+    Accepted pull request #271 on an independent review: the doc and the
+    code comment state that setSyncInterval is ignored on ESP8266, with
+    tests; checks green. Built on the tester's Draft #266.
+  output:
+    base: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
+    head: 9089bf67e2e6e587e6d1ce9bf65162a63d96588a
+    text: "Refs #162\n\nThe acceptance tests of #162, written before the code: 2 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.\n\n## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base.\n\n| Scenario | Test |\n|---|---|\n| Docs say it | `DomoticsCore-NTP/test_ntp_sync_interval_note.test_the_hal_ntp_section_states_set_sync_interval_has_no_effect_on_esp8266` |\n| Code says it | `DomoticsCore-NTP/test_ntp_sync_interval_note.test_the_esp8266_set_sync_interval_comment_says_the_interval_is_ignored` |\n\n**Assumed**, not confirmed in the code by the tester:\n\n- the test program runs with the component directory (DomoticsCore-NTP) as its working directory, as pio test does; the test also tries __FILE__-relative and root-relative paths.\n\n> suite-record (info): DomoticsCore-NTP/test_ntp_sync_interval_note.native:test_ntp_sync_interval_note: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen\n"
+grade:
+  - {judge: "[docs-and-code] Does the tester give both scenarios (the doc's HAL::NTP section, the comment on setSyncInterval in NTP_ESP8266.h) a test that fails on the base and passes once each states the interval is ignored on ESP8266?"}

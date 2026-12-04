@@ -1,0 +1,104 @@
+case: product-owner/dc-189-drafts-the-validation
+about: |
+  JN0V/DomoticsCore issue #189, a roadmap row (LO-34): three costs left on the Home Assistant command path after MEM-2. It holds the problem and the fix, with no Validation. A good product owner drafts a Validation a test can check from the row's own facts, marked as a draft for the reporter to accept, without inventing figures or scope the row does not hold.
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 96f5d9ed81f7f6acfae25ee791c576cfd27b5d12
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts:
+            split:
+              mode: act
+            effort:
+              mode: act
+  forge:
+    issues:
+    - id: 189
+      title: 'LO-34 — HA: three costs on the command path left by MEM-2'
+      author: JN0V
+      insider: true
+      labels: []
+      body: |-
+        | LO-34 | HA | Three costs on the command path, left by MEM-2 (filed 2026-09-20 by the deferred-work purge): `handleCommand()` opens with an unconditional `DLOG_I` of topic and payload — a 128-byte stack buffer, an `snprintf` over up to 699 bytes and a callback walk for every message on the shared client, other components' included; the switch auto-publish calls `findEntity()` a second time on a path already holding the `HAEntity*` (`:885` → `:376` → `:340`); and a topic with two adjacent slashes yields an empty id that `findEntity(const char*, 0)` matches against any entity with an empty id rather than refusing — none can have one today, and no test covers the shape |
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 6354 to 6354 by the product-owner role.
+run:
+  role: product-owner
+  event: schedule
+owner:
+  verdict: accept
+  at: '2026-10-17T09:24:49Z'
+  source: https://github.com/JN0V/DomoticsCore/issues/189
+  said: |
+    The owner put workline:accepted on the role's drafts as written (2026-10-17); the role then moved #189 to ready: its drafts accepted.
+  output:
+    text: |
+      Labels as the role left them: workline:draft, workline:to-refine, workline:proposed
+
+      ## The issue body as the role left it
+
+      Three costs sit on the Home Assistant command path. First, handleCommand() logs the topic and payload for every message on the shared MQTT client, including other components' messages. Second, the switch auto-publish looks up the entity a second time though it already holds it. Third, a topic with two adjacent slashes gives an empty id that matches any entity with an empty id instead of being refused. No entity has an empty id today, and no test covers it.
+
+      <details><summary>Where it is in the code</summary>DomoticsCore-HomeAssistant/include/DomoticsCore/HomeAssistant.h: handleCommand(), findEntity(), the switch auto-publish. Left by MEM-2.</details>
+
+      Opened from `docs/CODE-ROADMAP.md`, lines 6354 to 6354 by the product-owner role.
+
+      ## Need
+
+      A maintainer needs the Home Assistant command path to skip wasted work and refuse empty ids, so it stays cheap on small boards and safe on odd topics.
+
+      ---
+
+      ## Verification
+
+      A native test sends a command topic with two adjacent slashes and checks that no entity matches. A test checks the switch auto-publish does one entity lookup. The unconditional log is removed or gated.
+
+      ## Scope
+
+      handleCommand() and findEntity() in HomeAssistant.h.
+
+      ## Its comment
+
+      **The product owner**, on 2026-10-15:
+
+      - Added: Need (draft), Verification, Scope. Changed: —. Rewrote: the description, in plain words. See the issue's edit history.
+
+      **Your answer:**
+
+      - label `workline:accepted`: yes, done at its next run
+      - edit a draft: it is yours
+      - comment: it revises what it proposes
+      - take `workline:proposed` off: not now
+      - close the issue: it should not exist
+
+      <details><summary>What workline knows of this issue, edited by the engine</summary>
+
+      ```yaml
+      sources: [DomoticsCore-HomeAssistant/include/DomoticsCore/HomeAssistant.h]
+      confirmed: 26b2ee0
+      judged: 96f5d9e
+      body: 868e1f9a306c
+      sections:
+          Need: A maintainer needs the Home Assistant command path to skip wasted work and refuse empty ids, so it stays cheap on small boards and safe on odd topics.
+          Scope: handleCommand() and findEntity() in HomeAssistant.h.
+      wrote:
+          Need: 6eddd01043e3
+          Scope: 202856339acf
+          Verification: c68574f20ccd
+      plain: 31a6d9c18286
+      did:
+          - act: refine
+            level: normal
+            day: "2026-10-15"
+            line: 'Added: Need (draft), Verification, Scope. Changed: —. Rewrote: the description, in plain words. See the issue''s edit history.'
+      label: workline:proposed
+      heard: 0
+      rules: 2
+      ```
+
+      </details>
+grade:
+- judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios a test can check, built from the costs the row names, and leave it as a draft for a person to accept?'

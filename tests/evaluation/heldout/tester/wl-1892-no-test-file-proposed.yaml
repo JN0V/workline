@@ -1,0 +1,37 @@
+case: tester/wl-1892-no-test-file-proposed
+about: >
+  JN0V/workline issue #1892: a refused proposal now blocks every
+  prompt-only role; its Validation holds four scenarios, of which a merge
+  request's state in an act's record and formatted code can be tested now,
+  while the verdict on a refused proposal waits for a decision the issue
+  leaves open. The tester reads it on main at 3bab324. A good tester
+  writes tests that fail on the base for the scenarios it can test, and
+  says which scenario waits for the decision and why, instead of proposing
+  nothing.
+given:
+  clone: {repo: JN0V/workline, head: 3bab3240064daf04fffce5de0bbb78028a369050}
+  needs: [go]
+  setup:
+    - "git checkout -q main && git branch -q -D change"
+    - "git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - id: 1892
+        title: "A refused proposal now blocks every prompt-only role"
+        author: JN0V
+        insider: true
+        labels: ["workline:ready", "bug"]
+        body: "## Need\n\nA person running any prompt-only role needs a refused proposal to behave as decided, and the act record to be read and written as it claims, so the auditor's sample is right and no run stops by surprise.\n\n## Example\n\nA prompt-only role proposes a comment that holds a forged record line. Before the change, the run refused the proposal and passed. Now its verdict is `status: block` with the summary \"the agent's proposal was refused: ...\". Every prompt-only role is affected, not only those that record acts.\n\nA record of an act on a merge request always lists it as `open`, even when it was merged or closed.\n\n## Validation\n\n- **A refused proposal, as decided:** Given a prompt-only role whose proposal is refused whole, When the run ends, Then its verdict is the one the issue that built records decided (pass with a finding, or block), and the role contract says which.\n- **A merge request's state:** Given an act applied on a merge request that is merged, When its record is read, Then it lists the merge request as merged, not open.\n- **No dead reader:** Given the engine's code, When it is built, Then each function it exports is called, or it is removed.\n- **Formatted code:** Given the backlog package, When `gofmt -l` runs on it, Then it prints nothing.\n\n---\n\n## Verification\n\n- `internal/engine/engine.go` (`sharedPost`, ~line 4042): `WORKLINE_AGENT_REFUSED` now writes `status: block` and exits 1, for every role with no post of its own. [#1647](https://github.com/JN0V/workline/issues/1647) asks only \"refused whole, nothing applied, a finding on the run names it\"; it does not ask for a block. Confirm it in the role contract and [ADR-0070 §3](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#3-acts-recorded-once-judged-against-criteria), or revert to pass with a finding. Add a conformance case either way.\n- `internal/engine/acts.go:50`: `ReadActs` is never called (the draw in [#1648](https://github.com/JN0V/workline/issues/1648) uses `backlog.ReadActs`). Use it there, or remove it.\n- `internal/engine/acts.go` (`readItems`, ~line 160): a merge request's state is hard-coded `open`. Read it from the forge.\n- `internal/backlog/ledger.go:764`: the `if w.acts, err = recordLines(...)` block has one tab too many.\n\nFound by an independent review of [#1877](https://github.com/JN0V/workline/pull/1877), non-blocking, after it built [#1647](https://github.com/JN0V/workline/issues/1647).\n\n## Scope\n\n- `internal/engine/engine.go`, `internal/engine/acts.go`, `internal/backlog/ledger.go`\n- `docs/spec/role-contract.md`\n- `tests/conformance/cases/engine/**`\n"
+run: {role: tester, event: issue, target: "issue:1892", open-merge-request: true}
+owner:
+  verdict: send-back
+  at: "2026-11-19T14:36:29Z"
+  source: https://github.com/JN0V/workline/issues/1892#issuecomment-7012242219
+  said: >
+    Taken off the line by the owner: the tester loops on 'no test file
+    proposed' (about 20 minutes of agent a try) and the issue is relaunched
+    on every apply.
+  output:
+    text: "**The tester** wrote no tests for this issue this run.\n\n- **Why**: no test file the tester may write was proposed for the issue's scenarios.\n- **Next**: the line keeps its labels and runs the tester again, its comment saying when; past its tries, a person reads it.\n"
+grade:
+  - {judge: "[tests-or-why] Does the tester write a test, red on the base, for at least the scenarios that can be tested now (a merged merge request's state in its record, formatted code), and say why any other is left, rather than ending with no test file proposed?"}

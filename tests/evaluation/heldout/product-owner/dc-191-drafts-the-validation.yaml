@@ -1,0 +1,104 @@
+case: product-owner/dc-191-drafts-the-validation
+about: |
+  JN0V/DomoticsCore issue #191, a roadmap row with the problem and the fix and no Validation. A good product owner drafts a Validation a test can check from the row's own facts, marked as a draft for the reporter to accept, without inventing figures or scope the row does not hold.
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 96f5d9ed81f7f6acfae25ee791c576cfd27b5d12
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts:
+            split:
+              mode: act
+            effort:
+              mode: act
+  forge:
+    issues:
+    - id: 191
+      title: LO-36 — WebUI.h includes <pgmspace.h> directly instead of through a HAL header
+      author: JN0V
+      insider: true
+      labels: []
+      body: |-
+        | LO-36 | WebUI | `WebUI.h:18` includes `<pgmspace.h>` directly (filed 2026-09-20 by the deferred-work purge) — a platform header named by a component file rather than reached through a HAL one; Constitution IX is written about `#ifdef`, so adjacent, not a breach — and the reason the host build needs a `pgmspace.h` mock at all. `WebResponse_HAL.h` already dispatches the one API that differs per platform |
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 6356 to 6356 by the product-owner role.
+run:
+  role: product-owner
+  event: schedule
+owner:
+  verdict: accept
+  at: '2026-10-17T09:24:50Z'
+  source: https://github.com/JN0V/DomoticsCore/issues/191
+  said: |
+    The owner put workline:accepted on the role's drafts as written (2026-10-17); the role then moved #191 to ready: its drafts accepted.
+  output:
+    text: |
+      Labels as the role left them: workline:draft, workline:to-refine, workline:proposed
+
+      ## The issue body as the role left it
+
+      WebUI.h includes the platform header <pgmspace.h> directly. A component file should reach it through a HAL header instead. This is also why the host build needs a pgmspace.h mock. WebResponse_HAL.h already hides the one API that differs per platform. It hurts maintainers who build and test on the host.
+
+      <details><summary>Where it is in the code</summary>DomoticsCore-WebUI/include/DomoticsCore/WebUI.h line 18; mock in tests/mocks/libraries/pgmspace.h; HAL pattern in DomoticsCore-WebUI/include/DomoticsCore/WebUI/WebResponse_HAL.h. Constitution IX covers #ifdef, so this is adjacent, not a breach.</details>
+
+      Opened from `docs/CODE-ROADMAP.md`, lines 6356 to 6356 by the product-owner role.
+
+      ## Need
+
+      A maintainer needs component files to reach platform headers through a HAL header, so the host build does not need its own pgmspace.h mock.
+
+      ---
+
+      ## Verification
+
+      The native WebUI tests build and pass with the pgmspace.h mock removed, and WebUI.h no longer includes <pgmspace.h> directly.
+
+      ## Scope
+
+      WebUI.h and the WebUI HAL headers; the host mock in tests/mocks/libraries/pgmspace.h.
+
+      ## Its comment
+
+      **The product owner**, on 2026-10-15:
+
+      - Added: Need (draft), Verification, Scope. Changed: —. Rewrote: the description, in plain words. See the issue's edit history.
+
+      **Your answer:**
+
+      - label `workline:accepted`: yes, done at its next run
+      - edit a draft: it is yours
+      - comment: it revises what it proposes
+      - take `workline:proposed` off: not now
+      - close the issue: it should not exist
+
+      <details><summary>What workline knows of this issue, edited by the engine</summary>
+
+      ```yaml
+      sources: [DomoticsCore-WebUI/include/DomoticsCore/WebUI.h, DomoticsCore-WebUI/include/DomoticsCore/WebUI/WebResponse_HAL.h, tests/mocks/libraries/pgmspace.h]
+      confirmed: 26b2ee0
+      judged: 96f5d9e
+      body: b5a594feb33a
+      sections:
+          Need: A maintainer needs component files to reach platform headers through a HAL header, so the host build does not need its own pgmspace.h mock.
+          Scope: WebUI.h and the WebUI HAL headers; the host mock in tests/mocks/libraries/pgmspace.h.
+      wrote:
+          Need: 7b404d672a18
+          Scope: e756b1a268bb
+          Verification: 920c036ca859
+      plain: 8a9eb741b4fe
+      did:
+          - act: refine
+            level: normal
+            day: "2026-10-15"
+            line: 'Added: Need (draft), Verification, Scope. Changed: —. Rewrote: the description, in plain words. See the issue''s edit history.'
+      label: workline:proposed
+      heard: 0
+      rules: 2
+      ```
+
+      </details>
+grade:
+- judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios a test can check, built from what the row names, and leave it as a draft for a person to accept?'

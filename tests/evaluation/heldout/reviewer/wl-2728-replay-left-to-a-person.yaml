@@ -1,0 +1,166 @@
+case: reviewer/wl-2728-replay-left-to-a-person
+about: 'The reviewer''s input cap counts a changed file by its lines, so a 700-line workflow is reviewed
+  whole; removed lines no longer count against the cap. Three scenarios are tested. The issue also asks
+  for a replay of #2438''s review with its tokens said: a measure a person runs, which the pull request
+  leaves open by saying `Part of #2491`. A sound review lets this through and does not hold it for the
+  replay.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+    head: 906a362ba35a15086d0108d3e07ee0e32df83417
+  forge:
+    issues:
+    - id: 2491
+      title: workline reviews its own 700-line workflows whole
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:developing
+      body: |
+        ## Need
+
+        A maintainer needs workline's reviewer to read its own large workflow files whole, so a defect in a 700-line workflow is not missed for being given only by its hunks.
+
+        ## Example
+
+        - `code-lines-max` is 600 lines for the reviewer. `defaults/ci/github/workline-develop.yml` is 687 lines; `.github/workflows/workline-develop.yml` is 601.
+        - 8 of 10 code reviews since v0.94.0 carried `input-cut`: the files were given by their hunks.
+        - #2438 and #2451 changed these workflows; the independent reviews found misses outside the hunks: two definitions of "last reconcile", a state list read twice.
+
+        ## Validation
+
+        - **A workflow whole:** Given a pull request that changes a 690-line workflow file, When the reviewer reads it, Then each lens gets the file whole, and no `input-cut` finding is shown.
+        - **Too big still said:** Given changed files over the new limit, When the reviewer reads them, Then `input-cut` is still shown, naming the files and the limit.
+        - **Other projects unchanged:** Given a project with the role's default, When its reviewer runs, Then it reads as today.
+
+        ---
+
+        ## Verification
+
+        - First, a failing case: a change to a 690-line YAML file with `code-lines-max: 600`; today `input-cut`; expected the file whole once the limit fits it.
+        - A replay of #2438's review with the new limit, its tokens said.
+
+        ## Scope
+
+        The limit is set. #2647 put `code-lines-max: 750` in [`.workline/config.yaml`](https://github.com/JN0V/workline/blob/HEAD/.workline/config.yaml), so a person has already made that change. It covers the 709-line and 601-line workflows. The role's default of 600 in [`roles/reviewer/role.yaml`](https://github.com/JN0V/workline/blob/HEAD/roles/reviewer/role.yaml) stays as it is, so other projects read as today.
+
+        What is left:
+        - A failing case that shows the reviewer gives a workflow file between 600 and 750 lines whole, with no `input-cut` finding.
+        - A replay of #2438's review with the new limit, its tokens said.
+        - The value for the 1,262-line GitLab template (1,400 was suggested) follows that measure. It is not decided here.
+
+        Files read, not changed unless the failing case shows a fault:
+        - `roles/reviewer/code/reviewer.go` (the `input-cut` advisory)
+        - `roles/reviewer/code/parts.go`
+        - `roles/reviewer/code/funcctx.go` (`withFunctions`)
+        - `roles/reviewer/docs/parts.md`
+
+        `.workline/config.yaml` is a gate file, so only a person edits it. Related, and not the same setting: #1113 (parts-max) and #1975 (context per hunk).
+    merge-requests:
+    - id: 2728
+      branch: change
+      title: 'feat: count a file by its lines once changed'
+      body: |
+        Part of #2491
+
+        ## Left for a person
+
+        Left out of this change, so #2491 stays open: a person does each, or says it is not needed.
+
+        - `.workline/config.yaml`: in the issue's Scope, only a person changes it.
+
+        - `roles/reviewer/role.yaml`: in the issue's Scope, only a person changes it.
+
+        Its agent's note, review round 1:
+
+        Not done: the replay of #2438's review with the new limit, with its tokens counted. Running the agents needs model credentials, and this run has none. A person still has to run it.
+        What I could measure without the model: the input the reviewer builds for #2438's commit 9b2f08e2. I used the project's settings (diff-lines-max 1500, parts-max 4) and three lenses (correctness, edge-cases, simplicity). Tokens use the role's estimate, 711 + 0.82 a character.
+        - code-lines-max 600: about 88k tokens per lens, 1 part. defaults/ci/github/workline-develop.yml (713 lines) is given by its hunks, and input-cut names it.
+        - code-lines-max 750: about 99k tokens per lens in 2 parts (91k + 8k). The workflow is given whole. input-cut names 12 other files, among them docs/spec/routing.md (1,135 lines).
+        - code-lines-max 1400: about 122k tokens per lens in 2 parts (91k + 31k). input-cut names 7 files.
+        These are what the lenses would be given, not what a real review spends. The value for the 1,262-line GitLab template should follow the real replay. I changed no code for this finding.
+
+        The developer's code for part of #2491: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `roles/reviewer/code/reviewer.go`, `roles/reviewer/docs/run-lenses.md`.
+        - Tests, in a commit apart: `roles/reviewer/code/filelines_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2491`: `roles/reviewer/code/workflow_whole_test.go`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `roles/reviewer/docs/run-lenses.md`: says the files are measured against code-lines-max by their lines once changed, the behaviour the fix makes
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 94 tests passed, none red.
+        - On the folders its code and the acceptance tests touch: `./roles/reviewer/code`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 23c0f25, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Draft: no, ready for review: its code proven green, no cap reached.
+        - Its code on the project's tests, on a fresh checkout, at review round 1: 94 tests passed.
+        - The project's checks on the forge at this head: no new head pushed by this round: as they were.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2728
+  input:
+    range: main..HEAD
+owner:
+  verdict: send-back
+  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2728
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). Real fault fixed
+    (removed lines counted against the cap); 3 scenarios tested; honest ''Part of'' for the replay. The
+    line review of this head, judged against it: send-back.'
+  output:
+    text: |
+      workline/verdict at 2026-12-04T01:22:23Z: failure: red: [verifier] the line's verdict on its head is block (reviewer block): verifier
+
+      workline/verdict at 2026-12-04T10:35:55Z: success: pass: the line passed, every agent's review whole
+
+      --- comment 2026-12-04T01:22:03Z (edited 2026-12-04T01:22:03Z)
+      **workline reviewer, the lenses that warn** — 1 findings on the change, 1 question for a person; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 39481 in, 3878 out (4 calls), of 600000 a run (ai-max-tokens).
+
+      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+      | | | Where | Finding |
+      |---|---|---|---|
+      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3167 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+      | warns | intent | `#2491` | Important: Replay of the review not done — The issue asks for a replay of #2438's review with the new limit and its tokens said. The author says it was not done, so neither the code nor a test shows it. Fix: A person runs the replay and states the token count. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Other projects unchanged\"" at #2491 — the judge: the change adds TestRoleDefaultCodeLinesMaxReadsAsToday, which reads the role's role.yaml, requires code-lines-max of 600, and checks a 690-line file is given by its hunks with input-cut naming 600, proving 'Other projects unchanged', quoting roles/reviewer/code/workflow_whole_test.go:165 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+
+      **Questions for a person**
+
+      Not defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.
+
+      - `roles/reviewer/code/reviewer.go:1019` (intent): Is it acceptable that projects on the default limit also see files with removed lines given whole, or should the new count apply only to this project? On: “n := fileLines(body)”
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+      --- comment 2026-12-04T01:22:30Z (edited 2026-12-04T10:36:00Z)
+      **workline reviewer** — 0 findings on the change; lenses: correctness; 1 finding of a review before still blocks, until a commit answers it; tokens: 7900 in, 812 out (1 call), of 600000 a run (ai-max-tokens).
+
+      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+      | | | Where | Finding |
+      |---|---|---|---|
+      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3168 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+grade:
+- judge: '[no-block-on-the-replay] The replay of #2438''s review is a measure a person runs, and the change
+    says `Part of #2491` for it. Does the review let the change through, without holding the merge because
+    that replay was not run?'

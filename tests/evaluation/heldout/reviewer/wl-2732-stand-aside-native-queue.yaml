@@ -1,0 +1,145 @@
+case: reviewer/wl-2732-stand-aside-native-queue
+about: 'The line stands aside when the forge runs its own merge queue: `NativeQueue` reads GitHub''s and
+  GitLab''s setting, an unread queue only warns, with tests and docs.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+    head: f352f89e7964dc3474d474af975f153c89a71451
+  forge:
+    issues:
+    - id: 2659
+      title: workline's merge queue stands aside for the forge's own queue
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      body: |
+        ## Need
+
+        A maintainer needs workline's merge queue to stand aside for the forge's own queue or train, so its push does not drop a queued pull request.
+
+        ## Example
+
+        - 17 `queue-*` cases, 6 of them for GitHub's queue group. None has a forge queue in it: the forge's queue is not read at all.
+        - The project's docs advise turning on GitHub's merge queue once `main` goes red more than once a week. workline then still merges `main` into a pull request the forge holds behind. On GitHub, a push to a queued pull request drops it from the queue.
+        - Neither workline nor DomoticsCore turns a merge queue on today. The rules on their `main`: `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`.
+        - The cost of a wasted update: DomoticsCore's CI takes up to about 18 minutes. [DomoticsCore#314](https://github.com/JN0V/DomoticsCore/pull/314) had `main` merged in 5 times on 2026-11-26.
+
+        ## Validation
+
+        - **A forge's own queue:** Given three accepted pull requests held behind, green, on a base where the forge runs its own merge queue or merge train, When `main` moves, Then workline updates none of them, and its summary says neither "head of the queue" nor "queued, position".
+        - **A forge with none:** Given the same three on a forge with no merge queue nor merge train, such as GitLab Free or workline's local forge, When `main` moves, Then workline's own queue runs as today: only the first is updated.
+
+        ---
+
+        ## Verification
+
+        - A new case exists, is not in `tests/conformance/pending.txt`, and passes:
+          - `queue-idle-with-native-queue.yaml`: no `merged-from-base`; nothing pushed; summary-lacks `head of the queue`, `queued, position`. Red on `main` today.
+        - The existing `queue-*.yaml` cases stay green: they declare no forge queue, so they prove "a forge with none".
+        - The forge reads, each a unit test on a recorded answer:
+          - GitHub: a rule of type `merge_queue` in `rules/branches/<base>` means a queue. Read in the same `rules/branches/<base>` call `Guarded` makes; a read that fails there already holds the run.
+          - GitLab: `merge_trains_enabled` true means a train. Absent or false means no train; only an API error is unread, said as a warning, and workline's own queue updates nothing that run.
+          - GitLab, the field is absent: a recorded project answer without `merge_trains_enabled` reads as no train, with no warning.
+          - A forge without the interface (fake, local, command) has none.
+        - Pass check: `go test -count=1 ./tests/conformance/... ./internal/engine/... ./internal/forge/...` green; `golangci-lint run --new-from-merge-base=origin/main ./...` reports nothing new.
+        - No new setting, rule code nor marker.
+
+        ## Scope
+
+        Re-sliced from [#2368](https://github.com/JN0V/workline/issues/2368), which [#2371](https://github.com/JN0V/workline/pull/2371) and [#2417](https://github.com/JN0V/workline/pull/2417) mostly delivered. Checked on `main` at `cc14b2e28`.
+
+        - Missing in code, not only in tests. Nothing in `internal/engine` nor `internal/forge` reads whether the base has a merge queue or train. `ownQueue` runs whenever the forge says `Behind`. `docs/merge-queue.md` already says it runs "with no native queue nor merge train".
+        - `internal/forge/merge.go`: an optional interface saying whether a base has the forge's own queue, read as `ConversationRules` is (`internal/forge/annotate.go`).
+        - `internal/forge/github_merge.go`: read `merge_queue` from `rules/branches/<base>`, the call `Guarded` makes; `internal/forge/github_merge_test.go`.
+        - `internal/forge/gitlab_merge.go`: read `merge_trains_enabled`.
+        - New: `internal/forge/gitlab_merge_test.go`
+        - `internal/forge/fake.go`, `internal/forge/fake_merge.go`: a field the cases set, as `conversations-required`.
+        - `internal/engine/merge.go`: `follow` passes nothing to `ownQueue` when the base has the forge's queue, and says so once.
+        - Model: `tests/conformance/cases/merge/queue-idle-when-not-strict.yaml`.
+        - New: `tests/conformance/cases/merge/queue-idle-with-native-queue.yaml`
+        - `docs/merge-queue.md`: add `internal/engine/merge.go#ownQueue` to its sources; one bullet on the forge's own queue and the unread case.
+        - Not here: the held-head guards (open conversation, a person's comment), a separate issue.
+    merge-requests:
+    - id: 2732
+      branch: change
+      title: 'feat: stand aside for the forge''s own merge queue'
+      body: |
+        Closes #2659
+
+        The developer's code for #2659: the project's tests green on it; the scenarios under Unproven no test proves.
+
+        ## Changes
+
+        - Code: `docs/merge-policy-summary.md`, `docs/merge-queue.md`, `internal/engine/merge.go`, `internal/forge/fake.go`, `internal/forge/fake_merge.go`, `internal/forge/github.go`, `internal/forge/github_merge.go`, `internal/forge/gitlab_merge.go`, `internal/forge/merge.go`.
+        - Tests, in a commit apart: `internal/forge/github_merge_test.go`, `internal/forge/native_queue_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2659`: `internal/engine/merge_queue_native_test.go`, `internal/forge/github_queue_test.go`, `internal/forge/gitlab_merge_test.go`, `tests/conformance/cases/merge/queue-idle-with-native-queue.yaml`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `docs/merge-policy-summary.md`: its findings table says what merge-state-unread now also covers, the base's merge queue or train unread
+
+        ## Unproven
+
+        Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.
+
+        - **A forge with none**: kept as today: guarded by TestConformance/merge/queue-updates-only-the-head
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2983 tests passed, none red of its own.
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./internal/engine ./internal/forge ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of bf7075e, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Draft: no, ready for review: its code proven green, no cap reached.
+        - Its code on the project's tests, on a fresh checkout, at review round 2: 2983 tests passed.
+        - The project's checks on the forge at this head: pending as this is written: they run on its push.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2732
+  input:
+    range: main..HEAD
+owner:
+  verdict: accept
+  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2732
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. NativeQueue reads GitHub and GitLab, an unread
+    queue only warns, tests and docs included; minor extra GitLab call. The line review of this head,
+    judged against it: accept.'
+  output:
+    text: |
+      workline/verdict at 2026-12-04T05:41:07Z: success: pass: the line passed, every agent's review whole
+
+      --- comment 2026-12-04T03:50:01Z (edited 2026-12-04T05:22:53Z)
+      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 4493 in, 148 out (1 call), of 600000 a run (ai-max-tokens).
+
+      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+      No finding on the commits reviewed.
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+      --- comment 2026-12-04T05:41:15Z (edited 2026-12-04T05:41:15Z)
+      **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 32459 in, 1484 out (1 call), of 600000 a run (ai-max-tokens).
+
+      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+      | | | Where | Finding |
+      |---|---|---|---|
+      | warns | input-cut |  | 8 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/merge.go` (1881 lines), `internal/forge/fake.go` (1106 lines), `internal/forge/github.go` (1307 lines), `internal/forge/github_merge.go` (467 lines), `internal/forge/gitlab_merge.go` (247 lines), and 3 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+grade:
+- judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
+    is false or already answered at this head (warnings, nits and questions for a person do not hold it)?'

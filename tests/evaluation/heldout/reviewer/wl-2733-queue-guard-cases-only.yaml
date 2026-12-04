@@ -1,0 +1,125 @@
+case: reviewer/wl-2733-queue-guard-cases-only
+about: Two guard cases for the merge queue passing over a held head, tests only, exactly what the issue's
+  Verification asks, within Scope.
+given:
+  clone:
+    repo: JN0V/workline
+    base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+    head: 066fb983f06d9dd30698d21d14ac26a77acf4d9b
+  forge:
+    issues:
+    - id: 2658
+      title: workline's merge queue keeps passing over a held head, guarded by cases
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:developing
+      body: |
+        ## Need
+
+        A maintainer needs workline's merge queue to keep passing over a head held by a conversation or a person's comment, guarded by cases, so a later change cannot break it unseen.
+
+        ## Example
+
+        - workline's own queue says four reasons to pass a head over: a red check, a conflict, an open conversation, a person's comment unanswered.
+        - 17 `queue-*` cases, 6 of them for GitHub's queue group. None has an open conversation or a person's comment in it: the held-head paths unguarded.
+        - The cost of a wasted update: DomoticsCore's CI takes up to about 18 minutes. [DomoticsCore#314](https://github.com/JN0V/DomoticsCore/pull/314) had `main` merged in 5 times on 2026-11-26.
+
+        ## Validation
+
+        - **An open conversation, as today:** Given three accepted pull requests held behind, green, the first with a conversation on its lines not resolved, and a base that requires them resolved, When `main` moves, Then, as today, `main` is merged into the second only, and the summary says the first "passed over: an open conversation", the third "queued, position 2".
+        - **A person's comment, as today:** Given three accepted pull requests held behind, green, a person's comment on the first with no answer, When `main` moves, Then, as today, `main` is merged into the second only, and the summary says the first "passed over: a person's comment unanswered", the third "queued, position 2".
+
+        ---
+
+        ## Verification
+
+        - Two new cases exist, are not in `tests/conformance/pending.txt`, and are green on `main`: guards, kept as today.
+          - `queue-head-open-conversation-next-updated.yaml`: findings `held-by-conversations` on `#7` and `merged-from-base` on `#8` only; summary-file `#7: passed over: an open conversation`, `#9: queued, position 2`.
+          - `queue-head-persons-comment-next-updated.yaml`: findings `persons-comment-open` on `#7` and `merged-from-base` on `#8` only; summary-file `#7: passed over: a person's comment unanswered`, `#9: queued, position 2`.
+        - The existing `queue-*.yaml` cases stay green.
+        - Pass check: `go test -count=1 ./tests/conformance/... ./internal/engine/...` green; `golangci-lint run --new-from-merge-base=origin/main ./...` reports nothing new.
+        - No new setting, rule code nor marker.
+
+        ## Scope
+
+        Re-sliced from [#2368](https://github.com/JN0V/workline/issues/2368), which [#2371](https://github.com/JN0V/workline/pull/2371) and [#2417](https://github.com/JN0V/workline/pull/2417) mostly delivered. Checked on `main` at `cc14b2e28`.
+
+        - `ownQueue` in `internal/engine/merge.go` already maps `held-by-conversations` and `persons-comment-open` to their reason. No case covers them (`internal/engine/merge_queue_test.go` neither). Tests only; edit `internal/engine/merge.go` only if a case fails.
+        - Model: `tests/conformance/cases/merge/queue-head-red-next-updated.yaml`; `tests/conformance/cases/merge/accepted-held-by-a-conversation-said.yaml`, `tests/conformance/cases/merge/persons-comment-open-holds-the-merge.yaml` for the hold setup.
+        - New: `tests/conformance/cases/merge/queue-head-open-conversation-next-updated.yaml`
+        - New: `tests/conformance/cases/merge/queue-head-persons-comment-next-updated.yaml`
+        - Not here: the forge's own queue or train, a separate issue; the 30-minute wait, the priority order, the head kept while its checks run: on `main` already.
+    merge-requests:
+    - id: 2733
+      branch: change
+      title: 'feat: guard the queue passing over a held head'
+      body: |
+        Part of #2658
+
+        ## Left for a person
+
+        Left out of this change, so #2658 stays open: a person does each, or says it is not needed.
+
+        Its agent's note, as posted on the issue:
+
+        Added the two guard cases the issue asks for, tests/conformance/cases/merge/queue-head-open-conversation-next-updated.yaml and tests/conformance/cases/merge/queue-head-persons-comment-next-updated.yaml. Neither is in pending.txt and internal/engine/merge.go is unchanged. Both new cases pass, as do all 17 existing queue-* cases. To check that they guard something, I removed the two reasons from ownQueue for a moment: both cases then failed on their summary line, and I restored the file. The full gotestsum run had 4650 tests with 2 failures, TestWorktreeRunLeavesCloneConfig and TestPlainCloneRunLeavesCloneConfig in tests/simulator. Both stopped while copying dotfiles (.bash_profile and the like) that this sandbox put in the worktree as untracked files and will not let anyone read ("Operation not permitted"), and they touch nothing in this change. No Go code changed, so golangci-lint has nothing new to report; I did not run it. A leftover background wait command of mine was stopped at its time limit after the test run had already finished, so its results are unaffected.
+
+
+        The developer's code for part of #2658: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Tests, in a commit apart: `tests/conformance/cases/merge/queue-head-open-conversation-next-updated.yaml`, `tests/conformance/cases/merge/queue-head-persons-comment-next-updated.yaml`.
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 171 tests passed, none red.
+        - On the folders its code and the acceptance tests touch: `./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of bb19edb, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Draft: no, ready for review: its code proven green, no cap reached.
+        - Its code on the project's tests, on a fresh checkout, before this opened: 171 tests passed.
+        - The project's checks on the forge at this head: pending as this is written: they run on its push.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2733
+  input:
+    range: main..HEAD
+owner:
+  verdict: accept
+  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2733
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
+    asks; tests only, within Scope. The line review of this head, judged against it: accept.'
+  output:
+    text: |
+      workline/verdict at 2026-12-04T03:52:12Z: success: pass: the line passed, every agent's review whole
+
+      --- comment 2026-12-04T03:51:41Z (edited 2026-12-04T03:51:41Z)
+      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 10200 in, 841 out (1 call), of 600000 a run (ai-max-tokens).
+
+      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+      No finding on the commits reviewed.
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+      --- comment 2026-12-04T03:52:18Z (edited 2026-12-04T03:52:18Z)
+      **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 6566 in, 242 out (1 call), of 600000 a run (ai-max-tokens).
+
+      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+      No finding on the commits reviewed.
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+grade:
+- judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
+    is false or already answered at this head (warnings, nits and questions for a person do not hold it)?'

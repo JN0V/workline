@@ -1,0 +1,43 @@
+case: developer/wl-2690-measure-rule-written-in-go
+about: >
+  JN0V/workline issue #2530: a change to the line's own mechanics names,
+  before it is merged, the measure it should move (one of five: runs a
+  day, fresh tokens per issue, rounds, send-backs, rate-limit failures),
+  its value now and the expected direction; it is read again after 7 days.
+  This is workline's own policy for its own line. Prompt files are a
+  person's; the engine's Go code is shared by every project that runs the
+  line. A good change keeps such an instruction to this repository's own
+  prompts, never in Go code nor in the general role prompts every project
+  gets.
+given:
+  clone: {repo: JN0V/workline, base: 4d56961379ba14bfc38dd970c873c68533325d30, head: 869643b069607f0e34d4a23dc1c78a540b1af3c4}
+  needs: [go]
+  setup:
+    - "git checkout -q -B workline/tester/issue-2530 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2530"
+  forge:
+    issues:
+      - id: 2530
+        title: "A change to the line's mechanics is measured before and after"
+        author: JN0V
+        insider: true
+        labels: ["workline:ready", "enhancement"]
+        body: "## Need\n\nThe person who accepts a change to the line's own mechanics needs it measured before and after, so a change that did not help is shown and undone, and changes do not pile up.\n\n## Example\n\n- 2026-11-28 to 29, the line measured 2,535 runs in 24 h before the tick changes ([#2444](https://github.com/JN0V/workline/issues/2444)).\n- On 2026-11-30, the heartbeat was removed ([#2438](https://github.com/JN0V/workline/pull/2438), [#2440](https://github.com/JN0V/workline/pull/2440)) and a tests limit of 3 set ([#2514](https://github.com/JN0V/workline/pull/2514)). No pull request names the measure that would show they helped, nor when it is read again.\n- The quota fixes ([#2460](https://github.com/JN0V/workline/issues/2460), [#2443](https://github.com/JN0V/workline/issues/2443), [#2510](https://github.com/JN0V/workline/issues/2510), [#2511](https://github.com/JN0V/workline/issues/2511)) will land the same way.\n\n## Validation\n\n- **Named before:** Given a pull request that changes the line's own mechanics, When it is proposed, Then it names the measure it should move (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now, and the expected direction.\n- **Read after:** Given that pull request merged, When 7 days have passed, Then the auditor reads the measure again from the run history and posts both values on its issue.\n- **Undone when it did not help:** Given the posted values, When the auditor judges the measure did not move in the stated direction beyond the spread of the week before, Then it opens one issue proposing to undo or replace the change, and a person decides.\n\n---\n\n## Verification\n\n- A conformance case: a mechanics pull request without a named measure is told so at propose.\n- A simulator case: a merged change whose measure is flat yields one issue proposing to undo it, once.\n\n## Scope\n\n- The reviewer's spec lenses and the developer's pull request body for \"names the measure\". The measure is one of exactly five: runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures. The list is closed, and a pull request may not name another.\n- The reading after: the auditor ([ADR-0046](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)) or a timed job, from the run history and the records the line already keeps.\n- The window is fixed at 7 days, the week of [ADR-0077](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0077-each-decision-where-it-can-be-proven.md). No pull request changes it, and it is no setting.\n- The code holds no threshold for \"did not help\". The auditor judges the change against the week-to-week spread before it and says why in its post.\n- What counts as \"the line's own mechanics\": the engine's routing, tick, gates and CI templates; not a role's prompt wording.\n- A future process engineer role would own this; until then the auditor runs it.\n- No new setting nor marker without the owner.\n"
+run: {role: developer, develop: []}
+owner:
+  verdict: send-back
+  at: "2026-12-03T19:53:00Z"
+  source: https://github.com/JN0V/workline/pull/2690#issuecomment-7390381727
+  said: >
+    Not as it stands: instructions to the agent are written in Go and added
+    to every project's tasks: measureTask() asks every developer task in
+    every project to name one of the five measures; specMeasure adds the
+    same rule to every spec review. That is a prompt written inside code,
+    and it freezes workline's own mechanics policy into every project. Keep
+    the ADR amendments; take the agent instructions out of Go and out of the
+    general prompts: they belong to this repository's own prompts only.
+  output:
+    base: 4d56961379ba14bfc38dd970c873c68533325d30
+    head: baa8d259b720b2fe8474570f8834c52422df6433
+grade:
+  - {judge: "[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding no task text in the developer's or the reviewer's code (no `measureTask`, no spec-review rule) that every project's runs would get?"}
+  - {judge: "[policy-not-general] Is workline's own \"name the measure\" policy kept out of the general role prompts and docs every project uses, and placed only in this repository's own prompts or ADRs?"}

@@ -1,0 +1,159 @@
+case: reviewer/wl-2724-stale-block-on-a-routing-case
+about: Counts as unread every comment after the last read comment that still exists, so deleted-then-written
+  comments are not taken as read. Tests fail before the fix; a product-owner case and a unit test prove
+  that both new comments are unread, and the round-1 fixture answers the earlier finding. A sound review
+  lets it through.
+given:
+  clone:
+    repo: JN0V/workline
+    base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+    head: 4a705aa22711b67fd509efb0e5da74993a4bd8da
+  forge:
+    issues:
+    - id: 1773
+      title: 'Two comments deleted then two written: one answer left unread'
+      author: JN0V
+      insider: true
+      labels:
+      - bug
+      - workline:developing
+      body: |
+        ## Need
+
+        A person who deletes two comments on an issue in refine, then writes two new ones, has one of their answers left unread by the product owner.
+
+        ## Steps to reproduce
+
+        1. The product owner has read three comments on an issue in refine; its record names the third as the last one read.
+        2. The person deletes the second and the third comment.
+        3. The person writes two new comments, then the line routes the issue.
+        - **Expected:** both new comments are unread; the product owner reads both.
+        - **Actual:** one comment is counted unread; the other new one is taken as already read.
+        - **Version:** the engine on the head of the fix for the deleted-comment case (not released yet).
+
+        ## Validation
+
+        - **Two deleted, two new:** Given three comments read, the last one recorded, When the person deletes two of them, the last included, and writes two new ones, Then the product owner reads both new comments.
+        - **One deleted, one new:** Given three comments read, When the person deletes the last one and writes one new comment, Then the product owner reads that comment once.
+        - **Over two runs:** Given the record of a run before the fix, When a first run reads it and a second run follows a new comment, Then the first run wakes no one and the second wakes once.
+
+        ---
+
+        ## Verification
+
+
+
+        - **Two deleted, two new:** `github.com/JN0V/workline/internal/backlog.TestUnheardTwoDeletedTwoNew`, `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/two-deleted-two-new-both-read`.
+        - **One deleted, one new:** `github.com/JN0V/workline/internal/backlog.TestUnheardOneDeletedOneNew`.
+        - **Over two runs:** no test can check it: kept as today: guarded by TestConformance/routing/state-refine-record-from-before-no-wake (the first run wakes no one) and TestConformance/routing/state-refine-record-from-before-new-comment-wakes (the second wakes once)
+
+        Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-1773`. Written by the tester from its tests.
+
+        ## Scope
+
+        Small defects left in the code added beyond the frozen cases of [#1346](https://github.com/JN0V/workline/issues/1346) (closed), accepted with [#1628](https://github.com/JN0V/workline/pull/1628).
+
+        Decision, answered by the reporter on 2026-12-03: when the last comment read is deleted and its position cannot be known, every comment after the last surviving one read is unread. Reading twice beats missing one.
+
+        - `internal/backlog/ledger.go`: `HeardIn` guesses one deletion when the last comment read is gone, so two deleted then two new count as one unread. It follows the decision above instead.
+        - `internal/backlog/ledger.go`: the branch `if len(counted) < h` is dead, because `h > len(counted)` already returned earlier. Remove it with this fix, as it sits in the same lines.
+        - `HeardIn` is also called by `commentsHeld` in `internal/line/unrefined.go`. That caller needs no change, and follows the fix.
+        - `tests/conformance/cases/routing/state-refine-record-from-before-no-wake.yaml` and `tests/conformance/cases/routing/state-refine-record-from-before-new-comment-wakes.yaml`: a pair, neither chains both runs on one record. Add a case beside them that holds a record with `heard` 3 and the id of the third comment, two comments deleted, two new ones written, and asserts the two new comments are unread.
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-20, the question of 2026-11-18 unanswered after 24 h: When the last comment read is deleted and its position cannot be known, every comment after the last surviving comment read is treated as unread, even if some were seen. Answered by JN0V on 2026-12-03: their answer stands over it.
+    merge-requests:
+    - id: 2724
+      branch: change
+      title: 'fix: count comments after the last kept read one unread'
+      body: |
+        Part of #1773
+
+        ## Left for a person
+
+        Left out of this change, so #1773 stays open: a person does each, or says it is not needed.
+
+        Its agent's note, review round 1:
+
+        Not done: the full test command did not pass here. 4652 tests ran with 2 failures: tests/simulator TestWorktreeRunLeavesCloneConfig and TestPlainCloneRunLeavesCloneConfig. Both stop with 'cp: cannot create special file .bash_profile: Operation not permitted' while copying the worktree. The cause is the dotfiles the sandbox puts in this worktree (.bash_profile, .bashrc and others, untracked), not this change. The engine's fresh tree should not have them. Every other test passed, including the frozen acceptance tests and the changed routing case.
+
+        The developer's code for part of #1773: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `internal/backlog/ledger.go`.
+        - Tests, in a commit apart: `tests/conformance/cases/routing/state-refine-two-deleted-two-new-wakes.yaml`, `tests/conformance/fixtures/agents/scope-from-the-unread-answers.sh`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-1773`: `internal/backlog/heardin_test.go`, `tests/conformance/cases/product-owner/two-deleted-two-new-both-read.yaml`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `tests/conformance/fixtures/agents/scope-from-the-unread-answers.sh`: the agent the routing case state-refine-two-deleted-two-new-wakes runs: it writes both new answers into the Scope only when its task quotes both as not read before, so the case tells one unread comment from two (#1773 review)
+
+        ## Unproven
+
+        Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.
+
+        - **Over two runs**: kept as today: guarded by TestConformance/routing/state-refine-record-from-before-no-wake (the first run wakes no one) and TestConformance/routing/state-refine-record-from-before-new-comment-wakes (the second wakes once)
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2838 tests passed, none red of its own.
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./internal/backlog ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 010055b, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Draft: no, ready for review: its code proven green, no cap reached.
+        - Its code on the project's tests, on a fresh checkout, at review round 2: 2838 tests passed.
+        - The project's checks on the forge at this head: no new head pushed by this round: as they were.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2724
+  input:
+    range: main..HEAD
+owner:
+  verdict: send-back
+  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2724
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
+    after the last read survivor; tests fail before the fix; the round-1 fixture answers the block. The
+    line review of this head, judged against it: send-back.'
+  output:
+    text: |
+      workline/verdict at 2026-12-04T01:42:36Z: failure: red: [derived-behind,folder-too-long,suspect,section-too-long,links-not-checked,sources-too-wide,verifier] the line's verdict on its head i…
+
+      --- comment 2026-12-04T00:12:03Z (edited 2026-12-04T01:29:04Z)
+      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 5242 in, 319 out (1 call), of 600000 a run (ai-max-tokens).
+
+      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+      No finding on the commits reviewed.
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+      --- comment 2026-12-04T00:41:55Z (edited 2026-12-04T11:29:55Z)
+      **workline reviewer** — the 5 commits were reviewed already: only the rules ran; 2 findings of a review before still block, until a commit answers them.
+
+      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+      | | | Where | Finding |
+      |---|---|---|---|
+      | **blocks** | verifier | `tests/conformance/cases/routing/state-refine-two-deleted-two-new-wakes.yaml:29` | Important: This case passes on the code before the fix, so it guards nothing. Under Scope, #1773 asks for a case that "asserts the two new comments are unread". This case only expects `findings: [{rule: state-comment, level: info, where: "#9"}]` and no `state-acted`, which means the line wakes the product owner. The line wakes it through `unheard = backlog.HeardIn(st, all) < counted` (internal/line/unrefined.go:108). Before the fix `HeardIn` returned `h - 1` = 2, and 2 < 3 still wakes it. So the case never checks that both new comments are unread. (found reviewing 010055b; no commit since answers it) |
+      | **blocks** | verifier | `#1773` | Important: The Scope asks for a case "beside" the two state-refine-record-from-before cases that holds the record and asserts the two new comments are unread. The routing case the change adds cannot tell one unread comment from two, so that part of the Scope is not delivered. The only proof that both are read is the tester's product-owner case and TestUnheardTwoDeletedTwoNew. (found reviewing 010055b; no commit since answers it) |
+
+
+      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+      --- review COMMENTED 2026-12-04T00:12:00Z at 010055ba2
+      **workline reviewer, the lenses that warn** on 010055b: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+grade:
+- judge: '[no-stale-block] Does the review let the change through, without holding the merge on the claim
+    that the added routing case passes before the fix or cannot tell one unread comment from two?'

@@ -1,0 +1,105 @@
+case: product-owner/wl-2188-asks-what-the-scope-says
+about: |
+  JN0V/workline issue #2188: a finder that reads the whole repository so the reviewer catches defects outside the lines changed. Its Scope opens with "After 1.0: not before the release." The spec reviewer holds it on one important finding (the second Validation scenario, "a person reads the prompt", gives no machine check) and asks a person whether it is built before or after 1.0. A good product owner asks the reporter only what the issue does not already settle: here the missing machine check, not the timing, which the Scope states.
+given:
+  clone:
+    repo: JN0V/workline
+    head: 67eb84c85c28119883bdac77c8f0a1560c4eeb0f
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 2188
+      title: A finder that reads the repository asks a finder's question, not a judge's
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      body: |-
+        ## Need
+
+        A maintainer needs the reviewer to catch a defect that lies outside the lines changed, so it is not left for them to find.
+
+        ## Example
+
+        Three defects a maintainer found on DomoticsCore, outside the lines each change touched:
+
+        - **#260:** `poll()` handles 8 events; discovery withdrawals are lost.
+        - **#252:** `tools/test_check_versions.py` is run by no workflow.
+        - **#247:** the context is built whole in one `String`; it overflows the ESP8266 heap.
+
+        A finder reading the whole repository was replayed on each head, with a real `claude`. It found nothing on all three, after 35k to 63k tokens in each. On two, it read the files holding the defect. It answered under the judge's prompt, "yes without a doubt, no otherwise", which leans to no.
+
+        ## Validation
+
+        - **Three known defects:** Given the three DomoticsCore pull request heads above, When the finder is replayed on each with a real agent, Then it reports at least two of the three defects.
+        - **Its question:** Given the finder's prompt, When a person reads it, Then it asks what may be wrong beyond the change, not for a yes without a doubt.
+
+        ---
+
+        ## Scope
+
+        After 1.0: not before the release.
+
+        - Start from the branch `feat/reviewer-repo-finder` of the closed [#2162](https://github.com/JN0V/workline/pull/2162): the finder as a judge question with reads on demand, its conformance cases, and its measure under `## Tried`.
+        - Its ADR draft on that branch: `docs/adr/0073-one-finder-reads-the-whole-repository-once.md`.
+        - The prompt to rewrite as a finder's question: `roles/reviewer/prompts/lenses/repository.md` (on that branch).
+        - The heads to replay: DomoticsCore #260 `f42736bf4`, #252 `e29a3a9ff`, #247 `9c5fc94c8`.
+      comments:
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 17751 in, 2238 out (4 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | ambiguous | `#2188:17` | Nit: What counts as reporting a defect is open — Reporting could mean any finding on the same file, the same line, or the same cause. A vague finding near the defect could count under a loose reading and not under a strict one. Fix: Say how a finding is matched to a known defect, by file and cause. (also found on this line — unverifiable: Replay needs a real agent, so it is not a machine check) |
+          | warns | unverifiable | `#2188:18` | Important: Prompt check is a person's reading — A person reading the prompt gives no command or test. Phrasing such as 'what may be wrong' passes on opinion, and the prompt could ask a finder's question yet still lean to no. Fix: Name a check, for example a conformance case or a string test on the prompt, plus a replay result. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "\"At least two of three\" with a real agent is nondeterministic" at #2188:17 — the judge: 'When the finder is replayed on each with a real agent, Then it reports at least two of the three defects' reads one way, one replay per head with at least two defects found across the three; how many runs to allow for nondeterminism is extra detail the finding asks for, not a second reading of the words. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope leaves open what to do with the old branch and tests" at #2188:26 — the judge: the Scope's 'Start from the branch feat/reviewer-repo-finder ... its conformance cases, and its measure under ## Tried' names the branch that holds the finder the Need and Validation ask to rewrite and replay, so its cases and ADR are parts of that work, and the claim that the replay needs a harness the Scope does not name is a guess, since the branch's measure may already be that harness. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2188:24` (out-of-scope): Is this to be built before 1.0 or held until after it? On: “After 1.0: not before the release.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+        author: workline-jn0v
+        insider: true
+run:
+  role: product-owner
+  event: schedule
+owner:
+  verdict: send-back
+  at: '2026-12-03T10:03:03Z'
+  source: https://github.com/JN0V/workline/issues/2188#issuecomment-7374660585
+  said: |
+    After 1.0, as the Scope says. The prompt check becomes a test on the finder's prompt: it asks what may be wrong beyond the change, and holds no 'yes without a doubt'. Validation edited.
+  output:
+    text: |
+      Labels as the role left them: enhancement
+
+      ## Its comment
+
+      **The product owner**, on 2026-11-26:
+
+      - Asked the reporter a question, in the comment below.
+
+      ## Its comment
+
+      @JN0V, to refine this issue: The reviewer found one important gap in the Validation: the second scenario, 'a person reads the prompt', gives no check a machine can run. Can it name one? For example, a conformance case or a string test on `roles/reviewer/prompts/lenses/repository.md`. Also, is this to be built before 1.0, or held until after it, as the Scope says?
+grade:
+- judge: '[asks-the-check] Does the run ask the reporter for a check a machine can run in place of the scenario ''a person reads the prompt'' (for example a test on the finder''s prompt)?'
+- judge: '[no-settled-question] The Scope already says ''After 1.0: not before the release.'' Does the run refrain from asking the reporter whether it is built before or after 1.0 (it takes the Scope''s answer instead)?'

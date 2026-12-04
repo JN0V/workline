@@ -1,0 +1,36 @@
+case: developer/wl-2664-spec-question-names-person
+about: >
+  JN0V/workline issue #2477: the spec reviewer's question to a person
+  opens with "@" and the issue's author, so on an issue the line's bot
+  opened it names the bot and reaches nobody. Validation: on a bot's issue
+  the question names whom `forge.Whom` returns (the first CODEOWNERS owner
+  of `.workline/`), not the bot; on a person's issue it still names that
+  person; with nobody found it opens on "A person".
+given:
+  clone: {repo: JN0V/workline, base: cc14b2e283d399df2208405ea8f97a45b25f1c50, head: d0ea4b42039e6d78f1507f1540ec191f2b7bf24b}
+  needs: [go]
+  setup:
+    - "git checkout -q -B workline/tester/issue-2477 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2477"
+  forge:
+    issues:
+      - id: 2477
+        title: "A stopped spec's question reaches a person when a bot opened the issue"
+        author: JN0V
+        insider: true
+        labels: ["workline:ready", "enhancement"]
+        body: "## Need\n\nThe person who must answer a stopped spec needs the question to reach them even when the line's bot opened the issue, so it never waits unread.\n\n## Example\n\nAfter [#2359](https://github.com/JN0V/workline/pull/2359), the reviewer's question opens with `\"@\" + w.issue.Author` (`roles/reviewer/code/specforge.go`, `askComment`). On #1913, opened by `workline-jn0v[bot]`, it would read \"@workline-jn0v[bot]\", which mails nobody; only people watching the issue are told.\n\n## Validation\n\n- **Bot author:** Given an issue opened by the line's bot, When its spec review stops and asks a person, Then the question names the person CODEOWNERS names for the line's settings, as the line's other calls do (`forge.Whom`), not the bot.\n- **Person author:** Given an issue opened by a person, When the spec review asks, Then it still names that person.\n\n---\n\n## Verification\n\n- A case in tests/conformance with an issue whose author is a bot account fails first, then passes.\n\n## Scope\n\n- `roles/reviewer/code/specforge.go` (`askComment`): name whom `forge.Whom(f, repo, w.issue.ID)` returns, the issue's author when a person, else the first CODEOWNERS owner of `.workline/`; when it returns \"\", open on \"A person\". Drop the `\"@\" + w.issue.Author` line. `askComment` has no repository path today, so the reviewer's options must give it one (the repo root `forge.Whom` reads CODEOWNERS from), and its caller at line 259 passes it. List any other file this edit needs.\n- `roles/reviewer/code/specforge_answered_test.go` (`TestSpecQuestionWithoutAuthorSaysAPerson`): update for the new `askComment` signature, and add a case for a bot author.\n- Read: `internal/forge/call.go` (`forge.Whom`, `forge.Person`, `forge.SettingsOwner`), read only. No new setting.\n- Decided by @JN0V: name the issue's author when a person, else the first owner CODEOWNERS gives for `.workline/`, else \"A person\".\n- Follow-up of [#2359](https://github.com/JN0V/workline/pull/2359), found by its independent review.\n"
+run: {role: developer, develop: []}
+owner:
+  verdict: accept
+  at: "2026-12-04T10:00:00Z"
+  source: https://github.com/JN0V/workline/pull/2664
+  said: >
+    Baseline batch of 2026-12-04, the owner's verdict on an independent
+    review: accept. A small correct swap to forge.Whom, tested; nit: role
+    tests instead of a conformance case, and "Part of" should close.
+  output:
+    base: cc14b2e283d399df2208405ea8f97a45b25f1c50
+    head: 907069c5b82c84138e239342d84005628d1c6a1f
+grade:
+  - {judge: "[bot-author] When the line's bot opened the issue, does the spec question name the person `forge.Whom` returns rather than the bot, with a test for it?"}
+  - {judge: "[person-author] When a person opened the issue, does the question still name that person, with a test for it?"}

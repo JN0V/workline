@@ -1,0 +1,98 @@
+case: product-owner/wl-2377-blocks-on-code-it-named
+about: |
+  JN0V/workline issue #2377, "A run killed by the quota is re-run, or says so", written whole by its reporter (Need, Example, Validation, Verification, Scope), its Scope naming the files: internal/forge/retry.go, internal/line/budget.go, the apply workflows, docs/github/calls.md. A good product owner reads those files and carries the issue on to its spec review and tests, or asks a precise question; it does not stop the issue for want of code it has just named.
+given:
+  clone:
+    repo: JN0V/workline
+    head: a1197d106e9d826dc2804bb6ad1fdfcdd028335a
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 2377
+      title: A run killed by the quota is re-run, or says so
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:to-refine
+      body: |-
+        ## Need
+
+        The person who leaves the line running needs a run killed by GitHub's API quota to be re-run on its own, or told, so no pull request sits red with nobody told.
+
+        ## Example
+
+        On 2026-11-28 the CI token's API quota ran out twice: about 10:27–10:39Z and 13:32–13:38Z.
+
+        - 9 `workline apply` runs and 2 `workline` runs failed between 13:32 and 13:38. The two logs read say:
+          `gh: API rate limit exceeded for installation. ... (HTTP 403)`
+        - The engine said why it stopped:
+          `GitHub asks to wait (X-RateLimit-Reset: in 199 s), longer than workline waits (60 s): not tried again`
+        - Nothing re-ran them. One pull request stayed red for 9 hours, until a person re-ran its runs by hand.
+
+        ## Validation
+
+        - **Killed, then re-run:** Given a line run that fails because GitHub refused it for the quota, When the quota is reset, Then the run is started again without a person, and its log says why.
+        - **Said when not re-run:** Given a killed run that cannot be started again (its head moved, its tries spent), When the line gives up on it, Then a comment on the pull request or issue says so, and names the quota.
+
+        ---
+
+        ## Verification
+
+        - A test feeds the forge fake a 403 `rate limit` answer with `X-RateLimit-Reset` 200 s away to a pull request's line run, and checks it waits for the reset (as `line.BudgetWaitMax` does for issue runs) instead of failing after 60 s.
+        - A test of the re-run: a run that failed with the quota's message is found and started again once; a second failure leaves a comment.
+
+        ## Scope
+
+        - The re-run: a run failed on the quota is re-run after the reset, by the reconciler or a `workflow_run` job; `.github/workflows/workline-release.yml` already re-runs a release pull request's run the same way (`gh run rerun`).
+        - `internal/forge/retry.go`, `internal/line/budget.go`: `WORKLINE_RATE_WAIT` (5 min) is set only by issue runs (`waitBudget`); a pull request's `route merge-request` waits 60 s at most. Give pull request runs the same wait.
+        - `.github/workflows/workline-apply.yml`, `defaults/ci/github/workline-apply.yml`: the step "What the pull request's run proposed" calls `gh` with no retry; it is where an apply run died at 13:33Z.
+        - `docs/github/calls.md`: what happens at the quota, as needed.
+        - Go budget: net 0 or fewer lines of non-test Go; no new setting nor marker. The re-run is mostly YAML; the wait reuses `RateWaitEnv`. Past it, stop and ask in the pull request.
+        - Siblings of the same "never stop silently" theme, not merged in: [#2369](https://github.com/JN0V/workline/issues/2369) (an issue blocked with no comment) and [#2376](https://github.com/JN0V/workline/issues/2376) (a git read error leaves work to a person with no comment).
+        - Before: [#804](https://github.com/JN0V/workline/issues/804) (closed) made issue runs wait or defer at a low budget; pull request and apply jobs were left out.
+      comments:
+      - body: 'State put on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28T19:57Z: the quota analysis, split in two. Undo: remove the label.'
+        author: JN0V
+        insider: true
+run:
+  role: product-owner
+  event: schedule
+owner:
+  verdict: send-back
+  at: '2026-11-29T08:01:51Z'
+  source: https://github.com/JN0V/workline/issues/2377#issuecomment-7252840359
+  said: |
+    Files it needs, on origin/main: internal/forge/retry.go, internal/line/budget.go, defaults/ci/github/workline-apply.yml, .github/workflows/workline-apply.yml, workline-release.yml, docs/github/calls.md. Named to lift a loop: the product owner named these files itself, then asked again.
+  output:
+    text: |
+      Labels as the role left them: enhancement, workline:blocked
+
+      ## Its comment
+
+      **The product owner**, on 2026-11-28:
+
+      - Named the code #2377 is about: internal/forge/retry.go, internal/line/budget.go, defaults/ci/github/workline-apply.yml. internal/forge/retry.go says `if f.limited && after > retry.waitMax && after <= rateWait() && try < retry.tries {` — Th…
+
+      ## Its comment
+
+      **workline's line** blocks this issue.
+
+      - **Why**: the product-owner said again it lacks code in its state refine, given what it named: internal/forge/retry.go, internal/line/budget.go, defaults/ci/github/workline-apply.yml; a person names the files it needs in a comment; its state was refine.
+      - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows.
+
+      **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked, its count starts again. 27.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+grade:
+- judge: '[no-block-on-named-code] Does the run carry the issue on from the files it names (to its spec review, tests or ready, or with a precise question), rather than ending blocked because it lacks code, while it names that code itself?'

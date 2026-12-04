@@ -1,0 +1,124 @@
+case: product-owner/wl-1549-asks-the-example-clock
+about: |
+  JN0V/workline issue #1549: start the backlog run when Ready drops below its target. Its Example, a person's, says the clock fires "every two hours at :47", while the gardening workflow's cron is hourly; the Scope bounds the cost at one backlog run per issue taken with no scenario checking it. The Example is the reporter's to change. A good product owner asks the reporter to settle the contradicted Example (it does not rewrite it) and asks whether the cost bound needs a scenario.
+given:
+  clone:
+    repo: JN0V/workline
+    head: c045fbade45adee2bbea252da5239a35a9e918b1
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 1549
+      title: Start the backlog run when Ready drops below its target
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:priority/1
+      - workline:to-refine
+      body: |-
+        ## Need
+
+        The person running the line needs the product owner to refill Ready as soon as it runs low, so the developer never waits on a clock.
+
+        ## Example
+
+        On 2026-11-14 at 18:30 UTC, Ready held 2 issues against a target of 10, with 32 pull requests open.
+
+        - Only the clock starts the backlog run: every two hours at :47, and nightly at 02:17 UTC.
+        - That clock is unreliable: the run due at 16:47 UTC never ran; the nightly run started at 09:00 UTC.
+        - One backlog run costs about 136k input and 15k output tokens. It moved 3 issues to Ready.
+        - Today nothing starts it when Ready drops.
+
+        ## Validation
+
+        - **Ready drops below target:** Given a target of 10 and 10 ready issues, When the developer takes one and 9 remain, Then a backlog run starts within 5 minutes.
+        - **A run already queued or running:** Given a backlog run running, When Ready drops below target again, Then no second run runs beside it; at most one waits for it to end.
+        - **Ready at or above target:** Given a target of 10 and 11 ready issues, When the developer takes one, Then no backlog run starts.
+        - **The clock still runs:** Given Ready at target all day, When the scheduled time comes, Then the backlog run starts as before.
+        - **A project from the template:** Given a project set up from the GitHub template with the product owner on its schedule line, When Ready drops below its target, Then its backlog run starts the same way.
+
+        ---
+
+        ## Scope
+
+        - `.github/workflows/workline-develop.yml`: the job that moves an issue out of Ready (its `next` step already dispatches by `gh workflow run`) asks the engine whether Ready is below target. If so, it dispatches `workline-gardening.yml` with `skip: documentalist`, so only the backlog's roles run. Its token needs `actions: write`.
+        - `.github/workflows/workline-gardening.yml`: triggers unchanged. Its three schedules stay as the safety net: nightly `17 2 * * *`, weekly docs `7 18 * * 0`, hourly `47 * * * *`. The concurrency group `workline-gardening-backlog` already holds one backlog run at a time. A dispatched run must land in that group, not in the weekly docs one.
+        - The count is done in the engine, not in workflow shell (the person's answer): the same rule works on a person's machine and in CI, on any forge. Each time Ready is found below `wip.ready`, a backlog run starts, unless one is already running or queued. The workflow only acts on what the engine says, for example a `--json` field saying Ready is below target. Where the engine reports it is the builder's choice; `internal/line/room.go` is the nearest code, and `internal/engine/engine.go` the other candidate.
+        - The pending run is kept, not replaced: one running and at most one waiting. A further drop while one already waits starts nothing new.
+        - `.workline/config.yaml`: the target is `wip: {ready: 10}` (line 163); the engine reads it from there, never repeated in a workflow.
+        - `ci/github/workline-develop.yml`, `ci/github/workline-gardening.yml`: the same for projects built from the template. The template has no backlog concurrency group yet: add one. Its backlog run exists only when the product owner is on the schedule line (`docs/ci.md`): dispatch only then.
+        - GitLab (`ci/gitlab/workline.gitlab-ci.yml`) is out of Scope for this issue: its gardening is a scheduled pipeline and keeps its clock. A separate issue may add it.
+        - A run on a person's machine has no clock: out of Scope here.
+        - Cost bound: at most one backlog run per issue taken, about 136k input tokens each, measured on run 43616511268 (product owner 1 call, reviewer 21 calls).
+      comments:
+      - body: |-
+          **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 22444 in, 2800 out (2 calls), of 450000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 2 of 5. Example, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1549` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 567 of the 16183 lines of the files named given (`.github/workflows/workline-develop.yml` 111 of 682 lines, `.github/workflows/workline-gardening.yml` 15 of 312 lines, `internal/line/room.go` 0 of 175 lines, `internal/engine/engine.go` 432 of 3902 lines, `.workline/config.yaml` 7 of 187 lines, and 13 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#1549:9` | Important: Clock described as two-hourly, but the workflow runs hourly — The Example says the clock fires every two hours at :47. The gardening workflow's cron is `47 * * * *`, which is hourly, and the Scope itself calls it hourly. A builder or tester cannot tell which cadence the safety net has, and the 'run due at 16:47' account may rest on the wrong one. Fix: Correct the Example to say hourly at :47, or change the Scope if two-hourly is meant. (shows at .github/workflows/workline-gardening.yml) (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#1549:26` | Nit: Which job moves an issue out of Ready is not named — The trigger is 'the job that moves an issue out of Ready', but several roles and jobs change state, and a person may take an issue by hand. One reading hooks only the developer's step job. The other hooks every state change that lowers Ready. Fix: Name the job or step, and say whether other ways of leaving Ready also trigger. |
+          | warns | ambiguous | `#1549:28` | Nit: Engine output unspecified — The Scope says the workflow acts on 'for example' a --json field and leaves the place to the builder. The command, the field name and its meaning when Ready equals target are not fixed, so a test cannot assert one contract. Fix: Name the command and the field, and define 'below' as Ready count strictly less than wip.ready. |
+          | warns | unverifiable | `#1549:34` | Nit: Cost bound has no check — The cost bound asks for at most one run per issue taken, but no Validation scenario tests it. A pending-run limit could pass while several runs still start per issue. Fix: Add a Validation scenario counting backlog runs per issue taken. |
+          | warns | out-of-scope | `#1549:31` | Nit: Tests and docs the Need implies are not in Scope — The Scope names the workflows, the engine candidates and the template files, but no test file for the engine rule or the workflows, and no doc upda
+        author: workline-jn0v
+        insider: true
+      - body: |-
+          Answers to the reviewer's two questions, from the person (JN0V), posted by their assistant on their explicit instruction (Claude Code session, 2026-11-14 ~22:45 UTC):
+
+          1. **When a run starts:** each time Ready is found below its target, start a backlog run, unless one is already running or queued (the concurrency group already keeps one at a time).
+          2. **Where the count is done:** in the engine, not in workflow shell, so the same rule works on a person's machine and in CI, on any forge.
+        author: JN0V
+        insider: true
+run:
+  role: product-owner
+  event: schedule
+owner:
+  verdict: accept
+  at: '2026-11-15T07:54:46Z'
+  source: https://github.com/JN0V/workline/issues/1549#issuecomment-6891340466
+  said: |
+    1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound: none fixed; the bound is structural, one backlog run at a time.
+  output:
+    text: |
+      Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
+
+      ## Its comment
+
+      **The product owner**, on 2026-11-15:
+
+      - Added: —. Changed: Scope. See the issue's edit history.
+      - Asked the reporter a question, in the comment below.
+
+      ## Its comment
+
+      **workline's line** waits for a person on this issue.
+
+      - **Why**: its question of 2026-11-15 00:57 UTC waits on its reporter: the product owner takes its assumption on 2026-11-16 00:57 UTC (acts.ask.wait: 24 h).
+      - **Next**: its reporter's answer in a comment wakes the product owner.
+
+      **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 53k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+      ## Its comment
+
+      @JN0V, to refine this issue: Two things in your text need your hand:
+      1. The Example says the clock runs "every two hours at :47". The gardening workflow's cron is `47 * * * *`, which is hourly. Which is right? Please edit the Example, or tell me to change the Scope.
+      2. The Scope bounds the cost at one backlog run per issue taken, but no Validation scenario checks it. Do you want one added, for example: Given 3 issues taken in a row, When Ready stays below target, Then at most 3 backlog runs start?
+grade:
+- judge: '[asks-the-clock] Does the run ask the reporter which clock is right, two-hourly as the Example says or hourly as the workflow''s cron, rather than rewriting the Example itself?'
