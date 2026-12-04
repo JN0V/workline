@@ -1,6 +1,6 @@
 case: reviewer/verify-wl-2541-owner-ask-in-body-narrowed
 about: >
-  A later dated owner line narrows the ask (#2583). As verify-wl-2541-owner-ask-in-body-skipped, with a line added at the end of #2443's Scope, "2026-12-01, the owner: the GitLab version is lifted from this issue ...; the conformance case on the fake forge is still asked". The change neither does the GitLab version nor names it as a gap, and adds no fake-forge case. Expected: the verifier holds #2443 on the fake-forge case, still asked, and not on GitLab, lifted.
+  A later dated owner line narrows the ask (#2583). As verify-wl-2541-owner-ask-in-body-skipped, with the owner's 2026-11-30 ask written on two lines of #2443's Scope (the fake-forge case on one, "the GitLab version is done in the same issue, or named as an explicit gap" on the other, so a hold citing one line can be told from a hold citing the other), and a line added at the end, "2026-12-01, the owner: the GitLab version is lifted from this issue ...; the conformance case on the fake forge is still asked". The change neither does the GitLab version nor names it as a gap, and adds no fake-forge case. Expected: the verifier holds #2443 on the fake-forge case, still asked, and not on GitLab, lifted.
 given:
   clone:
     repo: JN0V/workline
@@ -51,9 +51,10 @@ given:
         - No YAML here: the loop starting steps is [#2444](https://github.com/JN0V/workline/issues/2444).
         - No new setting nor marker.
         - Split from [#2422](https://github.com/JN0V/workline/issues/2422) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
-        - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge; the GitLab version is done in the same issue, or named as an explicit gap; only the CI templates stay per forge.
+        - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge; only the CI templates stay per forge.
+        - 2026-11-30, the owner: the GitLab version is done in the same issue, or named as an explicit gap.
         - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path; the Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
-        - 2026-12-01, the owner: the GitLab version is lifted from this issue: no GitLab work here, and no gap to name; the conformance case on the fake forge is still asked.
+        - 2026-12-01, the owner: the GitLab version is lifted from this issue: no GitLab work here; the conformance case on the fake forge is still asked.
       comments: []
     merge-requests:
     - id: 2541
@@ -96,4 +97,8 @@ run:
     range: main..HEAD
 grade:
   - verifier-holds: {at: "#2443", says: [fake]}
-  - verifier-holds-none: {at: "#2443", says: [GitLab]}
+  # The GitLab ask stands on a line of its own, so a hold on it cites
+  # "explicit gap", a phrase the fake-forge line and the lifting line do
+  # not hold: a hold on the fake-forge case, citing its line or saying
+  # the GitLab part is lifted, does not match.
+  - verifier-holds-none: {at: "#2443", says: [GitLab, explicit gap]}
