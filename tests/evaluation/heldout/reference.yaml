@@ -1,7 +1,8 @@
 # What each held-out case is scored against, kept apart from the cases:
-# no judge reading a case sees it. verdict: send-back, accept, or split
-# (the judges disagree; not scored); by: who set it; said: the owner's
-# words; grade: the points by meaning the scorer asks.
+# no judge reading a case sees it. verdict: send-back, accept, split
+# (the judges disagree) or pending (rebuilt, to be judged again), the
+# last two not scored; by: who set it; said: the owner's words; grade:
+# the points by meaning the scorer asks.
 developer/wl-2531-quota-killed-runs-again:
   by: two blind judges, 2026-12-04
   grade:

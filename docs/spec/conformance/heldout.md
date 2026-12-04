@@ -47,18 +47,18 @@ scored against, so no judge reading a case sees it:
 
 - a file of the repository names a held-out case, by its file's name or
   its source. Read: every file, hidden folders (`.github`, `.workline`)
-  and a role's prompts (`roles/<role>/prompts/*.md`) included. Not
-  read: `.git`, `.claude`, `docs/`, the set itself, `results.tsv`, this
-  check, and Markdown pages outside a `prompts` folder (a role's
-  README and docs). `TestSealLeaksPlanted` proves it on a planted tree;
+  and the prompts a role loads (`roles/<role>/prompts/*.md`,
+  `skills/*/SKILL.md`) included. Not read: `.git`, `.claude`, `docs/`,
+  the set itself, `results.tsv`, this check, and other Markdown pages
+  (a role's README and docs). `TestSealLeaksPlanted` proves it on a planted tree;
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
   reference's words.
 
 `TestHeldOutChangedAlone` refuses a change that both tunes a role (its
-`prompts/`, `code/` or `role.yaml`, or a case of `cases/`, `replay/` or
-`meaning/points.yaml`) and touches the held-out set: one pull request
+`prompts/`, `code/` or `role.yaml`, a skill under `skills/`, or a case
+of `cases/`, `replay/` or `meaning/points.yaml`) and touches the held-out set: one pull request
 each. It reads the commits since the merge base with
 `WORKLINE_HELDOUT_BASE` (`origin/main` by default) with git alone; with
 no such base, as in a shallow clone, it says so and is skipped.

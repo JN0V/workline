@@ -51,8 +51,9 @@ type provenance struct {
 // no judge reading one sees it: the verdict (send-back when the output
 // fell short, a change sent back or a review that missed or held wrongly;
 // accept when it was right; split when the judges disagree, pending when
-// the case was rebuilt after they read it: neither is scored), who set it, the owner's words, and the points by meaning
-// the scorer asks (the case's grade).
+// the case was rebuilt after they read it: neither is scored), who set
+// it, the owner's words, and the points by meaning the scorer asks (the
+// case's grade).
 type reference struct {
 	Verdict string           `yaml:"verdict"`
 	By      string           `yaml:"by"`
@@ -280,12 +281,18 @@ func sealLeaks(root string, marks map[string]string) []string {
 }
 
 // mayName: a page about the work, the scores kept, or this check. A
-// Markdown file in a prompts folder is what a role reads: never.
+// Markdown file a role loads, in a prompts folder or a skill, never.
 func mayName(rel string) bool {
-	prompt := slices.Contains(strings.Split(filepath.ToSlash(rel), "/"), "prompts")
-	return strings.HasSuffix(rel, ".md") && !prompt ||
+	return strings.HasSuffix(rel, ".md") && !promptPath(rel) ||
 		rel == filepath.Join("tests", "evaluation", "results.tsv") ||
 		rel == filepath.Join("tests", "evaluation", "heldout_test.go")
+}
+
+// promptPath: a file a role loads as its prompt, in a prompts folder or
+// under skills/.
+func promptPath(rel string) bool {
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	return slices.Contains(parts, "prompts") || parts[0] == "skills"
 }
 
 // verdictWords are the words in text that state a verdict or the act
@@ -327,13 +334,14 @@ func TestVerdictWords(t *testing.T) {
 }
 
 // TestSealLeaksPlanted: given a case's name planted in a role's prompt,
-// a workflow and the project's config, when the seal reads the tree, then
+// a skill, a workflow and the project's config, when the seal reads the tree, then
 // each is a leak; in a doc page and a role's README, none is.
 func TestSealLeaksPlanted(t *testing.T) {
 	root := t.TempDir()
 	mark := "wl-1-planted-case"
 	files := map[string]bool{ // path: a leak
 		"roles/reviewer/prompts/policy.md": true,
+		"skills/five-whys/SKILL.md":        true,
 		".github/workflows/review.yml":     true,
 		".workline/config.yaml":            true,
 		"docs/research/scores.md":          false,
@@ -362,11 +370,11 @@ func TestSealLeaksPlanted(t *testing.T) {
 	}
 }
 
-// tuningPath: a file a role is tuned through: its prompts, settings or
-// code, or a tuning case.
+// tuningPath: a file a role is tuned through: its prompts, a skill, its
+// settings or code, or a tuning case.
 func tuningPath(p string) bool {
 	parts := strings.Split(filepath.ToSlash(p), "/")
-	if len(parts) >= 3 && parts[0] == "roles" && slices.Contains([]string{"prompts", "code", "role.yaml"}, parts[2]) {
+	if len(parts) >= 3 && parts[0] == "roles" && slices.Contains([]string{"prompts", "code", "role.yaml"}, parts[2]) || parts[0] == "skills" {
 		return true
 	}
 	for _, pre := range []string{"tests/evaluation/cases/", "tests/evaluation/replay/", "tests/evaluation/meaning/points.yaml"} {
@@ -404,6 +412,7 @@ func TestMixesHeldOut(t *testing.T) {
 		tuned, kept int
 	}{
 		{[]string{prompt, held}, 1, 1},
+		{[]string{"skills/five-whys/SKILL.md", held}, 1, 1},
 		{[]string{code, tuneCase, ref}, 2, 1},
 		{[]string{prompt, code, doc}, 0, 0},
 		{[]string{held, ref, doc, "tests/evaluation/heldout_test.go"}, 0, 0},
