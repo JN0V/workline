@@ -162,8 +162,10 @@ roles:
       # change a verifier is shown. 1,400, to fit the 1,262-line GitLab
       # template too, waits for #2491's replay measure.
       code-lines-max: 750
-      # shadow: recorded only, changes no review; in CI the status may wait up to 10 min.
-      verifier: shadow
+      # off since 2026-12-04 until #2736 is fixed: a finding a later commit
+      # answers is kept. Back to shadow after (recorded only, changes no
+      # review; in CI the status may wait up to 10 min).
+      verifier: off
 routing:
   # Before a push, the committer checks the commits leaving the machine, and
   # the documentalist has the docs they made suspect judged. On a pull
