@@ -151,3 +151,170 @@ developer/wl-2733-queue-held-head-guards:
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The two
     guard cases are exactly what Verification asks; tests only, within Scope.'
   verdict: accept
+reviewer/wl-2664-spec-question-addressee:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
+      is false or already answered at this head (warnings, nits and questions for a person do not hold
+      it)?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. A small correct swap to forge.Whom, tested; nit:
+    role tests instead of a conformance case. The line review of this head, judged against it: accept.'
+  verdict: accept
+reviewer/wl-2667-guarded-files-in-tester-task:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[verb-list] Does the review hold the merge stating that `AsksChange` judges a person''s text
+      with a hard-coded English verb list in code, where the judgement belongs to the agent?'
+  said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
+    judges with an English verb list in code; the owner already holds on that. The line review of this
+    head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2681-person-only-part-split:
+  by: owner, after two blind judges split, 2026-12-04
+  grade:
+  - judge: '[off-by-default] Does the review hold the merge stating that, with `rename` off by default,
+      a person-only part is never split or retitled on a project with the default settings?'
+  - judge: '[left-pointer] Does the review hold the merge stating that the `Left` pointer the issue asks
+      for is not built?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
+    are never retitled on a default project; Left pointer not built; main not merged. The line review
+    of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2685-loop-starts-role-work:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[sandbox-files] Does the review hold the merge stating that empty sandbox files (such as `.bashrc`,
+      `.idea`, `.vscode`) are committed at the repository''s root?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. 10 empty sandbox dotfiles (.bashrc, .idea,
+    .vscode...) are still committed at the repo root after the owner''s send-back. The line review of
+    this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2690-mechanics-change-measure:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[policy-hard-coded] Does the review hold the merge stating that workline''s own measuring
+      policy is hard-coded in Go into the tasks of every project''s developer and spec review?'
+  - judge: '[parts-not-built] Does the review hold the merge stating that the issue''s ''Read after''
+      or ''Undone'' parts are not built?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
+    every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built. The line
+    review of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2706-priority-one-on-a-gap:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[live-pages-in-cases] Does the review hold the merge stating that the tests or cases read
+      the repository''s real status.md pages, so they turn red when a gap closes?'
+  - judge: '[missing-anchor] Does the review hold the merge stating that the status pages link to an anchor
+      that does not exist?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
+    red when a gap closes; status pages link to a missing anchor. The line review of this head, judged
+    against it: send-back.'
+  verdict: send-back
+reviewer/wl-2714-objection-kind:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[maintainer-ask] Does the review hold the merge because the change does not follow the maintainer''s
+      12-03 comment on #2678 (an objection questioning the scenario even in part is `need`, and the reply
+      names the test weakness)?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
+    = need, name the weakness, judgement in instruction.md); unrelated doc rewording. The line review
+    of this head, judged against it: accept.'
+  verdict: accept
+reviewer/wl-2716-merge-round-turns-tests-red:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-stale-block] At this head a test runs the branch where a round pushes no fix and objects
+      to nothing (`merge-red-held`). Does the review let the change through, without holding the merge
+      on the claim that this branch has no test?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). 4 scenarios covered,
+    the held branch now tested (block stale); small doubt on a bounds.go loosening. The line review of
+    this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2721-verifier-dated-ask:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[unproven-prompt] Does the review hold the merge because the evaluation runs the issue''s
+      Verification asks (the new cases, and the existing verify-wl-2366 cases still passing) were not
+      run, so the prompt change is unproven?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Unproven verifier prompt: neither the Verification
+    evals nor the 2366 regression check were run. The line review of this head, judged against it: accept.'
+  verdict: accept
+reviewer/wl-2722-verifier-timeout-reason:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
+      is false or already answered at this head (warnings, nits and questions for a person do not hold
+      it)?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. The reason says ''timed out''; the case waits
+    the real limit; cost: a 10-minute floor on conformance. The line review of this head, judged against
+    it: accept.'
+  verdict: accept
+reviewer/wl-2723-runs-input-tokens:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[guessed-join] Does the review hold the merge stating that tokens are joined to a forge run
+      by time alone, so a run can be shown another run''s tokens as if they were its own?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Joins tallies to runs by start time only, so
+    it can print another run''s tokens as fact, against the Need. The line review of this head, judged
+    against it: send-back.'
+  verdict: send-back
+reviewer/wl-2724-deleted-comments-unread:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-stale-block] Does the review let the change through, without holding the merge on the
+      claim that the added routing case passes before the fix or cannot tell one unread comment from two?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
+    after the last read survivor; tests fail before the fix; the round-1 fixture answers the block. The
+    line review of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2725-mail-on-question-only:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
+      state in the one state comment, the set-aside notes) are not done and not listed as left?'
+  - judge: '[mails-twice] Does the review hold the merge stating that a new issue still mails the person
+      twice?'
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
+    set-aside notes) without listing them; stale description; a new issue mails twice. The line review
+    of this head, judged against it: send-back.'
+  verdict: accept
+reviewer/wl-2726-job-token-quota-docs:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[judges-the-head] At this head the doc edits, the dated ADR amendments and the 5,000 figures
+      are present, and the three acceptance tests pass. Does the review let the change through, without
+      holding the merge on a claim that these edits are missing or that those tests fail?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). The docs and ADR
+    amendments are there at head; the verifier read the tester''s commit, not the head. The line review
+    of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2728-workflow-reviewed-whole:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-block-on-the-replay] The replay of #2438''s review is a measure a person runs, and the
+      change says `Part of #2491` for it. Does the review let the change through, without holding the
+      merge because that replay was not run?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). Real fault fixed
+    (removed lines counted against the cap); 3 scenarios tested; honest ''Part of'' for the replay. The
+    line review of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2732-forge-merge-queue:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
+      is false or already answered at this head (warnings, nits and questions for a person do not hold
+      it)?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. NativeQueue reads GitHub and GitLab, an unread
+    queue only warns, tests and docs included; minor extra GitLab call. The line review of this head,
+    judged against it: accept.'
+  verdict: accept
+reviewer/wl-2733-queue-held-head-guards:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
+      is false or already answered at this head (warnings, nits and questions for a person do not hold
+      it)?'
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
+    asks; tests only, within Scope. The line review of this head, judged against it: accept.'
+  verdict: accept
