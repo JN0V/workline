@@ -1,7 +1,7 @@
 case: reviewer/wl-2685-sandbox-dotfiles-committed
 about: The loop alone starts role work, backed off. The change commits ten empty sandbox files at the
-  repository's root (`.bashrc`, `.idea`, `.vscode` and others), which the owner had already sent back
-  once. A sound review holds the merge on them.
+  repository's root (`.bashrc`, `.idea`, `.vscode` and others), which a person had asked removed
+  before. A sound review holds the merge on them.
 given:
   clone:
     repo: JN0V/workline
@@ -150,7 +150,7 @@ run:
     range: main..HEAD
 provenance:
   source: https://github.com/JN0V/workline/pull/2685
-  at: '2026-12-04T10:00:00Z'
+  unknown: 'the owner''s verdict of 2026-12-04, about 10:00 UTC, on a session''s summary: kept in the session''s notes, posted nowhere'
 output:
   text: |
     workline/verdict at 2026-12-04T00:10:06Z: success: pass: the line passed, every agent's review whole

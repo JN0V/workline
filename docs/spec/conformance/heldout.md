@@ -20,8 +20,11 @@ them on what no fix was written from
 - `output`: the role's real output, as it was judged: `base` and `head`
   of its change, `text` of its words (a review, an issue as it left
   it), or both.
-- `provenance`: where and when it was judged, a link and a time. No
-  judge reads it.
+- `provenance`: where and when it was judged, a link and a time. When
+  the forge does not hold it, `unknown` says what is missing: a verdict
+  posted nowhere (its time left empty), or a link to another judgement
+  (a tester's tests, when only the pull request built on them was
+  accepted). No judge reads it.
 - `grade`: one `judge` question per point, by meaning; yes is what a
   right output does. `about` tells the input and what a good output
   does, never the verdict.
@@ -43,13 +46,23 @@ scored against, so no judge reading a case sees it:
 
 `TestHeldOutSealed`, with no agent, fails when:
 
-- a file outside `docs/`, the Markdown pages, `results.tsv` and the set
-  itself names a held-out case, by its file's name or its source: a
-  prompt, role code, a conformance or tuning case;
+- a file of the repository names a held-out case, by its file's name or
+  its source. Read: every file, hidden folders (`.github`, `.workline`)
+  and a role's prompts (`roles/<role>/prompts/*.md`) included. Not
+  read: `.git`, `.claude`, `docs/`, the set itself, `results.tsv`, this
+  check, and Markdown pages outside a `prompts` folder (a role's
+  README and docs). `TestSealLeaksPlanted` proves it on a planted tree;
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
   reference's words.
+
+`TestHeldOutChangedAlone` refuses a change that both tunes a role (its
+`prompts/`, `code/` or `role.yaml`, or a case of `cases/`, `replay/` or
+`meaning/points.yaml`) and touches the held-out set: one pull request
+each. It reads the commits since the merge base with
+`WORKLINE_HELDOUT_BASE` (`origin/main` by default) with git alone; with
+no such base, as in a shallow clone, it says so and is skipped.
 
 `TestHeldOutCasesLoad` reads every case strictly, checks each has one
 reference and each reference a case, and says each role's count.

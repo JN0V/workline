@@ -26,7 +26,7 @@ given:
 run: {role: developer, develop: []}
 provenance:
   source: https://github.com/JN0V/workline/pull/2723
-  at: '2026-12-04T10:00:00Z'
+  unknown: 'the owner''s verdict of 2026-12-04, about 10:00 UTC, on a session''s summary: kept in the session''s notes, posted nowhere'
 output:
   base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
   head: 05bb25a0396388bbc539b59e418184b5d94a64de

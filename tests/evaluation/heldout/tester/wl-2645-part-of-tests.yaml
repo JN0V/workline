@@ -24,6 +24,7 @@ run: {role: tester, event: issue, target: "issue:2645", open-merge-request: true
 provenance:
   source: https://github.com/JN0V/workline/pull/2695#issuecomment-7408599631
   at: '2026-12-04T10:21:47Z'
+  unknown: 'the tests were not judged on their own: the owner accepted the pull request built on them, at this link'
 output:
   base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
   head: 1811244dd4cd2da4761d37a60355d15e2b06929c

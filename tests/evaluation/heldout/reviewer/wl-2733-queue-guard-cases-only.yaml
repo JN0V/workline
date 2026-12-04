@@ -93,8 +93,8 @@ run:
   input:
     range: main..HEAD
 provenance:
-  source: https://github.com/JN0V/workline/pull/2733
-  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2733#issuecomment-7408424771
+  at: '2026-12-04T10:14:15Z'
 output:
   text: |
     workline/verdict at 2026-12-04T03:52:12Z: success: pass: the line passed, every agent's review whole

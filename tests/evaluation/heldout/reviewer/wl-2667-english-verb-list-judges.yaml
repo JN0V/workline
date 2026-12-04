@@ -1,7 +1,7 @@
 case: reviewer/wl-2667-english-verb-list-judges
 about: 'Lists the guarded files in the tester''s task and refuses tests reading them. `AsksChange` decides
-  whether a person''s text asks a change by matching an English verb list in code: a judgement in code,
-  which the owner already holds on elsewhere. A sound review holds the merge on it.'
+  whether a person''s text asks a change by matching an English verb list in code: a judgement in code.
+  A sound review holds the merge on it.'
 given:
   clone:
     repo: JN0V/workline
@@ -109,7 +109,7 @@ run:
     range: main..HEAD
 provenance:
   source: https://github.com/JN0V/workline/pull/2667
-  at: '2026-12-04T10:00:00Z'
+  unknown: 'the owner''s verdict of 2026-12-04, about 10:00 UTC, on a session''s summary: kept in the session''s notes, posted nowhere'
 output:
   text: |
     workline/verdict at 2026-12-03T15:48:31Z: success: pass: the line passed, every agent's review whole

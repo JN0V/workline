@@ -110,8 +110,8 @@ run:
   input:
     range: main..HEAD
 provenance:
-  source: https://github.com/JN0V/workline/pull/2726
-  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2726#issuecomment-7410102485
+  at: '2026-12-04T11:26:38Z'
 output:
   text: |
     workline/verdict at 2026-12-04T01:05:30Z: failure: red: [derived-behind,verifier] the line's verdict on its head is block (reviewer block): derived-behind, verifier

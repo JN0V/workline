@@ -37,11 +37,14 @@ type recordedOutput struct {
 	Text string `yaml:"text"`
 }
 
-// provenance is where the output was judged: a link and its time. No
-// judge reads it.
+// provenance is where the output was judged: a link and its time. Unknown
+// says what of the judgement the forge does not hold: a verdict posted
+// nowhere (no time then), or a link to another judgement than of this
+// output. No judge reads it.
 type provenance struct {
-	Source string `yaml:"source"`
-	At     string `yaml:"at"` // RFC 3339
+	Source  string `yaml:"source"`
+	At      string `yaml:"at"` // RFC 3339
+	Unknown string `yaml:"unknown"`
 }
 
 // reference is the verdict a case is scored against, kept apart from the
@@ -125,8 +128,8 @@ func TestHeldOutCasesLoad(t *testing.T) {
 		p, o := c.Provenance, c.Output
 		if p == nil || !strings.HasPrefix(p.Source, "https://") {
 			t.Errorf("%s: provenance.source is no link", f)
-		} else if _, err := time.Parse(time.RFC3339, p.At); err != nil {
-			t.Errorf("%s: provenance.at: %v", f, err)
+		} else if _, err := time.Parse(time.RFC3339, p.At); err != nil && (p.At != "" || p.Unknown == "") {
+			t.Errorf("%s: provenance.at: %v; an unknown time is left empty, and provenance.unknown says why", f, err)
 		}
 		if o == nil || o.Text == "" && (o.Head == "" || o.Base == "") {
 			t.Errorf("%s: output has neither text nor a base and head", f)
@@ -220,7 +223,9 @@ func sealLeaks(root string, marks map[string]string) []string {
 		}
 		rel, _ := filepath.Rel(root, path)
 		if d.IsDir() {
-			if rel != "." && (strings.HasPrefix(d.Name(), ".") || rel == "docs" || rel == filepath.Join("tests", "evaluation", "heldout")) {
+			// .git holds history, .claude other checkouts; every other
+			// hidden folder (.github, .workline) is read.
+			if rel != "." && (d.Name() == ".git" || d.Name() == ".claude" || rel == "docs" || rel == filepath.Join("tests", "evaluation", "heldout")) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -244,11 +249,124 @@ func sealLeaks(root string, marks map[string]string) []string {
 	return leaks
 }
 
-// mayName: a page about the work, the scores kept, or this check.
+// mayName: a page about the work, the scores kept, or this check. A
+// Markdown file in a prompts folder is what a role reads: never.
 func mayName(rel string) bool {
-	return strings.HasSuffix(rel, ".md") ||
+	prompt := slices.Contains(strings.Split(filepath.ToSlash(rel), "/"), "prompts")
+	return strings.HasSuffix(rel, ".md") && !prompt ||
 		rel == filepath.Join("tests", "evaluation", "results.tsv") ||
 		rel == filepath.Join("tests", "evaluation", "heldout_test.go")
+}
+
+// TestSealLeaksPlanted: given a case's name planted in a role's prompt,
+// a workflow and the project's config, when the seal reads the tree, then
+// each is a leak; in a doc page and a role's README, none is.
+func TestSealLeaksPlanted(t *testing.T) {
+	root := t.TempDir()
+	mark := "wl-1-planted-case"
+	files := map[string]bool{ // path: a leak
+		"roles/reviewer/prompts/policy.md": true,
+		".github/workflows/review.yml":     true,
+		".workline/config.yaml":            true,
+		"docs/research/scores.md":          false,
+		"roles/reviewer/README.md":         false,
+	}
+	var want []string
+	for path, leak := range files {
+		full := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("see "+mark+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if leak {
+			want = append(want, path)
+		}
+	}
+	var got []string
+	for _, l := range sealLeaks(root, map[string]string{mark: "heldout/reviewer/" + mark + ".yaml"}) {
+		got = append(got, strings.Fields(l)[0])
+	}
+	sort.Strings(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("leaks in %v, want %v", got, want)
+	}
+}
+
+// tuningPath: a file a role is tuned through: its prompts, settings or
+// code, or a tuning case.
+func tuningPath(p string) bool {
+	parts := strings.Split(filepath.ToSlash(p), "/")
+	if len(parts) >= 3 && parts[0] == "roles" && slices.Contains([]string{"prompts", "code", "role.yaml"}, parts[2]) {
+		return true
+	}
+	for _, pre := range []string{"tests/evaluation/cases/", "tests/evaluation/replay/", "tests/evaluation/meaning/points.yaml"} {
+		if strings.HasPrefix(filepath.ToSlash(p), pre) {
+			return true
+		}
+	}
+	return false
+}
+
+// mixesHeldOut is, of a change's paths, those that tune a role and those
+// of the held-out set, when it holds both; nil when it does not.
+func mixesHeldOut(paths []string) (tuning, held []string) {
+	for _, p := range paths {
+		switch {
+		case strings.HasPrefix(filepath.ToSlash(p), "tests/evaluation/heldout/"):
+			held = append(held, p)
+		case tuningPath(p):
+			tuning = append(tuning, p)
+		}
+	}
+	if len(tuning) == 0 || len(held) == 0 {
+		return nil, nil
+	}
+	return tuning, held
+}
+
+// TestMixesHeldOut: given a change's paths, when they tune a role and
+// touch the held-out set, then both are named; one side alone, nothing.
+func TestMixesHeldOut(t *testing.T) {
+	prompt, code, tuneCase := "roles/reviewer/prompts/policy.md", "roles/tester/code/write.go", "tests/evaluation/replay/reviewer/dc-1-x.yaml"
+	held, ref, doc := "tests/evaluation/heldout/reviewer/wl-1-x.yaml", "tests/evaluation/heldout/reference.yaml", "roles/reviewer/README.md"
+	for _, c := range []struct {
+		paths       []string
+		tuned, kept int
+	}{
+		{[]string{prompt, held}, 1, 1},
+		{[]string{code, tuneCase, ref}, 2, 1},
+		{[]string{prompt, code, doc}, 0, 0},
+		{[]string{held, ref, doc, "tests/evaluation/heldout_test.go"}, 0, 0},
+	} {
+		tuning, h := mixesHeldOut(c.paths)
+		if len(tuning) != c.tuned || len(h) != c.kept {
+			t.Errorf("%v: tuning %v, held out %v", c.paths, tuning, h)
+		}
+	}
+}
+
+// TestHeldOutChangedAlone refuses a change that tunes a role and touches
+// the held-out set together: the commits since its merge base with
+// WORKLINE_HELDOUT_BASE (origin/main by default). With no such base, as
+// in a shallow clone, it says so and is skipped.
+func TestHeldOutChangedAlone(t *testing.T) {
+	base := os.Getenv("WORKLINE_HELDOUT_BASE")
+	if base == "" {
+		base = "origin/main"
+	}
+	mb, err := exec.Command("git", "-C", "../..", "merge-base", base, "HEAD").Output()
+	if err != nil {
+		t.Skipf("no merge base with %s: the change's range is unknown, not checked", base)
+	}
+	out, err := exec.Command("git", "-C", "../..", "diff", "--name-only", strings.TrimSpace(string(mb)), "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tuning, held := mixesHeldOut(strings.Fields(string(out))); tuning != nil {
+		t.Errorf("this change tunes a role (%s) and touches the held-out set (%s): one pull request each", strings.Join(tuning, ", "), strings.Join(held, ", "))
+	}
 }
 
 // TestHeldOut plays the roles on the held-out set, rows marked heldout in

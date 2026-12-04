@@ -121,7 +121,7 @@ run:
     range: main..HEAD
 provenance:
   source: https://github.com/JN0V/workline/pull/2690
-  at: '2026-12-04T10:00:00Z'
+  unknown: 'the owner''s verdict of 2026-12-04, about 10:00 UTC, on a session''s summary: kept in the session''s notes, posted nowhere'
 output:
   text: |
     workline/verdict at 2026-12-03T21:02:03Z: success: pass: the line passed, every agent's review whole

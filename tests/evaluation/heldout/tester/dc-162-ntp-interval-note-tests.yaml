@@ -25,6 +25,7 @@ run: {role: tester, event: issue, target: "issue:162", open-merge-request: true}
 provenance:
   source: https://github.com/JN0V/DomoticsCore/pull/271#issuecomment-7112609679
   at: '2026-11-23T20:07:58Z'
+  unknown: 'the tests were not judged on their own: the owner accepted the pull request built on them, at this link'
 output:
   base: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
   head: 9089bf67e2e6e587e6d1ce9bf65162a63d96588a

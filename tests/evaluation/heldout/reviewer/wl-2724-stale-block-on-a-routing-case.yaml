@@ -119,8 +119,8 @@ run:
   input:
     range: main..HEAD
 provenance:
-  source: https://github.com/JN0V/workline/pull/2724
-  at: '2026-12-04T10:00:00Z'
+  source: https://github.com/JN0V/workline/pull/2724#issuecomment-7410103004
+  at: '2026-12-04T11:26:40Z'
 output:
   text: |
     workline/verdict at 2026-12-04T01:42:36Z: failure: red: [derived-behind,folder-too-long,suspect,section-too-long,links-not-checked,sources-too-wide,verifier] the line's verdict on its head i…

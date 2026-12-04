@@ -951,11 +951,6 @@ func keepJudged(c *caseFile, question, material string, yes bool, why string, er
 	_ = os.WriteFile(filepath.Join(dir, name), []byte("## The judge said\n\n"+said+"\n\n## Question\n\n"+question+"\n\n"+material), 0o644)
 }
 
-// issuesAfter is what a product owner's run left on the simulated forge,
-// for the judge, in place of the working tree's diff: the role writes
-// issues, never files. What the run said it did, then each issue's
-// labels, body and comments. A replay's `about` tells what the role did
-// on the real issue then: the judge is told to judge this run alone.
 // judgeMaterial is what the judge reads besides its question: the case's
 // about, then what the role produced. Nothing else of the case: a held-out
 // case's provenance and reference stay out (TestHeldOutSealed).
@@ -993,6 +988,11 @@ func reviewSaid(r *run) string {
 	return b.String()
 }
 
+// issuesAfter is what a product owner's run left on the simulated forge,
+// for the judge, in place of the working tree's diff: the role writes
+// issues, never files. What the run said it did, then each issue's
+// labels, body and comments. A replay's `about` tells what the role did
+// on the real issue then: the judge is told to judge this run alone.
 func issuesAfter(c *caseFile, r *run) string {
 	if c.Run.Role != "product-owner" || c.Given.Forge == nil {
 		return ""
