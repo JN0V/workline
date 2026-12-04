@@ -245,7 +245,8 @@ func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, 
 	// I3: a machine error moves nothing: no label, no state, no hop; a
 	// first record, the state's entry, is not a hop: it counts one, never
 	// more (due writes 1; a lost run adds none). A record catching up, at
-	// the wake, with the state its labels say is no move either. Only the
+	// the wake, with the state its labels say is no move either; one
+	// further on the line is progress, its hops 1 (#2671). Only the
 	// last call on an issue in the tick counts: an error the engine
 	// retried at once into progress moved the issue by that progress.
 	for _, cl := range lastCalls(calls) {
@@ -256,19 +257,7 @@ func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, 
 		if b == nil || a == nil {
 			continue
 		}
-		bs, bh, had := record(*b)
-		as, ah, has := record(*a)
-		// The claim's labels say no one state while #1081 stands: its
-		// record is held to its hops only.
-		claim := cl.Role == "developer" && claimed(b.Labels, a.Labels)
-		// A record catching up counts the hop its labels made before,
-		// by another role's hand-back: one, never more.
-		catchUp := bs != as && as == stateName(w.cfg, a.Labels)
-		// The claim's record stays, catches up with the labels before the
-		// claim, or says developing: nothing else.
-		claimRecord := claim && (as == stateName(w.cfg, b.Labels) || as == stateName(w.cfg, []string{"workline:developing"}))
-		if !sameLabels(b.Labels, a.Labels) && !claim ||
-			had && (bs != as && !catchUp && !claimRecord || bh != ah && (!catchUp || ah != bh+1)) || !had && has && ah != 1 {
+		if machineMoved(w.cfg, cl.Role, *b, *a) {
 			return fail(pI3, "#%d after the %s's %s: %s, was %s", cl.Issue, cl.Role, cl.Kind, trail(*a), trail(*b))
 		}
 	}
@@ -398,6 +387,33 @@ func claimed(before, after []string) bool {
 	beside := append(slices.Clone(before), "workline:developing")
 	instead := append(slices.DeleteFunc(slices.Clone(before), func(l string) bool { return l == "workline:ready" }), "workline:developing")
 	return sameLabels(after, beside) || sameLabels(after, instead)
+}
+
+// machineMoved says whether a machine error of role's call moved issue
+// b to a against I3: a label, a state or a hop. A first record counts
+// one hop, never more. A record catching up with the state its labels
+// say, or the claim's labels before it, counts the hop those labels made
+// before: one more, never more; and a catch-up to a state further on the
+// line is progress, its count started again at 1 (ADR-0059's progress
+// amendment, line.Record).
+func machineMoved(cfg *routing.Config, role string, b, a forge.FakeItem) bool {
+	bs, bh, had := record(b)
+	as, ah, has := record(a)
+	// The claim's labels say no one state while #1081 stands: its
+	// record is held to its hops only.
+	claim := role == "developer" && claimed(b.Labels, a.Labels)
+	// A record catching up counts the hop its labels made before,
+	// by another role's hand-back: one, never more.
+	catchUp := bs != as && as == stateName(cfg, a.Labels)
+	// The claim's record stays, catches up with the labels before the
+	// claim, or says developing: nothing else.
+	claimCatchUp := claim && bs != as && as == stateName(cfg, b.Labels)
+	claimRecord := claim && (as == stateName(cfg, b.Labels) || as == stateName(cfg, []string{"workline:developing"}))
+	// A catch-up to a state further on the line is progress: its count
+	// starts again at 1.
+	progress := (catchUp || claimCatchUp) && cfg.Ahead(bs, as) && ah == 1
+	return !sameLabels(b.Labels, a.Labels) && !claim ||
+		had && (bs != as && !catchUp && !claimRecord || bh != ah && (!catchUp || ah != bh+1) && !progress) || !had && has && ah != 1
 }
 
 // stateName is the name of the state labels say, "" for none.
