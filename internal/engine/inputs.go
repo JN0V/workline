@@ -6,7 +6,9 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/clock"
@@ -111,7 +113,7 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 		limit         int
 		read          func(forge.Forge) (string, error)
 	}{
-		{"runs", "Runs of the last 7 days", runsCap, readRuns},
+		{"runs", "Runs of the last 7 days", runsCap, func(f forge.Forge) (string, error) { return readRuns(f, RunsDir(repo)) }},
 		{"issues", "Open issues", issuesCap, readIssues},
 		{"wake", "The wake's latest output", wakeCap, readWake},
 		{"sample", "The last weekly sample's results", sampleCap, readSample},
@@ -120,7 +122,7 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 			continue
 		}
 		f, err := forge.Open(envValue(env, "WORKLINE_FORGE"), repo)
-		if err == nil && f == nil {
+		if err == nil && f == nil && in.name != "runs" { // the runs: this machine's own records (readRuns)
 			err = errors.New(forge.Missing)
 		}
 		var text string
@@ -136,17 +138,30 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 }
 
 // readRuns is the run records of every workflow started in the
-// forge.RunsWindow before the run's own time, newest first, a line each.
-func readRuns(f forge.Forge) (string, error) {
-	runs, err := forge.RunsBack(f, clock.Now())
+// forge.RunsWindow before the run's own time, newest first, a line each,
+// with the fresh tokens its agent calls spent (#2634), as the runs folder
+// base records them (Tallies). No forge set (a person's machine): the runs
+// are this machine's own records; a forge that lists no CI runs (the local
+// forge, a command's) stays an error, ErrNoRuns.
+func readRuns(f forge.Forge, base string) (string, error) {
+	now := clock.Now()
+	tallies, err := Tallies(base)
+	if err != nil {
+		tallies = nil // not reachable: every run's tokens not known
+	}
+	if f == nil {
+		return localRuns(tallies, now), nil
+	}
+	runs, err := forge.RunsBack(f, now)
 	if err != nil {
 		return "", err
 	}
 	if len(runs) == 0 {
 		return "No run in the last 7 days.\n", nil
 	}
+	spent := runTokens(runs, tallies, now)
 	var b strings.Builder
-	for _, r := range runs {
+	for i, r := range runs {
 		end := r.Status
 		if r.Status == "completed" {
 			end = "failed"
@@ -158,9 +173,105 @@ func readRuns(f forge.Forge) (string, error) {
 		if r.Updated != "" {
 			fmt.Fprintf(&b, ", updated %s", r.Updated)
 		}
-		b.WriteString("\n")
+		b.WriteString(", " + tokensSaid(spent[i]) + "\n")
 	}
 	return b.String(), nil
+}
+
+// runTokens is the fresh tokens each forge run spent, -1 where not known.
+// No key joins a forge run to a tally: a tally is a run's when it started
+// within that run's time, from its start to its last update (now, while
+// it goes). A tally within several runs' times is none's for sure: those
+// runs' tokens are not known, never a guess; a run no tally with an agent
+// call falls in, not known either.
+func runTokens(runs []forge.Run, tallies []RunTally, now time.Time) []int {
+	type span struct{ from, to time.Time }
+	spans := make([]*span, len(runs))
+	for i, r := range runs {
+		from, err := time.Parse(time.RFC3339, r.Started)
+		if err != nil {
+			continue
+		}
+		to := now
+		if u, err := time.Parse(time.RFC3339, r.Updated); err == nil && r.Updated != "" {
+			to = u
+		}
+		spans[i] = &span{from, to}
+	}
+	spent := make([]int, len(runs))
+	known := make([]bool, len(runs))
+	shared := make([]bool, len(runs))
+	for _, t := range tallies {
+		at := t.Started()
+		if at.IsZero() || t.Calls == 0 {
+			continue
+		}
+		var in []int
+		for i, s := range spans {
+			if s != nil && !at.Before(s.from) && !at.After(s.to) {
+				in = append(in, i)
+			}
+		}
+		if len(in) > 1 {
+			for _, i := range in {
+				shared[i] = true
+			}
+			continue
+		}
+		for _, i := range in {
+			spent[i] += t.Fresh
+			known[i] = true
+		}
+	}
+	for i := range spent {
+		if !known[i] || shared[i] {
+			spent[i] = -1
+		}
+	}
+	return spent
+}
+
+// localRuns is the runs this machine's records hold, started in the
+// forge.RunsWindow before now, newest first, a line each: its id, its
+// role, its start, its fresh tokens.
+func localRuns(tallies []RunTally, now time.Time) string {
+	since := now.Add(-forge.RunsWindow)
+	var kept []RunTally
+	for _, t := range tallies {
+		if at := t.Started(); !at.IsZero() && !at.Before(since) && !at.After(now) {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) == 0 {
+		return "No run in the last 7 days.\n"
+	}
+	sort.SliceStable(kept, func(i, j int) bool { return kept[i].Started().After(kept[j].Started()) })
+	var b strings.Builder
+	for _, t := range kept {
+		spent := -1
+		if t.Calls > 0 {
+			spent = t.Fresh
+		}
+		fmt.Fprintf(&b, "- %s (%s): started %s, %s\n", t.Run, t.Role, t.Started().UTC().Format(time.RFC3339), tokensSaid(spent))
+	}
+	return b.String()
+}
+
+// tokensSaid says n fresh tokens, its thousands grouped; below 0, not
+// known: a run with no agent call recorded is never said to spend 0.
+func tokensSaid(n int) string {
+	if n < 0 {
+		return "tokens not known"
+	}
+	digits := strconv.Itoa(n)
+	var b strings.Builder
+	for i, d := range digits {
+		if i > 0 && (len(digits)-i)%3 == 0 {
+			b.WriteByte(',')
+		}
+		b.WriteRune(d)
+	}
+	return b.String() + " tokens"
 }
 
 // readIssues is the open issues, of any label or none, the newest page at
