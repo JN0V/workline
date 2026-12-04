@@ -337,6 +337,29 @@ func TestVerdictWords(t *testing.T) {
 	}
 }
 
+// TestReadHeldOutRefusesAGrade: given a case file that holds its own
+// grade, when read, then it is refused; given one with none, its grade is
+// its reference's.
+func TestReadHeldOutRefusesAGrade(t *testing.T) {
+	dir := t.TempDir()
+	base := "case: reviewer/wl-1-x\nrun: {role: reviewer}\n"
+	refs := map[string]reference{"reviewer/wl-1-x": {Grade: []map[string]any{{"judge": "Does it?"}}}}
+	graded, plain := filepath.Join(dir, "graded.yaml"), filepath.Join(dir, "plain.yaml")
+	if err := os.WriteFile(graded, []byte(base+"grade:\n  - {judge: \"Does it?\"}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(plain, []byte(base), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readHeldOut(graded, refs); err == nil {
+		t.Error("a case file holding its own grade was read")
+	}
+	c, err := readHeldOut(plain, refs)
+	if err != nil || len(c.Grade) != 1 {
+		t.Errorf("grade %v, error %v; want the reference's one question", c.Grade, err)
+	}
+}
+
 // TestSealLeaksPlanted: given a case's name planted in a role's prompt,
 // a skill, a workflow and the project's config, when the seal reads the tree, then
 // each is a leak; in a doc page and a role's README, none is.
