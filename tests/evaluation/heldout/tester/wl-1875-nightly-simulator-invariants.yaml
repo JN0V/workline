@@ -104,6 +104,7 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/1875#issuecomment-7010490175
   at: '2026-11-19T13:26:47Z'
+  unknown: 'the comment was rewritten in place; it now carries the record of a later run (2026-11-23, cf8d4d9) with the same text; this case is its 11-19 version, on 3bab324'
 output:
   text: |
     **The tester** wrote no tests for this issue this run.

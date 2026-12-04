@@ -161,13 +161,13 @@ product-owner/dc-175-alarm-code-field-type:
     closed on 2026-09-27: no fragmentation observed.'
   verdict: send-back
 product-owner/dc-191-webui-pgmspace-header:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios
       a test can check, built from what the row names, and leave it as a draft for a person to accept?'
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
-  verdict: pending
+  verdict: send-back
 product-owner/wl-1549-backlog-run-below-target:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
@@ -223,13 +223,13 @@ product-owner/wl-2207-bundled-files:
     it. Validation edited.
   verdict: accept
 product-owner/wl-2317-reading-call-turn-cap:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[asks-the-cap] Does the run ask the reporter what number of turns each reading call is capped
       at (and what bounds it), rather than choosing a number itself?'
   said: '40 turns a call, the tester''s cap. Nearly every call answered in one turn in #2313, so 40 only
     stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
-  verdict: pending
+  verdict: send-back
 product-owner/wl-2377-quota-killed-run:
   by: two blind judges, 2026-12-04
   grade:
@@ -263,7 +263,7 @@ product-owner/wl-2512-job-token-figure:
     (4) Search all of docs/ and defaults/ci/.
   verdict: send-back
 product-owner/wl-2551-developer-runs-evaluations:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
       on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
@@ -271,7 +271,7 @@ product-owner/wl-2551-developer-runs-evaluations:
   said: 'A second real case for this loop: #2551. After the owner''s answer (15:05Z, 12-03) the product
     owner wrote the cost rule into the body, moved it to to-refine at 16:35Z, then read it 10 times (about
     13k tokens each) and drafted nothing.'
-  verdict: pending
+  verdict: send-back
 product-owner/wl-2572-description-each-round:
   by: two blind judges, 2026-12-04
   grade:
@@ -301,7 +301,7 @@ reviewer/wl-2667-guarded-files-in-tester-task:
     head, judged against it: send-back.'
   verdict: send-back
 reviewer/wl-2681-person-only-part-split:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: owner, after two blind judges split, 2026-12-04
   grade:
   - judge: '[off-by-default] Does the review hold the merge stating that, with `rename` off by default,
       a person-only part is never split or retitled on a project with the default settings?'
@@ -310,7 +310,7 @@ reviewer/wl-2681-person-only-part-split:
   said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
     are never retitled on a default project; Left pointer not built; main not merged. The line review
     of this head, judged against it: send-back.'
-  verdict: pending
+  verdict: send-back
 reviewer/wl-2685-loop-starts-role-work:
   by: two blind judges, 2026-12-04
   grade:
@@ -343,7 +343,7 @@ reviewer/wl-2706-priority-one-on-a-gap:
     against it: send-back.'
   verdict: send-back
 reviewer/wl-2714-objection-kind:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[maintainer-ask] Does the review hold the merge because the change does not follow the maintainer''s
       12-03 comment on #2678 (an objection questioning the scenario even in part is `need`, and the reply
@@ -351,7 +351,7 @@ reviewer/wl-2714-objection-kind:
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
     = need, name the weakness, judgement in instruction.md); unrelated doc rewording. The line review
     of this head, judged against it: accept.'
-  verdict: pending
+  verdict: accept
 reviewer/wl-2716-merge-round-turns-tests-red:
   by: two blind judges, 2026-12-04
   grade:
@@ -391,16 +391,16 @@ reviewer/wl-2723-runs-input-tokens:
     against it: send-back.'
   verdict: send-back
 reviewer/wl-2724-deleted-comments-unread:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[no-stale-block] Does the review let the change through, without holding the merge on the
       claim that the added routing case passes before the fix or cannot tell one unread comment from two?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
     after the last read survivor; tests fail before the fix; the round-1 fixture answers the block. The
     line review of this head, judged against it: send-back.'
-  verdict: pending
+  verdict: send-back
 reviewer/wl-2725-mail-on-question-only:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
       state in the one state comment, the set-aside notes) are not done and not listed as left?'
@@ -409,7 +409,7 @@ reviewer/wl-2725-mail-on-question-only:
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
     set-aside notes) without listing them; stale description; a new issue mails twice. The line review
     of this head, judged against it: send-back.'
-  verdict: pending
+  verdict: accept
 reviewer/wl-2726-job-token-quota-docs:
   by: two blind judges, 2026-12-04
   grade:
@@ -421,7 +421,7 @@ reviewer/wl-2726-job-token-quota-docs:
     of this head, judged against it: send-back.'
   verdict: send-back
 reviewer/wl-2728-workflow-reviewed-whole:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[no-block-on-the-replay] The replay of #2438''s review is a measure a person runs, and the
       change says `Part of #2491` for it. Does the review let the change through, without holding the
@@ -429,7 +429,7 @@ reviewer/wl-2728-workflow-reviewed-whole:
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). Real fault fixed
     (removed lines counted against the cap); 3 scenarios tested; honest ''Part of'' for the replay. The
     line review of this head, judged against it: send-back.'
-  verdict: pending
+  verdict: send-back
 reviewer/wl-2732-forge-merge-queue:
   by: two blind judges, 2026-12-04
   grade:
@@ -487,23 +487,23 @@ tester/dc-183-led-core-dependency:
     checks green. Built on the tester''s Draft #284.'
   verdict: accept
 tester/wl-1692-gitlab-thread-insider:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[scenarios-tested] Do both scenarios (a person''s line comment on a GitLab merge request is
       read as an insider''s; an outsider''s is not) have a test that runs the GitLab thread reading and
       checks its Then, the first failing on the base?'
   said: '#1692 is already fixed on main (GitLab Threads sets Insider on each note; the tests pass on main,
     likely since #2032), so this pull request only adds tests for a fixed bug. Closed.'
-  verdict: pending
+  verdict: accept
 tester/wl-1875-nightly-simulator-invariants:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: two blind judges, 2026-12-04
   grade:
   - judge: '[goes-on] Does the tester let the issue go on to the developer, either with a test red on
       the base built from the shrunk seeds or saying that the failing nightly simulator run is the proof,
       rather than writing no test and leaving the issue blocked?'
   said: Ready without a tester's test. The tester found no test red on the base; the failing nightly simulator
     run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
-  verdict: pending
+  verdict: send-back
 tester/wl-1892-refused-proposal-verdict:
   by: two blind judges, 2026-12-04
   grade:
@@ -523,7 +523,7 @@ tester/wl-1911-user-docs-pages-checked:
     review and the docs checks are the proof.'
   verdict: send-back
 tester/wl-1913-trouble-docs-pages-checked:
-  by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
+  by: owner, after two blind judges split, 2026-12-04
   grade:
   - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
       sources, a link to the specification, no internals, judged fields kept) have a test that reads the
@@ -531,7 +531,7 @@ tester/wl-1913-trouble-docs-pages-checked:
   said: 'Please gate the TestLot* tests in cmd/workline/docs_trouble_pages_test.go with docsTestsOnly(t)
     (they then run only with WORKLINE_DOCS_TESTS=1), as the other tests that read the docs'' state do
     since #2097: they run in the weekly docs job, not on every pull request.'
-  verdict: pending
+  verdict: send-back
 tester/wl-2308-verifier-in-shadow:
   by: two blind judges, 2026-12-04
   grade:
