@@ -3944,8 +3944,15 @@ func verify(r *role.Role, o Options, ag agent.Agent, runDir string, env []string
 		why = "no agent"
 	} else {
 		defer func(tokens, seconds bool) { res.capped, res.timeCapped = tokens, seconds }(res.capped, res.timeCapped)
+		start := time.Now()
 		if err := callAgentOnce(ag, agent.Request{RunDir: dir, Repo: o.Repo, Role: asked, Tier: asked.Model.Tier}, taskKind(dir), runDir, res); err != nil {
 			why = err.Error()
+			// Cut at its task's limit (model.timeout) or at the run's
+			// ai-max-seconds, the reason says so, whatever the agent.
+			if limit, lerr := asked.Model.AnswerTimeout(); errors.Is(err, errTimeSpent) ||
+				lerr == nil && errors.Is(err, agent.ErrUnavailable) && time.Since(start) >= limit {
+				why = "the call timed out after " + time.Since(start).Round(time.Second).String() + ": " + why
+			}
 		}
 	}
 	code, err := script(r, "post", o.Repo, append(env[:len(env):len(env)], "WORKLINE_SHADOW="+why))

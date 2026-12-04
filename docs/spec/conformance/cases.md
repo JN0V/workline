@@ -18,6 +18,13 @@ no check for — fails the case, naming the key and its file, whatever
 `given` holds, and the edits in `between`, are checked against the
 simulated forge's own state, by the JSON library's.
 
+## Cases that wait
+
+The cases run one after another, but those `waiting.txt` names: cases
+that mostly wait, a fake agent outlasting a task's time limit (minutes,
+the role's own). Those start first and each runs beside the others, so
+their wait adds nothing to the suite's time.
+
 ## Given
 
 `given` can also carry `models-seen`: the models this machine saw answer before
