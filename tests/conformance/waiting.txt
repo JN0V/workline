@@ -1,0 +1,5 @@
+# Cases that mostly wait: a fake agent outlasting a task's time limit, the
+# limit a role sets (minutes). The suite starts them first and runs each
+# beside the others, which still run one after another: their wait adds
+# nothing to the suite's time (go test -timeout 20m in CI).
+reviewer/verifier-shadow-timeout-gives-no-answer

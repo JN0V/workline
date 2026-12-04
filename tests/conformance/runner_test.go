@@ -20,6 +20,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -511,12 +512,14 @@ type result struct {
 }
 
 func TestConformance(t *testing.T) {
-	pending := readPending(t)
+	pending := readNames(t, "pending.txt")
+	waiting := readNames(t, "waiting.txt")
 	files, _ := filepath.Glob("cases/*/*.yaml")
 	sort.Strings(files)
 	if len(files) == 0 {
 		t.Fatal("no cases found")
 	}
+	var cases []caseFile
 	for _, f := range files {
 		c, err := readCase(f)
 		if err != nil {
@@ -528,7 +531,25 @@ func TestConformance(t *testing.T) {
 			t.Run(name, func(t *testing.T) { t.Error(err) })
 			continue
 		}
+		cases = append(cases, c)
+	}
+	// The cases waiting.txt names mostly wait (a fake agent outlasting a
+	// task's time limit, minutes long): started first, each beside the
+	// others, which still run one after another, as before.
+	sort.SliceStable(cases, func(i, j int) bool { return waiting[cases[i].Case] && !waiting[cases[j].Case] })
+	for name := range waiting {
+		if !slices.ContainsFunc(cases, func(c caseFile) bool { return c.Case == name }) {
+			t.Errorf("waiting.txt names %s, which no case is", name)
+		}
+	}
+	var oneAtATime sync.Mutex
+	for _, c := range cases {
 		t.Run(c.Case, func(t *testing.T) {
+			t.Parallel()
+			if !waiting[c.Case] {
+				oneAtATime.Lock()
+				defer oneAtATime.Unlock()
+			}
 			problems := runCase(t, &c)
 			switch {
 			case pending[c.Case] && len(problems) == 0:
@@ -582,7 +603,10 @@ func forgeReads(state map[string]any) error {
 }
 
 // engines are the engines built with build tags of the tests, by their tags.
-var engines = map[string]string{}
+var (
+	engines   = map[string]string{}
+	enginesMu sync.Mutex // a waiting case may build one beside another case
+)
 
 // engineFor is the engine a case runs: the suite's, or, for a case naming
 // engine-tags, one built from this source with those Go build tags — a
@@ -595,6 +619,8 @@ func engineFor(tags []string) (string, error) {
 		return engineBin, nil
 	}
 	key := strings.Join(tags, ",")
+	enginesMu.Lock()
+	defer enginesMu.Unlock()
 	if bin, ok := engines[key]; ok {
 		return bin, nil
 	}
@@ -1648,9 +1674,11 @@ func hermeticEnv() []string {
 	)
 }
 
-func readPending(t *testing.T) map[string]bool {
+// readNames reads the case names a list file holds (pending.txt,
+// waiting.txt), one a line, # opening a comment.
+func readNames(t *testing.T, file string) map[string]bool {
 	out := map[string]bool{}
-	f, err := os.Open("pending.txt")
+	f, err := os.Open(file)
 	if os.IsNotExist(err) {
 		return out
 	}
