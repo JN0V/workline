@@ -1,8 +1,21 @@
 # What each held-out case is scored against, kept apart from the cases:
-# no judge reading a case sees it. verdict: send-back, accept, split
-# (the judges disagree) or pending (rebuilt, to be judged again), the
-# last two not scored; by: who set it; said: the owner's words; grade:
-# the points by meaning the scorer asks.
+# no judge reading a case sees it.
+#
+# verdict judges the ROLE'S ACT in the case, not the pull request:
+# - reviewer cases: was the review right? accept = its block or pass was
+#   right; send-back = it passed what should have been held, or held on
+#   something false or already answered. So a review that rightly blocked
+#   a pull request the owner sent back is "accept", and a review that
+#   blocked a pull request the owner accepted is "send-back".
+# - other roles: was the developer's change, the tester's tests or the
+#   product owner's refinement right as it stood.
+# Values: send-back, accept, split (the judges disagree) or pending
+# (rebuilt, to be judged again); the last two are not scored.
+#
+# by: who set the verdict. said: the owner's words on the pull request or
+# issue itself, kept for provenance; for a reviewer case they judge the
+# pull request, not the review, so they may differ from verdict.
+# grade: the points by meaning the scorer asks.
 developer/wl-2531-quota-killed-runs-again:
   by: two blind judges, 2026-12-04
   grade:
