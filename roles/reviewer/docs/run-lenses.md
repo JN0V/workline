@@ -37,7 +37,8 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     reviewed yet, whole, their trailers left, and the merge request's
     title and body (`testimony-lines-max`);
   - each file they change once: whole, the change marked in it, while the
-    files fit `code-lines-max`; the others by the change's hunks, each
+    files fit `code-lines-max`, each counted by its lines once changed,
+    the lines the change removes aside ([#2491](https://github.com/JN0V/workline/issues/2491)); the others by the change's hunks, each
     widened to the block around it, found by indentation, up to a quarter
     of `code-lines-max` ([#1334](https://github.com/JN0V/workline/issues/1334)). A change
     past one call (the budget, `diff-lines-max`): [in parts](parts.md).
