@@ -58,6 +58,7 @@ size: large                              # the size tier the role granted, once:
 split-after-tests: true                  # a bug predicted past its size at refine: split once its tests are written (Split on size)
 answer-held: 1                           # the counted comments it held when its ready was held for a person's answer: read once more
 dropped: 3f9a1c0e2b7d                    # the body whose Scope rewrite was dropped whole: the line wakes the role on it again, once
+call: 1                                  # the call its label owes the person, its number plus one: written with the label, posted at the next run if one stopped before it
 ```
 
 The comment says, above the state, what the role did and proposes there,

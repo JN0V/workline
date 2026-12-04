@@ -857,6 +857,15 @@ func (p *Plan) Persist(f forge.Forge, role, repo string) error {
 				st.Label = ""
 			}
 		}
+		if st.Label == "" {
+			st.Call = 0 // no label, no call owed
+		} else if n := st.Call - 1; n >= 0 && !slices.ContainsFunc(comments, func(c string) bool {
+			return strings.Contains(c, proposalCallMarker(role, n))
+		}) {
+			// Labelled at a run that stopped before its call was posted (a
+			// forge's outage, a rate limit): the call it owes, posted now.
+			w.call, w.called = true, n
+		}
 		if !is.Closed && p.movedBack(id) {
 			// Proposed to close as done, it is not ready (#2479): moved back
 			// to refine once, here; the run's one comment says why, its
@@ -963,7 +972,8 @@ func (p *Plan) Persist(f forge.Forge, role, repo string) error {
 // as left, the labels it adds and takes off; wants: a proposal starts
 // waiting on a person, labelled within proposals-max; call: labelled, a
 // new comment names the person it waits on (who, the issue's author when
-// one of the project), the called-th of the issue.
+// one of the project), the called-th of the issue: owed by the label in
+// its state (State.Call) until a comment holds it.
 type stateWrite struct {
 	t           forge.Target
 	st          *State
@@ -1064,7 +1074,9 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		// was once deleted and posted anew each time a proposal started
 		// waiting, mailing the whole state to whoever followed the issue;
 		// now only a question or a proposal to answer mails anyone.
-		w.call = true
+		// The call owed is written in the state with the label, before
+		// either: a run stopped before the call posts it at the next.
+		w.call, w.st.Call = true, w.called+1
 		if !slices.ContainsFunc(p.Findings, func(x verdict.Finding) bool {
 			return x.Where == where && (x.Rule == "proposed" || x.Rule == "done" || x.Rule == "done-as-accepted")
 		}) {
