@@ -394,8 +394,12 @@ func claimed(before, after []string) bool {
 // one hop, never more. A record catching up with the state its labels
 // say, or the claim's labels before it, counts the hop those labels made
 // before: one more, never more; and a catch-up to a state further on the
-// line is progress, its count started again at 1 (ADR-0059's progress
-// amendment, line.Record).
+// line is progress, its count started again at 1: the engine resets the
+// hops when a step reaches a state further than any reached before, so
+// that max-hops counts the steps since the last progress (decided in
+// docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md,
+// "Amendment (2026-11-04): progress starts the hop count again"; done by
+// due in internal/line/record.go).
 func machineMoved(cfg *routing.Config, role string, b, a forge.FakeItem) bool {
 	bs, bh, had := record(b)
 	as, ah, has := record(a)
