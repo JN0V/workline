@@ -1707,7 +1707,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		// Written back first: what it labels is named in the summary
 		// (#428).
 		ap.recordBacklogActs(plan)
-		err := report(f, r.Name, plan)
+		err := report(f, r.Name, ap.repo, plan)
 		res.Findings = append(res.Findings, plan.Findings...)
 		if res.Status == verdict.Pass {
 			res.Summary = onIssues(res.Findings, false, st.Unasked)

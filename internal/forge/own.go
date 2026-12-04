@@ -87,6 +87,14 @@ func ReadKept(f Forge, t Target) (Kept, error) {
 	if err != nil && !errors.Is(err, ErrAuthorsUnknown) {
 		return Kept{}, err
 	}
+	return KeptRead(f, t, notes)
+}
+
+// KeptRead is ReadKept of t's comments read already, notes
+// (Backlog.Notes), not read a second time: who last edited each asked
+// still, unlike KeptOf.
+func KeptRead(f Forge, t Target, notes []Note) (Kept, error) {
+	notes = slices.Clone(notes)
 	if e, ok := f.(interface {
 		editors(t Target) (map[string]string, error)
 	}); ok {

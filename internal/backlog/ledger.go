@@ -703,11 +703,13 @@ func today() string { return clock.Now().UTC().Format(dateLayout) }
 
 // Persist writes what the run leaves on each issue (ADR-0038): its record
 // in its state comment, edited in place; the label workline:proposed on an
-// issue waiting on a person, off one that no longer waits, off one a
-// person accepted; 👀 on a person's comments read, and one line in reply.
+// issue waiting on a person, with a call naming them (ADR-0076, §3: its
+// author when a person, else the owner CODEOWNERS in repo names for the
+// settings), off one that no longer waits, off one a person accepted; 👀
+// on a person's comments read, and one line in reply naming them.
 // The old report, read this run, is closed with a link to the filter.
 // Each write is idempotent: a resumed run writes the same.
-func (p *Plan) Persist(f forge.Forge, role string) error {
+func (p *Plan) Persist(f forge.Forge, role, repo string) error {
 	b, ok := f.(forge.Backlog)
 	if !ok {
 		return nil
@@ -752,18 +754,27 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			continue // gone from the forge since: deleted, moved
 		}
 		w := stateWrite{t: forge.Target{Kind: "issue", ID: id}}
-		comments, err := b.Comments(w.t)
-		if err != nil {
+		if is.Insider {
+			w.who = is.Author
+		}
+		// Its comments read once: its state, its record of acts, its calls
+		// and the state comment's address all read from them.
+		notes, err := b.Notes(w.t)
+		if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
 			return err
 		}
+		comments := forge.Bodies(notes)
+		w.called = proposalsCalled(comments, role)
 		st, found, err := ReadState(comments, role)
 		if !found || err != nil {
 			continue
 		}
 		w.st, w.before = st, FormatState(*st)
-			if w.acts, err = recordLines(f, w.t, role); err != nil {
-				return err
-			}
+		k, err := forge.KeptRead(f, w.t, notes)
+		if err != nil {
+			return err
+		}
+		w.acts, w.link = recordLines(k, role), stateLink(f, w.t, k, notes, role)
 		p.stateOf(id, st)
 		if h, ok := p.Held[id]; ok {
 			// Its ready held for a person's comment (#1331): those
@@ -887,17 +898,28 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			}
 			return state
 		}
-		if r, ok := f.(forge.Renewer); ok && w.renew {
-			if err := r.Renew(w.t, withActs(FormatState(*w.st)), StateMarker(role)); err != nil {
-				return err
-			}
-		} else if after := FormatState(*w.st); after != w.before || len(now) > 0 {
+		// The state comment is edited in place, which mails nobody: a
+		// proposal starting to wait is a call of its own, below
+		// (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3).
+		if after := FormatState(*w.st); after != w.before || len(now) > 0 {
 			if err := f.Sticky(w.t, withActs(after), StateMarker(role), false); err != nil {
 				return err
 			}
 		}
 		if len(w.add) > 0 || len(w.remove) > 0 {
 			if err := f.Label(w.t, w.add, w.remove); err != nil {
+				return err
+			}
+		}
+		if w.call {
+			// Whom the call names: who may answer it, the issue's author
+			// when a person of the project; else the owner of the
+			// settings, never an outsider, who cannot label it.
+			who := w.who
+			if !forge.Person(f, who) {
+				who = forge.SettingsOwner(f, repo)
+			}
+			if err := forge.CallLinked(f, w.t, who, w.st.calls(who != ""), proposalCallMarker(role, w.called), StateMarker(role), w.link); err != nil {
 				return err
 			}
 		}
@@ -936,15 +958,58 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 
 // stateWrite is what Persist writes on one issue: its state, as read and
 // as left, the labels it adds and takes off; wants: a proposal starts
-// waiting on a person, labelled within proposals-max; renew: its comment
-// posted anew.
+// waiting on a person, labelled within proposals-max; call: labelled, a
+// new comment names the person it waits on (who, the issue's author when
+// one of the project), the called-th of the issue.
 type stateWrite struct {
-	t            forge.Target
-	st           *State
-	before       string
-	acts         []string // the records of acts the state comment holds
-	add, remove  []string
-	wants, renew bool
+	t           forge.Target
+	st          *State
+	before      string
+	acts        []string // the records of acts the state comment holds
+	add, remove []string
+	wants, call bool
+	who, link   string // link: the state comment's address
+	called      int
+}
+
+// proposalCallMarker is the marker of the n-th call for a proposal on an
+// issue (`call=<role>/proposed <n>`): numbered, so that a forge, which
+// posts no second comment carrying a marker, posts a proposal waiting
+// again after it was answered or set aside.
+func proposalCallMarker(role string, n int) string {
+	return forge.CallMarker(fmt.Sprintf("%s/proposed %d", role, n))
+}
+
+// proposalsCalled is how many calls for a proposal the comments hold.
+func proposalsCalled(comments []string, role string) int {
+	n := 0
+	for _, c := range comments {
+		n += strings.Count(c, strings.TrimSuffix(proposalCallMarker(role, 0), "0 -->"))
+	}
+	return n
+}
+
+// calls is a call's text for a proposal starting to wait on a person
+// (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md,
+// §3): what waits on their answer, and the answers they may give; named
+// says a person is named before it.
+func (s State) calls(named bool) string {
+	var says []string
+	for _, q := range ForPerson(s.Proposed) {
+		if q.Proposal != nil {
+			says = append(says, strings.TrimSuffix(strings.TrimSpace(offer(*q.Proposal)), "."))
+		} else if q.Line != "" {
+			says = append(says, strings.TrimSuffix(q.Line, "."))
+		}
+	}
+	lead := "the product owner's drafts in this issue wait on your answer."
+	if len(says) > 0 {
+		lead = "the product owner proposes, and waits on your answer: " + strings.Join(says, "; ") + "."
+	}
+	if !named {
+		lead = strings.ToUpper(lead[:1]) + lead[1:]
+	}
+	return Inert(strings.ReplaceAll(lead, "```", "'''") + "\n\n" + s.answers())
 }
 
 // labelWithin puts the role's label on the issues whose proposal starts
@@ -991,10 +1056,10 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		}
 		w.add, w.st.Label = append(w.add, proposed), proposed
 		// An edit mails nobody, a new comment whoever follows the issue:
-		// the comment held before this run is posted anew, the role's own,
-		// last (ADR-0038, amended). One written in this run was mailed as
-		// it was created.
-		w.renew = slices.Contains(p.Visit, w.t.ID)
+		// the state comment is edited, and a call names the person the
+		// proposal waits on (ADR-0076, §3, amending ADR-0038's 2026-10-17
+		// amendment).
+		w.call = true
 		if !slices.ContainsFunc(p.Findings, func(x verdict.Finding) bool {
 			return x.Where == where && (x.Rule == "proposed" || x.Rule == "done" || x.Rule == "done-as-accepted")
 		}) {
@@ -1187,14 +1252,10 @@ func Inert(text string) string {
 // comment, the hidden lines the apply step writes: read only from the
 // comment workline's own account wrote and no one else edited last. A line
 // in another's comment is never carried over.
-func recordLines(f forge.Forge, t forge.Target, role string) ([]string, error) {
-	k, err := forge.ReadKept(f, t)
-	if err != nil {
-		return nil, err
-	}
+func recordLines(k forge.Kept, role string) []string {
 	c, ok := k.Last(StateMarker(role))
 	if !ok {
-		return nil, nil
+		return nil
 	}
 	var out []string
 	for _, l := range strings.Split(c, "\n") {
@@ -1202,5 +1263,22 @@ func recordLines(f forge.Forge, t forge.Target, role string) ([]string, error) {
 			out = append(out, l)
 		}
 	}
-	return out, nil
+	return out
+}
+
+// stateLink is the address of the role's state comment on t, among its
+// notes, for a call to link: "" when the forge has none, or the last one
+// is not workline's own — a forge that edits only its author's posts
+// workline's after it, the call then saying it is above.
+func stateLink(f forge.Forge, t forge.Target, k forge.Kept, notes []forge.Note, role string) string {
+	for i := len(notes) - 1; i >= 0; i-- {
+		if !strings.Contains(notes[i].Body, StateMarker(role)) {
+			continue
+		}
+		if !k.Wrote(notes[i]) {
+			return ""
+		}
+		return forge.CommentLink(f, t.ID, notes[i].ID)
+	}
+	return ""
 }

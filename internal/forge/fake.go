@@ -176,7 +176,7 @@ type FakeItem struct {
 	// comment's id, with who: what Reactions reads, the role's own besides.
 	ReactionsBy map[string][]Reaction `json:"reactions-by,omitempty"`
 	// Posted counts the comments posted on it, each mailing whoever
-	// follows the issue on a real forge; an edit posts none (Renewer).
+	// follows the issue on a real forge; an edit posts none.
 	Posted int `json:"posted,omitempty"`
 	// Threads are a merge request's comments on lines, as a review leaves
 	// them (LineReviewer).
@@ -628,33 +628,6 @@ func (f *Fake) sticky(t Target, body, marker string, create, mine bool) error {
 			it.Comments = append(it.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true})
 			it.Posted++
 		}
-		return nil
-	})
-}
-
-// Renew posts the comment anew, the token's, and deletes the ones carrying
-// marker before it; the comments left keep their ids (Renewer).
-func (f *Fake) Renew(t Target, body, marker string) error {
-	return f.write(func(s *FakeState) error {
-		it, err := s.item(t)
-		if err != nil {
-			return err
-		}
-		next := len(it.Comments) + 1
-		var kept []FakeComment
-		for i, c := range it.Comments {
-			if c.ID == "" {
-				c.ID = strconv.Itoa(i + 1) // its place, kept once another goes
-			}
-			if n, err := strconv.Atoi(c.ID); err == nil && n >= next {
-				next = n + 1
-			}
-			if !strings.Contains(c.Body, marker) {
-				kept = append(kept, c)
-			}
-		}
-		it.Comments = append(kept, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, ID: strconv.Itoa(next)})
-		it.Posted++
 		return nil
 	})
 }
