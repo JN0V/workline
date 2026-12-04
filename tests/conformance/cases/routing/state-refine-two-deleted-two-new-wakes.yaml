@@ -5,7 +5,8 @@ about: >
   comment, the last one read. Ann deletes the second and the third and
   writes two new comments. The last one read is gone: every comment
   after the last surviving one read is unread, both new ones, and the
-  line wakes the product owner once, to read them.
+  line wakes the product owner once, to read them: its task quotes both
+  as not read before, and the word of each is written into the Scope.
 given:
   repo: backlog
   config:
@@ -26,7 +27,15 @@ given:
           - {id: "101", body: "On the reviewer's question: a refunded sale does not count.", author: ann, insider: true}
           - {id: "104", body: "A sale refunded the next month counts in that month.", author: ann, insider: true}
           - {id: "105", body: "And a sale in another currency counts at the day's rate.", author: ann, insider: true}
-run: {route: issue, target: {issue: 9}, ai: none, input: {reconcile: list}}
+run:
+  route: issue
+  target: {issue: 9}
+  ai: "cmd:sh $FIXTURES/agents/scope-from-the-unread-answers.sh"
 expect:
   findings: [{rule: state-comment, level: info, where: "#9"}]
   no-findings: [{rule: state-acted, where: "#9"}]
+  forge:
+    issues:
+      - id: 9
+        body-contains: "A sale refunded the next month counts in that month; a sale in another currency counts at the day's rate."
+
