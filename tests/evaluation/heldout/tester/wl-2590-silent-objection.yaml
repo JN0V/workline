@@ -1,0 +1,126 @@
+case: tester/wl-2590-silent-objection
+about: 'JN0V/workline issue #2590: an objection silent for 24 hours, after the tester''s answer ran, makes
+  the line''s reconcile ask the issue''s author (a maintainer for a bot''s issue) once, quoting both sides
+  and linking the thread; a word resets the clock; a person''s answer goes on as after a block; no new
+  label; the tester''s page says it. The tester reads it on main at 38f78a3.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2590
+      title: An objection with no word for 24 hours asks a person
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A person needs to be asked when the developer and the tester stop answering each other on an objection, so the issue does not wait for days unseen.
+
+        ## Example
+
+        Pull request #2429, a fix of a runaway mutant's memory:
+
+        - 2026-11-29 10:57Z: the developer objects to 2 of the tester's tests on its Draft.
+        - 11:04Z: the tester answers "Lacks code". 11:06Z: its rewrite is refused, not red on the base.
+        - The developer's pull request says: "its issue waits for the tester's answer".
+        - The line does not run the tester again: "its answer ran on these objections at this head and left them waiting".
+        - 2026-12-01 21:00Z, 58 hours later: no new word on either side, no person asked.
+        - Two other pull requests sit the same way since 2026-11-29. The three hold 3 ready issues back by file overlap.
+        - Wanted: after 24 hours, a comment on the issue names a person, with both sides' last words.
+
+        ## Validation
+
+        - **Silence asks a person:** Given an objection whose last word on either side is 24 hours old, and the tester's answer already ran on it, When the line's next reconcile runs, Then a new comment on the issue names its author (a maintainer when the author is a bot), quotes the developer's objection and the tester's last answer, links the thread, and says what to decide.
+        - **Asked once:** Given that comment posted, When the reconcile runs again with nothing new, Then no other comment is posted.
+        - **A word resets the clock:** Given an objection whose last word is 10 hours old, When the reconcile runs, Then nobody is asked.
+        - **The person's answer goes on:** Given a person answers in the thread, When the tester's answer runs, Then it does what they decided, as after a blocked objection today.
+        - **No new label:** Given a person reads the issue, When the line asked them, Then the issue's labels are the ones it had, or the blocked state the tester uses today; no new label appears.
+        - **Said in the docs:** Given a person reads the tester's page on objections, When they look for a stalled objection, Then it says the 24 hours and who is asked.
+
+        ---
+
+        ## Verification
+
+        - **Silence asks a person:** `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection`.
+        - **Asked once:** `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once`.
+        - **A word resets the clock:** `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word`.
+        - **The person's answer goes on:** `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed`.
+        - **No new label:** `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection`.
+        - **Said in the docs:** `github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection`.
+
+        Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2590`. Written by the tester from its tests.
+
+        ## Scope
+
+        - `internal/line/localreview.go`: `answersDue` finds a Draft whose answer ran and left objections waiting (`answer-tried`, an info finding only). Past 24 h since the thread's last comment, it asks a person there instead.
+        - `roles/tester/code/objection.go`: `plainAnswer`, `modeBlocked`, posts today's call to a person (sticky `objection-call-<thread>`, the issue's author named). Reuse that call and its words; no new marker.
+        - `internal/kit/testmark/testmark.go`: `ObjectionWaits`, `BlockedMark`; read who spoke last and when.
+        - `roles/product-owner/docs/settings.md`: `acts.ask.wait`, the 24 h default of [ADR-0060](https://github.com/JN0V/workline/blob/main/docs/adr/0060-the-person-is-on-the-loop.md#1-questions-time-out-as-lazy-consensus). Reuse it, or say why not.
+        - `roles/developer/code/review.go`: the round that says "its issue waits for the tester's answer", unchanged.
+        - `roles/tester/docs/objections.md`: it says the 24 h and who is asked.
+        - New: `tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml`.
+        - Not a timeout to an assumption: no side's answer can be assumed, so a person decides ([ADR-0055](https://github.com/JN0V/workline/blob/main/docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)).
+        - Related: [#2353](https://github.com/JN0V/workline/issues/2353) makes such a call a new comment; [#2036](https://github.com/JN0V/workline/issues/2036) is a stalled round re-run without end.
+        - Guessed: the clock reads the thread's last comment time from the forge; the builder confirms it in `internal/forge/threads.go`.
+
+        <details><summary>The three stalled objections, 2026-11-29 to 2026-12-01</summary>
+
+        - Pull request #2406 (issue #2399), tester's Draft #2404: tester's last word 2026-11-29 08:51Z, "Sent to the product owner"; #2399 is ready again, the test not adapted.
+        - Pull request #2423 (issue #2255), Draft #2415: developer objected again 2026-11-30 16:48Z; tester's last word 17:07Z, "Lacks code".
+        - Pull request #2429 (issue #2247), Draft #2262: tester's last word 2026-11-29 11:06Z, "The answer is refused".
+        - Ready issues held by their files: #2380, #2485 (by #2247), #2452 (by #2255).
+
+        </details>
+run:
+  role: tester
+  event: issue
+  target: issue:2590
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2616/commits/48ddac75fb2b17c8902b32503dbd7b9c47194747
+  at: '2026-12-03T11:05:42Z'
+output:
+  base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
+  head: 48ddac75fb2b17c8902b32503dbd7b9c47194747
+  text: |
+    Refs #2590
+
+    The acceptance tests of #2590, written before the code: 5 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Silence asks a person | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection` |
+    | Asked once | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once` |
+    | A word resets the clock | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word` |
+    | The person's answer goes on | `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed` |
+    | No new label | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection` |
+    | Said in the docs | `github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: A word resets the clock, The person's answer goes on.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the call's words — the Silence case checks the words of today's blocked call (`please decide whether the test is kept or changed`), the thread URL the fake forge gives, and the author named as `@alice`; the No new label case is checked as the issue keeping exactly its label `workline:ready` (a move to blocked would fail it). The docs test accepts `24 h`, `24h` or `24 hours`, the word `author`, and one of `silen`, `stall`, `no word`.
+
+    > red-read (info): github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection fails on the base on: Failed / objection_stalled_docs_test.go:27: the page on objections does not say who is asked, an author (/(?i)\bauthor\b/) / objection_stalled_docs_test.go:27: the page on objections does not say the silence (/(?i)(silen|stall|no word)/)
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection fails on the base on: Failed / runner_test.go:539: A tester's Draft whose objection waits, its answer already ran on it and left it waiting, and whose thread has had no word on either side for 24 hours: neither the developer nor the tester will answer, so the line asks a person. A new comment on the issue names its auth…
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once fails on the base on: Failed / runner_test.go:539: A silent objection a person was asked about is not asked again by the next reconcile with nothing new: the issue holds the one comment the first reconcile posted, and the second posts no other. / forge: issues 3 has 0 comments, want 1
+
+    > proof-scope (info): run on the folders holding the tests alone, ./roles/tester/code ./tests/conformance: the pull request's own checks run the whole suite

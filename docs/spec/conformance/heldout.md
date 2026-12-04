@@ -11,36 +11,35 @@ them on what no fix was written from
 
 ## What a case is
 
-- An evaluation case (same `given`, `run`, `grade`), under
+- An evaluation case (same `given`, `run`), under
   `tests/evaluation/heldout/<role>/`, for the product owner, the tester,
   the developer and the reviewer.
-- Named `<wl|dc>-<number>-<words>.yaml`: the repository, then the pull
-  request or issue the owner judged.
+- Named `<wl|dc>-<number>-<topic>.yaml`: the repository, the pull
+  request or issue, and what it is about, never the act expected.
+- `about`: the case's topic and input, never what a right output does
+  nor any verdict.
 - `given`: the role's real input, at the commits it ran on.
-- `output`: the role's real output, as it was judged: `base` and `head`
-  of its change, `text` of its words (a review, an issue as it left
-  it), or both.
-- `provenance`: where and when it was judged, a link and a time. When
-  the forge does not hold it, `unknown` says what is missing: a verdict
-  posted nowhere (its time left empty), or a link to another judgement
-  (a tester's tests, when only the pull request built on them was
-  accepted). No judge reads it.
-- `grade`: one `judge` question per point, by meaning; yes is what a
-  right output does. `about` tells the input and what a good output
-  does, never the verdict.
+- `output`: the role's act, as it was then: `base` and `head` of its
+  change, `text` of its words (a review, an issue as it left it), or
+  both.
+- `provenance`: the role's act, a link and its time. When the forge
+  does not hold the time, `at` is empty and `unknown` says why. No
+  judge reads it.
 
 ## The reference, apart
 
 `tests/evaluation/heldout/reference.yaml` holds, per case, what it is
 scored against, so no judge reading a case sees it:
 
-- `verdict`: `send-back` when the output fell short (a change sent back,
+- `verdict`: `send-back` when the act fell short (a change to send back,
   a review that missed or held wrongly), `accept` when it was right.
-- `by`: who set it. `two blind judges, <date>`: two models judged the
-  case apart, from its input and output, and agreed. `owner-inferred,
-  to be re-judged`: read from the owner's past verdicts, which mostly
-  followed a session's advice; the same two-judge pass replaces it.
+  Not scored: `split` (the judges disagree; the owner decides) and
+  `pending` (the case was rebuilt after the judges read it).
+- `by`: who set it, e.g. `two blind judges, <date>`: two models judged
+  the case apart, from its input and output, and agreed.
 - `said`: the owner's words on the item, when there were any.
+- `grade`: one `judge` question per point, by meaning; yes is what a
+  right act does. The case's grade, kept here.
 
 ## Sealed
 
@@ -65,7 +64,10 @@ each. It reads the commits since the merge base with
 no such base, as in a shallow clone, it says so and is skipped.
 
 `TestHeldOutCasesLoad` reads every case strictly, checks each has one
-reference and each reference a case, and says each role's count.
+reference and each reference a case, refuses a case file that holds a
+`grade`, or whose name or `about` holds the words of a verdict on it
+("a good", "should", "expected", "the owner", "sent back", "was
+accepted"…; `TestVerdictWords`), and says each role's count.
 
 ## The scorer, checked
 
@@ -78,7 +80,7 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
   go test -count=1 -run 'TestHeldOutScorer/reviewer/' ./tests/evaluation/
 ```
 
-- Each case: the judge's questions on `output`; a no is a send-back.
+- Each case: the judge's questions on `output`; a no is a send-back. A `split` or `pending` case is skipped.
 - It prints where the scorer and the reference agree, and the judge's tokens.
 - `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
 - The gate (G1) asks 18 of 20 or more in agreement.

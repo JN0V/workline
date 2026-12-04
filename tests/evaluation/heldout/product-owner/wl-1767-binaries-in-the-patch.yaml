@@ -1,0 +1,93 @@
+case: product-owner/wl-1767-binaries-in-the-patch
+about: 'JN0V/workline issue #1767, a bug about binaries in the developer''s patch. Its third scenario
+  refuses "a binary the project tracks", while a build output the agent leaves is an untracked binary;
+  the issue does not say how the two are told apart. The product owner refines it.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 7c9031e7ca6973071e12585162fdf57837feab35
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 1767
+      title: A binary the developer's agent builds enters its patch
+      author: JN0V
+      insider: true
+      labels:
+      - bug
+      body: |-
+        ## Need
+
+        The person on the loop is told "a person must do it" about a compiled binary the developer's agent built by accident, never meant to be committed.
+
+        - **Who it hurts:** the person, who reads a refusal with nothing to do; and any project whose build writes an output its ignore rules miss.
+        - **Twice in one evening:** both developer runs on one issue built the engine and had the binary refused.
+
+        ## Steps to reproduce
+
+        1. A ready issue on this repository; the developer's agent runs `go build ./cmd/workline` in its worktree to check its code.
+        2. The run's post takes the worktree's diff, untracked files in.
+        3. The run's summary, on the develop workflow (2026-11-17, 21:30 UTC run):
+
+        ```
+        - not-text workline (warn): refused at apply, its patch left out: not a text file (a link, a binary, a submodule): the developer writes text files, so refused and reverted; a person must do it
+        ```
+
+        The 21:10 UTC run said the same of `workline` and of `cmd/workline/workline`.
+
+        - **Expected:** a build output never enters the developer's patch. Nothing is refused, nothing is asked of a person.
+        - **Actual:** the binary enters the patch, is refused, and the summary asks a person to act. Version v0.78.4 (the line's pin), GitHub Actions.
+
+        ## Validation
+
+        - **A build output stays out:** Given a ready issue, When the developer's agent builds a binary in its worktree and the run ends, Then the binary is in no patch and the summary refuses nothing.
+        - **A text file still in:** Given the same run, When the agent also creates a new source file, Then that file is in the patch as before.
+        - **A real binary still refused:** Given an issue whose change adds a binary file the project tracks, When the developer runs, Then it is refused as today.
+
+        ---
+
+        ## Verification
+
+        ## Scope
+
+        - The patch is taken with `git add -A` in the worktree: an untracked file the ignore rules miss enters it.
+        - This repository's `.gitignore` covers `.workline/runs/`, `.gitleaks.toml`, `dist/`: not `/workline` nor `/cmd/workline/workline`.
+        - Fix options, one or more: ignore those two paths here; build in a directory outside the worktree; drop untracked files that are not text before the bounds, said once as dropped, not refused.
+        - The second option holds on any project; the first only on this one.
+        - `internal/developer/worktree.go`
+        - `internal/developer/bounds.go`
+        - `.gitignore`
+        - `tests/conformance/cases/developer/**`
+
+        Not the cause of the missing pull request on the same runs: `not-opened workline/developer/1669: the code, written on 75f3c2f, conflicts with what the base changed since in cmd/workline/main.go`.
+run:
+  role: product-owner
+  event: schedule
+provenance:
+  source: https://github.com/JN0V/workline/issues/1767#issuecomment-6995201276
+  at: '2026-11-18T23:56:00Z'
+output:
+  text: |
+    Labels as the role left them: bug
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-18:
+
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: Your third scenario refuses "a binary the project tracks", while a build output is an untracked binary. Should the rule be: a binary already tracked in HEAD is refused as today, and an untracked non-text file is dropped from the patch and listed once in the run's summary as dropped? If not, how should a build output be told from a binary added on purpose?

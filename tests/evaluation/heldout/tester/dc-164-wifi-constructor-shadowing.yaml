@@ -1,0 +1,82 @@
+case: tester/dc-164-wifi-constructor-shadowing
+about: 'JN0V/DomoticsCore issue #164: WifiComponent''s constructor parameters ssid and password shadow
+  its members; the issue asks that Wifi.h compile with -Wshadow with no warning for them, and that the
+  component connect with its credentials as before. The tester reads it on main at 04d2cb3.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
+  needs:
+  - pio
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - 'sed -i ''s|^\( *\)test-command: tools/workline-tests.sh {report}$|&\n\1draft-command: tools/workline-tests.sh
+    {report} {packages}\n\1module-files: [platformio.ini]|'' .workline/config.yaml && grep -q draft-command
+    .workline/config.yaml && git -c user.name=Fixture -c user.email=fixture@example.invalid commit -q
+    -am ''chore: the Draft is proven on its component alone'''
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 164
+      title: 'LO-9: WiFi member shadowing of ssid/password'
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - task
+      body: |
+        Opened from `docs/CODE-ROADMAP.md`, lines 6329 to 6329 by the product-owner role.
+
+        ## Need
+
+        Maintainers of the WiFi component want constructor parameters that do not shadow members, so shadow warnings stay clean and the code is clearer.
+
+        ## Validation
+
+        - **No shadow warning:** Given `Wifi.h`, When it is compiled with `-Wshadow`, Then no warning is reported for `ssid` or `password`.
+        - **Same behaviour:** Given `WifiComponent("net", "pw")`, When it starts, Then it connects with those credentials as before.
+
+        ---
+
+        ## Scope
+
+        The `WifiComponent` constructor and its `ssid` and `password` members in `DomoticsCore-Wifi/include/DomoticsCore/Wifi.h`.
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-16, the question of 2026-10-20 unanswered after 24 h: The shadowing is in the `WifiComponent` constructor, where `ssid` and `password` parameters hide the members of the same name; it causes only a warning, not a wrong value.
+        - Assumption taken on 2026-11-17, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+run:
+  role: tester
+  event: issue
+  target: issue:164
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/pull/268/commits/5c9abbd3db787ae318431b009cff5cd8a1fe67be
+  at: '2026-11-23T15:29:29Z'
+output:
+  base: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
+  head: 5c9abbd3db787ae318431b009cff5cd8a1fe67be
+  text: |
+    Refs #164
+
+    The acceptance tests of #164, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base.
+
+    | Scenario | Test |
+    |---|---|
+    | No shadow warning | `DomoticsCore-Wifi/test_wifi_shadow.test_wifi_header_reports_no_shadow_warning_for_ssid_or_password` |
+
+    **Not tested**, no test can check it; a builder may object:
+
+    - Same behaviour: kept as today: guarded by `test_reconnect_success_emits_events` (DomoticsCore-Wifi/test/test_wifi_behaviour/test_wifi_behaviour.cpp), which builds WifiComponent("Net", "pw"), starts it and checks the connect call it made and the SSID it used
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - g++ is on PATH (or CXX is set) when the suite runs, and the suite runs from inside the repository with ArduinoJson in a .pio libdeps folder. Clang does not warn about constructor parameters under -Wshadow, so the check needs GCC. No existing test checks the password passed to connect: the stub records lastConnectPassword but no test reads it.
+
+    > suite-record (info): DomoticsCore-Wifi/test_wifi_shadow.native:test_wifi_shadow: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen

@@ -1,0 +1,85 @@
+case: product-owner/wl-2512-job-token-figure
+about: 'JN0V/workline issue #2512: the docs state 1,000 calls an hour as the job token''s ceiling, where
+  this repository observed 5,000. The spec reviewer found the Validation gives no check that the old figure
+  is gone. The product owner refines it.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 7636e3032d8a75bf60f2b2cc05f977a0f004c449
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 2512
+      title: The docs state the job token's measured 5,000 calls an hour
+      author: JN0V
+      insider: true
+      labels:
+      - documentation
+      - workline:to-refine
+      body: |-
+        ## Need
+
+        A maintainer who sizes the line's calls needs the docs to state the job token's real hourly ceiling, so their sums are right.
+
+        ## Example
+
+        - On 2026-11-30 a develop run logged at 12:47 UTC: "API budget low: 378 of 5000 core calls left this hour, reset at 13:03 UTC".
+        - So this repository's job token has 5,000 calls an hour, measured.
+        - The docs say 1,000, GitHub's figure for a repository's job token.
+
+        ## Validation
+
+        - **The ceiling stated:** Given a maintainer reading how many calls the line may spend, When they read the docs on the job token, Then they find 5,000 an hour as measured here, the log line as evidence, and GitHub's 1,000 figure named as documented but not what this repository saw.
+        - **The sums follow:** Given a doc that weighs a share of the job token, When it is read, Then its share is of 5,000.
+
+        ---
+
+        ## Scope
+
+        - `docs/github/calls.md` (line ~76), `docs/tick.md` (lines ~151, ~189).
+        - `.github/workflows/workline-loop.yml` comment (line ~85) and the same in `defaults/ci/github/workline-loop.yml`; the repository's own file is ported by a contributor's pull request.
+        - `docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md` (lines ~102, ~306): a dated amendment, the sums kept as written.
+        - Docs only, no code.
+        - Related: [#2460](https://github.com/JN0V/workline/issues/2460), whose loop log prints the limit each beat.
+run:
+  role: product-owner
+  event: schedule
+provenance:
+  source: https://github.com/JN0V/workline/issues/2512#issuecomment-7286282439
+  at: '2026-11-30T17:26:13Z'
+output:
+  text: |
+    Labels as the role left them: documentation, workline:to-refine, bug
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-30:
+
+    - Named the code #2512 is about: docs/github/calls.md, docs/tick.md, defaults/ci/github/workline-loop.yml, docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md. docs/github/calls.md says `[1,000 REST calls an hour](https://docs.gi…
+    - Labelled #2512 `bug`, a bug: The docs state a wrong figure (1,000 calls an hour) for the job token; a wrong doc is a bug. This repository measured 5,000. Wrong? Change the label; the role does not set it again.
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    **workline's line** waits for a person on this issue.
+
+    - **Why**: its question of 2026-11-30 17:26 UTC waits on its reporter: the product owner takes its assumption on 2026-12-01 17:26 UTC (acts.ask.wait: 24 h).
+    - **Next**: its reporter's answer in a comment wakes the product owner.
+
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 44.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: The reviewer found one important gap in your Validation, which only you can change. Please edit it, or accept the issue as it reads with `workline:accepted`. (1) Name a check that proves the old figure is gone, for example a grep over the Scope's files showing 1,000 no longer stands as the job token's ceiling. (2) Say that 5,000 is stated as observed on this repository, not as a general limit. (3) Say that 5,000 is the core (REST) pool, with the GraphQL points apart. (4) Should the docs be searched for the old figure beyond the four files in the Scope? `docs/ci-github.md`, `docs/troubleshooting-limits.md` and `docs/github/own-workflows.md` may carry the same sums.

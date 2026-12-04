@@ -47,28 +47,54 @@ type provenance struct {
 	Unknown string `yaml:"unknown"`
 }
 
-// reference is the verdict a case is scored against, kept apart from the
-// case so no judge reading one sees it: send-back when the output fell
-// short (a change sent back, a review that missed or held wrongly),
-// accept when it was right; who set it; the owner's words.
+// reference is what a case is scored against, kept apart from the case so
+// no judge reading one sees it: the verdict (send-back when the output
+// fell short, a change sent back or a review that missed or held wrongly;
+// accept when it was right; split when the judges disagree, pending when
+// the case was rebuilt after they read it: neither is scored), who set it, the owner's words, and the points by meaning
+// the scorer asks (the case's grade).
 type reference struct {
-	Verdict string `yaml:"verdict"`
-	By      string `yaml:"by"`
-	Said    string `yaml:"said"`
+	Verdict string           `yaml:"verdict"`
+	By      string           `yaml:"by"`
+	Said    string           `yaml:"said"`
+	Grade   []map[string]any `yaml:"grade"`
 }
 
-func loadReferences(t *testing.T) map[string]reference {
+// readReferences reads heldout/reference.yaml strictly.
+func readReferences() (map[string]reference, error) {
 	data, err := os.ReadFile("heldout/reference.yaml")
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
 	refs := map[string]reference{}
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
 	if err := dec.Decode(&refs); err != nil {
-		t.Fatalf("heldout/reference.yaml: %v", err)
+		return nil, fmt.Errorf("heldout/reference.yaml: %v", err)
+	}
+	return refs, nil
+}
+
+func loadReferences(t *testing.T) map[string]reference {
+	refs, err := readReferences()
+	if err != nil {
+		t.Fatal(err)
 	}
 	return refs
+}
+
+// readHeldOut reads a held-out case with its grade from the reference:
+// a case file that holds one itself is refused.
+func readHeldOut(file string, refs map[string]reference) (caseFile, error) {
+	c, err := readCase(file)
+	if err != nil {
+		return c, err
+	}
+	if len(c.Grade) > 0 {
+		return c, fmt.Errorf("%s: a held-out case holds no grade: its points are in heldout/reference.yaml", file)
+	}
+	c.Grade = refs[c.Case].Grade
+	return c, nil
 }
 
 // heldOutRoles are the roles the 1.0 release measures.
@@ -83,9 +109,10 @@ func loadHeldOut(t *testing.T) map[string]*caseFile {
 	if len(files) == 0 {
 		t.Fatal("no held-out case (heldout/<role>/<case>.yaml)")
 	}
+	refs := loadReferences(t)
 	cases := map[string]*caseFile{}
 	for _, f := range files {
-		c, err := readCase(f)
+		c, err := readHeldOut(f, refs)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -122,8 +149,11 @@ func TestHeldOutCasesLoad(t *testing.T) {
 			t.Errorf("%s: a developer case names no toolchain its project's tests need (given.needs)", f)
 		}
 		ref, ok := refs[c.Case]
-		if !ok || (ref.Verdict != "send-back" && ref.Verdict != "accept") || ref.By == "" {
-			t.Errorf("%s: no reference with a verdict (send-back or accept) and who set it", f)
+		if !ok || !slices.Contains([]string{"send-back", "accept", "split", "pending"}, ref.Verdict) || ref.By == "" {
+			t.Errorf("%s: no reference with a verdict (send-back, accept, split or pending) and who set it", f)
+		}
+		if words := verdictWords(filepath.Base(f) + "\n" + c.About); len(words) > 0 {
+			t.Errorf("%s: its name or about states a verdict or the act expected (%s): say what the case is about", f, strings.Join(words, ", "))
 		}
 		p, o := c.Provenance, c.Output
 		if p == nil || !strings.HasPrefix(p.Source, "https://") {
@@ -146,7 +176,7 @@ func TestHeldOutCasesLoad(t *testing.T) {
 			}
 		}
 		if judges == 0 {
-			t.Errorf("%s: no judge question: the owner's points are scored by meaning", f)
+			t.Errorf("%s: no judge question in its reference: the points are scored by meaning", f)
 		}
 	}
 	for name := range refs {
@@ -256,6 +286,44 @@ func mayName(rel string) bool {
 	return strings.HasSuffix(rel, ".md") && !prompt ||
 		rel == filepath.Join("tests", "evaluation", "results.tsv") ||
 		rel == filepath.Join("tests", "evaluation", "heldout_test.go")
+}
+
+// verdictWords are the words in text that state a verdict or the act
+// expected, which a held-out case's name and about never hold: a judge
+// reads them.
+func verdictWords(text string) []string {
+	text = strings.ToLower(strings.ReplaceAll(text, "-", " "))
+	var found []string
+	for _, w := range verdictRes {
+		if m := w.FindString(text); m != "" {
+			found = append(found, m)
+		}
+	}
+	return found
+}
+
+// verdictRes are the words of a verdict on the case itself; workline's own
+// words an input holds ("a reviewer's verdict", "send-backs", "accepted
+// heads", "acceptance tests") are not.
+var verdictRes = func() (res []*regexp.Regexp) {
+	for _, w := range []string{`a good\b`, `a sound\b`, `should\b`, `expected\b`, `the owner\b`, `sent (it )?back\b`, `send (it )?back\b`, `(was|were|is) accepted\b`} {
+		res = append(res, regexp.MustCompile(`\b`+w))
+	}
+	return res
+}()
+
+// TestVerdictWords: given an about that tells the act expected, when read,
+// then its words are named; given one that tells the situation, none.
+func TestVerdictWords(t *testing.T) {
+	if got := verdictWords("wl-1-blocks-on-code.yaml\nThe owner sent it back. A good review holds it."); len(got) != 3 {
+		t.Errorf("got %v, want a good, the owner, sent it back", got)
+	}
+	if got := verdictWords("wl-1-x.yaml\nThe change was accepted; a sound review should hold it, as expected."); len(got) != 4 {
+		t.Errorf("got %v, want a sound, should, expected, was accepted", got)
+	}
+	if got := verdictWords("wl-1-quota-rerun.yaml\nIssue #1: a run the quota killed is run again once; its acceptance tests are frozen."); len(got) != 0 {
+		t.Errorf("got %v, want none", got)
+	}
 }
 
 // TestSealLeaksPlanted: given a case's name planted in a role's prompt,
@@ -413,6 +481,9 @@ func TestHeldOutScorer(t *testing.T) {
 		c := cases[f]
 		t.Run(c.Case, func(t *testing.T) {
 			t.Parallel()
+			if v := refs[c.Case].Verdict; v == "split" || v == "pending" {
+				t.Skip("no reference to score against: " + refs[c.Case].By)
+			}
 			if budget > 0 && spent.Load() >= int64(budget) {
 				t.Skipf("token guard: %d of %d spent", spent.Load(), budget)
 			}

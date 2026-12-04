@@ -217,8 +217,16 @@ func evaluate(t *testing.T, pattern string) {
 	files, _ := filepath.Glob(pattern)
 	sort.Strings(files)
 	version := worklineVersion()
+	read := readCase
+	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
+		refs, err := readReferences()
+		if err != nil {
+			t.Fatal(err)
+		}
+		read = func(f string) (caseFile, error) { return readHeldOut(f, refs) }
+	}
 	for _, f := range files {
-		c, err := readCase(f)
+		c, err := read(f)
 		if err != nil {
 			t.Fatal(err)
 		}

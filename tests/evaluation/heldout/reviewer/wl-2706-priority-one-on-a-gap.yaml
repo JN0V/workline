@@ -1,0 +1,148 @@
+case: reviewer/wl-2706-priority-one-on-a-gap
+about: 'Review of pull request #2706 for issue #2677: the product owner gives priority 1 only to an issue on an open gap of a role''s status page.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 46143cd6b5c295395bdf54f7612056d80fae2a73
+    head: 1e969c035e8348e3d4cceacbfc7cb6e12727fbf1
+  forge:
+    issues:
+    - id: 2677
+      title: The product owner gives priority 1 only to an issue that closes a named gap
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:priority/2
+      - workline:developing
+      body: |
+        ## Need
+
+        The maintainer needs priority 1 to mean "on the path to 1.0", so the line builds the issues that raise a role's score first.
+
+        ## Example
+
+        - On 2026-12-03 the maintainer set a rule: priority 1 only for an issue that closes a named gap of a role's score, such as `reviewer G1`, or for a line defect holding such an issue today.
+        - That day 8 issues were moved by hand. 5 had priority 1 and closed no gap: #2668, #2671, #2510, #2460, #2444. 3 closed a gap and had priority 2 or none: #2392 (`reviewer G1`), #2551 (`developer G2`), #2573 (`developer G1`).
+        - The gaps were listed in a chat analysis, not in the repository. No role can read them there.
+
+        ## Validation
+
+        - **A named gap is priority 1:** Given a role's status page lists `reviewer G1`, When the product owner reads an issue whose body names `reviewer G1`, Then it gives the issue priority 1.
+        - **A line defect holding a gap's issue is priority 1:** Given an issue of `reviewer G1` blocked by a defect of the line, When the product owner reads the defect's issue, and it links the issue it holds, Then it gives it priority 1.
+        - **No gap is priority 3:** Given an issue that names no gap and holds no gap's issue, When the product owner orders it, Then it gives it priority 3 and says why in one line.
+        - **A person's priority 1 is kept, flagged:** Given a person set priority 1 on an issue that names no gap, When the product owner reads it, Then the label stays, and its note says in one line that the issue names no gap.
+        - **A new gap's issue enters at once:** Given a new issue naming `tester G2`, When the product owner reads it in its first run, Then it gets priority 1 in that run.
+        - **A closed gap stops counting:** Given `developer G3` marked closed on the developer's status page, When the product owner reads an issue naming only `developer G3`, Then it gives it priority 3.
+        - **Nothing closed for it:** Given any issue moved to priority 3 by this rule, When the run ends, Then the issue is still open and keeps its other labels.
+
+        ---
+
+        ## Verification
+
+
+
+        - **A named gap is priority 1:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-named-gap-is-priority-1`.
+        - **A line defect holding a gap's issue is priority 1:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-defect-holding-a-gap-is-priority-1`.
+        - **No gap is priority 3:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-no-gap-is-priority-3`.
+        - **A person's priority 1 is kept, flagged:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-persons-priority-1-kept-flagged`.
+        - **A new gap's issue enters at once:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-new-gap-issue-enters-at-once`.
+        - **A closed gap stops counting:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-closed-gap-stops-counting`.
+        - **Nothing closed for it:** `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/order-priority-3-closes-nothing`.
+
+        Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2677`. Written by the tester from its tests.
+
+        ## Scope
+
+        - `roles/*/docs/status.md`: a new section `## Gaps to 1.0` in each scored role's page (reviewer, developer, product owner, tester). It holds the role's score with its date and source, then one bullet per gap: its ID (`reviewer G1`), one line, its open state, and the issues on it, each a link. Today the pages are dated 2026-11-12 and have no score nor gap ID; `## Missing` stays as it is.
+          - The first list is the analysis of 2026-12-02: reviewer 5/10 (G1 low recall on real changes, G2 reads parts, G3 no recall measure on real use); developer 6/10 (G1 defects when the line says green, G2 partial pull requests, G3 merge rounds); product owner 6/10 (G1 refine and blocked loops, G2 Scope or Verification the line cannot finish, G3 the person's latest comment not read); tester 7/10 (G1 loose first tests, G2 objection kind not judged, G3 agent-behaviour scenarios untested).
+        - `roles/product-owner/instruction.md`: the **Order** paragraph gets the rule: priority 1 only with a gap ID that is open, or a link to the gap's issue a line defect holds; otherwise priority 3 with one line why; a person's priority kept and flagged ([ADR-0040](https://github.com/JN0V/workline/blob/main/docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)).
+        - `roles/product-owner/docs/priority-and-effort.md`: the rule, where the gaps are read, one example.
+        - `tests/conformance/cases/product-owner/`: one case per scenario, with a stub agent.
+        - No issue closed, no new label nor marker.
+        - Guessed: how the role finds the gap list on another project. Workline's own pages are read through the repository ([ADR-0074](https://github.com/JN0V/workline/blob/main/docs/adr/0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)). A setting naming the files would be new: the maintainer decides in the pull request.
+        - Not in this issue: `order` is off on workline today (`.workline/config.yaml`, a person's file). The maintainer turns it on there.
+    merge-requests:
+    - id: 2706
+      branch: change
+      title: 'feat: give priority 1 only to an issue on an open gap'
+      body: |
+        Part of #2677
+
+        ## Left for a person
+
+        Left out of this change, so #2677 stays open: a person does each, or says it is not needed.
+
+        - `.workline/config.yaml`: in the issue's Scope, only a person changes it.
+
+        The developer's code for part of #2677: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `roles/developer/docs/status.md`, `roles/product-owner/docs/priority-and-effort.md`, `roles/product-owner/docs/status.md`, `roles/product-owner/prompts/instruction.md`, `roles/reviewer/docs/status.md`, `roles/tester/docs/status.md`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2677`: `tests/conformance/cases/product-owner/order-closed-gap-stops-counting.yaml`, `tests/conformance/cases/product-owner/order-defect-holding-a-gap-is-priority-1.yaml`, `tests/conformance/cases/product-owner/order-named-gap-is-priority-1.yaml`, `tests/conformance/cases/product-owner/order-new-gap-issue-enters-at-once.yaml`, `tests/conformance/cases/product-owner/order-no-gap-is-priority-3.yaml`, `tests/conformance/cases/product-owner/order-persons-priority-1-kept-flagged.yaml`, `tests/conformance/cases/product-owner/order-priority-3-closes-nothing.yaml`, `tests/conformance/fixtures/agents/order-by-gaps.sh`, `tests/conformance/fixtures/agents/order-gaps-developer-closed.txt`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `roles/product-owner/prompts/instruction.md`: the Scope's roles/product-owner/instruction.md, at its real path; its Order paragraph gets the gap rule.
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2706 tests passed, none red of its own.
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 926dc5b, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2706
+  input:
+    range: main..HEAD
+provenance:
+  source: https://github.com/JN0V/workline/pull/2706/commits/1e969c035e8348e3d4cceacbfc7cb6e12727fbf1
+  at: '2026-12-03T19:48:09Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T19:48:09Z: success: pass: the line passed, every agent's review whole
+
+    --- comment 2026-12-03T17:59:15Z (edited 2026-12-03T19:27:45Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 18059 in, 2053 out (2 calls), of 600000 a run (ai-max-tokens).
+
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | finding-judged-no |  | dropped, from the edge-cases lens: "No rule when no role page lists a gap" at roles/product-owner/prompts/instruction.md:451 — the judge: the finding's premise 'Before this change, an issue with no open gap always got 3' is false, because the old Order paragraph had no gap rule ('a priority from 1, the most pressing, to 4 — what blocks others or loses users' data first'); and the issue leaves projects without a gap list to the maintainer, so falling back to that criterion when no page lists gaps is not shown to be a defect, quoting #2677 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+
+    **Nits**, for information: no reply, no fix asked.
+
+    - `roles/product-owner/prompts/instruction.md:453` (edge-cases): Defect linking a closed gap's issue is unclear — "a line defect linking a gap's issue waiting on it" does not say that the gap must be open. A defect linked to an issue of a closed gap, or one that no longer waits on it, may still be read as priority 1. The same sentence says "open or closed" for listed gaps, which makes this worse. Fix: Say that the linked gap must be open and the defect must still wait on that gap's issue.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- comment 2026-12-03T18:15:05Z (edited 2026-12-03T19:48:18Z)
+    **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
+
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2706/files) (1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | long-comment | `tests/conformance/fixtures/agents/order-by-gaps.sh:1` | a comment of 12 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T18:15:02Z at f14dba3f7
+    **workline reviewer** on f14dba3: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
