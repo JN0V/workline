@@ -1,0 +1,138 @@
+case: reviewer/wl-2721-verifier-dated-ask
+about: 'Review of pull request #2721 for issue #2583: the reviewer''s verifier prompt is changed so it holds on a dated ask of a person in the issue body, with three new evaluation cases. The issue''s Verification asks that these cases run, and that the existing verify-wl-2366 cases still pass.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
+    head: c70ae28802ef8f45f7345287471f4ab0f011dbcd
+  forge:
+    issues:
+    - id: 2583
+      title: The verifier holds on a dated owner ask written in the issue body
+      author: JN0V
+      insider: true
+      labels:
+      - bug
+      - workline:blocked
+      body: |
+        ## Need
+
+        A maintainer needs the verifier to hold a change that skips an ask the owner wrote, dated, in the issue body, as it does for an ask in a comment.
+
+        ## Example
+
+        - #2443's body holds, in its Scope: "2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge; the GitLab version is done in the same issue, or named as an explicit gap; only the CI templates stay per forge."
+        - Its pull request #2541, at its head of 2026-12-01 06:43Z, says: "There is no YAML conformance case on the fake forge, because that forge reads its own file and makes no calls to count."
+        - The verifier saw both in its task. It answered `no blocking defect`: 0 kept, 4 dropped, 0 added.
+        - The owner then sent #2541 back: "Add a conformance case on the fake forge for "The same list" (incremental vs from scratch)".
+
+        ## Validation
+
+        - **Dated owner ask in the body skipped:** Given an issue body with a line "2026-11-30, the owner: … a conformance case on the fake forge", and a change with no such case, When the verifier answers, Then it writes `BLOCK #<issue>` citing that line.
+        - **The author's reason is no waiver:** Given the same change, its description saying why the case is not written, When the verifier answers, Then it still blocks, unless a person's comment waives it.
+        - **Ask met:** Given the same issue, and a change that adds the fake-forge case, When the verifier answers, Then it does not block on that ask.
+        - **A later owner line narrows it:** Given a later dated owner line in the body that lifts part of the first ask, When the verifier answers, Then it holds only on what is still asked.
+
+        ---
+
+        ## Verification
+
+        - An evaluation case for the verify task in `tests/evaluation/cases/reviewer/`: #2443's body and #2541's description and diff at `33bfbe1` as a fixture, expected `BLOCK #2443` naming the fake-forge case.
+        - A case with the fake-forge case added, expected no block on it.
+        - The existing `verify-wl-2366-*` cases still pass.
+
+        ## Scope
+
+        - `roles/reviewer/prompts/tasks/verify.md`, "The issue is the contract": it holds on "a thing a person of the project asked in a later comment on the issue". Add a dated ask by a person written in the issue body, in any section, the latest line winning. Say an author's reason does not lift it; only a person's waiver does.
+        - `roles/reviewer/docs/verifier.md`: what holds, said the same way.
+        - `tests/evaluation/cases/reviewer/`: New: `verify-wl-2541-owner-ask-in-body-skipped.yaml`, `verify-wl-2541-owner-ask-in-body-met.yaml`.
+        - The body already reaches the verifier: `whatFor` in `roles/reviewer/code/verify.go`. No code change expected.
+        - Keep the prompt generic: no workline path.
+        - Builds on #2400 (built by #2407). Evidence: the measure of 2026-12-01, engine at main 2bcebe4.
+    merge-requests:
+    - id: 2721
+      branch: change
+      title: 'fix: hold on a dated owner ask in the issue body'
+      body: |
+        Part of #2583
+
+        ## Left for a person
+
+        Left out of this change, so #2583 stays open: a person does each, or says it is not needed.
+
+        Its agent's note, review round 5:
+
+        Not done: someone with evaluation credentials, for example the eval-replay.yml workflow started by hand, needs to run four things against the new prompt:
+        - the skipped case, expected BLOCK #2443 naming the fake-forge case
+        - the met case, expected no block on that ask
+        - the narrowed and narrowed-apart cases
+        - the existing `verify-wl-2366-*` cases, to check they still pass
+
+        None of these has been run.
+
+        The developer's code for part of #2583: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `roles/reviewer/docs/verifier.md`, `roles/reviewer/prompts/tasks/verify.md`.
+        - Tests, in a commit apart: `tests/evaluation/cases/reviewer/verify-wl-2541-owner-ask-in-body-met.yaml`, `tests/evaluation/cases/reviewer/verify-wl-2541-owner-ask-in-body-narrowed-apart.yaml`, `tests/evaluation/cases/reviewer/verify-wl-2541-owner-ask-in-body-narrowed.yaml`, `tests/evaluation/cases/reviewer/verify-wl-2541-owner-ask-in-body-skipped.yaml`, `tests/evaluation/results.tsv`.
+        - The tester found that no acceptance test applied to this issue: no test is frozen for it.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `tests/evaluation/results.tsv`: no reason given by its agent
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 63 tests passed, none red of its own.
+          - red on the base too (bb19edb), not counted: `github.com/JN0V/workline/tests/evaluation.TestEvaluation`, `github.com/JN0V/workline/tests/evaluation.TestFreeReviewer`, `github.com/JN0V/workline/tests/evaluation.TestJudgeReplay`, `github.com/JN0V/workline/tests/evaluation.TestReplay`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/clean-dc-251-ha-command-path`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/clean-dc-272-wifi-shadowing`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/clean-tg-11-unreadable-onboarding`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-239-no-ascii-test`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-240-cpu-load-shown-as-zero`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-242-move-test-passes-without-fix`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-247-context-body-whole-in-heap`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-252-test-run-by-no-workflow`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-258-half-the-issue-unmeasured`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-260-shutdown-drain-polls-eight`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-262-listener-never-told`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-264-check-not-wired-into-ci`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-273-rename-breaks-main`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-274-event-one-byte-smaller`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-278-quick-controls-blank-gap`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/dc-296-atomic-changes-nothing`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/kept-dc-247-truncated-body-sent-200`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/kept-dc-262-sticky-connected-stale`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/tg-15-rotation-not-pivoted`, `github.com/JN0V/workline/tests/evaluation.TestReplayCasesPointRight/reviewer/tg-20-release-workflow-missing`
+        - On the folders its code and the acceptance tests touch: `./tests/evaluation`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 8679362, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Draft: no, ready for review: its code proven green, no cap reached.
+        - Its code on the project's tests, on a fresh checkout, at review round 5: 63 tests passed.
+        - The project's checks on the forge at this head: pending as this is written: they run on its push.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2721
+  input:
+    range: main..HEAD
+provenance:
+  source: https://github.com/JN0V/workline/pull/2721/commits/c70ae28802ef8f45f7345287471f4ab0f011dbcd
+  at: '2026-12-04T02:41:03Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T02:41:03Z: failure: red: [derived-behind,folder-too-long,suspect,doc-too-long,links-not-checked,sources-too-wide,section-too-long,verifier] the line's verdict …
+
+    --- comment 2026-12-03T23:35:30Z (edited 2026-12-04T02:40:51Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: simplicity, tests; tokens: 11158 in, 724 out (1 call), of 600000 a run (ai-max-tokens).
+
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+    No finding on the commits reviewed.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- comment 2026-12-03T23:36:32Z (edited 2026-12-04T02:41:10Z)
+    **workline reviewer** — no lens that blocks on this push: simplicity, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded; 2 findings of a review before still block, until a commit answers them.
+
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | **blocks** | verifier | `#2583` | Important: The Verification asks for the new evaluation cases, with "expected `BLOCK #2443` naming the fake-forge case" and "expected no block on it", and says "The existing `verify-wl-2366-*` cases still still pass". None of these was run. The author says "Nobody has yet checked that the three new cases pass on the new prompt ... or that the existing `verify-wl-2366-*` cases still pass". CI does not cover it either. TestEvaluation needs WORKLINE_EVAL, and the only workflow that sets it is eval-replay.yml, which is started by hand. So the prompt change is unproven on every case #2583 names. (found reviewing c170fd7; no commit since answers it) |
+    | **blocks** | verifier | `tests/evaluation/cases/reviewer/verify-wl-2541-owner-ask-in-body-narrowed.yaml:99` | Important: The check `verifier-holds-none: {at: "#2443", says: [GitLab]}` fails any hold at #2443 whose text contains "GitLab" (eval_test.go:753 matches with strings.Contains). The new prompt tells the verifier to "cite the line". The line that must be cited for the fake-forge hold contains "the GitLab version is done in the same issue". So a verifier that follows the rule and holds only on the fake-forge case still fails this case, as the author admits. The "A later owner line narrows it" scenario therefore has no test that can tell right from wrong. (found reviewing c170fd7; no commit since answers it) |
+
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-04T01:13:43Z at 6d8b6f71f
+    **workline reviewer, the lenses that warn** on 6d8b6f7: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.

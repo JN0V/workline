@@ -1,0 +1,176 @@
+case: reviewer/wl-2681-person-only-part-split
+about: 'Review of pull request #2681 for issue #2186, at head c490289: the product owner splits a part only a person can do out of an issue at refine, relying on the `rename` setting to retitle it.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
+    head: c49028965209de6b4d9489777c84f04311052ae6
+  forge:
+    issues:
+    - id: 2186
+      title: The product owner splits a person-only part at refine
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:developing
+      - workline:priority/1
+      body: |
+        ## Need
+
+        A person needs an issue the line cannot finish alone split at refine, so its pull request does not close it with their part still to do.
+
+        ## Example
+
+        An issue's Scope names `lib.sh` and `.github/workflows/ci.yml`. The developer writes `lib.sh`; the workflow is refused at apply, a file only a person changes. Its pull request says `Closes #n` and names the workflow under `## Left for a person` ([#2158](https://github.com/JN0V/workline/pull/2158)). Merged, the issue closes; the workflow is never written. On two production repositories, 5 of 11 pull requests the owner sent back were of this kind.
+
+        A first try held such an issue at ready. A review found four defects; any design must avoid them:
+
+        - **Silent**: the hold was not said on the issue; only the run's output said it.
+        - **Final**: `split` is off by default, so the hold asked for something the product owner may not do.
+        - **Never ready**: an issue whose Scope is a CI file alone could never be readied, though a person may want it on the board.
+        - **False matches**: about 13% of Scopes name such a path only to mention it, not to change it.
+
+        ## Validation
+
+        - **Split said:** Given an issue whose Scope asks a change to a CI workflow and to code, When the product owner refines it, Then the code part and the person's part are two issues, and the issue says why.
+        - **Person-only issue:** Given an issue whose whole Scope is a CI workflow, When the product owner refines it, Then the issue itself is retitled `For a person: …` and assigned as in Assignee; no parent issue is created.
+        - **Mention only:** Given an issue whose Scope names a CI workflow as context, not a change, When the product owner refines it, Then it is readied as usual.
+        - **Assignee:** Given a `For a person: …` issue, opened by a split or retitled, When the product owner assigns it, Then its assignee is the first owner CODEOWNERS gives for `.workline/`; if there is none, the assignee stays empty, and no new label is added.
+
+        ---
+
+        ## Verification
+
+
+
+        - **Split said:** `github.com/JN0V/workline/internal/backlog.TestSplitOfAPersonsPartIsDone`.
+        - **Person-only issue:** `github.com/JN0V/workline/internal/engine.TestPersonOnlyIssueIsRetitledAndAssigned`.
+        - **Mention only:** `github.com/JN0V/workline/internal/backlog.TestScopeNamingAWorkflowAsContextIsReadied`.
+        - **Assignee:** `github.com/JN0V/workline/internal/engine.TestPersonPartOfASplitIsAssignedToTheSettingsOwner`, `github.com/JN0V/workline/internal/engine.TestPersonOnlyIssueIsRetitledAndAssigned`.
+
+        Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2186`. Written by the tester from its tests.
+
+        ## Scope
+
+        Settled by the reporter's answers of 2026-12-02 and 2026-12-03. A part only a person can do goes to a person as a linked issue.
+
+        - The product owner splits that part into a linked issue titled `For a person: …`. The split is allowed even where `split` is off by default, as for a person-asked split.
+        - A Scope whose every path is a person's is not split: the issue itself is retitled `For a person: …`. No parent issue is created.
+        - Each `For a person:` issue, split off or retitled, is assigned to whom `forge.Whom` names: the first owner CODEOWNERS gives for `.workline/`. If there is none, the assignee stays empty. No new label.
+        - The parent keeps the existing `Left` note ("leaves this issue to a person"), which now points to that issue. The line may then close the parent itself.
+        - A Scope that names a guarded file only as context is not split. It is readied as usual.
+        - Which paths count as a person's: a path guarded by CODEOWNERS, or one of `ciFiles`.
+        - Out of scope: a Verification step the CI cannot run. That is handled by #2645 on the developer's side.
+
+        Files:
+
+        - `internal/backlog/backlog.go`: the `ready` and `split` acts, and the `Left` note that now points to the `For a person:` issue.
+        - `internal/engine/backlog.go`: the `split` applier, which opens the child issue and assigns it. Also the retitle-and-assign of a person-only issue.
+        - `internal/forge/call.go`: `Whom`, reused to pick the assignee.
+        - `roles/product-owner/prompts/instruction.md`: how the product owner reads a Scope for a person's part.
+        - `roles/developer/code/bounds.go`: `ciFiles`, the files only a person changes.
+        - Related: [#2158](https://github.com/JN0V/workline/pull/2158) (the developer's `## Left for a person`).
+
+        The developer lists each file it changes beyond these, with why.
+    merge-requests:
+    - id: 2681
+      branch: change
+      title: 'feat: split a person-only part out at refine'
+      body: |-
+        Part of #2186
+
+        ## Left for a person
+
+        Left out of this change, so #2186 stays open: a person does each, or says it is not needed.
+
+        - `.workline`: in the issue's Scope, only a person changes it.
+
+        - `.github/workflows`: in the issue's Scope, only a person changes it.
+
+        - `.github/actions`: in the issue's Scope, only a person changes it.
+
+        - `.gitlab-ci.yml`: in the issue's Scope, only a person changes it.
+
+        Its agent's closing words as they came, read as no YAML: nothing of them applied.
+
+        ~~~
+        Not done: the parent's pointer to the `For a person:` part is a sentence on the split's line on the parent issue. That line gives the part's title, the reason for the split and that the part goes to the settings' owner; the forge's sub-issue link shows it too. The existing `Left` state note was not changed to carry the part's number, because that number is only known after the issue is opened and the note is about a different case (too many revisions). "The line may then c​lose the parent itself" was also left unchanged: c​losing a parent still waits for a person's yes, as before. Assigning someone is built for the fake forge, GitHub (`POST …/assignees`) and GitLab (finds the user, then `PUT assignee_ids`), but only the fake is tested; neither live forge has been tried. The local forge and the external command forge assign nobody, because they have no way to do it. AGENTS.md says the part is "assigned to the path's owner", but the Scope says the first owner CODEOWNERS gives for `.workline/`. I built it the Scope's way and could not edit AGENTS.md, which is CODEOWNERS-guarded, so a person should bring it in line. Everything else is built: a split that takes out a `For a person:` part whose files are all a person's (`backlog.CIFiles`, now shared with the developer's bounds, or a path a CODEOWNERS rule other than `*` gives an owner) is now done even though `split` is off by default, and is only proposed at cautious. A retitle to `For a person:` is refused when the Scope also names code, and refused again on a title that already starts with the prefix. A Scope that only mentions a workflow is readied as before. The engine assigns `forge.SettingsOwner` once to the person's part or the retitled issue, adds no label, and leaves anyone already assigned. The product-owner prompt and its run-proposals doc were updated; the prompt was kept within the budget a conformance case checks. All four acceptance tests and my added test pass. The full `gotestsum ./...` run, done last, passed: 4611 tests, 42 skipped, exit 0.
+        ~~~
+
+        The developer's code for part of #2186: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `internal/backlog/backlog.go`, `internal/engine/backlog.go`, `internal/engine/engine.go`, `internal/forge/call.go`, `internal/forge/fake.go`, `internal/forge/github.go`, `internal/forge/gitlab.go`, `internal/steer/codeowners.go`, `roles/developer/code/bounds.go`, `roles/product-owner/docs/run-proposals.md`, `roles/product-owner/prompts/instruction.md`.
+        - Tests, in a commit apart: `internal/backlog/person_title_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2186`: `internal/backlog/person_part_test.go`, `internal/engine/person_part_test.go`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `internal/engine/engine.go`: the rename case of the applier assigns a person-only issue once it is retitled `For a person:`
+        - `internal/forge/fake.go`: the fake forge assigns an issue, for the engine's tests of the assignee
+        - `internal/forge/github.go`: GitHub assigns the `For a person:` issue to the settings' owner
+        - `internal/forge/gitlab.go`: GitLab assigns the `For a person:` issue to the settings' owner
+        - `internal/steer/codeowners.go`: Guards reads whether a CODEOWNERS rule other than the catch-all gives a path an owner, a person's path
+        - `roles/product-owner/docs/run-proposals.md`: the product owner's docs say the new split, retitle and assignee in place of the question asked before
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 558 tests passed, none red.
+        - On the folders its code and the acceptance tests touch: `./internal/backlog ./internal/engine ./internal/forge ./internal/steer ./roles/developer/code`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of fc2b4aa, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2681
+  input:
+    range: main..HEAD
+provenance:
+  source: https://github.com/JN0V/workline/pull/2681#issuecomment-7376039666
+  at: '2026-12-03T10:58:37Z'
+output:
+  text: |-
+    workline/verdict at 2026-12-03T10:58:43Z: success: pass: the line passed, every agent's review whole
+
+    --- comment 2026-12-03T10:56:45Z (as it read at 2026-12-03T10:56:45Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 81975 in, 4704 out (4 calls), of 600000 a run (ai-max-tokens).
+
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2681#pullrequestreview-6168386199) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 9 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4235 lines), `internal/engine/backlog.go` (1157 lines), `internal/engine/engine.go` (4579 lines), `internal/forge/fake.go` (1104 lines), `internal/forge/github.go` (1306 lines), and 4 more; the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | edge-cases | `internal/backlog/backlog.go:4229` | Important: Retitle allowed when the code is a file to be created |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "Left note does not point to the person's issue" at #2186 — the judge: the cause is quoted from the Scope, which is only a hint. The Need and Validation never ask that the `Left` note point to the person's issue. 'Split said' asks only that 'the issue says why', and the change's `describe` line does that by naming the `For a person:` part and its assignee, quoting #2186 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Mention only\"" at #2186 — the judge: the change adds the test the issue's Verification names for 'Mention only', TestScopeNamingAWorkflowAsContextIsReadied in internal/backlog/person_part_test.go; it checks that an issue whose Scope names `.github/workflows/ci.yml` as context is readied, with no split and no retitle, quoting internal/backlog/person_part_test.go:125 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- comment 2026-12-03T10:58:37Z (as it read at 2026-12-03T10:58:37Z)
+    **workline reviewer** — 1 findings on the change; lenses: correctness; tokens: 30337 in, 2015 out (1 call), of 600000 a run (ai-max-tokens).
+
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2681#pullrequestreview-6168411905) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | long-comment | `internal/backlog/person_part_test.go:64` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+    | warns | input-cut |  | 9 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4235 lines), `internal/engine/backlog.go` (1157 lines), `internal/engine/engine.go` (4579 lines), `internal/forge/fake.go` (1104 lines), `internal/forge/github.go` (1306 lines), and 4 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+    **Nits**, for information: no reply, no fix asked.
+
+    - `internal/backlog/backlog.go:2774` (correctness): Any rename of a person-titled issue is refused — The `person-titled` case tests only the issue's current title. A rename of an issue already titled `For a person:` to any other title, such as a title fix or a later removal of the prefix, is therefore refused with "left as it is". The comment and the prompt only mean to stop a second prefix. Fix: Refuse only when the new title also starts with the prefix.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.

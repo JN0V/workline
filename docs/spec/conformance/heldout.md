@@ -35,9 +35,18 @@ scored against, so no judge reading a case sees it:
   a review that missed or held wrongly), `accept` when it was right.
   Not scored: `split` (the judges disagree; the owner decides) and
   `pending` (the case was rebuilt after the judges read it).
+  - It judges the role's act, not the pull request. For a reviewer
+    case, that is the review: a review that rightly blocked a pull
+    request the owner sent back is `accept`; one that blocked a pull
+    request the owner accepted, or passed one he sent back, is
+    `send-back`.
+  - So a reviewer case's grade asks whether the review held the merge
+    on the right point, and `accept` goes with a review that did.
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
   the case apart, from its input and output, and agreed.
-- `said`: the owner's words on the item, when there were any.
+- `said`: the owner's words on the pull request or issue, when there
+  were any. They judge the pull request, so for a reviewer case they may
+  differ from `verdict`.
 - `grade`: one `judge` question per point, by meaning; yes is what a
   right act does. The case's grade, kept here.
 
