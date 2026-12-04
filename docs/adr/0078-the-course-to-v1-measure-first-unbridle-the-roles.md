@@ -3,7 +3,7 @@
 - **Status:** proposed, until the maintainer merges it; ends by itself
   at the V1 decision ([phase 5](#phase-5-proof-and-the-v1-decision))
 - **Date:** 2026-12-04
-- **Decided by:** the maintainer, on 2026-12-04 (about 13h CET), on ten
+- **Decided by:** the maintainer, on 2026-12-04 (about 12:00 UTC), on ten
   analyses made apart, in order, and a plan written from them; the plan
   accepted as written, its 14 open decisions taken as recommended, its
   calendar compressed by the maintainer. Code read at `147bf70ee`
@@ -110,7 +110,8 @@ nothing. Until V1, sessions build workline, not the line.**
   template fact or judgement; the judgement count only goes down.
 - **One role at a time, each arm against the baseline**: reviewer
   (`free2` against lenses plus verifier), product owner (one issue a
-  call), tester (its objection answer reads), developer (asks it
+  call), tester (its objection answer reads; its second reader
+  measured on the model it ships on), developer (asks it
   cannot do go to who can,
   [#2573](https://github.com/JN0V/workline/issues/2573); `Closes` or
   `Part of` from a field its agent fills; sandbox stubs never
@@ -187,7 +188,7 @@ nothing. Until V1, sessions build workline, not the line.**
   until the V1 decision**: a body of work on workline (a series of
   changes, a session on its own, a fleet of subagents) is built by
   sessions as **contributor pull requests**, workline's local roles on
-  their commits; the maintainer accepts each with his label, on an
+  their commits; the maintainer accepts each with their label, on an
   independent analysis. Sessions do not write issues for the line to
   build in that period.
 - **Nothing else in "never around the line" changes**: no `--admin`,
@@ -197,7 +198,8 @@ nothing. Until V1, sessions build workline, not the line.**
 - **The line on workline, by configuration only**: the loop's dispatch
   off; the `issue` and `schedule` routes empty; the `merge-request`
   route reduced to the committer, `gate:lint`, the tester's checks and
-  the reviewer warn-only.
+  the reviewer warn-only. The change is tried on one session pull
+  request first.
 - **A pull request that cites no step of this plan and no held-out
   miss is closed**: scope does not grow.
 - **The line pull requests open on 12-04**: those reviewed under
@@ -352,7 +354,8 @@ one, re-gated as work goes.
 - **Steps**: [§4](#4-structure-v2-as-move-only-steps) in order: the
   layer table with today's six wrong-way imports pending; `main.go`
   split; `base`; `engine` split; `backlog` split (a half-day spike
-  first); the rest regrouped by layer; the deletions of §5 and
+  first; `internal/sample` to `roles/auditor/code`); the rest
+  regrouped by layer; the deletions of §5 and
   `deadcode` in CI; `stepOf` last.
 - **G4**: 0 wrong-way import; each unit's tests pass alone in under
   60 s; the top-level directories are the blocks; non-test Go at 119k
@@ -458,9 +461,10 @@ The plan's 14 open decisions, taken as recommended:
 - **Moves collide with role work**: the lanes touch different files
   until phase 3 ends; after that, a move merges the day it opens.
 - **4 roles at 8 by the V1 date is not promised; knowing is.**
-- **Follow-ups**: [AGENTS.md](../../AGENTS.md) and
-  [PRINCIPLES.md](../PRINCIPLES.md) are brought in line with §6 and §12
-  by their own pull request.
+- **[AGENTS.md](../../AGENTS.md) says §6** in this record's pull
+  request, under "Through the line, never around".
+- **Follow-up**: [PRINCIPLES.md](../PRINCIPLES.md) is brought in line
+  with §12 by its own pull request.
 
 ## Not chosen
 
