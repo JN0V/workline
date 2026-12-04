@@ -146,7 +146,9 @@ lenses that block, and a warn finding may post after it
   (`judge-at-least`), and `forge-writes`.
 - **Caps**: findings, issues, questions, lines read and tokens a run may
   spend ([caps](docs/settings.md#caps)).
-- **The verifier**, off by default: in shadow, once the review is
-  posted, one more agent reading the repository says what it would keep,
-  drop and add, changing nothing ([the verifier](docs/verifier.md)).
+- **The verifier**, off by default: with `verifier: shadow`, before the
+  verdict, one more agent reading the repository keeps, drops and adds
+  findings: what it drops warns, its reason shown; what it adds blocks,
+  run after run, until it reads the change again and no longer adds it
+  ([the verifier](docs/verifier.md)).
 - **Every key**, its default and what it does: [settings](docs/settings.md).

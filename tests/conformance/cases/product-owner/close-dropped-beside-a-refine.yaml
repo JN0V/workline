@@ -1,0 +1,42 @@
+case: product-owner/close-dropped-beside-a-refine
+about: >
+  No close beside a narrowing. Given the product owner refines an issue
+  to what is left, When its agent also proposes to close it as done in
+  the same run (close-obsolete off), Then the close is dropped and its
+  comment says why: the issue (#9) is refined, closed by no one, and
+  holds no advice to close; the close of another issue the run does not
+  refine (#10) stands, said for a person as always.
+given:
+  repo: backlog
+  config:
+    routing:
+      events: {schedule: [product-owner, reviewer]}
+  forge:
+    issues:
+      - id: 9
+        title: Rows lost
+        body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nSessions feel right to the users.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: efbae4cec0e6\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=efbae4cec0e6 round=1 open=1 in=Scope -->\n\n<!-- workline:sticky=reviewer/spec -->"
+      - {id: 10, title: "Last row missing", body: "In my CSV export the last row is missing.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-persons-scope-and-close}
+expect:
+  findings:
+    - {rule: proposed, where: "#10", message: "Close it yourself if you agree"}
+  no-findings:
+    - {rule: proposed, where: "#9"}
+  forge:
+    issues:
+      - id: 9
+        closed: false
+        body-contains: "## Scope\n\n- src/export/csv.go\n- src/export/csv_test.go: the test the Verification names."
+        comment-contains: ["Changed: Scope.", "close"]
+        comment-lacks: ["Close it yourself if you agree", "advice: true"]
+      - id: 10
+        closed: false
+        labels: [workline:proposed]
+        comment-contains: ["Close it yourself if you agree: what it asks looks done already.", "advice: true"]

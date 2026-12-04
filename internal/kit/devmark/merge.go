@@ -190,7 +190,8 @@ const (
 // WaitsOnlyForAYes says the developer's pull request mr waits for nothing
 // but a person's yes (#2589): its "Waiting for a person's yes" comment,
 // a feature's or a task's, is workline's own and its last word on it, no
-// person commented since, no reviewer's finding is open on it, and every
+// person commented since but those its developer's record lists as heard,
+// answered in a round (#2670), no reviewer's finding is open on it, and every
 // check on its branch's tip is green. Such a request holds none of its
 // files: the issues beside it are built meanwhile, and the one merging
 // second has the base merged in by the merge round, which merges a role's
@@ -206,11 +207,19 @@ func WaitsOnlyForAYes(f forge.Forge, mr forge.MergeRequest) bool {
 	if err != nil {
 		return false
 	}
+	// The comments of a person the developer answered in a round, its
+	// record's heard list: those hold its files no more (#2670).
+	var heard []string
+	if body, whole := kept.Last(forge.Marker("sticky=developer/" + RecordKey)); whole {
+		if a, read := ReadAct(body); read && a.Act == "code" {
+			heard = a.Heard
+		}
+	}
 	waits := ""
 	for _, kind := range []string{KindFeature, KindTask} {
 		marker := forge.Marker("merge-waits=" + kind)
 		if body, whole := kept.Last(marker); body != "" {
-			if !whole || kept.PersonSince(marker) {
+			if !whole || kept.PersonSince(marker, heard...) {
 				return false
 			}
 			waits = body

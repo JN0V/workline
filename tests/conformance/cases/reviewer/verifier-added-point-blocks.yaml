@@ -1,0 +1,21 @@
+case: reviewer/verifier-added-point-blocks
+about: "With `verifier: shadow`, a review whose lenses found nothing blocks on the point the verifier adds: an Important at the place it names, with its reason, in the verdict, the record and the comment on the merge request."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  config: {roles: {reviewer: {settings: {verifier: shadow, ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD, lenses: correctness}, target: {merge-request: 5}, ai: "fake:review-nothing-then-verifier-adds"}
+expect:
+  status: block
+  applied: [comment]
+  agent-calls: 2
+  run-files:
+    out/review.json:
+      contains: ['calc/calc.go:11', 'Important', 'a list of one value divides by zero and nothing guards it']
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["| **blocks** |", "`calc/calc.go:11`", "Important", "a list of one value divides by zero and nothing guards it"]}

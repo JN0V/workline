@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -28,9 +29,45 @@ var gitEnv = []string{"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1",
 	"GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid",
 	"GIT_AUTHOR_DATE=2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2026-01-01T00:00:00Z"}
 
+// gitLocating are the variables that tell git which repository, index
+// or object store to act on, whatever its folder. A shell in a linked
+// worktree, a git hook, holds some of them: inherited, they would point
+// the simulator's git calls, and its engine's, at the person's clone
+// (#2672). None reaches a git call the simulator makes or starts.
+var gitLocating = []string{"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
+	"GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX"}
+
+// unlocate takes the gitLocating variables out of this process's
+// environment: the engine runs in process too, its git calls inherit it.
+func unlocate() {
+	for _, name := range gitLocating {
+		_ = os.Unsetenv(name)
+	}
+}
+
+// simEnv is this process's environment without the gitLocating
+// variables, extra appended: the environment of every command the
+// simulator starts.
+func simEnv(extra ...string) []string {
+	var env []string
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); !slices.Contains(gitLocating, name) {
+			env = append(env, kv)
+		}
+	}
+	return append(env, extra...)
+}
+
+// engineCmd is the engine's binary run in dir with args, on simEnv.
+func engineCmd(dir string, extra []string, args ...string) *exec.Cmd {
+	cmd := exec.Command(engine.Self(), args...)
+	cmd.Dir, cmd.Env = dir, simEnv(extra...)
+	return cmd
+}
+
 func gitIn(dir string, args ...string) error {
 	cmd := exec.Command("git", args...)
-	cmd.Dir, cmd.Env = dir, append(os.Environ(), gitEnv...)
+	cmd.Dir, cmd.Env = dir, simEnv(gitEnv...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("git %v: %v\n%s", args, err, out)
 	}
@@ -116,7 +153,9 @@ func (w *world) merge(t *testing.T, at time.Time) []string {
 				t.Fatalf("the forge's merge of !%d: %v", mr.ID, err)
 			}
 		}
-		sha, err := exec.Command("git", "-C", w.repo, "rev-parse", "HEAD").Output()
+		rev := exec.Command("git", "-C", w.repo, "rev-parse", "HEAD")
+		rev.Env = simEnv()
+		sha, err := rev.Output()
 		if err != nil {
 			t.Fatal(err)
 		}

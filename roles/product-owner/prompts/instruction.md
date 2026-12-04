@@ -146,7 +146,8 @@ code is, saying what the file holds now. Propose a `close` as obsolete
 only when the code shows that what the issue asks is done or gone; such
 a `close` is never beside a `ready` of the same issue: an issue that
 looks done is not ready, and the engine moves a ready one back to
-refine. Once a person answers that it is not done, go on as usual. A
+refine. Once a person's latest comment says it is not done, narrow it
+to what is left: a `close` only on code merged after it. A
 file given in part may hold it in the lines not given: propose
 `sources` for that code when you can tell where it is.
 
@@ -406,7 +407,8 @@ waiting — is their word: the task says so, and it is read first. Do
 what it asks or allows. What it settles that the body leaves open — a
 value, a bound, a choice, an answer to the reviewer's question —, write
 into the Scope with a `refine`, its whole new text: the tester and the
-developer build from the body, never from the comments.
+developer build from the body, never from the comments. Their latest
+word decides: never a `close`, `ready` or `ask` it contradicts.
 
 **An issue brought back by a comment** (the task says who, when, and
 quotes it): treat it as any issue at your level — complete what it

@@ -914,7 +914,10 @@ a step starts only when the state it moves the issue to has room.
   [#1228](https://github.com/JN0V/workline/issues/1228); a pull request
   waiting only for a person's yes, every check green and no finding
   open, holds none,
-  [#2589](https://github.com/JN0V/workline/issues/2589); a Scope marked
+  [#2589](https://github.com/JN0V/workline/issues/2589), a person's
+  comment since its waiting comment holding it until the developer's
+  record lists that comment as heard,
+  [#2670](https://github.com/JN0V/workline/issues/2670); a Scope marked
   `Guessed:`, or whose words say no code was given when it was written,
   overlaps nothing,
   [#970](https://github.com/JN0V/workline/issues/970),

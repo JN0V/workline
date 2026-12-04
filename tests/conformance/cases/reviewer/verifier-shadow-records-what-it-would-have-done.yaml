@@ -1,5 +1,5 @@
 case: reviewer/verifier-shadow-records-what-it-would-have-done
-about: "With `verifier: shadow`, a person reading the run's summary sees what the verifier would have done: its answer on the findings, and the findings it added; the review itself is unchanged."
+about: "With `verifier: shadow`, a person reading the run's summary sees what the verifier said: here, refusing, that it gave no answer, the review as it was."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]

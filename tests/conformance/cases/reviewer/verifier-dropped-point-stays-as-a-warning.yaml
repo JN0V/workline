@@ -1,0 +1,23 @@
+case: reviewer/verifier-dropped-point-stays-as-a-warning
+about: "With `verifier: shadow`, a review that blocks on one Important no longer blocks once the verifier drops it, with a reason: the point is still posted, as a warning, with the verifier's reason."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  config: {roles: {reviewer: {settings: {verifier: shadow, ai-findings: {correctness: block}}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD, lenses: correctness}, target: {merge-request: 5}, ai: "fake:review-then-verifier-drops"}
+expect:
+  status: pass
+  applied: [comment]
+  agent-calls: 3
+  findings:
+    - {rule: correctness, where: "calc/calc.go:11", level: warn, message: "Important: Average divides by one less than the count"}
+    - {rule: correctness, where: "calc/calc.go:11", level: warn, message: "the issue asks this divisor"}
+  no-findings:
+    - {rule: correctness, where: "calc/calc.go:11", level: block}
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["| warns | correctness | `calc/calc.go:11` |", "Average divides by one less than the count", "the issue asks this divisor"], comment-lacks: "**blocks**"}
