@@ -510,6 +510,14 @@ func proposalsFrom(answer string, kinds ...string) ([]byte, []string, error) {
 	}
 	s, mended := Mend(s)
 	var list []map[string]any
+	if err := yaml.Unmarshal([]byte(s), &list); err != nil && slices.Contains(kinds, "covers") {
+		// A tester's `covers:` written at the top level, not as an item
+		// (#2092): read as the `- covers:` item(s) it means.
+		if lifted, n := topLevelCovers(s, kinds); n > 0 && yaml.Unmarshal([]byte(lifted), &list) == nil {
+			s = lifted
+			mended = append(mended, fmt.Sprintf("%d `covers:` block(s) written at the top level, not as a list item: read as `- covers:` item(s)", n))
+		}
+	}
 	if err := yaml.Unmarshal([]byte(s), &list); err != nil || len(list) == 0 {
 		// What the reader says is kept: the agent is asked again with it.
 		why := "an empty list"
@@ -569,6 +577,79 @@ func proposalsFrom(answer string, kinds ...string) ([]byte, []string, error) {
 		return out, mended, nil
 	}
 	return []byte(s + "\n"), mended, nil
+}
+
+// topLevelCovers rewrites each `covers:` block written at the top level of
+// an answer, a mapping or a list of them under it, as the `- covers:`
+// item(s) it means, one an entry, in its place: the answer's other items
+// are kept as written. It says how many blocks it rewrote; a block that
+// does not read as covers entries is left as it is (#2092).
+func topLevelCovers(answer string, kinds []string) (string, int) {
+	lines := strings.Split(answer, "\n")
+	isKind := func(l string) bool { // a top-level item of a kind: `- patch:`
+		l = strings.TrimPrefix(l, "- ")
+		return slices.ContainsFunc(kinds, func(k string) bool { return strings.HasPrefix(l, k+":") })
+	}
+	var out []string
+	n := 0
+	for i := 0; i < len(lines); i++ {
+		head := strings.TrimRight(lines[i], " \t\r")
+		if head != "covers:" && !strings.HasPrefix(head, "covers: ") {
+			out = append(out, lines[i])
+			continue
+		}
+		end, list := i+1, false
+		if head == "covers:" {
+			for j := i + 1; j < len(lines); j++ {
+				if strings.TrimSpace(lines[j]) != "" {
+					list = strings.HasPrefix(lines[j], "- ")
+					break
+				}
+			}
+		block:
+			for ; end < len(lines); end++ {
+				l := lines[end]
+				switch {
+				case strings.TrimSpace(l) == "", strings.HasPrefix(l, " "), strings.HasPrefix(l, "\t"):
+				case list && strings.HasPrefix(l, "- ") && !isKind(l):
+				default:
+					break block
+				}
+			}
+			for end > i+1 && strings.TrimSpace(lines[end-1]) == "" {
+				end--
+			}
+		}
+		var block map[string]any
+		if yaml.Unmarshal([]byte(strings.Join(lines[i:end], "\n")), &block) != nil || len(block) != 1 {
+			out = append(out, lines[i])
+			continue
+		}
+		var entries []any
+		switch v := block["covers"].(type) {
+		case map[string]any:
+			entries = []any{v}
+		case []any:
+			entries = v
+		}
+		items := make([]map[string]any, 0, len(entries))
+		for _, e := range entries {
+			if _, ok := e.(map[string]any); !ok {
+				items = nil
+				break
+			}
+			items = append(items, map[string]any{"covers": e})
+		}
+		text, err := yaml.Marshal(items)
+		if len(items) == 0 || err != nil {
+			out = append(out, lines[i])
+			continue
+		}
+		out = append(out, strings.Split(strings.TrimRight(string(text), "\n"), "\n")...)
+		n++
+		i = end - 1
+	}
+	return strings.Join(out, "\n"), n
 }
 
 // Clip is a text cut to n runes, "…" said where it was cut.

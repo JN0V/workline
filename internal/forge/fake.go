@@ -1077,6 +1077,18 @@ func (f *Fake) Trail(id int, label string) (Trail, error) {
 	return t, nil
 }
 
+// DescribeMergeRequest rewrites a merge request's description.
+func (f *Fake) DescribeMergeRequest(id int, body string) error {
+	return f.write(func(s *FakeState) error {
+		it, err := s.item(Target{Kind: "merge-request", ID: id})
+		if err != nil {
+			return err
+		}
+		it.Body = body
+		return nil
+	})
+}
+
 // RetitleMergeRequest renames a merge request.
 func (f *Fake) RetitleMergeRequest(id int, title string) error {
 	return f.write(func(s *FakeState) error {

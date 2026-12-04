@@ -1,9 +1,9 @@
 case: routing/revisit-refine-close-beside-stays
 about: >
   The same read again as revisit-refine-moves-out-of-blocked, but the
-  product owner closes #9 beside its refine, the close only proposed by
-  default (#1206). It decided on #9: the engine adds no unblock, and #9
-  stays blocked with the proposal.
+  product owner closes #9 beside its refine (#1206). It decided on #9:
+  the engine adds no unblock, and #9 stays blocked. The close beside the
+  refine is dropped, said on the issue (#2646): nothing is proposed.
 given:
   repo: backlog
   env: {WORKLINE_CLOCK: "2026-11-12T08:00:00Z"}
@@ -27,5 +27,6 @@ expect:
   forge:
     issues:
       - id: 9
-        labels: ["workline:blocked", "workline:proposed"]
-        comment-lacks: ["Moved #9 out of Blocked"]
+        labels: ["workline:blocked"]
+        comment-contains: ["Not proposed: a close of it as done"]
+        comment-lacks: ["Moved #9 out of Blocked", "Close it yourself if you agree"]
