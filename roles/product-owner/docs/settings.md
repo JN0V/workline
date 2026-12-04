@@ -116,6 +116,11 @@ Need or Validation draft no person accepted, waits for an answer
   open. Drafts wait while a question does; the line says so once
   ([amendment](../../../docs/adr/0060-the-person-is-on-the-loop.md#amendment-2026-11-25-a-product-choice-waits-for-a-person)).
 - **Silence is still no yes** to close, merge or release.
+- **Not an objection's wait**: an objection to a tester's test with
+  no word for 24 h asks a person, at every level, and no assumption
+  is taken. That 24 h is fixed, not this delay
+  ([the tester's objections](../../tester/docs/objections.md#the-answer),
+  [#2590](https://github.com/JN0V/workline/issues/2590)).
 
 ```yaml
 roles:

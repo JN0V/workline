@@ -85,6 +85,37 @@ them; a builder who disagrees objects, never edits.
   - Objected to again after that, the issue goes `workline:blocked`, its
     reason on it
     ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#6-disagreements-end-at-the-product-owner-then-blocked)).
-  - No person is asked; a comment of one of the project's there is
-    followed. Meanwhile the other objections are answered.
+  - A person is asked: a new comment on the issue names its author,
+    when a person opened it, and asks whether the test is kept or changed
+    (`objection-call-<thread>`). A comment of one of the project's in
+    the thread is followed. Meanwhile the other objections are answered.
+- **A stalled objection asks a person**: its thread has had no word on
+  either side for 24 h, and neither side will answer the other. The
+  line's next reconcile asks a person in a new comment on the issue
+  ([#2590](https://github.com/JN0V/workline/issues/2590)). It is stalled:
+  - on the developer's word last, once the tester's answer ran on it
+    and left it waiting;
+  - or on the tester's word last when it answered nothing the developer
+    can take: its answer refused (`The answer is refused`), or code it
+    lacks (`Lacks code`). A test kept or rewritten, last, is the
+    developer's turn, which its next round takes.
+  - The comment names the issue's author, or the first owner CODEOWNERS
+    names for `.workline/` when a bot opened the issue.
+  - It quotes the developer's objection and the tester's last answer,
+    links the thread, and asks whether the test is kept or changed. It
+    is the same call a blocked objection gets (`objection-call-<thread>`),
+    posted once for a silence: a call posted after the thread's last
+    word is that silence's. A later stall on the same thread, after a
+    new word, is asked about again, in a new comment. A forge that
+    cannot post a comment anew (the local one, a forge command) leaves
+    the first call as it is, and the line says no one is mailed.
+  - The labels stay as they are. No side's answer is assumed
+    ([ADR-0055](../../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)).
+  - A word in the thread from either side starts the 24 h again. A
+    person's word there, last and after the call, is the decision: the
+    tester's answer follows it, as after a block. A word that decides
+    nothing, a question or "looking at it", is answered as any comment.
+  - The 24 h is fixed. It is not `acts.ask.wait`: that delay ends a
+    question with an assumption, `never` would leave the objection
+    unseen, and `"0"` would ask before either side could answer.
 - **The agent is a choice** here too: with none, `no-agent`, it waits.

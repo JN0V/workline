@@ -189,6 +189,9 @@ type answer struct {
 	// as red only when it names it (#1111).
 	Text   string `json:"text,omitempty"`
 	Author string `json:"author,omitempty"` // the issue's, named in a call
+	// Called: Decided is a person's word after the line's call on a
+	// silent objection (#2590), not after a block.
+	Called bool `json:"called,omitempty"`
 	// Scenarios, a test missing's: the issue's, the test may be any's;
 	// From, the pull request whose review found it, where the answer is
 	// said too (#1265).
@@ -375,6 +378,23 @@ func answerPre(runDir, repo string, s Settings) int {
 	} else if err != nil {
 		return fail(err)
 	}
+	if last := t.Comments[len(t.Comments)-1]; a.Decided == "" && !settled && last.Insider && !last.Bot && !own.Wrote(last) {
+		// The line asked a person on a silent objection (#2590): their
+		// word in the thread, last and after that call, is the decision,
+		// as after a block. A word before the call is none: the call
+		// asked past it.
+		if b, ok := f.(forge.Backlog); ok {
+			notes, err := b.Notes(forge.Target{Kind: "issue", ID: issue})
+			if errors.Is(err, forge.ErrUnreachable) {
+				return external(err)
+			} else if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
+				return fail(err)
+			}
+			if call, ok := testmark.LastCall(notes, t.ID); ok && after(last, call) {
+				a.Decided, a.Called = last.Body, true
+			}
+		}
+	}
 	a.Text, a.Author = is.Title+"\n"+is.Body, is.Author
 	scenarios := Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)
 	for _, sc := range scenarios {
@@ -477,7 +497,11 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 		body := strings.TrimSpace(strings.NewReplacer(testmark.AnswerMark, "", testmark.PersonMark, "", testmark.SettleMark, "", testmark.BlockedMark, "", testmark.UnreadMark, "").Replace(c.Body))
 		fmt.Fprintf(&b, "### %d. From %s\n\n%s\n\n", i+1, who, body)
 	}
-	if a.Decided != "" {
+	switch {
+	case a.Called:
+		b.WriteString("A person of the project answered last, after the line asked one to decide on this silent objection: do what they decided. " +
+			"A word of theirs that decides nothing, a question or \"looking at it\", is no decision: answer the objection as you would, and say in your reason that it waits for their decision.\n\n")
+	case a.Decided != "":
 		b.WriteString("A person of the project decided, last: do what they decided.\n\n")
 	}
 	data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(a.File)))
@@ -585,7 +609,7 @@ func sayRefusal(runDir string, a answer) {
 		return
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "**The answer is refused**: %s.", strings.TrimSuffix(v.Summary, "."))
+	fmt.Fprintf(&b, "%s: %s.", testmark.RefusedWord, strings.TrimSuffix(v.Summary, "."))
 	for _, f := range v.Findings {
 		fmt.Fprintf(&b, "\n- `%s`: %s", f.Rule, f.Message)
 	}
@@ -640,7 +664,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 		}
 		return append([]intent.Intention{ // its section edited, a call posted: a person decides, and only a new comment mails them
 				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "update-only": true, "body": said}},
-				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-call-" + a.Thread, "body": who + ", please decide whether the test is kept or changed.\n\n" + said}},
+				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": testmark.CallKey(a.Thread), "body": who + ", " + testmark.DecideAsk + ".\n\n" + said}},
 				a.reply(fmt.Sprintf("**Blocked**: objected to again after the product owner settled it. #%d is blocked, its reason on it; a person of the project decides in this thread.\n\n%s", a.Issue, testmark.BlockedMark))},
 				a.move(BlockedState)...),
 			verdict.Verdict{Status: verdict.Pass, Summary: "an objection past the product owner: the issue blocked" + a.left(),
@@ -728,7 +752,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		// holds, nor that none is needed (#1416): said as lacking.
 		_, _, lacks := needsOf(notes)
 		if lacks {
-			word, act.Act = "**Lacks code**: ", "lacks-code"
+			word, act.Act = "**Lacks code**: ", testmark.LacksCode
 		}
 		out := []intent.Intention{reply(word + reason + why + "\n" + act.Line())}
 		out = append(out, a.toReview(word+reason)...)
@@ -1113,7 +1137,7 @@ func (a answer) move(to string) []intent.Intention {
 // lacked says whether a comment is the tester's answer that it lacks code.
 func lacked(body string) bool {
 	a, ok := testmark.ReadAnswered(body)
-	return ok && a.Act == "lacks-code" && testmark.IsAnswered(body)
+	return ok && a.Act == testmark.LacksCode && testmark.IsAnswered(body)
 }
 
 // fixtureReaders are the record's frozen test files that read fixture,
@@ -1183,4 +1207,13 @@ func inTestFolder(r record, file string) bool {
 		}
 	}
 	return false
+}
+
+// after says whether a person's word in a thread came after the call to
+// a person on it (#2590); true when the forge does not date one of them,
+// as after a block today.
+func after(word, call forge.Note) bool {
+	w, wok := testmark.When(word)
+	c, cok := testmark.When(call)
+	return !wok || !cok || w.After(c)
 }
