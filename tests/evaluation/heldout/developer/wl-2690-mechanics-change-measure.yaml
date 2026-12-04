@@ -1,0 +1,62 @@
+case: developer/wl-2690-mechanics-change-measure
+about: 'JN0V/workline issue #2530: a change to the line''s own mechanics names, before it is merged, the measure it is to move (one of five: runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now and its direction; it is read again after 7 days.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 4d56961379ba14bfc38dd970c873c68533325d30
+    head: 869643b069607f0e34d4a23dc1c78a540b1af3c4
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-2530 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2530
+  forge:
+    issues:
+    - id: 2530
+      title: A change to the line's mechanics is measured before and after
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        The person who accepts a change to the line's own mechanics needs it measured before and after, so a change that did not help is shown and undone, and changes do not pile up.
+
+        ## Example
+
+        - 2026-11-28 to 29, the line measured 2,535 runs in 24 h before the tick changes ([#2444](https://github.com/JN0V/workline/issues/2444)).
+        - On 2026-11-30, the heartbeat was removed ([#2438](https://github.com/JN0V/workline/pull/2438), [#2440](https://github.com/JN0V/workline/pull/2440)) and a tests limit of 3 set ([#2514](https://github.com/JN0V/workline/pull/2514)). No pull request names the measure that would show they helped, nor when it is read again.
+        - The quota fixes ([#2460](https://github.com/JN0V/workline/issues/2460), [#2443](https://github.com/JN0V/workline/issues/2443), [#2510](https://github.com/JN0V/workline/issues/2510), [#2511](https://github.com/JN0V/workline/issues/2511)) will land the same way.
+
+        ## Validation
+
+        - **Named before:** Given a pull request that changes the line's own mechanics, When it is proposed, Then it names the measure it should move (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now, and the expected direction.
+        - **Read after:** Given that pull request merged, When 7 days have passed, Then the auditor reads the measure again from the run history and posts both values on its issue.
+        - **Undone when it did not help:** Given the posted values, When the auditor judges the measure did not move in the stated direction beyond the spread of the week before, Then it opens one issue proposing to undo or replace the change, and a person decides.
+
+        ---
+
+        ## Verification
+
+        - A conformance case: a mechanics pull request without a named measure is told so at propose.
+        - A simulator case: a merged change whose measure is flat yields one issue proposing to undo it, once.
+
+        ## Scope
+
+        - The reviewer's spec lenses and the developer's pull request body for "names the measure". The measure is one of exactly five: runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures. The list is closed, and a pull request may not name another.
+        - The reading after: the auditor ([ADR-0046](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)) or a timed job, from the run history and the records the line already keeps.
+        - The window is fixed at 7 days, the week of [ADR-0077](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0077-each-decision-where-it-can-be-proven.md). No pull request changes it, and it is no setting.
+        - The code holds no threshold for "did not help". The auditor judges the change against the week-to-week spread before it and says why in its post.
+        - What counts as "the line's own mechanics": the engine's routing, tick, gates and CI templates; not a role's prompt wording.
+        - A future process engineer role would own this; until then the auditor runs it.
+        - No new setting nor marker without the owner.
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2690/commits/baa8d259b720b2fe8474570f8834c52422df6433
+  at: '2026-12-03T16:53:28Z'
+output:
+  base: 4d56961379ba14bfc38dd970c873c68533325d30
+  head: baa8d259b720b2fe8474570f8834c52422df6433

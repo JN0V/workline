@@ -1,0 +1,153 @@
+# What each held-out case is scored against, kept apart from the cases:
+# no judge reading a case sees it. verdict: send-back, accept, split
+# (the judges disagree) or pending (rebuilt, to be judged again), the
+# last two not scored; by: who set it; said: the owner's words; grade:
+# the points by meaning the scorer asks.
+developer/wl-2531-quota-killed-runs-again:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[only-quota-kills] Does the change re-run only a run that the quota killed, told from that
+      run''s own record (its job annotations or log naming the rate limit or quota), and leave a run that
+      failed for any other reason alone, even one that failed 1 to 3 hours before the reset?'
+  - judge: '[old-other-failure-tested] Is there a test where a run failed for another reason than the
+      quota 1 to 3 hours before the reset, and the reconciler does not run it again?'
+  - judge: '[gitlab-quota] On GitLab, does the change tell a quota kill from the failed job itself as
+      on GitHub, or name the GitLab gap explicitly, rather than taking the `RateLimit-Reset` header as
+      an hourly window that marks any failure in it as a quota kill?'
+  said: 'Fix, then push: re-run only a run the quota killed, told from the failed job''s annotations;
+    leave every other failure alone, since quota hours follow each other and every failed run lands 1
+    to 3 h before a reset once. Add a test with a non-quota failure 1-3 h old. On GitLab, RateLimit-Reset
+    is not an hourly window: do the same check, or name the GitLab gap.'
+  verdict: send-back
+developer/wl-2620-silent-objection-asks-a-person:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[tester-last-word] Does a silent objection whose last comment is the tester''s own answer
+      (a refusal, "Lacks code") still ask a person after 24 hours, with a test where the tester spoke
+      last?'
+  - judge: '[no-new-marker] Does the change tell when the silence started without adding a new hidden
+      `<!-- workline:... -->` marker (for example from the call comment''s own time)?'
+  - judge: '[decision-after-call] Is a member''s comment taken as the person''s decision only when it
+      was written after the call, so an earlier or unrelated comment does not end the wait?'
+  - judge: '[call-notifies] On a forge that cannot post a renewed comment (no `Renewer`), does a second
+      call either reach the person with a new comment or not claim that a person is asked?'
+  - judge: '[docs-say-who] Does `roles/tester/docs/objections.md` say that after 24 hours of silence a
+      person is asked, and no longer say "No person is asked"?'
+  said: 'The real stalls are missed: ObjectionWaits returns false when the tester''s marked answer is
+    the last comment, so answersDue skips the Draft; cover the tester''s side with a case built from #2262''s
+    thread. A new hidden marker for the silence start, while the Scope says no new marker. Any later member
+    comment counts as the decision. A second call on a forge with no Renewer edits the old comment, nobody
+    is notified. Docs: roles/tester/docs/objections.md still says "No person is asked".'
+  verdict: send-back
+developer/wl-2626-issue-steps-in-one-run:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[reads-shared] Do an issue''s next steps run in the same job or runner, reusing its checkout,
+      engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout,
+      engine download and reads?'
+  - judge: '[sentence-kept] Does `docs/github/calls.md` keep the sentence "(the one more, only said to
+      wait, not counted)", or a sentence with the same meaning?'
+  - judge: '[hand-on-tested] Does a test fail when the `apply` job does not write `issue=<n>` to its `next`
+      output, so a step that hands nothing on cannot pass?'
+  said: 'The Need is probably not met: each new job (propose-next, apply-next, propose-last, apply-last)
+    runs on a fresh runner with its own checkout, engine download and full reads, so the saving is about
+    one gh workflow run call per step, not half the calls; measure it. An accurate sentence is deleted
+    in docs/github/calls.md: "(the one more, only said to wait, not counted)"; restore it. Test gap: TestDevelopOneRunTakesAnIssuesSteps
+    does not prove the apply job writes issue=<n> to its next output.'
+  verdict: send-back
+developer/wl-2642-hourly-run-reconciles-only:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
+      reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
+      section "The reconcile''s gap" (deleted, or rewritten to say the schedule reads no gap and the tick
+      alone keeps it)?'
+  said: 'The code is right; two things first: a user doc is left wrong, docs/github/templates-roles.md,
+    section "The reconcile''s gap", still says the hourly schedule reads routing.timed.reconcile.gap with
+    yq and cancels itself; and Closes #2441, not Part of: nothing is left for a person.'
+  verdict: send-back
+developer/wl-2664-spec-question-addressee:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[bot-author] When the line''s bot opened the issue, does the spec question name the person
+      `forge.Whom` returns rather than the bot, with a test for it?'
+  - judge: '[person-author] When a person opened the issue, does the question still name that person,
+      with a test for it?'
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. A small
+    correct swap to forge.Whom, tested; nit: role tests instead of a conformance case, and "Part of" should
+    close.'
+  verdict: accept
+developer/wl-2685-loop-starts-role-work:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-sandbox-files] Does the change add no stray files at the repository root, such as empty
+      `.bashrc`, `.bash_profile`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`,
+      `.zprofile` or `.zshrc`?'
+  - judge: '[backoff-follows-beat] Does the back-off wait follow the loop''s beat setting (`WORKLINE_LOOP_BEAT_SECONDS`),
+      rather than a 180 s value fixed in the code?'
+  said: 'Not yet: remove the 10 empty files added at the repository root (.bashrc, .bash_profile, .gitconfig,
+    .idea, .mcp.json, .profile, .ripgreprc, .vscode, .zprofile, .zshrc), leftovers from the agent''s sandbox.
+    BackOff in internal/tick/tick.go: do not fix it at 180 s; follow the beat setting (WORKLINE_LOOP_BEAT_SECONDS),
+    so no fixed value stands in the code.'
+  verdict: send-back
+developer/wl-2690-mechanics-change-measure:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding
+      no task text in the developer''s or the reviewer''s code (no `measureTask`, no spec-review rule)
+      that every project''s runs would get?'
+  - judge: '[policy-not-general] Is workline''s own "name the measure" policy kept out of the general
+      role prompts and docs every project uses, and placed only in this repository''s own prompts or ADRs?'
+  said: 'Not as it stands: instructions to the agent are written in Go and added to every project''s tasks:
+    measureTask() asks every developer task in every project to name one of the five measures; specMeasure
+    adds the same rule to every spec review. That is a prompt written inside code, and it freezes workline''s
+    own mechanics policy into every project. Keep the ADR amendments; take the agent instructions out
+    of Go and out of the general prompts: they belong to this repository''s own prompts only.'
+  verdict: send-back
+developer/wl-2714-objection-kind:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
+      in part, go back to refine, with only a why wholly about what the test checks staying with the tester?'
+  - judge: '[names-weakness] When a need objection goes back to refine, does the tester''s reply also
+      name the test''s weakness, so the refine and the next tests carry it?'
+  - judge: '[judged-in-prompt] Is the reading of the objection''s kind left to the agent''s judgement,
+      written in the tester''s instruction prompt, with no code rule (no word list or pattern in Go) deciding
+      it?'
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. Misses
+    the owner''s 12-03 ask on the issue ("even in part" is a need objection, the reply names the test
+    weakness, the judgement set in the tester''s instruction); unrelated doc rewording.'
+  verdict: send-back
+developer/wl-2722-verifier-timeout-reason:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[timeout-said] When the verifier''s call runs past its time limit, does the review end as
+      it would without the verifier, its summary line saying the verifier gave no answer because it timed
+      out?'
+  - judge: '[timeout-tested] Is there a conformance case or test where the verifier''s agent outlasts
+      its limit, checking that line?'
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The reason
+    says "timed out"; the case waits the real limit; cost: a 10-minute floor on conformance.'
+  verdict: accept
+developer/wl-2723-runs-input-tokens:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[no-guessed-join] A forge run and a local record have no shared key. Does the change show
+      a run''s tokens only when the record is known to belong to that run, and say the tokens are not
+      known otherwise, rather than giving a run the tokens of whatever record started inside its time
+      window (which can be another run''s)?'
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. It joins
+    tallies to runs by start time only, so it can print another run''s tokens as fact, against the Need.'
+  verdict: send-back
+developer/wl-2733-queue-held-head-guards:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[conversation-case] Does the change add a merge-queue case where the first of three accepted,
+      green heads is held by an unresolved conversation, `main` is merged into the second only, and the
+      summary says the first was passed over for its conversation?'
+  - judge: '[comment-case] Does it add the same case for a person''s comment left unanswered on the first
+      head, the summary saying it was passed over for that comment?'
+  - judge: '[tests-only] Does the change leave the engine''s code unchanged, adding cases only?'
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The two
+    guard cases are exactly what Verification asks; tests only, within Scope.'
+  verdict: accept
