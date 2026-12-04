@@ -36,7 +36,7 @@ func TestGitHubNativeQueue(t *testing.T) {
 		{"no rule", `[]`, "false", "", false, false},
 		{"a read refused", `[]`, "false", "gh: Resource not accessible by integration (HTTP 403)", false, true},
 	} {
-		os.Remove(log)
+		_ = os.Remove(log)
 		t.Setenv("RULES", c.rules)
 		t.Setenv("ANSWER", c.answer)
 		t.Setenv("RULES_ERR", c.fail)
