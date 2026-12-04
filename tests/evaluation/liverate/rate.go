@@ -75,18 +75,10 @@ func monday(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day()-d, 0, 0, 0, 0, time.UTC)
 }
 
-// weekly counts, per role and week, the items a person judged and those
-// they sent back:
-//   - a developer's or a tester's change, by the week it closed: judged
-//     when merged or commented by a person; sent back when a later head
-//     followed a person's comment;
-//   - the reviewer, on each developer change sent back: sent back when its
-//     verdict on the head the person judged was success, a pass the
-//     person overruled;
-//   - the product owner, on each issue it set ready, by that week: sent
-//     back when a person undid it.
-//
-// Only items in [since, until) count. No target, no threshold: raw counts.
+// weekly counts, per role and week, the items in [since, until) a person
+// judged and those they sent back: a developer's or tester's closed
+// change, the reviewer's verdict on a change sent back, an issue the line
+// set ready (docs/spec/conformance/live-rate.md says each).
 func weekly(changes []change, ready []readied, since, until time.Time) []row {
 	counts := map[[2]string]*row{}
 	add := func(role string, at time.Time, sentBack bool) {

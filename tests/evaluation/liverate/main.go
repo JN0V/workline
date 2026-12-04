@@ -1,8 +1,8 @@
 // Liverate prints, per role and per week, the items a person judged and
 // those they sent back, read from the forge: the live half of a role's
-// "8 of 10" (ADR-0078 §1, decision 1). Raw counts, no target, no
-// threshold; what a count means for a role is judged elsewhere. rate.go
-// says what each role's items are.
+// "8 of 10" (docs/spec/conformance/live-rate.md). Raw counts, no
+// target, no threshold; what a count means for a role is judged
+// elsewhere. rate.go says what each role's items are.
 //
 //	go run ./tests/evaluation/liverate -repo JN0V/workline -since 2026-11-23
 package main
