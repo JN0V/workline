@@ -1,0 +1,65 @@
+case: developer/wl-2626-issue-steps-in-one-run
+about: 'JN0V/workline issue #2516: an issue''s due, propose and apply steps each start a run of their own, about 4.6 runs an issue in a busy hour. Validation: one run reads the line, proposes and applies the step; for the same 13 issues, the develop runs spend at most half the calls.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
+    head: abf181562ef1d38191781836d3996585a505083f
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-2516 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2516
+  forge:
+    issues:
+    - id: 2516
+      title: One develop run takes an issue's steps, not several cold runs
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - task
+      body: |
+        Part of #2510.
+
+        ## Need
+
+        The person who leaves the line running needs an issue's due, propose and apply steps not to each start a cold run, so a busy hour does not spend the forge's quota about 4.6 runs an issue.
+
+        ## Validation
+
+        - **One run for an issue's step:** Given an issue whose step falls due, When the line runs it, Then one run reads the line, proposes and applies the step, not several runs each reading cold.
+        - **Same work, fewer calls:** Given an hour like 12:00–13:00 UTC on 2026-11-30, When the same 13 issues come in, Then the develop runs spend at most half the calls they spent.
+
+        ---
+
+        ## Verification
+
+
+        - **One run for an issue's step:** `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.
+        - **Same work, fewer calls:** no test can check it: outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first
+
+        Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2516`. Written by the tester from its tests.
+
+        ## Scope
+
+        - `defaults/ci/github/workline-develop.yml`: one run per group of steps, or the next step reusing the same clone.
+        - `defaults/ci/gitlab/`: its line job, same change.
+        - `docs/github/calls.md`: the new run count.
+        - To weigh with #2444 (the loop alone starts each step). Related: #2378, #2443, #2460.
+        - `.github/workflows/workline-develop.yml` is ported by a contributor's pull request, not the line's developer.
+
+        Opened from #2510 by the product-owner role.
+
+
+        ## Assumptions
+
+        - Assumption taken on 2026-12-01, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2626/commits/a736139a7b0a69b60da58a3ef10aabb105d0b4a1
+  at: '2026-12-02T15:01:11Z'
+output:
+  base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
+  head: a736139a7b0a69b60da58a3ef10aabb105d0b4a1

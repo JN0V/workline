@@ -1,0 +1,113 @@
+case: tester/wl-1875-nightly-simulator-invariants
+about: 'JN0V/workline issue #1875: the nightly simulator fails every night on invariants i1, i2 and i3,
+  with seeds and shrunk scripts that reproduce each failure; the nightly seeds run fails on them today.
+  The tester reads it on main at 3bab324.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 3bab3240064daf04fffce5de0bbb78028a369050
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 1875
+      title: The nightly simulator fails every night on i1, i2 and i3
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - bug
+      body: |
+        ## Need
+
+        The line needs its nightly simulator green: it is the check that the engine's decisions stay stable, and a red night hides each new regression behind the old ones.
+
+        ## Who it hurts
+
+        - The line's own safety net: every night's seeds run fails, so a new invariant break looks like the usual red.
+        - Anyone reading the night's checks: the failure says nothing new, so nobody reads it.
+
+        ## Example
+
+        The seeds run of 2026-11-19 03:43 UTC, dispatched by the tick at commit `9d6554f66`, fails 5 seeds on the same three invariants. That commit already holds the three fixes that closed [#1799](https://github.com/JN0V/workline/issues/1799), [#1800](https://github.com/JN0V/workline/issues/1800) and [#1801](https://github.com/JN0V/workline/issues/1801).
+
+        ```
+        --- FAIL: TestSeeds (1207.12s)
+        check_test.go:937: trial-18-fresh, seed 44453425916: i2-same-input at tick 2: the judge ran on #18's input 1e85aa22fbd4 again, after a progress
+            replay: SIM_SEED=44453425916, or shrunk: SIM_TRACE=trial-18-fresh SIM_SCRIPT="progress,waiting,malformed,broken,malformed,broken"
+        check_test.go:937: workline-1002, seed 44453426057: i1-status at tick 1: #1002 has no status: state-acted: its state, refine, woke the product-owner already, on the same body and labelling: nothing more to run
+            replay: SIM_SEED=44453426057, or shrunk: SIM_TRACE=workline-1002 SIM_SCRIPT="needs-engine,needs-engine"
+        check_test.go:937: workline-1004, seed 44453426059: i1-status at tick 1: #1004 has no status: state-acted: its state, refine, woke the product-owner already, on the same body and labelling: nothing more to run
+            replay: SIM_SEED=44453426059, or shrunk: SIM_TRACE=workline-1004 SIM_SCRIPT="needs-engine,malformed,needs-engine"
+        check_test.go:937: workline-1003, seed 44453426098: i3-machine-error-moves-nothing at tick 2: #1003 after the developer's broken: labels [bug workline:developing], state ready, hops 1, was labels [bug workline:ready], state refine, hops 3
+            replay: SIM_SEED=44453426098, or shrunk: SIM_TRACE=workline-1003 SIM_SCRIPT="progress,waiting,needs-role,progress,broken"
+        check_test.go:937: workline-1004, seed 44453426139: i2-same-input at tick 2: the judge ran on #1004's input d632e82e8e3b again, after a progress
+            replay: SIM_SEED=44453426139, or shrunk: SIM_TRACE=workline-1004 SIM_SCRIPT="machine-error,malformed,progress,broken,malformed,broken"
+        ```
+
+        Every nightly run since 2026-11-13 failed `TestSeeds`, on the same invariants (count of failing seeds per invariant):
+
+        | Run | Date (UTC) | Commit | i1-status | i2-same-input | i3-machine-error-moves-nothing |
+        |---|---|---|---|---|---|
+        | [43417786122](https://github.com/JN0V/workline/actions/runs/43417786122) | 11-13 11:31 | `e16e4e7b0` | 3 | 2 | 2 |
+        | [43587543320](https://github.com/JN0V/workline/actions/runs/43587543320) | 11-14 10:55 | `2fde3fc27` | 2 | 1 | 0 |
+        | [43709141708](https://github.com/JN0V/workline/actions/runs/43709141708) | 11-15 11:29 | `93bb66967` | 1 | 2 | 0 |
+        | [43862961225](https://github.com/JN0V/workline/actions/runs/43862961225) | 11-16 12:02 | `8b071d443` | 3 | 0 | 2 |
+        | [44083233298](https://github.com/JN0V/workline/actions/runs/44083233298) | 11-17 12:27 | `3455fe5fa` | 1 | 4 | 2 |
+        | [44302000125](https://github.com/JN0V/workline/actions/runs/44302000125) | 11-18 12:14 | `36038df71` | 2 | 3 | 1 |
+        | [44402810080](https://github.com/JN0V/workline/actions/runs/44402810080) | 11-18 21:34 | `e2e165c2d` | 1 | 2 | 1 |
+        | [44453425375](https://github.com/JN0V/workline/actions/runs/44453425375) | 11-19 03:43 | `9d6554f66` | 2 | 2 | 1 |
+
+        ## Steps to reproduce
+
+        1. On `main` at `9d6554f66` or later, run one shrunk case per invariant:
+           - `SIM_TRACE=workline-1002 SIM_SCRIPT="needs-engine,needs-engine" go test -count=1 -run 'TestSeeds$' ./tests/simulator/`
+           - `SIM_TRACE=trial-18-fresh SIM_SCRIPT="progress,waiting,malformed,broken,malformed,broken" go test -count=1 -run 'TestSeeds$' ./tests/simulator/`
+           - `SIM_TRACE=workline-1003 SIM_SCRIPT="progress,waiting,needs-role,progress,broken" go test -count=1 -run 'TestSeeds$' ./tests/simulator/`
+        2. Or replay a whole seed: `SIM_SEED=44453426057`, same command without `SIM_TRACE` and `SIM_SCRIPT`.
+
+        - **Expected:** the night's seeds pass; i1, i2 and i3 hold on every seed.
+        - **Actual:** i1-status, i2-same-input and i3-machine-error-moves-nothing fail, as quoted above.
+        - **Version:** `main` at `9d6554f66` (v0.80.0 plus the fixes of [#1853](https://github.com/JN0V/workline/pull/1853), [#1855](https://github.com/JN0V/workline/pull/1855), [#1859](https://github.com/JN0V/workline/pull/1859)).
+
+        ## Validation
+
+        - **Night green:** Given `main` with this fixed, When the tick dispatches the nightly seeds, Then `TestSeeds` passes and the run is green.
+        - **No status after two empty drafts:** Given an issue in refine whose product owner answers `needs-engine` twice, When the next tick runs, Then the issue has a status (i1 holds).
+        - **Judge asked once per input:** Given a tester whose tests do not build, judged once, When the tester runs again on the same broken build across ticks, Then the judge is not asked again on that input (i2 holds).
+        - **Failed developer run moves nothing:** Given an issue the developer takes, When the developer's run ends `broken`, Then the issue's labels, state and hops are as before (i3 holds).
+
+        ---
+
+        ## Verification
+
+        - Each shrunk case above passes on its own, then add it as a fixed case in the simulator's tests, as [#1853](https://github.com/JN0V/workline/pull/1853) did for its own.
+        - A full seeds run: `gh workflow run test.yml -R JN0V/workline -f job=seeds`, green.
+        - Find why the fixes of [#1799](https://github.com/JN0V/workline/issues/1799), [#1800](https://github.com/JN0V/workline/issues/1800), [#1801](https://github.com/JN0V/workline/issues/1801) cover their shrunk case but not these: the new traces cross ticks (i2 at tick 2, the judge's answer not kept across a tick), the i1 cases have no `progress` before the two `needs-engine`, the i3 case passes through `waiting` and `needs-role` first.
+
+        ## Scope
+
+        - `tests/simulator/check_test.go` (invariants i1, i2, i3), `tests/simulator/developer_failed_record_test.go`.
+        - The engine code the three fixes touched: `internal/tester/judged.go` (the judge's answer reuse), `internal/line/states.go` and `internal/line/outcome.go` (refine's status, the developer's failed-run record).
+        - Tests next to them: `internal/tester/judged_again_test.go`, `tests/simulator/refine_status_test.go`.
+        - `tests/simulator/pending.txt`: a seeded failure is never listed there; leave it as it is.
+        - `.github/workflows/test.yml`, job `seeds`: unchanged.
+run:
+  role: tester
+  event: issue
+  target: issue:1875
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/issues/1875#issuecomment-7010490175
+  at: '2026-11-19T13:26:47Z'
+  unknown: 'the comment was rewritten in place; it now carries the record of a later run (2026-11-23, cf8d4d9) with the same text; this case is its 11-19 version, on 3bab324'
+output:
+  text: |
+    **The tester** wrote no tests for this issue this run.
+
+    - **Why**: passes on the base: it proves nothing the base does not already do; a new test must fail there first.
+    - **Next**: waiting for its tests, the line blocks it with this reason; a person writes them, or puts workline:needs-tests back for another run.

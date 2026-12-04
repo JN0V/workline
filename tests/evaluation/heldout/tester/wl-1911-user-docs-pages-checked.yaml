@@ -1,0 +1,61 @@
+case: tester/wl-1911-user-docs-pages-checked
+about: 'JN0V/workline issue #1911: verify four user docs pages (install, configuration, concepts, usage)
+  against the code: commands, flags, defaults, names and links true, sources narrowed, checked moved.
+  The tester reads it on main at d7b2bbb.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: d7b2bbbe1bd9ae9a5337662911e3a1d346627692
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 1911
+      title: 'User docs verified: install and configuration'
+      author: workline-jn0v
+      insider: true
+      labels:
+      - workline:ready
+      - task
+      body: |
+        Part of #1873.
+
+        ## Need
+
+        A newcomer installing workline needs the install, configuration, concepts and usage pages to state the commands, flags, defaults, file names, setting keys and links that exist in the code at 1.0, so they can trust what they type.
+
+        ## Validation
+
+        - **Pages not suspect:** Given the commit that merges this change, When `workline docs --ai none` runs on it, Then it lists none of `docs/install.md`, `docs/config.md`, `docs/concepts.md` and `docs/usage.md` as suspect.
+        - **Sources narrowed:** Given the front matter of each of the four pages, When it is read, Then every `sources` entry is a file with a `#name` part, never a whole folder, and each entry exists in the code.
+        - **Usage stays fresh:** Given `docs/usage.md` at its new `checked` commit, When a later commit changes a function in `cmd/workline` that is not in its `sources`, Then `workline docs --ai none` does not list the page as suspect.
+        - **Commands and flags match:** Given each page, When `workline --help` and `workline <command> --help` are run for every command the page names, Then every command and flag the page states appears in that output, and every default it states is the one printed.
+        - **Names and files match:** Given each page, When every file name, setting key and environment variable it states is searched in `cmd/`, `internal/`, `roles/*/code/` and `.workline/config.yaml`, Then each one is found, and none is missing from the code.
+        - **No internals:** Given each of the four pages, When its text is searched, Then it holds no link to an issue (`#N`) and no function or type name from the code, and every link to a page or ADR in the repository resolves to an existing file.
+        - **Checked moved with the prose:** Given the change, When its diff is read, Then the `checked` of each page moves to the commit it was read against, in the same change as the prose fixes for that page.
+
+        ---
+
+        ## Scope
+
+        `docs/install.md`, `docs/config.md`, `docs/concepts.md`, `docs/usage.md`: narrow the `sources` in the front matter to named entries, fix each command, flag, default, file name, setting key, environment variable and link the page states, then move `checked` to the commit the page was read against.
+
+        Built by the line (owner decision 2026-11-20); #1873 tracks the lots.
+run:
+  role: tester
+  event: issue
+  target: issue:1911
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/issues/1911#issuecomment-7045187542
+  at: '2026-11-22T20:59:28Z'
+output:
+  text: |
+    **The tester** wrote no tests for this issue this run.
+
+    - **Why**: no test file the tester may write was proposed for the issue's scenarios.
+    - **Next**: the line keeps its labels and runs the tester again, its comment saying when; past its tries, a person reads it.

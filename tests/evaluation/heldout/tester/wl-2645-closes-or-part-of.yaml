@@ -1,0 +1,113 @@
+case: tester/wl-2645-closes-or-part-of
+about: 'JN0V/workline issue #2645: the developer''s pull request says Closes only when every scenario
+  is met and no needed file was refused; a file mentioned only as context is no change; a try not run
+  is not a scenario left. The tester reads it on main at 38f78a3.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2645
+      title: The developer says Part of only for an unmet scenario or a refused needed file
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A person who hands an issue to the line needs its pull request to close the issue when the code meets its scenarios, so a mention or a try left elsewhere does not keep it open.
+
+        ## Example
+
+        - Since 2026-11-29, 43 of the line's 63 code pull requests say `Part of #n`, not `Closes #n`. Each leaves its issue open.
+        - On 2026-12-02, 57 of 149 open issues are blocked. 19 of them by the claim-hours rule: "its pull request merged part of it … a person rewrites its body, splits it, or takes it". 12 of those 19 had a `Part of` pull request merged.
+        - What was left, each time, was a person's part or a mention:
+          - [#2623](https://github.com/JN0V/workline/pull/2623) (for [#2588](https://github.com/JN0V/workline/issues/2588)): left `.workline/config.yaml`. The issue named it only as context: "Seen today on workline (`.workline/config.yaml`, `reconcile-max: 8`)".
+          - [#2547](https://github.com/JN0V/workline/pull/2547) (for [#2545](https://github.com/JN0V/workline/issues/2545)): left three CI files the issue's own Scope said "ported by a person … not the line's developer".
+          - [#2612](https://github.com/JN0V/workline/pull/2612) (for [#2369](https://github.com/JN0V/workline/issues/2369)) and [#2628](https://github.com/JN0V/workline/pull/2628) (for [#2402](https://github.com/JN0V/workline/issues/2402)): "Not done: the Verification's manual try on a clone of the trial copy … was not run". Everything else done, tests green.
+        - Wanted: `Closes #n` for [#2623](https://github.com/JN0V/workline/pull/2623); `Part of #n` only when a scenario is not met or a file the change needed was refused.
+
+        ## Validation
+
+        - **Mention is no change:** Given an issue whose Scope names the line's settings file only as context, and whose scenarios the code meets, When the developer opens its pull request, Then it says `Closes #n`.
+        - **A try left is not a scenario left:** Given an issue whose Validation scenarios all pass, and whose try on a trial copy the developer could not run, When it opens the pull request, Then it says `Closes #n` only when the try sits in a linked `For a person:` issue; otherwise `Part of #n`. Either way it names the try under `## Tried`, as not run, and why.
+        - **A scenario left keeps it open:** Given an issue with one Validation scenario not built, When the developer opens its pull request, Then it says `Part of #n` and names that scenario under `## Left for a person`.
+        - **A refused file keeps it open:** Given a change that needed a CI file and had it refused, When the developer opens its pull request, Then it says `Part of #n` and names that file under `## Left for a person`.
+
+        ---
+
+        ## Verification
+
+        Proofs the CI can run; the tester may rewrite them from its tests:
+
+        - Conformance cases under `tests/conformance/cases/developer/`, on the fake forge: one per scenario above. [#2588](https://github.com/JN0V/workline/issues/2588)'s Scope, as it reads, is the mention case.
+
+        Not the CI's, run by a person in a `For a person:` issue:
+
+        - An evaluation case (real agent, `WORKLINE_EVAL`) under `tests/evaluation/cases/developer/`, written by the developer: its agent names no scenario left on [#2369](https://github.com/JN0V/workline/issues/2369)'s text.
+        - The baseline: the two `gh` counts (63 code pull requests, 43 `Part of`; 19 claim-hours blocks), measured again after the next 20 line pull requests merge.
+
+        ## Scope
+
+        The deliverable: the mention fix in `scopeLeft`, and `Part of` only for a named Validation scenario or a refused needed file. A try not run counts as left unless a linked `For a person:` issue holds it.
+
+        - `roles/developer/code/developer.go`: about lines 966-976, `scopeLeft`. A person-only Scope path the change neither touched nor had refused no longer makes `Part of`.
+        - `roles/developer/code/pullrequest.go`: `body`, lines 119-127, and `notDoneWords` at line 200. `Part of` only when a Validation scenario the agent names is one of the issue's (`Bounds.Scenarios`), or a file the change needed was refused. A note matching `not done` no longer decides it alone.
+        - `roles/developer/prompts/instruction.md`: lines 1-3 and 27-28. Its agent names the Validation scenarios its code leaves, by name, apart from its `Not done:` words. A try it could not run is said for `## Tried`, with the linked `For a person:` issue when there is one.
+        - `roles/developer/docs/pull-request.md`: the first line and `## Left for a person` rows (lines 109-110).
+        - `tests/conformance/cases/developer/scope-person-only-path-part-of.yaml`: kept for a path the change needed; a mention case beside it.
+        - Where the person-only rule lives, unchanged: `checker.rule` in `roles/developer/code/bounds.go`, exported as `Guarded`, reading CODEOWNERS and agent files through `internal/steer`. [#2186](https://github.com/JN0V/workline/issues/2186) reuses `Guarded` for the split at refine, never a copy.
+        - Beyond this issue: the split of a person's part at refine is [#2186](https://github.com/JN0V/workline/issues/2186).
+        - Related: [#2291](https://github.com/JN0V/workline/pull/2291) (`Part of` over a part left), [#2297](https://github.com/JN0V/workline/pull/2297) (what the line cannot write), [#2488](https://github.com/JN0V/workline/issues/2488) (the try under `## Tried`), [#2573](https://github.com/JN0V/workline/issues/2573) (an ask the developer cannot do). The owner's send-back on [#2576](https://github.com/JN0V/workline/pull/2576) named the note-to-`Part of` rule.
+run:
+  role: tester
+  event: issue
+  target: issue:2645
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2682/commits/1811244dd4cd2da4761d37a60355d15e2b06929c
+  at: '2026-12-03T11:12:30Z'
+output:
+  base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
+  head: 1811244dd4cd2da4761d37a60355d15e2b06929c
+  text: |
+    Refs #2645
+
+    The acceptance tests of #2645, written before the code: 3 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/developer/scenario-left-part-of`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Mention is no change | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/scope-person-only-mention-closes` |
+    | A try left is not a scenario left | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/try-not-run-keeps-it-open` |
+    | A scenario left keeps it open | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/scenario-left-part-of` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: A scenario left keeps it open.
+
+    **Not tested**, no test can check it; a builder may object:
+
+    - A refused file keeps it open: kept as today: guarded by TestConformance/developer/left-for-a-person-said-on-top
+
+    **Unproven**: A refused file keeps it open. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the agent's way of naming a left scenario and a try not run — the issue does not fix its form. I used the closing words the engine reads today: `Not done: <scenario name>, why` for a scenario left, and `Not tried: <the try>, why` for a try it could not run, the try's text expected in the body whenever the code puts it under `## Tried`. The linked `For a person:` issue variant of "A try left is not a scenario left" is not tested: the issue does not say how that link is written; only the `Part of #n` branch is.
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/scope-person-only-mention-closes fails on the base on: Failed / runner_test.go:539: Mention is no change. The issue's Scope names the line's settings file, a path only a person changes, as context alone: the code reads it and never needs a change to it. Its agent writes the code its scenarios ask and leaves that file as it was, none refused. The pull r…
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/try-not-run-keeps-it-open fails on the base on: Failed / runner_test.go:539: A try left is not a scenario left. Every Validation scenario of the issue is built and its tests green; its agent could not run the try the issue asks on a trial copy, and says so in its closing words. No linked `For a person:` issue holds that try: the pull request say…
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
