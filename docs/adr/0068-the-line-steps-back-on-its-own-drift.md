@@ -149,6 +149,9 @@ guard", becomes:
 
 ### 5. The person's assistant goes through the line
 
+- **Amended 2026-12-04, until the V1 decision**: on workline, a body of
+  work is built by sessions as contributor pull requests, not by the
+  line ([ADR-0078 §6](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
 - **On explicit instruction, the assistant is a contributor.** The
   person, locally with their own assistant (any agent, or none), works
   the normal way: workline's local roles run on the commits; the person

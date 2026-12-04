@@ -23,6 +23,10 @@ Whatever the agent, a person's assistant works the way the line does
 - **A body of work** (a series of changes, a night's run, a session on
   its own, a fleet of subagents): write issues ([below](#writing-issues));
   the line builds them. Open no pull request of your own for them.
+- **Until V1, from 2026-12-04**: the line is stopped on workline; a body
+  of work is built by sessions as contributor pull requests, which the
+  person accepts with their label
+  ([ADR-0078 §6](docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
 - **Never around the line**, whoever asks: no `--admin`, no ruleset or
   branch protection edited, no push to `main`, no auto-merge turned on,
   no `workline:accepted` (nor `-whole`) but as the next bullets say.
