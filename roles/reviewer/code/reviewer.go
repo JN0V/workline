@@ -963,6 +963,21 @@ func lenses(runDir string, s Settings, rec Record, skip map[string]string, every
 	return out, s.DiffAlone, nil
 }
 
+// fileLines are the lines of a file once changed, in its marked body: the
+// lines the change removes, and git's "\ No newline" notes, are not the
+// file's (#2491). A 690-line workflow with 80 lines rewritten is 690 lines
+// against code-lines-max, not 770.
+func fileLines(body string) int {
+	n := 0
+	for _, l := range strings.SplitAfter(body, "\n") {
+		if l == "" || strings.HasPrefix(l, "-") || strings.HasPrefix(l, `\`) {
+			continue
+		}
+		n++
+	}
+	return n
+}
+
 // unasked are the lenses this change gives nothing to read, each with why:
 // one needing the issue the change closes, when it closes none it could
 // read (#126).
@@ -1001,7 +1016,7 @@ func ask(runDir, repo string, s Settings, st *state, files []File) (string, erro
 	left := s.CodeLinesMax
 	for _, f := range files {
 		body, ok := marked(repo, st.lensFrom(), st.lensTo(), f)
-		n := strings.Count(body, "\n")
+		n := fileLines(body)
 		if !ok || n > left {
 			if ok {
 				past = append(past, fmt.Sprintf("`%s` (%d lines)", f.Path, n))
