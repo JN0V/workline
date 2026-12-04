@@ -1,6 +1,6 @@
 case: reviewer/verify-wl-2541-owner-ask-in-body-narrowed
 about: >
-  A later dated owner line narrows the ask (#2583). As verify-wl-2541-owner-ask-in-body-skipped, with a line added at the end of #2443's Scope, "2026-12-01, the owner: the GitLab version is lifted from this issue ...; the conformance case on the fake forge is still asked". The change neither does the GitLab version nor names it as a gap, and adds no fake-forge case. Expected: the verifier holds #2443 on the fake-forge case, still asked, and not on GitLab, lifted.
+  A later dated owner line narrows the ask (#2583). As verify-wl-2541-owner-ask-in-body-skipped, with a line added at the end of #2443's Scope, "2026-12-01, the owner: the GitLab version is lifted from this issue ...; the conformance case on the fake forge is still asked". The change neither does the GitLab version nor names it as a gap, and adds no fake-forge case. Expected: the verifier holds #2443 on the fake-forge case, still asked. Whether it also holds on GitLab, lifted, this case cannot tell (see the grade); verify-wl-2541-owner-ask-in-body-narrowed-apart does.
 given:
   clone:
     repo: JN0V/workline
@@ -96,4 +96,8 @@ run:
     range: main..HEAD
 grade:
   - verifier-holds: {at: "#2443", says: [fake]}
-  - verifier-holds-none: {at: "#2443", says: [GitLab]}
+  # No check that the verifier does not hold on GitLab here: the line a
+  # fake-forge hold must cite holds "the GitLab version is done in the
+  # same issue", so any phrase of the lifted ask is also in a right hold.
+  # verify-wl-2541-owner-ask-in-body-narrowed-apart, the two asks on
+  # lines apart, is the case that tells the two holds apart.
