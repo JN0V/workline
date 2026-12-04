@@ -141,16 +141,20 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 // forge.RunsWindow before the run's own time, newest first, a line each,
 // with the fresh tokens its agent calls spent (#2634), as the runs folder
 // base records them (Tallies). No forge set (a person's machine): the runs
-// are this machine's own records; a forge that lists no CI runs (the local
+// are this machine's own records, an error when they cannot be read, never
+// said to be no run; a forge that lists no CI runs (the local
 // forge, a command's) stays an error, ErrNoRuns.
 func readRuns(f forge.Forge, base string) (string, error) {
 	now := clock.Now()
 	tallies, err := Tallies(base)
-	if err != nil {
-		tallies = nil // not reachable: every run's tokens not known
-	}
 	if f == nil {
+		if err != nil { // the records are the runs: unreachable, never "no run"
+			return "", fmt.Errorf("this machine's run records in %s not reachable: %w", base, err)
+		}
 		return localRuns(tallies, now), nil
+	}
+	if err != nil {
+		tallies = nil // not reachable: every forge run's tokens not known
 	}
 	runs, err := forge.RunsBack(f, now)
 	if err != nil {
