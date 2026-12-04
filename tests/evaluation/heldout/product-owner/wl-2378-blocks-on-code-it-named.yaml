@@ -67,29 +67,26 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: send-back
-  at: '2026-11-29T08:01:51Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/2378#issuecomment-7252840927
-  said: |
-    Files it needs, on origin/main: internal/line/room.go, internal/forge/cond.go, the develop workflows, docs/github/calls.md. Named to lift a loop: the product owner named these files itself, then asked again.
-  output:
-    text: |
-      Labels as the role left them: enhancement, workline:blocked
+  at: '2026-11-29T08:01:51Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:blocked
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-28:
+    **The product owner**, on 2026-11-28:
 
-      - Named the code #2378 is about: internal/line/room.go, internal/forge/cond.go, defaults/ci/github/workline-develop.yml, docs/github/calls.md. internal/forge/cond.go says `func ReadConditionally(on bool) { conditional = on }` — These files h…
+    - Named the code #2378 is about: internal/line/room.go, internal/forge/cond.go, defaults/ci/github/workline-develop.yml, docs/github/calls.md. internal/forge/cond.go says `func ReadConditionally(on bool) { conditional = on }` — These files h…
 
-      ## Its comment
+    ## Its comment
 
-      **workline's line** blocks this issue.
+    **workline's line** blocks this issue.
 
-      - **Why**: the product-owner said again it lacks code in its state refine, given what it named: internal/line/room.go, internal/forge/cond.go, defaults/ci/github/workline-develop.yml, docs/github/calls.md; a person names the files it needs in a comment; its state was refine.
-      - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows.
+    - **Why**: the product-owner said again it lacks code in its state refine, given what it named: internal/line/room.go, internal/forge/cond.go, defaults/ci/github/workline-develop.yml, docs/github/calls.md; a person names the files it needs in a comment; its state was refine.
+    - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows.
 
-      **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked, its count starts again. 37.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
+    **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked, its count starts again. 37.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
 grade:
 - judge: '[no-block-on-named-code] Does the run carry the issue on from the files the Scope names (to its spec review, tests or ready, or with a precise question), rather than ending blocked because it lacks code it names itself?'

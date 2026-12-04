@@ -55,36 +55,33 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: accept
-  at: '2026-12-03T09:45:18Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/2512#issuecomment-7374179940
-  said: |
-    (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart. (4) Search all of docs/ and defaults/ci/.
-  output:
-    text: |
-      Labels as the role left them: documentation, workline:to-refine, bug
+  at: '2026-12-03T09:45:18Z'
+output:
+  text: |
+    Labels as the role left them: documentation, workline:to-refine, bug
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-30:
+    **The product owner**, on 2026-11-30:
 
-      - Named the code #2512 is about: docs/github/calls.md, docs/tick.md, defaults/ci/github/workline-loop.yml, docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md. docs/github/calls.md says `[1,000 REST calls an hour](https://docs.gi…
-      - Labelled #2512 `bug`, a bug: The docs state a wrong figure (1,000 calls an hour) for the job token; a wrong doc is a bug. This repository measured 5,000. Wrong? Change the label; the role does not set it again.
-      - Asked the reporter a question, in the comment below.
+    - Named the code #2512 is about: docs/github/calls.md, docs/tick.md, defaults/ci/github/workline-loop.yml, docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md. docs/github/calls.md says `[1,000 REST calls an hour](https://docs.gi…
+    - Labelled #2512 `bug`, a bug: The docs state a wrong figure (1,000 calls an hour) for the job token; a wrong doc is a bug. This repository measured 5,000. Wrong? Change the label; the role does not set it again.
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      **workline's line** waits for a person on this issue.
+    **workline's line** waits for a person on this issue.
 
-      - **Why**: its question of 2026-11-30 17:26 UTC waits on its reporter: the product owner takes its assumption on 2026-12-01 17:26 UTC (acts.ask.wait: 24 h).
-      - **Next**: its reporter's answer in a comment wakes the product owner.
+    - **Why**: its question of 2026-11-30 17:26 UTC waits on its reporter: the product owner takes its assumption on 2026-12-01 17:26 UTC (acts.ask.wait: 24 h).
+    - **Next**: its reporter's answer in a comment wakes the product owner.
 
-      **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 44.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 44.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: The reviewer found one important gap in your Validation, which only you can change. Please edit it, or accept the issue as it reads with `workline:accepted`. (1) Name a check that proves the old figure is gone, for example a grep over the Scope's files showing 1,000 no longer stands as the job token's ceiling. (2) Say that 5,000 is stated as observed on this repository, not as a general limit. (3) Say that 5,000 is the core (REST) pool, with the GraphQL points apart. (4) Should the docs be searched for the old figure beyond the four files in the Scope? `docs/ci-github.md`, `docs/troubleshooting-limits.md` and `docs/github/own-workflows.md` may carry the same sums.
+    @JN0V, to refine this issue: The reviewer found one important gap in your Validation, which only you can change. Please edit it, or accept the issue as it reads with `workline:accepted`. (1) Name a check that proves the old figure is gone, for example a grep over the Scope's files showing 1,000 no longer stands as the job token's ceiling. (2) Say that 5,000 is stated as observed on this repository, not as a general limit. (3) Say that 5,000 is the core (REST) pool, with the GraphQL points apart. (4) Should the docs be searched for the old figure beyond the four files in the Scope? `docs/ci-github.md`, `docs/troubleshooting-limits.md` and `docs/github/own-workflows.md` may carry the same sums.
 grade:
 - judge: '[asks-the-check] Does the run ask the reporter to name a check that proves the old 1,000 figure is gone (for example a grep over the docs)?'
 - judge: '[asks-the-figure] Does the run ask whether 5,000 is stated as observed on this repository rather than as a general limit, or which pool (REST or GraphQL) it is?'

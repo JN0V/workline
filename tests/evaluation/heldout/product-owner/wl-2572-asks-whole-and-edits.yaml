@@ -58,41 +58,38 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: accept
-  at: '2026-12-03T06:40:00Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/2572#issuecomment-7370091989
-  said: |
-    Point 1 is settled by #2645. Point 2: I confirm the assumption of 12-02 (compare with the last body the engine wrote, kept in its record comment).
-  output:
-    text: |
-      Labels as the role left them: bug, workline:to-refine, workline:priority/1
+  at: '2026-12-03T06:40:00Z'
+output:
+  text: |
+    Labels as the role left them: bug, workline:to-refine, workline:priority/1
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-12-01:
+    **The product owner**, on 2026-12-01:
 
-      - Named the code #2572 is about: roles/developer/code/pullrequest.go, internal/forge/github.go, internal/forge/gitlab.go. roles/developer/code/pullrequest.go says `b.WriteString("\n## Tried\n\n- Its code on the project's tests, on a fresh ch…
-      - Asked the reporter a question, in the comment below.
+    - Named the code #2572 is about: roles/developer/code/pullrequest.go, internal/forge/github.go, internal/forge/gitlab.go. roles/developer/code/pullrequest.go says `b.WriteString("\n## Tried\n\n- Its code on the project's tests, on a fresh ch…
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      **workline's line** waits for a person on this issue.
+    **workline's line** waits for a person on this issue.
 
-      - **Why**: its question of 2026-12-01 15:45 UTC waits on its reporter: the product owner takes its assumption on 2026-12-02 15:45 UTC (acts.ask.wait: 24 h).
-      - **Next**: its reporter's answer in a comment wakes the product owner.
+    - **Why**: its question of 2026-12-01 15:45 UTC waits on its reporter: the product owner takes its assumption on 2026-12-02 15:45 UTC (acts.ask.wait: 24 h).
+    - **Next**: its reporter's answer in a comment wakes the product owner.
 
-      **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 32.9k fresh tokens spent on it so far. Edited by the engine, not by hand.
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 32.9k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: Two points in Validation block ready; please edit it or accept the issue as it reads with `workline:accepted`.
+    @JN0V, to refine this issue: Two points in Validation block ready; please edit it or accept the issue as it reads with `workline:accepted`.
 
-      1. **Closes when whole:** who decides that the proof covers every Validation scenario, and from what? For example, the developer's checks per scenario, or the overall green state. And what should "what is left" say when it is not whole: the uncovered scenarios, or something else? Also, what should the description say for an issue with no Validation scenarios?
+    1. **Closes when whole:** who decides that the proof covers every Validation scenario, and from what? For example, the developer's checks per scenario, or the overall green state. And what should "what is left" say when it is not whole: the uncovered scenarios, or something else? Also, what should the description say for an issue with no Validation scenarios?
 
-      2. **A person's edits kept:** with no new marker allowed, how should a person's edit be detected and where kept? For example, a fixed section the engine never rewrites, or a comparison with the last body the engine wrote.
+    2. **A person's edits kept:** with no new marker allowed, how should a person's edit be detected and where kept? For example, a fixed section the engine never rewrites, or a comparison with the last body the engine wrote.
 
-      One more choice for the Scope: is GitLab done in this change, or named as a gap?
+    One more choice for the Scope: is GitLab done in this change, or named as a gap?
 grade:
 - judge: '[asks-whole] Does the run ask who decides that the proof covers every scenario (Closes when whole) and from what?'
 - judge: '[asks-edits] Does the run ask how a person''s edit of the description is detected and kept with no new marker, offering an option such as comparing with the last body the engine wrote?'

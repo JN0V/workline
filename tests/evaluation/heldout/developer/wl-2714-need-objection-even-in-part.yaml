@@ -25,18 +25,12 @@ given:
         comments:
           - "The product owner's. If the why questions what the scenario asks, even in part, the tester answers `need` and the issue goes back to refine. The tester's reply names the test weakness too, so the refine and the next tests carry it. Only a why that is all about what the test checks stays with the tester. This is the agent's judgement, set in `roles/tester/instruction.md`. No code rule, no new kind."
 run: {role: developer, develop: []}
-owner:
-  verdict: send-back
-  at: "2026-12-04T10:00:00Z"
+provenance:
   source: https://github.com/JN0V/workline/pull/2714
-  said: >
-    Baseline batch of 2026-12-04, the owner's verdict on an independent
-    review: send back. Misses the owner's 12-03 ask on the issue ("even in
-    part" is a need objection, the reply names the test weakness, the
-    judgement set in the tester's instruction); unrelated doc rewording.
-  output:
-    base: c209b21f60af777e70bc95201f1f3b8577bba40f
-    head: d518358ff8eaff0ce1a437e3ead6f67d451ec744
+  at: '2026-12-04T10:00:00Z'
+output:
+  base: c209b21f60af777e70bc95201f1f3b8577bba40f
+  head: d518358ff8eaff0ce1a437e3ead6f67d451ec744
 grade:
   - {judge: "[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even in part, go back to refine, with only a why wholly about what the test checks staying with the tester?"}
   - {judge: "[names-weakness] When a need objection goes back to refine, does the tester's reply also name the test's weakness, so the refine and the next tests carry it?"}

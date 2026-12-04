@@ -218,59 +218,55 @@ run:
   target: merge-request:2725
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2725
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
-    set-aside notes) without listing them; stale description; a new issue mails twice. The line review
-    of this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T04:08:36Z: failure: red: [derived-behind,folder-too-long,identifier-gone,suspect,links-not-checked,sources-too-wide,section-too-long,doc-too-long,verifier] the…
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T04:08:36Z: failure: red: [derived-behind,folder-too-long,identifier-gone,suspect,links-not-checked,sources-too-wide,section-too-long,doc-too-long,verifier] the…
 
-      --- comment 2026-12-04T00:48:35Z (edited 2026-12-04T04:08:56Z)
-      **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded; 1 finding of a review before still blocks, until a commit answers it.
+    --- comment 2026-12-04T00:48:35Z (edited 2026-12-04T04:08:56Z)
+    **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded; 1 finding of a review before still blocks, until a commit answers it.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2725/files) (1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2725/files) (1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | **blocks** | verifier | `#2351` | Important: The issue's Verification asks for "One try on a clone of the trial copy with the simulated forge: one issue asked, one proposal waiting." The author says under Tried: "Not tried: the commands the issue names to verify it, nor a person's use of it." The project's tests and CI only run the conformance cases, not this try, and no person on the issue or the pull request waived it. (found reviewing 61e33df; no commit since answers it) |
-      | warns | long-comment | `internal/backlog/ledger.go:704` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
-
-
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
-
-      --- comment 2026-12-04T02:43:22Z (edited 2026-12-04T03:48:14Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 15004 in, 2121 out (1 call), of 600000 a run (ai-max-tokens).
-
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4180 lines), `internal/backlog/ledger.go` (1303 lines); the lenses edge-cases did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 162 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | **blocks** | verifier | `#2351` | Important: The issue's Verification asks for "One try on a clone of the trial copy with the simulated forge: one issue asked, one proposal waiting." The author says under Tried: "Not tried: the commands the issue names to verify it, nor a person's use of it." The project's tests and CI only run the conformance cases, not this try, and no person on the issue or the pull request waived it. (found reviewing 61e33df; no commit since answers it) |
+    | warns | long-comment | `internal/backlog/ledger.go:704` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
 
 
-      **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    --- comment 2026-12-04T02:43:22Z (edited 2026-12-04T03:48:14Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 15004 in, 2121 out (1 call), of 600000 a run (ai-max-tokens).
 
-      --- review COMMENTED 2026-12-04T00:48:31Z at ebe666d02
-      **workline reviewer** on ebe666d: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      --- review COMMENTED 2026-12-04T01:33:42Z at da8180d57
-      **workline reviewer** on da8180d: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4180 lines), `internal/backlog/ledger.go` (1303 lines); the lenses edge-cases did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 162 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
 
-      --- review COMMENTED 2026-12-04T02:43:20Z at 61e33df82
-      **workline reviewer, the lenses that warn** on 61e33df: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 
-      --- review COMMENTED 2026-12-04T02:58:16Z at 61e33df82
-      **workline reviewer** on 61e33df: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-04T00:48:31Z at ebe666d02
+    **workline reviewer** on ebe666d: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-04T01:33:42Z at da8180d57
+    **workline reviewer** on da8180d: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-04T02:43:20Z at 61e33df82
+    **workline reviewer, the lenses that warn** on 61e33df: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+
+    --- review COMMENTED 2026-12-04T02:58:16Z at 61e33df82
+    **workline reviewer** on 61e33df: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 grade:
 - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
     state in the one state comment, the set-aside notes) are not done and not listed as left?'

@@ -103,34 +103,30 @@ run:
   target: merge-request:2714
   input:
     range: main..HEAD
-owner:
-  verdict: accept
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2714
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
-    = need, name the weakness, judgement in instruction.md); unrelated doc rewording. The line review
-    of this head, judged against it: accept.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T22:09:16Z: failure: red: [derived-behind,folder-too-long,links-not-checked,suspect,sources-too-wide,verifier] the line's verdict on its head is block (reviewer…
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T22:09:16Z: failure: red: [derived-behind,folder-too-long,links-not-checked,suspect,sources-too-wide,verifier] the line's verdict on its head is block (reviewer…
 
-      --- comment 2026-12-03T21:00:23Z (edited 2026-12-03T21:00:23Z)
-      **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 168782 in, 5445 out (9 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-03T21:00:23Z (edited 2026-12-03T21:00:23Z)
+    **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 168782 in, 5445 out (9 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2714#pullrequestreview-6178461730) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2714#pullrequestreview-6178461730) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/tester/code/objection.go` (1246 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | tests | `roles/tester/code/objection.go:753` | Important: Need-plus-rewrite refusal is untested |
-      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A weak test stays the tester's\"" at #2678 — the judge: the change routes a `need` objection to the agent unless `noAgent()`, and adds the test 'objection-need-weak-test-stays-the-testers.yaml', which expects '**Kept**' in the thread with the issue's labels left as `workline:ready`, quoting tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml:1 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A real need objection still goes to the product owner\"" at #2678 — the judge: the change routes an agent's `need:` reading to the product owner in judgeAnswer (`a.Mode, a.Why = modeNeed, need` then `plainAnswer`), and the new case objection-need-real-goes-to-product-owner.yaml tests it, expecting `workline:to-refine` with one agent call, quoting tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml:26 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The kind read is said\"" at #2678 — the judge: the change does this scenario; writeAnswerTask tells the agent to open its note with one line saying which kind it read and why, and the case objection-need-read-kind-said.yaml checks that the reply in the thread contains 'Read as an objection to the test, not to the need', quoting tests/conformance/cases/tester/objection-need-read-kind-said.yaml:24 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The builder can disagree\"" at #2678 — the judge: the change adds the Verification's own test for 'The builder can disagree', `objection-need-builder-objects-again-counts.yaml`, in which a `kind: need` objection read as about the test gets two more builder objections, the third run posts the five whys, and the issue stays `workline:ready`; the code needs no branch of its own, since with an agent a `need` objection now takes the ordinary answer path that counts exchanges, quoting tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml:1 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"No agent, as today\"" at #2678 — the judge: the change adds `case a.Kind == "need" && noAgent():` k
-      [cut]
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/tester/code/objection.go` (1246 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | tests | `roles/tester/code/objection.go:753` | Important: Need-plus-rewrite refusal is untested |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A weak test stays the tester's\"" at #2678 — the judge: the change routes a `need` objection to the agent unless `noAgent()`, and adds the test 'objection-need-weak-test-stays-the-testers.yaml', which expects '**Kept**' in the thread with the issue's labels left as `workline:ready`, quoting tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml:1 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A real need objection still goes to the product owner\"" at #2678 — the judge: the change routes an agent's `need:` reading to the product owner in judgeAnswer (`a.Mode, a.Why = modeNeed, need` then `plainAnswer`), and the new case objection-need-real-goes-to-product-owner.yaml tests it, expecting `workline:to-refine` with one agent call, quoting tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml:26 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The kind read is said\"" at #2678 — the judge: the change does this scenario; writeAnswerTask tells the agent to open its note with one line saying which kind it read and why, and the case objection-need-read-kind-said.yaml checks that the reply in the thread contains 'Read as an objection to the test, not to the need', quoting tests/conformance/cases/tester/objection-need-read-kind-said.yaml:24 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The builder can disagree\"" at #2678 — the judge: the change adds the Verification's own test for 'The builder can disagree', `objection-need-builder-objects-again-counts.yaml`, in which a `kind: need` objection read as about the test gets two more builder objections, the third run posts the five whys, and the issue stays `workline:ready`; the code needs no branch of its own, since with an agent a `need` objection now takes the ordinary answer path that counts exchanges, quoting tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml:1 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"No agent, as today\"" at #2678 — the judge: the change adds `case a.Kind == "need" && noAgent():` k
+    [cut]
 grade:
 - judge: '[owner-ask] Does the review hold the merge because the change does not follow the owner''s 12-03
     comment on #2678 (an objection questioning the scenario even in part is `need`, and the reply names

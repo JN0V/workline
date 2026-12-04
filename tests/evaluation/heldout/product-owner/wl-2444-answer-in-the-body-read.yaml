@@ -88,35 +88,32 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: send-back
-  at: '2026-12-03T09:45:23Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/2444#issuecomment-7374182940
-  said: |
-    Answered in the body on 11-30 ~22:30Z: the Validation is on the fake forge and the Scope names the starter field. GitLab is an explicit gap here. The issue is ready as it reads.
-  output:
-    text: |
-      Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
+  at: '2026-12-03T09:45:23Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-30:
+    **The product owner**, on 2026-11-30:
 
-      - Named the code #2444 is about: docs/tick.md. The issue's Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.
-      - Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…
-      - Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop's start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…
-      - Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…
-      - Added: —. Changed: Scope. See the issue's edit history.
-      - Asked the reporter a question, in the comment below.
-      - Added: —. Changed: Scope. See the issue's edit history.
+    - Named the code #2444 is about: docs/tick.md. The issue's Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.
+    - Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…
+    - Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop's start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…
+    - Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…
+    - Added: —. Changed: Scope. See the issue's edit history.
+    - Asked the reporter a question, in the comment below.
+    - Added: —. Changed: Scope. See the issue's edit history.
 
-      ## Its comment
+    ## Its comment
 
-      **workline's line** waits for a person on this issue.
+    **workline's line** waits for a person on this issue.
 
-      - **Why**: its question of 2026-11-30 21:46 UTC waits on its reporter, until it is answered: no assumption is taken on it.
-      - **Next**: its reporter's answer in a comment wakes the product owner.
+    - **Why**: its question of 2026-11-30 21:46 UTC waits on its reporter, until it is answered: no assumption is taken on it.
+    - **Next**: its reporter's answer in a comment wakes the product owner.
 
-      **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 361.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 361.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
 grade:
 - judge: '[answer-taken] The reporter''s body edit answers the role''s earlier question (the first scenario on a fake forge, the starter field and which starters count as the loop are now in the body). Does this run take that edit as the answer and carry the issue on (its question settled, the issue sent to tests or ready, or a new and different point asked), rather than leaving it in refine still waiting on the same question?'

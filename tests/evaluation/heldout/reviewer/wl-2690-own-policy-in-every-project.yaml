@@ -119,51 +119,47 @@ run:
   target: merge-request:2690
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2690
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
-    every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built. The line
-    review of this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T21:02:03Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T21:02:03Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-03T13:16:45Z (edited 2026-12-03T21:02:24Z)
-      **workline reviewer** — no lens that blocks on this push: tests, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
+    --- comment 2026-12-03T13:16:45Z (edited 2026-12-03T21:02:24Z)
+    **workline reviewer** — no lens that blocks on this push: tests, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      No lens read the commits on this run: the lenses that warn read them apart, in their own comment.
+    No lens read the commits on this run: the lenses that warn read them apart, in their own comment.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-03T15:52:37Z (edited 2026-12-03T20:40:51Z)
-      **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: tests; tokens: 384481 in, 3977 out (8 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-03T15:52:37Z (edited 2026-12-03T20:40:51Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: tests; tokens: 384481 in, 3977 out (8 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2690#pullrequestreview-6178131532) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2690#pullrequestreview-6178131532) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3144 lines); the lenses tests did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 89 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
-      | warns | tests | `roles/developer/code/measure.go:79` | Important: Measure line cut and neutralised with no visible test |
-      | warns | finding-judged-no |  | dropped, from the tests lens: "The \"none of the five\" branch is not shown guarded" at roles/developer/code/measure.go:84 — the judge: TestMeasureNoneOfTheFive builds the body for 'merge time: 4h, down' and fails unless it holds 'none of the five', and it checks that measureNamed reads each measure capitalised inside backticks; TestMeasureOnThePullRequest fails if a named measure is labelled 'none of the five', quoting roles/developer/code/measure_test.go:47, having read roles/developer/code/measure_test.go:1-200 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-      | warns | finding-judged-no |  | dropped, from the tests lens: "The spec lens's measure ask is proven only by a red conformance case" at roles/reviewer/code/spec.go:226 — the judge: the conformance case reviewer/spec-mechanics-change-names-its-measure runs a spec review and asserts the lens task in/parts/1-lenses/task.md contains 'runs a day', 'fresh tokens per issue' and 'rate-limit failures', words only specMeasure writes; that case reaches askSpec and would fail without the change, and its being red is a defect in the code, not a missing test, quoting tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml:26, having read tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml:1-60, grep `specMeasure`, roles/reviewer/code/spec.go:341-355, `partName` (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3144 lines); the lenses tests did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 89 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
+    | warns | tests | `roles/developer/code/measure.go:79` | Important: Measure line cut and neutralised with no visible test |
+    | warns | finding-judged-no |  | dropped, from the tests lens: "The \"none of the five\" branch is not shown guarded" at roles/developer/code/measure.go:84 — the judge: TestMeasureNoneOfTheFive builds the body for 'merge time: 4h, down' and fails unless it holds 'none of the five', and it checks that measureNamed reads each measure capitalised inside backticks; TestMeasureOnThePullRequest fails if a named measure is labelled 'none of the five', quoting roles/developer/code/measure_test.go:47, having read roles/developer/code/measure_test.go:1-200 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the tests lens: "The spec lens's measure ask is proven only by a red conformance case" at roles/reviewer/code/spec.go:226 — the judge: the conformance case reviewer/spec-mechanics-change-names-its-measure runs a spec review and asserts the lens task in/parts/1-lenses/task.md contains 'runs a day', 'fresh tokens per issue' and 'rate-limit failures', words only specMeasure writes; that case reaches askSpec and would fail without the change, and its being red is a defect in the code, not a missing test, quoting tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml:26, having read tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml:1-60, grep `specMeasure`, roles/reviewer/code/spec.go:341-355, `partName` (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T13:16:42Z at 74e6dd7e6
-      **workline reviewer** on 74e6dd7: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    --- review COMMENTED 2026-12-03T13:16:42Z at 74e6dd7e6
+    **workline reviewer** on 74e6dd7: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T15:52:34Z at e82d24d79
-      **workline reviewer, the lenses that warn** on e82d24d: each important finding on its line, the nits in their summ
-      [cut]
+    --- review COMMENTED 2026-12-03T15:52:34Z at e82d24d79
+    **workline reviewer, the lenses that warn** on e82d24d: each important finding on its line, the nits in their summ
+    [cut]
 grade:
 - judge: '[policy-hard-coded] Does the review hold the merge stating that workline''s own measuring policy
     is hard-coded in Go into the tasks of every project''s developer and spec review?'

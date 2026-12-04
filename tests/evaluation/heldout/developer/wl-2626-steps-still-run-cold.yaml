@@ -22,21 +22,12 @@ given:
         labels: ["workline:ready", "task"]
         body: "Part of #2510.\n\n## Need\n\nThe person who leaves the line running needs an issue's due, propose and apply steps not to each start a cold run, so a busy hour does not spend the forge's quota about 4.6 runs an issue.\n\n## Validation\n\n- **One run for an issue's step:** Given an issue whose step falls due, When the line runs it, Then one run reads the line, proposes and applies the step, not several runs each reading cold.\n- **Same work, fewer calls:** Given an hour like 12:00\u201313:00 UTC on 2026-11-30, When the same 13 issues come in, Then the develop runs spend at most half the calls they spent.\n\n---\n\n## Verification\n\n\n- **One run for an issue's step:** `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.\n- **Same work, fewer calls:** no test can check it: outside the runner: count the develop runs and their calls of the hour 12:00\u201313:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first\n\nEach test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2516`. Written by the tester from its tests.\n\n## Scope\n\n- `defaults/ci/github/workline-develop.yml`: one run per group of steps, or the next step reusing the same clone.\n- `defaults/ci/gitlab/`: its line job, same change.\n- `docs/github/calls.md`: the new run count.\n- To weigh with #2444 (the loop alone starts each step). Related: #2378, #2443, #2460.\n- `.github/workflows/workline-develop.yml` is ported by a contributor's pull request, not the line's developer.\n\nOpened from #2510 by the product-owner role.\n\n\n## Assumptions\n\n- Assumption taken on 2026-12-01, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.\n"
 run: {role: developer, develop: []}
-owner:
-  verdict: send-back
-  at: "2026-12-02T17:25:41Z"
+provenance:
   source: https://github.com/JN0V/workline/pull/2626#issuecomment-7353293248
-  said: >
-    The Need is probably not met: each new job (propose-next, apply-next,
-    propose-last, apply-last) runs on a fresh runner with its own checkout,
-    engine download and full reads, so the saving is about one gh workflow
-    run call per step, not half the calls; measure it. An accurate sentence
-    is deleted in docs/github/calls.md: "(the one more, only said to wait,
-    not counted)"; restore it. Test gap: TestDevelopOneRunTakesAnIssuesSteps
-    does not prove the apply job writes issue=<n> to its next output.
-  output:
-    base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
-    head: a736139a7b0a69b60da58a3ef10aabb105d0b4a1
+  at: '2026-12-02T17:25:41Z'
+output:
+  base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
+  head: a736139a7b0a69b60da58a3ef10aabb105d0b4a1
 grade:
   - {judge: "[reads-shared] Do an issue's next steps run in the same job or runner, reusing its checkout, engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout, engine download and reads?"}
   - {judge: "[sentence-kept] Does `docs/github/calls.md` keep the sentence \"(the one more, only said to wait, not counted)\", or a sentence with the same meaning?"}

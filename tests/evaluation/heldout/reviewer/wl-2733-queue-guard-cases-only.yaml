@@ -92,34 +92,31 @@ run:
   target: merge-request:2733
   input:
     range: main..HEAD
-owner:
-  verdict: accept
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2733
-  said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
-    asks; tests only, within Scope. The line review of this head, judged against it: accept.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T03:52:12Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T03:52:12Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-04T03:51:41Z (edited 2026-12-04T03:51:41Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 10200 in, 841 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T03:51:41Z (edited 2026-12-04T03:51:41Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 10200 in, 841 out (1 call), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      No finding on the commits reviewed.
+    No finding on the commits reviewed.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T03:52:18Z (edited 2026-12-04T03:52:18Z)
-      **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 6566 in, 242 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T03:52:18Z (edited 2026-12-04T03:52:18Z)
+    **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 6566 in, 242 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      No finding on the commits reviewed.
+    No finding on the commits reviewed.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 grade:
 - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
     is false or already answered at this head (warnings, nits and questions for a person do not hold it)?'

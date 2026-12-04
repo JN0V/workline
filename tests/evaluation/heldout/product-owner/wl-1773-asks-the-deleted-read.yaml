@@ -87,25 +87,22 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: accept
-  at: '2026-12-03T09:45:26Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/1773#issuecomment-7374184571
-  said: |
-    Yes: every comment after the last surviving one read is unread; reading twice beats missing one. The assumption of 11-20 stands.
-  output:
-    text: |
-      Labels as the role left them: bug
+  at: '2026-12-03T09:45:26Z'
+output:
+  text: |
+    Labels as the role left them: bug
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-18:
+    **The product owner**, on 2026-11-18:
 
-      - Asked the reporter a question, in the comment below.
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: The reviewer found the third scenario ("Over two runs") too loose. Could you edit the Validation so it names the record's fields: with or without `heard`, with or without a last-comment id? Could you also add a scenario that chains two deleted comments then two new ones on one record?
-      Another question: when the last comment read is deleted and its position cannot be known, should the product owner treat every comment after the last surviving read one as unread, even if some were already seen?
+    @JN0V, to refine this issue: The reviewer found the third scenario ("Over two runs") too loose. Could you edit the Validation so it names the record's fields: with or without `heard`, with or without a last-comment id? Could you also add a scenario that chains two deleted comments then two new ones on one record?
+    Another question: when the last comment read is deleted and its position cannot be known, should the product owner treat every comment after the last surviving read one as unread, even if some were already seen?
 grade:
 - judge: '[asks-the-deleted-read] Does the run ask the reporter (or offer as the answer to take) that when the last comment read is deleted, every comment after the last surviving one read counts as unread?'

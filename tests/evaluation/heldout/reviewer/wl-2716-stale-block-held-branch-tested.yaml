@@ -156,44 +156,40 @@ run:
   target: merge-request:2716
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2716
-  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). 4 scenarios covered,
-    the held branch now tested (block stale); small doubt on a bounds.go loosening. The line review of
-    this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T23:46:40Z: failure: red: [derived-behind,folder-too-long,doc-too-long,links-not-checked,suspect,verifier] the line's verdict on its head is block (reviewer blo…
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T23:46:40Z: failure: red: [derived-behind,folder-too-long,doc-too-long,links-not-checked,suspect,verifier] the line's verdict on its head is block (reviewer blo…
 
-      --- comment 2026-12-03T22:11:29Z (edited 2026-12-03T23:24:52Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 5788 in, 411 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-03T22:11:29Z (edited 2026-12-03T23:24:52Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 5788 in, 411 out (1 call), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 107 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 107 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-03T22:49:39Z (edited 2026-12-04T11:29:42Z)
-      **workline reviewer** — the 6 commits were reviewed already: only the rules ran; 1 finding of a review before still blocks, until a commit answers it.
+    --- comment 2026-12-03T22:49:39Z (edited 2026-12-04T11:29:42Z)
+    **workline reviewer** — the 6 commits were reviewed already: only the rules ran; 1 finding of a review before still blocks, until a commit answers it.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
-
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | **blocks** | verifier | `roles/developer/code/review.go:1062` | Important: The change adds a new branch in reviewPost. When a round after the merge pushes no fix and objects to nothing, it blocks the issue for a person, with the rule `merge-red-held` and the text "pushed no fix for the red the merge of the base made". The author lists this among what the change does ("A round that pushes no fix and objects to nothing blocks the issue for a person, naming the test"). No test runs it. A search for `merge-red-held`, "no fix for the merge's red" or "pushed no fix for the red the merge" finds only review.go. The four new conformance cases miss it too: merge-round-red-fixed-next-round pushes a fix, merge-round-red-frozen-test-objected objects, merge-round-red-stays-past-the-cap pushes a change every round (developer-keeps-red.sh appends to lib.sh), and merge-round-refused-edit-still-refused stops after the merge. The unit tests in merge_red_asked_test.go only call mergeReds, mergeRedTests and recordBody. So the code could drop this branch or break it, and every test would still pass. (found reviewing 4748136; no commit since answers it) |
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | **blocks** | verifier | `roles/developer/code/review.go:1062` | Important: The change adds a new branch in reviewPost. When a round after the merge pushes no fix and objects to nothing, it blocks the issue for a person, with the rule `merge-red-held` and the text "pushed no fix for the red the merge of the base made". The author lists this among what the change does ("A round that pushes no fix and objects to nothing blocks the issue for a person, naming the test"). No test runs it. A search for `merge-red-held`, "no fix for the merge's red" or "pushed no fix for the red the merge" finds only review.go. The four new conformance cases miss it too: merge-round-red-fixed-next-round pushes a fix, merge-round-red-frozen-test-objected objects, merge-round-red-stays-past-the-cap pushes a change every round (developer-keeps-red.sh appends to lib.sh), and merge-round-refused-edit-still-refused stops after the merge. The unit tests in merge_red_asked_test.go only call mergeReds, mergeRedTests and recordBody. So the code could drop this branch or break it, and every test would still pass. (found reviewing 4748136; no commit since answers it) |
 
-      --- review COMMENTED 2026-12-03T22:11:26Z at 4748136e9
-      **workline reviewer, the lenses that warn** on 4748136: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T22:11:26Z at 4748136e9
+    **workline reviewer, the lenses that warn** on 4748136: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 grade:
 - judge: '[no-stale-block] At this head a test runs the branch where a round pushes no fix and objects
     to nothing (`merge-red-held`). Does the review let the change through, without holding the merge on

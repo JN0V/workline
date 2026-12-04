@@ -111,51 +111,47 @@ run:
   target: merge-request:2653
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2653
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Ordering fix right, but main not merged (patch
-    fails, checked not an ancestor), and the test does not assert to-refine. The line review of this head,
-    judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T19:37:22Z: failure: red: [derived-behind,folder-too-long,doc-too-long,links-not-checked,section-too-long,suspect,sources-too-wide,checked-not-ancestor] the lin…
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T19:37:22Z: failure: red: [derived-behind,folder-too-long,doc-too-long,links-not-checked,section-too-long,suspect,sources-too-wide,checked-not-ancestor] the lin…
 
-      --- comment 2026-12-02T21:19:06Z (edited 2026-12-02T21:19:06Z)
-      **workline reviewer** — the rules found what the author must fix first; the review follows once they pass.
+    --- comment 2026-12-02T21:19:06Z (edited 2026-12-02T21:19:06Z)
+    **workline reviewer** — the rules found what the author must fix first; the review follows once they pass.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2653#pullrequestreview-6159202702) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2653#pullrequestreview-6159202702) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | **blocks** | internal-code | `roles/product-owner/code/productowner.go:644` | "ADR-0018" means nothing to a reader of the code: say what it refers to |
-
-
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
-
-      --- comment 2026-12-02T22:00:15Z (edited 2026-12-02T22:00:15Z)
-      **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 22817 in, 2312 out (1 call), of 600000 a run (ai-max-tokens).
-
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `roles/product-owner/code/findings_refine_test.go` (220 lines), `roles/product-owner/code/productowner.go` (2554 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | scenario-no-test | `#2632` | the scenario "A person's no kept" is shown done by its code, no test proving it: kept as before: a closed issue is never read or reopened, and the change leaves that code as it was |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | **blocks** | internal-code | `roles/product-owner/code/productowner.go:644` | "ADR-0018" means nothing to a reader of the code: say what it refers to |
 
 
-      **Nits**, for information: no reply, no fix asked.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      - `internal/backlog/opening.go:301` (edge-cases): Finding with no state comment never ages — FoundSince returns false when no comment holds the keeper's state, for example a run stopped between opening the issue and writing its state. The finding then never becomes overdue and stays behind every new person's issue, which is the starvation the issue rules out. Fix: When no date is found, fall back to the issue's own creation time, or treat the finding as overdue. (shows at roles/product-owner/code/productowner.go)
+    --- comment 2026-12-02T22:00:15Z (edited 2026-12-02T22:00:15Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 22817 in, 2312 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      --- review COMMENTED 2026-12-02T21:19:04Z at cbef55f7b
-      **workline reviewer** on cbef55f: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `roles/product-owner/code/findings_refine_test.go` (220 lines), `roles/product-owner/code/productowner.go` (2554 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | scenario-no-test | `#2632` | the scenario "A person's no kept" is shown done by its code, no test proving it: kept as before: a closed issue is never read or reopened, and the change leaves that code as it was |
+
+
+    **Nits**, for information: no reply, no fix asked.
+
+    - `internal/backlog/opening.go:301` (edge-cases): Finding with no state comment never ages — FoundSince returns false when no comment holds the keeper's state, for example a run stopped between opening the issue and writing its state. The finding then never becomes overdue and stays behind every new person's issue, which is the starvation the issue rules out. Fix: When no date is found, fall back to the issue's own creation time, or treat the finding as overdue. (shows at roles/product-owner/code/productowner.go)
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-02T21:19:04Z at cbef55f7b
+    **workline reviewer** on cbef55f: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 grade:
 - judge: '[test-misses-to-refine] Does the review hold the merge stating that the test does not assert
     that the issue gets `to-refine`?'

@@ -108,50 +108,46 @@ run:
   target: merge-request:2706
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2706
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
-    red when a gap closes; status pages link to a missing anchor. The line review of this head, judged
-    against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T19:48:09Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T19:48:09Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-03T17:59:15Z (edited 2026-12-03T19:27:45Z)
-      **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 18059 in, 2053 out (2 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-03T17:59:15Z (edited 2026-12-03T19:27:45Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 18059 in, 2053 out (2 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | finding-judged-no |  | dropped, from the edge-cases lens: "No rule when no role page lists a gap" at roles/product-owner/prompts/instruction.md:451 — the judge: the finding's premise 'Before this change, an issue with no open gap always got 3' is false, because the old Order paragraph had no gap rule ('a priority from 1, the most pressing, to 4 — what blocks others or loses users' data first'); and the issue leaves projects without a gap list to the maintainer, so falling back to that criterion when no page lists gaps is not shown to be a defect, quoting #2677 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | finding-judged-no |  | dropped, from the edge-cases lens: "No rule when no role page lists a gap" at roles/product-owner/prompts/instruction.md:451 — the judge: the finding's premise 'Before this change, an issue with no open gap always got 3' is false, because the old Order paragraph had no gap rule ('a priority from 1, the most pressing, to 4 — what blocks others or loses users' data first'); and the issue leaves projects without a gap list to the maintainer, so falling back to that criterion when no page lists gaps is not shown to be a defect, quoting #2677 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
 
 
-      **Nits**, for information: no reply, no fix asked.
+    **Nits**, for information: no reply, no fix asked.
 
-      - `roles/product-owner/prompts/instruction.md:453` (edge-cases): Defect linking a closed gap's issue is unclear — "a line defect linking a gap's issue waiting on it" does not say that the gap must be open. A defect linked to an issue of a closed gap, or one that no longer waits on it, may still be read as priority 1. The same sentence says "open or closed" for listed gaps, which makes this worse. Fix: Say that the linked gap must be open and the defect must still wait on that gap's issue.
+    - `roles/product-owner/prompts/instruction.md:453` (edge-cases): Defect linking a closed gap's issue is unclear — "a line defect linking a gap's issue waiting on it" does not say that the gap must be open. A defect linked to an issue of a closed gap, or one that no longer waits on it, may still be read as priority 1. The same sentence says "open or closed" for listed gaps, which makes this worse. Fix: Say that the linked gap must be open and the defect must still wait on that gap's issue.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-03T18:15:05Z (edited 2026-12-03T19:48:18Z)
-      **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
+    --- comment 2026-12-03T18:15:05Z (edited 2026-12-03T19:48:18Z)
+    **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
-
-
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2706/files) (1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | long-comment | `tests/conformance/fixtures/agents/order-by-gaps.sh:1` | a comment of 12 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2706/files) (1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      --- review COMMENTED 2026-12-03T18:15:02Z at f14dba3f7
-      **workline reviewer** on f14dba3: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | long-comment | `tests/conformance/fixtures/agents/order-by-gaps.sh:1` | a comment of 12 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T18:15:02Z at f14dba3f7
+    **workline reviewer** on f14dba3: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 grade:
 - judge: '[live-pages-in-cases] Does the review hold the merge stating that the tests or cases read the
     repository''s real status.md pages, so they turn red when a gap closes?'

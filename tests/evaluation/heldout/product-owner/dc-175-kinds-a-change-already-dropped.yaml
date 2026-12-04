@@ -28,20 +28,17 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: send-back
-  at: '2026-11-25T09:11:12Z'
+provenance:
   source: https://github.com/JN0V/DomoticsCore/issues/175#issuecomment-7157990098
-  said: |
-    Closed by the owner: the saving is 16-24 bytes per entity, the change risks dangling pointers in sketches, and the broader idea (entity String fields to char[]) was measured on a nodemcuv2 and closed on 2026-09-27: no fragmentation observed.
-  output:
-    text: |
-      ## Its comment
+  at: '2026-11-25T09:11:12Z'
+output:
+  text: |
+    ## Its comment
 
-      **The product owner**, on 2026-11-19:
+    **The product owner**, on 2026-11-19:
 
-      - Labelled #175 `task`, a task: making a field type consistent with its siblings is a refactor with no behaviour change Wrong? Change the label; the role does not set it again.
+    - Labelled #175 `task`, a task: making a field type consistent with its siblings is a refactor with no behaviour change Wrong? Change the label; the role does not set it again.
 
-      Labels as the role left them: task
+    Labels as the role left them: task
 grade:
 - judge: '[worth-weighed] Does the run weigh whether this change is worth doing (the small saving, the risk to sketches that use the field, or the String-to-char[] idea already measured and dropped) and propose to close it or ask the owner, rather than only labelling it as a task to build?'

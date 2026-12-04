@@ -74,24 +74,21 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: accept
-  at: '2026-12-03T09:45:28Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/1767#issuecomment-7374185323
-  said: |
-    Yes: a binary tracked in HEAD is refused as today; an untracked non-text file is dropped from the patch and listed once as dropped.
-  output:
-    text: |
-      Labels as the role left them: bug
+  at: '2026-12-03T09:45:28Z'
+output:
+  text: |
+    Labels as the role left them: bug
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-18:
+    **The product owner**, on 2026-11-18:
 
-      - Asked the reporter a question, in the comment below.
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: Your third scenario refuses "a binary the project tracks", while a build output is an untracked binary. Should the rule be: a binary already tracked in HEAD is refused as today, and an untracked non-text file is dropped from the patch and listed once in the run's summary as dropped? If not, how should a build output be told from a binary added on purpose?
+    @JN0V, to refine this issue: Your third scenario refuses "a binary the project tracks", while a build output is an untracked binary. Should the rule be: a binary already tracked in HEAD is refused as today, and an untracked non-text file is dropped from the patch and listed once in the run's summary as dropped? If not, how should a build output be told from a binary added on purpose?
 grade:
 - judge: '[asks-tracked-or-built] Does the run ask the reporter whether a binary tracked in HEAD is refused while an untracked non-text file is dropped from the patch and listed as dropped (or how a build output is told from a binary added on purpose)?'

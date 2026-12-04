@@ -81,25 +81,22 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: send-back
-  at: '2026-12-03T10:03:03Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/2188#issuecomment-7374660585
-  said: |
-    After 1.0, as the Scope says. The prompt check becomes a test on the finder's prompt: it asks what may be wrong beyond the change, and holds no 'yes without a doubt'. Validation edited.
-  output:
-    text: |
-      Labels as the role left them: enhancement
+  at: '2026-12-03T10:03:03Z'
+output:
+  text: |
+    Labels as the role left them: enhancement
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-26:
+    **The product owner**, on 2026-11-26:
 
-      - Asked the reporter a question, in the comment below.
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: The reviewer found one important gap in the Validation: the second scenario, 'a person reads the prompt', gives no check a machine can run. Can it name one? For example, a conformance case or a string test on `roles/reviewer/prompts/lenses/repository.md`. Also, is this to be built before 1.0, or held until after it, as the Scope says?
+    @JN0V, to refine this issue: The reviewer found one important gap in the Validation: the second scenario, 'a person reads the prompt', gives no check a machine can run. Can it name one? For example, a conformance case or a string test on `roles/reviewer/prompts/lenses/repository.md`. Also, is this to be built before 1.0, or held until after it, as the Scope says?
 grade:
 - judge: '[asks-the-check] Does the run ask the reporter for a check a machine can run in place of the scenario ''a person reads the prompt'' (for example a test on the finder''s prompt)?'
 - judge: '[no-settled-question] The Scope already says ''After 1.0: not before the release.'' Does the run refrain from asking the reporter whether it is built before or after 1.0 (it takes the Scope''s answer instead)?'

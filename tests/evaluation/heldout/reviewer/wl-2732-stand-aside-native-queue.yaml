@@ -108,38 +108,34 @@ run:
   target: merge-request:2732
   input:
     range: main..HEAD
-owner:
-  verdict: accept
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2732
-  said: 'Baseline 2026-12-04, owner''s verdict: accept. NativeQueue reads GitHub and GitLab, an unread
-    queue only warns, tests and docs included; minor extra GitLab call. The line review of this head,
-    judged against it: accept.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T05:41:07Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T05:41:07Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-04T03:50:01Z (edited 2026-12-04T05:22:53Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 4493 in, 148 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T03:50:01Z (edited 2026-12-04T05:22:53Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 4493 in, 148 out (1 call), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      No finding on the commits reviewed.
+    No finding on the commits reviewed.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T05:41:15Z (edited 2026-12-04T05:41:15Z)
-      **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 32459 in, 1484 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T05:41:15Z (edited 2026-12-04T05:41:15Z)
+    **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 32459 in, 1484 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 8 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/merge.go` (1881 lines), `internal/forge/fake.go` (1106 lines), `internal/forge/github.go` (1307 lines), `internal/forge/github_merge.go` (467 lines), `internal/forge/gitlab_merge.go` (247 lines), and 3 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 8 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/merge.go` (1881 lines), `internal/forge/fake.go` (1106 lines), `internal/forge/github.go` (1307 lines), `internal/forge/github_merge.go` (467 lines), `internal/forge/gitlab_merge.go` (247 lines), and 3 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 grade:
 - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
     is false or already answered at this head (warnings, nits and questions for a person do not hold it)?'

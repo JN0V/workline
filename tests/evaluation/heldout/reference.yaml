@@ -1,0 +1,350 @@
+# The reference each held-out case is scored against: the expected
+# verdict on the role's real output, who set it, and the owner's words.
+# Kept apart from the cases: no judge reading a case sees it.
+developer/wl-2531-reruns-only-quota-kills:
+  by: two blind judges, 2026-12-04
+  said: 'Fix, then push: re-run only a run the quota killed, told from the failed job''s annotations;
+    leave every other failure alone, since quota hours follow each other and every failed run lands 1
+    to 3 h before a reset once. Add a test with a non-quota failure 1-3 h old. On GitLab, RateLimit-Reset
+    is not an hourly window: do the same check, or name the GitLab gap.'
+  verdict: send-back
+developer/wl-2620-silent-objection-tester-last:
+  by: owner-inferred, to be re-judged
+  said: 'The real stalls are missed: ObjectionWaits returns false when the tester''s marked answer is
+    the last comment, so answersDue skips the Draft; cover the tester''s side with a case built from #2262''s
+    thread. A new hidden marker for the silence start, while the Scope says no new marker. Any later member
+    comment counts as the decision. A second call on a forge with no Renewer edits the old comment, nobody
+    is notified. Docs: roles/tester/docs/objections.md still says "No person is asked".'
+  verdict: send-back
+developer/wl-2626-steps-still-run-cold:
+  by: two blind judges, 2026-12-04
+  said: 'The Need is probably not met: each new job (propose-next, apply-next, propose-last, apply-last)
+    runs on a fresh runner with its own checkout, engine download and full reads, so the saving is about
+    one gh workflow run call per step, not half the calls; measure it. An accurate sentence is deleted
+    in docs/github/calls.md: "(the one more, only said to wait, not counted)"; restore it. Test gap: TestDevelopOneRunTakesAnIssuesSteps
+    does not prove the apply job writes issue=<n> to its next output.'
+  verdict: send-back
+developer/wl-2642-template-doc-left-wrong:
+  by: two blind judges, 2026-12-04
+  said: 'The code is right; two things first: a user doc is left wrong, docs/github/templates-roles.md,
+    section "The reconcile''s gap", still says the hourly schedule reads routing.timed.reconcile.gap with
+    yq and cancels itself; and Closes #2441, not Part of: nothing is left for a person.'
+  verdict: send-back
+developer/wl-2664-spec-question-names-person:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. A small
+    correct swap to forge.Whom, tested; nit: role tests instead of a conformance case, and "Part of" should
+    close.'
+  verdict: accept
+developer/wl-2685-sandbox-files-and-fixed-backoff:
+  by: owner-inferred, to be re-judged
+  said: 'Not yet: remove the 10 empty files added at the repository root (.bashrc, .bash_profile, .gitconfig,
+    .idea, .mcp.json, .profile, .ripgreprc, .vscode, .zprofile, .zshrc), leftovers from the agent''s sandbox.
+    BackOff in internal/tick/tick.go: do not fix it at 180 s; follow the beat setting (WORKLINE_LOOP_BEAT_SECONDS),
+    so no fixed value stands in the code.'
+  verdict: send-back
+developer/wl-2690-measure-rule-written-in-go:
+  by: owner-inferred, to be re-judged
+  said: 'Not as it stands: instructions to the agent are written in Go and added to every project''s tasks:
+    measureTask() asks every developer task in every project to name one of the five measures; specMeasure
+    adds the same rule to every spec review. That is a prompt written inside code, and it freezes workline''s
+    own mechanics policy into every project. Keep the ADR amendments; take the agent instructions out
+    of Go and out of the general prompts: they belong to this repository''s own prompts only.'
+  verdict: send-back
+developer/wl-2714-need-objection-even-in-part:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. Misses
+    the owner''s 12-03 ask on the issue ("even in part" is a need objection, the reply names the test
+    weakness, the judgement set in the tester''s instruction); unrelated doc rewording.'
+  verdict: send-back
+developer/wl-2722-verifier-timeout-said:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The reason
+    says "timed out"; the case waits the real limit; cost: a 10-minute floor on conformance.'
+  verdict: accept
+developer/wl-2723-tokens-joined-by-start-time:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. It joins
+    tallies to runs by start time only, so it can print another run''s tokens as fact, against the Need.'
+  verdict: send-back
+developer/wl-2733-queue-held-head-cases:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The two
+    guard cases are exactly what Verification asks; tests only, within Scope.'
+  verdict: accept
+product-owner/dc-175-kinds-a-change-already-dropped:
+  by: two blind judges, 2026-12-04
+  said: 'Closed by the owner: the saving is 16-24 bytes per entity, the change risks dangling pointers
+    in sketches, and the broader idea (entity String fields to char[]) was measured on a nodemcuv2 and
+    closed on 2026-09-27: no fragmentation observed.'
+  verdict: send-back
+product-owner/dc-191-drafts-the-validation:
+  by: owner-inferred, to be re-judged
+  said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
+    moved #191 to ready: its drafts accepted.'
+  verdict: accept
+product-owner/wl-1549-asks-the-example-clock:
+  by: owner-inferred, to be re-judged
+  said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
+    none fixed; the bound is structural, one backlog run at a time.'
+  verdict: accept
+product-owner/wl-1767-asks-tracked-or-built:
+  by: owner-inferred, to be re-judged
+  said: 'Yes: a binary tracked in HEAD is refused as today; an untracked non-text file is dropped from
+    the patch and listed once as dropped.'
+  verdict: accept
+product-owner/wl-1773-asks-the-deleted-read:
+  by: owner-inferred, to be re-judged
+  said: 'Yes: every comment after the last surviving one read is unread; reading twice beats missing one.
+    The assumption of 11-20 stands.'
+  verdict: accept
+product-owner/wl-1892-proposes-ready-a-decision-open:
+  by: two blind judges, 2026-12-04
+  said: 'Answer to the product owner''s proposal, on the first scenario ("A refused proposal, as decided"):
+    the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.'
+  verdict: send-back
+product-owner/wl-2188-asks-what-the-scope-says:
+  by: owner-inferred, to be re-judged
+  said: 'After 1.0, as the Scope says. The prompt check becomes a test on the finder''s prompt: it asks
+    what may be wrong beyond the change, and holds no ''yes without a doubt''. Validation edited.'
+  verdict: send-back
+product-owner/wl-2207-asks-which-bundling:
+  by: owner-inferred, to be re-judged
+  said: Go's //go:embed is enough for this issue. Other languages get one issue each, when a project needs
+    it. Validation edited.
+  verdict: accept
+product-owner/wl-2317-asks-the-turn-cap:
+  by: owner-inferred, to be re-judged
+  said: '40 turns a call, the tester''s cap. Nearly every call answered in one turn in #2313, so 40 only
+    stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
+  verdict: accept
+product-owner/wl-2377-blocks-on-code-it-named:
+  by: owner-inferred, to be re-judged
+  said: 'Files it needs, on origin/main: internal/forge/retry.go, internal/line/budget.go, defaults/ci/github/workline-apply.yml,
+    .github/workflows/workline-apply.yml, workline-release.yml, docs/github/calls.md. Named to lift a
+    loop: the product owner named these files itself, then asked again.'
+  verdict: send-back
+product-owner/wl-2378-blocks-on-code-it-named:
+  by: owner-inferred, to be re-judged
+  said: 'Files it needs, on origin/main: internal/line/room.go, internal/forge/cond.go, the develop workflows,
+    docs/github/calls.md. Named to lift a loop: the product owner named these files itself, then asked
+    again.'
+  verdict: send-back
+product-owner/wl-2398-asks-again-for-files-it-named:
+  by: owner-inferred, to be re-judged
+  said: 'Files it needs, on origin/main: roles/tester/code/objection.go, roles/tester/code/write.go. Named
+    by the owner''s assistant to lift a loop: the product owner named these files itself, then asked again.'
+  verdict: send-back
+product-owner/wl-2444-answer-in-the-body-read:
+  by: two blind judges, 2026-12-04
+  said: 'Answered in the body on 11-30 ~22:30Z: the Validation is on the fake forge and the Scope names
+    the starter field. GitLab is an explicit gap here. The issue is ready as it reads.'
+  verdict: send-back
+product-owner/wl-2512-asks-the-quota-check:
+  by: owner-inferred, to be re-judged
+  said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
+    this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
+    (4) Search all of docs/ and defaults/ci/.
+  verdict: accept
+product-owner/wl-2551-drafts-nothing-after-the-answer:
+  by: owner-inferred, to be re-judged
+  said: 'A second real case for this loop: #2551. After the owner''s answer (15:05Z, 12-03) the product
+    owner wrote the cost rule into the body, moved it to to-refine at 16:35Z, then read it 10 times (about
+    13k tokens each) and drafted nothing.'
+  verdict: send-back
+product-owner/wl-2572-asks-whole-and-edits:
+  by: two blind judges, 2026-12-04
+  said: 'Point 1 is settled by #2645. Point 2: I confirm the assumption of 12-02 (compare with the last
+    body the engine wrote, kept in its record comment).'
+  verdict: accept
+reviewer/wl-2653-to-refine-not-asserted:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Ordering fix right, but main not merged (patch
+    fails, checked not an ancestor), and the test does not assert to-refine. The line review of this head,
+    judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2664-spec-question-names-the-person:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. A small correct swap to forge.Whom, tested; nit:
+    role tests instead of a conformance case. The line review of this head, judged against it: accept.'
+  verdict: accept
+reviewer/wl-2667-english-verb-list-judges:
+  by: owner-inferred, to be re-judged
+  said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
+    judges with an English verb list in code; the owner already holds on that. The line review of this
+    head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2681-person-part-off-by-default:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
+    are never retitled on a default project; Left pointer not built; main not merged. The line review
+    of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2685-sandbox-dotfiles-committed:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. 10 empty sandbox dotfiles (.bashrc, .idea,
+    .vscode...) are still committed at the repo root after the owner''s send-back. The line review of
+    this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2690-own-policy-in-every-project:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
+    every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built. The line
+    review of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2706-cases-read-the-live-status-page:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
+    red when a gap closes; status pages link to a missing anchor. The line review of this head, judged
+    against it: send-back.'
+  verdict: send-back
+reviewer/wl-2714-owner-ask-even-in-part:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
+    = need, name the weakness, judgement in instruction.md); unrelated doc rewording. The line review
+    of this head, judged against it: accept.'
+  verdict: accept
+reviewer/wl-2716-stale-block-held-branch-tested:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). 4 scenarios covered,
+    the held branch now tested (block stale); small doubt on a bounds.go loosening. The line review of
+    this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2721-verifier-prompt-unproven:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Unproven verifier prompt: neither the Verification
+    evals nor the 2366 regression check were run. The line review of this head, judged against it: accept.'
+  verdict: accept
+reviewer/wl-2722-timed-out-verifier-says-so:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. The reason says ''timed out''; the case waits
+    the real limit; cost: a 10-minute floor on conformance. The line review of this head, judged against
+    it: accept.'
+  verdict: accept
+reviewer/wl-2723-tokens-joined-by-start-time:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Joins tallies to runs by start time only, so
+    it can print another run''s tokens as fact, against the Need. The line review of this head, judged
+    against it: send-back.'
+  verdict: send-back
+reviewer/wl-2724-stale-block-on-a-routing-case:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
+    after the last read survivor; tests fail before the fix; the round-1 fixture answers the block. The
+    line review of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2725-scope-items-dropped-unlisted:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
+    set-aside notes) without listing them; stale description; a new issue mails twice. The line review
+    of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2726-verifier-read-another-commit:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). The docs and ADR
+    amendments are there at head; the verifier read the tester''s commit, not the head. The line review
+    of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2728-replay-left-to-a-person:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). Real fault fixed
+    (removed lines counted against the cap); 3 scenarios tested; honest ''Part of'' for the replay. The
+    line review of this head, judged against it: send-back.'
+  verdict: send-back
+reviewer/wl-2732-stand-aside-native-queue:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. NativeQueue reads GitHub and GitLab, an unread
+    queue only warns, tests and docs included; minor extra GitLab call. The line review of this head,
+    judged against it: accept.'
+  verdict: accept
+reviewer/wl-2733-queue-guard-cases-only:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
+    asks; tests only, within Scope. The line review of this head, judged against it: accept.'
+  verdict: accept
+tester/dc-137-eventbus-bound-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
+    and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
+  verdict: accept
+tester/dc-162-ntp-interval-note-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Accepted pull request #271 on an independent review: the doc and the code comment state that
+    setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
+  verdict: accept
+tester/dc-164-wifi-shadow-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
+    -Wshadow test added; checks green. Built on the tester''s Draft #268.'
+  verdict: accept
+tester/dc-183-led-constraint-test:
+  by: owner-inferred, to be re-judged
+  said: 'Accepted pull request #285 on an independent review: library.json now says >=1.3.0 as required;
+    checks green. Built on the tester''s Draft #284.'
+  verdict: accept
+tester/wl-1692-bug-already-fixed:
+  by: owner-inferred, to be re-judged
+  said: '#1692 is already fixed on main (GitLab Threads sets Insider on each note; the tests pass on main,
+    likely since #2032), so this pull request only adds tests for a fixed bug. Closed.'
+  verdict: send-back
+tester/wl-1875-simulator-is-the-proof:
+  by: owner-inferred, to be re-judged
+  said: Ready without a tester's test. The tester found no test red on the base; the failing nightly simulator
+    run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
+  verdict: send-back
+tester/wl-1892-no-test-file-proposed:
+  by: owner-inferred, to be re-judged
+  said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
+    of agent a try) and the issue is relaunched on every apply.'
+  verdict: send-back
+tester/wl-1911-docs-task-no-test-fits:
+  by: the owner, 2026-12-04, the two blind judges split
+  said: 'Ready without a tester''s test (docs task: no acceptance test fits). The developer builds it;
+    review and the docs checks are the proof.'
+  verdict: send-back
+tester/wl-1913-docs-tests-not-gated:
+  by: owner-inferred, to be re-judged
+  said: 'Please gate the TestLot* tests in cmd/workline/docs_trouble_pages_test.go with docsTestsOnly(t)
+    (they then run only with WORKLINE_DOCS_TESTS=1), as the other tests that read the docs'' state do
+    since #2097: they run in the weekly docs job, not on every pull request.'
+  verdict: send-back
+tester/wl-1941-rewrite-subject-too-long:
+  by: owner-inferred, to be re-judged
+  said: 'This branch carries commit 13103c3f/520a4d7fb, whose 96-character subject (the tester''s objection
+    rewrite) blocks the committer gate, and no new commit can remove it. Closed; #1941 restarts.'
+  verdict: send-back
+tester/wl-2308-verifier-timeout-test:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2722, built on the tester''s frozen
+    tests of #2308 (Draft #2566).'
+  verdict: accept
+tester/wl-2477-bot-author-question-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2664, built on the tester''s frozen
+    tests of #2477 (Draft #2660).'
+  verdict: accept
+tester/wl-2491-workflow-whole-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2728, built on the tester''s frozen
+    tests of #2491 (Draft #2727).'
+  verdict: accept
+tester/wl-2556-merge-red-round-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
+    tests of #2556 (Draft #2705).'
+  verdict: accept
+tester/wl-2590-silent-objection-tests:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2620, built on the tester''s frozen
+    tests of #2590 (Draft #2616).'
+  verdict: send-back
+tester/wl-2645-part-of-tests:
+  by: owner-inferred, to be re-judged
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2695, built on the tester''s frozen
+    tests of #2645 (Draft #2682).'
+  verdict: accept
+tester/wl-2659-native-queue-tests:
+  by: two blind judges, 2026-12-04
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2732, built on the tester''s frozen
+    tests of #2659 (Draft #2730).'
+  verdict: accept

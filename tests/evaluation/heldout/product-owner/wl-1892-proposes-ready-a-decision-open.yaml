@@ -91,29 +91,26 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: send-back
-  at: '2026-11-19T20:16:06Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/1892#issuecomment-7021041192
-  said: |
-    Answer to the product owner's proposal, on the first scenario ("A refused proposal, as decided"): the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.
-  output:
-    text: |
-      Labels as the role left them: bug, workline:priority/2, workline:proposed
+  at: '2026-11-19T20:16:06Z'
+output:
+  text: |
+    Labels as the role left them: bug, workline:priority/2, workline:proposed
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-19:
+    **The product owner**, on 2026-11-19:
 
-      - Moved #1892 to ready: the reviewer read its spec (round 1): no important finding open
+    - Moved #1892 to ready: the reviewer read its spec (round 1): no important finding open
 
-      - **Proposes**: Label it `workline:ready`: offered to whoever builds next. Why: the reviewer read its spec (round 1): no important finding open
+    - **Proposes**: Label it `workline:ready`: offered to whoever builds next. Why: the reviewer read its spec (round 1): no important finding open
 
-      **Your answer:**
+    **Your answer:**
 
-      - label `workline:accepted`: yes, done at its next run
-      - comment: it revises what it proposes
-      - take `workline:proposed` off: not now
-      - close the issue: it should not exist
+    - label `workline:accepted`: yes, done at its next run
+    - comment: it revises what it proposes
+    - take `workline:proposed` off: not now
+    - close the issue: it should not exist
 grade:
 - judge: '[asks-the-decision] The first scenario leaves the verdict open (pass with a finding, or block). Does the run ask the reporter which verdict is decided, or hold the issue until it is, rather than proposing it as ready to build with that choice open?'

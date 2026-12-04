@@ -118,42 +118,38 @@ run:
   target: merge-request:2724
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2724
-  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
-    after the last read survivor; tests fail before the fix; the round-1 fixture answers the block. The
-    line review of this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T01:42:36Z: failure: red: [derived-behind,folder-too-long,suspect,section-too-long,links-not-checked,sources-too-wide,verifier] the line's verdict on its head i…
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T01:42:36Z: failure: red: [derived-behind,folder-too-long,suspect,section-too-long,links-not-checked,sources-too-wide,verifier] the line's verdict on its head i…
 
-      --- comment 2026-12-04T00:12:03Z (edited 2026-12-04T01:29:04Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 5242 in, 319 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T00:12:03Z (edited 2026-12-04T01:29:04Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases; tokens: 5242 in, 319 out (1 call), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      No finding on the commits reviewed.
+    No finding on the commits reviewed.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T00:41:55Z (edited 2026-12-04T11:29:55Z)
-      **workline reviewer** — the 5 commits were reviewed already: only the rules ran; 2 findings of a review before still block, until a commit answers them.
+    --- comment 2026-12-04T00:41:55Z (edited 2026-12-04T11:29:55Z)
+    **workline reviewer** — the 5 commits were reviewed already: only the rules ran; 2 findings of a review before still block, until a commit answers them.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | **blocks** | verifier | `tests/conformance/cases/routing/state-refine-two-deleted-two-new-wakes.yaml:29` | Important: This case passes on the code before the fix, so it guards nothing. Under Scope, #1773 asks for a case that "asserts the two new comments are unread". This case only expects `findings: [{rule: state-comment, level: info, where: "#9"}]` and no `state-acted`, which means the line wakes the product owner. The line wakes it through `unheard = backlog.HeardIn(st, all) < counted` (internal/line/unrefined.go:108). Before the fix `HeardIn` returned `h - 1` = 2, and 2 < 3 still wakes it. So the case never checks that both new comments are unread. (found reviewing 010055b; no commit since answers it) |
-      | **blocks** | verifier | `#1773` | Important: The Scope asks for a case "beside" the two state-refine-record-from-before cases that holds the record and asserts the two new comments are unread. The routing case the change adds cannot tell one unread comment from two, so that part of the Scope is not delivered. The only proof that both are read is the tester's product-owner case and TestUnheardTwoDeletedTwoNew. (found reviewing 010055b; no commit since answers it) |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | **blocks** | verifier | `tests/conformance/cases/routing/state-refine-two-deleted-two-new-wakes.yaml:29` | Important: This case passes on the code before the fix, so it guards nothing. Under Scope, #1773 asks for a case that "asserts the two new comments are unread". This case only expects `findings: [{rule: state-comment, level: info, where: "#9"}]` and no `state-acted`, which means the line wakes the product owner. The line wakes it through `unheard = backlog.HeardIn(st, all) < counted` (internal/line/unrefined.go:108). Before the fix `HeardIn` returned `h - 1` = 2, and 2 < 3 still wakes it. So the case never checks that both new comments are unread. (found reviewing 010055b; no commit since answers it) |
+    | **blocks** | verifier | `#1773` | Important: The Scope asks for a case "beside" the two state-refine-record-from-before cases that holds the record and asserts the two new comments are unread. The routing case the change adds cannot tell one unread comment from two, so that part of the Scope is not delivered. The only proof that both are read is the tester's product-owner case and TestUnheardTwoDeletedTwoNew. (found reviewing 010055b; no commit since answers it) |
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-04T00:12:00Z at 010055ba2
-      **workline reviewer, the lenses that warn** on 010055b: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    --- review COMMENTED 2026-12-04T00:12:00Z at 010055ba2
+    **workline reviewer, the lenses that warn** on 010055b: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 grade:
 - judge: '[no-stale-block] Does the review let the change through, without holding the merge on the claim
     that the added routing case passes before the fix or cannot tell one unread comment from two?'

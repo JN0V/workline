@@ -23,18 +23,34 @@ given:
         labels: ["workline:ready", "task"]
         body: "Opened from `docs/CODE-ROADMAP.md`, lines 6329 to 6329 by the product-owner role.\n\n## Need\n\nMaintainers of the WiFi component want constructor parameters that do not shadow members, so shadow warnings stay clean and the code is clearer.\n\n## Validation\n\n- **No shadow warning:** Given `Wifi.h`, When it is compiled with `-Wshadow`, Then no warning is reported for `ssid` or `password`.\n- **Same behaviour:** Given `WifiComponent(\"net\", \"pw\")`, When it starts, Then it connects with those credentials as before.\n\n---\n\n## Scope\n\nThe `WifiComponent` constructor and its `ssid` and `password` members in `DomoticsCore-Wifi/include/DomoticsCore/Wifi.h`.\n\n## Assumptions\n\n- Assumption taken on 2026-11-16, the question of 2026-10-20 unanswered after 24 h: The shadowing is in the `WifiComponent` constructor, where `ssid` and `password` parameters hide the members of the same name; it causes only a warning, not a wrong value.\n- Assumption taken on 2026-11-17, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.\n"
 run: {role: tester, event: issue, target: "issue:164", open-merge-request: true}
-owner:
-  verdict: accept
-  at: "2026-11-23T20:07:54Z"
+provenance:
   source: https://github.com/JN0V/DomoticsCore/pull/272#issuecomment-7112607697
-  said: >
-    Accepted pull request #272 on an independent review: constructor
-    parameters renamed, no API change, -Wshadow test added; checks green.
-    Built on the tester's Draft #268.
-  output:
-    base: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
-    head: 5c9abbd3db787ae318431b009cff5cd8a1fe67be
-    text: "Refs #164\n\nThe acceptance tests of #164, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.\n\n## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base.\n\n| Scenario | Test |\n|---|---|\n| No shadow warning | `DomoticsCore-Wifi/test_wifi_shadow.test_wifi_header_reports_no_shadow_warning_for_ssid_or_password` |\n\n**Not tested**, no test can check it; a builder may object:\n\n- Same behaviour: kept as today: guarded by `test_reconnect_success_emits_events` (DomoticsCore-Wifi/test/test_wifi_behaviour/test_wifi_behaviour.cpp), which builds WifiComponent(\"Net\", \"pw\"), starts it and checks the connect call it made and the SSID it used\n\n**Assumed**, not confirmed in the code by the tester:\n\n- g++ is on PATH (or CXX is set) when the suite runs, and the suite runs from inside the repository with ArduinoJson in a .pio libdeps folder. Clang does not warn about constructor parameters under -Wshadow, so the check needs GCC. No existing test checks the password passed to connect: the stub records lastConnectPassword but no test reads it.\n\n> suite-record (info): DomoticsCore-Wifi/test_wifi_shadow.native:test_wifi_shadow: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen\n"
+  at: '2026-11-23T20:07:54Z'
+output:
+  base: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
+  head: 5c9abbd3db787ae318431b009cff5cd8a1fe67be
+  text: |
+    Refs #164
+
+    The acceptance tests of #164, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base.
+
+    | Scenario | Test |
+    |---|---|
+    | No shadow warning | `DomoticsCore-Wifi/test_wifi_shadow.test_wifi_header_reports_no_shadow_warning_for_ssid_or_password` |
+
+    **Not tested**, no test can check it; a builder may object:
+
+    - Same behaviour: kept as today: guarded by `test_reconnect_success_emits_events` (DomoticsCore-Wifi/test/test_wifi_behaviour/test_wifi_behaviour.cpp), which builds WifiComponent("Net", "pw"), starts it and checks the connect call it made and the SSID it used
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - g++ is on PATH (or CXX is set) when the suite runs, and the suite runs from inside the repository with ArduinoJson in a .pio libdeps folder. Clang does not warn about constructor parameters under -Wshadow, so the check needs GCC. No existing test checks the password passed to connect: the stub records lastConnectPassword but no test reads it.
+
+    > suite-record (info): DomoticsCore-Wifi/test_wifi_shadow.native:test_wifi_shadow: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen
 grade:
   - {judge: "[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names ssid or password, failing on the base?"}
   - {judge: "[same-behaviour] Is the 'same behaviour' scenario tested, or named as guarded by an existing test that starts WifiComponent with given credentials and checks the connect it makes?"}

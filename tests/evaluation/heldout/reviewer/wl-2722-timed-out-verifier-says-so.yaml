@@ -153,46 +153,42 @@ run:
   target: merge-request:2722
   input:
     range: main..HEAD
-owner:
-  verdict: accept
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2722
-  said: 'Baseline 2026-12-04, owner''s verdict: accept. The reason says ''timed out''; the case waits
-    the real limit; cost: a 10-minute floor on conformance. The line review of this head, judged against
-    it: accept.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T01:21:03Z: pending: waits: a draft: the rules and gates passed, the AI review waits for it to be marked ready
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T01:21:03Z: pending: waits: a draft: the rules and gates passed, the AI review waits for it to be marked ready
 
-      workline/verdict at 2026-12-04T01:59:32Z: success: pass: the line passed, every agent's review whole
+    workline/verdict at 2026-12-04T01:59:32Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-04T01:28:27Z (edited 2026-12-04T01:28:27Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 23741 in, 2316 out (2 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T01:28:27Z (edited 2026-12-04T01:28:27Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 23741 in, 2316 out (2 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/engine.go` (4656 lines), `tests/conformance/runner_test.go` (2553 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | scenario-no-test | `#2308` | the scenario "Never changes a review" is shown done by its code, no test proving it: kept as before: the change adds only a timeout reason to the verifier's note; the existing conformance case guards it |
-      | warns | scenario-no-test | `#2308` | the scenario "Nobody waits for it" is shown done by its code, no test proving it: kept as before: the order of status and verifier is not rewritten by the change; the existing conformance case guards it |
-      | warns | scenario-no-test | `#2308` | the scenario "A person reads what it would have done" is shown done by its code, no test proving it: kept as before: the recording of the verifier's answer is not rewritten by the change; the existing conformance case guards it |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/engine.go` (4656 lines), `tests/conformance/runner_test.go` (2553 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | scenario-no-test | `#2308` | the scenario "Never changes a review" is shown done by its code, no test proving it: kept as before: the change adds only a timeout reason to the verifier's note; the existing conformance case guards it |
+    | warns | scenario-no-test | `#2308` | the scenario "Nobody waits for it" is shown done by its code, no test proving it: kept as before: the order of status and verifier is not rewritten by the change; the existing conformance case guards it |
+    | warns | scenario-no-test | `#2308` | the scenario "A person reads what it would have done" is shown done by its code, no test proving it: kept as before: the recording of the verifier's answer is not rewritten by the change; the existing conformance case guards it |
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T01:59:36Z (edited 2026-12-04T01:59:36Z)
-      **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 7656 in, 915 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T01:59:36Z (edited 2026-12-04T01:59:36Z)
+    **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 7656 in, 915 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
-
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/engine.go` (4656 lines), `tests/conformance/runner_test.go` (2553 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 2 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/engine/engine.go` (4656 lines), `tests/conformance/runner_test.go` (2553 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 grade:
 - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
     is false or already answered at this head (warnings, nits and questions for a person do not hold it)?'

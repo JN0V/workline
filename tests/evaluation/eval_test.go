@@ -85,7 +85,10 @@ type caseFile struct {
 	} `yaml:"run"`
 	Grade  []map[string]any `yaml:"grade"`
 	Review *reviewCase      `yaml:"review"` // a reviewer case: what is planted, scored with no agent (review_test.go)
-	Owner  *ownerJudgement  `yaml:"owner"`  // a held-out case: what the owner judged (heldout_test.go)
+	// A held-out case (heldout_test.go): the role's real output, and where
+	// the judgement of it was made, which no judge reads.
+	Output     *recordedOutput `yaml:"output"`
+	Provenance *provenance     `yaml:"provenance"`
 }
 
 type result struct {
@@ -271,7 +274,7 @@ func evaluate(t *testing.T, pattern string) {
 			if r.measure == "" {
 				r.measure = split(r.res.Calls)
 			}
-			if c.Owner != nil { // a held-out row, told apart from the tuning set's
+			if c.Output != nil { // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
 			models, efforts, tokensIn, tokensOut, cost := answeredBy(r.res.Calls)
@@ -953,6 +956,32 @@ func keepJudged(c *caseFile, question, material string, yes bool, why string, er
 // issues, never files. What the run said it did, then each issue's
 // labels, body and comments. A replay's `about` tells what the role did
 // on the real issue then: the judge is told to judge this run alone.
+// judgeMaterial is what the judge reads besides its question: the case's
+// about, then what the role produced. Nothing else of the case: a held-out
+// case's provenance and reference stay out (TestHeldOutSealed).
+func judgeMaterial(c *caseFile, r *run) string {
+	var material strings.Builder
+	fmt.Fprintf(&material, "## The case\n\n%s\n\n", c.About)
+	if c.Run.Message != "" {
+		fmt.Fprintf(&material, "## What the author wrote\n\n```\n%s\n```\n\n## What the role made of it\n\n```\n%s\n```\n\n", c.Run.Message, r.message)
+	}
+	if r.output != "" {
+		fmt.Fprintf(&material, "## What the role produced\n\n%s\n", r.output)
+	} else if after := issuesAfter(c, r); after != "" {
+		material.WriteString(after) // the product owner writes issues, no file
+	} else if c.Run.Role == "reviewer" && c.Review == nil {
+		material.WriteString(reviewSaid(r)) // a review is what it said, not a file
+	} else {
+		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
+		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+		if len(diff) > 60000 {
+			diff = append(diff[:60000], "\n[cut]\n"...)
+		}
+		fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
+	}
+	return material.String()
+}
+
 // reviewSaid is what a review run said, for the judge: its status and
 // its findings, each where it is and its words.
 func reviewSaid(r *run) string {
@@ -1032,28 +1061,10 @@ func judge(question string, c *caseFile, r *run) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var material strings.Builder
-	fmt.Fprintf(&material, "## The case\n\n%s\n\n", c.About)
-	if c.Run.Message != "" {
-		fmt.Fprintf(&material, "## What the author wrote\n\n```\n%s\n```\n\n## What the role made of it\n\n```\n%s\n```\n\n", c.Run.Message, r.message)
-	}
-	if r.output != "" {
-		fmt.Fprintf(&material, "## What the role produced\n\n%s\n", r.output)
-	} else if after := issuesAfter(c, r); after != "" {
-		material.WriteString(after) // the product owner writes issues, no file
-	} else if c.Run.Role == "reviewer" && c.Review == nil {
-		material.WriteString(reviewSaid(r)) // a review is what it said, not a file
-	} else {
-		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
-		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-		if len(diff) > 60000 {
-			diff = append(diff[:60000], "\n[cut]\n"...)
-		}
-		fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
-	}
-	ans, err := wjudge.Ask(spec, judgeRole, question, material.String())
+	material := judgeMaterial(c, r)
+	ans, err := wjudge.Ask(spec, judgeRole, question, material)
 	r.judgeTokens += ans.Call.TokensIn + ans.Call.TokensOut
-	keepJudged(c, question, material.String(), ans.Yes, ans.Why, err)
+	keepJudged(c, question, material, ans.Yes, ans.Why, err)
 	var models []string
 	for _, call := range r.res.Calls {
 		models = append(models, call.Model)

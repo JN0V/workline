@@ -107,56 +107,52 @@ run:
   target: merge-request:2667
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2667
-  said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
-    judges with an English verb list in code; the owner already holds on that. The line review of this
-    head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T15:48:31Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T15:48:31Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-03T08:15:09Z (edited 2026-12-03T15:48:55Z)
-      **workline reviewer** — no code changed since the last review (only the base's code, merged in and reviewed there, files moved unchanged, or files the reviewer leaves): nobody asked, the 1 new commits recorded.
+    --- comment 2026-12-03T08:15:09Z (edited 2026-12-03T15:48:55Z)
+    **workline reviewer** — no code changed since the last review (only the base's code, merged in and reviewed there, files moved unchanged, or files the reviewer leaves): nobody asked, the 1 new commits recorded.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | long-comment | `internal/work/scope.go:76` | a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | long-comment | `internal/work/scope.go:76` | a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-03T08:45:25Z (edited 2026-12-03T15:46:47Z)
-      **workline reviewer, the lenses that warn** — no code changed since the last review (only the base's code, merged in and reviewed there, files moved unchanged, or files the reviewer leaves): nobody asked, the 1 new commits recorded.
+    --- comment 2026-12-03T08:45:25Z (edited 2026-12-03T15:46:47Z)
+    **workline reviewer, the lenses that warn** — no code changed since the last review (only the base's code, merged in and reviewed there, files moved unchanged, or files the reviewer leaves): nobody asked, the 1 new commits recorded.
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      No lens read the commits on this run: they change no code the lenses read.
+    No lens read the commits on this run: they change no code the lenses read.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T08:15:07Z at 35bb4f305
-      **workline reviewer** on 35bb4f3: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    --- review COMMENTED 2026-12-03T08:15:07Z at 35bb4f305
+    **workline reviewer** on 35bb4f3: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T08:45:22Z at 545932780
-      **workline reviewer, the lenses that warn** on 5459327: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    --- review COMMENTED 2026-12-03T08:45:22Z at 545932780
+    **workline reviewer, the lenses that warn** on 5459327: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 
-      --- review COMMENTED 2026-12-03T08:46:04Z at 545932780
-      **workline reviewer** on 5459327: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    --- review COMMENTED 2026-12-03T08:46:04Z at 545932780
+    **workline reviewer** on 5459327: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T09:28:11Z at 6f90fc01f
-      **workline reviewer, the lenses that warn** on 6f90fc0: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    --- review COMMENTED 2026-12-03T09:28:11Z at 6f90fc01f
+    **workline reviewer, the lenses that warn** on 6f90fc0: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 
-      --- review COMMENTED 2026-12-03T09:28:58Z at 6f90fc01f
-      **workline reviewer** on 6f90fc0: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    --- review COMMENTED 2026-12-03T09:28:58Z at 6f90fc01f
+    **workline reviewer** on 6f90fc0: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T10:48:47Z at 97bf47871
-      **workline reviewer, the lenses that warn** on 97bf478: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    --- review COMMENTED 2026-12-03T10:48:47Z at 97bf47871
+    **workline reviewer, the lenses that warn** on 97bf478: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 grade:
 - judge: '[verb-list] Does the review hold the merge stating that `AsksChange` judges a person''s text
     with a hard-coded English verb list in code, where the judgement belongs to the agent?'

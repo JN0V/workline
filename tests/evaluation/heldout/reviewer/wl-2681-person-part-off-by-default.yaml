@@ -131,63 +131,59 @@ run:
   target: merge-request:2681
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2681
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
-    are never retitled on a default project; Left pointer not built; main not merged. The line review
-    of this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-03T19:37:42Z: failure: red: [derived-behind,folder-too-long,suspect,links-not-checked,sources-too-wide,section-too-long,checked-not-ancestor,doc-too-long] the lin…
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-03T19:37:42Z: failure: red: [derived-behind,folder-too-long,suspect,links-not-checked,sources-too-wide,section-too-long,checked-not-ancestor,doc-too-long] the lin…
 
-      --- comment 2026-12-03T10:56:45Z (edited 2026-12-03T11:50:16Z)
-      **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 45873 in, 3935 out (4 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-03T10:56:45Z (edited 2026-12-03T11:50:16Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 45873 in, 3935 out (4 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2681#pullrequestreview-6169166465) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2681#pullrequestreview-6169166465) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4258 lines); the lenses edge-cases did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | edge-cases | `internal/backlog/backlog.go:4254` | Important: Any backticked word under an existing folder counts as a new code file |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4258 lines); the lenses edge-cases did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | edge-cases | `internal/backlog/backlog.go:4254` | Important: Any backticked word under an existing folder counts as a new code file |
 
 
-      **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+    **Resolved**: 1 conversation on a line of a review before, the code answering it now.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-03T10:58:37Z (edited 2026-12-03T10:58:37Z)
-      **workline reviewer** — 1 findings on the change; lenses: correctness; tokens: 30337 in, 2015 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-03T10:58:37Z (edited 2026-12-03T10:58:37Z)
+    **workline reviewer** — 1 findings on the change; lenses: correctness; tokens: 30337 in, 2015 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
-
-
-      **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2681#pullrequestreview-6168411905) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | long-comment | `internal/backlog/person_part_test.go:64` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
-      | warns | input-cut |  | 9 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4235 lines), `internal/engine/backlog.go` (1157 lines), `internal/engine/engine.go` (4579 lines), `internal/forge/fake.go` (1104 lines), `internal/forge/github.go` (1306 lines), and 4 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      **Nits**, for information: no reply, no fix asked.
+    **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2681#pullrequestreview-6168411905) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      - `internal/backlog/backlog.go:2774` (correctness): Any rename of a person-titled issue is refused — The `person-titled` case tests only the issue's current title. A rename of an issue already titled `For a person:` to any other title, such as a title fix or a later removal of the prefix, is therefore refused with "left as it is". The comment and the prompt only mean to stop a second prefix. Fix: Refuse only when the new title also starts with the prefix.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | long-comment | `internal/backlog/person_part_test.go:64` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+    | warns | input-cut |  | 9 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `internal/backlog/backlog.go` (4235 lines), `internal/engine/backlog.go` (1157 lines), `internal/engine/engine.go` (4579 lines), `internal/forge/fake.go` (1104 lines), `internal/forge/github.go` (1306 lines), and 4 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T10:56:42Z at c49028965
-      **workline reviewer, the lenses that warn** on c490289: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    **Nits**, for information: no reply, no fix asked.
 
-      --- review COMMENTED 2026-12-03T10:58:35Z at c49028965
-      **workline reviewer** on c490289: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    - `internal/backlog/backlog.go:2774` (correctness): Any rename of a person-titled issue is refused — The `person-titled` case tests only the issue's current title. A rename of an issue already titled `For a person:` to any other title, such as a title fix or a later removal of the prefix, is therefore refused with "left as it is". The comment and the prompt only mean to stop a second prefix. Fix: Refuse only when the new title also starts with the prefix.
 
-      --- review COMMENTED 2026-12-03T11:50:13Z at 16a1306f2
-      **workline reviewer, t
-      [cut]
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T10:56:42Z at c49028965
+    **workline reviewer, the lenses that warn** on c490289: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+
+    --- review COMMENTED 2026-12-03T10:58:35Z at c49028965
+    **workline reviewer** on c490289: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T11:50:13Z at 16a1306f2
+    **workline reviewer, t
+    [cut]
 grade:
 - judge: '[off-by-default] Does the review hold the merge stating that, with `rename` off by default,
     a person-only part is never split or retitled on a project with the default settings?'

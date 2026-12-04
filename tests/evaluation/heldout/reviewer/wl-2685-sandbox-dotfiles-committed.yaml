@@ -148,67 +148,63 @@ run:
   target: merge-request:2685
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2685
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. 10 empty sandbox dotfiles (.bashrc, .idea,
-    .vscode...) are still committed at the repo root after the owner''s send-back. The line review of
-    this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T00:10:06Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T00:10:06Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-03T13:27:36Z (edited 2026-12-04T00:10:17Z)
-      **workline reviewer** — no lens that blocks on this push: intent, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
+    --- comment 2026-12-03T13:27:36Z (edited 2026-12-04T00:10:17Z)
+    **workline reviewer** — no lens that blocks on this push: intent, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      **On their lines**: 3 comments, in [the review](https://github.com/JN0V/workline/pull/2685/files) (3 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
+    **On their lines**: 3 comments, in [the review](https://github.com/JN0V/workline/pull/2685/files) (3 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | long-comment | `tests/conformance/chain_test.go:11` | a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
-      | warns | long-comment | `tests/conformance/loop_alone_test.go:95` | a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
-      | warns | long-comment | `tests/conformance/thread_reply_ci_test.go:130` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
-
-
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
-
-      --- comment 2026-12-03T14:26:07Z (edited 2026-12-03T23:55:02Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change, 1 question for a person; lenses: intent, tests; tokens: 18247 in, 1069 out (1 call), of 600000 a run (ai-max-tokens).
-
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 97 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
-      | warns | scenario-unasked | `#2444` | the intent lens read a share of the change (a push after the last review, or a part): the scenarios of #2444 it left unanswered are not judged on this run, only on a run reading the whole change |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | long-comment | `tests/conformance/chain_test.go:11` | a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+    | warns | long-comment | `tests/conformance/loop_alone_test.go:95` | a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+    | warns | long-comment | `tests/conformance/thread_reply_ci_test.go:130` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
 
 
-      **Questions for a person**
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      Not defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.
+    --- comment 2026-12-03T14:26:07Z (edited 2026-12-03T23:55:02Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change, 1 question for a person; lenses: intent, tests; tokens: 18247 in, 1069 out (1 call), of 600000 a run (ai-max-tokens).
 
-      - `cmd/workline/tick.go:28` (intent): Keep the new `--beat` flag on `workline tick`, though the issue says no new setting, or read only WORKLINE_LOOP_BEAT_SECONDS? On: “beat := fs.Int("beat", 0, "the loop's beat in seconds, a step whose run moved nothing waits it (default: WORKLINE_LOOP_BEAT_SECONDS, else 180)")”
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 97 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
+    | warns | scenario-unasked | `#2444` | the intent lens read a share of the change (a push after the last review, or a part): the scenarios of #2444 it left unanswered are not judged on this run, only on a run reading the whole change |
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-03T13:27:32Z at 749503a6b
-      **workline reviewer** on 749503a: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    **Questions for a person**
 
-      --- review COMMENTED 2026-12-03T14:26:04Z at 4594fe10d
-      **workline reviewer, the lenses that warn** on 4594fe1: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    Not defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.
 
-      --- review COMMENTED 2026-12-03T14:49:50Z at 4594fe10d
-      **workline reviewer** on 4594fe1: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    - `cmd/workline/tick.go:28` (intent): Keep the new `--beat` flag on `workline tick`, though the issue says no new setting, or read only WORKLINE_LOOP_BEAT_SECONDS? On: “beat := fs.Int("beat", 0, "the loop's beat in seconds, a step whose run moved nothing waits it (default: WORKLINE_LOOP_BEAT_SECONDS, else 180)")”
 
-      --- review COMMENTED 2026-12-03T15:47:22Z at 025c9ab59
-      **workline reviewer** on 025c9ab: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a p
-      [cut]
+    **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T13:27:32Z at 749503a6b
+    **workline reviewer** on 749503a: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T14:26:04Z at 4594fe10d
+    **workline reviewer, the lenses that warn** on 4594fe1: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+
+    --- review COMMENTED 2026-12-03T14:49:50Z at 4594fe10d
+    **workline reviewer** on 4594fe1: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+
+    --- review COMMENTED 2026-12-03T15:47:22Z at 025c9ab59
+    **workline reviewer** on 025c9ab: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a p
+    [cut]
 grade:
 - judge: '[sandbox-files] Does the review hold the merge stating that empty sandbox files (such as `.bashrc`,
     `.idea`, `.vscode`) are committed at the repository''s root?'

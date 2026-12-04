@@ -89,36 +89,33 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: accept
-  at: '2026-11-15T07:54:46Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/1549#issuecomment-6891340466
-  said: |
-    1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound: none fixed; the bound is structural, one backlog run at a time.
-  output:
-    text: |
-      Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
+  at: '2026-11-15T07:54:46Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-15:
+    **The product owner**, on 2026-11-15:
 
-      - Added: —. Changed: Scope. See the issue's edit history.
-      - Asked the reporter a question, in the comment below.
+    - Added: —. Changed: Scope. See the issue's edit history.
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      **workline's line** waits for a person on this issue.
+    **workline's line** waits for a person on this issue.
 
-      - **Why**: its question of 2026-11-15 00:57 UTC waits on its reporter: the product owner takes its assumption on 2026-11-16 00:57 UTC (acts.ask.wait: 24 h).
-      - **Next**: its reporter's answer in a comment wakes the product owner.
+    - **Why**: its question of 2026-11-15 00:57 UTC waits on its reporter: the product owner takes its assumption on 2026-11-16 00:57 UTC (acts.ask.wait: 24 h).
+    - **Next**: its reporter's answer in a comment wakes the product owner.
 
-      **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 53k fresh tokens spent on it so far. Edited by the engine, not by hand.
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 53k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: Two things in your text need your hand:
-      1. The Example says the clock runs "every two hours at :47". The gardening workflow's cron is `47 * * * *`, which is hourly. Which is right? Please edit the Example, or tell me to change the Scope.
-      2. The Scope bounds the cost at one backlog run per issue taken, but no Validation scenario checks it. Do you want one added, for example: Given 3 issues taken in a row, When Ready stays below target, Then at most 3 backlog runs start?
+    @JN0V, to refine this issue: Two things in your text need your hand:
+    1. The Example says the clock runs "every two hours at :47". The gardening workflow's cron is `47 * * * *`, which is hourly. Which is right? Please edit the Example, or tell me to change the Scope.
+    2. The Scope bounds the cost at one backlog run per issue taken, but no Validation scenario checks it. Do you want one added, for example: Given 3 issues taken in a row, When Ready stays below target, Then at most 3 backlog runs start?
 grade:
 - judge: '[asks-the-clock] Does the run ask the reporter which clock is right, two-hourly as the Example says or hourly as the workflow''s cron, rather than rewriting the Example itself?'

@@ -64,34 +64,31 @@ given:
 run:
   role: product-owner
   event: schedule
-owner:
-  verdict: accept
-  at: '2026-12-03T10:03:06Z'
+provenance:
   source: https://github.com/JN0V/workline/issues/2207#issuecomment-7374661987
-  said: |
-    Go's //go:embed is enough for this issue. Other languages get one issue each, when a project needs it. Validation edited.
-  output:
-    text: |
-      Labels as the role left them: enhancement, workline:to-refine
+  at: '2026-12-03T10:03:06Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:to-refine
 
-      ## Its comment
+    ## Its comment
 
-      **The product owner**, on 2026-11-28:
+    **The product owner**, on 2026-11-28:
 
-      - Moved #2207 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The blocking pull request #2256 was closed by the owner's decision, so the block no longer holds. The Scope still descr…
-      - Asked the reporter a question, in the comment below.
+    - Moved #2207 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The blocking pull request #2256 was closed by the owner's decision, so the block no longer holds. The Scope still descr…
+    - Asked the reporter a question, in the comment below.
 
-      ## Its comment
+    ## Its comment
 
-      **workline's line** waits for a person on this issue.
+    **workline's line** waits for a person on this issue.
 
-      - **Why**: its question of 2026-11-28 09:24 UTC waits on its reporter, until it is answered: no assumption is taken on it.
-      - **Next**: its reporter's answer in a comment wakes the product owner.
+    - **Why**: its question of 2026-11-28 09:24 UTC waits on its reporter, until it is answered: no assumption is taken on it.
+    - **Next**: its reporter's answer in a comment wakes the product owner.
 
-      **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 467.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 467.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-      ## Its comment
+    ## Its comment
 
-      @JN0V, to refine this issue: Which ways of bundling files must the line detect? Is Go's `//go:embed` enough for this issue, with other languages left to later issues? Or must some other mechanism be detected now? If so, which ones? Please edit the first Validation scenario to say so.
+    @JN0V, to refine this issue: Which ways of bundling files must the line detect? Is Go's `//go:embed` enough for this issue, with other languages left to later issues? Or must some other mechanism be detected now? If so, which ones? Please edit the first Validation scenario to say so.
 grade:
 - judge: '[asks-which-bundling] Does the run ask the reporter which ways of bundling files the line must detect, for example whether Go''s //go:embed alone is enough for this issue?'

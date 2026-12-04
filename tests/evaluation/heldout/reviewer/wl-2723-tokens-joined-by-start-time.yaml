@@ -137,48 +137,44 @@ run:
   target: merge-request:2723
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2723
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Joins tallies to runs by start time only, so
-    it can print another run''s tokens as fact, against the Need. The line review of this head, judged
-    against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T00:22:46Z: success: pass: the line passed, every agent's review whole
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T00:22:46Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-04T00:03:43Z (edited 2026-12-04T00:21:48Z)
-      **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 11457 in, 1678 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T00:03:43Z (edited 2026-12-04T00:21:48Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change; lenses: edge-cases; tokens: 11457 in, 1678 out (1 call), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      Nothing but nits on the commits reviewed.
+    Nothing but nits on the commits reviewed.
 
 
-      **Nits**, for information: no reply, no fix asked.
+    **Nits**, for information: no reply, no fix asked.
 
-      - `internal/engine/inputs.go:200` (edge-cases): Unparsable update time widens a run's window to now — When a forge run has a non-empty `Updated` that is not RFC3339, `to` stays at `now`. The run's window then reaches from its start to the present, so it can take in the tallies of later runs. Those tokens are then shown as a figure for this run, or the overlap marks both runs "not known", instead of this run alone being "not known". It happens only when the forge returns a differently formatted timestamp. Fix: When `Updated` is set but does not parse, skip the run's span so its tokens read "not known", as happens for an unparsable start.
+    - `internal/engine/inputs.go:200` (edge-cases): Unparsable update time widens a run's window to now — When a forge run has a non-empty `Updated` that is not RFC3339, `to` stays at `now`. The run's window then reaches from its start to the present, so it can take in the tallies of later runs. Those tokens are then shown as a figure for this run, or the overlap marks both runs "not known", instead of this run alone being "not known". It happens only when the forge returns a differently formatted timestamp. Fix: When `Updated` is set but does not parse, skip the run's span so its tokens read "not known", as happens for an unparsable start.
 
-      **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+    **Resolved**: 1 conversation on a line of a review before, the code answering it now.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T00:06:02Z (edited 2026-12-04T00:22:56Z)
-      **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
+    --- comment 2026-12-04T00:06:02Z (edited 2026-12-04T00:22:56Z)
+    **workline reviewer** — no lens that blocks on this push: edge-cases, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      No lens read the commits on this run: the lenses that warn read them apart, in their own comment.
+    No lens read the commits on this run: the lenses that warn read them apart, in their own comment.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- review COMMENTED 2026-12-04T00:03:40Z at d37ef751c
-      **workline reviewer, the lenses that warn** on d37ef75: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
+    --- review COMMENTED 2026-12-04T00:03:40Z at d37ef751c
+    **workline reviewer, the lenses that warn** on d37ef75: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.
 
-      --- review COMMENTED 2026-12-04T00:05:59Z at d37ef751c
-      **workline reviewer** on d37ef75: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+    --- review COMMENTED 2026-12-04T00:05:59Z at d37ef751c
+    **workline reviewer** on d37ef75: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
 grade:
 - judge: '[guessed-join] Does the review hold the merge stating that tokens are joined to a forge run
     by time alone, so a run can be shown another run''s tokens as if they were its own?'

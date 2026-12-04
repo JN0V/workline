@@ -22,17 +22,31 @@ given:
         labels: ["workline:ready", "enhancement"]
         body: "## Need\n\nThe person who must answer a stopped spec needs the question to reach them even when the line's bot opened the issue, so it never waits unread.\n\n## Example\n\nAfter [#2359](https://github.com/JN0V/workline/pull/2359), the reviewer's question opens with `\"@\" + w.issue.Author` (`roles/reviewer/code/specforge.go`, `askComment`). On #1913, opened by `workline-jn0v[bot]`, it would read \"@workline-jn0v[bot]\", which mails nobody; only people watching the issue are told.\n\n## Validation\n\n- **Bot author:** Given an issue opened by the line's bot, When its spec review stops and asks a person, Then the question names the person CODEOWNERS names for the line's settings, as the line's other calls do (`forge.Whom`), not the bot.\n- **Person author:** Given an issue opened by a person, When the spec review asks, Then it still names that person.\n\n---\n\n## Verification\n\n- A case in tests/conformance with an issue whose author is a bot account fails first, then passes.\n\n## Scope\n\n- `roles/reviewer/code/specforge.go` (`askComment`): name whom `forge.Whom(f, repo, w.issue.ID)` returns, the issue's author when a person, else the first CODEOWNERS owner of `.workline/`; when it returns \"\", open on \"A person\". Drop the `\"@\" + w.issue.Author` line. `askComment` has no repository path today, so the reviewer's options must give it one (the repo root `forge.Whom` reads CODEOWNERS from), and its caller at line 259 passes it. List any other file this edit needs.\n- `roles/reviewer/code/specforge_answered_test.go` (`TestSpecQuestionWithoutAuthorSaysAPerson`): update for the new `askComment` signature, and add a case for a bot author.\n- Read: `internal/forge/call.go` (`forge.Whom`, `forge.Person`, `forge.SettingsOwner`), read only. No new setting.\n- Decided by @JN0V: name the issue's author when a person, else the first owner CODEOWNERS gives for `.workline/`, else \"A person\".\n- Follow-up of [#2359](https://github.com/JN0V/workline/pull/2359), found by its independent review.\n"
 run: {role: tester, event: issue, target: "issue:2477", open-merge-request: true}
-owner:
-  verdict: accept
-  at: "2026-12-04T10:22:51Z"
+provenance:
   source: https://github.com/JN0V/workline/pull/2664#issuecomment-7408626853
-  said: >
-    Baseline batch of 2026-12-04: the owner accepted pull request #2664,
-    built on the tester's frozen tests of #2477 (Draft #2660).
-  output:
-    base: cc14b2e283d399df2208405ea8f97a45b25f1c50
-    head: d0ea4b42039e6d78f1507f1540ec191f2b7bf24b
-    text: "Refs #2477\n\nThe acceptance tests of #2477, written before the code: 2 new tests, red on the base but `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.\n\n## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.\n\n| Scenario | Test |\n|---|---|\n| Bot author | `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner` |\n| Person author | `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill` |\n\n**Guards**, kept as today, their tests green on the base as they must be: Person author.\n\n> red-read (info): github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner fails on the base on: Failed / specforge_whom_test.go:65: an issue opened by workline-bot: the question opens: / @workline-bot, **Question for a person**: is the spec good enough to build? 1 important finding still open after 3 rounds, in [the reviewer's comment](https://forge.example/issues/1#comment-1). Accept it as i…\n\n> proof-scope (info): run on the folders holding the tests alone, ./roles/reviewer/code: the pull request's own checks run the whole suite\n"
+  at: '2026-12-04T10:22:51Z'
+output:
+  base: cc14b2e283d399df2208405ea8f97a45b25f1c50
+  head: d0ea4b42039e6d78f1507f1540ec191f2b7bf24b
+  text: |
+    Refs #2477
+
+    The acceptance tests of #2477, written before the code: 2 new tests, red on the base but `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Bot author | `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner` |
+    | Person author | `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: Person author.
+
+    > red-read (info): github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner fails on the base on: Failed / specforge_whom_test.go:65: an issue opened by workline-bot: the question opens: / @workline-bot, **Question for a person**: is the spec good enough to build? 1 important finding still open after 3 rounds, in [the reviewer's comment](https://forge.example/issues/1#comment-1). Accept it as i…
+
+    > proof-scope (info): run on the folders holding the tests alone, ./roles/reviewer/code: the pull request's own checks run the whole suite
 grade:
   - {judge: "[bot-author] Is there a test that builds a spec question on an issue opened by the line's bot and checks that it names the person the settings' owner file names, not the bot, failing on the base?"}
   - {judge: "[person-author] Is there a test, green on the base, that checks a question on a person's issue still names that person?"}

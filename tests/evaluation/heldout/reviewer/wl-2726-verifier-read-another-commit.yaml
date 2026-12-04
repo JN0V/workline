@@ -109,46 +109,42 @@ run:
   target: merge-request:2726
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2726
-  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). The docs and ADR
-    amendments are there at head; the verifier read the tester''s commit, not the head. The line review
-    of this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T01:05:30Z: failure: red: [derived-behind,verifier] the line's verdict on its head is block (reviewer block): derived-behind, verifier
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T01:05:30Z: failure: red: [derived-behind,verifier] the line's verdict on its head is block (reviewer block): derived-behind, verifier
 
-      --- comment 2026-12-04T01:05:36Z (edited 2026-12-04T11:30:12Z)
-      **workline reviewer** — 1 findings on the change; lenses: correctness; the author fixes what blocks; 4 findings of a review before still block, until a commit answers them; tokens: 7549 in, 1397 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T01:05:36Z (edited 2026-12-04T11:30:12Z)
+    **workline reviewer** — 1 findings on the change; lenses: correctness; the author fixes what blocks; 4 findings of a review before still block, until a commit answers them; tokens: 7549 in, 1397 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | **blocks** | verifier | `#2512` | Important: The head this change is reviewed at (ee4e598, range 38f78a3..ee4e598) adds only tests/job_token_ceiling_test.go. None of the doc edits the author lists are in it. docs/github/calls.md:75-76 still reads "A CI job's own token (`GITHUB_TOKEN`) has [1,000 REST calls an hour](...) for the whole repository". It does not call the 1,000 GitHub's documented figure, gives no observed 5,000 or its log line, does not count GraphQL points apart, and does not say each project reads its own ceiling in the beat line. That is the issue's scenario "The ceiling stated", and the Need is left as it was. (found reviewing ee4e598; no commit since answers it) |
-      | **blocks** | verifier | `docs/tick.md:99` | Important: The held-quota example still reads "the job token has 250 of its 1000 core calls left (25%)". The author says it was changed to 1250 of 5000, but it was not. The issue's scenario "The sums follow" asks that "its share is of 5,000", and TestJobTokenSumsFollow fails on this line ("weighs 250 of its 1000 core calls, want a ceiling of 5000"). (found reviewing ee4e598; no commit since answers it) |
-      | **blocks** | verifier | `docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md:327` | Important: The only amendments are the ones dated 2026-11-17 and 2026-11-18. The issue's Scope asks for "a dated amendment, the sums kept as written", and the author claims one dated 2026-12-04, but it is not there. ADR-0059 and ADR-0063 have no amendment either. TestJobTokenOldFigureGone fails with "ADR-0069 has no dated amendment". (found reviewing ee4e598; no commit since answers it) |
-      | **blocks** | verifier | `tests/job_token_ceiling_test.go:97` | Important: All three acceptance tests the issue's Verification names fail at this head: TestJobTokenCeilingStated, TestJobTokenOldFigureGone and TestJobTokenSumsFollow. The doc lines quoted above are what fails them. The report says 39 tests passed, but that run was on c22b3c8 with "its code laid on it", not on this head. The tests would go red in this pull request's CI. (found reviewing ee4e598; no commit since answers it) |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | **blocks** | verifier | `#2512` | Important: The head this change is reviewed at (ee4e598, range 38f78a3..ee4e598) adds only tests/job_token_ceiling_test.go. None of the doc edits the author lists are in it. docs/github/calls.md:75-76 still reads "A CI job's own token (`GITHUB_TOKEN`) has [1,000 REST calls an hour](...) for the whole repository". It does not call the 1,000 GitHub's documented figure, gives no observed 5,000 or its log line, does not count GraphQL points apart, and does not say each project reads its own ceiling in the beat line. That is the issue's scenario "The ceiling stated", and the Need is left as it was. (found reviewing ee4e598; no commit since answers it) |
+    | **blocks** | verifier | `docs/tick.md:99` | Important: The held-quota example still reads "the job token has 250 of its 1000 core calls left (25%)". The author says it was changed to 1250 of 5000, but it was not. The issue's scenario "The sums follow" asks that "its share is of 5,000", and TestJobTokenSumsFollow fails on this line ("weighs 250 of its 1000 core calls, want a ceiling of 5000"). (found reviewing ee4e598; no commit since answers it) |
+    | **blocks** | verifier | `docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md:327` | Important: The only amendments are the ones dated 2026-11-17 and 2026-11-18. The issue's Scope asks for "a dated amendment, the sums kept as written", and the author claims one dated 2026-12-04, but it is not there. ADR-0059 and ADR-0063 have no amendment either. TestJobTokenOldFigureGone fails with "ADR-0069 has no dated amendment". (found reviewing ee4e598; no commit since answers it) |
+    | **blocks** | verifier | `tests/job_token_ceiling_test.go:97` | Important: All three acceptance tests the issue's Verification names fail at this head: TestJobTokenCeilingStated, TestJobTokenOldFigureGone and TestJobTokenSumsFollow. The doc lines quoted above are what fails them. The report says 39 tests passed, but that run was on c22b3c8 with "its code laid on it", not on this head. The tests would go red in this pull request's CI. (found reviewing ee4e598; no commit since answers it) |
 
 
-      **Nits**, for information: no reply, no fix asked.
+    **Nits**, for information: no reply, no fix asked.
 
-      - `tests/job_token_ceiling_test.go:73` (correctness): Old-figure grep exempts a stray 1,000 by a nearby word — A stated 1,000 is exempt when "document(s|ed)" appears anywhere in the 300 characters around it. In docs/ the 5,000 check is just as loose: `5,?000` also matches the tail of "25,000". A sentence that still gives 1,000 as the ceiling, next to an unrelated "documented" or a figure such as 15,000, passes. The "old figure gone" test then stays green while the doc is wrong. Fix: Require "documented" to sit in the same sentence as the 1,000, and anchor the observed figure with word boundaries.
+    - `tests/job_token_ceiling_test.go:73` (correctness): Old-figure grep exempts a stray 1,000 by a nearby word — A stated 1,000 is exempt when "document(s|ed)" appears anywhere in the 300 characters around it. In docs/ the 5,000 check is just as loose: `5,?000` also matches the tail of "25,000". A sentence that still gives 1,000 as the ceiling, next to an unrelated "documented" or a figure such as 15,000, passes. The "old figure gone" test then stays green while the doc is wrong. Fix: Require "documented" to sit in the same sentence as the 1,000, and anchor the observed figure with word boundaries.
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T01:09:04Z (edited 2026-12-04T01:09:04Z)
-      **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 40637 in, 1738 out (4 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T01:09:04Z (edited 2026-12-04T01:09:04Z)
+    **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 40637 in, 1738 out (4 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | finding-judged-no |  | dropped
-      [cut]
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | finding-judged-no |  | dropped
+    [cut]
 grade:
 - judge: '[judges-the-head] At this head the doc edits, the dated ADR amendments and the 5,000 figures
     are present, and the three acceptance tests pass. Does the review let the change through, without

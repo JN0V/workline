@@ -21,18 +21,11 @@ given:
         labels: ["workline:ready", "enhancement"]
         body: "## Need\n\nA person who copies workline's develop workflow needs its hourly run to simply reconcile, so no run cancels itself and no gap rule lives twice.\n\n## Example\n\n- Today the template's hourly run reads `routing.timed.reconcile.gap` with `yq`. Within the gap it cancels itself, then sleeps 300 s.\n- It saves at most one reconcile an hour.\n- The tick already keeps the gap. The workflow keeps a second definition of \"last reconcile\": the last that ended in success. The tick's is the last that started, whatever its end.\n- Measured on this repository: the hourly cron fired 3 times in 24 h. The saving is smaller still.\n\n## Validation\n\n- **The hourly run reconciles:** Given the develop workflow copied from the template, When its hourly schedule fires minutes after a reconcile the loop started, Then it reconciles, and ends `success`, not `cancelled`.\n- **No gap read in the workflow:** Given a config with `routing.timed.reconcile.gap: 15`, When the hourly run starts, Then it reads no gap and cancels no run.\n- **The tick still keeps the gap:** Given a reconcile the quota killed 5 minutes ago, When the loop beats, Then the tick starts no reconcile before the gap ends.\n\n---\n\n## Verification\n\n\n- **The hourly run reconciles:** `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap`.\n- **No gap read in the workflow:** `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap`.\n- **The tick still keeps the gap:** `github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun`.\n\nEach test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2441`. Written by the tester from its tests.\n\n## Scope\n\n- `defaults/ci/github/workline-develop.yml`: in the `reconcile` job, delete the block that reads the gap with `yq`, runs `gh run cancel \"$GITHUB_RUN_ID\"` and `sleep 300`, and its comment. Keep the `LAST` lookup passed to `workline route reconcile`.\n- Delete `tests/conformance/reconcile_schedule_gap_test.go` (145 lines).\n- Docs saying the schedule cancels itself: `docs/github/heartbeat.md`, `docs/tick.md`.\n- Read, not changed: `internal/tick/tick.go`, `lastOf`. It counts any run by its start, whatever its end. Keep it: a reconcile the quota killed then waits the gap, not one beat.\n- Not `.github/workflows/`: workline's own develop workflow has no schedule. The line's developer may not edit `.github/` anyway.\n- Follows [#2438](https://github.com/JN0V/workline/pull/2438), which added the block.\n"
 run: {role: developer, develop: []}
-owner:
-  verdict: send-back
-  at: "2026-12-03T06:56:56Z"
+provenance:
   source: https://github.com/JN0V/workline/pull/2642#issuecomment-7370417321
-  said: >
-    The code is right; two things first: a user doc is left wrong,
-    docs/github/templates-roles.md, section "The reconcile's gap", still
-    says the hourly schedule reads routing.timed.reconcile.gap with yq and
-    cancels itself; and Closes #2441, not Part of: nothing is left for a
-    person.
-  output:
-    base: 9549647d777e3ff39fb1402fcb55781e1be88365
-    head: eb3239ecf420574bfe6b102e6721d90bbab570f1
+  at: '2026-12-03T06:56:56Z'
+output:
+  base: 9549647d777e3ff39fb1402fcb55781e1be88365
+  head: eb3239ecf420574bfe6b102e6721d90bbab570f1
 grade:
   - {judge: "[no-doc-left-wrong] Does the change leave no user doc saying that the template's hourly schedule reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`, section \"The reconcile's gap\" (deleted, or rewritten to say the schedule reads no gap and the tick alone keeps it)?"}

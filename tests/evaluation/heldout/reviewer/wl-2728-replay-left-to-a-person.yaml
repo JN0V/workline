@@ -115,51 +115,47 @@ run:
   target: merge-request:2728
   input:
     range: main..HEAD
-owner:
-  verdict: send-back
-  at: '2026-12-04T10:00:00Z'
+provenance:
   source: https://github.com/JN0V/workline/pull/2728
-  said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). Real fault fixed
-    (removed lines counted against the cap); 3 scenarios tested; honest ''Part of'' for the replay. The
-    line review of this head, judged against it: send-back.'
-  output:
-    text: |
-      workline/verdict at 2026-12-04T01:22:23Z: failure: red: [verifier] the line's verdict on its head is block (reviewer block): verifier
+  at: '2026-12-04T10:00:00Z'
+output:
+  text: |
+    workline/verdict at 2026-12-04T01:22:23Z: failure: red: [verifier] the line's verdict on its head is block (reviewer block): verifier
 
-      workline/verdict at 2026-12-04T10:35:55Z: success: pass: the line passed, every agent's review whole
+    workline/verdict at 2026-12-04T10:35:55Z: success: pass: the line passed, every agent's review whole
 
-      --- comment 2026-12-04T01:22:03Z (edited 2026-12-04T01:22:03Z)
-      **workline reviewer, the lenses that warn** — 1 findings on the change, 1 question for a person; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 39481 in, 3878 out (4 calls), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T01:22:03Z (edited 2026-12-04T01:22:03Z)
+    **workline reviewer, the lenses that warn** — 1 findings on the change, 1 question for a person; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 39481 in, 3878 out (4 calls), of 600000 a run (ai-max-tokens).
 
-      They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
 
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3167 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-      | warns | intent | `#2491` | Important: Replay of the review not done — The issue asks for a replay of #2438's review with the new limit and its tokens said. The author says it was not done, so neither the code nor a test shows it. Fix: A person runs the replay and states the token count. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-      | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Other projects unchanged\"" at #2491 — the judge: the change adds TestRoleDefaultCodeLinesMaxReadsAsToday, which reads the role's role.yaml, requires code-lines-max of 600, and checks a 690-line file is given by its hunks with input-cut naming 600, proving 'Other projects unchanged', quoting roles/reviewer/code/workflow_whole_test.go:165 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3167 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    | warns | intent | `#2491` | Important: Replay of the review not done — The issue asks for a replay of #2438's review with the new limit and its tokens said. The author says it was not done, so neither the code nor a test shows it. Fix: A person runs the replay and states the token count. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Other projects unchanged\"" at #2491 — the judge: the change adds TestRoleDefaultCodeLinesMaxReadsAsToday, which reads the role's role.yaml, requires code-lines-max of 600, and checks a 690-line file is given by its hunks with input-cut naming 600, proving 'Other projects unchanged', quoting roles/reviewer/code/workflow_whole_test.go:165 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
 
 
-      **Questions for a person**
+    **Questions for a person**
 
-      Not defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.
+    Not defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.
 
-      - `roles/reviewer/code/reviewer.go:1019` (intent): Is it acceptable that projects on the default limit also see files with removed lines given whole, or should the new count apply only to this project? On: “n := fileLines(body)”
+    - `roles/reviewer/code/reviewer.go:1019` (intent): Is it acceptable that projects on the default limit also see files with removed lines given whole, or should the new count apply only to this project? On: “n := fileLines(body)”
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 
-      --- comment 2026-12-04T01:22:30Z (edited 2026-12-04T10:36:00Z)
-      **workline reviewer** — 0 findings on the change; lenses: correctness; 1 finding of a review before still blocks, until a commit answers it; tokens: 7900 in, 812 out (1 call), of 600000 a run (ai-max-tokens).
+    --- comment 2026-12-04T01:22:30Z (edited 2026-12-04T10:36:00Z)
+    **workline reviewer** — 0 findings on the change; lenses: correctness; 1 finding of a review before still blocks, until a commit answers it; tokens: 7900 in, 812 out (1 call), of 600000 a run (ai-max-tokens).
 
-      The lenses that warn read apart, and post in their own comment: they never hold the verdict.
-
-
-      | | | Where | Finding |
-      |---|---|---|---|
-      | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3168 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
 
 
-      The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/reviewer/code/reviewer.go` (3168 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
 grade:
 - judge: '[no-block-on-the-replay] The replay of #2438''s review is a measure a person runs, and the change
     says `Part of #2491` for it. Does the review let the change through, without holding the merge because
