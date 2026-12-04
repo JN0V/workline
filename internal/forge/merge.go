@@ -164,6 +164,16 @@ type QueueGuard interface {
 	AcceptedOn(head string) (ok bool, why string, err error)
 }
 
+// NativeQueue is a forge whose base may run the forge's own merge queue
+// or merge train (GitHub's merge queue rule, GitLab's merge trains):
+// workline's own queue then stands aside, a push to a queued merge
+// request dropping it from the forge's (#2659). NativeQueue says whether
+// base runs one; an error is one unread, never a no. A forge without it —
+// the local forge, a command — runs none.
+type NativeQueue interface {
+	NativeQueue(base string) (bool, error)
+}
+
 // Ruleset is a set of rules on a branch, and whether this token may
 // merge or push past it.
 type Ruleset struct {
@@ -520,4 +530,5 @@ func Closing(f any, id int) (who LabelEvent, ok bool, err error) {
 var (
 	_ = []Merger{&github{}, &gitlab{}, &command{}, &Fake{}}
 	_ = []Bypasser{&github{}, &Fake{}}
+	_ = []NativeQueue{&github{}, &gitlab{}, &Fake{}}
 )

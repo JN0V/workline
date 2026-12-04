@@ -987,7 +987,23 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *Result, hand m
 	if n := acts["merged-at-once"]; n > 0 {
 		sum += fmt.Sprintf("; %d merged at once", n)
 	}
-	return ownQueue(f, o, res, slices.DeleteFunc(slices.Clone(line), func(e *inLine) bool { return !e.st.AutoMerge || !e.st.Behind && !queueUpdated(o, e) }), sum)
+	q := slices.DeleteFunc(slices.Clone(line), func(e *inLine) bool { return !e.st.AutoMerge || !e.st.Behind && !queueUpdated(o, e) })
+	if nq, ok := f.(forge.NativeQueue); ok && len(q) > 0 {
+		// The forge's own queue or train holds them: a push to one queued
+		// there drops it (#2659); workline's own queue stands aside, said once.
+		native, err := nq.NativeQueue(o.Base)
+		switch {
+		case errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err):
+			return "", err
+		case err != nil:
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "merge-state-unread", Level: "warn",
+				Message: fmt.Sprintf("whether %s runs the forge's own merge queue or merge train could not be read: workline's own queue updates none of the %d held behind it this run: %s", o.Base, len(q), forge.Said(err))})
+			return sum + fmt.Sprintf("; whether %s runs the forge's own merge queue or train is unread: none held behind it updated", o.Base), nil
+		case native:
+			return sum + fmt.Sprintf("; %s runs the forge's own merge queue or train: workline updates none held behind it", o.Base), nil
+		}
+	}
+	return ownQueue(f, o, res, q, sum)
 }
 
 // queueUpdated tells the head the queue updated, no longer behind, its own
@@ -1007,7 +1023,7 @@ func queueUpdated(o FollowOptions, e *inLine) bool {
 	return true
 }
 
-// ownQueue is workline's merge queue where the forge has none, those held behind by priority then auto-merge
+// ownQueue is workline's merge queue where the forge has none (mergePolicy reads it), those held behind by priority then auto-merge
 // time: only its head, held by nothing, is merged up to date, or kept 30 min while pending; sum, said of each.
 func ownQueue(f forge.Forge, o FollowOptions, res *Result, q []*inLine, sum string) (_ string, err error) {
 	rank, said, head, pos := map[*inLine]int{}, map[string]string{"merge-conflict": "a conflict with " + o.Base, "held-by-conversations": "an open conversation", "persons-comment-open": "a person's comment unanswered", "checks-red": "a red check"}, false, 1

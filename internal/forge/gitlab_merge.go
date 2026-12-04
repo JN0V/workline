@@ -217,6 +217,24 @@ func (g *gitlab) AutoMerge(mr MergeRequest, head string, on bool) (bool, error) 
 // can succeed (defaults/ci/gitlab/workline.gitlab-ci.yml).
 func (g *gitlab) Guarded(base string) (string, error) { return "", nil }
 
+// NativeQueue says whether the project runs merge trains
+// (merge_trains_enabled, GitLab Premium): absent or false is none; only
+// an API error leaves it unread. GitLab's trains are the project's, on
+// every base.
+func (g *gitlab) NativeQueue(base string) (bool, error) {
+	out, err := g.api("projects/:id")
+	if err != nil {
+		return false, err
+	}
+	var p struct {
+		Trains bool `json:"merge_trains_enabled"`
+	}
+	if err := decode(out, &p); err != nil {
+		return false, err
+	}
+	return p.Trains, nil
+}
+
 // Accept: nothing to mark on GitLab, which holds a yes as Guarded says.
 func (g *gitlab) Accept(head string, ok bool, why string) error { return nil }
 

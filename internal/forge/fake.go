@@ -71,6 +71,10 @@ type FakeState struct {
 	// what of the branches' rules the token cannot read (Conversations).
 	ConversationsRequired []string `json:"conversations-required,omitempty"`
 	ConversationsUnread   string   `json:"conversations-unread,omitempty"`
+	// MergeQueue: its bases run the forge's own merge queue or merge
+	// train, as GitHub's merge queue rule, GitLab's merge trains
+	// (NativeQueue).
+	MergeQueue bool `json:"merge-queue,omitempty"`
 	// Rulesets are the rulesets on the branches, as GitHub's, each with
 	// what this token may do past it (Bypass); RulesetsUnread, why the
 	// forge does not answer them.
