@@ -701,14 +701,15 @@ func (p *Plan) stateOf(id int, st *State) {
 
 func today() string { return clock.Now().UTC().Format(dateLayout) }
 
-// Persist writes what the run leaves on each issue (ADR-0038, the backlog
-// kept on its issues): its record in its state comment, edited in place;
-// the label workline:proposed on an issue waiting on a person, with a call
-// naming them (ADR-0076, the product owner mails only with a question or a
-// proposal: the issue's author when a person, else the owner CODEOWNERS in
-// repo names for the settings), off one that no longer waits, off one a
-// person accepted; 👀
-// on a person's comments read, and one line in reply naming them.
+// Persist writes what the run leaves on each issue, the backlog's record
+// kept on the issues themselves rather than in a report: its record in its
+// state comment, edited in place, since an edit mails nobody; the label
+// workline:proposed on an issue waiting on a person, with a short new
+// comment calling them by name, the only time the product owner mails
+// anyone besides a question or a reply: the issue's author when a person,
+// else the owner CODEOWNERS in repo names for the settings; the label off
+// one that no longer waits, off one a person accepted; 👀 on a person's
+// comments read, and one line in reply naming them.
 // The old report, read this run, is closed with a link to the filter.
 // Each write is idempotent: a resumed run writes the same.
 func (p *Plan) Persist(f forge.Forge, role, repo string) error {
@@ -1059,10 +1060,10 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		w.add, w.st.Label = append(w.add, proposed), proposed
 		// An edit mails nobody, a new comment whoever follows the issue:
 		// the state comment is edited, never posted anew, and a short new
-		// comment names the person the proposal waits on. ADR-0076 (the
-		// product owner mails only with a question or a proposal) replaced
-		// ADR-0038's renewal, where the backlog kept on its issues posted
-		// its state comment anew each time a proposal started waiting.
+		// comment names the person the proposal waits on. The state comment
+		// was once deleted and posted anew each time a proposal started
+		// waiting, mailing the whole state to whoever followed the issue;
+		// now only a question or a proposal to answer mails anyone.
 		w.call = true
 		if !slices.ContainsFunc(p.Findings, func(x verdict.Finding) bool {
 			return x.Where == where && (x.Rule == "proposed" || x.Rule == "done" || x.Rule == "done-as-accepted")

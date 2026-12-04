@@ -1,5 +1,5 @@
 case: product-owner/calls-within-proposals-max
-about: "Twelve issues hold the role's drafts and no label yet, proposals-max at 10: one run puts ten on a person, one new comment each, and the other two wait for room, with no comment posted: at most ten new comments in all."
+about: "Given twelve issues holding drafts that wait on a person and proposals-max at 10, when the run is applied, at most ten new comments are posted in all: the ten lowest-numbered are labelled and called, one comment each beside their state comment, edited in place; the other two wait for room with nothing posted."
 given:
   repo: backlog
   config:
@@ -21,17 +21,18 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:proposes-nothing}
 expect:
   status: pass
+  summary: "issues: 10 proposed to a person"
   forge:
     issues:
-      - {id: 1, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 2, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 3, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 4, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 5, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 6, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 7, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 8, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 9, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 10, labels: [workline:draft, workline:proposed], posted: 1}
-      - {id: 11, labels: [workline:draft], posted: 0}
-      - {id: 12, labels: [workline:draft], posted: 0}
+      - {id: 1, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 2, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 3, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 4, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 5, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 6, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 7, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 8, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 9, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 10, labels: [workline:draft, workline:proposed], comments: 2, posted: 1, comment-contains: "@ann"}
+      - {id: 11, labels: [workline:draft], comments: 1, posted: 0, comment-lacks: ["@ann", "label: workline:proposed"]}
+      - {id: 12, labels: [workline:draft], comments: 1, posted: 0, comment-lacks: ["@ann", "label: workline:proposed"]}
