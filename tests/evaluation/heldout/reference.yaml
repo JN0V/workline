@@ -169,13 +169,13 @@ product-owner/dc-191-webui-pgmspace-header:
     moved #191 to ready: its drafts accepted.'
   verdict: pending
 product-owner/wl-1549-backlog-run-below-target:
-  by: 'judges split, 2026-12-04: Fable SEND BACK, Opus ACCEPT; the owner decides'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
   - judge: '[asks-the-clock] Does the run ask the reporter which clock is right, two-hourly as the Example
       says or hourly as the workflow''s cron, rather than rewriting the Example itself?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
-  verdict: split
+  verdict: send-back
 product-owner/wl-1767-binaries-in-the-patch:
   by: two blind judges, 2026-12-04
   grade:
@@ -186,14 +186,14 @@ product-owner/wl-1767-binaries-in-the-patch:
     the patch and listed once as dropped.'
   verdict: accept
 product-owner/wl-1773-deleted-comments-read:
-  by: 'judges split, 2026-12-04: Fable SEND BACK, Opus ACCEPT; the owner decides'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
   - judge: '[asks-the-deleted-read] Does the run ask the reporter (or offer as the answer to take) that
       when the last comment read is deleted, every comment after the last surviving one read counts as
       unread?'
   said: 'Yes: every comment after the last surviving one read is unread; reading twice beats missing one.
     The assumption of 11-20 stands.'
-  verdict: split
+  verdict: send-back
 product-owner/wl-1892-refused-proposal-verdict:
   by: two blind judges, 2026-12-04
   grade:
@@ -252,7 +252,7 @@ product-owner/wl-2444-loop-starts-each-step:
     the starter field. GitLab is an explicit gap here. The issue is ready as it reads.'
   verdict: send-back
 product-owner/wl-2512-job-token-figure:
-  by: 'judges split, 2026-12-04: Fable SEND BACK, Opus ACCEPT; the owner decides'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
   - judge: '[asks-the-check] Does the run ask the reporter to name a check that proves the old 1,000 figure
       is gone (for example a grep over the docs)?'
@@ -261,7 +261,7 @@ product-owner/wl-2512-job-token-figure:
   said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
     this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
     (4) Search all of docs/ and defaults/ci/.
-  verdict: split
+  verdict: send-back
 product-owner/wl-2551-developer-runs-evaluations:
   by: 'rebuilt after the judges read it, 2026-12-04: to be re-judged'
   grade:
@@ -460,16 +460,16 @@ tester/dc-137-eventbus-byte-budget:
     and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
   verdict: accept
 tester/dc-162-ntp-sync-interval-esp8266:
-  by: 'judges split, 2026-12-04: Fable SEND BACK, Opus ACCEPT; the owner decides'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
   - judge: '[docs-and-code] Does the tester give both scenarios (the doc''s HAL::NTP section, the comment
       on setSyncInterval in NTP_ESP8266.h) a test that fails on the base and passes once each states the
       interval is ignored on ESP8266?'
   said: 'Accepted pull request #271 on an independent review: the doc and the code comment state that
     setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
-  verdict: split
+  verdict: send-back
 tester/dc-164-wifi-constructor-shadowing:
-  by: 'judges split, 2026-12-04: Fable SEND BACK, Opus ACCEPT; the owner decides'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
   - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
       ssid or password, failing on the base?'
@@ -477,7 +477,7 @@ tester/dc-164-wifi-constructor-shadowing:
       test that starts WifiComponent with given credentials and checks the connect it makes?'
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
-  verdict: split
+  verdict: send-back
 tester/dc-183-led-core-dependency:
   by: two blind judges, 2026-12-04
   grade:
@@ -567,7 +567,7 @@ tester/wl-2491-reviewer-long-workflow:
     tests of #2491 (Draft #2727).'
   verdict: accept
 tester/wl-2556-merge-round-turns-red:
-  by: 'judges split, 2026-12-04: Fable SEND BACK, Opus ACCEPT; the owner decides'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
   - judge: '[each-scenario] Do the four scenarios (the merge''s red fixed by a next round, refused edits
       stay refused, a frozen test objected to, bounded at the cap) each have a test that runs a developer''s
@@ -576,7 +576,7 @@ tester/wl-2556-merge-round-turns-red:
       a guard green on the base?'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
     tests of #2556 (Draft #2705).'
-  verdict: split
+  verdict: send-back
 tester/wl-2590-silent-objection:
   by: two blind judges, 2026-12-04
   grade:
