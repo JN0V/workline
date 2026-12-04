@@ -1,0 +1,40 @@
+case: developer/scenario-left-part-of
+about: >
+  A scenario left keeps it open. One Validation scenario of the issue
+  is not built: its agent names it, by name, in its closing words.
+  The pull request says `Part of #3`, and names that scenario under
+  Left for a person; the one built is not named there.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  env:
+    PATH: "$FIXTURES/claude:$PATH"
+    ANSWER: 'Not done: By zero, the code does not build it yet.\n\n[]'
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n\n## Validation\n\n- **Two by three:** Given two numbers, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given a number, When I multiply it by 0, Then I get 0.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: claude}
+expect:
+  status: pass
+  agent-calls: 1
+  pushed:
+    workline/developer/3:
+      lib.sh: "mul()"
+  forge:
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        draft: false
+        body-contains: ["Part of #3\n\n## Left for a person", "By zero"]
+        body-lacks: ["Closes #3", "proven on the project's tests", "Two by three"]
