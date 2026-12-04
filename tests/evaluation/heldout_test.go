@@ -1,6 +1,6 @@
 package evaluation
 
-// The held-out set (ADR-0078 §1, docs/spec/conformance/replay.md): one
+// The held-out set (docs/spec/conformance/heldout.md): one
 // case per owner's send-back or correction, the role's real input and
 // the owner's points as judge questions, scored by meaning. Nothing is
 // tuned on it: no role's prompt or code, and no tuning case, names one
@@ -45,7 +45,7 @@ type ownerJudgement struct {
 	} `yaml:"output"`
 }
 
-// heldOutRoles are the roles V1 measures (ADR-0052).
+// heldOutRoles are the roles the 1.0 release measures.
 var heldOutRoles = map[string]bool{"product-owner": true, "tester": true, "developer": true, "reviewer": true}
 
 // heldOutName is a held-out case's file name: the repository (wl for
