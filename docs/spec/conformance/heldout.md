@@ -1,0 +1,98 @@
+---
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith]
+checked: 376a5a03f
+---
+# Held-out set — the owner's judgements, never tuned on
+
+The [replay set](replay.md) tunes the roles: each fix was written from
+its cases, so a gain there is an upper bound. The held-out set measures
+them on what no fix was written from
+([ADR-0078 §1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#1-measure-first-on-held-out-cases)).
+
+## What a case is
+
+- An evaluation case (same `given`, `run`), under
+  `tests/evaluation/heldout/<role>/`, for the product owner, the tester,
+  the developer and the reviewer.
+- Named `<wl|dc>-<number>-<topic>.yaml`: the repository, the pull
+  request or issue, and what it is about, never the act expected.
+- `about`: the case's topic and input, never what a right output does
+  nor any verdict.
+- `given`: the role's real input, at the commits it ran on.
+- `output`: the role's act, as it was then: `base` and `head` of its
+  change, `text` of its words (a review, an issue as it left it), or
+  both.
+- `provenance`: the role's act, a link and its time. When the forge
+  does not hold the time, `at` is empty and `unknown` says why. No
+  judge reads it.
+
+## The reference, apart
+
+`tests/evaluation/heldout/reference.yaml` holds, per case, what it is
+scored against, so no judge reading a case sees it:
+
+- `verdict`: `send-back` when the act fell short (a change to send back,
+  a review that missed or held wrongly), `accept` when it was right.
+  Not scored: `split` (the judges disagree; the owner decides) and
+  `pending` (the case was rebuilt after the judges read it).
+- `by`: who set it, e.g. `two blind judges, <date>`: two models judged
+  the case apart, from its input and output, and agreed.
+- `said`: the owner's words on the item, when there were any.
+- `grade`: one `judge` question per point, by meaning; yes is what a
+  right act does. The case's grade, kept here.
+
+## Sealed
+
+`TestHeldOutSealed`, with no agent, fails when:
+
+- a file of the repository names a held-out case, by its file's name or
+  its source. Read: every file, hidden folders (`.github`, `.workline`)
+  and the prompts a role loads (`roles/<role>/prompts/*.md`,
+  `skills/*/SKILL.md`) included. Not read: `.git`, `.claude`, `docs/`,
+  the set itself, `results.tsv`, this check, and other Markdown pages
+  (a role's README and docs). `TestSealLeaksPlanted` proves it on a planted tree;
+- a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
+  from the same item as a held-out case of that role;
+- the judge's material for a case holds its provenance's comment or its
+  reference's words.
+
+`TestHeldOutChangedAlone` refuses a change that both tunes a role (its
+`prompts/`, `code/` or `role.yaml`, a skill under `skills/`, or a case
+of `cases/`, `replay/` or `meaning/points.yaml`) and touches the held-out set: one pull request
+each. It reads the commits since the merge base with
+`WORKLINE_HELDOUT_BASE` (`origin/main` by default) with git alone; with
+no such base, as in a shallow clone, it says so and is skipped.
+
+`TestHeldOutCasesLoad` reads every case strictly, checks each has one
+reference and each reference a case, refuses a case file that holds a
+`grade`, or whose name or `about` holds the words of a verdict on it
+("a good", "should", "expected", "the owner", "sent back", "was
+accepted"…; `TestVerdictWords`), and says each role's count.
+
+## The scorer, checked
+
+The scorer is the evaluation's judge (`WORKLINE_JUDGE`), another model
+than the role's own where it can be. Before its scores count, it is
+checked on the roles' real outputs:
+
+```sh
+WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
+  go test -count=1 -run 'TestHeldOutScorer/reviewer/' ./tests/evaluation/
+```
+
+- Each case: the judge's questions on `output`; a no is a send-back. A `split` or `pending` case is skipped.
+- It prints where the scorer and the reference agree, and the judge's tokens.
+- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
+- The gate (G1) asks 18 of 20 or more in agreement.
+
+## Played
+
+```sh
+WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=6 -timeout 240m \
+  -run '^TestHeldOut$/developer/' ./tests/evaluation/
+```
+
+- `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
+  rows in `results.tsv` read `heldout` in the measure column.
+- A reviewer's run is judged on its status and findings.
+- It runs only when `-run` names it.

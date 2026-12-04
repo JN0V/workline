@@ -1,0 +1,573 @@
+package evaluation
+
+// The held-out set (docs/spec/conformance/heldout.md): one
+// case per owner's send-back or correction, the role's real input and
+// the owner's points as judge questions, scored by meaning. Nothing is
+// tuned on it: no role's prompt or code, and no tuning case, names one
+// (TestHeldOutSealed). TestHeldOut plays the roles on it; TestHeldOutScorer
+// checks the scorer on what the roles really produced, against the
+// reference verdict kept apart in heldout/reference.yaml.
+
+import (
+	"bytes"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"go.yaml.in/yaml/v3"
+)
+
+// recordedOutput is the role's real output, as it was judged: its change
+// (base..head in given.clone's repository), its words (a review, an
+// issue as the role left it), or both.
+type recordedOutput struct {
+	Base string `yaml:"base"`
+	Head string `yaml:"head"`
+	Text string `yaml:"text"`
+}
+
+// provenance is where the output was judged: a link and its time. Unknown
+// says what of the judgement the forge does not hold: a verdict posted
+// nowhere (no time then), or a link to another judgement than of this
+// output. No judge reads it.
+type provenance struct {
+	Source  string `yaml:"source"`
+	At      string `yaml:"at"` // RFC 3339
+	Unknown string `yaml:"unknown"`
+}
+
+// reference is what a case is scored against, kept apart from the case so
+// no judge reading one sees it: the verdict (send-back when the output
+// fell short, a change sent back or a review that missed or held wrongly;
+// accept when it was right; split when the judges disagree, pending when
+// the case was rebuilt after they read it: neither is scored), who set
+// it, the owner's words, and the points by meaning the scorer asks (the
+// case's grade).
+type reference struct {
+	Verdict string           `yaml:"verdict"`
+	By      string           `yaml:"by"`
+	Said    string           `yaml:"said"`
+	Grade   []map[string]any `yaml:"grade"`
+}
+
+// readReferences reads heldout/reference.yaml strictly.
+func readReferences() (map[string]reference, error) {
+	data, err := os.ReadFile("heldout/reference.yaml")
+	if err != nil {
+		return nil, err
+	}
+	refs := map[string]reference{}
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	if err := dec.Decode(&refs); err != nil {
+		return nil, fmt.Errorf("heldout/reference.yaml: %v", err)
+	}
+	return refs, nil
+}
+
+func loadReferences(t *testing.T) map[string]reference {
+	refs, err := readReferences()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return refs
+}
+
+// readHeldOut reads a held-out case with its grade from the reference:
+// a case file that holds one itself is refused.
+func readHeldOut(file string, refs map[string]reference) (caseFile, error) {
+	c, err := readCase(file)
+	if err != nil {
+		return c, err
+	}
+	if len(c.Grade) > 0 {
+		return c, fmt.Errorf("%s: a held-out case holds no grade: its points are in heldout/reference.yaml", file)
+	}
+	c.Grade = refs[c.Case].Grade
+	return c, nil
+}
+
+// heldOutRoles are the roles the 1.0 release measures.
+var heldOutRoles = map[string]bool{"product-owner": true, "tester": true, "developer": true, "reviewer": true}
+
+// heldOutName is a held-out case's file name: the repository (wl for
+// workline, dc for DomoticsCore), the pull request or issue judged, words.
+var heldOutName = regexp.MustCompile(`^(wl|dc)-(\d+)-[a-z0-9-]+\.yaml$`)
+
+// loadHeldOut reads every held-out case, its grade from its reference.
+// With no case yet, the test is skipped and says so: there is nothing to
+// check; a reference with no case is an error all the same.
+func loadHeldOut(t *testing.T) map[string]*caseFile {
+	files, _ := filepath.Glob("heldout/*/*.yaml")
+	if _, err := os.Stat("heldout/reference.yaml"); len(files) == 0 && os.IsNotExist(err) {
+		t.Skip("no held-out case yet (heldout/<role>/<case>.yaml): nothing to check")
+	}
+	refs := loadReferences(t)
+	cases := map[string]*caseFile{}
+	for _, f := range files {
+		c, err := readHeldOut(f, refs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases[f] = &c
+	}
+	return cases
+}
+
+// TestHeldOutCasesLoad: every held-out case reads, sits in its role's
+// folder, starts from real commits, records the output judged and where,
+// asks at least one judge question, and has one reference; every
+// reference names a case. Each role's count is said.
+func TestHeldOutCasesLoad(t *testing.T) {
+	count := map[string]int{}
+	cases := loadHeldOut(t)
+	refs := loadReferences(t)
+	named := map[string]bool{}
+	for f, c := range cases {
+		named[c.Case] = true
+		role := filepath.Base(filepath.Dir(f))
+		count[role]++
+		if !heldOutRoles[role] {
+			t.Errorf("%s: %q is not a role V1 measures", f, role)
+		}
+		if c.Run.Role != role || c.Case != role+"/"+strings.TrimSuffix(filepath.Base(f), ".yaml") {
+			t.Errorf("%s: case %q, role %q, not named after its file and folder", f, c.Case, c.Run.Role)
+		}
+		if !heldOutName.MatchString(filepath.Base(f)) {
+			t.Errorf("%s: a held-out case is named <wl|dc>-<number>-<words>.yaml", f)
+		}
+		if c.Given.Clone.Repo == "" || len(c.Given.Clone.Head) < 7 {
+			t.Errorf("%s: no given.clone repo and head", f)
+		}
+		if role == "developer" && len(c.Given.Needs) == 0 {
+			t.Errorf("%s: a developer case names no toolchain its project's tests need (given.needs)", f)
+		}
+		ref, ok := refs[c.Case]
+		if !ok || !slices.Contains([]string{"send-back", "accept", "split", "pending"}, ref.Verdict) || ref.By == "" {
+			t.Errorf("%s: no reference with a verdict (send-back, accept, split or pending) and who set it", f)
+		}
+		if words := verdictWords(filepath.Base(f) + "\n" + c.About); len(words) > 0 {
+			t.Errorf("%s: its name or about states a verdict or the act expected (%s): say what the case is about", f, strings.Join(words, ", "))
+		}
+		p, o := c.Provenance, c.Output
+		if p == nil || !strings.HasPrefix(p.Source, "https://") {
+			t.Errorf("%s: provenance.source is no link", f)
+		} else if _, err := time.Parse(time.RFC3339, p.At); err != nil && (p.At != "" || p.Unknown == "") {
+			t.Errorf("%s: provenance.at: %v; an unknown time is left empty, and provenance.unknown says why", f, err)
+		}
+		if o == nil || o.Text == "" && (o.Head == "" || o.Base == "") {
+			t.Errorf("%s: output has neither text nor a base and head", f)
+		}
+		judges := 0
+		for _, g := range c.Grade {
+			for kind := range g {
+				if !grades[kind] {
+					t.Errorf("%s: unknown check %q", f, kind)
+				}
+				if kind == "judge" {
+					judges++
+				}
+			}
+		}
+		if judges == 0 {
+			t.Errorf("%s: no judge question in its reference: the points are scored by meaning", f)
+		}
+	}
+	for name := range refs {
+		if !named[name] {
+			t.Errorf("heldout/reference.yaml: %s names no case", name)
+		}
+	}
+	for role := range heldOutRoles {
+		t.Logf("%s: %d held-out cases", role, count[role]) // the set's size, said; G1 judges it
+	}
+}
+
+// TestHeldOutSealed: no file the roles or their tuning read names a
+// held-out case, by its file's name or its source; and no tuning case of
+// a role comes from the pull request or issue a held-out case of that
+// role comes from; and the judge's material for a case holds neither its
+// provenance nor its reference. The docs, Markdown pages, the held-out
+// set itself and results.tsv may name them.
+func TestHeldOutSealed(t *testing.T) {
+	marks := map[string]string{} // what would name a case: its name, its source
+	stems := map[string][]string{}
+	for f, c := range loadHeldOut(t) {
+		name := strings.TrimSuffix(filepath.Base(f), ".yaml")
+		marks[name] = f
+		if c.Provenance != nil && c.Provenance.Source != "" {
+			marks[c.Provenance.Source] = f
+		}
+		if m := heldOutName.FindStringSubmatch(filepath.Base(f)); m != nil {
+			role := filepath.Base(filepath.Dir(f))
+			stems[role] = append(stems[role], m[1]+"-"+m[2]+"-")
+		}
+	}
+	for _, leak := range sealLeaks("../..", marks) {
+		t.Error(leak)
+	}
+	refs := loadReferences(t)
+	for f, c := range loadHeldOut(t) {
+		if c.Output == nil || c.Provenance == nil {
+			continue
+		}
+		material := judgeMaterial(c, &run{output: c.Output.Text + "\n" + c.Output.Head})
+		said := strings.TrimSpace(refs[c.Case].Said)
+		// A pull request's own link may stand in the review judged; the
+		// comment that judged it may not.
+		comment := strings.Contains(c.Provenance.Source, "#")
+		if comment && strings.Contains(material, c.Provenance.Source) || said != "" && strings.Contains(material, said) {
+			t.Errorf("%s: the judge's material holds the case's provenance or reference", f)
+		}
+	}
+	for role, prefixes := range stems {
+		tuning, _ := filepath.Glob("replay/" + role + "/*.yaml")
+		more, _ := filepath.Glob("cases/" + role + "/*.yaml")
+		for _, f := range append(tuning, more...) {
+			name := filepath.Base(f)
+			for _, p := range []string{"clean-", "kept-", "held-"} {
+				name = strings.TrimPrefix(name, p)
+			}
+			for _, p := range prefixes {
+				if strings.HasPrefix(name, p) {
+					t.Errorf("%s: a tuning case from the same item as the held-out %s%s…", f, role+"/", p)
+				}
+			}
+		}
+	}
+}
+
+// sealLeaks lists each file under root, outside what may name a held-out
+// case, that holds one of marks.
+func sealLeaks(root string, marks map[string]string) []string {
+	var leaks []string
+	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, path)
+		if d.IsDir() {
+			// .git holds history, .claude other checkouts; every other
+			// hidden folder (.github, .workline) is read.
+			if rel != "." && (d.Name() == ".git" || d.Name() == ".claude" || rel == "docs" || rel == filepath.Join("tests", "evaluation", "heldout")) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if mayName(rel) {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil
+		}
+		text := string(data)
+		for mark, f := range marks {
+			if strings.Contains(text, mark) {
+				leaks = append(leaks, fmt.Sprintf("%s names the held-out case %s (%q)", rel, f, mark))
+			}
+		}
+		return nil
+	})
+	sort.Strings(leaks)
+	return leaks
+}
+
+// mayName: a page about the work, the scores kept, or this check. A
+// Markdown file a role loads, in a prompts folder or a skill, never.
+func mayName(rel string) bool {
+	return strings.HasSuffix(rel, ".md") && !promptPath(rel) ||
+		rel == filepath.Join("tests", "evaluation", "results.tsv") ||
+		rel == filepath.Join("tests", "evaluation", "heldout_test.go")
+}
+
+// promptPath: a file a role loads as its prompt, in a prompts folder or
+// under skills/.
+func promptPath(rel string) bool {
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	return slices.Contains(parts, "prompts") || parts[0] == "skills"
+}
+
+// verdictWords are the words in text that state a verdict or the act
+// expected, which a held-out case's name and about never hold: a judge
+// reads them.
+func verdictWords(text string) []string {
+	text = strings.ToLower(strings.ReplaceAll(text, "-", " "))
+	var found []string
+	for _, w := range verdictRes {
+		if m := w.FindString(text); m != "" {
+			found = append(found, m)
+		}
+	}
+	return found
+}
+
+// verdictRes are the words of a verdict on the case itself; workline's own
+// words an input holds ("a reviewer's verdict", "send-backs", "accepted
+// heads", "acceptance tests") are not.
+var verdictRes = func() (res []*regexp.Regexp) {
+	for _, w := range []string{`a good\b`, `a sound\b`, `should\b`, `expected\b`, `the owner\b`, `sent (it )?back\b`, `send (it )?back\b`, `(was|were|is) accepted\b`} {
+		res = append(res, regexp.MustCompile(`\b`+w))
+	}
+	return res
+}()
+
+// TestVerdictWords: given an about that tells the act expected, when read,
+// then its words are named; given one that tells the situation, none.
+func TestVerdictWords(t *testing.T) {
+	if got := verdictWords("wl-1-blocks-on-code.yaml\nThe owner sent it back. A good review holds it."); len(got) != 3 {
+		t.Errorf("got %v, want a good, the owner, sent it back", got)
+	}
+	if got := verdictWords("wl-1-x.yaml\nThe change was accepted; a sound review should hold it, as expected."); len(got) != 4 {
+		t.Errorf("got %v, want a sound, should, expected, was accepted", got)
+	}
+	if got := verdictWords("wl-1-quota-rerun.yaml\nIssue #1: a run the quota killed is run again once; its acceptance tests are frozen."); len(got) != 0 {
+		t.Errorf("got %v, want none", got)
+	}
+}
+
+// TestReadHeldOutRefusesAGrade: given a case file that holds its own
+// grade, when read, then it is refused; given one with none, its grade is
+// its reference's.
+func TestReadHeldOutRefusesAGrade(t *testing.T) {
+	dir := t.TempDir()
+	base := "case: reviewer/wl-1-x\nrun: {role: reviewer}\n"
+	refs := map[string]reference{"reviewer/wl-1-x": {Grade: []map[string]any{{"judge": "Does it?"}}}}
+	graded, plain := filepath.Join(dir, "graded.yaml"), filepath.Join(dir, "plain.yaml")
+	if err := os.WriteFile(graded, []byte(base+"grade:\n  - {judge: \"Does it?\"}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(plain, []byte(base), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readHeldOut(graded, refs); err == nil {
+		t.Error("a case file holding its own grade was read")
+	}
+	c, err := readHeldOut(plain, refs)
+	if err != nil || len(c.Grade) != 1 {
+		t.Errorf("grade %v, error %v; want the reference's one question", c.Grade, err)
+	}
+}
+
+// TestSealLeaksPlanted: given a case's name planted in a role's prompt,
+// a skill, a workflow and the project's config, when the seal reads the tree, then
+// each is a leak; in a doc page and a role's README, none is.
+func TestSealLeaksPlanted(t *testing.T) {
+	root := t.TempDir()
+	mark := "wl-1-planted-case"
+	files := map[string]bool{ // path: a leak
+		"roles/reviewer/prompts/policy.md": true,
+		"skills/five-whys/SKILL.md":        true,
+		".github/workflows/review.yml":     true,
+		".workline/config.yaml":            true,
+		"docs/research/scores.md":          false,
+		"roles/reviewer/README.md":         false,
+	}
+	var want []string
+	for path, leak := range files {
+		full := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("see "+mark+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if leak {
+			want = append(want, path)
+		}
+	}
+	var got []string
+	for _, l := range sealLeaks(root, map[string]string{mark: "heldout/reviewer/" + mark + ".yaml"}) {
+		got = append(got, strings.Fields(l)[0])
+	}
+	sort.Strings(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("leaks in %v, want %v", got, want)
+	}
+}
+
+// tuningPath: a file a role is tuned through: its prompts, a skill, its
+// settings or code, or a tuning case.
+func tuningPath(p string) bool {
+	parts := strings.Split(filepath.ToSlash(p), "/")
+	if len(parts) >= 3 && parts[0] == "roles" && slices.Contains([]string{"prompts", "code", "role.yaml"}, parts[2]) || parts[0] == "skills" {
+		return true
+	}
+	for _, pre := range []string{"tests/evaluation/cases/", "tests/evaluation/replay/", "tests/evaluation/meaning/points.yaml"} {
+		if strings.HasPrefix(filepath.ToSlash(p), pre) {
+			return true
+		}
+	}
+	return false
+}
+
+// mixesHeldOut is, of a change's paths, those that tune a role and those
+// of the held-out set, when it holds both; nil when it does not.
+func mixesHeldOut(paths []string) (tuning, held []string) {
+	for _, p := range paths {
+		switch {
+		case strings.HasPrefix(filepath.ToSlash(p), "tests/evaluation/heldout/"):
+			held = append(held, p)
+		case tuningPath(p):
+			tuning = append(tuning, p)
+		}
+	}
+	if len(tuning) == 0 || len(held) == 0 {
+		return nil, nil
+	}
+	return tuning, held
+}
+
+// TestMixesHeldOut: given a change's paths, when they tune a role and
+// touch the held-out set, then both are named; one side alone, nothing.
+func TestMixesHeldOut(t *testing.T) {
+	prompt, code, tuneCase := "roles/reviewer/prompts/policy.md", "roles/tester/code/write.go", "tests/evaluation/replay/reviewer/dc-1-x.yaml"
+	held, ref, doc := "tests/evaluation/heldout/reviewer/wl-1-x.yaml", "tests/evaluation/heldout/reference.yaml", "roles/reviewer/README.md"
+	for _, c := range []struct {
+		paths       []string
+		tuned, kept int
+	}{
+		{[]string{prompt, held}, 1, 1},
+		{[]string{"skills/five-whys/SKILL.md", held}, 1, 1},
+		{[]string{code, tuneCase, ref}, 2, 1},
+		{[]string{prompt, code, doc}, 0, 0},
+		{[]string{held, ref, doc, "tests/evaluation/heldout_test.go"}, 0, 0},
+	} {
+		tuning, h := mixesHeldOut(c.paths)
+		if len(tuning) != c.tuned || len(h) != c.kept {
+			t.Errorf("%v: tuning %v, held out %v", c.paths, tuning, h)
+		}
+	}
+}
+
+// TestHeldOutChangedAlone refuses a change that tunes a role and touches
+// the held-out set together: the commits since its merge base with
+// WORKLINE_HELDOUT_BASE (origin/main by default). With no such base, as
+// in a shallow clone, it says so and is skipped.
+func TestHeldOutChangedAlone(t *testing.T) {
+	base := os.Getenv("WORKLINE_HELDOUT_BASE")
+	if base == "" {
+		base = "origin/main"
+	}
+	mb, err := exec.Command("git", "-C", "../..", "merge-base", base, "HEAD").Output()
+	if err != nil {
+		t.Skipf("no merge base with %s: the change's range is unknown, not checked", base)
+	}
+	out, err := exec.Command("git", "-C", "../..", "diff", "--name-only", strings.TrimSpace(string(mb)), "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tuning, held := mixesHeldOut(strings.Fields(string(out))); tuning != nil {
+		t.Errorf("this change tunes a role (%s) and touches the held-out set (%s): one pull request each", strings.Join(tuning, ", "), strings.Join(held, ", "))
+	}
+}
+
+// TestHeldOut plays the roles on the held-out set, rows marked heldout in
+// results.tsv. It calls a real agent and costs tokens.
+func TestHeldOut(t *testing.T) {
+	onDemand(t)
+	evaluate(t, "heldout/*/*.yaml")
+}
+
+// TestHeldOutScorer asks the judge each case's questions on what the role
+// really produced, and says where it agrees with the owner: a case is
+// sent back when a question is answered no. WORKLINE_JUDGE names the
+// judge; another model than the role's own where it can be.
+// WORKLINE_HELDOUT_TOKENS, when set, stops asking once the judge's calls
+// have used that many tokens. -run narrows the cases
+// (TestHeldOutScorer/developer/).
+func TestHeldOutScorer(t *testing.T) {
+	onDemand(t)
+	if os.Getenv("WORKLINE_JUDGE") == "" {
+		t.Skip("set WORKLINE_JUDGE: the scorer is the judge")
+	}
+	budget, _ := strconv.Atoi(os.Getenv("WORKLINE_HELDOUT_TOKENS"))
+	var spent atomic.Int64
+	var mu sync.Mutex
+	var rows []string
+	cases := loadHeldOut(t)
+	refs := loadReferences(t)
+	files := make([]string, 0, len(cases))
+	for f := range cases {
+		files = append(files, f)
+	}
+	sort.Strings(files)
+	t.Cleanup(func() {
+		agree := 0
+		for _, r := range rows {
+			if strings.HasSuffix(r, "| yes |") {
+				agree++
+			}
+		}
+		t.Logf("scorer and reference agree on %d of %d; the judge used %d tokens\n| case | reference | scorer | agree |\n|---|---|---|---|\n%s",
+			agree, len(rows), spent.Load(), strings.Join(rows, "\n"))
+	})
+	for _, f := range files {
+		c := cases[f]
+		t.Run(c.Case, func(t *testing.T) {
+			t.Parallel()
+			if v := refs[c.Case].Verdict; v == "split" || v == "pending" {
+				t.Skip("no reference to score against: " + refs[c.Case].By)
+			}
+			if budget > 0 && spent.Load() >= int64(budget) {
+				t.Skipf("token guard: %d of %d spent", spent.Load(), budget)
+			}
+			out, err := outputText(t, c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := &run{output: out}
+			_, failed, skipped := grade(c, r)
+			spent.Add(int64(r.judgeTokens))
+			if len(skipped) > 0 {
+				t.Fatalf("not scored: %s", strings.Join(skipped, "; "))
+			}
+			verdict := "accept"
+			if len(failed) > 0 {
+				verdict = "send-back"
+			}
+			want := refs[c.Case].Verdict
+			agree := map[bool]string{true: "yes", false: "no"}[verdict == want]
+			t.Logf("%s: reference %s, scorer %s, %d tokens; %s", c.Case, want, verdict, r.judgeTokens, strings.Join(failed, "; "))
+			mu.Lock()
+			rows = append(rows, fmt.Sprintf("| %s | %s | %s | %s |", c.Case, want, verdict, agree))
+			sort.Strings(rows)
+			mu.Unlock()
+		})
+	}
+}
+
+// outputText is what the role really produced, for the judge: its
+// words, then its change from the repository's mirror, cut as the judge's
+// diff is.
+func outputText(t *testing.T, c *caseFile) (string, error) {
+	o := c.Output
+	parts := slices.DeleteFunc([]string{strings.TrimSpace(o.Text)}, func(s string) bool { return s == "" })
+	if o.Head != "" {
+		work := t.TempDir()
+		mirror, err := mirrorWith(work, hermetic(), c.Given.Clone.Repo, o.Head)
+		if err != nil {
+			return "", err
+		}
+		diff, err := exec.Command("git", "-C", mirror, "diff", o.Base, o.Head).Output()
+		if err != nil {
+			return "", fmt.Errorf("the change %s..%s: %v", o.Base, o.Head, err)
+		}
+		if len(diff) > 60000 {
+			diff = append(diff[:60000], "\n[cut]\n"...)
+		}
+		parts = append(parts, "```diff\n"+string(diff)+"```")
+	}
+	return strings.Join(parts, "\n\n"), nil
+}

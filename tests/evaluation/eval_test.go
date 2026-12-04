@@ -85,6 +85,10 @@ type caseFile struct {
 	} `yaml:"run"`
 	Grade  []map[string]any `yaml:"grade"`
 	Review *reviewCase      `yaml:"review"` // a reviewer case: what is planted, scored with no agent (review_test.go)
+	// A held-out case (heldout_test.go): the role's real output, and where
+	// the judgement of it was made, which no judge reads.
+	Output     *recordedOutput `yaml:"output"`
+	Provenance *provenance     `yaml:"provenance"`
 }
 
 type result struct {
@@ -159,6 +163,10 @@ type run struct {
 	judgedBy                  string   // the model that answered the judge checks, and its independence
 	measure                   string   // a reviewer case's tallies, a lens each (review_test.go)
 	reviewNotes               []string // what each of its findings was taken for
+	// What the role produced, as recorded: the judge reads it in place of
+	// this run's (the held-out scorer's sample, heldout_test.go).
+	output      string
+	judgeTokens int // what the judge's calls used, input and output
 }
 
 var (
@@ -209,8 +217,16 @@ func evaluate(t *testing.T, pattern string) {
 	files, _ := filepath.Glob(pattern)
 	sort.Strings(files)
 	version := worklineVersion()
+	read := readCase
+	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
+		refs, err := readReferences()
+		if err != nil {
+			t.Fatal(err)
+		}
+		read = func(f string) (caseFile, error) { return readHeldOut(f, refs) }
+	}
 	for _, f := range files {
-		c, err := readCase(f)
+		c, err := read(f)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -265,6 +281,9 @@ func evaluate(t *testing.T, pattern string) {
 			}
 			if r.measure == "" {
 				r.measure = split(r.res.Calls)
+			}
+			if c.Output != nil { // a held-out row, told apart from the tuning set's
+				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
 			models, efforts, tokensIn, tokensOut, cost := answeredBy(r.res.Calls)
 			line := strings.Join([]string{time.Now().UTC().Format(time.RFC3339), version, os.Getenv("WORKLINE_EVAL"), models, efforts,
@@ -490,18 +509,7 @@ var mirrors sync.Mutex
 // in the user's cache, fetched when it lacks the head.
 func cloneAt(work string, env []string, c *caseFile) error {
 	cl := c.Given.Clone
-	cache, err := os.UserCacheDir()
-	if err != nil {
-		return err
-	}
-	mirror := filepath.Join(cache, "workline", "eval-mirrors", strings.ReplaceAll(cl.Repo, "/", "_")+".git")
-	mirrors.Lock()
-	if _, statErr := os.Stat(mirror); statErr != nil {
-		err = sh(work, env, "git clone -q --mirror 'https://github.com/"+cl.Repo+".git' '"+mirror+"'")
-	} else if sh(mirror, env, "git cat-file -e "+cl.Head+"^{commit}") != nil {
-		err = sh(mirror, env, "git fetch -q --prune origin")
-	}
-	mirrors.Unlock()
+	mirror, err := mirrorWith(work, env, cl.Repo, cl.Head)
 	if err != nil {
 		return err
 	}
@@ -510,6 +518,26 @@ func cloneAt(work string, env []string, c *caseFile) error {
 		base = cl.Head
 	}
 	return sh(work, env, "git clone -q --shared --no-checkout '"+mirror+"' repo && cd repo && git checkout -q -B main "+base+" && git checkout -q -B change "+cl.Head)
+}
+
+// mirrorWith is the mirror of repo in the user's cache, cloned when
+// missing and fetched when it lacks the commit sha.
+func mirrorWith(work string, env []string, repo, sha string) (string, error) {
+	cache, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	mirror := filepath.Join(cache, "workline", "eval-mirrors", strings.ReplaceAll(repo, "/", "_")+".git")
+	mirrors.Lock()
+	defer mirrors.Unlock()
+	if _, statErr := os.Stat(mirror); statErr != nil {
+		return mirror, sh(work, env, "git clone -q --mirror 'https://github.com/"+repo+".git' '"+mirror+"'")
+	}
+	if sh(mirror, env, "git cat-file -e "+sha+"^{commit}") != nil {
+		// A head pushed over is on no branch any more: fetched by its id.
+		return mirror, sh(mirror, env, "git fetch -q --prune origin && { git cat-file -e "+sha+"^{commit} || git fetch -q origin "+sha+"; }")
+	}
+	return mirror, nil
 }
 
 // gradesVerifier: the case asks what the reviewer's verifier holds.
@@ -931,6 +959,43 @@ func keepJudged(c *caseFile, question, material string, yes bool, why string, er
 	_ = os.WriteFile(filepath.Join(dir, name), []byte("## The judge said\n\n"+said+"\n\n## Question\n\n"+question+"\n\n"+material), 0o644)
 }
 
+// judgeMaterial is what the judge reads besides its question: the case's
+// about, then what the role produced. Nothing else of the case: a held-out
+// case's provenance and reference stay out (TestHeldOutSealed).
+func judgeMaterial(c *caseFile, r *run) string {
+	var material strings.Builder
+	fmt.Fprintf(&material, "## The case\n\n%s\n\n", c.About)
+	if c.Run.Message != "" {
+		fmt.Fprintf(&material, "## What the author wrote\n\n```\n%s\n```\n\n## What the role made of it\n\n```\n%s\n```\n\n", c.Run.Message, r.message)
+	}
+	if r.output != "" {
+		fmt.Fprintf(&material, "## What the role produced\n\n%s\n", r.output)
+	} else if after := issuesAfter(c, r); after != "" {
+		material.WriteString(after) // the product owner writes issues, no file
+	} else if c.Run.Role == "reviewer" && c.Review == nil {
+		material.WriteString(reviewSaid(r)) // a review is what it said, not a file
+	} else {
+		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
+		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+		if len(diff) > 60000 {
+			diff = append(diff[:60000], "\n[cut]\n"...)
+		}
+		fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
+	}
+	return material.String()
+}
+
+// reviewSaid is what a review run said, for the judge: its status and
+// its findings, each where it is and its words.
+func reviewSaid(r *run) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "## What the review said\n\nStatus: %s\n\n", r.res.Status)
+	for _, f := range r.res.Findings {
+		fmt.Fprintf(&b, "- %s %s: %s\n", f.Rule, f.Where, f.Message)
+	}
+	return b.String()
+}
+
 // issuesAfter is what a product owner's run left on the simulated forge,
 // for the judge, in place of the working tree's diff: the role writes
 // issues, never files. What the run said it did, then each issue's
@@ -1004,23 +1069,10 @@ func judge(question string, c *caseFile, r *run) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var material strings.Builder
-	fmt.Fprintf(&material, "## The case\n\n%s\n\n", c.About)
-	if c.Run.Message != "" {
-		fmt.Fprintf(&material, "## What the author wrote\n\n```\n%s\n```\n\n## What the role made of it\n\n```\n%s\n```\n\n", c.Run.Message, r.message)
-	}
-	if after := issuesAfter(c, r); after != "" {
-		material.WriteString(after) // the product owner writes issues, no file
-	} else {
-		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
-		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-		if len(diff) > 60000 {
-			diff = append(diff[:60000], "\n[cut]\n"...)
-		}
-		fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
-	}
-	ans, err := wjudge.Ask(spec, judgeRole, question, material.String())
-	keepJudged(c, question, material.String(), ans.Yes, ans.Why, err)
+	material := judgeMaterial(c, r)
+	ans, err := wjudge.Ask(spec, judgeRole, question, material)
+	r.judgeTokens += ans.Call.TokensIn + ans.Call.TokensOut
+	keepJudged(c, question, material, ans.Yes, ans.Why, err)
 	var models []string
 	for _, call := range r.res.Calls {
 		models = append(models, call.Model)
