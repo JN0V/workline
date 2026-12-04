@@ -1,6 +1,6 @@
 ---
 sources: [tests/conformance/runner_test.go, tests/evaluation, tests/simulator]
-checked: 56278a72f
+checked: 8bd0901e3
 verified: agent:claude-code
 judged: ae14474
 ---
@@ -379,7 +379,10 @@ agent `WORKLINE_JUDGE` names (an `--ai` value: `claude:sonnet`, a `cmd:`),
 with the case, the author's words, the role's and the change — for the
 product owner, which writes no file, the issues as the run left them
 ([replay.md](conformance/replay.md#the-product-owners-set)). Its facets are
-in `roles/judge/`. A yes is a point, a no is lost with its reason.
+in `roles/judge/`. Its answer ends with a line `VERDICT: yes` or
+`VERDICT: no`, the question asking for it: that line is its verdict,
+whatever words come before its note; an answer without it is no verdict.
+A yes is a point, a no is lost with its reason.
 The judge stands as far from the graded model as it can
 ([ADR-0005](../adr/0005-independence-takes-the-best-level-available.md)): the
 `judge` column names its model and the level reached — `provider`, `model`
@@ -387,7 +390,8 @@ The judge stands as far from the graded model as it can
 `cmd:` judge is taken to be of another provider: whoever names the command
 vouches for it. `WORKLINE_JUDGE_AT_LEAST` sets a floor. Without a judge, or
 below the floor, the check is skipped: no point earned or lost, said in the
-`failed checks` column. The judge's own tokens are not counted.
+`failed checks` column. The judge's own tokens, input and output, go in
+the `judge tokens` column, apart from the role's.
 
 **Run often.** `tests/evaluation/schedule/run.sh` runs it on the local `main`,
 in a worktree of its own, and appends to this repository's `results.tsv`

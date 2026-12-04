@@ -1,6 +1,6 @@
 ---
 sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
-checked: ad1950a2e
+checked: 8bd0901e3
 ---
 # Replay set — real misses, played again
 
@@ -153,7 +153,8 @@ go run ./tests/evaluation/summary     # per case and per set, a workline commit 
   another's: a before and an after stay apart. The commit is the last
   to change the engine, the roles, the cases, the replays or the code
   scoring them; a fixture's runs stay pooled.
-- Each run appends a line to `results.tsv`, with its tokens.
+- Each run appends a line to `results.tsv`, with its tokens; its
+  judge's go apart, in `judge tokens`.
 - `WORKLINE_JUDGE` is needed for the documentalist's judge check and the
   product owner's questions.
 - `WORKLINE_EVAL_KEEP=<folder>` keeps what each run left, a folder a
