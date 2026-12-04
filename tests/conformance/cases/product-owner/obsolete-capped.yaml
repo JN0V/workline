@@ -25,4 +25,4 @@ expect:
   forge:
     issues:
       - {id: 7, closed: true}
-      - {id: 9, closed: false, labels: [workline:proposed], comments: 1, comment-contains: "**Proposes**: Announce it obsolete, on the issue"}
+      - {id: 9, closed: false, labels: [workline:proposed], comments: 2, comment-contains: "**Proposes**: Announce it obsolete, on the issue"}

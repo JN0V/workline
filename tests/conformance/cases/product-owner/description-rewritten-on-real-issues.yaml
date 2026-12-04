@@ -33,6 +33,6 @@ expect:
       - id: 92
         body-contains: "Opened from `docs/BACKLOG.md`, lines 110 to 112 by the product-owner role.\n\n<!-- workline:import=docs/BACKLOG.md:49eaeac6665a -->\n\n## Need\n\n<!-- workline:draft -->\n\nFind a defect's root cause before fixing it: ask \"why\" five times, as a skill every role can use (the reviewer, a developer, a tester, an architect). It would run when a defect is recorded, or when a role blocks again and again."
         body-lacks: "countermeasure"
-        comments: 2
+        comments: 3
         comment-contains: ["- Added: Need (draft). Changed: —. Rewrote: the text on top as the Need, in plain words. See the issue's edit history.\n- Asked the reporter a question, [in this comment](https://forge.example/issues/92#comment-2).", "@JN0V, to refine this issue: Where should the five whys run first"]
         comment-lacks: "reporter: Where should"

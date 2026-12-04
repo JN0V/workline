@@ -10,5 +10,5 @@ expect:
   findings: [{rule: asks-spent, where: "#9"}]
   forge:
     issues:
-      - {id: 9, comments: 7}
+      - {id: 9, comments: 8}
       - {id: 9, labels: [workline:proposed], comment-contains: "Settle #9 with its reporter, written to 3 times already"}

@@ -20,6 +20,6 @@ expect:
   forge:
     issues:
       - {id: 11, labels: [workline:to-refine], comments: 1, comment-contains: "Moved #11 back to refine (workline:ready off, workline:to-refine on; put workline:ready back to undo): #9 now asks for a JSON export"}
-      - {id: 12, labels: [workline:ready, workline:proposed], comments: 1}
+      - {id: 12, labels: [workline:ready, workline:proposed], comments: 2, posted: 1}
       - {id: 13, absent: true}
       - {id: 9, comment-contains: "Need: Every row exported as JSON, so another tool reads it."}

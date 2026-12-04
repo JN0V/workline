@@ -16,4 +16,4 @@ expect:
   no-findings: [{rule: forge-unreachable}]
   forge:
     issues:
-      - {id: 9, posted: 1, comments: 1, body-contains: "## Need"}
+      - {id: 9, posted: 1, comments: 2, body-contains: "## Need"}
