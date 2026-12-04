@@ -1,0 +1,117 @@
+case: tester/dc-137-eventbus-byte-budget
+about: 'JN0V/DomoticsCore issue #137: three things the EventBus keeps fall outside its byte budget (the
+  sticky store, the pending map''s nodes and keys, and the budget flag given in the wrong build section);
+  the Validation asks that each be bounded or its bound documented. The tester reads it on main at c42c667
+  and writes native tests on a Draft.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: c42c667e603286ad0653c75ba5a60deacfecd78d
+  needs:
+  - pio
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - 'sed -i ''s|^\( *\)test-command: tools/workline-tests.sh {report}$|&\n\1draft-command: tools/workline-tests.sh
+    {report} {packages}\n\1module-files: [platformio.ini]|'' .workline/config.yaml && grep -q draft-command
+    .workline/config.yaml && git -c user.name=Fixture -c user.email=fixture@example.invalid commit -q
+    -am ''chore: the Draft is proven on its component alone'''
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 137
+      title: '[roadmap item] — Core: what the EventBus byte budget does not bound'
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - bug
+      body: |
+        ### [roadmap item] — Core: what the EventBus byte budget does not bound [LOW] — **NEW (2026-09-20, by the deferred-work purge)**
+
+        - **Parked by**: BUG-41's lot and its code review, 2026-09-18.
+        - **File**: `DomoticsCore-Core/include/DomoticsCore/EventBus.h`.
+        - **Three things sit outside `QueueCost::kBudgetBytes`**:
+          1. the sticky store — `publishSticky` keeps the last payload per topic in
+             `lastByTopic`, its payload-less overload clears the vector and keeps the
+             key, and only `reset()` erases the map, so it grows with every distinct
+             sticky topic ever published; a caller composing topic names at run time
+             grows it without limit. Evicting changes what a late subscriber replays,
+             which is why BUG-41 left it (ADR 0003).
+          2. `pendingByTopic`'s map nodes and their `String` keys, while the entry
+             guard rail went from 32 to 256: a burst of small events on distinct
+             topics holds eight times as many of them as before, outside the budget
+             that exists to bound exactly that.
+          3. the budget itself, when `-DDOMOTICS_EVENTBUS_QUEUE_BYTES` is passed
+             through `build_src_flags` rather than `build_flags`: `enqueue()` is
+             inline, the application's translation units compile against one budget
+             and the library's against another, and the linker picks one silently.
+             Nothing refuses that spelling, and the reference does not say where the
+             flag goes.
+        - **Fix**: count the two maps or state the bound they have; name
+          `build_flags` in the reference and in the header.
+        - **Refs**: BUG-41, ADR 0003, TEST-10.
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 1534 to 1557 by the product-owner role.
+
+        ## Need
+
+        As a maintainer of a device that runs for months, I want everything the EventBus keeps in memory to have a known bound, so that a burst of events or a run-time topic name cannot slowly use up the heap.
+
+        ## Example
+
+        A component builds sticky topic names at run time, one per sensor id. Each new name adds an entry to the sticky store, and nothing removes it until `reset()`. Today that growth has no limit. Wanted: a stated bound, or the entries counted in the byte budget. Separately, the entry guard rail went from 32 to 256, so a burst of small events on distinct topics holds eight times as many map entries as before, outside the budget.
+
+        ## Validation
+
+        - **Sticky growth:** Given a caller that publishes sticky events on many distinct topics, When the count passes the stated bound, Then memory stops growing, or the bound is documented.
+        - **Burst of small events:** Given 256 small events on 256 distinct topics, When they are queued, Then the memory held by the topic map is counted in the budget or its bound is stated.
+        - **Build flag:** Given the reference page and the header comment, When I read how to set `DOMOTICS_EVENTBUS_QUEUE_BYTES`, Then both name `build_flags` as the place for it.
+
+        ---
+
+        ## Verification
+
+        - Tests in the Core event bus tests (`test_eventbus`): the sticky store and the pending-count map stay within the bound the fix states.
+        - A check that the budget value is the same in the library and in the application's code, or that the `build_src_flags` spelling is refused.
+        - The reference and the header name `build_flags`.
+
+        ## Scope
+
+        `DomoticsCore-Core/include/DomoticsCore/EventBus.h`: `lastByTopic`, `pendingByTopic` and `QueueCost::kBudgetBytes`; the EventBus reference page.
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-15, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+run:
+  role: tester
+  event: issue
+  target: issue:137
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/pull/256/commits/6f9a15f2c106d3bcc6512d8a0e5bcd8a2e185ed5
+  at: '2026-11-23T12:36:13Z'
+  unknown: 'the issue''s title and heading began with a roadmap code, written here "[roadmap item]": the line refuses such codes in this repository'
+output:
+  base: c42c667e603286ad0653c75ba5a60deacfecd78d
+  head: 6f9a15f2c106d3bcc6512d8a0e5bcd8a2e185ed5
+  text: |
+    Refs #137
+
+    The acceptance tests of #137, written before the code: 3 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base.
+
+    | Scenario | Test |
+    |---|---|
+    | Sticky growth | `DomoticsCore-Core/test_eventbus_topic_bound.test_sticky_topics_are_bounded_or_the_bound_is_documented` |
+    | Burst of small events | `DomoticsCore-Core/test_eventbus_topic_bound.test_topic_map_memory_is_in_the_budget_or_its_bound_is_stated` |
+    | Build flag | `DomoticsCore-Core/test_eventbus_topic_bound.test_both_name_build_flags_as_the_place_for_the_queue_budget_flag` |
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the docs path — the build flag test and the documented-bound fallbacks read docs/components/core/technical-reference.md and EventBus.h from disk, found from the working directory, its parents, or the directories above __FILE__. assumes: the documented-bound fallback names `lastByTopic` in the Sticky Events or Backpressure section of the reference page; a bound stated another way would not satisfy it.
+
+    > suite-record (info): DomoticsCore-Core/test_eventbus_topic_bound.native:test_eventbus_topic_bound: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen

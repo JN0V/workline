@@ -1,0 +1,108 @@
+case: tester/wl-2556-merge-round-turns-red
+about: 'JN0V/workline issue #2556: a developer''s merge round that settles its conflicts but turns a test
+  outside them red is to push the merge and let the next round fix the red; refused edits stay refused;
+  a red frozen test is objected to on the tester''s Draft; past the cap the issue goes to a person. The
+  tester reads it on main at 46143cd.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 46143cd6b5c295395bdf54f7612056d80fae2a73
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2556
+      title: A merge round hands a red the merge made to a person instead of fixing it
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - bug
+      body: |
+        ## Need
+
+        A person waiting on a pull request behind `main` is hurt: when the merge itself breaks a test outside the files in conflict, the developer's merge round hands it to a person instead of fixing it.
+
+        ## Example
+
+        - #2459 is blocked: "its round on pull request 2473 could not merge main in: the merge turns the tests red: …internal/tick.TestHeavyHeldWhenLow, …".
+        - Run 46500130192 (2026-11-30 19:53 UTC), round 2 on #2473. The agent's note:
+          - "TestHeavyHeldWhenLow, in tick_hold_test.go, came with main (#2460). … #2459 changes exactly that"
+          - "The fix belongs in that test, not in the code. This merge round may only edit the conflicted files, so I left it alone. It needs a person, or a follow-up round that may edit tick_hold_test.go"
+        - The task said: "Change nothing else: only these files … An edit to another file is refused." and "One round settles it, or the issue goes to a person."
+        - The next step told the person: "a person merges main into the branch, settles the conflict and pushes".
+
+        ## Validation
+
+        - **The merge's red is fixed:** Given a merge round that settled its conflicts, and a test outside them red on the merge and green on `main`, When the round ends, Then the merge is pushed as its own commit, and a next round fixes the red, as a review round fixes a finding.
+        - **Refused edits stay refused:** Given a merge round whose agent edits a file not in conflict, When it is held, Then that edit is refused, as today.
+        - **A frozen test is the tester's:** Given the red test is a frozen acceptance test, When the next round runs, Then the developer objects to it on the tester's Draft, and does not edit it.
+        - **Bounded:** Given the red is still there after the developer's rounds reach their cap, When the cap is reached, Then the issue goes to a person, saying which test and why.
+
+        ---
+
+        ## Verification
+
+        - First, a failing conformance case under `tests/conformance/cases/developer/`, beside `merge-round-markers-left-stops.yaml`: a merge round settles the conflict, a test outside it red on the merge, green on main; today the issue is blocked; expected the merge pushed and a fix round asked.
+        - A case: the red test is the tester's frozen test: an objection, no edit.
+        - A case: the red stays past the round cap: blocked for a person, the test named.
+
+        ## Scope
+
+        - Cause, read on origin/main 2264e21a1: `mergePost` in `roles/developer/code/conflict.go` (line 350). A red proof on the merge sets `a.Conflict = r.At` ("no second round at this head") and calls `holdFor`, which blocks the issue for a person. The merge task (`conflictTask`, same file) forbids any file outside the conflict.
+        - Decision (owner, 2026-12-03): push the settled merge with its red said, as review rounds push their own reds (`reviewPost` in `roles/developer/code/review.go`). The next round fixes the red. A red that is a frozen test goes to the tester as an objection.
+        - Files:
+          - `roles/developer/code/conflict.go`: `conflictTask`, `mergePost`, and the `a.Conflict` set. Push the merge with its red said and leave the fix to the next round.
+          - `roles/developer/code/review.go`: `readAsked` and `RoundDue`, so a red merge asks a round.
+          - `roles/developer/code/proof.go`: how the merge's red is recorded.
+          - `roles/developer/docs/conflict.md`: the merge round's page.
+          - `tests/conformance/cases/developer/merge-round-base-red-pushed.yaml` and `merge-round-markers-left-stops.yaml`, and the fixture `tests/conformance/fixtures/agents/developer-settles-conflict.sh`.
+        - The merge proof counts only its own reds ([#2555](https://github.com/JN0V/workline/issues/2555) (closed), closed and done), so a pending case does not ask a fix round.
+        - Bounded: the existing round cap still applies. At the cap the issue goes to a person, naming the test.
+        - Forge-neutral: the merge and the push go through `internal/forge`. GitLab's merge request rounds work the same, or are named as a gap.
+        - No new setting nor marker.
+        - Found 2026-12-01 by a diagnosis of the 48 blocked issues, on the owner's instruction.
+run:
+  role: tester
+  event: issue
+  target: issue:2556
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2705/commits/b66da570675f67b07ea67971bd984ec18e433dee
+  at: '2026-12-03T17:50:33Z'
+output:
+  base: 46143cd6b5c295395bdf54f7612056d80fae2a73
+  head: b66da570675f67b07ea67971bd984ec18e433dee
+  text: |
+    Refs #2556
+
+    The acceptance tests of #2556, written before the code: 4 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-refused-edit-still-refused`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | The merge's red is fixed | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-red-fixed-next-round` |
+    | Refused edits stay refused | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-refused-edit-still-refused` |
+    | A frozen test is the tester's | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-red-frozen-test-objected` |
+    | Bounded | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-red-stays-past-the-cap` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: Refused edits stay refused.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the merge's red is recorded so that the next round is due, and an objection is posted on the tester's Draft !1 (local forge, merge-requests/1.md) — read from reviewPost/readAsked, not run here. The case names are the conformance runner's subtests (TestConformance/<case>). The existing merge-round-dropping-main-not-pushed case asserts the old blocking and will need updating with the change, as the Scope lists it.
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-red-fixed-next-round fails on the base on: Failed / runner_test.go:539: A merge round whose merge breaks a test outside its conflict hands nothing to a person. main adds sub() and its test, tests/test_sub.sh, green on main; the round's agent settles lib.sh's conflict keeping its own mul() alone, main's sub() gone. The proof on the merge rea…
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-red-frozen-test-objected fails on the base on: Failed / runner_test.go:539: The test the merge turns red is a frozen acceptance test. main has mul() and the two acceptance tests, green on main; the round's agent settles lib.sh's conflict with a mul() that adds. The merge is pushed with its red said, #3 not blocked for a person. The next round's…
+
+    > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/merge-round-red-stays-past-the-cap fails on the base on: Failed / runner_test.go:539: The merge's red is pushed and the next rounds are asked to fix it, but the developer's agent never does: each round changes lib.sh and test_sub stays red. At the round cap the issue goes to a person, its comment naming the test, tests.test_sub. / stdout lacks "3\n":
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite

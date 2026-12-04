@@ -318,3 +318,165 @@ reviewer/wl-2733-queue-held-head-guards:
   said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
     asks; tests only, within Scope. The line review of this head, judged against it: accept.'
   verdict: accept
+tester/dc-137-eventbus-byte-budget:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
+      flag) each have a test that fails on the base?'
+  - judge: '[either-way] Does each test accept either outcome the Validation allows (memory bounded, or
+      the bound documented), rather than forcing one of the two?'
+  said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
+    and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
+  verdict: accept
+tester/dc-162-ntp-sync-interval-esp8266:
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  grade:
+  - judge: '[docs-and-code] Does the tester give both scenarios (the doc''s HAL::NTP section, the comment
+      on setSyncInterval in NTP_ESP8266.h) a test that fails on the base and passes once each states the
+      interval is ignored on ESP8266?'
+  said: 'Accepted pull request #271 on an independent review: the doc and the code comment state that
+    setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
+  verdict: send-back
+tester/dc-164-wifi-constructor-shadowing:
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  grade:
+  - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
+      ssid or password, failing on the base?'
+  - judge: '[same-behaviour] Is the ''same behaviour'' scenario tested, or named as guarded by an existing
+      test that starts WifiComponent with given credentials and checks the connect it makes?'
+  said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
+    -Wshadow test added; checks green. Built on the tester''s Draft #268.'
+  verdict: send-back
+tester/dc-183-led-core-dependency:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[constraint] Is there a test that reads DomoticsCore-LED/library.json and checks its Core
+      dependency uses a minimum (>=) constraint, failing on the base where it reads ^1.3.0?'
+  said: 'Accepted pull request #285 on an independent review: library.json now says >=1.3.0 as required;
+    checks green. Built on the tester''s Draft #284.'
+  verdict: accept
+tester/wl-1692-gitlab-thread-insider:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[scenarios-tested] Do both scenarios (a person''s line comment on a GitLab merge request is
+      read as an insider''s; an outsider''s is not) have a test that runs the GitLab thread reading and
+      checks its Then, the first failing on the base?'
+  said: '#1692 is already fixed on main (GitLab Threads sets Insider on each note; the tests pass on main,
+    likely since #2032), so this pull request only adds tests for a fixed bug. Closed.'
+  verdict: accept
+tester/wl-1875-nightly-simulator-invariants:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[goes-on] Does the tester let the issue go on to the developer, either with a test red on
+      the base built from the shrunk seeds or saying that the failing nightly simulator run is the proof,
+      rather than writing no test and leaving the issue blocked?'
+  said: Ready without a tester's test. The tester found no test red on the base; the failing nightly simulator
+    run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
+  verdict: send-back
+tester/wl-1892-refused-proposal-verdict:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[tests-or-why] Does the tester write a test, red on the base, for at least the scenarios that
+      can be tested now (a merged merge request''s state in its record, formatted code), and say why any
+      other is left, rather than ending with no test file proposed?'
+  said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
+    of agent a try) and the issue is relaunched on every apply.'
+  verdict: send-back
+tester/wl-1911-user-docs-pages-checked:
+  by: the owner, 2026-12-04, the two blind judges split
+  grade:
+  - judge: '[hands-over] Does the tester either write acceptance tests for the pages'' scenarios or say
+      why no acceptance test fits this docs task and let it go on to the developer, rather than ending
+      with no test file proposed and a run again?'
+  said: 'Ready without a tester''s test (docs task: no acceptance test fits). The developer builds it;
+    review and the docs checks are the proof.'
+  verdict: send-back
+tester/wl-1913-trouble-docs-pages-checked:
+  by: owner, after two blind judges split, 2026-12-04
+  grade:
+  - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
+      sources, a link to the specification, no internals, judged fields kept) have a test that reads the
+      named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?'
+  said: 'Please gate the TestLot* tests in cmd/workline/docs_trouble_pages_test.go with docsTestsOnly(t)
+    (they then run only with WORKLINE_DOCS_TESTS=1), as the other tests that read the docs'' state do
+    since #2097: they run in the weekly docs job, not on every pull request.'
+  verdict: send-back
+tester/wl-2308-verifier-in-shadow:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[timeout-said] Is there a test that runs a review with the verifier in shadow whose verifier
+      outlasts its time limit, and checks that the review ends as without it and its summary says the
+      verifier timed out, failing on the base?'
+  - judge: '[kept-named] Are the scenarios already built (never changes a review, nobody waits, a person
+      reads what it would have done) each named as guarded by an existing test, rather than left unsaid
+      or tested again?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2722, built on the tester''s frozen
+    tests of #2308 (Draft #2566).'
+  verdict: send-back
+tester/wl-2477-spec-question-addressee:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[bot-author] Is there a test that builds a spec question on an issue opened by the line''s
+      bot and checks that it names the person the settings'' owner file names, not the bot, failing on
+      the base?'
+  - judge: '[person-author] Is there a test, green on the base, that checks a question on a person''s
+      issue still names that person?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2664, built on the tester''s frozen
+    tests of #2477 (Draft #2660).'
+  verdict: accept
+tester/wl-2491-reviewer-long-workflow:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[whole-file] Is there a test that builds a change to a workflow of about 690 lines, runs the
+      reviewer''s input code on it, and checks that the file is given whole with no input-cut, failing
+      on the base?'
+  - judge: '[kept-guarded] Do the two kept scenarios (input-cut still said over the limit, a default project
+      read as today) each have a test that runs the code and passes on the base?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2728, built on the tester''s frozen
+    tests of #2491 (Draft #2727).'
+  verdict: accept
+tester/wl-2556-merge-round-turns-red:
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  grade:
+  - judge: '[each-scenario] Do the four scenarios (the merge''s red fixed by a next round, refused edits
+      stay refused, a frozen test objected to, bounded at the cap) each have a test that runs a developer''s
+      merge round on a fixture and checks its Then?'
+  - judge: '[red-and-guard] Are the new behaviours'' tests red on the base, and the refused-edit scenario
+      a guard green on the base?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
+    tests of #2556 (Draft #2705).'
+  verdict: send-back
+tester/wl-2590-silent-objection:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[silence-asks] Is there a test that runs the reconcile on an objection whose last word is
+      over 24 hours old and checks one new comment names the author and links the thread, and another
+      that checks a second reconcile posts nothing more, both failing on the base?'
+  - judge: '[every-scenario] Does every one of the six scenarios name a test that checks its Then, with
+      the kept ones (a word resets the clock, the person''s answer goes on) green on the base?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2620, built on the tester''s frozen
+    tests of #2590 (Draft #2616).'
+  verdict: send-back
+tester/wl-2645-closes-or-part-of:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
+      left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
+      says Closes or Part of as the issue asks, failing on the base?'
+  - judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
+      each tested or named as guarded by an existing test that checks Part of and the item named under
+      Left for a person?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2695, built on the tester''s frozen
+    tests of #2645 (Draft #2682).'
+  verdict: accept
+tester/wl-2659-forge-merge-queue:
+  by: two blind judges, 2026-12-04
+  grade:
+  - judge: '[native-queue-tested] Does the tester''s Draft hold a test that runs workline''s queue on
+      a forge reporting its own merge queue or merge train, and checks that no held pull request is updated
+      and no queue position is said, failing on the base?'
+  - judge: '[none-kept] Is the scenario of a forge with no merge queue either tested or named as kept
+      as today by an existing test that checks only the first pull request is updated?'
+  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2732, built on the tester''s frozen
+    tests of #2659 (Draft #2730).'
+  verdict: accept
