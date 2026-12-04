@@ -3,6 +3,7 @@ sources:
   - internal/line/seconds.go#momentOf
   - internal/line/seconds.go#Measure
   - defaults/routing.yaml#budgets.queue
+  - internal/engine/merge.go#ownQueue
 checked: 3f432ab14
 judged: e4550b8
 verified: agent:claude-code
@@ -63,6 +64,12 @@ with no setting:
   update, up to date now, nothing else updated; then is passed over.
 - **The run's summary**, a line each: `#7: head of the queue, main
   merged in`, `#8: queued, position 2`, `#9: passed over: a red check`.
+- **The forge's own queue first**: on a base where the forge runs its
+  own merge queue (GitHub's `merge_queue` rule) or merge train (GitLab's
+  `merge_trains_enabled`), workline updates none held behind: a push
+  drops a pull request from GitHub's queue. The summary says it once.
+  When that could not be read, a warning (`merge-state-unread`) says so,
+  and workline's own queue updates none that run.
 
 ## GitHub: a merge queue
 

@@ -284,22 +284,29 @@ func (g *github) AcceptedOn(head string) (bool, string, error) {
 // that may set a status could give a yes.
 func (g *github) Guarded(base string) (string, error) {
 	app := strings.TrimSpace(os.Getenv("WORKLINE_APP_ID"))
+	// The same read says whether the base runs a merge queue: NativeQueue
+	// takes it, no call of its own (#2659).
 	out, err := g.api("repos/{owner}/{repo}/rules/branches/"+url.PathEscape(base), "--jq",
-		`.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | {context, app: ((.integration_id // "") | tostring)}`)
+		`.[] | if .type == "merge_queue" then {queue: true} elif .type == "required_status_checks" then (.parameters.required_status_checks[] | {context, app: ((.integration_id // "") | tostring)}) else empty end`)
 	if err != nil && !errors.Is(err, errNotFound) {
 		return "", err
 	}
-	required, _ := lines[struct {
+	type rule struct {
 		Context string `json:"context"`
 		App     string `json:"app"`
-	}](out)
+		Queue   bool   `json:"queue"`
+	}
+	required, unread := lines[rule](out)
+	if unread == nil { // a rule misread is no "no queue": NativeQueue reads it again
+		if g.queues == nil {
+			g.queues = map[string]bool{}
+		}
+		g.queues[base] = slices.ContainsFunc(required, func(r rule) bool { return r.Queue })
+	}
 	out, err = g.api("repos/{owner}/{repo}/branches/"+url.PathEscape(base), "--jq",
 		`(.protection.required_status_checks.checks // [])[] | {context, app: ((.app_id // "") | tostring)}`)
 	if err == nil {
-		more, _ := lines[struct {
-			Context string `json:"context"`
-			App     string `json:"app"`
-		}](out)
+		more, _ := lines[rule](out)
 		required = append(required, more...)
 	}
 	for _, r := range required {
@@ -316,6 +323,25 @@ func (g *github) Guarded(base string) (string, error) {
 		return "", nil
 	}
 	return fmt.Sprintf("%s does not require the status %s: a push after the yes could merge before follow takes the yes back; require it, from the GitHub App, in a ruleset", base, Accepted), nil
+}
+
+// NativeQueue says whether base runs GitHub's merge queue: a rule of type
+// merge_queue in rules/branches/<base>, the read Guarded made, taken once;
+// read again when Guarded did not. No rules (HTTP 404) is no queue; a read
+// that fails is an error.
+func (g *github) NativeQueue(base string) (bool, error) {
+	if q, ok := g.queues[base]; ok {
+		delete(g.queues, base)
+		return q, nil
+	}
+	out, err := g.api("repos/{owner}/{repo}/rules/branches/"+url.PathEscape(base), "--jq", `any(.[]; .type == "merge_queue")`)
+	switch {
+	case errors.Is(err, errNotFound):
+		return false, nil
+	case err != nil:
+		return false, err
+	}
+	return strings.TrimSpace(string(out)) == "true", nil
 }
 
 // Bypass reads the rulesets on the branch, each once, and what this

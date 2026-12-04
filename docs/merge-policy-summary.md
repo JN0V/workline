@@ -31,6 +31,6 @@ At `normal`, more words:
 | `label-ignored` | put by someone who may not push nor merge, the label named |
 | `merge-unguarded`, `merge-token`, `merge-unsupported` | a base, a token or a forge it cannot act with |
 | `checks-unread` | its head's checks could not be read: only the line's verdict counts |
-| `merge-state-unread`, `verdict-unread` | its state or its head's verdict could not be read: left as it is |
+| `merge-state-unread`, `verdict-unread` | its state or its head's verdict could not be read: left as it is; whether the base runs the forge's own merge queue or train, unread: none held behind it updated |
 | `auto-merge-refused`, `label-not-made` | the forge refused to turn auto-merge on, or to make the label |
 | `refusal-unsaid` | a refused merge, said on the request and its issue (a conflict's files named), could not be written there |

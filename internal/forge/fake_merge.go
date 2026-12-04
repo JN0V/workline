@@ -102,6 +102,16 @@ func (f *Fake) Guarded(base string) (string, error) {
 	return s.Unguarded, nil
 }
 
+// NativeQueue: the file says whether its bases run the forge's own merge
+// queue (merge-queue).
+func (f *Fake) NativeQueue(base string) (bool, error) {
+	s, err := f.load()
+	if err != nil {
+		return false, err
+	}
+	return s.MergeQueue, nil
+}
+
 // Bypass reads the rulesets the file puts on the branch; its default
 // branch is main.
 func (f *Fake) Bypass(branch string) (string, []Ruleset, error) {

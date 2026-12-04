@@ -292,3 +292,36 @@ func TestGitHubAutoMergeMergesWhatItSaysItWouldMerge(t *testing.T) {
 		}
 	}
 }
+
+// Guarded's read of rules/branches/<base> says whether the base runs a
+// merge queue: NativeQueue takes it, with no call of its own; the next
+// asks again (#2659).
+func TestGitHubNativeQueueTakesGuardedsRead(t *testing.T) {
+	bin := t.TempDir()
+	log := filepath.Join(bin, "calls")
+	script := "#!/bin/sh\necho \"$*\" >> " + log + "\ncase \"$*\" in\n*rules/branches*) printf '%s\\n' \"$RULES\" ;;\n*) ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("WORKLINE_APP_ID", "12")
+	t.Setenv("RULES", "{\"context\":\"workline/accepted\",\"app\":\"12\"}\n{\"queue\":true}")
+	g := &github{repo: t.TempDir()}
+	if why, err := g.Guarded("main"); err != nil || why != "" {
+		t.Fatalf("Guarded: %q, %v", why, err)
+	}
+	before, _ := os.ReadFile(log)
+	if q, err := g.NativeQueue("main"); err != nil || !q {
+		t.Errorf("NativeQueue after Guarded: %v, %v; want a queue", q, err)
+	}
+	if after, _ := os.ReadFile(log); string(after) != string(before) {
+		t.Errorf("NativeQueue called the forge again:\n%s", after[len(before):])
+	}
+	t.Setenv("RULES", `{"context":"workline/accepted","app":"12"}`)
+	if _, err := g.Guarded("main"); err != nil {
+		t.Fatal(err)
+	}
+	if q, err := g.NativeQueue("main"); err != nil || q {
+		t.Errorf("NativeQueue, no merge_queue rule: %v, %v; want none", q, err)
+	}
+}

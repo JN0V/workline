@@ -24,6 +24,7 @@ type github struct {
 	writers map[string]bool  // who may write to the repository, read once each
 	unread  map[string]error // whose rights the token could not read, asked once each
 	owner   *Own             // workline's own account, read once (own)
+	queues  map[string]bool  // whether a base runs a merge queue, as Guarded read it; taken by NativeQueue
 }
 
 func (g *github) api(args ...string) ([]byte, error) {
