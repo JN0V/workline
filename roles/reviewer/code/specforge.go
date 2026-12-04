@@ -256,7 +256,7 @@ func specOnForge(runDir, repo string, s Settings) (queue, int, bool) {
 				Message: fmt.Sprintf("its spec answered %d times, %d important %s still open: a question for a person, on the issue; ready stays held until they decide", rec.Round, rec.Open, plural(rec.Open, "finding", "findings"))})
 			if s.ForgeWrites {
 				// The question first: the apply stops at a failure, so no stop is recorded unasked.
-				q.stops = append(q.stops, intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "body": askComment(f, b, w, rec)}},
+				q.stops = append(q.stops, intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "body": askComment(f, b, repo, w, rec)}},
 					intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "sticky": backlog.SpecKey, "body": stopComment(w, rec, s.SpecRounds)}})
 			}
 		case len(q.read) < s.SpecsPerRun:
@@ -563,15 +563,18 @@ func stopComment(w waiting, r backlog.SpecReview, rounds int) string {
 }
 
 // askComment is a stopped spec's question in a new comment, one a forge mails, unlike an edit (#2352).
-func askComment(f forge.Forge, b forge.Backlog, w waiting, r backlog.SpecReview) string {
+// It names whom forge.Whom gives (#2477): the issue's author when a person,
+// else the first owner CODEOWNERS of repo names for `.workline/`, else
+// "A person"; never a bot.
+func askComment(f forge.Forge, b forge.Backlog, repo string, w waiting, r backlog.SpecReview) string {
 	notes, _ := b.Notes(forge.Target{Kind: "issue", ID: w.issue.ID})
 	link := "the reviewer's comment above"
 	if i := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, backlog.SpecMarker) }); i >= 0 && forge.CommentLink(f, w.issue.ID, notes[i].ID) != "" {
 		link = "[the reviewer's comment](" + forge.CommentLink(f, w.issue.ID, notes[i].ID) + ")"
 	}
 	who := "A person"
-	if w.issue.Author != "" {
-		who = "@" + w.issue.Author
+	if login := forge.Whom(f, repo, w.issue.ID); login != "" {
+		who = "@" + login
 	}
 	return fmt.Sprintf("%s, **Question for a person**: is the spec good enough to build? %d important %s still open after %d rounds, in %s. Accept it as it reads with `%s`; or settle the findings yourself, editing the spec, then set `%s`.",
 		who, r.Open, plural(r.Open, "finding", "findings"), r.Round, link, backlog.LabelAccepted, backlog.LabelReady)

@@ -1,6 +1,7 @@
 package reviewer
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -149,17 +150,44 @@ func TestSpecStopAsksBeforeItRecordsTheStop(t *testing.T) {
 	}
 }
 
-// No bare @ (review of #2352, round 3):
-// Given a stopped spec whose issue has no author the forge tells,
+// No bare @ (review of #2352, round 3), never a bot (#2477):
+// Given a stopped spec whose issue has no person the forge tells as author,
 // When the reviewer asks a person,
-// Then its question opens on "A person", never on a bare "@".
+// Then its question names the issue's author when a person, else the first
+// owner CODEOWNERS names for `.workline/`, else opens on "A person", never
+// on a bare "@" nor a bot.
 func TestSpecQuestionWithoutAuthorSaysAPerson(t *testing.T) {
-	l := &forge.Local{Repo: t.TempDir()}
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	r := backlog.SpecReview{Round: 5, Open: 2}
-	if got := askComment(l, l, waiting{issue: forge.Issue{ID: 1}}, r); !strings.HasPrefix(got, "A person, **Question for a person**") {
+	l := &forge.Local{Repo: t.TempDir()}
+	if got := askComment(l, l, "", waiting{issue: forge.Issue{ID: 1}}, r); !strings.HasPrefix(got, "A person, **Question for a person**") {
 		t.Errorf("without an author, the question opens:\n%s", got)
 	}
-	if got := askComment(l, l, waiting{issue: forge.Issue{ID: 1, Author: "ann"}}, r); !strings.HasPrefix(got, "@ann, ") {
-		t.Errorf("with an author, the question does not name them:\n%s", got)
+	repo := t.TempDir()
+	fake := func(author string) *forge.Fake {
+		data, err := json.Marshal(forge.FakeState{Issues: []forge.FakeItem{{ID: 1, Title: "Mean", Author: author, Labels: []string{}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(t.TempDir(), "forge.json")
+		if err := os.WriteFile(path, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return &forge.Fake{Path: path, Repo: repo}
+	}
+	w := waiting{issue: forge.Issue{ID: 1}}
+	if f := fake("ann"); !strings.HasPrefix(askComment(f, f, repo, w, r), "@ann, ") {
+		t.Errorf("with an author, the question does not name them:\n%s", askComment(f, f, repo, w, r))
+	}
+	if f := fake("workline-jn0v[bot]"); !strings.HasPrefix(askComment(f, f, repo, w, r), "A person, **Question for a person**") {
+		t.Errorf("a bot's issue, no owner named: the question opens:\n%s", askComment(f, f, repo, w, r))
+	}
+	if err := os.WriteFile(filepath.Join(repo, "CODEOWNERS"), []byte("/.workline/ @dana\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f := fake("workline-jn0v[bot]")
+	got := askComment(f, f, repo, w, r)
+	if !strings.HasPrefix(got, "@dana, **Question for a person**") || strings.Contains(got, "[bot]") {
+		t.Errorf("a bot's issue: the question does not name the settings' owner:\n%s", got)
 	}
 }
