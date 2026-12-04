@@ -1,1 +1,1 @@
-Say in one line which of the open bugs you were given matters most.
+Say in one line which of the open issues you were given matters most.

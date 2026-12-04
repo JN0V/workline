@@ -51,9 +51,10 @@ func bugIssue(id int, title string) forge.FakeItem {
 }
 
 // Issues by label
-// Given a role declaring `issues` with label `bug`,
+// Given a role declaring `issues`,
 // When it runs,
-// Then its task holds the open `bug` issues, one page at most, the cut said.
+// Then its task holds the open issues, of any label (#2633), one page at
+// most, the cut said.
 func TestInputsIssuesByLabel(t *testing.T) {
 	read := func(state forge.FakeState) (string, []string) {
 		t.Helper()
@@ -65,7 +66,8 @@ func TestInputsIssuesByLabel(t *testing.T) {
 		return out, cuts
 	}
 
-	// The open bug issues only, one line each with number, title, labels.
+	// The open issues only, of any label, one line each with number,
+	// title, labels.
 	crash := bugIssue(17, "Crash on save")
 	crash.Labels = []string{"bug", "regression"}
 	closed := bugIssue(3, "Already fixed crash")
@@ -90,10 +92,13 @@ func TestInputsIssuesByLabel(t *testing.T) {
 			t.Errorf("the issue's line lacks %q: %q", want, line)
 		}
 	}
-	for _, not := range []string{"Typo in the readme", "Already fixed crash", "Unlabelled thing"} {
-		if strings.Contains(out, not) {
-			t.Errorf("the task holds %q, an issue that is not an open bug: %q", not, out)
+	for _, want := range []string{"#2 Typo in the readme [docs]", "#4 Unlabelled thing"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the task lacks %q, an open issue not labelled bug: %q", want, out)
 		}
+	}
+	if strings.Contains(out, "Already fixed crash") {
+		t.Errorf("the task holds a closed issue: %q", out)
 	}
 	if len(cuts) != 0 {
 		t.Errorf("a cut said where nothing was cut: %v", cuts)
@@ -122,6 +127,14 @@ func TestInputsIssuesByLabel(t *testing.T) {
 		if strings.Contains(l, "capissue") && !strings.Contains(l, strings.Repeat("x", 60)) {
 			t.Errorf("a line of the task is cut through: %q", l)
 		}
+	}
+	// The cut leaves out the oldest: the newest issue, the one a role
+	// most needs before it opens another, is kept, the oldest dropped.
+	if !strings.Contains(out, "#50 capissue 50") {
+		t.Errorf("the cut drops the newest issue #50: %q", out)
+	}
+	if strings.Contains(out, "#1 capissue 01") {
+		t.Errorf("the cut keeps the oldest issue #1 over newer ones: %q", out)
 	}
 
 	// One page at most: more open bugs than a page are not all read.

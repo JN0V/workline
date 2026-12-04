@@ -180,6 +180,14 @@ func hermetic(t *testing.T, work string) {
 			t.Setenv(name, "")
 		}
 	}
+	// No git variable of the caller's shell says which repository: each
+	// git call here and in the engine finds its own, in this test's folder.
+	for _, name := range gitLocating {
+		if _, ok := os.LookupEnv(name); ok {
+			t.Setenv(name, "")
+			_ = os.Unsetenv(name)
+		}
+	}
 	for k, v := range map[string]string{
 		"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
 		"GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
@@ -207,10 +215,21 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "the simulator did not run: its C++ fixture needs g++, not found on PATH")
 		os.Exit(1)
 	}
+	// A shell in a linked worktree, or a git hook, holds GIT_DIR and its
+	// kin: never inherited by the fixture's git init --bare, the engine's
+	// build or the engine's git calls, here or in a test (#2672).
+	unlocate()
 	dir, err := os.MkdirTemp("", "workline-sim-")
 	if err != nil {
 		panic(err)
 	}
+	// Nor does a git call find, above the temp folder, a repository of
+	// the person's: each finds its own, under it.
+	ceiling := os.TempDir()
+	if c := os.Getenv("GIT_CEILING_DIRECTORIES"); c != "" {
+		ceiling += string(os.PathListSeparator) + c
+	}
+	_ = os.Setenv("GIT_CEILING_DIRECTORIES", ceiling)
 	repoTemplate = filepath.Join(dir, "repo")
 	suiteCache = filepath.Join(dir, "suites")
 	if err := os.MkdirAll(suiteCache, 0o755); err != nil {

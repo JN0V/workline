@@ -1,13 +1,15 @@
-# Reviewer — the verifier, in shadow
+# Reviewer — the verifier
 
-Part of [the reviewer](../README.md): after [the verdict](verdict.md),
-once the review is posted. Off by default; `verifier: shadow` turns it on.
+Part of [the reviewer](../README.md): after the lenses and their judges,
+before [the verdict](verdict.md) is written and applied. Off by default;
+`verifier: shadow` turns it on, and its answer acts
+([#2392](https://github.com/JN0V/workline/issues/2392)).
 
 ```mermaid
 flowchart LR
-  lenses["Lenses and judges"] --> posted["Review posted<br/>as before"]
-  posted --> verifier["Verifier<br/>reads the repository"]
-  verifier --> record["Recorded<br/>out/review.json, summary"]
+  lenses["Lenses and judges"] --> verifier["Verifier<br/>reads the repository"]
+  verifier --> verdict["Verdict<br/>its answer applied"]
+  verdict --> posted["Review posted"]
 ```
 
 ## What it does
@@ -33,21 +35,36 @@ flowchart LR
   of prose is never a note lost. An answer of prose only stays no
   answer. Other roles are still refused and asked again.
 
-## In shadow
+## What its answer does
 
-- **It changes nothing**: the verdict, findings, labels, statuses and
-  comments are those of `verifier: off`; its note is never applied.
-- **After the review**: the engine asks it once the run's result is
-  settled and applied, the comment posted. In CI, where one job judges
-  and another applies, the judging job ends after it: the apply waits
-  for it, 10 minutes at most.
+The setting keeps its name, `shadow`, from when the verifier was only
+recorded; it now acts.
+
+- **`BLOCK <where> — why`**: the review blocks on it, an Important of
+  its own (rule `verifier`) at that place, with its reason, in the
+  verdict, the summary comment and its findings record; and a block of
+  the record (lens `verifier`): a review after it carries it, until the
+  verifier, asked again, no longer adds it. With `verifier: off`, it
+  goes.
+- **`DROP C<n> — why`**: that finding no longer blocks; it is still
+  posted, as a warning, with `dropped by the verifier, a warning only:
+  <why>` beside it, in the verdict, its row, its comment on its line;
+  its block leaves the record. Never deleted. A point outside the
+  change, or a question, dropped is recorded only.
+- **`KEEP C<n> — why`**, or `no blocking defect`: nothing changes; the
+  verdict, the findings and the comment are those of `verifier: off`.
+- **Before the verdict**: the engine asks it once `post` settled the
+  review, before reading its verdict; `post` runs again with the answer
+  and writes the verdict, its findings and the summary comment it
+  proposes. In CI the judging job waits for it, 10 minutes at most.
 - **Recorded**: `verifier` in the run's `out/review.json`: `shown`, the
   points as C1, C2…; `kept` and `dropped`, each `C<n> — why`; `added`,
   each `<where> — why`; and one summary line, `verifier (shadow): K
   kept, D dropped, A added`.
 - **When**: a review of the whole change (on a machine, the run on
-  ready); never the run apart ([apart](apart.md)) nor a push's run on
-  its new commits alone.
+  ready), or a push's run while a point it added stands, so that a
+  commit answering it is read; never the run apart ([apart](apart.md)),
+  nor otherwise a push's run on its new commits alone.
 - **No answer**, said in the summary as `the verifier gave no answer:
   <reason>`, the review as it was: no agent (`ai: none`), a `cmd:` agent
   (it reads no files), a task it could not prepare (a checkout or diff
@@ -61,5 +78,11 @@ flowchart LR
   each): Sonnet lenses with an Opus verifier found 23 to 26 points,
   today's reviewer 16 to 19, no false Important on clean changes; most
   of the gain is outside the diff; about 60 % more time a review.
-- **Shadow first**: real pull requests tell whether it holds, before
-  its word decides anything.
+- **Shadow first**: real pull requests told whether it holds, before
+  its word decided anything. Measured in shadow on real reviews,
+  2026-11-27 to 2026-11-28: it dropped the two false alarms that
+  blocked, and added the owner's own send-back points, which blocked
+  nothing; it also dropped three real but minor findings, hence a drop
+  warns and is never deleted. The reviewer scored about 6/10 as it ran,
+  about 7.5/10 with the verifier acting
+  ([#2392](https://github.com/JN0V/workline/issues/2392)).

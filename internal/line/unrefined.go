@@ -52,7 +52,7 @@ func unrefined(is forge.Issue, notes []forge.Note) (lacks string, sources []stri
 	if _, asked := backlog.Unanswered(notes, backlog.Keeper, is); asked {
 		return "", nil // its question waits on its reporter: the delay wakes it (ADR-0060)
 	}
-	missing := backlog.Missing(is.Body)
+	missing := backlog.Missing(is, st)
 	if len(missing) == 0 {
 		return "", nil
 	}

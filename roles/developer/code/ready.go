@@ -24,7 +24,11 @@ func readyBody(head string) string {
 // readyPost ends a round that marks its Draft ready: the engine marks it
 // (out/merge-request.yaml's `ready`), then applies the comment pre left.
 func readyPost(runDir string, r round) int {
-	if err := writeMergeRequest(runDir, map[string]any{"ready": true}); err != nil {
+	mr := map[string]any{"ready": true}
+	if r.Rewrite != "" { // its description said ready, pre wrote it (#2572)
+		mr["body"], mr["describe"] = r.Rewrite, true
+	}
+	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)
 	}
 	return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass,

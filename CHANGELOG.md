@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.103.0](https://github.com/JN0V/workline/compare/v0.102.0...v0.103.0) (2026-12-03)
+
+
+### Features
+
+* heed a person's latest comment before a close ([#2688](https://github.com/JN0V/workline/issues/2688)) ([46143cd](https://github.com/JN0V/workline/commit/46143cd6b5c295395bdf54f7612056d80fae2a73))
+* reviewer's verifier acts: adds block, drops warn ([#2577](https://github.com/JN0V/workline/issues/2577)) ([6c98121](https://github.com/JN0V/workline/commit/6c9812107ca4cd2bd5c66fe8ec047dac0c877b25))
+
+
+### Bug Fixes
+
+* free a waiting request's files once comments heard ([#2703](https://github.com/JN0V/workline/issues/2703)) ([1fdb9dd](https://github.com/JN0V/workline/commit/1fdb9ddfda75e6c0ef491813eddd3ee3cc181008))
+* keep the simulator's git off the caller's clone ([#2704](https://github.com/JN0V/workline/issues/2704)) ([1025f40](https://github.com/JN0V/workline/commit/1025f404b16046c07475aaa4c5109d5f209efb03))
+* repair top-level covers and keep each retry's cause ([#2689](https://github.com/JN0V/workline/issues/2689)) ([86025a2](https://github.com/JN0V/workline/commit/86025a24553718257cce3ff0e2fc5e645842c890))
+* rewrite the pull request description at each round ([#2666](https://github.com/JN0V/workline/issues/2666)) ([29ce423](https://github.com/JN0V/workline/commit/29ce423927252c551688a734fe4e93e9a83aa4d6))
+
+## [0.102.0](https://github.com/JN0V/workline/compare/v0.101.0...v0.102.0) (2026-12-03)
+
+
+### Features
+
+* each beat says the job token quota and its reset ([#2656](https://github.com/JN0V/workline/issues/2656)) ([38f78a3](https://github.com/JN0V/workline/commit/38f78a35514433dc8046eedac97a5a1c06ea4cf1))
+* show a role the open issues of any label ([#2654](https://github.com/JN0V/workline/issues/2654)) ([e1d3903](https://github.com/JN0V/workline/commit/e1d3903d946f8ad053016cc5c51386993f075011))
+
+
+### Bug Fixes
+
+* take the tester's renamed and dropped frozen tests ([#2655](https://github.com/JN0V/workline/issues/2655)) ([cc14b2e](https://github.com/JN0V/workline/commit/cc14b2e283d399df2208405ea8f97a45b25f1c50))
+
 ## [0.101.0](https://github.com/JN0V/workline/compare/v0.100.0...v0.101.0) (2026-12-02)
 
 

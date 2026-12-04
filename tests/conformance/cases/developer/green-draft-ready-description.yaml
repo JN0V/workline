@@ -1,0 +1,42 @@
+case: developer/green-draft-ready-description
+about: >
+  The developer's Draft marked ready once every project check at its head
+  is green (#969) says so in its description (#2572): no Draft, its checks
+  green at that head; the last description the engine wrote, as its record
+  keeps it, rewritten there and its record kept with it.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: success, job: 41}
+        - {name: lint, workflow: test, state: success, job: 42}
+        - {name: judge, workflow: workline, state: pending, job: 43}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3\n\nThe developer's code for #3, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\n\n## Changes\n\n- Code: `lib.sh`.\n\n## Tried\n\n- Draft: yes: its code not proven green.\n- Its code on the project's tests, on a fresh checkout, before this opened: 1 test red: T.env.\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\n"
+        draft: true
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"round\":1,\"review-runs\":1,\"rounds\":[{\"n\":1,\"result\":\"green\"}],\"wrote\":\"Closes #3\\n\\nThe developer's code for #3, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\\n\\n## Changes\\n\\n- Code: `lib.sh`.\\n\\n## Tried\\n\\n- Draft: yes: its code not proven green.\\n- Its code on the project's tests, on a fresh checkout, before this opened: 1 test red: T.env.\\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\\n\",\"wrote-mark\":\"e1df2aebf74f\"} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-nothing"}
+expect:
+  status: pass
+  summary: "every project check green at its head, no cap reached: merge request 2 marked ready for review"
+  agent-calls: 0
+  forge:
+    merge-requests:
+      - id: 2
+        draft: false
+        comment-contains: ["**The developer**: every project check green at `", "marked ready for review"]
+        body-contains: ["- Draft: no, marked ready for review", "- The project's checks on the forge at this head: every one green at ", "marked ready for review; its own proof below."]
+        body-lacks: ["**a Draft**", "- Draft: yes"]

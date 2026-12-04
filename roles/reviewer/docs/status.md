@@ -221,10 +221,13 @@ its measure in
   [#2411](https://github.com/JN0V/workline/issues/2411)):
   `simplicity-*`, two planted cases in the evaluation
   ([tried](https://github.com/JN0V/workline/pull/1496)).
-- **The verifier, in shadow** (`verifier: shadow`, off by default):
-  asked once the review is posted, recorded, changing nothing; no
-  agent, a `cmd:` agent, a refusal or a failed call give no answer, said
-  ([the verifier](verifier.md)): `verifier-shadow-*`.
+- **The verifier** (`verifier: shadow`, off by default): asked before
+  the verdict is written and applied, its answer acts
+  ([#2392](https://github.com/JN0V/workline/issues/2392)): a point it
+  adds blocks, an Important with its reason; one it drops warns, still
+  posted with its reason; one it keeps is unchanged; no agent, a `cmd:`
+  agent, a refusal or a failed call give no answer, said, the review as
+  it was ([the verifier](verifier.md)): `verifier-*`.
 - **A full review within a token budget**:
   `lenses-asked-together-in-one-call`, `lens-given-each-file-once`,
   `judge-shown-the-change-near-the-cause`,

@@ -1,0 +1,7 @@
+# The lens (first call) of the reviewer finds nothing, on the `reviewed`
+# fixture once Average divides by one less than the count; then the
+# verifier (second call, the judge apart) adds a point the lens missed.
+calls:
+  - []
+  - - note: |
+        BLOCK calc/calc.go:11 — a list of one value divides by zero and nothing guards it

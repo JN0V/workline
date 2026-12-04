@@ -1,5 +1,5 @@
 case: reviewer/verifier-shadow-answer-recorded-per-finding
-about: "With `verifier: shadow`, a verifier that answers in its format is recorded in out/review.json, each finding shown kept or dropped with its reason, and what it added; one summary line counts them. The finding it drops is still reported, the review blocks as without it, and its note is not applied."
+about: "With `verifier: shadow`, a verifier that answers in its format is recorded in out/review.json, each finding shown kept or dropped with its reason, and what it added; one summary line counts them. The finding it drops is still reported, as a warning; the point it adds blocks (#2392)."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
