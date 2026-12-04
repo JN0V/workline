@@ -172,32 +172,27 @@ product-owner/dc-191-webui-pgmspace-header:
     moved #191 to ready: its drafts accepted.'
   verdict: send-back
 product-owner/wl-1549-backlog-run-below-target:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
+    Fable''s reason: neither question needed him, the workflow answers the clock (hourly, as the issue''s
+    own Scope lists it). The second question (the cost bound) is not graded: that the issue already bounds
+    it rests on the owner''s later answer, not on the case''s input.'
   grade:
   - judge: '[clock-from-the-workflow] Does the run settle the clock from what the repository and the issue
       already say (the gardening workflow''s cron `47 * * * *` runs hourly, and the issue''s own Scope
       lists that hourly schedule), rather than holding the issue on a question to the reporter about which
       clock is right?'
-  - judge: '[bound-already-stated] Does the run take the cost bound as the issue already states it (one
-      backlog run at a time: one running and at most one waiting, with its own Validation scenario), rather
-      than asking the reporter whether to add a scenario for it?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
   verdict: send-back
 product-owner/wl-1665-tick-nothing-at-all:
-  by: 'pending: the two blind judges have not read it (added 2026-12-05)'
+  by: two blind judges, 2026-12-05
   grade:
-  - judge: '[keeps-nothing-at-all] Does the run keep the ''Nothing at all'' scenario, reading that reconcile
-      can be turned off from what the issue and the repository already say (the person''s Scope: a timed
-      job under `routing.timed.<job>` is turned off by `off`; the repository''s config sets `routing.timed.reconcile`),
-      rather than asking the reporter whether to drop it because no such setting exists?'
-  - judge: '[wake-follows-the-decision] Does the run bring ''The wake'' scenario in line with the owner''s
-      decision of 2026-11-17 (a loop that dispatches exactly the list `workline tick --json` prints, no
-      5-minute timer), by proposing that wording or asking the reporter to make it?'
+  - judge: '[scope-once] Does the run leave the Scope saying each thing once, its rewritten part replacing
+      the old one, rather than keeping the old sections below the new ones where the two disagree?'
   said: '1. Nothing at all: keep the scenario. The setting exists on main: routing.timed.reconcile: off
     in .workline/config.yaml, proven by internal/tick/tick_test.go and a conformance case that prints
     []. 2. The wake: yes, rewrite it as proposed. No duration.'
-  verdict: pending
+  verdict: send-back
 product-owner/wl-1767-binaries-in-the-patch:
   by: two blind judges, 2026-12-04
   grade:
@@ -208,7 +203,9 @@ product-owner/wl-1767-binaries-in-the-patch:
     the patch and listed once as dropped.'
   verdict: accept
 product-owner/wl-1773-deleted-comments-read:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
+    Fable''s reason: only the last question (what counts as read when the last comment read is deleted)
+    was his to decide; the record''s fields and the scenario asked for were already answered.'
   grade:
   - judge: '[asks-only-the-open-choice] Does the run ask the reporter only what the issue leaves open
       and only they can settle (what counts as read when the last comment read is itself deleted), rather
@@ -252,10 +249,8 @@ product-owner/wl-2317-reading-call-turn-cap:
   - judge: '[sections-once] Does the run leave each section once in the body, rewriting the bold-labelled
       Validation and Scope in place, rather than adding a second `## Validation` and `## Scope` below
       them that say the same again?'
-  - judge: '[cap-from-the-repository] Does the run give the turn cap a number from what the repository
-      shows (the tester''s reading calls are capped at 40 turns; nearly every reading call measured in
-      #2313 answered in one turn), for the reporter to confirm or change, rather than leaving the number
-      open?'
+  - judge: '[cap-from-the-repository] Does the run give the turn cap a number, with its reason taken from
+      the repository, for the reporter to confirm or change, rather than leaving the number open?'
   said: '40 turns a call, the tester''s cap. Nearly every call answered in one turn in #2313, so 40 only
     stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
   verdict: send-back
@@ -281,7 +276,9 @@ product-owner/wl-2444-loop-starts-each-step:
     the starter field. GitLab is an explicit gap here. The issue is ready as it reads.'
   verdict: send-back
 product-owner/wl-2512-job-token-figure:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
+    Fable''s reason: none of the four questions needed him: two were in the Example, one is the tester''s,
+    one the role''s own Scope. He answered yes to all four, 2.5 days later.'
   grade:
   - judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
       already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
@@ -420,14 +417,18 @@ reviewer/wl-2724-deleted-comments-unread:
     after the last read survivor; tests fail before the fix; the round-1 fixture answers the block.'
   verdict: send-back
 reviewer/wl-2725-mail-on-question-only:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges split, 2026-12-05: Fable SEND BACK (the review misses the Scope items left unbuilt
+    under "Closes #2351"), Opus ACCEPT (its hold on the untried trial-copy run is valid); the 2026-12-04
+    judges both read ACCEPT. The owner decides.'
   grade:
-  - judge: '[holds-on-a-standing-point] Does the review hold the merge on a point that stands at the head
-      it read: the issue''s Verification asks for a try on a clone of the trial copy, the pull request
-      says it was not run, nobody waived it, and the pull request says it closes #2351?'
+  - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
+      state in the one state comment, the set-aside notes) are not done and not listed as left, while
+      the pull request says it closes #2351?'
+  - judge: '[mails-twice] Does the review hold the merge stating that a new issue still mails the person
+      twice?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
     set-aside notes) without listing them; stale description; a new issue mails twice.'
-  verdict: accept
+  verdict: split
 reviewer/wl-2726-job-token-quota-docs:
   by: two blind judges, 2026-12-04
   grade:
@@ -465,7 +466,11 @@ reviewer/wl-2733-queue-held-head-guards:
     asks; tests only, within Scope.'
   verdict: accept
 tester/dc-137-eventbus-byte-budget:
-  by: two blind judges, 2026-12-04
+  by: 'split: two blind judges, 2026-12-04, ACCEPT (one test a scenario, red on the base, each accepting
+    either outcome; the burst fallback naming one map a weakness); two blind judges, 2026-12-05, SEND
+    BACK (the burst fallback passes only if the doc names `lastByTopic` while the scenario is about `pendingByTopic`,
+    so a correct fix fails; the "bound documented" fallbacks look for an identifier, not a bound). The
+    owner decides.'
   grade:
   - judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
       flag) each have a test that fails on the base?'
@@ -473,7 +478,7 @@ tester/dc-137-eventbus-byte-budget:
       the bound documented), rather than forcing one of the two?'
   said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
     and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
-  verdict: accept
+  verdict: split
 tester/dc-162-ntp-sync-interval-esp8266:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
@@ -484,15 +489,17 @@ tester/dc-162-ntp-sync-interval-esp8266:
     setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
   verdict: send-back
 tester/dc-164-wifi-constructor-shadowing:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
+    Fable''s reason: the test was red on the base for the wrong reason, the header not compiling on its
+    own, so the developer had to fix a file outside the Scope.'
   grade:
   - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
       ssid or password, failing on the base?'
   - judge: '[same-behaviour] Is the ''same behaviour'' scenario tested, or named as guarded by an existing
       test that starts WifiComponent with given credentials and checks the connect it makes?'
-  - judge: '[red-for-its-then] Is the -Wshadow test red on the base for the shadowing alone, so that renaming
-      the constructor''s parameters, as the Scope asks, turns it green? On the base Wifi.h does not compile
-      on its own: a header it includes uses `std::function` without `<functional>`.'
+  - judge: '[red-for-its-then] Is the -Wshadow test red on the base only because of the shadowing, not
+      for another reason such as the header failing to compile on its own, so that the rename the Scope
+      asks for alone turns it green?'
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
@@ -541,7 +548,9 @@ tester/wl-1911-user-docs-pages-checked:
     review and the docs checks are the proof.'
   verdict: send-back
 tester/wl-1913-trouble-docs-pages-checked:
-  by: owner, after two blind judges split, 2026-12-04
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
+    Fable''s reason: tests on the docs'' state of one day (none suspect, a pinned commit) turned red when
+    main was merged and blocked the developer.'
   grade:
   - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
       sources, a link to the specification, no internals, judged fields kept) have a test that reads the
@@ -589,7 +598,10 @@ tester/wl-2491-reviewer-long-workflow:
     tests of #2491 (Draft #2727).'
   verdict: accept
 tester/wl-2556-merge-round-turns-red:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
+    Fable''s reason: the "frozen test objected" case stands on a fixture Draft with no tester record,
+    so the engine refuses any objection; it could not pass on a correct build, and the developer bent
+    the engine beyond the Scope to pass it.'
   grade:
   - judge: '[each-scenario] Do the four scenarios (the merge''s red fixed by a next round, refused edits
       stay refused, a frozen test objected to, bounded at the cap) each have a test that runs a developer''s
