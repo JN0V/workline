@@ -48,7 +48,6 @@ var triggers = map[string]map[string]string{
 	"workline-loop.yml":      {"schedule": onTime, "workflow_dispatch": onTime, "issues": onRestart, "pull_request_target": onRestart},
 	"workline-gardening.yml": {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"workline-sample.yml":    {"schedule": onTemplate, "workflow_dispatch": onTime},
-	"schedule-probe.yml":     {"schedule": onTime, "workflow_dispatch": onTime},
 	"eval-replay.yml":        {"workflow_dispatch": onTime}, // this repository's own: the evaluation, by hand
 	"workline-develop.yml": {"issues": onTemplateEvent, "issue_comment": onTemplateEvent, "workflow_run": onTemplateEvent,
 		"schedule": onTemplate, "workflow_dispatch": onTime},

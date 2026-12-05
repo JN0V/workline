@@ -24,7 +24,7 @@ workline/
 │  │                        code picking, commit-message checks, verdicts
 │  ├─ role/  routing/       role.yaml loader, routing
 │  ├─ line/  sample/        the line, wake, act record, the generic draw
-│  ├─ forge/  agent/        GitHub, GitLab, Forgejo; none, claude, cmd:
+│  ├─ forge/  agent/        GitHub, GitLab, cmd:; none, claude, cmd:
 │  └─ …                     the other shared packages, as today
 ├─ roles/                   THE ROLES: one folder each, same skeleton
 │  ├─ builtin.go            the compiled-in roles, as blank imports
@@ -35,7 +35,7 @@ workline/
 ├─ skills/                  shared Agent Skills a role may load
 ├─ defaults/                THE LINE AS SHIPPED
 │  ├─ routing.yaml          the default line (was routing.default.yaml)
-│  └─ ci/                   github/  gitlab/  forgejo/  job templates
+│  └─ ci/                   github/  gitlab/  job templates
 ├─ docs/                    FOR PEOPLE: guides, spec/, adr/, research/
 ├─ tests/                   CHECKS ACROSS THE ENGINE
 │  ├─ conformance/          runner; cases/<role>/ its cases, every role's

@@ -292,6 +292,4 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
    verdict on a sampled act
    ([#296](https://github.com/JN0V/workline/issues/296)); a pull request
    closed unmerged no longer a start
-   ([#297](https://github.com/JN0V/workline/issues/297)); the Forgejo
-   sample's backlog operations
-   ([#65](https://github.com/JN0V/workline/issues/65)).
+   ([#297](https://github.com/JN0V/workline/issues/297)).
