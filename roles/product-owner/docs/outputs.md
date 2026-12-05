@@ -14,10 +14,10 @@ The comment and the labels, then what it writes in the issue's body.
 
 ### The comment and the labels
 
-- **One comment**, edited in place; posted anew, the old one deleted,
-  when a proposal starts waiting on you — a new comment mails you, an
-  edit does not
-  ([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)):
+- **One comment**, its state, always edited in place, never posted anew:
+  an edit mails nobody, so an update of what it knows or did never
+  mails you
+  ([ADR-0076](../../../docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)):
   - what it did there last, and when — for its sections, one line:
     "Added: Validation, Scope. Changed: —. See the issue's edit
     history.";
@@ -30,6 +30,21 @@ The comment and the labels, then what it writes in the issue's body.
   - what it knows of the issue, out of sight in an HTML comment — what
     it read, wrote, did, proposed, and what you undid —, so no mail
     holds it; the comment's source shows it.
+- **A new comment only when you have something to answer**, naming you —
+  the one that mails you
+  ([ADR-0076, §3](../../../docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md#3-a-new-comment-with-a-mention-only-when-a-person-must-act)):
+  - **a question** to the issue's reporter: "@ann, to refine this
+    issue: …";
+  - **a proposal starting to wait on you**, as its label is put on, at
+    most `proposals-max` at once: a few lines naming the issue's author
+    (when a bot or workline opened it, the owner `CODEOWNERS` names for
+    `.workline/`), what waits on your answer, the answers you may give,
+    and a link to its comment;
+  - **a reply** to your comments, naming you;
+  - **an announcement** that the issue looks obsolete, and a proposal
+    to an outsider, naming the reporter.
+
+  Refining an issue with nothing waiting on you posts no comment.
 - **Labels**: `workline:proposed` (GitLab: `workline::proposed`) while it
   waits on you; `workline:draft` while a draft of its own is left;
   `workline:to-refine`, `workline:ready`, or `workline:needs-tests`
@@ -65,7 +80,7 @@ The comment and the labels, then what it writes in the issue's body.
   the issue, the code quoted, for you to close; it closes nothing. A
   ready issue goes back to refine meanwhile, so no developer builds it
   again; one a developer claimed keeps its claim.
-- **A reply in one line** to your comments, 👀 on each.
+- **A reply in one line** to your comments, naming you, 👀 on each.
 - **On a split need**: one comment listing its parts and what they
   proved ([tracking](tracking.md#a-parent-and-its-parts)).
 

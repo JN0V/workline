@@ -9,7 +9,7 @@ run: {role: product-owner, event: schedule, ai: fake:refine-nine-again}
 expect:
   forge:
     issues:
-      - {id: 9, labels: [workline:to-refine, workline:draft, workline:proposed], comments: 1}
+      - {id: 9, labels: [workline:to-refine, workline:draft, workline:proposed], comments: 2}
       - id: 9
         comment-contains: ["**Your answer:**", "- close the issue: it should not exist\n\n<!-- What workline knows of this issue, edited by the engine, not by hand.\n```yaml\nsources: [", "label: workline:proposed\n", "\n```\n-->\n\n<!-- workline:sticky=product-owner/state -->"]
         comment-lacks: ["<details>", "<summary>"]

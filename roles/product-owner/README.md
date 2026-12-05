@@ -54,8 +54,11 @@ is on each issue; you answer there
 
 - **Its one comment**, edited in place: what it did, what it proposes,
   what it wants from you. What it knows of the issue is in the comment,
-  out of sight. Posted anew when it proposes something: one mail per
-  proposal, holding only what it tells you.
+  out of sight. Never posted anew: an edit mails nobody.
+- **A new comment, naming you, only when you have something to
+  answer**: a question, a proposal starting to wait on you, a reply to
+  your comment — one mail each, holding what to answer
+  ([what it posts](docs/outputs.md#the-comment-and-the-labels)).
 - **The label `workline:proposed`** (GitLab: `workline::proposed`) while
   the issue waits on you: its drafts, or a proposal.
 - **What waits on you** is a saved filter on that label.

@@ -742,26 +742,6 @@ func (g *github) sticky(t Target, body, marker string, create bool, own *Own) er
 	return err
 }
 
-// Renew posts the comment anew, under the token's account, then deletes
-// the ones carrying marker before it: GitHub mails an issue's subscribers
-// for a new comment, never for an edit (Renewer).
-func (g *github) Renew(t Target, body, marker string) error {
-	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments", t.ID),
-		"--jq", fmt.Sprintf(".[] | select(.body | contains(%q)) | .id", marker))
-	if err != nil {
-		return err
-	}
-	if _, err := g.api("-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments", t.ID), "-f", "body="+body+"\n\n"+marker); err != nil {
-		return err
-	}
-	for _, id := range strings.Fields(string(out)) {
-		if _, err := g.api("-X", "DELETE", "repos/{owner}/{repo}/issues/comments/"+id); err != nil && !errors.Is(err, errNotFound) {
-			return err
-		}
-	}
-	return nil
-}
-
 func (g *github) Label(t Target, add, remove []string) error {
 	if len(add) > 0 {
 		args := []string{"-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/labels", t.ID)}

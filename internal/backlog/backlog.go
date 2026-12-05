@@ -167,6 +167,11 @@ type State struct {
 	// comment read in that run, nothing written into the spec. Those
 	// comments stay unheard, read once more; its next `ready` is taken.
 	AnswerHeld int `yaml:"answer-held,omitempty"`
+	// Call is the call the role owes the person its label waits on, by
+	// its number plus one (the n of `call=<role>/proposed <n>`), written
+	// with the label: a run stopped after the label and before the call
+	// posts it at the next, until a comment holds it.
+	Call int `yaml:"call,omitempty"`
 }
 
 // StateMarker marks the comment holding an issue's state.
@@ -255,9 +260,10 @@ func FormatState(s State) string {
 		SplitTest bool              `yaml:"split-after-tests,omitempty"`
 		Held      int               `yaml:"answer-held,omitempty"`
 		Dropped   string            `yaml:"dropped,omitempty"`
+		Call      int               `yaml:"call,omitempty"`
 	}{s.Sources, s.Confirmed, s.Judged, s.Comments, s.Body, s.Priority, s.Effort, s.Title, s.Split, s.After, s.Kept, s.Sections, s.Wrote, s.Answered, s.Revised, s.Plain, s.Deleted,
 		s.Proposed, s.Done, s.Undone, s.Did, s.Closed, s.Label, s.Aside, s.Heard, s.HeardLast, s.Revisions, s.Rules, s.Left, s.Proof, s.NoTest, s.Retest, s.Silent, s.Unread,
-		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.Dropped})
+		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.Dropped, s.Call})
 	// The record is kept out of sight, in an HTML comment (#548): a forge
 	// mails what a comment shows, and a person reads there only what the
 	// role tells them, never its record.

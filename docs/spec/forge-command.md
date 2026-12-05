@@ -105,7 +105,8 @@ releases are the project's release tool's, not workline's (ADR-0017). Nor
 one for comments on a merge request's lines: a reviewer's findings go, in
 full, into its summary comment, `sticky` (role-outcome.md, `comment`). Nor
 one deleting a comment: the product owner's comment is edited in place,
-never posted anew, so a proposal there mails nobody (ADR-0038, amended).
+never posted anew; a proposal there mails through its call, a new
+comment (ADR-0076, §3).
 Nor one listing the merge requests merged: through a command, the weekly
 sample draws none of the reviewer's findings, nor reads the head of a
 merge request squashed, and says so (ADR-0046). Nor one reading a

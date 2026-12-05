@@ -1,5 +1,5 @@
 case: forge/gitlab-state-of-another-user-written-anew
-about: On GitLab, a note only its author edits — a state comment a person's token wrote, before the project's bot took over, is left, and the state is written anew after it, read from there; the run is not blocked.
+about: On GitLab, a note only its author edits — a state comment a person's token wrote, before the project's bot took over, is left, and the state is written anew after it, read from there; the run is not blocked. Its proposal waiting is a call, a note of its own after them.
 given:
   repo: backlog
   forge:
@@ -12,5 +12,5 @@ expect:
   status: pass
   forge:
     issues:
-      - {id: 9, comments: 2, body-contains: "## Need"}
+      - {id: 9, comments: 3, body-contains: "## Need"}
       - {id: 9, comment-contains: "judged: "}

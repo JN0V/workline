@@ -91,8 +91,12 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   `edited-draft-is-the-persons`, `labels-follow-the-state`,
   `obsolete-said-when-off`, `draft-links-decisions-and-says-closed`,
   `summary-in-plain-words`.
-- **What the trial's first week showed**: a proposal mails once,
-  `proposal-on-a-*-posted-*`, `proposal-update-posts-nothing`; a run
+- **What the trial's first week showed**: a proposal mails once, by a
+  call naming the person (ADR-0076), its state comment edited,
+  `proposal-on-a-*-a-call`, `proposal-waits-is-a-call`,
+  `proposal-waiting-again-called-again`, `proposal-update-posts-nothing`;
+  a question, a reply, `question-is-a-call`, `reply-names-the-person`;
+  a run
   reads what fits its budget, `reads-what-fits-the-budget`,
   `over-budget-*`; no more labelled than `proposals-max`,
   `proposals-labelled-within-the-cap`, `proposals-held-labelled-later`;

@@ -1,0 +1,22 @@
+case: product-owner/proposal-waiting-again-called-again
+about: "A proposal that waited on a person before, its call posted then, starts waiting again: a call is posted again, numbered after the one before, since a forge posts no second comment carrying the same marker (ADR-0076, §3). The state comment is edited, never posted anew."
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Draft 9"
+        body: "## Need\n\n<!-- workline:draft -->\n\nA need of 9."
+        author: ann
+        insider: true
+        labels: [workline:draft]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "@ann: the product owner's drafts in this issue wait on your answer.\n\n<!-- workline:call=product-owner/proposed 0 -->", author: workline-bot, bot: true}
+run: {role: product-owner, event: schedule, ai: fake:proposes-nothing}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {id: 9, labels: [workline:draft, workline:proposed], comments: 3, posted: 1}
+      - {id: 9, comment-contains: ["<!-- workline:call=product-owner/proposed 1 -->", "<!-- workline:sticky=product-owner/state -->"]}
