@@ -152,3 +152,11 @@ func stateLink(f Forge, t Target, marker string) string {
 	}
 	return ""
 }
+
+// Assigner is a forge that assigns an issue to a person, by login: the
+// product owner's `For a person:` issue goes to the settings' owner
+// (#2186). Assigning one already assigned to them changes nothing. A
+// forge without it assigns nobody.
+type Assigner interface {
+	Assign(id int, login string) error
+}

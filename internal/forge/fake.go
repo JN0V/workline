@@ -1000,6 +1000,20 @@ func (f *Fake) SetTitle(id int, title string) error {
 	})
 }
 
+// Assign adds login to the issue's assignees, once.
+func (f *Fake) Assign(id int, login string) error {
+	return f.write(func(s *FakeState) error {
+		it, err := s.item(Target{Kind: "issue", ID: id})
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(it.Assignees, login) {
+			it.Assignees = append(it.Assignees, login)
+		}
+		return nil
+	})
+}
+
 func (f *Fake) AddSubIssue(parent, child int) (bool, error) {
 	s, err := f.load()
 	if err != nil || !s.SubIssues {
