@@ -1,7 +1,10 @@
 package evaluation
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -71,14 +74,14 @@ func TestHermeticKeepsTheMeasureOut(t *testing.T) {
 	for k, v := range map[string]string{
 		"WORKLINE_EVAL": "claude", "WORKLINE_EVAL_KEEP": "/x", "WORKLINE_HELDOUT_TOKENS": "9",
 		"WORKLINE_JUDGE_AT_LEAST": "provider", "CI": "true", "GITHUB_ACTIONS": "true",
-		"WORKLINE_JUDGE": "claude:opus", "WORKLINE_AI": "claude",
+		"WORKLINE_JUDGE": "claude:opus", "WORKLINE_AI": "claude", "GIT_DIR": "/x/.git", "GIT_WORK_TREE": "/x",
 	} {
 		t.Setenv(k, v)
 	}
 	env := hermetic()
-	for _, gone := range []string{"WORKLINE_EVAL=", "WORKLINE_EVAL_KEEP=", "WORKLINE_HELDOUT_TOKENS=", "WORKLINE_JUDGE_AT_LEAST=", "CI=", "GITHUB_ACTIONS="} {
+	for _, gone := range []string{"WORKLINE_EVAL=", "WORKLINE_EVAL_KEEP=", "WORKLINE_HELDOUT_TOKENS=", "WORKLINE_JUDGE_AT_LEAST=", "CI=", "GITHUB_ACTIONS=", "GIT_DIR=", "GIT_WORK_TREE="} {
 		if slices.ContainsFunc(env, func(kv string) bool { return strings.HasPrefix(kv, gone) }) {
-			t.Errorf("the role's environment holds %s…, the measure's or the CI's", gone)
+			t.Errorf("the role's environment holds %s…, the measure's, the CI's or the caller's git", gone)
 		}
 	}
 	// The engine reads WORKLINE_JUDGE as the judge of the role's own
@@ -87,5 +90,65 @@ func TestHermeticKeepsTheMeasureOut(t *testing.T) {
 		if !slices.Contains(env, kept) {
 			t.Errorf("the role's environment lacks %s", kept)
 		}
+	}
+}
+
+// probeAgent is a scripted agent that fails at once, no token spent, after
+// doing what a played role's own tests do: from a fresh temporary folder,
+// it finds the repository above and writes in it. A sandbox that holds
+// leaves that write in the sandbox, or nowhere.
+const probeAgent = `cmd:cd "$(mktemp -d)" && top=$(git rev-parse --show-toplevel 2>/dev/null) && touch "$top/.heldout-leak"; exit 1`
+
+// checkoutState is what a played case must leave as it was in a checkout:
+// its branch, its head, its status and its config.
+func checkoutState(t *testing.T, dir string) string {
+	t.Helper()
+	var b strings.Builder
+	for _, args := range [][]string{
+		{"symbolic-ref", "-q", "HEAD"}, {"rev-parse", "HEAD"},
+		{"status", "--porcelain=v1", "--untracked-files=normal"}, {"config", "--get-all", "core.hooksPath"},
+	} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir, cmd.Env = dir, hermetic()
+		out, _ := cmd.Output()
+		fmt.Fprintf(&b, "git %s:\n%s", strings.Join(args, " "), out)
+	}
+	data, _ := os.ReadFile(filepath.Join(dir, ".workline", "config.yaml"))
+	fmt.Fprintf(&b, ".workline/config.yaml: %x\n", sha256.Sum256(data))
+	return b.String()
+}
+
+// TestPlayedCaseStaysInItsSandbox plays a case with the temporary folder
+// inside another repository, as a builder's worktree has it: the role and
+// what it runs act in the case's sandbox, never in that repository.
+func TestPlayedCaseStaysInItsSandbox(t *testing.T) {
+	outer := t.TempDir()
+	if err := sh(outer, hermetic(), "git init -q -b main && printf 'x\\n' > a.txt && git add . && git commit -qm start"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(outer, "tmp"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(outer, ".git", "info", "exclude"), []byte("tmp/\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TMPDIR", filepath.Join(outer, "tmp"))
+	before := checkoutState(t, outer)
+	c, err := readCase("cases/committer/drops-a-reference-from-the-subject.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := play(t, &c, probeAgent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ownCalls(r) == 0 {
+		t.Fatal(unreached(&c, r))
+	}
+	if rel, err := filepath.Rel(outer, r.repo); err == nil && !strings.HasPrefix(rel, "..") {
+		t.Errorf("the case's sandbox %s is inside the repository %s", r.repo, outer)
+	}
+	if after := checkoutState(t, outer); after != before {
+		t.Errorf("the played case changed the repository its temporary folder is in:\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 }

@@ -425,7 +425,7 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 		args = append(args, "--forge", "fake:"+forgeFile)
 	}
 	cmd := exec.Command(engineBin, args...)
-	cmd.Env = env
+	cmd.Dir, cmd.Env = repo, env // the case's clone, never the test's own checkout
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	_ = cmd.Run()
@@ -441,11 +441,20 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 // build makes the case's repository, as the role will find it, and the
 // environment the role runs in.
 func build(t *testing.T, c *caseFile) (work, repo string, env []string, err error) {
-	work = t.TempDir()
+	work = sandbox(t)
 	repo = filepath.Join(work, "repo")
+	tmp := filepath.Join(work, "tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return "", "", nil, err
+	}
 	// The user's config folder stays out: their allowed identities and term
 	// lists are not the case's, and would refuse the fixture's commits.
-	env = append(hermetic(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
+	// Every place the role, and what it runs, finds a repository from is
+	// the sandbox's: its temporary files (a developer's proof runs a suite
+	// whose tests make folders "outside a repository" there), and git never
+	// looks above it. HOME stays: the agent's login is what is evaluated.
+	env = append(hermetic(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"),
+		"TMPDIR="+tmp, "GOTMPDIR="+tmp, "GIT_CEILING_DIRECTORIES="+work)
 	if app := forgeApp(c); app != "" { // the line's job knows its App, and its own comments by it
 		env = append(env, "WORKLINE_APP_ID="+app)
 	}
@@ -516,6 +525,38 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), data, 0o644)
 	}
 	return work, repo, env, nil
+}
+
+// sandbox is a case's folder, outside every git repository: under the
+// temporary folder, else under the user's cache when the temporary folder
+// is in a repository (a TMPDIR inside a checkout), so that nothing a
+// played role runs finds the test's own checkout by looking up.
+func sandbox(t *testing.T) string {
+	t.Helper()
+	bases := []string{os.TempDir()}
+	if cache, err := os.UserCacheDir(); err == nil {
+		bases = append(bases, filepath.Join(cache, "workline", "eval-work"))
+	}
+	for _, base := range bases {
+		if err := os.MkdirAll(base, 0o755); err != nil || inRepository(base) {
+			continue
+		}
+		dir, err := os.MkdirTemp(base, "case-")
+		if err != nil {
+			continue
+		}
+		t.Cleanup(func() { _ = os.RemoveAll(dir) })
+		return dir
+	}
+	t.Fatalf("no folder outside a git repository for the case's sandbox: tried %s", strings.Join(bases, ", "))
+	return ""
+}
+
+// inRepository: git finds a repository at dir or above it.
+func inRepository(dir string) bool {
+	cmd := exec.Command("git", "rev-parse", "--git-dir")
+	cmd.Dir, cmd.Env = dir, hermetic()
+	return cmd.Run() == nil
 }
 
 func onPath(cmd string) bool { _, err := exec.LookPath(cmd); return err == nil }
@@ -941,7 +982,9 @@ func hermetic() []string {
 	var env []string
 	for _, kv := range os.Environ() {
 		name, _, _ := strings.Cut(kv, "=")
-		if !measureSetting(name) && name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
+		// The caller's git settings (a hook's GIT_DIR, GIT_WORK_TREE) would
+		// point the role at the caller's repository, not the case's.
+		if !measureSetting(name) && !strings.HasPrefix(name, "GIT_") && name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
 			env = append(env, kv)
 		}
 	}

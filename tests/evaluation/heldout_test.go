@@ -600,14 +600,30 @@ func outputText(t *testing.T, c *caseFile) (string, error) {
 	return strings.Join(parts, "\n\n"), nil
 }
 
-// TestHeldOutReachesItsRole plays each held-out case with an agent that
-// fails at once, no token spent: every case must reach its role's agent
-// call on its given input. A case the engine passes over (no tester's
-// Draft for a developer, no state for the product owner) fails here,
-// never scores 0 in TestHeldOut. It clones the cases' repositories: run
-// only when -run names it.
+// TestHeldOutReachesItsRole plays each held-out case with a scripted
+// agent that fails at once, no token spent: every case must reach its
+// role's agent call on its given input. A case the engine passes over (no
+// tester's Draft for a developer, no state for the product owner) fails
+// here, never scores 0 in TestHeldOut. It plays them with the temporary
+// folder inside the test's own checkout, as a builder's worktree has it,
+// and fails when the checkout is not as it was after: a case acts in its
+// sandbox alone. It clones the cases' repositories: run only when -run
+// names it.
 func TestHeldOutReachesItsRole(t *testing.T) {
 	onDemand(t)
+	self, _ := filepath.Abs("../..")
+	tmp := filepath.Join(self, ".heldout-tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TMPDIR", tmp)
+	before := checkoutState(t, self)
+	t.Cleanup(func() { // after every case
+		if after := checkoutState(t, self); after != before {
+			t.Errorf("a played case changed the test's own checkout:\nbefore:\n%s\nafter:\n%s", before, after)
+		}
+		_ = os.RemoveAll(tmp)
+	})
 	refs := loadReferences(t)
 	files, _ := filepath.Glob("heldout/*/*.yaml")
 	sort.Strings(files)
@@ -621,7 +637,7 @@ func TestHeldOutReachesItsRole(t *testing.T) {
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
 			}
-			r, err := play(t, &c, "cmd:exit 1")
+			r, err := play(t, &c, probeAgent)
 			if err != nil {
 				t.Fatal(err)
 			}
