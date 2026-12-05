@@ -449,21 +449,13 @@ func featureMilestone(f forge.Forge, repo string, issue int) (string, error) {
 	return title, b.SetMilestone(issue, title)
 }
 
-// branchCaused are the rules whose block the request's own branch causes,
-// whatever main holds: a doc's `checked` naming a commit of the branch,
-// the documentalist's.
-var branchCaused = []string{"checked-not-ancestor"}
-
 // baseFixable says whether a blocked verdict may hold a cause main has
-// fixed since: a red whose head is behind main. The head is a role's
+// fixed since: any red whose head is behind main. The head is a role's
 // output, so a fix of a role on main may change it; the update is once per
 // main tip (takeBase merges only a head behind it, and once the base is in
-// the head the request is up to date). Never a red whose every rule is
-// one its own branch causes (#2697): main cannot fix it, and each merge
-// only ran its checks again. With no rule read, it may.
+// the head the request is up to date).
 func baseFixable(v kept) bool {
-	return v.class == verdictRed && (len(v.rules) == 0 ||
-		slices.ContainsFunc(v.rules, func(r string) bool { return !slices.Contains(branchCaused, r) }))
+	return v.class == verdictRed
 }
 
 // callWait calls the person a wait said on w's pull request waits on
