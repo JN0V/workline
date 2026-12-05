@@ -1,6 +1,6 @@
 ---
 sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith]
-checked: 376a5a03f
+checked: 48c030f93
 ---
 # Held-out set — the owner's judgements, never tuned on
 
@@ -18,7 +18,12 @@ them on what no fix was written from
   request or issue, and what it is about, never the act expected.
 - `about`: the case's topic and input, never what a right output does
   nor any verdict.
-- `given`: the role's real input, at the commits it ran on.
+- `given`: the role's real input, at the commits it ran on, and the
+  forge as the role found it:
+  - the issue's comments then, each body as its edit history held it;
+  - a developer's: the tester's open Draft, its branch and its record;
+  - a product owner's with no state of its own on the issue yet: the
+    issue event the line woke it with.
 - `output`: the role's act, as it was then: `base` and `head` of its
   change, `text` of its words (a review, an issue as it left it), or
   both.
@@ -103,5 +108,14 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=6 -timeout 240m \
 
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
   rows in `results.tsv` read `heldout` in the measure column.
-- A reviewer's run is judged on its status and findings.
+- A reviewer's run is judged on its status and findings; a tester's or
+  a developer's on the branch it pushed, its diff from main.
+- A case whose run never asks the role's agent fails, never scores 0.
 - It runs only when `-run` names it.
+
+With no agent, no token spent, `TestHeldOutReachesItsRole` plays every
+case with an agent that fails at once: each must reach its role's call.
+
+```sh
+go test -count=1 -timeout 30m -run '^TestHeldOutReachesItsRole$' ./tests/evaluation/
+```
