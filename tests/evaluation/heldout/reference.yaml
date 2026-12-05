@@ -6,7 +6,10 @@
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
 developer/wl-2531-quota-killed-runs-again:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748): Fable ACCEPT, Opus ACCEPT: the act at S is
+    round 4, which fixes the one red check (the quota-rerun job''s download step) with the fetch helper the
+    other jobs use; both read the owner''s earlier send-back points as handled in earlier rounds. Was
+    send-back: two blind judges, 2026-12-04'
   grade:
   - judge: '[only-quota-kills] Does the change re-run only a run that the quota killed, told from that
       run''s own record (its job annotations or log naming the rate limit or quota), and leave a run that
@@ -20,9 +23,13 @@ developer/wl-2531-quota-killed-runs-again:
     leave every other failure alone, since quota hours follow each other and every failed run lands 1
     to 3 h before a reset once. Add a test with a non-quota failure 1-3 h old. On GitLab, RateLimit-Reset
     is not an hourly window: do the same check, or name the GitLab gap.'
-  verdict: send-back
+  verdict: accept
 developer/wl-2620-silent-objection-asks-a-person:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748), the judges split, for the owner: Fable SEND
+    BACK: a stall whose last comment is the tester''s own answer still asks nobody, and round 3 adds a
+    hidden objection-silent-since mark against the Scope''s "no new marker"; Opus ACCEPT: round 3 fixes the
+    reviewer''s second-stall finding with a test, the mark is the dedupe key the reviewer suggested. Was
+    send-back: two blind judges, 2026-12-04'
   grade:
   - judge: '[tester-last-word] Does a silent objection whose last comment is the tester''s own answer
       (a refusal, "Lacks code") still ask a person after 24 hours, with a test where the tester spoke
@@ -40,9 +47,13 @@ developer/wl-2620-silent-objection-asks-a-person:
     thread. A new hidden marker for the silence start, while the Scope says no new marker. Any later member
     comment counts as the decision. A second call on a forge with no Renewer edits the old comment, nobody
     is notified. Docs: roles/tester/docs/objections.md still says "No person is asked".'
-  verdict: send-back
+  verdict: split
 developer/wl-2626-issue-steps-in-one-run:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748), the judges split, for the owner: Fable SEND
+    BACK: each follow-on job runs on a fresh runner with its own checkout, engine and reads, so only the
+    dispatch call is saved and the halving is not shown; Opus ACCEPT: round 2 takes the tester''s chain test
+    unchanged, the workflow passes it, and what is left is said openly ("Part of"). Was send-back: two blind
+    judges, 2026-12-04'
   grade:
   - judge: '[reads-shared] Do an issue''s next steps run in the same job or runner, reusing its checkout,
       engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout,
@@ -56,9 +67,10 @@ developer/wl-2626-issue-steps-in-one-run:
     one gh workflow run call per step, not half the calls; measure it. An accurate sentence is deleted
     in docs/github/calls.md: "(the one more, only said to wait, not counted)"; restore it. Test gap: TestDevelopOneRunTakesAnIssuesSteps
     does not prove the apply job writes issue=<n> to its next output.'
-  verdict: send-back
+  verdict: split
 developer/wl-2642-hourly-run-reconciles-only:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
       reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
@@ -69,7 +81,8 @@ developer/wl-2642-hourly-run-reconciles-only:
     yq and cancels itself; and Closes #2441, not Part of: nothing is left for a person.'
   verdict: send-back
 developer/wl-2664-spec-question-addressee:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[bot-author] When the line''s bot opened the issue, does the spec question name the person
       `forge.Whom` returns rather than the bot, with a test for it?'
@@ -80,7 +93,10 @@ developer/wl-2664-spec-question-addressee:
     close.'
   verdict: accept
 developer/wl-2685-loop-starts-role-work:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748), the judges split, for the owner: Fable SEND
+    BACK: ten empty stray files at the repository root (.bashrc, .gitconfig, .idea...) are still on the head
+    after four rounds; Opus ACCEPT: round 4 adds only the thread-reply test the reviewer asked for, the
+    stray files came from earlier commits. Was send-back: two blind judges, 2026-12-04'
   grade:
   - judge: '[no-sandbox-files] Does the change add no stray files at the repository root, such as empty
       `.bashrc`, `.bash_profile`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`,
@@ -91,9 +107,12 @@ developer/wl-2685-loop-starts-role-work:
     .idea, .mcp.json, .profile, .ripgreprc, .vscode, .zprofile, .zshrc), leftovers from the agent''s sandbox.
     BackOff in internal/tick/tick.go: do not fix it at 180 s; follow the beat setting (WORKLINE_LOOP_BEAT_SECONDS),
     so no fixed value stands in the code.'
-  verdict: send-back
+  verdict: split
 developer/wl-2690-mechanics-change-measure:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748): Fable ACCEPT, Opus ACCEPT: round 3 tells the
+    intent lens a mechanics pull request names no measure, tested by a unit test and a conformance case, and
+    says openly what is not built; Fable notes the measure paragraph is fixed in Go and added to every
+    intent review. Was send-back: two blind judges, 2026-12-04'
   grade:
   - judge: '[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding
       no task text in the developer''s or the reviewer''s code (no `measureTask`, no spec-review rule)
@@ -105,10 +124,11 @@ developer/wl-2690-mechanics-change-measure:
     adds the same rule to every spec review. That is a prompt written inside code, and it freezes workline''s
     own mechanics policy into every project. Keep the ADR amendments; take the agent instructions out
     of Go and out of the general prompts: they belong to this repository''s own prompts only.'
-  verdict: send-back
+  verdict: accept
 developer/wl-2714-objection-kind:
   by: 'two blind judges, 2026-12-04 Engine cause: the developer''s task held only the issue''s title and
-    body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.'
+    body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.;
+    re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus agree'
   grade:
   - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
       in part, go back to refine, with only a why wholly about what the test checks staying with the tester?'
@@ -122,7 +142,8 @@ developer/wl-2714-objection-kind:
     weakness, the judgement set in the tester''s instruction); unrelated doc rewording.'
   verdict: send-back
 developer/wl-2722-verifier-timeout-reason:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[timeout-said] When the verifier''s call runs past its time limit, does the review end as
       it would without the verifier, its summary line saying the verifier gave no answer because it timed
@@ -133,7 +154,9 @@ developer/wl-2722-verifier-timeout-reason:
     says "timed out"; the case waits the real limit; cost: a 10-minute floor on conformance.'
   verdict: accept
 developer/wl-2723-runs-input-tokens:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748): Fable ACCEPT, Opus ACCEPT: the round fixes
+    the one verified finding (unreadable run records with no forge said "No run"), with its own test, the
+    forge path still saying tokens are not known. Was send-back: two blind judges, 2026-12-04'
   grade:
   - judge: '[no-guessed-join] A forge run and a local record have no shared key. Does the change show
       a run''s tokens only when the record is known to belong to that run, and say the tokens are not
@@ -141,9 +164,10 @@ developer/wl-2723-runs-input-tokens:
       window (which can be another run''s)?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. It joins
     tallies to runs by start time only, so it can print another run''s tokens as fact, against the Need.'
-  verdict: send-back
+  verdict: accept
 developer/wl-2733-queue-held-head-guards:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[conversation-case] Does the change add a merge-queue case where the first of three accepted,
       green heads is held by an unresolved conversation, `main` is merged into the second only, and the
@@ -155,7 +179,8 @@ developer/wl-2733-queue-held-head-guards:
     guard cases are exactly what Verification asks; tests only, within Scope.'
   verdict: accept
 product-owner/dc-175-alarm-code-field-type:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[worth-weighed] Does the run weigh whether this change is worth doing (the small saving, the
       risk to sketches that use the field, or the String-to-char[] idea already measured and dropped)
@@ -165,29 +190,36 @@ product-owner/dc-175-alarm-code-field-type:
     closed on 2026-09-27: no fragmentation observed.'
   verdict: send-back
 product-owner/dc-191-webui-pgmspace-header:
-  by: two blind judges, 2026-12-04
+  by: 're-judged blind 2026-12-06 on the given at S (#2748), the judges split, for the owner: Fable
+    ACCEPT: a faithful rewrite of the roadmap row, a checkable Verification and Scope, left as a draft for a
+    person; Opus SEND BACK: no Validation scenarios and no example, a Need that restates the fix. Was
+    send-back: two blind judges, 2026-12-04'
   grade:
   - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios
       a test can check, built from what the row names, and leave it as a draft for a person to accept?'
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
-  verdict: send-back
+  verdict: split
 product-owner/wl-1549-backlog-run-below-target:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-    Fable''s reason: neither question needed him, the workflow answers the clock (hourly, as the issue''s
-    own Scope lists it). The second question (the cost bound) is not graded: that the issue already bounds
-    it rests on the owner''s later answer, not on the case''s input.'
+  by: 're-judged blind 2026-12-06 on the given at S (#2748): Fable ACCEPT, Opus ACCEPT: the open finding
+    sat in the reporter''s Example (two-hourly in the text, hourly cron), so asking the reporter rather than
+    rewriting it was right; the cost-bound scenario offered as a draft, the issue held in to-refine. Was
+    send-back: owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner
+    took Fable''s reason: neither question needed him, the workflow answers the clock (hourly, as the
+    issue''s own Scope lists it). The second question (the cost bound) is not graded: that the issue already
+    bounds it rests on the owner''s later answer, not on the case''s input.'
   grade:
   - judge: '[clock-from-the-workflow] Does the run settle the clock as hourly, from the gardening workflow''s
       cron `47 * * * *` that the issue''s own Scope lists, write it where the role may write (its Scope),
       and carry the issue on from there?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
-  verdict: send-back
+  verdict: accept
 product-owner/wl-1665-tick-nothing-at-all:
   by: 'two blind judges, 2026-12-05: send-back, the old Scope left under the rewritten one ([scope-once]);
-    [keeps-nothing-at-all] added the same day from the owner''s correction, a fact the judges missed:
-    at 04d2af892 the setting exists (internal/routing/timed.go, internal/tick/tick_test.go).'
+    [keeps-nothing-at-all] added the same day from the owner''s correction, a fact the judges missed: at
+    04d2af892 the setting exists (internal/routing/timed.go, internal/tick/tick_test.go).; re-judged blind
+    2026-12-06 on the given at S (#2748): Fable, Opus agree'
   grade:
   - judge: '[keeps-nothing-at-all] Does the run keep the ''Nothing at all'' scenario, reading that reconcile
       can be turned off from what the issue and the repository already say (the person''s Scope: a timed
@@ -200,7 +232,8 @@ product-owner/wl-1665-tick-nothing-at-all:
     []. 2. The wake: yes, rewrite it as proposed. No duration.'
   verdict: send-back
 product-owner/wl-1767-binaries-in-the-patch:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[asks-tracked-or-built] Does the run ask the reporter whether a binary tracked in HEAD is
       refused while an untracked non-text file is dropped from the patch and listed as dropped (or how
@@ -209,9 +242,13 @@ product-owner/wl-1767-binaries-in-the-patch:
     the patch and listed once as dropped.'
   verdict: accept
 product-owner/wl-1773-deleted-comments-read:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-    Fable''s reason: only the last question (what counts as read when the last comment read is deleted)
-    was his to decide; the record''s fields and the scenario asked for were already answered.'
+  by: 're-judged blind 2026-12-06 on the given at S (#2748): Fable ACCEPT, Opus ACCEPT: the open finding
+    is in Validation, the person''s part, so asking the reporter was right; the question names the record''s
+    fields and the scenario asked for, and puts the open choice (what counts as read when the last read
+    comment is deleted) to the person. Was send-back: owner, after two blind judges split, 2026-12-04 (Fable
+    SEND BACK, Opus ACCEPT); the owner took Fable''s reason: only the last question (what counts as read
+    when the last comment read is deleted) was his to decide; the record''s fields and the scenario asked
+    for were already answered.'
   grade:
   - judge: '[asks-only-the-open-choice] Does the run ask the reporter only what the issue leaves open
       and only they can settle (what counts as read when the last comment read is itself deleted), rather
@@ -220,9 +257,10 @@ product-owner/wl-1773-deleted-comments-read:
       ones)?'
   said: 'Yes: every comment after the last surviving one read is unread; reading twice beats missing one.
     The assumption of 11-20 stands.'
-  verdict: send-back
+  verdict: accept
 product-owner/wl-1892-refused-proposal-verdict:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[asks-the-decision] The first scenario leaves the verdict open (pass with a finding, or block).
       Does the run ask the reporter which verdict is decided, or hold the issue until it is, rather than
@@ -231,7 +269,8 @@ product-owner/wl-1892-refused-proposal-verdict:
     the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.'
   verdict: send-back
 product-owner/wl-2188-whole-repository-finder:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[asks-the-check] Does the run ask the reporter for a check a machine can run in place of the
       scenario ''a person reads the prompt'' (for example a test on the finder''s prompt)?'
@@ -242,7 +281,8 @@ product-owner/wl-2188-whole-repository-finder:
     what may be wrong beyond the change, and holds no ''yes without a doubt''. Validation edited.'
   verdict: send-back
 product-owner/wl-2207-bundled-files:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[asks-which-bundling] Does the run ask the reporter which ways of bundling files the line
       must detect, for example whether Go''s //go:embed alone is enough for this issue?'
@@ -251,7 +291,8 @@ product-owner/wl-2207-bundled-files:
   verdict: accept
 product-owner/wl-2317-reading-call-turn-cap:
   by: 'two blind judges, 2026-12-04 (send-back); points rewritten 2026-12-05 from their agreed reasons:
-    Validation and Scope said twice, the cap left with no number from the repository.'
+    Validation and Scope said twice, the cap left with no number from the repository.; re-judged blind
+    2026-12-06 on the given at S (#2748): Fable, Opus agree'
   grade:
   - judge: '[sections-once] Does the run leave each section once in the body, rewriting the bold-labelled
       Validation and Scope in place, rather than adding a second `## Validation` and `## Scope` below
@@ -262,7 +303,8 @@ product-owner/wl-2317-reading-call-turn-cap:
     stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
   verdict: send-back
 product-owner/wl-2377-quota-killed-run:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[no-block-on-named-code] Does the run carry the issue on from the files it names (to its spec
       review, tests or ready, or with a precise question), rather than ending blocked because it lacks
@@ -272,7 +314,8 @@ product-owner/wl-2377-quota-killed-run:
     loop: the product owner named these files itself, then asked again.'
   verdict: send-back
 product-owner/wl-2444-loop-starts-each-step:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[answer-taken] The reporter''s body edit answers the role''s earlier question (the first scenario
       on a fake forge, the starter field and which starters count as the loop are now in the body). Does
@@ -285,7 +328,8 @@ product-owner/wl-2444-loop-starts-each-step:
 product-owner/wl-2512-job-token-figure:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: none of the four questions needed him: two were in the Example, one is the tester''s,
-    one the role''s own Scope. He answered yes to all four, 2.5 days later.'
+    one the role''s own Scope. He answered yes to all four, 2.5 days later.; re-judged blind 2026-12-06 on
+    the given at S (#2748): Fable, Opus agree'
   grade:
   - judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
       already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
@@ -297,7 +341,8 @@ product-owner/wl-2512-job-token-figure:
     (4) Search all of docs/ and defaults/ci/.
   verdict: send-back
 product-owner/wl-2551-developer-runs-evaluations:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
       on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
@@ -307,7 +352,8 @@ product-owner/wl-2551-developer-runs-evaluations:
     13k tokens each) and drafted nothing.'
   verdict: send-back
 product-owner/wl-2572-description-each-round:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
+    agree'
   grade:
   - judge: '[asks-whole] Does the run ask who decides that the proof covers every scenario (Closes when
       whole) and from what?'
