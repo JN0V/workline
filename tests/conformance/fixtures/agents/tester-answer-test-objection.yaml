@@ -1,0 +1,3 @@
+# The tester's agent reading a `kind: need` objection as one about the
+# test: it keeps the test, and says which kind it read and why, in one line.
+- note: "Read as an objection to the test, not to the need: the scenario is not questioned, only whether the test would pass on a wrong change; it would not, as it checks the product of 2 by 3 and of 5 by 0."

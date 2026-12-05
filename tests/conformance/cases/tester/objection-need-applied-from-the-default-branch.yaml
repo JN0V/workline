@@ -22,11 +22,11 @@ given:
         comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
         threads:
           - {id: "7", path: tests/test_mul_two_by_three.sh, line: 4, author: builder, body: "workline:objection\n- test: tests/test_mul_two_by_three.sh\n- scenario: Two by three\n- kind: the need itself\n- why: an order total needs decimals, not integers"}
-run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-kept", then: resume, apply-from: {merge-request: 1, base: main, head: workline/tester/issue-3}}
+run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-need", then: resume, apply-from: {merge-request: 1, base: main, head: workline/tester/issue-3}}
 expect:
 
   status: pass
-  agent-calls: 0
+  agent-calls: 1
   forge:
     issues:
       - id: 3

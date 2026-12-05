@@ -73,8 +73,17 @@ them; a builder who disagrees objects, never edits.
     it, it is refused (`no-test-reads`, `no test reads <path>`)
     ([#2484](https://github.com/JN0V/workline/issues/2484)).
   - Either keeps a hidden line for the [weekly sample](../../../docs/weekly-sample.md).
-- **The need itself** goes to the product owner, with no agent: the
-  issue back to `workline:to-refine`, said there and in the thread.
+- **The need itself**: its kind is the agent's to judge first
+  ([#2678](https://github.com/JN0V/workline/issues/2678)).
+  - Its why questions the scenario, the behaviour the issue asks: the
+    agent's note opens `need:`, and it goes to the product owner, the
+    issue back to `workline:to-refine`, said there and in the thread,
+    the agent's reading with it.
+  - Its why is about the test, as one that would pass on a wrong
+    change: kept or rewritten as any objection, the reply's first line
+    saying which kind it read and why; the issue stays in its state,
+    and a reply counts toward the three answers as any.
+  - With no agent, it goes to the product owner, as it always did.
 - **Bounded**: three answers a thread (`objection-exchanges`).
   - The third first runs the
     [five whys](../../../skills/five-whys/SKILL.md) on the thread and

@@ -1,0 +1,3 @@
+# The tester's agent reading a `kind: need` objection as a real one: it
+# says `need`, so the issue goes on to the product owner.
+- note: "need: the objection questions the scenario itself, which asks for integers where an order total needs decimals."
