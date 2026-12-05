@@ -194,10 +194,27 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	if askVerifier(runDir, t.TempDir(), &asked); asked.Verifier == nil {
 		t.Error("the verifier was not asked again while its point stands")
 	}
+	// A head reviewed already, no lens asked there: asked all the same
+	// (#2736); its point found at the head, it has read it, and is not.
+	reviewed := func(at string) *Verified {
+		st.From, st.Standing[0].At = st.Head, at
+		if err := errors.Join(os.Remove(filepath.Join(runDir, "in", "candidates.json")), writeJSON(filepath.Join(runDir, "in", "review-state.json"), st)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			t.Fatal(err)
+		}
+		asked := later
+		askVerifier(runDir, t.TempDir(), &asked)
+		return asked.Verifier
+	}
+	if reviewed("abc1234") == nil {
+		t.Error("the verifier was not asked at a head it did not read, no lens asked there")
+	}
+	if reviewed(st.Head) != nil {
+		t.Error("the verifier was asked again at the head its point was found at")
+	}
 	// Asked again, it no longer adds it: the block goes.
 	later.Verifier = &Verified{}
 	again := answer(t.TempDir(), "no blocking defect", later)
-	if again.Status != "pass" || verifierStands(again.Record.Blocks) || slices.ContainsFunc(again.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens }) {
+	if again.Status != "pass" || verifierOwes(again.Record.Blocks, "") || slices.ContainsFunc(again.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens }) {
 		t.Errorf("review %+v: want the verifier's old block gone", again)
 	}
 }
@@ -212,6 +229,11 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 	record, _ := json.Marshal(v.Verifier)
 	if !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
 		t.Errorf("recorded %s, review %+v", record, v)
+	}
+	// The answer of the try on #2726 (#2736): `BLOCK — none.` names no
+	// place, and adds no point.
+	if v = afterProseAnswer(t, "- note: |\n    BLOCK — none. The first review raised nothing.\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 0 added") || v.Status != "pass" {
+		t.Errorf("review %+v", v)
 	}
 	// A call that failed otherwise is no answer, whatever its words.
 	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the verifier gave no answer: agent unavailable") || v.Status != "pass" {
