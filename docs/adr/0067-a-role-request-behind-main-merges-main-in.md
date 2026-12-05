@@ -157,6 +157,12 @@ local-behind-merged-red-held, local-behind-other-files-merges.
   `main` stays deferred.
 - **Its cost**: a red request whose cause `main` did not fix runs its
   checks once more each time `main` moves.
+- **Never for a block its own branch causes** ([#2697]): red only on
+  the documentalist's `checked-not-ancestor`, a doc's `checked` naming
+  a commit of the branch, `main` is not merged in. One pull request
+  took `main` 11 times for it, the red the same. Any other rule, or
+  none read, merges `main` in as above; telling the cause of the other
+  blocks stays open in [#2697].
 
 Conformance: merge/local-conflict-no-agent-then-agent.
 
@@ -179,3 +185,4 @@ Conformance: merge/local-conflict-no-agent-then-agent.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+[#2697]: https://github.com/JN0V/workline/issues/2697

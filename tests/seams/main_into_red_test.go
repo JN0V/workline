@@ -90,7 +90,6 @@ func TestMainIsMergedIntoARedRequestOnceATip(t *testing.T) {
 // main moves again, it is not merged in. On 2026-12-02 it was, 11 times
 // on one pull request, the red the same each time.
 func TestMainIsNotMergedIntoARedItCannotFix(t *testing.T) {
-	t.Skip("red: #2697")
 	const cause = "`checked` names d2e340e5, a commit the base e4afc6f4352f does not hold: a squash merge drops it; name a commit of the default branch"
 	w, l, head := redRequest(t)
 	blocks(t, l, head, "documentalist", "checked-not-ancestor", cause)
