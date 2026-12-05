@@ -39,6 +39,14 @@ For each:
   the project can run it): its `covers` entry gives the reason
   "outside the runner: <the command, run or board that would prove it>".
   Every scenario so: write no test, answer `proof: none` (below).
+- **Never read a guarded file the change edits**: the task lists the
+  files the builder may not change (the CI's, the gates', what
+  CODEOWNERS lists). A test must not read one of them that the Scope
+  asks to change: only a person changes it, so no builder turns that
+  test green, and it is sent back to you. Test the shipped copy the
+  builder may change instead (the copy the project ships, embeds or
+  generates, or the code that writes it). One the change leaves as it
+  is, a test may read.
 - **Fail today, for the right reason**: each test must fail on the code
   as it is, by its own assertion or a name the code lacks, and pass once
   the code does what the scenario says. A test that passes today proves

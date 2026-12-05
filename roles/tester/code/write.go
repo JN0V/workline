@@ -36,6 +36,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/pathglob"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/steer"
 	"github.com/JN0V/workline/internal/work"
 )
 
@@ -237,6 +238,7 @@ func Pre(runDir, repo string) int {
 	}
 	fmt.Fprintf(&b, "\n## The project's tests\n\n- Run by: `%s`\n- Test files are those matching: %s\n",
 		s.Command, strings.Join(s.Paths, ", "))
+	writeGuarded(&b, repo, t.Base)
 	// An agent that reads files itself reads the project at the base, the
 	// code below its seed (ADR-0063 §8); any other gets the task alone.
 	if agent.ReadsFiles(os.Getenv("WORKLINE_AI")) {
@@ -283,6 +285,80 @@ func writeReading(b *strings.Builder, s Settings) {
 	if s.MaxTurns > 0 {
 		fmt.Fprintf(b, "\n- %d turns at most: keep the last one for your answer.\n", s.MaxTurns)
 	}
+}
+
+// guardedHeading opens the part of the task naming the files the builder
+// may not change (#2483).
+const guardedHeading = "## The files the builder may not change"
+
+// writeGuarded names the files the builder may not change, read at base
+// by the rule the developer is held to (steer.Guard, the developer's
+// Guarded): a test reading one the change edits is one only a person can
+// turn green.
+func writeGuarded(b *strings.Builder, repo, base string) {
+	fmt.Fprintf(b, "\n%s\n\n", guardedHeading)
+	listed, err := steer.ReadGuard(repo, base).Listed()
+	if err != nil {
+		fmt.Fprintf(b, "Not read (%v): the builder may change no file until a person mends it.\n", err)
+		return
+	}
+	b.WriteString("Only a person changes these, never whoever builds the issue: the CI's and the gates' files, and what CODEOWNERS lists " +
+		"(with no CODEOWNERS, the files that steer agents). A test must not read one of them that the change edits, " +
+		"one the " + work.Name(work.Scope) + " asks to change: no builder could turn it green. Test the shipped copy the builder may change instead " +
+		"(the copy the project ships, embeds or generates, or the code that writes it). A test may read one the change leaves as it is.\n\n")
+	for _, f := range listed {
+		if strings.Contains(f, " ") { // a sentence, the agent files by name
+			fmt.Fprintf(b, "- %s\n", f)
+			continue
+		}
+		fmt.Fprintf(b, "- `%s`\n", f)
+	}
+}
+
+// guardedRead is the rule refusing a test that reads a guarded file the
+// change edits.
+const guardedRead = "guarded-file-read"
+
+// guardedReads are the tests written that read a file the builder may not
+// change (steer.Guard, read at base) and the issue's Scope asks to
+// change, not only names (work.AsksChange): each one only a person could
+// turn green (#2483). A guarded file the Scope only names, or none of the
+// tests reads, is no finding.
+func guardedReads(repo string, t task, written map[string]string, order []string) []verdict.Finding {
+	words := work.AsksChange(work.ByMeaning(t.Text)[work.Scope].Text)
+	if len(words) == 0 {
+		return nil
+	}
+	var files []string
+	if out, err := git(repo, "ls-tree", "-r", "--name-only", t.Base); err == nil {
+		files = strings.Fields(out)
+	}
+	g := steer.ReadGuard(repo, t.Base)
+	var edited []string
+	for _, w := range words {
+		named := work.Files(w, files)
+		if len(named) == 0 {
+			named = []string{w}
+		}
+		for _, f := range named {
+			f = strings.TrimSuffix(path.Clean(f), "/")
+			if r := g.Rule(f); (r == steer.GateFile || r == steer.SteeringFile) && !slices.Contains(edited, f) {
+				edited = append(edited, f)
+			}
+		}
+	}
+	var out []verdict.Finding
+	for _, file := range order {
+		for _, f := range edited {
+			if strings.Contains(written[file], f) {
+				out = append(out, verdict.Finding{Rule: guardedRead, Where: file,
+					Message: fmt.Sprintf("the test reads `%s`, which the issue's %s asks to change and only a person may change (%s): the builder can never turn it green; "+
+						"test the shipped copy the builder may change instead (the copy the project ships, embeds or generates, or the code that writes it), never `%[1]s` itself",
+						f, work.Name(work.Scope), g.Rule(f))})
+			}
+		}
+	}
+	return out
 }
 
 // writeCode gives the code the issue names, found by the shared picker
@@ -502,6 +578,13 @@ func Post(runDir, repo string) int {
 			}
 			written[file] += added(p.Value)
 		}
+	}
+	// A test reading a guarded file the change edits: only a person could
+	// turn it green, so sent back before its proof, told to test the
+	// shipped copy (#2483).
+	if reads := guardedReads(repo, t, written, order); len(reads) > 0 {
+		return refusePost(runDir, t.Issue, verdict.Verdict{Status: verdict.Block,
+			Summary: "a test reads a file the builder may not change, which the change edits: no Draft opened", Findings: append(findings, reads...), Again: true})
 	}
 	// Which test covers which scenario: the agent's word, an entry each
 	// (ADR-0065, change 4); nothing guessed from a test's name.
