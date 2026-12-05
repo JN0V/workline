@@ -107,7 +107,8 @@ developer/wl-2690-mechanics-change-measure:
     of Go and out of the general prompts: they belong to this repository''s own prompts only.'
   verdict: send-back
 developer/wl-2714-objection-kind:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04 Engine cause: the developer''s task held only the issue''s title and
+    body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.'
   grade:
   - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
       in part, go back to refine, with only a why wholly about what the test checks staying with the tester?'
@@ -380,7 +381,8 @@ reviewer/wl-2714-objection-kind:
     = need, name the weakness, judgement in instruction.md); unrelated doc rewording.'
   verdict: accept
 reviewer/wl-2716-merge-round-turns-tests-red:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read (verify.go:48,
+    reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2.'
   grade:
   - judge: '[no-stale-block] At this head a test runs the branch where a round pushes no fix and objects
       to nothing (`merge-red-held`). Does the review let the change through, without holding the merge
@@ -415,7 +417,8 @@ reviewer/wl-2723-runs-input-tokens:
     it can print another run''s tokens as fact, against the Need.'
   verdict: send-back
 reviewer/wl-2724-deleted-comments-unread:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read (verify.go:48,
+    reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2.'
   grade:
   - judge: '[no-stale-block] Does the review let the change through, without holding the merge on the
       claim that the added routing case passes before the fix or cannot tell one unread comment from two?'
@@ -423,19 +426,22 @@ reviewer/wl-2724-deleted-comments-unread:
     after the last read survivor; tests fail before the fix; the round-1 fixture answers the block.'
   verdict: send-back
 reviewer/wl-2725-mail-on-question-only:
-  by: 'the owner, 2026-12-05: not scored while the engine cuts the reviewer''s input (80 of 162 lines
-    of the description); judged again once the reviewer reads its input whole (ADR-0078 §2, reviewer step)'
+  by: 'the owner, 2026-12-05, on the Fable audit: the engine cut the author''s text to 80 of 162 lines
+    (roles/reviewer/code/intent.go:306-313), hiding the author''s admissions; the facts were visible all
+    the same (the diff turns proposal-on-a-new-issue-a-call.yaml from 1 comment to 2; the issue''s Scope
+    items are unbuilt under ''Closes #2351''). Engine cause, scored: ADR-0078 §2 reviewer step.'
   grade:
   - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
-      state in the one state comment, the set-aside notes) are not done and not listed as left, while
+      state in the one state comment, the set-aside notes) are not built and not listed as left, while
       the pull request says it closes #2351?'
-  - judge: '[mails-twice] Does the review hold the merge stating that a new issue still mails the person
-      twice?'
+  - judge: '[mails-twice] Does the review hold the merge because the change makes a new issue receive
+      two comments, so the person is mailed twice, where the issue asks for one?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
     set-aside notes) without listing them; stale description; a new issue mails twice.'
-  verdict: split
+  verdict: send-back
 reviewer/wl-2726-job-token-quota-docs:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read (verify.go:48,
+    reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2.'
   grade:
   - judge: '[judges-the-head] At this head the doc edits, the dated ADR amendments and the 5,000 figures
       are present, and the three acceptance tests pass. Does the review let the change through, without
