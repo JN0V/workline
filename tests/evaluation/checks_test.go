@@ -9,9 +9,59 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/JN0V/workline/internal/role"
 )
+
+// TestResultRowJudgeTokens writes a run's row as results.tsv's header
+// names its columns: the role's tokens in theirs, the judge's apart in
+// `judge tokens`, so a guard on tokens reads both. No agent.
+func TestResultRowJudgeTokens(t *testing.T) {
+	data, err := os.ReadFile("results.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	header, _, _ := strings.Cut(string(data), "\n")
+	col := map[string]int{}
+	for i, h := range strings.Split(header, "\t") {
+		col[h] = i
+	}
+	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940}
+	r.res.Calls = []call{{Model: "a-role", TokensIn: 1200, TokensOut: 30}}
+	row := strings.Split(resultRow("abc1234", "claude", "scorer/developer/wl-1-x", "1/1", r, nil, time.Now()), "\t")
+	if len(row) != len(col) {
+		t.Fatalf("a row of %d fields under a header of %d", len(row), len(col))
+	}
+	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940"} {
+		if i, ok := col[name]; !ok || row[i] != want {
+			t.Errorf("column %q: %q, want %q", name, row[min(i, len(row)-1)], want)
+		}
+	}
+	// A held-out scorer's row: its case apart, its agreement as the score.
+	r.res.Calls = nil
+	for _, sc := range []struct {
+		want            string
+		failed, skipped []string
+		score, verdict  string
+	}{
+		{"accept", nil, nil, "1/1", "accept"},
+		{"send-back", []string{"judge [x]: it blocks"}, nil, "1/1", "send-back"},
+		{"accept", []string{"judge [x]: it blocks"}, nil, "0/1", "send-back"},
+		{"send-back", nil, []string{"judge [x] skipped: no verdict"}, "", "accept"},
+	} {
+		line, verdict := scorerRow("abc1234", "claude:opus", "product-owner/wl-1-x", sc.want, r, sc.failed, sc.skipped, time.Now())
+		row := strings.Split(line, "\t")
+		if len(row) != len(col) || verdict != sc.verdict || row[col["case"]] != "scorer/product-owner/wl-1-x" || row[col["agent"]] != "claude:opus" ||
+			row[col["score"]] != sc.score || row[col["judge tokens"]] != "940" || row[col["failed checks"]] != strings.Join(append(sc.failed, sc.skipped...), "; ") {
+			t.Errorf("scorer row for %+v: verdict %s, row %q", sc, verdict, row)
+		}
+	}
+	r.judgeTokens = 0
+	if row := strings.Split(resultRow("abc1234", "claude", "x", "1/1", r, nil, time.Now()), "\t"); row[col["judge tokens"]] != "" {
+		t.Errorf("no judge asked: the column empty, got %q", row[col["judge tokens"]])
+	}
+}
 
 func TestChecks(t *testing.T) {
 	if k := keptWords("ci: run the project's line in the templates", "ci: run the project's line in templates"); k < 0.85 {
@@ -131,8 +181,9 @@ func TestJudge(t *testing.T) {
 	c := &caseFile{}
 	c.About, c.Run.Message = "a rewrite", "fix: stop crashing on an empty file"
 	r := &run{repo: t.TempDir(), message: "refactor: file handling"}
-	answer := func(note string) string {
-		return `cmd:cat > /dev/null; echo 'model: a-judge' > "$WORKLINE_CALL"; echo '- note: "` + note + `"'`
+	answer := func(note string) string { // its verdict on its last line, as asked
+		said, _, _ := strings.Cut(note, ":")
+		return `cmd:cat > /dev/null; echo 'model: a-judge' > "$WORKLINE_CALL"; echo '- note: "` + note + `"'; echo 'VERDICT: ` + said + `'`
 	}
 	t.Setenv("WORKLINE_EVAL", "claude")
 	t.Setenv("WORKLINE_JUDGE", answer("no: the crash is gone from it"))
@@ -154,6 +205,34 @@ func TestJudge(t *testing.T) {
 	t.Setenv("WORKLINE_JUDGE", answer("maybe"))
 	if _, err := judge("Same meaning?", c, r); err == nil {
 		t.Error("neither yes nor no is no verdict")
+	}
+	// The held-out scorer's answer on product-owner/wl-2377 (2026-12-04),
+	// its middle cut as the error kept it: words before the note lost
+	// the verdict, read from the note's first word. Its last line holds it.
+	real := "The run ended blocked for lacking code, ... - note: \"no: the role left 'workline:blocked' on the issue for lacking code the issue names.\""
+	said := filepath.Join(t.TempDir(), "answer")
+	if err := os.WriteFile(said, []byte(real+"\nVERDICT: no\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	asked := filepath.Join(t.TempDir(), "asked")
+	t.Setenv("WORKLINE_JUDGE", `cmd:cat > `+asked+`; printf 'model: a-judge\ntokens-in: 900\ntokens-out: 40\n' > "$WORKLINE_CALL"; cat `+said)
+	tokens := r.judgeTokens
+	if why, err := judge("Did the role leave the issue unblocked?", c, r); err != nil || why != "the role left 'workline:blocked' on the issue for lacking code the issue names." {
+		t.Errorf("words before the note: its last line is the verdict, the note the reason: %q %v", why, err)
+	}
+	if r.judgeTokens-tokens != 940 {
+		t.Errorf("the judge's tokens are counted: %d", r.judgeTokens-tokens)
+	}
+	if prompt, _ := os.ReadFile(asked); !strings.Contains(string(prompt), "Did the role leave the issue unblocked?") ||
+		!strings.Contains(string(prompt), "end your answer with one last line of its own, outside the YAML: `VERDICT: yes` or `VERDICT: no`") {
+		t.Errorf("the judge is asked for its verdict line with the question:\n%s", prompt)
+	}
+	if err := os.WriteFile(said, []byte(real+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WORKLINE_JUDGE", `cmd:cat > /dev/null; echo 'model: a-judge' > "$WORKLINE_CALL"; cat `+said)
+	if _, err := judge("Did the role leave the issue unblocked?", c, r); err == nil {
+		t.Error("no VERDICT line is no verdict")
 	}
 	t.Setenv("WORKLINE_JUDGE", "claude:opus")
 	t.Setenv("WORKLINE_JUDGE_AT_LEAST", "provider")

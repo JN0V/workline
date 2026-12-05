@@ -486,7 +486,9 @@ func TestHeldOut(t *testing.T) {
 // judge; another model than the role's own where it can be.
 // WORKLINE_HELDOUT_TOKENS, when set, stops asking once the judge's calls
 // have used that many tokens. -run narrows the cases
-// (TestHeldOutScorer/developer/).
+// (TestHeldOutScorer/developer/). Each case appends a row to results.tsv,
+// `scorer/<case>`: 1/1 where the scorer agrees, the judge's tokens in
+// `judge tokens`.
 func TestHeldOutScorer(t *testing.T) {
 	onDemand(t)
 	if os.Getenv("WORKLINE_JUDGE") == "" {
@@ -498,6 +500,7 @@ func TestHeldOutScorer(t *testing.T) {
 	var rows []string
 	cases := loadHeldOut(t)
 	refs := loadReferences(t)
+	version := worklineVersion()
 	files := make([]string, 0, len(cases))
 	for f := range cases {
 		files = append(files, f)
@@ -527,17 +530,18 @@ func TestHeldOutScorer(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			r := &run{output: out}
+			start := time.Now()
+			r := &run{output: out, measure: "heldout"}
 			_, failed, skipped := grade(c, r)
 			spent.Add(int64(r.judgeTokens))
+			want := refs[c.Case].Verdict
+			row, verdict := scorerRow(version, os.Getenv("WORKLINE_JUDGE"), c.Case, want, r, failed, skipped, start)
+			if err := appendResult(row); err != nil {
+				t.Fatal(err)
+			}
 			if len(skipped) > 0 {
 				t.Fatalf("not scored: %s", strings.Join(skipped, "; "))
 			}
-			verdict := "accept"
-			if len(failed) > 0 {
-				verdict = "send-back"
-			}
-			want := refs[c.Case].Verdict
 			agree := map[bool]string{true: "yes", false: "no"}[verdict == want]
 			t.Logf("%s: reference %s, scorer %s, %d tokens; %s", c.Case, want, verdict, r.judgeTokens, strings.Join(failed, "; "))
 			mu.Lock()
@@ -546,6 +550,24 @@ func TestHeldOutScorer(t *testing.T) {
 			mu.Unlock()
 		})
 	}
+}
+
+// scorerRow is a scored case's row of results.tsv, apart from the role's
+// own runs (`scorer/<case>`): 1/1 where the scorer's verdict is the
+// reference's, 0/1 where not, empty when not scored; the judge's tokens
+// in `judge tokens`. It returns the scorer's verdict too.
+func scorerRow(version, judgeSpec, kase, want string, r *run, failed, skipped []string, start time.Time) (row, verdict string) {
+	verdict, score := "accept", "1/1"
+	if len(failed) > 0 {
+		verdict = "send-back"
+	}
+	if verdict != want {
+		score = "0/1"
+	}
+	if len(skipped) > 0 {
+		score = ""
+	}
+	return resultRow(version, judgeSpec, "scorer/"+kase, score, r, append(slices.Clone(failed), skipped...), start), verdict
 }
 
 // outputText is what the role really produced, for the judge: its

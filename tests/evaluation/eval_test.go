@@ -289,15 +289,25 @@ func evaluate(t *testing.T, pattern string) {
 			if c.Output != nil { // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
-			models, efforts, tokensIn, tokensOut, cost := answeredBy(r.res.Calls)
-			line := strings.Join([]string{time.Now().UTC().Format(time.RFC3339), version, os.Getenv("WORKLINE_EVAL"), models, efforts,
-				c.Case, score, fmt.Sprint(r.res.AgentCalls), tokensIn, tokensOut, cost, fmt.Sprintf("%.0f", time.Since(start).Seconds()),
-				strings.Join(append(failed, skipped...), "; "), r.judgedBy, r.measure}, "\t")
-			if err := appendResult(line); err != nil {
+			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
 				t.Fatal(err)
 			}
 		})
 	}
+}
+
+// resultRow is a run's line of results.tsv, in its header's order: the
+// role's calls and tokens, then its judge's apart, in `judge tokens`
+// (input and output), so a guard on tokens sees both.
+func resultRow(version, agentSpec, kase, score string, r *run, failed []string, start time.Time) string {
+	models, efforts, tokensIn, tokensOut, cost := answeredBy(r.res.Calls)
+	judgeTokens := ""
+	if r.judgeTokens > 0 {
+		judgeTokens = fmt.Sprint(r.judgeTokens)
+	}
+	return strings.Join([]string{time.Now().UTC().Format(time.RFC3339), version, agentSpec, models, efforts,
+		kase, score, fmt.Sprint(r.res.AgentCalls), tokensIn, tokensOut, cost, fmt.Sprintf("%.0f", time.Since(start).Seconds()),
+		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens}, "\t")
 }
 
 // keepRun copies what a run left, under the folder WORKLINE_EVAL_KEEP
@@ -1170,7 +1180,7 @@ func judge(question string, c *caseFile, r *run) (string, error) {
 		return "", err
 	}
 	material := judgeMaterial(c, r)
-	ans, err := wjudge.Ask(spec, judgeRole, question, material)
+	ans, err := wjudge.AskVerdict(spec, judgeRole, question, material)
 	r.judgeTokens += ans.Call.TokensIn + ans.Call.TokensOut
 	keepJudged(c, question, material, ans.Yes, ans.Why, err)
 	var models []string
