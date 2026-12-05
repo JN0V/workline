@@ -58,13 +58,8 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 		}
 		unread = append(unread, said...)
 		if data != nil {
-			read, ok := leftIn(data)
-			if !ok {
-				// Never read as nothing left: it keeps the issue open, said.
-				read = []string{"- Its list of what is left, `" + LeftFile + "`, could not be read as YAML: shown below, as it came."}
-				unread = append(unread, "Its list of what is left, `"+LeftFile+"`, could not be read as YAML. As it came:\n\n"+quoted(string(data)))
-			}
-			left = read
+			read, said := leftRead(data)
+			left, unread = read, append(unread, said...)
 		}
 		data, said, err = wordsFile(tree, BeyondFile, "reasons for the files beyond the "+scopeName)
 		if err != nil {
@@ -129,6 +124,34 @@ func wordsFile(tree, name, what string) (data []byte, said []string, err error) 
 		return nil, nil, fmt.Errorf("its agent's %s: %w", name, err)
 	}
 	return data, nil, nil
+}
+
+// leftRead is a list of what is left as it reads; one that does not is
+// never read as nothing left: it keeps the issue open, said, and is
+// shown as it came.
+func leftRead(data []byte) (left, unread []string) {
+	if read, ok := leftIn(data); ok {
+		return read, nil
+	}
+	return []string{"- Its list of what is left, `" + LeftFile + "`, could not be read as YAML: shown below, as it came."},
+		[]string{"Its list of what is left, `" + LeftFile + "`, could not be read as YAML. As it came:\n\n" + quoted(string(data))}
+}
+
+// leftAnswered takes out of an answer's proposals the patch that writes
+// LeftFile whole: an agent that answers with patches, editing no
+// worktree, lists what is left in the same file. listed says one did.
+func leftAnswered(proposed []intent.Intention) (rest []intent.Intention, left, unread []string, listed bool) {
+	for _, in := range proposed {
+		m, _ := in.Value.(map[string]any)
+		content, whole := m["content"].(string)
+		if in.Kind != "patch" || !whole || path.Clean(filepath.ToSlash(fmt.Sprint(m["file"]))) != LeftFile {
+			rest = append(rest, in)
+			continue
+		}
+		left, unread = leftRead([]byte(content))
+		listed = true
+	}
+	return rest, left, unread, listed
 }
 
 // leftIn reads a list of what is left: a list, each item a text or a map

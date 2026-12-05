@@ -1,7 +1,10 @@
-# mul written, and a scenario its code meets said left.
+# mul written, and a scenario its code meets listed as left.
 - patch:
     file: lib.sh
     content: |
       add() { echo $(($1 + $2)); }
       mul() { echo $(($1 * $2)); }
-- note: "Not done: By zero, the manual try on the trial copy was not run."
+- patch:
+    file: .workline/left.yaml
+    content: |
+      - "By zero: the manual try on the trial copy was not run"

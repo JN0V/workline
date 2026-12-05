@@ -979,6 +979,9 @@ func held(runDir, repo, base string, b Bounds, claim, proposed []intent.Intentio
 	if err != nil {
 		return nil, nil, nil, nil, nil, nil, err
 	}
+	if rest, answered, said, listed := leftAnswered(proposed); listed {
+		proposed, left, unread = rest, answered, append(unread, said...)
+	}
 	// What its agent edited in the worktree is code too: its diff, held
 	// to the same bounds; the engine removes the worktree (ADR-0056).
 	fromTree, treeRefused, err := worktreeCode(runDir, base)
