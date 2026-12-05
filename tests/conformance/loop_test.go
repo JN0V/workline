@@ -174,7 +174,8 @@ func TestLoopDryRunLogsExactlyWhatTickLists(t *testing.T) {
 		beat := loopStepNamed(t, readLoop(t, f), f, "The beat")
 		for _, st := range loopStates() {
 			for _, dispatch := range []string{"", "false"} {
-				repo, bin, tmp, calls, want := loopFixture(t, st)
+				repo, bin, tmp, calls, _ := loopFixture(t, st)
+				want := beatJobs(t, beat, repo)
 				out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH="+dispatch)
 				got := loggedItems(t, out, "would dispatch ")
 				if !reflect.DeepEqual(got, want) && (len(got) > 0 || len(want) > 0) {
@@ -231,6 +232,35 @@ func ghCall(job string) string {
 	return c + " --ref main"
 }
 
+// ghCallOf: the `gh workflow run` the loop sends for one of tick's
+// items: an issue's step, a round and an answer in their workflow, with
+// their target (#2444); a timed job as ghCall.
+func ghCallOf(it map[string]any) string {
+	target, _ := it["target"].(string)
+	switch it["job"] {
+	case "develop":
+		return "workflow run workline-develop.yml -f issue=" + strings.TrimPrefix(target, "#") + " --ref main"
+	case "round":
+		return "workflow run workline-develop.yml -f pull-request=" + strings.TrimPrefix(target, "!") + " --ref main"
+	case "answer":
+		branch, _ := it["branch"].(string)
+		return "workflow run workline-answer.yml -f branch=" + branch + " --ref main"
+	}
+	return ghCall(it["job"].(string))
+}
+
+// beatJobs is what the beat's tick lists on the fixture's state: with
+// --issues where the beat asks it (the template, #2444), each issue's
+// step as its own job; else the reconcile.
+func beatJobs(t *testing.T, beat loopStep, repo string) []map[string]any {
+	t.Helper()
+	forgeFile := filepath.Join(filepath.Dir(repo), "forge.json")
+	if strings.Contains(beat.Run, "workline tick --forge github --issues --json") {
+		return tickJobs(t, repo, forgeFile, loopNow, "--issues")
+	}
+	return tickJobs(t, repo, forgeFile, loopNow)
+}
+
 // The loop dispatches exactly what tick lists, once
 // Given a fixed state on a fake forge, a fixed clock, and
 // WORKLINE_LOOP_DISPATCH=true,
@@ -246,11 +276,12 @@ func TestLoopDispatchesExactlyWhatTickLists(t *testing.T) {
 			t.Fatalf("%s: the beat sets no HOLD_SECONDS", f)
 		}
 		for _, st := range loopStates() {
-			repo, bin, tmp, calls, want := loopFixture(t, st)
+			repo, bin, tmp, calls, _ := loopFixture(t, st)
+			want := beatJobs(t, beat, repo)
 			out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120")
 			var wantCalls []string
 			for _, it := range want {
-				wantCalls = append(wantCalls, ghCall(it["job"].(string)))
+				wantCalls = append(wantCalls, ghCallOf(it))
 			}
 			b, _ := os.ReadFile(calls)
 			var gotCalls []string
@@ -626,9 +657,9 @@ func TestLoopOneAtATimeHandedOverBeforeSixHours(t *testing.T) {
 }
 
 // tickJobs is what the engine's tick lists on that state.
-func tickJobs(t *testing.T, repo, forgeFile, now string) []map[string]any {
+func tickJobs(t *testing.T, repo, forgeFile, now string, more ...string) []map[string]any {
 	t.Helper()
-	cmd := exec.Command(engineBin, "tick", "--forge", "fake:"+forgeFile, "--now", now, "--json")
+	cmd := exec.Command(engineBin, append([]string{"tick", "--forge", "fake:" + forgeFile, "--now", now, "--json"}, more...)...)
 	cmd.Dir = repo
 	out, err := cmd.Output()
 	if err != nil {
@@ -838,4 +869,51 @@ jq -r --arg s "$status" '{workflow_runs: [.[] | select(.status == $s)]}' "$RUNS"
 // dispatch.
 func ghLogging(calls string) string {
 	return "#!/bin/bash\ncase \"$*\" in \"api rate_limit\"*) exit 0 ;; esac\necho \"$*\" >> \"" + calls + "\"\n"
+}
+
+// The back-off follows the beat
+// Given a step whose run ended 200 s ago with its issue's state unchanged,
+// When the tick runs under a beat of 300 s (WORKLINE_LOOP_BEAT_SECONDS),
+// or the loop's beat runs with that beat,
+// Then the step is backed off, still within its beat; under a beat of
+// 120 s, past it, it is listed and started; unset, the beat is 180 s,
+// and it is listed (#2444).
+func TestLoopBackOffFollowsTheBeat(t *testing.T) {
+	beat := loopStepNamed(t, readLoop(t, aloneLoop), aloneLoop, "The beat")
+	for _, c := range []struct {
+		name, beat string
+		listed     bool
+	}{
+		{"a beat of 300 s", "300", false},
+		{"a beat of 120 s", "120", true},
+		{"no beat set: 180 s", "", true},
+	} {
+		repo, bin, tmp, calls, _ := loopFixture(t, loopState{name: c.name, forge: map[string]any{
+			"issues": []map[string]any{{"id": 1, "title": "Item", "body": "x", "labels": []string{"workline:ready"},
+				"labeled": map[string]string{"workline:ready": "2026-11-15T19:00:00Z"}}},
+			"runs": []map[string]any{{"name": "workline develop #1", "workflow": "workline-develop.yml", "status": "completed",
+				"success": true, "started": "2026-11-15T19:20:00Z", "updated": "2026-11-15T19:26:40Z"}},
+		}})
+		cmd := exec.Command(filepath.Join(bin, "workline"), "tick", "--forge", "github", "--issues", "--json")
+		cmd.Dir = repo
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "WORKLINE_LOOP_BEAT_SECONDS="+c.beat)
+		out, err := cmd.Output()
+		if err != nil {
+			t.Fatalf("%s: workline tick --issues: %v", c.name, err)
+		}
+		if listed := strings.Contains(string(out), `"target":"#1"`); listed != c.listed {
+			t.Errorf("%s: tick listed #1 %v; want %v: %s", c.name, listed, c.listed, out)
+		}
+		if c.beat == "" {
+			continue
+		}
+		runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120", "BEAT_SECONDS="+c.beat)
+		started := slices.ContainsFunc(callLines(calls), func(l string) bool {
+			wf, inputs, _, ok := startOf(l)
+			return ok && wf == "workline-develop.yml" && slices.Equal(inputs, []string{"issue=1"})
+		})
+		if started != c.listed {
+			t.Errorf("%s: the loop's beat started #1 %v; want %v (calls %q)", c.name, started, c.listed, callLines(calls))
+		}
+	}
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/JN0V/workline/internal/clock"
@@ -24,6 +25,7 @@ func tickCmd(args []string) int {
 	asJSON := fs.Bool("json", false, `print the jobs due as JSON: [{"job", "why", "key", …}], [] when none`)
 	issues := fs.Bool("issues", false, "list the reconcile's issues, review rounds and answers due, each its own job, in the place of the reconcile")
 	at := fs.String("now", "", "the time the tick runs at, RFC 3339 (tests; default: now)")
+	beat := fs.Int("beat", 0, "the loop's beat in seconds, a step whose run moved nothing waits it (default: WORKLINE_LOOP_BEAT_SECONDS, else 180)")
 	if code, done := parseOnly(fs, args); done {
 		return code
 	}
@@ -38,6 +40,16 @@ func tickCmd(args []string) int {
 		}
 		fixed := now
 		clock.Now = func() time.Time { return fixed }
+	}
+	if *beat == 0 {
+		if v := os.Getenv("WORKLINE_LOOP_BEAT_SECONDS"); v != "" {
+			if *beat, err = strconv.Atoi(v); err != nil || *beat < 0 {
+				return misuse(fs, fmt.Sprintf("WORKLINE_LOOP_BEAT_SECONDS=%q: a number of seconds, 0 or more", v))
+			}
+		}
+	}
+	if *beat < 0 {
+		return misuse(fs, fmt.Sprintf("--beat %d: a number of seconds, 0 or more", *beat))
 	}
 	pc, err := role.LoadProjectConfig(root)
 	if err != nil {
@@ -64,7 +76,7 @@ func tickCmd(args []string) int {
 			return 64
 		}
 	}
-	r := tick.Due(tick.Options{Repo: root, Config: cfg, Forge: f, ForgeSpec: *forgeSpec, Now: now, Issues: *issues})
+	r := tick.Due(tick.Options{Repo: root, Config: cfg, Forge: f, ForgeSpec: *forgeSpec, Now: now, Issues: *issues, Beat: time.Duration(*beat) * time.Second})
 	for _, s := range r.Unread {
 		fmt.Fprintln(os.Stderr, "workline: tick: not read:", s)
 	}

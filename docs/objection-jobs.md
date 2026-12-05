@@ -6,7 +6,6 @@ sources:
   - defaults/ci/github/workline-answer.yml#jobs.propose.env
   - defaults/ci/github/workline-answer.yml#jobs.apply.environment
   - defaults/ci/github/workline-answer.yml#jobs.apply.permissions
-  - defaults/ci/github/workline-develop.yml#on.workflow_run
   - defaults/ci/github/workline-develop.yml#on.schedule
   - defaults/ci/github/workline-develop.yml#jobs.reconcile
   - internal/engine/fromrun.go#onHead
@@ -49,27 +48,29 @@ flowchart LR
   answers do not.
 - Any branch `workline/tester/*` of the repository with such a comment
   wakes it, a Draft opened by hand too; never a fork's.
-- The reconciler of `workline-develop.yml` lists the Drafts an
-  objection still waits on (`answers` in `workline route reconcile
-  --input reconcile=list`) and starts their answer: a run that
-  stopped first is resumed with no person acting.
+- The loop's beat lists the Drafts an objection still waits on
+  (`answers`, `workline tick --issues`) and starts their answer, and
+  no other run does: a run that stopped first is resumed with no
+  person acting ([#2444](https://github.com/JN0V/workline/issues/2444)).
 
 ## notice (GitHub only)
 
 - `workline-objection.yml` runs as the pull request's branch holds it,
   so it holds no token and no secret, runs nothing of the repository.
-- Its end wakes `workline-answer.yml`, which runs as the default branch
-  holds it (`workflow_run`).
+- Its end wakes nothing: the loop's next beat starts
+  `workline-answer.yml`, which runs as the default branch holds it
+  ([#2444](https://github.com/JN0V/workline/issues/2444)).
 
 ## A reply on the developer's pull request (GitHub only)
 
 - The same workflow notices a person's reply in a thread on a line of
   a `workline/developer/*` pull request (job `replied`): no token, no
   secret, the App's own replies left out.
-- Its end wakes `workline-develop.yml`, as the default branch holds it:
-  the developer's review round, at once rather than at the hourly
-  reconcile ([its triggers](../roles/developer/docs/triggers.md#on-its-pull-request),
-  [#1438](https://github.com/JN0V/workline/issues/1438)).
+- Its end wakes nothing: the loop's next beat starts the developer's
+  review round the reconciler finds due, in `workline-develop.yml`
+  ([its triggers](../roles/developer/docs/triggers.md#on-its-pull-request),
+  [#1438](https://github.com/JN0V/workline/issues/1438),
+  [#2444](https://github.com/JN0V/workline/issues/2444)).
 
 ## The Draft's files beside the write token
 

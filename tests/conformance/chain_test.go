@@ -8,15 +8,20 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// The line of states on GitHub (ADR-0059), in the template and in
-// workline's own workflow alike: the job that applied asks the issue line,
-// no agent, whether the issue's new state is due, and only then starts its
-// run with the job's own token; the reconciler runs in its own run, by
-// the loop's tick or by hand, or on the template's schedule where no loop
-// runs, no agent, a read token, and starts each due issue's run; no
-// reconcile starts the next one (#2420).
+// The line of states on GitHub: an issue moves by its `workline:` state
+// label, the decision recorded in
+// docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md,
+// whose "each step wakes the next" #2444 narrows. In the template, the loop
+// alone starts each step (#2444): the job that applied starts nothing,
+// and the reconciler, in its own run, by hand or on the schedule, no
+// agent, a read token, lists each due issue and starts none. Workline's
+// own workflow, until a person ports #2444 there: the job that applied
+// asks the issue line, no agent, whether the issue's new state is due,
+// and only then starts its run with the job's own token; the reconciler
+// starts each due issue's run. No reconcile starts the next one (#2420).
 func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 	for _, file := range []string{"../../defaults/ci/github/workline-develop.yml", "../../.github/workflows/workline-develop.yml"} {
+		loopAlone := strings.Contains(file, "defaults")
 		data, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)
@@ -38,8 +43,9 @@ func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 		if err := yaml.Unmarshal(data, &wf); err != nil {
 			t.Fatalf("%s: %v", file, err)
 		}
-		apply, chained, roomed := wf.Jobs["apply"], -1, false
+		apply, chained, roomed, starts := wf.Jobs["apply"], -1, false, false
 		for i, s := range apply.Steps {
+			starts = starts || strings.Contains(s.Run, "gh workflow run")
 			switch s.ID {
 			case "next":
 				ask := strings.Index(s.Run, `workline route issue --target "issue:$ISSUE" --ai none`)
@@ -53,19 +59,33 @@ func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 			// apply never reads every open issue again.
 			roomed = roomed || strings.Contains(s.Run, "workline route reconcile")
 		}
-		if chained < 0 || apply.Permissions["actions"] != "write" {
+		switch {
+		case loopAlone && (starts || chained >= 0 || apply.Permissions["actions"] == "write"):
+			t.Errorf("%s, apply: it starts a run, or may (actions: write); the loop's beat alone starts the next step", file)
+		case !loopAlone && (chained < 0 || apply.Permissions["actions"] != "write"):
 			t.Errorf("%s, apply: it does not ask the line whether the issue is due, then start its run with the job's token", file)
 		}
 		if roomed {
 			t.Errorf("%s, apply: a step reads every open issue (`route reconcile`); the tick's reconcile sees the room freed", file)
 		}
 		rec := wf.Jobs["reconcile"]
-		reconciled, cached := false, false
+		reconciled, cached, recStarts := false, false, false
 		for _, s := range rec.Steps {
 			list := strings.Index(s.Run, "workline route reconcile --ai none")
 			start := strings.Index(s.Run, "gh workflow run")
+			recStarts = recStarts || start >= 0
+			if loopAlone {
+				start = len(s.Run)
+			}
 			reconciled = reconciled || list >= 0 && list < start && strings.Contains(s.Run, "--input reconcile=list") && strings.Contains(s.Run, "(.due // [])[]")
 			cached = cached || strings.HasPrefix(s.Uses, "actions/cache")
+		}
+		wantActions := "write"
+		if loopAlone {
+			wantActions = "read"
+			if recStarts {
+				t.Errorf("%s, reconcile: it starts a run; the loop's beat alone starts each step it lists", file)
+			}
 		}
 		// Its own run alone, by the loop's tick or by hand (true), or on
 		// the template's hourly schedule: those runs, by name, keep when it
@@ -73,8 +93,8 @@ func TestLineOfStatesChainsAndReconciles(t *testing.T) {
 		// (#853). No label starts it, nor a heartbeat (#2420).
 		if !reconciled || !strings.Contains(rec.If, "github.event_name == 'workflow_dispatch' && inputs.reconcile == 'true'") ||
 			strings.Contains(rec.If, "'next'") || strings.Contains(rec.If, "'issues'") || cached ||
-			rec.Permissions["actions"] != "write" || rec.Permissions["issues"] != "read" || rec.Permissions["contents"] != "read" {
-			t.Errorf("%s, reconcile: not its own run alone, or not each due issue's run started with a read token, or kept in the cache: %q %v", file, rec.If, rec.Permissions)
+			rec.Permissions["actions"] != wantActions || rec.Permissions["issues"] != "read" || rec.Permissions["contents"] != "read" {
+			t.Errorf("%s, reconcile: not its own run alone, or not each due issue listed with a read token, or kept in the cache: %q %v", file, rec.If, rec.Permissions)
 		}
 		if _, ok := wf.Jobs["reconcile-due"]; ok {
 			t.Errorf("%s: a job reconcile-due still starts the reconciler between the tick's beats", file)

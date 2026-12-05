@@ -42,11 +42,21 @@ func answerCIRead(t *testing.T, f string) answerCIWorkflow {
 
 // answerCIHeartbeatReaches says whether the develop workflow's reconciler,
 // the heartbeat's run, starts the tester's answer: it runs `workline test
-// answer`, or starts workline-answer.yml, which then takes a manual start.
+// answer`, or starts workline-answer.yml, which then takes a manual start;
+// or, the loop alone starting each answer (#2444), the loop's beat lists
+// the answers (`tick --issues`) and starts workline-answer.yml.
 func answerCIHeartbeatReaches(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	develop := answerCIRead(t, filepath.Join(dir, "workline-develop.yml"))
 	starts := false
+	for _, j := range answerCIRead(t, filepath.Join(dir, "workline-loop.yml")).Jobs {
+		for _, s := range j.Steps {
+			if strings.Contains(s.Run, "workline tick --forge github --issues") && strings.Contains(s.Run, "answer)") &&
+				strings.Contains(s.Run, "workline-answer.yml -f branch=") {
+				starts = true
+			}
+		}
+	}
+	develop := answerCIRead(t, filepath.Join(dir, "workline-develop.yml"))
 	for _, j := range develop.Jobs {
 		for _, s := range j.Steps {
 			if strings.Contains(s.Run, "test answer") {
@@ -58,7 +68,7 @@ func answerCIHeartbeatReaches(t *testing.T, dir string) (bool, string) {
 		}
 	}
 	if !starts {
-		return false, "workline-develop.yml never runs `workline test answer` nor starts workline-answer.yml"
+		return false, "neither workline-develop.yml nor the loop's beat runs `workline test answer` or starts workline-answer.yml"
 	}
 	if _, ok := answerCIRead(t, filepath.Join(dir, "workline-answer.yml")).On["workflow_dispatch"]; !ok {
 		return false, "workline-develop.yml starts workline-answer.yml, which takes no manual start (workflow_dispatch)"

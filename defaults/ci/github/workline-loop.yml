@@ -1,10 +1,10 @@
 # workline's loop on GitHub Actions — copy to .github/workflows/workline-loop.yml.
-# The line's beat: `workline tick --json` every 3 minutes, one job at a time,
+# The line's beat: `workline tick --issues --json` every 3 minutes, one job at a time,
 # its successor dispatched before GitHub's 6 h. Restarted by any pull request's
 # check and by a person's workline: label when no loop runs; the schedule a
-# last resort. A dry run by default: it logs what it would start, and starts
-# nothing; the variable WORKLINE_LOOP_DISPATCH=true dispatches exactly
-# tick's list. Why and what it costs: docs/tick.md#the-github-loop,
+# last resort. A dry run by default; WORKLINE_LOOP_DISPATCH=true dispatches
+# exactly tick's list, each issue's step, round and answer among it, which no
+# other run starts (#2444). Why and what it costs: docs/tick.md#the-github-loop,
 # docs/github/templates-roles.md#workline-loopyml.
 name: workline loop
 run-name: workline loop
@@ -133,12 +133,22 @@ jobs:
             *) echo "::warning title=workline loop::WORKLINE_LOOP_DISPATCH=$DISPATCH: neither true nor false; a dry run" ;;
           esac
           # Each job tick lists, its workflow and inputs: started under
-          # the run name tick reads as its key. Tick runs without
-          # --issues: the reconcile starts each issue's step.
+          # the run name tick reads as its key. Tick runs with --issues:
+          # each issue's step, review round and tester's answer is a job
+          # of its own, started here and nowhere else; no run's end starts
+          # another (#2444).
           start() {
-            local job
+            local job target branch
             job=$(jq -r .job <<<"$1")
+            target=$(jq -r '.target // ""' <<<"$1")
+            branch=$(jq -r '.branch // ""' <<<"$1")
             case "$job" in
+              develop) printf '%s' "$target" | grep -Eqx '#[0-9]+' || { echo "::warning title=workline loop::develop: no issue in $target"; return 1; }
+                set -- workline-develop.yml -f issue="${target#\#}" ;;
+              round) printf '%s' "$target" | grep -Eqx '![0-9]+' || { echo "::warning title=workline loop::round: no pull request in $target"; return 1; }
+                set -- workline-develop.yml -f pull-request="${target#!}" ;;
+              answer) case "$branch" in workline/tester/*) ;; *) echo "::warning title=workline loop::answer: not a tester's Draft branch: $branch"; return 1 ;; esac
+                set -- workline-answer.yml -f branch="$branch" ;;
               reconcile) set -- workline-develop.yml -f reconcile=true ;;
               backlog|nightly|docs) set -- workline-gardening.yml -f job="$job" ;;
               merge) set -- workline-merge.yml ;;
@@ -167,12 +177,13 @@ jobs:
             git fetch -q origin "$BRANCH" 2>/dev/null && git checkout -q --detach FETCH_HEAD ||
               echo "::warning title=workline loop::$BRANCH not fetched: beat $beats reads the config checked out before"
             status=0
-            workline tick --forge github --json > "$RUNNER_TEMP/tick.json" 2> "$RUNNER_TEMP/tick.err" || status=$?
+            # The beat, the back-off of a step whose run moved nothing (#2444).
+            WORKLINE_LOOP_BEAT_SECONDS="$BEAT_SECONDS" workline tick --forge github --issues --json > "$RUNNER_TEMP/tick.json" 2> "$RUNNER_TEMP/tick.err" || status=$?
             # tick's stderr ends on the job token's quota, read at no cost
             # (#2611): what is left of its limit an hour (GitHub documents
             # 1,000; this line says the real one) and its reset; under 30%
-            # left, tick holds the heavy timed jobs and the reconcile
-            # starts fewer steps (docs/tick.md#the-hold).
+            # left, tick holds the heavy timed jobs and lists fewer issue
+            # steps (docs/tick.md#the-hold).
             sed 's/^/  /' "$RUNNER_TEMP/tick.err"
             if [ "$status" != 0 ] || ! jq -e 'type == "array"' "$RUNNER_TEMP/tick.json" >/dev/null 2>&1; then
               echo "::warning title=workline loop::beat $beats: workline tick failed (exit $status): nothing dispatched"

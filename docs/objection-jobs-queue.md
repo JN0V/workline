@@ -16,11 +16,13 @@ on GitHub only.
 
 - An answer run answers one objection
   ([#1701](https://github.com/JN0V/workline/issues/1701)).
-- apply then starts `workline-answer.yml` again on the same Draft
-  (`workflow_dispatch`, input `branch`): the next one waiting. With
-  none left, the run ends before any agent. 5 answers at most in a
-  chain (input `chain`); the reconciler resumes after
-  ([who wakes it](objection-jobs.md#who-wakes-it-github)).
+- apply starts no other run: the loop's next beat lists the Draft
+  again while an objection waits on it, and starts
+  `workline-answer.yml` on it (`workflow_dispatch`, input `branch`),
+  its run named `workline answer <branch>`: the next one waiting. No
+  chain, no input `chain`
+  ([who wakes it](objection-jobs.md#who-wakes-it-github),
+  [#2444](https://github.com/JN0V/workline/issues/2444)).
 - Each run writes on the Draft the state it ran on, whatever it
   wrote, unless its agent was out of reach: the tip and each
   objection waiting
