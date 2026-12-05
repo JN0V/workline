@@ -1,0 +1,29 @@
+case: developer/merge-round-red-no-fix-blocked
+about: >
+  The merge's red is pushed and the next round is asked to fix it, but
+  its agent pushes no fix and objects to nothing: nothing else would
+  move. The issue goes to a person, its comment naming the test,
+  tests.test_sub, and saying no fix was pushed for the merge's red.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '. ./lib.sh\\n[ \"$(sub 5 3)\" = 2 ]\\n' > tests/test_sub.sh && git add lib.sh tests/test_sub.sh && git commit -qm 'feat: sub'"
+  env: {EDIT: ours}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    grep -c 'workline:blocked' .git/workline/issues/3.md;
+    workline route reconcile --ai "fake:$FIXTURES/agents/developer-nothing.yaml" --verdict .git/round.json &&
+    grep -o merge-red-held .git/round.json | head -1
+expect:
+  exit: 0
+  stdout: ["0\nmerge-red-held\n"]
+  files:
+    .git/workline/issues/3.md:
+      contains: ["workline:blocked", "pushed no fix for the red the merge of the base made", "tests.test_sub"]

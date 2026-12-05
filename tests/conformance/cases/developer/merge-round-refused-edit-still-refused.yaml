@@ -1,0 +1,29 @@
+case: developer/merge-round-refused-edit-still-refused
+about: >
+  A merge round's agent settles lib.sh's conflict, both sides kept, and
+  also edits NOTES.md, main's file not in conflict: that edit is refused
+  and said, as before (beyond-the-conflict). The merge is pushed with
+  NOTES.md as main has it.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && echo notes > NOTES.md && git add lib.sh NOTES.md && git commit -qm 'feat: sub'"
+  env: {EDIT: other}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    git show workline/developer/3:NOTES.md
+expect:
+  exit: 0
+  stderr:
+    - "beyond-the-conflict NOTES.md: refused at apply"
+  stdout: ["3\nnotes\n"]
+  files:
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

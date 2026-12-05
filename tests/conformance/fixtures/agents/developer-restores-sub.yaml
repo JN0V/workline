@@ -1,0 +1,8 @@
+# The developer's agent in a round on the merge's red: main's sub() was
+# dropped by the merge; its fix puts it back beside add() and mul().
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      sub() { echo $(($1 - $2)); }
+      mul() { echo $(($1 * $2)); }

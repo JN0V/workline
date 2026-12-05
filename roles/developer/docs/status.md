@@ -411,7 +411,7 @@ hold:
   clean and held by the forge, the engine merges it in alone. Cases
   `merge/local-conflict-merged-in-by-a-round`,
   `merge/behind-held-merged-in-clean`,
-  `merge-round-dropping-main-not-pushed`,
+  `merge-round-red-fixed-next-round`,
   `merge-round-markers-left-stops`. Tried: its pull request's `## Tried`
   ([#1368](https://github.com/JN0V/workline/pull/1368)); in V1 round 3,
   one merge round settled the C++ feature's conflict with no hand act
