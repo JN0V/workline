@@ -1,6 +1,6 @@
 ---
 sources: [tests/conformance/runner_test.go, tests/evaluation, tests/simulator]
-checked: 8bd0901e3
+checked: cd4435c24
 verified: agent:claude-code
 judged: ae14474
 ---
