@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
 checked: cd4435c24
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -92,7 +92,13 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
 ```
 
 - Each case: the judge's questions on `output`; a no is a send-back. A `split` or `pending` case is skipped.
+- The judge ends its answer with `VERDICT: yes` or `VERDICT: no`; that
+  line is read, never the note's first word, and an answer without it
+  leaves the case not scored.
 - It prints where the scorer and the reference agree, and the judge's tokens.
+- Each case appends a row to `results.tsv`, case `scorer/<case>`,
+  apart from the role's runs: `1/1` where the scorer agrees, `0/1`
+  where not, empty when not scored; the judge's tokens in `judge tokens`.
 - `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
 - The gate (G1) asks 18 of 20 or more in agreement.
 
@@ -104,6 +110,7 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=6 -timeout 240m \
 ```
 
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
-  rows in `results.tsv` read `heldout` in the measure column.
+  rows in `results.tsv` read `heldout` in the measure column, its
+  judge's tokens in `judge tokens`.
 - A reviewer's run is judged on its status and findings.
 - It runs only when `-run` names it.
