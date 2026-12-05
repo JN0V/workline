@@ -72,10 +72,23 @@ How workline reads what `gh` gives:
 
 ## The API budget
 
-A CI job's own token (`GITHUB_TOKEN`) has
-[1,000 REST calls an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
-for the whole repository; a busy hour of the line of states can spend
-them ([#804](https://github.com/JN0V/workline/issues/804)).
+A CI job's own token (`GITHUB_TOKEN`) has its calls an hour for the
+whole repository; a busy hour of the line of states can spend them
+([#804](https://github.com/JN0V/workline/issues/804)).
+
+- **Documented**: GitHub documents
+  [1,000 core REST calls an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
+  for a repository's job token.
+- **Observed here**: 5,000 core REST calls an hour, observed on this
+  repository's job token on 2026-11-30, a develop run logging at 12:47
+  UTC `API budget low: 378 of 5000 core calls left this hour, reset at
+  13:03 UTC`. The line's sums take 5,000.
+- **GraphQL points apart**: the GraphQL points are a pool of their own,
+  counted separately from the core REST calls.
+- **Your project's**: each project reads its own ceiling in the loop's
+  beat line, the job token's quota tick says each beat:
+  `workline: tick: the job token's quota: 4120 of its 5000 core calls
+  left (82%); …` ([the GitHub loop](../tick.md#the-github-loop)).
 
 - **Read first, at no cost**: a run of the line asks GitHub's
   `rate_limit`, which counts against no limit, before it reads an issue.

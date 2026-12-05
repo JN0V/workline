@@ -949,3 +949,11 @@ unbuilt**; this amendment changes their input, not their order.
   a [wake](../wake.md) trigger and anyone's `step-back` cord
   ([ADR-0068 §9](0068-the-line-steps-back-on-its-own-drift.md#9-the-old-brakes-hold-until-replaced)).
 - **What still stands**: the other [working agreements](#working-agreements).
+
+## Amendment (2026-12-04): the job token's hour is 5,000 calls
+
+Measured on 2026-11-30 ([#2512](https://github.com/JN0V/workline/issues/2512)):
+this repository's job token (`GITHUB_TOKEN`) has 5,000 core REST calls
+an hour, observed; GitHub documents 1,000, the GraphQL points apart.
+The estimate of the round 2 heartbeat, near "a `GITHUB_TOKEN`'s 1,000
+requests an hour", is kept as written.
