@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/intent"
@@ -144,7 +145,9 @@ func verified(runDir, why string) int {
 	}
 	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added}
 	for _, l := range strings.Split(said, "\n") {
-		if f := strings.Fields(strings.TrimLeft(l, " >*-")); len(f) > 1 && to[f[0]] != nil {
+		// A line naming no point nor place (`BLOCK — none.`) says nothing to
+		// keep, drop or add (#2736).
+		if f := strings.Fields(strings.TrimLeft(l, " >*-")); len(f) > 1 && to[f[0]] != nil && strings.ContainsFunc(f[1], func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) {
 			*to[f[0]] = append(*to[f[0]], strings.Join(f[1:], " "))
 		}
 	}

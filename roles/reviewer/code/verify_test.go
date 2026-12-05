@@ -230,6 +230,11 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 	if !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
 		t.Errorf("recorded %s, review %+v", record, v)
 	}
+	// The answer of the try on #2726 (#2736): `BLOCK — none.` names no
+	// place, and adds no point.
+	if v = afterProseAnswer(t, "- note: |\n    BLOCK — none. The first review raised nothing.\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 0 added") || v.Status != "pass" {
+		t.Errorf("review %+v", v)
+	}
 	// A call that failed otherwise is no answer, whatever its words.
 	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the verifier gave no answer: agent unavailable") || v.Status != "pass" {
 		t.Errorf("review %+v", v)
