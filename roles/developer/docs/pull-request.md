@@ -107,15 +107,15 @@ flowchart LR
 | Section | What it says |
 |---|---|
 | first line | `Closes #<n>`; `Part of #<n>` only when a part is left for a person: merged, the issue stays open. A path the issue's Scope names that only a person changes, untouched and not refused, is a mention: it leaves nothing ([#2645](https://github.com/JN0V/workline/issues/2645)) |
-| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each of the issue's Validation scenarios its agent's `Not done:` words name by its whole name, case and all, as the issue writes it, with those words; a try its agent says not run, whatever its opening words (a paragraph opening on `Not tried` or `Not run`; one speaking of a try that says it not run, or never tried; `Not done:` words of a try) that no open `For a person:` issue linked to the issue (a sub-issue or blocker of it, or one either body names), and named by its agent, holds. An issue with no Validation scenario: its agent's note and its `Not done:` words, as they are |
+| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml`, as it wrote it. The engine reads no prose for it ([the agent](agent.md)) |
 | its one line | "proven on the project's tests" only when nothing is left and no scenario is unproven; else the tests green, and what they do not prove |
 | `## Changes` | its code, its tests, the tester's acceptance tests it starts from |
 | `## Unproven` | each scenario the tester said no test proves, with its reason, for [the reviewer's tests lens](../../reviewer/docs/run-lenses.md#4-the-lenses); only when one is |
 | `## Beyond the Scope` | each file changed beyond the issue's Scope, its agent's reason; only when one was ([the bounds](bounds.md#beyond-the-scope)) |
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |
-| `## Noted by its agent` | its agent's note of a part not done that names none of the issue's Validation scenarios: said, it keeps the issue open not; only when one is |
+| `## Noted by its agent` | its agent's note, as it wrote it: shown, it keeps the issue open not; only when one is, at its opening |
 | `## Verification` | with whose rights its agent ran; what ran and its result, each cap reached ([the proof](proof.md)) |
-| `## Tried` | at its head: its Draft state; its tests on a fresh checkout; the project's checks on the forge, pending while they run; each try its agent reports in its notes or closing words (a paragraph opening on `Tried`, `Ran` or `Run`); each try it says not run, and why, marked when a `For a person:` issue holds it; what was not tried: the issue's Verification commands but for those tries, a person's use |
+| `## Tried` | at its head: its Draft state; its tests on a fresh checkout; the project's checks on the forge, pending while they run; each try its agent reports in its notes or closing words (a paragraph opening on `Tried`, `Ran` or `Run`); what was not tried: the issue's Verification commands but for those tries, a person's use |
 | `## From a person` | a person's edit of the description, kept as they left it; only when one was ([below](#rewritten-at-each-head)) |
 
 ### Rewritten at each head
@@ -126,8 +126,9 @@ its opening ([#2572](https://github.com/JN0V/workline/issues/2572)):
 - **Each review round** writes it again at the round's end, a new head
   pushed or not: its first line (`Closes`, or `Part of` and what is
   left, by the rule above), its proof, its Draft state, its tries. A
-  round's `Not done:` note replaces its agent's earlier one under
-  `## Left for a person`; a round with none keeps it.
+  round's `.workline/left.yaml` replaces its agent's earlier list under
+  `## Left for a person`, an empty one clears it; a round with none
+  keeps it.
 - **Marked ready** once every project check at its head is green, its
   Draft state and its checks are said again there.
 - **The engine's last description is kept in its record**, whole up to
@@ -185,7 +186,7 @@ once what the developer asked for that case
 - **Hidden in workline's own comment** on the pull request, kept up to
   date: the issue, the commit it starts from, its code and tests files,
   the proof, the caps, the refusals, the last description the engine
-  wrote and its agent's last `Not done:` words.
+  wrote and its agent's last list of what is left.
 - **For its next runs** (the review loop, step 6) and **the auditor**,
   whose weekly sample draws its code once merged
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-10-29-the-developers-row)).

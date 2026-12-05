@@ -103,7 +103,8 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
 - **Its instruction opens with a checklist**: each sentence of the
   issue done and tested, a new test red without the change, callers
   and callees opened, uses elsewhere brought in line, the whole suite
-  run last, what worked before kept, what is left in `Not done:`
+  run last, what worked before kept, what is left listed in
+  `.workline/left.yaml`
   ([the instruction](../prompts/instruction.md)).
 - **Another model, for the developer alone**: `--ai
   claude:sonnet@medium` on `workline develop`
@@ -147,29 +148,29 @@ It answers with its edits; its diff is its code
   line refuses it
   ([its commits](pull-request.md#its-commits)).
 - **Its last message is `[]`**: the question says the engine reads it,
-  YAML only; or a `Not done:` note, one paragraph, no list: each part
-  left, or that only a person may do, and why.
+  YAML only.
+- **What is left is its agent's to say, in a file**: each part that
+  keeps the issue open (a Validation scenario not met, a part only a
+  person may do, a try it could not run that no linked issue holds)
+  is an item of `.workline/left.yaml` in its worktree, `- what is
+  left: why`. The engine reads the file and takes it out of the diff;
+  it reads no prose for it
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
 - **Done is the issue's Validation done**, each scenario true of the
   code: tests green are not enough.
 - **Closing words that do not read never cost the code**: it is still
   bounded, proven and pushed, ready or a Draft by the proof alone.
   - A YAML list among prose is read alone, said (`answer-mended`),
-    when an item is of a kind the role writes: a `Not done:` note
-    written as a list is kept whole, below.
+    when an item is of a kind the role writes.
   - Nothing reads, or prose closed by `[]`: the words go as they came
     on the pull request, said (`agent-words-unread`), so nothing is
     lost; with no pull request, in its claim on the issue.
-  - A `Not done:` note that names one of the issue's Validation
-    scenarios, by its whole name as the issue writes it, case and all,
-    goes on top, under "Left for a person": the pull request is then
-    `Part of #n`, never closing it; so does a try it says not run, whatever
-    its opening words (`Not tried:`, or `Not done:` words of a try), no open
-    `For a person:` issue linked to the issue, and named, holds, told
-    under `## Tried`
-    ([its body](pull-request.md#its-body),
-    [#2645](https://github.com/JN0V/workline/issues/2645)). On an issue
-    with no Validation scenario, any `Not done:` note does. Other words
-    go under "Its agent's words, unread".
+  - Words keep nothing open: a note goes under "Noted by its agent",
+    closing words that did not read under "Its agent's words, unread".
+    Only an item of `.workline/left.yaml`, or a file refused as a
+    person's, makes the pull request `Part of #n`
+    ([its body](pull-request.md#its-body)). A list that does not read
+    as YAML keeps the issue open too, shown as it came.
   - A closing word in them (`Closes #12`) is broken: a merge closes no
     issue the agent's words name.
   - An objections or reasons file that is a link, or a folder: never

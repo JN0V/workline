@@ -1,7 +1,7 @@
 case: developer/round-five-blocks-the-issue
 about: >
-  Past the fifth round, the review still asking: the reviewer and the
-  developer do not agree (ADR-0059, decision 6). No agent is called, no
+  Past the fifth round, the review still asking: the rounds end
+  (ADR-0059, decision 6), their counts said. No agent is called, no
   person asked, no label on the pull request: its issue goes
   workline:blocked, the reason on it and on the pull request, and the
   record keeps the hand-off; no round runs after it (ADR-0054).

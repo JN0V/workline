@@ -12,7 +12,7 @@ import (
 func TestDescriptionKeepsAPersonsEditApart(t *testing.T) {
 	green := &devmark.Proof{Result: devmark.Green, Passed: 4}
 	a := devmark.Act{Act: "code", Issue: 3, Proof: green}
-	first := describe(a, true, Subjects{}, atHead{Round: 1, Pushed: true}, nil...)
+	first := describe(a, true, Subjects{}, atHead{Round: 1, Pushed: true}, nil)
 	a = a.Written(withPerson(first, a, ""))
 	if a.Wrote != first {
 		t.Fatalf("the record does not keep the description written:\n%s", a.Wrote)
@@ -27,7 +27,7 @@ func TestDescriptionKeepsAPersonsEditApart(t *testing.T) {
 	// rewritten at the next head.
 	live := first + "\nPlease also check the GitLab side by hand.\n"
 	a.Proof = &devmark.Proof{Result: devmark.Red, Passed: 3, Red: []string{"T.new"}}
-	second := withPerson(describe(a, false, Subjects{}, atHead{Round: 2, Pushed: true}, nil...), a, live)
+	second := withPerson(describe(a, false, Subjects{}, atHead{Round: 2, Pushed: true}, nil), a, live)
 	engine, person := splitPerson(second)
 	if person != "Please also check the GitLab side by hand." {
 		t.Errorf("the person's text is not kept apart as they wrote it: %q\n%s", person, second)
@@ -43,7 +43,7 @@ func TestDescriptionKeepsAPersonsEditApart(t *testing.T) {
 	// kept once, not doubled.
 	a = a.Written(second)
 	a.Proof = green
-	third := withPerson(describe(a, true, Subjects{}, atHead{Round: 3, Pushed: true}, nil...), a, second)
+	third := withPerson(describe(a, true, Subjects{}, atHead{Round: 3, Pushed: true}, nil), a, second)
 	if _, p := splitPerson(third); p != person || strings.Count(third, "## "+FromPersonHeading) != 1 {
 		t.Errorf("the person's part is not kept as it was, once:\n%s", third)
 	}
@@ -76,7 +76,7 @@ func TestReadyDescriptionSaysReady(t *testing.T) {
 	if got := readyDescription(a, "anything", "abcdef1234"); got != "" {
 		t.Errorf("a record keeping no description rewrites one:\n%s", got)
 	}
-	opened := describe(a, false, Subjects{}, atHead{Draft: true}, nil...)
+	opened := describe(a, false, Subjects{}, atHead{Draft: true}, nil)
 	a = a.Written(opened)
 	got := readyDescription(a, opened+"\nA person's line.\n", "abcdef1234")
 	engine, person := splitPerson(got)

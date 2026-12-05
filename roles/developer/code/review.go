@@ -392,9 +392,6 @@ func roundBounds(f forge.Forge, b forge.Backlog, repo string, a devmark.Act, iss
 	if err != nil {
 		return nil, Bounds{}, err
 	}
-	if open, err := b.Issues(); err == nil { // unread, none: a try not run keeps it open
-		bounds.ForPerson = forPerson(open, *is)
-	}
 	for _, t := range a.Acceptance {
 		bounds.Frozen[t] = issue
 	}
@@ -701,7 +698,8 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		fmt.Fprintf(&t, "\nThe reviewer showed %d nit%s too: not asked, leave them.\n", r.Nits, devmark.Plural(r.Nits))
 	}
 	t.WriteString("\n" + question(is, b, test, testErr, s))
-	t.WriteString("A fix that lies in a file beyond the issue's " + work.Name(work.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
+	t.WriteString("What the change still leaves after this round, that keeps the issue open: list it in `" + LeftFile + "`, YAML, one item each, `- what is left: why`; an empty list, `[]`, says nothing is left any more; no file, your last list stands. " +
+		"A fix that lies in a file beyond the issue's " + work.Name(work.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
 		"Never a fix of the symptom within the " + work.Name(work.Scope) + " in its place.\n\n")
 	t.WriteString("A finding whose fix would turn a frozen test red: never undo the code a frozen test needs for it. " +
 		"Object to the test, as above; say so in the finding's note. " +
@@ -728,8 +726,8 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 	return fmt.Sprintf(". It lies in a frozen test, read-only to you: object to that test at that line in `%s`, as below, the finding as its why, so that the tester rewrites it; change nothing for it", ObjectionsFile)
 }
 
-// handOff ends the rounds, past the last one: the reviewer and the
-// developer do not agree. Its issue goes to the blocked state, the reason
+// handOff ends the rounds, past the last one: their counts said, never
+// that two roles disagree (ADR-0078 §2). Its issue goes to the blocked state, the reason
 // on it and on the pull request (ADR-0059, decision 6); no person is
 // asked: one on the loop reads it on the issue.
 func handOff(r round, b Bounds, repo string) []intent.Intention {
@@ -755,8 +753,8 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 		a.ChecksAt = r.ChecksAt
 	}
 	add, remove := blockedMove(repo)
-	why := fmt.Sprintf("%d review rounds on merge request %d, and the review still asks %d finding%s: the reviewer and the developer do not agree, a dispute over a blocking finding, or its rounds of any kind at their ceiling",
-		a.Round, r.MR, len(r.Asked), devmark.Plural(len(r.Asked)))
+	why := fmt.Sprintf("%d review rounds on merge request %d, %d of them answering a blocking finding, and the review still asks %d finding%s: the rounds end at review-rounds answers to a blocking finding, or twice that of any kind",
+		a.Round, r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
 	return append(tests,
 		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
@@ -893,7 +891,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	if r.Base != "" {
 		base = r.Base // the tester's rewrites in it: its agent's diff is its own
 	}
-	kept, refused, said, unread, why, err := held(runDir, repo, base, b, nil, rest)
+	kept, refused, said, left, unread, why, err := held(runDir, repo, base, b, nil, rest)
 	if err != nil {
 		return fail(err)
 	}
@@ -1099,7 +1097,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	}
 	a.Rounds = append(a.Rounds, this)
 	// Its description rewritten at the head the round ends at (#2572).
-	a = described(runDir, repo, b, r, a, n, len(patches) > 0 || len(takes) > 0, slices.Concat(notes, unread), mr)
+	a = described(runDir, repo, b, r, a, n, len(patches) > 0 || len(takes) > 0, left, slices.Concat(notes, unread), mr)
 	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)
 	}

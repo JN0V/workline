@@ -1,9 +1,10 @@
-case: developer/round-five-disputes-block-as-a-dispute
+case: developer/round-five-answers-to-a-block-counted
 about: >
   Five rounds each answered the same blocking finding of the reviewer,
-  and the review still blocks on it: a real dispute. No agent is called,
-  the issue goes workline:blocked, and the reason on it says it is a
-  dispute between the reviewer and the developer.
+  and the review still blocks on it. No agent is called, the issue goes
+  workline:blocked, and the reason on it is the count: the rounds, how
+  many answered a blocking finding, the findings still asked. The engine
+  does not say the roles disagree (ADR-0078 §2).
 given:
   repo: tested-draft
   setup:
@@ -38,4 +39,5 @@ expect:
     issues:
       - id: 3
         labels: ["workline:blocked"]
-        comment-contains: ["**The developer** blocks this issue.", "disput"]
+        comment-contains: ["**The developer** blocks this issue.", "5 review rounds on merge request 2, 5 of them answering a blocking finding, and the review still asks 1 finding"]
+        comment-lacks: ["disput", "do not agree"]

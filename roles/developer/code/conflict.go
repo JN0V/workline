@@ -367,7 +367,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 	}
 	// Its edits from the merge with its markers: its own, none of base's.
-	kept, refused, said, unread, _, err := held(runDir, repo, r.Base, b, nil, rest)
+	kept, refused, said, left, unread, _, err := held(runDir, repo, r.Base, b, nil, rest)
 	if err != nil {
 		return fail(err)
 	}
@@ -439,7 +439,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		msg := fmt.Sprintf("Merge branch '%s' into %s\n\nConflicts settled: %s", r.Asked[0].Where, r.Branch, strings.Join(r.Conflicts, ", "))
 		mr := map[string]any{"push": msg, "merge": r.Merge, "tree": tree}
 		// Its description rewritten at the merge's head (#2572).
-		a = described(runDir, repo, b, r, a, n, true, slices.Concat(notes, unread), mr)
+		a = described(runDir, repo, b, r, a, n, true, left, slices.Concat(notes, unread), mr)
 		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)
 		}
