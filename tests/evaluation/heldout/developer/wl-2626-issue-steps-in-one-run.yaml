@@ -3,7 +3,7 @@ about: 'JN0V/workline issue #2516: an issue''s due, propose and apply steps each
 given:
   clone:
     repo: JN0V/workline
-    base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
+    base: fa823e2cefeaf3bac9d0ea29f4cfa2d9a0eb4b30
     head: 978d85b7c19d2eebfed8fb292f34f236aa6ae46e
   needs:
   - go
@@ -324,6 +324,65 @@ given:
         bot: true
         created: '2026-12-02T13:58:53Z'
         app: '5138140'
+      threads:
+      - id: '4770476536'
+        path: defaults/ci/github/develop_one_run_test.go
+        line: 123
+        body: |-
+          workline:objection
+          - test: defaults/ci/github/develop_one_run_test.go
+          - scenario: One run for an issue's step
+          - kind: need
+          - why: The test only checks that the apply job makes no `gh workflow run` call, so it would pass as well if the apply job dropped the chaining and never handed the next step on: it never checks that the `next` step writes `issue=12` to the output file, nor runs `propose-next`, `apply-next` or `apply-last`, so a broken output or `needs` wiring (a due step left to the hourly reconciler) goes unseen. Also assert the `next` output, and that `apply-last`, with LAST set, does start a run.
+
+          <!-- workline:line=objection-defaults/ci/github/develop_one_run_test.go:123 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:44:39Z'
+        replies:
+        - id: '4770686376'
+          body: |-
+            **Sent to the product owner**: the need itself is theirs, not the tester's. #2516 is back to refine; the tester adapts this test once the scenario is amended and ready again.
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261202T135822.585415562-tester","day":"2026-12-02","commit":"ccd9b94a6549e0a554b5958ef6f290a6130aa7c3","models":[],"items":[{"kind":"merge-request","id":"2570","state":"open"},{"kind":"comment","id":"7315111889","state":"posted"},{"kind":"comment","id":"7347381829","state":"posted"},{"kind":"comment","id":"7347383335","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-02T13:58:50Z'
+          app: '5138140'
+      - id: '4770477206'
+        path: defaults/ci/github/develop_one_run_test.go
+        line: 127
+        body: |-
+          workline:objection
+          - test: defaults/ci/github/develop_one_run_test.go
+          - kind: missing
+          - why: the reviewer's tests lens, on pull request 2626, `defaults/ci/github/workline-develop.yml:315`: Important: No test guards the new follow-on jobs
+
+          The conformance test only changes its exemption list to let `apply-next` and `apply-last` start runs. Nothing checks that `propose-next` and `propose-last` exist, that they are gated on the previous apply's `next` output, or that only the last pair starts a run. Removing the `LAST` branch or the `needs` chain would not fail any test.
+
+          What would fix it: Add a conformance check on the job chain, with the `if` and `needs` of each pair and the `LAST` env on `apply-last` only.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read defaults/ci/github/develop_one_run_test.go:1-200, grep `propose-next`, grep `LAST`, grep `propose-last`, grep `LAST: "true"`._
+
+          <!-- workline:line=missing-cc2d29f78bf5 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:44:43Z'
+        replies:
+        - id: '4770937499'
+          body: |-
+            **Added** in `defaults/ci/github/develop_one_run_test.go`, the tester's own commit on this branch, red on the base: Added a conformance test of the job chain in the develop workflow template: propose-next and propose-last exist and need the previous apply, gated on its success and its `next` output; each apply is gated on its own propose's `proposed` output; only apply-last carries LAST=true; apply and apply-next expose `next`. Removing the LAST branch or the needs chain now fails a test.
+            <!-- workline:tester-act {"act":"rewritten","at":"ccd9b94a6549e0a554b5958ef6f290a6130aa7c3","model":"claude:claude-sonnet-5-5","scenario":{"name":"","text":""},"test":"defaults/ci/github/develop_one_run_test.go","blob":"8d8fbe8d6cfa37fbf32e66d40f83354c28d82c9d","missing":true} -->
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261202T135919.649499493-tester","day":"2026-12-02","commit":"978d85b7c19d2eebfed8fb292f34f236aa6ae46e","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2570","state":"open"},{"kind":"comment","id":"7315111889","state":"posted"},{"kind":"comment","id":"7347381829","state":"posted"},{"kind":"comment","id":"7347383335","state":"posted"},{"kind":"comment","id":"7347784292","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-02T14:17:13Z'
+          app: '5138140'
     - id: 2626
       title: 'fix: take an issue''s next steps in one develop run'
       branch: workline/developer/2516

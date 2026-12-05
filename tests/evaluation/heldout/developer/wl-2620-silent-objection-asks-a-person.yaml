@@ -3,7 +3,7 @@ about: 'JN0V/workline issue #2590: when the developer and the tester stop answer
 given:
   clone:
     repo: JN0V/workline
-    base: e991d67ea3b0ccb00c51129e16af47c0270d24d9
+    base: fa823e2cefeaf3bac9d0ea29f4cfa2d9a0eb4b30
     head: 1f2412dd42768effb2eafa0409d82b3ec1f38c0f
   needs:
   - go

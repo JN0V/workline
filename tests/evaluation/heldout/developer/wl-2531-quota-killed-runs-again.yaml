@@ -3,7 +3,7 @@ about: 'JN0V/workline issue #2511, priority 1: a CI run the forge''s API quota k
 given:
   clone:
     repo: JN0V/workline
-    base: 7636e3032d8a75bf60f2b2cc05f977a0f004c449
+    base: d03b95eb84113e33d10a2bfad94f81ac5b0580fd
     head: d9d7efd0c79363486e76fe8bc4838eb90ce72d35
   needs:
   - go
@@ -336,6 +336,39 @@ given:
         bot: true
         created: '2026-12-01T00:55:20Z'
         app: '5138140'
+      threads:
+      - id: '4747626392'
+        path: internal/line/quota_rerun_test.go
+        line: 179
+        body: |-
+          workline:objection
+          - test: internal/line/quota_rerun_test.go
+          - kind: missing
+          - why: the reviewer's tests lens, on pull request 2531, `internal/line/budget.go:160`: Important: Reuse of the budget already read is untested
+
+          The change makes quotaReruns take over the budget that waitBudgetRead already read, so the run does not read it again. The new test only passes a zero-limit budget to quotaReruns directly. No test shows that a budget read in reconcile is passed on and used. If reconcile passed nil, or the `!read.Reset.IsZero()` branch broke, every listed test would still pass and only the extra API call would come back.
+
+          What would fix it: Add a test that counts the forge's budget reads through a reconcile run with a budget, and one with a budget that has no reset.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read internal/line/quota_rerun_test.go, internal/line/quota_rerun_cycle_test.go, internal/line/states.go._
+
+          <!-- workline:line=missing-705532c94044 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T00:43:54Z'
+        replies:
+        - id: '4747718359'
+          body: |-
+            **Lacks code**: needs: internal/line/states.go, internal/forge/fake.go, internal/forge/forge.go — the finding asks for a count of the forge's budget reads through a `reconcile` run, with a budget and with one that has no reset. The code given does not show how `reconcile` turns `Forge: "fake:<path>"` into a forge, so I cannot tell where a counting wrapper could be injected. It also does not show whether `forge.Fake` counts or logs its `Budget()` calls, or what `forge.Forge`, `forge.Backlog` and `forge.QuotaOf` require. Without them I would have to invent a helper or test `quotaReruns` directly, which would not show that `reconcile` passes the budget on.
+            <!-- workline:tester-act {"act":"lacks-code","at":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","model":"claude:claude-sonnet-5-5","scenario":{"name":"","text":""},"test":"internal/line/quota_rerun_test.go","missing":true} -->
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261201T005439.028430109-tester","day":"2026-12-01","commit":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2527","state":"open"},{"kind":"comment","id":"7286023957","state":"posted"},{"kind":"comment","id":"7286084011","state":"posted"},{"kind":"comment","id":"7296672097","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-01T00:55:14Z'
+          app: '5138140'
     - id: 2531
       title: 'feat: run again the line runs the API quota killed'
       branch: workline/developer/2511

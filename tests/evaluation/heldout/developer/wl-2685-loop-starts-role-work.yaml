@@ -3,7 +3,7 @@ about: 'JN0V/workline issue #2444: the loop alone starts role work; the chains g
 given:
   clone:
     repo: JN0V/workline
-    base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
+    base: 6c9812107ca4cd2bd5c66fe8ec047dac0c877b25
     head: 54ff9e40619e01bf82a35fbb14dc189ac00b0e7d
   needs:
   - go
@@ -383,6 +383,70 @@ given:
         bot: true
         created: '2026-12-03T12:41:21Z'
         app: '5138140'
+      threads:
+      - id: '4784375513'
+        path: tests/conformance/loop_alone_test.go
+        line: 63
+        body: |-
+          workline:objection
+          - test: tests/conformance/loop_alone_test.go
+          - scenario: The loop alone starts role work
+          - kind: interface
+          - why: The answer item's why holds an apostrophe ("the tester's Draft"), and aloneBin writes the items inside a single-quoted bash echo (line 44), so the fake workline is a bash syntax error (unexpected EOF) and prints nothing; no beat can start the five runs. With that apostrophe dropped, the test passes on this change.
+
+          <!-- workline:line=objection-tests/conformance/loop_alone_test.go:57 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:41Z'
+        replies:
+        - id: '4784808047'
+          body: |-
+            **Rewritten**, the tester's own commit on this branch, red on the base: Rewritten: aloneBin no longer writes the items inside a single-quoted bash echo (the apostrophe in the answer item's why broke the fake workline). It writes them to a JSON file the fake workline cats, so any quote is safe. The tests keep their ids and still check the same Thens; they remain red on the base, where the loop does not start role work.
+            <!-- workline:tester-act {"act":"rewritten","at":"cca10029aa21470163b637a4724c3229638e1cee","model":"claude:claude-sonnet-5-5","scenario":{"name":"The loop alone starts role work","text":"Given a fake forge with three issues falling due and one pull request waiting for a round, When the apply step, a develop run and an answer run end, and then the loop's beat runs, Then every run start the fake forge records for `develop #N`, `round !N` and `answer` names the loop's beat as its starter, and none names `workflow_run`, the apply step or another role run."},"test":"tests/conformance/loop_alone_test.go","blob":"94f1161697d5000e788c844ddb70f5aaf7e8d53f"} -->
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T120707.884103063-tester","day":"2026-12-03","commit":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2680","state":"open"},{"kind":"comment","id":"7375711259","state":"posted"},{"kind":"comment","id":"7377585875","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-03T12:41:16Z'
+          app: '5138140'
+      - id: '4784375517'
+        path: tests/conformance/loop_alone_test.go
+        line: 63
+        body: |-
+          workline:objection
+          - test: tests/conformance/loop_alone_test.go
+          - scenario: The brake stops it
+          - kind: interface
+          - why: The same roleItems feed TestLoopBrakeStopsRoleWork through aloneBin, so its fake workline fails the same way and the braked beat can log no "would dispatch" line. With the apostrophe dropped (or the items written with a quoted heredoc), the test passes on this change.
+
+          <!-- workline:line=objection-tests/conformance/loop_alone_test.go:57 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:41Z'
+        replies:
+        - id: '4784836577'
+          body: |-
+            **Kept**: Kept as it stands. The objection is already answered in this file: `aloneBin` writes the items to `items.json` and its fake `workline` prints that file with `cat`, as the comment on `aloneBin` says. The apostrophe in "the tester's Draft" no longer reaches a shell quote, so the fake `workline` prints the items intact for both `TestLoopAloneStartsRoleWork` and `TestLoopBrakeStopsRoleWork`.
+
+            With `DISPATCH=false`, the braked beat can now log a "would dispatch" line for each of the five role items. `TestLoopBrakeStopsRoleWork` then checks what the scenario says:
+            - the beat runs `tick --issues`;
+            - the output holds 5 "would dispatch" lines;
+            - no `gh workflow run` call is made.
+
+            On the base this test fails on those assertions, not on the fixture. The base beat does not run `tick --issues` for role work, so it logs no "would dispatch" line for the issues' steps, rounds and answers.
+
+            I did not run the test here. The reasoning rests on the file as given.
+            <!-- workline:tester-act {"act":"kept","at":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","model":"claude:claude-sonnet-5-5","scenario":{"name":"The brake stops it","text":"Given `WORKLINE_LOOP_DISPATCH=false`, When the next beat runs, Then no role run starts, within one beat."},"test":"tests/conformance/loop_alone_test.go"} -->
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T124210.245386617-tester","day":"2026-12-03","commit":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2680","state":"open"},{"kind":"comment","id":"7375711259","state":"posted"},{"kind":"comment","id":"7377585875","state":"posted"},{"kind":"comment","id":"7378688749","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-03T12:43:46Z'
+          app: '5138140'
     - id: 2685
       title: 'feat: the loop alone starts role work, backed off'
       branch: workline/developer/2444

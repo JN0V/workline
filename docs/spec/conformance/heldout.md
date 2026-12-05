@@ -20,7 +20,8 @@ them on what no fix was written from
   nor any verdict.
 - `given`: the role's real input, at the commits it ran on, and the
   forge as it stood at S ([below](#the-forge-at-s)):
-  - a developer's: the tester's open Draft, its branch and its record;
+  - a developer's: the tester's open Draft, its branch, its record and
+    its review threads;
     for a review round, its own pull request, its branch at the head
     before the round, the send-back that started it, `main` at S, and
     the checks on that head at S: the documentalist's findings and the
@@ -51,11 +52,11 @@ start of the run that made the recorded act:
   is given that App's id (`WORKLINE_APP_ID`), as its line's job is, so
   it tells its own records from others'.
 - At S: every comment created before S, the role's own included, in
-  its version at S (GitHub's edit history); bodies and labels as at S;
-  nothing created after S.
+  its version at S (GitHub's edit history), review threads' comments
+  too; bodies and labels as at S; nothing created after S.
 - `TestHeldOutGivenBeforeStart` checks it with no network;
   `TestHeldOutGivenAtStart`, with `WORKLINE_HELDOUT_FORGE` set, against
-  GitHub, and logs each case's S and its comments.
+  GitHub, comments and review threads, and logs each case's S.
 
 A rebuilt `given` leaves the reference as the judges set it, on
 another input: the case is `pending` until judges read it again,

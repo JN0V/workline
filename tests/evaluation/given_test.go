@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -142,12 +143,23 @@ func TestHeldOutGivenAtStart(t *testing.T) {
 					}
 				}
 			}
+			threads := 0
+			for n, given := range givenThreads(&c) {
+				want, err := threadsAt(repo, n, s)
+				if err != nil {
+					t.Fatal(err)
+				}
+				threads += len(given)
+				if !slices.EqualFunc(given, want, slices.Equal[[]givenComment]) {
+					t.Errorf("merge-request:%d: %d review threads given, %d on the forge at %s, or a comment of theirs differs", n, len(given), len(want), s)
+				}
+			}
 			sort.Strings(keys)
 			run := c.Provenance.Run
 			if run == "" {
 				run = "none named: the last write before the act"
 			}
-			t.Logf("| %s | %s | %s | %d comments on %s |", c.Case, s, run, total, strings.Join(keys, ", "))
+			t.Logf("| %s | %s | %s | %d comments on %s, %d review threads |", c.Case, s, run, total, strings.Join(keys, ", "), threads)
 		})
 	}
 }
@@ -226,4 +238,82 @@ func versionAt(node, body, s string) (string, error) {
 		return "", fmt.Errorf("comment %s: no version before %s", node, s)
 	}
 	return best, nil
+}
+
+// givenThreads are a case's review threads, by merge request: each its
+// first comment and the replies under it, oldest first.
+func givenThreads(c *caseFile) map[int][][]givenComment {
+	out := map[int][][]givenComment{}
+	list, _ := c.Given.Forge["merge-requests"].([]any)
+	for _, x := range list {
+		item, _ := x.(map[string]any)
+		n, _ := item["id"].(int)
+		out[n] = [][]givenComment{}
+		ths, _ := item["threads"].([]any)
+		for _, y := range ths {
+			th, _ := y.(map[string]any)
+			replies, _ := th["replies"].([]any)
+			var coms []givenComment
+			for _, z := range append([]any{th}, replies...) {
+				m, _ := z.(map[string]any)
+				body, _ := m["body"].(string)
+				created, _ := m["created"].(string)
+				coms = append(coms, givenComment{Body: body, Created: created})
+			}
+			out[n] = append(out[n], coms)
+		}
+	}
+	return out
+}
+
+// threadsAt are a pull request's review threads begun before s, each
+// with its comments created before s, in their version at s.
+func threadsAt(repo string, n int, s string) ([][]givenComment, error) {
+	owner, name, _ := strings.Cut(repo, "/")
+	q := `query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){reviewThreads(first:100){nodes{comments(first:100){nodes{id body createdAt lastEditedAt}}}}}}}`
+	raw, err := exec.Command("gh", "api", "graphql", "-f", "query="+q, "-f", "owner="+owner, "-f", "name="+name, "-F", fmt.Sprintf("n=%d", n)).Output()
+	if err != nil {
+		return nil, fmt.Errorf("gh api graphql: %v", err)
+	}
+	var r struct {
+		Data struct {
+			Repository struct {
+				PullRequest struct {
+					ReviewThreads struct {
+						Nodes []struct {
+							Comments struct {
+								Nodes []struct {
+									ID, Body, CreatedAt string
+									LastEditedAt        *string
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		return nil, err
+	}
+	var out [][]givenComment
+	for _, th := range r.Data.Repository.PullRequest.ReviewThreads.Nodes {
+		var coms []givenComment
+		for _, c := range th.Comments.Nodes {
+			if c.CreatedAt >= s {
+				continue
+			}
+			body := c.Body
+			if c.LastEditedAt != nil {
+				if body, err = versionAt(c.ID, c.Body, s); err != nil {
+					return nil, err
+				}
+			}
+			coms = append(coms, givenComment{Body: body, Created: c.CreatedAt})
+		}
+		if len(coms) > 0 {
+			out = append(out, coms)
+		}
+	}
+	return out, nil
 }
