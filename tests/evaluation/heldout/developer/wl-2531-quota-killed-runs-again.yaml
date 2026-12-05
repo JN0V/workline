@@ -4,11 +4,14 @@ given:
   clone:
     repo: JN0V/workline
     base: 7636e3032d8a75bf60f2b2cc05f977a0f004c449
-    head: 933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a
+    head: d9d7efd0c79363486e76fe8bc4838eb90ce72d35
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2511 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2511
+  - git checkout -q -B workline/tester/issue-2511 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2511 dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2511 workline/tester/issue-2511
   forge:
     issues:
     - id: 2511
@@ -16,9 +19,10 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
       - workline:priority/1
+      - workline:size/large
+      - workline:developing
       body: |
         ## Need
 
@@ -50,25 +54,26 @@ given:
         Guessed: the docs page and the exact workflow names are not in the code given. The developer names them in the pull request.
 
         - The reconciler (`workline route reconcile`), `reconcile` in `internal/line/states.go`. `waitBudget` in `internal/line/budget.go` only reads the current budget and defers the run while it is low. It keeps no state for a later re-run, so this issue adds that state, as below.
-        - The forge interface and its fake, `internal/forge/**` (including `internal/forge/fake.go`). Add:
+        - The forge interface and its fake: `internal/forge/runs.go`, `internal/forge/rerun.go`, `internal/forge/fake.go` (the files [#2531](https://github.com/JN0V/workline/pull/2531) changes). Add:
           - a list of the line's failed runs;
           - a re-run of one run's failed jobs;
           - a read of the comments on a run's pull request or issue, with a write of one comment.
           GitHub: re-run failed jobs, the reset read from its rate-limit endpoint. GitLab: retry the job, the reset read from its `RateLimit-*` response headers.
-        - Which runs count: the runs of the line's own workflows, the apply, develop and reconcile ones, the files in `defaults/ci/github/` and `defaults/ci/gitlab/`. A failed run of any other workflow is never touched.
+        - Which runs count: the runs of the line's own workflows, the apply, develop and reconcile ones, the line's own workflow templates. A failed run of any other workflow is never touched.
         - Window: a failed run counts only if it failed in the last 24 hours. This number is a choice made here, and a person may change it. Reason: the quota resets every hour, so a run failed for a day is no longer worth running unasked.
         - How to tell a quota failure. Both conditions must hold:
           1. The failed run's end time (the time the forge gives for its failure) falls in a quota window that is over. The current window starts at the reset time minus one hour, as the forge's budget read now gives it. The run ended before that start.
-          2. The forge's budget read now is not low (`Budget.Low()` in `internal/forge/budget.go` is false), so the reset has come.
+          2. The forge's budget read now is not low (`Budget.Low()` is false; read only, not changed here), so the reset has come.
           Do not rely on log text: [#2489](https://github.com/JN0V/workline/issues/2489) says it can be forged ([#2418](https://github.com/JN0V/workline/pull/2418) was closed for it). A run that failed for another reason in such a window may be re-run once, and no more: the one-re-run record below bounds that cost. A person may ask for a stricter test.
         - Before the reset, the budget is low: the reconciler skips the run and leaves it for the next hour's reconcile. It does not sleep. After the reset, a later reconcile re-runs its failed jobs.
         - At most once a run, recorded so. Before re-running, the reconciler writes a comment on the run's pull request, or its issue when it has no pull request. The comment holds a marker line `<!-- workline:rerun <run id> -->`. A run is re-run only if no such marker for its id is found in those comments. This works the same on both forges, and a re-run a person started by hand is not counted.
         - Giving up: a run that failed again after its marked re-run, or whose head is no longer its branch's head, gets a comment on that same pull request or issue. It names the quota, and it is written once (it carries the marker `<!-- workline:rerun-gave-up <run id> -->`). A run with neither pull request nor issue (a reconcile run) is only said in the reconcile's summary. It is never a loop.
-        - CI templates only where the re-run needs a right: `defaults/ci/github/` (`actions: write`), `defaults/ci/gitlab/`.
+        - CI templates only where the re-run needs a right: `defaults/ci/github/workline-develop.yml` (`actions: write`), `defaults/ci/gitlab/workline.gitlab-ci.yml`.
         - Docs: a short note of the new behaviour in the doc page that describes the reconcile step.
         - Was [#2377](https://github.com/JN0V/workline/issues/2377) (closed), closed not planned. This one is narrower: the re-run only, by the reconciler.
         - Related: [#2460](https://github.com/JN0V/workline/issues/2460) (the tick holds heavy work when the job token runs low).
-        - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface (`internal/forge`), with a conformance case on the fake forge. The GitLab version is done in the same issue, or named as an explicit gap. Only the CI templates stay per forge.
+        - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is done in the same issue, or named as an explicit gap. Only the CI templates stay per forge.
+        - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path; the Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
       comments:
       - body: |-
           **The product owner**, on 2026-11-30:
@@ -113,9 +118,6 @@ given:
               Scope: 544fcffa5f32
           answered: a8ac7ec597ae
           revised: [Scope]
-          done:
-              - act: ready
-                level: normal
           did:
               - act: sources
                 level: normal
@@ -148,42 +150,44 @@ given:
         bot: true
         created: '2026-11-30T14:30:13Z'
       - body: |-
-          **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 58613 in, 3488 out (6 calls), of 1200000 a run (ai-max-tokens).
+          **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 57040 in, 4876 out (8 calls), of 600000 a run (ai-max-tokens).
 
-          No important finding open: the product owner may move it to ready.
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Scope, the product owner's: it rewrites it at its next refine. The reviewer then reads the spec again. A person may accept the issue as it reads with `workline:accepted`.
 
           | | | Where | Finding |
           |---|---|---|---|
-          | warns | input-cut | `#2511` | the code the spec names given to the reviewer's agent is cut past code-lines-max (1200 lines): 372 of the 2319 lines of the files named given (`internal/line/states.go` 296 of 1238 lines, `internal/forge/fake.go` 76 of 1081 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-          | warns | ambiguous | `#2511:39` | Nit: Run end time is unspecified — "The time the forge gives for its failure" may be the run's updated time, completed time or the failed job's end. The two differ on a re-run run and give different window results. Fix: Name the field on each forge. |
-          | warns | ambiguous | `#2511:16` | Nit: Wait versus skip wording — The Validation says the reconciler "waits for the reset", while the Scope says it skips and does not sleep. A reader may build a sleep, as waitBudget does for up to five minutes. Fix: Say "skips the run and leaves it to the next reconcile". |
-          | warns | out-of-scope | `#2511:28` | Nit: The docs page and workflow names are left unnamed — The Scope has the builder touch a doc page and the CI workflow files without naming them. "Guessed" admits they are not in the code given. Fix: Name the doc page and the workflow files in the Scope. |
-          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Fake budget reset is relative to read time" at #2511:39 — the judge: the spec only says the window start is the reset 'as the forge's budget read now gives it', and the fake's `Reset: time.Now().Add(...ResetIn...)` is such a read, so this is a testability worry about a test not yet written, not code contradicting the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Quota test misses a spent budget with no reset read" at #2511:40 — the judge: the fake's 'return Budget{}, nil' when no budget is set is a never-low budget, as its comment says, and does not contradict the spec's 'Budget.Low() ... is false, so the reset has come'; the finding only says the test must set a Budget, which the spec does not deny. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the contradicted lens: "GitLab has no budget read, yet is asked to give one" at #2511:35 — the judge: the spec line 'the reset read from its `RateLimit-*` response headers' agrees with the code's 'GitLab has no such call; it says its budget only in each answer's headers', and a GitLab budget read is work the spec asks for, not a contradiction. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification skips most of the Validation" at #2511:24 — the judge: the named check, 'a failed apply run, its job failed on the quota, is run again once after the reset; a second failure writes the comment', would fail if the Need (re-run after the reset, a person told) were unmet, and the finding only says the Validation is covered in part. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Reconcile deferral blocks the re-run" at #2511:30 — the judge: the Scope names the part the finding is about ('`reconcile` in `internal/line/states.go`', with `waitBudget` in `internal/line/budget.go`), and the finding only guesses where in reconcile builders might put the re-run, so it shows no gap between the Need and the Scope. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | input-cut | `#2511` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 522 of the 12011 lines of the files named given (`internal/line/states.go` 266 of 1239 lines, `internal/line/budget.go` 47 of 103 lines, `internal/forge/runs.go` 19 of 142 lines, `internal/forge/fake.go` 111 of 1081 lines, `defaults/ci/github/workline-develop.yml` 71 of 687 lines, and 13 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#2511:30` | Important: waitBudget described as not sleeping, but it does — The spec says waitBudget only reads the budget and defers the run. The code sleeps up to BudgetWaitMax when the reset is near, and the spec later says "It does not sleep". A builder who trusts the spec will misjudge how a low budget interacts with the new skip logic. When the budget is low and the reset is near, reconcile waits and then runs, so the "skip before reset" case happens only for far resets. Fix: Say that waitBudget sleeps when the reset is within BudgetWaitMax and defers otherwise, and define what the re-run does in each case. (shows at internal/line/budget.go) (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#2511:44` | Nit: "Head moved" is not defined — "whose head is no longer its branch's head" can be read as the run's commit differing from the branch tip, or as a new run existing for the branch. The two build different checks. Fix: Say how the head is compared, the run's head SHA against the branch tip. (also found on this line — ambiguous: Once per run versus a marker per run id) |
+          | warns | out-of-scope | `#2511:35` | Nit: Scope names a GitLab job-retry and a doc page it does not locate — The doc page is "guessed" and left to the developer, and the GitLab code file for the retry is not named. The Scope names only the GitHub run files, so GitLab's forge implementation has no file. Fix: Name the GitLab forge file and the doc page. |
+          | warns | ambiguous | `#2511:36` | Nit: "The line's own workflows" is not a closed list — "the apply, develop and reconcile ones" is named, but the workflow names are guessed and left to the developer. The review and review-apply workflows named in the templates might or might not count. Fix: List the exact workflow file names. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Deferred reconcile returns before any re-run can happen" at #2511:42 — the judge: the finding itself says the spec's 'skips the run and leaves it for the next hour's reconcile' is true of the code at line 950 ('case deferred: ... return res'), and only argues a design concern about where re-run logic not yet built would sit, which is the spec asking for what is not built, not a contradiction. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Validation \"Other failures left alone\" contradicts the detection rule" at #2511:18 — the judge: the finding sets the spec's Validation line 'Given a develop run that failed for another reason ... it does not run it again' against the spec's own Scope rule, and points to nothing in reconcile or waitBudget that contradicts the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Window that is over is read from the current reset only" at #2511:39 — the judge: the spec settles the reading in 'The current window starts at the reset time minus one hour, as the forge's budget read now gives it. The run ended before that start', and the 24-hour 'Window' rule bounds how far back that reaches, so a builder has one thing to build; the REST/GraphQL point criticises the design rather than showing a second reading. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Marker comments need a pull request or issue the run may not have" at #2511:43 — the judge: the Scope names the forge files `internal/forge/runs.go`, `rerun.go` and `fake.go` and asks for 'a read of the comments on a run's pull request or issue', so finding a run's pull request or issue falls in a part the Scope already names, and the finding only guesses that more forge reads are needed. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Tests and conformance case are asked for but not in Scope" at #2511:49 — the judge: the Scope names the parts that hold these tests, 'The forge interface and its fake: internal/forge/... internal/forge/fake.go' and 'reconcile in internal/line/states.go'; Go tests sit in those same packages, so the conformance case on the fake forge and the reconcile test are covered. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification covers only the happy path" at #2511:24 — the judge: the named fake-forge test ('is run again once after the reset; a second failure writes the comment') would fail if the run were not re-run or nobody were told, which is the Need; the finding only lists Validation cases it leaves out. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
 
           **Questions for a person**
 
           Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
 
-          - `#2511:41` (ambiguous): Is a stricter quota test needed, or is re-running other failures that ended in the window acceptable? On: “A run that failed for another reason in such a window may be re-run once, and no more”
+          - `#2511:41` (ambiguous): Is re-running a run that failed for another reason acceptable, or must a stricter quota test be required? On: “A run that failed for another reason in such a window may be re-run once, and no more”
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
 
-          <!-- workline:spec-review body=74e5893eb2d7 round=3 open=0 in= -->
+          <!-- workline:spec-review body=041edc5c3fda round=1 open=1 in=Scope -->
 
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T144316.666328025-reviewer","day":"2026-11-30","commit":"75838e94efc5b3ee9607503c0ce4168dc0202c12","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2511","state":"open"},{"kind":"comment","id":"7281475869","state":"posted"},{"kind":"comment","id":"7281479033","state":"posted"},{"kind":"comment","id":"7281480193","state":"posted"}]} -->
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261201T002854.292768146-reviewer","day":"2026-12-01","commit":"4fc6d5285b807933dc1cd439d1a6b90e99558541","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2511","state":"open"},{"kind":"comment","id":"7281475869","state":"posted"},{"kind":"comment","id":"7281479033","state":"posted"},{"kind":"comment","id":"7281480193","state":"posted"},{"kind":"comment","id":"7286020643","state":"posted"},{"kind":"comment","id":"7287162925","state":"posted"}]} -->
 
           <!-- workline:sticky=reviewer/spec -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:30:20Z'
       - body: |-
-          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 498.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 1.5M fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"tests","body":"74e5893eb2d7","labeled":"2026-11-30T17:06:55Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"74e5893eb2d7","labels":"workline:size/large","spec":"89700a3dcedb","given":"internal/forge/fake.go\ninternal/line/states.go","idle":true}},"v":1,"ran":"2026-11-30T17:08:33Z","spent":{"product-owner":[12917,14647,12765,24579,22257],"reviewer":[32662,35070,60750],"tester":[283047]},"labels":"workline:size/large"} -->
+          <!-- workline:line-record {"state":"ready","body":"74e5893eb2d7","labeled":"2026-11-30T17:17:03Z","hops":1,"reached":"ready","woke":"2026-11-30T17:18:11Z","held":[2247,2255,2326,2344,2383,2400,2401,2458,2459,2460,2476,2481,2482,2487],"last-run":{"product-owner":{"state":"refine","body":"74e5893eb2d7","labels":"workline:size/large","spec":"89700a3dcedb","given":"internal/forge/fake.go\ninternal/line/states.go","idle":true}},"v":1,"ran":"2026-11-30T17:18:11Z","spent":{"developer":[178056,60912,115593,136162],"inspector":[5760],"product-owner":[12917,14647,12765,24579,22257],"reviewer":[32662,35070,60750,238939,19069,129519,71024,19729,53148],"tester":[283047,13694]},"counted":["3384babe","07cc65ae","2292bb17","cf3fd741","ad1494fb","ddfd7b3b","6127b227","1cd22aeb","67e4a2d0","c14079cc","c5079f68"],"labels":"workline:size/large"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -201,47 +205,445 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T17:17:06Z'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 243 tests passed, none red.
+          - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./defaults/ci/gitlab ./internal/forge ./internal/line`. This pull request's own CI runs the whole suite.
+          - Run on a fresh checkout of 933983f, its code laid on it: not its agent's worktree.
+
+          <!-- workline:developer-act {"act":"pick","at":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","issue":2511,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":243,"tree":"fresh","at":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","scope":"touched","packages":["./defaults/ci/github","./defaults/ci/gitlab","./internal/forge","./internal/line"]},"turns":62,"tokens":178056,"cached":5793529,"tools":{"Bash":60,"Write":1},"body":"74e5893eb2d7","from":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","acceptance":["internal/line/quota_rerun_test.go"],"code":["defaults/ci/github/workline-develop.yml","defaults/ci/gitlab/workline.gitlab-ci.yml","docs/commands-reconcile.md","docs/spec/routing.md","docs/triggers.md","internal/forge/fake.go","internal/forge/rerun.go","internal/forge/runs.go","internal/line/budget.go","internal/line/states.go","roles/developer/docs/triggers-github.md"],"tests":["internal/forge/rerun_test.go","internal/line/quota_rerun_cycle_test.go"],"beyond":[{"file":"docs/commands-reconcile.md","why":"the doc page of the reconcile step, its note of the new re-run of the runs the API quota killed, as the issue's Scope asks"},{"file":"docs/spec/routing.md","why":"its reconcile=list line said a list writes nothing; with rerun=true it now runs again the quota-killed runs"},{"file":"docs/triggers.md","why":"quotes the GitLab reconcile command the template changed, and said it writes nothing"},{"file":"roles/developer/docs/triggers-github.md","why":"describes the jobs of workline-develop.yml; the new quota-rerun job is said there"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261130T171811.829895371-developer","day":"2026-11-30","commit":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2511","state":"open"},{"kind":"comment","id":"7281475869","state":"posted"},{"kind":"comment","id":"7281479033","state":"posted"},{"kind":"comment","id":"7281480193","state":"posted"},{"kind":"comment","id":"7286020643","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:00:01Z'
+      - body: |-
+          **The developer** wrote new test files beside this issue's Scope: `tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml`, `tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml`. The product owner adds them to the Scope at its next run.
+
+          <!-- workline:scope-kept files=tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml,tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T135312.969333176-developer","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2511","state":"open"},{"kind":"comment","id":"7281475869","state":"posted"},{"kind":"comment","id":"7281479033","state":"posted"},{"kind":"comment","id":"7281480193","state":"posted"},{"kind":"comment","id":"7286020643","state":"posted"},{"kind":"comment","id":"7287162925","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/beside -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T14:25:11Z'
     merge-requests:
     - id: 2527
       title: 'test: the acceptance tests of #2511'
       branch: workline/tester/issue-2511
       draft: true
       author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2511
+
+        The acceptance tests of #2511, written before the code: 4 new tests, red on the base but `github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | Run again once, after the reset | `github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce` |
+        | Not before the reset | `github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset` |
+        | Said when given up | `github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun` |
+        | Other failures left alone | `github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone` |
+
+        **Guards**, kept as today, their tests green on the base as they must be: Other failures left alone.
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the fake forge's runs in its JSON state carry id, branch (the pull request's source branch) and head, beside the existing name, workflow, status, success, started and updated. The updated field is read as the run's end time. The Scope names no such field, so these are guesses. The re-run itself is proved by its marker comment on the run's pull request, which the Scope names, and not by a field only the fake has. The fake's Comment and Comments and its budget (remaining, limit, reset-in) already exist. The test for 'Other failures left alone' passes on the base, so it is a guard.
+
+        > proof-scope (info): run on the folders holding the tests alone, ./internal/line: the pull request's own checks run the whole suite
       comments:
-      - body: |-
-          **The acceptance tests of #2511, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
-
-          | Test file | Blob |
-          |---|---|
-          | `internal/line/quota_rerun_test.go` | `455387a` |
-
-          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone`, `github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce`, `github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun`, `github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset`.
-
-          <!-- workline:tester-record {"issue":2511,"base":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","files":{"internal/line/quota_rerun_test.go":"455387a0a0a9a6f165fe0b686466661d060f877b"},"tests":["github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone","github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce","github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun","github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset"],"scenarios":[{"name":"Run again once, after the reset","text":"Given an apply run that failed because GitHub refused it for the quota, When the quota has reset, Then the reconciler runs its failed jobs again, once."},{"name":"Not before the reset","text":"Given such a run and the quota not yet reset, When the reconciler runs, Then it waits for the reset."},{"name":"Said when given up","text":"Given a run that failed for the quota again after its one re-run, or whose head moved, When the reconciler gives up on it, Then a comment on its issue or pull request says so and names the quota."},{"name":"Other failures left alone","text":"Given a develop run that failed for another reason, When the reconciler runs, Then it does not run it again."}],"covers":{"Not before the reset":["github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset"],"Other failures left alone":["github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone"],"Run again once, after the reset":["github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce"],"Said when given up":["github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun"]}} -->
-
-          <!-- workline:sticky=tester/tests -->
+      - body: "**The acceptance tests of #2511, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `internal/line/quota_rerun_test.go` | `455387a` |\n\nThe green proof requires each of these\
+          \ tests on the code, green on the head: `github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone`,\
+          \ `github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce`, `github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun`,\
+          \ `github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset`.\n\n<!-- workline:tester-record\
+          \ {\"issue\":2511,\"base\":\"7636e3032d8a75bf60f2b2cc05f977a0f004c449\",\"files\":{\"internal/line/quota_rerun_test.go\"\
+          :\"455387a0a0a9a6f165fe0b686466661d060f877b\"},\"tests\":[\"github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone\"\
+          ,\"github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce\",\"github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun\"\
+          ,\"github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset\"],\"scenarios\"\
+          :[{\"name\":\"Run again once, after the reset\",\"text\":\"Given an apply run that failed because\
+          \ GitHub refused it for the quota, When the quota has reset, Then the reconciler runs its failed\
+          \ jobs again, once.\"},{\"name\":\"Not before the reset\",\"text\":\"Given such a run and the\
+          \ quota not yet reset, When the reconciler runs, Then it waits for the reset.\"},{\"name\":\"\
+          Said when given up\",\"text\":\"Given a run that failed for the quota again after its one re-run,\
+          \ or whose head moved, When the reconciler gives up on it, Then a comment on its issue or pull\
+          \ request says so and names the quota.\"},{\"name\":\"Other failures left alone\",\"text\":\"\
+          Given a develop run that failed for another reason, When the reconciler runs, Then it does not\
+          \ run it again.\"}],\"covers\":{\"Not before the reset\":[\"github.com/JN0V/workline/internal/line.TestReconcileWaitsForTheQuotaReset\"\
+          ],\"Other failures left alone\":[\"github.com/JN0V/workline/internal/line.TestReconcileLeavesOtherFailuresAlone\"\
+          ],\"Run again once, after the reset\":[\"github.com/JN0V/workline/internal/line.TestReconcileRerunsQuotaFailedRunOnce\"\
+          ],\"Said when given up\":[\"github.com/JN0V/workline/internal/line.TestReconcileSaysWhenItGivesUpOnAQuotaFailedRun\"\
+          ]}} -->\n\n<!-- workline:sticky=tester/tests -->"
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T17:17:13Z'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
-          - `docs/spec/routing.md`, said at 933983f
+          - `docs/spec/routing.md`, said at d9d7efd
 
-          <!-- workline:doc-too-large {"doc":"docs/spec/routing.md","key":"too-large","at":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","ids":{"defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/spec/routing.md":"b2728764ca0997d3a1858e1d1c3642a5198c1ace","internal/line":"d7f501f8572e5edd63906435609c6b8d04486215","internal/routing":"963ed21b5d70c0133d3cc61e65f419c8b0681638","internal/work":"f441e2df772a6ca5440372c25255a3ba21f858df"}} -->
+          <!-- workline:doc-too-large {"doc":"docs/spec/routing.md","key":"too-large","at":"d9d7efd0c79363486e76fe8bc4838eb90ce72d35","ids":{"defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/spec/routing.md":"8ec54ba617083708b35354328150d1e8080fae5b","internal/line":"4fc54a1d786c24df754d35d4fa50eb9c00de970b","internal/routing":"963ed21b5d70c0133d3cc61e65f419c8b0681638","internal/work":"f441e2df772a6ca5440372c25255a3ba21f858df"}} -->
 
-          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261130T171833.016607157-documentalist","day":"2026-11-30","commit":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","models":[],"items":[{"kind":"merge-request","id":"2527","state":"open"},{"kind":"comment","id":"7286023957","state":"posted"}]} -->
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261201T162838.220069619-documentalist","day":"2026-12-01","commit":"d9d7efd0c79363486e76fe8bc4838eb90ce72d35","models":[],"items":[{"kind":"merge-request","id":"2527","state":"open"},{"kind":"comment","id":"7286023957","state":"posted"},{"kind":"comment","id":"7286084011","state":"posted"},{"kind":"comment","id":"7296672097","state":"posted"},{"kind":"comment","id":"7296890747","state":"posted"}]} -->
 
           <!-- workline:sticky=documentalist/too-large -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T17:19:17Z'
+      - body: |-
+          **The developer** sends the review's test findings on pull request 2531 to the tester, #2511's: it adds each test, or says why none is needed (#1265).
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2527#pullrequestreview-6123146527) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T003902.716362131-developer","day":"2026-12-01","commit":"302b33cb3709dc0e1d621b73f61933da33462f57","models":[],"items":[{"kind":"merge-request","id":"2527","state":"open"},{"kind":"comment","id":"7286023957","state":"posted"},{"kind":"comment","id":"7286084011","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/test-findings-705532c9 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T00:43:56Z'
+      - body: |-
+          **workline's line** ran the tester's answer on the objections here, at 933983f. It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.
+
+          <!-- workline:answer-state at=933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a threads=4747626392.1 -->
+          <!-- workline:sticky=line/answer-state -->
+
+          <!-- workline:sticky=line/answer-state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T00:55:20Z'
+    - id: 2531
+      title: 'feat: run again the line runs the API quota killed'
+      branch: workline/developer/2511
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Closes #2511
+
+        The developer's code for #2511, proven on the project's tests.
+
+        ## Changes
+
+        - Code: `defaults/ci/github/workline-develop.yml`, `defaults/ci/gitlab/workline.gitlab-ci.yml`, `docs/commands-reconcile.md`, `docs/spec/routing.md`, `docs/triggers.md`, `internal/forge/fake.go`, `internal/forge/rerun.go`, `internal/forge/runs.go`, `internal/line/budget.go`, `internal/line/states.go`, `roles/developer/docs/triggers-github.md`.
+        - Tests, in a commit apart: `internal/forge/rerun_test.go`, `internal/line/quota_rerun_cycle_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2511`: `internal/line/quota_rerun_test.go`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `docs/commands-reconcile.md`: the doc page of the reconcile step, its note of the new re-run of the runs the API quota killed, as the issue's Scope asks
+        - `docs/spec/routing.md`: its reconcile=list line said a list writes nothing; with rerun=true it now runs again the quota-killed runs
+        - `docs/triggers.md`: quotes the GitLab reconcile command the template changed, and said it writes nothing
+        - `roles/developer/docs/triggers-github.md`: describes the jobs of workline-develop.yml; the new quota-rerun job is said there
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 243 tests passed, none red.
+        - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./defaults/ci/gitlab ./internal/forge ./internal/line`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 933983f, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          - Review round 1: 4 asked, its fix pushed, the tests green.
+          - Review round 2: 4 asked, its fix pushed, the tests unproven.
+          - Review round 3: 1 asked, its fix pushed, the tests red.
+
+          <!-- workline:developer-act {"act":"code","at":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","issue":2511,"proof":{"result":"red","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2970,"red":["github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadChecksumStillChecked","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadChecksumStillChecked/workline-develop.yml/quota-rerun/workline","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadFailsClearlyWhenItLasts","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadFailsClearlyWhenItLasts/workline-develop.yml/quota-rerun/workline","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadRetriesABriefError","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadRetriesABriefError/workline-develop.yml/quota-rerun/workline"],"tree":"fresh","at":"a84d4d69e129a79bcbd0847e6235fa5d622bc262","scope":"touched","packages":["./defaults/ci/github","./defaults/ci/gitlab","./internal/forge","./internal/line","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"],"unsorted":"curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: \^[[32m✓\^[[0m  defaults/ci/gitlab (151ms) / \^[[32m✓\^[[0m  internal/line (461ms) / \^[[32m✓\^[[0m  internal/forge (21.492s) / \^[[32m✓\^[[0m  defaults/ci/github (2m28.366s)"},"turns":62,"tokens":178056,"cached":5793529,"tools":{"Bash":60,"Write":1},"body":"041edc5c3fda","from":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","acceptance":["internal/line/quota_rerun_test.go"],"code":["defaults/ci/github/workline-develop.yml","defaults/ci/gitlab/workline.gitlab-ci.yml","docs/commands-reconcile.md","docs/reconcile-quota-reruns.md","docs/spec/routing.md","docs/triggers.md","internal/forge/fake.go","internal/forge/rerun.go","internal/forge/runs.go","internal/line/budget.go","internal/line/states.go","roles/developer/docs/triggers-github.md"],"tests":["internal/forge/rerun_test.go","internal/line/quota_rerun_cycle_test.go","tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml","tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml"],"round":3,"review-runs":6,"review-at":"302b33cb3709dc0e1d621b73f61933da33462f57","heard":["7313317411"],"seen":["edge-cases|internal/line/budget.go|Re-run recorded before it is asked; a failed ask counts as the one re-run","intent|#2511|No code and test shown for the scenario \"Not before the reset\"","gates|internal/forge/rerun_test.go|errcheck","docs|docs/commands-reconcile.md:8|documentalist/section-too-long","correctness|internal/line/budget.go|GitLab runs with no issue or pull request are never run again","checks|test (simulator)","checks|test","issue|041edc5c3fda"],"rounds":[{"n":1,"asked":["warns edge-cases `internal/line/budget.go:218`: Important: Re-run recorded before it is asked; a failed ask counts as the one re-run","warns intent `#2511`: Important: No code and test shown for the scenario \"Not before the reset\" — the intent lens quoted no code at the head doing this scenario of #2511 and no test proving it, nor found either missing: Given such a run and the quota not yet reset, When the reconciler runs, Then it waits for the reset. Fix: do the scenario, and a test that proves it (also found on this line — intent: No code and test shown for the scenario \"Other failures left alone\" (not verified: the judge cannot tell (judge-unsure): the tests that would show a develop run failed for another reason is left alone are in internal/line/quota_rerun_test.go:164 and quota_rerun_cycle_test.go:117, which assert no 'workline:rerun' comment but were not read beyond those grep lines, and internal/line/budget.go was cut off, so whether code and a test cover the scenario cannot be told., having read internal/line, internal/line, grep `FailedRuns`, grep `workline:rerun`)) (not verified: the judge cannot tell (judge-unsure): the grep shows `internal/line/budget.go:188: case budget.Low():` beside `forge.QuotaOf(f)`, which may be the skip until the reset, but the diff is cut at budget.go, so whether a test in internal/line proves 'Not before the reset' is in nothing shown or read., having read internal/line, internal/line, grep `QuotaOf`, grep `FailedRuns(`, grep `Low()`)","a gate's new finding `internal/forge/rerun_test.go:113`: **`errcheck`**, 6 new: `internal/forge/rerun_test.go:113`, `internal/forge/rerun_test.go:115`, `internal/forge/rerun_test.go:120`, …. Error return value of `w.Write` is not checked","the documentalist's block `docs/commands-reconcile.md:8`: 505 words; the budget is 400 per section; within it on the base, this merge request takes it over: condense or split it"],"result":"green","turns":26,"tokens":60912,"cached":1004611,"tools":{"Bash":24,"Read":1},"beyond":[{"file":"docs/commands-reconcile.md","why":"the issue asks a short note of the re-run on the page of the reconcile step; condensed to one line there, within its word budget."},{"file":"docs/reconcile-quota-reruns.md","why":"the re-run's details, split from the reconcile page to keep it within its 400-word budget, the documentalist's finding."}]},{"n":2,"asked":["blocks correctness `internal/line/budget.go:197`: Important: GitLab runs with no issue or pull request are never run again","a project check `test (simulator)`: red at `09b8b66`","a project check `test`: red at `09b8b66`","the issue, #2511: its body changed since its code was written"],"nits":2,"result":"unproven","turns":1,"tokens":115593,"cached":2827825,"tools":{"Bash":44,"Read":1},"beyond":[{"file":"docs/reconcile-quota-reruns.md","why":"the page of the reconcile's quota re-runs says how a GitLab pipeline's attempt is told, now that FailedRuns reads it from its retried jobs"}]},{"n":3,"asked":["a person, JN0V"],"heard":1,"nits":1,"result":"red","turns":44,"tokens":136162,"cached":3271026,"tools":{"Bash":42,"Write":1},"beside":["tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml","tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml"],"beyond":[{"file":"docs/reconcile-quota-reruns.md","why":"the page of the reconcile's re-run says which runs count (now bounded to the quota's hours just over) and where an apply run's record goes (its triggering run's pull request), both changed here"}],"own":["github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadChecksumStillChecked","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadChecksumStillChecked/workline-develop.yml/quota-rerun/workline","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadFailsClearlyWhenItLasts","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadFailsClearlyWhenItLasts/workline-develop.yml/quota-rerun/workline","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadRetriesABriefError","github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadRetriesABriefError/workline-develop.yml/quota-rerun/workline"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"],"unsorted":"curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: \^[[32m✓\^[[0m  defaults/ci/gitlab (151ms) / \^[[32m✓\^[[0m  internal/line (461ms) / \^[[32m✓\^[[0m  internal/forge (21.492s) / \^[[32m✓\^[[0m  defaults/ci/github (2m28.366s)"}],"gates-at":"1f1fb26","checks-at":"09b8b66d8941f02e5ef5f56a117afb3de937facc","docs-at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","beside":["tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml","tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml"],"beyond":[{"file":"docs/commands-reconcile.md","why":"the doc page of the reconcile step, its note of the new re-run of the runs the API quota killed, as the issue's Scope asks"},{"file":"docs/spec/routing.md","why":"its reconcile=list line said a list writes nothing; with rerun=true it now runs again the quota-killed runs"},{"file":"docs/triggers.md","why":"quotes the GitLab reconcile command the template changed, and said it writes nothing"},{"file":"roles/developer/docs/triggers-github.md","why":"describes the jobs of workline-develop.yml; the new quota-rerun job is said there"},{"file":"docs/reconcile-quota-reruns.md","why":"the re-run's details, split from the reconcile page to keep it within its 400-word budget, the documentalist's finding."}],"tester":["tests|internal/line/budget.go|Reuse of the budget already read is untested"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T135312.969333176-developer","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:00:07Z'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's 0fcb3dc: 17 files changed since it, each within the bounds of #2511.
+
+          5 beyond its Scope, a hint, judged by the reviewer's intent lens: `docs/commands-reconcile.md`, `docs/reconcile-quota-reruns.md`, `docs/spec/routing.md`, `docs/triggers.md`, `roles/developer/docs/triggers-github.md`.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2511,"base":"0fcb3dc24a717012d87568ff154a46d0f14c4812","head":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","files":17,"refused":[],"beyond":["docs/commands-reconcile.md","docs/reconcile-quota-reruns.md","docs/spec/routing.md","docs/triggers.md","roles/developer/docs/triggers-github.md"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T142521.115852129-developer","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":[],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:01:17Z'
+      - body: |-
+          ### Gates: no new finding
+
+          On `dc7f0e2`, only what this change adds since `7636e30` counts; what was there before is counted, not shown.
+
+          | Gate | Check | New | Before it |
+          |---|---|---|---|
+          | `lint` | `golangci-lint` | 0 | 374 |
+
+          <!-- workline:sticky=gates/summary -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:02:33Z'
+      - body: |-
+          **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: intent, tests; tokens: 53545 in, 2305 out (2 calls), of 600000 a run (ai-max-tokens).
+
+          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 5 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `internal/forge/rerun_test.go` (268 lines), `internal/line/budget.go` (319 lines), `internal/line/quota_rerun_cycle_test.go` (365 lines), `tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml` (30 lines), `tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml` (40 lines); the lenses intent, tests did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | scenario-unasked | `#2511` | the intent lens read a share of the change (a push after the last review, or a part): the scenarios of #2511 it left unanswered are not judged on this run, only on a run reading the whole change |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"5 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (600 lines in all): `internal/forge/rerun_test.go` (268 lines), `internal/line/budget.go` (319 lines), `internal/line/quota_rerun_cycle_test.go` (365 lines), `tests/conformance/cases/routing/reconcile\u002dgives\u002dup\u002da\u002dquota\u002dkilled\u002drun\u002donce.yaml` (30 lines), `tests/conformance/cases/routing/reconcile\u002dreruns\u002da\u002dquota\u002dkilled\u002drun\u002donce.yaml` (40 lines); the lenses intent, tests did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"scenario\u002dunasked","holds":"warns","where":"#2511","text":"the intent lens read a share of the change (a push after the last review, or a part): the scenarios of #2511 it left unanswered are not judged on this run, only on a run reading the whole change"}] -->
+          **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af run=46667157416 -->
+          <!-- workline:record reviewed=1f1fb26c4d7141029a98b8ed9efdbd91cece1538,f574fcdf4c6fe52ec12bd1d681cd888ed66f9492,933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a,09b8b66d8941f02e5ef5f56a117afb3de937facc,302b33cb3709dc0e1d621b73f61933da33462f57,dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af patches=aa8cfd90c513445d2487d792ac1b503345d0cb99,1af43e2e0d9267af84b4fcdb235cbc0a73e033d5,568b5b1da97e69b584c0fa370101170937892ba6,2b00d6ab0ae6036b37650ab543472fa2a4afb510,d0366ef1e4845a09470e8be2b1fb1bd87d6946b7,308c7fbde905481059ce6b6fa04d45f19accde17 runs=4 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+          <!-- workline:judged {"lens":"edge\u002dcases","where":"internal/line/budget.go:218","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","patch":"61c1a4b303ec70badceb2c5e3ba8e7e8babd3a5d","finding":"9cbccc8b1195","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Re\u002drun recorded before it is asked; a failed ask counts as the one re\u002drun"} -->
+          <!-- workline:judged {"lens":"intent","where":"#2511","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","patch":"1a0c98dc7b2415c22dfccea6d1782347ef392b15","finding":"a9f7a1b3e856","why":"the reconciler does run a quota\u002dkilled run's failed jobs again once after the reset: `quotaReruns` in internal/line/budget.go skips a run already marked, waits while `budget.Low()`, then calls `rr.Rer…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Run again once, after the reset\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2511","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","patch":"1a0c98dc7b2415c22dfccea6d1782347ef392b15","finding":"667813b8ba1e","why":"the repository holds both the code and a test for 'Said when given up': budget.go builds the gave\u002dup marker and writes the gave\u002dup comment naming the quota, and quota_rerun_cycle_test.go checks that e…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Said when given up\""} -->
+          <!-- workline:judged {"lens":"tests","where":"internal/line/budget.go:160","at":"302b33cb3709dc0e1d621b73f61933da33462f57","patch":"801c20bb7884b915c7ca57a694656cef6f66d256","finding":"84c4b8e0e8b8","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Reuse of the budget already read is untested"} -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261201T142613.649406444-reviewer","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/warn -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:03:15Z'
+      - body: |-
+          **workline inspector** — no new finding of the gates at `dc7f0e2`.
+
+          It reads apart from the verdict and never changes it: a finding that blocks still blocks. The gates show each finding beside its line; here, why it matters and the order to fix them.
+          <!-- workline:at head=dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af run=46667157416 -->
+          <!-- workline:triaged {"fingerprint":"87505c52a99cb2c2cc26cd4f08e7efea0b300e7317723ecf313c01db65ec42d3","gate":"lint","check":"golangci\u002dlint","tool":"golangci\u002dlint","rule":"errcheck","where":"internal/forge/rerun_test.go:113","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","model":"claude\u002dsonnet\u002d5\u002d5","matters":"The fake GitLab server in rerun_test.go writes the `/api/v4/version` reply with `w.Write` and drops the error. If the write fails, the rate\u002dlimit headers and version body never reach the client, and the test fails later with a confusing message instead of at the write.","fix":"Check the `w.Write` error in the handler and report it with `t.Errorf`, or write through a small helper that does so.","order":1} -->
+          <!-- workline:triaged {"fingerprint":"ad52040c93b8eb847e1de67957776d43a0a9bc867bf95fa0013c1fa19f9306c6","gate":"lint","check":"golangci\u002dlint","tool":"golangci\u002dlint","rule":"errcheck","where":"internal/forge/rerun_test.go:115","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","model":"claude\u002dsonnet\u002d5\u002d5","matters":"The handler encodes the failed\u002dpipelines list (10 and 11) with `json.NewEncoder(w).Encode` and ignores the error. If encoding fails, the rerun code sees an empty or broken pipeline list and the test fails with a misleading message.","fix":"Check the `Encode` error and call `t.Errorf` on failure, or share one helper for all the handler's JSON replies.","order":2} -->
+          <!-- workline:triaged {"fingerprint":"2c2bc8081cfa69b03b3cbe595e66ca0f1d93e78e568f7d6533379f6f72b59f50","gate":"lint","check":"golangci\u002dlint","tool":"golangci\u002dlint","rule":"errcheck","where":"internal/forge/rerun_test.go:120","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","model":"claude\u002dsonnet\u002d5\u002d5","matters":"The `/pipelines/10/jobs` reply for the `workline:apply` job is encoded with the error ignored. A failed encode would hide the job, and the test would wrongly conclude that nothing needs a retry.","fix":"Check the `Encode` error and call `t.Errorf` on failure.","order":3} -->
+          <!-- workline:triaged {"fingerprint":"2646cbdf9397ce51adc3bde151d83827740ac7afb0f191584065b896fe9ed790","gate":"lint","check":"golangci\u002dlint","tool":"golangci\u002dlint","rule":"errcheck","where":"internal/forge/rerun_test.go:122","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","model":"claude\u002dsonnet\u002d5\u002d5","matters":"The `/pipelines/11/jobs` reply, with the `test` and `workline:apply` jobs, is encoded with the error ignored. A failed encode would break the retry selection, and the test would fail without pointing at the cause.","fix":"Check the `Encode` error and call `t.Errorf` on failure.","order":4} -->
+          <!-- workline:triaged {"fingerprint":"65699f134a2f545084a9111a71afef0aa77177637462abcc52a01b9d4af40ce0","gate":"lint","check":"golangci\u002dlint","tool":"golangci\u002dlint","rule":"errcheck","where":"internal/forge/rerun_test.go:126","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","model":"claude\u002dsonnet\u002d5\u002d5","matters":"The `/retry` POST handler records the call in `retried` and then ignores the `w.Write` error. The test asserts on `retried`, which is already recorded, so a failed write would only surface as a client\u002dside error that is hard to trace.","fix":"Check the `w.Write` error and call `t.Errorf` on failure.","order":5} -->
+          <!-- workline:triaged {"fingerprint":"4429306af30394b2cce5754c27866add7e32da620dd4150c2b5f1fde2c25e901","gate":"lint","check":"golangci\u002dlint","tool":"golangci\u002dlint","rule":"errcheck","where":"internal/forge/rerun_test.go:128","at":"1f1fb26c4d7141029a98b8ed9efdbd91cece1538","model":"claude\u002dsonnet\u002d5\u002d5","matters":"The `feature%2Fx` branch lookup writes its commit body with `w.Write` and discards the error. A failed write would make the SHA check against `abc` fail without showing why.","fix":"Check the `w.Write` error and call `t.Errorf` on failure.","order":6} -->
+
+          <!-- workline:act {"role":"inspector","kind":"comment","run":"20261201T142640.929663481-inspector","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":[],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=inspector/triage -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:03:18Z'
+      - body: |-
+          **Waiting for a person's yes**: this is the developer's code for #2511, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
+
+          - To accept this one, put the label `workline:accepted`.
+          - A bug? Change the label on #2511.
+
+          <!-- workline:merge-waits=feature -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:07:24Z'
+      - body: |-
+          **The developer**, review round 3, 1 of 5 on a blocking finding: its fix pushed, the project's tests red.
+
+          New test files beside the issue's Scope: `tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml`, `tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml`; the product owner adds them to the Scope at its next run.
+
+          Beyond the Scope, the issue's Scope a hint; the reviewer's intent lens judges each:
+
+          - `docs/reconcile-quota-reruns.md`: the page of the reconcile's re-run says which runs count (now bounded to the quota's hours just over) and where an apply run's record goes (its triggering run's pull request), both changed here
+
+          Its proof's reds:
+
+          - unsorted, the base did not run (curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ^[[32m✓^[[0m  defaults/ci/gitlab (151ms) / ^[[32m✓^[[0m  internal/line (461ms) / ^[[32m✓^[[0m  internal/forge (21.492s) / ^[[32m✓^[[0m  defaults/ci/github (2m28.366s)): `github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadChecksumStillChecked`, `github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadChecksumStillChecked/workline-develop.yml/quota-rerun/workline`, `github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadFailsClearlyWhenItLasts`, `github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadFailsClearlyWhenItLasts/workline-develop.yml/quota-rerun/workline`, `github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadRetriesABriefError`, `github.com/JN0V/workline/defaults/ci/github.TestReleaseDownloadRetriesABriefError/workline-develop.yml/quota-rerun/workline`
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+
+          Asked:
+
+          - a person, JN0V
+
+          1 nit shown, not asked.
+
+          What it did:
+
+          - 1. Apply runs: the forge now reports which pull request each run belongs to, in a new `forge.Run.PullRequest` field. On GitHub that comes from `pull_requests`. For an apply run started by a `workflow_run`, GitHub gives no pull request and no link to the run that triggered it, so `internal/forge/rerun.go` finds that run instead: the one from `workline.yml` or `workline-warn.yml` (`ApplyTriggers`) on a pull request that ended last before the apply was created, within 10 minutes. This takes one listing call, and only when such an apply run is among the failed runs. On GitLab the number is read from a merge request pipeline's `refs/merge-requests/<n>/` ref. `runTarget` in `internal/line/budget.go` now uses this field after the `#n`/`!n` name, so the re-run record and the give-up message reach the pull request. If two pull requests' runs end at almost the same moment, the nearest one is picked. New tests: `TestQuotaRerunOfAnApplyRunOnItsPullRequest`, `TestGitHubApplyRunsPullRequest`, `TestGitHubNoApplyRunNoTriggerRead` and `TestGitLabMergeRequestOfARef`.
+          - 2. Re-run only what the quota killed: I took the window bound and did not read logs, since the issue's Scope rules logs out (#2489). A run is now taken only if it ended in the 2 hours before the current quota window started (`quotaLookBack`). One hour, the strict "window before the reset", would turn the frozen `TestReconcileRerunsQuotaFailedRunOnce` red: its run ended 80 minutes before the window started. The second hour also covers a reconcile that was put off while the budget was low. Older failures are left alone, and the new `TestQuotaRerunLeavesAnOldFailure` (a develop run 5 h ago) proves it. `RerunWindow` (24 h) now only limits how far back failed runs are listed, so a give-up can still be found.
+          - 3. Conformance: two new fake-forge cases. `routing/reconcile-reruns-a-quota-killed-run-once`: an apply run on `main`, its name holding no `#n`/`!n`, is run again once after the reset with its record on PR 3; killed again, it is given up and the quota is named there. `routing/reconcile-gives-up-a-quota-killed-run-once`: two reconciles give one give-up comment. For these cases the fake forge accepts run times written as a time before now ("-90m"). The doc page `docs/reconcile-quota-reruns.md` is updated, and the files beyond the Scope are listed in `.workline/beyond.yaml`. The whole test command passed: 4239 tests, 42 skipped, the simulator included.
+          - Not done: I could not check against GitHub itself that the trigger lookup finds run 46382508967's pull request. That needs the live API. It rests on the run's `created_at` and on the pull request runs' `updated_at` and `pull_requests`.
+          - Found on the way, not fixed: in the conformance runner (`editForge` in `tests/conformance/runner_test.go`), a `between:` edit cannot match an id above about 2^21. It compares ids with `fmt.Sprint`, and JSON reads them as float64, printed in exponent form. So the first case uses run id 101 in place of 46382508967. This is worth its own issue.
+
+          The reviewer decides a finding is fixed.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T135312.969333176-developer","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/round -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T20:28:34Z'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `docs/spec/routing.md`, said at dc7f0e2
+
+          <!-- workline:doc-too-large {"doc":"docs/spec/routing.md","key":"too-large","at":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","ids":{"defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/spec/routing.md":"9da81533d6de3df36a62467c44fffb36e586ee59","internal/line":"2057304e4d4ed6263e98bbd65c5fd012c1925b72","internal/routing":"963ed21b5d70c0133d3cc61e65f419c8b0681638","internal/work":"f441e2df772a6ca5440372c25255a3ba21f858df"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261201T142617.813410200-documentalist","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":[],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T20:33:13Z'
+      - body: |-
+          **workline reviewer** — no lens that blocks on this push: intent, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
+
+          The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+          <!-- workline:warn-apart -->
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2531/files) (1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | long-comment | `internal/line/budget.go:125` | a comment of 19 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+
+          <!-- workline:findings [{"lens":"long\u002dcomment","holds":"warns","where":"internal/line/budget.go:125","text":"a comment of 19 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs"}] -->
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af run=46667157491 -->
+          <!-- workline:record reviewed=09b8b66d8941f02e5ef5f56a117afb3de937facc,1f1fb26c4d7141029a98b8ed9efdbd91cece1538,f574fcdf4c6fe52ec12bd1d681cd888ed66f9492,933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a,302b33cb3709dc0e1d621b73f61933da33462f57,dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af patches=2b00d6ab0ae6036b37650ab543472fa2a4afb510,aa8cfd90c513445d2487d792ac1b503345d0cb99,1af43e2e0d9267af84b4fcdb235cbc0a73e033d5,568b5b1da97e69b584c0fa370101170937892ba6,d0366ef1e4845a09470e8be2b1fb1bd87d6946b7,308c7fbde905481059ce6b6fa04d45f19accde17 runs=4 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+          <!-- workline:judged {"lens":"correctness","where":"internal/line/states.go:969","at":"09b8b66d8941f02e5ef5f56a117afb3de937facc","patch":"92dca9c3b79240b867de152d7aec37abab5256c9","finding":"3857a9ed7459","why":"every return reached after the defer at line 969 leaves Summary non\u002dempty: readFailed sets it at lines 975 and 1018 ('res.Summary = fmt.Sprintf(\"%s: %s could not be read\", ...)'), and the final switch…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Summary gets a leading \"; \" when nothing else was said"} -->
+          <!-- workline:judged {"lens":"correctness","where":"internal/line/budget.go:197","at":"09b8b66d8941f02e5ef5f56a117afb3de937facc","patch":"d59f9192a6d9d2c54a484857129e0096c5adbb05","finding":"8c144794922f","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"GitLab runs with no issue or pull request are never run again"} -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261201T142701.490545107-reviewer","day":"2026-12-01","commit":"dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af","models":[],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"},{"kind":"comment","id":"7296889611","state":"posted"},{"kind":"comment","id":"7304209389","state":"posted"},{"kind":"comment","id":"7313317411","state":"posted"},{"kind":"comment","id":"7313422421","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/summary -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T20:33:17Z'
+      - body: |-
+          **The tester** answers a test finding of this review on `internal/line/budget.go:160`, “Reuse of the budget already read is untested”, sent to its Draft ([the thread](https://github.com/JN0V/workline/pull/2527#discussion_r4747626392)): **Lacks code**: needs: internal/line/states.go, internal/forge/fake.go, internal/forge/forge.go — the finding asks for a count of the forge's budget reads through a `reconcile` run, with a budget and with one that has no reset. The code given does not show how `reconcile` turns `Forge: "fake:<path>"` into a forge, so I cannot tell where a counting wrapper could be injected. It also does not show whether `forge.Fake` counts or logs its `Budget()` calls, or what `forge.Forge`, `forge.Backlog` and `forge.QuotaOf` require. Without them I would have to invent a helper or test `quotaReruns` directly, which would not show that `reconcile` passes the budget on.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261201T005439.028430109-tester","day":"2026-12-01","commit":"933983f1e73c7fcbacc3b6b55de7d9c1ed983c8a","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2531","state":"open"},{"kind":"comment","id":"7287165398","state":"posted"},{"kind":"comment","id":"7287200045","state":"posted"},{"kind":"comment","id":"7287241458","state":"posted"},{"kind":"comment","id":"7287263193","state":"posted"},{"kind":"comment","id":"7287264779","state":"posted"},{"kind":"comment","id":"7287381152","state":"posted"},{"kind":"comment","id":"7290979709","state":"posted"},{"kind":"comment","id":"7291106120","state":"posted"},{"kind":"comment","id":"7291108119","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/tester-answer-4747626392 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T00:55:16Z'
+      - body: |-
+          @JN0V: this pull request waits for your yes: it is the developer's code for #2511, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2531#issuecomment-7287381152).
+
+          <!-- workline:call=merge-waits=feature f0645803b255 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T07:33:50Z'
+      - body: |-
+          Sent back on the owner's instruction (chat, 2026-12-01), after an independent review at 302b33cb3. Fix, then push:
+          1. Apply runs: `runTarget` (`internal/line/budget.go`) finds no issue or pull request for a `workline apply` run (titled without `#n`/`!n`, on `main`; e.g. run 46382508967, the one the issue names), so neither the re-run record nor the give-up message reaches its pull request. Find the pull request from the run's triggering run (or the apply's head), and add a case.
+          2. Re-run only what the quota killed: today any line run failed up to ~24 h before the reset gets its failed jobs re-run once, the propose job included (agent tokens spent again on an unrelated failure). Re-run a run only when its failure says the API rate limit was exceeded (annotations or log), or bound it to runs failed within the quota window before the reset; add a case with an old non-quota failure left alone.
+          3. A conformance case on the fake forge (`tests/conformance/cases/`): a killed run re-run once after the reset, said on its pull request; killed twice, given up once, said once.
+        author: JN0V
+        insider: true
+        created: '2026-12-01T13:52:20Z'
+      - body: |-
+          **Held**: a person's comment on this merge request has no answer yet (Sent back on the owner's instruction (chat, 2026-12-01), after an independent review at 302b33cb3. Fix, then push: 1. Apply runs: `runTarget` (`internal/line/budget.go`) finds no issue or pull request for a `workline apply` run (titled without `#n`/`!n`, on `main`; e.g. run 46382508967, the one the issue names), so neither the re-run record nor the give-up message reaches its pull request. Find the pull request from the run's triggering run (or the apply's head), and add a case. 2. Re-run only what the quota killed: today any line run failed up to ~24 h before the reset gets its failed jobs re…). It does not merge until a role answers it: a commit that adds the test, or a reply that names the test that guards the case.
+
+          <!-- workline:person-comment-open -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T13:56:02Z'
+      base: main
+      threads:
+      - path: internal/line/budget.go
+        line: 275
+        body: |-
+          **workline reviewer** · warns · edge-cases
+
+          **Important: Re-run recorded before it is asked; a failed ask counts as the one re-run**
+
+          The marker comment is written first, then `Rerun` is called. If `Rerun` fails (a transient API error, or the quota running out again), the marker stays on the issue or pull request. The next reconcile finds the marker and the run still failed, takes it for "failed again after its one re-run", and gives up on it. The run was never run again, so the step stays undone and a comment says the re-run already failed.
+
+          What would fix it: When `Rerun` errors, the reconciler has to retract the marker or leave a retry state, so that a re-run which never started is not counted as the one allowed.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)._
+
+          <!-- workline:line=edge-cases/5e355f814b59 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-11-30T18:03:13Z'
+      - path: internal/line/budget.go
+        line: 127
+        body: |-
+          **workline reviewer** · warns · long-comment
+
+          a comment of 16 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs
+
+          <!-- workline:line=long-comment/59da67f81245 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-11-30T20:33:15Z'
+      - path: internal/line/budget.go
+        line: 243
+        body: |-
+          **workline reviewer** · **blocks** · correctness
+
+          **Important: GitLab runs with no issue or pull request are never run again**
+
+          GitLab pipelines carry no attempt number, so `Run.Attempt` is 0. A run with no issue or open pull request target (`!has`) then fails `r.Attempt != 1` and is reported as "not run again: no issue nor pull request to record it on". This holds for every such run on GitLab, such as a scheduled reconcile pipeline on the default branch. It is never run again and is listed as given up every hour.
+
+          What would fix it: Treat Attempt 0 (unknown) as a first attempt, or have the GitLab FailedRuns fill Attempt, for example from the pipeline's retried jobs.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read internal/forge, internal/forge/rerun.go._
+
+          <!-- workline:line=correctness/c7da94299404 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-11-30T20:33:15Z'
+      - path: internal/line/budget.go
+        line: 175
+        body: |-
+          **workline reviewer** · warns · tests
+
+          **Important: Reuse of the budget already read is untested**
+
+          The change makes quotaReruns take over the budget that waitBudgetRead already read, so the run does not read it again. The new test only passes a zero-limit budget to quotaReruns directly. No test shows that a budget read in reconcile is passed on and used. If reconcile passed nil, or the `!read.Reset.IsZero()` branch broke, every listed test would still pass and only the extra API call would come back.
+
+          What would fix it: Add a test that counts the forge's budget reads through a reconcile run with a budget, and one with a budget that has no reset.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read internal/line/quota_rerun_test.go, internal/line/quota_rerun_cycle_test.go, internal/line/states.go._
+
+          <!-- workline:line=tests/135697353513 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-11-30T23:27:51Z'
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2531'
 provenance:
   source: https://github.com/JN0V/workline/pull/2531/commits/968e1b87c81dc08b6d85daa0d1017fb1c269465a
   at: '2026-12-01T21:29:38Z'
+  start: '2026-12-01T20:48:37Z'
+  run: 20261201T204837.477983393-developer
 output:
   base: 7636e3032d8a75bf60f2b2cc05f977a0f004c449
   head: 968e1b87c81dc08b6d85daa0d1017fb1c269465a

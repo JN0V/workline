@@ -4,11 +4,14 @@ given:
   clone:
     repo: JN0V/workline
     base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
-    head: abf181562ef1d38191781836d3996585a505083f
+    head: 978d85b7c19d2eebfed8fb292f34f236aa6ae46e
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2516 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2516
+  - git checkout -q -B workline/tester/issue-2516 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2516 84febc7c49df7e597421e649204da9b04e3a8cb0 && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2516 workline/tester/issue-2516
   forge:
     issues:
     - id: 2516
@@ -16,9 +19,9 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
+      - workline:blocked
       - task
-      body: |
+      body: |-
         Part of #2510.
 
         ## Need
@@ -34,6 +37,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **One run for an issue's step:** `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.
         - **Same work, fewer calls:** no test can check it: outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first
@@ -50,6 +54,7 @@ given:
 
         Opened from #2510 by the product-owner role.
 
+        <!-- workline:split=2510/0e8be1b5 -->
 
         ## Assumptions
 
@@ -64,7 +69,7 @@ given:
           ```yaml
           sources: [defaults/ci/github/workline-develop.yml, docs/github/calls.md]
           confirmed: "75838e94"
-          judged: 0fcb3dc2
+          judged: fa823e2c
           body: 8a20209ee3db
           sections:
               Need: The person who leaves the line running needs an issue's due, propose and apply steps not to each start a cold run, so a busy hour does not spend the forge's quota about 4.6 runs an issue.
@@ -80,9 +85,7 @@ given:
               Need: fcf819ce8c3d
               Scope: 0aeed54cc02e
               Validation: cc08e5823a11
-          done:
-              - act: ready
-                level: normal
+          answered: 8a20209ee3db
           did:
               - act: kind
                 level: normal
@@ -105,45 +108,52 @@ given:
           ```
           -->
 
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261202T141817.962649947-product-owner","day":"2026-12-02","commit":"fa823e2cefeaf3bac9d0ea29f4cfa2d9a0eb4b30","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"},{"kind":"comment","id":"7281962107","state":"posted"},{"kind":"comment","id":"7282302367","state":"posted"},{"kind":"comment","id":"7315109039","state":"posted"},{"kind":"comment","id":"7315171025","state":"posted"},{"kind":"comment","id":"7347782462","state":"posted"}]} -->
+
           <!-- workline:sticky=product-owner/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:30:58Z'
       - body: |-
-          **workline reviewer**, its spec — 2 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 25467 in, 2953 out (5 calls), of 600000 a run (ai-max-tokens).
+          **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 29139 in, 3432 out (5 calls), of 600000 a run (ai-max-tokens).
 
-          No important finding open: the product owner may move it to ready.
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
 
           | | | Where | Finding |
           |---|---|---|---|
-          | warns | input-cut | `#2516` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 461 of the 1288 lines of the files named given (`defaults/ci/github/workline-develop.yml` 461 of 687 lines, `.github/workflows/workline-develop.yml` 0 of 601 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-          | warns | ambiguous | `#2516:13` | Nit: Which steps and what is a 'group' — The Need names due, propose and apply, but 'reads the line, proposes and applies the step' is a single step. Whether several issues' steps or one issue's successive steps share a run is unclear. Fix: Say whether the run takes one step or the issue's chained steps. |
-          | warns | contradicted | `#2516:7` | Nit: 'About 4.6 runs an issue' not backed by the workflow — The spec states a run count per issue as fact. The workflow shows only that a step's apply starts the next by dispatch, and the reconciler starts others; no 4.6 appears in it or in calls.md. Fix: Cite where 4.6 was measured, or drop the figure. (shows at defaults/ci/github/workline-develop.yml) |
-          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Half the calls: baseline undefined" at #2516:14 — the judge: the Given clause ('an hour like 12:00–13:00 UTC on 2026-11-30', 'the same 13 issues') gives the baseline as that hour's develop runs, and the Need ('spend the forge's quota') settles which calls are counted. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Past-hour scenario cannot be replayed" at #2516:14 — the judge: the first Validation item, 'one run reads the line, proposes and applies the step, not several runs each reading cold', would fail if the Need went unmet, and 'at most half the calls they spent' sets a threshold against a recorded past hour, so the finding's 'could pass or fail depending on chosen data' is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "GitHub workflow in use is excluded" at #2516:24 — the judge: the Scope names `.github/workflows/workline-develop.yml` itself and says a contributor ports it. The Need asks only that a busy hour not spend about 4.6 runs an issue, which the named `defaults/ci/github/workline-develop.yml` and `defaults/ci/gitlab/` cover. The claim that the Verification would run on this repo's own workflow is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Engine and tests not in Scope" at #2516:21 — the judge: the Need asks only that an issue's 'due, propose and apply steps not each start a cold run', and the Scope's 'defaults/ci/github/workline-develop.yml: one run per group of steps' and 'defaults/ci/gitlab/' cover that; the claim that the engine and tests must change is the finding's guess, since the Need names neither. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | input-cut | `#2516` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 459 of the 1326 lines of the files named given (`defaults/ci/github/workline-develop.yml` 459 of 725 lines, `.github/workflows/workline-develop.yml` 0 of 601 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2516:10` | Important: 'Spend at most half the calls' has no defined measure — 'Calls' may mean forge API calls, workflow runs, or agent calls. The Verification counts runs with `gh run list`, which does not count calls. 'The same 13 issues' also does not fix the issues' state, so the two hours are not comparable. Fix: Define 'calls' (API requests or runs) and the baseline to compare against. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#2516:5` | Nit: Need's 4.6 runs an issue has no threshold in the Verification — The Need cites about 4.6 runs an issue, but no Verification checks that figure or a target for it. Fix: State the target runs per issue and check it. |
+          | warns | out-of-scope | `#2516:29` | Nit: The repo's own workflow is out of reach — The Need applies to the line this repository runs, but its own `.github/workflows` copy is excluded from the Scope. The change would not reduce its quota use until a contributor ports it. Fix: Say how the project's own saving is verified in the meantime. |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification measures runs, not calls, and cannot be repeated" at #2516:19 — the judge: the finding is not proven, because the run count from 'gh run list --workflow workline-develop.yml' with 'the second must be at most half the first' would fail if each step still started a cold run, and the Need itself is stated in runs ('about 4.6 runs an issue'), so counting runs rather than calls does not let it pass with the Need unmet. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "'Each start a cold run': the code already starts the next step from apply" at #2516:5 — the judge: line 305's `gh workflow run ... -f issue="$ISSUE"` dispatches a new workflow run for each next step, which is exactly the per-step cold run the spec's Need says happens today and asks to replace, so the code agrees with the spec, which only asks for what is not built yet. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "GitHub's workflow file lists only one of two sibling workflows" at #2516:25 — the judge: the Need names no file, so 'workline-apply.yml' and the 'engine or Go code behind the same clone reuse' are the finding's guesses, and the Scope line 'defaults/ci/github/workline-develop.yml: one run per group of steps, or the next step reusing the same clone' covers the one run an issue's steps that the Need asks for. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
 
           **Questions for a person**
 
           Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
 
-          - `#2516:20` (ambiguous): One run per group of steps, or the next step reusing the same clone? On: “one run per group of steps, or the next step reusing the same clone.”
+          - `#2516:25` (ambiguous): Should one workflow run take all of an issue's steps, or may separate runs reuse a clone? On: “one run per group of steps, or the next step reusing the same clone.”
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
 
-          <!-- workline:spec-review body=f9f558656e19 round=1 open=0 in= -->
+          <!-- workline:spec-review body=8a20209ee3db round=1 open=1 in=Validation -->
 
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T143847.615414744-reviewer","day":"2026-11-30","commit":"75838e94efc5b3ee9607503c0ce4168dc0202c12","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"}]} -->
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261202T141543.280743516-reviewer","day":"2026-12-02","commit":"fa823e2cefeaf3bac9d0ea29f4cfa2d9a0eb4b30","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"},{"kind":"comment","id":"7281962107","state":"posted"},{"kind":"comment","id":"7282302367","state":"posted"},{"kind":"comment","id":"7315109039","state":"posted"},{"kind":"comment","id":"7315171025","state":"posted"},{"kind":"comment","id":"7347782462","state":"posted"}]} -->
 
           <!-- workline:sticky=reviewer/spec -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:48:31Z'
       - body: |-
-          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 64.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** blocks this issue.
 
-          <!-- workline:line-record {"state":"ready","body":"8a20209ee3db","labeled":"2026-12-01T14:57:33Z","hops":1,"reached":"ready","woke":"2026-12-02T07:49:03Z","held":[89,2247,2255,2344,2480,2489,2490,2511],"last-run":{"product-owner":{"state":"refine","body":"f9f558656e19","labels":"-","spec":"2ee20dc73f93","given":"defaults/ci/github/workline-develop.yml\ndocs/github/calls.md","idle":true}},"v":1,"ran":"2026-12-02T07:49:03Z","spent":{"product-owner":[9400,9587],"tester":[45118]},"labels":"-"} -->
+          - **Why**: the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment; its state was refine.
+          - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time.
+
+          **workline's line** keeps this record while the issue is blocked, 2 state steps before; moved out of Blocked, its count starts again. 591.9k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"blocked","body":"8a20209ee3db","labeled":"2026-12-02T13:58:45Z","hops":2,"reached":"ready","spec":"00dcdeca40ca","asked":"8a20209ee3db","revise":"00dcdeca40ca","from":"refine","why":"the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment","since":"2026-12-02T14:20:38Z","last-run":{"product-owner":{"state":"refine","body":"8a20209ee3db","labels":"-","spec":"00dcdeca40ca","given":"defaults/ci/github/workline-develop.yml\ndocs/github/calls.md","idle":true}},"v":1,"given":"defaults/ci/github/workline-develop.yml\ndocs/github/calls.md","ran":"2026-12-02T14:18:17Z","spent":{"developer":[88463,28535],"product-owner":[9400,9587,20111,22297],"reviewer":[216115,63450,31220],"tester":[45118,57572]},"counted":["55d112d8","f9bc57b5","a8139bfe","d13c8308"],"labels":"-"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -161,34 +171,389 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T14:57:39Z'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2776 tests passed, none red of its own.
+            - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+          - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./tests/conformance`. This pull request's own CI runs the whole suite.
+          - Run on a fresh checkout of d8cb887, its code laid on it: not its agent's worktree.
+
+          <!-- workline:developer-act {"act":"pick","at":"569db972edc7e1b9a5e54fd215c89ee4601f0e0a","issue":2516,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2776,"tree":"fresh","at":"d8cb88725c8bccabb7d22272256845e8005b491c","scope":"touched","packages":["./defaults/ci/github","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":38,"tokens":88463,"cached":1994690,"tools":{"Bash":37},"body":"8a20209ee3db","from":"ccd9b94a6549e0a554b5958ef6f290a6130aa7c3","acceptance":["defaults/ci/github/develop_one_run_test.go"],"merged":"569db972edc7e1b9a5e54fd215c89ee4601f0e0a","code":["defaults/ci/github/workline-develop.yml","docs/github/calls.md","roles/developer/docs/triggers-github.md"],"tests":["tests/conformance/chain_test.go"],"beyond":[{"file":"roles/developer/docs/triggers-github.md","why":"the page says how the next step starts on GitHub; it now runs in the same run's next pair of jobs"},{"file":"tests/conformance/chain_test.go","why":"the start of a next step by workflow_dispatch moved from apply to the run's last pair (apply-last), which shares apply's steps"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T114352.830956449-developer","day":"2026-12-02","commit":"569db972edc7e1b9a5e54fd215c89ee4601f0e0a","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"},{"kind":"comment","id":"7281962107","state":"posted"},{"kind":"comment","id":"7282302367","state":"posted"},{"kind":"comment","id":"7315109039","state":"posted"},{"kind":"comment","id":"7315171025","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T14:59:56Z'
+      - body: "**The builder objects to the need itself**, scenario **One run for an issue's step**, on\
+          \ its test in merge request 2570 ([the thread](https://github.com/JN0V/workline/pull/2570#discussion_r4770476536)):\n\
+          \n> The test only checks that the apply job makes no `gh workflow run` call, so it would pass\
+          \ as well if the apply job dropped the chaining and never handed the next step on: it never\
+          \ checks that the `next` step writes `issue=12` to the output file, nor runs `propose-next`,\
+          \ `apply-next` or `apply-last`, so a broken output or `needs` wiring (a due step left to the\
+          \ hourly reconciler) goes unseen. Also assert the `next` output, and that `apply-last`, with\
+          \ LAST set, does start a run.\n> \n> <!-- workline:line=objection-defaults/ci/github/develop_one_run_test.go:123\
+          \ -->\n\nBack to refine: the product owner amends the scenario, a person accepts it; the tester\
+          \ then adapts its test.\n\n<!-- workline:act {\"role\":\"tester\",\"kind\":\"comment\",\"run\"\
+          :\"20261202T135822.585415562-tester\",\"day\":\"2026-12-02\",\"commit\":\"ccd9b94a6549e0a554b5958ef6f290a6130aa7c3\"\
+          ,\"models\":[],\"items\":[{\"kind\":\"issue\",\"id\":\"2516\",\"state\":\"open\"},{\"kind\"\
+          :\"comment\",\"id\":\"7281496533\",\"state\":\"posted\"},{\"kind\":\"comment\",\"id\":\"7281962107\"\
+          ,\"state\":\"posted\"},{\"kind\":\"comment\",\"id\":\"7282302367\",\"state\":\"posted\"},{\"\
+          kind\":\"comment\",\"id\":\"7315109039\",\"state\":\"posted\"},{\"kind\":\"comment\",\"id\"\
+          :\"7315171025\",\"state\":\"posted\"}]} -->\n\n<!-- workline:sticky=tester/objection-4770476536\
+          \ -->"
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:58:49Z'
+      - body: |-
+          @JN0V: the line blocked this issue: the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment; its state was refine.
+
+          Left to do: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2516#issuecomment-7282302367).
+
+          <!-- workline:call=blocked-8a20209ee3db-2026-12-02T14:20:38Z -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T14:21:06Z'
     merge-requests:
     - id: 2570
       title: 'test: the acceptance tests of #2516'
       branch: workline/tester/issue-2516
       draft: true
       author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2516
+
+        The acceptance tests of #2516, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | One run for an issue's step | `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps` |
+
+        **Not tested**, no test can check it; a builder may object:
+
+        - Same work, fewer calls: outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first
+
+        **Unproven**: Same work, fewer calls. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+        > red-read (info): github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps fails on the base on: Failed / develop_one_run_test.go:124: the apply job started another run of the workflow for the next step: "gh workflow run workline-develop.yml --ref main -f issue=12" / calls:
+
+        > proof-scope (info): run on the folders holding the tests alone, ./defaults/ci/github: the pull request's own checks run the whole suite
       comments:
-      - body: |-
-          **The acceptance tests of #2516, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
-
-          | Test file | Blob |
-          |---|---|
-          | `defaults/ci/github/develop_one_run_test.go` | `c12e59c` |
-
-          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.
-
-          <!-- workline:tester-record {"issue":2516,"base":"0fcb3dc24a717012d87568ff154a46d0f14c4812","files":{"defaults/ci/github/develop_one_run_test.go":"c12e59ce924dcb63125f497e9419726d8a1aabd2"},"tests":["github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps"],"scenarios":[{"name":"One run for an issue's step","text":"Given an issue whose step falls due, When the line runs it, Then one run reads the line, proposes and applies the step, not several runs each reading cold."},{"name":"Same work, fewer calls","text":"Given an hour like 12:00–13:00 UTC on 2026-11-30, When the same 13 issues come in, Then the develop runs spend at most half the calls they spent."}],"covers":{"One run for an issue's step":["github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps"]},"unproven":[{"scenario":"Same work, fewer calls","why":"outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first"}]} -->
-
-          <!-- workline:sticky=tester/tests -->
+      - body: "**The acceptance tests of #2516, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `defaults/ci/github/develop_one_run_test.go` | `8d8fbe8` |\n\nThe green proof requires each\
+          \ of these tests on the code, green on the head: `github.com/JN0V/workline/defaults/ci/github.TestDevelopFollowOnJobsAreChainedAndOnlyTheLastStartsARun`,\
+          \ `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.\n\n<!--\
+          \ workline:tester-record {\"issue\":2516,\"base\":\"0fcb3dc24a717012d87568ff154a46d0f14c4812\"\
+          ,\"files\":{\"defaults/ci/github/develop_one_run_test.go\":\"8d8fbe8d6cfa37fbf32e66d40f83354c28d82c9d\"\
+          },\"tests\":[\"github.com/JN0V/workline/defaults/ci/github.TestDevelopFollowOnJobsAreChainedAndOnlyTheLastStartsARun\"\
+          ,\"github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps\"],\"scenarios\"\
+          :[{\"name\":\"One run for an issue's step\",\"text\":\"Given an issue whose step falls due,\
+          \ When the line runs it, Then one run reads the line, proposes and applies the step, not several\
+          \ runs each reading cold.\"},{\"name\":\"Same work, fewer calls\",\"text\":\"Given an hour like\
+          \ 12:00–13:00 UTC on 2026-11-30, When the same 13 issues come in, Then the develop runs spend\
+          \ at most half the calls they spent.\"}],\"covers\":{\"One run for an issue's step\":[\"github.com/JN0V/workline/defaults/ci/github.TestDevelopFollowOnJobsAreChainedAndOnlyTheLastStartsARun\"\
+          ,\"github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps\"]},\"unproven\"\
+          :[{\"scenario\":\"Same work, fewer calls\",\"why\":\"outside the runner: count the develop runs\
+          \ and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml\
+          \ --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with\
+          \ the change; the second must be at most half the first\"}]} -->\n\n<!-- workline:act {\"role\"\
+          :\"tester\",\"kind\":\"comment\",\"run\":\"20261202T135919.649499493-tester\",\"day\":\"2026-12-02\"\
+          ,\"commit\":\"978d85b7c19d2eebfed8fb292f34f236aa6ae46e\",\"models\":[\"claude-sonnet-5-5\"],\"\
+          items\":[{\"kind\":\"merge-request\",\"id\":\"2570\",\"state\":\"open\"},{\"kind\":\"comment\"\
+          ,\"id\":\"7315111889\",\"state\":\"posted\"},{\"kind\":\"comment\",\"id\":\"7347381829\",\"\
+          state\":\"posted\"},{\"kind\":\"comment\",\"id\":\"7347383335\",\"state\":\"posted\"},{\"kind\"\
+          :\"comment\",\"id\":\"7347784292\",\"state\":\"posted\"}]} -->\n\n<!-- workline:sticky=tester/tests\
+          \ -->"
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T14:57:45Z'
+      - body: |-
+          **The developer** objects to the tester's tests of #2516, on their lines: the tester keeps or rewrites each (ADR-0055).
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2570#pullrequestreview-6151972676) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T130752.656057374-developer","day":"2026-12-02","commit":"84febc7c49df7e597421e649204da9b04e3a8cb0","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2570","state":"open"},{"kind":"comment","id":"7315111889","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/objection -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:44:41Z'
+      - body: |-
+          **The developer** sends the review's test findings on pull request 2626 to the tester, #2516's: it adds each test, or says why none is needed (#1265).
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2570#pullrequestreview-6151973669) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T130752.656057374-developer","day":"2026-12-02","commit":"84febc7c49df7e597421e649204da9b04e3a8cb0","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2570","state":"open"},{"kind":"comment","id":"7315111889","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/test-findings-cc2d29f7 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:44:44Z'
+      - body: |-
+          **workline's line** ran the tester's answer on the objections here, at ccd9b94. It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.
+
+          <!-- workline:answer-state at=ccd9b94a6549e0a554b5958ef6f290a6130aa7c3 threads=4770477206.1 -->
+          <!-- workline:sticky=line/answer-state -->
+
+          <!-- workline:sticky=line/answer-state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:58:53Z'
+    - id: 2626
+      title: 'fix: take an issue''s next steps in one develop run'
+      branch: workline/developer/2516
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Part of #2516
+
+        ## Left for a person
+
+        Left out of this change, so #2516 stays open: a person does each, or says it is not needed.
+
+        - `.github/workflows/workline-develop.yml`: in the issue's Scope, only a person changes it.
+
+        Its agent's closing words as they came, read as no YAML: nothing of them applied.
+
+        ~~~
+        Not done: the "Same work, fewer calls" scenario has no test and can only be checked on GitHub itself. A person needs to count the develop runs and their API calls for 12:00–13:00 UTC on 2026-11-30 (`gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z`), then count again over the same 13 issues with this change; the second count must be at most half the first. I could not measure it here. The GitLab line job in `defaults/ci/gitlab/workline.gitlab-ci.yml` is unchanged. On GitLab, the bot's own label change already starts the next step through the issue webhook's pipeline (`workline:issue`), not through the apply job. Adding follow-on jobs there would run each step twice unless that webhook path is changed too. That needs its own design, so I left it rather than ship more calls. `.github/workflows/workline-develop.yml` is not ported either: the Scope gives that to a contributor's pull request, and I may not edit CI workflows. What is done is the GitHub template, `defaults/ci/github/workline-develop.yml`. When an issue's next step is due, the `apply` job now passes it on as an output instead of calling `gh workflow run`. The same run then proposes and applies it in follow-on jobs (`propose-next`/`apply-next`, then `propose-last`/`apply-last`). These reuse the original jobs' steps through YAML anchors, which GitHub Actions has supported since September 2025. Each pair has its own artifact and test-ids cache key and the same per-issue concurrency group. Only `apply-last` still starts a new run for a fourth due step. `TestDevelopOneRunTakesAnIssuesSteps` fails on the old workflow and passes now. To match, I updated `docs/github/calls.md`, `roles/developer/docs/triggers-github.md` and the exemption in `tests/conformance/chain_test.go`; the last two are outside the Scope and explained in `.workline/beyond.yaml`. The project's full test command passed: 4522 tests, 42 skipped. I changed only comments in the workflow after that run, then reran the packages that read the workflow (conformance and `defaults/ci/github` with the 20-minute timeout, `internal/doctor` and `cmd/workline` with the default), and they passed.
+        ~~~
+
+
+        The developer's code for part of #2516: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Typed `fix`: a task that changes shipped code, so that release tools list it and bump its package. If it removes or renames a public name, a person marks it a breaking change: `fix!:` in its title, before the merge.
+        - Code: `defaults/ci/github/workline-develop.yml`, `docs/github/calls.md`, `roles/developer/docs/triggers-github.md`.
+        - Tests, in a commit apart: `tests/conformance/chain_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2516`: `defaults/ci/github/develop_one_run_test.go`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `roles/developer/docs/triggers-github.md`: the page says how the next step starts on GitHub; it now runs in the same run's next pair of jobs
+        - `tests/conformance/chain_test.go`: the start of a next step by workflow_dispatch moved from apply to the run's last pair (apply-last), which shares apply's steps
+
+        ## Unproven
+
+        Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.
+
+        - **Same work, fewer calls**: outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2776 tests passed, none red of its own.
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of d8cb887, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          - Review round 1: 2 asked, its fix pushed, the tests green.
+
+          <!-- workline:developer-act {"act":"code","at":"569db972edc7e1b9a5e54fd215c89ee4601f0e0a","issue":2516,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2780,"tree":"fresh","at":"05c13c704ec4ff147413eded1cf5fe29da35765f","scope":"touched","packages":["./defaults/ci/github","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":38,"tokens":88463,"cached":1994690,"tools":{"Bash":37},"body":"8a20209ee3db","from":"ccd9b94a6549e0a554b5958ef6f290a6130aa7c3","acceptance":["defaults/ci/github/develop_one_run_test.go"],"merged":"569db972edc7e1b9a5e54fd215c89ee4601f0e0a","code":["defaults/ci/github/workline-develop.yml","docs/github/calls.md","roles/developer/docs/triggers-github.md"],"tests":["tests/conformance/chain_test.go"],"round":1,"review-runs":1,"review-at":"b7716057c70847618d66541b73ef07bc5c09cdff","seen":["tests|defaults/ci/github/develop_one_run_test.go|Acceptance test passes if no next step is taken","docs|docs/github/calls.md:104|documentalist/section-too-long"],"rounds":[{"n":1,"asked":["warns tests `defaults/ci/github/develop_one_run_test.go:123`: Important: Acceptance test passes if no next step is taken","the documentalist's block `docs/github/calls.md:104`: 442 words; the budget is 400 per section; within it on the base, this merge request takes it over: condense or split it"],"result":"green","turns":13,"tokens":28535,"cached":277930,"tools":{"Bash":12},"tester":["warns tests `defaults/ci/github/workline-develop.yml:315`: Important: No test guards the new follow-on jobs"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]}],"docs-at":"b7716057c70847618d66541b73ef07bc5c09cdff","beyond":[{"file":"roles/developer/docs/triggers-github.md","why":"the page says how the next step starts on GitHub; it now runs in the same run's next pair of jobs"},{"file":"tests/conformance/chain_test.go","why":"the start of a next step by workflow_dispatch moved from apply to the run's last pair (apply-last), which shares apply's steps"}],"tester":["tests|defaults/ci/github/workline-develop.yml|No test guards the new follow-on jobs"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T130752.656057374-developer","day":"2026-12-02","commit":"84febc7c49df7e597421e649204da9b04e3a8cb0","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2626","state":"open"},{"kind":"comment","id":"7345756746","state":"posted"},{"kind":"comment","id":"7345801703","state":"posted"},{"kind":"comment","id":"7345872000","state":"posted"},{"kind":"comment","id":"7345873663","state":"posted"},{"kind":"comment","id":"7345874930","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T12:42:42Z'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's 9f2d558: 5 files changed since it, each within the bounds of #2516.
+
+          2 beyond its Scope, a hint, judged by the reviewer's intent lens: `roles/developer/docs/triggers-github.md`, `tests/conformance/chain_test.go`.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2516,"base":"9f2d558758d59ce1403278bb08080d6d9ae152f4","head":"84febc7c49df7e597421e649204da9b04e3a8cb0","files":5,"refused":[],"beyond":["roles/developer/docs/triggers-github.md","tests/conformance/chain_test.go"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T134451.378005286-developer","day":"2026-12-02","commit":"84febc7c49df7e597421e649204da9b04e3a8cb0","models":[],"items":[{"kind":"merge-request","id":"2626","state":"open"},{"kind":"comment","id":"7345756746","state":"posted"},{"kind":"comment","id":"7345801703","state":"posted"},{"kind":"comment","id":"7345872000","state":"posted"},{"kind":"comment","id":"7345873663","state":"posted"},{"kind":"comment","id":"7345874930","state":"posted"},{"kind":"comment","id":"7347379485","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T12:44:25Z'
+      - body: |-
+          **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 215094 in, 6152 out (8 calls), of 600000 a run (ai-max-tokens).
+
+          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+          **On their lines**: 2 comments, in [the review](https://github.com/JN0V/workline/pull/2626#pullrequestreview-6150997313) (2 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `defaults/ci/github/workline-develop.yml` (814 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | tests | `defaults/ci/github/develop_one_run_test.go:123` | Important: Acceptance test passes if no next step is taken |
+          | warns | tests | `defaults/ci/github/workline-develop.yml:315` | Important: No test guards the new follow-on jobs |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"One run for an issue's step\"" at #2516 — the judge: the change does this scenario and tests it; in workline-develop.yml the apply job, when the next step is due and the run is not past its last pair, writes `issue=$ISSUE` instead of calling `gh workflow run`, so `propose-next`/`apply-next` take the step in the same run, and the named test `TestDevelopOneRunTakesAnIssuesSteps` checks that no `gh workflow run` is made, quoting defaults/ci/github/workline-develop.yml:318 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Same work, fewer calls\"" at #2516 — the judge: 'Same work, fewer calls' is a pipeline scenario the issue's Verification says no test can check, so the change itself proves it, and the change does contain code for it: it adds the propose-next, apply-next, propose-last and apply-last jobs, so a run takes up to three steps of an issue instead of starting a new run for each, quoting defaults/ci/github/workline-develop.yml:315 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"1 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (600 lines in all): `defaults/ci/github/workline\u002ddevelop.yml` (814 lines); the lenses edge\u002dcases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"tests","holds":"warns","where":"defaults/ci/github/develop_one_run_test.go:123","severity":"Important","text":"Acceptance test passes if no next step is taken"},{"lens":"tests","holds":"warns","where":"defaults/ci/github/workline\u002ddevelop.yml:315","severity":"Important","text":"No test guards the new follow\u002don jobs"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"One run for an issue's step\\\"\" at #2516 — the judge: the change does this scenario and tests it; in workline\u002ddevelop.yml the apply job, when the next step is due and the run is not past its last pair, writes `issue=$ISSUE` instead of calling `gh workflow run`, so `propose\u002dnext`/`apply\u002dnext` take the step in the same run, and the named test `TestDevelopOneRunTakesAnIssuesSteps` checks that no `gh workflow run` is made, quoting defaults/ci/github/workline\u002ddevelop.yml:318 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"Same work, fewer calls\\\"\" at #2516 — the judge: 'Same work, fewer calls' is a pipeline scenario the issue's Verification says no test can check, so the change itself proves it, and the change does contain code for it: it adds the propose\u002dnext, apply\u002dnext, propose\u002dlast and apply\u002dlast jobs, so a run takes up to three steps of an issue instead of starting a new run for each, quoting defaults/ci/github/workline\u002ddevelop.yml:315 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"}] -->
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=b7716057c70847618d66541b73ef07bc5c09cdff run=46883851691 -->
+          <!-- workline:record reviewed=b7716057c70847618d66541b73ef07bc5c09cdff,0504ae85977e3e424640229de6df562886151900,abf181562ef1d38191781836d3996585a505083f,ccd9b94a6549e0a554b5958ef6f290a6130aa7c3 patches=5c032ab052bf4fd1ea7e67e4ab0e4e0195dd8ae8,3602f68f2d066b13e47382c4a807a10df97db919,9884d949b0a9eadd10a7e0684272dad63093a4c3 runs=1 read=all -->
+          <!-- workline:unproven=asked -->
+          <!-- workline:judged-lines gone=0 -->
+          <!-- workline:judged {"lens":"tests","where":"defaults/ci/github/develop_one_run_test.go:123","at":"b7716057c70847618d66541b73ef07bc5c09cdff","patch":"9884d949b0a9eadd10a7e0684272dad63093a4c3","finding":"07ab2d81434f","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Acceptance test passes if no next step is taken"} -->
+          <!-- workline:judged {"lens":"tests","where":"defaults/ci/github/workline\u002ddevelop.yml:315","at":"b7716057c70847618d66541b73ef07bc5c09cdff","patch":"5e32820682d7b59ed3e7b1a7f44cea3833738b59","finding":"27cc0f7e6831","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No test guards the new follow\u002don jobs"} -->
+          <!-- workline:judged {"lens":"intent","where":"#2516","at":"b7716057c70847618d66541b73ef07bc5c09cdff","patch":"2a8af989306fa5c2df99ca119788c9e5beeee8c5","finding":"cabbbb33bde5","why":"the change does this scenario and tests it; in workline\u002ddevelop.yml the apply job, when the next step is due and the run is not past its last pair, writes `issue=$ISSUE` instead of calling `gh workflo…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"One run for an issue's step\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2516","at":"b7716057c70847618d66541b73ef07bc5c09cdff","patch":"2a8af989306fa5c2df99ca119788c9e5beeee8c5","finding":"d448e6dc4b14","why":"'Same work, fewer calls' is a pipeline scenario the issue's Verification says no test can check, so the change itself proves it, and the change does contain code for it: it adds the propose\u002dnext, appl…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Same work, fewer calls\""} -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261202T124410.428302618-reviewer","day":"2026-12-02","commit":"b7716057c70847618d66541b73ef07bc5c09cdff","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2626","state":"open"},{"kind":"comment","id":"7345756746","state":"posted"},{"kind":"comment","id":"7345801703","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/warn -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T12:46:58Z'
+      - body: |-
+          **Waiting for a person's yes**: this is the developer's code for #2516, a task: its issue labelled `task`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
+
+          - To accept this one, put the label `workline:accepted`.
+          - A bug? Change the label on #2516.
+
+          <!-- workline:merge-waits=task -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T12:47:02Z'
+      - body: |-
+          @JN0V: this pull request waits for your yes: it is the developer's code for #2516, a task: its issue labelled `task`. To accept it, put the label `workline:accepted`.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2626#issuecomment-7345873663).
+
+          <!-- workline:call=merge-waits=task 0 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T12:47:05Z'
+      - body: |-
+          **The developer**, review round 1, 0 of 5 on a blocking finding: its fix pushed, the project's tests green.
+
+          Its proof's reds:
+
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+
+          Asked:
+
+          - warns tests `defaults/ci/github/develop_one_run_test.go:123`: Important: Acceptance test passes if no next step is taken
+          - the documentalist's block `docs/github/calls.md:104`: 442 words; the budget is 400 per section; within it on the base, this merge request takes it over: condense or split it
+
+          Sent to the tester, its to add or to hold needless:
+
+          - warns tests `defaults/ci/github/workline-develop.yml:315`: Important: No test guards the new follow-on jobs
+
+          What it did:
+
+          - Test finding at defaults/ci/github/develop_one_run_test.go:123: objected to it in .workline/objections.yaml (kind need), with the finding as its why, so the tester can rewrite it. I changed nothing for it.
+          - Documentalist's block at docs/github/calls.md:104: condensed this PR's bullet in 'Fewer calls on a busy hour' to one shorter sentence and trimmed the room-read bullet's aside. The section is now 397 words by wc, Markdown included, so it is within the 400 budget. The whole test command passed: 4522 tests, 42 skipped, exit 0.
+
+          The reviewer decides a finding is fixed.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T130752.656057374-developer","day":"2026-12-02","commit":"84febc7c49df7e597421e649204da9b04e3a8cb0","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2626","state":"open"},{"kind":"comment","id":"7345756746","state":"posted"},{"kind":"comment","id":"7345801703","state":"posted"},{"kind":"comment","id":"7345872000","state":"posted"},{"kind":"comment","id":"7345873663","state":"posted"},{"kind":"comment","id":"7345874930","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/round -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:44:36Z'
+      - body: |-
+          **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 19077 in, 2231 out (1 call), of 600000 a run (ai-max-tokens).
+
+          The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+          <!-- workline:warn-apart -->
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `defaults/ci/github/workline-develop.yml` (814 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"1 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (600 lines in all): `defaults/ci/github/workline\u002ddevelop.yml` (814 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"}] -->
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=b7716057c70847618d66541b73ef07bc5c09cdff run=46894770164 -->
+          <!-- workline:record reviewed=b7716057c70847618d66541b73ef07bc5c09cdff,0504ae85977e3e424640229de6df562886151900,abf181562ef1d38191781836d3996585a505083f,ccd9b94a6549e0a554b5958ef6f290a6130aa7c3 patches=5c032ab052bf4fd1ea7e67e4ab0e4e0195dd8ae8,3602f68f2d066b13e47382c4a807a10df97db919,9884d949b0a9eadd10a7e0684272dad63093a4c3 runs=1 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261202T135207.441485150-reviewer","day":"2026-12-02","commit":"84febc7c49df7e597421e649204da9b04e3a8cb0","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2626","state":"open"},{"kind":"comment","id":"7345756746","state":"posted"},{"kind":"comment","id":"7345801703","state":"posted"},{"kind":"comment","id":"7345872000","state":"posted"},{"kind":"comment","id":"7345873663","state":"posted"},{"kind":"comment","id":"7345874930","state":"posted"},{"kind":"comment","id":"7347379485","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/summary -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:54:22Z'
+      - body: |-
+          **The tester** answers a test finding of this review on `defaults/ci/github/workline-develop.yml:315`, “No test guards the new follow-on jobs”, sent to its Draft ([the thread](https://github.com/JN0V/workline/pull/2570#discussion_r4770477206)): **Added** in `defaults/ci/github/develop_one_run_test.go`: Added a conformance test of the job chain in the develop workflow template: propose-next and propose-last exist and need the previous apply, gated on its success and its `next` output; each apply is gated on its own propose's `proposed` output; only apply-last carries LAST=true; apply and apply-next expose `next`. Removing the LAST branch or the needs chain now fails a test.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261202T135919.649499493-tester","day":"2026-12-02","commit":"978d85b7c19d2eebfed8fb292f34f236aa6ae46e","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2626","state":"open"},{"kind":"comment","id":"7345756746","state":"posted"},{"kind":"comment","id":"7345801703","state":"posted"},{"kind":"comment","id":"7345872000","state":"posted"},{"kind":"comment","id":"7345873663","state":"posted"},{"kind":"comment","id":"7345874930","state":"posted"},{"kind":"comment","id":"7347379485","state":"posted"},{"kind":"comment","id":"7347654050","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/tester-answer-4770477206 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T14:17:16Z'
+      base: main
+      threads:
+      - path: defaults/ci/github/develop_one_run_test.go
+        line: 123
+        body: |-
+          **workline reviewer** · warns · tests
+
+          **Important: Acceptance test passes if no next step is taken**
+
+          The test only checks that the apply job makes no `gh workflow run` call. It would pass equally if the apply job dropped the chaining altogether and never handed on the next step. It never checks that the `next` output is set, and it never runs `propose-next`, `apply-next` or `apply-last`. A broken output or `needs` wiring, which would leave a due step waiting for the hourly reconciler, goes unseen.
+
+          What would fix it: Also assert that the `next` step writes `issue=12` to the output file, and that `apply-last`, with LAST set, does start a run.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read defaults/ci/github/develop_forge_refusal_test.go, defaults/ci/github/workline-develop.yml._
+
+          <!-- workline:line=tests/6171a680e2bb -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-02T12:46:55Z'
+      - path: defaults/ci/github/workline-develop.yml
+        line: 304
+        body: |-
+          **workline reviewer** · warns · tests
+
+          **Important: No test guards the new follow-on jobs**
+
+          The conformance test only changes its exemption list to let `apply-next` and `apply-last` start runs. Nothing checks that `propose-next` and `propose-last` exist, that they are gated on the previous apply's `next` output, or that only the last pair starts a run. Removing the `LAST` branch or the `needs` chain would not fail any test.
+
+          What would fix it: Add a conformance check on the job chain, with the `if` and `needs` of each pair and the `LAST` env on `apply-last` only.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read defaults/ci/github/develop_one_run_test.go:1-200, grep `propose-next`, grep `LAST`, grep `propose-last`, grep `LAST: "true"`._
+
+          <!-- workline:line=tests/fca5676244fb -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-02T12:46:55Z'
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2626'
 provenance:
   source: https://github.com/JN0V/workline/pull/2626/commits/a736139a7b0a69b60da58a3ef10aabb105d0b4a1
   at: '2026-12-02T15:01:11Z'
+  start: '2026-12-02T14:32:22Z'
+  run: 20261202T143222.641883076-developer
 output:
   base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
   head: a736139a7b0a69b60da58a3ef10aabb105d0b4a1

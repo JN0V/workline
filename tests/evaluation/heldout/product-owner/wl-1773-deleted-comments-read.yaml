@@ -27,7 +27,7 @@ given:
       insider: true
       labels:
       - bug
-      body: |-
+      body: |
         ## Need
 
         A person who deletes two comments on an issue in refine, then writes two new ones, has one of their answers left unread by the product owner.
@@ -112,6 +112,7 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/1773#issuecomment-6994655682
   at: '2026-11-18T23:26:14Z'
+  start: '2026-11-18T10:53:59Z'
 output:
   text: |
     Labels as the role left them: bug

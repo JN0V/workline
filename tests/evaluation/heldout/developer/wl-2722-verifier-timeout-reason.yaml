@@ -4,11 +4,14 @@ given:
   clone:
     repo: JN0V/workline
     base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
-    head: c263d2c8f432b49abfe12e81610b992c3ca9944f
+    head: 5b4b7e8c7b9d87a109313908d4ec6eafe8095ef6
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2308 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2308
+  - git checkout -q -B workline/tester/issue-2308 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2308 07f651c266af17d4c7505a583585ad77b4caa544 && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2308 workline/tester/issue-2308
   forge:
     issues:
     - id: 2308
@@ -16,9 +19,10 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
-      body: |
+      - workline:proposed
+      - workline:developing
+      body: |-
         **Need:** a project's owner needs to see, on real pull requests, what a second reviewer reading the whole repository would have kept, dropped or added, without slowing or changing any review, to decide whether to switch it on.
 
         **Example:** on the reviewer's replay set (34 points a reviewer should raise, 6 runs each), Sonnet lenses with an Opus verifier found 23 to 26 points against 16 to 19 for today's reviewer, with no false Important on clean changes; the gain comes mostly from points outside the diff. It costs about 60 % more time per review (45–50 s → 68–80 s).
@@ -69,6 +73,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **Never changes a review:** no test can check it: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`
         - **Nobody waits for it:** no test can check it: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`
@@ -97,9 +102,9 @@ given:
         Not the line's: the judging job in the CI workflow waits for the verifier, up to 10 minutes, before the status is posted. Fixing that means editing `.github/workflows/**`, which only a person can do. It belongs to a separate issue titled `For a person:`. Once that is done, `roles/reviewer/docs/verifier.md` is updated to say the status no longer waits.
       comments:
       - body: |-
-          **workline's line** last woke the developer on this issue, in its state ready (3 state steps so far). 1.4M fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the developer on this issue, in its state ready (3 state steps so far). 1.5M fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"ready","body":"0cd2ebb6ecb3","labeled":"2026-12-01T10:25:50Z","hops":3,"reached":"ready","woke":"2026-12-02T17:41:56Z","held":[89,2247,2255,2480,2489,2490,2554,2590],"last-run":{"product-owner":{"state":"refine","body":"004875ebab6d","labels":"-","spec":"2cf724c6ecc1","given":"internal/kit/worktree/worktree.go\nroles/reviewer/code/parts.go\nroles/reviewer/code/reviewer.go\nroles/reviewer/role.yaml","talk":"99fd048ddbf3","idle":true}},"v":1,"ran":"2026-12-02T17:41:56Z","spent":{"developer":[299851,37638,22767],"documentalist":[16335],"product-owner":[11987,14701,15491,14898,15202,16176,15317,16890,17725,16107],"reviewer":[35802,42118,42246,282087,30764,49622,52296],"tester":[141756,191409]},"counted":["33a6c724","38baff3f","2647a74f","fbbe31aa","58ee7240"],"labels":"-","heard":4,"heard-last":"7304748929"} -->
+          <!-- workline:line-record {"state":"ready","body":"0cd2ebb6ecb3","labeled":"2026-12-01T10:25:50Z","hops":3,"reached":"ready","woke":"2026-12-03T23:00:48Z","held":[2247,2255,2480,2556,2590,2632,2678],"last-run":{"product-owner":{"state":"refine","body":"004875ebab6d","labels":"-","spec":"2cf724c6ecc1","given":"internal/kit/worktree/worktree.go\nroles/reviewer/code/parts.go\nroles/reviewer/code/reviewer.go\nroles/reviewer/role.yaml","talk":"99fd048ddbf3","idle":true}},"v":1,"ran":"2026-12-03T23:00:48Z","spent":{"developer":[299851,37638,22767,52133],"documentalist":[16335],"product-owner":[11987,14701,15491,14898,15202,16176,15317,16890,17725,16107],"reviewer":[35802,42118,42246,282087,30764,49622,52296],"tester":[141756,191409]},"counted":["33a6c724","38baff3f","2647a74f","fbbe31aa","58ee7240"],"labels":"-","heard":4,"heard-last":"7304748929"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -139,11 +144,22 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:14:53Z'
-      - body: 'Answers, from the owner (JN0V) in Claude Code chat at 2026-11-27T10:07:54Z, now in the issue''s Verification: (1) the verifier counts as timed out after 10 minutes, the reviewer''s task limit already in use, so it never holds anything longer than a review task does; (2) the record is a `verifier` field in the run''s `out/review.json` (per finding kept or dropped with its reason, and the findings it added), with one summary line: `verifier (shadow): K kept, D dropped, A added`, or `the verifier gave no answer: <reason>`. The spec review''s Important finding is answered too: a conformance case per scenario and the command that must pass.'
+      - body: 'Answers, from the owner (JN0V) in Claude Code chat at 2026-11-27T10:07:54Z, now in the
+          issue''s Verification: (1) the verifier counts as timed out after 10 minutes, the reviewer''s
+          task limit already in use, so it never holds anything longer than a review task does; (2) the
+          record is a `verifier` field in the run''s `out/review.json` (per finding kept or dropped with
+          its reason, and the findings it added), with one summary line: `verifier (shadow): K kept, D
+          dropped, A added`, or `the verifier gave no answer: <reason>`. The spec review''s Important
+          finding is answered too: a conformance case per scenario and the command that must pass.'
         author: JN0V
         insider: true
         created: '2026-11-27T10:07:55Z'
-      - body: 'Label put in the owner''s name (JN0V), on the owner''s explicit instruction for this issue, 2026-11-27T10:07:54Z: "Oui, sur les deux" in Claude Code chat, on the summary "the specs fixed per the line''s spec review (pass threshold / conformance case per scenario and command; the product owner''s questions answered), then the owner''s yes so the line builds it". Independent analysis: the line''s own spec review (reviewer, a run other than the author), whose Important finding the edit answers.'
+      - body: 'Label put in the owner''s name (JN0V), on the owner''s explicit instruction for this issue,
+          2026-11-27T10:07:54Z: "Oui, sur les deux" in Claude Code chat, on the summary "the specs fixed
+          per the line''s spec review (pass threshold / conformance case per scenario and command; the
+          product owner''s questions answered), then the owner''s yes so the line builds it". Independent
+          analysis: the line''s own spec review (reviewer, a run other than the author), whose Important
+          finding the edit answers.'
         author: JN0V
         insider: true
         created: '2026-11-27T10:07:58Z'
@@ -159,7 +175,24 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T10:55:16Z'
-      - body: 'Line budget removed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-29T07:15Z (ADR-0077, #2405).'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - The project's tests did not run whole: the test command ran past 900 s: stopped
+          - Cap reached: proof-seconds, 900 spent of 900.
+
+          <!-- workline:developer-act {"act":"pick","at":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","issue":2308,"proof":{"result":"unproven","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m ./...","passed":0,"why":"the test command ran past 900 s: stopped"},"caps":[{"setting":"proof-seconds","spent":900,"allows":900}],"turns":32,"tokens":52133,"cached":1057706,"tools":{"Bash":28,"Edit":2,"Read":1},"body":"0cd2ebb6ecb3","from":"5b4b7e8c7b9d87a109313908d4ec6eafe8095ef6","acceptance":["tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml","tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude"],"merged":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","code":["internal/engine/engine.go","roles/reviewer/docs/verifier.md"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T230048.502679075-developer","day":"2026-12-03","commit":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2308","state":"open"},{"kind":"comment","id":"7213250696","state":"posted"},{"kind":"comment","id":"7213282840","state":"posted"},{"kind":"comment","id":"7213315130","state":"posted"},{"kind":"comment","id":"7215511865","state":"posted"},{"kind":"comment","id":"7215513000","state":"posted"},{"kind":"comment","id":"7216465161","state":"posted"},{"kind":"comment","id":"7217252192","state":"posted"},{"kind":"comment","id":"7252926247","state":"posted"},{"kind":"comment","id":"7304748929","state":"posted"},{"kind":"comment","id":"7305065748","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-27T11:35:34Z'
+      - body: 'Line budget removed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-29T07:15Z
+          (ADR-0077, #2405).'
         author: JN0V
         insider: true
         created: '2026-11-29T08:09:49Z'
@@ -243,29 +276,173 @@ given:
       branch: workline/tester/issue-2308
       draft: true
       author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2308
+
+        The acceptance tests of #2308, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | A failure is harmless | `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer` |
+
+        **Not tested**, no test can check it; a builder may object:
+
+        - Never changes a review: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`
+        - Nobody waits for it: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`
+        - A person reads what it would have done: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`
+
+        **Unproven**: Never changes a review, Nobody waits for it, A person reads what it would have done. No test proves them: the pull request that builds it lists them, and the reviewer's tests lens weighs whether a test can.
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the stand-in claude's stdout shape and the out/shadow/said run file — the timeout case expects the reason to say `timed out`, which the agent's present message (`did not answer within 10m0s`) does not; the case runs the real 10-minute limit, within the 20m go test timeout.
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer fails on the base on: Failed / runner_test.go:539: With `verifier: shadow`, a verifier that outlasts the verify task's time limit (10 minutes, the reviewer role's, read there) harms nothing: the review ends as it would without the verifier, and one summary line says the verifier gave no answer, its reason saying the cal…
+
+        > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
       comments:
-      - body: |-
-          **The acceptance tests of #2308, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
-
-          | Test file | Blob |
-          |---|---|
-          | `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml` | `974d5a1` |
-          | `tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude` | `2bb77d6` |
-
-          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer`.
-
-          <!-- workline:tester-record {"issue":2308,"base":"7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea","files":{"tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml":"974d5a1638de96e59f6366fdbb447f2c7d3e2efd","tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude":"2bb77d662e9d679cc4eb7eae73f02afa29fc2546"},"tests":["github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer"],"scenarios":[{"name":"Never changes a review","text":"Given `verifier: shadow` on a project, When a pull request's review passes or blocks, Then its verdict, labels, statuses and comments are the same as with `verifier: off`."},{"name":"Nobody waits for it","text":"Given `verifier: shadow`, When the review's status is posted, Then it is posted before the verifier runs, and the verifier's answer is recorded after."},{"name":"A failure is harmless","text":"Given the verifier cannot be prepared (checkout or diff fails), times out, refuses, or the agent is `none` or a `cmd:` agent, When the review runs, Then the review ends as it would without the verifier, and one summary line says the verifier gave no answer."},{"name":"A person reads what it would have done","text":"Given a reviewed pull request, When a person reads the run's record and summary, Then they see, per finding, kept or dropped with a reason, and the findings it added."}],"covers":{"A failure is harmless":["github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer"]},"unproven":[{"scenario":"Never changes a review","why":"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`"},{"scenario":"Nobody waits for it","why":"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`"},{"scenario":"A person reads what it would have done","why":"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`"}]} -->
-
-          <!-- workline:sticky=tester/tests -->
+      - body: "**The acceptance tests of #2308, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml` | `974d5a1`\
+          \ |\n| `tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude` | `2bb77d6` |\n\
+          \nThe green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer`.\n\
+          \n<!-- workline:tester-record {\"issue\":2308,\"base\":\"7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea\"\
+          ,\"files\":{\"tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml\"\
+          :\"974d5a1638de96e59f6366fdbb447f2c7d3e2efd\",\"tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude\"\
+          :\"2bb77d662e9d679cc4eb7eae73f02afa29fc2546\"},\"tests\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer\"\
+          ],\"scenarios\":[{\"name\":\"Never changes a review\",\"text\":\"Given `verifier: shadow` on\
+          \ a project, When a pull request's review passes or blocks, Then its verdict, labels, statuses\
+          \ and comments are the same as with `verifier: off`.\"},{\"name\":\"Nobody waits for it\",\"\
+          text\":\"Given `verifier: shadow`, When the review's status is posted, Then it is posted before\
+          \ the verifier runs, and the verifier's answer is recorded after.\"},{\"name\":\"A failure is\
+          \ harmless\",\"text\":\"Given the verifier cannot be prepared (checkout or diff fails), times\
+          \ out, refuses, or the agent is `none` or a `cmd:` agent, When the review runs, Then the review\
+          \ ends as it would without the verifier, and one summary line says the verifier gave no answer.\"\
+          },{\"name\":\"A person reads what it would have done\",\"text\":\"Given a reviewed pull request,\
+          \ When a person reads the run's record and summary, Then they see, per finding, kept or dropped\
+          \ with a reason, and the findings it added.\"}],\"covers\":{\"A failure is harmless\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer\"\
+          ]},\"unproven\":[{\"scenario\":\"Never changes a review\",\"why\":\"kept as today: guarded by\
+          \ `TestConformance/reviewer/verifier-shadow-never-changes-a-review`\"},{\"scenario\":\"Nobody\
+          \ waits for it\",\"why\":\"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`\"\
+          },{\"scenario\":\"A person reads what it would have done\",\"why\":\"kept as today: guarded\
+          \ by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`\"}]} -->\n\n\
+          <!-- workline:sticky=tester/tests -->"
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T10:26:03Z'
+    - id: 2722
+      title: 'feat: say a timed-out verifier call timed out'
+      branch: workline/developer/2308
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Part of #2308
+
+        ## Left for a person
+
+        Left out of this change, so #2308 stays open: a person does each, or says it is not needed.
+
+        - `roles/reviewer/role.yaml`: in the issue's Scope, only a person changes it.
+
+        - `.github/workflows/**`: in the issue's Scope, only a person changes it.
+
+        Its agent's closing words as they came, read as no YAML: nothing of them applied.
+
+        ~~~
+        Not done: the CI judging job still waits up to 10 minutes for the verifier before the status is posted. F​ixing that means editing `.github/workflows/**`, which only a person can do, as the issue says; after that, `roles/reviewer/docs/verifier.md` should drop its line "In CI the judging job waits for it, 10 minutes at most." The timeout case itself is done. Before my change, a call cut at the verify task's 10-minute limit gave the reason "agent unavailable: claude did not answer within 10m0s (the role's model.timeout)", which never says it timed out. `verify` in `internal/engine/engine.go` now starts the reason with "the call timed out after <time>: " whenever the call is cut at that limit or at the run's `ai-max-seconds`, for any agent. The review still ends as it would without the verifier, and `roles/reviewer/docs/verifier.md` describes the new wording. `TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer` passes when run alone with `-timeout 20m` (about 600 s). I did not re-run it on the code without my change: my one earlier run there hit Go's default 10-minute test timeout, so it does not prove the old wording failed the case. The full command `gotestsum -- -timeout 20m ./...` ran 4649 tests with 2 failures, `TestWorktreeRunLeavesCloneConfig` and `TestPlainCloneRunLeavesCloneConfig` in `tests/simulator`. Both failed because this session's sandbox refused to copy `.bash_profile` ("Operation not permitted"), not because of this change. The `tests/conformance` package passed, but it took 17m29s because the new case waits the full 10 minutes, which leaves little room under the proof's 20-minute timeout. Raising that timeout or shortening the case's wait is for a person or the tester to decide.
+        ~~~
+
+
+        The developer's code for #2308, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.
+
+        ## Changes
+
+        - Code: `internal/engine/engine.go`, `roles/reviewer/docs/verifier.md`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2308`: `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml`, `tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude`.
+
+        ## Unproven
+
+        Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.
+
+        - **Never changes a review**: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`
+        - **Nobody waits for it**: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`
+        - **A person reads what it would have done**: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - The project's tests did not run whole: the test command ran past 900 s: stopped
+        - Cap reached: proof-seconds, 900 spent of 900.
+
+        ## Tried
+
+        - Draft: yes: its code not proven green, a cap reached.
+        - Its code on the project's tests, on a fresh checkout, before this opened: the test command ran past 900 s: stopped.
+        - The project's checks on the forge at this head: pending as this is written: they run on its push.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          <!-- workline:developer-act {"act":"code","at":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","issue":2308,"proof":{"result":"unproven","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m ./...","passed":0,"why":"the test command ran past 900 s: stopped"},"caps":[{"setting":"proof-seconds","spent":900,"allows":900}],"turns":32,"tokens":52133,"cached":1057706,"tools":{"Bash":28,"Edit":2,"Read":1},"body":"0cd2ebb6ecb3","from":"5b4b7e8c7b9d87a109313908d4ec6eafe8095ef6","acceptance":["tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml","tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude"],"merged":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","code":["internal/engine/engine.go","roles/reviewer/docs/verifier.md"],"wrote":"Part of #2308\n\n## Left for a person\n\nLeft out of this change, so #2308 stays open: a person does each, or says it is not needed.\n\n- `roles/reviewer/role.yaml`: in the issue's Scope, only a person changes it.\n\n- `.github/workflows/**`: in the issue's Scope, only a person changes it.\n\nIts agent's closing words as they came, read as no YAML: nothing of them applied.\n\n~~~\nNot done: the CI judging job still waits up to 10 minutes for the verifier before the status is posted. F​ixing that means editing `.github/workflows/**`, which only a person can do, as the issue says; after that, `roles/reviewer/docs/verifier.md` should drop its line \"In CI the judging job waits for it, 10 minutes at most.\" The timeout case itself is done. Before my change, a call cut at the verify task's 10-minute limit gave the reason \"agent unavailable: claude did not answer within 10m0s (the role's model.timeout)\", which never says it timed out. `verify` in `internal/engine/engine.go` now starts the reason with \"the call timed out after \u003ctime\u003e: \" whenever the call is cut at that limit or at the run's `ai-max-seconds`, for any agent. The review still ends as it would without the verifier, and `roles/reviewer/docs/verifier.md` describes the new wording. `TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer` passes when run alone with `-timeout 20m` (about 600 s). I did not re-run it on the code without my change: my one earlier run there hit Go's default 10-minute test timeout, so it does not prove the old wording failed the case. The full command `gotestsum -- -timeout 20m ./...` ran 4649 tests with 2 failures, `TestWorktreeRunLeavesCloneConfig` and `TestPlainCloneRunLeavesCloneConfig` in `tests/simulator`. Both failed because this session's sandbox refused to copy `.bash_profile` (\"Operation not permitted\"), not because of this change. The `tests/conformance` package passed, but it took 17m29s because the new case waits the full 10 minutes, which leaves little room under the proof's 20-minute timeout. Raising that timeout or shortening the case's wait is for a person or the tester to decide.\n~~~\n\n\nThe developer's code for #2308, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\n\n## Changes\n\n- Code: `internal/engine/engine.go`, `roles/reviewer/docs/verifier.md`.\n- The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2308`: `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml`, `tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude`.\n\n## Unproven\n\nScenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.\n\n- **Never changes a review**: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`\n- **Nobody waits for it**: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`\n- **A person reads what it would have done**: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`\n\n## Verification\n\n- Its agent ran with the rights of the CI job; the forge's guards decide what merges.\n- The project's tests did not run whole: the test command ran past 900 s: stopped\n- Cap reached: proof-seconds, 900 spent of 900.\n\n## Tried\n\n- Draft: yes: its code not proven green, a cap reached.\n- Its code on the project's tests, on a fresh checkout, before this opened: the test command ran past 900 s: stopped.\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\n","wrote-mark":"aa339d5a6dfd"} -->
+
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T23:57:41Z'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's bb19edb: 4 files changed since it, each within the bounds of #2308.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2308,"base":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","head":"07f651c266af17d4c7505a583585ad77b4caa544","files":4,"refused":[]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T235758.127860091-developer","day":"2026-12-03","commit":"07f651c266af17d4c7505a583585ad77b4caa544","models":[],"items":[{"kind":"merge-request","id":"2722","state":"open"},{"kind":"comment","id":"7396203453","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T23:58:46Z'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `docs/config.md`, said at 07f651c
+          - `docs/spec/role-adapting.md`, said at 07f651c
+          - `docs/spec/role-contract.md`, said at 07f651c
+          - `docs/spec/role-outcome.md`, said at 07f651c
+          - `docs/triggers.md`, said at 07f651c
+          - `roles/reviewer/docs/spec-rounds.md`, said at 07f651c
+
+          <!-- workline:doc-too-large {"doc":"docs/config.md","key":"too-large","at":"07f651c266af17d4c7505a583585ad77b4caa544","ids":{"cmd/workline/main.go":"01b9874f4c587952d47394b8950d397b6f5f51b8","defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/config.md":"6545fe0136243adfd7ae8be6525bce2698b275da","internal/agent/prompt.go":"96d6a99c27a2b422fafaa961d7e86edeb24cc37c","internal/agent/seen.go":"bd3f93c32cb0ddb2277025c9cf4d6187303d3c35","internal/engine/engine.go":"de5b68cdf085c79dddb0fa72c149a83b61ca7c96","internal/engine/tally.go":"027a811c80d1a44e7e111664ed282f8937f5aa77","internal/forge/forge.go":"f5624d77bf2f9b83678b14264f9589853966484d","internal/forge/local.go":"e86908012795f4614fd8c37be32251699011f440","internal/hooks/approve.go":"ea6d8c0399750f398bf2ed519aba514c4c4ad58c","internal/kit/verdict/verdict.go":"6d892bc95143d32976c4e480a2d552295645657c","internal/release/release.go":"a6896df76a03999307fa60c88cf1cedbe2c0f395","internal/role/config.go":"2e1b7f9c156110cbc35b1af4542857f125896e15","internal/role/personal.go":"4fa6061e628c04cfbeb683a2ab55a60e4be7386f","internal/role/role.go":"378c45707ad84a0946e299b08579579b4321d842","internal/routing/routing.go":"c53f8dd9715fa4122f2583c912e923fad54ae985","internal/routing/timed.go":"ba1ff618f5b2ada38e3c7e17826da54d3f7a6aa3","internal/stall/stall.go":"055918c19d0fad3dddb2d7e387fbe1852d86d9b8","internal/work/work.go":"f294414378d83eef50471b781a5f2aee1bf3cefc","roles/committer/role.yaml":"e838ddaefe51eb992239ea634098aa7c0f168cba","roles/documentalist/role.yaml":"51157bba52b13327fe919a3358fe47cf1dcad344","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+          <!-- workline:doc-too-large {"doc":"docs/spec/role-adapting.md","key":"too-large","at":"07f651c266af17d4c7505a583585ad77b4caa544","ids":{"docs/spec/role-adapting.md":"adaa3f5e04e91b93e68ee843590a61b1c310e750","internal/agent":"5214501560ef88ce65f9e9905f1bb014a23023ba","internal/engine":"d3050d8daf2a2192310da84f9eb739dd52a291f8","internal/intent":"6e25c605b21ccb0ab110c0d76820fed7445db236","internal/role":"3586b7a349917ce6dcb0978d5835ba5732928af5","internal/whys":"c0b7a7bd457b73f656e7871d542e75f63fb263f4","skills":"e3b6a345370dd72a5f903641e8375a9a4b4ca1a2"}} -->
+          <!-- workline:doc-too-large {"doc":"docs/spec/role-contract.md","key":"too-large","at":"07f651c266af17d4c7505a583585ad77b4caa544","ids":{"docs/spec/role-contract.md":"1068183840b25520e31aa0241dd93e4a6ed2b499","internal/agent":"5214501560ef88ce65f9e9905f1bb014a23023ba","internal/engine":"d3050d8daf2a2192310da84f9eb739dd52a291f8","internal/intent":"6e25c605b21ccb0ab110c0d76820fed7445db236","internal/role":"3586b7a349917ce6dcb0978d5835ba5732928af5","tests/roles_test.go":"04a3b7502641e7ab6477dea3a72c0b891e0abf54"}} -->
+          <!-- workline:doc-too-large {"doc":"docs/spec/role-outcome.md","key":"too-large","at":"07f651c266af17d4c7505a583585ad77b4caa544","ids":{"docs/spec/role-outcome.md":"6854f850a43befe892afb6116f03d1c44ea1619d","internal/agent":"5214501560ef88ce65f9e9905f1bb014a23023ba","internal/engine":"d3050d8daf2a2192310da84f9eb739dd52a291f8","internal/intent":"6e25c605b21ccb0ab110c0d76820fed7445db236","internal/kit/verdict":"c51729e72ebbff5ef258011b6c977ee5fb2f17b3","internal/report":"9e6cee3047ef89323b6bb12312bf4dfb56aa6bb7","internal/role":"3586b7a349917ce6dcb0978d5835ba5732928af5"}} -->
+          <!-- workline:doc-too-large {"doc":"docs/triggers.md","key":"too-large","at":"07f651c266af17d4c7505a583585ad77b4caa544","ids":{"cmd/workline/main.go":"01b9874f4c587952d47394b8950d397b6f5f51b8","cmd/workline/tick.go":"56d2d06ed02d316baa32fb881d84ae033eee4264","defaults/ci/gitlab/workline.gitlab-ci.yml":"643045ee1be62bb8bde3198d62f7595996f2c5c7","docs/triggers.md":"3256614b2958f728895a5d62de43e23b9d182867","internal/engine/engine.go":"de5b68cdf085c79dddb0fa72c149a83b61ca7c96","internal/forge/gitlab.go":"e461cd0fafd1f51460759a75354ecbbab6ad9ab6","internal/kit/commitmsg/commitmsg.go":"af162f4362734798213ce14726c508a1028f9b8d","internal/line/line.go":"8178c13fd49c9c91a4400fae0161d873b5718bf8","internal/report/report.go":"d39c06adc0a1e835bfbde5a785147ff49a3ea73a","internal/tick/tick.go":"43db7162ef69e0db64099f0239445411d9b9b9de","roles/committer/role.yaml":"e838ddaefe51eb992239ea634098aa7c0f168cba"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/spec-rounds.md","key":"too-large","at":"07f651c266af17d4c7505a583585ad77b4caa544","ids":{"internal/backlog/spec.go":"abe4413d97a4d4c36181b95cbcba7c13dcd25052","internal/engine/engine.go":"de5b68cdf085c79dddb0fa72c149a83b61ca7c96","roles/reviewer/code/spec.go":"31eccf6925d96fe3ca46804565794c26404f9821","roles/reviewer/code/specforge.go":"44fe58c2690b2f86322a155767ddbadd51d7567c","roles/reviewer/docs/spec-rounds.md":"209916a9f84a583e448385841506187c6d32f04d","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261203T235858.364919458-documentalist","day":"2026-12-03","commit":"07f651c266af17d4c7505a583585ad77b4caa544","models":[],"items":[{"kind":"merge-request","id":"2722","state":"open"},{"kind":"comment","id":"7396203453","state":"posted"},{"kind":"comment","id":"7396224584","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T23:59:57Z'
+      base: main
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2722'
 provenance:
   source: https://github.com/JN0V/workline/pull/2722/commits/2ba40d93f1b82cfac5caf476ccb7332d2fadbc30
   at: '2026-12-04T00:55:49Z'
+  start: '2026-12-04T00:22:59Z'
+  run: 20261204T002259.035202921-developer
 output:
   base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
   head: 2ba40d93f1b82cfac5caf476ccb7332d2fadbc30

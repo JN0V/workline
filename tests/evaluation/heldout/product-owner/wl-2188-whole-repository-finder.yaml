@@ -29,7 +29,7 @@ given:
       insider: true
       labels:
       - enhancement
-      body: |-
+      body: |
         ## Need
 
         A maintainer needs the reviewer to catch a defect that lies outside the lines changed, so it is not left for them to find.
@@ -121,6 +121,7 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/2188#issuecomment-7182587466
   at: '2026-11-26T04:25:47Z'
+  start: '2026-11-25T17:45:55Z'
 output:
   text: |
     Labels as the role left them: enhancement

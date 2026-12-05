@@ -27,9 +27,9 @@ given:
       insider: true
       labels:
       - bug
-      - workline:to-refine
       - workline:priority/1
-      body: |-
+      - workline:to-refine
+      body: |
         ## Need
 
         The person asked for a yes on a pull request needs its description to say what is true at its head, so they judge the change and not a stale draft.
@@ -137,6 +137,7 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/2572#issuecomment-7316445524
   at: '2026-12-01T15:45:06Z'
+  start: '2026-12-01T15:40:23Z'
 output:
   text: |
     Labels as the role left them: bug, workline:to-refine, workline:priority/1

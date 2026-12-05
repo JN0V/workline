@@ -30,6 +30,7 @@ given:
       labels:
       - bug
       - workline:priority/1
+      - workline:to-refine
       body: |-
         ## Need
 
@@ -52,20 +53,24 @@ given:
 
         ## Scope
 
-        - Where the developer's round runs: the round job in `defaults/ci/github/workline-develop.yml` (the step that gives `CLAUDE_CODE_OAUTH_TOKEN` to the developer, `ai=claude` when set), and `roles/developer/**`, which decides when a round runs the issue's evaluation cases.
-        - What reaches the commands the agent runs in its sandbox: `internal/agent/**`. A nested `WORKLINE_EVAL=claude go test ./tests/evaluation/` or a `workline` try needs the token and a logged-in `claude` there. Rounds 5 and 8 on #2414 and #2407 said "the agent's claude CLI was not logged in".
-        - Cost bound: only the cases a send-back names, a bounded number of runs each, under the run's `ai-max-tokens`. The bound is a number the developer must pick and state.
-        - Security: the token must not reach the pull request's code before its checks pass, and never a fork's.
-        - If the change is too large, it may be split into (a) running the named evaluation cases in the round, and (b) the try on a clone.
-        - workline's own `.github/workflows/workline-develop.yml`: ported by a person or a contributor pull request.
-        - Forge-neutral: GitLab done or named as a gap.
+        - **Where the cases are read from:** the latest comment of a person of the project on the pull request, the send-back. It names the evaluation cases to run, for example by their lines in `tests/evaluation/results.tsv`. The issue's text and the pull request's own `results.tsv` are not read as the list. A send-back that names no case runs none.
+        - **Where the developer's round runs:** the `review` job's step "The round (proposed only)" in `defaults/ci/github/workline-develop.yml`. That step gives `CLAUDE_CODE_OAUTH_TOKEN` to the round and sets `ai=claude` when the token is present. The `roles/developer/**` files decide when a round runs the named cases.
+        - **What reaches the commands the agent runs in its sandbox:** `internal/agent/**`. A nested `WORKLINE_EVAL=claude go test ./tests/evaluation/` or a `workline` try needs the token and a logged-in `claude` there. Rounds 5 and 8 on #2414 and #2407 said "the agent's claude CLI was not logged in".
+        - **Where the result is written:** a line per case in `tests/evaluation/results.tsv`, and the pull request's `## Tried` section for a try on a clone.
+        - **When it cannot run:** with no agent credentials in the job, the round posts one comment on the pull request. It says the cases were not run and why. It posts it once per pull request head, so a later round on the same head adds no second comment. The comment asks the person who wrote the send-back, by naming them in it, to run the cases or give the credentials. No new label or state is added.
+        - **Cost bound, settled by the owner:**
+          - There is no fixed N. The product owner estimates the cost, and the estimate is an order of magnitude, not a ceiling.
+          - A moderate overrun (under twice the estimate) goes on, and the pull request says so.
+          - A clear overrun (twice or more) sends the issue back to the product owner, who splits it or re-estimates it. It never stops the work silently.
+          - Only the cases a send-back names are run, under the run's `ai-max-tokens`.
+        - **Security:** the token must not reach the pull request's code before its checks pass, and never a fork's.
+        - **If the change is too large,** split it into (a) running the named evaluation cases in the round, and (b) the try on a clone.
         - No new setting nor marker.
+        - **Out of this change:** the GitLab template (a gap to name in a later issue) and workline's own `.github/workflows/workline-develop.yml`, which a person or a contributor pull request ports.
         - Found 2026-12-01 by independent reviews of #2407, #2414 and #2384.
       comments:
       - body: |-
           **The product owner**, on 2026-12-03:
-
-          <!-- workline:act {"role":"product-owner","kind":"refine","run":"20261203T171912.719908776-product-owner","day":"2026-12-03","commit":"46143cd6b5c295395bdf54f7612056d80fae2a73","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2551","state":"open"},{"kind":"comment","id":"7304297631","state":"posted"},{"kind":"comment","id":"7304299661","state":"posted"},{"kind":"comment","id":"7304300167","state":"posted"},{"kind":"comment","id":"7315745356","state":"posted"},{"kind":"comment","id":"7375579118","state":"posted"},{"kind":"comment","id":"7382539423","state":"posted"}]} -->
 
           - Kept #2551 blocked, for a person to lift, read again: The cost bound, the maximum runs per named case, is a number only a person can set. Scope leaves it to the developer and Validation does not state it. The new comment only sets priority…
           - Added: —. Changed: Scope. See the issue's edit history.
@@ -147,41 +152,41 @@ given:
           ```
           -->
 
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261203T172301.732706230-product-owner","day":"2026-12-03","commit":"46143cd6b5c295395bdf54f7612056d80fae2a73","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2551","state":"open"},{"kind":"comment","id":"7304297631","state":"posted"},{"kind":"comment","id":"7304299661","state":"posted"},{"kind":"comment","id":"7304300167","state":"posted"},{"kind":"comment","id":"7315745356","state":"posted"},{"kind":"comment","id":"7375579118","state":"posted"},{"kind":"comment","id":"7382539423","state":"posted"}]} -->
+
           <!-- workline:sticky=product-owner/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:10Z'
       - body: |-
-          **workline reviewer**, its spec — 4 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 38270 in, 4418 out (6 calls), of 600000 a run (ai-max-tokens).
+          **workline reviewer**, its spec — 0 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; not every lens answered: not reviewed whole; tokens: 0 in, 0 out (0 calls), of 600000 a run (ai-max-tokens).
 
-          **Holds it from ready**: 1 important finding open, round 1 of 5. Scope, the product owner's: it rewrites it at its next refine. The reviewer then reads the spec again. A person may accept the issue as it reads with `workline:accepted`.
+          **Spec review not asked, over budget**: the reviewer's prompt for this spec is over its context budget, so its spec review could not be asked; it is not asked again on the same text, and ready waits. What unblocks it: a smaller issue (fewer or shorter files in its Scope), a split into several issues, or a larger budget for the reviewer (its model's context); then edit the issue, or delete this comment, and the reviewer reads it again. A person may also accept it as it reads with `workline:accepted`.
 
           | | | Where | Finding |
           |---|---|---|---|
-          | warns | input-cut | `#2551` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 48 of the 1692 lines of the files named given (`tests/evaluation/results.tsv` 48 of 983 lines, `defaults/ci/github/workline-develop.yml` 0 of 709 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-          | warns | ambiguous | `#2551:24` | Important: Which cases count as named by the send-back — 'Only the cases a send-back names' can mean the cases listed in the comment, or the cases the issue names (the Validation says 'whose issue names evaluation cases'). Two sources build different triggers. The example #2407 refers to cases in results.tsv, which is a third source. Fix: Say where the case list is read from: the send-back comment, the issue, or the pull request's results.tsv. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | contradicted | `#2551:22` | Nit: 'the step that gives CLAUDE_CODE_OAUTH_TOKEN' is in two jobs, one for rounds — The spec says the round job is the one that gives the token. In the file, the `review` job's round step and the `propose` job's issue-line step both do. The review job already passes the token and runs with `ai=claude` when set. Fix: Name the job (`review`, its step 'The round (proposed only)') as the round's place. (shows at .github/workflows/workline-develop.yml) |
-          | warns | ambiguous | `#2551:16` | Nit: 'Says so once' and 'asks the person' undefined — 'Once' could mean once per round, once per pull request, or once per head. 'The line asks the person' does not say who the person is or by what means (comment, label, state). Fix: Define the scope of 'once' and the means of asking, naming the person. |
-          | warns | out-of-scope | `#2551:28` | Nit: Scope has a GitLab clause and a self-port clause with nothing asking them — 'Forge-neutral: GitLab done or named as a gap' and workline's own workflow port are in the Scope, yet the Need and Validation ask nothing of GitLab or of .github/workflows. The GitLab template is not named. Fix: Name the GitLab file, or move the clause out of the Scope. |
-          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Cost bound thresholds are vague" at #2551:24 — the judge: the spec defines a clear overrun as 'twice or more', so the threshold is fixed at 2x (1.9x is moderate, 2.0x is clear), and 'order of magnitude' only describes how loose the product owner's estimate is, not the number the run is compared against. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Security rule is not testable as stated" at #2551:25 — the judge: in 'before its checks pass' the word 'its' grammatically names the pull request's checks, the PR's head checks are the same thing, and 'never a fork's' is only redundant, since the finding itself says the job already refuses forks, so it does not lead to two different builds. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Validations name no command or threshold" at #2551:14 — the judge: the quoted Then 'runs them with the project's agent (`WORKLINE_EVAL=claude`) and writes a line each in `results.tsv`' names an observable check that fails if the named cases are not run, and the 'stub agent' objection is a guess the spec rules out by pinning the real agent. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Cases and results files are touched but outside the Scope" at #2551:22 — the judge: the Scope already names running `WORKLINE_EVAL=claude go test ./tests/evaluation/` and `roles/developer/**`; a line in `results.tsv` is output of that run, not new work; and 'implies' engine and forge code and '`## Tried`, whose writer is not in the Scope' are guesses that name no part the Need asks to change. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | input-cut | `#2551` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 563 of the 2293 lines of the files named given (`tests/evaluation/results.tsv` 528 of 983 lines, `defaults/ci/github/workline-develop.yml` 0 of 709 lines, `.github/workflows/workline-develop.yml` 35 of 601 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | lens-failed |  | the lenses ambiguous, unverifiable, out-of-scope, contradicted, asked together, got no answer that reads (over-budget: prompt too large: about 164523 tokens (199771 characters at 711 + 0.82 a character), over the role's budget of 100000): what it looks for was not reviewed |
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
 
-          <!-- workline:spec-review body=15eaed825939 round=1 open=1 in=Scope -->
+          <!-- workline:spec-review body= round=1 open=1 in=Scope over=e20271c90975 -->
 
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T171629.391437661-reviewer","day":"2026-12-03","commit":"46143cd6b5c295395bdf54f7612056d80fae2a73","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2551","state":"open"},{"kind":"comment","id":"7304297631","state":"posted"},{"kind":"comment","id":"7304299661","state":"posted"},{"kind":"comment","id":"7304300167","state":"posted"},{"kind":"comment","id":"7315745356","state":"posted"},{"kind":"comment","id":"7375579118","state":"posted"},{"kind":"comment","id":"7382539423","state":"posted"}]} -->
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T172438.618422877-reviewer","day":"2026-12-03","commit":"46143cd6b5c295395bdf54f7612056d80fae2a73","models":[],"items":[{"kind":"issue","id":"2551","state":"open"},{"kind":"comment","id":"7304297631","state":"posted"},{"kind":"comment","id":"7304299661","state":"posted"},{"kind":"comment","id":"7304300167","state":"posted"},{"kind":"comment","id":"7315745356","state":"posted"},{"kind":"comment","id":"7375579118","state":"posted"},{"kind":"comment","id":"7382539423","state":"posted"}]} -->
 
           <!-- workline:sticky=reviewer/spec -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:16Z'
       - body: |-
-          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 136.2k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** waits for the reviewer to read this issue's spec.
 
-          <!-- workline:line-record {"state":"refine","body":"e20271c90975","labeled":"2026-12-03T16:35:58Z","hops":1,"reached":"refine","spec":"ba06eac4da25","asked":"e20271c90975","revise":"ba06eac4da25","last-run":{"product-owner":{"state":"refine","body":"15eaed825939","labels":"-","spec":"ba06eac4da25","given":"tests/evaluation/meaning/main.go","talk":"4e4754187bad","idle":true}},"v":1,"given":"tests/evaluation/meaning/main.go","ran":"2026-12-03T17:19:12Z","spent":{"product-owner":[12515,12366,13107,13510,694,13422,13623,15673],"reviewer":[41337]},"labels":"-","heard":3,"heard-last":"7382539423"} -->
+          - **Why**: its spec changed since the reviewer read it: ready once it reads it again and no important finding is open.
+          - **Next**: the reviewer's comment on its spec, then the line wakes the product owner to read it.
+
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 150k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"e20271c90975","labeled":"2026-12-03T16:35:58Z","hops":1,"reached":"refine","spec":"ba06eac4da25","asked":"e20271c90975","revise":"ba06eac4da25","last-run":{"product-owner":{"state":"refine","body":"e20271c90975","labels":"-","spec":"ba06eac4da25","given":"tests/evaluation/meaning/main.go","talk":"4e4754187bad","idle":true}},"v":1,"given":"tests/evaluation/meaning/main.go","review-again":"e20271c90975","ran":"2026-12-03T17:23:01Z","spent":{"product-owner":[12515,12366,13107,13510,694,13422,13623,15673,13757],"reviewer":[41337]},"labels":"-","heard":3,"heard-last":"7382539423"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -197,7 +202,10 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-01T15:20:24Z'
-      - body: 'Priority moved to 1 on the owner''s decision of 2026-12-03: it closes developer G1 and G2, send-backs that ask for evaluation runs the CI developer cannot do, leaving the pull request partial (also tester G3, agent-behaviour scenarios untested), on the path to V1 (role scores ≥8/10).'
+      - body: 'Priority moved to 1 on the owner''s decision of 2026-12-03: it closes developer G1 and
+          G2, send-backs that ask for evaluation runs the CI developer cannot do, leaving the pull request
+          partial (also tester G3, agent-behaviour scenarios untested), on the path to V1 (role scores
+          ≥8/10).'
         author: JN0V
         insider: true
         created: '2026-12-03T10:40:03Z'
@@ -214,7 +222,11 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/2551#issuecomment-7304297631
   at: '2026-12-03T17:28:34Z'
-  unknown: 'the role''s state comment, kept in place, still held the line "Kept #2551 blocked ... only sets priority" of its earlier run that day (38f78a35); the act is this run''s Scope edit and block, the comment kept as it read then'
+  unknown: 'the role''s state comment, kept in place, still held the line "Kept #2551 blocked ... only
+    sets priority" of its earlier run that day (38f78a35); the act is this run''s Scope edit and block,
+    the comment kept as it read then'
+  start: '2026-12-03T17:26:34Z'
+  run: 20261203T172634.445720146-product-owner
 output:
   text: "Labels as the role left them: bug, workline:priority/1, workline:blocked\n\n## The issue body as the role left it\n\n## Need\n\nThe person who sends back a pull request asking for its evaluation cases to be run needs the line's developer to run them, so the request is met and not handed back to a person.\n\n## Example\n\n- [#2407](https://github.com/JN0V/workline/pull/2407): the owner asked on 2026-11-30 11:39Z to run its 6 evaluation cases, a line each in `tests/evaluation/results.tsv`, and a real reviewer run on #2366. Round 8 answered that the agent and `gh` credentials were missing and changed nothing.\n- [#2414](https://github.com/JN0V/workline/pull/2414): the owner asked to run its 4 cases; round 5 said the agent's `claude` CLI was not logged in.\n- [#2384](https://github.com/JN0V/workline/pull/2384): the owner asked for a try on a clone of the trial copy with counts; not done.\n- Each time the pull request stays green but unmergeable, waiting on a person.\n\n## Validation\n\
     \n- **Cases run in CI:** Given a pull request whose issue names evaluation cases, When the developer's round runs in CI, Then it runs them with the project's agent (`WORKLINE_EVAL=claude`) and writes a line each in `results.tsv`.\n- **A try said:** Given a send-back asking for a try on a clone, When the round runs, Then `## Tried` holds the try's command, its result and its fresh tokens.\n- **Said when it cannot:** Given no agent credentials in the job, When the round runs, Then the round says so once on the pull request and the line asks the person, instead of a silent round.\n\n---\n\n## Scope\n\n- **Where the cases are read from:** the latest comment of a person of the project on the pull request, the send-back. It names the evaluation cases to run, for example by their lines in `tests/evaluation/results.tsv`. The issue's text and the pull request's own `results.tsv` are not read as the list. A send-back that names no case runs none.\n- **Where the developer's round runs:** the `review`\

@@ -8,7 +8,10 @@ given:
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2530 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2530
+  - git checkout -q -B workline/tester/issue-2530 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2530 e82d24d79cea73423c34ab877934e4b35159b1a0 && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2530 workline/tester/issue-2530
   forge:
     issues:
     - id: 2530
@@ -16,9 +19,9 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
-      body: |
+      - workline:developing
+      body: |-
         ## Need
 
         The person who accepts a change to the line's own mechanics needs it measured before and after, so a change that did not help is shown and undone, and changes do not pile up.
@@ -154,9 +157,9 @@ given:
         bot: true
         created: '2026-11-30T18:32:24Z'
       - body: |-
-          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 262.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 606.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"tests","body":"8eecaa555c89","labeled":"2026-12-03T11:32:11Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"8eecaa555c89","labels":"-","spec":"5641bf10a0b1","given":"docs/adr/0046-the-auditor-re-checks-every-roles-acts.md","talk":"04debd650b78","idle":true}},"v":1,"ran":"2026-12-03T12:08:27Z","spent":{"product-owner":[9831,10786,10737,10635],"reviewer":[13429,14545],"tester":[192789]},"labels":"-","heard":1,"heard-last":"7374180610"} -->
+          <!-- workline:line-record {"state":"ready","body":"8eecaa555c89","labeled":"2026-12-03T12:32:44Z","hops":1,"reached":"ready","woke":"2026-12-03T12:35:08Z","held":[89,2247,2255,2441,2444,2480,2489,2490,2554,2572,2590,2632],"last-run":{"product-owner":{"state":"refine","body":"8eecaa555c89","labels":"-","spec":"5641bf10a0b1","given":"docs/adr/0046-the-auditor-re-checks-every-roles-acts.md","talk":"04debd650b78","idle":true}},"v":1,"ran":"2026-12-03T12:35:08Z","spent":{"developer":[96685,24507,40759],"documentalist":[18806],"product-owner":[9831,10786,10737,10635],"reviewer":[13429,14545,98235,64584],"tester":[192789]},"counted":["951be605","0c710f07","22f1b1a2","774c70a0","e72a9661"],"labels":"-","heard":1,"heard-last":"7374180610"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -169,7 +172,10 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:34:32Z'
-      - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude Code chat, 2026-12-03 09:45Z): (1) The window is fixed at 7 days, ADR-0077''s week; no pull request changes it. (2) No threshold in code: the auditor judges the change against the week-to-week spread before it and says why. (3) The list is closed to those five measures. Validation edited.'
+      - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude
+          Code chat, 2026-12-03 09:45Z): (1) The window is fixed at 7 days, ADR-0077''s week; no pull
+          request changes it. (2) No threshold in code: the auditor judges the change against the week-to-week
+          spread before it and says why. (3) The list is closed to those five measures. Validation edited.'
         author: JN0V
         insider: true
         created: '2026-12-03T09:45:19Z'
@@ -185,35 +191,396 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:32:48Z'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Refused at apply, left out of its code:
+
+          - `roles/reviewer/prompts/lenses/unverifiable.md`: a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it
+
+          Its code on the project's tests:
+
+          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2846 passed, 2 red.
+            - These reds are unsorted: the base did not run (curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ^[[32m✓^[[0m  internal/kit/devmark (28ms) / ^[[32m✓^[[0m  roles/developer/code (5.132s)); they may be the base's, not known to be its code's.
+            - red: `github.com/JN0V/workline/tests/conformance.TestConformance`
+            - red: `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure`
+            - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+          - On the folders its code and the acceptance tests touch: `./internal/kit/devmark ./roles/developer/code ./tests/conformance`. This pull request's own CI runs the whole suite.
+          - Run on a fresh checkout of 869643b, its code laid on it: not its agent's worktree.
+
+          <!-- workline:developer-act {"act":"pick","at":"4d56961379ba14bfc38dd970c873c68533325d30","issue":2530,"refused":[{"file":"roles/reviewer/prompts/lenses/unverifiable.md","rule":"steering-file"}],"proof":{"result":"red","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2846,"red":["github.com/JN0V/workline/tests/conformance.TestConformance","github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure"],"tree":"fresh","at":"869643b069607f0e34d4a23dc1c78a540b1af3c4","scope":"touched","packages":["./internal/kit/devmark","./roles/developer/code","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"],"unsorted":"curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ✓  internal/kit/devmark (28ms) / ✓  roles/developer/code (5.132s)"},"turns":50,"tokens":96685,"cached":2465590,"tools":{"Bash":47,"Write":2},"body":"8eecaa555c89","from":"869643b069607f0e34d4a23dc1c78a540b1af3c4","acceptance":["tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml","tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml"],"code":["docs/adr/0046-the-auditor-re-checks-every-roles-acts.md","docs/adr/0077-each-decision-where-it-can-be-proven.md","internal/kit/devmark/record.go","roles/developer/code/developer.go","roles/developer/code/measure.go","roles/developer/code/pullrequest.go","roles/developer/code/words.go","roles/developer/docs/agent.md","roles/developer/docs/pull-request.md","roles/reviewer/docs/spec.md"],"tests":["roles/developer/code/measure_test.go"],"beyond":[{"file":"internal/kit/devmark/record.go","why":"carries the measure to the pull request's body, never kept in the record"},{"file":"roles/developer/code/developer.go","why":"the developer's task asks the measure, and reads it for the pull request"},{"file":"roles/developer/code/measure.go","why":"the five measures, the task's words and the pull request's Measure section"},{"file":"roles/developer/code/measure_test.go","why":"proves the task's words, the file read and removed, and the body's Measure section"},{"file":"roles/developer/code/pullrequest.go","why":"puts the measure on the pull request's body"},{"file":"roles/developer/code/words.go","why":"reads the agent's .workline/measure and takes it out of the diff, as .workline/subject"},{"file":"roles/developer/docs/agent.md","why":"says the agent's measure file"},{"file":"roles/developer/docs/pull-request.md","why":"says the body's Measure section"},{"file":"roles/reviewer/docs/spec.md","why":"says the spec lens's new ask for a mechanics change"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T123508.932284819-developer","day":"2026-12-03","commit":"4d56961379ba14bfc38dd970c873c68533325d30","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2530","state":"open"},{"kind":"comment","id":"7287995469","state":"posted"},{"kind":"comment","id":"7287997840","state":"posted"},{"kind":"comment","id":"7287998529","state":"posted"},{"kind":"comment","id":"7288050907","state":"posted"},{"kind":"comment","id":"7374180610","state":"posted"},{"kind":"comment","id":"7378445068","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T13:14:23Z'
     merge-requests:
     - id: 2687
       title: 'test: the acceptance tests of #2530'
       branch: workline/tester/issue-2530
       draft: true
       author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2530
+
+        The acceptance tests of #2530, written before the code: 2 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | Named before | `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure`, `github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change` |
+
+        **Not tested**, no test can check it; a builder may object:
+
+        - Read after: no test can check it yet: the Scope names no command, record or output for the reading after 7 days, nor where the run history keeps runs a day, fresh tokens per issue, rounds, send-backs and rate-limit failures, so no fixture can set up a merged change with its two values without making a record up; the value read is the auditor agent's judgment.
+        - Undone when it did not help: no test can check it yet: the judgment that the measure did not move beyond the spread of the week before is the auditor agent's, with no threshold in the code, and the Scope names no record that holds the merged change's measure, so a flat measure and a moved one cannot be set up in a fixture without making a record up; the issue proposing the undoing, once, has no name nor shape the Scope gives.
+
+        **Unproven**: Read after, Undone when it did not help. No test proves them: the pull request that builds it lists them, and the reviewer's tests lens weighs whether a test can.
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change fails on the base on: Failed / runner_test.go:539: A change to the line's own mechanics is measured before and after: the developer's task, for an issue about the engine's routing, asks its pull request to name the one measure it should move, its value now and the expected direction, and gives the five the measure is on…
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure fails on the base on: Failed / runner_test.go:539: A change to the line's own mechanics is measured before and after: the spec lenses are asked that such a change's pull request names the one measure it should move, its value now and the expected direction, and that the measure is one of exactly five (runs a day, fresh …
+
+        > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
       comments:
-      - body: |-
-          **The acceptance tests of #2530, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
-
-          | Test file | Blob |
-          |---|---|
-          | `tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml` | `9783576` |
-          | `tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml` | `df776e0` |
-
-          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change`, `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure`.
-
-          <!-- workline:tester-record {"issue":2530,"base":"4d56961379ba14bfc38dd970c873c68533325d30","files":{"tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml":"9783576177e442025cce3a134f20693d392ef907","tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml":"df776e028f057c51c2d12f09edce5e36c9f61b0b"},"tests":["github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change","github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure"],"scenarios":[{"name":"Named before","text":"Given a pull request that changes the line's own mechanics, When it is proposed, Then it names the measure it should move (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now, and the expected direction."},{"name":"Read after","text":"Given that pull request merged, When 7 days have passed, Then the auditor reads the measure again from the run history and posts both values on its issue."},{"name":"Undone when it did not help","text":"Given the posted values, When the auditor judges the measure did not move in the stated direction beyond the spread of the week before, Then it opens one issue proposing to undo or replace the change, and a person decides."}],"covers":{"Named before":["github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure","github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change"]},"unproven":[{"scenario":"Read after","why":"no test can check it yet: the Scope names no command, record or output for the reading after 7 days, nor where the run history keeps runs a day, fresh tokens per issue, rounds, send-backs and rate-limit failures, so no fixture can set up a merged change with its two values without making a record up; the value read is the auditor agent's judgment."},{"scenario":"Undone when it did not help","why":"no test can check it yet: the judgment that the measure did not move beyond the spread of the week before is the auditor agent's, with no threshold in the code, and the Scope names no record that holds the merged change's measure, so a flat measure and a moved one cannot be set up in a fixture without making a record up; the issue proposing the undoing, once, has no name nor shape the Scope gives."}]} -->
-
-          <!-- workline:sticky=tester/tests -->
+      - body: "**The acceptance tests of #2530, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml` | `9783576`\
+          \ |\n| `tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml` | `df776e0`\
+          \ |\n\nThe green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure`.\n\
+          \n<!-- workline:tester-record {\"issue\":2530,\"base\":\"4d56961379ba14bfc38dd970c873c68533325d30\"\
+          ,\"files\":{\"tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml\"\
+          :\"9783576177e442025cce3a134f20693d392ef907\",\"tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml\"\
+          :\"df776e028f057c51c2d12f09edce5e36c9f61b0b\"},\"tests\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure\"\
+          ],\"scenarios\":[{\"name\":\"Named before\",\"text\":\"Given a pull request that changes the\
+          \ line's own mechanics, When it is proposed, Then it names the measure it should move (runs\
+          \ a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now, and\
+          \ the expected direction.\"},{\"name\":\"Read after\",\"text\":\"Given that pull request merged,\
+          \ When 7 days have passed, Then the auditor reads the measure again from the run history and\
+          \ posts both values on its issue.\"},{\"name\":\"Undone when it did not help\",\"text\":\"Given\
+          \ the posted values, When the auditor judges the measure did not move in the stated direction\
+          \ beyond the spread of the week before, Then it opens one issue proposing to undo or replace\
+          \ the change, and a person decides.\"}],\"covers\":{\"Named before\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change\"\
+          ]},\"unproven\":[{\"scenario\":\"Read after\",\"why\":\"no test can check it yet: the Scope\
+          \ names no command, record or output for the reading after 7 days, nor where the run history\
+          \ keeps runs a day, fresh tokens per issue, rounds, send-backs and rate-limit failures, so no\
+          \ fixture can set up a merged change with its two values without making a record up; the value\
+          \ read is the auditor agent's judgment.\"},{\"scenario\":\"Undone when it did not help\",\"\
+          why\":\"no test can check it yet: the judgment that the measure did not move beyond the spread\
+          \ of the week before is the auditor agent's, with no threshold in the code, and the Scope names\
+          \ no record that holds the merged change's measure, so a flat measure and a moved one cannot\
+          \ be set up in a fixture without making a record up; the issue proposing the undoing, once,\
+          \ has no name nor shape the Scope gives.\"}]} -->\n\n<!-- workline:sticky=tester/tests -->"
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:32:54Z'
+    - id: 2690
+      title: 'feat(adr): name the measure of a line mechanics change'
+      branch: workline/developer/2530
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Part of #2530
+
+        ## Left for a person
+
+        Left out of this change, so #2530 stays open: a person does each, or says it is not needed.
+
+        - `roles/reviewer/prompts/lenses/unverifiable.md`: refused at apply: a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it
+
+        Its agent's closing words as they came, read as no YAML: nothing of them applied.
+
+        ~~~
+        Not done: the "Read after" and "Undone when it did not help" scenarios, and the Verification's simulator case (a merged change whose measure stays flat yields one issue proposing to undo it, once), are not built. That needs a new job for the auditor or a timer: find merged pull requests that change the line's mechanics, read the measure from the run history 7 days after the merge, post both values on the issue, and have a judge compare the change to the spread of the week before before opening one issue for a person. It is a feature of its own in `internal/sample` and did not fit in this run, so the ADR-0046 amendment marks it "Not built yet" as the next step. "Named before" is done. The reviewer's `unverifiable` spec lens and its judge question now ask a spec that changes the engine's routing, tick, gates or CI templates to name one of the five measures, its value now and the expected direction. The developer's task asks its agent to write that measure in `.workline/measure`; the engine reads that file, takes it out of the diff, and puts it under `## Measure` in the pull request body, saying so when the measure is not one of the five. The developer and reviewer docs and ADR-0077 and ADR-0046 are updated to match. New unit tests in `roles/developer/code/measure_test.go` cover this; they fail without the change because the code they call does not exist yet. Both frozen conformance cases pass, and the project's whole test command passed (4603 tests, 42 skipped, exit 0).
+        ~~~
+
+
+        The developer's code for #2530, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.
+
+        ## Changes
+
+        - Code: `docs/adr/0046-the-auditor-re-checks-every-roles-acts.md`, `docs/adr/0077-each-decision-where-it-can-be-proven.md`, `internal/kit/devmark/record.go`, `roles/developer/code/developer.go`, `roles/developer/code/measure.go`, `roles/developer/code/pullrequest.go`, `roles/developer/code/words.go`, `roles/developer/docs/agent.md`, `roles/developer/docs/pull-request.md`, `roles/reviewer/docs/spec.md`.
+        - Tests, in a commit apart: `roles/developer/code/measure_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2530`: `tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml`, `tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `internal/kit/devmark/record.go`: carries the measure to the pull request's body, never kept in the record
+        - `roles/developer/code/developer.go`: the developer's task asks the measure, and reads it for the pull request
+        - `roles/developer/code/measure.go`: the five measures, the task's words and the pull request's Measure section
+        - `roles/developer/code/measure_test.go`: proves the task's words, the file read and removed, and the body's Measure section
+        - `roles/developer/code/pullrequest.go`: puts the measure on the pull request's body
+        - `roles/developer/code/words.go`: reads the agent's .workline/measure and takes it out of the diff, as .workline/subject
+        - `roles/developer/docs/agent.md`: says the agent's measure file
+        - `roles/developer/docs/pull-request.md`: says the body's Measure section
+        - `roles/reviewer/docs/spec.md`: says the spec lens's new ask for a mechanics change
+
+        ## Unproven
+
+        Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.
+
+        - **Read after**: no test can check it yet: the Scope names no command, record or output for the reading after 7 days, nor where the run history keeps runs a day, fresh tokens per issue, rounds, send-backs and rate-limit failures, so no fixture can set up a merged change with its two values without making a record up; the value read is the auditor agent's judgment.
+        - **Undone when it did not help**: no test can check it yet: the judgment that the measure did not move beyond the spread of the week before is the auditor agent's, with no threshold in the code, and the Scope names no record that holds the merged change's measure, so a flat measure and a moved one cannot be set up in a fixture without making a record up; the issue proposing the undoing, once, has no name nor shape the Scope gives.
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2846 passed, 2 red.
+          - These reds are unsorted: the base did not run (curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ^[[32m✓^[[0m  internal/kit/devmark (28ms) / ^[[32m✓^[[0m  roles/developer/code (5.132s)); they may be the base's, not known to be its code's.
+          - red: `github.com/JN0V/workline/tests/conformance.TestConformance`
+          - red: `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure`
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./internal/kit/devmark ./roles/developer/code ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 869643b, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          - Review round 1: 4 asked, its fix pushed, the tests red.
+          - Review round 2: 2 asked, its fix pushed, the tests green.
+
+          <!-- workline:developer-act {"act":"code","at":"4d56961379ba14bfc38dd970c873c68533325d30","issue":2530,"refused":[{"file":"roles/reviewer/prompts/lenses/unverifiable.md","rule":"steering-file"},{"file":"roles/reviewer/prompts/lenses/unverifiable.md","rule":"steering-file"}],"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2944,"tree":"fresh","at":"6c0933b2bb129a87db903d3331df99c24e35ef38","scope":"touched","packages":["./internal/kit/devmark","./roles/developer/code","./roles/reviewer/code","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":50,"tokens":96685,"cached":2465590,"tools":{"Bash":47,"Write":2},"body":"8eecaa555c89","from":"869643b069607f0e34d4a23dc1c78a540b1af3c4","acceptance":["tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml","tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml"],"code":["docs/adr/0046-the-auditor-re-checks-every-roles-acts.md","docs/adr/0077-each-decision-where-it-can-be-proven.md","internal/kit/devmark/record.go","roles/developer/code/developer.go","roles/developer/code/measure.go","roles/developer/code/pullrequest.go","roles/developer/code/words.go","roles/developer/docs/agent.md","roles/developer/docs/pull-request.md","roles/reviewer/code/spec.go","roles/reviewer/docs/spec.md"],"tests":["roles/developer/code/measure_test.go"],"round":2,"review-at":"74e6dd7e6c47f97fcab57941264ea2f404d65d9c","seen":["internal-code|roles/developer/code/measure.go|\"ADR-0046\" means nothing to a reader of the code: say what it refers to","internal-code|roles/developer/code/measure.go|\"ADR-0077\" means nothing to a reader of the code: say what it refers to","checks|test (all but the simulator)","checks|test"],"rounds":[{"n":1,"asked":["blocks internal-code `roles/developer/code/measure.go:6`: \"ADR-0046\" means nothing to a reader of the code: say what it refers to","blocks internal-code `roles/developer/code/measure.go:6`: \"ADR-0077\" means nothing to a reader of the code: say what it refers to","a project check `test (all but the simulator)`: red at `74e6dd7`","a project check `test`: red at `74e6dd7`"],"result":"red","turns":14,"tokens":24507,"cached":288211,"tools":{"Bash":11,"Edit":1,"Write":1},"beyond":[{"file":"roles/developer/code/measure.go","why":"the developer's task and pull request body for the measure of a mechanics change (Named before); its comment now says what the two ADRs it cites are"}],"own":["github.com/JN0V/workline/tests/conformance.TestConformance","github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"],"unsorted":"curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ✓  internal/kit/devmark (22ms) / ✓  roles/developer/code (3.914s)"},{"n":2,"asked":["a project check `test (all but the simulator)`: red at `f6ff737`","a project check `test`: red at `f6ff737`"],"result":"green","turns":2,"tokens":40759,"cached":708435,"tools":{"Bash":20,"Edit":2,"Read":2},"beyond":[{"file":"roles/reviewer/code/spec.go","why":"the spec lenses' task says what a change to the line's mechanics is and its measure, one of the five (Named before); the lens prompts are CODEOWNERS', so it is said beside the spec"},{"file":"roles/reviewer/docs/spec.md","why":"the reviewer's doc says where the spec lenses are told of a mechanics change's measure, no longer the unverifiable lens"}],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]}],"checks-at":"f6ff737c1ef826f34f5a80516d0d97a70ae84675","beyond":[{"file":"internal/kit/devmark/record.go","why":"carries the measure to the pull request's body, never kept in the record"},{"file":"roles/developer/code/developer.go","why":"the developer's task asks the measure, and reads it for the pull request"},{"file":"roles/developer/code/measure.go","why":"the five measures, the task's words and the pull request's Measure section"},{"file":"roles/developer/code/measure_test.go","why":"proves the task's words, the file read and removed, and the body's Measure section"},{"file":"roles/developer/code/pullrequest.go","why":"puts the measure on the pull request's body"},{"file":"roles/developer/code/words.go","why":"reads the agent's .workline/measure and takes it out of the diff, as .workline/subject"},{"file":"roles/developer/docs/agent.md","why":"says the agent's measure file"},{"file":"roles/developer/docs/pull-request.md","why":"says the body's Measure section"},{"file":"roles/reviewer/docs/spec.md","why":"says the spec lens's new ask for a mechanics change"},{"file":"roles/reviewer/code/spec.go","why":"the spec lenses' task says what a change to the line's mechanics is and its measure, one of the five (Named before); the lens prompts are CODEOWNERS', so it is said beside the spec"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T144256.851544276-developer","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T13:14:30Z'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's 46143cd: 14 files changed since it, each within the bounds of #2530.
+
+          10 beyond its Scope, a hint, judged by the reviewer's intent lens: `internal/kit/devmark/record.go`, `roles/developer/code/developer.go`, `roles/developer/code/measure.go`, `roles/developer/code/measure_test.go`, `roles/developer/code/pullrequest.go`, `roles/developer/code/words.go`, `roles/developer/docs/agent.md`, `roles/developer/docs/pull-request.md`, `roles/reviewer/code/spec.go`, `roles/reviewer/docs/spec.md`.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2530,"base":"46143cd6b5c295395bdf54f7612056d80fae2a73","head":"e82d24d79cea73423c34ab877934e4b35159b1a0","files":14,"refused":[],"beyond":["internal/kit/devmark/record.go","roles/developer/code/developer.go","roles/developer/code/measure.go","roles/developer/code/measure_test.go","roles/developer/code/pullrequest.go","roles/developer/code/words.go","roles/developer/docs/agent.md","roles/developer/docs/pull-request.md","roles/reviewer/code/spec.go","roles/reviewer/docs/spec.md"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T152920.691559883-developer","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":[],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T13:15:52Z'
+      - body: |-
+          **workline reviewer** — 3 findings on the change; lenses: correctness; tokens: 27016 in, 2048 out (1 call), of 600000 a run (ai-max-tokens).
+
+          The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+          <!-- workline:warn-apart -->
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 4 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/developer/code/developer.go` (1254 lines), `roles/developer/code/words.go` (216 lines), `roles/reviewer/code/spec.go` (524 lines), `tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml` (38 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 81 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"4 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (750 lines in all): `roles/developer/code/developer.go` (1254 lines), `roles/developer/code/words.go` (216 lines), `roles/reviewer/code/spec.go` (524 lines), `tests/conformance/cases/developer/task\u002dasks\u002dthe\u002dmeasure\u002dof\u002da\u002dmechanics\u002dchange.yaml` (38 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"input\u002dcut","holds":"warns","text":"what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 81 to 80 lines, past testimony\u002dlines\u002dmax; raise roles.reviewer.settings.testimony\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"correctness","holds":"warns","where":"roles/developer/code/measure.go:58","severity":"Nit","text":"Measure name matched by bare prefix — measureNamed only tests HasPrefix, so a line like \"roundsabc: 3, up\" or \"rounds\u002dper\u002dmerge: 2\" counts as naming \"rounds\". The pull request then drops the \"none of the five\" warning for a measure outside the closed list, which the change says must never happen. Fix: Require the measure name to be followed by a colon, a space, or the end of the line."},{"lens":"correctness","holds":"warns","where":"roles/developer/code/measure.go:77","severity":"Nit","text":"Line cut to its limit before it is made inert — The line is cut to measureMax bytes first, then devmark.InertText runs on it. If InertText escapes or prefixes text, the posted line can end up longer than the limit meant to bound it. Fix: Make the line inert first, then cut it to the limit."},{"lens":"correctness","holds":"warns","where":"internal/kit/devmark/record.go:91","severity":"Nit","text":"Measure never kept in the record — Act.Measure is tagged `json:\"\u002d\"`, and the agent's file is read only in the first run. If the pull request body is rebuilt from the record in a later review round, the Measure section is lost and nothing can bring it back. The ADR's later reading depends on it staying on the pull request. Fix: Keep the measure in the record, or re\u002dread it from the existing body whenever the body is rebuilt."}] -->
+          **Nits**, for information: no reply, no fix asked.
+
+          - `roles/developer/code/measure.go:58` (correctness): Measure name matched by bare prefix — measureNamed only tests HasPrefix, so a line like "roundsabc: 3, up" or "rounds-per-merge: 2" counts as naming "rounds". The pull request then drops the "none of the five" warning for a measure outside the closed list, which the change says must never happen. Fix: Require the measure name to be followed by a colon, a space, or the end of the line.
+          - `roles/developer/code/measure.go:77` (correctness): Line cut to its limit before it is made inert — The line is cut to measureMax bytes first, then devmark.InertText runs on it. If InertText escapes or prefixes text, the posted line can end up longer than the limit meant to bound it. Fix: Make the line inert first, then cut it to the limit.
+          - `internal/kit/devmark/record.go:91` (correctness): Measure never kept in the record — Act.Measure is tagged `json:"-"`, and the agent's file is read only in the first run. If the pull request body is rebuilt from the record in a later review round, the Measure section is lost and nothing can bring it back. The ADR's later reading depends on it staying on the pull request. Fix: Keep the measure in the record, or re-read it from the existing body whenever the body is rebuilt.
+
+          **Resolved**: 2 conversations on lines of a review before, the code answering them now.
+
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=e82d24d79cea73423c34ab877934e4b35159b1a0 run=47143310724 -->
+          <!-- workline:record reviewed=e82d24d79cea73423c34ab877934e4b35159b1a0,f6ff737c1ef826f34f5a80516d0d97a70ae84675,74e6dd7e6c47f97fcab57941264ea2f404d65d9c,e504de3985b825cbcabdc9c645c18c710bde8369,869643b069607f0e34d4a23dc1c78a540b1af3c4 patches=b77c3c99370b66f026c72024d2a078858a30f650,5a7f4c68d0109b35b0cd7ebe0099e98616beb859,2ed57896db3ef6c439e0c3b9b67481c0f19a6272,8961494bd22ead01881cc70f6831dd99a2ea515c,bc6865ab082e4f186c43453791492cef1f1e87df runs=1 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T160932.949766799-reviewer","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"},{"kind":"comment","id":"7383292951","state":"posted"},{"kind":"comment","id":"7383808681","state":"posted"},{"kind":"comment","id":"7383880560","state":"posted"},{"kind":"comment","id":"7383891988","state":"posted"},{"kind":"comment","id":"7383893384","state":"posted"},{"kind":"comment","id":"7384411797","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/summary -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T13:16:45Z'
+      - body: |-
+          **The developer**, review round 2, 1 of 5 on a blocking finding: its fix pushed, the project's tests green.
+
+          Beyond the Scope, the issue's Scope a hint; the reviewer's intent lens judges each:
+
+          - `roles/reviewer/code/spec.go`: the spec lenses' task says what a change to the line's mechanics is and its measure, one of the five (Named before); the lens prompts are CODEOWNERS', so it is said beside the spec
+          - `roles/reviewer/docs/spec.md`: the reviewer's doc says where the spec lenses are told of a mechanics change's measure, no longer the unverifiable lens
+
+          Its proof's reds:
+
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+
+          Asked:
+
+          - a project check `test (all but the simulator)`: red at `f6ff737`
+          - a project check `test`: red at `f6ff737`
+
+          What it did:
+
+          - Project checks `test (all but the simulator)` and `test`: fixed at the cause. The reviewer's spec lens task never held the measure rule. Round 1 put it only in roles/reviewer/docs/spec.md, which the agent is never given, and the lens prompts are CODEOWNERS', so out of my bounds. roles/reviewer/code/spec.go now adds a section (specMeasure) to every spec lens's task, beside the spec. It says what a change to the line's own mechanics is (the engine's routing, tick, gates, CI templates; not a role's prompt wording). It says such a spec names one measure of exactly five (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now and the direction expected; one that names none, or another, is a finding. roles/reviewer/docs/spec.md now says the rule comes with the spec, not from the unverifiable lens. Both files are listed in .workline/beyond.yaml. The frozen case reviewer/spec-mechanics-change-names-its-measure was red in CI at f6ff737 and passes now. The whole test command passed locally: 4603 tests, 42 skipped, exit 0.
+          - Not done: the Validation's "Read after" and "Undone when it did not help" (the auditor reading the measure again 7 days after the merge, and the issue it opens to undo the change), and the simulator case the Verification asks. No frozen test covers them, and this round fixes only the red checks. They are still open.
+
+          The reviewer decides a finding is fixed.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T144256.851544276-developer","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/round -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T14:06:58Z'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `roles/reviewer/docs/judge.md`, said at e82d24d
+          - `roles/reviewer/docs/run.md`, said at e82d24d
+          - `roles/reviewer/docs/spec-rounds.md`, said at e82d24d
+
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/judge.md","key":"too-large","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","ids":{"internal/codenav":"7ea4c4063f277d51f98157d1c58654902e684811","roles/reviewer/code":"18b6226722d046ea18ceb651994f0dc0af380182","roles/reviewer/docs/judge.md":"bf3cf4c7b7be8453bc70a79688cd3ad30c7c1acb","roles/reviewer/prompts/lenses":"6c7fc48217c3994609e43340824d6717ea283c53","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/run.md","key":"too-large","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","ids":{"roles/reviewer/code":"18b6226722d046ea18ceb651994f0dc0af380182","roles/reviewer/docs/run.md":"b72e84485db2b3ae14669bb19c423fc9611eb087","roles/reviewer/prompts/instruction.md":"a17d8ba65c37f31f4923b2e5e81d4a6dc7d4634c","roles/reviewer/prompts/lenses":"6c7fc48217c3994609e43340824d6717ea283c53","roles/reviewer/prompts/policy.md":"0cbb45550c559cd9025949da6f231d02e8afc969","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/spec-rounds.md","key":"too-large","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","ids":{"internal/backlog/spec.go":"abe4413d97a4d4c36181b95cbcba7c13dcd25052","internal/engine/engine.go":"fde9ef08d5171c6a27fff31c1200d1801a46511e","roles/reviewer/code/spec.go":"784ac64d9ba03212461c1e709b2c5e6fe2054bfd","roles/reviewer/code/specforge.go":"44fe58c2690b2f86322a155767ddbadd51d7567c","roles/reviewer/docs/spec-rounds.md":"209916a9f84a583e448385841506187c6d32f04d","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261203T153044.743759918-documentalist","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":[],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T15:31:35Z'
+      - body: |-
+          **The developer**: every project check green at `e82d24d`, no cap reached: marked ready for review. The reviewer reads it now; the merge policy decides the rest.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T154931.864622781-developer","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":[],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"},{"kind":"comment","id":"7383292951","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/ready -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T15:50:02Z'
+      - body: |-
+          **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 98516 in, 3770 out (6 calls), of 600000 a run (ai-max-tokens).
+
+          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2690#pullrequestreview-6173285857) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 4 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/developer/code/developer.go` (1254 lines), `roles/developer/code/words.go` (216 lines), `roles/reviewer/code/spec.go` (524 lines), `tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml` (38 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | input-cut |  | what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 81 to 80 lines, past testimony-lines-max; raise roles.reviewer.settings.testimony-lines-max in .workline/config.yaml |
+          | warns | intent | `#2530` | Important: Read after: the auditor never reads the measure again — The change builds no auditor job or timer. Nothing reads a mechanics change's measure from the run history 7 days after merge, and nothing posts both values on the issue. The author says this is not built. Fix: Add an auditor step or timed job that finds merged mechanics pull requests, reads the measure after 7 days and posts both values. (also found on this line — intent: Undone when it did not help: no undo issue is ever opened (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5))) (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | intent | `roles/developer/code/measure.go:71` | Important: A mechanics pull request with no measure is not told so |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Named before\"" at #2530 — the judge: the change does Named before in code, with measureTask in the developer's task, measureSection on the pull request's body and specMeasure in the spec lenses' task, and proves it in TestMeasureOnThePullRequest, TestMeasureNoneOfTheFive and two conformance cases, quoting roles/reviewer/code/spec.go:226 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"4 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (750 lines in all): `roles/developer/code/developer.go` (1254 lines), `roles/developer/code/words.go` (216 lines), `roles/reviewer/code/spec.go` (524 lines), `tests/conformance/cases/developer/task\u002dasks\u002dthe\u002dmeasure\u002dof\u002da\u002dmechanics\u002dchange.yaml` (38 lines); the lenses edge\u002dcases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"input\u002dcut","holds":"warns","text":"what the author says (the commit messages, the merge request) given to the reviewer's agent is cut from 81 to 80 lines, past testimony\u002dlines\u002dmax; raise roles.reviewer.settings.testimony\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"intent","holds":"warns","where":"#2530","severity":"Important","text":"Read after: the auditor never reads the measure again — The change builds no auditor job or timer. Nothing reads a mechanics change's measure from the run history 7 days after merge, and nothing posts both values on the issue. The author says this is not built. Fix: Add an auditor step or timed job that finds merged mechanics pull requests, reads the measure after 7 days and posts both values. (also found on this line — intent: Undone when it did not help: no undo issue is ever opened (verified, independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))) (verified, independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"intent","holds":"warns","where":"roles/developer/code/measure.go:71","severity":"Important","text":"A mechanics pull request with no measure is not told so"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"Named before\\\"\" at #2530 — the judge: the change does Named before in code, with measureTask in the developer's task, measureSection on the pull request's body and specMeasure in the spec lenses' task, and proves it in TestMeasureOnThePullRequest, TestMeasureNoneOfTheFive and two conformance cases, quoting roles/reviewer/code/spec.go:226 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"}] -->
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=e82d24d79cea73423c34ab877934e4b35159b1a0 run=47143310868 -->
+          <!-- workline:record reviewed=e82d24d79cea73423c34ab877934e4b35159b1a0,f6ff737c1ef826f34f5a80516d0d97a70ae84675,74e6dd7e6c47f97fcab57941264ea2f404d65d9c,e504de3985b825cbcabdc9c645c18c710bde8369,869643b069607f0e34d4a23dc1c78a540b1af3c4 patches=b77c3c99370b66f026c72024d2a078858a30f650,5a7f4c68d0109b35b0cd7ebe0099e98616beb859,2ed57896db3ef6c439e0c3b9b67481c0f19a6272,8961494bd22ead01881cc70f6831dd99a2ea515c,bc6865ab082e4f186c43453791492cef1f1e87df runs=1 read=all -->
+          <!-- workline:unproven=asked -->
+          <!-- workline:judged-lines gone=0 -->
+          <!-- workline:judged {"lens":"intent","where":"#2530","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","patch":"696ad538e025373b9222f03a105f74624e14e76e","finding":"dc9201a45a0d","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Read after: the auditor never reads the measure again"} -->
+          <!-- workline:judged {"lens":"intent","where":"#2530","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","patch":"696ad538e025373b9222f03a105f74624e14e76e","finding":"bf030faeeb18","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Undone when it did not help: no undo issue is ever opened"} -->
+          <!-- workline:judged {"lens":"intent","where":"#2530","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","patch":"696ad538e025373b9222f03a105f74624e14e76e","finding":"08dd9994b9b4","why":"the change does Named before in code, with measureTask in the developer's task, measureSection on the pull request's body and specMeasure in the spec lenses' task, and proves it in TestMeasureOnThePul…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Named before\""} -->
+          <!-- workline:judged {"lens":"intent","where":"roles/developer/code/measure.go:71","at":"e82d24d79cea73423c34ab877934e4b35159b1a0","patch":"94c12215f706c5b37d06ddac77e3420554198c6e","finding":"ea5bd2c29977","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"A mechanics pull request with no measure is not told so"} -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T155114.742922435-reviewer","day":"2026-12-03","commit":"e82d24d79cea73423c34ab877934e4b35159b1a0","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2690","state":"open"},{"kind":"comment","id":"7379520459","state":"posted"},{"kind":"comment","id":"7379554214","state":"posted"},{"kind":"comment","id":"7379576290","state":"posted"},{"kind":"comment","id":"7380914056","state":"posted"},{"kind":"comment","id":"7383292951","state":"posted"},{"kind":"comment","id":"7383808681","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/warn -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T15:52:37Z'
+      - body: |-
+          **Waiting for a person's yes**: this is the developer's code for #2530, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
+
+          - To accept this one, put the label `workline:accepted`.
+          - A bug? Change the label on #2530.
+
+          **Its files are free meanwhile**: while it waits only for a person's yes, every check on its head green and no reviewer's finding open, it holds none of its files: other issues may be built on its files meanwhile. The one that merges second has its base merged in first by the merge round, and merges only green. A check red, a reviewer's finding open or a person's comment on it holds its files again from the developer's next pick.
+
+          <!-- workline:merge-waits=feature -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T15:53:01Z'
+      - body: |-
+          @JN0V: this pull request waits for your yes: it is the developer's code for #2530, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2690#issuecomment-7383891988).
+
+          <!-- workline:call=merge-waits=feature 0 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T15:53:04Z'
+      - body: "**Proposed by workline's documentalist**, not pushed: workline pushes nothing to a merge\
+          \ request's branch. Apply it with `git apply`:\n\n```diff\ndiff --git a/roles/reviewer/docs/spec-forge.md\
+          \ b/roles/reviewer/docs/spec-forge.md\nindex bb547950..c1eaa7c7 100644\n--- a/roles/reviewer/docs/spec-forge.md\n\
+          +++ b/roles/reviewer/docs/spec-forge.md\n@@ -15,8 +15,8 @@ sources:\n   - internal/backlog/spec.go#SpecHold\n\
+          \   - internal/backlog/spec.go#UnreadRecord\n   - internal/backlog/spec.go#SpecUnread\n-checked:\
+          \ cf8d4d9f\n-verified: human:JN0V\n+checked: e82d24d\n+verified: agent:documentalist\n ---\n\
+          \ # Reviewer — a spec on the forge\n \n```\n\n<!-- workline:sticky=documentalist/patch -->"
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T16:11:08Z'
+      base: main
+      threads:
+      - path: roles/developer/code/measure.go
+        line: 6
+        body: |-
+          **workline reviewer** · **blocks** · internal-code
+
+          "ADR-0046" means nothing to a reader of the code: say what it refers to
+
+          <!-- workline:line=internal-code/96e1e19f62c7 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T13:16:42Z'
+      - path: roles/developer/code/measure.go
+        line: 6
+        body: |-
+          **workline reviewer** · **blocks** · internal-code
+
+          "ADR-0077" means nothing to a reader of the code: say what it refers to
+
+          <!-- workline:line=internal-code/96e1e19f62c7 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T13:16:42Z'
+      - path: roles/developer/code/measure.go
+        line: 75
+        body: |-
+          **workline reviewer** · warns · intent
+
+          **Important: A mechanics pull request with no measure is not told so**
+
+          The Verification asks that a mechanics pull request without a named measure be told so at propose. When the agent writes no measure file, the body silently omits the section and nothing is flagged. A mechanics change can therefore pass with no measure.
+
+          What would fix it: Tell the pull request or the reviewer when a mechanics change names no measure, instead of leaving the section out.
+
+          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read roles/reviewer/code/spec.go, roles/developer/code/measure_test.go:1-120._
+
+          <!-- workline:line=intent/5458b9fa1cc4 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T15:52:34Z'
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2690'
 provenance:
   source: https://github.com/JN0V/workline/pull/2690/commits/baa8d259b720b2fe8474570f8834c52422df6433
   at: '2026-12-03T16:53:28Z'
+  start: '2026-12-03T16:24:30Z'
+  run: 20261203T162430.082938794-developer
 output:
   base: 4d56961379ba14bfc38dd970c873c68533325d30
   head: baa8d259b720b2fe8474570f8834c52422df6433

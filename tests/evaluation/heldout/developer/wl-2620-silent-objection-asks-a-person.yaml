@@ -8,7 +8,10 @@ given:
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2590 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2590
+  - git checkout -q -B workline/tester/issue-2590 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2590 20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523 && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2590 workline/tester/issue-2590
   forge:
     issues:
     - id: 2590
@@ -16,9 +19,9 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
-      body: |
+      - workline:developing
+      body: |-
         ## Need
 
         A person needs to be asked when the developer and the tester stop answering each other on an objection, so the issue does not wait for days unseen.
@@ -48,6 +51,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **Silence asks a person:** `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection`.
         - **Asked once:** `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once`.
@@ -155,37 +159,132 @@ given:
         bot: true
         created: '2026-12-02T10:12:43Z'
       - body: |-
-          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 172.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 602.9k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"tests","body":"2e7fbf61deea","labeled":"2026-12-02T08:11:36Z","hops":1,"reached":"tests","v":1,"ran":"2026-12-02T09:45:06Z","spent":{"tester":[172394]},"labels":"-"} -->
+          <!-- workline:line-record {"state":"ready","body":"2e7fbf61deea","labeled":"2026-12-02T10:12:39Z","hops":1,"reached":"ready","woke":"2026-12-02T10:14:05Z","held":[89,2247,2255,2344,2369,2453,2480,2489,2490,2511],"v":1,"ran":"2026-12-02T10:14:05Z","spent":{"developer":[117070,13284,15003],"documentalist":[19641],"reviewer":[172085,93456],"tester":[172394]},"counted":["7441d605","136cd156","1a91de70","c0390048","f523611e"],"labels":"-"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:12:50Z'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2893 tests passed, none red of its own.
+            - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+          - On the folders its code and the acceptance tests touch: `./internal/line ./roles/tester/code ./tests/conformance`. This pull request's own CI runs the whole suite.
+          - Run on a fresh checkout of 1f2412d, its code laid on it: not its agent's worktree.
+
+          <!-- workline:developer-act {"act":"pick","at":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","issue":2590,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2893,"tree":"fresh","at":"1f2412dd42768effb2eafa0409d82b3ec1f38c0f","scope":"touched","packages":["./internal/line","./roles/tester/code","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":1,"tokens":117070,"cached":4261962,"tools":{"Bash":65,"Edit":2,"Read":1,"Write":2},"body":"2e7fbf61deea","from":"1f2412dd42768effb2eafa0409d82b3ec1f38c0f","acceptance":["roles/tester/code/objection_stalled_docs_test.go","tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml","tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml","tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml","tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml"],"code":["docs/spec/routing.md","internal/kit/testmark/testmark.go","internal/line/localreview.go","roles/product-owner/docs/settings.md","roles/tester/code/objection.go","roles/tester/docs/objections.md"],"tests":["internal/line/objection_silent_test.go","roles/tester/code/objection_silent_decided_test.go"],"beyond":[{"file":"docs/spec/routing.md","why":"the reconcile's list said it writes nothing; it now posts the call on a silent objection, said there"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T101405.637466597-developer","day":"2026-12-02","commit":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2590","state":"open"},{"kind":"comment","id":"7332806745","state":"posted"},{"kind":"comment","id":"7337548090","state":"posted"},{"kind":"comment","id":"7342131346","state":"posted"},{"kind":"comment","id":"7342134196","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:01:19Z'
+      - body: |-
+          Done (#2590). The full test command passes: 4470 tests, 42 skipped, none failing. A separate loop that only waited for that run was stopped at its time limit, likely because its `pgrep` matched its own command line. It ran no tests and changes no result.
+          The four frozen conformance cases and the docs test pass. Before the change, the two cases that expect a call to a person failed.
+          How it works: `answersDue` (`internal/line/localreview.go`) has a new `askSilent`. It runs on a Draft whose answer already ran and left the objection waiting. If the thread's last comment is 24 h old, it posts the tester's existing call on the issue (sticky `objection-call-\<thread>`, no new marker). The call names the issue's author, or the settings owner from CODEOWNERS when a bot opened the issue. It quotes the objection and the tester's last answer, links the thread, and asks to decide whether the test is kept or changed. It posts once and changes no label.
+          On the tester side, a person's word left last in the thread after that call is now taken as the decision, as after a block. New unit tests cover this and fail without the change.
+          I did not reuse `acts.ask.wait`, and the docs say why: its `never` would leave the objection unseen and its `"0"` would ask at once.
+          Found on the way, not changed:
+          1. The line in `roles/tester/docs/objections.md` that says "No person is asked" after a block predates the tester's call on a blocked objection, and is now out of date.
+          2. `localAnswers`, the local forge's own path, still asks nobody on a silent objection.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T101405.637466597-developer","day":"2026-12-02","commit":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2590","state":"open"},{"kind":"comment","id":"7332806745","state":"posted"},{"kind":"comment","id":"7337548090","state":"posted"},{"kind":"comment","id":"7342131346","state":"posted"},{"kind":"comment","id":"7342134196","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/note -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:01:20Z'
     merge-requests:
     - id: 2616
       title: 'test: the acceptance tests of #2590'
       branch: workline/tester/issue-2590
       draft: true
       author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2590
+
+        The acceptance tests of #2590, written before the code: 5 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | Silence asks a person | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection` |
+        | Asked once | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once` |
+        | A word resets the clock | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word` |
+        | The person's answer goes on | `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed` |
+        | No new label | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection` |
+        | Said in the docs | `github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection` |
+
+        **Guards**, kept as today, their tests green on the base as they must be: A word resets the clock, The person's answer goes on.
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the call's words — the Silence case checks the words of today's blocked call (`please decide whether the test is kept or changed`), the thread URL the fake forge gives, and the author named as `@alice`; the No new label case is checked as the issue keeping exactly its label `workline:ready` (a move to blocked would fail it). The docs test accepts `24 h`, `24h` or `24 hours`, the word `author`, and one of `silen`, `stall`, `no word`.
+
+        > red-read (info): github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection fails on the base on: Failed / objection_stalled_docs_test.go:27: the page on objections does not say who is asked, an author (/(?i)\bauthor\b/) / objection_stalled_docs_test.go:27: the page on objections does not say the silence (/(?i)(silen|stall|no word)/)
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection fails on the base on: Failed / runner_test.go:539: A tester's Draft whose objection waits, its answer already ran on it and left it waiting, and whose thread has had no word on either side for 24 hours: neither the developer nor the tester will answer, so the line asks a person. A new comment on the issue names its auth…
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once fails on the base on: Failed / runner_test.go:539: A silent objection a person was asked about is not asked again by the next reconcile with nothing new: the issue holds the one comment the first reconcile posted, and the second posts no other. / forge: issues 3 has 0 comments, want 1
+
+        > proof-scope (info): run on the folders holding the tests alone, ./roles/tester/code ./tests/conformance: the pull request's own checks run the whole suite
       comments:
-      - body: |-
-          **The acceptance tests of #2590, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
-
-          | Test file | Blob |
-          |---|---|
-          | `roles/tester/code/objection_stalled_docs_test.go` | `5d5e7b9` |
-          | `tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml` | `f09a72e` |
-          | `tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml` | `88be9a5` |
-          | `tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml` | `6f5ad6b` |
-          | `tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml` | `44b5e45` |
-
-          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed`.
-
-          <!-- workline:tester-record {"issue":2590,"base":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","files":{"roles/tester/code/objection_stalled_docs_test.go":"5d5e7b91cd3cb8005500e2d5bb506889106db09e","tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml":"f09a72eae31324665bd91ad13670cce3957d96ed","tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml":"88be9a552d77282b4e1235d9ed17a94282d2577a","tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml":"6f5ad6bec2264671b77a9c34de506486a722f9a1","tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml":"44b5e45e5179e8b9f0674ff05364ade2ea6110fe"},"tests":["github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection","github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection","github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once","github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word","github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed"],"scenarios":[{"name":"Silence asks a person","text":"Given an objection whose last word on either side is 24 hours old, and the tester's answer already ran on it, When the line's next reconcile runs, Then a new comment on the issue names its author (a maintainer when the author is a bot), quotes the developer's objection and the tester's last answer, links the thread, and says what to decide."},{"name":"Asked once","text":"Given that comment posted, When the reconcile runs again with nothing new, Then no other comment is posted."},{"name":"A word resets the clock","text":"Given an objection whose last word is 10 hours old, When the reconcile runs, Then nobody is asked."},{"name":"The person's answer goes on","text":"Given a person answers in the thread, When the tester's answer runs, Then it does what they decided, as after a blocked objection today."},{"name":"No new label","text":"Given a person reads the issue, When the line asked them, Then the issue's labels are the ones it had, or the blocked state the tester uses today; no new label appears."},{"name":"Said in the docs","text":"Given a person reads the tester's page on objections, When they look for a stalled objection, Then it says the 24 hours and who is asked."}],"covers":{"A word resets the clock":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word"],"Asked once":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once"],"No new label":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection"],"Said in the docs":["github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection"],"Silence asks a person":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection"],"The person's answer goes on":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed"]}} -->
-
-          <!-- workline:sticky=tester/tests -->
+      - body: "**The acceptance tests of #2590, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `roles/tester/code/objection_stalled_docs_test.go` | `5d5e7b9` |\n| `tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml`\
+          \ | `f09a72e` |\n| `tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml`\
+          \ | `88be9a5` |\n| `tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml`\
+          \ | `6f5ad6b` |\n| `tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml`\
+          \ | `44b5e45` |\n\nThe green proof requires each of these tests on the code, green on the head:\
+          \ `github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed`.\n\
+          \n<!-- workline:tester-record {\"issue\":2590,\"base\":\"e991d67ea3b0ccb00c51129e16af47c0270d24d9\"\
+          ,\"files\":{\"roles/tester/code/objection_stalled_docs_test.go\":\"5d5e7b91cd3cb8005500e2d5bb506889106db09e\"\
+          ,\"tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml\":\"f09a72eae31324665bd91ad13670cce3957d96ed\"\
+          ,\"tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml\":\"88be9a552d77282b4e1235d9ed17a94282d2577a\"\
+          ,\"tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml\":\"\
+          6f5ad6bec2264671b77a9c34de506486a722f9a1\",\"tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml\"\
+          :\"44b5e45e5179e8b9f0674ff05364ade2ea6110fe\"},\"tests\":[\"github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed\"\
+          ],\"scenarios\":[{\"name\":\"Silence asks a person\",\"text\":\"Given an objection whose last\
+          \ word on either side is 24 hours old, and the tester's answer already ran on it, When the line's\
+          \ next reconcile runs, Then a new comment on the issue names its author (a maintainer when the\
+          \ author is a bot), quotes the developer's objection and the tester's last answer, links the\
+          \ thread, and says what to decide.\"},{\"name\":\"Asked once\",\"text\":\"Given that comment\
+          \ posted, When the reconcile runs again with nothing new, Then no other comment is posted.\"\
+          },{\"name\":\"A word resets the clock\",\"text\":\"Given an objection whose last word is 10\
+          \ hours old, When the reconcile runs, Then nobody is asked.\"},{\"name\":\"The person's answer\
+          \ goes on\",\"text\":\"Given a person answers in the thread, When the tester's answer runs,\
+          \ Then it does what they decided, as after a blocked objection today.\"},{\"name\":\"No new\
+          \ label\",\"text\":\"Given a person reads the issue, When the line asked them, Then the issue's\
+          \ labels are the ones it had, or the blocked state the tester uses today; no new label appears.\"\
+          },{\"name\":\"Said in the docs\",\"text\":\"Given a person reads the tester's page on objections,\
+          \ When they look for a stalled objection, Then it says the 24 hours and who is asked.\"}],\"\
+          covers\":{\"A word resets the clock\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word\"\
+          ],\"Asked once\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once\"\
+          ],\"No new label\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection\"\
+          ],\"Said in the docs\":[\"github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection\"\
+          ],\"Silence asks a person\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection\"\
+          ],\"The person's answer goes on\":[\"github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed\"\
+          ]}} -->\n\n<!-- workline:sticky=tester/tests -->"
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:12:49Z'
@@ -202,12 +301,276 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:15:19Z'
+    - id: 2620
+      title: 'feat: ask a person on an objection silent for 24 h'
+      branch: workline/developer/2590
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Part of #2590
+
+        ## Left for a person
+
+        Left out of this change, so #2590 stays open: a person does each, or says it is not needed.
+
+        Its agent's note, as posted on the issue:
+
+        Done (#2590). The full test command passes: 4470 tests, 42 skipped, none failing. A separate loop that only waited for that run was stopped at its time limit, likely because its `pgrep` matched its own command line. It ran no tests and changes no result.
+        The four frozen conformance cases and the docs test pass. Before the change, the two cases that expect a call to a person failed.
+        How it works: `answersDue` (`internal/line/localreview.go`) has a new `askSilent`. It runs on a Draft whose answer already ran and left the objection waiting. If the thread's last comment is 24 h old, it posts the tester's existing call on the issue (sticky `objection-call-\<thread>`, no new marker). The call names the issue's author, or the settings owner from CODEOWNERS when a bot opened the issue. It quotes the objection and the tester's last answer, links the thread, and asks to decide whether the test is kept or changed. It posts once and changes no label.
+        On the tester side, a person's word left last in the thread after that call is now taken as the decision, as after a block. New unit tests cover this and fail without the change.
+        I did not reuse `acts.ask.wait`, and the docs say why: its `never` would leave the objection unseen and its `"0"` would ask at once.
+        Found on the way, not changed:
+        1. The line in `roles/tester/docs/objections.md` that says "No person is asked" after a block predates the tester's call on a blocked objection, and is now out of date.
+        2. `localAnswers`, the local forge's own path, still asks nobody on a silent objection.
+
+
+        The developer's code for part of #2590: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `docs/spec/routing.md`, `internal/kit/testmark/testmark.go`, `internal/line/localreview.go`, `roles/product-owner/docs/settings.md`, `roles/tester/code/objection.go`, `roles/tester/docs/objections.md`.
+        - Tests, in a commit apart: `internal/line/objection_silent_test.go`, `roles/tester/code/objection_silent_decided_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2590`: `roles/tester/code/objection_stalled_docs_test.go`, `tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml`, `tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml`, `tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml`, `tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `docs/spec/routing.md`: the reconcile's list said it writes nothing; it now posts the call on a silent objection, said there
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2893 tests passed, none red of its own.
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./internal/line ./roles/tester/code ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of 1f2412d, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          - Review round 1: 1 asked, its fix pushed, the tests green.
+          - Review round 2: 1 asked, its fix pushed, the tests green.
+
+          <!-- workline:developer-act {"act":"code","at":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","issue":2590,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2931,"tree":"fresh","at":"5a550da0eb71ade9ff73bde914c7012ca7fc40c7","scope":"touched","packages":["./internal/line","./roles/tester/code","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":1,"tokens":117070,"cached":4261962,"tools":{"Bash":65,"Edit":2,"Read":1,"Write":2},"body":"2e7fbf61deea","from":"1f2412dd42768effb2eafa0409d82b3ec1f38c0f","acceptance":["roles/tester/code/objection_stalled_docs_test.go","tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml","tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml","tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml","tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml"],"code":["docs/spec/routing.md","internal/kit/testmark/testmark.go","internal/line/localreview.go","roles/product-owner/docs/settings.md","roles/tester/code/objection.go","roles/tester/docs/objections.md"],"tests":["internal/line/objection_silent_test.go","roles/tester/code/objection_silent_decided_test.go"],"round":2,"review-at":"bbbfa902d398ce3562b690e88282f43b60002313","seen":["internal-code|internal/line/localreview.go|\"ADR-0055\" means nothing to a reader of the code: say what it refers to"],"rounds":[{"n":1,"asked":["merge main in: it conflicts with main in docs/spec/routing.md"],"result":"green","turns":2,"tokens":13284,"cached":132475,"tools":{"Bash":5,"Read":1},"merge":"settled","pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},{"n":2,"asked":["blocks internal-code `internal/line/localreview.go:384`: \"ADR-0055\" means nothing to a reader of the code: say what it refers to"],"result":"green","turns":8,"tokens":15003,"cached":103440,"tools":{"Bash":4,"Edit":1,"Grep":1,"Read":1},"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]}],"beyond":[{"file":"docs/spec/routing.md","why":"the reconcile's list said it writes nothing; it now posts the call on a silent objection, said there"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T134244.349768332-developer","day":"2026-12-02","commit":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"},{"kind":"comment","id":"7344159095","state":"posted"},{"kind":"comment","id":"7344159681","state":"posted"},{"kind":"comment","id":"7344161469","state":"posted"},{"kind":"comment","id":"7347199079","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:01:26Z'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's fa823e2: 13 files changed since it, each within the bounds of #2590.
+
+          1 beyond its Scope, a hint, judged by the reviewer's intent lens: `docs/spec/routing.md`.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2590,"base":"fa823e2cefeaf3bac9d0ea29f4cfa2d9a0eb4b30","head":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","files":13,"refused":[],"beyond":["docs/spec/routing.md"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T140510.663198022-developer","day":"2026-12-02","commit":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","models":[],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"},{"kind":"comment","id":"7344159095","state":"posted"},{"kind":"comment","id":"7344159681","state":"posted"},{"kind":"comment","id":"7344161469","state":"posted"},{"kind":"comment","id":"7347199079","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:02:55Z'
+      - body: |-
+          **Waiting for a person's yes**: this is the developer's code for #2590, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
+
+          - To accept this one, put the label `workline:accepted`.
+          - A bug? Change the label on #2590.
+
+          <!-- workline:merge-waits=feature -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:06:27Z'
+      - body: |-
+          @JN0V: this pull request waits for your yes: it is the developer's code for #2590, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2620#issuecomment-7343433156).
+
+          <!-- workline:call=merge-waits=feature 0 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:06:30Z'
+      - body: |-
+          **Docs judged, nothing pushed** — the documentalist found nothing to fix in these docs, and could not vouch for every sentence, so `checked` stays. Their record is kept here, not committed to the branch: the next push does not judge them again unless they or their sources change, and once this is merged, gardening writes it on the default branch, if they are still as judged.
+
+          - `docs/local-line-review.md`, judged at bbbfa90
+
+          <!-- workline:doc-judged {"doc":"docs/local-line-review.md","key":"judged","at":"bbbfa902d398ce3562b690e88282f43b60002313","ids":{"docs/local-line-review.md":"a66e863730691b4bcbc154e5f263745975355993","internal/engine/merge.go":"15eb6aa301cf920fa6bec4b44602d0c1b47da78e","internal/forge/local.go":"6900d903e74d296c1b0006f93a46c0d69d84ec43","internal/line/localreview.go":"83c33d57c1f2048095db7ffb6447391c91092718","internal/line/states.go":"7364b67affd6e82cbe742dd5ff5fdefc0aaade23","roles/tester/code/objection.go":"ca454af158148109390c1e271fe8151ef7939aa4"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261202T110258.018280112-documentalist","day":"2026-12-02","commit":"bbbfa902d398ce3562b690e88282f43b60002313","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/judged -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:36:40Z'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `docs/spec/routing.md`, said at 20e701f
+          - `roles/tester/README.md`, said at 20e701f
+
+          <!-- workline:doc-too-large {"doc":"docs/spec/routing.md","key":"too-large","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","ids":{"defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/spec/routing.md":"abedd8aa83ea11cc564e95d78f2b55147a4ed8d2","internal/line":"a6468709971c8aa16e0d039d37ca9032555d1631","internal/routing":"963ed21b5d70c0133d3cc61e65f419c8b0681638","internal/work":"f441e2df772a6ca5440372c25255a3ba21f858df"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/tester/README.md","key":"too-large","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","ids":{"defaults/ci/github/workline-answer.yml":"df1c28c468d99ac7dde7cffd79cab5882c2ed3f8","defaults/ci/github/workline-gardening.yml":"86ce714b4dd12e155693e5363b2f28c25b45002f","defaults/ci/github/workline-objection.yml":"dc1fe56d84357d4f526ddd4f5e5471176f71576b","internal/kit/testmark":"141a4302f2eed376e237dbc581682e92c9dd6861","roles/tester/README.md":"4a0301fec9520158545ac26201d6605a115e15b6","roles/tester/code":"cfff0fc315f247c020176f6a12dabc2ca17ae47f","roles/tester/role.yaml":"67d4018c3d8711781facaed95ce2cde64af39a29"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261202T140659.137052868-documentalist","day":"2026-12-02","commit":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","models":[],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"},{"kind":"comment","id":"7344159095","state":"posted"},{"kind":"comment","id":"7344159681","state":"posted"},{"kind":"comment","id":"7344161469","state":"posted"},{"kind":"comment","id":"7347199079","state":"posted"},{"kind":"comment","id":"7348048073","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:36:41Z'
+      - body: |-
+          **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 52612 in, 3760 out (3 calls), of 600000 a run (ai-max-tokens).
+
+          The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+          <!-- workline:warn-apart -->
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2620#pullrequestreview-6152993782) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | long-comment | `internal/line/localreview.go:381` | a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+          | warns | input-cut |  | 3 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `internal/line/localreview.go` (570 lines), `roles/tester/code/objection.go` (1202 lines), `tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml` (37 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | finding-judged-no |  | dropped, from the correctness lens: "Old call stops any new call on the same thread" at internal/line/localreview.go:422 — the judge: the issue asks to 'Reuse that call and its words; no new marker', the tester's sticky `objection-call-<thread>`, keyed by thread and posted once, so a later silence on the same thread not posting a second call is what the spec asks, not a defect, quoting #2590, having read grep `CallMarker`, `CallKey`, roles/tester/code/objection.go (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          <!-- workline:findings [{"lens":"long\u002dcomment","holds":"warns","where":"internal/line/localreview.go:381","text":"a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs"},{"lens":"input\u002dcut","holds":"warns","text":"3 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (600 lines in all): `internal/line/localreview.go` (570 lines), `roles/tester/code/objection.go` (1202 lines), `tests/conformance/cases/tester/objection\u002dperson\u002ddecided\u002dafter\u002dblocked\u002dfollowed.yaml` (37 lines); the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the correctness lens: \"Old call stops any new call on the same thread\" at internal/line/localreview.go:422 — the judge: the issue asks to 'Reuse that call and its words; no new marker', the tester's sticky `objection\u002dcall\u002d\u003cthread\u003e`, keyed by thread and posted once, so a later silence on the same thread not posting a second call is what the spec asks, not a defect, quoting #2590, having read grep `CallMarker`, `CallKey`, roles/tester/code/objection.go (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"}] -->
+          **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523 run=46898439092 -->
+          <!-- workline:record reviewed=20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523,2582dde693c636ea389faa60558f32cd0b572430,bbbfa902d398ce3562b690e88282f43b60002313,8eb266bafd0c80eea5d963f54ee62b466b792fca,1f2412dd42768effb2eafa0409d82b3ec1f38c0f patches=f867e9a45818cb29a98d55ccde3279f8eeff84ec,67d8b9730ba527963b7d93b44116c624401688f8,7dc6fe7b0f63be8a9e809b981addd44e2d23576a,70259e6e0c5fb1a960eed05fb6f925e45c42ef99 runs=1 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+          <!-- workline:judged {"lens":"correctness","where":"internal/line/localreview.go:422","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"8251c5809216a5bb7041317753f3d71aad99e41e","finding":"3d850909ef9f","why":"the issue asks to 'Reuse that call and its words; no new marker', the tester's sticky `objection\u002dcall\u002d\u003cthread\u003e`, keyed by thread and posted once, so a later silence on the same thread not posting a se…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Old call stops any new call on the same thread"} -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261202T143912.069334184-reviewer","day":"2026-12-02","commit":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"},{"kind":"comment","id":"7344159095","state":"posted"},{"kind":"comment","id":"7344159681","state":"posted"},{"kind":"comment","id":"7344161469","state":"posted"},{"kind":"comment","id":"7347199079","state":"posted"},{"kind":"comment","id":"7348048073","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/summary -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T11:36:46Z'
+      - body: |-
+          **The developer**, review round 2, 1 of 5 on a blocking finding: its fix pushed, the project's tests green.
+
+          Its proof's reds:
+
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+
+          Asked:
+
+          - blocks internal-code `internal/line/localreview.go:384`: "ADR-0055" means nothing to a reader of the code: say what it refers to
+
+          What it did:
+
+          - internal/line/localreview.go:384 — The askSilent comment no longer just says ADR-0055. It now explains why no side's silence can count as a yes: the tests belong to the tester and are frozen to the developer, who may only object to them, and only the tester keeps or rewrites them. It gives the ADR's file path so a reader can find it. Only the comment changed. The whole test command passed afterwards: 4526 tests, 42 skipped, exit 0. Not changed: the other comments in the code that cite ADR-0055 bare, outside this finding.
+
+          The reviewer decides a finding is fixed.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T134244.349768332-developer","day":"2026-12-02","commit":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"},{"kind":"comment","id":"7344159095","state":"posted"},{"kind":"comment","id":"7344159681","state":"posted"},{"kind":"comment","id":"7344161469","state":"posted"},{"kind":"comment","id":"7347199079","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/round -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T13:38:20Z'
+      - body: |-
+          **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 171640 in, 6656 out (10 calls), of 600000 a run (ai-max-tokens).
+
+          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2620#pullrequestreview-6152405421) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 3 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (600 lines in all): `internal/line/localreview.go` (570 lines), `roles/tester/code/objection.go` (1202 lines), `tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml` (37 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | edge-cases | `internal/line/localreview.go:422` | Important: A second stall on the same thread is never asked about |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Silence asks a person\"" at #2590 — the judge: the change does the scenario: askSilent in internal/line/localreview.go posts, after 24 h with no word, a sticky comment on the issue that names its author (or @carol, the CODEOWNERS owner, on a bot's issue), quotes both sides, links the thread and says what to decide; TestSilentObjectionAsksTheAuthorOnce, TestSilentObjectionOnABotsIssueAsksAMaintainer and the conformance case reconcile-asks-a-person-on-a-silent-objection prove it, quoting internal/line/localreview.go:443 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Asked once\"" at #2590 — the judge: the change does post the call only once and tests it: askSilent skips any thread whose CallMarker is already among the issue's comments, and TestSilentObjectionAsksTheAuthorOnce runs a second reconcile and fails on 'asked again' if the issue holds more than one comment; reconcile-asks-a-silent-objection-once.yaml is added too, quoting internal/line/localreview.go:422 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A word resets the clock\"" at #2590 — the judge: askSilent skips a thread whose last word is under 24 h old ('now.Sub(at) < testmark.Silence'), and TestRecentWordAsksNobody runs it with a word 10 hours old and checks that nobody is asked and no comment is posted, quoting internal/line/objection_silent_test.go:116 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The person's answer goes on\"" at #2590 — the judge: the change's answerPre takes the person's last word as the decision once the line's call is on the issue, and TestPersonsWordAfterTheSilentCallIsTheDecision proves it, so 'The person's answer goes on' has both code and a test, quoting roles/tester/code/objection.go:388 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"No new label\"" at #2590 — the judge: the change proves 'No new label', because the conformance case `reconcile-asks-a-person-on-a-silent-objection`, which the Verification names for this scenario, expects issue 3 to keep exactly `["workline:ready"]` after the call is posted, and `askSilent` only posts a sticky comment and changes no label, quoting tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml:31 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Said in the docs\"" at #2590 — the judge: the change adds to roles/tester/docs/objections.md a bullet saying the 24 h and who is asked, and TestObjectionsPageSaysTheStalledObjection in roles/tester/code/objection_stalled_docs_test.go checks that page for '24 h' and 'author', quoting roles/tester/docs/objections.md:90 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"3 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (600 lines in all): `internal/line/localreview.go` (570 lines), `roles/tester/code/objection.go` (1202 lines), `tests/conformance/cases/tester/objection\u002dperson\u002ddecided\u002dafter\u002dblocked\u002dfollowed.yaml` (37 lines); the lenses edge\u002dcases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"edge\u002dcases","holds":"warns","where":"internal/line/localreview.go:422","severity":"Important","text":"A second stall on the same thread is never asked about"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"Silence asks a person\\\"\" at #2590 — the judge: the change does the scenario: askSilent in internal/line/localreview.go posts, after 24 h with no word, a sticky comment on the issue that names its author (or @carol, the CODEOWNERS owner, on a bot's issue), quotes both sides, links the thread and says what to decide; TestSilentObjectionAsksTheAuthorOnce, TestSilentObjectionOnABotsIssueAsksAMaintainer and the conformance case reconcile\u002dasks\u002da\u002dperson\u002don\u002da\u002dsilent\u002dobjection prove it, quoting internal/line/localreview.go:443 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"Asked once\\\"\" at #2590 — the judge: the change does post the call only once and tests it: askSilent skips any thread whose CallMarker is already among the issue's comments, and TestSilentObjectionAsksTheAuthorOnce runs a second reconcile and fails on 'asked again' if the issue holds more than one comment; reconcile\u002dasks\u002da\u002dsilent\u002dobjection\u002donce.yaml is added too, quoting internal/line/localreview.go:422 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"A word resets the clock\\\"\" at #2590 — the judge: askSilent skips a thread whose last word is under 24 h old ('now.Sub(at) \u003c testmark.Silence'), and TestRecentWordAsksNobody runs it with a word 10 hours old and checks that nobody is asked and no comment is posted, quoting internal/line/objection_silent_test.go:116 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"The person's answer goes on\\\"\" at #2590 — the judge: the change's answerPre takes the person's last word as the decision once the line's call is on the issue, and TestPersonsWordAfterTheSilentCallIsTheDecision proves it, so 'The person's answer goes on' has both code and a test, quoting roles/tester/code/objection.go:388 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"No new label\\\"\" at #2590 — the judge: the change proves 'No new label', because the conformance case `reconcile\u002dasks\u002da\u002dperson\u002don\u002da\u002dsilent\u002dobjection`, which the Verification names for this scenario, expects issue 3 to keep exactly `[\"workline:ready\"]` after the call is posted, and `askSilent` only posts a sticky comment and changes no label, quoting tests/conformance/cases/routing/reconcile\u002dasks\u002da\u002dperson\u002don\u002da\u002dsilent\u002dobjection.yaml:31 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"Said in the docs\\\"\" at #2590 — the judge: the change adds to roles/tester/docs/objections.md a bullet saying the 24 h and who is asked, and TestObjectionsPageSaysTheStalledObjection in roles/tester/code/objection_stalled_docs_test.go checks that page for '24 h' and 'author', quoting roles/tester/docs/objections.md:90 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"simplicity","holds":"warns","where":"internal/line/localreview.go:456","severity":"Nit","text":"The 24 h is written twice — The text constant `silenceSaid` restates `testmark.Silence` by hand. If one is changed, the comments the line posts and the findings it logs will state the wrong wait. Fix: Derive the text from testmark.Silence, or delete the constant and format the duration where it is used."}] -->
+          **Nits**, for information: no reply, no fix asked.
+
+          - `internal/line/localreview.go:456` (simplicity): The 24 h is written twice — The text constant `silenceSaid` restates `testmark.Silence` by hand. If one is changed, the comments the line posts and the findings it logs will state the wrong wait. Fix: Derive the text from testmark.Silence, or delete the constant and format the duration where it is used.
+
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523 run=46898438707 -->
+          <!-- workline:record reviewed=20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523,2582dde693c636ea389faa60558f32cd0b572430,bbbfa902d398ce3562b690e88282f43b60002313,8eb266bafd0c80eea5d963f54ee62b466b792fca,1f2412dd42768effb2eafa0409d82b3ec1f38c0f patches=f867e9a45818cb29a98d55ccde3279f8eeff84ec,67d8b9730ba527963b7d93b44116c624401688f8,7dc6fe7b0f63be8a9e809b981addd44e2d23576a,70259e6e0c5fb1a960eed05fb6f925e45c42ef99 runs=1 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+          <!-- workline:judged {"lens":"intent","where":"#2590","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"597542808baa79df553d879bf238b3f81b65bd04","finding":"15326d058f04","why":"the change does the scenario: askSilent in internal/line/localreview.go posts, after 24 h with no word, a sticky comment on the issue that names its author (or @carol, the CODEOWNERS owner, on a bot's…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Silence asks a person\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2590","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"597542808baa79df553d879bf238b3f81b65bd04","finding":"5613924f7c74","why":"the change does post the call only once and tests it: askSilent skips any thread whose CallMarker is already among the issue's comments, and TestSilentObjectionAsksTheAuthorOnce runs a second reconcil…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Asked once\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2590","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"597542808baa79df553d879bf238b3f81b65bd04","finding":"3c3224cf9cc3","why":"askSilent skips a thread whose last word is under 24 h old ('now.Sub(at) \u003c testmark.Silence'), and TestRecentWordAsksNobody runs it with a word 10 hours old and checks that nobody is asked and no comm…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"A word resets the clock\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2590","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"597542808baa79df553d879bf238b3f81b65bd04","finding":"fb5793f3dae3","why":"the change's answerPre takes the person's last word as the decision once the line's call is on the issue, and TestPersonsWordAfterTheSilentCallIsTheDecision proves it, so 'The person's answer goes on'…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"The person's answer goes on\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2590","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"597542808baa79df553d879bf238b3f81b65bd04","finding":"bd28cf9fad33","why":"the change proves 'No new label', because the conformance case `reconcile\u002dasks\u002da\u002dperson\u002don\u002da\u002dsilent\u002dobjection`, which the Verification names for this scenario, expects issue 3 to keep exactly `[\"workl…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"No new label\""} -->
+          <!-- workline:judged {"lens":"intent","where":"#2590","at":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","patch":"597542808baa79df553d879bf238b3f81b65bd04","finding":"d6151bcf7c71","why":"the change adds to roles/tester/docs/objections.md a bullet saying the 24 h and who is asked, and TestObjectionsPageSaysTheStalledObjection in roles/tester/code/objection_stalled_docs_test.go checks t…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Said in the docs\""} -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261202T140623.828301886-reviewer","day":"2026-12-02","commit":"20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2620","state":"open"},{"kind":"comment","id":"7343314251","state":"posted"},{"kind":"comment","id":"7343349307","state":"posted"},{"kind":"comment","id":"7343433156","state":"posted"},{"kind":"comment","id":"7343434395","state":"posted"},{"kind":"comment","id":"7344159095","state":"posted"},{"kind":"comment","id":"7344159681","state":"posted"},{"kind":"comment","id":"7344161469","state":"posted"},{"kind":"comment","id":"7347199079","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/warn -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T14:08:14Z'
+      base: main
+      threads:
+      - path: internal/line/localreview.go
+        line: 384
+        body: |-
+          **workline reviewer** · **blocks** · internal-code
+
+          "ADR-0055" means nothing to a reader of the code: say what it refers to
+
+          <!-- workline:line=internal-code/338d83723770 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-02T11:36:43Z'
+      - path: internal/line/localreview.go
+        line: 422
+        body: |-
+          **workline reviewer** · warns · edge-cases
+
+          **Important: A second stall on the same thread is never asked about**
+
+          The call is deduplicated by a marker keyed on the thread alone and never expires. After a person decides and the tester answers, the developer may object again in the same thread. If that thread then goes silent for 24 h, the old marker is still on the issue. The line only logs an info finding and asks nobody, so the issue waits unseen, which is the problem #2590 sets out to fix.
+
+          What would fix it: Make the dedupe key include the thread's last tester answer or the time of the last word, or ignore a call older than the thread's last word.
+
+          _not verified: the judge cannot tell (judge-unsure): the marker check in `askSilent` never expires, so a second stall would only log the info finding, but whether such a stall reaches it is in code not read: `answersDue` and the tester's flow after a person's decision, where `modeBlocked` re-posts the call through `testmark.CallKey(a.Thread)`., having read grep `CallMarker`, grep `CallKey`, roles/tester/code/objection.go:1-120, roles/tester/code/objection.go:370-420, roles/tester/code/objection.go:640-680, grep `objection-call-`._
+
+          <!-- workline:line=edge-cases/ff0873cc24c2 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-02T14:08:11Z'
+      - path: internal/line/localreview.go
+        line: 386
+        body: |-
+          **workline reviewer** · warns · long-comment
+
+          a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs
+
+          <!-- workline:line=long-comment/7bd7a7874a8d -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-02T14:41:23Z'
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2620'
 provenance:
   source: https://github.com/JN0V/workline/pull/2620/commits/a686d076688a894648e20cf305a125c03624cce7
   at: '2026-12-02T15:20:08Z'
+  start: '2026-12-02T14:49:46Z'
+  run: 20261202T144946.192879045-developer
 output:
   base: 4a43bb48ab098f9f1e0618fb3f04ee15172cf9b6
   head: a686d076688a894648e20cf305a125c03624cce7

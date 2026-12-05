@@ -9,7 +9,8 @@ given:
   needs:
   - go
   setup:
-  - git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main
+  - git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare
+    ../origin.git && git remote add origin ../origin.git && git push -q origin main
   forge:
     issues:
     - id: 2658
@@ -17,8 +18,8 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
+      - workline:ready
       body: |
         ## Need
 
@@ -141,6 +142,8 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/pull/2733/commits/066fb983f06d9dd30698d21d14ac26a77acf4d9b
   at: '2026-12-04T03:49:48Z'
+  start: '2026-12-04T03:15:41Z'
+  run: 20261204T031541.692157317-developer
 output:
   base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
   head: 066fb983f06d9dd30698d21d14ac26a77acf4d9b

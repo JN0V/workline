@@ -32,7 +32,7 @@ given:
       - enhancement
       - workline:priority/1
       - workline:to-refine
-      body: |-
+      body: |
         ## Need
 
         The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
@@ -87,7 +87,7 @@ given:
           sources: [internal/forge/github.go]
           confirmed: ab425601
           judged: b061db1b
-          body: 04dbf201eeb8
+          body: 8e503aa24ac6
           sections:
               Need: The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
               Scope: |-
@@ -106,6 +106,7 @@ given:
                   - Split from [#2422](https://github.com/JN0V/workline/issues/2422) (closed) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
                   - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is done in the same issue, or named as an explicit gap. Only the CI templates stay per forge.
                   - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
+                  - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
           wrote:
               Scope: 03bbcde9f4c3
           answered: c2cad01ea0c4
@@ -166,35 +167,36 @@ given:
           ```
           -->
 
-          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T220150.053089515-product-owner","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T224308.619310328-product-owner","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"}]} -->
 
           <!-- workline:sticky=product-owner/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T08:34:57Z'
       - body: |-
-          **workline reviewer**, its spec — 2 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 41934 in, 4748 out (8 calls), of 600000 a run (ai-max-tokens).
+          **workline reviewer**, its spec — 0 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34071 in, 3044 out (5 calls), of 600000 a run (ai-max-tokens).
 
           No important finding open: the product owner may move it to ready.
 
           | | | Where | Finding |
           |---|---|---|---|
-          | warns | input-cut | `#2444` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 155 of the 14959 lines of the files named given (`defaults/ci/github/workline-loop.yml` 7 of 204 lines, `defaults/ci/github/workline-develop.yml` 7 of 687 lines, `defaults/ci/github/workline-answer.yml` 0 of 230 lines, `internal/tick/tick.go` 4 of 336 lines, `.github/workflows/workline-loop.yml` 30 of 193 lines, and 22 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-          | warns | out-of-scope | `#2444:28` | Nit: The listed test for the apply job's start-once check is not in the Verification — chain_test.go skips the develop apply job from startsOnce because the chain starts its next step. Removing the next step makes that exemption stale, but the Scope names chain_test.go only without saying so. Fix: Say that the apply exemption in startsOnce is removed. (shows at tests/conformance/chain_test.go) |
-          | warns | ambiguous | `#2444:16` | Nit: Brake: 'no role run starts' covers which runs — With the brake off, the Validation says no role run starts. Reading one: only develop, round and answer. Reading two: every role, including those the Scope leaves event-driven. Fix: List the runs that must not start under the brake. |
-          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Answer's chain is dispatched by the answer step, not a workflow_run only" at #2444:24 — the judge: the quoted concurrency line, which reads 'github.event.workflow_run.head_branch \|\| inputs.branch', is only a leftover that still works once the trigger goes, and the 'on:' block already has only 'workflow_dispatch'; the finding names a gap in cleanup, not code that contradicts the spec's 'remove its workflow_run trigger'. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Back-off wait: one beat from the end of the run, which beat?" at #2444:25 — the judge: the spec settles the reading, since 'exactly one beat (180 s) from the end of that run' gives a duration counted from the run's end, which the Scope says is 'read ... from the last run's end', and with 'not started again at the next beat' both cases in the finding lead to the same build. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "State unchanged does not cover a step that moves the state and back" at #2444:25 — the judge: the spec defines it as 'the issue's `workline:` state label is the same when the run ends as when it started', a start-versus-end comparison of that one label, so a move and back reads as unchanged and a person's change reads as changed; both builds would do the same thing. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Back-off is guessed, not verified" at #2444:25 — the judge: the Validation case 'Backed off' ('that step is not started again at that beat') becomes a conformance case on the fake forge in tests/conformance/loop_test.go, and that case would fail if the back-off were missing wherever the builder put it, so the guessed location of internal/tick/tick.go does not leave the Need unchecked. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "A day of the line cannot be run as a test" at #2444:13 — the judge: the case 'list the runs named workline develop #N … Then each was started by the loop, none by a workflow_run, an apply step or another role run' is a check a machine can read from each run's trigger, and it would fail if any chain still started a run. The finding's complaint is that the case has no defined fake-forge form, which is about how to stage the test, not about whether the check can tell if the Need is met. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Start cap per beat refers to a limit the spec does not give" at #2444:31 — the judge: 'the same limit its `start()` applies today' together with 'unchanged' and 'adds no new cap formula' points to the one limit already in `workline-loop.yml`, so a builder reads it there and both builders keep the same number; the finding only asks for a value the spec need not restate. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Forge-neutral mechanism and GitLab are asked, but no engine or GitLab file is in the Scope" at #2444:35 — the judge: the Scope's 'Not here: … GitLab' line names GitLab as an explicit gap, the owner's later note calls the forge interface 'a design rule, not a Scope path', and `internal/tick/tick.go` plus the fake-forge conformance cases in `tests/conformance/loop_test.go` already cover the engine side. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | input-cut | `#2444` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 155 of the 15246 lines of the files named given (`defaults/ci/github/workline-loop.yml` 7 of 204 lines, `defaults/ci/github/workline-develop.yml` 7 of 687 lines, `defaults/ci/github/workline-answer.yml` 0 of 230 lines, `internal/tick/tick.go` 4 of 336 lines, `.github/workflows/workline-loop.yml` 30 of 193 lines, and 24 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Loop file states a different quota than the spec's setting" at #2444:16 — the judge: the quoted line `""\|false) ;;` keeps the loop in 'a dry run' when WORKLINE_LOOP_DISPATCH is false, which matches the spec's brake case 'no role run starts', and the claimed 5,000 vs 1,000 quota comment appears nowhere in the code shown, so the finding only guesses. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Back-off 'ended' and 'state unchanged' are underspecified" at #2444:25 — the judge: because beats come every 180 s, a wait of 'exactly one beat (180 s) from the end of that run' always covers just the next beat, so both readings build the same thing, which the spec also states as 'not started again at the next beat'; and 'a step whose run ended with its issue's state unchanged' covers every way a run can end, failed and cancelled included. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Within-one-beat case has no way to measure" at #2444:14 — the judge: the case names a threshold a machine reads ('both steps start within 180 s'), and it would fail if work did not start within one beat; the finding's 'fixed clock' and 'unless order is recorded' are guesses, not something the spec shows. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Reconcile and other dispatchers not named in Scope files" at #2444:37 — the judge: the finding only guesses. It does not show that the fake forge lacks a record of 'the caller of the dispatch', so it does not show that a forge file outside the Scope must change. The Scope also excludes the develop starts it names ('the templates' `issues` and `issue_comment` triggers' under 'Not here'). (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2444:35` (ambiguous): Is the GitLab version done in this issue, or named as a gap? On: “The GitLab version is done in the same issue, or named as an explicit gap.”
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
 
-          <!-- workline:spec-review body=04dbf201eeb8 round=4 open=0 in= -->
+          <!-- workline:spec-review body=8e503aa24ac6 round=1 open=0 in= -->
 
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T215707.178308847-reviewer","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"}]} -->
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T224433.407614782-reviewer","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"}]} -->
 
           <!-- workline:sticky=reviewer/spec -->
         author: workline-jn0v[bot]
@@ -206,9 +208,9 @@ given:
           - **Why**: its question of 2026-11-30 21:46 UTC waits on its reporter, until it is answered: no assumption is taken on it.
           - **Next**: its reporter's answer in a comment wakes the product owner.
 
-          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 309.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 360.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"refine","body":"04dbf201eeb8","labeled":"2026-11-30T21:38:37Z","hops":1,"reached":"refine","spec":"eb1558d5e73c","asked":"04dbf201eeb8","revise":"eb1558d5e73c","last-run":{"product-owner":{"state":"refine","body":"04dbf201eeb8","labels":"-","spec":"eb1558d5e73c","given":"internal/forge/github.go","talk":"f4a8dabdb741","idle":true}},"v":1,"given":"internal/forge/github.go","ran":"2026-11-30T22:01:49Z","spent":{"product-owner":[14670,14717,14870,26289,14627,14914,17290,15158,17428,15168,592],"reviewer":[42669,55545,45331]},"labels":"-","heard":1,"heard-last":"7283697882"} -->
+          <!-- workline:line-record {"state":"refine","body":"8e503aa24ac6","labeled":"2026-11-30T21:38:37Z","hops":1,"reached":"refine","spec":"eb1558d5e73c","asked":"8e503aa24ac6","revise":"d237fc705f0d","last-run":{"product-owner":{"state":"refine","body":"8e503aa24ac6","labels":"-","spec":"d237fc705f0d","given":"internal/forge/github.go","talk":"f4a8dabdb741","idle":true}},"v":1,"given":"internal/forge/github.go","ran":"2026-11-30T22:47:15Z","spent":{"product-owner":[14670,14717,14870,26289,14627,14914,17290,15158,17428,15168,592,15737],"reviewer":[42669,55545,45331,35764]},"labels":"-","clean":"d237fc705f0d","heard":1,"heard-last":"7283697882"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -242,6 +244,8 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/2444#issuecomment-7273085049
   at: '2026-11-30T22:51:09Z'
+  start: '2026-11-30T22:48:55Z'
+  run: 20261130T224855.360627044-product-owner
 output:
   text: |
     Labels as the role left them: enhancement, workline:priority/1, workline:to-refine

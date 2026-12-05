@@ -4,11 +4,14 @@ given:
   clone:
     repo: JN0V/workline
     base: 065a66417b5f817847f043c185060243f1d6a418
-    head: 89ef041add09d8f7397d39931d23732834797d34
+    head: 7b5665f36041a13d069ad07d1b9156be0d9b7f25
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2441 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2441
+  - git checkout -q -B workline/tester/issue-2441 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2441 321d8ac2eaf85c50cf27b226eebfb0f7f452782b && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2441 workline/tester/issue-2441
   forge:
     issues:
     - id: 2441
@@ -16,9 +19,9 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
-      body: |
+      - workline:developing
+      body: |-
         ## Need
 
         A person who copies workline's develop workflow needs its hourly run to simply reconcile, so no run cancels itself and no gap rule lives twice.
@@ -40,6 +43,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **The hourly run reconciles:** `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap`.
         - **No gap read in the workflow:** `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap`.
@@ -124,41 +128,173 @@ given:
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 110.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"ready","body":"a9362fd8e8a9","labeled":"2026-11-30T16:39:18Z","hops":1,"reached":"ready","woke":"2026-12-02T16:55:46Z","held":[89,2247,2255,2453,2480,2489,2490,2554,2589,2590],"v":1,"ran":"2026-12-02T16:55:46Z","spent":{"tester":[55621,54946]},"labels":"-"} -->
+          <!-- workline:line-record {"state":"ready","body":"a9362fd8e8a9","labeled":"2026-11-30T16:39:18Z","hops":1,"reached":"ready","woke":"2026-12-02T18:22:13Z","held":[89,2078,2247,2255,2480,2489,2490,2554,2590],"v":1,"ran":"2026-12-02T18:22:13Z","spent":{"tester":[55621,54946]},"labels":"-"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T15:48:07Z'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `defaults/ci/github/workline-develop.yml` overlaps #2078's, taken.
+          - **Next**: #2078 merged or let go; the developer looks at this issue again at its next run.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T182214.481299492-developer","day":"2026-12-02","commit":"065a66417b5f817847f043c185060243f1d6a418","models":[],"items":[{"kind":"issue","id":"2441","state":"open"},{"kind":"comment","id":"7273084200","state":"posted"},{"kind":"comment","id":"7275367437","state":"posted"},{"kind":"comment","id":"7283611209","state":"posted"},{"kind":"comment","id":"7283612108","state":"posted"},{"kind":"comment","id":"7285062282","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T16:40:57Z'
     merge-requests:
     - id: 2524
       title: 'test: the acceptance tests of #2441'
       branch: workline/tester/issue-2441
       draft: true
       author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2441
+
+        The acceptance tests of #2441, written before the code: 3 new tests, red on the base but `github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | The hourly run reconciles | `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap` |
+        | No gap read in the workflow | `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap` |
+        | The tick still keeps the gap | `github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun` |
+
+        **Guards**, kept as today, their tests green on the base as they must be: The tick still keeps the gap.
+
+        > proof-scope (info): run on the folders holding the tests alone, ./internal/tick ./tests/conformance: the pull request's own checks run the whole suite
       comments:
-      - body: |-
-          **The acceptance tests of #2441, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
-
-          | Test file | Blob |
-          |---|---|
-          | `internal/tick/tick_reconcile_killed_gap_test.go` | `3486d29` |
-          | `tests/conformance/reconcile_schedule_plain_test.go` | `13ec488` |
-
-          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun`, `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap`, `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap`.
-
-          <!-- workline:tester-record {"issue":2441,"base":"2b0c1d8bce7e99aabb3d95cb77d3a51a68859f18","files":{"internal/tick/tick_reconcile_killed_gap_test.go":"3486d29c94551c172034ce1b0f29c96a24de32fb","tests/conformance/reconcile_schedule_plain_test.go":"13ec48828abb07a1da2b86ecc138309df3583606"},"tests":["github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun","github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap","github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap"],"scenarios":[{"name":"The hourly run reconciles","text":"Given the develop workflow copied from the template, When its hourly schedule fires minutes after a reconcile the loop started, Then it reconciles, and ends `success`, not `cancelled`."},{"name":"No gap read in the workflow","text":"Given a config with `routing.timed.reconcile.gap: 15`, When the hourly run starts, Then it reads no gap and cancels no run."},{"name":"The tick still keeps the gap","text":"Given a reconcile the quota killed 5 minutes ago, When the loop beats, Then the tick starts no reconcile before the gap ends."}],"covers":{"No gap read in the workflow":["github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap"],"The hourly run reconciles":["github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap"],"The tick still keeps the gap":["github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun"]}} -->
-
-          <!-- workline:sticky=tester/tests -->
+      - body: "**The acceptance tests of #2441, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `internal/tick/tick_reconcile_killed_gap_test.go` | `3486d29` |\n| `tests/conformance/reconcile_schedule_plain_test.go`\
+          \ | `13ec488` |\n\nThe green proof requires each of these tests on the code, green on the head:\
+          \ `github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun`, `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap`.\n\
+          \n<!-- workline:tester-record {\"issue\":2441,\"base\":\"2b0c1d8bce7e99aabb3d95cb77d3a51a68859f18\"\
+          ,\"files\":{\"internal/tick/tick_reconcile_killed_gap_test.go\":\"3486d29c94551c172034ce1b0f29c96a24de32fb\"\
+          ,\"tests/conformance/reconcile_schedule_plain_test.go\":\"13ec48828abb07a1da2b86ecc138309df3583606\"\
+          },\"tests\":[\"github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap\",\"github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap\"\
+          ],\"scenarios\":[{\"name\":\"The hourly run reconciles\",\"text\":\"Given the develop workflow\
+          \ copied from the template, When its hourly schedule fires minutes after a reconcile the loop\
+          \ started, Then it reconciles, and ends `success`, not `cancelled`.\"},{\"name\":\"No gap read\
+          \ in the workflow\",\"text\":\"Given a config with `routing.timed.reconcile.gap: 15`, When the\
+          \ hourly run starts, Then it reads no gap and cancels no run.\"},{\"name\":\"The tick still\
+          \ keeps the gap\",\"text\":\"Given a reconcile the quota killed 5 minutes ago, When the loop\
+          \ beats, Then the tick starts no reconcile before the gap ends.\"}],\"covers\":{\"No gap read\
+          \ in the workflow\":[\"github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap\"\
+          ],\"The hourly run reconciles\":[\"github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap\"\
+          ],\"The tick still keeps the gap\":[\"github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun\"\
+          ]}} -->\n\n<!-- workline:sticky=tester/tests -->"
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T16:39:26Z'
+    - id: 2642
+      title: 'feat: the hourly reconcile reads no gap, cancels no run'
+      branch: workline/developer/2441
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Part of #2441
+
+        ## Left for a person
+
+        Left out of this change, so #2441 stays open: a person does each, or says it is not needed.
+
+        - `.github/workflows`: in the issue's Scope, only a person changes it.
+
+        The developer's code for part of #2441: the project's tests green on it, not on what is left above.
+
+        ## Changes
+
+        - Code: `defaults/ci/github/workline-develop.yml`, `docs/github/heartbeat.md`, `docs/github/loop-dispatch.md`, `docs/tick.md`.
+        - Tests, in a commit apart: `tests/conformance/reconcile_schedule_gap_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2441`: `internal/tick/tick_reconcile_killed_gap_test.go`, `tests/conformance/reconcile_schedule_plain_test.go`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `docs/github/loop-dispatch.md`: it also said the hourly schedule cancels itself within the gap; brought in line with the workflow
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2802 tests passed, none red of its own.
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./internal/tick ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of e1d5ae2, its code laid on it: not its agent's worktree.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          <!-- workline:developer-act {"act":"code","at":"065a66417b5f817847f043c185060243f1d6a418","issue":2441,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2802,"tree":"fresh","at":"e1d5ae24c63d3976a82b218c56b0e9f03c2110f5","scope":"touched","packages":["./defaults/ci/github","./internal/tick","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":14,"tokens":30983,"cached":361854,"tools":{"Bash":12,"Read":1},"body":"a9362fd8e8a9","from":"7b5665f36041a13d069ad07d1b9156be0d9b7f25","acceptance":["internal/tick/tick_reconcile_killed_gap_test.go","tests/conformance/reconcile_schedule_plain_test.go"],"merged":"065a66417b5f817847f043c185060243f1d6a418","code":["defaults/ci/github/workline-develop.yml","docs/github/heartbeat.md","docs/github/loop-dispatch.md","docs/tick.md"],"tests":["tests/conformance/reconcile_schedule_gap_test.go"],"beyond":[{"file":"docs/github/loop-dispatch.md","why":"it also said the hourly schedule cancels itself within the gap; brought in line with the workflow"}]} -->
+
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T18:23:29Z'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's 065a664: 7 files changed since it, each within the bounds of #2441.
+
+          1 beyond its Scope, a hint, judged by the reviewer's intent lens: `docs/github/loop-dispatch.md`.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2441,"base":"065a66417b5f817847f043c185060243f1d6a418","head":"321d8ac2eaf85c50cf27b226eebfb0f7f452782b","files":7,"refused":[],"beyond":["docs/github/loop-dispatch.md"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T182731.770988343-developer","day":"2026-12-02","commit":"321d8ac2eaf85c50cf27b226eebfb0f7f452782b","models":[],"items":[{"kind":"merge-request","id":"2642","state":"open"},{"kind":"comment","id":"7354500138","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T18:28:48Z'
+      - body: |-
+          **Waiting for a person's yes**: this is the developer's code for #2441, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
+
+          - To accept this one, put the label `workline:accepted`.
+          - A bug? Change the label on #2441.
+
+          **It conflicts with main**: the label alone will not merge it, it is to be brought up to date with its base.
+
+          <!-- workline:merge-waits=feature -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T18:31:31Z'
+      - body: |-
+          @JN0V: this pull request waits for your yes: it is the developer's code for #2441, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2642#issuecomment-7354732776).
+
+          <!-- workline:call=merge-waits=feature 0 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T18:31:33Z'
+      base: main
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2642'
 provenance:
   source: https://github.com/JN0V/workline/pull/2642/commits/eb3239ecf420574bfe6b102e6721d90bbab570f1
   at: '2026-12-02T19:09:16Z'
+  start: '2026-12-02T18:43:24Z'
+  run: 20261202T184324.496606836-developer
 output:
   base: 9549647d777e3ff39fb1402fcb55781e1be88365
   head: eb3239ecf420574bfe6b102e6721d90bbab570f1

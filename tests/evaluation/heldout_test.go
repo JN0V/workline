@@ -45,6 +45,12 @@ type provenance struct {
 	Source  string `yaml:"source"`
 	At      string `yaml:"at"` // RFC 3339
 	Unknown string `yaml:"unknown"`
+	// Start is S, when the run that made the act started: its `given` is
+	// the forge as it stood then (heldout.md, "The forge at S"). Run is
+	// that run's id, from the act's marker; none when the act names no
+	// run, S then the last write before the act by anyone else.
+	Start string `yaml:"start"`
+	Run   string `yaml:"run"`
 }
 
 // reference is what a case is scored against, kept apart from the case so

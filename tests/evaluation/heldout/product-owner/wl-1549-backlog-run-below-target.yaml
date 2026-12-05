@@ -163,6 +163,7 @@ run:
 provenance:
   source: https://github.com/JN0V/workline/issues/1549#issuecomment-6886952855
   at: '2026-11-15T00:57:04Z'
+  start: '2026-11-15T00:49:09Z'
 output:
   text: |
     Labels as the role left them: enhancement, workline:priority/1, workline:to-refine

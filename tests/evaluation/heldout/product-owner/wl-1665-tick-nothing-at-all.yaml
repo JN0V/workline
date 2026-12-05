@@ -29,7 +29,7 @@ given:
       labels:
       - enhancement
       - workline:priority/1
-      body: |-
+      body: |
         ## Need
 
         The person running the line needs one wake every 5 minutes that starts only the jobs due, so a cron GitHub skips never leaves the line idle for hours.
@@ -104,6 +104,20 @@ given:
         - The API cost is measured here, a night and a day, under `## Tried` (ADR-0069 §3).
       comments:
       - body: |-
+          What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: ee6a18ab
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-16T18:10:37Z'
+      - body: |-
           **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 37577 in, 3107 out (5 calls), of 450000 a run (ai-max-tokens).
 
           **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
@@ -126,13 +140,15 @@ given:
           <!-- workline:spec-review body=0a3c30820640 round=1 open=1 in=Validation -->
 
           <!-- workline:sticky=reviewer/spec -->
-        author: workline-jn0v
-        insider: true
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-17T01:40:38Z'
       - body: 'Parked until the 1.0 tag by the owner''s intake freeze (D3), with `workline:parked` and
           `workline:priority/4` (was `workline:priority/1`): [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
         author: JN0V
         insider: true
-      - body: |-
+        created: '2026-11-17T19:35:52Z'
+      - body: |
           **The owner's decision**, 2026-11-17 about 22:30 CET, given in a session and recorded here by the session's assistant:
 
           - **Priority**: `workline tick` moves up now, before the 1.0 tag, as the priority. Its labels are left as they are: unparking it is the owner's label.
@@ -151,23 +167,27 @@ given:
           - **[ADR-0069](https://github.com/JN0V/workline/blob/main/docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md) is amended to match**, still proposed: the GitHub loop, events removed, GitLab's native schedule. Its "events still move the line" is reversed.
         author: JN0V
         insider: true
+        created: '2026-11-17T21:08:57Z'
       - body: 'Unparked and set to priority/1 on the owner''s decision of 2026-11-17 ([comment](https://github.com/JN0V/workline/issues/1665#issuecomment-6961071716)),
           relayed by the session''s assistant on the owner''s instruction. No state label: the slices
           are built as the owner''s own pull requests by a contributor.'
         author: JN0V
         insider: true
+        created: '2026-11-17T21:13:01Z'
       - body: |-
           Real dispatch turned ON on workline: repository variable `WORKLINE_LOOP_DISPATCH=true`, set 2026-11-18 13:27:20 UTC by an assistant on JN0V's explicit instruction in a Claude Code session (~14:45 CET, "Oui, activer"), after #1797 merged (786d304). The old event triggers stay for now. The loop run started before was cancelled (it read the variable at its start) and a fresh one dispatched: run 44313925007. A one-hour watch follows; any runaway sets it back.
 
           To turn it off: `gh variable set WORKLINE_LOOP_DISPATCH --body false` (a dry run from the next loop run; cancel the running loop run and dispatch `workline-loop.yml` to apply it at once).
         author: JN0V
         insider: true
+        created: '2026-11-18T13:27:52Z'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/workline/issues/1665#issuecomment-6988990011
   at: '2026-11-18T19:19:02Z'
+  start: '2026-11-18T13:27:53Z'
 output:
   text: |
     Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
