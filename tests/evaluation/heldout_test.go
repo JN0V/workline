@@ -571,3 +571,35 @@ func outputText(t *testing.T, c *caseFile) (string, error) {
 	}
 	return strings.Join(parts, "\n\n"), nil
 }
+
+// TestHeldOutReachesItsRole plays each held-out case with an agent that
+// fails at once, no token spent: every case must reach its role's agent
+// call on its given input. A case the engine passes over (no tester's
+// Draft for a developer, no state for the product owner) fails here,
+// never scores 0 in TestHeldOut. It clones the cases' repositories: run
+// only when -run names it.
+func TestHeldOutReachesItsRole(t *testing.T) {
+	onDemand(t)
+	refs := loadReferences(t)
+	files, _ := filepath.Glob("heldout/*/*.yaml")
+	sort.Strings(files)
+	for _, f := range files {
+		c, err := readHeldOut(f, refs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Run(c.Case, func(t *testing.T) {
+			t.Parallel()
+			if n := missing(&c); n != "" {
+				t.Skip("skipped: no toolchain: " + n)
+			}
+			r, err := play(t, &c, "cmd:exit 1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if ownCalls(r) == 0 {
+				t.Error(unreached(&c, r))
+			}
+		})
+	}
+}

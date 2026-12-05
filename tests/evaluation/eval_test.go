@@ -167,6 +167,9 @@ type run struct {
 	// this run's (the held-out scorer's sample, heldout_test.go).
 	output      string
 	judgeTokens int // what the judge's calls used, input and output
+	// The branches of the case's origin (../origin.git) before the run,
+	// each at its commit: what the role pushed is what moved.
+	branchesBefore map[string]string
 }
 
 var (
@@ -232,15 +235,16 @@ func evaluate(t *testing.T, pattern string) {
 		}
 		t.Run(c.Case, func(t *testing.T) {
 			t.Parallel()
-			for _, n := range c.Given.Needs {
-				if v, env := strings.CutPrefix(n, "$"); env && os.Getenv(v) == "" || !env && !onPath(n) {
-					t.Skip("skipped: no toolchain: " + n)
-				}
+			if n := missing(&c); n != "" {
+				t.Skip("skipped: no toolchain: " + n)
 			}
 			start := time.Now()
 			r, err := play(t, &c, os.Getenv("WORKLINE_EVAL"))
 			if err != nil {
 				t.Fatal(err)
+			}
+			if c.Output != nil && ownCalls(r) == 0 { // a held-out case measures the role, or nothing
+				t.Fatal(unreached(&c, r))
 			}
 			passed, failed, skipped := grade(&c, r)
 			score := fmt.Sprintf("%d/%d", passed, passed+len(failed))
@@ -361,7 +365,7 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &run{repo: repo, before: map[string]string{}}
+	r := &run{repo: repo, before: map[string]string{}, branchesBefore: originBranches(repo)}
 	head, _ := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
 	r.headBefore = strings.TrimSpace(string(head))
 	for _, g := range c.Grade {
@@ -502,6 +506,17 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 }
 
 func onPath(cmd string) bool { _, err := exec.LookPath(cmd); return err == nil }
+
+// missing is the first of the case's needs the machine lacks: a command
+// not on PATH, or an environment variable unset; "" when none.
+func missing(c *caseFile) string {
+	for _, n := range c.Given.Needs {
+		if v, env := strings.CutPrefix(n, "$"); env && os.Getenv(v) == "" || !env && !onPath(n) {
+			return n
+		}
+	}
+	return ""
+}
 
 var mirrors sync.Mutex
 
@@ -977,12 +992,92 @@ func judgeMaterial(c *caseFile, r *run) string {
 	} else {
 		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
 		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-		if len(diff) > 60000 {
-			diff = append(diff[:60000], "\n[cut]\n"...)
+		pushed := pushedDiff(r)
+		if len(diff)+len(pushed) > 60000 {
+			pushed, diff = cut(pushed, 60000), cut(diff, max(0, 60000-len(pushed)))
 		}
-		fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
+		if len(pushed) > 0 { // a tester's Draft, a developer's pull request: what the line reads
+			fmt.Fprintf(&material, "## The change, as the role pushed it\n\n```diff\n%s```\n", pushed)
+		}
+		if len(diff) > 0 || len(pushed) == 0 {
+			fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
+		}
 	}
 	return material.String()
+}
+
+// cut keeps the first n bytes of a diff, said cut.
+func cut(diff []byte, n int) []byte {
+	if len(diff) <= n {
+		return diff
+	}
+	return append(diff[:n:n], "\n[cut]\n"...)
+}
+
+// originBranches are the branches of the case's origin, the bare
+// repository a replay case's setup makes beside its clone, each at its
+// commit; none when it has no origin.
+func originBranches(repo string) map[string]string {
+	out, err := exec.Command("git", "--git-dir", filepath.Join(repo, "..", "origin.git"), "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads").Output()
+	if err != nil {
+		return nil
+	}
+	branches := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if name, sha, ok := strings.Cut(l, " "); ok {
+			branches[name] = sha
+		}
+	}
+	return branches
+}
+
+// pushedDiff is what the role pushed to the case's origin, as the line
+// reads it on the forge: each branch the run made or moved, but main,
+// its diff from main. A tester's Draft and a developer's pull request
+// are there, not in the working tree.
+func pushedDiff(r *run) []byte {
+	var out []byte
+	after := originBranches(r.repo)
+	names := make([]string, 0, len(after))
+	for name := range after {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if name == "main" || r.branchesBefore[name] == after[name] {
+			continue
+		}
+		diff, err := exec.Command("git", "--git-dir", filepath.Join(r.repo, "..", "origin.git"), "diff", "main..."+after[name]).Output()
+		if err != nil || len(diff) == 0 {
+			continue
+		}
+		out = append(out, fmt.Sprintf("# the branch %s\n", name)...)
+		out = append(out, diff...)
+	}
+	return out
+}
+
+// ownCalls are the calls the role made to its agent: a judge's question
+// the engine asks on its behalf is not the role reaching its agent.
+func ownCalls(r *run) int {
+	n := 0
+	for _, c := range r.res.Calls {
+		if c.Task != "judge" {
+			n++
+		}
+	}
+	return n
+}
+
+// unreached says why a run never asked its role's agent: its status and
+// what it said, for a held-out case to fail on, never to score 0.
+func unreached(c *caseFile, r *run) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s never reached its role's agent: status %s", c.Case, r.res.Status)
+	for _, f := range r.res.Findings {
+		fmt.Fprintf(&b, "\n  %s %s: %.300s", f.Rule, f.Where, f.Message)
+	}
+	return b.String()
 }
 
 // reviewSaid is what a review run said, for the judge: its status and
