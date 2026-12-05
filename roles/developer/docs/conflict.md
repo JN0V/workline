@@ -5,7 +5,7 @@ sources:
   - internal/engine/engine.go
   - internal/engine/code.go
   - roles/developer/code/review.go
-checked: 7c650fc50
+checked: e5e6ca76d
 verified: agent:claude-code
 ---
 # A pull request behind main
@@ -34,7 +34,10 @@ force-pushed.
   cause, a role's bug among them. The engine merges `main` in as its own
   commit, and the checks run again on the new head; once a tip of
   `main`, never with a person's token
-  ([#1676](https://github.com/JN0V/workline/issues/1676)).
+  ([#1676](https://github.com/JN0V/workline/issues/1676)). Not when it
+  is red only on a doc's `checked` naming a commit of its own branch:
+  `main` cannot fix that
+  ([#2697](https://github.com/JN0V/workline/issues/2697)).
 - **In conflict**: git's merge of `main`, in memory, meets a conflict.
   Said on the request and its issue, in the refused merge's comment
   (`**Not merged: it conflicts with main**`), the files named; edited
