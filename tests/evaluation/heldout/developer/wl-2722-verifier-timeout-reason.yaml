@@ -443,6 +443,702 @@ given:
         created: '2026-12-03T23:59:57Z'
         app: '5138140'
       base: main
+    checks:
+    - commit: 07f651c266af17d4c7505a583585ad77b4caa544
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/concepts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/routing.yaml changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role/config.go#config changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role/role.go#ProjectConfig changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#run changed since it was checked:
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          519cb9c3 feat: a reviewer verifier in shadow, after the post (#2312)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#callAgent changed since it was checked:
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/routing.yaml#revisit changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/documentalist/role.yaml#settings.history changed since it was checked:
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/config.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 24 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/environment-roles.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#Run changed since it was checked:
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          bfca03cb feat(documentalist): condense in a round of its own (#2245)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/environment-roles.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/job-outputs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#callAgent changed since it was checked:
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/model-grid.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/documentalist/role.yaml#model changed since it was checked:
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/model-grid.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/kit/judgemark/judgemark.go#Pick changed since it was checked:
+          bf322a9b refactor(internal): the judge's answers into kit, a service (#1964)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/model-grid.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/kit/judgemark/judgemark.go#Independence changed since it was checked:
+          bf322a9b refactor(internal): the judge's answers into kit, a service (#1964)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/model-grid.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          tests/evaluation/eval_test.go#judge changed since it was checked:
+          7e9b2b56 test(evaluation): replay the product owner's real misses (#2292)
+          bf322a9b refactor(internal): the judge's answers into kit, a service (#1964)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/model-step-up.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#run changed since it was checked:
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          519cb9c3 feat: a reviewer verifier in shadow, after the post (#2312)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine changed since it was checked:
+          66cb336f fix: hear a person's comment quoting a marker name (#2712)
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          e1d3903d feat: show a role the open issues of any label (#2654)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          a1197d10 fix: edit the unreproduced wait in place at each head (#2354)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
+          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
+          1e10f0d6 fix(developer): start on main merged into a Draft behind it (#2009)
+          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          8b8a8130 fix: silent refusals: every refusal said on its item, one (#1936)
+          612e1653 feat: the engine runs a role's built-in code with no pre (#1896)
+          44ee3a42 fix(engine): the shared pre misses instruction.md once moved to (#1893)
+          8ff08e7b refactor(internal): engine and doctor ask roles via contract (#1897)
+          9ae76563 feat: every act a role applies carries one shared record (#1877)
+          2cdd807f refactor(internal): records merged via contract (#1880)
+          40e34a89 feat: a prompt-only role gets its prompt once, its cuts (#1872)
+          f024bdc9 refactor(internal): the developer's Draft holders into kit (#1838)
+          07c25443 refactor(internal): the developer's code asked via contract (#1835)
+          e02f1fdf refactor(internal): the developer's record and readers into kit (#1832)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/agent changed since it was checked:
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          14262f9c feat: the engine reads a role's prompts from its prompts folder (#1780)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 44 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/spec/role-adapting.md
+        line: 12
+        level: notice
+        title: documentalist/section-too-long
+        message: 458 words; the budget is 400 per section
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine changed since it was checked:
+          66cb336f fix: hear a person's comment quoting a marker name (#2712)
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          e1d3903d feat: show a role the open issues of any label (#2654)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
+          3209c74b fix: fix(forge): delete the branch of a pull request the line (#2116)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          4e84eece fix: merge request diff from origin, three dots (#2299)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          bfca03cb feat(documentalist): condense in a round of its own (#2245)
+          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          f45f6b29 fix: a lens answer that is not valid YAML fails the whole (#2182)
+          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
+          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
+          a404f56b feat: a prompt-only role reads the issue and commits it (#2005)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/agent changed since it was checked:
+          c6853bf8 fix(agent): read a fenced [] as nothing to propose (#2285)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          tests/roles_test.go changed since it was checked:
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/doc-too-long
+        message: '646 lines; the budget is 200: split whole parts into linked pages'
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '16 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/role-contract.md
+        line: 17
+        level: notice
+        title: documentalist/section-too-long
+        message: 514 words; the budget is 400 per section
+      - path: docs/spec/role-contract.md
+        line: 256
+        level: notice
+        title: documentalist/section-too-long
+        message: 3285 words; the budget is 400 per section
+      - path: docs/spec/role-contract.md
+        line: 578
+        level: notice
+        title: documentalist/section-too-long
+        message: 454 words; the budget is 400 per section
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine changed since it was checked:
+          66cb336f fix: hear a person's comment quoting a marker name (#2712)
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          e1d3903d feat: show a role the open issues of any label (#2654)
+          065a6641 feat: free a request's files while it waits for a yes (#2622)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
+          3209c74b fix: fix(forge): delete the branch of a pull request the line (#2116)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          a1197d10 fix: edit the unreproduced wait in place at each head (#2354)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          4e84eece fix: merge request diff from origin, three dots (#2299)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          bfca03cb feat(documentalist): condense in a round of its own (#2245)
+          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
+          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
+          a404f56b feat: a prompt-only role reads the issue and commits it (#2005)
+          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          bf322a9b refactor(internal): the judge's answers into kit, a service (#1964)
+          8b8a8130 fix: silent refusals: every refusal said on its item, one (#1936)
+          612e1653 feat: the engine runs a role's built-in code with no pre (#1896)
+          44ee3a42 fix(engine): the shared pre misses instruction.md once moved to (#1893)
+          8ff08e7b refactor(internal): engine and doctor ask roles via contract (#1897)
+          9ae76563 feat: every act a role applies carries one shared record (#1877)
+          2cdd807f refactor(internal): records merged via contract (#1880)
+          40e34a89 feat: a prompt-only role gets its prompt once, its cuts (#1872)
+          f024bdc9 refactor(internal): the developer's Draft holders into kit (#1838)
+          07c25443 refactor(internal): the developer's code asked via contract (#1835)
+          e02f1fdf refactor(internal): the developer's record and readers into kit (#1832)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/agent changed since it was checked:
+          c6853bf8 fix(agent): read a fenced [] as nothing to propose (#2285)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          14262f9c feat: the engine reads a role's prompts from its prompts folder (#1780)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '8 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 96 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/spec/role-outcome.md
+        line: 104
+        level: notice
+        title: documentalist/section-too-long
+        message: 2278 words; the budget is 400 per section
+      - path: docs/spec/role-outcome.md
+        line: 12
+        level: notice
+        title: documentalist/section-too-long
+        message: 496 words; the budget is 400 per section
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          cmd/workline/tick.go#tickCmd changed since it was checked:
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          9266008d feat: read only the issues that moved in tick --issues (#2541)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile changed since it was checked:
+          b1763fca feat: run again the line runs the API quota killed (#2531)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 25 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: roles/reviewer/docs/spec-rounds.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/reviewer/code/specforge.go#askComment changed since it was checked:
+          01359c58 feat: ask a person in a new comment when a spec stops (#2359)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/reviewer/docs/spec-rounds.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#applier.apply changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          01359c58 feat: ask a person in a new comment when a spec stops (#2359)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/reviewer/docs/spec-rounds.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#SpecReview.String changed since it was checked:
+          481f2d75 fix: stop asking a spec review over budget on one body (#2362)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/reviewer/docs/spec-rounds.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/reviewer/docs/spec-rounds.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 11 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: roles/tester/docs/written.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code/write.go#testsDone changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/written.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#secondRead changed since it was checked:
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/written.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#readerAnswer changed since it was checked:
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/written.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/prompts/second-reader.md changed since it was checked:
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/written.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '5 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+    head-checks:
+      07f651c266af17d4c7505a583585ad77b4caa544:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 144701439328
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 144701437521
+      - name: test (all but the simulator)
+        workflow: test
+        state: failure
+        job: 144701437107
+        log: "2026-12-04T00:19:40.8022761Z goroutine 19070 [running]:\n2026-12-04T00:19:40.8023286Z testing.(*M).startAlarm.func1()\n\
+          2026-12-04T00:19:40.8024166Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2959\
+          \ +0x34a\n2026-12-04T00:19:40.8024935Z created by time.goFunc\n2026-12-04T00:19:40.8025604Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/time/sleep.go:182 +0x2d\n2026-12-04T00:19:40.8026115Z\n\
+          2026-12-04T00:19:40.8026353Z goroutine 1 [chan receive, 19 minutes]:\n2026-12-04T00:19:40.8027186Z\
+          \ testing.(*T).Run(0x3e2a018b0008, {0x8a6b52?, 0x3e2a017df9a0?}, 0xd3b7e8)\n2026-12-04T00:19:40.8028252Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2266 +0x4f2\n2026-12-04T00:19:40.8029111Z\
+          \ testing.runTests.func1(0x3e2a018b0008)\n2026-12-04T00:19:40.8029936Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2742\
+          \ +0x37\n2026-12-04T00:19:40.8030781Z testing.tRunner(0x3e2a018b0008, 0x3e2a017dfac8)\n2026-12-04T00:19:40.8031683Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2193 +0xea\n2026-12-04T00:19:40.8033202Z\
+          \ testing.runTests({0x8aea1f, 0x18}, {0x8bf433, 0x2a}, 0x3e2a01894018, {0xda0fc8, 0x88, 0x88},\
+          \ {0xc2bc9fa72f62409f, 0x117a47d68b1, ...})\n2026-12-04T00:19:40.8034592Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2740\
+          \ +0x510\n2026-12-04T00:19:40.8035359Z testing.(*M).Run(0x3e2a01814280)\n2026-12-04T00:19:40.8036124Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2600 +0x6af\n2026-12-04T00:19:40.8037120Z\
+          \ github.com/JN0V/workline/tests/conformance.TestMain(0x3e2a01814280)\n2026-12-04T00:19:40.8038127Z\
+          \ \t/home/runner/work/workline/workline/tests/conformance/runner_test.go:51 +0x2bd\n2026-12-04T00:19:40.8038869Z\
+          \ main.main()\n2026-12-04T00:19:40.8039250Z \t_testmain.go:318 +0xa5\n2026-12-04T00:19:40.8039496Z\n\
+          2026-12-04T00:19:40.8039687Z goroutine 738 [chan receive]:\n2026-12-04T00:19:40.8040504Z testing.(*T).Run(0x3e2a01610b48,\
+          \ {0x3e2a017b5620?, 0x3e2a01564580?}, 0x3e2a0181a258)\n2026-12-04T00:19:40.8041559Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2266\
+          \ +0x4f2\n2026-12-04T00:19:40.8042501Z github.com/JN0V/workline/tests/conformance.TestConformance(0x3e2a01610b48)\n\
+          2026-12-04T00:19:40.8043912Z \t/home/runner/work/workline/workline/tests/conformance/runner_test.go:531\
+          \ +0x3a5\n2026-12-04T00:19:40.8044547Z testing.tRunner(0x3e2a01610b48, 0xd3b7e8)\n2026-12-04T00:19:40.8045183Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2193 +0xea\n2026-12-04T00:19:40.8045780Z\
+          \ created by testing.(*T).Run in goroutine 1\n2026-12-04T00:19:40.8046644Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2258\
+          \ +0x4d4\n2026-12-04T00:19:40.8047068Z\n2026-12-04T00:19:40.8047279Z goroutine 19068 [IO wait]:\n\
+          2026-12-04T00:19:40.8047702Z internal/poll.runtime_pollWait(0x7b03a70fda00, 0x72)\n2026-12-04T00:19:40.8048199Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/runtime/netpoll.go:351 +0x85\n2026-12-04T00:19:40.8048714Z\
+          \ internal/poll.(*pollDesc).wait(0x3e2a017bc2a0?, 0x3e2a01988200?, 0x1)\n2026-12-04T00:19:40.8049564Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/poll/fd_poll_runtime.go:84 +0x27\n2026-12-04T00:19:40.8050131Z\
+          \ internal/poll.(*pollDesc).waitRead(...)\n2026-12-04T00:19:40.8050748Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/poll/fd_poll_runtime.go:89\n\
+          2026-12-04T00:19:40.8051759Z internal/poll.(*FD).Read(0x3e2a017bc2a0, {0x3e2a01988200, 0x200,\
+          \ 0x200})\n2026-12-04T00:19:40.8053356Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/poll/fd_unix.go:170\
+          \ +0x2a8\n2026-12-04T00:19:40.8054184Z os.(*File).read(...)\n2026-12-04T00:19:40.8054561Z \t\
+          /opt/hostedtoolcache/go/1.27.1/x64/src/os/file_posix.go:30\n2026-12-04T00:19:40.8055149Z os.(*File).Read(0x3e2a019fc148,\
+          \ {0x3e2a01988200?, 0x4c8b50?, 0x0?})\n2026-12-04T00:19:40.8055862Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file.go:144\
+          \ +0x4f\n2026-12-04T00:19:40.8056713Z bytes.(*Buffer).ReadFrom(0x3e2a015b4780, {0xd371e8, 0x3e2a019fc148})\n\
+          2026-12-04T00:19:40.8057390Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/bytes/buffer.go:229 +0x98\n\
+          2026-12-04T00:19:40.8058072Z io.copyBuffer({0xd37308, 0x3e2a015b4780}, {0xd371e8, 0x3e2a019fc148},\
+          \ {0x0, 0x0, 0x0})\n2026-12-04T00:19:40.8058753Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:415\
+          \ +0x151\n2026-12-04T00:19:40.8059122Z io.Copy(...)\n2026-12-04T00:19:40.8059590Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:388\n\
+          2026-12-04T00:19:40.8060050Z os.genericWriteTo(0x3e2a019fc148?, {0xd37308?, 0x3e2a015b4780?})\n\
+          2026-12-04T00:19:40.8060715Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file.go:295 +0x35\n\
+          2026-12-04T00:19:40.8061211Z os.(*File).WriteTo(0x3e2a019fc148, {0xd37308, 0x3e2a015b4780})\n\
+          2026-12-04T00:19:40.8061811Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file.go:273 +0x9c\n\
+          2026-12-04T00:19:40.8062715Z io.copyBuffer({0xd37308, 0x3e2a015b4780}, {0xd37268, 0x3e2a019fc148},\
+          \ {0x0, 0x0, 0x0})\n2026-12-04T00:19:40.8063469Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:411\
+          \ +0x9d\n2026-12-04T00:19:40.8063827Z io.Copy(...)\n2026-12-04T00:19:40.8064239Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:388\n\
+          2026-12-04T00:19:40.8064673Z os/exec.(*Cmd).writerDescriptor.func1()\n2026-12-04T00:19:40.8065225Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:613 +0x34\n2026-12-04T00:19:40.8065632Z\
+          \ os/exec.(*Cmd).Start.func2(0x0?)\n2026-12-04T00:19:40.8066203Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:768\
+          \ +0x2c\n2026-12-04T00:19:40.8066663Z created by os/exec.(*Cmd).Start in goroutine 19100\n2026-12-04T00:19:40.8067231Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:767 +0x92b\n2026-12-04T00:19:40.8067593Z\n\
+          2026-12-04T00:19:40.8067741Z goroutine 19100 [syscall]:\n2026-12-04T00:19:40.8068134Z syscall.Syscall6(0xf7,\
+          \ 0x3, 0xd, 0x3e2a01757eb0, 0x4, 0x3e2a01a00090, 0x0)\n2026-12-04T00:19:40.8068933Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/syscall/syscall_linux.go:96\
+          \ +0x39\n2026-12-04T00:19:40.8069683Z internal/syscall/unix.Waitid(0x3e2a01757ede?, 0x3e2a01758008?,\
+          \ 0x53c78b?, 0x18?, 0xcf4c90?)\n2026-12-04T00:19:40.8070479Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/syscall/unix/waitid_linux.go:18\
+          \ +0x39\n2026-12-04T00:19:40.8071121Z os.(*Process).pidfdWait.func1(...)\n2026-12-04T00:19:40.8071524Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/pidfd_linux.go:108\n2026-12-04T00:19:40.8072032Z\
+          \ os.ignoringEINTR(...)\n2026-12-04T00:19:40.8072986Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file_posix.go:263\n\
+          2026-12-04T00:19:40.8073378Z os.(*Process).pidfdWait(0x3e2a017f3800)\n2026-12-04T00:19:40.8074023Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/pidfd_linux.go:107 +0x1cf\n2026-12-04T00:19:40.8074432Z\
+          \ os.(*Process).wait(0x0?)\n2026-12-04T00:19:40.8074937Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec_unix.go:25\
+          \ +0x1a\n2026-12-04T00:19:40.8075317Z os.(*Process).Wait(...)\n2026-12-04T00:19:40.8075639Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec.go:347\n2026-12-04T00:19:40.8076085Z os/exec.(*Cmd).Wait(0x3e2a016164e0)\n\
+          2026-12-04T00:19:40.8076824Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:944 +0x45\n\
+          2026-12-04T00:19:40.8077518Z os/exec.(*Cmd).Run(0x3e2a016164e0)\n2026-12-04T00:19:40.8078178Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:643 +0x2d\n2026-12-04T00:19:40.8079159Z\
+          \ github.com/JN0V/workline/tests/conformance.runCase(0x3e2a01610248, 0x3e2a0182a008)\n2026-12-04T00:19:40.8080358Z\
+          \ \t/home/runner/work/workline/workline/tests/conformance/runner_test.go:933 +0x5710\n2026-12-04T00:19:40.8081526Z\
+          \ github.com/JN0V/workline/tests/conformance.TestConformance.func2(0x3e2a01610248)\n2026-12-04T00:19:40.8082874Z\
+          \ \t/home/runner/work/workline/workline/tests/conformance/runner_test.go:532 +0x3c\n2026-12-04T00:19:40.8083742Z\
+          \ testing.tRunner(0x3e2a01610248, 0x3e2a0181a258)\n2026-12-04T00:19:40.8084586Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2193\
+          \ +0xea\n2026-12-04T00:19:40.8085387Z created by testing.(*T).Run in goroutine 738\n2026-12-04T00:19:40.8086210Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/testing/testing.go:2258 +0x4d4\n2026-12-04T00:19:40.8086775Z\n\
+          2026-12-04T00:19:40.8086965Z goroutine 19069 [IO wait]:\n2026-12-04T00:19:40.8087545Z internal/poll.runtime_pollWait(0x7b03a70fe000,\
+          \ 0x72)\n2026-12-04T00:19:40.8088471Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/runtime/netpoll.go:351\
+          \ +0x85\n2026-12-04T00:19:40.8089362Z internal/poll.(*pollDesc).wait(0x3e2a017bc360?, 0x3e2a01988400?,\
+          \ 0x1)\n2026-12-04T00:19:40.8090258Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/poll/fd_poll_runtime.go:84\
+          \ +0x27\n2026-12-04T00:19:40.8091080Z internal/poll.(*pollDesc).waitRead(...)\n2026-12-04T00:19:40.8091914Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/poll/fd_poll_runtime.go:89\n2026-12-04T00:19:40.8092923Z\
+          \ internal/poll.(*FD).Read(0x3e2a017bc360, {0x3e2a01988400, 0x200, 0x200})\n2026-12-04T00:19:40.8093487Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/internal/poll/fd_unix.go:170 +0x2a8\n2026-12-04T00:19:40.8093901Z\
+          \ os.(*File).read(...)\n2026-12-04T00:19:40.8094234Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file_posix.go:30\n\
+          2026-12-04T00:19:40.8094794Z os.(*File).Read(0x3e2a019fc160, {0x3e2a01988400?, 0x492b52?, 0x0?})\n\
+          2026-12-04T00:19:40.8095263Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file.go:144 +0x4f\n\
+          2026-12-04T00:19:40.8095819Z bytes.(*Buffer).ReadFrom(0x3e2a015b47b0, {0xd371e8, 0x3e2a019fc160})\n\
+          2026-12-04T00:19:40.8096321Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/bytes/buffer.go:229 +0x98\n\
+          2026-12-04T00:19:40.8096953Z io.copyBuffer({0xd37308, 0x3e2a015b47b0}, {0xd371e8, 0x3e2a019fc160},\
+          \ {0x0, 0x0, 0x0})\n2026-12-04T00:19:40.8097604Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:415\
+          \ +0x151\n2026-12-04T00:19:40.8097950Z io.Copy(...)\n2026-12-04T00:19:40.8098259Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:388\n\
+          2026-12-04T00:19:40.8098691Z os.genericWriteTo(0x3e2a019fc160?, {0xd37308?, 0x3e2a015b47b0?})\n\
+          2026-12-04T00:19:40.8099219Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file.go:295 +0x35\n\
+          2026-12-04T00:19:40.8099689Z os.(*File).WriteTo(0x3e2a019fc160, {0xd37308, 0x3e2a015b47b0})\n\
+          2026-12-04T00:19:40.8100231Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/file.go:273 +0x9c\n\
+          2026-12-04T00:19:40.8100871Z io.copyBuffer({0xd37308, 0x3e2a015b47b0}, {0xd37268, 0x3e2a019fc160},\
+          \ {0x0, 0x0, 0x0})\n2026-12-04T00:19:40.8101399Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:411\
+          \ +0x9d\n2026-12-04T00:19:40.8101734Z io.Copy(...)\n2026-12-04T00:19:40.8102021Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/io/io.go:388\n\
+          2026-12-04T00:19:40.8102778Z os/exec.(*Cmd).writerDescriptor.func1()\n2026-12-04T00:19:40.8103413Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:613 +0x34\n2026-12-04T00:19:40.8103820Z\
+          \ os/exec.(*Cmd).Start.func2(0x3e2a0181acd8?)\n2026-12-04T00:19:40.8104240Z \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:768\
+          \ +0x2c\n2026-12-04T00:19:40.8104651Z created by os/exec.(*Cmd).Start in goroutine 19100\n2026-12-04T00:19:40.8105218Z\
+          \ \t/opt/hostedtoolcache/go/1.27.1/x64/src/os/exec/exec.go:767 +0x92b\n2026-12-04T00:19:40.8105683Z\
+          \ FAIL\tgithub.com/JN0V/workline/tests/conformance\t1201.063s\n2026-12-04T00:19:40.8106111Z\
+          \ ok  \tgithub.com/JN0V/workline/tests/evaluation\t25.816s\n2026-12-04T00:19:40.8106524Z ok\
+          \  \tgithub.com/JN0V/workline/tests/evaluation/meaning\t0.035s\n2026-12-04T00:19:40.8106960Z\
+          \ ok  \tgithub.com/JN0V/workline/tests/evaluation/summary\t0.006s\n2026-12-04T00:19:40.8107296Z\
+          \ FAIL\n2026-12-04T00:19:40.9117290Z ##[error]Process completed with exit code 1.\n2026-12-04T00:19:40.9244845Z\
+          \ Post job cleanup.\n2026-12-04T00:19:41.0172902Z [command]/usr/bin/git version\n2026-12-04T00:19:41.0222845Z\
+          \ git version 2.56.1\n2026-12-04T00:19:41.0264222Z Temporarily overriding HOME='/home/runner/work/_temp/e7ab6e5c-ce2d-4778-b485-dd554dbd74fc'\
+          \ before making global git config changes\n2026-12-04T00:19:41.0265867Z Adding repository directory\
+          \ to the temporary git global config as a safe directory\n2026-12-04T00:19:41.0271227Z [command]/usr/bin/git\
+          \ config --global --add safe.directory /home/runner/work/workline/workline\n2026-12-04T00:19:41.0316577Z\
+          \ [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-04T00:19:41.0360802Z\
+          \ [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only\
+          \ --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\
+          \n2026-12-04T00:19:41.0734216Z [command]/usr/bin/git config --local --name-only --get-regexp\
+          \ http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-04T00:19:41.0763783Z http.https://github.com/.extraheader\n\
+          2026-12-04T00:19:41.0793872Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader\n\
+          2026-12-04T00:19:41.0824973Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git\
+          \ config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader'\
+          \ && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-04T00:19:41.1217213Z\
+          \ [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-04T00:19:41.1262524Z\
+          \ [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only\
+          \ --get-regexp remote.origin.url\n2026-12-04T00:19:41.1779334Z Cleaning up orphan processes\n\
+          2026-12-04T00:19:41.2206929Z ##[warning]Node.js 20 is deprecated. The following actions target\
+          \ Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-go@v5.\
+          \ For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/\n"
+      - name: test
+        workflow: test
+        state: failure
+        job: 144712756973
+        log: "\uFEFF2026-12-04T00:19:46.8112701Z Current runner version: '2.338.2'\n2026-12-04T00:19:46.8132352Z\
+          \ ##[group]Runner Image Provisioner\n2026-12-04T00:19:46.8133011Z Hosted Compute Agent\n2026-12-04T00:19:46.8133510Z\
+          \ Version: 20261111.635\n2026-12-04T00:19:46.8133994Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n\
+          2026-12-04T00:19:46.8134504Z Build Date: 2026-11-11T01:49:01Z\n2026-12-04T00:19:46.8135076Z\
+          \ Worker ID: {6c66fc69-d430-4cb6-ad0e-ed23d222a0ae}\n2026-12-04T00:19:46.8135624Z Region: us-east-1\n\
+          2026-12-04T00:19:46.8136022Z Cloud: AWS\n2026-12-04T00:19:46.8136428Z ##[endgroup]\n2026-12-04T00:19:46.8137490Z\
+          \ ##[group]Operating System\n2026-12-04T00:19:46.8137946Z Ubuntu\n2026-12-04T00:19:46.8138309Z\
+          \ 26.04.1\n2026-12-04T00:19:46.8138726Z LTS\n2026-12-04T00:19:46.8139126Z ##[endgroup]\n2026-12-04T00:19:46.8139518Z\
+          \ ##[group]Runner Image\n2026-12-04T00:19:46.8139967Z Image: ubuntu-26.04\n2026-12-04T00:19:46.8140659Z\
+          \ Version: 20261129.15.1\n2026-12-04T00:19:46.8141655Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md\n\
+          2026-12-04T00:19:46.8142795Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15\n\
+          2026-12-04T00:19:46.8143511Z ##[endgroup]\n2026-12-04T00:19:46.8144290Z ##[group]GITHUB_TOKEN\
+          \ Permissions\n2026-12-04T00:19:46.8146100Z Contents: read\n2026-12-04T00:19:46.8146501Z Metadata:\
+          \ read\n2026-12-04T00:19:46.8146912Z ##[endgroup]\n2026-12-04T00:19:46.8148444Z Secret source:\
+          \ Actions\n2026-12-04T00:19:46.8149133Z Cache mode: write\n2026-12-04T00:19:46.8149634Z Prepare\
+          \ workflow directory\n2026-12-04T00:19:46.8378885Z Prepare all required actions\n2026-12-04T00:19:46.8460464Z\
+          \ Complete job name: test\n2026-12-04T00:19:46.9202672Z ##[group]Run test \"$REST\" = success\
+          \ && test \"$SIM\" = success\n2026-12-04T00:19:46.9203406Z ^[[36;1mtest \"$REST\" = success\
+          \ && test \"$SIM\" = success^[[0m\n2026-12-04T00:19:48.2993813Z shell: /usr/bin/bash -e {0}\n\
+          2026-12-04T00:19:48.2994950Z env:\n2026-12-04T00:19:48.2995705Z   REST: failure\n2026-12-04T00:19:48.2996432Z\
+          \   SIM: success\n2026-12-04T00:19:48.2997116Z ##[endgroup]\n2026-12-04T00:19:48.3145028Z ##[error]Process\
+          \ completed with exit code 1.\n2026-12-04T00:19:48.3295616Z Cleaning up orphan processes\n"
 run:
   role: developer
   develop:

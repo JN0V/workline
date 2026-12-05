@@ -563,6 +563,212 @@ given:
         author: workline-jn0v
         bot: true
         created: '2026-12-02T12:46:55Z'
+    checks:
+    - commit: 84febc7c49df7e597421e649204da9b04e3a8cb0
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#name changed since it was checked:
+          b7716057 fix: take an issue's next steps in one develop run
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#name changed since it was checked:
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#name changed since it was checked:
+          b7716057 fix: take an issue's next steps in one develop run
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/calls.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '9 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#run-name changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on changed since it was checked:
+          b7716057 fix: take an issue's next steps in one develop run
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for cmd/workline
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on.schedule changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/role.yaml changed since it was checked:
+          835b6b70 fix(developer): an accepted PR's comments ask no round (#2220)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml changed since it was checked:
+          b7716057 fix: take an issue's next steps in one develop run
+          20c1aa98 feat: drop the room read from the apply job (#2439)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          2445d293 fix(developer): a round its agent never ran is not counted (#2163)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/developer.go#Pre changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          a0c047b4 feat: feat(product-owner): keep issues the line cannot (#2118)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/conflict.go#draftBehind changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/bounds.go changed since it was checked:
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+    head-checks:
+      84febc7c49df7e597421e649204da9b04e3a8cb0:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 143508084498
+      - name: test (all but the simulator)
+        workflow: test
+        state: success
+        job: 143508081270
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 143508081854
+      - name: test
+        workflow: test
+        state: success
+        job: 143517090120
 run:
   role: developer
   develop:

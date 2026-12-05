@@ -442,6 +442,157 @@ given:
         author: workline-jn0v
         bot: true
         created: '2026-12-03T21:00:19Z'
+    checks:
+    - commit: 989ffded6f675f8118068efcbcec8d65c07a760a
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: failure
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/commands-work.md
+        line: 1
+        level: failure
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/commands-work.md
+        line: 21
+        level: failure
+        title: documentalist/section-too-long
+        message: '419 words; the budget is 400 per section; within it on the base, this merge request
+          takes it over: condense or split it'
+      - path: docs/local-line-review.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          internal/line/localreview.go#localAnswers changed since it was checked:
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          (nothing found wrong, not vouched for: the agent changed nothing in the doc, but it could not confirm every sentence against the sources, so `checked` stays and `judged` records when; its note says what — a person reads it, then moves `checked`)
+          (its record is kept in the documentalist's comment on this merge request: nothing committed for it)
+      - path: docs/local-line-review.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          internal/line/states.go#roundsDue changed since it was checked:
+          f9fe5d3a fix: start the review rounds due before new issue steps (#2623)
+      - path: docs/local-line-review.md
+        line: 1
+        level: failure
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/README.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code changed since it was checked:
+          989ffded feat: judge a need objection's kind before refine
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          2f843d12 fix(roles): run the tester's gated tests with gates set (#2618)
+          3cb284a6 feat(tester): send back a test red by its setup (#2504)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fbd6108f fix(code): compare green proof to main, skips not red (#2449)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          90c43696 fix(code): a reason naming an existing test is not read as (#2176)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/tester/README.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          internal/kit/testmark changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/tester/README.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/tester/README.md
+        line: 1
+        level: failure
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/README.md
+        line: 1
+        level: failure
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 28 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code/write.go#Post changed since it was checked:
+          3cb284a6 feat(tester): send back a test red by its setup (#2504)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code/write.go#draftBody changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: failure
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/pullrequest.go#body changed since it was checked:
+          29ce4239 fix: rewrite the pull request description at each round (#2666)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          fbac18e0 feat(developer): name files left for a person atop its PR (#2158)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: failure
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+    head-checks:
+      989ffded6f675f8118068efcbcec8d65c07a760a:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 144593607405
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 144593603627
+      - name: test (all but the simulator)
+        workflow: test
+        state: success
+        job: 144593604185
+      - name: test
+        workflow: test
+        state: success
+        job: 144600836465
 run:
   role: developer
   develop:

@@ -578,6 +578,259 @@ given:
         author: workline-jn0v
         bot: true
         created: '2026-12-02T14:41:23Z'
+    checks:
+    - commit: 20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/local-line-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/localreview.go#localAnswers changed since it was checked:
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+      - path: docs/local-line-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/states.go#roundsDue changed since it was checked:
+          f9fe5d3a fix: start the review rounds due before new issue steps (#2623)
+      - path: docs/local-line-review.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line changed since it was checked:
+          20e701fe fix: the review's findings on #2590, round 2
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          f9fe5d3a fix: start the review rounds due before new issue steps (#2623)
+          569db972 fix: post a call at every block a person lifts (#2612)
+          b1763fca feat: run again the line runs the API quota killed (#2531)
+          bbbfa902 feat: ask a person on an objection silent for 24 h
+          8413d9dd feat: ask the product owner to split at the backstop (#2428)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          8224e135 feat: read conditionally in CI, bound the room read (#2419)
+          481f2d75 fix: stop asking a spec review over budget on one body (#2362)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          869f73a1 feat: wake the product owner for an urgent issue (#2335)
+          31762139 feat: one urgent issue passes a full ready, goes first (#2336)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          2c001c12 fix(product-owner): a product choice is never settled by timeout (#2218)
+          8f431702 fix(line): fix: the line undoes a person's ready after (#2180)
+          614ef6cb fix: the nightly simulator fails on i1 and i2 (#2134)
+          63140c08 fix(line): apply failure comment says tries remain when the (#2056)
+          06fe2e13 fix: bug: an issue no test fits fails at the tester (#2039)
+          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/work changed since it was checked:
+          29f56e4f fix(line): skip workline's own issues, name unnamed scenarios (#2230)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/routing.yaml changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/doc-too-long
+        message: '1153 lines; the budget is 200: split whole parts into linked pages'
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '58 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/routing.md
+        line: 745
+        level: notice
+        title: documentalist/section-too-long
+        message: 687 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 187
+        level: notice
+        title: documentalist/section-too-long
+        message: 565 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 440
+        level: notice
+        title: documentalist/section-too-long
+        message: 2753 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 853
+        level: notice
+        title: documentalist/section-too-long
+        message: 723 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 76
+        level: notice
+        title: documentalist/section-too-long
+        message: 865 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 364
+        level: notice
+        title: documentalist/section-too-long
+        message: 831 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 985
+        level: notice
+        title: documentalist/section-too-long
+        message: 849 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 12
+        level: notice
+        title: documentalist/section-too-long
+        message: 511 words; the budget is 400 per section
+      - path: roles/product-owner/docs/settings.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '3 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code changed since it was checked:
+          bbbfa902 feat: ask a person on an objection silent for 24 h
+          2f843d12 fix(roles): run the tester's gated tests with gates set (#2618)
+          3cb284a6 feat(tester): send back a test red by its setup (#2504)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fbd6108f fix(code): compare green proof to main, skips not red (#2449)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          90c43696 fix(code): a reason naming an existing test is not read as (#2176)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/kit/testmark changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 28 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code/write.go#Post changed since it was checked:
+          3cb284a6 feat(tester): send back a test red by its setup (#2504)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code/write.go#draftBody changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/pullrequest.go#body changed since it was checked:
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          fbac18e0 feat(developer): name files left for a person atop its PR (#2158)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/build-outcomes.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/docs/hand-over.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code/write.go#draftBody changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/hand-over.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/done.go changed since it was checked:
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/tester/docs/hand-over.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+    head-checks:
+      20e701fe29b1c73f6c0c3e8c2e61a4dbd8b2d523:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 143521109448
+      - name: test (all but the simulator)
+        workflow: test
+        state: success
+        job: 143521105257
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 143521105479
+      - name: test
+        workflow: test
+        state: success
+        job: 143531853760
 run:
   role: developer
   develop:

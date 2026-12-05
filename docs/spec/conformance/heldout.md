@@ -22,7 +22,9 @@ them on what no fix was written from
   forge as it stood at S ([below](#the-forge-at-s)):
   - a developer's: the tester's open Draft, its branch and its record;
     for a review round, its own pull request, its branch at the head
-    before the round, and the send-back that started it;
+    before the round, the send-back that started it, `main` at S, and
+    the checks on that head at S: the documentalist's findings and the
+    project's own checks, a red one with its failed log;
   - a product owner's with no state of its own on the issue yet: the
     issue event the line woke it with.
 - `output`: the role's act, as it was then: `base` and `head` of its
@@ -148,6 +150,13 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=6 -timeout 240m \
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main.
 - A case whose run never asks the role's agent fails, never scores 0.
+- A case plays in a sandbox outside every git repository: the role's
+  working folder, `--repo`, temporary folder and git's search stop
+  there; the caller's `GIT_*` settings stay out. HOME stays: the
+  agent's login is what is evaluated.
+- `TestHeldOutReachesItsRole`, with no agent, plays every case with its
+  temporary folder inside the test's own checkout, and fails when a case
+  left that checkout's branch, head, status or config changed.
 - It runs only when `-run` names it.
 
 With no agent, no token spent, `TestHeldOutReachesItsRole` plays every

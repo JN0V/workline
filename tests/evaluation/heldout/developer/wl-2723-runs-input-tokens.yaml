@@ -437,6 +437,279 @@ given:
         author: workline-jn0v
         bot: true
         created: '2026-12-04T00:03:40Z'
+    checks:
+    - commit: d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine changed since it was checked:
+          66cb336f fix: hear a person's comment quoting a marker name (#2712)
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          e1d3903d feat: show a role the open issues of any label (#2654)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          a1197d10 fix: edit the unreproduced wait in place at each head (#2354)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
+          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
+          1e10f0d6 fix(developer): start on main merged into a Draft behind it (#2009)
+          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          8b8a8130 fix: silent refusals: every refusal said on its item, one (#1936)
+          612e1653 feat: the engine runs a role's built-in code with no pre (#1896)
+          44ee3a42 fix(engine): the shared pre misses instruction.md once moved to (#1893)
+          8ff08e7b refactor(internal): engine and doctor ask roles via contract (#1897)
+          9ae76563 feat: every act a role applies carries one shared record (#1877)
+          2cdd807f refactor(internal): records merged via contract (#1880)
+          40e34a89 feat: a prompt-only role gets its prompt once, its cuts (#1872)
+          f024bdc9 refactor(internal): the developer's Draft holders into kit (#1838)
+          07c25443 refactor(internal): the developer's code asked via contract (#1835)
+          e02f1fdf refactor(internal): the developer's record and readers into kit (#1832)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/agent changed since it was checked:
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          14262f9c feat: the engine reads a role's prompts from its prompts folder (#1780)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-adapting.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 45 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/spec/role-adapting.md
+        line: 12
+        level: notice
+        title: documentalist/section-too-long
+        message: 458 words; the budget is 400 per section
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine changed since it was checked:
+          d37ef751 feat: show each run's tokens in the runs input
+          66cb336f fix: hear a person's comment quoting a marker name (#2712)
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          e1d3903d feat: show a role the open issues of any label (#2654)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
+          3209c74b fix: fix(forge): delete the branch of a pull request the line (#2116)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          4e84eece fix: merge request diff from origin, three dots (#2299)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          bfca03cb feat(documentalist): condense in a round of its own (#2245)
+          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          f45f6b29 fix: a lens answer that is not valid YAML fails the whole (#2182)
+          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
+          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
+          a404f56b feat: a prompt-only role reads the issue and commits it (#2005)
+          (nothing found wrong in what was read, not vouched for: the agent changed nothing in the doc, but not every source of the doc could be given whole in the task — read: what changed in internal/engine since d0cf43a, what changed in internal/role since d0cf43a, what changed in internal/agent since d0cf43a, what changed in tests/roles_test.go since d0cf43a; not read: the rest of internal/engine, internal/intent, the rest of internal/role, the rest of internal/agent, the rest of tests/roles_test.go. `checked` stays and `judged` records when — a person reads the doc against what was not read, then moves `checked`)
+          (its record is kept in the documentalist's comment on this merge request: nothing committed for it)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/agent changed since it was checked:
+          c6853bf8 fix(agent): read a fenced [] as nothing to propose (#2285)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          tests/roles_test.go changed since it was checked:
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/doc-too-long
+        message: '650 lines; the budget is 200: split whole parts into linked pages'
+      - path: docs/spec/role-contract.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '16 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/role-contract.md
+        line: 17
+        level: notice
+        title: documentalist/section-too-long
+        message: 571 words; the budget is 400 per section
+      - path: docs/spec/role-contract.md
+        line: 260
+        level: notice
+        title: documentalist/section-too-long
+        message: 3285 words; the budget is 400 per section
+      - path: docs/spec/role-contract.md
+        line: 582
+        level: notice
+        title: documentalist/section-too-long
+        message: 454 words; the budget is 400 per section
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine changed since it was checked:
+          d37ef751 feat: show each run's tokens in the runs input
+          66cb336f fix: hear a person's comment quoting a marker name (#2712)
+          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
+          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
+          e1d3903d feat: show a role the open issues of any label (#2654)
+          065a6641 feat: free a request's files while it waits for a yes (#2622)
+          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
+          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
+          3209c74b fix: fix(forge): delete the branch of a pull request the line (#2116)
+          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          a1197d10 fix: edit the unreproduced wait in place at each head (#2354)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          4e84eece fix: merge request diff from origin, three dots (#2299)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
+          bfca03cb feat(documentalist): condense in a round of its own (#2245)
+          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
+          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
+          a404f56b feat: a prompt-only role reads the issue and commits it (#2005)
+          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          bf322a9b refactor(internal): the judge's answers into kit, a service (#1964)
+          8b8a8130 fix: silent refusals: every refusal said on its item, one (#1936)
+          612e1653 feat: the engine runs a role's built-in code with no pre (#1896)
+          44ee3a42 fix(engine): the shared pre misses instruction.md once moved to (#1893)
+          8ff08e7b refactor(internal): engine and doctor ask roles via contract (#1897)
+          9ae76563 feat: every act a role applies carries one shared record (#1877)
+          2cdd807f refactor(internal): records merged via contract (#1880)
+          40e34a89 feat: a prompt-only role gets its prompt once, its cuts (#1872)
+          f024bdc9 refactor(internal): the developer's Draft holders into kit (#1838)
+          07c25443 refactor(internal): the developer's code asked via contract (#1835)
+          e02f1fdf refactor(internal): the developer's record and readers into kit (#1832)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/role changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/agent changed since it was checked:
+          c6853bf8 fix(agent): read a fenced [] as nothing to propose (#2285)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
+          73d384a6 refactor(internal): no forwarding aliases left (#1967)
+          14262f9c feat: the engine reads a role's prompts from its prompts folder (#1780)
+          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '8 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/role-outcome.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 95 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/spec/role-outcome.md
+        line: 104
+        level: notice
+        title: documentalist/section-too-long
+        message: 2278 words; the budget is 400 per section
+      - path: docs/spec/role-outcome.md
+        line: 12
+        level: notice
+        title: documentalist/section-too-long
+        message: 496 words; the budget is 400 per section
+    head-checks:
+      d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 144703375642
+      - name: test (simulator)
+        workflow: test
+        state: pending
+        job: 144703372476
+      - name: test (all but the simulator)
+        workflow: test
+        state: pending
+        job: 144703372861
 run:
   role: developer
   develop:

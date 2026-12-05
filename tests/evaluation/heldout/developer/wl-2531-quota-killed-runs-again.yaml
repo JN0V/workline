@@ -656,6 +656,692 @@ given:
         author: workline-jn0v
         bot: true
         created: '2026-11-30T23:27:51Z'
+    checks:
+    - commit: dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#name changed since it was checked:
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/calls.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/budget.go#waitBudget changed since it was checked:
+          302b33cb fix: the review's findings on #2511, round 2
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/calls.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '7 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#run-name changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for cmd/workline
+      - path: docs/gitlab/line-of-states.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile changed since it was checked:
+          1f1fb26c feat: run again the line runs the API quota killed
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/gitlab/line-of-states.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '3 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/gitlab/tester-developer.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile changed since it was checked:
+          1f1fb26c feat: run again the line runs the API quota killed
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/job-outputs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/engine.go#callAgent changed since it was checked:
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/merge-policy-verdict.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/merge.go#mergePolicy changed since it was checked:
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/merge-policy.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/merge.go#mergePolicy changed since it was checked:
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on.schedule changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/line/budget.go#quotaReruns
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/line/budget.go#RerunWindow
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/line/budget.go#RerunInput
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/forge/rerun.go#Reruns
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/forge/rerun.go#LineWorkflows
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/forge/rerun.go#LineJobs
+      - path: docs/reconcile-quota-reruns.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for internal/forge/rerun.go#ApplyTriggers
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#specRecord changed since it was checked:
+          481f2d75 fix: stop asking a spec review over budget on one body (#2362)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#SpecReview.String changed since it was checked:
+          481f2d75 fix: stop asking a spec review over budget on one body (#2362)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#SpecCleared changed since it was checked:
+          110c059e feat(tester): the tester writes the Verification, not the PO (#1277)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#LeftOpen changed since it was checked:
+          9a9875ae fix(internal): a bot's comment ends the product owner's wait (#1574)
+          28e3f4c7 fix(product-owner): no ready on a clean review left open (#1399)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#SpecOpen changed since it was checked:
+          110c059e feat(tester): the tester writes the Verification, not the PO (#1277)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#SpecForTester changed since it was checked:
+          110c059e feat(tester): the tester writes the Verification, not the PO (#1277)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#Rewritable changed since it was checked:
+          110c059e feat(tester): the tester writes the Verification, not the PO (#1277)
+          61b157f0 fix: hold a scenario-less Validation; a quiet defect is a bug (#1025)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/spec.go#Revisable changed since it was checked:
+          110c059e feat(tester): the tester writes the Verification, not the PO (#1277)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/product-owner/code/productowner.go#bodyMax changed since it was checked:
+          dd77bf92 refactor(roles)!: committer, product owner, judge into roles/ (#1950)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/product-owner/code/productowner.go#specFindings changed since it was checked:
+          dd77bf92 refactor(roles)!: committer, product owner, judge into roles/ (#1950)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/states.go#cleanReview changed since it was checked:
+          5d7c09d6 fix(line): a person's labels wake a step, not a role's own write (#1204)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/backlog/backlog.go#Plan.recordDrafted changed since it was checked:
+          20daffa0 feat(backlog): the report says moved to ready when apply (#1141)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/backlog-acts/spec-review.md
+        line: 8
+        level: notice
+        title: documentalist/section-too-long
+        message: 788 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line changed since it was checked:
+          dc7f0e2c fix: the review's findings on #2511, round 3
+          302b33cb fix: the review's findings on #2511, round 2
+          09b8b66d fix: the review's findings on #2511, round 1
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          8224e135 feat: read conditionally in CI, bound the room read (#2419)
+          481f2d75 fix: stop asking a spec review over budget on one body (#2362)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          869f73a1 feat: wake the product owner for an urgent issue (#2335)
+          31762139 feat: one urgent issue passes a full ready, goes first (#2336)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          2c001c12 fix(product-owner): a product choice is never settled by timeout (#2218)
+          8f431702 fix(line): fix: the line undoes a person's ready after (#2180)
+          614ef6cb fix: the nightly simulator fails on i1 and i2 (#2134)
+          63140c08 fix(line): apply failure comment says tries remain when the (#2056)
+          06fe2e13 fix: bug: an issue no test fits fails at the tester (#2039)
+          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/work changed since it was checked:
+          29f56e4f fix(line): skip workline's own issues, name unnamed scenarios (#2230)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/routing.yaml changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or a person judges it: reads it against its sources, then moves `checked`)
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/doc-too-long
+        message: '1132 lines; the budget is 200: split whole parts into linked pages'
+      - path: docs/spec/routing.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '55 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/spec/routing.md
+        line: 734
+        level: notice
+        title: documentalist/section-too-long
+        message: 687 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 187
+        level: notice
+        title: documentalist/section-too-long
+        message: 565 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 440
+        level: notice
+        title: documentalist/section-too-long
+        message: 2656 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 842
+        level: notice
+        title: documentalist/section-too-long
+        message: 720 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 76
+        level: notice
+        title: documentalist/section-too-long
+        message: 865 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 364
+        level: notice
+        title: documentalist/section-too-long
+        message: 826 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 973
+        level: notice
+        title: documentalist/section-too-long
+        message: 757 words; the budget is 400 per section
+      - path: docs/spec/routing.md
+        line: 12
+        level: notice
+        title: documentalist/section-too-long
+        message: 511 words; the budget is 400 per section
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/tick.go#BacklogDue changed since it was checked:
+          869f73a1 feat: wake the product owner for an urgent issue (#2335)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#on changed since it was checked:
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '9 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile changed since it was checked:
+          1f1fb26c feat: run again the line runs the API quota killed
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/troubleshooting-merge.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/engine/merge.go#mergePolicy changed since it was checked:
+          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
+          36824679 feat: run its own merge queue, only the head updated (#2371)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/weekly-sample.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/auditor/role.yaml changed since it was checked:
+          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/weekly-sample.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/role.yaml changed since it was checked:
+          835b6b70 fix(developer): an accepted PR's comments ask no round (#2220)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml changed since it was checked:
+          20c1aa98 feat: drop the room read from the apply job (#2439)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          2445d293 fix(developer): a round its agent never ran is not counted (#2163)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/developer.go#Pre changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          a0c047b4 feat: feat(product-owner): keep issues the line cannot (#2118)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/conflict.go#draftBehind changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/bounds.go changed since it was checked:
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/reviewer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/reviewer/role.yaml#settings changed since it was checked:
+          e4962d93 feat(reviewer): simplicity warns when its judge keeps it (#2435)
+          519cb9c3 feat: a reviewer verifier in shadow, after the post (#2312)
+          8bac600e fix(reviewer): judge outside findings at judge-at-least (#2287)
+          f0331707 feat(reviewer): the intent lens answers each Validation scenario (#2156)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/reviewer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/reviewer/code/reviewer.go#settings changed since it was checked:
+          519cb9c3 feat: a reviewer verifier in shadow, after the post (#2312)
+          f0331707 feat(reviewer): the intent lens answers each Validation scenario (#2156)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: roles/reviewer/docs/apart-comments.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/reviewer/code/reviewer.go#summaryComment changed since it was checked:
+          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
+          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+    head-checks:
+      dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 142712146200
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 142712142985
+      - name: test (all but the simulator)
+        workflow: test
+        state: failure
+        job: 142712143410
+        log: "2026-12-01T14:25:30.8151422Z GOPACKAGESDRIVER=''\n2026-12-01T14:25:30.8151627Z GOPATH='/home/runner/go'\n\
+          2026-12-01T14:25:30.8151824Z GOPRIVATE=''\n2026-12-01T14:25:30.8152056Z GOPROXY='https://proxy.golang.org,direct'\n\
+          2026-12-01T14:25:30.8152331Z GOROOT='/opt/hostedtoolcache/go/1.27.1/x64'\n2026-12-01T14:25:30.8152826Z\
+          \ GOSUMDB='sum.golang.org'\n2026-12-01T14:25:30.8153029Z GOTELEMETRY='local'\n2026-12-01T14:25:30.8153266Z\
+          \ GOTELEMETRYDIR='/home/runner/.config/go/telemetry'\n2026-12-01T14:25:30.8153518Z GOTMPDIR=''\n\
+          2026-12-01T14:25:30.8153698Z GOTOOLCHAIN='auto'\n2026-12-01T14:25:30.8153973Z GOTOOLDIR='/opt/hostedtoolcache/go/1.27.1/x64/pkg/tool/linux_amd64'\n\
+          2026-12-01T14:25:30.8154288Z GOVCS=''\n2026-12-01T14:25:30.8154455Z GOVERSION='go1.27.1'\n2026-12-01T14:25:30.8154650Z\
+          \ GOWORK=''\n2026-12-01T14:25:30.8154829Z PKG_CONFIG='pkg-config'\n2026-12-01T14:25:30.8154950Z\n\
+          2026-12-01T14:25:30.8155294Z ##[endgroup]\n2026-12-01T14:25:30.8447226Z Prepare all required\
+          \ actions\n2026-12-01T14:25:30.8506450Z ##[group]Run ./.github/actions/tests\n2026-12-01T14:25:30.8506702Z\
+          \ ##[endgroup]\n2026-12-01T14:25:30.8558909Z ##[start-action display=gitleaks;id=__self.__run]\n\
+          2026-12-01T14:25:30.8656495Z ##[group]Run bin=\"$RUNNER_TEMP/bin\"; mkdir -p \"$bin\"; cd \"\
+          $RUNNER_TEMP\"\n2026-12-01T14:25:30.8657281Z ^[[36;1mbin=\"$RUNNER_TEMP/bin\"; mkdir -p \"$bin\"\
+          ; cd \"$RUNNER_TEMP\"^[[0m\n2026-12-01T14:25:30.8658313Z ^[[36;1mfetch() { curl -fSL --no-progress-meter\
+          \ --retry 4 --retry-all-errors --retry-max-time 60 \"$@\" || { echo \"::error::could not download\
+          \ ${*: -1}\" >&2; return 1; }; }^[[0m\n2026-12-01T14:25:30.8659310Z ^[[36;1mget() { fetch -O\
+          \ \"$1/$2\" && fetch \"$1/$3\" | grep \" $2\\$\" | sha256sum -c - && tar -xzf \"$2\" -C \"$bin\"\
+          \ \"$4\"; }^[[0m\n2026-12-01T14:25:30.8659957Z ^[[36;1mget https://github.com/gitleaks/gitleaks/releases/download/v8.30.1\
+          \ gitleaks_8.30.1_linux_x64.tar.gz gitleaks_8.30.1_checksums.txt gitleaks^[[0m\n2026-12-01T14:25:30.8660528Z\
+          \ ^[[36;1mecho \"$bin\" >> \"$GITHUB_PATH\"^[[0m\n2026-12-01T14:25:30.8697350Z shell: /usr/bin/bash\
+          \ --noprofile --norc -e -o pipefail {0}\n2026-12-01T14:25:30.8697676Z ##[endgroup]\n2026-12-01T14:25:31.1090421Z\
+          \ gitleaks_8.30.1_linux_x64.tar.gz: OK\n2026-12-01T14:25:31.1936636Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=337]\n\
+          2026-12-01T14:25:31.1942731Z ##[start-action display=golangci-lint;id=__self.__run_2]\n2026-12-01T14:25:31.1987611Z\
+          \ ##[group]Run bin=\"$RUNNER_TEMP/bin\"; mkdir -p \"$bin\"; cd \"$RUNNER_TEMP\"\n2026-12-01T14:25:31.1988051Z\
+          \ ^[[36;1mbin=\"$RUNNER_TEMP/bin\"; mkdir -p \"$bin\"; cd \"$RUNNER_TEMP\"^[[0m\n2026-12-01T14:25:31.1988401Z\
+          \ ^[[36;1mf=\"golangci-lint-$VERSION-linux-amd64.tar.gz\"^[[0m\n2026-12-01T14:25:31.1988837Z\
+          \ ^[[36;1mcurl -fsSLO \"https://github.com/golangci/golangci-lint/releases/download/v$VERSION/$f\"\
+          ^[[0m\n2026-12-01T14:25:31.1989231Z ^[[36;1mecho \"$SHA256  $f\" | sha256sum -c -^[[0m\n2026-12-01T14:25:31.1989661Z\
+          \ ^[[36;1mtar -xzf \"$f\" -C \"$bin\" --strip-components=1 \"golangci-lint-$VERSION-linux-amd64/golangci-lint\"\
+          ^[[0m\n2026-12-01T14:25:31.1990058Z ^[[36;1mecho \"$bin\" >> \"$GITHUB_PATH\"^[[0m\n2026-12-01T14:25:31.2022289Z\
+          \ shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}\n2026-12-01T14:25:31.2022728Z env:\n\
+          2026-12-01T14:25:31.2022908Z   VERSION: 2.15.0\n2026-12-01T14:25:31.2023199Z   SHA256: 9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea\n\
+          2026-12-01T14:25:31.2023541Z ##[endgroup]\n2026-12-01T14:25:31.3968862Z golangci-lint-2.15.0-linux-amd64.tar.gz:\
+          \ OK\n2026-12-01T14:25:31.5469045Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=352]\n\
+          2026-12-01T14:25:31.6366114Z ##[group]Run go vet ./...\n2026-12-01T14:25:31.6366402Z ^[[36;1mgo\
+          \ vet ./...^[[0m\n2026-12-01T14:25:31.6399913Z shell: /usr/bin/bash -e {0}\n2026-12-01T14:25:31.6400157Z\
+          \ ##[endgroup]\n2026-12-01T14:25:46.5722063Z ##[group]Run go test -count=1 -timeout 20m $(go\
+          \ list ./... | grep -v '/tests/simulator$')\n2026-12-01T14:25:46.5722828Z ^[[36;1mgo test -count=1\
+          \ -timeout 20m $(go list ./... | grep -v '/tests/simulator$')^[[0m\n2026-12-01T14:25:46.5751670Z\
+          \ shell: /usr/bin/bash -e {0}\n2026-12-01T14:25:46.5751905Z ##[endgroup]\n2026-12-01T14:25:48.2807324Z\
+          \ ?   \tgithub.com/JN0V/workline\t[no test files]\n2026-12-01T14:27:09.2684455Z ok  \tgithub.com/JN0V/workline/cmd/workline\t\
+          77.798s\n2026-12-01T14:27:09.2684856Z ok  \tgithub.com/JN0V/workline/defaults/ci/forgejo\t1.423s\n\
+          2026-12-01T14:28:20.3263621Z --- FAIL: TestReleaseDownloadRetriesABriefError (0.01s)\n2026-12-01T14:28:20.3264603Z\
+          \     --- FAIL: TestReleaseDownloadRetriesABriefError/workline-develop.yml/quota-rerun/workline\
+          \ (0.04s)\n2026-12-01T14:28:20.3265818Z         release_download_retry_test.go:187: one bad\
+          \ answer failed the step: exit status 22\n2026-12-01T14:28:20.3266620Z             curl: (22)\
+          \ The requested URL returned error: 502\n2026-12-01T14:28:20.3267429Z --- FAIL: TestReleaseDownloadFailsClearlyWhenItLasts\
+          \ (0.01s)\n2026-12-01T14:28:20.3268436Z     --- FAIL: TestReleaseDownloadFailsClearlyWhenItLasts/workline-develop.yml/quota-rerun/workline\
+          \ (0.03s)\n2026-12-01T14:28:20.3269753Z         release_download_retry_test.go:218: the failure\
+          \ does not name the URL that failed:\n2026-12-01T14:28:20.3271269Z             curl: (22) The\
+          \ requested URL returned error: 503\n2026-12-01T14:28:20.3273838Z --- FAIL: TestReleaseDownloadChecksumStillChecked\
+          \ (0.01s)\n2026-12-01T14:28:20.3275263Z     --- FAIL: TestReleaseDownloadChecksumStillChecked/workline-develop.yml/quota-rerun/workline\
+          \ (0.02s)\n2026-12-01T14:28:20.3277492Z         release_download_retry_test.go:239: a retried\
+          \ download that matches its checksum did not land: exit status 22\n2026-12-01T14:28:20.3278409Z\
+          \             curl: (22) The requested URL returned error: 502\n2026-12-01T14:28:20.3278674Z\
+          \ FAIL\n2026-12-01T14:28:20.3278919Z FAIL\tgithub.com/JN0V/workline/defaults/ci/github\t148.589s\n\
+          2026-12-01T14:28:20.3279396Z ok  \tgithub.com/JN0V/workline/defaults/ci/gitlab\t0.062s\n2026-12-01T14:28:20.3279737Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/agent\t1.455s\n2026-12-01T14:28:20.3280151Z ok  \t\
+          github.com/JN0V/workline/internal/backlog\t0.298s\n2026-12-01T14:28:20.3280451Z ok  \tgithub.com/JN0V/workline/internal/clock\t\
+          0.044s\n2026-12-01T14:28:20.3280878Z ok  \tgithub.com/JN0V/workline/internal/codenav\t0.009s\n\
+          2026-12-01T14:28:20.3281259Z ok  \tgithub.com/JN0V/workline/internal/contract\t0.006s\n2026-12-01T14:28:20.3303959Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/doctor\t21.231s\n2026-12-01T14:28:20.3304449Z ok \
+          \ \tgithub.com/JN0V/workline/internal/engine\t15.655s\n2026-12-01T14:28:20.3304824Z ok  \tgithub.com/JN0V/workline/internal/forge\t\
+          22.795s\n2026-12-01T14:28:20.3305112Z ok  \tgithub.com/JN0V/workline/internal/gate\t0.011s\n\
+          2026-12-01T14:28:20.3305533Z ok  \tgithub.com/JN0V/workline/internal/gitrange\t0.002s\n2026-12-01T14:28:20.3305849Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/hooks\t0.622s\n2026-12-01T14:28:20.3306254Z ok  \t\
+          github.com/JN0V/workline/internal/intent\t0.003s\n2026-12-01T14:28:20.3306630Z ok  \tgithub.com/JN0V/workline/internal/judge\t\
+          0.005s\n2026-12-01T14:28:20.3307049Z ok  \tgithub.com/JN0V/workline/internal/kit/codepick\t\
+          0.500s\n2026-12-01T14:28:20.3307378Z ok  \tgithub.com/JN0V/workline/internal/kit/commitmsg\t\
+          0.004s\n2026-12-01T14:28:20.3307786Z ok  \tgithub.com/JN0V/workline/internal/kit/devmark\t0.005s\n\
+          2026-12-01T14:28:20.3308136Z ?   \tgithub.com/JN0V/workline/internal/kit/docmark\t[no test files]\n\
+          2026-12-01T14:28:20.3308611Z ?   \tgithub.com/JN0V/workline/internal/kit/inspectmark\t[no test\
+          \ files]\n2026-12-01T14:28:20.3308989Z ?   \tgithub.com/JN0V/workline/internal/kit/judgemark\t\
+          [no test files]\n2026-12-01T14:28:20.3309453Z ?   \tgithub.com/JN0V/workline/internal/kit/reviewmark\t\
+          [no test files]\n2026-12-01T14:28:20.3309790Z ok  \tgithub.com/JN0V/workline/internal/kit/testdef\t\
+          0.004s\n2026-12-01T14:28:20.3310216Z ?   \tgithub.com/JN0V/workline/internal/kit/testmark\t\
+          [no test files]\n2026-12-01T14:28:20.3310834Z ok  \tgithub.com/JN0V/workline/internal/kit/verdict\t\
+          0.003s\n2026-12-01T14:28:20.3311255Z ?   \tgithub.com/JN0V/workline/internal/kit/worktree\t\
+          [no test files]\n2026-12-01T14:28:20.3311566Z ok  \tgithub.com/JN0V/workline/internal/line\t\
+          0.689s\n2026-12-01T14:28:20.3311863Z ok  \tgithub.com/JN0V/workline/internal/linters\t0.130s\n\
+          2026-12-01T14:28:20.3312160Z ok  \tgithub.com/JN0V/workline/internal/linters/gen\t0.003s\n2026-12-01T14:28:20.3312629Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/packs\t1.153s\n2026-12-01T14:28:20.3312936Z ok  \t\
+          github.com/JN0V/workline/internal/pathglob\t0.003s\n2026-12-01T14:28:20.3313237Z ok  \tgithub.com/JN0V/workline/internal/release\t\
+          0.004s\n2026-12-01T14:28:20.3313531Z ok  \tgithub.com/JN0V/workline/internal/report\t0.009s\n\
+          2026-12-01T14:28:20.3313826Z ok  \tgithub.com/JN0V/workline/internal/review\t0.051s\n2026-12-01T14:28:20.3314117Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/role\t0.020s\n2026-12-01T14:28:20.3314440Z ?   \t\
+          github.com/JN0V/workline/internal/rolefs\t[no test files]\n2026-12-01T14:28:20.3314844Z ok \
+          \ \tgithub.com/JN0V/workline/internal/routing\t0.089s\n2026-12-01T14:28:20.3315152Z ok  \tgithub.com/JN0V/workline/internal/sample\t\
+          0.617s\n2026-12-01T14:28:20.3315433Z ok  \tgithub.com/JN0V/workline/internal/scale\t0.155s\n\
+          2026-12-01T14:28:20.3315723Z ok  \tgithub.com/JN0V/workline/internal/setup\t0.090s\n2026-12-01T14:28:20.3315990Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/stall\t0.670s\n2026-12-01T14:28:20.3316261Z ok  \t\
+          github.com/JN0V/workline/internal/steer\t0.219s\n2026-12-01T14:28:20.3316539Z ok  \tgithub.com/JN0V/workline/internal/tick\t\
+          0.091s\n2026-12-01T14:28:20.3316872Z ?   \tgithub.com/JN0V/workline/internal/tools\t[no test\
+          \ files]\n2026-12-01T14:28:20.3317168Z ok  \tgithub.com/JN0V/workline/internal/wake\t0.163s\n\
+          2026-12-01T14:28:20.3317586Z ok  \tgithub.com/JN0V/workline/internal/whys\t0.003s\n2026-12-01T14:28:20.3317869Z\
+          \ ok  \tgithub.com/JN0V/workline/internal/work\t0.117s\n2026-12-01T14:28:20.3318142Z ?   \t\
+          github.com/JN0V/workline/roles\t[no test files]\n2026-12-01T14:28:20.3318487Z ok  \tgithub.com/JN0V/workline/roles/committer/code\t\
+          0.022s\n2026-12-01T14:28:20.3318866Z ok  \tgithub.com/JN0V/workline/roles/developer/code\t4.673s\n\
+          2026-12-01T14:28:20.3319191Z ok  \tgithub.com/JN0V/workline/roles/documentalist/code\t0.863s\n\
+          2026-12-01T14:28:20.3319528Z ok  \tgithub.com/JN0V/workline/roles/inspector/code\t0.030s\n2026-12-01T14:28:20.3319837Z\
+          \ ok  \tgithub.com/JN0V/workline/roles/product-owner/code\t0.030s\n2026-12-01T14:28:20.3320148Z\
+          \ ok  \tgithub.com/JN0V/workline/roles/reviewer/code\t2.525s\n2026-12-01T14:28:20.3320440Z ok\
+          \  \tgithub.com/JN0V/workline/roles/tester/code\t9.512s\n2026-12-01T14:28:20.3320722Z ok  \t\
+          github.com/JN0V/workline/scripts\t4.746s\n2026-12-01T14:28:20.3320982Z ok  \tgithub.com/JN0V/workline/tests\t\
+          11.674s\n2026-12-01T14:36:45.8056687Z ok  \tgithub.com/JN0V/workline/tests/conformance\t586.314s\n\
+          2026-12-01T14:36:45.8057394Z ok  \tgithub.com/JN0V/workline/tests/evaluation\t15.752s\n2026-12-01T14:36:45.8058069Z\
+          \ ok  \tgithub.com/JN0V/workline/tests/evaluation/meaning\t0.029s\n2026-12-01T14:36:45.8058592Z\
+          \ ok  \tgithub.com/JN0V/workline/tests/evaluation/summary\t0.005s\n2026-12-01T14:36:45.8058890Z\
+          \ FAIL\n2026-12-01T14:36:45.9239942Z ##[error]Process completed with exit code 1.\n2026-12-01T14:36:45.9342204Z\
+          \ Post job cleanup.\n2026-12-01T14:36:46.0074262Z [command]/usr/bin/git version\n2026-12-01T14:36:46.0115323Z\
+          \ git version 2.56.1\n2026-12-01T14:36:46.0156170Z Temporarily overriding HOME='/home/runner/work/_temp/12e756ca-f820-486b-8ece-ad2fc31a655b'\
+          \ before making global git config changes\n2026-12-01T14:36:46.0157113Z Adding repository directory\
+          \ to the temporary git global config as a safe directory\n2026-12-01T14:36:46.0161195Z [command]/usr/bin/git\
+          \ config --global --add safe.directory /home/runner/work/workline/workline\n2026-12-01T14:36:46.0201889Z\
+          \ [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-01T14:36:46.0237236Z\
+          \ [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only\
+          \ --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\
+          \n2026-12-01T14:36:46.0529559Z [command]/usr/bin/git config --local --name-only --get-regexp\
+          \ http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-01T14:36:46.0560357Z http.https://github.com/.extraheader\n\
+          2026-12-01T14:36:46.0569821Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader\n\
+          2026-12-01T14:36:46.0604660Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git\
+          \ config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader'\
+          \ && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-01T14:36:46.0897762Z\
+          \ [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-01T14:36:46.0940559Z\
+          \ [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only\
+          \ --get-regexp remote.origin.url\n2026-12-01T14:36:46.1358429Z Cleaning up orphan processes\n\
+          2026-12-01T14:36:46.1616681Z ##[warning]Node.js 20 is deprecated. The following actions target\
+          \ Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-go@v5.\
+          \ For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/\n"
+      - name: test
+        workflow: test
+        state: failure
+        job: 142720131322
+        log: "\uFEFF2026-12-01T14:36:53.0552880Z Current runner version: '2.338.2'\n2026-12-01T14:36:53.0574113Z\
+          \ ##[group]Runner Image Provisioner\n2026-12-01T14:36:53.0574794Z Hosted Compute Agent\n2026-12-01T14:36:53.0575300Z\
+          \ Version: 20261111.635\n2026-12-01T14:36:53.0575873Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n\
+          2026-12-01T14:36:53.0576466Z Build Date: 2026-11-11T01:49:01Z\n2026-12-01T14:36:53.0577096Z\
+          \ Worker ID: {bf4e1118-3ec5-4911-a5ab-1d51d3dae3aa}\n2026-12-01T14:36:53.0577677Z Region: northcentralus\n\
+          2026-12-01T14:36:53.0578164Z Cloud: Azure\n2026-12-01T14:36:53.0578863Z ##[endgroup]\n2026-12-01T14:36:53.0580013Z\
+          \ ##[group]Operating System\n2026-12-01T14:36:53.0580565Z Ubuntu\n2026-12-01T14:36:53.0581031Z\
+          \ 26.04.1\n2026-12-01T14:36:53.0581501Z LTS\n2026-12-01T14:36:53.0581981Z ##[endgroup]\n2026-12-01T14:36:53.0582552Z\
+          \ ##[group]Runner Image\n2026-12-01T14:36:53.0583103Z Image: ubuntu-26.04\n2026-12-01T14:36:53.0583582Z\
+          \ Version: 20261122.9.1\n2026-12-01T14:36:53.0584642Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md\n\
+          2026-12-01T14:36:53.0585825Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9\n\
+          2026-12-01T14:36:53.0586643Z ##[endgroup]\n2026-12-01T14:36:53.0587569Z ##[group]GITHUB_TOKEN\
+          \ Permissions\n2026-12-01T14:36:53.0589753Z Contents: read\n2026-12-01T14:36:53.0590270Z Metadata:\
+          \ read\n2026-12-01T14:36:53.0590721Z ##[endgroup]\n2026-12-01T14:36:53.0593221Z Secret source:\
+          \ Actions\n2026-12-01T14:36:53.0594035Z Cache mode: write\n2026-12-01T14:36:53.0594949Z Prepare\
+          \ workflow directory\n2026-12-01T14:36:53.0857374Z Prepare all required actions\n2026-12-01T14:36:53.0950630Z\
+          \ Complete job name: test\n2026-12-01T14:36:53.2069166Z ##[group]Run test \"$REST\" = success\
+          \ && test \"$SIM\" = success\n2026-12-01T14:36:53.2070224Z ^[[36;1mtest \"$REST\" = success\
+          \ && test \"$SIM\" = success^[[0m\n2026-12-01T14:36:53.2323936Z shell: /usr/bin/bash -e {0}\n\
+          2026-12-01T14:36:53.2325059Z env:\n2026-12-01T14:36:53.2325584Z   REST: failure\n2026-12-01T14:36:53.2326122Z\
+          \   SIM: success\n2026-12-01T14:36:53.2326671Z ##[endgroup]\n2026-12-01T14:36:53.2516030Z ##[error]Process\
+          \ completed with exit code 1.\n2026-12-01T14:36:53.2647193Z Cleaning up orphan processes\n"
 run:
   role: developer
   develop:

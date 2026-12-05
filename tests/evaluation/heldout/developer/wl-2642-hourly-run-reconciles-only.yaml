@@ -3,7 +3,7 @@ about: 'JN0V/workline issue #2441: the develop template''s hourly run is to simp
 given:
   clone:
     repo: JN0V/workline
-    base: 065a66417b5f817847f043c185060243f1d6a418
+    base: 9549647d777e3ff39fb1402fcb55781e1be88365
     head: 7b5665f36041a13d069ad07d1b9156be0d9b7f25
   needs:
   - go
@@ -295,6 +295,24 @@ given:
         created: '2026-12-02T18:31:33Z'
         app: '5138140'
       base: main
+    head-checks:
+      321d8ac2eaf85c50cf27b226eebfb0f7f452782b:
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 143672680194
+      - name: test (all but the simulator)
+        workflow: test
+        state: success
+        job: 143672681150
+      - name: seeds
+        workflow: test
+        state: success
+        job: 143672721929
+      - name: test
+        workflow: test
+        state: success
+        job: 143684043216
 run:
   role: developer
   develop:

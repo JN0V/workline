@@ -691,6 +691,680 @@ given:
         author: workline-jn0v
         bot: true
         created: '2026-12-03T14:49:50Z'
+    checks:
+    - commit: 4594fe10dbb22d31b6036cc5a756e716f10b1ac3
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (nothing found wrong, not vouched for: the agent changed nothing in the doc, but it could not confirm every sentence against the sources, so `checked` stays and `judged` records when; its note says what — a person reads it, then moves `checked`)
+          (its record is kept in the documentalist's comment on this merge request: nothing committed for it)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-warn.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-apply.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-merge.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-fork.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-apply.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-warn.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml#jobs.curator changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-merge.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-sample.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 20 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#run-name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for cmd/workline
+      - path: docs/github/jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/loop-dispatch.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/loop-dispatch.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#on changed since it was checked:
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline.yml#jobs.loop changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          c1359ce6 feat: read every loop run state in the loop restart (#2608)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          .github/workflows/workline-loop.yml changed since it was checked:
+          c8a6a4cc chore: owner batch A, guarded files only a person merges (#2647)
+          137e2ac0 ci: a person's workline: label restarts our own loop (#2587)
+          0a2eb111 ci: own pull request checks restart a dead loop (#2454)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-develop.yml
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-gardening.yml
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-sample.yml
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-loop.yml
+      - path: docs/objection-jobs-propose.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.propose changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-propose.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.apply changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#on changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.propose changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.apply changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#on changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.apply.permissions changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on.schedule changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '4 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/tick-timed.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/tick/tick.go#oneABeat changed since it was checked:
+          0fcb3dc2 feat: list one timed job a beat, the sample alone (#2473)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/tick-timed.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          cmd/workline/tick.go#tickCmd changed since it was checked:
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          9266008d feat: read only the issues that moved in tick --issues (#2541)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/tick.go#BacklogDue changed since it was checked:
+          869f73a1 feat: wake the product owner for an urgent issue (#2335)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#on changed since it was checked:
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/doc-too-long
+        message: '242 lines; the budget is 200: split whole parts into linked pages'
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '18 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          cmd/workline/tick.go#tickCmd changed since it was checked:
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          9266008d feat: read only the issues that moved in tick --issues (#2541)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile changed since it was checked:
+          b1763fca feat: run again the line runs the API quota killed (#2531)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 25 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/role.yaml changed since it was checked:
+          835b6b70 fix(developer): an accepted PR's comments ask no round (#2220)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          20c1aa98 feat: drop the room read from the apply job (#2439)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          2445d293 fix(developer): a round its agent never ran is not counted (#2163)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/developer.go#Pre changed since it was checked:
+          065a6641 feat: free a request's files while it waits for a yes (#2622)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          a0c047b4 feat: feat(product-owner): keep issues the line cannot (#2118)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/developer.go#pick changed since it was checked:
+          065a6641 feat: free a request's files while it waits for a yes (#2622)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/conflict.go#draftBehind changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/bounds.go changed since it was checked:
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code changed since it was checked:
+          2f843d12 fix(roles): run the tester's gated tests with gates set (#2618)
+          3cb284a6 feat(tester): send back a test red by its setup (#2504)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fbd6108f fix(code): compare green proof to main, skips not red (#2449)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          90c43696 fix(code): a reason naming an existing test is not read as (#2176)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/kit/testmark changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 28 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+    head-checks:
+      4594fe10dbb22d31b6036cc5a756e716f10b1ac3:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 144305956361
+      - name: test (all but the simulator)
+        workflow: test
+        state: success
+        job: 144305953421
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 144305954452
+      - name: test
+        workflow: test
+        state: success
+        job: 144313937511
 run:
   role: developer
   develop:
