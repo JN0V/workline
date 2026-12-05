@@ -19,9 +19,10 @@ them on what no fix was written from
 - `about`: the case's topic and input, never what a right output does
   nor any verdict.
 - `given`: the role's real input, at the commits it ran on, and the
-  forge as the role found it:
-  - the issue's comments then, each body as its edit history held it;
+  forge as it stood at S ([below](#the-forge-at-s)):
   - a developer's: the tester's open Draft, its branch and its record;
+    for a review round, its own pull request, its branch at the head
+    before the round, and the send-back that started it;
   - a product owner's with no state of its own on the issue yet: the
     issue event the line woke it with.
 - `output`: the role's act, as it was then: `base` and `head` of its
@@ -29,7 +30,28 @@ them on what no fix was written from
   both.
 - `provenance`: the role's act, a link and its time. When the forge
   does not hold the time, `at` is empty and `unknown` says why. No
-  judge reads it.
+  judge reads it. `start` is S, `run` the run's id.
+
+## The forge at S
+
+A developer's or product owner's case is given the forge at S, the
+start of the run that made the recorded act:
+
+- S is the run id in the act's `workline:act` marker. A developer's
+  act is the push of the recorded head: the last of its runs on the
+  issue started before that commit.
+- An act naming no run: S is the last write on the issue before the
+  act by anyone else, plus a second.
+- At S: every comment created before S, the role's own included, in
+  its version at S (GitHub's edit history); bodies and labels as at S;
+  nothing created after S.
+- `TestHeldOutGivenBeforeStart` checks it with no network;
+  `TestHeldOutGivenAtStart`, with `WORKLINE_HELDOUT_FORGE` set, against
+  GitHub, and logs each case's S and its comments.
+
+A rebuilt `given` leaves the reference as the judges set it, on
+another input: the case is `pending` until judges read it again,
+blind, on its new `given`. That re-judging is its own pull request.
 
 ## The reference, apart
 
