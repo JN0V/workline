@@ -35,6 +35,33 @@ flowchart LR
   of prose is never a note lost. An answer of prose only stays no
   answer. Other roles are still refused and asked again.
 
+## What holds a merge
+
+As much as a bug in the code ([tasks/verify.md](../prompts/tasks/verify.md)):
+
+- **The issue is the contract**: what its Need, a scenario of its
+  Validation or its Verification asks, and the change does not do or
+  prove, cited as `BLOCK #<n>`.
+- **A person's later ask**: a thing a person of the project asked in a
+  later comment on the issue, that the change neither does nor says
+  why, cited by the comment
+  ([#2400](https://github.com/JN0V/workline/issues/2400)).
+- **A dated ask in the issue's body**: a line of the body, in any
+  section, dated and naming a person of the project as who asked it
+  (`2026-11-30, the owner: …`), that the change does not do, cited by
+  the line. A later dated line of a person that narrows or lifts part
+  of it wins: only what is still asked holds, cited by its own words,
+  not by those of the part lifted. The author's reason for
+  not doing it, in the description or the code, lifts nothing; only a
+  person's waiver on the issue or the pull request does
+  ([#2583](https://github.com/JN0V/workline/issues/2583)).
+- **A test that does not guard**, **a public name changed
+  unannounced**, **a change that gains nothing**, **what the change
+  leaves wrong outside its diff**.
+
+Not a reason to hold: style, a preference, a suspicion, a defect that
+was there before and that the change does not touch.
+
 ## What its answer does
 
 The setting keeps its name, `shadow`, from when the verifier was only
