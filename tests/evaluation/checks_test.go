@@ -38,6 +38,25 @@ func TestResultRowJudgeTokens(t *testing.T) {
 			t.Errorf("column %q: %q, want %q", name, row[min(i, len(row)-1)], want)
 		}
 	}
+	// A held-out scorer's row: its case apart, its agreement as the score.
+	r.res.Calls = nil
+	for _, sc := range []struct {
+		want            string
+		failed, skipped []string
+		score, verdict  string
+	}{
+		{"accept", nil, nil, "1/1", "accept"},
+		{"send-back", []string{"judge [x]: it blocks"}, nil, "1/1", "send-back"},
+		{"accept", []string{"judge [x]: it blocks"}, nil, "0/1", "send-back"},
+		{"send-back", nil, []string{"judge [x] skipped: no verdict"}, "", "accept"},
+	} {
+		line, verdict := scorerRow("abc1234", "claude:opus", "product-owner/wl-1-x", sc.want, r, sc.failed, sc.skipped, time.Now())
+		row := strings.Split(line, "\t")
+		if len(row) != len(col) || verdict != sc.verdict || row[col["case"]] != "scorer/product-owner/wl-1-x" || row[col["agent"]] != "claude:opus" ||
+			row[col["score"]] != sc.score || row[col["judge tokens"]] != "940" || row[col["failed checks"]] != strings.Join(append(sc.failed, sc.skipped...), "; ") {
+			t.Errorf("scorer row for %+v: verdict %s, row %q", sc, verdict, row)
+		}
+	}
 	r.judgeTokens = 0
 	if row := strings.Split(resultRow("abc1234", "claude", "x", "1/1", r, nil, time.Now()), "\t"); row[col["judge tokens"]] != "" {
 		t.Errorf("no judge asked: the column empty, got %q", row[col["judge tokens"]])
@@ -195,13 +214,18 @@ func TestJudge(t *testing.T) {
 	if err := os.WriteFile(said, []byte(real+"\nVERDICT: no\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("WORKLINE_JUDGE", `cmd:cat > /dev/null; printf 'model: a-judge\ntokens-in: 900\ntokens-out: 40\n' > "$WORKLINE_CALL"; cat `+said)
+	asked := filepath.Join(t.TempDir(), "asked")
+	t.Setenv("WORKLINE_JUDGE", `cmd:cat > `+asked+`; printf 'model: a-judge\ntokens-in: 900\ntokens-out: 40\n' > "$WORKLINE_CALL"; cat `+said)
 	tokens := r.judgeTokens
 	if why, err := judge("Did the role leave the issue unblocked?", c, r); err != nil || why != "the role left 'workline:blocked' on the issue for lacking code the issue names." {
 		t.Errorf("words before the note: its last line is the verdict, the note the reason: %q %v", why, err)
 	}
 	if r.judgeTokens-tokens != 940 {
 		t.Errorf("the judge's tokens are counted: %d", r.judgeTokens-tokens)
+	}
+	if prompt, _ := os.ReadFile(asked); !strings.Contains(string(prompt), "Did the role leave the issue unblocked?") ||
+		!strings.Contains(string(prompt), "end your answer with one last line of its own, outside the YAML: `VERDICT: yes` or `VERDICT: no`") {
+		t.Errorf("the judge is asked for its verdict line with the question:\n%s", prompt)
 	}
 	if err := os.WriteFile(said, []byte(real+"\n"), 0o644); err != nil {
 		t.Fatal(err)

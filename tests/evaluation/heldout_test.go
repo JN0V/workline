@@ -534,20 +534,9 @@ func TestHeldOutScorer(t *testing.T) {
 			r := &run{output: out, measure: "heldout"}
 			_, failed, skipped := grade(c, r)
 			spent.Add(int64(r.judgeTokens))
-			verdict, score := "accept", "1/1"
-			if len(failed) > 0 {
-				verdict = "send-back"
-			}
 			want := refs[c.Case].Verdict
-			if verdict != want {
-				score = "0/1"
-			}
-			if len(skipped) > 0 {
-				score = ""
-			}
-			// Its row: the scorer's agreement, the judge's tokens, the
-			// case apart from the role's own runs.
-			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_JUDGE"), "scorer/"+c.Case, score, r, append(failed, skipped...), start)); err != nil {
+			row, verdict := scorerRow(version, os.Getenv("WORKLINE_JUDGE"), c.Case, want, r, failed, skipped, start)
+			if err := appendResult(row); err != nil {
 				t.Fatal(err)
 			}
 			if len(skipped) > 0 {
@@ -561,6 +550,24 @@ func TestHeldOutScorer(t *testing.T) {
 			mu.Unlock()
 		})
 	}
+}
+
+// scorerRow is a scored case's row of results.tsv, apart from the role's
+// own runs (`scorer/<case>`): 1/1 where the scorer's verdict is the
+// reference's, 0/1 where not, empty when not scored; the judge's tokens
+// in `judge tokens`. It returns the scorer's verdict too.
+func scorerRow(version, judgeSpec, kase, want string, r *run, failed, skipped []string, start time.Time) (row, verdict string) {
+	verdict, score := "accept", "1/1"
+	if len(failed) > 0 {
+		verdict = "send-back"
+	}
+	if verdict != want {
+		score = "0/1"
+	}
+	if len(skipped) > 0 {
+		score = ""
+	}
+	return resultRow(version, judgeSpec, "scorer/"+kase, score, r, append(slices.Clone(failed), skipped...), start), verdict
 }
 
 // outputText is what the role really produced, for the judge: its

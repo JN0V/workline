@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/kit/judgemark"
@@ -68,6 +69,9 @@ func TestVerdictLine(t *testing.T) {
 		"- note: \"yes: same meaning\"\nVERDICT: yes":            {true, "same meaning"},
 		"- note: \"no: it narrows it\"\n\n**VERDICT: No**\n```\n": {false, "it narrows it"},
 		"It keeps every point the author made.\nverdict: yes.":    {true, "It keeps every point the author made."},
+		"- note: \"yes: same meaning\"\n**VERDICT:** yes":        {true, "same meaning"},
+		"- note: \"yes: same meaning\"\n**VERDICT: yes**":        {true, "same meaning"},
+		"- note: \"no: it narrows it\"\n_VERDICT_: `no`":          {false, "it narrows it"},
 	} {
 		yes, why, err := VerdictLine(answer)
 		if err != nil || yes != w.yes || why != w.why {
@@ -84,6 +88,11 @@ func TestVerdictLine(t *testing.T) {
 		if _, _, err := VerdictLine(answer); err == nil {
 			t.Errorf("VerdictLine(%q): no verdict, an error", answer)
 		}
+	}
+	// A long reason is cut on runes, never inside a letter.
+	_, why, err := VerdictLine(strings.Repeat("é", 400) + "\nVERDICT: no")
+	if err != nil || why != strings.Repeat("é", 300)+"…" || !utf8.ValidString(why) {
+		t.Errorf("a long reason cut on runes: %d runes, valid %v, %v", utf8.RuneCountInString(why), utf8.ValidString(why), err)
 	}
 }
 

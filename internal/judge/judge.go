@@ -241,7 +241,9 @@ var verdictLineRe = regexp.MustCompile(`(?i)^verdict:\s*(yes|no)\.?$`)
 // other, is no verdict.
 func VerdictLine(answer string) (yes bool, why string, err error) {
 	lines := strings.Split(answer, "\n")
-	bare := func(l string) string { return strings.Trim(l, "`*_ \t\r") }
+	// Markdown's emphasis and code marks, wherever they are on the line
+	// (`**VERDICT:** yes`), are no part of the verdict.
+	bare := func(l string) string { return strings.TrimSpace(strings.NewReplacer("*", "", "_", "", "`", "").Replace(l)) }
 	last := len(lines) - 1
 	for last >= 0 && bare(lines[last]) == "" {
 		last--
@@ -264,8 +266,8 @@ func VerdictLine(answer string) (yes bool, why string, err error) {
 			why = reason
 		}
 	}
-	if len(why) > 300 {
-		why = why[:300] + "…"
+	if r := []rune(why); len(r) > 300 { // cut on runes: a cut byte breaks a letter
+		why = string(r[:300]) + "…"
 	}
 	return said == "yes", why, nil
 }
