@@ -47,8 +47,11 @@ each finding that blocked, its cause quoted, beside the commits reviewed
 
 - **Nothing new to read** — the job run again on the same commits, a merge
   of the base that settled nothing, new commits changing no code, a rule
-  holding the run, no agent: the block stands. No agent is asked; the
+  holding the run, no agent: the block stands. No lens is asked; the
   summary comment names the finding again, marked `**blocks**`.
+- **The verifier's own point** is read again by the verifier at each
+  new head, even on those runs
+  ([the verifier](verifier.md#what-its-answer-does)).
 - **Its file moved**: it stands, found and kept on the new path
   ([#358](https://github.com/JN0V/workline/issues/358)).
 - **Looked for where it was found**
