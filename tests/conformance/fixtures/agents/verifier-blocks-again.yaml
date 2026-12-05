@@ -1,0 +1,4 @@
+# The verifier, asked alone on a run no lens reads: it reads the change
+# again and blocks on the same point.
+- note: |
+    BLOCK calc/calc.go:11 — a list of one value divides by zero and nothing guards it

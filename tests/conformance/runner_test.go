@@ -146,6 +146,10 @@ type runSpec struct {
 	// the second run (a second push); the first run's Code Quality report
 	// is kept for code-quality-kept.
 	AgainAfter []string `yaml:"again-after"`
+	// AgainAI: with then: again, the agent of the second run, when it is
+	// not the first's: a fake's fixture answers each run from its first
+	// call.
+	AgainAI string `yaml:"again-ai"`
 	// MainIssue: after the run, and after the second with then: again,
 	// what it printed kept in main's issue (apply --main), as CI's job
 	// holding the forge's token does after main's run.
@@ -754,11 +758,14 @@ func runCase(t *testing.T, c *caseFile) []string {
 	case c.Run.Size != nil:
 		args = append(append([]string{"size"}, c.Run.Size...), "--repo", repo, "--roles", roles, "--json")
 	}
-	ai := c.Run.AI
-	if strings.HasPrefix(ai, "fake:") {
-		p, _ := filepath.Abs(filepath.Join("fixtures", "agents", strings.TrimPrefix(ai, "fake:")+".yaml"))
-		ai = "fake:" + p
+	fakeAI := func(ai string) string {
+		if strings.HasPrefix(ai, "fake:") {
+			p, _ := filepath.Abs(filepath.Join("fixtures", "agents", strings.TrimPrefix(ai, "fake:")+".yaml"))
+			ai = "fake:" + p
+		}
+		return ai
 	}
+	ai := fakeAI(c.Run.AI)
 	if ai != "" {
 		args = append(args, "--ai", ai)
 	}
@@ -991,6 +998,10 @@ func runCase(t *testing.T, c *caseFile) []string {
 					return p
 				}
 			}
+		}
+		if c.Run.AgainAI != "" {
+			args = slices.Clone(args)
+			args[slices.Index(args, "--ai")+1] = fakeAI(c.Run.AgainAI)
 		}
 		again := exec.Command(engineBin, args...)
 		again.Dir, again.Env = repo, cmd.Env
