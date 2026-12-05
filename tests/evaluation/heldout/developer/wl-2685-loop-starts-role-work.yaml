@@ -3,12 +3,15 @@ about: 'JN0V/workline issue #2444: the loop alone starts role work; the chains g
 given:
   clone:
     repo: JN0V/workline
-    base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
-    head: cca10029aa21470163b637a4724c3229638e1cee
+    base: 6c9812107ca4cd2bd5c66fe8ec047dac0c877b25
+    head: 54ff9e40619e01bf82a35fbb14dc189ac00b0e7d
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2444 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2444
+  - git checkout -q -B workline/tester/issue-2444 change && git checkout -q main && git branch -q -D change
+    && git branch -q workline/developer/2444 4594fe10dbb22d31b6036cc5a756e716f10b1ac3 && git remote remove
+    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
+    main workline/developer/2444 workline/tester/issue-2444 && git checkout -q workline/developer/2444
   forge:
     issues:
     - id: 2444
@@ -16,10 +19,10 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
       - workline:priority/3
-      body: |
+      - workline:developing
+      body: |-
         ## Need
 
         The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
@@ -41,6 +44,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **The loop alone starts role work:** `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork`.
         - **Within one beat:** `github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat`.
@@ -67,12 +71,1374 @@ given:
         - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is named as an explicit gap. Only the CI templates stay per forge.
         - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
         - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-03:
+
+          - Moved #2444 to ready: its drafts accepted (workline:accepted) Accepted by JN0V.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [internal/forge/github.go]
+          confirmed: ab425601
+          judged: 4d569613
+          body: 16f59040f6c3
+          sections:
+              Need: The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
+              Scope: |-
+                  - `defaults/ci/github/workline-loop.yml`: `start()` runs `workline tick --issues` and starts `develop`, `round` and `answer` itself.
+                  - `defaults/ci/github/workline-develop.yml`: remove the apply job's `next` step (`id: next`) and "The issue's next step". The reconcile job no longer dispatches. Remove the `workflow_run` trigger on developer branches (`branches: ["workline/developer/**"]`).
+                  - `defaults/ci/github/workline-answer.yml`: remove its self-chain, `chain="$((CHAIN + 1))"`. Also remove its `workflow_run` trigger, so only the loop starts it.
+                  - Back-off: a step whose run ended with its issue's state unchanged is not started again at the next beat. It waits exactly one beat (180 s) from the end of that run. "State unchanged" means the issue's `workline:` state label is the same when the run ends as when it started. Comments and body edits do not count as a change. Guessed: the code given does not show where the loop decides what is due. It is read in `internal/tick/tick.go`, from the last run's end and the state's.
+                  - `.github/workflows/workline-loop.yml`, `.github/workflows/workline-develop.yml`, `.github/workflows/workline-answer.yml`: ported by a person or a contributor pull request, not the line's developer, who may not edit `.github/`.
+                  - Docs: `docs/tick.md`, `roles/developer/docs/triggers-github.md`.
+                  - Tests: `tests/conformance/loop_test.go`, `tests/conformance/chain_test.go`, `tests/conformance/triggers_test.go` (its expected triggers drop `workflow_run` for develop and answer). Each Validation case gets a conformance case on the fake forge, in `tests/conformance/loop_test.go`.
+                  - Needs the cheap `tick --issues` of [#2443](https://github.com/JN0V/workline/issues/2443).
+                  - No new setting nor marker. The beat stays 180 s (`WORKLINE_LOOP_BEAT_SECONDS`).
+                  - Start cap per beat: unchanged. The loop starts the due steps under the same limit its `start()` applies today. This issue adds no new cap formula. The steps due beyond that limit are started at the next beat, the most urgent first.
+                  - Stays event-driven: the required pull request checks (`test`, `propose`, `workline bounds`), apply's verdict after `workline`, a push to `main` (`release-please`, `workline`), a person's label on a pull request, the loop's own successor.
+                  - Not here: `workline release` off `issues` and `workflow_run` events, `workline fork` folded into apply, the templates' `issues` and `issue_comment` triggers, GitLab.
+                  - Split from [#2422](https://github.com/JN0V/workline/issues/2422) (closed) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
+                  - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is named as an explicit gap. Only the CI templates stay per forge.
+                  - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
+                  - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
+          wrote:
+              Scope: 03bbcde9f4c3
+          answered: c2cad01ea0c4
+          revised: [Scope]
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: "75838e94"
+                model: claude:claude-sonnet-5-5
+                body: 443af02ce940
+                line: 'Named the code #2444 is about: docs/tick.md. The issue''s Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.'
+              - act: blocked
+                level: normal
+                day: "2026-11-30"
+                at: 2b0c1d8b
+                model: claude:claude-sonnet-5-5
+                body: 443af02ce940
+                line: 'Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…'
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop''s start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…'
+              - act: unblock
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…'
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ask
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: c2cad01ea0c4
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-12-03"
+                at: 38f78a35
+                body: 022b866335e1
+                line: 'Moved #2444 to ready: its drafts accepted (workline:accepted)'
+                "yes": '@JN0V'
+          heard: 3
+          heard-last: "7375572256"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261203T114508.251836868-product-owner","day":"2026-12-03","commit":"4d56961379ba14bfc38dd970c873c68533325d30","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"},{"kind":"comment","id":"7374182940","state":"posted"},{"kind":"comment","id":"7375572256","state":"posted"},{"kind":"comment","id":"7375709092","state":"posted"}]} -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T08:34:57Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 38998 in, 3584 out (6 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2444` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 269 of the 15985 lines of the files named given (`defaults/ci/github/workline-loop.yml` 7 of 242 lines, `defaults/ci/github/workline-develop.yml` 14 of 709 lines, `defaults/ci/github/workline-answer.yml` 0 of 232 lines, `internal/tick/tick.go` 11 of 457 lines, `.github/workflows/workline-loop.yml` 31 of 211 lines, and 25 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#2444:25` | Nit: Back-off read in tick.go, not shown to exist — The spec admits it guesses where the loop decides what is due. The tick.go lines given only say it lists due jobs from the forge and routing, with nothing about reading a last run's end or a state label. Fix: Confirm where the due decision is made, or state the back-off as something to build. (shows at internal/tick/tick.go) |
+          | warns | ambiguous | `#2444:14` | Nit: 'Within one beat' and 180 s differ — The Need says 'within one beat', the Validation says 'within 180 s'. The beat can be set to another value by a variable, so the two checks differ. Fix: Use the beat's length in both places, or fix it at 180 s for the test. |
+          | warns | unverifiable | `#2444:15` | Nit: Back-off case lacks the state-unchanged condition — The case does not say whether a comment or body edit counts. The Scope says they do not, yet the Validation never tests that, so a build that backs off on any change passes. Fix: Add a case where only a comment changes and the step is still backed off, and one where the label changes and it is not. |
+          | warns | finding-unfounded |  | dropped, from the contradicted lens: "Answer's workflow_run trigger is not in the file" — its symptom is not found in .github/workflows/workline-answer.yml as it reads at 38f78a3 |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Back-off wait of 'exactly' one beat is not testable" at #2444:25 — the judge: with beats 180 s apart and only the loop starting steps, 'not started again at the next beat' and 'waits exactly one beat (180 s) from the end of that run' give the same next start, and the Validation case 'not started again at that beat' already fixes what is tested. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Start cap 'the same limit' is not named" at #2444:31 — the judge: the Scope line 'Start cap per beat: unchanged ... This issue adds no new cap formula' settles that the builder keeps whatever limit start() applies today, so there is only one reading and no number needs naming. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "The brake case does not say which runs count" at #2444:16 — the judge: the case says 'Then no role run starts, within one beat', so any develop, round or answer run the reconcile started would be a role run and fail the check, and the finding's claim that a test could pass anyway is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Develop reconcile dispatch removal needs the tick test and unlisted checks" at #2444:23 — the judge: the Scope names 'tests/conformance/chain_test.go', so the startsOnce check the finding says is unlisted is in a file the Scope already covers. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "The .github copies are out of the builder's reach, yet tests need them" at #2444:26 — the judge: the Scope names every part the Need touches, including the `.github/workflows/...` files and `tests/conformance/loop_test.go`, so there is no Need/Scope mismatch; the finding's claim that the tests read the `.github` files rests only on the line `for _, f := range loopFiles {`, which is a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=022b866335e1 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T100432.912886015-reviewer","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"},{"kind":"comment","id":"7374182940","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T10:16:30Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 1.1M fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"16f59040f6c3","labeled":"2026-12-03T10:44:45Z","hops":1,"reached":"ready","woke":"2026-12-03T10:47:40Z","held":[89,2247,2255,2441,2480,2489,2490,2554,2572,2590,2632],"last-run":{"product-owner":{"state":"refine","body":"022b866335e1","labels":"workline:accepted","spec":"8d46f3b052d1","given":"internal/forge/github.go","talk":"6ef81506b49c","idle":true}},"v":1,"ran":"2026-12-03T10:47:40Z","spent":{"developer":[54644,15420,19090],"documentalist":[20213],"product-owner":[14670,14717,14870,26289,14627,14914,17290,15158,17428,15168,592,15737,631,16346,15826],"reviewer":[42669,55545,45331,35764,41231,115675,132750],"tester":[290499,32964,28207]},"counted":["4a0f52c5","ca6f171e","8e32e9b2","ea80f1cc","e1cd52ed","772eabc0","313d0079","99f1b449"],"labels":"-","heard":2,"heard-last":"7374182940"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T14:31:48Z'
+        app: '5138140'
+      - body: |-
+          The files this issue needs, for the product owner's refine:
+
+          - `internal/tick/tick.go`: where the loop decides what is due; the back-off reads here.
+          - `defaults/ci/github/workline-loop.yml`: the loop's `start()`.
+          - `defaults/ci/github/workline-develop.yml`: the apply job's `next` step and the reconcile dispatch to remove.
+          - `defaults/ci/github/workline-answer.yml`: its self-chain.
+          - `internal/forge/`: the forge interface the start goes through (forge-neutral rule in Scope).
+
+          It also waits on [#2443](https://github.com/JN0V/workline/issues/2443), now at needs-tests.
+        author: JN0V
+        insider: true
+        created: '2026-11-30T15:51:01Z'
+      - body: |-
+          @JN0V, to refine this issue: The first Validation scenario, "The loop alone starts role work", says "Given a day of the line". A test cannot use that. Could you rewrite it as a case on the fake forge?
+          Please say which field of a run tells who started it, for example its event name or a marker. Please also say which starters count as the loop (for example `schedule` or the loop's own dispatch). Then the Then can say "no run's starter is anything else".
+          You can also accept the issue as it reads with `workline:accepted`.
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T21:46:19Z'
+        app: '5138140'
+      - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude
+          Code chat, 2026-12-03 09:45Z): Answered in the body on 11-30 ~22:30Z: the Validation is on the
+          fake forge and the Scope names the starter field. GitLab is an explicit gap here: its templates
+          keep their chains until a follow-up issue. The issue is ready as it reads.'
+        author: JN0V
+        insider: true
+        created: '2026-12-03T09:45:23Z'
+      - body: 'Priority moved to 3 (after V1) on the owner''s decision of 2026-12-03: priority 1 now means
+          the issue closes a named role-score gap for V1, or is a line defect holding such an item today.
+          This one does neither: it changes who starts role runs (the loop alone, no chains), a load and
+          brake change; it closes no role-score gap and no gap item waits on it.'
+        author: JN0V
+        insider: true
+        created: '2026-12-03T10:39:46Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 4 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2444.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T101135.612596853-tester","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"},{"kind":"comment","id":"7374182940","state":"posted"},{"kind":"comment","id":"7375572256","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T10:44:51Z'
+        app: '5138140'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2808 passed, 2 red.
+            - These reds are unsorted: the base did not run (curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ^[[32m✓^[[0m  internal/tick (168ms) / ^[[32m✓^[[0m  defaults/ci/github (2m28.808s)); they may be the base's, not known to be its code's.
+            - red: `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork`
+            - red: `github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork`
+            - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+          - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./internal/tick ./tests/conformance`. This pull request's own CI runs the whole suite.
+          - Run on a fresh checkout of cca1002, its code laid on it: not its agent's worktree.
+          - Cap reached: ai-max-seconds, 3600 spent of 3600.
+
+          <!-- workline:developer-act {"act":"pick","at":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","issue":2444,"proof":{"result":"red","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2808,"red":["github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork","github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork"],"tree":"fresh","at":"cca10029aa21470163b637a4724c3229638e1cee","scope":"touched","packages":["./defaults/ci/github","./internal/tick","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"],"unsorted":"curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ✓  internal/tick (168ms) / ✓  defaults/ci/github (2m28.808s)"},"caps":[{"setting":"ai-max-seconds","spent":3600,"allows":3600}],"tools":{"Bash":84},"body":"16f59040f6c3","from":"cca10029aa21470163b637a4724c3229638e1cee","acceptance":["tests/conformance/loop_alone_test.go"],"code":[".bash_profile",".bashrc",".gitconfig",".idea",".mcp.json",".profile",".ripgreprc",".vscode",".zprofile",".zshrc","defaults/ci/github/workline-answer.yml","defaults/ci/github/workline-develop.yml","defaults/ci/github/workline-loop.yml","docs/objection-jobs-queue.md","docs/objection-jobs.md","docs/tick.md","internal/tick/tick.go","roles/developer/docs/review-loop.md","roles/developer/docs/triggers-github.md"],"tests":["tests/conformance/apply_reads_no_room_test.go","tests/conformance/chain_test.go","tests/conformance/loop_label_test.go","tests/conformance/loop_test.go","tests/conformance/objection_answer_ci_test.go","tests/conformance/templates_test.go","tests/conformance/thread_reply_ci_test.go","tests/conformance/triggers_test.go"],"beyond":[{"file":".bash_profile"},{"file":".bashrc"},{"file":".gitconfig"},{"file":".idea"},{"file":".mcp.json"},{"file":".profile"},{"file":".ripgreprc"},{"file":".vscode"},{"file":".zprofile"},{"file":".zshrc"},{"file":"docs/objection-jobs-queue.md","why":"it described the answer's self-chain (input chain) this change removes"},{"file":"docs/objection-jobs.md","why":"it said the answer is woken by workflow_run and the reconciler starts it; the loop's beat alone starts it now"},{"file":"roles/developer/docs/review-loop.md","why":"it said a project workflow's end wakes a round by workflow_run and the reconciler starts missed rounds; the loop's beat starts them now"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T104741.129421541-developer","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":[],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"},{"kind":"comment","id":"7374182940","state":"posted"},{"kind":"comment","id":"7375572256","state":"posted"},{"kind":"comment","id":"7375709092","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:39Z'
+        app: '5138140'
+    merge-requests:
+    - id: 2680
+      title: 'test: the acceptance tests of #2444'
+      branch: workline/tester/issue-2444
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2444
+
+        The acceptance tests of #2444, written before the code: 4 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | The loop alone starts role work | `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork` |
+        | Within one beat | `github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat` |
+        | Backed off | `github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing` |
+        | The brake stops it | `github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork` |
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the fake forge records no run starters, so the starter is checked by running the template loop's beat with a logging gh stub (every start is the beat's own) and by scanning every step of every job of the develop and answer templates for `gh workflow run`, whatever the step is called, plus the absence of the workflow_run trigger. The answer start is checked with `-f branch=workline/tester/9`, which the stub item carries both as a `branch` field and in its `why` (the Draft's branch, as tick's `why` says it today); the develop starts are matched on exact inputs (`issue=1`, not `issue=10`). assumes: `workline tick --issues` lists a ready issue with no state comment as due, orders priority/1 first, and the back-off reads the fake forge's `labeled` time of the state label against the run's `started` and `updated` (the end), exactly 180 s; a comment or edit alone is no change. assumes: the loop's start() sends `workflow run <file> -f <input> --ref <branch>` as today. Only the template loop is tested, since the developer may not edit .github/. Existing tests that tick without --issues or iterate .github/workflows/workline-loop.yml may need the developer's update.
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork fails on the base on: Failed / loop_alone_test.go:106: the beat ran workline ["tick --forge github --json"]; want `tick --issues` / loop_alone_test.go:114: the beat sent []; want 5 runs: the steps of #1, #2 and #3, the round of !7, the answer of !9
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing fails on the base on: Failed / loop_alone_test.go:238: 60 s after the end, the state unchanged: #1 listed true; want false / loop_alone_test.go:238: 179 s after the end, the state unchanged: #1 listed true; want false
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork fails on the base on: Failed / loop_alone_test.go:260: the beat ran workline ["tick --forge github --json"]; want `tick --issues`, even braked / loop_alone_test.go:263: the braked beat says it would start 0 runs; want 5:
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat fails on the base on: Failed / loop_alone_test.go:178: the beat started the steps []; want the urgent #5 first, then #2 (calls ["workflow run workline-develop.yml -f reconcile=true --ref main" "workflow run workline-gardening.yml -f job=backlog --ref main" "workflow run workline-gardening.yml -f job=docs --ref main"])
+
+        > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
+      comments:
+      - body: "**The acceptance tests of #2444, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `tests/conformance/loop_alone_test.go` | `94f1161` |\n\nThe green proof requires each of these\
+          \ tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing`, `github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat`.\n\
+          \n<!-- workline:tester-record {\"issue\":2444,\"base\":\"38f78a35514433dc8046eedac97a5a1c06ea4cf1\"\
+          ,\"files\":{\"tests/conformance/loop_alone_test.go\":\"94f1161697d5000e788c844ddb70f5aaf7e8d53f\"\
+          },\"tests\":[\"github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork\",\"github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork\",\"github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat\"\
+          ],\"scenarios\":[{\"name\":\"The loop alone starts role work\",\"text\":\"Given a fake forge\
+          \ with three issues falling due and one pull request waiting for a round, When the apply step,\
+          \ a develop run and an answer run end, and then the loop's beat runs, Then every run start the\
+          \ fake forge records for `develop #N`, `round !N` and `answer` names the loop's beat as its\
+          \ starter, and none names `workflow_run`, the apply step or another role run.\"},{\"name\":\"\
+          Within one beat\",\"text\":\"Given an urgent issue and a normal issue that fall due, When the\
+          \ next beat runs, Then both steps start within 180 s, the urgent one first.\"},{\"name\":\"\
+          Backed off\",\"text\":\"Given a step that ended without moving its issue's state, When the next\
+          \ beat runs, Then that step is not started again at that beat.\"},{\"name\":\"The brake stops\
+          \ it\",\"text\":\"Given `WORKLINE_LOOP_DISPATCH=false`, When the next beat runs, Then no role\
+          \ run starts, within one beat.\"}],\"covers\":{\"Backed off\":[\"github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing\"\
+          ],\"The brake stops it\":[\"github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork\"\
+          ],\"The loop alone starts role work\":[\"github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork\"\
+          ],\"Within one beat\":[\"github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat\"\
+          ]}} -->\n\n<!-- workline:act {\"role\":\"tester\",\"kind\":\"comment\",\"run\":\"20261203T120707.884103063-tester\"\
+          ,\"day\":\"2026-12-03\",\"commit\":\"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d\",\"models\":[\"\
+          claude-sonnet-5-5\"],\"items\":[{\"kind\":\"merge-request\",\"id\":\"2680\",\"state\":\"open\"\
+          },{\"kind\":\"comment\",\"id\":\"7375711259\",\"state\":\"posted\"},{\"kind\":\"comment\",\"\
+          id\":\"7377585875\",\"state\":\"posted\"}]} -->\n\n<!-- workline:sticky=tester/tests -->"
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T10:44:57Z'
+        app: '5138140'
+      - body: |-
+          **The developer** objects to the tester's tests of #2444, on their lines: the tester keeps or rewrites each (ADR-0055).
+
+          **On their lines**: 2 comments, in [the review](https://github.com/JN0V/workline/pull/2680/files) (2 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T122427.251425350-developer","day":"2026-12-03","commit":"a0db2fc465ec7961291b211ec931ad3dbfe70030","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2680","state":"open"},{"kind":"comment","id":"7375711259","state":"posted"},{"kind":"comment","id":"7377585875","state":"posted"},{"kind":"comment","id":"7378688749","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/objection -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:43Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** ran the tester's answer on the objections here, at 54ff9e4. It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.
+
+          <!-- workline:answer-state at=54ff9e40619e01bf82a35fbb14dc189ac00b0e7d threads=4784375517.1 -->
+          <!-- workline:sticky=line/answer-state -->
+
+          <!-- workline:sticky=line/answer-state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:41:21Z'
+        app: '5138140'
+      threads:
+      - id: '4784375513'
+        path: tests/conformance/loop_alone_test.go
+        line: 63
+        body: |-
+          workline:objection
+          - test: tests/conformance/loop_alone_test.go
+          - scenario: The loop alone starts role work
+          - kind: interface
+          - why: The answer item's why holds an apostrophe ("the tester's Draft"), and aloneBin writes the items inside a single-quoted bash echo (line 44), so the fake workline is a bash syntax error (unexpected EOF) and prints nothing; no beat can start the five runs. With that apostrophe dropped, the test passes on this change.
+
+          <!-- workline:line=objection-tests/conformance/loop_alone_test.go:57 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:41Z'
+        replies:
+        - id: '4784808047'
+          body: |-
+            **Rewritten**, the tester's own commit on this branch, red on the base: Rewritten: aloneBin no longer writes the items inside a single-quoted bash echo (the apostrophe in the answer item's why broke the fake workline). It writes them to a JSON file the fake workline cats, so any quote is safe. The tests keep their ids and still check the same Thens; they remain red on the base, where the loop does not start role work.
+            <!-- workline:tester-act {"act":"rewritten","at":"cca10029aa21470163b637a4724c3229638e1cee","model":"claude:claude-sonnet-5-5","scenario":{"name":"The loop alone starts role work","text":"Given a fake forge with three issues falling due and one pull request waiting for a round, When the apply step, a develop run and an answer run end, and then the loop's beat runs, Then every run start the fake forge records for `develop #N`, `round !N` and `answer` names the loop's beat as its starter, and none names `workflow_run`, the apply step or another role run."},"test":"tests/conformance/loop_alone_test.go","blob":"94f1161697d5000e788c844ddb70f5aaf7e8d53f"} -->
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T120707.884103063-tester","day":"2026-12-03","commit":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2680","state":"open"},{"kind":"comment","id":"7375711259","state":"posted"},{"kind":"comment","id":"7377585875","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-03T12:41:16Z'
+          app: '5138140'
+      - id: '4784375517'
+        path: tests/conformance/loop_alone_test.go
+        line: 63
+        body: |-
+          workline:objection
+          - test: tests/conformance/loop_alone_test.go
+          - scenario: The brake stops it
+          - kind: interface
+          - why: The same roleItems feed TestLoopBrakeStopsRoleWork through aloneBin, so its fake workline fails the same way and the braked beat can log no "would dispatch" line. With the apostrophe dropped (or the items written with a quoted heredoc), the test passes on this change.
+
+          <!-- workline:line=objection-tests/conformance/loop_alone_test.go:57 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:41Z'
+        replies:
+        - id: '4784836577'
+          body: |-
+            **Kept**: Kept as it stands. The objection is already answered in this file: `aloneBin` writes the items to `items.json` and its fake `workline` prints that file with `cat`, as the comment on `aloneBin` says. The apostrophe in "the tester's Draft" no longer reaches a shell quote, so the fake `workline` prints the items intact for both `TestLoopAloneStartsRoleWork` and `TestLoopBrakeStopsRoleWork`.
+
+            With `DISPATCH=false`, the braked beat can now log a "would dispatch" line for each of the five role items. `TestLoopBrakeStopsRoleWork` then checks what the scenario says:
+            - the beat runs `tick --issues`;
+            - the output holds 5 "would dispatch" lines;
+            - no `gh workflow run` call is made.
+
+            On the base this test fails on those assertions, not on the fixture. The base beat does not run `tick --issues` for role work, so it logs no "would dispatch" line for the issues' steps, rounds and answers.
+
+            I did not run the test here. The reasoning rests on the file as given.
+            <!-- workline:tester-act {"act":"kept","at":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","model":"claude:claude-sonnet-5-5","scenario":{"name":"The brake stops it","text":"Given `WORKLINE_LOOP_DISPATCH=false`, When the next beat runs, Then no role run starts, within one beat."},"test":"tests/conformance/loop_alone_test.go"} -->
+
+            <!-- workline:tester-answer -->
+
+            <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T124210.245386617-tester","day":"2026-12-03","commit":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2680","state":"open"},{"kind":"comment","id":"7375711259","state":"posted"},{"kind":"comment","id":"7377585875","state":"posted"},{"kind":"comment","id":"7378688749","state":"posted"}]} -->
+          author: workline-jn0v[bot]
+          bot: true
+          created: '2026-12-03T12:43:46Z'
+          app: '5138140'
+    - id: 2685
+      title: 'feat: the loop alone starts role work, backed off'
+      branch: workline/developer/2444
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Part of #2444
+
+        ## Left for a person
+
+        Left out of this change, so #2444 stays open: a person does each, or says it is not needed.
+
+        - `.github/workflows/workline-loop.yml`: in the issue's Scope, only a person changes it.
+
+        - `.github/workflows/workline-develop.yml`: in the issue's Scope, only a person changes it.
+
+        - `.github/workflows/workline-answer.yml`: in the issue's Scope, only a person changes it.
+
+        The developer's code for #2444, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.
+
+        ## Changes
+
+        - Code: `.bash_profile`, `.bashrc`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`, `.zprofile`, `.zshrc`, `defaults/ci/github/workline-answer.yml`, `defaults/ci/github/workline-develop.yml`, `defaults/ci/github/workline-loop.yml`, `docs/objection-jobs-queue.md`, `docs/objection-jobs.md`, `docs/tick.md`, `internal/tick/tick.go`, `roles/developer/docs/review-loop.md`, `roles/developer/docs/triggers-github.md`.
+        - Tests, in a commit apart: `tests/conformance/apply_reads_no_room_test.go`, `tests/conformance/chain_test.go`, `tests/conformance/loop_label_test.go`, `tests/conformance/loop_test.go`, `tests/conformance/objection_answer_ci_test.go`, `tests/conformance/templates_test.go`, `tests/conformance/thread_reply_ci_test.go`, `tests/conformance/triggers_test.go`.
+        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2444`: `tests/conformance/loop_alone_test.go`.
+
+        ## Beyond the Scope
+
+        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
+
+        - `.bash_profile`: no reason given by its agent
+        - `.bashrc`: no reason given by its agent
+        - `.gitconfig`: no reason given by its agent
+        - `.idea`: no reason given by its agent
+        - `.mcp.json`: no reason given by its agent
+        - `.profile`: no reason given by its agent
+        - `.ripgreprc`: no reason given by its agent
+        - `.vscode`: no reason given by its agent
+        - `.zprofile`: no reason given by its agent
+        - `.zshrc`: no reason given by its agent
+        - `docs/objection-jobs-queue.md`: it described the answer's self-chain (input chain) this change removes
+        - `docs/objection-jobs.md`: it said the answer is woken by workflow_run and the reconciler starts it; the loop's beat alone starts it now
+        - `roles/developer/docs/review-loop.md`: it said a project workflow's end wakes a round by workflow_run and the reconciler starts missed rounds; the loop's beat starts them now
+
+        ## Verification
+
+        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
+        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2808 passed, 2 red.
+          - These reds are unsorted: the base did not run (curator-proof-seconds: the proof ran past its time budget on the change: stopped; no proof, nothing proposed; its last lines: ^[[32m✓^[[0m  internal/tick (168ms) / ^[[32m✓^[[0m  defaults/ci/github (2m28.808s)); they may be the base's, not known to be its code's.
+          - red: `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork`
+          - red: `github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork`
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+        - On the folders its code and the acceptance tests touch: `./defaults/ci/github ./internal/tick ./tests/conformance`. This pull request's own CI runs the whole suite.
+        - Run on a fresh checkout of cca1002, its code laid on it: not its agent's worktree.
+        - Cap reached: ai-max-seconds, 3600 spent of 3600.
+
+        ## Tried
+
+        - Its code on the project's tests, on a fresh checkout, before this opened: above.
+        - Not tried: the commands the issue names to verify it, nor a person's use of it.
+      comments:
+      - body: |-
+          **The developer**'s record of this pull request, for its next runs and the auditor.
+
+          - Review round 1: 4 asked, its fix pushed, the tests red.
+          - Review round 2: 1 asked, its fix pushed, the tests green.
+          - Review round 3: 1 asked, its fix pushed, the tests green.
+
+          <!-- workline:developer-act {"act":"code","at":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","issue":2444,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2810,"tree":"fresh","at":"b80a7dd146503bca45a0f095240f0f0f8ab713e2","scope":"touched","packages":["./defaults/ci/github","./internal/tick","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"tools":{"Bash":84},"body":"16f59040f6c3","from":"54ff9e40619e01bf82a35fbb14dc189ac00b0e7d","acceptance":["tests/conformance/loop_alone_test.go"],"code":[".bash_profile",".bashrc",".gitconfig",".idea",".mcp.json",".profile",".ripgreprc",".vscode",".zprofile",".zshrc","defaults/ci/github/workline-answer.yml","defaults/ci/github/workline-develop.yml","defaults/ci/github/workline-loop.yml","docs/objection-jobs-queue.md","docs/objection-jobs.md","docs/tick.md","internal/tick/tick.go","roles/developer/docs/review-loop.md","roles/developer/docs/triggers-github.md"],"tests":["tests/conformance/apply_reads_no_room_test.go","tests/conformance/chain_test.go","tests/conformance/loop_label_test.go","tests/conformance/loop_test.go","tests/conformance/objection_answer_ci_test.go","tests/conformance/templates_test.go","tests/conformance/thread_reply_ci_test.go","tests/conformance/triggers_test.go"],"round":3,"review-at":"749503a6b6a674c51e05b7400bff7250e20b6f8b","seen":["docs|docs/tick.md:156|documentalist/section-too-long","docs|docs/tick.md:39|documentalist/section-too-long","checks|test (all but the simulator)","checks|test","tester|tests/conformance/loop_alone_test.go|94f1161697d5000e788c844ddb70f5aaf7e8d53f","internal-code|tests/conformance/chain_test.go|\"ADR-0059\" means nothing to a reader of the code: say what it refers to"],"rounds":[{"n":1,"asked":["the documentalist's block `docs/tick.md:156`: 421 words; the budget is 400 per section; within it on the base, this merge request takes it over: condense or split it","the documentalist's block `docs/tick.md:39`: 470 words; the budget is 400 per section; within it on the base, this merge request takes it over: condense or split it","a project check `test (all but the simulator)`: red at `bc853cf`","a project check `test`: red at `bc853cf`"],"result":"red","turns":24,"tokens":54644,"cached":861332,"tools":{"Bash":19,"Edit":3,"Write":1},"own":["github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork","github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},{"n":2,"asked":["the tester rewrote `tests/conformance/loop_alone_test.go` on an objection, on its Draft: taken into this branch"],"result":"green","turns":9,"tokens":15420,"cached":120681,"tools":{"Bash":7,"Grep":1},"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},{"n":3,"asked":["blocks internal-code `tests/conformance/chain_test.go:11`: \"ADR-0059\" means nothing to a reader of the code: say what it refers to"],"result":"green","turns":2,"tokens":19090,"cached":193096,"tools":{"Bash":5,"Edit":1,"Grep":1,"Read":1},"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]}],"checks-at":"bc853cf494539695bfbc528c0c332e2caaf97ac1","docs-at":"bc853cf494539695bfbc528c0c332e2caaf97ac1","beyond":[{"file":".bash_profile"},{"file":".bashrc"},{"file":".gitconfig"},{"file":".idea"},{"file":".mcp.json"},{"file":".profile"},{"file":".ripgreprc"},{"file":".vscode"},{"file":".zprofile"},{"file":".zshrc"},{"file":"docs/objection-jobs-queue.md","why":"it described the answer's self-chain (input chain) this change removes"},{"file":"docs/objection-jobs.md","why":"it said the answer is woken by workflow_run and the reconciler starts it; the loop's beat alone starts it now"},{"file":"roles/developer/docs/review-loop.md","why":"it said a project workflow's end wakes a round by workflow_run and the reconciler starts missed rounds; the loop's beat starts them now"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T133243.664717767-developer","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/code -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:04:50Z'
+        app: '5138140'
+      - body: |-
+          **The developer's bounds** on this pull request, read at the base's 86025a2: 28 files changed since it, each within the bounds of #2444.
+
+          13 beyond its Scope, a hint, judged by the reviewer's intent lens: `.bash_profile`, `.bashrc`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`, `.zprofile`, `.zshrc`, `docs/objection-jobs-queue.md`, `docs/objection-jobs.md`, `roles/developer/docs/review-loop.md`.
+
+          <!-- workline:developer-act {"act":"bounds","issue":2444,"base":"86025a24553718257cce3ff0e2fc5e645842c890","head":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","files":28,"refused":[],"beyond":[".bash_profile",".bashrc",".gitconfig",".idea",".mcp.json",".profile",".ripgreprc",".vscode",".zprofile",".zshrc","docs/objection-jobs-queue.md","docs/objection-jobs.md","roles/developer/docs/review-loop.md"]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T135814.798411475-developer","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":[],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/bounds -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:06:10Z'
+        app: '5138140'
+      - body: |-
+          **The developer**, review round 3, 1 of 5 on a blocking finding: its fix pushed, the project's tests green.
+
+          Its proof's reds:
+
+          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
+
+          Asked:
+
+          - blocks internal-code `tests/conformance/chain_test.go:11`: "ADR-0059" means nothing to a reader of the code: say what it refers to
+
+          What it did:
+
+          - tests/conformance/chain_test.go:11: the comment no longer leans on the bare "ADR-0059". It now says what that decision is: an issue moves by its `workline:` state label. It gives the decision's file, docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, and says #2444 narrows its "each step wakes the next". Only the comment changed. The whole test command passed: 4600 tests, 42 skipped (the replay cases that need a DomoticsCore mirror).
+
+          The reviewer decides a finding is fixed.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T133243.664717767-developer","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":["claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/round -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:51:53Z'
+        app: '5138140'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `docs/ci.md`, said at a0db2fc
+          - `docs/triggers.md`, said at a0db2fc
+          - `roles/tester/README.md`, said at a0db2fc
+
+          <!-- workline:doc-too-large {"doc":"docs/ci.md","key":"too-large","at":"a0db2fc465ec7961291b211ec931ad3dbfe70030","ids":{"cmd/workline/main.go":"01b9874f4c587952d47394b8950d397b6f5f51b8","defaults/ci/github/workline-answer.yml":"84373123c9fc858fd9c687caaa2b01ec5c8755ca","defaults/ci/github/workline-apply.yml":"85f264b98c822592129e9df05d040ab578e835e3","defaults/ci/github/workline-develop.yml":"cc4774952b5e28025943dc8d66598bcb39155a2e","defaults/ci/github/workline-gardening.yml":"ee357a8f8513b1b95e0868bf4476ae5140902d3d","defaults/ci/github/workline-merge.yml":"3ffd1f49cae59c878267c7aeb0b6c2a5dc76fcef","defaults/ci/github/workline-objection.yml":"dc1fe56d84357d4f526ddd4f5e5471176f71576b","defaults/ci/github/workline-release.yml":"0e9123fe90bce15b03e4e6cf50057f2e2d3e52ed","defaults/ci/github/workline-sample.yml":"894b5d7a10b8330b7bdc1f98d61e05c710505481","defaults/ci/github/workline-warn.yml":"4cc22dd788f60b62dc61ae766eb8b18fe9809384","defaults/ci/github/workline.yml":"696b9151bc8b90d19c2e9fe781e614a912a91598","defaults/ci/gitlab/workline.gitlab-ci.yml":"86ae7ca5d62c91a1757fb580f8c1a94c679f5032","defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/ci.md":"4fe7aa9ae55c5187dca1c51faa56bca8f7d9ea5e","internal/agent/agent.go":"71ebde20909d4a4f9ecb83fc09e15d67ea2c21f5","internal/doctor/conversations.go":"7575cc1672c8db9bc4e9a70c96230fa186c931fa","roles/documentalist/role.yaml":"51157bba52b13327fe919a3358fe47cf1dcad344"}} -->
+          <!-- workline:doc-too-large {"doc":"docs/triggers.md","key":"too-large","at":"a0db2fc465ec7961291b211ec931ad3dbfe70030","ids":{"cmd/workline/main.go":"01b9874f4c587952d47394b8950d397b6f5f51b8","cmd/workline/tick.go":"56d2d06ed02d316baa32fb881d84ae033eee4264","defaults/ci/gitlab/workline.gitlab-ci.yml":"86ae7ca5d62c91a1757fb580f8c1a94c679f5032","docs/triggers.md":"3256614b2958f728895a5d62de43e23b9d182867","internal/engine/engine.go":"fde9ef08d5171c6a27fff31c1200d1801a46511e","internal/forge/gitlab.go":"f790f2aedfef4b6ca2c7d697d24515e0f5c9637e","internal/kit/commitmsg/commitmsg.go":"af162f4362734798213ce14726c508a1028f9b8d","internal/line/line.go":"8178c13fd49c9c91a4400fae0161d873b5718bf8","internal/report/report.go":"d39c06adc0a1e835bfbde5a785147ff49a3ea73a","internal/tick/tick.go":"c1b1cb3ae0a8e0b77b995634e45bea4a606b589e","roles/committer/role.yaml":"e838ddaefe51eb992239ea634098aa7c0f168cba"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/tester/README.md","key":"too-large","at":"a0db2fc465ec7961291b211ec931ad3dbfe70030","ids":{"defaults/ci/github/workline-answer.yml":"84373123c9fc858fd9c687caaa2b01ec5c8755ca","defaults/ci/github/workline-gardening.yml":"ee357a8f8513b1b95e0868bf4476ae5140902d3d","defaults/ci/github/workline-objection.yml":"dc1fe56d84357d4f526ddd4f5e5471176f71576b","internal/kit/testmark":"aee69b0bcb8bc08de3af9115ef0dfaccad57773d","roles/tester/README.md":"4a0301fec9520158545ac26201d6605a115e15b6","roles/tester/code":"16975235d21cfcaa37a000412fc1e0f26c965372","roles/tester/role.yaml":"67d4018c3d8711781facaed95ce2cde64af39a29"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261203T125300.814455718-documentalist","day":"2026-12-03","commit":"a0db2fc465ec7961291b211ec931ad3dbfe70030","models":[],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:54:14Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer** — 1 findings on the change; lenses: correctness; read in 2 parts, the change too large for one call; tokens: 70483 in, 4840 out (2 calls), of 600000 a run (ai-max-tokens).
+
+          The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+          <!-- workline:warn-apart -->
+
+          **On their lines**: 2 comments, in [the review](https://github.com/JN0V/workline/pull/2685#pullrequestreview-6172118517) (1 posted now, 1 still open from before, not posted again). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | long-comment | `tests/conformance/chain_test.go:11` | a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+          | warns | long-comment | `tests/conformance/loop_alone_test.go:95` | a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
+          | warns | input-cut |  | 9 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `defaults/ci/github/workline-develop.yml` (750 lines), `internal/tick/tick.go` (574 lines), `tests/conformance/chain_test.go` (222 lines), `tests/conformance/loop_alone_test.go` (276 lines), `tests/conformance/loop_label_test.go` (320 lines), and 4 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+
+          <!-- workline:findings [{"lens":"long\u002dcomment","holds":"warns","where":"tests/conformance/chain_test.go:11","text":"a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs"},{"lens":"long\u002dcomment","holds":"warns","where":"tests/conformance/loop_alone_test.go:95","text":"a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs"},{"lens":"input\u002dcut","holds":"warns","text":"9 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (750 lines in all): `defaults/ci/github/workline\u002ddevelop.yml` (750 lines), `internal/tick/tick.go` (574 lines), `tests/conformance/chain_test.go` (222 lines), `tests/conformance/loop_alone_test.go` (276 lines), `tests/conformance/loop_label_test.go` (320 lines), and 4 more; the lenses correctness did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"correctness","holds":"warns","where":"tests/conformance/thread_reply_ci_test.go:71","severity":"Nit","text":"Template's thread\u002dreply wake no longer checked — For the template the test now only checks that `whose.If` has no `workflow_run`, then skips the rest. The comment says the loop's beat lists a person's reply in a thread and starts the round, but nothing here checks that. If the beat stopped listing such replies, the test would still pass and no round would start. Fix: Assert that the loop's beat or the round's rule picks up a person's reply in a thread, or point to the test that does."}] -->
+          **Nits**, for information: no reply, no fix asked.
+
+          - `tests/conformance/thread_reply_ci_test.go:71` (correctness): Template's thread-reply wake no longer checked — For the template the test now only checks that `whose.If` has no `workflow_run`, then skips the rest. The comment says the loop's beat lists a person's reply in a thread and starts the round, but nothing here checks that. If the beat stopped listing such replies, the test would still pass and no round would start. Fix: Assert that the loop's beat or the round's rule picks up a person's reply in a thread, or point to the test that does.
+
+          **Resolved**: 1 conversation on a line of a review before, the code answering it now.
+
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=4594fe10dbb22d31b6036cc5a756e716f10b1ac3 run=47126220751 -->
+          <!-- workline:record reviewed=4594fe10dbb22d31b6036cc5a756e716f10b1ac3,749503a6b6a674c51e05b7400bff7250e20b6f8b,a0db2fc465ec7961291b211ec931ad3dbfe70030,bc853cf494539695bfbc528c0c332e2caaf97ac1,60aea1e16c9f9f20b771df868a0e40524a248df5,cca10029aa21470163b637a4724c3229638e1cee patches=b1f0aa98245c3d345842e7166a902255eb2937bb,c5b1c44134cea49417ab776534981367f923fef7,96aa506b03202935790ab04eaf989b4260fd045f,73a19a2d7dbf81621736c619f163db3ef8a05cf9,509f44475d3a37bc309060e702c27ebeeaa58b2a,2aaa0978f9dd34c83f31cd7d81c75d26ad3c8b39 runs=1 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T144738.094098285-reviewer","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"},{"kind":"comment","id":"7381379510","state":"posted"},{"kind":"comment","id":"7381439353","state":"posted"},{"kind":"comment","id":"7381629486","state":"posted"},{"kind":"comment","id":"7381630767","state":"posted"},{"kind":"comment","id":"7382103701","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/summary -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T13:27:36Z'
+        app: '5138140'
+      - body: |-
+          **The developer**: every project check green at `4594fe1`, no cap reached: marked ready for review. The reviewer reads it now; the merge policy decides the rest.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T142329.251672882-developer","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":[],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/ready -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T14:23:59Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; read in 2 parts, the change too large for one call; tokens: 114020 in, 3546 out (4 calls), of 600000 a run (ai-max-tokens).
+
+          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2685#pullrequestreview-6171688944) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut |  | 9 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `defaults/ci/github/workline-develop.yml` (750 lines), `internal/tick/tick.go` (574 lines), `tests/conformance/chain_test.go` (222 lines), `tests/conformance/loop_alone_test.go` (276 lines), `tests/conformance/loop_label_test.go` (320 lines), and 4 more; the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | tests | `tests/conformance/thread_reply_ci_test.go:71` | Important: Template round-on-reply no longer tested |
+          | warns | scenario-unasked | `#2444` | the intent lens read a share of the change (a push after the last review, or a part): the scenarios of #2444 it left unanswered are not judged on this run, only on a run reading the whole change |
+
+          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"9 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (750 lines in all): `defaults/ci/github/workline\u002ddevelop.yml` (750 lines), `internal/tick/tick.go` (574 lines), `tests/conformance/chain_test.go` (222 lines), `tests/conformance/loop_alone_test.go` (276 lines), `tests/conformance/loop_label_test.go` (320 lines), and 4 more; the lenses edge\u002dcases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"tests","holds":"warns","where":"tests/conformance/thread_reply_ci_test.go:71","severity":"Important","text":"Template round\u002don\u002dreply no longer tested"},{"lens":"scenario\u002dunasked","holds":"warns","where":"#2444","text":"the intent lens read a share of the change (a push after the last review, or a part): the scenarios of #2444 it left unanswered are not judged on this run, only on a run reading the whole change"},{"lens":"edge\u002dcases","holds":"warns","where":"internal/tick/tick.go:568","severity":"Nit","text":"Day\u002donly label time backs off a step whose state moved — `parseWhen` also accepts a bare day and reads it as midnight UTC. When the forge gives only a day for when the state label was set, `labeled.Before(start)` is true for every run started that day. The step is then backed off even though its state changed during the run. The back\u002doff lasts one beat at most, so the effect is a delayed step. Fix: Treat a day\u002donly time as unsaid, so nothing is backed off, or compare at day granularity and keep the step listed when the label's day equals the run's start day."}] -->
+          **Nits**, for information: no reply, no fix asked.
+
+          - `internal/tick/tick.go:568` (edge-cases): Day-only label time backs off a step whose state moved — `parseWhen` also accepts a bare day and reads it as midnight UTC. When the forge gives only a day for when the state label was set, `labeled.Before(start)` is true for every run started that day. The step is then backed off even though its state changed during the run. The back-off lasts one beat at most, so the effect is a delayed step. Fix: Treat a day-only time as unsaid, so nothing is backed off, or compare at day granularity and keep the step listed when the label's day equals the run's start day.
+
+          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+          <!-- workline:at head=4594fe10dbb22d31b6036cc5a756e716f10b1ac3 run=47126220741 -->
+          <!-- workline:record reviewed=4594fe10dbb22d31b6036cc5a756e716f10b1ac3,749503a6b6a674c51e05b7400bff7250e20b6f8b,a0db2fc465ec7961291b211ec931ad3dbfe70030,bc853cf494539695bfbc528c0c332e2caaf97ac1,60aea1e16c9f9f20b771df868a0e40524a248df5,cca10029aa21470163b637a4724c3229638e1cee patches=b1f0aa98245c3d345842e7166a902255eb2937bb,c5b1c44134cea49417ab776534981367f923fef7,96aa506b03202935790ab04eaf989b4260fd045f,73a19a2d7dbf81621736c619f163db3ef8a05cf9,509f44475d3a37bc309060e702c27ebeeaa58b2a,2aaa0978f9dd34c83f31cd7d81c75d26ad3c8b39 runs=1 read=all -->
+          <!-- workline:judged-lines gone=0 -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T142451.183959561-reviewer","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"},{"kind":"comment","id":"7381379510","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/warn -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T14:26:07Z'
+        app: '5138140'
+      - body: |-
+          **Waiting for a person's yes**: this is the developer's code for #2444, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
+
+          - To accept this one, put the label `workline:accepted`.
+          - A bug? Change the label on #2444.
+
+          **Its files are free meanwhile**: while it waits only for a person's yes, every check on its head green and no reviewer's finding open, it holds none of its files: other issues may be built on its files meanwhile. The one that merges second has its base merged in first by the merge round, and merges only green. A check red, a reviewer's finding open or a person's comment on it holds its files again from the developer's next pick.
+
+          <!-- workline:merge-waits=feature -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T14:32:55Z'
+        app: '5138140'
+      - body: |-
+          @JN0V: this pull request waits for your yes: it is the developer's code for #2444, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
+
+          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2685#issuecomment-7381629486).
+
+          <!-- workline:call=merge-waits=feature 0 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T14:32:58Z'
+        app: '5138140'
+      - body: |-
+          **Docs judged, nothing pushed** — the documentalist found nothing to fix in these docs, and could not vouch for every sentence, so `checked` stays. Their record is kept here, not committed to the branch: the next push does not judge them again unless they or their sources change, and once this is merged, gardening writes it on the default branch, if they are still as judged.
+
+          - `docs/ci-github.md`, judged at 4594fe1
+
+          <!-- workline:doc-judged {"doc":"docs/ci-github.md","key":"judged","at":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","ids":{"defaults/ci/github/release-candidate.yml":"2c68d9923ad847669d600a7e78814a5ac9bfae5b","defaults/ci/github/workline-answer.yml":"84373123c9fc858fd9c687caaa2b01ec5c8755ca","defaults/ci/github/workline-apply.yml":"85f264b98c822592129e9df05d040ab578e835e3","defaults/ci/github/workline-bounds.yml":"b3765a23750c7880fdc74073771c3e3054c6ac26","defaults/ci/github/workline-develop.yml":"cc4774952b5e28025943dc8d66598bcb39155a2e","defaults/ci/github/workline-fork.yml":"a67a777aab18d15a31e41799a97565927a51bdac","defaults/ci/github/workline-gardening.yml":"ee357a8f8513b1b95e0868bf4476ae5140902d3d","defaults/ci/github/workline-loop.yml":"f240c82ebc49d6e5c350b565ee704f2ae3b9c084","defaults/ci/github/workline-merge.yml":"3ffd1f49cae59c878267c7aeb0b6c2a5dc76fcef","defaults/ci/github/workline-objection.yml":"dc1fe56d84357d4f526ddd4f5e5471176f71576b","defaults/ci/github/workline-release.yml":"0e9123fe90bce15b03e4e6cf50057f2e2d3e52ed","defaults/ci/github/workline-sample.yml":"894b5d7a10b8330b7bdc1f98d61e05c710505481","defaults/ci/github/workline-warn.yml":"4cc22dd788f60b62dc61ae766eb8b18fe9809384","defaults/ci/github/workline.yml":"696b9151bc8b90d19c2e9fe781e614a912a91598","docs/ci-github.md":"a97ad367fafe195b1d2e5c7fbb936b3a001c09dd"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261203T142506.239730617-documentalist","day":"2026-12-03","commit":"4594fe10dbb22d31b6036cc5a756e716f10b1ac3","models":["claude-sonnet-5-5"],"items":[{"kind":"merge-request","id":"2685","state":"open"},{"kind":"comment","id":"7377589171","state":"posted"},{"kind":"comment","id":"7377624812","state":"posted"},{"kind":"comment","id":"7378955187","state":"posted"},{"kind":"comment","id":"7379015844","state":"posted"},{"kind":"comment","id":"7379846790","state":"posted"},{"kind":"comment","id":"7381379510","state":"posted"},{"kind":"comment","id":"7381439353","state":"posted"},{"kind":"comment","id":"7381629486","state":"posted"},{"kind":"comment","id":"7381630767","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/judged -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T14:49:48Z'
+        app: '5138140'
+      base: main
+      threads:
+      - path: tests/conformance/loop_alone_test.go
+        line: 1
+        body: |-
+          ## workline / tester-test-changed, from tester
+
+          commit cca10029 test: the acceptance tests of #2444 changes the tester's lines from line 1, `package conformance`, in this test of the tester's: only the tester changes its tests. Put it back as it was, and object on its line in the tester's Draft, merge request 2680 (not here: the tester answers on its own branch), the comment opened by `workline:objection`: the tester answers, kept or rewritten (ADR-0055)
+
+          [Show more details](https://github.com/JN0V/workline/security/code-scanning/2025)
+        author: github-advanced-security
+        bot: true
+        created: '2026-12-03T12:53:40Z'
+      - path: tests/conformance/chain_test.go
+        line: 11
+        body: |-
+          **workline reviewer** · **blocks** · internal-code
+
+          "ADR-0059" means nothing to a reader of the code: say what it refers to
+
+          <!-- workline:line=internal-code/8fcf4fada3de -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T13:27:33Z'
+      - path: tests/conformance/loop_alone_test.go
+        line: 95
+        body: |-
+          **workline reviewer** · warns · long-comment
+
+          a comment of 10 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs
+
+          <!-- workline:line=long-comment/8f61beb7f12f -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T13:27:33Z'
+      - path: tests/conformance/thread_reply_ci_test.go
+        line: 73
+        body: |-
+          **workline reviewer** · warns · tests
+
+          **Important: Template round-on-reply no longer tested**
+
+          For the template directory the test now only checks that `workflow_run` is gone from `whose.If`, then `continue`s. The `t.Run` cases that proved a person's reply makes a round are skipped for the template. Nothing in this test shows that the loop's beat lists and starts a round after a reply. The test's own name still claims that behaviour.
+
+          What would fix it: Add a case on the fake forge where a person's thread reply makes a round due, then check that the loop's beat starts that round.
+
+          _not verified: the judge cannot tell (judge-unsure): the change drops the template's `workflow_run` wake and leaves only the check `strings.Contains(whose.If, "workflow_run")`, and loop_test.go's `ghCallOf` names `case "round"`, but none of the `loopStates` read (lines 1-400) holds a person's reply or a pull request, and loop_test.go lines 401-872, loop_alone_test.go and the tick tests that could prove a reply makes a round due were not read., having read tests/conformance/loop_test.go, tests/conformance/round_merged_ci_test.go, tests/conformance/loop_alone_test.go._
+
+          <!-- workline:line=tests/57456e989b04 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T14:26:04Z'
+      - path: tests/conformance/chain_test.go
+        line: 11
+        body: |-
+          **workline reviewer** · warns · long-comment
+
+          a comment of 11 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs
+
+          <!-- workline:line=long-comment/a359935468a0 -->
+        author: workline-jn0v
+        bot: true
+        created: '2026-12-03T14:49:50Z'
+    checks:
+    - commit: 4594fe10dbb22d31b6036cc5a756e716f10b1ac3
+      name: workline findings
+      conclusion: neutral
+      annotations:
+      - path: README.md
+        line: 1
+        level: notice
+        title: documentalist/derived-behind
+        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
+          are, regenerated on the default branch after the merge (gardening)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (nothing found wrong, not vouched for: the agent changed nothing in the doc, but it could not confirm every sentence against the sources, so `checked` stays and `judged` records when; its note says what — a person reads it, then moves `checked`)
+          (its record is kept in the documentalist's comment on this merge request: nothing committed for it)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-warn.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-apply.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-merge.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-fork.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+      - path: docs/ci-github.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-apply.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-warn.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml#jobs.curator changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-merge.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-sample.yml#name changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/ci.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 20 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#run-name changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/heartbeat.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github
+      - path: docs/github/import-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for cmd/workline
+      - path: docs/github/jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/loop-dispatch.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/github/loop-dispatch.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#on changed since it was checked:
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline.yml#jobs.loop changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          c1359ce6 feat: read every loop run state in the loop restart (#2608)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          .github/workflows/workline-loop.yml changed since it was checked:
+          c8a6a4cc chore: owner batch A, guarded files only a person merges (#2647)
+          137e2ac0 ci: a person's workline: label restarts our own loop (#2587)
+          0a2eb111 ci: own pull request checks restart a dead loop (#2454)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/github/loop-restarts.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-develop.yml
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-gardening.yml
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-sample.yml
+      - path: docs/github/templates-roles.md
+        line: 1
+        level: notice
+        title: documentalist/unchecked
+        message: no commit recorded in `checked` for defaults/ci/github/workline-loop.yml
+      - path: docs/objection-jobs-propose.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.propose changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-propose.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.apply changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#on changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.propose changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.apply changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs-queue.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#on changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml#jobs.apply.permissions changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#on.schedule changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml#jobs.reconcile changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/objection-jobs.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '4 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/tick-timed.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/tick/tick.go#oneABeat changed since it was checked:
+          0fcb3dc2 feat: list one timed job a beat, the sample alone (#2473)
+          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
+      - path: docs/tick-timed.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          cmd/workline/tick.go#tickCmd changed since it was checked:
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          9266008d feat: read only the issues that moved in tick --issues (#2541)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/line/tick.go#BacklogDue changed since it was checked:
+          869f73a1 feat: wake the product owner for an urgent issue (#2335)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#on changed since it was checked:
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-loop.yml#jobs.loop changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          4a43bb48 fix: merge accepted pull requests on a low job token (#2624)
+          0b6fa320 fix(github): keep the loop hold across a handover (#2592)
+          d03b95eb feat: restart a dead loop on a workline label (#2540)
+          bc3bab16 fix: retry a brief error on the release download (#2547)
+          93e3f8c3 feat: hold heavy timed jobs when the job token runs low (#2492)
+          bd678297 feat: restart a dead loop from any pull request check (#2451)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/doc-too-long
+        message: '242 lines; the budget is 200: split whole parts into linked pages'
+      - path: docs/tick.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '18 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          cmd/workline/tick.go#tickCmd changed since it was checked:
+          38f78a35 feat: each beat says the job token quota and its reset (#2656)
+          9266008d feat: read only the issues that moved in tick --issues (#2541)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:propose changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:apply changed since it was checked:
+          6bc3cb9e feat: read only the sampled week's tallies, kept 8 days (#2475)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile changed since it was checked:
+          b1763fca feat: run again the line runs the API quota killed (#2531)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: docs/triggers.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 25 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/role.yaml changed since it was checked:
+          835b6b70 fix(developer): an accepted PR's comments ask no round (#2220)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-develop.yml changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          20c1aa98 feat: drop the room read from the apply job (#2439)
+          9b2f08e2 feat: start the reconcile by the tick, not a heartbeat (#2438)
+          2445d293 fix(developer): a round its agent never ran is not counted (#2163)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/developer.go#Pre changed since it was checked:
+          065a6641 feat: free a request's files while it waits for a yes (#2622)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          169e1677 fix(developer): done is the Validation done, said when not (#2216)
+          a0c047b4 feat: feat(product-owner): keep issues the line cannot (#2118)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/developer.go#pick changed since it was checked:
+          065a6641 feat: free a request's files while it waits for a yes (#2622)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/conflict.go#draftBehind changed since it was checked:
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/developer/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/developer/code/bounds.go changed since it was checked:
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          (too large to be judged whole: left for the next gardening, which judges it in parts)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          roles/tester/code changed since it was checked:
+          2f843d12 fix(roles): run the tester's gated tests with gates set (#2618)
+          3cb284a6 feat(tester): send back a test red by its setup (#2504)
+          e12b9375 refactor: remove the forge board support, which never ran (#2233)
+          fbd6108f fix(code): compare green proof to main, skips not red (#2449)
+          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
+          df72379c feat: call a person only when a round or tester stops (#2366)
+          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
+          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
+          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
+          90c43696 fix(code): a reason naming an existing test is not read as (#2176)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          internal/kit/testmark changed since it was checked:
+          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-answer.yml changed since it was checked:
+          bc853cf4 feat: the loop alone starts role work, backed off
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/suspect
+        message: |-
+          defaults/ci/github/workline-gardening.yml changed since it was checked:
+          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
+          (left to a person at a0db2fc on this merge request: the doc and its sources unchanged since, so not said again)
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/links-not-checked
+        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
+          gardening (event schedule)'
+      - path: roles/tester/README.md
+        line: 1
+        level: notice
+        title: documentalist/sources-too-wide
+        message: 'judging it in parts would take 28 parts, past parts-max (8): its sources name more than
+          a doc can be judged against; narrow them to the files it describes, or split the doc'
+    head-checks:
+      4594fe10dbb22d31b6036cc5a756e716f10b1ac3:
+      - name: seeds
+        workflow: test
+        state: success
+        job: 144305956361
+      - name: test (all but the simulator)
+        workflow: test
+        state: success
+        job: 144305953421
+      - name: test (simulator)
+        workflow: test
+        state: success
+        job: 144305954452
+      - name: test
+        workflow: test
+        state: success
+        job: 144313937511
 run:
   role: developer
-  develop: []
+  develop:
+  - --merge-request
+  - '2685'
 provenance:
   source: https://github.com/JN0V/workline/pull/2685/commits/025c9ab59aff7abe7ccefcdf6e22215cba8e03e8
   at: '2026-12-03T15:31:08Z'
+  start: '2026-12-03T14:58:44Z'
+  run: 20261203T145844.820729019-developer
 output:
   base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
   head: 025c9ab59aff7abe7ccefcdf6e22215cba8e03e8

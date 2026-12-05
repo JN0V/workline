@@ -1,6 +1,6 @@
 ---
 sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
-checked: cd4435c24
+checked: 24d12cdcd
 ---
 # Held-out set — the owner's judgements, never tuned on
 
@@ -18,13 +18,49 @@ them on what no fix was written from
   request or issue, and what it is about, never the act expected.
 - `about`: the case's topic and input, never what a right output does
   nor any verdict.
-- `given`: the role's real input, at the commits it ran on.
+- `given`: the role's real input, at the commits it ran on, and the
+  forge as it stood at S ([below](#the-forge-at-s)):
+  - a developer's: the tester's open Draft, its branch, its record and
+    its review threads;
+    for a review round, its own pull request, its branch at the head
+    before the round, the send-back that started it, `main` at S, and
+    the checks on that head at S: the documentalist's findings and the
+    project's own checks, a red one with its failed log;
+  - a product owner's with no state of its own on the issue yet: the
+    issue event the line woke it with.
 - `output`: the role's act, as it was then: `base` and `head` of its
   change, `text` of its words (a review, an issue as it left it), or
   both.
 - `provenance`: the role's act, a link and its time. When the forge
   does not hold the time, `at` is empty and `unknown` says why. No
-  judge reads it.
+  judge reads it. `start` is S, `run` the run's id.
+
+## The forge at S
+
+A developer's or product owner's case is given the forge at S, the
+start of the run that made the recorded act:
+
+- S is the run id in the act's `workline:act` marker. A developer's
+  act is the push of the recorded head: the last of its runs on the
+  issue started before that commit.
+- An act naming no run: S is the last write on the issue before the
+  act by anyone else, plus a second. The product owner's own writes in
+  the ten minutes before the act are taken as its run's.
+- A product owner the line woke on the issue just before S runs on
+  that issue event.
+- Each comment keeps the App that wrote it, as GitHub says; the role
+  is given that App's id (`WORKLINE_APP_ID`), as its line's job is, so
+  it tells its own records from others'.
+- At S: every comment created before S, the role's own included, in
+  its version at S (GitHub's edit history), review threads' comments
+  too; bodies and labels as at S; nothing created after S.
+- `TestHeldOutGivenBeforeStart` checks it with no network;
+  `TestHeldOutGivenAtStart`, with `WORKLINE_HELDOUT_FORGE` set, against
+  GitHub, comments and review threads, and logs each case's S.
+
+A rebuilt `given` leaves the reference as the judges set it, on
+another input: the case is `pending` until judges read it again,
+blind, on its new `given`. That re-judging is its own pull request.
 
 ## The reference, apart
 
@@ -112,5 +148,21 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=6 -timeout 240m \
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
   rows in `results.tsv` read `heldout` in the measure column, its
   judge's tokens in `judge tokens`.
-- A reviewer's run is judged on its status and findings.
+- A reviewer's run is judged on its status and findings; a tester's or
+  a developer's on the branch it pushed, its diff from main.
+- A case whose run never asks the role's agent fails, never scores 0.
+- A case plays in a sandbox outside every git repository: the role's
+  working folder, `--repo`, temporary folder and git's search stop
+  there; the caller's `GIT_*` settings stay out. HOME stays: the
+  agent's login is what is evaluated.
+- `TestHeldOutReachesItsRole`, with no agent, plays every case with its
+  temporary folder inside the test's own checkout, and fails when a case
+  left that checkout's branch, head, status or config changed.
 - It runs only when `-run` names it.
+
+With no agent, no token spent, `TestHeldOutReachesItsRole` plays every
+case with an agent that fails at once: each must reach its role's call.
+
+```sh
+go test -count=1 -timeout 30m -run '^TestHeldOutReachesItsRole$' ./tests/evaluation/
+```

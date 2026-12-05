@@ -45,6 +45,12 @@ type provenance struct {
 	Source  string `yaml:"source"`
 	At      string `yaml:"at"` // RFC 3339
 	Unknown string `yaml:"unknown"`
+	// Start is S, when the run that made the act started: its `given` is
+	// the forge as it stood then (heldout.md, "The forge at S"). Run is
+	// that run's id, from the act's marker; none when the act names no
+	// run, S then the last write before the act by anyone else.
+	Start string `yaml:"start"`
+	Run   string `yaml:"run"`
 }
 
 // reference is what a case is scored against, kept apart from the case so
@@ -592,4 +598,46 @@ func outputText(t *testing.T, c *caseFile) (string, error) {
 		parts = append(parts, "```diff\n"+string(diff)+"```")
 	}
 	return strings.Join(parts, "\n\n"), nil
+}
+
+// TestHeldOutReachesItsRole plays each held-out case with an agent that
+// fails at once: each must reach its role's agent call, and leave the
+// test's own checkout as it was (heldout.md). Run only when -run names it.
+func TestHeldOutReachesItsRole(t *testing.T) {
+	onDemand(t)
+	self, _ := filepath.Abs("../..")
+	tmp := filepath.Join(self, ".heldout-tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TMPDIR", tmp)
+	before := checkoutState(t, self)
+	t.Cleanup(func() { // after every case
+		if after := checkoutState(t, self); after != before {
+			t.Errorf("a played case changed the test's own checkout:\nbefore:\n%s\nafter:\n%s", before, after)
+		}
+		_ = os.RemoveAll(tmp)
+	})
+	refs := loadReferences(t)
+	files, _ := filepath.Glob("heldout/*/*.yaml")
+	sort.Strings(files)
+	for _, f := range files {
+		c, err := readHeldOut(f, refs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Run(c.Case, func(t *testing.T) {
+			t.Parallel()
+			if n := missing(&c); n != "" {
+				t.Skip("skipped: no toolchain: " + n)
+			}
+			r, err := play(t, &c, probeAgent)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if ownCalls(r) == 0 {
+				t.Error(unreached(&c, r))
+			}
+		})
+	}
 }

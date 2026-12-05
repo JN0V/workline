@@ -65,15 +65,20 @@ given:
         - Siblings of the same "never stop silently" theme, not merged in: [#2369](https://github.com/JN0V/workline/issues/2369) (an issue blocked with no comment) and [#2376](https://github.com/JN0V/workline/issues/2376) (a git read error leaves work to a person with no comment).
         - Before: [#804](https://github.com/JN0V/workline/issues/804) (closed) made issue runs wait or defer at a low budget; pull request and apply jobs were left out.
       comments:
-      - body: 'State put on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28T19:57Z: the quota analysis, split in two. Undo: remove the label.'
+      - body: 'State put on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28T19:57Z: the quota
+          analysis, split in two. Undo: remove the label.'
         author: JN0V
         insider: true
+        created: '2026-11-28T19:57:17Z'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2377
 provenance:
   source: https://github.com/JN0V/workline/issues/2377#issuecomment-7244997303
   at: '2026-11-28T20:03:14Z'
+  start: '2026-11-28T20:01:24Z'
+  run: 20261128T200124.036287559-product-owner
 output:
   text: |
     Labels as the role left them: enhancement, workline:blocked
