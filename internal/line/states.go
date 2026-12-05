@@ -233,7 +233,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		case rec.State == BlockedState && rec.From == s.Name:
 			// Blocked from refine itself: a block from a state further on
 			// is news its read never saw, read again.
-			why = fmt.Sprintf("the %s read it in %s before it was blocked, on this same text, code and comments: read again, it would get the same; a person completes it, or names the files it is about in a comment", strings.ReplaceAll(name, "-", " "), s.Name)
+			why = fmt.Sprintf("the %s read it in %s before it was blocked, on this same text, code and comments: no run is due until its text, a comment on it or its label changes", strings.ReplaceAll(name, "-", " "), s.Name)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-same-input", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		}
 		if why != "" {
@@ -459,11 +459,11 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	}
 	if !ok && s.Name == refineState && name == backlog.Keeper && had && rec.State == refineState && rec.Last[name].Idle {
 		// The product owner's run on this very text, code and comments
-		// drafted nothing, and no other rule says what it waits on
-		// (#1800): never left as acted with no status. Blocked, why on
-		// the issue; a person completes it or names the files it is about.
+		// wrote nothing, and no other rule says what it waits on (#1800):
+		// never left as acted with no status. Blocked, the fact on the
+		// issue: what ran, on what, and what makes a run due again.
 		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
-			why := fmt.Sprintf("the %s read it in %s on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment", strings.ReplaceAll(name, "-", " "), s.Name)
+			why := fmt.Sprintf("the %s read it in %s on this same text, code and comments and its run wrote nothing on it: no run is due until its text, a comment on it or its label changes", strings.ReplaceAll(name, "-", " "), s.Name)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "needs-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 			return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why, comments), Blocked: why}, nil
 		}

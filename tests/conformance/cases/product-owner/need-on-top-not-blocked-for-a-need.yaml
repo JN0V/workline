@@ -29,4 +29,4 @@ expect:
     issues:
       - id: 9
         labels: [workline:to-refine]
-        comment-lacks: ["blocks this issue", "lacking Need"]
+        comment-lacks: ["blocks this issue", "lacking Need", "a heading named Need"]

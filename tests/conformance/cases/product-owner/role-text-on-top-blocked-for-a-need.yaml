@@ -27,4 +27,4 @@ expect:
     issues:
       - id: 10
         labels: [workline:blocked]
-        comment-contains: ["**workline's line** blocks this issue.", "read it 3 times on the same text and left it lacking Need, nothing asked"]
+        comment-contains: ["**workline's line** blocks this issue.", "read it 3 times on the same text, and no run wrote a draft nor a question; its body holds no text under a heading named Need"]
