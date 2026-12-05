@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.104.0](https://github.com/JN0V/workline/compare/v0.103.0...v0.104.0) (2026-12-05)
+
+
+### Features
+
+* ask a person on an objection silent for 24 h ([#2620](https://github.com/JN0V/workline/issues/2620)) ([dd31cf0](https://github.com/JN0V/workline/commit/dd31cf0b0afc627f257586ceca21b563e4b8c786))
+* count a file by its lines once changed ([#2728](https://github.com/JN0V/workline/issues/2728)) ([5bc3b63](https://github.com/JN0V/workline/commit/5bc3b638a29de8126cae56591609d50a0af04ead))
+* count each role's send-backs per week from the forge ([#2737](https://github.com/JN0V/workline/issues/2737)) ([b132adf](https://github.com/JN0V/workline/commit/b132adf1badd940255cba77a637f3f34a8ff23d1))
+* guard the queue passing over a held head ([#2733](https://github.com/JN0V/workline/issues/2733)) ([707a407](https://github.com/JN0V/workline/commit/707a407a7ea05925acba6b4016df229d887e871a))
+* name the person, not a bot, in a spec question ([#2664](https://github.com/JN0V/workline/issues/2664)) ([008b354](https://github.com/JN0V/workline/commit/008b35429c615b2a8bc4f01ed2c02276141b38c7))
+* say a timed-out verifier call timed out ([#2722](https://github.com/JN0V/workline/issues/2722)) ([3986a48](https://github.com/JN0V/workline/commit/3986a4855742f2090ac714658669208fb1a835d6))
+* say part of only for a scenario or file left ([#2695](https://github.com/JN0V/workline/issues/2695)) ([9f13fe1](https://github.com/JN0V/workline/commit/9f13fe1e2f9d362752b363637b5f1aa4b508da0c))
+* seal a held-out set and check its scorer on real outputs ([#2738](https://github.com/JN0V/workline/issues/2738)) ([db26378](https://github.com/JN0V/workline/commit/db26378309cc169ed1035ff28ad87ad0fb71923b))
+* stand aside for the forge's own merge queue ([#2732](https://github.com/JN0V/workline/issues/2732)) ([f1c22a0](https://github.com/JN0V/workline/commit/f1c22a00557cbd30d58201b5aae6b009f7171be2))
+
+
+### Bug Fixes
+
+* accept a record catching up ahead as progress in i3 ([#2731](https://github.com/JN0V/workline/issues/2731)) ([147bf70](https://github.com/JN0V/workline/commit/147bf70eee30f421765a06c3dfd7235a2d7194b2))
+* count a person's text on top as its need ([#2625](https://github.com/JN0V/workline/issues/2625)) ([bb19edb](https://github.com/JN0V/workline/commit/bb19edbbc0c941f3a652d1b2f4a7b7434996a45d))
+* **evaluation:** read the judge's verdict line, keep its tokens ([#2746](https://github.com/JN0V/workline/issues/2746)) ([24d12cd](https://github.com/JN0V/workline/commit/24d12cdcdf6d4792e304c3c799031e92bd08b2c9))
+* hear a person's comment quoting a marker name ([#2712](https://github.com/JN0V/workline/issues/2712)) ([66cb336](https://github.com/JN0V/workline/commit/66cb336f72a114d6917c45a549398b696f1e5dd5))
+
 ## [0.103.0](https://github.com/JN0V/workline/compare/v0.102.0...v0.103.0) (2026-12-03)
 
 
