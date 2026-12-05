@@ -57,7 +57,11 @@ list: `target` (the issue or merge request the run is on: its text, comments
 and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
 run records of every workflow started in the 7 days before the run's own time,
-a fixed window, not declared, a line each), `issues` (the open issues, of any
+a fixed window, not declared, a line each, with the fresh tokens its agent calls
+spent as the runs folder's records hold them, a run started within its time, or
+`tokens not known`, never 0, when none is recorded or several runs' times hold
+one; with no forge set, the runs of this machine's own records, a line each:
+its id, role, start and tokens), `issues` (the open issues, of any
 label or none, the newest 100 at most, newest first, a line each: number, title,
 labels), `wake` (the
 wake script's latest output, the body of its open issue) and `sample` (the
