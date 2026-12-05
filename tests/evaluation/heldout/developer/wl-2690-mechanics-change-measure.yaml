@@ -51,6 +51,163 @@ given:
         - What counts as "the line's own mechanics": the engine's routing, tick, gates and CI templates; not a role's prompt wording.
         - A future process engineer role would own this; until then the auditor runs it.
         - No new setting nor marker without the owner.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-03:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261203T105646.455985229-product-owner","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2530","state":"open"},{"kind":"comment","id":"7287995469","state":"posted"},{"kind":"comment","id":"7287997840","state":"posted"},{"kind":"comment","id":"7287998529","state":"posted"},{"kind":"comment","id":"7288050907","state":"posted"},{"kind":"comment","id":"7374180610","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261203T111402.159037839-product-owner","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2530","state":"open"},{"kind":"comment","id":"7287995469","state":"posted"},{"kind":"comment","id":"7287997840","state":"posted"},{"kind":"comment","id":"7287998529","state":"posted"},{"kind":"comment","id":"7288050907","state":"posted"},{"kind":"comment","id":"7374180610","state":"posted"}]} -->
+
+          - Added: —. Changed: Scope. See the issue's edit history.
+          - Moved #2530 to ready: the reviewer read its spec (round 2): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [docs/adr/0046-the-auditor-re-checks-every-roles-acts.md]
+          confirmed: "7636e303"
+          judged: 38f78a35
+          body: 8eecaa555c89
+          sections:
+              Need: The person who accepts a change to the line's own mechanics needs it measured before and after, so a change that did not help is shown and undone, and changes do not pile up.
+              Scope: |-
+                  - The reviewer's spec lenses and the developer's pull request body for "names the measure". The measure is one of exactly five: runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures. The list is closed, and a pull request may not name another.
+                  - The reading after: the auditor ([ADR-0046](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)) or a timed job, from the run history and the records the line already keeps.
+                  - The window is fixed at 7 days, the week of [ADR-0077](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0077-each-decision-where-it-can-be-proven.md). No pull request changes it, and it is no setting.
+                  - The code holds no threshold for "did not help". The auditor judges the change against the week-to-week spread before it and says why in its post.
+                  - What counts as "the line's own mechanics": the engine's routing, tick, gates and CI templates; not a role's prompt wording.
+                  - A future process engineer role would own this; until then the auditor runs it.
+                  - No new setting nor marker without the owner.
+          wrote:
+              Scope: 418f36f341d1
+          answered: 55bbd01a7822
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: 55bbd01a7822
+                line: 'Named the code #2530 is about: docs/adr/0046-the-auditor-re-checks-every-roles-acts.md. docs/adr/0046-the-auditor-re-checks-every-roles-acts.md says `# ADR-0046: The auditor re-checks a sample of every role''s acts, and its verdicts are cou…'
+              - act: ask
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: 55bbd01a7822
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-12-03"
+                at: 38f78a35
+                model: claude:claude-sonnet-5-5
+                body: 2fe7e204b4e1
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-12-03"
+                at: 38f78a35
+                model: claude:claude-sonnet-5-5
+                body: 8eecaa555c89
+                line: 'Moved #2530 to ready: the reviewer read its spec (round 2): no important finding open'
+          heard: 1
+          heard-last: "7374180610"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:32:18Z'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope; not asked: contradicted (the spec names no code the repository holds); tokens: 12572 in, 3324 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds nothing**: 1 important finding open, round 2 of 5. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | unverifiable | `#2530:22` | Important: Verification covers two of three scenarios — No case checks 'Read after' (values posted at 7 days). The simulator case does not verify that the judgement is made against the spread, nor that a change that did move is left alone. A flat-only case would pass with an auditor that always opens an issue. Fix: Add cases: both values posted after 7 days; a measure that moved in the stated direction yields no issue; a measure within the spread yields an issue. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#2530:21` | Nit: Conformance case does not check the three named values — It only checks that a PR without a measure is told so at propose. A PR naming a measure with no value now or no direction would pass. Also 'is told so' is not a pass criterion. Fix: Also check that a missing current value or direction is refused, and that a measure outside the five is refused. |
+          | warns | out-of-scope | `#2530:31` | Nit: Scope names the future process engineer role, which the Need does not ask for — The Need does not ask for a process engineer role. The line is a statement of future intent that gives the builder nothing to touch. Fix: Remove it from the Scope, or move it to a note. |
+          | warns | out-of-scope | `#2530:26` | Nit: Scope's closed measure list conflicts with the lens and PR-body work — The Scope restricts the work to lenses and the PR body but closes the list of measures in a Scope that only says what may be touched. Any change to the template or the list falls outside it, and it also bars measures the Need would let a change name. Fix: Move the rule to the Need or Validation, or confirm that a reviewer lens must reject any other measure. |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Spread of the week before is undefined" at #2530:15 — the judge: the Scope line 'The auditor judges the change against the week-to-week spread before it and says why in its post' settles which spread is meant, and 'The code holds no threshold for "did not help"' makes the verdict a deliberate judgment rather than an unbuildable ambiguity. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Measures not defined, direction unclear for multi-measure PRs" at #2530:13 — the judge: the spec says a pull request names 'the measure' as 'one of exactly five' with 'the expected direction', which rules out several measures or none, and it reads the value 'from the run history and the records the line already keeps', which ties 'rounds', 'send-backs' and 'fresh tokens per issue' to counts the line already keeps, so the finding asks for detail rather than showing two builds. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope omits where the timing and the 'once' record are kept" at #2530:32 — the judge: the Scope covers the reading after with 'the auditor ... or a timed job, from the run history and the records the line already keeps', which holds the merge date and the issues already opened; the claim that a new record is needed for the timing or the 'once' is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2530:27` (ambiguous): Should the auditor or a timed job do the reading after 7 days? On: “the auditor ([ADR-0046](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)) or a timed job”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=8eecaa555c89 round=2 open=1 in=Verification -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T105757.542330435-reviewer","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2530","state":"open"},{"kind":"comment","id":"7287995469","state":"posted"},{"kind":"comment","id":"7287997840","state":"posted"},{"kind":"comment","id":"7287998529","state":"posted"},{"kind":"comment","id":"7288050907","state":"posted"},{"kind":"comment","id":"7374180610","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:32:24Z'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 262.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"8eecaa555c89","labeled":"2026-12-03T11:32:11Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"8eecaa555c89","labels":"-","spec":"5641bf10a0b1","given":"docs/adr/0046-the-auditor-re-checks-every-roles-acts.md","talk":"04debd650b78","idle":true}},"v":1,"ran":"2026-12-03T12:08:27Z","spent":{"product-owner":[9831,10786,10737,10635],"reviewer":[13429,14545],"tester":[192789]},"labels":"-","heard":1,"heard-last":"7374180610"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:32:26Z'
+      - body: |-
+          @JN0V, to refine this issue: The reviewer found three open points in the Validation. Please edit it, or accept it as it reads with `workline:accepted`. (1) Who states the window in 'Read after', how long is it by default, and may a pull request change it? (2) What counts as 'did not move as stated' in 'Undone when it did not help'? Give a minimum change for each measure, and say how noise is handled. (3) Is the list of measures (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures) a closed list, or may a pull request name another?
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:34:32Z'
+      - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude Code chat, 2026-12-03 09:45Z): (1) The window is fixed at 7 days, ADR-0077''s week; no pull request changes it. (2) No threshold in code: the auditor judges the change against the week-to-week spread before it and says why. (3) The list is closed to those five measures. Validation edited.'
+        author: JN0V
+        insider: true
+        created: '2026-12-03T09:45:19Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 3 scenarios has its test in the Draft's Tests table, or its reason under Not tested (2, for a real try), the tests red on the base and passing the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure` (Named before), `github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change` (Named before).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2530.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T120827.594393365-tester","day":"2026-12-03","commit":"4d56961379ba14bfc38dd970c873c68533325d30","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2530","state":"open"},{"kind":"comment","id":"7287995469","state":"posted"},{"kind":"comment","id":"7287997840","state":"posted"},{"kind":"comment","id":"7287998529","state":"posted"},{"kind":"comment","id":"7288050907","state":"posted"},{"kind":"comment","id":"7374180610","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:32:48Z'
+    merge-requests:
+    - id: 2687
+      title: 'test: the acceptance tests of #2530'
+      branch: workline/tester/issue-2530
+      draft: true
+      author: workline-jn0v[bot]
+      comments:
+      - body: |-
+          **The acceptance tests of #2530, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml` | `9783576` |
+          | `tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml` | `df776e0` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change`, `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure`.
+
+          <!-- workline:tester-record {"issue":2530,"base":"4d56961379ba14bfc38dd970c873c68533325d30","files":{"tests/conformance/cases/developer/task-asks-the-measure-of-a-mechanics-change.yaml":"9783576177e442025cce3a134f20693d392ef907","tests/conformance/cases/reviewer/spec-mechanics-change-names-its-measure.yaml":"df776e028f057c51c2d12f09edce5e36c9f61b0b"},"tests":["github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change","github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure"],"scenarios":[{"name":"Named before","text":"Given a pull request that changes the line's own mechanics, When it is proposed, Then it names the measure it should move (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures), its value now, and the expected direction."},{"name":"Read after","text":"Given that pull request merged, When 7 days have passed, Then the auditor reads the measure again from the run history and posts both values on its issue."},{"name":"Undone when it did not help","text":"Given the posted values, When the auditor judges the measure did not move in the stated direction beyond the spread of the week before, Then it opens one issue proposing to undo or replace the change, and a person decides."}],"covers":{"Named before":["github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/spec-mechanics-change-names-its-measure","github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-asks-the-measure-of-a-mechanics-change"]},"unproven":[{"scenario":"Read after","why":"no test can check it yet: the Scope names no command, record or output for the reading after 7 days, nor where the run history keeps runs a day, fresh tokens per issue, rounds, send-backs and rate-limit failures, so no fixture can set up a merged change with its two values without making a record up; the value read is the auditor agent's judgment."},{"scenario":"Undone when it did not help","why":"no test can check it yet: the judgment that the measure did not move beyond the spread of the week before is the auditor agent's, with no threshold in the code, and the Scope names no record that holds the merged change's measure, so a flat measure and a moved one cannot be set up in a fixture without making a record up; the issue proposing the undoing, once, has no name nor shape the Scope gives."}]} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:32:54Z'
 run:
   role: developer
   develop: []

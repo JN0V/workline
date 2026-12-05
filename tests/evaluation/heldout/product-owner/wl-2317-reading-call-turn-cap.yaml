@@ -66,9 +66,11 @@ given:
       - body: 'Put in `workline:to-refine` by the owner''s assistant, on the owner''s instruction (2026-11-27, Claude Code chat: "Oui, les 3" — push it into the line tonight): a new issue is not woken by anything until it bears a state (the intake gap ADR-0075 slice b addresses). To undo: take the label off.'
         author: JN0V
         insider: true
+        created: '2026-11-27T21:18:34Z'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2317
 provenance:
   source: https://github.com/JN0V/workline/issues/2317#issuecomment-7228378480
   at: '2026-11-27T21:21:58Z'

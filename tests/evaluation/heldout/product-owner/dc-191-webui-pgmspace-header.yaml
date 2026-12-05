@@ -26,6 +26,31 @@ given:
         | LO-36 | WebUI | `WebUI.h:18` includes `<pgmspace.h>` directly (filed 2026-09-20 by the deferred-work purge) — a platform header named by a component file rather than reached through a HAL one; Constitution IX is written about `#ifdef`, so adjacent, not a breach — and the reason the host build needs a `pgmspace.h` mock at all. `WebResponse_HAL.h` already dispatches the one API that differs per platform |
 
         Opened from `docs/CODE-ROADMAP.md`, lines 6356 to 6356 by the product-owner role.
+      comments:
+      - body: |-
+          What workline knows of this issue; edited by the engine, not by hand.
+
+          ```yaml
+          sources: [DomoticsCore-WebUI/include/DomoticsCore/WebUI.h, DomoticsCore-WebUI/include/DomoticsCore/WebUI/WebResponse_HAL.h, tests/mocks/libraries/pgmspace.h]
+          confirmed: 26b2ee0
+          judged: 96f5d9e
+          body: b5a594feb33a
+          sections:
+              Need: A maintainer needs component files to reach platform headers through a HAL header, so the host build does not need its own pgmspace.h mock.
+              Scope: WebUI.h and the WebUI HAL headers; the host mock in tests/mocks/libraries/pgmspace.h.
+          wrote:
+              Need: 7b404d672a18
+              Scope: e756b1a268bb
+              Verification: 920c036ca859
+          plain: 8a9eb741b4fe
+          heard: 0
+          rules: 2
+          ```
+
+          <!-- workline:sticky=product-owner/state -->
+        author: JN0V
+        insider: true
+        created: '2026-10-04T08:28:07Z'
 run:
   role: product-owner
   event: schedule

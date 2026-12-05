@@ -46,6 +46,161 @@ given:
         - Read: `internal/forge/call.go` (`forge.Whom`, `forge.Person`, `forge.SettingsOwner`), read only. No new setting.
         - Decided by @JN0V: name the issue's author when a person, else the first owner CODEOWNERS gives for `.workline/`, else "A person".
         - Follow-up of [#2359](https://github.com/JN0V/workline/pull/2359), found by its independent review.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-03:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261203T070230.734160451-product-owner","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2477","state":"open"},{"kind":"comment","id":"7278069787","state":"posted"},{"kind":"comment","id":"7278070757","state":"posted"},{"kind":"comment","id":"7278072591","state":"posted"},{"kind":"comment","id":"7278073300","state":"posted"},{"kind":"comment","id":"7370094301","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261203T070607.412872947-product-owner","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":[],"items":[{"kind":"issue","id":"2477","state":"open"},{"kind":"comment","id":"7278069787","state":"posted"},{"kind":"comment","id":"7278070757","state":"posted"},{"kind":"comment","id":"7278072591","state":"posted"},{"kind":"comment","id":"7278073300","state":"posted"},{"kind":"comment","id":"7370094301","state":"posted"}]} -->
+
+          - Added: —. Changed: Scope. See the issue's edit history.
+          - Moved #2477 to ready: the reviewer read its spec (round 2): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [roles/reviewer/code/specforge.go, internal/forge/call.go, roles/reviewer/code/specforge_answered_test.go]
+          confirmed: 21dc5f17
+          judged: cc14b2e2
+          body: 27fb2759bf61
+          sections:
+              Need: The person who must answer a stopped spec needs the question to reach them even when the line's bot opened the issue, so it never waits unread.
+              Scope: |-
+                  - `roles/reviewer/code/specforge.go` (`askComment`): name whom `forge.Whom(f, repo, w.issue.ID)` returns, the issue's author when a person, else the first CODEOWNERS owner of `.workline/`; when it returns "", open on "A person". Drop the `"@" + w.issue.Author` line. `askComment` has no repository path today, so the reviewer's options must give it one (the repo root `forge.Whom` reads CODEOWNERS from), and its caller at line 259 passes it. List any other file this edit needs.
+                  - `roles/reviewer/code/specforge_answered_test.go` (`TestSpecQuestionWithoutAuthorSaysAPerson`): update for the new `askComment` signature, and add a case for a bot author.
+                  - Read: `internal/forge/call.go` (`forge.Whom`, `forge.Person`, `forge.SettingsOwner`), read only. No new setting.
+                  - Decided by @JN0V: name the issue's author when a person, else the first owner CODEOWNERS gives for `.workline/`, else "A person".
+                  - Follow-up of [#2359](https://github.com/JN0V/workline/pull/2359), found by its independent review.
+          wrote:
+              Scope: baab5cbcf899
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ask
+                level: normal
+                day: "2026-11-30"
+                at: 21dc5f17
+                model: claude:claude-sonnet-5-5
+                body: be42b5c98ad8
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-12-03"
+                at: cc14b2e2
+                model: claude:claude-sonnet-5-5
+                body: c417bce73263
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-12-03"
+                at: cc14b2e2
+                body: 27fb2759bf61
+                line: 'Moved #2477 to ready: the reviewer read its spec (round 2): no important finding open'
+          heard: 1
+          heard-last: "7370094301"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:10:50Z'
+      - body: |-
+          @JN0V, to refine this issue: When a bot opened the issue, which person should the question name? The Validation says "the person the project's config says to ask (or the repository owner)", but no such setting shows in the code. Should it be the repository owner, a new setting, or the person who last commented on the issue?
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:10:52Z'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 26472 in, 2961 out (3 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds nothing**: 1 important finding open, round 2 of 5. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2477` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 88 of the 594 lines of the files named given (`roles/reviewer/code/specforge.go` 88 of 594 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | out-of-scope | `#2477:18` | Important: Conformance test is outside the Scope — The Verification asks for a case in tests/conformance. The Scope lists only the unit test file and `specforge.go`, and no conformance file or fixture. The fixture `backlog-planted.sh` writes issues with no author field. The local forge keeps no author, so a bot-authored issue needs a new fixture or a different forge. Fix: Add the conformance case and its fixture to the Scope, or point the Verification at the unit test the Scope names. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#2477:22` | Nit: Mention format left open — `forge.Whom` returns a bare login, while the old code and the test expect "@ann, ". The spec says "name whom Whom returns" and never says to prefix "@". One reading prints the bare login, which mails nobody. The other prefixes "@". Fix: State that the question opens "@" + login when Whom returns one. (also found on this line — ambiguous: Open-ended list of other files) |
+          | warns | ambiguous | `#2477:25` | Nit: 'First owner' is looser than what Whom does — The Decided line and the Scope say "the first owner CODEOWNERS gives". `SettingsOwner` skips optional sections, bots and non-persons. A builder could reimplement the plain first owner instead of calling `Whom`. Fix: Say the owner is the one `forge.Whom` returns, with its optional-section and person rules. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Existing \"no author\" test cannot reach \"A person\" on the local forge" at #2477:23 — the judge: the finding only guesses ('may name someone, or still say "A person", depending on `person()`') about code not built yet, while the test line `askComment(l, l, waiting{issue: forge.Issue{ID: 1}}, r)` is just what the spec says to update for the new signature, so nothing shown contradicts the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=27fb2759bf61 round=2 open=1 in=Verification -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T070326.945082604-reviewer","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2477","state":"open"},{"kind":"comment","id":"7278069787","state":"posted"},{"kind":"comment","id":"7278070757","state":"posted"},{"kind":"comment","id":"7278072591","state":"posted"},{"kind":"comment","id":"7278073300","state":"posted"},{"kind":"comment","id":"7370094301","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:10:57Z'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 223.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"27fb2759bf61","labeled":"2026-12-03T07:07:11Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"27fb2759bf61","labels":"-","spec":"54c9312227e3","given":"internal/forge/call.go\nroles/reviewer/code/specforge.go\nroles/reviewer/code/specforge_answered_test.go","talk":"a48f9ce40093","idle":true}},"v":1,"ran":"2026-12-03T07:09:14Z","spent":{"product-owner":[12055,11452,22068,11557],"reviewer":[14227,25335,28082],"tester":[98793]},"labels":"-","heard":1,"heard-last":"7370094301"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:10:58Z'
+      - body: |
+          Answer to the product owner's question, given on the owner's instruction (JN0V, Claude Code chat, 2026-12-03 06:39Z):
+
+          Name whom the line's other calls name: the issue's author when a person, else the first owner CODEOWNERS gives for the line's settings (`.workline/`), else "A person". Reuse `forge.Whom`, no new setting.
+        author: JN0V
+        insider: true
+        created: '2026-12-03T06:40:07Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 2 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner` (Bot author), `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill` (Person author).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2477.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T070914.916334049-tester","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2477","state":"open"},{"kind":"comment","id":"7278069787","state":"posted"},{"kind":"comment","id":"7278070757","state":"posted"},{"kind":"comment","id":"7278072591","state":"posted"},{"kind":"comment","id":"7278073300","state":"posted"},{"kind":"comment","id":"7370094301","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T07:14:01Z'
+    merge-requests:
+    - id: 2660
+      title: 'test: the acceptance tests of #2477'
+      branch: workline/tester/issue-2477
+      draft: true
+      author: workline-jn0v[bot]
+      comments:
+      - body: |-
+          **The acceptance tests of #2477, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `roles/reviewer/code/specforge_whom_test.go` | `68c274e` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner`, `github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill`.
+
+          <!-- workline:tester-record {"issue":2477,"base":"cc14b2e283d399df2208405ea8f97a45b25f1c50","files":{"roles/reviewer/code/specforge_whom_test.go":"68c274ed95775d27985faef8e98ef38b76caae21"},"tests":["github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner","github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill"],"scenarios":[{"name":"Bot author","text":"Given an issue opened by the line's bot, When its spec review stops and asks a person, Then the question names the person CODEOWNERS names for the line's settings, as the line's other calls do (`forge.Whom`), not the bot."},{"name":"Person author","text":"Given an issue opened by a person, When the spec review asks, Then it still names that person."}],"covers":{"Bot author":["github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfABotsIssueNamesTheSettingsOwner"],"Person author":["github.com/JN0V/workline/roles/reviewer/code.TestSpecQuestionOfAPersonsIssueNamesThemStill"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T07:14:08Z'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `roles/reviewer/docs/judge.md`, said at d0ea4b4
+          - `roles/reviewer/docs/run.md`, said at d0ea4b4
+
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/judge.md","key":"too-large","at":"d0ea4b42039e6d78f1507f1540ec191f2b7bf24b","ids":{"internal/codenav":"7ea4c4063f277d51f98157d1c58654902e684811","roles/reviewer/code":"2aa741ef3c952a1df4b3cfa00cef8eca2d0ca6e3","roles/reviewer/docs/judge.md":"bf3cf4c7b7be8453bc70a79688cd3ad30c7c1acb","roles/reviewer/prompts/lenses":"6c7fc48217c3994609e43340824d6717ea283c53","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/run.md","key":"too-large","at":"d0ea4b42039e6d78f1507f1540ec191f2b7bf24b","ids":{"roles/reviewer/code":"2aa741ef3c952a1df4b3cfa00cef8eca2d0ca6e3","roles/reviewer/docs/run.md":"b72e84485db2b3ae14669bb19c423fc9611eb087","roles/reviewer/prompts/instruction.md":"a17d8ba65c37f31f4923b2e5e81d4a6dc7d4634c","roles/reviewer/prompts/lenses":"6c7fc48217c3994609e43340824d6717ea283c53","roles/reviewer/prompts/policy.md":"0cbb45550c559cd9025949da6f231d02e8afc969","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261203T071521.992944405-documentalist","day":"2026-12-03","commit":"d0ea4b42039e6d78f1507f1540ec191f2b7bf24b","models":[],"items":[{"kind":"merge-request","id":"2660","state":"open"},{"kind":"comment","id":"7370752488","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T07:16:04Z'
 run:
   role: developer
   develop: []

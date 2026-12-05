@@ -72,6 +72,50 @@ given:
         - `tests/conformance/cases/developer/**`
 
         Not the cause of the missing pull request on the same runs: `not-opened workline/developer/1669: the code, written on 75f3c2f, conflicts with what the base changed since in cmd/workline/main.go`.
+      comments:
+      - body: |-
+          What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 61cacae9
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T01:50:27Z'
+      - body: |-
+          **workline reviewer**, its spec — 5 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 23185 in, 2634 out (4 calls), of 450000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 2 important findings open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1767` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 326 of the 20915 lines of the files named given (`internal/developer/worktree.go` 0 of 111 lines, `internal/developer/bounds.go` 29 of 885 lines, `cmd/workline/main.go` 169 of 3174 lines, `internal/builtin/reviewer/record.go` 79 of 804 lines, `internal/builtin/documentalist/documentalist.go` 49 of 3029 lines, and 18 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#1767:31` | Important: Verification section is empty — The Verification heading holds no test, command or threshold, so nothing proves the Need is met. The spec states Validation scenarios, but those are a person's, not the machine's. Without a stated check, the three scenarios cannot be traced to any test that would run. Fix: Name the conformance cases (under tests/conformance/cases/developer) that prove each of the three Validation scenarios. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#1767:27` | Important: 'Not text' versus 'real binary' is undefined — The third option drops untracked non-text files, while the third Validation scenario still refuses a binary the project tracks. The spec does not say how a build output is told from a deliberately added binary. One reading is tracked versus untracked. Another is a binary the issue's change adds, which git add -A would also see as untracked, so the two collide. Fix: Define the distinction, for example: a file already tracked in HEAD is refused, an untracked non-text file is dropped. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#1767:37` | Nit: 'Said once as dropped' is vague — Once per run, per file, or per summary? The place where it is said is not named either: the summary, or the run's log. Fix: Name where the dropped files are listed and how often. |
+          | warns | contradicted | `#1767:18` | Nit: 'Twice in one evening' does not match the runs described — The Need says both developer runs on one issue had the binary refused. The runs listed are at 21:10 and 21:30, with the 21:10 run's refused files given as `workline` and `cmd/workline/workline`. The 21:30 summary shows only `workline`, so the two runs' refusals are not the same, and 'the same' in the 21:10 sentence is inexact. Fix: Say precisely which paths each run refused. |
+          | warns | out-of-scope | `#1767:42` | Nit: Docs not in the Scope — Dropping untracked non-text files with a 'dropped' message changes the summary wording and the refusal text in `why`. The behaviour may also need an entry in docs (the developer's bounds), and the Scope lists no doc. Fix: Add the docs or the summary-writing file to the Scope, if they must change. |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Build outside the worktree needs files the Scope leaves out" at #1767:37 — the judge: 'build in a directory outside the worktree' is one of the Scope's own 'Fix options, one or more', not something the Need asks for, and the other two options fit 'worktree.go', 'bounds.go' and '.gitignore'; the claim that agent instructions or a pre-script would need changing is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#1767:37` (ambiguous): Which fix option or combination must the builder implement: the ignore paths only, the outside build directory, dropping non-text untracked files, or several? On: “Fix options, one or more: ignore those two paths here; build in a directory outside the worktree; drop untracked files that are not text before the bounds, said once as dropped, not refused.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=aa1e5754c976 round=1 open=2 in=Verification,Validation -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T10:53:56Z'
 run:
   role: product-owner
   event: schedule

@@ -61,6 +61,20 @@ given:
         - `internal/line/unrefined.go`: calls `HeardIn`, follows the fix.
       comments:
       - body: |-
+          What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 59059a1b
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T09:42:18Z'
+      - body: |-
           **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 17935 in, 2934 out (3 calls), of 450000 a run (ai-max-tokens).
 
           **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
@@ -82,9 +96,16 @@ given:
 
           Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
 
-          - `#1773:28` (ambiguous): When the last comment read is deleted and its position can no longer be known, should the product owner treat every comment after the last surviving read one as unread, even if that re-reads some it already saw? On: “`HeardIn` (line 143) guesses one deletion when the last commen
-        author: workline-jn0v
-        insider: true
+          - `#1773:28` (ambiguous): When the last comment read is deleted and its position can no longer be known, should the product owner treat every comment after the last surviving read one as unread, even if that re-reads some it already saw? On: “`HeardIn` (line 143) guesses one deletion when the last comment read is gone (line 156); two deleted then two new count as one unread.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=a544dc9a7051 round=1 open=1 in=Validation -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T10:53:58Z'
 run:
   role: product-owner
   event: schedule

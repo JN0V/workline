@@ -95,6 +95,171 @@ given:
         Leave `roles/documentalist/code/cite.go` out: it is unrelated.
 
         Not the line's: the judging job in the CI workflow waits for the verifier, up to 10 minutes, before the status is posted. Fixing that means editing `.github/workflows/**`, which only a person can do. It belongs to a separate issue titled `For a person:`. Once that is done, `roles/reviewer/docs/verifier.md` is updated to say the status no longer waits.
+      comments:
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (3 state steps so far). 1.4M fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"0cd2ebb6ecb3","labeled":"2026-12-01T10:25:50Z","hops":3,"reached":"ready","woke":"2026-12-02T17:41:56Z","held":[89,2247,2255,2480,2489,2490,2554,2590],"last-run":{"product-owner":{"state":"refine","body":"004875ebab6d","labels":"-","spec":"2cf724c6ecc1","given":"internal/kit/worktree/worktree.go\nroles/reviewer/code/parts.go\nroles/reviewer/code/reviewer.go\nroles/reviewer/role.yaml","talk":"99fd048ddbf3","idle":true}},"v":1,"ran":"2026-12-02T17:41:56Z","spent":{"developer":[299851,37638,22767],"documentalist":[16335],"product-owner":[11987,14701,15491,14898,15202,16176,15317,16890,17725,16107],"reviewer":[35802,42118,42246,282087,30764,49622,52296],"tester":[141756,191409]},"counted":["33a6c724","38baff3f","2647a74f","fbbe31aa","58ee7240"],"labels":"-","heard":4,"heard-last":"7304748929"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-27T08:11:27Z'
+      - body: |-
+          **workline reviewer**, its spec — 5 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 50160 in, 3487 out (6 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds nothing**: 2 important findings open, round 2 of 5. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2308` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 506 of the 16120 lines of the files named given (`internal/kit/worktree/worktree.go` 32 of 91 lines, `roles/reviewer/code/reviewer.go` 139 of 3137 lines, `roles/reviewer/code/verify.go` 83 of 101 lines, `roles/documentalist/code/cite.go` 0 of 868 lines, `roles/reviewer/role.yaml` 0 of 203 lines, and 16 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#2308:30` | Important: Verifier errors said to abort the review, code logs them into the summary — The spec says errors from codeFiles, git diff, RunTree abort the whole review. In askVerifier these errors are collected and turned into a no-answer record by unverified; none returned to settle. Fix: Update the spec to the code's present behaviour, or name what still aborts. (shows at roles/reviewer/code/verify.go) (not verified: the judge said neither yes nor no: The finding misreads the spec: the quote is from a list of problems in PR #2305, where the errors abort the review, and "log them and go on" is the fix asked for. The code does log the errors into the) |
+          | warns | unverifiable | `#2308:55` | Important: Verification mixes the timeout test and omits it from the list — The Verification lists tests for refused, no agent, cmd, shadow, never changes, after status, but none for timeout or preparation failure, though the Validation names them; the passing command would pass without the timeout case. Fix: List the timeout and preparation-failure cases as tests of the failure scenario. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#2308:26` | Nit: 'Refusal' is open — A refusal is 'cannot be read as the verifier's format, or says it will not verify', but the format is not defined; the code accepts a 'no blocking defect' text as an answer with zero findings. Fix: Define the format and whether an answer with no point is a refusal. |
+          | warns | unverifiable | `#2308:3` | Nit: Cost and gain figures have no check — The 60% time cost and the 23-26 vs 16-19 points are an Example, with no threshold or test. Fix: Mark as context, or give a measurement. |
+          | warns | out-of-scope | `#2308:33` | Nit: Scope names settle and the CI fix the Need does not ask — The Scope names settle, and the PR items on CI red, though the Need's remaining work is only the timeout case. Fix: State that these items are out of this change. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Spec says the verifier is not yet recorded after status, but code already does" at #2308:31 — the judge: the quoted line 'The pass waits for the verifier… move it after the status is posted' reports the review of PR #2305, while the spec's Scope already says the engine's `shadow` in `internal/engine/engine.go` 'asks it once after the status is posted' and asks only for a timeout case, which agrees with the `shadow` code shown. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Timeout limit source is contradictory" at #2308:68 — the judge: 'The case reads that limit. It does not set a new one.' settles that the builder adds no limit, and the finding only guesses that role.yaml may lack a verify-task limit, which is not a second reading of the spec's words. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope omits files the Need asks to change" at #2308:38 — the judge: the finding says engine.go and docs/verifier.md are in no Scope list, but the second Scope names `internal/engine/engine.go` and `roles/reviewer/docs/verifier.md`, and the quoted first Scope line covers the docs file as 'the reviewer's docs page on the verifier'. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=004875ebab6d round=2 open=2 in=Verification -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261201T094915.320628436-reviewer","day":"2026-12-01","commit":"7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2308","state":"open"},{"kind":"comment","id":"7213250696","state":"posted"},{"kind":"comment","id":"7213282840","state":"posted"},{"kind":"comment","id":"7213315130","state":"posted"},{"kind":"comment","id":"7215511865","state":"posted"},{"kind":"comment","id":"7215513000","state":"posted"},{"kind":"comment","id":"7216465161","state":"posted"},{"kind":"comment","id":"7217252192","state":"posted"},{"kind":"comment","id":"7252926247","state":"posted"},{"kind":"comment","id":"7304748929","state":"posted"},{"kind":"comment","id":"7305065748","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-27T08:13:13Z'
+      - body: |-
+          @JN0V, to refine this issue: Two details are left open. (1) After how long does the verifier count as timed out? Give the time and the reason for it. (2) Where should the run's record of kept, dropped and added findings live, and what should the one summary line say exactly? The draft uses "the verifier gave no answer".
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-27T08:14:53Z'
+      - body: 'Answers, from the owner (JN0V) in Claude Code chat at 2026-11-27T10:07:54Z, now in the issue''s Verification: (1) the verifier counts as timed out after 10 minutes, the reviewer''s task limit already in use, so it never holds anything longer than a review task does; (2) the record is a `verifier` field in the run''s `out/review.json` (per finding kept or dropped with its reason, and the findings it added), with one summary line: `verifier (shadow): K kept, D dropped, A added`, or `the verifier gave no answer: <reason>`. The spec review''s Important finding is answered too: a conformance case per scenario and the command that must pass.'
+        author: JN0V
+        insider: true
+        created: '2026-11-27T10:07:55Z'
+      - body: 'Label put in the owner''s name (JN0V), on the owner''s explicit instruction for this issue, 2026-11-27T10:07:54Z: "Oui, sur les deux" in Claude Code chat, on the summary "the specs fixed per the line''s spec review (pass threshold / conformance case per scenario and command; the product owner''s questions answered), then the owner''s yes so the line builds it". Independent analysis: the line''s own spec review (reviewer, a run other than the author), whose Important finding the edit answers.'
+        author: JN0V
+        insider: true
+        created: '2026-11-27T10:07:58Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 4 scenarios has its test in the Draft's Tests table, or its reason under Not tested (3, for a real try), the tests red on the base and passing the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2308.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261201T095344.929367416-tester","day":"2026-12-01","commit":"7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2308","state":"open"},{"kind":"comment","id":"7213250696","state":"posted"},{"kind":"comment","id":"7213282840","state":"posted"},{"kind":"comment","id":"7213315130","state":"posted"},{"kind":"comment","id":"7215511865","state":"posted"},{"kind":"comment","id":"7215513000","state":"posted"},{"kind":"comment","id":"7216465161","state":"posted"},{"kind":"comment","id":"7217252192","state":"posted"},{"kind":"comment","id":"7252926247","state":"posted"},{"kind":"comment","id":"7304748929","state":"posted"},{"kind":"comment","id":"7305065748","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-27T10:55:16Z'
+      - body: 'Line budget removed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-29T07:15Z (ADR-0077, #2405).'
+        author: JN0V
+        insider: true
+        created: '2026-11-29T08:09:49Z'
+      - body: |-
+          Checked 2026-12-01 against main (2264e21a1) by an independent run, on the owner's (JN0V) instruction: partly delivered, not done. What is left, for the product owner to narrow this issue to:
+          - Built by #2312, on for workline by #2319; the eight `reviewer/verifier-*` cases are on main.
+          - Missing behaviour: "Nobody waits for it" does not hold in CI: the judging job waits for the verifier up to 10 min before apply posts the status (`roles/reviewer/docs/verifier.md` says so); a workflow change.
+          - Missing: a case running the 10-minute timeout.
+        author: JN0V
+        insider: true
+        created: '2026-12-01T08:00:12Z'
+      - body: |-
+          - **Proposes**: Close it yourself if you agree: what it asks looks done already. roles/reviewer/code/verify.go says `line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))` — The code already has what this issue asks for, added by commit 519cb9c3 (#2312). `askVerifier` in `roles/reviewer/code/verify.go` leaves the verifier's task for after the post, and a `verifier` field is written to `out/review.json`. A preparation error, a `cmd:` agent or no agent ends in 'the verifier gave no answer' instead of aborting the review. `shadow` in `internal/engine/engine.go` asks the verifier only after the run is settled and applied, so nobody waits for it. A person should check the conformance cases pass, then close this issue. The role does not close it (`close-obsolete` is off).
+
+          **Your answer:**
+
+          - close the issue: yes
+          - take `workline:proposed` off: keep it open as it is
+          - comment: tell the role why not
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [roles/reviewer/code/reviewer.go, roles/reviewer/role.yaml, roles/reviewer/code/parts.go, internal/kit/worktree/worktree.go]
+          confirmed: 4c44ab9c
+          judged: 7c3f7b49
+          body: 0cd2ebb6ecb3
+          sections:
+              Scope: |-
+                  This issue is left to the line only for the timeout case. The CI change is a person's and is split out; see the last paragraph.
+
+                  `tests/conformance/cases/reviewer/**`: the verifier cases already there. Read them first, then add one for the timeout.
+                  New: `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer`
+                  The case uses a fake agent that outlasts the verify task's time limit. The review must end as it would without the verifier. One summary line must say `the verifier gave no answer: <reason>`. The `<reason>` must say the call timed out, so a different reason fails the case.
+
+                  The 10-minute limit is the reviewer role's limit for its verify task, read in `roles/reviewer/role.yaml`. The engine applies it to the verifier's call in `shadow` in `internal/engine/engine.go`, which asks it once after the status is posted. The case reads that limit. It does not set a new one.
+
+                  Change these files only if the case shows the timeout is not handled:
+                  - `roles/reviewer/code/verify.go`: `askVerifier` prepares the task. `verified` records the answer or the reason for none.
+                  - `internal/engine/engine.go`: `shadow` runs the call.
+                  Nothing else in the reviewer's code needs to change.
+
+                  Leave `roles/documentalist/code/cite.go` out: it is unrelated.
+
+                  Not the line's: the judging job in the CI workflow waits for the verifier, up to 10 minutes, before the status is posted. Fixing that means editing `.github/workflows/**`, which only a person can do. It belongs to a separate issue titled `For a person:`. Once that is done, `roles/reviewer/docs/verifier.md` is updated to say the status no longer waits.
+          wrote:
+              Scope: bd8d6ab211c5
+              Validation: ecd938916a73
+          answered: 7bd8bbd8d15b
+          revised: [Scope]
+          proposed:
+              - act: close-obsolete
+                line: 'Close #2308 as obsolete: roles/reviewer/code/verify.go says `line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))` — The code already has what this issue asks for, added by commit 519cb9c3 (#2312). `askVerifier` in `roles/reviewer/code/verify.go` leaves the verifier''s task for after the post, and a `verifier` field is written to `out/review.json`. A preparation error, a `cmd:` agent or no agent ends in ''the verifier gave no answer'' instead of aborting the review. `shadow` in `internal/engine/engine.go` asks the verifier only after the run is settled and applied, so nobody waits for it. A person should check the conformance cases pass, then close this issue.'
+                proposal:
+                  do: close
+                  issue: 2308
+                  reason: obsolete
+                  quote:
+                      path: roles/reviewer/code/verify.go
+                      text: 'line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))'
+                  why: The code already has what this issue asks for, added by commit 519cb9c3 (#2312). `askVerifier` in `roles/reviewer/code/verify.go` leaves the verifier's task for after the post, and a `verifier` field is written to `out/review.json`. A preparation error, a `cmd:` agent or no agent ends in 'the verifier gave no answer' instead of aborting the review. `shadow` in `internal/engine/engine.go` asks the verifier only after the run is settled and applied, so nobody waits for it. A person should check the conformance cases pass, then close this issue.
+                  advice: true
+                since: "2026-11-29"
+          done:
+              - act: ready
+                level: normal
+          label: workline:proposed
+          heard: 4
+          heard-last: "7304748929"
+          rules: 2
+          kind: enhancement
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T08:14:51Z'
+    merge-requests:
+    - id: 2566
+      title: 'test: the acceptance tests of #2308'
+      branch: workline/tester/issue-2308
+      draft: true
+      author: workline-jn0v[bot]
+      comments:
+      - body: |-
+          **The acceptance tests of #2308, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml` | `974d5a1` |
+          | `tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude` | `2bb77d6` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer`.
+
+          <!-- workline:tester-record {"issue":2308,"base":"7c3f7b49dd1f8f668af1f5b8b2884f5ad35be3ea","files":{"tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer.yaml":"974d5a1638de96e59f6366fdbb447f2c7d3e2efd","tests/conformance/fixtures/claude-verifier-outlasts-its-limit/claude":"2bb77d662e9d679cc4eb7eae73f02afa29fc2546"},"tests":["github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer"],"scenarios":[{"name":"Never changes a review","text":"Given `verifier: shadow` on a project, When a pull request's review passes or blocks, Then its verdict, labels, statuses and comments are the same as with `verifier: off`."},{"name":"Nobody waits for it","text":"Given `verifier: shadow`, When the review's status is posted, Then it is posted before the verifier runs, and the verifier's answer is recorded after."},{"name":"A failure is harmless","text":"Given the verifier cannot be prepared (checkout or diff fails), times out, refuses, or the agent is `none` or a `cmd:` agent, When the review runs, Then the review ends as it would without the verifier, and one summary line says the verifier gave no answer."},{"name":"A person reads what it would have done","text":"Given a reviewed pull request, When a person reads the run's record and summary, Then they see, per finding, kept or dropped with a reason, and the findings it added."}],"covers":{"A failure is harmless":["github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer"]},"unproven":[{"scenario":"Never changes a review","why":"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`"},{"scenario":"Nobody waits for it","why":"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`"},{"scenario":"A person reads what it would have done","why":"kept as today: guarded by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`"}]} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T10:26:03Z'
 run:
   role: developer
   develop: []

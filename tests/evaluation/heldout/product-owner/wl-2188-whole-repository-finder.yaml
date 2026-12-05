@@ -61,6 +61,33 @@ given:
         - The heads to replay: DomoticsCore #260 `f42736bf4`, #252 `e29a3a9ff`, #247 `9c5fc94c8`.
       comments:
       - body: |-
+          **The product owner**, on 2026-11-25:
+
+          <!-- workline:act {"role":"product-owner","kind":"kind","run":"20261125T172856.777214706-product-owner","day":"2026-11-25","commit":"3c4fc5030218866a8b587f921d723a37353149c7","models":[],"items":[{"kind":"issue","id":"2188","state":"open"},{"kind":"comment","id":"7168402673","state":"posted"}]} -->
+
+          - Labelled #2188 `enhancement`, a feature: asks the reviewer to catch defects outside the changed lines, a function people have not seen Wrong? Change the label; the role does not set it again.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: af68b1bb
+          did:
+              - act: kind
+                level: normal
+                day: "2026-11-25"
+                at: 3c4fc503
+                model: claude:claude-sonnet-5-5
+                body: fafed7e06748
+                line: 'Labelled #2188 `enhancement`, a feature: asks the reviewer to catch defects outside the changed lines, a function people have not seen Wrong? Change the label; the role does not set it again.'
+          kind: enhancement
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-25T16:42:17Z'
+      - body: |-
           **workline reviewer**, its spec — 2 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 17751 in, 2238 out (4 calls), of 600000 a run (ai-max-tokens).
 
           **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
@@ -79,8 +106,15 @@ given:
           - `#2188:24` (out-of-scope): Is this to be built before 1.0 or held until after it? On: “After 1.0: not before the release.”
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
-        author: workline-jn0v
-        insider: true
+
+          <!-- workline:spec-review body=fafed7e06748 round=1 open=1 in=Validation -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261125T173814.655247486-reviewer","day":"2026-11-25","commit":"3c4fc5030218866a8b587f921d723a37353149c7","models":[],"items":[{"kind":"issue","id":"2188","state":"open"},{"kind":"comment","id":"7168402673","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-25T17:45:54Z'
 run:
   role: product-owner
   event: schedule

@@ -55,6 +55,104 @@ given:
         - Read, not changed: `internal/tick/tick.go`, `lastOf`. It counts any run by its start, whatever its end. Keep it: a reconcile the quota killed then waits the gap, not one beat.
         - Not `.github/workflows/`: workline's own develop workflow has no schedule. The line's developer may not edit `.github/` anyway.
         - Follows [#2438](https://github.com/JN0V/workline/pull/2438), which added the block.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-30:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T080724.545490051-product-owner","day":"2026-11-30","commit":"ab42560132b00eb305248a530b2119b21bc1f731","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2441","state":"open"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261130T142749.242815552-product-owner","day":"2026-11-30","commit":"75838e94efc5b3ee9607503c0ce4168dc0202c12","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2441","state":"open"},{"kind":"comment","id":"7273084200","state":"posted"},{"kind":"comment","id":"7275367437","state":"posted"}]} -->
+
+          - Moved #2441 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: ab425601
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-11-30"
+                at: "75838e94"
+                model: claude:claude-sonnet-5-5
+                body: f9e4200de05b
+                line: 'Moved #2441 to ready: the reviewer read its spec (round 1): no important finding open'
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T08:34:55Z'
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 21771 in, 2656 out (3 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2441` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 216 of the 8471 lines of the files named given (`defaults/ci/github/workline-develop.yml` 57 of 687 lines, `tests/conformance/reconcile_schedule_gap_test.go` 92 of 145 lines, `docs/github/heartbeat.md` 0 of 81 lines, `docs/tick.md` 0 of 205 lines, `internal/tick/tick.go` 56 of 292 lines, and 8 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#2441:15` | Nit: Scenarios do not name a check — 'Reads no gap and cancels no run' and 'ends success' name no test or command. A real scheduled run cannot be forced to fire minutes after a reconcile. The checks could pass as a text search of the workflow or as a mock run, and the spec does not say which. Fix: Say how each scenario is checked, for example a conformance test that runs the step script with a stubbed `gh`. |
+          | warns | ambiguous | `#2441:10` | Nit: Vague measurement — 'The saving is smaller still' compares with nothing. The 3 firings in 24 h may be read as a GitHub throttle or as the repository's own cron. This weakens the case for the change but gives the builder nothing to act on. Fix: State the number, or drop the sentence. |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Block to delete is not delimited" at #2441:22 — the judge: the Validation ('Then it reconciles, and ends `success`, not `cancelled`' and 'it reads no gap and cancels no run') rules out keeping a dangling `if` or an unconditional `exit 1`, so 'the block' can only mean the whole gap check, while 'Keep the `LAST` lookup' marks what stays. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Verification needs tests the Scope does not allow" at #2441:23 — the judge: the finding only guesses that the Validation needs a new test ('for example for the workflow and in `internal/tick`'), but the tick check covers behaviour the Scope keeps in `internal/tick/tick.go`, the workflow checks can be shown by running the edited `defaults/ci/github/workline-develop.yml`, and deleting `reconcile_schedule_gap_test.go` serves the Need that no gap rule lives twice. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=f9e4200de05b round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T100515.971265935-reviewer","day":"2026-11-30","commit":"ab42560132b00eb305248a530b2119b21bc1f731","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2441","state":"open"},{"kind":"comment","id":"7273084200","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T10:16:27Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 3 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2441.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261130T161531.392947829-tester","day":"2026-11-30","commit":"2b0c1d8bce7e99aabb3d95cb77d3a51a68859f18","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2441","state":"open"},{"kind":"comment","id":"7273084200","state":"posted"},{"kind":"comment","id":"7275367437","state":"posted"},{"kind":"comment","id":"7283611209","state":"posted"},{"kind":"comment","id":"7283612108","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T15:48:06Z'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 110.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"a9362fd8e8a9","labeled":"2026-11-30T16:39:18Z","hops":1,"reached":"ready","woke":"2026-12-02T16:55:46Z","held":[89,2247,2255,2453,2480,2489,2490,2554,2589,2590],"v":1,"ran":"2026-12-02T16:55:46Z","spent":{"tester":[55621,54946]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T15:48:07Z'
+    merge-requests:
+    - id: 2524
+      title: 'test: the acceptance tests of #2441'
+      branch: workline/tester/issue-2441
+      draft: true
+      author: workline-jn0v[bot]
+      comments:
+      - body: |-
+          **The acceptance tests of #2441, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `internal/tick/tick_reconcile_killed_gap_test.go` | `3486d29` |
+          | `tests/conformance/reconcile_schedule_plain_test.go` | `13ec488` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun`, `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap`, `github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap`.
+
+          <!-- workline:tester-record {"issue":2441,"base":"2b0c1d8bce7e99aabb3d95cb77d3a51a68859f18","files":{"internal/tick/tick_reconcile_killed_gap_test.go":"3486d29c94551c172034ce1b0f29c96a24de32fb","tests/conformance/reconcile_schedule_plain_test.go":"13ec48828abb07a1da2b86ecc138309df3583606"},"tests":["github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun","github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap","github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap"],"scenarios":[{"name":"The hourly run reconciles","text":"Given the develop workflow copied from the template, When its hourly schedule fires minutes after a reconcile the loop started, Then it reconciles, and ends `success`, not `cancelled`."},{"name":"No gap read in the workflow","text":"Given a config with `routing.timed.reconcile.gap: 15`, When the hourly run starts, Then it reads no gap and cancels no run."},{"name":"The tick still keeps the gap","text":"Given a reconcile the quota killed 5 minutes ago, When the loop beats, Then the tick starts no reconcile before the gap ends."}],"covers":{"No gap read in the workflow":["github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReadsNoGap"],"The hourly run reconciles":["github.com/JN0V/workline/tests/conformance.TestScheduledReconcileReconcilesWithinTheGap"],"The tick still keeps the gap":["github.com/JN0V/workline/internal/tick.TestDueReconcileKeepsItsGapAfterAKilledRun"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T16:39:26Z'
 run:
   role: developer
   develop: []

@@ -79,6 +79,129 @@ given:
         - Ready issues held by their files: #2380, #2485 (by #2247), #2452 (by #2255).
 
         </details>
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-02:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261202T021828.337836744-product-owner","day":"2026-12-02","commit":"0b6fa320ce570016e0d8c391f3ec60e6c022ae0a","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2590","state":"open"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261202T080319.715946402-product-owner","day":"2026-12-02","commit":"6bc3cb9e63c07e17e900506a0b87fdbada5fe0a6","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2590","state":"open"},{"kind":"comment","id":"7332806745","state":"posted"},{"kind":"comment","id":"7337548090","state":"posted"}]} -->
+
+          - Moved #2590 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 0b6fa320
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-12-02"
+                at: 6bc3cb9e
+                model: claude:claude-sonnet-5-5
+                body: 39c425d50baa
+                line: 'Moved #2590 to ready: the reviewer read its spec (round 1): no important finding open'
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T02:24:55Z'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 39709 in, 4063 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2590` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 453 of the 8534 lines of the files named given (`internal/line/localreview.go` 77 of 486 lines, `roles/tester/code/objection.go` 125 of 1186 lines, `internal/kit/testmark/testmark.go` 31 of 155 lines, `roles/product-owner/docs/settings.md` 14 of 186 lines, `roles/developer/code/review.go` 29 of 1414 lines, and 7 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#2590:19` | Nit: 'Says what to decide' and the docs have no checkable form — The criterion 'says what to decide' and 'it says the 24 hours and who is asked' name no test. A passing check could be any text. Fix: Name the words or markers that the conformance case asserts, and a docs check. (also found on this line — contradicted: 'tester's answer already ran' is no tester code's state; answerTried is the check) |
+          | warns | contradicted | `#2590:32` | Nit: ObjectionWaits excludes the stalled case — The spec says to read who spoke last and when via ObjectionWaits. That function returns false when the last comment holds AnswerMark, and Comment time is not read. The stalled threads end with the tester's answer or marker, so they do not count as waiting, and the time of the last word is not exposed. Fix: Name a new function giving the last comment's time, and say how threads ending in a marker count as stalled. (shows at internal/kit/testmark/testmark.go) |
+          | warns | out-of-scope | `#2590:34` | Nit: Developer's review.go listed in Scope but unchanged — The Scope names the file only to say it is unchanged, so the builder may touch it for nothing the Need asks. Fix: Take it out of the Scope. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Scope says plainAnswer's call is posted for a person, but it fires only on blocked mode" at #2590:31 — the judge: the code agrees with the spec, since modeBlocked posts the call with sticky "objection-call-" + a.Thread and names @a.Author when not a bot, which is the existing call the spec says lies in plainAnswer's modeBlocked; whether reusing its words would wrongly add the Blocked label is a design concern, not a contradiction. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Sticky call marker would block a second ask and differs from 'a new comment'" at #2590:19 — the judge: the finding only guesses how a sticky comment behaves, since `Sticky` is not shown, and the code's own comment at line 641 ('a call posted ... only a new comment mails them') plus the spec's Scope ('Reuse that call and its words; no new marker', with #2353 making such a call a new comment) agree with posting it under `objection-call-<thread>`. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "'last word on either side' versus 'thread's last comment' and CI's own comments" at #2590:30 — the judge: the spec settles it, since its details count the tester's status replies ('The answer is refused', 'Lacks code') as the 'tester's last word', so 'last word on either side' and 'the thread's last comment' start the same clock; the finding only guesses that other comments sit in the thread. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Reconcile mode: answersDue runs only with reconcile=list and posts nothing" at #2590:30 — the judge: the Scope names `internal/line/localreview.go` and `answersDue`, the file holding the reconcile line the finding quotes, so the path the finding says is unnamed is covered; the finding's 'runsHere or the reconcile code' only guesses at another part. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2590:33` (ambiguous): Should the stalled-objection delay be the acts.ask.wait setting, or a fixed 24 hours? On: “Reuse it, or say why not.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=39c425d50baa round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261202T064645.490202807-reviewer","day":"2026-12-02","commit":"1c4e719bfa0525a147ebde9244745a0020c36d28","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2590","state":"open"},{"kind":"comment","id":"7332806745","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T06:54:40Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 6 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2590.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261202T094506.476762216-tester","day":"2026-12-02","commit":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2590","state":"open"},{"kind":"comment","id":"7332806745","state":"posted"},{"kind":"comment","id":"7337548090","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T10:12:43Z'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 172.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"2e7fbf61deea","labeled":"2026-12-02T08:11:36Z","hops":1,"reached":"tests","v":1,"ran":"2026-12-02T09:45:06Z","spent":{"tester":[172394]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T10:12:50Z'
+    merge-requests:
+    - id: 2616
+      title: 'test: the acceptance tests of #2590'
+      branch: workline/tester/issue-2590
+      draft: true
+      author: workline-jn0v[bot]
+      comments:
+      - body: |-
+          **The acceptance tests of #2590, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `roles/tester/code/objection_stalled_docs_test.go` | `5d5e7b9` |
+          | `tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml` | `f09a72e` |
+          | `tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml` | `88be9a5` |
+          | `tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml` | `6f5ad6b` |
+          | `tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml` | `44b5e45` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed`.
+
+          <!-- workline:tester-record {"issue":2590,"base":"e991d67ea3b0ccb00c51129e16af47c0270d24d9","files":{"roles/tester/code/objection_stalled_docs_test.go":"5d5e7b91cd3cb8005500e2d5bb506889106db09e","tests/conformance/cases/routing/reconcile-asks-a-person-on-a-silent-objection.yaml":"f09a72eae31324665bd91ad13670cce3957d96ed","tests/conformance/cases/routing/reconcile-asks-a-silent-objection-once.yaml":"88be9a552d77282b4e1235d9ed17a94282d2577a","tests/conformance/cases/routing/reconcile-leaves-an-objection-with-a-recent-word.yaml":"6f5ad6bec2264671b77a9c34de506486a722f9a1","tests/conformance/cases/tester/objection-person-decided-after-blocked-followed.yaml":"44b5e45e5179e8b9f0674ff05364ade2ea6110fe"},"tests":["github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection","github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection","github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once","github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word","github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed"],"scenarios":[{"name":"Silence asks a person","text":"Given an objection whose last word on either side is 24 hours old, and the tester's answer already ran on it, When the line's next reconcile runs, Then a new comment on the issue names its author (a maintainer when the author is a bot), quotes the developer's objection and the tester's last answer, links the thread, and says what to decide."},{"name":"Asked once","text":"Given that comment posted, When the reconcile runs again with nothing new, Then no other comment is posted."},{"name":"A word resets the clock","text":"Given an objection whose last word is 10 hours old, When the reconcile runs, Then nobody is asked."},{"name":"The person's answer goes on","text":"Given a person answers in the thread, When the tester's answer runs, Then it does what they decided, as after a blocked objection today."},{"name":"No new label","text":"Given a person reads the issue, When the line asked them, Then the issue's labels are the ones it had, or the blocked state the tester uses today; no new label appears."},{"name":"Said in the docs","text":"Given a person reads the tester's page on objections, When they look for a stalled objection, Then it says the 24 hours and who is asked."}],"covers":{"A word resets the clock":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-leaves-an-objection-with-a-recent-word"],"Asked once":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-silent-objection-once"],"No new label":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection"],"Said in the docs":["github.com/JN0V/workline/roles/tester/code.TestObjectionsPageSaysTheStalledObjection"],"Silence asks a person":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-asks-a-person-on-a-silent-objection"],"The person's answer goes on":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-person-decided-after-blocked-followed"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T10:12:49Z'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `roles/tester/README.md`, said at 1f2412d
+
+          <!-- workline:doc-too-large {"doc":"roles/tester/README.md","key":"too-large","at":"1f2412dd42768effb2eafa0409d82b3ec1f38c0f","ids":{"defaults/ci/github/workline-answer.yml":"df1c28c468d99ac7dde7cffd79cab5882c2ed3f8","defaults/ci/github/workline-gardening.yml":"86ce714b4dd12e155693e5363b2f28c25b45002f","defaults/ci/github/workline-objection.yml":"dc1fe56d84357d4f526ddd4f5e5471176f71576b","internal/kit/testmark":"aee69b0bcb8bc08de3af9115ef0dfaccad57773d","roles/tester/README.md":"fc3b7422874d7c04bba24f0be6cec5c25a4b78c4","roles/tester/code":"b7397d774a0bfa655506ca0f377ee02269601484","roles/tester/role.yaml":"891cc4a931f6f814d4e2241baa18b176063fc6ed"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261202T101438.631281341-documentalist","day":"2026-12-02","commit":"1f2412dd42768effb2eafa0409d82b3ec1f38c0f","models":[],"items":[{"kind":"merge-request","id":"2616","state":"open"},{"kind":"comment","id":"7342133564","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-02T10:15:19Z'
 run:
   role: developer
   develop: []

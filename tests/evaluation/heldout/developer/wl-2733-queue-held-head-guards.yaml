@@ -55,6 +55,86 @@ given:
         - New: `tests/conformance/cases/merge/queue-head-open-conversation-next-updated.yaml`
         - New: `tests/conformance/cases/merge/queue-head-persons-comment-next-updated.yaml`
         - Not here: the forge's own queue or train, a separate issue; the 30-minute wait, the priority order, the head kept while its checks run: on `main` already.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-04:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261203T092101.491679927-product-owner","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2658","state":"open"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261204T022109.157291736-product-owner","day":"2026-12-04","commit":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2658","state":"open"},{"kind":"comment","id":"7375112896","state":"posted"},{"kind":"comment","id":"7385234214","state":"posted"}]} -->
+
+          - Moved #2658 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 38f78a35
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-12-04"
+                at: bb19edbb
+                model: claude:claude-sonnet-5-5
+                body: 37bf58c3c7a0
+                line: 'Moved #2658 to ready: the reviewer read its spec (round 1): no important finding open'
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T10:21:23Z'
+      - body: |-
+          **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 25309 in, 2965 out (2 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2658` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 440 of the 11453 lines of the files named given (`tests/conformance/pending.txt` 0 of 3 lines, `internal/engine/merge.go` 177 of 1847 lines, `internal/engine/merge_queue_test.go` 30 of 75 lines, `tests/conformance/cases/merge/queue-head-red-next-updated.yaml` 11 of 69 lines, `tests/conformance/cases/merge/accepted-held-by-a-conversation-said.yaml` 0 of 38 lines, and 14 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2658:21` | Nit: 'only' and 'as today' leave the match rules open — 'findings ... only' can mean the case lists exactly those findings, or that these must be present. The summary-file lines are written as full phrases, while the existing red case uses prefixes. A builder could pick either match style, and the two behave differently in the test. Fix: Say whether the findings list is exact and whether summary entries are substrings, as in the model case. |
+          | warns | contradicted | `#2658:7` | Nit: More than four reasons to pass a head over — The spec says the queue gives four reasons to pass a head over. ownQueue also says 'passed over: held', 'a person's branch', 'checks pending past 30 min' and 'not merged in'. A builder who takes the list as complete may write cases or assertions that assume no other reason exists. Fix: Say that these are the four reasons a finding gives, and that the queue has other reasons to pass over a head. (shows at internal/engine/merge.go) |
+          | warns | ambiguous | `#2658:8` | Nit: Unclear count and 'GitHub's queue group' — '17 queue-* cases, 6 of them for GitHub's queue group' does not say how the cases are counted or what the group is. The builder cannot tell whether the new cases belong in that group, or whether the count must be updated or checked. Fix: Name the files or the directory behind each count, and say whether the new cases join the group. |
+          | warns | unverifiable | `#2658:25` | Nit: 'No new setting, rule code nor marker' has no check — No command or test proves that nothing new was added, so the line passes whatever the builder does. Fix: Name a check, for example that the diff touches only the two new case files and no rule or setting list. |
+          | warns | out-of-scope | `#2658:31` | Nit: Unit test file named but not asked for — The Scope says no case covers the paths, 'internal/engine/merge_queue_test.go neither'. Neither the Need nor the Verification asks for a unit test, and the file is not listed among the files to add. The builder cannot tell whether a unit test is wanted. Fix: Either list a unit test as new work in the Scope and the Verification, or drop the remark. |
+          | warns | contradicted | `#2658:29` | Nit: Code checked at a different commit — The spec says it was checked on main at cc14b2e28, but the code given to the review is at 46143cd. The 'already maps' claim holds in this code, so the commit reference may be out of date. Fix: Update the commit reference or re-check the claims at the current main. (shows at internal/engine/merge.go) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification omits the hold setup" at #2658:21 — the judge: the named check 'findings held-by-conversations on #7 and merged-from-base on #8 only' plus summary '#7: passed over: an open conversation' would fail unless the conversation hold were set up, so the claim that a case skipping the hold could still match is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=37bf58c3c7a0 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T162830.547992850-reviewer","day":"2026-12-03","commit":"46143cd6b5c295395bdf54f7612056d80fae2a73","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2658","state":"open"},{"kind":"comment","id":"7375112896","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T16:40:08Z'
+      - body: |-
+          **The tester** records the proof of this issue: existing-suite, no new test.
+
+          - **Why**: both scenarios keep what `ownQueue` already does today (a held head is passed over, `main` is merged into the next one, the third is queued at position 2). Any test of them is green on the base, so none can be red first. The two guard cases the Verification asks for would fail the "red on the base" rule, and a guard only counts beside a red test. The proof is therefore the project's existing suite, unchanged and green: `go test -count=1 ./tests/conformance/... ./internal/engine/...`, with the existing `queue-*.yaml` cases still green.
+          - **Next**: it is ready: whoever builds it proves it so, the project's suite, unchanged and green.
+
+          <!-- workline:tester-proof {"kind":"existing-suite","reason":"both scenarios keep what `ownQueue` already does today (a held head is passed over, `main` is merged into the next one, the third is queued at position 2). Any test of them is green on the base, so none can be red first. The two guard cases the Verification asks for would fail the \"red on the base\" rule, and a guard only counts beside a red test. The proof is therefore the project's existing suite, unchanged and green: `go test -count=1 ./tests/conformance/... ./internal/engine/...`, with the existing `queue-*.yaml` cases still green."} -->
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261204T025624.299404003-tester","day":"2026-12-04","commit":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2658","state":"open"},{"kind":"comment","id":"7375112896","state":"posted"},{"kind":"comment","id":"7385234214","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-04T03:13:11Z'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 145k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"37bf58c3c7a0","labeled":"2026-12-04T02:38:40Z","hops":1,"reached":"tests","v":1,"ran":"2026-12-04T02:56:24Z","spent":{"tester":[144964]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-04T03:13:13Z'
 run:
   role: developer
   develop: []

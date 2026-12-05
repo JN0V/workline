@@ -56,6 +56,81 @@ given:
         - Forge-neutral: GitLab merge request descriptions the same, or named as a gap.
         - No new setting nor marker; if a person's part needs a marker, ask the owner first.
         - Found 2026-12-01 by independent reviews of 15 green pull requests; opened on the owner's (JN0V) instruction in Claude Code chat.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-01:
+
+          <!-- workline:act {"role":"product-owner","kind":"sources","run":"20261201T153752.824824557-product-owner","day":"2026-12-01","commit":"85cd924467f2336de3eebd299dd161a330ca2e65","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2572","state":"open"},{"kind":"comment","id":"7316153397","state":"posted"}]} -->
+
+          - Named the code #2572 is about: roles/developer/code/pullrequest.go, internal/forge/github.go, internal/forge/gitlab.go. roles/developer/code/pullrequest.go says `b.WriteString("\n## Tried\n\n- Its code on the project's tests, on a fresh ch…
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [roles/developer/code/pullrequest.go, internal/forge/github.go, internal/forge/gitlab.go]
+          confirmed: 85cd9244
+          body: 8cd0c7d1c386
+          sections:
+              Need: The person asked for a yes on a pull request needs its description to say what is true at its head, so they judge the change and not a stale draft.
+              Scope: |-
+                  - Where the developer's pull request body is written (`roles/developer/`, the apply step that opens or updates the pull request) and the forge's update of a pull request's body (`internal/forge`).
+                  - Forge-neutral: GitLab merge request descriptions the same, or named as a gap.
+                  - No new setting nor marker; if a person's part needs a marker, ask the owner first.
+                  - Found 2026-12-01 by independent reviews of 15 green pull requests; opened on the owner's (JN0V) instruction in Claude Code chat.
+          did:
+              - act: sources
+                level: normal
+                day: "2026-12-01"
+                at: 85cd9244
+                model: claude:claude-sonnet-5-5
+                body: 8cd0c7d1c386
+                line: 'Named the code #2572 is about: roles/developer/code/pullrequest.go, internal/forge/github.go, internal/forge/gitlab.go. roles/developer/code/pullrequest.go says `b.WriteString("\n## Tried\n\n- Its code on the project''s tests, on a fresh ch…'
+          heard: 0
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T15:34:47Z'
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec, 3 questions for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 10937 in, 2243 out (3 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | ambiguous | `#2572:16` | Important: 'Proof covers every Validation scenario' is vague — It is not said who decides that the proof covers a scenario, or from what. Per-scenario evidence, a test mapping, or the overall green state could each be read. 'What is left' may be the uncovered scenarios, or something else. Fix: Name the source of the coverage decision and the form of the 'what is left' text. (also found on this line — ambiguous: 'Part of #N' for an issue with no Validation scenarios) (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | contradicted | `#2572:8` | Nit: Static ## Tried text already exists, so 'Not tried' is built in — The body builder writes a fixed ## Tried text saying the commands were not tried. The spec's example attributes this to staleness, but it is built in and the Need must replace it. Fix: State that the fixed Tried text is to be replaced by what was tried at the head. (shows at roles/developer/code/pullrequest.go) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Reading the agent's closing words is not in Scope" at #2572:15 — the judge: the Scope names 'Where the developer's pull request body is written (`roles/developer/`, the apply step...)', a folder and step that plausibly hold reading the agent's closing words, and the finding only guesses that this reading happens somewhere else. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2572:17` (ambiguous): With no new marker allowed, how is a person's edit detected and where is it kept: a fixed section, or a comparison to the last body written? On: “Then the person's text is kept apart and not overwritten.”
+          - `#2572:12` (unverifiable): Is the missing Verification expected here, to be written by the tester? On: “## Validation”
+          - `#2572:24` (out-of-scope): Is GitLab done in this change, or named as a gap, and where? On: “Forge-neutral: GitLab merge request descriptions the same, or named as a gap.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=8cd0c7d1c386 round=1 open=1 in=Validation -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261201T153907.278545306-reviewer","day":"2026-12-01","commit":"85cd924467f2336de3eebd299dd161a330ca2e65","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2572","state":"open"},{"kind":"comment","id":"7316153397","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T15:40:19Z'
+      - body: |-
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 20.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"8cd0c7d1c386","labeled":"2026-12-01T15:20:10Z","hops":1,"reached":"refine","asked":"8cd0c7d1c386","last-run":{"product-owner":{"state":"refine","body":"8cd0c7d1c386","labels":"-","given":"-"}},"v":1,"given":"-","ran":"2026-12-01T15:37:52Z","spent":{"product-owner":[8235],"reviewer":[11829]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T15:40:22Z'
 run:
   role: product-owner
   event: schedule

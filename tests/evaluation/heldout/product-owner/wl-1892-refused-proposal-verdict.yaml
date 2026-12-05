@@ -72,6 +72,7 @@ given:
           - `internal/doctor/prompt_overrides.go:19-27`: the copy takes the folder list from `facetDirs`, and the `~/.config` fallback has no test.
         author: JN0V
         insider: true
+        created: '2026-11-19T12:17:35Z'
       - body: |-
           **workline reviewer**, its spec — 5 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 27782 in, 2806 out (4 calls), of 450000 a run (ai-max-tokens).
 
@@ -85,15 +86,56 @@ given:
           | warns | out-of-scope | `#1892:16` | Nit: A gofmt check is asked of the whole backlog package — The Validation asks that gofmt -l print nothing on the backlog package, but the Scope names only ledger.go there. Another file of the package that is not formatted cannot be fixed within the Scope. Fix: Limit the check to ledger.go, or add the backlog package to the Scope. |
           | warns | ambiguous | `#1892:7` | Nit: Every prompt-only role is not the same as roles with no post — The Example says every prompt-only role is affected; the Verification says every role with no post of its own. The two sets may differ, and a role with its own post is not covered by sharedPost. Fix: Use one term for the set of roles affected. (shows at internal/engine/engine.go) |
           | warns | ambiguous | `#1892:15` | Nit: Whether a dead reader is removed or used — 'No dead reader' says each exported function is called or removed. For ReadActs the Verification offers 'use it' or 'remove it'. One builds a new call and the other deletes the function; this goes beyond ReadActs to 'each function it exports', an open range. Fix: Name the functions, or limit the rule to ReadActs. |
-          | warns | finding-judged-no |  | dropped, from the contradicted lens: "ReadActs claimed never called, but name is shared" at #1892:23 — the judge: the spec names `internal/engine/acts.go:50`, and that is where the engine's `ReadActs` is defined, while `productOwnerActs`
-        author: workline-jn0v
-        insider: true
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "ReadActs claimed never called, but name is shared" at #1892:23 — the judge: the spec names `internal/engine/acts.go:50`, and that is where the engine's `ReadActs` is defined, while `productOwnerActs` in draw.go calls `backlog.ReadActs(b, productOwner)`, so the code agrees with the spec and the finding only claims a vagueness that the file path already settles. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Merge request state needs forge code outside Scope" at #1892:24 — the judge: the finding only guesses that the forge package must change ('may be unable to add or change it'), and 'Read it from the forge' asks only that acts.go read the state, which `internal/engine/acts.go` in Scope covers. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#1892:22` (ambiguous): Should a whole-refused proposal end a prompt-only role's run as pass with a finding, or as block? On: “Confirm it in the role contract and [ADR-0070 §3]”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=a2a08df39f00 round=1 open=1 in=Verification -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T13:15:13Z'
+      - body: |-
+          **The tester** wrote no tests for this issue this run.
+
+          - **Why**: no test file the tester may write was proposed for the issue's scenarios.
+          - **Next**: the line keeps its labels and runs the tester again, its comment saying when; past its tries, a person reads it.
+
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T14:09:25Z'
+      - body: |-
+          **workline's line** saw the tester's run on this issue fail (answer).
+
+          - **Why**: no test file the tester may write was proposed for the issue's scenarios.
+          - **Next**: the line runs the tester again on it from 2026-11-19 14:19 UTC, 1 of 2 tries for this kind of error; the issue's labels and state are kept.
+
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 70.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"a2a08df39f00","labeled":"2026-11-19T13:43:19Z","hops":1,"reached":"tests","errors":{"by":{"answer":1},"first":{"answer":"2026-11-19T14:09:05Z"},"last":"2026-11-19T14:09:05Z","kind":"answer","said":"no test file the tester may write was proposed for the issue's scenarios"},"v":1,"ran":"2026-11-19T13:47:16Z","spent":{"tester":[70318]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T14:09:27Z'
       - body: 'Taken off the line by the owner in a session (2026-11-19): the tester loops on ''no test file proposed'' (~20 min of agent per try) and the issue is relaunched on every apply. Back once #1916 and #1917 land.'
         author: JN0V
         insider: true
+        created: '2026-11-19T14:36:29Z'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:1892
 provenance:
   source: https://github.com/JN0V/workline/issues/1892#issuecomment-7015791692
   at: '2026-11-19T16:49:35Z'

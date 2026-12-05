@@ -27,6 +27,26 @@ given:
         | LO-21 | HA | `HAAlarmControlPanel::code` is `String` while sibling fields are `char[]` — inconsistent |
 
         Opened from `docs/CODE-ROADMAP.md`, lines 6341 to 6341 by the product-owner role.
+      comments:
+      - body: |-
+          What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 26b2ee0
+          judged: 0944d89
+          body: d17e6782b21d
+          heard: 0
+          rules: 2
+          kind: task
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: JN0V
+        insider: true
+        created: '2026-10-04T08:25:36Z'
 run:
   role: product-owner
   event: schedule

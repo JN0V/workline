@@ -62,7 +62,147 @@ given:
         - Related: #2590 (silence on an objection asks a person), #2326 (the tester's second reader for a test that passes on a cheap wrong fix). The two Drafts in the Example are #2516 and #2350.
         - Gap: `tester G2`, objection kind not judged.
       comments:
-      - The product owner's. If the why questions what the scenario asks, even in part, the tester answers `need` and the issue goes back to refine. The tester's reply names the test weakness too, so the refine and the next tests carry it. Only a why that is all about what the test checks stays with the tester. This is the agent's judgement, set in `roles/tester/instruction.md`. No code rule, no new kind.
+      - body: |-
+          **The product owner**, on 2026-12-03:
+
+          - Added: —. Changed: Scope. Dropped: the Scope line naming `roles/tester/instruction.md`, not in the repository. See the issue's edit history.
+          - Moved #2678 to ready: the reviewer read its spec (round 2): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [roles/tester/code/objection.go, roles/tester/README.md, tests/conformance/cases/tester/objection-need-to-product-owner.yaml]
+          confirmed: 38f78a35
+          judged: 8e04a015
+          body: 7df5beeaf68e
+          sections:
+              Need: The maintainer needs an objection that a test is too weak answered by the tester, not sent to the product owner as a need objection, so the issue does not leave the line for a test fix.
+              Scope: |-
+                  - `roles/tester/code/objection.go`: today `case a.Kind == "need": a.Mode = modeNeed` sends every `need` objection to the product owner with no agent (`plainAnswer`). With an agent set, a `need` objection goes to the agent's answer first. The answer either says `need`, which sends it on as today, or answers it as a test objection (kept or rewritten). With no agent, the code keeps sending it to refine as today. The code adds no rule of its own to judge the kind. If the answer schema cannot yet say `need`, the developer lists what it changes in that file and why.
+                  - `roles/tester/README.md`: the "An objection" bullet. Say that a `need` objection is judged by the agent and goes to the product owner only when it questions the scenario. With no agent it goes to the product owner as before. The fuller text is in `docs/objections.md`, if that page needs the same change.
+                  - `tests/conformance/cases/tester/`: one case per Validation scenario. `objection-need-to-product-owner.yaml` stays green for a real need objection with no agent.
+                  - No new objection kind, no new setting and no new marker. The developer's objection text is not touched.
+                  - Related: #2590 (silence on an objection asks a person), #2326 (the tester's second reader for a test that passes on a cheap wrong fix). The two Drafts in the Example are #2516 and #2350.
+                  - Gap: `tester G2`, objection kind not judged.
+          wrote:
+              Scope: bd9882a6ef89
+          answered: 00c95aa283ae
+          revised: [Scope]
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: refine
+                level: normal
+                day: "2026-12-03"
+                at: 8e04a015
+                model: claude:claude-sonnet-5-5
+                body: 00c95aa283ae
+                line: 'Added: —. Changed: Scope. Dropped: the Scope line naming `roles/tester/instruction.md`, not in the repository. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-12-03"
+                at: 8e04a015
+                body: f06c00f94cf4
+                line: 'Moved #2678 to ready: the reviewer read its spec (round 2): no important finding open'
+          heard: 2
+          heard-last: "7389904025"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T11:31:51Z'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34731 in, 2917 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2678` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 353 of the 1186 lines of the files named given (`roles/tester/code/objection.go` 353 of 1186 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2678:27` | Nit: Test cases named loosely — 'One case per Validation scenario' with a fake agent: how the fake says need versus test is unspecified. One reading uses existing fake:tester-answer-kept; another adds fakes. Fix: Name the fake agent answers to use. |
+          | warns | ambiguous | `#2678:18` | Nit: 'Counts toward' settling is vague — 'Counts toward the product owner settling it' could mean the same answer counter (exchanges) or a new one. Fix: Say it increments the same answers count, objection-exchanges. |
+          | warns | unverifiable | `#2678:17` | Nit: One-line reply is untestable as worded — 'Says in one line which kind it read and why' gives no check on a free-text agent reply; a conformance case can only match fixed strings. Fix: Name a fixed phrase the reply contains. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Agent mode excludes need objections by design" at #2678:25 — the judge: the spec itself says that today `case a.Kind == "need": a.Mode = modeNeed` sends every need objection to `plainAnswer`, which the code confirms, so 'With an agent set, a need objection goes to the agent's answer first' asks for what is not built yet rather than contradicting the code. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "How the agent signals need is left open" at #2678:25 — the judge: the spec settles the behaviour: with an agent set, 'a `need` objection goes to the agent's answer first', whose answer 'either says `need`' or keeps or rewrites the test. It also hands the schema detail to the developer: 'the developer lists what it changes in that file and why'. A new answer value or a reused field gives the same observable result in the Validation scenarios, so the finding only asks for detail a builder does not need. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "No rule to judge the kind, yet it must be judged" at #2678:25 — the judge: the Scope settles it, since 'a need objection goes to the agent's answer first' and 'The answer either says need, which sends it on as today, or answers it as a test objection' put the judging in the agent's answer, and any schema change is placed in 'that file' (objection.go); both readings build the same routing, and the conformance cases test it through the answer given, so the finding only asks for prompt detail the builder does not need. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Prompt and answer handling files are outside the Scope" at #2678:25 — the judge: the Scope names `roles/tester/code/objection.go` as where the agent's answer is read and routed, and says schema changes go 'in that file'; the claim that the task text and a `judgeAnswer` live in other, unnamed files is not supported by anything in the spec, so it only guesses. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=f06c00f94cf4 round=2 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T195554.584855723-reviewer","day":"2026-12-03","commit":"8e04a0155742b0f0b3323348f549ac41966b6c7d","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2678","state":"open"},{"kind":"comment","id":"7376827063","state":"posted"},{"kind":"comment","id":"7377621846","state":"posted"},{"kind":"comment","id":"7388064883","state":"posted"},{"kind":"comment","id":"7389904025","state":"posted"},{"kind":"comment","id":"7390406982","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T12:06:04Z'
+      - body: |-
+          The product owner's. If the why questions what the scenario asks, even in part, the tester answers `need` and the issue goes back to refine. The tester's reply names the test weakness too, so the refine and the next tests carry it. Only a why that is all about what the test checks stays with the tester. This is the agent's judgement, set in `roles/tester/instruction.md`. No code rule, no new kind.
+
+          _Posted by Claude Code in the owner's name (JN0V), on his explicit choice "A, en mon nom" in chat, 2026-12-03T18:23Z, on an independent read of this issue, its finding and the code._
+        author: JN0V
+        insider: true
+        created: '2026-12-03T18:23:26Z'
+      - body: |-
+          Moved to refine: a priority-1 issue with no state label is read only by a backlog run, and none was due before tonight; the person's answers above came after the last one.
+
+          _Label put by Claude Code in the owner's name (JN0V), on his explicit choice "Oui, sur les 6" in chat, 2026-12-03T19:34Z._
+        author: JN0V
+        insider: true
+        created: '2026-12-03T19:34:24Z'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 228.5k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"7df5beeaf68e","labeled":"2026-12-03T19:59:09Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"f06c00f94cf4","labels":"-","spec":"7555a641adbc","given":"roles/tester/README.md\nroles/tester/code/objection.go\ntests/conformance/cases/tester/objection-need-to-product-owner.yaml","talk":"48add1ce12e0","idle":true}},"v":1,"ran":"2026-12-03T20:01:16Z","spent":{"product-owner":[15022,13278],"reviewer":[36297],"tester":[163886]},"labels":"-","heard":2,"heard-last":"7389904025"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T19:53:58Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 5 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2678.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T200117.255034566-tester","day":"2026-12-03","commit":"8e04a0155742b0f0b3323348f549ac41966b6c7d","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2678","state":"open"},{"kind":"comment","id":"7376827063","state":"posted"},{"kind":"comment","id":"7377621846","state":"posted"},{"kind":"comment","id":"7388064883","state":"posted"},{"kind":"comment","id":"7389904025","state":"posted"},{"kind":"comment","id":"7390406982","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T20:25:26Z'
+    merge-requests:
+    - id: 2711
+      title: 'test: the acceptance tests of #2678'
+      branch: workline/tester/issue-2678
+      draft: true
+      author: workline-jn0v[bot]
+      comments:
+      - body: |-
+          **The acceptance tests of #2678, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml` | `4229e50` |
+          | `tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml` | `6351642` |
+          | `tests/conformance/cases/tester/objection-need-read-kind-said.yaml` | `3e070ee` |
+          | `tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml` | `41751ab` |
+          | `tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml` | `7bc49be` |
+          | `tests/conformance/fixtures/agents/tester-answer-need.yaml` | `0643d7b` |
+          | `tests/conformance/fixtures/agents/tester-answer-test-objection.yaml` | `a5de6f7` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-builder-objects-again-counts`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-no-agent-to-product-owner`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-read-kind-said`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-real-goes-to-product-owner`, `github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-weak-test-stays-the-testers`.
+
+          <!-- workline:tester-record {"issue":2678,"base":"8e04a0155742b0f0b3323348f549ac41966b6c7d","files":{"tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml":"4229e50e53ad47c09153b96a860738da46ef1497","tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml":"6351642ed4a28a31888067f1ae2d026f6b1606d0","tests/conformance/cases/tester/objection-need-read-kind-said.yaml":"3e070eeda2dac01cb05c5bc05fe895307620a15d","tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml":"41751abbef42bab8c22d44b32da813ebb2246f79","tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml":"7bc49be96b00dafa43c0f14a4086c13beb51ce81","tests/conformance/fixtures/agents/tester-answer-need.yaml":"0643d7bf5118258300d912add67ec7dad4f52c83","tests/conformance/fixtures/agents/tester-answer-test-objection.yaml":"a5de6f7e5fb7f403ecd2f0aef6a4d71aea5f469f"},"tests":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-builder-objects-again-counts","github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-no-agent-to-product-owner","github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-read-kind-said","github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-real-goes-to-product-owner","github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-weak-test-stays-the-testers"],"scenarios":[{"name":"A weak test stays the tester's","text":"Given an objection with `kind: need` whose why says the test would pass on a wrong change, When the tester's answer runs, Then the tester keeps or rewrites its test, and the issue stays in its state."},{"name":"A real need objection still goes to the product owner","text":"Given an objection with `kind: need` whose why says the scenario asks for the wrong behaviour, When the tester's answer runs, Then the issue goes back to refine, as today."},{"name":"The kind read is said","text":"Given the tester answers a `kind: need` objection as a test objection, When it replies in the thread, Then its reply says in one line which kind it read and why."},{"name":"The builder can disagree","text":"Given the tester read a `kind: need` objection as about the test, When the builder objects again in the same thread, Then the exchange counts toward the product owner settling it, as for any objection."},{"name":"No agent, as today","text":"Given the tester's answer runs with no agent, When a `kind: need` objection waits, Then the issue goes back to refine, as today."}],"covers":{"A real need objection still goes to the product owner":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-real-goes-to-product-owner"],"A weak test stays the tester's":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-weak-test-stays-the-testers"],"No agent, as today":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-no-agent-to-product-owner"],"The builder can disagree":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-builder-objects-again-counts"],"The kind read is said":["github.com/JN0V/workline/tests/conformance.TestConformance/tester/objection-need-read-kind-said"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T20:25:31Z'
 run:
   role: developer
   develop: []
