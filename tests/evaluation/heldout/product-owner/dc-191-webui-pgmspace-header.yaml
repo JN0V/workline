@@ -26,12 +26,30 @@ given:
         | LO-36 | WebUI | `WebUI.h:18` includes `<pgmspace.h>` directly (filed 2026-09-20 by the deferred-work purge) — a platform header named by a component file rather than reached through a HAL one; Constitution IX is written about `#ifdef`, so adjacent, not a breach — and the reason the host build needs a `pgmspace.h` mock at all. `WebResponse_HAL.h` already dispatches the one API that differs per platform |
 
         Opened from `docs/CODE-ROADMAP.md`, lines 6356 to 6356 by the product-owner role.
+
+        <!-- workline:import=docs/CODE-ROADMAP.md:0d59da149118 -->
+      comments:
+      - body: |-
+          What workline knows of this issue; edited by the engine, not by hand.
+
+          ```yaml
+          sources: []
+          confirmed: 26b2ee0
+          judged: 58ecb8d
+          body: 1a5142606121
+          ```
+
+          <!-- workline:sticky=product-owner/state -->
+        author: JN0V
+        insider: true
+        created: '2026-10-04T08:28:07Z'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/DomoticsCore/issues/191#issuecomment-5978106798
   at: '2026-10-15T07:37:14Z'
+  start: '2026-10-05T09:14:59Z'
 output:
   text: 'Labels as the role left them: workline:draft, workline:to-refine, workline:proposed
 
