@@ -226,8 +226,9 @@ provenance:
   source: https://github.com/JN0V/workline/issues/2551#issuecomment-7304297631
   at: '2026-12-03T17:28:34Z'
   unknown: 'the role''s state comment, kept in place, still held the line "Kept #2551 blocked ... only
-    sets priority" of its earlier run that day (38f78a35); the act is this run''s Scope edit and block,
-    the comment kept as it read then'
+    sets priority" of its earlier run that day (38f78a35). The Scope edit (2026-12-03T17:21:53Z) came
+    before S, from an earlier run, and the given body holds it; this run''s act is the block alone,
+    its labels and its comment, the state comment kept as it read then'
   start: '2026-12-03T17:26:34Z'
   run: 20261203T172634.445720146-product-owner
 output:

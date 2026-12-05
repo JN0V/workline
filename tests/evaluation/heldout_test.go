@@ -600,15 +600,9 @@ func outputText(t *testing.T, c *caseFile) (string, error) {
 	return strings.Join(parts, "\n\n"), nil
 }
 
-// TestHeldOutReachesItsRole plays each held-out case with a scripted
-// agent that fails at once, no token spent: every case must reach its
-// role's agent call on its given input. A case the engine passes over (no
-// tester's Draft for a developer, no state for the product owner) fails
-// here, never scores 0 in TestHeldOut. It plays them with the temporary
-// folder inside the test's own checkout, as a builder's worktree has it,
-// and fails when the checkout is not as it was after: a case acts in its
-// sandbox alone. It clones the cases' repositories: run only when -run
-// names it.
+// TestHeldOutReachesItsRole plays each held-out case with an agent that
+// fails at once: each must reach its role's agent call, and leave the
+// test's own checkout as it was (heldout.md). Run only when -run names it.
 func TestHeldOutReachesItsRole(t *testing.T) {
 	onDemand(t)
 	self, _ := filepath.Abs("../..")
