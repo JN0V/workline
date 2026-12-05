@@ -247,8 +247,10 @@ func (r Record) owing(asked, failed []string) []string {
 // removed line while the change still removes it. A cause no longer found
 // is a commit's answer; one whose file moved is found on its new path, and
 // kept there (#358). One quoted from an issue, or misquoted and judged
-// on its file (onUnfound), stands until its lens reads again. A block
-// recorded before its side was is looked for on both, as it was then.
+// on its file (onUnfound), stands until its lens reads again; the
+// verifier's, until the verifier does, asked on every run at a head it
+// has not read (verifierReads). A block recorded before its side was is
+// looked for on both, as it was then.
 func standing(repo string, s Settings, st state, blocks []Block) []Block {
 	var out []Block
 	for _, b := range blocks {

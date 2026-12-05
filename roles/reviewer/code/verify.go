@@ -3,6 +3,7 @@ package reviewer
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -32,20 +33,51 @@ type Verified struct {
 // until the verifier reads the change again (standing, applyVerifier).
 const verifierLens = "verifier"
 
-// verifierStands tells whether a point the verifier added still blocks.
-func verifierStands(blocks []Block) bool {
-	return slices.ContainsFunc(blocks, func(b Block) bool { return b.Lens == verifierLens })
+// verifierOwes tells whether a point the verifier added stands from
+// another commit than the head: the verifier has not read the change there.
+func verifierOwes(blocks []Block, head string) bool {
+	return slices.ContainsFunc(blocks, func(b Block) bool { return b.Lens == verifierLens && b.At != head })
 }
 
-// askVerifier leaves the engine the verifier's task in out/shadow,
-// on a review of the whole change, or on any while a point it added stands,
-// so that a commit answering it is read; never in the run of only the
-// warning lenses (input `warn: only`, see warnOnly), which gives no verdict.
+// verifierReads keeps for post (askVerifier) what the verifier is asked on
+// a run that may ask no lens (nothing new to read, no code changed, the
+// other run's turn), while a point it added stands from a commit before
+// the head (#2736): what the change is for and what is said of it, as a
+// run of the lenses reads them. A draft's run, its agent set aside, asks
+// nobody.
+func (st *state) verifierReads(runDir, repo string, s Settings) error {
+	if s.Verifier != "shadow" || !verifierOwes(st.Standing, st.Head) || os.Getenv("WORKLINE_AI_WAITS") == "ready" {
+		return nil
+	}
+	mr, _ := mergeRequestText(repo) // unread: the commit messages alone
+	msgs, err := git(repo, "log", "--format=%B", st.Base+".."+st.Head)
+	if err != nil {
+		return err
+	}
+	if st.Issues, _ = readIssues(repo, closes(repo, s, mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
+		st.Beyond = beyondListed(mr, msgs)
+	}
+	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
+	if st.Testimony, _, err = testimony(repo, *st, mr, s.TestimonyLines); err != nil {
+		return err
+	}
+	return writeJSON(filepath.Join(runDir, "in", "review-state.json"), st)
+}
+
+// askVerifier leaves the engine the verifier's task in out/shadow, on a
+// review of the whole change, or on any run while a point it added stands
+// from a commit before the head, the lenses asked or not (verifierReads),
+// so that no such point is carried to a head the verifier did not read
+// (#2736); never in the run of only the warning lenses (input `warn:
+// only`, see warnOnly), which gives no verdict.
 func askVerifier(runDir, repo string, v *Review) {
 	st, c, ai, b, shown := state{}, candidates{}, os.Getenv("WORKLINE_AI"), strings.Builder{}, []string{}
 	s, err := settings(runDir)
 	if err != nil || s.Verifier != "shadow" || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil ||
-		st.Warn == warnOnly || st.From != st.Base && !verifierStands(st.Standing) || st.Upto != "" || readJSON(filepath.Join(runDir, "in", "candidates.json"), &c) != nil {
+		st.Warn == warnOnly || st.From != st.Base && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
+		return
+	}
+	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
 		return
 	}
 	for _, f := range points(c) {
@@ -185,16 +217,23 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	}
 	var c candidates
 	var st state
-	if err := errors.Join(readJSON(filepath.Join(runDir, "in", "candidates.json"), &c), readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
+	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
+		return err
+	}
+	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return err
 	}
 	shown, vf, before := points(c), v.Verifier, v.Status
 	// The verifier read the change again: what it added before stands no
-	// more but by its answer now (standing keeps it until then).
-	n := len(v.Record.Blocks) + len(v.Findings)
+	// more but by its answer now (standing keeps it until then), and the
+	// summary counts it no more among the findings of a review before.
+	stood := len(v.Record.Blocks) - len(slices.DeleteFunc(slices.Clone(v.Change), func(g Finding) bool { return !s.blocking(g) }))
+	gone, found := len(v.Record.Blocks), len(v.Findings)
 	v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens })
 	v.Findings = slices.DeleteFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens })
-	changed := len(v.Record.Blocks)+len(v.Findings) != n
+	gone -= len(v.Record.Blocks)
+	changed := gone > 0 || len(v.Findings) != found
+	v.Summary = strings.Replace(v.Summary, still(stood), still(stood-gone), 1)
 	for _, d := range vf.Dropped {
 		n, reason := pointOf(d)
 		if n < 1 || n > len(shown) {
