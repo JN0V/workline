@@ -87,6 +87,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T10:21:23Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 25309 in, 2965 out (2 calls), of 600000 a run (ai-max-tokens).
 
@@ -113,6 +114,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T16:40:08Z'
+        app: '5138140'
       - body: |-
           **The tester** records the proof of this issue: existing-suite, no new test.
 
@@ -127,6 +129,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-04T03:13:11Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 145k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -136,6 +139,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-04T03:13:13Z'
+        app: '5138140'
 run:
   role: developer
   develop: []

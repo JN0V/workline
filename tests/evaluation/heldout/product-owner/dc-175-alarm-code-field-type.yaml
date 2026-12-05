@@ -22,8 +22,7 @@ given:
       title: 'LO-21: HAAlarmControlPanel::code is String, siblings are char[]'
       author: JN0V
       insider: true
-      labels:
-      - task
+      labels: []
       body: |-
         | LO-21 | HA | `HAAlarmControlPanel::code` is `String` while sibling fields are `char[]` — inconsistent |
 
@@ -32,9 +31,8 @@ given:
         <!-- workline:import=docs/CODE-ROADMAP.md:3a68e8f10fe5 -->
       comments:
       - body: |-
-          What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.
+          What workline knows of this issue; edited by the engine, not by hand.
 
-          <!-- What workline knows of this issue, edited by the engine, not by hand.
           ```yaml
           sources: []
           confirmed: 26b2ee0
@@ -42,9 +40,7 @@ given:
           body: d17e6782b21d
           heard: 0
           rules: 2
-          kind: task
           ```
-          -->
 
           <!-- workline:sticky=product-owner/state -->
         author: JN0V
@@ -56,7 +52,7 @@ run:
 provenance:
   source: https://github.com/JN0V/DomoticsCore/issues/175#issuecomment-5978089892
   at: '2026-11-19T10:26:24Z'
-  start: '2026-11-19T10:25:17Z'
+  start: '2026-10-19T07:51:42Z'
 output:
   text: |
     ## Its comment

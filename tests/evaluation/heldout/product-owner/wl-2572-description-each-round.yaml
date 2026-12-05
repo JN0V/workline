@@ -29,7 +29,7 @@ given:
       - bug
       - workline:priority/1
       - workline:to-refine
-      body: |
+      body: |-
         ## Need
 
         The person asked for a yes on a pull request needs its description to say what is true at its head, so they judge the change and not a stale draft.
@@ -93,6 +93,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T15:34:47Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 2 findings on the spec, 3 questions for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 10937 in, 2243 out (3 calls), of 600000 a run (ai-max-tokens).
 
@@ -122,6 +123,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T15:40:19Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 20.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -131,13 +133,15 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T15:40:22Z'
+        app: '5138140'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/workline/issues/2572#issuecomment-7316445524
   at: '2026-12-01T15:45:06Z'
-  start: '2026-12-01T15:40:23Z'
+  start: '2026-12-01T15:42:41Z'
+  run: 20261201T154241.185880383-product-owner
 output:
   text: |
     Labels as the role left them: bug, workline:to-refine, workline:priority/1

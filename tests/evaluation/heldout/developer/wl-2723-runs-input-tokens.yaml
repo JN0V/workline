@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2634 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2634 d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2634 workline/tester/issue-2634
+    main workline/developer/2634 workline/tester/issue-2634 && git checkout -q workline/developer/2634
   forge:
     issues:
     - id: 2634
@@ -103,6 +103,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T16:48:22Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 5 findings on the spec, 2 questions for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 22516 in, 3030 out (3 calls), of 600000 a run (ai-max-tokens).
 
@@ -136,6 +137,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T17:20:39Z'
+        app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -148,6 +150,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T20:57:32Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 294.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -157,6 +160,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T20:57:38Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -174,6 +178,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T21:01:47Z'
+        app: '5138140'
       - body: |-
           I built all three tested scenarios. Each run in the `runs` input now shows its fresh tokens from the runs folder's records: its calls.jsonl, or tally.jsonl if the folder was dropped. A forge run gets the records of local runs that started between its start and its last update. If no record with an agent call falls in that window, or one record falls in several runs' windows, the line says "tokens not known", never 0. With no forge set, the input lists the runs from this machine's own records for the last 7 days, each with its id, role, start and tokens.
 
@@ -195,6 +200,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-04T00:01:16Z'
+        app: '5138140'
     merge-requests:
     - id: 2651
       title: 'test: the acceptance tests of #2634'
@@ -265,6 +271,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T20:57:37Z'
+        app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
@@ -282,6 +289,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T21:00:50Z'
+        app: '5138140'
     - id: 2723
       title: 'feat: show each run''s tokens in the runs input'
       branch: workline/developer/2634
@@ -357,6 +365,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-04T00:01:24Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's bb19edb: 4 files changed since it, each within the bounds of #2634.
 
@@ -370,6 +379,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-04T00:02:38Z'
+        app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 3 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 75184 in, 2919 out (6 calls), of 600000 a run (ai-max-tokens).
 
@@ -407,6 +417,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-04T00:03:43Z'
+        app: '5138140'
       base: main
       threads:
       - path: internal/engine/inputs.go

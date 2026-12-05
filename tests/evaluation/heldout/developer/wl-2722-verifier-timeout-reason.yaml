@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2308 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2308 07f651c266af17d4c7505a583585ad77b4caa544 && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2308 workline/tester/issue-2308
+    main workline/developer/2308 workline/tester/issue-2308 && git checkout -q workline/developer/2308
   forge:
     issues:
     - id: 2308
@@ -110,6 +110,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:11:27Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 5 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 50160 in, 3487 out (6 calls), of 600000 a run (ai-max-tokens).
 
@@ -137,6 +138,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:13:13Z'
+        app: '5138140'
       - body: |-
           @JN0V, to refine this issue: Two details are left open. (1) After how long does the verifier count as timed out? Give the time and the reason for it. (2) Where should the run's record of kept, dropped and added findings live, and what should the one summary line say exactly? The draft uses "the verifier gave no answer".
 
@@ -144,6 +146,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:14:53Z'
+        app: '5138140'
       - body: 'Answers, from the owner (JN0V) in Claude Code chat at 2026-11-27T10:07:54Z, now in the
           issue''s Verification: (1) the verifier counts as timed out after 10 minutes, the reviewer''s
           task limit already in use, so it never holds anything longer than a review task does; (2) the
@@ -175,6 +178,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T10:55:16Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -191,6 +195,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T11:35:34Z'
+        app: '5138140'
       - body: 'Line budget removed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-29T07:15Z
           (ADR-0077, #2405).'
         author: JN0V
@@ -270,6 +275,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T08:14:51Z'
+        app: '5138140'
     merge-requests:
     - id: 2566
       title: 'test: the acceptance tests of #2308'
@@ -337,6 +343,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T10:26:03Z'
+        app: '5138140'
     - id: 2722
       title: 'feat: say a timed-out verifier call timed out'
       branch: workline/developer/2308
@@ -398,6 +405,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T23:57:41Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's bb19edb: 4 files changed since it, each within the bounds of #2308.
 
@@ -409,6 +417,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T23:58:46Z'
+        app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
@@ -432,6 +441,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T23:59:57Z'
+        app: '5138140'
       base: main
 run:
   role: developer

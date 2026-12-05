@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2444 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2444 4594fe10dbb22d31b6036cc5a756e716f10b1ac3 && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2444 workline/tester/issue-2444
+    main workline/developer/2444 workline/tester/issue-2444 && git checkout -q workline/developer/2444
   forge:
     issues:
     - id: 2444
@@ -175,6 +175,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T08:34:57Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 38998 in, 3584 out (6 calls), of 600000 a run (ai-max-tokens).
 
@@ -203,6 +204,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T10:16:30Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 1.1M fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -212,6 +214,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:31:48Z'
+        app: '5138140'
       - body: |-
           The files this issue needs, for the product owner's refine:
 
@@ -234,6 +237,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T21:46:19Z'
+        app: '5138140'
       - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude
           Code chat, 2026-12-03 09:45Z): Answered in the body on 11-30 ~22:30Z: the Validation is on the
           fake forge and the Scope names the starter field. GitLab is an explicit gap here: its templates
@@ -260,6 +264,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T10:44:51Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -282,6 +287,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:04:39Z'
+        app: '5138140'
     merge-requests:
     - id: 2680
       title: 'test: the acceptance tests of #2444'
@@ -353,6 +359,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T10:44:57Z'
+        app: '5138140'
       - body: |-
           **The developer** objects to the tester's tests of #2444, on their lines: the tester keeps or rewrites each (ADR-0055).
 
@@ -364,6 +371,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:04:43Z'
+        app: '5138140'
       - body: |-
           **workline's line** ran the tester's answer on the objections here, at 54ff9e4. It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.
 
@@ -374,6 +382,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:41:21Z'
+        app: '5138140'
     - id: 2685
       title: 'feat: the loop alone starts role work, backed off'
       branch: workline/developer/2444
@@ -450,6 +459,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:04:50Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's 86025a2: 28 files changed since it, each within the bounds of #2444.
 
@@ -463,6 +473,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:06:10Z'
+        app: '5138140'
       - body: |-
           **The developer**, review round 3, 1 of 5 on a blocking finding: its fix pushed, the project's tests green.
 
@@ -486,6 +497,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:51:53Z'
+        app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
@@ -503,6 +515,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:54:14Z'
+        app: '5138140'
       - body: |-
           **workline reviewer** — 1 findings on the change; lenses: correctness; read in 2 parts, the change too large for one call; tokens: 70483 in, 4840 out (2 calls), of 600000 a run (ai-max-tokens).
 
@@ -536,6 +549,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T13:27:36Z'
+        app: '5138140'
       - body: |-
           **The developer**: every project check green at `4594fe1`, no cap reached: marked ready for review. The reviewer reads it now; the merge policy decides the rest.
 
@@ -545,6 +559,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T14:23:59Z'
+        app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; read in 2 parts, the change too large for one call; tokens: 114020 in, 3546 out (4 calls), of 600000 a run (ai-max-tokens).
 
@@ -575,6 +590,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T14:26:07Z'
+        app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2444, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
 
@@ -587,6 +603,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T14:32:55Z'
+        app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2444, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
 
@@ -596,6 +613,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T14:32:58Z'
+        app: '5138140'
       - body: |-
           **Docs judged, nothing pushed** — the documentalist found nothing to fix in these docs, and could not vouch for every sentence, so `checked` stays. Their record is kept here, not committed to the branch: the next push does not judge them again unless they or their sources change, and once this is merged, gardening writes it on the default branch, if they are still as judged.
 
@@ -609,6 +627,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T14:49:48Z'
+        app: '5138140'
       base: main
       threads:
       - path: tests/conformance/loop_alone_test.go

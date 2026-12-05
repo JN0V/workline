@@ -21,52 +21,22 @@ given:
       title: LO-36 — WebUI.h includes <pgmspace.h> directly instead of through a HAL header
       author: JN0V
       insider: true
-      labels:
-      - workline:draft
-      - workline:to-refine
+      labels: []
       body: |-
-        WebUI.h includes the platform header <pgmspace.h> directly. A component file should reach it through a HAL header instead. This is also why the host build needs a pgmspace.h mock. WebResponse_HAL.h already hides the one API that differs per platform. It hurts maintainers who build and test on the host.
-
-        <details><summary>Where it is in the code</summary>DomoticsCore-WebUI/include/DomoticsCore/WebUI.h line 18; mock in tests/mocks/libraries/pgmspace.h; HAL pattern in DomoticsCore-WebUI/include/DomoticsCore/WebUI/WebResponse_HAL.h. Constitution IX covers #ifdef, so this is adjacent, not a breach.</details>
+        | LO-36 | WebUI | `WebUI.h:18` includes `<pgmspace.h>` directly (filed 2026-09-20 by the deferred-work purge) — a platform header named by a component file rather than reached through a HAL one; Constitution IX is written about `#ifdef`, so adjacent, not a breach — and the reason the host build needs a `pgmspace.h` mock at all. `WebResponse_HAL.h` already dispatches the one API that differs per platform |
 
         Opened from `docs/CODE-ROADMAP.md`, lines 6356 to 6356 by the product-owner role.
 
         <!-- workline:import=docs/CODE-ROADMAP.md:0d59da149118 -->
-
-        ## Need
-
-        <!-- workline:draft -->
-
-        A maintainer needs component files to reach platform headers through a HAL header, so the host build does not need its own pgmspace.h mock.
-
-        ---
-
-        ## Verification
-
-        The native WebUI tests build and pass with the pgmspace.h mock removed, and WebUI.h no longer includes <pgmspace.h> directly.
-
-        ## Scope
-
-        WebUI.h and the WebUI HAL headers; the host mock in tests/mocks/libraries/pgmspace.h.
       comments:
       - body: |-
           What workline knows of this issue; edited by the engine, not by hand.
 
           ```yaml
-          sources: [DomoticsCore-WebUI/include/DomoticsCore/WebUI.h, DomoticsCore-WebUI/include/DomoticsCore/WebUI/WebResponse_HAL.h, tests/mocks/libraries/pgmspace.h]
+          sources: []
           confirmed: 26b2ee0
-          judged: 96f5d9e
-          body: b5a594feb33a
-          sections:
-              Need: A maintainer needs component files to reach platform headers through a HAL header, so the host build does not need its own pgmspace.h mock.
-              Scope: WebUI.h and the WebUI HAL headers; the host mock in tests/mocks/libraries/pgmspace.h.
-          wrote:
-              Need: 7b404d672a18
-              Scope: e756b1a268bb
-              Verification: 920c036ca859
-          plain: 8a9eb741b4fe
-          heard: 0
-          rules: 2
+          judged: 58ecb8d
+          body: 1a5142606121
           ```
 
           <!-- workline:sticky=product-owner/state -->
@@ -79,7 +49,7 @@ run:
 provenance:
   source: https://github.com/JN0V/DomoticsCore/issues/191#issuecomment-5978106798
   at: '2026-10-15T07:37:14Z'
-  start: '2026-10-15T07:35:43Z'
+  start: '2026-10-05T09:14:59Z'
 output:
   text: 'Labels as the role left them: workline:draft, workline:to-refine, workline:proposed
 

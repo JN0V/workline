@@ -158,6 +158,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:10Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 0 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; not every lens answered: not reviewed whole; tokens: 0 in, 0 out (0 calls), of 600000 a run (ai-max-tokens).
 
@@ -178,6 +179,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:16Z'
+        app: '5138140'
       - body: |-
           **workline's line** waits for the reviewer to read this issue's spec.
 
@@ -192,6 +194,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:17Z'
+        app: '5138140'
       - body: |-
           To complete this issue for the product owner (its author, the owner's assistant, 2026-12-01, on the owner's instruction):
           - **Where the credential is:** `defaults/ci/github/workline-develop.yml` gives `CLAUDE_CODE_OAUTH_TOKEN` to the step that runs the developer (l. 175, `ai=claude` when set). The developer's agent then runs commands in its sandbox; a nested `WORKLINE_EVAL=claude go test ./tests/evaluation/` or a `workline` try needs that token and a logged-in `claude` in that sandbox, which it does not get (rounds 5 and 8 on #2414 and #2407 said "the agent's claude CLI was not logged in").

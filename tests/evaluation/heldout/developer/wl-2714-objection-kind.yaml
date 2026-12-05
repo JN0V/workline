@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2678 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2678 989ffded6f675f8118068efcbcec8d65c07a760a && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2678 workline/tester/issue-2678
+    main workline/developer/2678 workline/tester/issue-2678 && git checkout -q workline/developer/2678
   forge:
     issues:
     - id: 2678
@@ -118,6 +118,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T11:31:51Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34731 in, 2917 out (5 calls), of 600000 a run (ai-max-tokens).
 
@@ -144,6 +145,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:06:04Z'
+        app: '5138140'
       - body: |-
           The product owner's. If the why questions what the scenario asks, even in part, the tester answers `need` and the issue goes back to refine. The tester's reply names the test weakness too, so the refine and the next tests carry it. Only a why that is all about what the test checks stays with the tester. This is the agent's judgement, set in `roles/tester/instruction.md`. No code rule, no new kind.
 
@@ -167,6 +169,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T19:53:58Z'
+        app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -179,6 +182,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:25:26Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -197,6 +201,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:56:48Z'
+        app: '5138140'
     merge-requests:
     - id: 2711
       title: 'test: the acceptance tests of #2678'
@@ -288,6 +293,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:25:31Z'
+        app: '5138140'
     - id: 2714
       title: 'feat: judge a need objection''s kind before refine'
       branch: workline/developer/2678
@@ -336,6 +342,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:56:54Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's c209b21: 15 files changed since it, each within the bounds of #2678.
 
@@ -349,6 +356,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:58:31Z'
+        app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 168782 in, 5445 out (9 calls), of 600000 a run (ai-max-tokens).
 
@@ -389,6 +397,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T21:00:23Z'
+        app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2678, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
 
@@ -403,6 +412,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T21:01:44Z'
+        app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2678, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
 
@@ -412,6 +422,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T21:01:47Z'
+        app: '5138140'
       base: main
       threads:
       - path: roles/tester/code/objection.go

@@ -21,7 +21,7 @@ given:
       labels:
       - enhancement
       - workline:ready
-      body: |-
+      body: |
         ## Need
 
         The person who must answer a stopped spec needs the question to reach them even when the line's bot opened the issue, so it never waits unread.
@@ -108,6 +108,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:50Z'
+        app: '5138140'
       - body: |-
           @JN0V, to refine this issue: When a bot opened the issue, which person should the question name? The Validation says "the person the project's config says to ask (or the repository owner)", but no such setting shows in the code. Should it be the repository owner, a new setting, or the person who last commented on the issue?
 
@@ -115,6 +116,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:52Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 26472 in, 2961 out (3 calls), of 600000 a run (ai-max-tokens).
 
@@ -138,6 +140,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:57Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 223.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -147,6 +150,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:58Z'
+        app: '5138140'
       - body: |
           Answer to the product owner's question, given on the owner's instruction (JN0V, Claude Code chat, 2026-12-03 06:39Z):
 
@@ -166,6 +170,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T07:14:01Z'
+        app: '5138140'
     merge-requests:
     - id: 2660
       title: 'test: the acceptance tests of #2477'
@@ -214,6 +219,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T07:14:08Z'
+        app: '5138140'
 run:
   role: developer
   develop: []

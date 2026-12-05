@@ -69,9 +69,6 @@ given:
       - body: |-
           **The product owner**, on 2026-11-28:
 
-          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261128T091842.220952312-product-owner","day":"2026-11-28","commit":"08ad89933df6b49e2385422287be20089f329d94","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
-          <!-- workline:act {"role":"product-owner","kind":"unblock","run":"20261128T091842.220952312-product-owner","day":"2026-11-28","commit":"08ad89933df6b49e2385422287be20089f329d94","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
-
           - Moved #2207 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The blocking pull request #2256 was closed by the owner's decision, so the block no longer holds. The Scope still descr…
 
           <!-- What workline knows of this issue, edited by the engine, not by hand.
@@ -126,36 +123,39 @@ given:
           ```
           -->
 
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261128T092046.080856797-product-owner","day":"2026-11-28","commit":"08ad89933df6b49e2385422287be20089f329d94","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
+
           <!-- workline:sticky=product-owner/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T16:42:28Z'
+        app: '5138140'
       - body: |-
-          **workline reviewer**, its spec — 5 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 26988 in, 3429 out (5 calls), of 600000 a run (ai-max-tokens).
+          **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 41662 in, 2833 out (5 calls), of 600000 a run (ai-max-tokens).
 
-          **Holds it from ready**: 2 important findings open, round 1 of 5. Scope, the product owner's: it rewrites it at its next refine. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back. The reviewer then reads the spec again. A person may accept the issue as it reads with `workline:accepted`.
+          **Holds it from ready**: 1 important finding open, round 2 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
 
           | | | Where | Finding |
           |---|---|---|---|
-          | warns | input-cut | `#2207` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 7 of the 167 lines of the files named given (`roles/developer/docs/pull-request.md` 7 of 167 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-          | warns | ambiguous | `#2207:29` | Nit: Precedence against dotfile and docs rules unclear — 'Reads first, before its built-in list' could mean an always-shipped glob overrides every exclusion (docs/, dotfiles, CI) or only the Markdown rule. A glob like `skills/**` matched on a dot-folder gives different results. Fix: State that a match returns shipped regardless of every built-in exclusion, or limit it. |
-          | warns | ambiguous | `#2207:30` | Important: Setting's name, key and glob syntax unspecified — The spec says 'the setting' but never names its key, nor the glob dialect. `roles/*/prompts/**` and `skills/**` need `**` matching, which Go's path.Match does not support; the builder may choose differently from the tester's test, and match against differently-rooted paths. Fix: Name the setting key, its value type, and the glob semantics (e.g. the doublestar matcher used by `docs:`). (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | unverifiable | `#2207:23` | Important: Plain-docs check guards nothing new — The Plain docs scenario is verified only by an existing test kept as today, which already passes before the change; it would pass with the setting broken to ship all docs only if that test used the configured project. It doesn't prove the 'same project' with the setting on. Fix: Add a case with the setting enabled where a docs/ page stays chore, or confirm the existing case sets it. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | out-of-scope | `#2207:31` | Nit: Config globs for 53 files not tied to Need — The Need is generic, but the Scope puts workline's own config in. `skills/**` is listed, though the Example's 53 count refers to roles' prompts and criteria plus skills; fine, but the `.workline/config.yaml` entry is reachable by the project's own convention and the docs page for `docs/` isn't covered. Fix: Confirm that the globs cover only `.md` files or all files, and say so. |
-          | warns | contradicted | `#2207:8` | Nit: Cause of chore claim: every .md counts as docs — The spec says every `.md` counts as docs. The code treats `.md`, `.rst`, `.adoc`, and dot-folders and a root `docs` alike as not shipped, and under `skills/` or `roles/` a `.md` is not shipped by the extension rule. This is accurate for .md, but a dot-folder or dir name would also cause chore. Fix: Say it is the extension rule that makes them chore. (shows at roles/developer/code/subject.go) |
-          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Setting read by shipped, which has no config access" at #2207:29 — the judge: the Scope line '`shipped` reads a setting of always-shipped globs first' asks for behaviour not built yet, and `func shipped(f string) bool` lacking config access only shows the work still to do (a design concern about signatures), not code contradicting the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Conformance cases and setting wiring outside Scope" at #2207:29 — the judge: the finding only guesses, in 'the role's settings reach the code through the engine and the committer-like settings loading' and 'the plumbing in subject.go callers', that more parts need work; the Need asks only that shipped Markdown be typed `fix`, which the Scope covers through subject.go, role.yaml and .workline/config.yaml, and the conformance cases are on the tester branch. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | input-cut | `#2207` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 7 of the 168 lines of the files named given (`roles/developer/docs/pull-request.md` 7 of 168 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2207:13` | Important: "Embedded" detection left open — One reading is to parse `//go:embed` directives in Go source and match them against changed files. Another is a heuristic by path. Languages other than Go are said to use "their own way of bundling files" with no list, so builders build different things. Fix: State which bundling mechanisms must be detected, or limit the scope to Go `//go:embed`. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#2207:23` | Nit: Plain docs verification names no new test — The Verification says no test can check it, yet it cites an existing test that does. The wording is inconsistent, and the existing test would pass with the Need unmet. Fix: Say plainly that the existing test guards it, and that it is expected to stay green. |
+          | warns | contradicted | `#2207:7` | Nit: Count of Markdown files unverified — The spec states 53 `.md` files, a figure that changes and that the code given cannot confirm. The listed paths also include `skills/`, which has no `roles/*/` prefix. Fix: Drop the count or say it was true at a given commit. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Scope contradicts the owner's decision" at #2207:29 — the judge: the finding sets the Scope's 'a setting of always-shipped globs' against the owner's 'with no new setting', a conflict inside the spec; it claims nothing the code at subject.go, role.yaml or config.yaml contradicts, and that setting is work not yet built. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope lacks the files that detect embeds" at #2207:29 — the judge: the finding only guesses that callers outside `roles/developer/code/subject.go` must change, since it never shows that `commitType` or `draftCode` live outside that file, and the quoted `func shipped(f string) bool` alone does not prove the embed detection cannot be done within the file the Scope already names. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Settings lines in Scope contradict \"no setting\"" at #2207:30 — the judge: the finding sets the spec's Scope line against its own 'with no setting' and the owner's decision, not against code, and the cited 'proof-command: ""' line and `Settings` (which reads `acts`) neither have nor lack a shipped-globs setting, so nothing shown contradicts the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
 
-          <!-- workline:spec-review body=7665372070d2 round=1 open=2 in=Scope,Verification -->
+          <!-- workline:spec-review body=ec88969598ab round=2 open=1 in=Validation -->
 
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261126T042107.877205594-reviewer","day":"2026-11-26","commit":"67eb84c85c28119883bdac77c8f0a1560c4eeb0f","models":[],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261128T092149.936976294-reviewer","day":"2026-11-28","commit":"08ad89933df6b49e2385422287be20089f329d94","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
 
           <!-- workline:sticky=reviewer/spec -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T17:46:02Z'
+        app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -168,15 +168,17 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-26T03:09:42Z'
+        app: '5138140'
       - body: |-
-          **workline's line** last woke the product owner on this issue, in its state blocked (1 state step so far). 400.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 455.2k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"blocked","body":"ec88969598ab","hops":1,"reached":"ready","from":"ready","since":"2026-11-26T20:04:30Z","revisited":"2026-11-28T09:18:41Z","v":1,"spent":{"developer":[34800,16677,13068,15595],"documentalist":[18504],"product-owner":[21329],"reviewer":[177786,16659],"tester":[55451,30697]},"counted":["4ff0e173","a9bfbf90","5e22eb7b","9e603765","5395eefe","fd4f83d7","f70890b3"],"labels":"-"} -->
+          <!-- workline:line-record {"state":"refine","body":"ec88969598ab","labeled":"2026-11-28T09:19:56Z","hops":1,"reached":"ready","spec":"122d35593b25","asked":"ec88969598ab","revise":"122d35593b25","last-run":{"product-owner":{"state":"refine","body":"ec88969598ab","labels":"-","spec":"122d35593b25","given":".workline/config.yaml\nroles/developer/code/subject.go\nroles/developer/docs/pull-request.md\nroles/developer/role.yaml","idle":true}},"v":1,"given":".workline/config.yaml\nroles/developer/code/subject.go\nroles/developer/docs/pull-request.md\nroles/developer/role.yaml","ran":"2026-11-28T09:20:44Z","spent":{"developer":[34800,16677,13068,15595],"documentalist":[18504],"product-owner":[21329,11464],"reviewer":[177786,16659,43144],"tester":[55451,30697]},"counted":["4ff0e173","a9bfbf90","5e22eb7b","9e603765","5395eefe","fd4f83d7","f70890b3"],"labels":"-"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-26T03:09:47Z'
+        app: '5138140'
       - body: |-
           **The developer** blocks this issue.
 
@@ -197,13 +199,16 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-26T03:10:59Z'
+        app: '5138140'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2207
 provenance:
   source: https://github.com/JN0V/workline/issues/2207#issuecomment-7237222522
   at: '2026-11-28T09:24:45Z'
-  start: '2026-11-28T09:20:03Z'
+  start: '2026-11-28T09:23:36Z'
+  run: 20261128T092336.064352654-product-owner
 output:
   text: |
     Labels as the role left them: enhancement, workline:to-refine

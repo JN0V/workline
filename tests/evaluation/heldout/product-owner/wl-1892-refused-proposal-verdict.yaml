@@ -30,7 +30,7 @@ given:
       labels:
       - bug
       - workline:priority/2
-      body: |
+      body: |-
         ## Need
 
         A person running any prompt-only role needs a refused proposal to behave as decided, and the act record to be read and written as it claims, so the auditor's sample is right and no run stops by surprise.
@@ -103,6 +103,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-19T13:15:13Z'
+        app: '5138140'
       - body: |-
           **The tester** wrote no tests for this issue this run.
 
@@ -114,6 +115,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-19T14:09:25Z'
+        app: '5138140'
       - body: |-
           **workline's line** saw the tester's run on this issue fail (answer).
 
@@ -128,6 +130,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-19T14:09:27Z'
+        app: '5138140'
       - body: 'Taken off the line by the owner in a session (2026-11-19): the tester loops on ''no test
           file proposed'' (~20 min of agent per try) and the issue is relaunched on every apply. Back
           once #1916 and #1917 land.'

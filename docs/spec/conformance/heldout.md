@@ -41,7 +41,13 @@ start of the run that made the recorded act:
   act is the push of the recorded head: the last of its runs on the
   issue started before that commit.
 - An act naming no run: S is the last write on the issue before the
-  act by anyone else, plus a second.
+  act by anyone else, plus a second. The product owner's own writes in
+  the ten minutes before the act are taken as its run's.
+- A product owner the line woke on the issue just before S runs on
+  that issue event.
+- Each comment keeps the App that wrote it, as GitHub says; the role
+  is given that App's id (`WORKLINE_APP_ID`), as its line's job is, so
+  it tells its own records from others'.
 - At S: every comment created before S, the role's own included, in
   its version at S (GitHub's edit history); bodies and labels as at S;
   nothing created after S.

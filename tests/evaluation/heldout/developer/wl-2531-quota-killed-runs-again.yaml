@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2511 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2511 dc7f0e2c7d5e53ff1eaf4dcb17f1935541ab89af && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2511 workline/tester/issue-2511
+    main workline/developer/2511 workline/tester/issue-2511 && git checkout -q workline/developer/2511
   forge:
     issues:
     - id: 2511
@@ -149,6 +149,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:30:13Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 57040 in, 4876 out (8 calls), of 600000 a run (ai-max-tokens).
 
@@ -184,6 +185,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:30:20Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 1.5M fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -193,6 +195,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:30:22Z'
+        app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -205,6 +208,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T17:17:06Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -222,6 +226,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:00:01Z'
+        app: '5138140'
       - body: |-
           **The developer** wrote new test files beside this issue's Scope: `tests/conformance/cases/routing/reconcile-gives-up-a-quota-killed-run-once.yaml`, `tests/conformance/cases/routing/reconcile-reruns-a-quota-killed-run-once.yaml`. The product owner adds them to the Scope at its next run.
 
@@ -233,6 +238,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T14:25:11Z'
+        app: '5138140'
     merge-requests:
     - id: 2527
       title: 'test: the acceptance tests of #2511'
@@ -292,6 +298,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T17:17:13Z'
+        app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
@@ -305,6 +312,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T17:19:17Z'
+        app: '5138140'
       - body: |-
           **The developer** sends the review's test findings on pull request 2531 to the tester, #2511's: it adds each test, or says why none is needed (#1265).
 
@@ -316,6 +324,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T00:43:56Z'
+        app: '5138140'
       - body: |-
           **workline's line** ran the tester's answer on the objections here, at 933983f. It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.
 
@@ -326,6 +335,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T00:55:20Z'
+        app: '5138140'
     - id: 2531
       title: 'feat: run again the line runs the API quota killed'
       branch: workline/developer/2511
@@ -378,6 +388,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:00:07Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's 0fcb3dc: 17 files changed since it, each within the bounds of #2511.
 
@@ -391,6 +402,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:01:17Z'
+        app: '5138140'
       - body: |-
           ### Gates: no new finding
 
@@ -404,6 +416,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:02:33Z'
+        app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 0 findings on the change; lenses: intent, tests; tokens: 53545 in, 2305 out (2 calls), of 600000 a run (ai-max-tokens).
 
@@ -433,6 +446,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:03:15Z'
+        app: '5138140'
       - body: |-
           **workline inspector** — no new finding of the gates at `dc7f0e2`.
 
@@ -451,6 +465,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:03:18Z'
+        app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2511, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
 
@@ -461,6 +476,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:07:24Z'
+        app: '5138140'
       - body: |-
           **The developer**, review round 3, 1 of 5 on a blocking finding: its fix pushed, the project's tests red.
 
@@ -497,6 +513,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T20:28:34Z'
+        app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
@@ -510,6 +527,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T20:33:13Z'
+        app: '5138140'
       - body: |-
           **workline reviewer** — no lens that blocks on this push: intent, which only warns, reads apart from the verdict, in its own comment; the 1 new commit recorded.
 
@@ -537,6 +555,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T20:33:17Z'
+        app: '5138140'
       - body: |-
           **The tester** answers a test finding of this review on `internal/line/budget.go:160`, “Reuse of the budget already read is untested”, sent to its Draft ([the thread](https://github.com/JN0V/workline/pull/2527#discussion_r4747626392)): **Lacks code**: needs: internal/line/states.go, internal/forge/fake.go, internal/forge/forge.go — the finding asks for a count of the forge's budget reads through a `reconcile` run, with a budget and with one that has no reset. The code given does not show how `reconcile` turns `Forge: "fake:<path>"` into a forge, so I cannot tell where a counting wrapper could be injected. It also does not show whether `forge.Fake` counts or logs its `Budget()` calls, or what `forge.Forge`, `forge.Backlog` and `forge.QuotaOf` require. Without them I would have to invent a helper or test `quotaReruns` directly, which would not show that `reconcile` passes the budget on.
 
@@ -546,6 +565,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T00:55:16Z'
+        app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2511, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
 
@@ -555,6 +575,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:33:50Z'
+        app: '5138140'
       - body: |-
           Sent back on the owner's instruction (chat, 2026-12-01), after an independent review at 302b33cb3. Fix, then push:
           1. Apply runs: `runTarget` (`internal/line/budget.go`) finds no issue or pull request for a `workline apply` run (titled without `#n`/`!n`, on `main`; e.g. run 46382508967, the one the issue names), so neither the re-run record nor the give-up message reaches its pull request. Find the pull request from the run's triggering run (or the apply's head), and add a case.
@@ -570,6 +591,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T13:56:02Z'
+        app: '5138140'
       base: main
       threads:
       - path: internal/line/budget.go

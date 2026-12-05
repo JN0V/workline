@@ -29,7 +29,7 @@ given:
       insider: true
       labels:
       - enhancement
-      body: |
+      body: |-
         ## Need
 
         A maintainer needs the reviewer to catch a defect that lies outside the lines changed, so it is not left for them to find.
@@ -87,6 +87,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T16:42:17Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 2 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 17751 in, 2238 out (4 calls), of 600000 a run (ai-max-tokens).
 
@@ -115,13 +116,15 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T17:45:54Z'
+        app: '5138140'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/workline/issues/2188#issuecomment-7182587466
   at: '2026-11-26T04:25:47Z'
-  start: '2026-11-25T17:45:55Z'
+  start: '2026-11-26T04:03:44Z'
+  run: 20261126T040344.437073206-product-owner
 output:
   text: |
     Labels as the role left them: enhancement

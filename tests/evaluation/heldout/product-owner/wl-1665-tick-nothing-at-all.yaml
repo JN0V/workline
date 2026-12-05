@@ -29,7 +29,7 @@ given:
       labels:
       - enhancement
       - workline:priority/1
-      body: |
+      body: |-
         ## Need
 
         The person running the line needs one wake every 5 minutes that starts only the jobs due, so a cron GitHub skips never leaves the line idle for hours.
@@ -117,6 +117,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-16T18:10:37Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 37577 in, 3107 out (5 calls), of 450000 a run (ai-max-tokens).
 
@@ -143,6 +144,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-17T01:40:38Z'
+        app: '5138140'
       - body: 'Parked until the 1.0 tag by the owner''s intake freeze (D3), with `workline:parked` and
           `workline:priority/4` (was `workline:priority/1`): [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
         author: JN0V

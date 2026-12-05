@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2516 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2516 84febc7c49df7e597421e649204da9b04e3a8cb0 && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2516 workline/tester/issue-2516
+    main workline/developer/2516 workline/tester/issue-2516 && git checkout -q workline/developer/2516
   forge:
     issues:
     - id: 2516
@@ -114,6 +114,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:30:58Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 29139 in, 3432 out (5 calls), of 600000 a run (ai-max-tokens).
 
@@ -145,6 +146,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:48:31Z'
+        app: '5138140'
       - body: |-
           **workline's line** blocks this issue.
 
@@ -159,6 +161,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T15:01:20Z'
+        app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -171,6 +174,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T14:57:39Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -189,6 +193,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T14:59:56Z'
+        app: '5138140'
       - body: "**The builder objects to the need itself**, scenario **One run for an issue's step**, on\
           \ its test in merge request 2570 ([the thread](https://github.com/JN0V/workline/pull/2570#discussion_r4770476536)):\n\
           \n> The test only checks that the apply job makes no `gh workflow run` call, so it would pass\
@@ -209,6 +214,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:58:49Z'
+        app: '5138140'
       - body: |-
           @JN0V: the line blocked this issue: the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment; its state was refine.
 
@@ -220,6 +226,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T14:21:06Z'
+        app: '5138140'
     merge-requests:
     - id: 2570
       title: 'test: the acceptance tests of #2516'
@@ -281,6 +288,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T14:57:45Z'
+        app: '5138140'
       - body: |-
           **The developer** objects to the tester's tests of #2516, on their lines: the tester keeps or rewrites each (ADR-0055).
 
@@ -292,6 +300,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:44:41Z'
+        app: '5138140'
       - body: |-
           **The developer** sends the review's test findings on pull request 2626 to the tester, #2516's: it adds each test, or says why none is needed (#1265).
 
@@ -303,6 +312,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:44:44Z'
+        app: '5138140'
       - body: |-
           **workline's line** ran the tester's answer on the objections here, at ccd9b94. It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.
 
@@ -313,6 +323,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:58:53Z'
+        app: '5138140'
     - id: 2626
       title: 'fix: take an issue''s next steps in one develop run'
       branch: workline/developer/2516
@@ -382,6 +393,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T12:42:42Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's 9f2d558: 5 files changed since it, each within the bounds of #2516.
 
@@ -395,6 +407,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T12:44:25Z'
+        app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 215094 in, 6152 out (8 calls), of 600000 a run (ai-max-tokens).
 
@@ -428,6 +441,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T12:46:58Z'
+        app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2516, a task: its issue labelled `task`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
 
@@ -438,6 +452,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T12:47:02Z'
+        app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2516, a task: its issue labelled `task`. To accept it, put the label `workline:accepted`.
 
@@ -447,6 +462,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T12:47:05Z'
+        app: '5138140'
       - body: |-
           **The developer**, review round 1, 0 of 5 on a blocking finding: its fix pushed, the project's tests green.
 
@@ -476,6 +492,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:44:36Z'
+        app: '5138140'
       - body: |-
           **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 19077 in, 2231 out (1 call), of 600000 a run (ai-max-tokens).
 
@@ -499,6 +516,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:54:22Z'
+        app: '5138140'
       - body: |-
           **The tester** answers a test finding of this review on `defaults/ci/github/workline-develop.yml:315`, “No test guards the new follow-on jobs”, sent to its Draft ([the thread](https://github.com/JN0V/workline/pull/2570#discussion_r4770477206)): **Added** in `defaults/ci/github/develop_one_run_test.go`: Added a conformance test of the job chain in the develop workflow template: propose-next and propose-last exist and need the previous apply, gated on its success and its `next` output; each apply is gated on its own propose's `proposed` output; only apply-last carries LAST=true; apply and apply-next expose `next`. Removing the LAST branch or the needs chain now fails a test.
 
@@ -508,6 +526,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T14:17:16Z'
+        app: '5138140'
       base: main
       threads:
       - path: defaults/ci/github/develop_one_run_test.go

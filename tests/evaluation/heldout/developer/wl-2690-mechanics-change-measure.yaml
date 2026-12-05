@@ -11,7 +11,7 @@ given:
   - git checkout -q -B workline/tester/issue-2530 change && git checkout -q main && git branch -q -D change
     && git branch -q workline/developer/2530 e82d24d79cea73423c34ab877934e4b35159b1a0 && git remote remove
     origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2530 workline/tester/issue-2530
+    main workline/developer/2530 workline/tester/issue-2530 && git checkout -q workline/developer/2530
   forge:
     issues:
     - id: 2530
@@ -21,7 +21,7 @@ given:
       labels:
       - enhancement
       - workline:developing
-      body: |-
+      body: |
         ## Need
 
         The person who accepts a change to the line's own mechanics needs it measured before and after, so a change that did not help is shown and undone, and changes do not pile up.
@@ -125,6 +125,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:32:18Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope; not asked: contradicted (the spec names no code the repository holds); tokens: 12572 in, 3324 out (5 calls), of 600000 a run (ai-max-tokens).
 
@@ -156,6 +157,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:32:24Z'
+        app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 606.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -165,6 +167,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:32:26Z'
+        app: '5138140'
       - body: |-
           @JN0V, to refine this issue: The reviewer found three open points in the Validation. Please edit it, or accept it as it reads with `workline:accepted`. (1) Who states the window in 'Read after', how long is it by default, and may a pull request change it? (2) What counts as 'did not move as stated' in 'Undone when it did not help'? Give a minimum change for each measure, and say how noise is handled. (3) Is the list of measures (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures) a closed list, or may a pull request name another?
 
@@ -172,6 +175,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T18:34:32Z'
+        app: '5138140'
       - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude
           Code chat, 2026-12-03 09:45Z): (1) The window is fixed at 7 days, ADR-0077''s week; no pull
           request changes it. (2) No threshold in code: the auditor judges the change against the week-to-week
@@ -191,6 +195,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:32:48Z'
+        app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
 
@@ -216,6 +221,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T13:14:23Z'
+        app: '5138140'
     merge-requests:
     - id: 2687
       title: 'test: the acceptance tests of #2530'
@@ -285,6 +291,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:32:54Z'
+        app: '5138140'
     - id: 2690
       title: 'feat(adr): name the measure of a line mechanics change'
       branch: workline/developer/2530
@@ -365,6 +372,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T13:14:30Z'
+        app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's 46143cd: 14 files changed since it, each within the bounds of #2530.
 
@@ -378,6 +386,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T13:15:52Z'
+        app: '5138140'
       - body: |-
           **workline reviewer** — 3 findings on the change; lenses: correctness; tokens: 27016 in, 2048 out (1 call), of 600000 a run (ai-max-tokens).
 
@@ -410,6 +419,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T13:16:45Z'
+        app: '5138140'
       - body: |-
           **The developer**, review round 2, 1 of 5 on a blocking finding: its fix pushed, the project's tests green.
 
@@ -440,6 +450,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T14:06:58Z'
+        app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
 
@@ -457,6 +468,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T15:31:35Z'
+        app: '5138140'
       - body: |-
           **The developer**: every project check green at `e82d24d`, no cap reached: marked ready for review. The reviewer reads it now; the merge policy decides the rest.
 
@@ -466,6 +478,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T15:50:02Z'
+        app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 98516 in, 3770 out (6 calls), of 600000 a run (ai-max-tokens).
 
@@ -499,6 +512,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T15:52:37Z'
+        app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2530, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
 
@@ -511,6 +525,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T15:53:01Z'
+        app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2530, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
 
@@ -520,6 +535,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T15:53:04Z'
+        app: '5138140'
       - body: "**Proposed by workline's documentalist**, not pushed: workline pushes nothing to a merge\
           \ request's branch. Apply it with `git apply`:\n\n```diff\ndiff --git a/roles/reviewer/docs/spec-forge.md\
           \ b/roles/reviewer/docs/spec-forge.md\nindex bb547950..c1eaa7c7 100644\n--- a/roles/reviewer/docs/spec-forge.md\n\
@@ -530,6 +546,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T16:11:08Z'
+        app: '5138140'
       base: main
       threads:
       - path: roles/developer/code/measure.go

@@ -28,7 +28,7 @@ given:
       labels:
       - enhancement
       - workline:to-refine
-      body: |
+      body: |-
         **Need:** a project's owner needs the documentalist reading the repository to find the false claims that only a search of the project shows, and to stay bounded and unambiguous while it reads, so docs end fully true at a known cost.
 
         **Example:** on 4 DomoticsCore doc pages it was not tuned on (21 known false claims), one run with the repository readable: 17 fixed, 0 left in a note, 4 missed, no false line. The 4 missed, all on the OTA page: an "auth" feature the code does not have, two test counts and a total line count in files outside the page's sources. 18 of its 20 calls answered from the excerpts in one turn, without searching the tree.

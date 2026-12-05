@@ -446,6 +446,9 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 	// The user's config folder stays out: their allowed identities and term
 	// lists are not the case's, and would refuse the fixture's commits.
 	env = append(hermetic(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
+	if app := forgeApp(c); app != "" { // the line's job knows its App, and its own comments by it
+		env = append(env, "WORKLINE_APP_ID="+app)
+	}
 	self, _ := filepath.Abs("../..")
 	switch {
 	case c.Given.Clone.Repo != "":
@@ -948,6 +951,27 @@ func hermetic() []string {
 		"GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid",
 		"GIT_AUTHOR_DATE=2026-01-03T00:00:00Z", "GIT_COMMITTER_DATE=2026-01-03T00:00:00Z",
 	)
+}
+
+// forgeApp is the GitHub App a case's forge says wrote its comments, by
+// its id: workline's own account where the case was recorded, as its
+// line's job names it (WORKLINE_APP_ID). None when no comment says.
+func forgeApp(c *caseFile) string {
+	for _, kind := range []string{"issues", "merge-requests"} {
+		list, _ := c.Given.Forge[kind].([]any)
+		for _, x := range list {
+			item, _ := x.(map[string]any)
+			coms, _ := item["comments"].([]any)
+			for _, y := range coms {
+				if m, ok := y.(map[string]any); ok {
+					if app, _ := m["app"].(string); app != "" {
+						return app
+					}
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // measureSetting is a setting of the measure alone, kept out of the role's

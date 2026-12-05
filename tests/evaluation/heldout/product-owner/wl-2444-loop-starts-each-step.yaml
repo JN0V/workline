@@ -32,7 +32,7 @@ given:
       - enhancement
       - workline:priority/1
       - workline:to-refine
-      body: |
+      body: |-
         ## Need
 
         The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
@@ -173,6 +173,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T08:34:57Z'
+        app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 0 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34071 in, 3044 out (5 calls), of 600000 a run (ai-max-tokens).
 
@@ -202,6 +203,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T10:16:30Z'
+        app: '5138140'
       - body: |-
           **workline's line** waits for a person on this issue.
 
@@ -216,6 +218,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:31:48Z'
+        app: '5138140'
       - body: |-
           The files this issue needs, for the product owner's refine:
 
@@ -238,6 +241,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T21:46:19Z'
+        app: '5138140'
 run:
   role: product-owner
   event: schedule
