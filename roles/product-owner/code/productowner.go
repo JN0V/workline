@@ -190,6 +190,7 @@ func Pre(runDir, repo string) int {
 	// bot's oldest first; behind: read and left with nothing under an older
 	// reading, read again once.
 	var answered, again, never, catchUp, changed, behind, rest []due
+	var roleFound []due           // a role's findings never read: after a person's new issues, before the catch-up (#2632)
 	heard := map[int]forge.Note{} // a person's comment on an issue with no proposal waiting: the last
 	// What the role holds, read from each open issue's state (ADR-0038):
 	// its proposals, its acts a person may undo, the old report's record
@@ -638,6 +639,13 @@ func Pre(runDir, repo string) int {
 			again = append(again, d)
 		case st.Judged == "" && backlog.ByPerson(is):
 			never = append(never, d)
+		case st.Judged == "" && backlog.Finding(is):
+			// A role's finding never read: a draft to refine, read before
+			// an import's catch-up. It carries no priority, so left in the
+			// catch-up it never fit a run's issues-per-run (#2632; the
+			// product owner's decision record, docs/adr/0018-the-product-owner.md,
+			// amended 2026-12-02).
+			roleFound = append(roleFound, d)
 		case st.Judged == "":
 			catchUp = append(catchUp, d)
 		case cfg.SpecReview && backlog.SpecOpen(is, comments) != nil && backlog.SpecOpen(is, comments).Body != st.Answered:
@@ -761,7 +769,7 @@ func Pre(runDir, repo string) int {
 	front := map[int]string{}
 	if cfg.ChangedNeeds {
 		var unread []verdict.Finding
-		found, front, rebase, unread = changesFound(repo, open, report, slices.Concat(answered, again, never, catchUp, changed, behind, rest), cfg.Archived)
+		found, front, rebase, unread = changesFound(repo, open, report, slices.Concat(answered, again, never, roleFound, catchUp, changed, behind, rest), cfg.Archived)
 		findings = append(findings, unread...)
 	}
 	var ahead []due
@@ -776,7 +784,7 @@ func Pre(runDir, repo string) int {
 		}
 		return left
 	}
-	again, never, catchUp, changed, behind, rest = pick(again), pick(never), pick(catchUp), pick(changed), pick(behind), pick(rest)
+	again, never, roleFound, catchUp, changed, behind, rest = pick(again), pick(never), pick(roleFound), pick(catchUp), pick(changed), pick(behind), pick(rest)
 	slices.SortFunc(ahead, func(a, b due) int { return a.is.ID - b.is.ID })
 	// A person's issue never read, newest first: what a person just asked
 	// for is not left behind the catch-up of an import (ADR-0018,
@@ -784,16 +792,30 @@ func Pre(runDir, repo string) int {
 	// nothing, newest first too.
 	slices.SortFunc(never, func(a, b due) int { return b.is.ID - a.is.ID })
 	slices.SortFunc(behind, func(a, b due) int { return b.is.ID - a.is.ID })
+	// A role's finding never read, oldest first: after a person's new
+	// issues, but read before them once it waited past backlog.FindingWait,
+	// never left behind for ever by the newer ones (#2632).
+	slices.SortFunc(roleFound, func(a, b due) int { return a.is.ID - b.is.ID })
+	var overdue []due
+	roleFound = slices.DeleteFunc(roleFound, func(d due) bool {
+		since, ok := backlog.FoundSince(d.notes)
+		if ok && now.Sub(since) >= backlog.FindingWait {
+			overdue = append(overdue, d)
+			return true
+		}
+		return false
+	})
 	// The order of a run's reading: a person's comment — an answer to a
 	// proposal, or their word on any other issue —, what a change asks
-	// for, an act proposed only for the cap, a person's new issue, what
+	// for, an act proposed only for the cap, a role's finding waiting past
+	// backlog.FindingWait, a person's new issue, a role's newer finding, what
 	// changed since it was read, one left with nothing under an older way
 	// of reading, then the catch-up. An issue whose code did not change is
 	// not read again (ADR-0018). Without an agent, nothing is read, and no
 	// issue is said to be. Past proposals-max issues waiting on a person,
 	// only those a person commented on are read: the role slows down
 	// rather than piling up proposals (ADR-0038).
-	toRead := slices.Concat(answered, ahead, again, never, changed, behind, catchUp)
+	toRead := slices.Concat(answered, ahead, again, overdue, never, roleFound, changed, behind, catchUp)
 	if n := issueEvent(); n != 0 {
 		// One issue's state woke the role (ADR-0059): that issue alone is
 		// read, whatever changed; the rest wait for their own event, or
