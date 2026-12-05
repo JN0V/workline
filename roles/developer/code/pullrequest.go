@@ -146,7 +146,7 @@ func body(a devmark.Act, ready bool, left ...string) string {
 
 // describe is its pull request's body at head h: the issue it closes, or
 // is part of when a part is left (after #2216). What is left is a fact
-// or its agent's own field, never read out of prose (ADR-0078 §2): a
+// or its agent's own field, never read out of prose, the engine stating facts only: a
 // file the change needed refused, as only a person's; left, the items
 // its agent lists in LeftFile. Then what changed, what was left out,
 // what ran, what was tried at h. Its shipped type's note under its

@@ -14,7 +14,7 @@ import (
 )
 
 // The inventory of the sentences the engine writes for a person to read
-// (ADR-0078 §2): found by reading the code, never listed by hand.
+// (docs/adr/0078, its second decision): found by reading the code, never listed by hand.
 //
 // A function writes to the forge when its body builds an intention, a
 // finding or a verdict, calls one of the forge's writing methods or
@@ -390,7 +390,7 @@ func writeInventory(found []visibleEntry, data string) string {
 }
 
 // inventoryHead opens the classification file.
-const inventoryHead = `# Every sentence the engine writes for a person to read, classed (ADR-0078 §2).
+const inventoryHead = `# Every sentence the engine writes for a person to read, classed.
 # One a line: class, file, function, text, tab-separated. A class is
 # fact (what the engine observed), judgement (a reason or a next step
 # stated in a role's name) or question (put to a role or a person).

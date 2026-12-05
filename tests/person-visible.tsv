@@ -1,4 +1,4 @@
-# Every sentence the engine writes for a person to read, classed (ADR-0078 §2).
+# Every sentence the engine writes for a person to read, classed.
 # One a line: class, file, function, text, tab-separated. A class is
 # fact (what the engine observed), judgement (a reason or a next step
 # stated in a role's name) or question (put to a role or a person).

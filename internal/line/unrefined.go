@@ -173,7 +173,7 @@ func refineAgain(rec Record, lacks string, sources, shown []string) (Record, str
 }
 
 // noText says what the engine reads of the sections named: a fact of the
-// body's headings, never that the issue lacks its need (ADR-0078 §2).
+// body's headings, never that the issue lacks its need: the engine states facts only.
 func noText(sections string) string {
 	return "its body holds no text under a heading named " + sections
 }

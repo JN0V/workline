@@ -34,7 +34,7 @@ const ObjectionsFile = ".workline/objections.yaml"
 const BeyondFile = ".workline/beyond.yaml"
 
 // LeftFile is where, in its worktree, its agent lists what its change
-// leaves that keeps the issue open (ADR-0078 §2): a YAML list, an item
+// leaves that keeps the issue open, read out of no prose: a YAML list, an item
 // what is left and why. With an item its pull request is part of the
 // issue; with none, or no file, it closes it.
 const LeftFile = ".workline/left.yaml"

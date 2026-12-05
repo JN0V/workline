@@ -19,7 +19,7 @@ func unreadWords(w string) string {
 // Its pull request is part of its issue only by what its agent lists as
 // left, its own field, or a file refused as a person's: its words, a
 // note or closing words, are shown and keep nothing open, whatever they
-// say (ADR-0078 §2; the regexp of #2645 read `Part of` in 43 of 63).
+// say: the engine states facts only, it reads no prose for a judgement.
 func TestPartOfOnlyByItsAgentsListOrARefusedFile(t *testing.T) {
 	a := devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}}
 	note := "Its agent's note, as posted on the issue:\n\nNot done: **By zero**, the code does not build it. Not tried: the trial copy."

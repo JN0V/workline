@@ -12,7 +12,7 @@ const inventoryFile = "person-visible.tsv"
 
 // Given the repository's code, When its person-visible sentences are
 // found, Then each is classed in the inventory file, and the judgements
-// number what the file records (ADR-0078 §2).
+// number what the file records.
 func TestPersonVisibleInventory(t *testing.T) {
 	found, err := personVisible("..")
 	if err != nil {
