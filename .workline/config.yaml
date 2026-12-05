@@ -130,7 +130,8 @@ roles:
       # were a lens call past the role's budget, #360); the line simulator's
       # traces, real issues exported as they were; real code frozen for the
       # code picker's cases, kept as its project wrote it (#1089); the
-      # held-out cases, sealed from every role's prompt (ADR-0078 §1). Pages
+      # held-out cases, sealed from every role's prompt
+      # (docs/spec/conformance/heldout.md). Pages
       # for people only, never a prompt: the role prompts, their facets and
       # skills are read as code (ADR-0068 §4).
       ignore: ["*.md", "docs/**", "roles/*/README.md", "roles/*/docs/**", ".github/**/*.md", "tests/**/*.md", "LICENSE*", "**/*.txt", "CHANGELOG*",
