@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"sort"
 	"strings"
@@ -35,19 +34,6 @@ var silentGitHubFiles = []string{"workline.yml", "workline-bounds.yml", "worklin
 // templates, not them.
 const silentTemplateDir = "../../defaults/ci/github"
 
-// silentForgejoDir holds the Forgejo samples, held to the GitHub-style rules.
-const silentForgejoDir = "../../defaults/ci/forgejo"
-
-// silentForgejoFiles are the workflow files of the Forgejo samples.
-func silentForgejoFiles() []string {
-	var files []string
-	for _, ext := range []string{"*.yml", "*.yaml"} {
-		got, _ := filepath.Glob(silentForgejoDir + "/" + ext)
-		files = append(files, got...)
-	}
-	return files
-}
-
 // silentJobs reads the steps of each job of a workflow file.
 func silentJobs(t *testing.T, f string) map[string][]silentStep {
 	t.Helper()
@@ -72,9 +58,8 @@ func silentJobs(t *testing.T, f string) map[string][]silentStep {
 
 // silentGitHubGaps reads one workflow file as text and YAML, and says, for
 // each job that has a Verdict step, what it lacks: the reason said as an
-// error line, the result file and the run folder kept on a failure. sig
-// is the way each such job does both, to compare two copies.
-func silentGitHubGaps(t *testing.T, f string) (said, kept []string, sig map[string]string) {
+// error line, the result file and the run folder kept on a failure.
+func silentGitHubGaps(t *testing.T, f string) (said, kept []string) {
 	t.Helper()
 	jobs := silentJobs(t, f)
 	names := make([]string, 0, len(jobs))
@@ -82,7 +67,6 @@ func silentGitHubGaps(t *testing.T, f string) (said, kept []string, sig map[stri
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	sig = map[string]string{}
 	for _, name := range names {
 		var verdict *silentStep
 		all := ""
@@ -126,18 +110,14 @@ func silentGitHubGaps(t *testing.T, f string) (said, kept []string, sig map[stri
 		if len(runs) == 0 {
 			kept = append(kept, fmt.Sprintf("%s: job %s: no upload keeps its result file nor its run folder", f, name))
 		}
-		var keptNames []string
 		for _, s := range runs {
 			if strings.Contains(s.If, "failure()") || strings.Contains(s.If, "always()") {
-				keptNames = append(keptNames, fmt.Sprint(s.With["name"]))
 				continue
 			}
 			kept = append(kept, fmt.Sprintf("%s: job %s: the artifact %v is uploaded `if: %s`, not kept when the job fails", f, name, s.With["name"], s.If))
 		}
-		sort.Strings(keptNames)
-		sig[name] = fmt.Sprintf("error=%v kept=%v", hasError, keptNames)
 	}
-	return said, kept, sig
+	return said, kept
 }
 
 // silentText flattens a script's lines, whatever their nesting.
@@ -223,25 +203,25 @@ func silentGitLabGaps(t *testing.T) (said, kept []string) {
 }
 
 // silentAllGitHubStyle lists every GitHub-style file the done criterion
-// holds: the GitHub templates and the Forgejo samples.
+// holds: the GitHub templates.
 func silentAllGitHubStyle() []string {
 	var files []string
 	for _, f := range silentGitHubFiles {
 		files = append(files, filepath.Join(silentTemplateDir, f))
 	}
-	return append(files, silentForgejoFiles()...)
+	return files
 }
 
 // Said in the log
 // Given a CI run of any role that ends with a status not 0,
 // When its Verdict step ends,
-// Then the log shows the summary as an error line: on GitHub and Forgejo
-// the Verdict step prints `::error title=workline::<reason>` before it
+// Then the log shows the summary as an error line: on GitHub the
+// Verdict step prints `::error title=workline::<reason>` before it
 // exits, on GitLab the job's script prints an `ERROR:` line before it exits.
 func TestSilentRefusalsSaidInTheLog(t *testing.T) {
 	var gaps []string
 	for _, f := range silentAllGitHubStyle() {
-		said, _, _ := silentGitHubGaps(t, f)
+		said, _ := silentGitHubGaps(t, f)
 		gaps = append(gaps, said...)
 	}
 	said, _ := silentGitLabGaps(t)
@@ -255,47 +235,17 @@ func TestSilentRefusalsSaidInTheLog(t *testing.T) {
 // Given the same run,
 // When it blocked before it left a pending step,
 // Then its result file and run folder are kept as an artifact: on GitHub
-// and Forgejo the upload has `failure()` or `always()` in its condition, on
+// the upload has `failure()` or `always()` in its condition, on
 // GitLab the job's artifacts are kept `when: always`.
 func TestSilentRefusalsKeptWhenItFails(t *testing.T) {
 	var gaps []string
 	for _, f := range silentAllGitHubStyle() {
-		_, kept, _ := silentGitHubGaps(t, f)
+		_, kept := silentGitHubGaps(t, f)
 		gaps = append(gaps, kept...)
 	}
 	_, kept := silentGitLabGaps(t)
 	gaps = append(gaps, kept...)
 	for _, g := range gaps {
 		t.Error(g)
-	}
-}
-
-// Both copies
-// Given a workflow and its template,
-// When either is read,
-// Then both say the reason and keep the files the same way: the GitHub
-// template and the Forgejo sample of the same file, where there is one.
-func TestSilentRefusalsBothCopies(t *testing.T) {
-	for _, f := range silentGitHubFiles {
-		var sigs []map[string]string
-		for _, dir := range []string{silentTemplateDir, silentForgejoDir} {
-			path := filepath.Join(dir, f)
-			if _, err := os.Stat(path); err != nil && dir == silentForgejoDir {
-				continue
-			}
-			said, kept, sig := silentGitHubGaps(t, path)
-			for _, g := range append(said, kept...) {
-				t.Error(g)
-			}
-			sigs = append(sigs, sig)
-		}
-		if len(sigs) < 2 {
-			continue
-		}
-		for name, own := range sigs[0] {
-			if other, ok := sigs[1][name]; ok && !reflect.DeepEqual(own, other) {
-				t.Errorf("%s: job %s: the GitHub template says and keeps `%s`, the Forgejo sample `%s`", f, name, own, other)
-			}
-		}
 	}
 }

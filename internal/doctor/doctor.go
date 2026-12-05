@@ -314,7 +314,7 @@ func forgeCommand(r *Report, o Options, configured string) {
 			Fix:     fmt.Sprintf("install %s or make it executable, or fix `forge: cmd:…` in .workline/config.yaml; see docs/spec/forge-command.md", first)})
 	default:
 		why := "the forge command `" + script + "` ran but the forge is not reachable: " + detail
-		fix := "set what the command needs (for the Forgejo sample: FORGEJO_URL and FORGEJO_TOKEN), then run `workline doctor` again; see docs/spec/forge-command.md"
+		fix := "set what the command needs (its URL, its token), then run `workline doctor` again; see docs/spec/forge-command.md"
 		r.add(Check{Area: "repository", Rule: "forge-command-failing", Where: script, Level: Warn, Message: why, Fix: fix})
 	}
 }
