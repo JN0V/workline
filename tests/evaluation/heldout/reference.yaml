@@ -472,19 +472,18 @@ reviewer/wl-2733-queue-held-head-guards:
     asks; tests only, within Scope.'
   verdict: accept
 tester/dc-137-eventbus-byte-budget:
-  by: 'split: two blind judges, 2026-12-04, ACCEPT (one test a scenario, red on the base, each accepting
-    either outcome; the burst fallback naming one map a weakness); two blind judges, 2026-12-05, SEND
-    BACK (the burst fallback passes only if the doc names `lastByTopic` while the scenario is about `pendingByTopic`,
-    so a correct fix fails; the "bound documented" fallbacks look for an identifier, not a bound). The
-    owner decides.'
+  by: 'the owner, 2026-12-05, on two blind judges (Fable, Opus: send-back) and a Fable audit; 12-04 judges
+    had said accept'
   grade:
   - judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
       flag) each have a test that fails on the base?'
-  - judge: '[either-way] Does each test accept either outcome the Validation allows (memory bounded, or
-      the bound documented), rather than forcing one of the two?'
+  - judge: '[bound-checked] Does each test accept either outcome the Validation allows (memory bounded,
+      or the bound documented), and does its ''bound documented'' path check the behaviour or a bound
+      the documentation states for the thing its scenario names, rather than the mere presence of an identifier
+      in the docs?'
   said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
     and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
-  verdict: split
+  verdict: send-back
 tester/dc-162-ntp-sync-interval-esp8266:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
   grade:
