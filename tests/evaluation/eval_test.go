@@ -927,7 +927,12 @@ func sh(dir string, env []string, script string) error {
 func hermetic() []string {
 	var env []string
 	for _, kv := range os.Environ() {
-		if name, _, _ := strings.Cut(kv, "="); name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
+		// Nor the measure's own settings: a role whose proof runs this
+		// repository's tests (the developer's) would play the evaluation
+		// again, with a real agent, inside the case.
+		name, _, _ := strings.Cut(kv, "=")
+		if measure := strings.HasPrefix(name, "WORKLINE_EVAL") || strings.HasPrefix(name, "WORKLINE_JUDGE") || strings.HasPrefix(name, "WORKLINE_HELDOUT"); !measure &&
+			name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
 			env = append(env, kv)
 		}
 	}
