@@ -34,6 +34,12 @@ const BeyondFile = ".workline/beyond.yaml"
 // SubjectFile is where, in its worktree, its agent writes its summary.
 const SubjectFile = ".workline/subject"
 
+// MeasureFile is where, in its worktree, its agent names the measure a
+// change to the line's own mechanics should move (#2530): one line, the
+// measure, its value now, the direction expected; for its pull request's
+// body.
+const MeasureFile = ".workline/measure"
+
 // unreadMax bounds the words posted as they came.
 const unreadMax = 3000
 
@@ -61,6 +67,14 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 		}
 		unread = append(unread, said...)
 		_ = os.WriteFile(filepath.Join(runDir, "out", "subject"), data, 0o644)
+		data, said, err = wordsFile(tree, MeasureFile, "measure")
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		unread = append(unread, said...)
+		if data != nil {
+			_ = os.WriteFile(filepath.Join(runDir, "out", "measure"), data, 0o644)
+		}
 		// A link is never followed: what it leads to is not its agent's
 		// to post. Removed, a folder whole, it reaches no branch either.
 		data, said, err = wordsFile(tree, ObjectionsFile, "objections file")

@@ -146,6 +146,15 @@ It answers with its edits; its diff is its code
   one line: read, taken out of the diff, checked, never cut; a second
   line refuses it
   ([its commits](pull-request.md#its-commits)).
+- **A change to the line's own mechanics names its measure** in
+  `.workline/measure`, one line: one of the five (runs a day, fresh
+  tokens per issue, rounds, send-backs, rate-limit failures), its value
+  now, the direction expected. Read, taken out of the diff, put on the
+  pull request ([its body](pull-request.md#its-body),
+  [ADR-0077's amendment](../../../docs/adr/0077-each-decision-where-it-can-be-proven.md#amendment-2026-12-03-a-change-to-the-lines-mechanics-is-measured-before-and-after): asking it belongs to a
+  project's own prompts; the task says it from the code until #2530's
+  acceptance tests are rewritten,
+  [#2530](https://github.com/JN0V/workline/issues/2530)).
 - **Its last message is `[]`**: the question says the engine reads it,
   YAML only; or a `Not done:` note, one paragraph, no list: each part
   left, or that only a person may do, and why.

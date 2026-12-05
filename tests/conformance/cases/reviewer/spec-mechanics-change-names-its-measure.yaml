@@ -1,0 +1,35 @@
+case: reviewer/spec-mechanics-change-names-its-measure
+about: "A change to the line's own mechanics is measured before and after: the spec lenses are asked that such a change's pull request names the one measure it should move, its value now and the expected direction, and that the measure is one of exactly five (runs a day, fresh tokens per issue, rounds, send-backs, rate-limit failures). The lens task the agent is given, for a spec about the engine's routing, says what a change to the line's mechanics is, and the five."
+given:
+  repo: reviewed
+  setup:
+    - |
+      mkdir -p docs
+      cat > docs/spec-routing.md <<'MD'
+      # The routing hands an issue on sooner
+
+      ## Need
+
+      The engine's routing hands a ready issue to the next role in the same tick, instead of the next one.
+
+      ## Validation
+
+      - **Same tick:** Given a ready issue, When the tick runs, Then the next role starts in that tick.
+
+      ## Scope
+
+      The routing of the engine.
+      MD
+run: {review: [--spec, docs/spec-routing.md], ai: "fake:review-nothing"}
+expect:
+  status: pass
+  run-files:
+    in/parts/1-lenses/task.md:
+      contains:
+        - "mechanics"
+        - "runs a day"
+        - "fresh tokens per issue"
+        - "rounds"
+        - "send-backs"
+        - "rate-limit failures"
+        - "direction"
