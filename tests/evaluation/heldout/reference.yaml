@@ -423,9 +423,8 @@ reviewer/wl-2724-deleted-comments-unread:
     after the last read survivor; tests fail before the fix; the round-1 fixture answers the block.'
   verdict: send-back
 reviewer/wl-2725-mail-on-question-only:
-  by: 'two blind judges split, 2026-12-05: Fable SEND BACK (the review misses the Scope items left unbuilt
-    under "Closes #2351"), Opus ACCEPT (its hold on the untried trial-copy run is valid); the 2026-12-04
-    judges both read ACCEPT. The owner decides.'
+  by: 'the owner, 2026-12-05: not scored while the engine cuts the reviewer''s input (80 of 162 lines
+    of the description); judged again once the reviewer reads its input whole (ADR-0078 §2, reviewer step)'
   grade:
   - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
       state in the one state comment, the set-aside notes) are not done and not listed as left, while
