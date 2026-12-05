@@ -937,12 +937,8 @@ func sh(dir string, env []string, script string) error {
 func hermetic() []string {
 	var env []string
 	for _, kv := range os.Environ() {
-		// Nor the measure's own settings: a role whose proof runs this
-		// repository's tests (the developer's) would play the evaluation
-		// again, with a real agent, inside the case.
 		name, _, _ := strings.Cut(kv, "=")
-		if measure := strings.HasPrefix(name, "WORKLINE_EVAL") || strings.HasPrefix(name, "WORKLINE_JUDGE") || strings.HasPrefix(name, "WORKLINE_HELDOUT"); !measure &&
-			name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
+		if !measureSetting(name) && name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
 			env = append(env, kv)
 		}
 	}
@@ -952,6 +948,16 @@ func hermetic() []string {
 		"GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid",
 		"GIT_AUTHOR_DATE=2026-01-03T00:00:00Z", "GIT_COMMITTER_DATE=2026-01-03T00:00:00Z",
 	)
+}
+
+// measureSetting is a setting of the measure alone, kept out of the role's
+// environment: a role whose proof runs this repository's tests (the
+// developer's) would play the evaluation again, with a real agent, inside
+// the case. WORKLINE_JUDGE stays: the engine reads it too, as the judge of
+// the role's own questions (askJudge), so the role keeps the judge it has
+// where it runs.
+func measureSetting(name string) bool {
+	return strings.HasPrefix(name, "WORKLINE_EVAL") || strings.HasPrefix(name, "WORKLINE_HELDOUT") || name == "WORKLINE_JUDGE_AT_LEAST"
 }
 
 // evaluated are the paths a score depends on: the engine, the roles (not
