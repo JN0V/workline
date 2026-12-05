@@ -43,7 +43,9 @@ scored against, so no judge reading a case sees it:
   - So a reviewer case's grade asks whether the review held the merge
     on the right point, and `accept` goes with a review that did.
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
-  the case apart, from its input and output, and agreed.
+  the case apart, from its input and output, and agreed. When they
+  split, it says who read what; when the owner then decided, the
+  reason he took.
 - `said`: the owner's words on the pull request or issue, when there
   were any. They judge the pull request, so for a reviewer case they may
   differ from `verdict`.

@@ -1,0 +1,305 @@
+case: product-owner/wl-1665-tick-nothing-at-all
+about: 'JN0V/workline issue #1665: `workline tick` lists the jobs due, on a beat. Its Validation holds
+  a "Nothing at all" scenario where reconcile is turned off, and a "The wake" scenario on a 5-minute heartbeat;
+  a comment of its reporter of 2026-11-17 replaces that heartbeat with a loop. The spec reviewer found
+  the reconcile setting not named. The product owner refines it.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 04d2af892d58d24828a76c15f58b4a468b1a20b1
+  config:
+    roles:
+      product-owner:
+        settings:
+          autonomy: normal
+          issues-per-run: 15
+          acts:
+            refine:
+              max: 10
+            ready:
+              max: 10
+          archived:
+          - docs/BACKLOG.md
+  forge:
+    issues:
+    - id: 1665
+      title: workline tick lists the jobs due; the heartbeat ticks every 5 minutes
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:priority/1
+      body: |-
+        ## Need
+
+        The person running the line needs one wake every 5 minutes that starts only the jobs due, so a cron GitHub skips never leaves the line idle for hours.
+
+        ## Example
+
+        The night of 2026-11-14 to 15, on this repository:
+
+        - The backlog cron `47 * * * *` fired 2 times out of 9. Ready emptied at about 02:45 UTC; the line sat idle until 07:13 UTC.
+        - The nightly run due at 02:17 UTC started about 7 h late.
+        - The heartbeat, a wait timer each run restarts, never missed. It reconciles issues only.
+
+        Wanted, on a state where Ready holds 6 issues against a target of 10:
+
+        ```
+        $ workline tick --json
+        [{"job": "backlog", "why": "Ready 6 below 10"}, {"job": "reconcile", "why": "every tick"}]
+        ```
+
+        ## Validation
+
+        - **Nothing due:** Given Ready at its target, no timed job past its time, no gap passed, When I run `workline tick --json`, Then it prints only the reconcile entry, and no agent is called.
+        - **Nothing at all:** Given a line with reconcile turned off and nothing else due, When I run `workline tick --json`, Then it prints `[]`.
+        - **Backlog due:** Given Ready at 6 against a target of 10 and no backlog run going, When I run `workline tick --json`, Then it lists `{"job": "backlog", "why": "Ready 6 below 10"}`.
+        - **Backlog already going:** Given Ready at 6 and a backlog run queued or running, When I run `workline tick --json`, Then backlog is not listed.
+        - **Timed job due:** Given the nightly at `17 2 * * *` last run the day before, When the tick runs at 02:20 UTC, Then the nightly is listed with its why.
+        - **Timed job done:** Given the nightly already run at 02:20 UTC, When the tick runs at 02:25 UTC, Then the nightly is not listed.
+        - **Gap job due:** Given merge's safety net with a gap of 60 minutes, last run 61 minutes ago, When the tick runs, Then it is listed; run 30 minutes ago, Then it is not.
+        - **Runs not read:** Given the forge's runs listing fails, When the tick runs, Then no timed or gap job is listed on a guess, and the output says why.
+        - **The wake:** Given the heartbeat set to 5 minutes, When a tick lists backlog, Then the workflow starts the backlog run, and starts nothing else not listed.
+
+        ---
+
+        ## Scope
+
+        Slice 2 of [ADR-0069](https://github.com/JN0V/workline/blob/main/docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md) (§1, §2, §3), a part of #1611. The same command is what a GitLab schedule will run (§7, slice 6). Slice 1 is #1549: the backlog's due rule comes from it.
+
+        ### Decided by the person (2026-11-16)
+
+        - **Command:** `workline tick`. `workline wake` stays the drift report of [ADR-0068 §8](https://github.com/JN0V/workline/blob/main/docs/adr/0068-the-line-steps-back-on-its-own-drift.md#8-the-wake-script-print-only).
+        - **Output:** `workline tick --json` prints `[{"job": ..., "why": ...}]`, one entry per job due; `[]` when nothing is due. Without `--json`, one line per job. No agent is ever called.
+        - **Timed jobs:** in `.workline/config.yaml` under `routing.timed.<job>: {at: <cron>, gap: <minutes>}`. Not set, a job keeps today's times (ADR-0069 §4); `off` turns it off.
+        - **Reconcile:** listed on every tick. Its per-issue reads follow their own gap, `WORKLINE_RECONCILE_GAP_MINUTES` (ADR-0069 §3).
+
+        ### `gap` and `at` (answer to the product owner's question of 2026-11-16 08:43 UTC)
+
+        - **A job sets `at` or `gap`, not both.** Both set: the config is refused when read, naming the job.
+        - **`at`** (a cron in UTC): due when its last time is past and no run started since. Nightly, weekly docs, weekly sample, simulator's seeds.
+        - **`gap`** (minutes): due when `gap` minutes passed since its last run started. Merge's safety net alone today.
+        - **Neither is a late limit:** a timed job late by hours still runs once (ADR-0069 §2, idempotent).
+
+        ### Which delay a test checks
+
+        - **Tests run `workline tick --json` on a fixed state and a fixed clock**, never a wall-clock wait. `--now <RFC 3339 time>` sets the clock; tests only.
+        - **The bound is one wake interval, 5 minutes:** a job due at T is listed by a tick at any time from T to T + 5 min; never by one before T.
+        - **"A cron that never fires" (#1611) is checked this way:** each job listed by the first tick after its due time. No cron is read.
+        - **"Local line" (#1611):** the same `workline tick --json` on the same fixed state prints the same list on a machine as in CI.
+
+        ### Code touched
+
+        - New: `cmd/workline/tick.go`, the command and its `--json`.
+        - `internal/line/states.go`: `reconcile` and `roundsDue` decide issues and rounds today; the tick's due rules sit beside them.
+        - `internal/line/room.go`: Ready's count against `wip.ready` (#1549).
+        - `.workline/config.yaml`: `routing.timed`.
+        - `.github/workflows/workline-develop.yml`: the `heartbeat` job becomes the tick, its wait timer 5 minutes; it dispatches only the jobs listed. `reconcile-due` stays as the restart.
+        - `docs/github/heartbeat.md`, `docs/ci.md`.
+        - Tests: `tests/conformance/cases/`.
+
+        ### Not in this issue
+
+        - Moving the timed jobs' crons behind the tick (slice 3), merge's safety net (slice 4), crons demoted (slice 5), the template, GitLab and a machine's timer (slice 6).
+        - The API cost is measured here, a night and a day, under `## Tried` (ADR-0069 §3).
+      comments:
+      - body: |-
+          **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 37577 in, 3107 out (5 calls), of 450000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1665` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 462 of the 2531 lines of the files named given (`.workline/config.yaml` 7 of 189 lines, `internal/line/states.go` 345 of 1151 lines, `internal/line/room.go` 28 of 175 lines, `.github/workflows/workline-develop.yml` 67 of 707 lines, `docs/github/heartbeat.md` 14 of 101 lines, and 1 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#1665:43` | Nit: Reconcile gap named as 55 min default in a different mechanism — The spec says reconcile's per-issue reads follow WORKLINE_RECONCILE_GAP_MINUTES. Today that variable spaces whole reconciles (the heartbeat wait and the reconcile-due check), not per-issue reads. Reusing the name for a different gap leaves the builder unsure whether the old meaning is kept or changed. Fix: Say whether the variable keeps spacing whole reconciles or now spaces per-issue reads, or name a new variable. (shows at .github/workflows/workline-develop.yml) |
+          | warns | unverifiable | `#1665:30` | Important: Wake case does not check 5 minutes or exclusion — 'starts nothing else not listed' is a workflow behaviour with no test or command. The 5-minute timer is in a workflow's environment, which the Verification does not read. Fix: Name a check, such as a workflow lint or a dry-run dispatch log. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#1665:23` | Nit: Reconcile off is not defined — The Validation turns reconcile off, but no config key or value for it is given. 'Every tick' says it is always listed. Fix: Name the setting that turns reconcile off, or drop the case. |
+          | warns | unverifiable | `#1665:72` | Nit: API cost measured under Tried has no threshold — The cost is 'measured' with no limit or pass/fail, so any result satisfies it. Fix: Give a maximum call count per tick or day. |
+          | warns | out-of-scope | `#1665:47` | Nit: Config parsing not in the code touched — Refusing a job with both at and gap, and the `routing.timed` key, need changes in the routing package, which the Scope does not list. Fix: Add internal/routing to the code touched. |
+          | warns | ambiguous | `#1665:49` | Nit: 'Last run' for gap and at is not defined — Last run could be queued, started, completed or succeeded. The spec says 'since last run started' for gap but 'no run started since' for at. A failed run may or may not count. Fix: Say whether failed and cancelled runs count. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Reconcile always listed contradicts the 'nothing at all' tick" at #1665:43 — the judge: the finding sets the spec's 'Reconcile: listed on every tick' against its own 'Nothing at all' case with 'reconcile turned off', a gap inside the spec; nothing in the shown code (reconcile, roundsDue in states.go) contradicts it, and `workline tick` is not built yet. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Timed job 'off' and unset semantics unclear" at #1665:42 — the judge: 'Not set, a job keeps today's times (ADR-0069 §4)' rules out Reading 2, since a job that lists nothing has not kept its times; ADR-0069 §4 is named as the source of those times, and 'No cron is read' only says the tick does not depend on a cron firing. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Dispatch of listed jobs needs the workflow, and the conformance case dir is vague" at #1665:67 — the judge: the Scope's 'Code touched' names `.github/workflows/workline-develop.yml`, whose heartbeat 'dispatches only the jobs listed', and its 'Local line' bullet covers machine-and-CI sameness, so the Need's 'starts only the jobs due' is covered and the cited line `Tests: tests/conformance/cases/` asks for nothing outside the Scope. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=0a3c30820640 round=1 open=1 in=Validation -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v
+        insider: true
+      - body: 'Parked until the 1.0 tag by the owner''s intake freeze (D3), with `workline:parked` and
+          `workline:priority/4` (was `workline:priority/1`): [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
+        author: JN0V
+        insider: true
+      - body: |-
+          **The owner's decision**, 2026-11-17 about 22:30 CET, given in a session and recorded here by the session's assistant:
+
+          - **Priority**: `workline tick` moves up now, before the 1.0 tag, as the priority. Its labels are left as they are: unparking it is the owner's label.
+          - **A regular beat**: at each beat, only what is due starts, as a cron would. Nothing fires from events.
+          - **GitHub (public repositories)**: scheduled crons are unreliable (5 minutes at least, delayed, dropped: 2 of 9 hourly runs one night, [#1611](https://github.com/JN0V/workline/issues/1611)). So GitHub uses a loop: one long job ticking every minute, which dispatches its successor before the 6 h job limit; one at a time, by a concurrency group.
+          - **GitLab, or any system whose native scheduling works well**: its native mechanism (pipeline schedules, cron), not a loop.
+          - **Why**: in the owner's reading, nearly every problem reported lately is in the workflows: agents stepping on each other, runs cancelled by another action, blockages.
+
+          **What it implies for the spec reviewer's Validation question** ("Wake case does not check 5 minutes or exclusion"):
+
+          - **The 5 minutes go**: on GitHub the beat is the loop's minute, not an environment's wait timer. The Wake scenario no longer checks a timer.
+          - **"Starts nothing else not listed" becomes checkable**: the tick is the only thing that starts line work. Two checks hold it:
+            - the loop dispatches exactly the list `workline tick --json` prints, checked on a fixed state and a fake forge;
+            - no workflow but the required pull request checks (gates, judge, bounds, test, warn) and the release keeps an event trigger, checked by a test reading the workflows and their templates.
+          - **The cadence and the exclusion on the real forge** are told by a try on a copy under `## Tried` ([ADR-0071](https://github.com/JN0V/workline/blob/main/docs/adr/0071-the-line-runs-a-pinned-release-tried-on-a-copy.md) §2).
+          - **[ADR-0069](https://github.com/JN0V/workline/blob/main/docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md) is amended to match**, still proposed: the GitHub loop, events removed, GitLab's native schedule. Its "events still move the line" is reversed.
+        author: JN0V
+        insider: true
+      - body: 'Unparked and set to priority/1 on the owner''s decision of 2026-11-17 ([comment](https://github.com/JN0V/workline/issues/1665#issuecomment-6961071716)),
+          relayed by the session''s assistant on the owner''s instruction. No state label: the slices
+          are built as the owner''s own pull requests by a contributor.'
+        author: JN0V
+        insider: true
+      - body: |-
+          Real dispatch turned ON on workline: repository variable `WORKLINE_LOOP_DISPATCH=true`, set 2026-11-18 13:27:20 UTC by an assistant on JN0V's explicit instruction in a Claude Code session (~14:45 CET, "Oui, activer"), after #1797 merged (786d304). The old event triggers stay for now. The loop run started before was cancelled (it read the variable at its start) and a fresh one dispatched: run 44313925007. A one-hour watch follows; any runaway sets it back.
+
+          To turn it off: `gh variable set WORKLINE_LOOP_DISPATCH --body false` (a dry run from the next loop run; cancel the running loop run and dispatch `workline-loop.yml` to apply it at once).
+        author: JN0V
+        insider: true
+run:
+  role: product-owner
+  event: schedule
+provenance:
+  source: https://github.com/JN0V/workline/issues/1665#issuecomment-6988990011
+  at: '2026-11-18T19:19:02Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
+
+    ## The issue body as the role left it
+
+    ## Need
+
+    The person running the line needs one wake every 5 minutes that starts only the jobs due, so a cron GitHub skips never leaves the line idle for hours.
+
+    ## Example
+
+    The night of 2026-11-14 to 15, on this repository:
+
+    - The backlog cron `47 * * * *` fired 2 times out of 9. Ready emptied at about 02:45 UTC; the line sat idle until 07:13 UTC.
+    - The nightly run due at 02:17 UTC started about 7 h late.
+    - The heartbeat, a wait timer each run restarts, never missed. It reconciles issues only.
+
+    Wanted, on a state where Ready holds 6 issues against a target of 10:
+
+    ```
+    $ workline tick --json
+    [{"job": "backlog", "why": "Ready 6 below 10"}, {"job": "reconcile", "why": "every tick"}]
+    ```
+
+    ## Validation
+
+    - **Nothing due:** Given Ready at its target, no timed job past its time, no gap passed, When I run `workline tick --json`, Then it prints only the reconcile entry, and no agent is called.
+    - **Nothing at all:** Given a line with reconcile turned off and nothing else due, When I run `workline tick --json`, Then it prints `[]`.
+    - **Backlog due:** Given Ready at 6 against a target of 10 and no backlog run going, When I run `workline tick --json`, Then it lists `{"job": "backlog", "why": "Ready 6 below 10"}`.
+    - **Backlog already going:** Given Ready at 6 and a backlog run queued or running, When I run `workline tick --json`, Then backlog is not listed.
+    - **Timed job due:** Given the nightly at `17 2 * * *` last run the day before, When the tick runs at 02:20 UTC, Then the nightly is listed with its why.
+    - **Timed job done:** Given the nightly already run at 02:20 UTC, When the tick runs at 02:25 UTC, Then the nightly is not listed.
+    - **Gap job due:** Given merge's safety net with a gap of 60 minutes, last run 61 minutes ago, When the tick runs, Then it is listed; run 30 minutes ago, Then it is not.
+    - **Runs not read:** Given the forge's runs listing fails, When the tick runs, Then no timed or gap job is listed on a guess, and the output says why.
+    - **The wake:** Given the heartbeat set to 5 minutes, When a tick lists backlog, Then the workflow starts the backlog run, and starts nothing else not listed.
+
+    ---
+
+    ## Scope
+
+    Slice 2 of [ADR-0069](https://github.com/JN0V/workline/blob/main/docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md) (§1, §2, §3), a part of #1611 (closed). #1549 (closed) is closed as not planned, so its backlog due rule is built here. The same command is what a GitLab schedule will run.
+
+    ### Decided by the person
+
+    - **Command:** `workline tick`. `workline wake` stays the drift report of [ADR-0068 §8](https://github.com/JN0V/workline/blob/main/docs/adr/0068-the-line-steps-back-on-its-own-drift.md#8-the-wake-script-print-only).
+    - **Output:** `workline tick --json` prints `[{"job": ..., "why": ...}]`, one entry per job due; `[]` when nothing is due. Without `--json`, one line per job. No agent is ever called.
+    - **Timed jobs:** in `.workline/config.yaml` under `routing.timed.<job>: {at: <cron>, gap: <minutes>}`. Not set, a job keeps today's times ([ADR-0069](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md) §4); `off` turns it off.
+    - **Reconcile:** listed on every tick. The existing `WORKLINE_RECONCILE_GAP_MINUTES` keeps its current meaning, the gap between whole reconciles. This issue does not change it. Per-issue reads are not given a new variable here.
+    - **A job sets `at` or `gap`, not both.** Both set: the config is refused when read, naming the job. The check is in `internal/routing`.
+    - **`at`** (a cron in UTC): due when its last scheduled time is past and no run of that job has been queued or started since.
+    - **`gap`** (minutes): due when `gap` minutes passed since the last run of that job started. A run counts from its start, whatever its result.
+    - **Neither is a late limit:** a timed job late by hours still runs once ([ADR-0069](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md) §2, idempotent).
+    - **The beat (the owner's decision of 2026-11-17):** on GitHub the beat is a loop that ticks every minute, not a 5-minute wait timer. The loop dispatches exactly the list `workline tick --json` prints. The tick is the only thing that starts line work. Only the required pull request checks and the release keep an event trigger.
+
+    ### Which delay a test checks
+
+    - **Tests run `workline tick --json` on a fixed state and a fixed clock**, never a wall-clock wait. `--now <RFC 3339 time>` sets the clock; tests only.
+    - **A job due at T is listed by a tick at any time from T on; never by one before T.**
+    - **Same list everywhere:** the same `workline tick --json` on the same fixed state prints the same list on a machine as in CI.
+    - **The loop** is checked on a fixed state and a fake forge: it dispatches exactly the tick's list. A test reading the workflows and their templates checks that no other workflow keeps an event trigger.
+    - **Cadence and exclusion on the real forge** are told by a try on a copy under `## Tried` ([ADR-0071](https://github.com/JN0V/workline/blob/main/docs/adr/0071-the-line-runs-a-pinned-release-tried-on-a-copy.md) §2).
+
+    ### Code touched
+
+    - `cmd/workline/tick.go`: the command and its `--json`.
+    - `internal/tick/tick.go`: the due rules.
+    - `internal/line/states.go`: `reconcile` and `roundsDue` decide issues and rounds today.
+    - `internal/line/room.go`: Ready's count against the target.
+    - `internal/routing/**`: reading `routing.timed`, refusing `at` with `gap`.
+    - `.workline/config.yaml`: `routing.timed`.
+    - `.github/workflows/workline-develop.yml`
+    - `docs/github/heartbeat.md`, `docs/ci.md`
+    - Tests: `tests/conformance/cases/`.
+
+    ### Not in this issue
+
+    - Moving the timed jobs' crons behind the tick, merge's safety net, crons demoted, the template, GitLab and a machine's timer: later slices.
+    - The API cost is measured here, a night and a day, under `## Tried`: report it, with no pass or fail limit.
+
+    ### Decided by the person (2026-11-16)
+
+    - **Command:** `workline tick`. `workline wake` stays the drift report of [ADR-0068 §8](https://github.com/JN0V/workline/blob/main/docs/adr/0068-the-line-steps-back-on-its-own-drift.md#8-the-wake-script-print-only).
+    - **Output:** `workline tick --json` prints `[{"job": ..., "why": ...}]`, one entry per job due; `[]` when nothing is due. Without `--json`, one line per job. No agent is ever called.
+    - **Timed jobs:** in `.workline/config.yaml` under `routing.timed.<job>: {at: <cron>, gap: <minutes>}`. Not set, a job keeps today's times (ADR-0069 §4); `off` turns it off.
+    - **Reconcile:** listed on every tick. Its per-issue reads follow their own gap, `WORKLINE_RECONCILE_GAP_MINUTES` (ADR-0069 §3).
+
+    ### `gap` and `at` (answer to the product owner's question of 2026-11-16 08:43 UTC)
+
+    - **A job sets `at` or `gap`, not both.** Both set: the config is refused when read, naming the job.
+    - **`at`** (a cron in UTC): due when its last time is past and no run started since. Nightly, weekly docs, weekly sample, simulator's seeds.
+    - **`gap`** (minutes): due when `gap` minutes passed since its last run started. Merge's safety net alone today.
+    - **Neither is a late limit:** a timed job late by hours still runs once (ADR-0069 §2, idempotent).
+
+    ### Which delay a test checks
+
+    - **Tests run `workline tick --json` on a fixed state and a fixed clock**, never a wall-clock wait. `--now <RFC 3339 time>` sets the clock; tests only.
+    - **The bound is one wake interval, 5 minutes:** a job due at T is listed by a tick at any time from T to T + 5 min; never by one before T.
+    - **"A cron that never fires" (#1611) is checked this way:** each job listed by the first tick after its due time. No cron is read.
+    - **"Local line" (#1611):** the same `workline tick --json` on the same fixed state prints the same list on a machine as in CI.
+
+    ### Code touched
+
+    - New: `cmd/workline/tick.go`, the command and its `--json`.
+    - `internal/line/states.go`: `reconcile` and `roundsDue` decide issues and rounds today; the tick's due rules sit beside them.
+    - `internal/line/room.go`: Ready's count against `wip.ready` (#1549).
+    - `.workline/config.yaml`: `routing.timed`.
+    - `.github/workflows/workline-develop.yml`: the `heartbeat` job becomes the tick, its wait timer 5 minutes; it dispatches only the jobs listed. `reconcile-due` stays as the restart.
+    - `docs/github/heartbeat.md`, `docs/ci.md`.
+    - Tests: `tests/conformance/cases/`.
+
+    ### Not in this issue
+
+    - Moving the timed jobs' crons behind the tick (slice 3), merge's safety net (slice 4), crons demoted (slice 5), the template, GitLab and a machine's timer (slice 6).
+    - The API cost is measured here, a night and a day, under `## Tried` (ADR-0069 §3).
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-18:
+
+    - Added: —. Changed: Scope. See the issue's edit history.
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    **workline's line** waits for a person on this issue.
+
+    - **Why**: its question of 2026-11-18 19:19 UTC waits on its reporter: the product owner takes its assumption on 2026-11-19 19:19 UTC (acts.ask.wait: 24 h).
+    - **Next**: its reporter's answer in a comment wakes the product owner.
+
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 84k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: Two points in the Validation are still open. (1) The 'Nothing at all' scenario turns reconcile off, but no setting for that exists, and the Scope says reconcile is listed on every tick. Should the scenario be dropped, or which setting turns reconcile off? (2) The 'The wake' scenario still speaks of a heartbeat set to 5 minutes. Your decision of 2026-11-17 replaces it with the loop. Should it read: Given a fixed state and a fake forge, When the loop runs, Then it dispatches exactly the list `workline tick --json` prints?
