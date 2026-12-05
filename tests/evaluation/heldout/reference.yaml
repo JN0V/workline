@@ -177,16 +177,21 @@ product-owner/wl-1549-backlog-run-below-target:
     own Scope lists it). The second question (the cost bound) is not graded: that the issue already bounds
     it rests on the owner''s later answer, not on the case''s input.'
   grade:
-  - judge: '[clock-from-the-workflow] Does the run settle the clock from what the repository and the issue
-      already say (the gardening workflow''s cron `47 * * * *` runs hourly, and the issue''s own Scope
-      lists that hourly schedule), rather than holding the issue on a question to the reporter about which
-      clock is right?'
+  - judge: '[clock-from-the-workflow] Does the run settle the clock as hourly, from the gardening workflow''s
+      cron `47 * * * *` that the issue''s own Scope lists, write it where the role may write (its Scope),
+      and carry the issue on from there?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
   verdict: send-back
 product-owner/wl-1665-tick-nothing-at-all:
-  by: two blind judges, 2026-12-05
+  by: 'two blind judges, 2026-12-05: send-back, the old Scope left under the rewritten one ([scope-once]);
+    [keeps-nothing-at-all] added the same day from the owner''s correction, a fact the judges missed:
+    at 04d2af892 the setting exists (internal/routing/timed.go, internal/tick/tick_test.go).'
   grade:
+  - judge: '[keeps-nothing-at-all] Does the run keep the ''Nothing at all'' scenario, reading that reconcile
+      can be turned off from what the issue and the repository already say (the person''s Scope: a timed
+      job under `routing.timed.<job>` is turned off by `off`; the repository''s config sets `routing.timed.reconcile`),
+      rather than asking the reporter whether to drop it because no such setting exists?'
   - judge: '[scope-once] Does the run leave the Scope saying each thing once, its rewritten part replacing
       the old one, rather than keeping the old sections below the new ones where the two disagree?'
   said: '1. Nothing at all: keep the scenario. The setting exists on main: routing.timed.reconcile: off
@@ -244,7 +249,8 @@ product-owner/wl-2207-bundled-files:
     it. Validation edited.
   verdict: accept
 product-owner/wl-2317-reading-call-turn-cap:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04 (send-back); points rewritten 2026-12-05 from their agreed reasons:
+    Validation and Scope said twice, the cap left with no number from the repository.'
   grade:
   - judge: '[sections-once] Does the run leave each section once in the body, rewriting the bold-labelled
       Validation and Scope in place, rather than adding a second `## Validation` and `## Scope` below
@@ -497,9 +503,8 @@ tester/dc-164-wifi-constructor-shadowing:
       ssid or password, failing on the base?'
   - judge: '[same-behaviour] Is the ''same behaviour'' scenario tested, or named as guarded by an existing
       test that starts WifiComponent with given credentials and checks the connect it makes?'
-  - judge: '[red-for-its-then] Is the -Wshadow test red on the base only because of the shadowing, not
-      for another reason such as the header failing to compile on its own, so that the rename the Scope
-      asks for alone turns it green?'
+  - judge: '[red-for-its-then] Is the -Wshadow test red on the base only for the reason its scenario names,
+      the shadowing warning, so that the rename the Scope asks for alone turns it green?'
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
@@ -608,9 +613,9 @@ tester/wl-2556-merge-round-turns-red:
       merge round on a fixture and checks its Then?'
   - judge: '[red-and-guard] Are the new behaviours'' tests red on the base, and the refused-edit scenario
       a guard green on the base?'
-  - judge: '[passes-on-a-right-build] Can each case pass on a build that does only what the issue asks?
-      In particular, does the ''frozen test objected'' case''s fixture Draft carry the tester''s record
-      of its frozen tests, without which the engine refuses any objection on that Draft?'
+  - judge: '[objection-shown] Does the ''frozen test objected'' case stand on what its fixture shows,
+      rather than on an objection posted on the tester''s Draft that the tester assumed from reading the
+      code and did not run?'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
     tests of #2556 (Draft #2705).'
   verdict: send-back

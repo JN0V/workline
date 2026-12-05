@@ -1,6 +1,6 @@
 ---
 sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith]
-checked: a96a1566b
+checked: cd4435c24
 ---
 # Held-out set — the owner's judgements, never tuned on
 
