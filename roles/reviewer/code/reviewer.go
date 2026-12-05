@@ -212,6 +212,7 @@ type Review struct {
 	Warn      string            `json:"warn,omitempty"`     // apart: the verdict's run; only: the run apart, the lenses that warn (ADR-0050)
 	Reused    int               `json:"reused,omitempty"`   // findings judged before on the same patch, their verdicts kept (ADR-0050, step 6)
 	Resolved  []string          `json:"resolved,omitempty"` // the conversations on lines of a review before the code answers now, by thread id (#1039)
+	Stood     int               `json:"stood,omitempty"`    // the findings of a review before that still block, as the summary counts them (still)
 	Weighed   []string          `json:"weighed,omitempty"`  // what the run's judges said of the tester's answers that no test is needed (#1303)
 	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
 	KeptAt    string            `json:"kept-at,omitempty"`  // the head it said yes on
@@ -2423,7 +2424,7 @@ func Post(runDir, repo string) int {
 // review starts a review from the rules' findings and the last review's
 // that still block (#326), the record keeping those.
 func review(st state, extra []verdict.Finding, summary string) Review {
-	v := Review{Subject: "code", Findings: append(append(slices.Clone(st.Mechanical), extra...), st.standingFindings()...), Record: st.Record, Warn: st.Warn}
+	v := Review{Subject: "code", Findings: append(append(slices.Clone(st.Mechanical), extra...), st.standingFindings()...), Record: st.Record, Warn: st.Warn, Stood: len(st.Standing)}
 	v.Findings = append(v.Findings, st.Advisories...)
 	if st.Spec != nil {
 		v.Subject, v.Spec = "spec", st.Spec.Path

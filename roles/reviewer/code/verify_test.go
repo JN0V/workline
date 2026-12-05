@@ -172,7 +172,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	// The next run, on new commits alone: it still blocks, and the verifier is asked again.
 	st := state{Base: "nope", From: "nope2", Head: "nope3"}
 	st.Standing = standing(t.TempDir(), Settings{Verifier: "shadow"}, st, rec.Blocks)
-	later := review(st, nil, "")
+	later := review(st, nil, "only the rules ran")
 	if later.Status != "block" || len(later.Record.Blocks) != 1 || len(later.Findings) != 1 || !strings.HasPrefix(later.Findings[0].Message, "Important: b breaks (found reviewing abc1234") {
 		t.Errorf("later review %+v: want it to block on the added point", later)
 	}
@@ -219,6 +219,41 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	}
 }
 
+// The summary's count of the findings of a review before follows the
+// verifier's answer (#2736): written with Stood, it loses those of the
+// verifier that went, whatever the record's other blocks; a summary that
+// does not hold that count fails the run, never left saying they stand.
+func TestVerifierAnswerMovesTheStandingCount(t *testing.T) {
+	apply := func(summary string, stood int) (Review, error) {
+		runDir := t.TempDir()
+		if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow", "ai-findings": "block"}`), 0o644),
+			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"})); err != nil {
+			t.Fatal(err)
+		}
+		v := Review{Status: "block", Summary: summary, Stood: stood, Verifier: &Verified{},
+			Findings: []verdict.Finding{{Rule: verifierLens, Where: "a.go:1", Message: "Important: a breaks (found reviewing 0000000"}, {Rule: "correctness", Where: "b.go:2", Message: "Important: b breaks"}}}
+		// The record: the verifier's block, a lens's standing, and a lens's of
+		// this review, its finding not among the review's groups.
+		v.Record.Blocks = []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}, {Lens: "tests", At: "abc1234", Where: "c.go:3"}}
+		err := applyVerifier(runDir, t.TempDir(), &v)
+		return v, err
+	}
+	v, err := apply("1 findings on the change"+still(2)+"; tokens: 1 in", 2)
+	if want := "1 findings on the change" + still(1) + "; tokens: 1 in"; err != nil || v.Summary != want || v.Stood != 1 || len(v.Record.Blocks) != 2 {
+		t.Errorf("summary %q, stood %d, blocks %+v, %v: want %q", v.Summary, v.Stood, v.Record.Blocks, err, want)
+	}
+	if v, err = apply("only the rules ran"+still(1), 1); err != nil || v.Summary != "only the rules ran" || v.Stood != 0 {
+		t.Errorf("summary %q, stood %d, %v: want the count gone", v.Summary, v.Stood, err)
+	}
+	if _, err = apply("a summary without its count", 2); err == nil {
+		t.Error("a summary not holding the count it was written with: want an error")
+	}
+	if _, err = apply("no finding stood", 0); err == nil {
+		t.Error("a verifier block gone that the summary never counted: want an error")
+	}
+}
+
 // The answer of #2498 in the measure (#2582): prose holding backticks and a
 // colon, then its note: the note is read, the prose left out.
 func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
@@ -230,10 +265,18 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 	if !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
 		t.Errorf("recorded %s, review %+v", record, v)
 	}
-	// The answer of the try on #2726 (#2736): `BLOCK — none.` names no
-	// place, and adds no point.
-	if v = afterProseAnswer(t, "- note: |\n    BLOCK — none. The first review raised nothing.\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 0 added") || v.Status != "pass" {
-		t.Errorf("review %+v", v)
+	// The answer of the try on #2726 (#2736), and its variants: a BLOCK
+	// naming nothing adds no point.
+	for _, none := range []string{"BLOCK — none. The first review raised nothing.", "BLOCK none", "BLOCK None.", "BLOCK: none", "BLOCK - nothing", "BLOCK — no.", "BLOCK nothing — the change holds", "**BLOCK** — none", "BLOCK —"} {
+		if v = afterProseAnswer(t, "- note: |\n    "+none+"\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 0 added") || v.Status != "pass" {
+			t.Errorf("%q: review %+v", none, v)
+		}
+	}
+	// One naming a place, or only a reason, still adds its point.
+	for _, point := range []string{"BLOCK calc/calc.go:11 — none of the tests calls it", "BLOCK #12 — nothing guards it", "BLOCK — no test calls Average", "BLOCK no_test.go:3 — it is skipped"} {
+		if v = afterProseAnswer(t, "- note: |\n    "+point+"\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || v.Status != "block" {
+			t.Errorf("%q: review %+v", point, v)
+		}
 	}
 	// A call that failed otherwise is no answer, whatever its words.
 	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the verifier gave no answer: agent unavailable") || v.Status != "pass" {

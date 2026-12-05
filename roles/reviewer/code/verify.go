@@ -145,9 +145,7 @@ func verified(runDir, why string) int {
 	}
 	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added}
 	for _, l := range strings.Split(said, "\n") {
-		// A line naming no point nor place (`BLOCK — none.`) says nothing to
-		// keep, drop or add (#2736).
-		if f := strings.Fields(strings.TrimLeft(l, " >*-")); len(f) > 1 && to[f[0]] != nil && strings.ContainsFunc(f[1], func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) {
+		if f := strings.Fields(strings.TrimLeft(l, " >*-")); len(f) > 1 && to[f[0]] != nil && !noPoint(f[1:]) {
 			*to[f[0]] = append(*to[f[0]], strings.Join(f[1:], " "))
 		}
 	}
@@ -162,6 +160,21 @@ func verified(runDir, why string) int {
 		return fail(err)
 	}
 	return 0
+}
+
+// noPoint tells whether what follows KEEP, DROP or BLOCK names nothing to
+// keep, drop or add (#2736): no word at all, `none` or `nothing` first, or
+// `no` alone, whatever dashes and punctuation go with them (`BLOCK — none.
+// The first review raised nothing.`, `BLOCK none`, `BLOCK: no.`). A place
+// is never called so; `BLOCK — no test calls it` still adds its point.
+func noPoint(rest []string) bool {
+	var words []string
+	for _, f := range rest {
+		if w := strings.ToLower(strings.TrimFunc(f, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })); w != "" {
+			words = append(words, w)
+		}
+	}
+	return len(words) == 0 || words[0] == "none" || words[0] == "nothing" || len(words) == 1 && words[0] == "no"
 }
 
 // verifiedApplied is post with the verifier's answer: recorded (verified),
@@ -229,14 +242,20 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	shown, vf, before := points(c), v.Verifier, v.Status
 	// The verifier read the change again: what it added before stands no
 	// more but by its answer now (standing keeps it until then), and the
-	// summary counts it no more among the findings of a review before.
-	stood := len(v.Record.Blocks) - len(slices.DeleteFunc(slices.Clone(v.Change), func(g Finding) bool { return !s.blocking(g) }))
+	// summary counts it no more among the findings of a review before
+	// (Stood, the count it was written with).
 	gone, found := len(v.Record.Blocks), len(v.Findings)
 	v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens })
 	v.Findings = slices.DeleteFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens })
 	gone -= len(v.Record.Blocks)
 	changed := gone > 0 || len(v.Findings) != found
-	v.Summary = strings.Replace(v.Summary, still(stood), still(stood-gone), 1)
+	if gone > 0 {
+		if gone > v.Stood || !strings.Contains(v.Summary, still(v.Stood)) {
+			return fmt.Errorf("the summary does not count the %d findings of a review before it was written with (%q): %d of them, the verifier's, cannot be taken off it", v.Stood, v.Summary, gone)
+		}
+		v.Summary = strings.Replace(v.Summary, still(v.Stood), still(v.Stood-gone), 1)
+		v.Stood -= gone
+	}
 	for _, d := range vf.Dropped {
 		n, reason := pointOf(d)
 		if n < 1 || n > len(shown) {
