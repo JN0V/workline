@@ -22,9 +22,9 @@ verified: agent:claude-code
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart LR
-  subgraph forgejo["Forgejo or Gitea: the GitHub workflows"]
+  subgraph other["Gitea, Forgejo…: the GitHub workflows"]
     reads["<b>The agent, read rights</b><br/>propose · gardening: propose<br/>sample: read · import: propose"]
-    writes["<b>FORGEJO_TOKEN, no agent</b><br/>apply · gardening: apply<br/>sample: write · import: apply<br/>follow, on a push to main"]
+    writes["<b>The forge's token, no agent</b><br/>apply · gardening: apply<br/>sample: write · import: apply<br/>follow, on a push to main"]
     reads --> writes
   end
   subgraph local["No forge: no CI"]
@@ -38,8 +38,8 @@ spoken natively: [ci-github.md](ci-github.md), [ci-gitlab.md](ci-gitlab.md).
 ## Gitea, Forgejo, Codeberg…
 
 - **Plugged by a command** that answers a small contract
-  ([forge-command.md](spec/forge-command.md)); Forgejo and Gitea have
-  one ready: [workline on Forgejo](ci-forgejo.md).
+  ([forge-command.md](spec/forge-command.md)); you write it for your
+  forge.
 
 ## No forge
 

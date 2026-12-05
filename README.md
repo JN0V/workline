@@ -108,8 +108,8 @@ pull requests and nightly gardening of workline and of another project;
 - On a forge, one job proposes, with the agent and no write token; another
   applies, with the write token and no AI key ([the jobs](docs/ci.md#the-jobs)).
 - Forges: GitHub and GitLab built in; none (`forge: local`, kept in the
-  clone); any other through a command (`cmd:`,
-  [a Forgejo and Gitea sample](docs/ci-forgejo.md), untried on a live instance).
+  clone); any other through a command
+  ([`cmd:`](docs/spec/forge-command.md)).
 
 ```mermaid
 flowchart LR

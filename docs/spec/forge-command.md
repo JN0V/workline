@@ -1,5 +1,5 @@
 ---
-sources: [internal/forge/command.go, internal/forge/forge.go, defaults/ci/forgejo]
+sources: [internal/forge/command.go, internal/forge/forge.go]
 checked: 04d2af892
 verified: agent:claude-code
 ---
@@ -12,20 +12,10 @@ own — is plugged by a command, the way a `cmd:` agent is:
 
 ```yaml
 # .workline/config.yaml
-forge: 'cmd:sh defaults/ci/forgejo/workline-forge.sh'
+forge: 'cmd:sh ./my-forge.sh'
 ```
 
-or `--forge 'cmd:<command>'` on a command line. A sample for Forgejo and
-Gitea, whose API is GitHub's shape, is
-[defaults/ci/forgejo/workline-forge.sh](../../defaults/ci/forgejo/workline-forge.sh). It answers
-`all-issues`, a closed issue without its reason (Forgejo and Gitea keep
-none), `close-merge-request`, `delete-branch`, `merge-requests`, and `comments`, each with its author and its day, of the project when they may
-write to the repository — asked of Forgejo, which needs the token's user
-to administer the repository: a refusal fails the operation —, a bot when
-its id is negative (the ghost, the actions user) or its login ends in
-`-bot` or `[bot]`, Forgejo saying nothing of bots, its own when the token's user wrote it (`own`), that user unread failing the operation; not yet the backlog's other operations (`issues`,
-`close`, `milestones`, `set-milestone`, `set-body`, `set-title`,
-`add-sub-issue`, `add-blocker`, `remove-blocker`, `closers`, `trail`, `ensure-label`, `label-events`, `react`), nor a merge request's `base`, nor a comment's `id`.
+or `--forge 'cmd:<command>'` on a command line.
 
 ## One request, one run
 
@@ -135,15 +125,12 @@ and says:
   or 127): a warning naming the command, and how to fix it (install it, make
   it executable, or correct `forge:` in `.workline/config.yaml`);
 - a command that exits other than 0 or does not answer in 20 seconds: a
-  warning with its last line — the Forgejo sample says there which of
-  `FORGEJO_URL` and `FORGEJO_TOKEN` is not set;
+  warning with its last line, where a command says what it lacks (a URL
+  or a token not set);
 - a command that answers `{}`, or an error saying it does not know `ping`:
   the forge command runs and is reachable as far as the doctor can tell.
   A command may answer `{"error": "…"}` to `ping` to say why its forge is
-  not reachable: that is a warning with those words. The Forgejo sample
-  answers `ping` by reading `/api/v1/user` and the repository: `{}` when both
-  answer, else an error saying the forge cannot be reached, the token is
-  refused, or the repository is not found.
+  not reachable: that is a warning with those words.
 
 A GitHub or GitLab repository is checked as before.
 
@@ -157,8 +144,3 @@ weekly sample written, a forge failing (`blocked-external`) and refusing
 (fixtures/forges/merging.sh) answering `merge-state`, `auto-merge`,
 `guarded` and `verdict`; merge/cmd-normal-routine-merges-alone, a third
 (fixtures/forges/merging-routine.sh), `app`, `pushers`, `mark` and `marked` besides.
-The Forgejo sample, which knows neither yet, was run against a mock of the API only
-(defaults/ci/forgejo/workline_forge_test.go: its labels, `all-issues` over two
-pages, a pull request left out, `comments` with their authors,
-`merge-requests` with theirs,
-`close-merge-request` and `delete-branch`), not yet on a live instance.
