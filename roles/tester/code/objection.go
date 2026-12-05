@@ -657,7 +657,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 	case modeBlocked:
 		who, said := "A person", backlog.Said("The tester",
 			fmt.Sprintf("blocks this issue: an objection to its test, scenario **%s**, merge request %d ([the thread](%s)), still stands", a.Scenario.Name, a.MR, a.URL),
-			"the builder objects again after the product owner settled it: the roles do not agree",
+			"the builder objects again after the product owner settled it",
 			"a person on the loop reads the thread, decides in it, and moves the issue back by its label")
 		if a.Author != "" && !backlog.Bot(a.Author) {
 			who = "@" + a.Author
@@ -672,12 +672,12 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 	}
 	return []intent.Intention{
 			{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": fmt.Sprintf(
-				"**The builder objects to the need itself**, scenario **%s**, on its test in merge request %d ([the thread](%s)):\n\n> %s\n\n"+
+				"**The builder's objection declares `kind: need`**, scenario **%s**, on its test in merge request %d ([the thread](%s)):\n\n> %s\n\n"+
 					"Back to refine: the product owner amends the scenario, a person accepts it; the tester then adapts its test.",
 				a.Scenario.Name, a.MR, a.URL, strings.ReplaceAll(a.Objection.Why, "\n", "\n> "))}},
 			a.move(a.refineState())[0],
-			a.reply(fmt.Sprintf("**Sent to the product owner**: the need itself is theirs, not the tester's. #%d is back to refine; the tester adapts this test once the scenario is amended and ready again.", a.Issue))},
-		verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("an objection to the need: #%d back to the product owner", a.Issue) + a.left()}
+			a.reply(fmt.Sprintf("**Moved to refine**: this objection declares `kind: need`, the kind the product owner answers; no tester's agent read it. #%d is back to refine, the objection quoted on it; the tester adapts this test once the scenario is amended and ready again.", a.Issue))},
+		verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("an objection declaring `kind: need`: #%d back to the product owner", a.Issue) + a.left()}
 }
 
 // judgeAnswer holds the agent's answer: a reason always; a rewrite of the

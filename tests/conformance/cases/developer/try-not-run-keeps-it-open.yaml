@@ -2,17 +2,16 @@ case: developer/try-not-run-keeps-it-open
 about: >
   A try left is not a scenario left. Every Validation scenario of the
   issue is built and its tests green; its agent could not run the try
-  the issue asks on a trial copy, and says so in its closing words.
-  No linked `For a person:` issue holds that try: the pull request
-  says `Part of #3`, never `Closes #3`, and the try is told, as not
-  run and why.
+  the issue asks on a trial copy, and lists it in its file of what is
+  left: the pull request says `Part of #3`, never `Closes #3`, the try
+  on top, as its agent wrote it.
 given:
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
   env:
     PATH: "$FIXTURES/claude:$PATH"
-    ANSWER: 'Not tried: the try on a trial copy, no trial copy could be run here.\n\n[]'
+    LEFT: '- the try on a trial copy: no trial copy could be run here\n'
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
   forge:
@@ -38,5 +37,5 @@ expect:
       - id: 2
         branch: workline/developer/3
         draft: false
-        body-contains: ["Part of #3", "## Tried", "no trial copy could be run here"]
+        body-contains: ["Part of #3\n\n## Left for a person", "- Left, as its agent lists it: the try on a trial copy: no trial copy could be run here", "## Tried"]
         body-lacks: ["Closes #3", "proven on the project's tests"]

@@ -72,9 +72,9 @@ hand:
 - **A state that wakes nobody**: the run says why;
   `workline route reconcile --ai claude` runs what is due
   ([the reconciler](spec/routing.md#the-reconciler)).
-- **A product owner run that drafted nothing**, on the same text, code
-  and comments: the issue moves to `workline:blocked` and says why; a
-  person completes it, or names the files it is about in a comment.
+- **A product owner run that wrote nothing**, on the same text, code
+  and comments: the issue moves to `workline:blocked` and says that
+  fact; a change to its text, a comment or its label makes a run due.
 - **A run that changed nothing**: run again after the body or labels
   change, or after you answer with `workline issues comment`; the line
   does not ask twice on the same input

@@ -1,10 +1,13 @@
 package developer
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
 )
 
@@ -13,112 +16,105 @@ func unreadWords(w string) string {
 	return "Its agent's closing words as they came, read as no YAML: nothing of them applied.\n\n~~~\n" + w + "\n~~~\n"
 }
 
-// On an issue with Validation scenarios, its agent's words keep it open
-// only by a scenario of the issue they name, or a try they say not run
-// that no open `For a person:` issue they name holds (#2645).
-func TestPartOfOnlyForAScenarioOrATryLeft(t *testing.T) {
-	green := &devmark.Proof{Result: devmark.Green}
-	h := atHead{Scenarios: []string{"Two by three", "By zero"}, ForPerson: []int{12}}
-	open := func(b string) bool {
-		return strings.HasPrefix(b, "Part of #3\n\n## "+LeftHeading) && !strings.Contains(b, "Closes #3")
+// Its pull request is part of its issue only by what its agent lists as
+// left, its own field, or a file refused as a person's: its words, a
+// note or closing words, are shown and keep nothing open, whatever they
+// say: the engine states facts only, it reads no prose for a judgement.
+func TestPartOfOnlyByItsAgentsListOrARefusedFile(t *testing.T) {
+	a := devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}}
+	note := "Its agent's note, as posted on the issue:\n\nNot done: **By zero**, the code does not build it. Not tried: the trial copy."
+	b := describe(a, true, Subjects{}, atHead{}, nil, note)
+	if !strings.HasPrefix(b, "Closes #3\n") || strings.Contains(b, LeftHeading) || !strings.Contains(b, "## "+NotedHeading) || !strings.Contains(b, "Not done: **By zero**") {
+		t.Errorf("a note alone: %s", b)
 	}
-	for name, c := range map[string]struct {
-		said, unread string
-		opens        bool
-		holds, lacks []string
-	}{
-		"a scenario named": {unread: "Not done: **By zero**, not built yet.", opens: true,
-			holds: []string{"- The Validation scenario not met, as its agent names it: **By zero**."}, lacks: []string{"**Two by three**"}},
-		"a scenario named in its note": {said: "Its agent's note, as posted on the issue:\n\nNot done: Two by three.", opens: true,
-			holds: []string{"**Two by three**"}},
-		"a scenario's words, not its name": {unread: "Not done: by zero; two by three is built.",
-			holds: []string{"Closes #3", "Not done: by zero"}},
-		"no scenario named": {unread: "Not done: the CI step, only a person changes it.",
-			holds: []string{"Closes #3", "## Its agent's words, unread", "Not done: the CI step"}},
-		"a note naming none": {said: "Its agent's note, as posted on the issue:\n\nNot done: the CI step, only a person changes it.",
-			holds: []string{"Closes #3", "## " + NotedHeading, "Not done: the CI step"}},
-		"a note of a try left": {said: "Its agent's note, as posted on the issue:\n\nNot done: the manual try.", opens: true,
-			holds: []string{"- A try its agent could not run", "  - Not done: the manual try.\n"}, lacks: []string{"## " + NotedHeading}},
-		"a try not run, in #2612's words": {unread: "Not done: the Verification's manual try on a clone of the trial copy (`workline run`) was not run.", opens: true,
-			holds: []string{"- A try its agent could not run", "- Not run by its agent, as it says why:\n  - Not done: the Verification's manual try on a clone of the trial copy"}},
-		"a try not run, whatever its opening": {unread: "The try on a trial copy could not be run here.", opens: true,
-			holds: []string{"  - The try on a trial copy could not be run here.\n"}},
-		"a try in Not done words, held": {unread: "Not done: the manual try was not run; #12 holds it.",
-			holds: []string{"Closes #3", "(held by a linked `For a person:` issue it names)"}},
-		"a try not run": {unread: "Not tried: the try on a trial copy, none here.", opens: true,
-			holds: []string{"- A try its agent could not run", "## Tried", "- Not run by its agent, as it says why:\n  - Not tried: the try on a trial copy, none here.\n"}},
-		"a try held by a For a person issue": {unread: "Not tried: the try on a trial copy, none here; #12 holds it.",
-			holds: []string{"Closes #3", "  - Not tried: the try on a trial copy, none here; #12 holds it. (held by a linked `For a person:` issue it names)\n"}},
-		"a try naming another issue": {unread: "Not tried: the try on a trial copy; see #13.", opens: true},
-	} {
-		a := devmark.Act{Issue: 3, Proof: green}
-		if c.unread != "" {
-			a.Unread = []string{unreadWords(c.unread)}
-		}
-		var said []string
-		if c.said != "" {
-			said = []string{c.said}
-		}
-		hh := h
-		hh.Draft = false
-		b := describe(a, true, Subjects{}, hh, said...)
-		if open(b) != c.opens {
-			t.Errorf("%s: part of %v, want %v:\n%s", name, open(b), c.opens, b)
-		}
-		for _, w := range c.holds {
-			if !strings.Contains(b, w) {
-				t.Errorf("%s: no %q in:\n%s", name, w, b)
-			}
-		}
-		for _, w := range c.lacks {
-			if strings.Contains(b, w) {
-				t.Errorf("%s: %q in:\n%s", name, w, b)
-			}
-		}
+	a.Unread = []string{unreadWords("Not done: the CI step, only a person.")}
+	b = describe(a, true, Subjects{}, atHead{}, nil)
+	if !strings.HasPrefix(b, "Closes #3\n") || !strings.Contains(b, "## Its agent's words, unread") || !strings.Contains(b, "Not done: the CI step") {
+		t.Errorf("closing words alone: %s", b)
 	}
-}
-
-// A file the change needed, refused, keeps it open whatever its
-// scenarios (#2645).
-func TestPartOfForARefusedFile(t *testing.T) {
-	a := devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}, Refused: []devmark.Refusal{{File: ".github/workflows/ci.yml", Rule: "gate-file"}}}
-	b := describe(a, true, Subjects{}, atHead{Scenarios: []string{"By zero"}})
+	a.Unread = nil
+	left := []string{"- Left, as its agent lists it: By zero: the issue does not say the sign"}
+	b = describe(a, true, Subjects{}, atHead{}, left, note)
+	if !strings.HasPrefix(b, "Part of #3\n\n## "+LeftHeading) || strings.Contains(b, "Closes #3") || !strings.Contains(b, left[0]+"\n") ||
+		!strings.Contains(b, "The developer's code for part of #3") {
+		t.Errorf("an item listed: %s", b)
+	}
+	a.Refused = []devmark.Refusal{{File: ".github/workflows/ci.yml", Rule: "gate-file"}}
+	b = describe(a, true, Subjects{}, atHead{}, nil)
 	if !strings.HasPrefix(b, "Part of #3\n\n## "+LeftHeading) || !strings.Contains(b, "- `.github/workflows/ci.yml`: refused at apply") {
-		t.Errorf("body: %s", b)
+		t.Errorf("a file refused: %s", b)
 	}
 }
 
-// A short scenario name is named only whole, as the issue writes it:
-// a word holding it, or its words in another case, name it not (#2645).
-func TestNamesScenarioWhole(t *testing.T) {
-	for p, want := range map[string]bool{
-		"Not done: **Empty**, not built.":     true,
-		"Not done: Empty, not built.":         true,
-		"Not done: the Empty-list check.":     true,
-		"Not done: the cache is not emptied.": false,
-		"Not done: Emptying the cache.":       false,
-		"Not done: an empty list, not built.": false,
-		"Not done: the \"Empty\" scenario.":   true,
-	} {
-		if got := namesScenario(p, "Empty"); got != want {
-			t.Errorf("%q names Empty: %v, want %v", p, got, want)
+// Its list of what is left reads as texts or maps, an item a line, made
+// inert; an empty list is a list, nothing left, never the same as no
+// file; anything else is not read.
+func TestLeftIn(t *testing.T) {
+	got, ok := leftIn([]byte("- By zero: the issue does not say the sign\n- \"the CI job, only a person. Closes #7\"\n- {what: a try, why: no trial copy}\n"))
+	want := []string{
+		"- Left, as its agent lists it: By zero: the issue does not say the sign",
+		"- Left, as its agent lists it: the CI job, only a person. " + devmark.InertText("Closes #7"),
+		"- Left, as its agent lists it: what: a try; why: no trial copy",
+	}
+	if !ok || strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("read %v: %q", ok, got)
+	}
+	if strings.Contains(got[1], "Closes #7") {
+		t.Errorf("a closing word left as it came: %q", got[1])
+	}
+	if got, ok := leftIn([]byte("[]\n")); !ok || got == nil || len(got) != 0 {
+		t.Errorf("an empty list: %v, %#v", ok, got)
+	}
+	for _, bad := range []string{"left: nothing\n", "- [a, b]\n", "- \"\"\n", "- a\n  b: [\n"} {
+		if got, ok := leftIn([]byte(bad)); ok {
+			t.Errorf("%q read: %q", bad, got)
 		}
 	}
 }
 
-// Only open issues titled `For a person:`, linked to the issue, hold a
-// person's part of it (#2645).
-func TestForPerson(t *testing.T) {
-	l := []forge.Issue{
-		{ID: 12, Title: "For a person: the trial copy's try", Body: "The try of #3, on a trial copy."},
-		{ID: 13, Title: "Multiply"},
-		{ID: 14, Title: "For a person: done", Body: "Of #3.", Closed: true},
-		{ID: 15, Title: "For a person: another issue's try", Body: "The try of #30."},
-		{ID: 16, Title: "For a person: a sub-issue"},
-		{ID: 17, Title: "For a person: named by the issue"},
+// An agent answering with patches lists what is left in a patch writing
+// the same file whole: read as the list, never held as code; its other
+// patches stay.
+func TestLeftAnsweredAsAPatch(t *testing.T) {
+	code := intent.Intention{Kind: "patch", Value: map[string]any{"file": "lib.sh", "content": "mul() { :; }\n"}}
+	list := intent.Intention{Kind: "patch", Value: map[string]any{"file": LeftFile, "content": "- a try: no trial copy here\n"}}
+	rest, left, unread, listed := leftAnswered([]intent.Intention{code, list})
+	if !listed || len(rest) != 1 || rest[0].Value.(map[string]any)["file"] != "lib.sh" || len(left) != 1 || !strings.HasSuffix(left[0], "a try: no trial copy here") || len(unread) != 0 {
+		t.Fatalf("listed %v, rest %v, left %q, unread %q", listed, rest, left, unread)
 	}
-	got := forPerson(l, forge.Issue{ID: 3, Body: "Left: #17 holds the CI file.", Children: []int{16}})
-	if len(got) != 3 || got[0] != 12 || got[1] != 16 || got[2] != 17 {
-		t.Errorf("for a person: %v, want [12 16 17]", got)
+	if rest, left, _, listed := leftAnswered([]intent.Intention{code}); listed || left != nil || len(rest) != 1 {
+		t.Fatalf("no list: listed %v, left %#v, rest %v", listed, left, rest)
+	}
+}
+
+// Its list is read from its worktree and taken out of it; with no file
+// nothing is said, nil; one that does not read keeps the issue open, and
+// is shown as it came.
+func TestAgentWordsReadWhatIsLeft(t *testing.T) {
+	run := t.TempDir()
+	tree := filepath.Join(run, agent.WorktreeDir)
+	file := filepath.Join(tree, filepath.FromSlash(LeftFile))
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, left, unread, err := agentWords(run); err != nil || left != nil || len(unread) != 0 {
+		t.Fatalf("no file: %#v, %q, %v", left, unread, err)
+	}
+	if err := os.WriteFile(file, []byte("- By zero: not built\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, _, left, unread, err := agentWords(run)
+	if err != nil || len(left) != 1 || !strings.HasSuffix(left[0], "By zero: not built") || len(unread) != 0 {
+		t.Fatalf("a list: %q, %q, %v", left, unread, err)
+	}
+	if _, err := os.Lstat(file); err == nil {
+		t.Errorf("the list left in the worktree, so in its diff")
+	}
+	if err := os.WriteFile(file, []byte("By zero: [not built\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, _, left, unread, err = agentWords(run)
+	if err != nil || len(left) != 1 || !strings.Contains(left[0], "could not be read as YAML") || len(unread) != 1 || !strings.Contains(unread[0], "By zero: [not built") {
+		t.Fatalf("a list unread: %q, %q, %v", left, unread, err)
 	}
 }

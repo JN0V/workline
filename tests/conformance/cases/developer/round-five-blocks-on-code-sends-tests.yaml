@@ -38,7 +38,7 @@ expect:
     issues:
       - id: 3
         labels: ["workline:blocked"]
-        comment-contains: ["the review still asks 1 finding: the reviewer and the developer do not agree"]
+        comment-contains: ["of them answering a blocking finding, and the review still asks 1 finding: the rounds end at review-rounds answers to a blocking finding, or twice that of any kind"]
     merge-requests:
       - id: 1
         threads:

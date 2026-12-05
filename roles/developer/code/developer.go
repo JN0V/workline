@@ -527,7 +527,6 @@ func Pre(runDir, repo string) int {
 		return external(err)
 	}
 	bounds.Kind, _ = devmark.IssueKind(is.Labels)
-	bounds.ForPerson = forPerson(issues, is)
 	if p, ok := proofs[id]; ok && bounds.Draft == 0 {
 		bounds.Proof = &p
 	}
@@ -664,6 +663,9 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 	t.WriteString("\nRead any file you need, and change any file the change needs: the " + scopeName + " is a hint, not a fence. " +
 		"For each file you change beyond it, give one line of why in the file `" + BeyondFile + "` of your worktree, YAML, `path/to/file: why the change needs it`; " +
 		"the engine reads it and takes it out of your diff, and the pull request lists those files for the reviewer, who judges each. " +
+		"What your change leaves that keeps the issue open (a " + work.Name(work.Validation) + " scenario not met, a part only a person can do, a try the issue asks that you could not run and no linked issue holds), " +
+		"list in the file `" + LeftFile + "` of your worktree, YAML, one item each, `- what is left: why`; the engine reads it and takes it out of your diff. " +
+		"With an item the pull request says `Part of` the issue and lists them for a person; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
 		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue, said in your answer. " +
 		"Never, whatever the change needs: the files the project's CODEOWNERS lists, agent files (AGENTS.md, CLAUDE.md…) and, with no CODEOWNERS, the pages they link, " +
 		"`.workline/` (but the files named here), the CI's workflows, a gate's definition: such a change is reverted.\n")
@@ -842,7 +844,7 @@ func Post(runDir, repo string) int {
 			return fail(fmt.Errorf("the base %s merged into the tester's Draft %s again: %v", devmark.ShortSHA(a.Merged), devmark.ShortSHA(a.From), err))
 		}
 	}
-	kept, refused, said, unread, why, err := held(runDir, repo, on, b, claim, proposed)
+	kept, refused, said, left, unread, why, err := held(runDir, repo, on, b, claim, proposed)
 	if err != nil {
 		return fail(err)
 	}
@@ -938,8 +940,8 @@ func Post(runDir, repo string) int {
 			said = append(said, "Its agent's note, as posted on the issue:\n\n"+devmark.InertText(note))
 		}
 		// The tries its agent reported, under `## Tried` (#2572); what
-		// keeps the issue open read against its scenarios (#2645).
-		mr := openedAt(a, title, sub, atHead{Tries: tries(append([]string{note}, a.Unread...)...), Scenarios: b.Scenarios, ForPerson: b.ForPerson}, nil, said)
+		// keeps the issue open, as its agent lists it (LeftFile).
+		mr := openedAt(a, title, sub, atHead{Tries: tries(append([]string{note}, a.Unread...)...)}, left, said)
 		if sub.Refused != "" {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "subject-refused", Level: "warn", Where: where, Message: fmt.Sprintf("its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place", sub.Refused, sub.Code)})
 		}
@@ -970,21 +972,24 @@ func Post(runDir, repo string) int {
 // held is its agent's code held to the bounds: what it proposed, the
 // objections it wrote in its worktree and its worktree's diff against
 // base, the claim pre made first; the files refused, the worktree's
-// before the bounds', and the rest said; its words that did not read, as
-// they came (agentWords).
-func held(runDir, repo, base string, b Bounds, claim, proposed []intent.Intention) (kept []intent.Intention, refused []devmark.Refusal, said, unread []string, beyond map[string]string, err error) {
-	objections, beyond, unread, err := agentWords(runDir)
+// before the bounds', and the rest said; what its agent lists as left,
+// and its words that did not read, as they came (agentWords).
+func held(runDir, repo, base string, b Bounds, claim, proposed []intent.Intention) (kept []intent.Intention, refused []devmark.Refusal, said, left, unread []string, beyond map[string]string, err error) {
+	objections, beyond, left, unread, err := agentWords(runDir)
 	if err != nil {
-		return nil, nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, err
+	}
+	if rest, answered, said, listed := leftAnswered(proposed); listed {
+		proposed, left, unread = rest, answered, append(unread, said...)
 	}
 	// What its agent edited in the worktree is code too: its diff, held
 	// to the same bounds; the engine removes the worktree (ADR-0056).
 	fromTree, treeRefused, err := worktreeCode(runDir, base)
 	if err != nil {
-		return nil, nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, nil, err
 	}
 	kept, refused, said = bounded(repo, b, claim, append(append(proposed, objections...), fromTree...))
-	return kept, append(treeRefused, refused...), said, unread, beyond, nil
+	return kept, append(treeRefused, refused...), said, left, unread, beyond, nil
 }
 
 // beyondFinding says, in the verdict, the files a change wrote beyond its

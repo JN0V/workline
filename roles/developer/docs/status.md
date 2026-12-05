@@ -141,17 +141,18 @@ hold:
   ([its body](pull-request.md#its-body)). Case
   `developer/left-for-a-person-said-on-top`; tried in its pull request.
 - **Part of, never Closes, over a part left**: a file the change
-  needed and had refused, a Validation scenario of the issue its
-  agent's `Not done:` words name, or a try it says not run, whatever
-  its opening words, that no
-  `For a person:` issue holds make it `Part of #n`, never "proven"; a
-  Scope path only a person changes, mentioned and untouched, does not
-  ([#2645](https://github.com/JN0V/workline/issues/2645)). On an issue
-  with no Validation scenario, its note or `Not done:` words do. Cases
+  needed and had refused, or an item its agent lists in
+  `.workline/left.yaml`, make it `Part of #n`, never "proven"; its
+  words, a note or closing words, do not, nor a Scope path only a
+  person changes, mentioned and untouched
+  ([#2645](https://github.com/JN0V/workline/issues/2645),
+  [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  Cases
   `developer/scope-person-only-path-part-of`,
   `scope-person-only-mention-closes`, `scenario-left-part-of`,
   `try-not-run-keeps-it-open`, `skips-issue-part-of-an-open-pr`,
-  `claude-not-done-note-posted`.
+  `claude-not-done-note-posted`, `claude-not-done-list-posted`,
+  `note-on-its-own-issue`.
 - **The triggers** (step 5): the `issue` line on an issue labelled
   ready, the `schedule` line on the first ready issue nobody took; the
   GitHub workflow and the GitLab jobs; a line with no pull request to
