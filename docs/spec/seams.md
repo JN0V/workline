@@ -33,7 +33,7 @@ between: one handover, played once.
 | 2. A role's block the branch causes reaches the developer's round | `TestBranchBlockReachesTheDevelopersRound` | red, skipped: [#2696](https://github.com/JN0V/workline/issues/2696) |
 | 3. One Ready count, the line's gate and the tick's | `TestReadyIsCountedOnce` | its example red, skipped: [#2708](https://github.com/JN0V/workline/issues/2708) |
 | 4. `main` merged into a red request once a tip | `TestMainIsMergedIntoARedRequestOnceATip` | green |
-| 4. Never into a red `main` cannot fix | `TestMainIsNotMergedIntoARedItCannotFix` | green for `checked-not-ancestor`; the other rules, [#2697](https://github.com/JN0V/workline/issues/2697) |
+| 4. Never into a red `main` cannot fix | `TestMainIsNotMergedIntoARedItCannotFix` | red, skipped: [#2697](https://github.com/JN0V/workline/issues/2697) |
 | 5. Every open issue is due, waiting on someone named, or done | `TestEveryOpenIssueIsDue` | its example red, skipped: [#2707](https://github.com/JN0V/workline/issues/2707) |
 | 6. Each mark written is read back | `TestEachMarkWrittenIsRead` | green |
 
@@ -50,7 +50,16 @@ Seams 1, 7 and 8 of the record are not written yet.
 
 `TestEachMarkWrittenIsRead` lists the marks from the code: each
 `forge.Marker` and `forge.CallMarker` call, each literal holding
-`<!-- workline:`, and the names they are given. A mark is read where a
-call that looks for it takes it, or where a forge call keys on it (a
-comment edited in place, a call said once). The calls are told by name:
-a new reader with a new name is added to the test's lists.
+`<!-- workline:`. It follows each through the names, struct fields and
+parameters it is given to.
+
+- **Read**: a call that looks for the mark takes it, or a forge call
+  takes it in its key's place (a comment edited in place, a call said
+  once). In a comment's body it is only written.
+- **Its own check**: `TestEachMarkWrittenIsReadCatches` plants unread
+  marks (in a body, through a field, through a helper, under a key that
+  only starts like a read one) and fails if one is missed.
+- **Its limits**: calls and fields are told by name, not by type. Two
+  structs sharing a field name share its marks. A mark the listing
+  cannot follow fails the test, which names the call to add to its
+  lists.

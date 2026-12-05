@@ -1,7 +1,7 @@
-// Package seams holds the seam tests of ADR-0078 §3: each one plays the
-// real sequence across two roles or units, through the interfaces they
-// expose, on the fake or the local forge, with no agent
-// (docs/spec/seams.md).
+// Package seams holds the seam tests, one per handover between two roles
+// or units of the line: each one plays the real sequence across them,
+// through the interfaces they expose, on the fake or the local forge,
+// with no agent (docs/spec/seams.md).
 package seams
 
 import (

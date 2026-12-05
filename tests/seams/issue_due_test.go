@@ -37,7 +37,7 @@ var (
 )
 
 // Seam 5, the comment's event against the tick's backlog trigger
-// (ADR-0063, #2707): every open issue is due, waiting on someone named,
+// (#2707): every open issue is due, waiting on someone named,
 // or done. An issue is due when the event on it wakes its state's role,
 // or when the tick finds a backlog run due for it. On 2026-12-03 the
 // owner answered the spec reviewer's question on #2669, Urgent, with no
