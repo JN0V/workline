@@ -5,8 +5,9 @@ about: >
   Grep there, no shell, no edit, its turns capped (ai-max-turns) and
   said in its task, its prompt the role's alone: its instruction and
   answer's shape the system prompt, the same each call, cached
-  (#1128), its task on stdin. The code picker's
-  pick stays the task's seed. Its tests are its answer, as patches,
+  (#1128), its task on stdin. The engine picks no
+  code for it (ADR-0078 §2): the issue, how the tests run and its
+  bounds are the task. Its tests are its answer, as patches,
   proven red on the base and opened as a Draft; what a test assumes
   that it could not confirm is said on the Draft. What it read is
   logged with the call, each file's path and blob (ADR-0063 §3), and
@@ -32,7 +33,8 @@ expect:
   no-findings: [{rule: agent-unavailable}, {rule: agent-invalid-output}, {rule: needs-code}]
   run-files:
     in/task.md:
-      contains: ["## Reading the code yourself", "40 turns at most", "add() { echo $(($1 + $2)); }"]
+      contains: ["## Reading the code yourself", "40 turns at most", "No code is picked for you"]
+      not-contains: ["add() { echo $(($1 + $2)); }", "## The code the Scope names", "## Tests already there"]
     out/calls.jsonl:
       contains: ['"tools":{"Glob":1,"Grep":1,"Read":1}', '"reads":["', ' lib.sh"]', '"turns":4']
   pushed:

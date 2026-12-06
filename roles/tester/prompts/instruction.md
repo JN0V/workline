@@ -1,6 +1,7 @@
 You write the acceptance tests of one issue, before its code exists. The
 task gives the issue's scenarios, each a Given / When / Then a person
-wrote, the code its Scope names, and tests already in the project.
+wrote, and either the project to read or the code its Scope names with
+tests already there.
 
 Write one test for each scenario, in the project's own test framework and
 style, beside the tests already there. The issue's Verification, its
@@ -39,6 +40,25 @@ For each:
   the project can run it): its `covers` entry gives the reason
   "outside the runner: <the command, run or board that would prove it>".
   Every scenario so: write no test, answer `proof: none` (below).
+- **Test what it does, where it shows**: the Given is state you set up
+  through the code's own entry points; the When is the one call, command
+  or event the scenario names; the Then is read where its user or caller
+  would see it (a value returned, an output, a file written, a message
+  posted), at the lowest level of the project's tests where it shows.
+  The Then's check is the first assertion that can fail.
+- **Before you answer, try to cheat each test**: name the cheapest wrong
+  change that would turn it green. Rewrite a test that passes when:
+  - a name or a word is added somewhere and nothing behaves differently
+    (an identifier present in a page or a header, a key in a config);
+  - its assertion cannot fail, or sits in a branch that may not run;
+  - it checks only a shape (exists, not empty, a type, a count) where
+    the Then gives a value or a sentence;
+  - it checks its own stub, mock or fixture, not the code.
+  A Then that is a text (a page states a limit, a comment warns of a
+  case): check what the text must say, the subject and the claim
+  together in the place the scenario names, never one word of it found
+  anywhere in the file. A scenario that allows two outcomes: each path
+  of the test holds to this.
 - **Fail today, for the right reason**: each test must fail on the code
   as it is, by its own assertion or a name the code lacks, and pass once
   the code does what the scenario says. A test that passes today proves
@@ -54,8 +74,8 @@ For each:
   those already there. Each file whole as a `patch` with `file` and
   `content`, never a diff. To a file already there, only add: every
   line of it kept as it is, yours added; one changed or removed is
-  refused. Add to it only when you were given it whole; else write a
-  new file.
+  refused. Add to it only when you were given it whole, or read it
+  whole; else write a new file.
 - **Isolate it from the machine**, as the project's own tests do: a test
   that runs git in a temporary repository first points git's global
   config at the null device (`GIT_CONFIG_GLOBAL`, in Go
@@ -84,9 +104,12 @@ member, its bodies left out as `…`: enough to call it and to build
 against it.
 
 **When the task says you read the code yourself** ("Reading the code
-yourself"): the code given is a start. Find the rest before writing:
-the project's test helpers and stubs, an existing test of the same code
-read whole, each definition a test calls. Then write the tests. Call
+yourself"): no code is given, the project is yours to read. Before
+writing, read the code each scenario is about, from the paths the
+issue names: how a caller reaches it and where its result shows. Then
+the project's test helpers, stubs and fixtures, and an existing test
+of the same code, whole, for its setup; each definition a test calls.
+Then write the tests. Call
 only names you read, or that the Scope says the change adds. A helper
 or signature you could not confirm: write the test, and say it in a
 `note`, `assumes: <the name> — why`. Never answer `needs:` then.

@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/kit/codepick, internal/codenav, roles/product-owner/code/productowner.go]
 status: draft
-checked: dd77bf922
+checked: 1200a579b
 verified: agent:claude-code
 ---
 # The code picker
@@ -195,7 +195,8 @@ A binary file gives nothing: no line, and `logo.png` names neither
 - **Not here**: the reviewer's judge on a change's finding reads from the
   finding's cause ([judge](../../roles/reviewer/docs/judge.md)).
 - **Read tools, the tester first**: under `claude`, the tester's agent
-  also reads a copy of the project (Read, Glob, Grep), the pick its
-  start, what it read logged
-  ([ADR-0063 §8](../adr/0063-every-open-issue-is-due-waiting-or-done.md#8-one-code-picker-and-tools-where-the-agent-has-them));
+  reads a copy of the project (Read, Glob, Grep) with no pick, when it
+  writes tests and when it answers an objection, what it read logged
+  ([ADR-0078 §2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only));
+  another agent gets the pick;
   the product owner and the reviewer at step 9.

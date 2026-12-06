@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: e81df7b34
+checked: 1200a579b
 verified: agent:claude-code
 ---
 # Frozen tests and objections
@@ -45,7 +45,7 @@ them; a builder who disagrees objects, never edits.
     or a diff, proven as a rewrite;
   - *none needed*: its reason;
   - *lacks code* (`needs:`): the files it lacks, never read as *none
-    needed*.
+    needed*; an agent that reads the project never needs it (below).
   - Its answer is said on the pull request whose review found it too,
     naming the finding's line and title: the developer reads it there,
     and the reviewer's judge weighs a *none needed*
@@ -58,7 +58,12 @@ them; a builder who disagrees objects, never edits.
 
 - **The answer**: `workline test answer --merge-request <n> --ai claude`
   takes the first objection waiting, checked out at the branch's tip.
-  The agent reads the scenario first, then answers in the thread:
+  The agent reads the scenario first, then answers in the thread.
+  With `claude` it reads the project there too, read-only (Read, Glob,
+  Grep), the test and the code as they stand, and is never short of
+  code
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only));
+  another agent reads its task alone. It answers:
   - *kept*, with its reason;
   - *rewritten*: its own commit on the branch, `Refs` the thread. Its subject keeps within the
     committer's subject limit and starts with a type the committer allows

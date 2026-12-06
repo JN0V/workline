@@ -1,0 +1,28 @@
+#!/bin/sh
+# A stand-in for `claude -p` as the tester's answer to an objection runs
+# it (ADR-0078 §2): it fails, saying why, unless given Read, Glob and
+# Grep alone, in a copy of the repository at the Draft's head (the test
+# objected to is there), its task saying it reads and offering no
+# "Lacks code". Then it reads the test and the code, and keeps the test.
+set -eu
+want() { echo "claude stand-in: $*" >&2; exit 1; }
+args=" "
+for a in "$@"; do args="$args$a "; done
+for a in "--tools Read,Glob,Grep" "--permission-mode dontAsk" "--strict-mcp-config" "--system-prompt-file"; do
+	case "$args" in *" $a "*) ;; *) want "not given $a" ;; esac
+done
+case "$args" in *Bash* | *Edit* | *Write* | *" --allowedTools "*) want "given more than reading in its folder: $*" ;; esac
+[ "$(git rev-parse --show-toplevel)" = "$(pwd -P)" ] || want "not run in a copy of the repository: $(pwd)"
+[ -f lib.sh ] && [ -f tests/test_mul_two_by_three.sh ] || want "not the Draft's head: the test objected to is not there"
+question=$(cat)
+for w in '# An objection to a test of #3' '## Reading the code yourself' 'the head of your Draft' 'Read, Glob and Grep' '- **Kept**'; do
+	case "$question" in *"$w"*) ;; *) want "the question does not say $w" ;; esac
+done
+case "$question" in *'needs:'* | *'Lacks code'*) want "the question offers to ask for code it can read" ;; esac
+tool() { printf '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t%s","name":"%s","input":{%s}}]}}\n' "$1" "$2" "$3"; }
+echo '{"type":"system","subtype":"init","tools":["Read","Glob","Grep"]}'
+tool 1 Read "\"file_path\":\"$(pwd -P)/tests/test_mul_two_by_three.sh\""
+tool 2 Read "\"file_path\":\"$(pwd -P)/lib.sh\""
+cat <<'R'
+{"type":"result","subtype":"success","is_error":false,"num_turns":3,"result":"- note: \"The scenario says I get 6: the test compares the output with 6, as add's tests do, and lib.sh prints a bare number.\"\n","total_cost_usd":0.01,"modelUsage":{"claude-sonnet-5":{"inputTokens":1500,"cacheReadInputTokens":9000,"cacheCreationInputTokens":500,"outputTokens":200}}}
+R
