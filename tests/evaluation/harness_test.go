@@ -302,3 +302,40 @@ func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
 		t.Errorf("a review's material holds the record besides its findings:\n%s", got)
 	}
 }
+
+// TestKeptRunJudgedAsPlayed: a run kept under WORKLINE_EVAL_KEEP gives
+// the judge what the run gave it when played, for TestHeldOutScorerReplay:
+// the branch pushed and the working tree apart, the Draft from its run
+// folder moved under the kept one, the findings.
+func TestKeptRunJudgedAsPlayed(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("change.diff", "# the branch test/3\n+pushed line\n"+keptTree+"+tree line\n")
+	write("result.json", `{"status":"pass","findings":[{"rule":"red-read","where":"t.sticky","message":"fails on the base"}],"run-dir":"/gone/runs/20261206T1-tester"}`)
+	write("runs/20261206T1-tester/out/merge-request.yaml", "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: the table\n")
+	r, err := readKept(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &caseFile{Case: "tester/x", About: "an issue"}
+	c.Run.Role = "tester"
+	got := judgeMaterial(c, r)
+	for _, want := range []string{
+		"## The change, as the role pushed it\n\n```diff\n# the branch test/3\n+pushed line\n```",
+		"## The change, as the working tree holds it after the role\n\n```diff\n+tree line\n```",
+		"## The Draft pull request the run opened", "test: the acceptance tests of #3",
+		"- red-read t.sticky (blocks): fails on the base",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the kept run's material lacks %q:\n%s", want, got)
+		}
+	}
+}

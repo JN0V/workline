@@ -154,6 +154,22 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
 - `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
 - The gate (G1) asks 18 of 20 or more in agreement.
 
+On played runs, kept with `WORKLINE_EVAL_KEEP`, the judge is asked
+again with today's material and points, no role re-run:
+
+```sh
+WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_REPLAY=<kept folder> \
+  WORKLINE_HELDOUT_POINTS=missing-anchor,tests-or-why \
+  go test -count=1 -run 'TestHeldOutScorerReplay' ./tests/evaluation/
+```
+
+- Each kept run of a held-out case: each point asked, or only the tags
+  `WORKLINE_HELDOUT_POINTS` names.
+- The verdicts go to `rejudged.tsv` in the kept folder: case, run,
+  point, yes or no, the judge's reason, its tokens.
+- A product owner's run kept with no `forge.json` is skipped: the
+  issues it left are not there.
+
 ## Played
 
 ```sh

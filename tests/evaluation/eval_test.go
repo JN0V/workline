@@ -176,6 +176,9 @@ type run struct {
 	// The branches of the case's origin (../origin.git) before the run,
 	// each at its commit: what the role pushed is what moved.
 	branchesBefore map[string]string
+	// kept: a run kept under WORKLINE_EVAL_KEEP (keepRun), judged again
+	// with no role re-run: its change and forge are read from there.
+	kept string
 }
 
 var (
@@ -342,21 +345,51 @@ func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 		t.Logf("  run not kept: %v", err)
 		return
 	}
-	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run()
-	diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-	if pushed := pushedDiff(r); len(pushed) > 0 {
+	pushed, diff := runChange(r)
+	if len(pushed) > 0 {
 		if len(diff) > 0 {
-			pushed = append(pushed, "# the working tree\n"...)
+			pushed = append(pushed, keptTree...)
 		}
 		diff = append(pushed, diff...)
 	}
 	_ = os.WriteFile(filepath.Join(dir, "change.diff"), diff, 0o644)
 	res, _ := json.MarshalIndent(r.res, "", "  ")
 	_ = os.WriteFile(filepath.Join(dir, "result.json"), res, 0o644)
+	if data, err := os.ReadFile(forgeFile(r)); err == nil {
+		_ = os.WriteFile(filepath.Join(dir, "forge.json"), data, 0o644)
+	}
 	if runs := filepath.Join(r.repo, ".git", "workline", "runs"); exec.Command("cp", "-r", runs, filepath.Join(dir, "runs")).Run() != nil {
 		t.Logf("  run folders not kept: %s", runs)
 	}
 	t.Logf("  kept: %s", dir)
+}
+
+// keptTree parts a kept change.diff: the branches pushed (each from
+// "# the branch "), then the working tree.
+const keptTree = "# the working tree\n"
+
+// runChange is the change the role made: the branches it pushed, then
+// its working tree, new files in it; a kept run's, from its change.diff.
+func runChange(r *run) (pushed, diff []byte) {
+	if r.kept != "" {
+		data, _ := os.ReadFile(filepath.Join(r.kept, "change.diff"))
+		if !bytes.HasPrefix(data, []byte("# the branch ")) {
+			return nil, data
+		}
+		pushed, diff, _ = bytes.Cut(data, []byte(keptTree))
+		return pushed, diff
+	}
+	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
+	diff, _ = exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+	return pushedDiff(r), diff
+}
+
+// forgeFile is the simulated forge a run left (a product owner's issues).
+func forgeFile(r *run) string {
+	if r.kept != "" {
+		return filepath.Join(r.kept, "forge.json")
+	}
+	return filepath.Join(r.repo, "..", "forge.json")
 }
 
 // appendResult appends a run's line to results.tsv, one writer at a time.
@@ -1135,9 +1168,7 @@ func judgeMaterial(c *caseFile, r *run) string {
 	} else if c.Run.Role == "reviewer" && c.Review == nil {
 		material.WriteString(reviewSaid(r)) // a review is what it said, not a file
 	} else {
-		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
-		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-		pushed := pushedDiff(r)
+		pushed, diff := runChange(r)
 		if len(diff)+len(pushed) > 60000 {
 			pushed, diff = cut(pushed, 60000), cut(diff, max(0, 60000-len(pushed)))
 		}
@@ -1319,7 +1350,7 @@ func issuesAfter(c *caseFile, r *run) string {
 			Comments []json.RawMessage `json:"comments"` // a comment is its body alone, or a note
 		} `json:"issues"`
 	}
-	data, err := os.ReadFile(filepath.Join(r.repo, "..", "forge.json"))
+	data, err := os.ReadFile(forgeFile(r))
 	if err != nil || json.Unmarshal(data, &forge) != nil {
 		return ""
 	}
