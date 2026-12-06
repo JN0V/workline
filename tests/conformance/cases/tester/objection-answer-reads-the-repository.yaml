@@ -1,0 +1,47 @@
+case: tester/objection-answer-reads-the-repository
+about: >
+  The tester's answer to an objection reads the repository itself
+  (ADR-0078 §2): claude gets a copy of the project at the Draft's head,
+  where the test objected to and the code under it stand, with Read,
+  Glob and Grep alone, no shell, no edit. Its task says so and gives
+  the issue's scenario, the thread and the test; it offers no "Lacks
+  code", which an agent that reads never needs. What it read is logged
+  with the call. The test is kept, its reason a reply in the thread.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
+  env: {PATH: "$FIXTURES/claude-answers-reading:$PATH"}
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+        threads:
+          - {id: "7", path: tests/test_mul_two_by_three.sh, line: 4, author: builder, body: "workline:objection\n- test: tests/test_mul_two_by_three.sh\n- scenario: Two by three\n- kind: over-specified\n- why: mul may print spaces around the number"}
+run: {test: [answer, --merge-request, "1"], ai: claude}
+expect:
+  status: pass
+  summary: "the test is kept, the reason in the thread"
+  agent-calls: 1
+  no-findings: [{rule: agent-unavailable}, {rule: agent-invalid-output}]
+  not-pushed: [workline/tester/issue-3]
+  run-files:
+    in/task.md:
+      contains: ["## Reading the code yourself", "the head of your Draft", "## The test, `tests/test_mul_two_by_three.sh`, as it stands"]
+      not-contains: ["needs:", "Lacks code"]
+    out/calls.jsonl:
+      contains: ['"tools":{"Read":2}', ' lib.sh"', ' tests/test_mul_two_by_three.sh"']
+  forge:
+    merge-requests:
+      - id: 1
+        threads:
+          - {path: tests/test_mul_two_by_three.sh, replies: 1, replies-contain: ["**Kept**", "lib.sh prints a bare number", "workline:tester-answer"]}

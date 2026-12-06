@@ -36,6 +36,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/whys"
@@ -523,8 +524,23 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			fmt.Fprintf(&b, "\n## The code you said you lacked, `%s`\n\n````\n%s\n````\n", p, strings.TrimRight(string(data), "\n"))
 		}
 	}
+	// An agent that reads files itself answers on the project as this
+	// checkout has it, the Draft's head: the test objected to, the code
+	// pushed under it, the helpers both call (ADR-0078 §2). It never
+	// lacks code; any other agent is given what it asks for (`needs:`).
+	reads := agent.ReadsFiles(os.Getenv("WORKLINE_AI"))
+	if reads {
+		if err := worktree.RunTree(repo, "HEAD", runDir, agent.ReadTreeDir); err != nil {
+			return fail(err)
+		}
+		writeReading(&b, "the head of your Draft, the tests and the code as they stand", s)
+	}
 	head := b.String()
 	b.Reset()
+	lacks := "- **Lacks code**: a `note` opening `needs:`, the files you lack and why, when the code given does not let you write it.\n"
+	if reads {
+		lacks = ""
+	}
 	if a.Kind == "missing" {
 		b.WriteString("\n## Your answer\n\n" +
 			"The reviewer found a behaviour of the change with no test, its cause in the code: you are the one who writes the acceptance tests.\n\n" +
@@ -532,7 +548,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			"It goes in `" + a.File + "`, or in another of your tests of #" + fmt.Sprint(a.Issue) + " listed above, if any, never a new file: a patch of any other file is refused. " +
 			"It checks a scenario's Then, and fails on the code before the change.\n" +
 			"- **None needed**: a `note`, why no acceptance test is needed (a scenario's test covers it already, naming it; or it is no behaviour a scenario asks).\n" +
-			"- **Lacks code**: a `note` opening `needs:`, the files you lack and why, when the code given does not let you write it.\n")
+			lacks)
 	} else {
 		b.WriteString("\n## Your answer\n\n" +
 			"- **Kept**: a `note`, the reason the test holds for the scenario.\n" +
@@ -550,7 +566,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	}
 	tail := b.String()
 	text := head + tail
-	if a.Kind == "interface" {
+	if a.Kind == "interface" && !reads {
 		var cuts []string
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {

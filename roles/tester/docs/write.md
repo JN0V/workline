@@ -51,14 +51,15 @@ workline test write --issue 42 --ai claude
     ([routing](../../../docs/spec/routing.md#the-line-of-states)).
   - What was cut is said in the run (`input-cut`), with the setting that
     raises it.
-- **With `claude`, it reads the project too**: a copy at the issue's
-  base, read-only (Read, Glob, Grep; no shell), the picker's code its
-  start; it finds the test helpers itself, and a helper it could not
-  confirm is listed on the Draft as assumed. What it read is logged
-  with the call
-  ([ADR-0063 §8](../../../docs/adr/0063-every-open-issue-is-due-waiting-or-done.md#8-one-code-picker-and-tools-where-the-agent-has-them)).
-  Another agent reads its task alone, and names the files it lacks
-  (`needs:`), given at once.
+- **With `claude`, it reads the project itself**: a copy at the issue's
+  base, read-only (Read, Glob, Grep; no shell, no network). No code is
+  picked for it: its task holds the issue, how the tests run and its
+  turns
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  A helper it could not confirm is listed on the Draft as assumed;
+  what it read is logged with the call.
+- **Another agent reads its task alone**: the code above, picked and
+  cut; it names the files it lacks (`needs:`), given at once.
 
 ## The tests it writes
 

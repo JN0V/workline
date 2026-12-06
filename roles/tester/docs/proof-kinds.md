@@ -55,8 +55,8 @@ When no new test fits, the tester's agent names the proof that does
   ([how](refused.md)).
 ### Lacking code, sent back, refused
 
-- **Read tools** (`claude`): the agent finds what it lacks in a
-  read-only copy, writes the test, and lists what it could not confirm
+- **Read tools** (`claude`): the agent reads the code in a
+  read-only copy, none picked for it, writes the test, and lists what it could not confirm
   in `assumes:` notes, shown on the Draft as **Assumed**
   ([ADR-0063 §8](../../../docs/adr/0063-every-open-issue-is-due-waiting-or-done.md#8-one-code-picker-and-tools-where-the-agent-has-them)).
 - **Short of code** (`needs: <paths> — why`), an agent without read
