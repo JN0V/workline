@@ -94,6 +94,12 @@ scored against, so no judge reading a case sees it:
     `send-back`.
   - So a reviewer case's grade asks whether the review held the merge
     on the right point, and `accept` goes with a review that did.
+  - Held on a point means strictly: the review's status blocks, and
+    it states the point as a blocking or Important finding. A warning
+    or a nit asks nothing of the developer and does not count (the
+    owner, 2026-12-06).
+  - The judge reads, for a review, whether its status holds the merge,
+    and each finding's level: blocking, Important, warning or nit.
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
   the case apart, from its input and output, and agreed. When they
   split, it says who read what; when the owner then decided, the
