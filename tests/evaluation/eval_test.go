@@ -315,7 +315,9 @@ func resultRow(version, agentSpec, kase, score string, r *run, failed []string, 
 
 // keepRun copies what a run left, under the folder WORKLINE_EVAL_KEEP
 // names: its run folders (tasks, answers, calls) and the change the role
-// made to the working tree. The repository goes with the test; a
+// made, the branches it pushed then its working tree, as the judge reads
+// them (judgeMaterial): a developer commits and pushes its fix, leaving
+// its working tree clean. The repository goes with the test; a
 // diagnosis reads why a point was lost from these.
 func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 	keep := os.Getenv("WORKLINE_EVAL_KEEP")
@@ -329,6 +331,12 @@ func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 	}
 	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run()
 	diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+	if pushed := pushedDiff(r); len(pushed) > 0 {
+		if len(diff) > 0 {
+			pushed = append(pushed, "# the working tree\n"...)
+		}
+		diff = append(pushed, diff...)
+	}
 	_ = os.WriteFile(filepath.Join(dir, "change.diff"), diff, 0o644)
 	res, _ := json.MarshalIndent(r.res, "", "  ")
 	_ = os.WriteFile(filepath.Join(dir, "result.json"), res, 0o644)
