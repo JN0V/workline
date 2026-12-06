@@ -149,6 +149,18 @@ func (c *Codeowners) Holds(file string) bool {
 	return owned
 }
 
+// Listed are the patterns of the rules naming an owner, as the file
+// writes them, each once, in its order: what Holds holds, said.
+func (c *Codeowners) Listed() []string {
+	var out []string
+	for _, r := range c.rules {
+		if r.owned && !slices.Contains(out, r.pattern) {
+			out = append(out, r.pattern)
+		}
+	}
+	return out
+}
+
 // OwnersOf are the owners the file has, read the widest way as Holds
 // reads it: in each section, the last rule that matches it names them;
 // the sections in order, each owner once. An optional section's (`^[…]`)

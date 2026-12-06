@@ -47,8 +47,10 @@ times: the tester's tests that do not pass the project's lint
 (`build-broken`), or build with no report and no error a row reads
 (`report-missing`, [#1192](https://github.com/JN0V/workline/issues/1192)),
 run no test of theirs (`no-new-test`), hold a patch that does not apply
-(`patch-unreadable`) or change a line of a test the base holds
-(`test-line-changed`).
+(`patch-unreadable`), change a line of a test the base holds
+(`test-line-changed`) or read a file the builder may not change that the
+issue's Scope asks to change (`guarded-file-read`,
+[#2483](https://github.com/JN0V/workline/issues/2483)).
 
 Findings map to SARIF, so the same verdict can be posted on GitHub or GitLab:
 `--sarif` writes them for code scanning, `--code-quality` as GitLab's Code

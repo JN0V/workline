@@ -4,6 +4,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/pathglob"
@@ -24,6 +25,118 @@ var guessMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*guessed[*_]*\s*:`)
 // newMark is a Scope's line that names files to create: `New:` at its
 // start, bold or in a bullet as well (ADR-0065, change 2).
 var newMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*new[*_]*\s*:`)
+
+// readMark is a Scope's line that names files to read, never to change:
+// `Read:`, `Related:` or `See:` at its start, bold or in a bullet as well.
+var readMark = regexp.MustCompile(`(?mi)^\s*(?:[-*]\s+)?[*_]*(?:read|related|see)[*_]*\s*:`)
+
+// changeVerb is a verb asking a file to change, in the imperative: the
+// first word of a Scope's sentence (`drop the heartbeat job`, `Update
+// the default`). A verb in another form or place only tells of the file
+// (`where the tests are written`, `fixes are applied`).
+var changeVerb = regexp.MustCompile(`(?i)^(?:also\s+|then\s+)?(?:` +
+	`change|edit|update|modify|add|remove|delete|rename|replace|rewrite|write|fix|drop|` +
+	`move|create|bump|extend|amend|insert|append)\b`)
+
+// sentenceEnd ends a sentence of a Scope's line, its backticked words
+// masked: `.`, `;`, `!` or `?` before a space or the line's end.
+var sentenceEnd = regexp.MustCompile(`[.;!?]+(?:\s+|$)`)
+
+// masked is a backticked word of a line masked, its index between NULs,
+// so the dots of a path end no sentence.
+var masked = regexp.MustCompile("\x00(\\d+)\x00")
+
+// lineHead is a Scope's line led by the files it is about, then a colon:
+// "- `a.go` and `b.go`: drop the heartbeat job", its words masked.
+var lineHead = regexp.MustCompile(`^\s*(?:[-*]\s+)?[*_]*((?:\x00\d+\x00[*_]*(?:\s*(?:,|and|or|&)\s*)?)+)\s*:`)
+
+// fileWord is a Scope's backticked word written as a file or a folder: a
+// `/` in it, or an extension (`b.go`, `ci.yml`), not a name (`Guarded`,
+// `os.Getenv`).
+var fileWord = regexp.MustCompile(`/|\.[a-z0-9]{1,5}$`)
+
+// continued is a line going on with the bullet above it: indented, and no
+// bullet of its own.
+var continued = regexp.MustCompile(`^[ \t]+[^-*+ \t]`)
+
+// scopeLines are a Scope's lines, a bullet wrapped over several lines
+// joined into one: "- `ci.yml`:\n  change it" is one line.
+func scopeLines(scope string) []string {
+	var out []string
+	for _, l := range strings.Split(scope, "\n") {
+		if len(out) > 0 && strings.TrimSpace(out[len(out)-1]) != "" && continued.MatchString(l) {
+			out[len(out)-1] += " " + strings.TrimSpace(l)
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
+// AsksChange are the words in backticks of a Scope's lines that ask their
+// files to change, not only name them (#2483, #2645): every word of a
+// line marked `New:`; the files a sentence starting with a verb of change
+// names (`Change` `ci.yml` to run the tests; `a.go`: see it. Also create
+// `b.go`); or, when it names none, the files its line is led by, before
+// its colon (`a.go`: drop the job). A verb governs those files only: the
+// other words of its line (`lib.sh`: add mul; the CI in `ci.yml` runs
+// it) stay names. A bullet wrapped over several lines is read as one. A
+// line marked `Read:` (or `Related:`, `See:`), or one naming a file alone
+// or in other words (`where the tests are written`), only names it.
+func AsksChange(scope string) []string {
+	var out []string
+	add := func(ws ...string) {
+		for _, w := range ws {
+			if !slices.Contains(out, w) {
+				out = append(out, w)
+			}
+		}
+	}
+	for _, l := range scopeLines(scope) {
+		if readMark.MatchString(l) {
+			continue
+		}
+		words := ScopeWords(l)
+		if newMark.MatchString(l) {
+			add(words...)
+			continue
+		}
+		n := -1
+		m := scopeWord.ReplaceAllStringFunc(l, func(string) string {
+			n++
+			return "\x00" + strconv.Itoa(n) + "\x00"
+		})
+		of := func(s string) []string {
+			var ws []string
+			for _, i := range masked.FindAllStringSubmatch(s, -1) {
+				k, _ := strconv.Atoi(i[1])
+				ws = append(ws, words[k])
+			}
+			return ws
+		}
+		var head []string
+		if h := lineHead.FindStringSubmatchIndex(m); h != nil {
+			head = of(m[h[2]:h[3]])
+			m = m[h[1]:]
+		}
+		for _, sentence := range sentenceEnd.Split(m, -1) {
+			if !changeVerb.MatchString(strings.TrimLeft(sentence, " \t*_-")) {
+				continue
+			}
+			own := of(sentence)
+			if head == nil {
+				add(own...)
+				continue
+			}
+			own = slices.DeleteFunc(own, func(w string) bool { return !fileWord.MatchString(w) })
+			if len(own) == 0 {
+				own = head
+			}
+			add(own...)
+		}
+	}
+	return out
+}
 
 // Guessed says whether a Scope's text marks its paths a guess — written
 // before the code they name was read: a line starting `Guessed:` (#970).
