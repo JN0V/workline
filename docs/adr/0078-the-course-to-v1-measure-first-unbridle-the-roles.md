@@ -206,6 +206,12 @@ nothing. Until V1, sessions build workline, not the line.**
   - **One exception**, decided by the maintainer on 2026-12-06: the
     tick still starts the simulator's nightly seeds, agent-free, while
     the loop's dispatch is off on workline.
+    - **The other timed jobs off until V1**: the nightly, the Sunday
+      docs, merge's hourly run and the weekly sample are `off` in
+      workline's `routing.timed`. The pinned release lists one heavy
+      timed job a beat, the nightly first, so the seeds waited behind
+      jobs the dry loop never started. No release for it: none before
+      the roles are fixed. They come back with the line.
 - **A pull request that cites no step of this plan and no held-out
   miss is closed**: scope does not grow.
 - **The line pull requests open on 12-04**: those reviewed under
