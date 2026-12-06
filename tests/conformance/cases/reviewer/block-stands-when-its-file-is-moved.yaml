@@ -30,4 +30,4 @@ expect:
   summary: "no code changed since the last review"
   forge:
     merge-requests:
-      - {id: 5, comments: 1, comment-contains: ["| **blocks** | correctness | `calc/mean.go:11` |", "nobody asked, the 1 new commits recorded; 1 finding of a review before still blocks", "\"where\":\"calc/mean.go:11\"", "\"path\":\"calc/mean.go\""], comment-lacks: "calc/calc.go"}
+      - {id: 5, comments: 1, comment-contains: ["| **blocks** | correctness | `calc/mean.go:11` |", "no lens asked, the 1 new commits recorded; 1 finding of a review before still blocks", "\"where\":\"calc/mean.go:11\"", "\"path\":\"calc/mean.go\""], comment-lacks: "calc/calc.go"}

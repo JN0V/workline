@@ -212,6 +212,7 @@ type Review struct {
 	Warn      string            `json:"warn,omitempty"`     // apart: the verdict's run; only: the run apart, the lenses that warn (ADR-0050)
 	Reused    int               `json:"reused,omitempty"`   // findings judged before on the same patch, their verdicts kept (ADR-0050, step 6)
 	Resolved  []string          `json:"resolved,omitempty"` // the conversations on lines of a review before the code answers now, by thread id (#1039)
+	Stood     int               `json:"stood,omitempty"`    // the findings of a review before that still block, as the summary counts them (still)
 	Weighed   []string          `json:"weighed,omitempty"`  // what the run's judges said of the tester's answers that no test is needed (#1303)
 	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
 	KeptAt    string            `json:"kept-at,omitempty"`  // the head it said yes on
@@ -397,6 +398,13 @@ func prepare(runDir, repo string, s Settings) int {
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
 	st.Standing = standing(repo, s, st, rec.Blocks)
+	// A point the verifier added at a commit before the head is read again
+	// by it, whatever this run asks of the lenses (#2736); the rules first.
+	if !rulesHold {
+		if err := st.verifierReads(runDir, repo, s); err != nil {
+			return fail(err)
+		}
+	}
 	// The tester's answers that no test is needed: one weighed before
 	// settles its block now; one not weighed yet is a judge's (#1303).
 	st.weighing(repo, s)
@@ -456,13 +464,7 @@ func prepare(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	var ids []int
-	for _, name := range s.Lenses {
-		if l, err := readLens(repo, name); err == nil && l.Needs == "issue" { // one failing to read stops the run below
-			ids = forge.For("", append(strings.SplitN(mr, "\n\n", 2), msgs)...) // its title, its body: each opening a text
-			break
-		}
-	}
+	ids := closes(repo, s, mr, msgs)
 	var unread []verdict.Finding
 	st.Issues, unread = readIssues(repo, ids, s.IssueLinesMax)
 	if len(st.Issues) > 0 {
@@ -755,6 +757,17 @@ func otherSide(runDir, repo string, s Settings, st state, other []string, fresh 
 	return 0
 }
 
+// closes are the issues the change says it closes, in the merge request's
+// text and the commit messages, read when a lens needs the issue.
+func closes(repo string, s Settings, mr, msgs string) []int {
+	for _, name := range s.Lenses {
+		if l, err := readLens(repo, name); err == nil && l.Needs == "issue" { // one failing to read stops the run
+			return forge.For("", append(strings.SplitN(mr, "\n\n", 2), msgs)...) // its title, its body: each opening a text
+		}
+	}
+	return nil
+}
+
 // lensFrom is where the diff a lens reads starts.
 func (st state) lensFrom() string {
 	if st.Before != "" {
@@ -773,7 +786,7 @@ func (st state) lensTo() string {
 	return st.Head
 }
 
-// recordOnly settles a run whose new commits change no code: nobody asked,
+// recordOnly settles a run whose new commits change no code: no lens asked,
 // the commits recorded as reviewed, and the turn of the lenses left where
 // it was, for the next push that changes code.
 func recordOnly(runDir string, s Settings, st state, fresh int) int {
@@ -781,7 +794,7 @@ func recordOnly(runDir string, s Settings, st state, fresh int) int {
 	if st.Before != "" {
 		why = "only the base's code, merged in and reviewed there, files moved unchanged, or files the reviewer leaves"
 	}
-	v := review(st, nil, fmt.Sprintf("no code changed since the last review (%s): nobody asked, the %d new commits recorded%s", why, fresh, st.leftSaid()))
+	v := review(st, nil, fmt.Sprintf("no code changed since the last review (%s): no lens asked, the %d new commits recorded%s", why, fresh, st.leftSaid()))
 	v.Complete = true
 	v.NotRead = "they change no code the lenses read"
 	v.Record = st.recorded()
@@ -1201,7 +1214,7 @@ func ask(runDir, repo string, s Settings, st *state, files []File) (string, erro
 func tooLarge(runDir, repo string, s Settings, st state, why string) int {
 	v := review(st, []verdict.Finding{{Rule: "review-not-whole", Level: "warn", Message: why}}, "")
 	v.Lenses = facets(st)
-	v.Summary = "0 findings on the change; lenses: " + strings.Join(v.Lenses, ", ") + "; no lens asked, the change too large: not reviewed whole" + st.still()
+	v.Summary = "0 findings on the change; lenses: " + strings.Join(v.Lenses, ", ") + "; no lens asked, the change too large: not reviewed whole" + still(len(st.Standing))
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
 	}
@@ -2355,7 +2368,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if kept != nil && st.Spec == nil && !slices.Contains(v.Record.Judged, *kept) {
 		v.Record.Judged = append(v.Record.Judged, *kept) // sampled by the auditor, as a finding judged
 	}
-	v.Summary = summary(v, len(fallback), len(c.Failed), unjudged) + st.leftSaid() + st.still() + weighedSummary(len(weighs), settledN)
+	v.Summary = summary(v, len(fallback), len(c.Failed), unjudged) + st.leftSaid() + still(len(st.Standing)) + weighedSummary(len(weighs), settledN)
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
 	}
@@ -2411,7 +2424,7 @@ func Post(runDir, repo string) int {
 // review starts a review from the rules' findings and the last review's
 // that still block (#326), the record keeping those.
 func review(st state, extra []verdict.Finding, summary string) Review {
-	v := Review{Subject: "code", Findings: append(append(slices.Clone(st.Mechanical), extra...), st.standingFindings()...), Record: st.Record, Warn: st.Warn}
+	v := Review{Subject: "code", Findings: append(append(slices.Clone(st.Mechanical), extra...), st.standingFindings()...), Record: st.Record, Warn: st.Warn, Stood: len(st.Standing)}
 	v.Findings = append(v.Findings, st.Advisories...)
 	if st.Spec != nil {
 		v.Subject, v.Spec = "spec", st.Spec.Path
@@ -2421,7 +2434,7 @@ func review(st state, extra []verdict.Finding, summary string) Review {
 	v.Status = status(v.Findings)
 	v.Summary = summary
 	if summary != "" {
-		v.Summary += st.still()
+		v.Summary += still(len(st.Standing))
 	}
 	return v
 }
@@ -2438,6 +2451,9 @@ func (st state) standingFindings() []verdict.Finding {
 			at = "reviewing " + short(b.At)
 		}
 		m := fmt.Sprintf("%s (found %s; no commit since answers it", b.Title, at)
+		if b.Lens == verifierLens { // its cause is not looked for: a fact, not a judgement (#2736)
+			m = fmt.Sprintf("%s (found %s; the verifier has not read the change again since", b.Title, at)
+		}
 		if w, ok := refusedAt(st.Record.Weighed, b.Lens, b.Where, b.Title); ok { // the tester's answer weighed (#1303)
 			m += "; the tester's answer that no test is needed does not hold: " + strings.TrimRight(w.Why, ".")
 		}
@@ -2446,9 +2462,8 @@ func (st state) standingFindings() []verdict.Finding {
 	return out
 }
 
-// still is what a summary says of the findings standing.
-func (st state) still() string {
-	n := len(st.Standing)
+// still is what a summary says of the n findings standing.
+func still(n int) string {
 	if n == 0 {
 		return ""
 	}

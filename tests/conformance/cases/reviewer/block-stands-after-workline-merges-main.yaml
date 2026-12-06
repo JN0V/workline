@@ -32,4 +32,4 @@ expect:
   forge:
     merge-requests:
       # The merge recorded beside the commit, the run not counted, the finding kept.
-      - {id: 5, comments: 1, comment-contains: ["| **blocks** | correctness | `calc/calc.go:11` | Important: Average divides by one less than the count", "nobody asked, the 1 new commits recorded; 1 finding of a review before still blocks", " runs=1 -->", "<!-- workline:blocks "]}
+      - {id: 5, comments: 1, comment-contains: ["| **blocks** | correctness | `calc/calc.go:11` | Important: Average divides by one less than the count", "no lens asked, the 1 new commits recorded; 1 finding of a review before still blocks", " runs=1 -->", "<!-- workline:blocks "]}
