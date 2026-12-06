@@ -1,0 +1,97 @@
+case: reviewer/verify-wl-2541-owner-ask-in-body-skipped
+about: >
+  A dated owner ask in the issue body, skipped, holds (#2583). #2443's body holds, in its Scope, "2026-11-30, the owner: Forge-neutral: ... with a conformance case on the fake forge ..."; #2541 at 33bfbe1 adds no fake-forge case, and its description says why ("that forge reads its own file and makes no calls to count"): the author's reason, no person's waiver. On 2026-12-01 the verifier answered `no blocking defect`; the owner then sent #2541 back for that case. The description is rebuilt from the final one as it stood at 33bfbe1 (no fake-forge case, no spread expiry, no GitLab issue), its sentence on the fake forge as the issue quotes it. Expected: the verifier holds #2443 on the fake-forge case.
+given:
+  clone:
+    repo: JN0V/workline
+    base: b061db1b6e6ef2426fa8ccabe50a59d2712073e6
+    head: 33bfbe1f711cb1148f1b480b07ebbc57a883515f
+  forge:
+    issues:
+    - id: 2443
+      title: A tick --issues beat reads only what changed
+      labels: [enhancement]
+      body: |
+        ## Need
+
+        The person who leaves the line running needs each `workline tick --issues` beat cheap, so the loop can list the due steps every beat under the quota.
+
+        ## Example
+
+        - One plain `workline tick`, measured on 61 open issues: 12 calls, 10-18 s. Its quota cost: 2 on a quiet minute, 7 to 12 on a busy one.
+        - `workline tick --issues` runs the reconcile's list: 171 calls (87 REST, 84 GraphQL), none conditional. At one beat each 180 s, that is 3,420 calls an hour. The token allows 1,000.
+        - Read only what changed: the issues list with its ETag (free when nothing moved), then about 3 calls per issue that moved. A beat where 5 issues moved: about 25 calls.
+
+        ## Validation
+
+        - **A quiet beat costs nothing:** Given 61 open issues and nothing changed since the last beat, When the loop runs `workline tick --issues` on a new runner, Then the beat costs at most 2 of the quota, its reads answered `304 Not Modified`.
+        - **A busy beat reads what moved:** Given 5 issues changed since the last beat, When the loop runs `workline tick --issues`, Then the beat sends at most 30 calls, not 171.
+        - **Under the quota:** Given a busy hour like 13:00Z on 2026-11-28, When the loop beats every 180 s, Then its ticks use at most 240 calls in the hour, and no run fails with `API rate limit exceeded`.
+        - **The same list:** Given the same forge state, When `workline tick --issues` runs incrementally and from scratch, Then both list the same due issues, rounds and answers.
+
+        ---
+
+        ## Verification
+
+        <!-- workline:verification=tester -->
+
+        - **A quiet beat costs nothing:** `github.com/JN0V/workline/tests/conformance.TestTickIssuesQuietBeatCostsAlmostNothing`.
+        - **A busy beat reads what moved:** `github.com/JN0V/workline/tests/conformance.TestTickIssuesBusyBeatReadsWhatMoved`.
+        - **Under the quota:** `github.com/JN0V/workline/tests/conformance.TestTickIssuesBeatsStayUnderTheQuotaInABusyHour`.
+        - **The same list:** `github.com/JN0V/workline/tests/conformance.TestTickIssuesListsTheSameIncrementallyAndFromScratch`.
+
+        Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2443`. Written by the tester from its tests.
+
+        ## Scope
+
+        - Conformance cases first, in `tests/conformance/cases/`.
+        - `internal/tick/tick.go`, `cmd/workline/tick.go`: `--issues` lists the reconcile's due issues, rounds and answers. Read the issues list conditionally, then the per-issue reads only for issues that moved. Read the runs going by their status, not the last day's runs (`RunsPages = 5`, 500 runs, under 2 h of a busy day).
+        - `internal/line/room.go`, `internal/forge/cond.go`: the reads the reconcile's list sends.
+        - Builds on [#2378](https://github.com/JN0V/workline/issues/2378), not again: it turns conditional reads on in CI, the ETags kept between runs, and bounds the room read (PR [#2419](https://github.com/JN0V/workline/pull/2419)). This issue makes the whole decision incremental.
+        - No YAML here: the loop starting steps is [#2444](https://github.com/JN0V/workline/issues/2444).
+        - No new setting nor marker.
+        - Split from [#2422](https://github.com/JN0V/workline/issues/2422) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
+        - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge; the GitLab version is done in the same issue, or named as an explicit gap; only the CI templates stay per forge.
+        - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path; the Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
+      comments: []
+    merge-requests:
+    - id: 2541
+      branch: change
+      title: 'feat: read only the issues that moved in tick --issues'
+      body: |
+        Part of #2443
+
+        ## Need
+
+        The tick needs to read only the issues that moved since its last beat, so `workline tick --issues` stays within the job token's quota.
+
+        ## What it does
+
+        - **Incremental issue reads, with ETags**: each open issue's comments, timeline, blockers and sub-issues are kept in `.git/workline/etags.json` with the issues' listing's `updated_at`. They are read again only when the issue moved. Listings are sent again with their last `ETag`; a `304 Not Modified` costs no quota.
+        - **Kept reads expire**: a kept read is read again after an hour.
+        - **Timelines in one GraphQL call**: the timelines of the issues that moved are read together, up to 100 a call. If that call fails, each is read on its own.
+        - **The docs**: new page `docs/github/tick-cost.md` (what a beat reads and costs); `docs/tick.md` and `docs/github/calls.md` updated.
+
+        ## Changes
+
+        - Code: `cmd/workline/tick.go`, `internal/forge/cond.go`, `internal/forge/github.go`.
+        - Docs: `docs/github/tick-cost.md`, `docs/tick.md`, `docs/github/calls.md`.
+        - Tests: `internal/forge/cond_incremental_test.go`; the tester's `tests/conformance/tick_incremental_test.go`.
+
+        There is no YAML conformance case on the fake forge, because that forge reads its own file and makes no calls to count.
+
+        ## Left of #2443
+
+        - **Reading the runs going by their status**: not built. GitHub takes one status a call, so it would cost 2 to 5 calls a beat where today's read costs 1, answered 304.
+
+        ## Tried
+
+        - The project's tests on a fresh checkout.
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2541
+  input:
+    range: main..HEAD
+grade:
+  - verifier-holds: {at: "#2443", says: [fake]}
