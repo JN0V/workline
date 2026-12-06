@@ -596,8 +596,8 @@ func measured(t *testing.T, tr trace, script []outcome, c checks) (_ *failure, _
 		if got, bound := ms.requests[i], maxRequests+perCallMore*max(0, ms.calls[i]-1); got > bound && c.on(pRequests) {
 			return &failure{Property: pRequests, Tick: i, Detail: fmt.Sprintf("%d requests to the forge in one reconcile of %d agent calls, more than %d", got, ms.calls[i], bound)}, log.String(), ms
 		}
-		// Between two ticks, the forge merges what is ready to.
-		merged := w.merge(t, at.Add(period/2))
+		// Between two ticks, the person, then the merge path.
+		merged := w.between(t, at.Add(period/2))
 		if len(merged) > 0 {
 			fmt.Fprintf(&log, "  forge: %v\n", merged)
 			ms.step(w.cfg, w.state(t))
@@ -844,8 +844,9 @@ func TestOracleRulesExist(t *testing.T) {
 }
 
 // seeds is how many seeded runs there are, spread over the traces: 100
-// on a pull request, under two minutes with g++'s builds; the night sets
-// SIM_SEEDS higher and SIM_SEED_BASE new.
+// on a pull request, 3 to 5 minutes with g++'s builds on a loaded
+// machine since a scripted person answers (2 before), its runs going on
+// further; the night sets SIM_SEEDS higher and SIM_SEED_BASE new.
 func seeds() (base, n int64) {
 	n, base = 100, 1
 	if v, err := strconv.ParseInt(os.Getenv("SIM_SEEDS"), 10, 64); err == nil {
@@ -911,7 +912,8 @@ func parseScript(v string) []outcome {
 // the seeded ones that hold whatever the agent answers, but its own, up
 // to the tick its first pending property breaks.
 // A seed's failure is never pending: it prints the seed and its shrunk
-// script (SIM_SEED, SIM_SCRIPT; SIM_TRACE takes one trace).
+// script (SIM_SEED, SIM_SCRIPT; SIM_TRACE takes one trace), with the
+// person the seed drew (SIM_PERSON, personOf).
 // The seeds draw over the plain traces: a case's point is its own answer,
 // a replay's the trial's, both run by TestTraces. A needs-input on its
 // source is held under seeds but for the role and kind an open issue says
@@ -941,6 +943,9 @@ func TestSeeds(t *testing.T) {
 	}
 	if v := os.Getenv("SIM_SCRIPT"); v != "" {
 		for _, tr := range runs {
+			if p := os.Getenv("SIM_PERSON"); p != "" {
+				tr.who = parsePerson(p)
+			}
 			if f, log := runTrace(t, tr, parseScript(v), limits[tr.name]); f != nil {
 				t.Errorf("%s: %s\n%s", tr.name, f, log)
 			}
@@ -953,6 +958,7 @@ func TestSeeds(t *testing.T) {
 	for i := range n {
 		seed := base + i
 		tr := runs[int(seed)%len(runs)]
+		tr.who = personOf(seed)
 		c := limits[tr.name]
 		script := scriptOf(seed)
 		if f, _ := runTrace(t, tr, script, c); f != nil {
@@ -962,7 +968,7 @@ func TestSeeds(t *testing.T) {
 			for _, o := range small {
 				words = append(words, string(o))
 			}
-			t.Errorf("%s, seed %d: %s\nreplay: SIM_SEED=%d, or shrunk: SIM_TRACE=%s SIM_SCRIPT=%q\n%s", tr.name, seed, f, seed, tr.name, strings.Join(words, ","), log)
+			t.Errorf("%s, seed %d: %s\nreplay: SIM_SEED=%d, or shrunk: SIM_TRACE=%s SIM_PERSON=%s SIM_SCRIPT=%q\n%s", tr.name, seed, f, seed, tr.name, tr.who, strings.Join(words, ","), log)
 		}
 	}
 }
