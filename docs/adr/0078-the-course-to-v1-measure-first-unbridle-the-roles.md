@@ -203,6 +203,9 @@ nothing. Until V1, sessions build workline, not the line.**
   route reduced to the committer, `gate:lint`, the tester's checks and
   the reviewer warn-only. The change is tried on one session pull
   request first.
+  - **One exception**, decided by the maintainer on 2026-12-06: the
+    tick still starts the simulator's nightly seeds, agent-free, while
+    the loop's dispatch is off on workline.
 - **A pull request that cites no step of this plan and no held-out
   miss is closed**: scope does not grow.
 - **The line pull requests open on 12-04**: those reviewed under
