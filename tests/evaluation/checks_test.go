@@ -151,11 +151,7 @@ func TestSplit(t *testing.T) {
 func TestIssuesAfter(t *testing.T) {
 	work := t.TempDir()
 	r := &run{repo: filepath.Join(work, "repo")}
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"done", "#7", "Asked #7's reporter: which size?"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "done", Where: "#7", Message: "Asked #7's reporter: which size?"})
 	forge := `{"issues":[{"id":7,"title":"Too big","labels":["task"],"body":"## Need\n\nSmaller.","comments":["the state, a comment written as its body alone",{"body":"@ann, which size?"}]}]}`
 	if err := os.WriteFile(filepath.Join(work, "forge.json"), []byte(forge), 0o644); err != nil {
 		t.Fatal(err)
@@ -174,6 +170,41 @@ func TestIssuesAfter(t *testing.T) {
 	c.Run.Role = "documentalist"
 	if got := issuesAfter(c, r); got != "" {
 		t.Errorf("another role's judge reads the working tree alone: %q", got)
+	}
+}
+
+// TestReviewSaidHoldsTheLevels: a reviewer point counts only on a
+// finding that holds the merge (heldout.md), so the judge reads, for a
+// review, whether its status holds and each finding's level, as the
+// developer reads them: blocking, Important, warning, nit.
+func TestReviewSaidHoldsTheLevels(t *testing.T) {
+	r := &run{}
+	r.res.Status = "block"
+	r.res.Findings = []finding{
+		{Rule: "verifier", Where: "status.md:25", Message: "Important: the anchor does not exist"},
+		{Rule: "long-comment", Where: "a.sh:1", Message: "a comment of 12 lines", Level: "warn"},
+		{Rule: "verifier", Where: "a.go:3", Message: "Warning: two readings", Level: "warn"},
+		{Rule: "tests", Where: "b.go:9", Message: "Important: untested, a lens that warns", Level: "warn"},
+		{Rule: "simplicity", Where: "c.go:1", Message: "Nit: a name", Level: "warn"},
+		{Rule: "derived-behind", Message: "the count is behind"},
+	}
+	got := reviewSaid(r)
+	for _, want := range []string{
+		"Status: block: the review holds the merge",
+		"- [Important] verifier status.md:25: Important: the anchor does not exist",
+		"- [warning] long-comment a.sh:1: a comment of 12 lines",
+		"- [warning] verifier a.go:3: Warning: two readings",
+		"- [warning] tests b.go:9: Important: untested, a lens that warns",
+		"- [nit] simplicity c.go:1: Nit: a name",
+		"- [blocking] derived-behind : the count is behind",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("a review's material lacks %q:\n%s", want, got)
+		}
+	}
+	r.res.Status = "pass"
+	if got := reviewSaid(r); !strings.Contains(got, "Status: pass: the review does not hold the merge") {
+		t.Errorf("a review that passes is not said to let the merge through:\n%s", got)
 	}
 }
 
@@ -416,11 +447,7 @@ func TestNewChecks(t *testing.T) {
 	write("a.md", "---\nsources: [x]\nchecked: 1234567\njudged: abcdef1\n---\n# A\n")
 	write("b.md", "<!-- workline\nsources: [x]\nchecked: 1234567\n-->\n# B\n")
 	r := &run{repo: dir, headBefore: "abcdef1234", before: map[string]string{"a.md": "---\nchecked: 1234567\n---\n", "b.md": "---\nchecked: 7654321\n---\n"}}
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"count-off", "docs/x.md", "`Clock.h` has 569 lines, not 524 (line 26, Clock/include/Clock.h)"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "count-off", Where: "docs/x.md", Message: "`Clock.h` has 569 lines, not 524 (line 26, Clock/include/Clock.h)"})
 	for _, tc := range []struct {
 		kind string
 		v    any
