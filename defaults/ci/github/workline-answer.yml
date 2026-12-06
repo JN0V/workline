@@ -5,18 +5,20 @@
 # apply: the App's key (environment workline-app), no AI key, from the
 # default branch's checkout. Why: docs/objection-jobs.md.
 name: workline answer
+# Named for its Draft: `workline tick` reads a run going under that name and
+# lists no other answer on that Draft meanwhile.
+run-name: "workline answer ${{ inputs.branch }}"
 on:
-  workflow_run: {workflows: [workline objection], types: [completed]}
-  # By hand, and by the end of an answer (the next objection waiting) and by
-  # workline-develop.yml's reconciler (an objection no comment wakes): the
-  # Draft's branch, workline/tester/*.
+  # By hand, and by the loop's beat alone (`workline tick --issues`), for
+  # each Draft an objection waits on: the Draft's branch, workline/tester/*.
+  # No workflow_run, no answer starting the next: the loop's next beat
+  # starts the next objection's answer (#2444).
   workflow_dispatch:
     inputs:
       branch: {description: "the tester's Draft branch, workline/tester/*", required: true}
-      chain: {description: "the answers chained before this one: 4 at most, then the reconciler resumes", required: false, default: "0"}
 permissions: {}
 # One answer at a time per Draft: the next takes the objection waiting after it.
-concurrency: {group: "workline-answer-${{ github.event.workflow_run.head_branch || inputs.branch }}", cancel-in-progress: false}
+concurrency: {group: "workline-answer-${{ inputs.branch }}", cancel-in-progress: false}
 
 env:
   WORKLINE_VERSION: v0.103.0          # a release of workline: update it to take a newer one (x-release-please-version)
@@ -24,12 +26,7 @@ env:
 
 jobs:
   propose:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && startsWith(inputs.branch, 'workline/tester/')) ||
-      (github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        startsWith(github.event.workflow_run.head_branch, 'workline/tester/'))
+    if: github.event_name == 'workflow_dispatch' && startsWith(inputs.branch, 'workline/tester/')
     runs-on: ubuntu-latest
     timeout-minutes: 90   # above the tester's caps, ai-max-seconds and 3 × suite-max-seconds (50 min), with room for a build
     permissions: {contents: read, pull-requests: read, issues: read}
@@ -57,8 +54,8 @@ jobs:
       # Your test runner here: the tester proves a rewrite red on the base
       # with the project's `test-command`.
       # The Draft's branch and the head the answer reads: its open pull
-      # request's tip now, never the objection run's head_sha, which a
-      # re-run or a push since leaves behind. Its state, the tip
+      # request's tip now, never a head read earlier, which a push since
+      # leaves behind. Its state, the tip
       # and each objection waiting: an answer ran on that same state
       # already (refused, failed, wrote none), none again, no agent.
       - name: The Draft's head
@@ -66,7 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WORKLINE_APP_ID: ${{ vars.WORKLINE_APP_ID }}
-          BRANCH: ${{ github.event.workflow_run.head_branch || inputs.branch }}
+          BRANCH: ${{ inputs.branch }}
         run: |
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           got=$(gh pr list --head "$BRANCH" --state open --json number,headRefOid,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0] // empty | "\(.number) \(.headRefOid)"')
@@ -150,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: workline-app       # the App's key: the default branch only
-    permissions: {contents: write, pull-requests: write, issues: write, actions: write}
+    permissions: {contents: write, pull-requests: write, issues: write}
     steps:
       - id: app
         if: vars.WORKLINE_APP_ID != ''
@@ -202,8 +199,8 @@ jobs:
           [ ! -s workline-summary.md ] || cat workline-summary.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
       # The state this answer ran on, whatever it wrote: answered,
-      # refused, failed. The reconciler and a chained run start none
-      # again on it, only on a new comment, objection or head. Not
+      # refused, failed. The loop's beat starts none again on it, only
+      # on a new comment, objection or head. Not
       # when the agent was unreachable (status 3), propose stopped before
       # answering, or read no state: the next run tries again.
       - name: The answer's state
@@ -215,18 +212,6 @@ jobs:
         run: |
           NUMBER=$(gh pr list --head "$BRANCH" --state open --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')
           [ -n "$NUMBER" ] || exit 0
-          [ "$STATE" != unread ] || { echo "the state was not read: none marked, the reconciler may start it again"; exit 0; }
+          [ "$STATE" != unread ] || { echo "the state was not read: none marked, the loop's beat may start it again"; exit 0; }
           workline test answer --merge-request "$NUMBER" --tried "$STATE" --forge github ||
-            echo "::warning title=workline::the answer's state not written: the reconciler may start it again"
-      # One answer a run: an answer applied, the next objection waiting is
-      # answered by a new run, which ends at once with none left; 5 at
-      # most in a chain, then the reconciler resumes.
-      - name: The next answer
-        if: success() && needs.propose.outputs.run != '' && fromJSON(inputs.chain || '0') < 4
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ needs.propose.outputs.branch }}
-          CHAIN: ${{ inputs.chain || '0' }}
-        run: |
-          gh workflow run workline-answer.yml --ref "$GITHUB_REF_NAME" -f branch="$BRANCH" -f chain="$((CHAIN + 1))" ||
-            echo "::warning title=workline::the next answer not started: the reconciler starts it"
+            echo "::warning title=workline::the answer's state not written: the loop's beat may start it again"

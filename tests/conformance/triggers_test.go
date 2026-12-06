@@ -49,9 +49,11 @@ var triggers = map[string]map[string]string{
 	"workline-gardening.yml": {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"workline-sample.yml":    {"schedule": onTemplate, "workflow_dispatch": onTime},
 	"eval-replay.yml":        {"workflow_dispatch": onTime}, // this repository's own: the evaluation, by hand
-	"workline-develop.yml": {"issues": onTemplateEvent, "issue_comment": onTemplateEvent, "workflow_run": onTemplateEvent,
+	// No workflow_run on develop nor answer: the loop alone starts each
+	// step, round and answer (#2444).
+	"workline-develop.yml": {"issues": onTemplateEvent, "issue_comment": onTemplateEvent,
 		"schedule": onTemplate, "workflow_dispatch": onTime},
-	"workline-answer.yml": {"workflow_run": onTemplateEvent, "workflow_dispatch": onTime},
+	"workline-answer.yml": {"workflow_dispatch": onTime},
 	"workline-merge.yml": {"pull_request_target": onEvent, "issues": onEvent, "schedule": onTemplate,
 		"workflow_dispatch": onTime},
 	"workline-objection.yml": {"pull_request_review_comment": onTemplateEvent},

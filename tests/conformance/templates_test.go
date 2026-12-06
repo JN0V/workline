@@ -1950,23 +1950,24 @@ func TestDeveloperTemplatesRouteTheReadyIssue(t *testing.T) {
 	if !gchained || garden.Jobs["apply"].Permissions["actions"] != "write" {
 		t.Errorf("workline-gardening.yml, apply: does not start the next steps of the states the night moved: %v", garden.Jobs["apply"].Permissions)
 	}
-	// The job that moved a state starts the next step; hourly, the
-	// reconciler starts what an event missed: no agent, each due issue's
-	// own run.
-	chained := false
+	// The job that moved a state starts nothing: the loop's beat starts
+	// the next step (#2444). Hourly, the reconciler lists what is due, no
+	// agent, a read token, and starts none.
 	for _, s := range wf.Jobs["apply"].Steps {
-		chained = chained || strings.Contains(s.Run, "--input reconcile=list") && strings.Contains(s.Run, "gh workflow run")
+		if strings.Contains(s.Run, "gh workflow run") {
+			t.Errorf("workline-develop.yml, apply: starts a run; the loop's beat alone starts the next step")
+		}
 	}
-	if !chained || wf.Jobs["apply"].Permissions["actions"] != "write" {
-		t.Errorf("workline-develop.yml, apply: does not start the next step: %v", wf.Jobs["apply"].Permissions)
+	if wf.Jobs["apply"].Permissions["actions"] == "write" {
+		t.Errorf("workline-develop.yml, apply: may start runs (actions: write): %v", wf.Jobs["apply"].Permissions)
 	}
 	rec := wf.Jobs["reconcile"]
 	reconciled := false
 	for _, s := range rec.Steps {
-		reconciled = reconciled || strings.Contains(s.Run, "workline route reconcile --ai none") && strings.Contains(s.Run, "--input reconcile=list") && strings.Contains(s.Run, "gh workflow run")
+		reconciled = reconciled || strings.Contains(s.Run, "workline route reconcile --ai none") && strings.Contains(s.Run, "--input reconcile=list") && !strings.Contains(s.Run, "gh workflow run")
 	}
-	if _, ok := wf.On["schedule"]; !ok || !reconciled || rec.Permissions["actions"] != "write" || rec.Permissions["issues"] != "read" {
-		t.Errorf("workline-develop.yml: no hourly reconciler starting each due issue's run: %v %v", wf.On["schedule"], rec.Permissions)
+	if _, ok := wf.On["schedule"]; !ok || !reconciled || rec.Permissions["actions"] == "write" || rec.Permissions["issues"] != "read" {
+		t.Errorf("workline-develop.yml: no hourly reconciler listing each due issue, starting none: %v %v", wf.On["schedule"], rec.Permissions)
 	}
 	// The loop's tick or a person starts the reconciler (#2420), or, where
 	// no loop runs, the hourly schedule itself: GitHub runs it late or not
@@ -2091,27 +2092,31 @@ func TestDeveloperTemplatesRunTheReviewRound(t *testing.T) {
 		t.Errorf("workline-develop.yml, whose: a gate's report does not wake a round: %q", whose.If)
 	}
 	// A project's workflow failed on the developer's branch is a round
-	// (#917): every workflow's end on its branches wakes whose, workline's
-	// own left out; the round reads the checks and their logs.
-	wr, _ := wf.On["workflow_run"].(map[string]any)
-	if fmt.Sprint(wr["workflows"]) != "[*]" || fmt.Sprint(wr["branches"]) != "[workline/developer/**]" ||
-		!strings.Contains(whose.Steps[0].Run, `any(.conclusion == "failure")`) || whose.Permissions["actions"] != "read" || !strings.Contains(whose.If, "!startsWith(github.event.workflow_run.name, 'workline')") ||
-		review.Permissions["checks"] != "read" || review.Permissions["actions"] != "read" || wf.Jobs["reconcile"].Permissions["checks"] != "read" ||
-		!strings.Contains(wf.RunName, "format('workline develop round !{0}', github.event.workflow_run.pull_requests[0].number)") {
-		t.Errorf("workline-develop.yml: a project's failed workflow on the developer's branch does not wake a round, or the round and the reconciler cannot read the checks: %v %q %v", wr, whose.If, review.Permissions)
+	// (#917): the reconciler's list holds it, read from the checks, and
+	// the loop's beat starts it; no run's end wakes whose (#2444). The
+	// round reads the checks and their logs.
+	if _, ok := wf.On["workflow_run"]; ok || strings.Contains(whose.If, "workflow_run") ||
+		review.Permissions["checks"] != "read" || review.Permissions["actions"] != "read" || wf.Jobs["reconcile"].Permissions["checks"] != "read" {
+		t.Errorf("workline-develop.yml: a run's end still wakes a round, or the round and the reconciler cannot read the checks: %v %q %v", wf.On, whose.If, review.Permissions)
 	}
-	started := false
+	listed := false
 	for _, s := range wf.Jobs["reconcile"].Steps {
-		started = started || strings.Contains(s.Run, "(.reviews // [])[].id") && strings.Contains(s.Run, `-f pull-request="$n"`) && s.Env["WORKLINE_APP_ID"] != ""
+		listed = listed || strings.Contains(s.Run, "(.reviews // [])[].id") && !strings.Contains(s.Run, "gh workflow run") && s.Env["WORKLINE_APP_ID"] != ""
 	}
+	ldata, err := os.ReadFile("../../defaults/ci/github/workline-loop.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	beatStarts := strings.Contains(string(ldata), "workline tick --forge github --issues") &&
+		strings.Contains(string(ldata), `set -- workline-develop.yml -f pull-request="${target#!}"`)
 	// A round's run is named by its pull request, however it was woken:
 	// the reconciler starts none while one is queued or running.
 	if !strings.Contains(wf.RunName, "format('workline develop round !{0}', inputs['pull-request'])") ||
 		!strings.Contains(wf.RunName, "format('workline develop round !{0}', github.event.issue.number)") {
 		t.Errorf("workline-develop.yml: a round's run is not named by its pull request: run-name %q", wf.RunName)
 	}
-	if !started || wf.Jobs["reconcile"].Permissions["pull-requests"] != "read" {
-		t.Errorf("workline-develop.yml, reconcile: does not start the review rounds due, cannot read the pull requests, or does not trust the App's records: %v", wf.Jobs["reconcile"].Permissions)
+	if !listed || !beatStarts || wf.Jobs["reconcile"].Permissions["pull-requests"] != "read" {
+		t.Errorf("workline-develop.yml, reconcile: does not list the review rounds due for the loop's beat to start, cannot read the pull requests, or does not trust the App's records: %v", wf.Jobs["reconcile"].Permissions)
 	}
 	if fmt.Sprint(review.Needs) != "whose" || review.If != "needs.whose.outputs.branch != ''" || !strings.Contains(whose.Steps[0].Run, "workline/developer/*)") {
 		t.Errorf("workline-develop.yml, review: runs on a pull request whose branch is not the developer's: needs %v, if %q", review.Needs, review.If)
@@ -2140,23 +2145,19 @@ func TestDeveloperTemplatesRunTheReviewRound(t *testing.T) {
 	if !applied {
 		t.Error("workline-develop.yml, review-apply: does not apply from the merge request at the head read, or holds the agent's token")
 	}
-	// The state a round moved its issue to wakes its next step at once
-	// (#1013): blocked on a Scope ask, the product owner; and an issue
-	// moved back to ready from that ask resumes its round, not a claim.
-	chained := false
-	for _, s := range wf.Jobs["review-apply"].Steps {
-		chained = chained || strings.Contains(s.Run, `workline route issue --target "issue:$ISSUE" --ai none`) &&
-			strings.Contains(s.Run, "--input reconcile=list") && strings.Contains(s.Run, `-f issue="$ISSUE"`) && s.Env["ISSUE"] == "${{ needs.review.outputs.issue }}"
-	}
-	if !chained || wf.Jobs["review-apply"].Permissions["actions"] != "write" {
-		t.Errorf("workline-develop.yml, review-apply: does not start its issue's next step: %v", wf.Jobs["review-apply"].Permissions)
-	}
-	resumed := false
-	for _, s := range wf.Jobs["apply"].Steps {
-		resumed = resumed || strings.Contains(s.Run, "(.reviews // [])[].id' next.json") && strings.Contains(s.Run, `-f pull-request="$n"`)
-	}
-	if !resumed {
-		t.Error("workline-develop.yml, apply: an issue whose step is its review round does not start that round")
+	// The state a round moved its issue to wakes its next step at the
+	// loop's next beat, not from this run (#1013, #2444): blocked on a
+	// Scope ask, the product owner; an issue moved back to ready from
+	// that ask resumes its round, listed by the reconciler.
+	for _, job := range []string{"review-apply", "apply"} {
+		for _, s := range wf.Jobs[job].Steps {
+			if strings.Contains(s.Run, "gh workflow run") {
+				t.Errorf("workline-develop.yml, %s: starts a run; the loop's beat alone starts the next step", job)
+			}
+		}
+		if wf.Jobs[job].Permissions["actions"] == "write" {
+			t.Errorf("workline-develop.yml, %s: may start runs (actions: write): %v", job, wf.Jobs[job].Permissions)
+		}
 	}
 
 	data, err = os.ReadFile("../../defaults/ci/gitlab/workline.gitlab-ci.yml")

@@ -14,7 +14,8 @@ import (
 // issues, When its apply job ends (every shell step of the job run as
 // GitHub runs it, `workline` and `gh` stand-ins logging what they are
 // asked; the step that downloads the engine is not run, the stand-in
-// takes its place), Then it sent no `route reconcile` call. The job
+// takes its place), Then it sent no `route reconcile` call, and started
+// no run: the loop's beat starts the next step (#2444). The job
 // checked is the one the project ships as its template; the copy under
 // .github/workflows is owned by a person and is not read here.
 func TestApplyJobSendsNoRouteReconcile(t *testing.T) {
@@ -82,8 +83,9 @@ func TestApplyJobSendsNoRouteReconcile(t *testing.T) {
 		if n := strings.Count(string(got), "workline route reconcile"); n != 0 {
 			t.Errorf("%s: the apply job sent %d `route reconcile` calls, want 0:\n%s", file, n, got)
 		}
-		if !strings.Contains(string(got), "workline route issue") {
-			t.Errorf("%s: the apply job no longer asks the line whether the issue's own next step is due:\n%s", file, got)
+		// Its next step the loop's beat starts, not this job (#2444).
+		if strings.Contains(string(got), "gh workflow run") {
+			t.Errorf("%s: the apply job starts a run; the loop's beat alone starts the next step:\n%s", file, got)
 		}
 	}
 }
