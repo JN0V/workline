@@ -202,7 +202,7 @@ WORKLINE_FREE_REVIEWER=claude:sonnet@medium WORKLINE_EVAL_RESULTS=free.tsv \
 ## On GitHub's runners
 
 [eval-replay.yml](../../../.github/workflows/eval-replay.yml), by hand,
-runs a set off a person's machine, each run its own job:
+runs a set off a person's machine, each case of each run its own job:
 
 ```sh
 gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
@@ -214,7 +214,16 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
   role in a worktree finds its agent unavailable.
 - `env` takes more `WORKLINE_*` variables, `KEY=VALUE` separated by
   spaces or `;`.
-- `cases` is `go test -parallel`: 2 cases at once in a job by default.
+- `run` names cases as `go test -run` does, in `TestEvaluation`,
+  `TestReplay` or `TestHeldOut`; `runs` times each, at most 256 jobs.
+  A `|` goes inside one element, as `TestReplay/(developer|reviewer)/`;
+  outside parentheses it is refused.
+- A job whose case did not run, pass, fail or skip itself fails: no
+  measure is lost without a word.
+- One case a job: a developer case takes up to ~75 min, and a job
+  holding several hit its 4-hour limit on 2026-12-06, losing the cases
+  still running.
+- `parallel` caps the jobs at once, 10 by default.
 - Each job's artifact holds its `results.tsv` lines and its log; the
   runs kept too when the branch reads `WORKLINE_EVAL_KEEP`,
   `WORKLINE_EVAL_FINDINGS` or `WORKLINE_FREE_TRANSCRIPTS`.
