@@ -27,7 +27,7 @@ func quotedMarkerSaid(t *testing.T, comment string) string {
 // the people said, Then that comment is among it.
 func TestPeopleSaidKeepsAPersonsCommentQuotingAMarker(t *testing.T) {
 	got := quotedMarkerSaid(t, `{"body": "Send it back: drop the `+"`<!-- workline:verdict -->`"+` line.", "author": "maintainer", "insider": true}`)
-	if !strings.Contains(got, "maintainer:") || !strings.Contains(got, "Send it back: drop the") {
+	if !strings.Contains(got, "maintainer (the latest):") || !strings.Contains(got, "Send it back: drop the") {
 		t.Errorf("peopleSaid lacks the person's comment quoting a marker:\n%s", got)
 	}
 }

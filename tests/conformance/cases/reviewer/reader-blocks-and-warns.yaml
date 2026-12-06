@@ -1,0 +1,25 @@
+case: reviewer/reader-blocks-and-warns
+about: "One reader is the review of a change (ADR-0078 §2): no lens nor judge is asked, one agent call reads the change. What it blocks on is an Important at the place it names, in the verdict, the record and the comment on the merge request; what it warns of is shown and holds nothing. The project's `verifier` setting chooses nothing: off, the reader reads all the same."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {verifier: off}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: block
+  applied: [comment]
+  agent-calls: 1
+  summary: "the reader: 1 blocking, 1 warnings"
+  findings:
+    - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero and nothing guards it"}
+    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Warning: the comment above Average still says it divides by the count"}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["# The change to review", "return total / (len(values) - 1)"]
+      lacks: ["A first review"]
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["| **blocks** |", "`calc/calc.go:11`", "a list of one value divides by zero and nothing guards it", "the comment above Average still says"]}

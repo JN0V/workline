@@ -290,8 +290,8 @@ func prepare(runDir, repo string, s Settings) int {
 		// Its role.yaml's `apart`: elsewhere nothing reads what it would leave.
 		return fail(fmt.Errorf("input warn %q on %s: the lenses that warn read apart on a merge request only", side, ev))
 	}
-	if side == warnOnly && !s.warns() {
-		return final(runDir, Review{Status: verdict.Pass, Summary: "every lens blocks (ai-findings): nothing reads apart from the verdict", Warn: side})
+	if side == warnOnly { // one reader, on the verdict's run (ADR-0078 §2)
+		return final(runDir, Review{Status: verdict.Pass, Summary: "one reader reads the change, on the verdict's run: nothing reads apart from it", Warn: side})
 	}
 	rng := input(runDir, "range")
 	if rng == "" {
@@ -337,13 +337,8 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	mech = verdict.Levels(mech, enforce)
-	// A guess never blocks, its miss judged (ADR-0065, Rule A): with an
-	// agent, the comments a story word flags go to the lens that judges
-	// them (its `hints`), not to the verdict; with none, the guess warns.
-	hinted := hintedLens(repo, s)
-	if ai := os.Getenv("WORKLINE_AI"); hinted != "" && ai != "" && ai != "none" {
-		mech = slices.DeleteFunc(mech, func(f verdict.Finding) bool { return f.Rule == storyRule })
-	}
+	// A guess never blocks (ADR-0065, Rule A): the story guess warns, the
+	// reader judging the comments it reads.
 	// The rules block on the verdict's run, which reports them; the run
 	// apart waits for them as it does, saying nothing of them again.
 	rulesHold := status(mech) == verdict.Block
@@ -482,99 +477,21 @@ func prepare(runDir, repo string, s Settings) int {
 	issueCuts := slices.DeleteFunc(slices.Clone(unread), func(f verdict.Finding) bool { return f.Rule != verdict.CutRule })
 	unread = slices.DeleteFunc(unread, func(f verdict.Finding) bool { return f.Rule == verdict.CutRule })
 	st.Advisories = append(st.Advisories, unread...)
-	skip, err := unasked(repo, s.Lenses, st.Issues, ids)
-	if err != nil {
-		return fail(err)
-	}
-	// The lens judging the story guess reads what the commits not reviewed
-	// yet add; with nothing flagged it is not asked, and not said.
-	if hinted != "" && enforce[storyRule] != "off" {
-		added, err := readChange(repo, st.lensFrom(), head, files)
-		if err != nil {
-			return fail(err)
-		}
-		var guessed []verdict.Finding
-		if guessed, st.Hints, err = rules(added, s, codes); err != nil {
-			return fail(err)
-		}
-		// A run told its lenses, that one left out: the guess warns.
-		if asked := input(runDir, "lenses"); asked != "" && asked != "all" && !named(runDir, hinted) {
-			st.Mechanical = append(st.Mechanical, slices.DeleteFunc(guessed, func(f verdict.Finding) bool { return f.Rule != storyRule })...)
-			st.Hints = nil
-		}
-	}
-	if hinted != "" && len(st.Hints) == 0 {
-		skip[hinted] = "no comment a story word flags"
-	}
-	for _, l := range s.Lenses {
-		if why, ok := skip[l]; ok && (l != hinted || named(runDir, l)) { // nothing flagged: said only to a run told to ask it
-			st.Skipped = append(st.Skipped, fmt.Sprintf("%s (%s)", l, why))
-		}
-	}
-	st.Lenses, st.Alone, err = lenses(runDir, s, rec, skip, ready, hinted)
-	if err != nil {
-		return fail(err)
-	}
-	if input(runDir, "lenses") == "" {
-		st.Lenses = union(st.Lenses, answering(st.Standing, files, skip))
-		if !ready {
-			st.Lenses = union(st.Lenses, retested(repo, s, head, rec.Judged, files, skip))
-		}
-		if len(st.Hints) > 0 { // on its turn or not: a guess is judged on the push that adds it
-			st.Lenses = union(st.Lenses, []string{hinted})
-		}
-	}
-	if len(st.Lenses) == 0 && !st.Alone {
-		return final(runDir, review(st, nil, "no lens asked can review this change: not asked: "+strings.Join(st.Skipped, ", ")))
-	}
-	// Of the lenses this push takes, in turn or every one on ready, each
-	// run asks those of its side (ADR-0050); the other's are its to ask.
-	// The commits a lens of this side left past commits-per-push are its
-	// to read, on the other's turn too (#591).
-	if other := st.side(s); len(st.Lenses) == 0 && !st.Alone {
-		if st.Lenses, st.Alone = rec.leftTo(s, side, skip); len(st.Lenses) == 0 && !st.Alone {
-			return otherSide(runDir, repo, s, st, other, sp.New)
-		}
-	}
-	// After ready, the lenses that warn read at most commits-per-push new
-	// commits a push, the oldest first; the rest wait, said (ADR-0050).
-	if err := capCommits(repo, s, &st, sp); err != nil {
-		return fail(err)
-	}
-	if st.Upto != "" {
-		if files, err = codeFiles(repo, s, st.lensFrom(), st.Upto); err != nil {
-			return fail(err)
-		}
-		if len(files) == 0 {
-			return recordOnly(runDir, s, st, st.Fresh-len(st.Left))
-		}
-	}
+	// One reader reads the change whole, in the repository at its head
+	// (ADR-0078 §2): no lens, no judge. Post leaves it its task
+	// (askVerifier); what it blocks on and warns of is the review.
 	var cut int
 	if st.Testimony, cut, err = testimony(repo, st, mr, s.TestimonyLines); err != nil {
 		return fail(err)
 	}
-	st.Together = s.LensesTogether && len(st.Lenses) > 1
-	why, err := ask(runDir, repo, s, &st, files)
-	if err != nil {
-		return fail(err)
-	}
-	if why != "" {
-		return tooLarge(runDir, repo, s, st, why)
-	}
-	st.Advisories = append(st.Advisories, issueCuts...) // said once the lenses are asked to read them
+	st.Advisories = append(st.Advisories, issueCuts...)
 	if cut > 0 {
 		st.Advisories = append(st.Advisories, cutSaid("", "what the author says (the commit messages, the merge request)", cut, s.TestimonyLines, "testimony-lines-max"))
 	}
-	if err := st.askWeighs(runDir, repo, s); err != nil {
+	if err := errors.Join(writeJSON(filepath.Join(runDir, "in", "review-state.json"), st), writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		return fail(err)
 	}
-	if err := st.askKept(runDir, repo, s); err != nil {
-		return fail(err)
-	}
-	if err := writeJSON(filepath.Join(runDir, "in", "review-state.json"), st); err != nil {
-		return fail(err)
-	}
-	return 0
+	return settle(runDir, repo, s)
 }
 
 // codeFiles is the code the commits from..head change: the files its
@@ -2403,20 +2320,30 @@ func Post(runDir, repo string) int {
 	if err := readJSON(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
 		return fail(err)
 	}
-	if v.Complete && v.Subject != "spec" {
+	askVerifier(runDir, repo, &v)
+	// The reader asked: the record is kept once it answered (applied).
+	if v.Complete && v.Subject != "spec" && v.Verifier == nil {
 		if err := saveLocal(repo, v.Warn, v.Record); err != nil {
 			return fail(err)
 		}
 	}
-	askVerifier(runDir, repo, &v)
+	return written(runDir, v)
+}
+
+// written writes the review and its verdict post settled, and tells the
+// engine how it ends: a block, the agent out of reach, or nothing.
+func written(runDir string, v Review) int {
 	if err := writeJSON(filepath.Join(runDir, "out", "review.json"), v); err != nil {
 		return fail(err)
 	}
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &verdict.Verdict{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Final: true}); err != nil {
 		return fail(err)
 	}
-	if v.Status == verdict.Block {
+	switch v.Status {
+	case verdict.Block:
 		return exitBlock
+	case verdict.BlockedExternal:
+		return exitExternal
 	}
 	return 0
 }
@@ -2639,14 +2566,19 @@ func summary(v Review, issues, failed, unjudged int) string {
 	if v.Subject == "spec" {
 		on = "the spec"
 	}
-	parts = append(parts, fmt.Sprintf("%d findings on %s", len(v.Change), on))
+	if v.Subject == "spec" || len(v.Lenses) > 0 {
+		parts = append(parts, fmt.Sprintf("%d findings on %s", len(v.Change), on))
+	}
 	if n := len(v.Questions); n > 0 {
 		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
 	}
 	if issues > 0 {
 		parts = append(parts, fmt.Sprintf("%d issues proposed for what lies outside it", issues))
 	}
-	s := strings.Join(parts, ", ") + "; lenses: " + strings.Join(v.Lenses, ", ")
+	s := strings.Join(parts, ", ")
+	if len(v.Lenses) > 0 {
+		s += "; lenses: " + strings.Join(v.Lenses, ", ")
+	}
 	if v.Parts > 1 {
 		s += fmt.Sprintf("; read in %d parts, the change too large for one call", v.Parts)
 	}
@@ -3015,6 +2947,7 @@ func settings(runDir string) (Settings, error) {
 	if s.Verifier != "off" && s.Verifier != "shadow" {
 		return s, fmt.Errorf("settings: verifier: %q is neither off nor shadow", s.Verifier)
 	}
+	s.Verifier = "shadow" // the one reader is the review (ADR-0078 §2): the setting chooses nothing
 	if s.CommitsPerPush < 0 {
 		return s, fmt.Errorf("settings: commits-per-push: %d is below 0 (0: every new commit)", s.CommitsPerPush)
 	}

@@ -1,0 +1,17 @@
+case: reviewer/reader-no-answer-read-again-on-the-next-run
+about: "The one reader gave no answer on a first run: the head is not recorded as read. The run again, with no new commit, asks the reader again, and its block holds."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run:
+  role: reviewer
+  event: review
+  input: {range: main..HEAD}
+  ai: "fake:reader-refuses"
+  then: again
+  again-ai: "fake:reader-blocks-and-warns"
+expect:
+  status: block
+  agent-calls: 2
+  findings:
+    - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero"}
