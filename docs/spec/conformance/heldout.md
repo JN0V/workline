@@ -169,6 +169,15 @@ WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_REPLAY=<kept folder> \
   point, yes or no, the judge's reason, its tokens.
 - A product owner's run kept with no `forge.json` is skipped: the
   issues it left are not there.
+- A tester's or developer's run whose change was not kept is not
+  asked, its line `not asked: change not kept`: it opened a pull
+  request, or is a developer's, and its `change.diff` holds no branch
+  pushed (kept before `keepRun` kept them). The judge would refuse a
+  change it cannot see.
+- A finding kept with no level, that its run's verdict does not hold,
+  reads as of a level unknown, never as blocking.
+- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many
+  tokens; `rejudged.tsv` is written only when a point was judged.
 
 ## Played
 
