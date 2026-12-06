@@ -339,6 +339,23 @@ the pull requests that drop them, starting with [#1816].
 - **The templates keep their crons**, for a project whose loop is a
   dry run.
 
+## Amendment (2026-12-04): the job token's hour is 5,000 calls
+
+Measured on 2026-11-30 ([#2512]): a develop run logged at 12:47 UTC
+`API budget low: 378 of 5000 core calls left this hour, reset at 13:03
+UTC`.
+
+- **The job token's hour**: 5,000 core REST calls on this repository,
+  observed; GitHub documents 1,000 for a repository's job token. The
+  GraphQL points are a pool apart.
+- **The sums above kept as written**, of the documented 1,000: of
+  5,000, [§3](#3-api-cost)'s about 240 is about 5%, and the 2026-11-17
+  amendment's 420 to 660 calls are 8% to 13%.
+- **Each project reads its own**: the loop's beat line says the job
+  token's limit and calls left ([docs/tick.md](../tick.md#the-github-loop)).
+
+[#2512]: https://github.com/JN0V/workline/issues/2512
+
 [#607]: https://github.com/JN0V/workline/issues/607
 [#853]: https://github.com/JN0V/workline/issues/853
 [#1397]: https://github.com/JN0V/workline/issues/1397
