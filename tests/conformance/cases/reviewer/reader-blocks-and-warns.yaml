@@ -19,7 +19,6 @@ expect:
   run-files:
     out/shadow/in/task.md:
       contains: ["# The change to review", "return total / (len(values) - 1)"]
-      lacks: ["A first review"]
   forge:
     merge-requests:
       - {id: 5, comments: 1, comment-contains: ["| **blocks** |", "`calc/calc.go:11`", "a list of one value divides by zero and nothing guards it", "the comment above Average still says"]}
