@@ -54,6 +54,9 @@ func waitingRequest(t *testing.T, comments ...forge.FakeComment) (w *world, f *f
 	w.git("checkout", "-q", "-b", holdBranch)
 	w.write("src/auth/token.go", "package auth\n\n// Tokens last two hours.\nconst TokenTTL = 7200\n")
 	w.git("add", ".")
+	// Pushed before the yes, which covers this head.
+	t.Setenv("GIT_AUTHOR_DATE", "2026-12-02T06:00:00Z")
+	t.Setenv("GIT_COMMITTER_DATE", "2026-12-02T06:00:00Z")
 	w.git("commit", "-q", "-m", "feat(auth): keep users signed in for two hours")
 	w.git("checkout", "-q", "main")
 	w.git("push", "-q", "origin", "main", holdBranch)
@@ -62,11 +65,15 @@ func waitingRequest(t *testing.T, comments ...forge.FakeComment) (w *world, f *f
 		Issues: []forge.FakeItem{{ID: 7, Title: "Keep users signed in for two hours", Labels: []string{"workline:developing"}, Author: "JN0V", Insider: true,
 			Body: "## Need\n\nI want to stay signed in for two hours.\n\n## Scope\n\n- `src/auth/token.go`: the token's lifetime.\n"}},
 		MergeRequests: []forge.FakeItem{{ID: 1, Branch: holdBranch, Base: "main", Title: "Keep users signed in for two hours", Body: "Closes #7",
-			Labels: []string{forge.AcceptedLabels[0]}, Comments: comments,
+			Labels: []string{forge.AcceptedLabels[0]}, Comments: comments, Clean: true,
 			LabelEvents: []forge.LabelEvent{{Label: forge.AcceptedLabels[0], Added: true, Writer: true,
 				Note: forge.Note{Author: "JN0V", Insider: true, Created: "2026-12-02T07:00:00Z"}}}}},
 		Tips: map[string][]forge.CheckRun{holdBranch: {{Name: "test", State: "success"}}},
 	})
+	// The line passed this head: the yes alone is wanting.
+	if _, err := engine.KeepVerdict(f, engine.HeadVerdict{Head: w.git("rev-parse", holdBranch), Status: verdict.Pass}); err != nil {
+		t.Fatal(err)
+	}
 	mr, err := f.MergeRequest(1)
 	if err != nil {
 		t.Fatal(err)
@@ -76,15 +83,17 @@ func waitingRequest(t *testing.T, comments ...forge.FakeComment) (w *world, f *f
 
 // askTheReaders asks the three readers of a person's comment on the request:
 // whether the developer's round is due, what the merge holds on ("" for
-// nothing), and whether the request holds its files.
-func askTheReaders(t *testing.T, w *world, f *forge.Fake, spec string, mr forge.MergeRequest) (due bool, held string, files bool) {
+// nothing), and whether the request holds its files. merged: the merge,
+// asked last, merged it.
+func askTheReaders(t *testing.T, w *world, f *forge.Fake, spec string, mr forge.MergeRequest) (due bool, held string, files, merged bool) {
 	t.Helper()
 	due, err := developer.RoundDue(f, w.repo, mr)
 	if err != nil {
 		t.Fatal(err)
 	}
 	files = len(devmark.Holding(f, []forge.MergeRequest{mr})) == 1
-	// The merge last: with the yes and nothing open, it merges.
+	// The merge last: with the yes, the line's pass and nothing open, it
+	// merges, the forge taking it at once (Clean).
 	res := engine.Follow(engine.FollowOptions{Repo: w.repo, Forge: spec, Base: "main", RolesDir: rolesDir, Merge: engine.MergeNormal})
 	if res.Status != verdict.Pass {
 		t.Fatalf("follow: %s (%s), %+v", res.Status, res.Summary, res.Findings)
@@ -103,25 +112,33 @@ func askTheReaders(t *testing.T, w *world, f *forge.Fake, spec string, mr forge.
 	if said != (held != "") {
 		t.Errorf("the merge held on %q, its hold said on the request: %v", held, said)
 	}
-	return due, held, files
+	st, err := f.MergeState(mr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Closed == (held != "") {
+		t.Errorf("the merge held on %q, the request merged: %v", held, st.Closed)
+	}
+	return due, held, files, st.Closed
 }
 
 // The normal hand-off (#1358, #2589): a person sends the request back
 // with a plain comment. The round is due on it, the merge holds, the
 // files stay held. The round answers it, naming the test, and lists it
-// as heard: no round is due, the merge holds no more, the files are free.
+// as heard: no round is due, the merge holds no more and merges it on
+// the yes, the files are free.
 func TestSeam1_NormalSendBackHoldsUntilTheRoundAnswers(t *testing.T) {
 	sendBack := forge.FakeComment{Author: "JN0V", Insider: true, ID: "102", Created: "2026-12-02T07:31:00Z", Body: "Not this way: a token must not outlive its session."}
 
 	w, f, spec, mr := waitingRequest(t, waitsForAYes, record(), sendBack)
-	due, held, files := askTheReaders(t, w, f, spec, mr)
+	due, held, files, _ := askTheReaders(t, w, f, spec, mr)
 	if !due || !strings.Contains(held, "Not this way") || !files {
 		t.Errorf("a person's send-back: round due %v, merge held on %q, files held %v; want a round, the hold on it, the files held", due, held, files)
 	}
 
 	w, f, spec, mr = waitingRequest(t, waitsForAYes, record("102"), sendBack, roundReply)
-	if due, held, _ := askTheReaders(t, w, f, spec, mr); due || held != "" {
-		t.Errorf("the send-back answered: round due %v, merge held on %q; want neither", due, held)
+	if due, held, files, merged := askTheReaders(t, w, f, spec, mr); due || held != "" || files || !merged {
+		t.Errorf("the send-back answered: round due %v, merge held on %q, files held %v, merged %v; want no round, no hold, the files free, merged", due, held, files, merged)
 	}
 }
 
@@ -135,7 +152,7 @@ func TestSeam1_IncidentSendBackQuotingAMarkerIsHeard(t *testing.T) {
 			"1. **The real stalls are missed.** Every open thread ends with the tester's \"The answer is refused\" (`<!-- workline:tester-answer -->`).\n" +
 			"2. **A new hidden marker** `<!-- workline:objection-silent-since=… -->`, while the issue's Scope says \"no new marker\"."}
 	w, f, spec, mr := waitingRequest(t, waitsForAYes, record(), sendBack)
-	due, held, files := askTheReaders(t, w, f, spec, mr)
+	due, held, files, _ := askTheReaders(t, w, f, spec, mr)
 	if !due {
 		t.Errorf("no round is due on a person's send-back quoting a marker name: taken for workline's own")
 	}
@@ -155,7 +172,7 @@ func TestSeam1_IncidentAnsweredSendBackFreesTheFiles(t *testing.T) {
 	sendBack := forge.FakeComment{Author: "JN0V", Insider: true, ID: "7338287710", Created: "2026-12-02T07:31:00Z",
 		Body: "Not this way: a token must not outlive its session."}
 	w, f, spec, mr := waitingRequest(t, waitsForAYes, record("7338287710"), sendBack, roundReply)
-	due, held, files := askTheReaders(t, w, f, spec, mr)
+	due, held, files, _ := askTheReaders(t, w, f, spec, mr)
 	if due || held != "" {
 		t.Errorf("the send-back answered: round due %v, merge held on %q; want neither", due, held)
 	}
