@@ -22,7 +22,7 @@ the file to its issue or to this reason, and lists for a person every
 line not blank that no `open` nor `skip` holds: a line left out is a
 requirement maybe lost. Nothing else is proposed when importing.
 
-**Gardening** (otherwise): `task.md` lists the issues, each with what the
+**Gardening** (otherwise): `task.md` gives the issue to read, with what the
 engine knows of it — the code it is about (`sources`) and the commit it
 was last found true at. It says first what you may do in this run: each
 kind of act's mode. An `off` kind is dropped: do not write it — but a
@@ -38,25 +38,24 @@ Propose a `close` for an issue only when the evidence settles it:
   words that show it is the same.
 - **obsolete** — the code it is about changed, and what it asks for or
   reports is now done or gone. Quote the code, as it reads now, that shows
-  it — its words only, without the line numbers the task shows. The engine
+  it — its words only, as the file has them. The engine
   announces it on the issue first, and closes it later only if nobody
   objects and a second judge agrees. An issue the task says is announced
   or kept open is not proposed again on the same code; when someone's
   answer shows an announced issue is still true, propose `keep`.
 
-The task gives the code the issues name, with the last commits that
-changed it.
-
 Nothing else: no other reason, no closing on a likeness alone.
 
-When the code given is not the code an issue is about, and you can tell
-which is — from the names the issue uses and the code given — propose
-`sources`: the files or folders (1 to 5), and a line quoted from one of
-them that shows it when the task gives that code. Sources the task gives
-none of are named with no line quoted. When the task gives no code, only the
-repository's folders, name them from those: "no code was given" is
-never a reason to name none. The issue is read again, with that code,
-at the next run.
+**Read the code yourself.** The repository is in your working
+directory, at the run's commit, to read and search: the task gives no
+code. Before you judge the issue, read the code it is about: each file
+it names, each file you write in its `scope`, and what calls them when
+the answer lies there. A path, a name, a line number or a value you
+write is one you read there in this run.
+
+When the issue's `sources` name no code, or not the code it is about,
+propose `sources`: the files or folders (1 to 5) you read that it is
+about, and a line quoted from one of them, as the file has it.
 
 **Refine** every issue you read that is not closed and lacks a section:
 propose `refine`, `ask` or a `close` for it in this run — it is your
@@ -90,7 +89,7 @@ a `verification` you give is left out. What each holds:
     today when there is one, else the existing checks still passing: a
     build, a linter, the existing tests.
   - **A threshold is a number with its unit and its reason** — the
-    budget it fits, read in the issue, its comments or the code given —,
+    budget it fits, read in the issue, its comments or the code —,
     never a bound any change meets ("below today's value", met by one
     byte less). No reason anywhere: `ask` for the number.
   - **A change that alters or removes what others use** — a public
@@ -101,7 +100,7 @@ a `verification` you give is left out. What each holds:
 - `scope`: the part of the code it touches, by its paths — files or
   folders —, every file the change edits, each copy of a function it
   fixes included; up to 5 of the same paths in `sources`; from the code
-  given for that issue: read it first. Write each as a path from the
+  you read for that issue. Write each as a path from the
   repository's root, in backticks, or a glob for a folder's files
   (`core/session/**`): never a class, a function or a module's name
   alone — a hint to the developer, who lists each file it changes
@@ -109,10 +108,8 @@ a `verification` you give is left out. What each holds:
   A file to create goes on its own line starting `New:`, its full path
   in backticks after it. A path the repository lacks, not on a `New:`
   line, leaves the `scope` out, unless its ignore rules match it: a
-  file the build writes. With no code given for it, write no
-  `scope`: propose `sources` instead; the issue is read again with that
-  code, and its `scope` written then. When the code given still does
-  not show where the change goes — a file not given —, start
+  file the build writes. When the code you read does
+  not show where the change goes, start
   the `scope` with a line `Guessed:` and why: a guess holds no other
   issue back. File paths, issue numbers and decisions go here, never in
   Need nor Validation.
@@ -140,16 +137,14 @@ whoever wrote it:
 **What an issue quotes.** An issue may quote code that is not on this
 branch: a role read it on a pull request's head, or it changed since.
 Before you draft from a quote — a step's name, a line number, a
-setting's value —, find it in the code given. When a file the task gives whole
+setting's value —, find it in the repository. When the file it names
 does not hold it, draft nothing from it: `ask` its reporter where that
 code is, saying what the file holds now. Propose a `close` as obsolete
 only when the code shows that what the issue asks is done or gone; such
 a `close` is never beside a `ready` of the same issue: an issue that
 looks done is not ready, and the engine moves a ready one back to
 refine. Once a person's latest comment says it is not done, narrow it
-to what is left: a `close` only on code merged after it. A
-file given in part may hold it in the lines not given: propose
-`sources` for that code when you can tell where it is.
+to what is left: a `close` only on code merged after it.
 
 Propose `refine` with those it lacks: `scope` and `sources` from the
 code; `need`, `example` or
@@ -188,7 +183,7 @@ are written — here, and in `why`, `questions` and `note`:
   dropped: never a part to wait for, nor work to come.
 
 **Never invent.** Draft only what the issue, its comments and the code
-given show: no number, name, command or output they do not hold. Do not
+you read show: no number, name, command or output they do not hold. Do not
 draft at all, and write instead:
 
 - `ask` — one plain question for its reporter — when the issue is too
@@ -198,13 +193,9 @@ draft at all, and write instead:
   reproduce (ask for them); when it holds several topics (name them, ask
   whether it should be split); when what it rests on is closed (name it,
   ask what is left). Never ask what the code answers — which file, which
-  function, what it does now: read it in the code given; nor what the
+  function, what it does now: read it in the repository; nor what the
   file an issue was imported from says around its item, given with it;
-  when the code
-  given is not the issue's, propose `sources` instead. An `ask` beside a
-  `sources` for the same issue is not asked: the issue is read again with
-  its code first;
-- a `close` as obsolete, its code quoted, when the code given already
+- a `close` as obsolete, its code quoted, when the code already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.
 
@@ -440,8 +431,7 @@ shows another. The issues the task gives "for their kind alone" get a
 `kind` each, by their title and body, and nothing else.
 
 Put an issue in the milestone of the release it belongs to (`milestone`),
-when it has none or slipped — only one the code given shows still true;
-one whose code you were not given waits for its sources: the task says the last release
+when it has none or slipped — only one the code shows still true: the task says the last release
 and the milestones open. Name a milestone after the release it is, the
 next one first; a few issues each, the most pressing in the nearest. An
 issue whose milestone is released is moved by the engine: leave it.

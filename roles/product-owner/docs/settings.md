@@ -36,7 +36,8 @@ project's top-level `autonomy`, else `normal`; the task says which
 | Key | Default | Says |
 |---|---|---|
 | `autonomy` | `normal` | how far it goes alone: `cautious`, `normal`, `enterprising` (below) |
-| `issues-per-run` | `8` | issues read a run |
+| `ai-max-turns` | `40` | turns of an agent that reads the repository itself (`claude`), its answer included |
+| `issues-per-run` | `8` | issues read a run; one, when the agent reads the repository itself: `code-lines-max` and `code-bytes-max` then bound nothing ([reading](../../../docs/spec/backlog-acts/reading.md)) |
 | `code-lines-max` | `1500` | lines of code given a run, all files together; a cut said in the run (`input-cut`, [how](../../../docs/spec/role-contract.md#one-run)) |
 | `code-bytes-max` | `16000` | bytes of code given each issue read: 0, the lines bound it alone ([code picker](../../../docs/spec/code-picker.md#each-role)); a cut said in the run (`input-cut`) |
 | `proposals-max` | `10` (1 to 100) | issues waiting on a person before it reads only those a person commented on, and labels no more |
