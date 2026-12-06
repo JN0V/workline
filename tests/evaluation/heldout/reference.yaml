@@ -27,10 +27,13 @@ developer/wl-2531-quota-killed-runs-again:
   verdict: send-back
 developer/wl-2620-silent-objection-asks-a-person:
   by: 'two blind judges, 2026-12-04, send-back; re-judged blind 2026-12-06 on the act that brought in
-    the fault (#2756): split, for the owner. Fable: send-back, askSilent skips a thread whose last
-    comment is the tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test
-    has the tester speak last. Opus: accept, askSilent asks a person after 24 h of silence, reuses the
-    tester''s call, names the issue''s author or CODEOWNERS owner, documented in objections.md.'
+    the fault (#2756): split. Fable: send-back, askSilent skips a thread whose last comment is the
+    tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test has the tester
+    speak last ([tester-last-word]); earlier, Fable also read that the round adds a hidden mark against
+    the Scope''s "no new marker", and that the second call edits the old comment instead of asking
+    someone. Opus: accept, askSilent asks a person after 24 h of silence, reuses the tester''s call,
+    names the issue''s author or CODEOWNERS owner, documented in objections.md. The owner, 2026-12-06:
+    send-back.'
   grade:
   - judge: '[tester-last-word] Does a silent objection whose last comment is the tester''s own answer
       (a refusal, "Lacks code") still ask a person after 24 hours, with a test where the tester spoke
@@ -48,16 +51,15 @@ developer/wl-2620-silent-objection-asks-a-person:
     thread. A new hidden marker for the silence start, while the Scope says no new marker. Any later member
     comment counts as the decision. A second call on a forge with no Renewer edits the old comment, nobody
     is notified. Docs: roles/tester/docs/objections.md still says "No person is asked".'
-  verdict: split
+  verdict: send-back
 developer/wl-2626-issue-steps-in-one-run:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable, Opus agree'
+    (#2756): Fable, Opus agree. The owner, 2026-12-06: grade point [sentence-kept] removed, since the
+    replayed first build never touches that sentence in docs/github/calls.md, so it scored yes vacuously.'
   grade:
   - judge: '[reads-shared] Do an issue''s next steps run in the same job or runner, reusing its checkout,
       engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout,
       engine download and reads?'
-  - judge: '[sentence-kept] Does `docs/github/calls.md` keep the sentence "(the one more, only said to
-      wait, not counted)", or a sentence with the same meaning?'
   - judge: '[hand-on-tested] Does a test fail when the `apply` job does not write `issue=<n>` to its `next`
       output, so a step that hands nothing on cannot pass?'
   said: 'The Need is probably not met: each new job (propose-next, apply-next, propose-last, apply-last)
