@@ -38,16 +38,20 @@ engine checks before it does anything.
 - **Never invented**: an issue too thin, holding several topics, or
   resting on a closed issue gets one plain question; one the code
   already does is said on it for you to close.
-- **A file only a person writes** — the CI's workflows, `.workline/`:
-  - with code or docs to change besides: a `split` into the line's part
-    and a part titled `For a person:`; where `split` is off, the
-    default, no split is made and the issue is not readied: it waits
-    for a person;
-  - when such files are all an issue asks: one question to its reporter
-    on who writes them, never assumed, and no `ready`; once a person
-    says they write them, the rest goes on;
-  - a file named only to explain changes nothing; an issue titled
-    `For a person:` is left to the person.
+- **A file only a person writes** — the CI's workflows, `.workline/`,
+  a file a CODEOWNERS rule other than `*` gives an owner:
+  - with code or docs to change or create besides: a `split` into the line's part
+    and a part titled `For a person:`, done though `split` is off by
+    default (proposed at cautious), its why said on the issue; where
+    the project set `split` off itself, no split is made and the issue
+    is not readied: it waits for a person;
+  - when such files are all an issue asks: the issue itself is renamed
+    `For a person: …`, no other issue opened, and no `ready`;
+  - a `For a person:` issue, opened by a split or renamed, is assigned
+    to the first owner CODEOWNERS gives for `.workline/`, none when
+    there is none; no label is added, and a rerun changes nothing;
+  - a file named only to explain changes nothing: the issue is readied
+    as usual; an issue titled `For a person:` is left to the person.
 - **Code an issue quotes that a file given whole no longer holds**:
   nothing is drafted from the quote; its reporter is asked first where
   that code is. It is said obsolete only when the code shows the need

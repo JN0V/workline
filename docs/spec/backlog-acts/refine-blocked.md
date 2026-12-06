@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/backlog/blocked.go, internal/backlog/backlog.go]
 status: draft
-checked: 2264e21a
+checked: dac76d13
 verified: agent:claude-code
 ---
 # A blocked issue

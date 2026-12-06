@@ -510,6 +510,12 @@ func (g *github) SetTitle(id int, title string) error {
 	return err
 }
 
+// Assign adds login to the issue's assignees; one there already stays.
+func (g *github) Assign(id int, login string) error {
+	_, err := g.api("-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/assignees", id), "-f", "assignees[]="+login)
+	return err
+}
+
 // AddSubIssue links child under parent with GitHub's sub-issues, which
 // take the child's id, not its number; one already linked is left.
 func (g *github) AddSubIssue(parent, child int) (bool, error) {
