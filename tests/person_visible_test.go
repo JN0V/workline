@@ -32,6 +32,11 @@ func TestPersonVisibleInventory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%s: %v", inventoryFile, err)
 	}
+	if base, ok := baseRecorded(".."); !ok {
+		t.Logf("%s: no count at the merge base with origin/main to compare with", inventoryFile)
+	} else if d := raisedFromBase(string(data), base); d != "" {
+		defects = append(defects, d)
+	}
 	if len(defects) > 0 {
 		t.Errorf("%s: %d defects; class each new sentence fact, judgement or question:\n%s", inventoryFile, len(defects), strings.Join(defects, "\n"))
 	}
@@ -119,6 +124,19 @@ func TestPersonVisibleJudgementCountOnlyGoesDown(t *testing.T) {
 	defects, err = checkInventory(found, strings.Replace(inventorySampleFile, "# judgements: 0", "# judgements: 2", 1))
 	if err != nil || len(defects) != 1 || !strings.Contains(defects[0], "lower `# judgements:` to 0") {
 		t.Fatalf("a count left high: defects %q, error %v", defects, err)
+	}
+}
+
+// Given a count recorded above the one main records at the merge base,
+// When it is compared, Then it is a defect, though the file agrees with
+// itself; the same count or a lower one is none.
+func TestPersonVisibleCountNotAboveMain(t *testing.T) {
+	risen := strings.Replace(inventorySampleFile, "# judgements: 0", "# judgements: 1", 1)
+	if d := raisedFromBase(risen, 0); !strings.Contains(d, "above the 0 main records") {
+		t.Fatalf("a count raised: %q", d)
+	}
+	if d := raisedFromBase(risen, 1) + raisedFromBase(inventorySampleFile, 1); d != "" {
+		t.Fatalf("a count kept or lowered: %q", d)
 	}
 }
 

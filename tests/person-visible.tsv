@@ -3,7 +3,8 @@
 # fact (what the engine observed), judgement (a reason or a next step
 # stated in a role's name) or question (put to a role or a person).
 # tests/person_visible_test.go finds the sentences in the code and fails
-# on one not classed here; the judgement count only goes down.
+# on one not classed here; the judgement count only goes down, never
+# above the one main records at the merge base.
 # Written anew, the classes kept: WORKLINE_INVENTORY=write go test ./tests -run TestPersonVisibleInventory
 # judgements: 63
 fact	cmd/workline/cli.go	parseAfter	" is required, before the options"

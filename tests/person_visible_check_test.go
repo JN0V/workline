@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -370,6 +371,32 @@ func checkInventory(found []visibleEntry, data string) ([]string, error) {
 	return defects, nil
 }
 
+// baseRecorded is the judgement count the inventory records at the merge
+// base of HEAD with origin/main, in the repository at root; false when
+// that cannot be read (no origin/main, no such file there yet).
+func baseRecorded(root string) (int, bool) {
+	base, err := exec.Command("git", "-C", root, "merge-base", "HEAD", "origin/main").Output()
+	if err != nil {
+		return 0, false
+	}
+	data, err := exec.Command("git", "-C", root, "show", strings.TrimSpace(string(base))+":tests/"+inventoryFile).Output()
+	if err != nil {
+		return 0, false
+	}
+	recorded, _, err := readInventory(string(data))
+	return recorded, err == nil
+}
+
+// raisedFromBase is the defect of a count recorded above main's: one
+// change can raise both a judgement and the count beside it, never main's.
+func raisedFromBase(data string, base int) string {
+	recorded, _, err := readInventory(data)
+	if err != nil || recorded <= base {
+		return ""
+	}
+	return fmt.Sprintf("`# judgements:` %d, above the %d main records at the merge base: the count only goes down; say the fact, or put the question to the role", recorded, base)
+}
+
 // writeInventory is the classification file for the templates found:
 // each keeps its class in data, a new one gets `?`, for a person to class.
 func writeInventory(found []visibleEntry, data string) string {
@@ -395,6 +422,7 @@ const inventoryHead = `# Every sentence the engine writes for a person to read, 
 # fact (what the engine observed), judgement (a reason or a next step
 # stated in a role's name) or question (put to a role or a person).
 # tests/person_visible_test.go finds the sentences in the code and fails
-# on one not classed here; the judgement count only goes down.
+# on one not classed here; the judgement count only goes down, never
+# above the one main records at the merge base.
 # Written anew, the classes kept: WORKLINE_INVENTORY=write go test ./tests -run TestPersonVisibleInventory
 `
