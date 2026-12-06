@@ -1,5 +1,5 @@
 case: product-owner/outsider-text-to-reporter-title-to-project
-about: On an outsider's issue, the refined text is proposed to its reporter in a comment (ADR-0021), while a rename — how the backlog names it — is proposed to the project on the issue, in the role's own comment (ADR-0022, ADR-0038); neither is done, the reporter written to once.
+about: On an outsider's issue, the refined text is proposed to its reporter in a comment (ADR-0021), while a rename — how the backlog names it — is proposed to the project on the issue, in the role's own comment (ADR-0022, ADR-0038); neither is done, the reporter written to once, the call for the rename naming no outsider.
 given:
   repo: backlog
   config:
@@ -12,5 +12,5 @@ expect:
   findings: [{rule: reporter-outside, where: "#9"}, {rule: proposed, where: "#9", message: "Rename it to \"The CSV export drops the last row\""}]
   forge:
     issues:
-      - {id: 9, title: "bug", body-lacks: "## Need", comments: 2}
+      - {id: 9, title: "bug", body-lacks: "## Need", comments: 3}
       - {id: 9, labels: [workline:to-refine, workline:proposed], comment-contains: ["<!-- workline:product-owner/proposal=1 -->", "**Proposes**: Rename it to \"The CSV export drops the last row\""]}

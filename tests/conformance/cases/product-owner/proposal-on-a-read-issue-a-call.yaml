@@ -1,0 +1,22 @@
+case: product-owner/proposal-on-a-read-issue-a-call
+about: "A proposal on an issue the role already commented on: its state comment is edited where it is, never posted anew nor deleted, and one new comment, workline's own, names the person and holds what to answer — the one mail to whoever follows the issue (ADR-0076, §3, amending #426). That state comment was created under a person's account, as when the role once ran with their token: it is edited, its author kept, and the call is not under their name."
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost."
+        author: ann
+        insider: true
+        labels: []
+        comments:
+          - {body: "```yaml\nsources: []\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->", author: ann, insider: true}
+          - {body: "Seen again on Monday's export.", author: bob, insider: true}
+run: {role: product-owner, event: schedule, ai: fake:refine-nine-again}
+expect:
+  findings: [{rule: done, where: "#9"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:to-refine, workline:draft, workline:proposed], comments: 3, posted: 1}
+      - {id: 9, comment-contains: ["author:ann body:**The product owner**", "author:workline-bot body:@ann: the product owner's drafts in this issue wait on your answer.\n\n**Your answer:**", "<!-- workline:call=product-owner/proposed 0 -->"], comment-lacks: "author:ann body:@ann"}

@@ -48,16 +48,17 @@ state under it in an HTML comment, so no mail holds it (`backlog.FormatState`,
   test can name: what a person does to move it on.
 
 Written at the end of each run (`Plan.Persist`), edited in place, never a
-second comment. When a proposal starts waiting on a person — the label
-put on —, the comment held before the run is posted anew, last, under
-the role's own account, and the one before deleted (`forge.Renewer`):
-a forge mails whoever follows the issue for a new comment, never for an
-edit (ADR-0038, amended). So one mail when it is created, one per
-proposal, none for an update; a comment created in the same run is not
-posted again. The new one is posted first; a note GitLab lets only its
-author delete is left, and the last is read. A `cmd:` forge and the
-local one edit in place. A comment with nothing to say is the state
-alone, as before.
+second comment, never posted anew: a forge mails whoever follows the
+issue for a new comment, never for an edit. When a proposal starts
+waiting on a person — the label put on, within `proposals-max` —, a
+**call** is posted (ADR-0076, §3, amending ADR-0038's 2026-10-17
+amendment): a new comment naming the issue's author when a person, else
+the owner `CODEOWNERS` names for `.workline/`, else nobody; what waits
+on their answer, the answers they may give, and a link to the state
+comment (`forge.Call`). Numbered by the calls before it on the issue, a
+proposal waiting again after an answer is called again. So one mail a
+question, a proposal, a reply; none for an update. A comment with
+nothing to say is the state alone, as before.
 
 **The label.** `workline:proposed` (on a forge with scoped labels,
 GitLab: `workline::proposed`), created once, is on an open issue while it

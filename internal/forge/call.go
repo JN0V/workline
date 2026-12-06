@@ -115,11 +115,18 @@ func CallMarker(key string) string { return Marker("call=" + key) }
 // carried when it was a comment of its own), a comment carrying it
 // already there posting none.
 func Call(f Forge, t Target, who, body, marker, state string) error {
+	return CallLinked(f, t, who, body, marker, state, stateLink(f, t, state))
+}
+
+// CallLinked is Call with the address of the state comment, link, read by
+// the caller with t's comments: "" when the forge has none, the comment
+// then said above when state is given.
+func CallLinked(f Forge, t Target, who, body, marker, state, link string) error {
 	text := body
 	if who != "" {
 		text = "@" + who + ": " + body
 	}
-	if link := stateLink(f, t, state); link != "" {
+	if link != "" {
 		text += "\n\nWhat the line says of it: [its comment](" + link + ")."
 	} else if state != "" {
 		text += "\n\nWhat the line says of it: its comment above."

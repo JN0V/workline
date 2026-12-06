@@ -23,6 +23,6 @@ expect:
       - {id: 8, closed: true}
       - {id: 9, closed: true}
       - {id: 10, closed: true}
-      - {id: 11, closed: false, comments: 1}
-      - {id: 12, closed: false, comments: 1}
+      - {id: 11, closed: false, comments: 2}
+      - {id: 12, closed: false, comments: 2}
       - {id: 11, labels: [workline:proposed], comment-contains: ["**Proposes**: Close it as a duplicate", "**Your answer:**\n\n- label `workline:accepted`: yes, done at its next run\n- comment: it revises what it proposes"], comment-lacks: "edit a draft"}
