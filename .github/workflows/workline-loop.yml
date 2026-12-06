@@ -161,9 +161,11 @@ jobs:
               echo "beat $beats, $(date -u +%H:%M:%S) UTC: $(jq length "$RUNNER_TEMP/tick.json") due, $mode"
               # Exactly tick's list, once per key: a key dispatched
               # under $hold seconds ago, in this beat too, is held. In a
-              # dry run, the line off on workline (ADR-0078 §6), the
-              # simulator's seeds are dispatched all the same: workline's
-              # own tests, no agent, no line work; the rest is logged.
+              # dry run, the line off on workline until V1
+              # (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1),
+              # the simulator's seeds are dispatched all the same:
+              # workline's own tests, no agent, no line work; the rest
+              # is logged.
               while IFS= read -r item; do
                 if [ "$mode" != dispatching ] && [ "$(jq -r .job <<<"$item")" != seeds ]; then
                   echo "would dispatch $item" | tee -a "$RUNNER_TEMP/would.log"

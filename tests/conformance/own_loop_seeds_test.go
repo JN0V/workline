@@ -8,8 +8,9 @@ import (
 )
 
 // workline's own loop starts the seeds with the line off
-// Given workline's own loop in a dry run (the line off on workline,
-// ADR-0078 §6), and a tick listing the reconcile and the seeds,
+// Given workline's own loop in a dry run (the line off on workline
+// until V1: the course to V1's record, docs/adr/0078-*.md §6), and a
+// tick listing the reconcile and the seeds,
 // When the beat runs, then once more at once,
 // Then the first beat dispatches the seeds alone, in test.yml, and logs
 // the reconcile as `would dispatch`; the notice counts each; the second
