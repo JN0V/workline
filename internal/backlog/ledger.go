@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -140,6 +141,10 @@ func (st *State) SetHeard(n int, notes []forge.Note, is forge.Issue) {
 // HeardIn is Heard on the counted comments themselves: when the state
 // names the last comment it read and that one is not where it was, a
 // comment was deleted and another written, and those after it are unread.
+// When the last one read is gone, its place unknown, every comment after
+// the last surviving one read is unread (#1773): those written before it,
+// told by the forge's ids, which grow; none when the ids do not say.
+// Reading twice beats missing one.
 func HeardIn(st *State, counted []forge.Note) int {
 	h := Heard(st, len(counted))
 	if st == nil || st.HeardLast == "" || h <= 0 || h > len(counted) || counted[h-1].ID == st.HeardLast {
@@ -150,10 +155,21 @@ func HeardIn(st *State, counted []forge.Note) int {
 			return i + 1
 		}
 	}
-	if len(counted) < h {
-		return h // only some deleted
+	for i, n := range counted[:h] {
+		if !idBefore(n.ID, st.HeardLast) {
+			return i
+		}
 	}
-	return h - 1
+	return h
+}
+
+// idBefore says whether the comment of id a was written before the one of
+// id b: both the forge's numeric ids, which grow. False when either is not
+// a number: its place is not known.
+func idBefore(a, b string) bool {
+	x, errA := strconv.ParseUint(a, 10, 64)
+	y, errB := strconv.ParseUint(b, 10, 64)
+	return errA == nil && errB == nil && x < y
 }
 
 // Unheard are the counted comments the role has not read yet: a person's
