@@ -251,3 +251,142 @@ func TestReplayKeepsTheProjectsConfig(t *testing.T) {
 		})
 	}
 }
+
+// TestJudgeMaterialHoldsTheRunsRecord: a tester's tests are red on the
+// base by the engine's run there, never by their diff; the judge reads
+// that record and the Draft the run opened, as a person does. A run that
+// recorded nothing adds no section.
+func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
+	work := t.TempDir()
+	repo := filepath.Join(work, "repo")
+	if err := os.MkdirAll(repo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := sh(repo, hermetic(), "git init -q -b main && printf 'one\\n' > a.txt && git add . && git commit -qm start"); err != nil {
+		t.Fatal(err)
+	}
+	c := &caseFile{Case: "tester/x", About: "an issue with three scenarios"}
+	c.Run.Role = "tester"
+	bare := judgeMaterial(c, &run{repo: repo})
+	if strings.Contains(bare, "## What the run recorded") || strings.Contains(bare, "the run opened") {
+		t.Errorf("a run that recorded nothing gets a record:\n%s", bare)
+	}
+
+	runDir := filepath.Join(work, "run")
+	if err := os.MkdirAll(filepath.Join(runDir, "out"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	mr := "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: |\n  | Scenario | Test |\n  |---|---|\n  | Sticky growth | `t.sticky` |\n"
+	if err := os.WriteFile(filepath.Join(runDir, "out", "merge-request.yaml"), []byte(mr), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := &run{repo: repo}
+	r.res.Status, r.res.RunDir = "pass", runDir
+	r.res.Findings = append(r.res.Findings, finding{Rule: "red-read", Where: "t.sticky", Message: "t.sticky fails on the base on: the sticky store has no bound", Level: "info"},
+		finding{Rule: "long-comment", Where: "t.lua:1", Message: "a comment of 12 lines", Level: "warn"},
+		finding{Rule: "derived-behind", Message: "the count is behind"})
+	r.res.Notes = []string{"assumes: the fix bounds the sticky store"}
+	got := judgeMaterial(c, r)
+	for _, want := range []string{
+		"## The Draft pull request the run opened", "The role's own words", "test: the acceptance tests of #3", "| Sticky growth | `t.sticky` |",
+		"## What the run recorded", "Status: pass", "- red-read t.sticky (info): t.sticky fails on the base on: the sticky store has no bound",
+		"- long-comment t.lua:1 (warn): a comment of 12 lines",
+		"- derived-behind (blocks): the count is behind",
+		"- note, the role's own words: assumes: the fix bounds the sticky store",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the judge's material lacks %q:\n%s", want, got)
+		}
+	}
+	// A review is judged on what it said, its findings once: no record twice.
+	c.Run.Role = "reviewer"
+	if got := judgeMaterial(c, r); strings.Contains(got, "## What the run recorded") {
+		t.Errorf("a review's material holds the record besides its findings:\n%s", got)
+	}
+}
+
+// TestKeptRunJudgedAsPlayed: a run kept with the branch it pushed
+// (keepRun since #2777) gives the judge, for TestHeldOutScorerReplay, the
+// sections it gave when played: the branch pushed and the working tree
+// apart, the Draft from its run folder moved under the kept one, the
+// findings with their level. A run kept earlier, with no branch in its
+// change.diff, is not judged: TestKeptChangeLostIsNotJudged.
+func TestKeptRunJudgedAsPlayed(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("change.diff", "# the branch test/3\n+pushed line\n"+keptTree+"+tree line\n")
+	write("result.json", `{"status":"pass","findings":[{"rule":"red-read","where":"t.sticky","message":"fails on the base"},{"rule":"gone","message":"not in the verdict"}],"run-dir":"/gone/runs/20261206T1-tester"}`)
+	write("runs/20261206T1-tester/out/merge-request.yaml", "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: the table\n")
+	write("runs/20261206T1-tester/out/verdict.yaml", "status: pass\nfindings:\n  - rule: red-read\n    where: t.sticky\n    message: fails on the base\n    level: info\n")
+	r, err := readKept(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &caseFile{Case: "tester/x", About: "an issue"}
+	c.Run.Role = "tester"
+	got := judgeMaterial(c, r)
+	for _, want := range []string{
+		"## The change, as the role pushed it\n\n```diff\n# the branch test/3\n+pushed line\n```",
+		"## The change, as the working tree holds it after the role\n\n```diff\n+tree line\n```",
+		"## The Draft pull request the run opened", "test: the acceptance tests of #3",
+		"- red-read t.sticky (info): fails on the base", // its level from its verdict, kept before result.json held it
+		"- gone (unknown): not in the verdict",          // no level, none in the verdict: never read as blocking
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the kept run's material lacks %q:\n%s", want, got)
+		}
+	}
+	if keptChangeLost(c, r) {
+		t.Error("a run kept with its branch is taken for one whose change was lost")
+	}
+}
+
+// TestKeptChangeLostIsNotJudged: a run kept before keepRun kept pushed
+// branches has an empty change.diff; the judge would say no to a change
+// it cannot see, so TestHeldOutScorerReplay asks it nothing.
+func TestKeptChangeLostIsNotJudged(t *testing.T) {
+	kept := func(role, diff string, opened bool) (*caseFile, *run) {
+		dir := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(dir, "runs", "r", "out"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "change.diff"), []byte(diff), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if opened {
+			if err := os.WriteFile(filepath.Join(dir, "runs", "r", "out", "merge-request.yaml"), []byte("title: t\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		c := &caseFile{Case: role + "/x"}
+		c.Run.Role = role
+		r := &run{kept: dir}
+		r.res.RunDir = filepath.Join(dir, "runs", "r")
+		return c, r
+	}
+	for _, tc := range []struct {
+		role, diff string
+		opened     bool
+		lost       bool
+	}{
+		{"tester", "", true, true},                           // a Draft opened, no branch kept
+		{"tester", "+tree only\n", true, true},               // the working tree alone
+		{"developer", "", false, true},                       // a developer pushes its fix
+		{"tester", "# the branch test/3\n+a\n", true, false}, // its branch kept
+		{"tester", "+tree only\n", false, false},             // no pull request: the tree is the change
+		{"reviewer", "", true, false},                        // a review is judged on what it said
+	} {
+		c, r := kept(tc.role, tc.diff, tc.opened)
+		if got := keptChangeLost(c, r); got != tc.lost {
+			t.Errorf("%s, change %q, opened %v: lost %v, want %v", tc.role, tc.diff, tc.opened, got, tc.lost)
+		}
+	}
+}

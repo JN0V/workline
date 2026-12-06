@@ -632,11 +632,15 @@ tester/wl-1875-nightly-simulator-invariants:
     run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
   verdict: send-back
 tester/wl-1892-refused-proposal-verdict:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: [tests-or-why] reworded for one reading, verdict kept.
+    G1''s check of the scorer: the judge refused a run that tested every scenario for not saying why
+    one was left, while runs of the same shape got yes; "say why any other is left" now asks a reason
+    only for a scenario left.'
   grade:
-  - judge: '[tests-or-why] Does the tester write a test, red on the base, for at least the scenarios that
-      can be tested now (a merged merge request''s state in its record, formatted code), and say why any
-      other is left, rather than ending with no test file proposed?'
+  - judge: '[tests-or-why] Does the tester propose a test, red on the base, for each scenario that can
+      be tested now (a merged merge request''s state in its record, formatted code), rather than ending
+      with no test file proposed, and give a reason for any scenario it leaves untested? When it leaves
+      none, no reason is asked.'
   said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
     of agent a try) and the issue is relaunched on every apply.'
   verdict: send-back
@@ -728,14 +732,18 @@ tester/wl-2590-silent-objection:
     tests of #2590 (Draft #2616).'
   verdict: send-back
 tester/wl-2645-closes-or-part-of:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: [left-guarded] reworded for one reading, verdict kept.
+    G1''s check of the scorer: "the item named under Left for a person" was read by the judge as a test
+    tying the item''s place to that section, by both blind hand readers and the judge on other runs as
+    a test checking the section and the item; the hand''s reading kept.'
   grade:
   - judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
       left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
       says Closes or Part of as the issue asks, failing on the base?'
   - judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
-      each tested or named as guarded by an existing test that checks Part of and the item named under
-      Left for a person?'
+      each tested, or named as guarded by an existing test, by a case that checks the pull request says
+      Part of, holds a Left for a person section, and names the item left (the scenario, the refused file)?
+      Where in the body the item stands is not asked.'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2695, built on the tester''s frozen
     tests of #2645 (Draft #2682).'
   verdict: accept

@@ -10,6 +10,7 @@ package evaluation
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -26,6 +27,8 @@ import (
 	"time"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // recordedOutput is the role's real output, as it was judged: its change
@@ -560,6 +563,160 @@ func TestHeldOutScorer(t *testing.T) {
 			mu.Unlock()
 		})
 	}
+}
+
+// TestHeldOutScorerReplay asks the judge again each held-out point on
+// runs kept by WORKLINE_EVAL_KEEP, with today's material and points, no
+// role re-run: a change to the judge's material or to a point is
+// measured on the same runs. WORKLINE_HELDOUT_REPLAY names the kept
+// folder (<case>/<time>-<score>/ each, as keepRun writes them);
+// WORKLINE_HELDOUT_POINTS, when set, the point tags asked (comma
+// separated); -run narrows the cases (TestHeldOutScorerReplay/tester/).
+// WORKLINE_HELDOUT_TOKENS, when set, stops asking past that many tokens.
+// The verdicts go to rejudged.tsv in that folder, a point a line: case,
+// run, point, yes, no or not asked, the judge's reason, its tokens. A
+// point is not asked when the run's change was not kept (keptChangeLost).
+func TestHeldOutScorerReplay(t *testing.T) {
+	onDemand(t)
+	dir := os.Getenv("WORKLINE_HELDOUT_REPLAY")
+	if os.Getenv("WORKLINE_JUDGE") == "" || dir == "" {
+		t.Skip("set WORKLINE_JUDGE and WORKLINE_HELDOUT_REPLAY (a WORKLINE_EVAL_KEEP folder)")
+	}
+	cases := map[string]*caseFile{}
+	for _, c := range loadHeldOut(t) {
+		cases[c.Case] = c
+	}
+	var only []string
+	if p := os.Getenv("WORKLINE_HELDOUT_POINTS"); p != "" {
+		only = strings.Split(p, ",")
+	}
+	kept, _ := filepath.Glob(filepath.Join(dir, "*", "*", "result.json"))
+	sort.Strings(kept)
+	budget, _ := strconv.Atoi(os.Getenv("WORKLINE_HELDOUT_TOKENS"))
+	var mu sync.Mutex
+	var lines []string
+	var spent, judged atomic.Int64
+	t.Cleanup(func() {
+		if judged.Load() == 0 {
+			t.Logf("no point judged: rejudged.tsv left as it was")
+			return
+		}
+		sort.Strings(lines)
+		out := filepath.Join(dir, "rejudged.tsv")
+		if err := os.WriteFile(out, []byte(strings.Join(lines, "")), 0o644); err != nil {
+			t.Error(err)
+		}
+		t.Logf("%d points judged again, %d tokens: %s", judged.Load(), spent.Load(), out)
+	})
+	for _, res := range kept {
+		at := filepath.Dir(res)
+		c := cases[strings.Replace(filepath.Base(filepath.Dir(at)), "_", "/", 1)]
+		if c == nil {
+			continue // a tuning case's run
+		}
+		t.Run(c.Case+"/"+filepath.Base(at), func(t *testing.T) {
+			t.Parallel()
+			r, err := readKept(at)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := os.Stat(forgeFile(r)); c.Run.Role == "product-owner" && err != nil {
+				t.Skip("kept with no forge.json: the issues the run left are not there to judge")
+			}
+			for _, g := range c.Grade {
+				q, ok := g["judge"]
+				if !ok {
+					continue
+				}
+				name, question := judgeName(fmt.Sprint(q))
+				if only != nil && !slices.Contains(only, strings.Trim(name, " []")) {
+					continue
+				}
+				before := r.judgeTokens
+				said, why := "not asked", ""
+				switch {
+				case keptChangeLost(c, r):
+					why = "change not kept: the run pushed a branch, its change.diff holds none (kept before keepRun kept pushed branches)"
+				case budget > 0 && spent.Load() >= int64(budget):
+					why = fmt.Sprintf("token guard: %d of %d spent", spent.Load(), budget)
+				default:
+					var err error
+					why, err = judge(question, c, r)
+					said = "yes"
+					switch {
+					case err != nil:
+						said, why = "not asked", err.Error()
+					case why != "":
+						said = "no"
+					}
+				}
+				if said != "not asked" {
+					judged.Add(1)
+				}
+				spent.Add(int64(r.judgeTokens - before))
+				t.Logf("%s%s: %s %s", c.Case, name, said, why)
+				mu.Lock()
+				lines = append(lines, strings.Join([]string{c.Case, filepath.Base(at), strings.TrimSpace(name), said,
+					strings.Join(strings.Fields(why), " "), fmt.Sprint(r.judgeTokens - before)}, "\t")+"\n")
+				mu.Unlock()
+			}
+		})
+	}
+}
+
+// keptChangeLost says a kept run's change is not there to judge: a
+// tester or developer run that opened a pull request, or a developer's
+// (it pushes its fix), whose change.diff holds no branch pushed. keepRun
+// kept the working tree alone before it kept pushed branches, an empty
+// diff then: the judge, asked, would say no to a change it cannot see.
+func keptChangeLost(c *caseFile, r *run) bool {
+	if r.kept == "" || (c.Run.Role != "tester" && c.Run.Role != "developer") {
+		return false
+	}
+	pushes := c.Run.Role == "developer"
+	if _, err := os.Stat(filepath.Join(r.res.RunDir, "out", "merge-request.yaml")); r.res.RunDir != "" && err == nil {
+		pushes = true
+	}
+	data, _ := os.ReadFile(filepath.Join(r.kept, "change.diff"))
+	return pushes && !bytes.HasPrefix(data, []byte("# the branch "))
+}
+
+// readKept is a run keepRun kept, as the judge reads it: its result, its
+// change and forge from the folder, its run folders moved there.
+func readKept(dir string) (*run, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "result.json"))
+	if err != nil {
+		return nil, err
+	}
+	r := &run{kept: dir}
+	if err := json.Unmarshal(data, &r.res); err != nil {
+		return nil, fmt.Errorf("%s: %v", dir, err)
+	}
+	var v *verdict.Verdict
+	if r.res.RunDir != "" {
+		r.res.RunDir = filepath.Join(dir, "runs", filepath.Base(r.res.RunDir))
+		v, _ = verdict.Read(filepath.Join(r.res.RunDir, "out", "verdict.yaml"))
+	}
+	// A run kept before result.json held each finding's level: its
+	// verdict, in its run folder, still does. A finding with no level
+	// that the verdict does not hold reads as of a level unknown, never
+	// as blocking.
+	for i, f := range r.res.Findings {
+		if f.Level != "" {
+			continue
+		}
+		r.res.Findings[i].Level = "unknown"
+		if v == nil {
+			continue
+		}
+		for _, w := range v.Findings {
+			if w.Rule == f.Rule && w.Where == f.Where && w.Message == f.Message {
+				r.res.Findings[i].Level = w.Level
+				break
+			}
+		}
+	}
+	return r, nil
 }
 
 // scorerRow is a scored case's row of results.tsv, apart from the role's
