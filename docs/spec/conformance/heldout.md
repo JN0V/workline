@@ -141,9 +141,13 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
 ## Played
 
 ```sh
-WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=6 -timeout 240m \
+WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   -run '^TestHeldOut$/developer/' ./tests/evaluation/
 ```
+
+- `-count=3` measures and compares; `-count=6` is for the V1 decision
+  only ([ADR-0078's amendment of
+  2026-12-06](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-06-three-runs-to-measure-six-to-decide)).
 
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
   rows in `results.tsv` read `heldout` in the measure column, its

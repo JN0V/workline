@@ -8,6 +8,8 @@
   accepted as written, its 14 open decisions taken as recommended, its
   calendar compressed by the maintainer. Code read at `147bf70ee`
   (v0.103.0) on `main`
+- **Amended:** 2026-12-06, [three runs to measure, six to
+  decide](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -91,7 +93,8 @@ nothing. Until V1, sessions build workline, not the line.**
   answer, objection answers that landed, `Part of` share.
 - **What "8 of 10" means**: held-out replay at 80% of points or more
   over 6 runs at production settings, **and** the role's live rate of
-  the [measures](#measures), both.
+  the [measures](#measures), both. Measuring and comparing takes 3
+  runs ([amendment 2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)).
 - **No role change merges before the instrument's gate** (G1).
 
 ### 2. Unbridle the roles; the engine states facts only
@@ -301,7 +304,7 @@ one, re-gated as work goes.
 ### Phase 1: the instrument
 
 - **Steps**: the held-out set, its sealing, the counter, a baseline run
-  of the four roles on it, 6 runs each, rows marked `heldout`
+  of the four roles on it, 3 runs each, rows marked `heldout`
   ([§1](#1-measure-first-on-held-out-cases)). The harvest script is
   tried on three known send-backs
   ([#2685](https://github.com/JN0V/workline/issues/2685),
@@ -310,7 +313,7 @@ one, re-gated as work goes.
   checked by hand on 20 points.
 - **G1**: at least 15 held-out cases for the reviewer, the product
   owner and the tester, 8 for the developer; run-to-run spread under 1
-  point of 10; scorer and hand agree on 18 of 20 or more.
+  point of 10, over 3 runs; scorer and hand agree on 18 of 20 or more.
 - **If it fails**: too few cases, take send-backs back to 11-10 and add
   each DomoticsCore judgement, never fewer runs; spread too wide, 10
   runs; scorer under 18 of 20, rewrite the points, not the roles.
@@ -368,8 +371,8 @@ one, re-gated as work goes.
 
 ### Phase 5: proof and the V1 decision
 
-- **Steps**: the whole held-out set, 6 runs, on each daily release,
-  scores in the drift issue; DomoticsCore carried to merge, pinned and
+- **Steps**: the whole held-out set, 3 runs, on each daily release,
+  scores in the drift issue; 6 runs for the V1 decision itself; DomoticsCore carried to merge, pinned and
   labelled daily, 15 or more chains judged by the maintainer as the
   target; once, the chain on a GitLab project and on a local forge,
   told under `## Tried`.
@@ -396,7 +399,7 @@ one, re-gated as work goes.
 
 | Measure | Target |
 |---|---|
-| Held-out replay score, per role, 6 runs | 7 of 10 at G2; 8 at V1 |
+| Held-out replay score, per role, 3 runs (6 for V1) | 7 of 10 at G2; 8 at V1 |
 | Maintainer send-back rate, per role | developer 2 of 10 or fewer (9 of 18 on 12-04) |
 | Reviewer recall on send-backs | 7 of 10 blocked (0 of 9 on 12-04) |
 | Blocks after a person's answer | 0 for 7 days (3 in 43 h on 12-04) |
@@ -416,7 +419,8 @@ one, re-gated as work goes.
 The plan's 14 open decisions, taken as recommended:
 
 1. **"8 of 10"**: held-out replay at 80% or more over 6 runs, and the
-   role's live rate, both.
+   role's live rate, both; 3 runs to measure and compare
+   ([amendment 2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)).
 2. **This record amends [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line)**
    until the V1 decision.
 3. **The line's open pull requests on workline**: those under v0.103.0
@@ -485,6 +489,24 @@ The plan's 14 open decisions, taken as recommended:
   spent on workline's own past problems.
 - **A full re-cut before the measure**: it moves no role score; the
   moves come after the seam tests, as renames only.
+
+## Amendment 2026-12-06: three runs to measure, six to decide
+
+Decided by the maintainer on 2026-12-06.
+
+- **3 runs** for every held-out replay that measures or compares: the
+  phase 1 baseline, phase 2's arms, the gates G1 and G2, the daily
+  scores of phase 5.
+- **6 runs** only for the V1 decision: a role's "8 of 10"
+  ([§1](#1-measure-first-on-held-out-cases)) stays as written.
+- **Why, measured**: over 6 runs on 12-05 and 12-06, the run-to-run
+  spread (standard deviation of the per-run scores) was 0.30 of 10 for
+  the reviewer and 0.47 for the product owner.
+- **What 3 runs give**: the mean known to about ±0.3 of 10, enough to
+  tell apart differences of a point or more.
+- **Why it matters**: a developer pass takes about 5 h on a shared
+  machine, and every phase measures again.
+- **If the spread grows**: G1's rule holds (spread too wide, 10 runs).
 
 ## Gate log
 
