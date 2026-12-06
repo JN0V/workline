@@ -79,7 +79,10 @@ workline test write --issue 42 --ai claude
   else blocks (`tester-test-changed`); no label lifts it.
 - **An objection**: a comment on the test's line, opened by
   `workline:objection`; the tester keeps the test or rewrites it,
-  three answers a thread at most.
+  three answers a thread at most. One filed as `need` is judged by
+  the agent first: it goes to the product owner only when it questions
+  the scenario, else the tester answers it as one to its test, saying
+  which kind it read; with no agent, it goes to the product owner.
 - **All of it**: [frozen tests and objections](docs/objections.md).
 
 ## When it runs

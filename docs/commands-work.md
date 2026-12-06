@@ -21,12 +21,12 @@ stdout keeps the result alone.
 ## workline test
 
 `workline test check --base <ref>` is the tester's red-first check, with
-no agent ([tester](../roles/tester/docs/check.md)); it returns 0 or 1, or 2 when a red is unproven and waits for a person:
+no agent ([tester](../roles/tester/docs/check.md)); 0 or 1, or 2 when a red is unproven and waits for a person:
 
 - **The new tests**: those the head's JUnit report holds and the
   base's does not, the test command run in a checkout apart for each.
 - **Red on the base**: each fails there with the change's test files
-  laid on it; one that passes is refused.
+  laid on it; one passing is refused.
 - **Green on the head**, when the change holds code too.
 - **`--base ""`** is misuse, 64: a CI variable left unset.
 
@@ -34,13 +34,13 @@ no agent ([tester](../roles/tester/docs/check.md)); it returns 0 or 1, or 2 when
 tests, one a scenario, through the agent
 ([tester](../roles/tester/docs/write.md)):
 
-- **`--ai`**: none, `claude`, `cmd:<any command>`; with none, nothing is
-  written, and it says so.
+- **`--ai`**: none, `claude`, `cmd:<any command>`; none writes nothing
+  and says so.
 - **Proven first**: the check above runs on them, the base with the tests
   alone; red, they are committed on `workline/tester/issue-<n>`, opened
   as a Draft `Refs #<n>`. Not red, nothing is opened.
 - **`--forge`**: where the issue is read and the Draft opened; the
-  project's `forge` setting by default.
+  `forge` setting by default.
 
 `workline test answer --merge-request <n>` has the tester answer the
 first objection waiting on its Draft
@@ -48,12 +48,13 @@ first objection waiting on its Draft
 
 - **Kept** or **rewritten**, in the objection's thread; a rewrite is its
   own commit on the branch, red on the base, pushed without force.
-- **Checked out** at the branch's tip; another branch is never written.
-- **`--ai`**: none says so and answers nothing; the need itself, an
-  unreadable form and a person's turn need no agent.
+- **Checked out** at the branch's tip, the only branch written.
+- **`--ai`**: none says so and answers nothing; the need, an unreadable
+  form and a person's turn need none. One first judges if a `need`
+  objection is the scenario's or the test's.
 - **`--state`**, **`--tried <state>`**: no agent, for CI ([why](objection-jobs-queue.md)).
 
-The curator's two commands below are **experimental**: they may change
+The curator's commands below are **experimental**: they may change
 after 1.0, the curator folded into the tester ([#264](https://github.com/JN0V/workline/issues/264)).
 
 `workline test measure --history <file>` is the curator's measures of
