@@ -666,6 +666,7 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 		"What your change leaves that keeps the issue open (a " + work.Name(work.Validation) + " scenario not met, a part only a person can do, a try the issue asks that you could not run and no linked issue holds), " +
 		"list in the file `" + LeftFile + "` of your worktree, YAML, one item each, `- what is left: why`; the engine reads it and takes it out of your diff. " +
 		"With an item the pull request says `Part of` the issue and lists them for a person; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
+		leftToTask +
 		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue, said in your answer. " +
 		"Never, whatever the change needs: the files the project's CODEOWNERS lists, agent files (AGENTS.md, CLAUDE.md…) and, with no CODEOWNERS, the pages they link, " +
 		"`.workline/` (but the files named here), the CI's workflows, a gate's definition: such a change is reverted.\n")
@@ -963,7 +964,8 @@ func Post(runDir, repo string) int {
 	}
 	// The claim carries the record, the refusals in it (ADR-0046).
 	// What pre said on the other issues follows it.
-	if code := writeIntents(runDir, "", slices.Concat(claimOf(a, s), told, kept[len(claim):])); code != 0 {
+	// What its agent cannot do, to who can (#2573).
+	if code := writeIntents(runDir, "", slices.Concat(claimOf(a, s), told, kept[len(claim):], leftSent(a.Issue, nil, left))); code != 0 {
 		return code
 	}
 	return writeVerdict(runDir, v)
