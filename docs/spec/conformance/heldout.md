@@ -1,6 +1,6 @@
 ---
 sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
-checked: 24d12cdcd
+checked: 6e9f4461f
 ---
 # Held-out set — the owner's judgements, never tuned on
 
@@ -20,6 +20,8 @@ them on what no fix was written from
   nor any verdict.
 - `given`: the role's real input, at the commits it ran on, and the
   forge as it stood at S ([below](#the-forge-at-s)):
+  - the project's config at that commit, as the line read it, never a
+    copy in the case ([replay](replay.md));
   - a developer's: the tester's open Draft, its branch, its record and
     its review threads;
     for a review round, its own pull request, its branch at the head
