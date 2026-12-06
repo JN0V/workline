@@ -1,20 +1,16 @@
 package simulator
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/forge"
 )
 
 // fixture is the C++ project the traces run on: the trial's Scope paths,
@@ -123,61 +119,3 @@ func (w *world) trialBranches(t *testing.T) {
 }
 
 var closes = regexp.MustCompile(`(?im)^(?:closes|fixes|resolves) #(\d+)`)
-
-// merge is the forge and the person on it, between two ticks: each open
-// pull request out of draft that closes an issue (`Closes #n`) is merged
-// into main, its branch from origin, as the merge policy would once its
-// checks are green, and the issue closed, as the forge closes it. One
-// whose issue is blocked waits: its round is not over. It returns what
-// it did, for the log.
-func (w *world) merge(t *testing.T, at time.Time) []string {
-	s := w.state(t)
-	var did []string
-	for i := range s.MergeRequests {
-		mr := &s.MergeRequests[i]
-		closing := closes.FindAllStringSubmatch(mr.Body, -1)
-		if mr.Closed || mr.Draft || mr.Branch == "" || len(closing) == 0 || slices.ContainsFunc(closing, func(m []string) bool {
-			id, _ := strconv.Atoi(m[1])
-			is := issueOf(s, id)
-			return is != nil && slices.Contains(is.Labels, "workline:blocked")
-		}) {
-			continue
-		}
-		for _, args := range [][]string{
-			{"fetch", "-q", "origin", "refs/heads/" + mr.Branch},
-			{"checkout", "-q", "main"},
-			{"merge", "-q", "--no-ff", "--no-verify", "-m", fmt.Sprintf("Merge !%d", mr.ID), "FETCH_HEAD"},
-			{"push", "-q", "--no-verify", "origin", "main"},
-		} {
-			if err := gitIn(w.repo, args...); err != nil {
-				t.Fatalf("the forge's merge of !%d: %v", mr.ID, err)
-			}
-		}
-		rev := exec.Command("git", "-C", w.repo, "rev-parse", "HEAD")
-		rev.Env = simEnv()
-		sha, err := rev.Output()
-		if err != nil {
-			t.Fatal(err)
-		}
-		mr.Closed, mr.Merged, mr.MergedAt, mr.MergedAs = true, true, at.Format(time.RFC3339), strings.TrimSpace(string(sha))
-		did = append(did, fmt.Sprintf("!%d merged", mr.ID))
-		for _, m := range closing {
-			id, _ := strconv.Atoi(m[1])
-			if is := issueOf(s, id); is != nil && !is.Closed {
-				is.Closed, is.Reason = true, "completed"
-				is.ClosedBy = append(is.ClosedBy, forge.Closer{Kind: "pull-request", Ref: fmt.Sprintf("#%d", mr.ID), Text: mr.Title})
-				did = append(did, fmt.Sprintf("#%d closed", id))
-			}
-		}
-	}
-	if len(did) > 0 {
-		data, err := json.Marshal(s)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(w.forge, data, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return did
-}

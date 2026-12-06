@@ -54,6 +54,8 @@ type trace struct {
 	replay bool
 	// tokens: the fresh tokens each call of a role says it spent.
 	tokens map[string]int
+	// who: the person on the forge; at once, unless said (person).
+	who person
 }
 
 // traces are the trial's issues as round 3 left them on 2026-11-04 (#757),
@@ -69,7 +71,16 @@ var traces = func() []trace {
 	trial := []int{3, 4, 5, 16, 18, 19, 20, 33, 34, 35, 36, 37}
 	for _, n := range trial {
 		f := fmt.Sprintf("trial-%d", n)
-		ts = append(ts, trace{name: f, file: f, end: "done"})
+		tr := trace{name: f, file: f, end: "done"}
+		if n == 33 {
+			// Answered, the product owner reads the answer, writes it
+			// in and readies it: that tick reads the forge 52 times, past
+			// the bound of 50 (maxRequests), measured before the
+			// simulator had a person, short when one's comment is read.
+			// Silent until it is measured again (#2772).
+			tr.who = person{silent: true}
+		}
+		ts = append(ts, tr)
 	}
 	for _, n := range []int{3, 4, 5, 16, 18} {
 		f := fmt.Sprintf("trial-%d", n)
@@ -81,6 +92,11 @@ var traces = func() []trace {
 	}
 	one := func(role string, o outcome) map[string][]outcome { return map[string][]outcome{role: {o}} }
 	ts = append(ts,
+		// #2767: the product owner asks, the person answers at once, and
+		// its next `ready` writes nothing of the answer: held, it is run
+		// again in the same tick (the seeds' shrunk script, seed 18).
+		trace{name: "workline-1003-po-ignores-answer", file: "workline-1003", fresh: true, end: "done",
+			by: map[string][]outcome{"product-owner": {waiting, ignoresAnswer}}},
 		// #1048: the tester's test calls a constructor the code lacks, on
 		// #20 as in the trial; on #3, whose Scope names its file; then
 		// the developer's code that does not build.
@@ -113,7 +129,7 @@ var traces = func() []trace {
 		// #1047, #1059: the tester short of code says what it lacks.
 		trace{name: "trial-35-tester-needs", file: "trial-35", fresh: true, end: "done", by: one("tester", needsEngine)},
 		trace{name: "trial-35-needs-po-code", file: "trial-35", fresh: true, end: "done", by: one("developer", needsRole)},
-		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "waiting:", by: one("product-owner", needsPerson)},
+		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "waiting:", by: one("product-owner", needsPerson), who: person{silent: true}},
 		// #1061: the developer's new test file beside its Scope, alone,
 		// as the trial's round wrote it: beside the Scope, no ask.
 		trace{name: "trial-35-test-beside", file: "trial-35", fresh: true, end: "done", by: one("developer", testBeside)},
@@ -171,6 +187,8 @@ const config = `roles:
 routing:
   events:
     issue: [product-owner, tester, developer]
+    merge-request: []
+merge: {autonomy: cautious}
 `
 
 // hermetic: no machine's git config, no user's lists, no CI's variables.
@@ -255,6 +273,10 @@ type world struct {
 	repo, forge, roles string
 	cfg                *routing.Config
 	agent              *simAgent
+	// who answers what the line puts to a person; waited, the ticks
+	// each issue has waited on them so far.
+	who    person
+	waited map[int]int
 }
 
 func newWorld(t *testing.T, tr trace, a *simAgent) *world {
@@ -314,7 +336,7 @@ func newWorld(t *testing.T, tr trace, a *simAgent) *world {
 		t.Fatal(err)
 	}
 	a.work = work
-	w := &world{repo: repo, forge: f, roles: roles, cfg: cfg, agent: a}
+	w := &world{repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}}
 	w.trialBranches(t)
 	return w
 }

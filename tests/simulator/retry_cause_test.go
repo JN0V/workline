@@ -69,7 +69,7 @@ func TestRetryMessageHoldsEveryRefusalFirstFirst(t *testing.T) {
 		if err == nil {
 			w.dateLabels(before, at)
 		}
-		w.merge(t, at.Add(period/2))
+		w.between(t, at.Add(period/2))
 		for _, calls := range ag.told {
 			if len(calls) >= 3 {
 				told = calls

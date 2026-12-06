@@ -239,8 +239,26 @@ step 1):
   reads; each trace prints the forge's requests and the
   agent's calls a tick, the highest and the mean, and fails past a bound
   measured (`maxRequests`, its measure beside it).
-- **The forge between ticks** merges a pull request out of draft that
-  closes an issue not blocked, and closes the issue.
+- **A scripted person between ticks**
+  ([ADR-0078, phase 3](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-3-seams-and-the-chain)):
+  puts `workline:accepted` on a pull request out of draft that closes an
+  issue not blocked, and on an issue whose drafts are all it lacks;
+  answers the product owner's question to the reporter with a comment,
+  which the fake product owner writes into the Scope before `ready`;
+  `workline-1003-po-ignores-answer` plays one whose `ready` ignores it
+  ([#2767](https://github.com/JN0V/workline/issues/2767)). On an issue,
+  a seed draws when: at once, a tick or two late, or never; a trace
+  with no seed has one who answers at once (never, for
+  `trial-35-needs-person`, nor for `trial-33`, whose answered tick is
+  past the request bound measured before any person,
+  [#2772](https://github.com/JN0V/workline/issues/2772)). A pull
+  request's yes comes at once, whatever the seed. A blocked issue is
+  left as it is.
+- **The merge, by the project's path**: the line of `merge-request`
+  judges the accepted head (its steps today none, the reviewer's place),
+  its verdict written, then `workline follow --verdict` at `merge:
+  {autonomy: cautious}` turns auto-merge on; the forge merges it and
+  closes its issue.
 - **Properties after each tick**: one state label at a time; a machine
   error moves nothing, from the developer's claim at its wake on; no person waited on while a retry is left; every
   open issue has a status; never the same input twice, by the
@@ -269,7 +287,8 @@ step 1):
   its source, the requests' bound), but its own, up to
   the tick its first pending property breaks.
 - **A seed's failure** prints the seed and its shrunk script
-  (`SIM_SEED`, `SIM_SCRIPT`, `SIM_TRACE`), and is never pending.
+  (`SIM_SEED`, `SIM_SCRIPT`, `SIM_TRACE`, `SIM_PERSON`), and is never
+  pending.
 - **Each night**: 1,000 new seeds (`SIM_SEED_BASE`), the `test` workflow.
 
 ## Evaluation
