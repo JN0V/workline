@@ -495,11 +495,15 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		}
 	}
 	cfg := c.Given.Config
+	if c.Given.Clone.Repo != "" && cfg != nil {
+		// A replay plays a real project: the role reads that project's
+		// config at the case's commit, as the line did. The case's config
+		// only sets the keys it names over it, and drops none.
+		cfg = overlay(projectConfig(repo), cfg)
+	}
 	if role, _, _ := measured(c); role != "" {
 		if cfg == nil {
-			if data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml")); err == nil {
-				yaml.Unmarshal(data, &cfg)
-			}
+			cfg = projectConfig(repo)
 		}
 		cfg = withMeasured(cfg, c)
 	}
@@ -525,6 +529,35 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), data, 0o644)
 	}
 	return work, repo, env, nil
+}
+
+// projectConfig is the .workline/config.yaml the case's repository holds,
+// nil when it holds none.
+func projectConfig(repo string) map[string]any {
+	var cfg map[string]any
+	if data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml")); err == nil {
+		_ = yaml.Unmarshal(data, &cfg)
+	}
+	return cfg
+}
+
+// overlay is base with each key of over set on it: a map is merged key by
+// key, any other value replaces base's. base keeps every key over does not
+// name.
+func overlay(base, over map[string]any) map[string]any {
+	if base == nil {
+		base = map[string]any{}
+	}
+	for k, v := range over {
+		if sub, ok := v.(map[string]any); ok {
+			if into, ok := base[k].(map[string]any); ok {
+				base[k] = overlay(into, sub)
+				continue
+			}
+		}
+		base[k] = v
+	}
+	return base
 }
 
 // sandbox is a case's folder, outside every git repository: under the
