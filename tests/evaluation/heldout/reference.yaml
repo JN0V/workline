@@ -166,16 +166,18 @@ product-owner/dc-175-alarm-code-field-type:
     closed on 2026-09-27: no fragmentation observed.'
   verdict: send-back
 product-owner/dc-191-webui-pgmspace-header:
-  by: 're-judged blind 2026-12-06 on the given at S (#2748), the judges split, for the owner: Fable
-    ACCEPT: a faithful rewrite of the roadmap row, a checkable Verification and Scope, left as a draft for a
-    person; Opus SEND BACK: no Validation scenarios and no example, a Need that restates the fix. Was
-    send-back: two blind judges, 2026-12-04'
+  by: 'the owner, 2026-12-06: send-back; his 10-17 acceptance of the drafts did not excuse the missing
+    Validation. Re-judged blind 2026-12-06 on the given at S (#2748), the judges split: Fable ACCEPT (a
+    faithful rewrite of the roadmap row, a checkable Verification and Scope, left as a draft for a person);
+    Opus SEND BACK (no Validation scenarios and no example, a Need that restates the fix). Earlier: two
+    blind judges, 2026-12-04, send-back. Fable, asked on 2026-12-06: the role''s instruction asks a refine
+    for a Validation as Given/When/Then; Verification is the tester''s section.'
   grade:
   - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios
       a test can check, built from what the row names, and leave it as a draft for a person to accept?'
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
-  verdict: split
+  verdict: send-back
 product-owner/wl-1549-backlog-run-below-target:
   by: 'the owner, 2026-12-06: send-back, his 2026-12-04 verdict restored. re-judged blind 2026-12-06 on
     the given at S (#2748): Fable ACCEPT, Opus ACCEPT (the open finding sat in the reporter''s Example,
