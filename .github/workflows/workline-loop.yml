@@ -1,7 +1,8 @@
 # workline's loop on its own repository: defaults/ci/github/workline-loop.yml.
 # Beside today's workflows: each beat logs what tick lists and starts
-# nothing, unless the variable WORKLINE_LOOP_DISPATCH is true: then it
-# dispatches exactly that list (docs/tick.md#the-github-loop). Its pin is
+# nothing but the simulator's seeds, unless the variable
+# WORKLINE_LOOP_DISPATCH is true: then it dispatches exactly that list
+# (docs/tick.md#the-github-loop). Its pin is
 # the line's (docs/github/own-workflows.md#the-engine-they-run): tick
 # ships in v0.79.0. Restarted by any pull request's check (workline.yml,
 # workline-bounds.yml, workline-warn.yml) and by a person's workline:
@@ -135,6 +136,7 @@ jobs:
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           beats=0 fails=0
           : > "$RUNNER_TEMP/would.log"
+          : > "$RUNNER_TEMP/dispatched.log"
           while :; do
             beats=$((beats + 1))
             # The default branch's config, read again; the clone kept, its
@@ -157,24 +159,27 @@ jobs:
             else
               fails=0
               echo "beat $beats, $(date -u +%H:%M:%S) UTC: $(jq length "$RUNNER_TEMP/tick.json") due, $mode"
-              if [ "$mode" != dispatching ]; then
-                jq -c '.[]' "$RUNNER_TEMP/tick.json" | sed 's/^/would dispatch /' | tee -a "$RUNNER_TEMP/would.log"
-              else
-                # Exactly tick's list, once per key: a key dispatched
-                # under $hold seconds ago, in this beat too, is held.
-                while IFS= read -r item; do
-                  key=$(jq -r .key <<<"$item"); now=$(date +%s)
-                  if jq -R -e --arg k "$key" --argjson t $((now - hold)) \
-                    'split("\t") | select(.[1] == $k and (.[0] | tonumber) > $t)' "$RUNNER_TEMP/dispatched" >/dev/null; then
-                    echo "held $item"
-                  elif start "$item" </dev/null; then
-                    printf '%s\t%s\n' "$now" "$key" >> "$RUNNER_TEMP/dispatched"
-                    echo "dispatched $item" | tee -a "$RUNNER_TEMP/would.log"
-                  else
-                    echo "::warning title=workline loop::beat $beats: $key not dispatched"
-                  fi
-                done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
-              fi
+              # Exactly tick's list, once per key: a key dispatched
+              # under $hold seconds ago, in this beat too, is held. In a
+              # dry run, the line off on workline (ADR-0078 §6), the
+              # simulator's seeds are dispatched all the same: workline's
+              # own tests, no agent, no line work; the rest is logged.
+              while IFS= read -r item; do
+                if [ "$mode" != dispatching ] && [ "$(jq -r .job <<<"$item")" != seeds ]; then
+                  echo "would dispatch $item" | tee -a "$RUNNER_TEMP/would.log"
+                  continue
+                fi
+                key=$(jq -r .key <<<"$item"); now=$(date +%s)
+                if jq -R -e --arg k "$key" --argjson t $((now - hold)) \
+                  'split("\t") | select(.[1] == $k and (.[0] | tonumber) > $t)' "$RUNNER_TEMP/dispatched" >/dev/null; then
+                  echo "held $item"
+                elif start "$item" </dev/null; then
+                  printf '%s\t%s\n' "$now" "$key" >> "$RUNNER_TEMP/dispatched"
+                  echo "dispatched $item" | tee -a "$RUNNER_TEMP/dispatched.log"
+                else
+                  echo "::warning title=workline loop::beat $beats: $key not dispatched"
+                fi
+              done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
             fi
             # The job token's quota, read at no cost (#2460): its limit
             # an hour (GitHub documents 1,000; this line says the real one),
@@ -189,14 +194,17 @@ jobs:
           # Ended by its time, not by a crash: a successor takes over.
           echo "handover=true" >> "$GITHUB_OUTPUT"
           # What the beats dispatched, or would have, by run name, on the run's page.
-          would="nothing"
-          if [ -s "$RUNNER_TEMP/would.log" ]; then
-            would=$(sed -E 's/^(would dispatch|dispatched) //' "$RUNNER_TEMP/would.log" | jq -r .key | sort | uniq -c | awk '{n=$1; $1=""; printf "%s%s ×%d", sep, substr($0, 2), n; sep=", "}')
-          fi
+          count() {
+            if [ -s "$1" ]; then
+              sed -E 's/^(would dispatch|dispatched) //' "$1" | jq -r .key | sort | uniq -c | awk '{n=$1; $1=""; printf "%s%s ×%d", sep, substr($0, 2), n; sep=", "}'
+            else
+              echo nothing
+            fi
+          }
           if [ "$mode" = dispatching ]; then
-            echo "::notice title=workline loop::$beats beats; dispatched: $would"
+            echo "::notice title=workline loop::$beats beats; dispatched: $(count "$RUNNER_TEMP/dispatched.log")"
           else
-            echo "::notice title=workline loop, a dry run::$beats beats; would have dispatched: $would"
+            echo "::notice title=workline loop, a dry run::$beats beats; would have dispatched: $(count "$RUNNER_TEMP/would.log"); dispatched: $(count "$RUNNER_TEMP/dispatched.log")"
           fi
       # Before the 6 h limit, its successor: it waits in the concurrency
       # group until this job ends. Not after a crash, nor a cancel: the
