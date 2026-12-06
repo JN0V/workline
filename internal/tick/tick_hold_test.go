@@ -58,3 +58,19 @@ func TestHeavyHeldWhenLow(t *testing.T) {
 		}
 	}
 }
+
+// TestSeedsNotHeldWhenLow: the simulator's seeds cost none of the job
+// token's calls; under 30% left, they are listed all the same, beside the
+// merge, and never said held.
+func TestSeedsNotHeldWhenLow(t *testing.T) {
+	config := "routing: {events: {schedule: [product-owner]}, wip: {ready: 10}, timed: {seeds: {at: \"0 1 * * *\"}}}\n"
+	o := setUp(t, config, 10, nil, "")
+	o.Forge = budgetLeft{o.Forge.(*forge.Fake), 100, 1000}
+	r := Due(o)
+	if got := jobsOf(r); !slices.Contains(got, "seeds") || !slices.Contains(got, "merge") {
+		t.Errorf("10%% left: jobs %v, want the seeds beside the merge; said %v", got, r.Said)
+	}
+	if slices.ContainsFunc(r.Said, func(s string) bool { return strings.HasPrefix(s, "seeds: ") }) {
+		t.Errorf("10%% left: the seeds said held or waiting: %v", r.Said)
+	}
+}

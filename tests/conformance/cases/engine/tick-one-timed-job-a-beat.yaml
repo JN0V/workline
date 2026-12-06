@@ -1,6 +1,6 @@
 case: engine/tick-one-timed-job-a-beat
 about: >
-  The nightly, docs, merge, sample and seeds are all overdue and none runs: the tick lists the nightly, the first of them in the timed jobs' order, and says each other one waits for a later beat, so a catch-up does not start them in one burst (One a beat).
+  The nightly, docs, merge, sample and seeds are all overdue and none runs: the tick lists the nightly, the first of them in the timed jobs' order, and says each other one waits for a later beat, so a catch-up does not start them in one burst (One a beat). The seeds, which cost no call, are listed beside it.
 given:
   repo: basic
   config:
@@ -22,10 +22,10 @@ given:
 run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
 expect:
   exit: 0
-  stdout: ['{"job":"reconcile"', '{"job":"nightly"']
-  stdout-lacks: ['"job":"docs"', '"job":"merge"', '"job":"sample"', '"job":"seeds"']
+  stdout: ['{"job":"reconcile"', '{"job":"nightly"', '{"job":"seeds"']
+  stdout-lacks: ['"job":"docs"', '"job":"merge"', '"job":"sample"']
   stderr:
     - "docs: waits for a later beat"
     - "merge: waits for a later beat"
     - "sample: waits for a later beat"
-    - "seeds: waits for a later beat"
+  stderr-lacks: ["seeds: waits"]
