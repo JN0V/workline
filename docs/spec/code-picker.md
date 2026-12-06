@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/kit/codepick, internal/codenav, roles/product-owner/code/productowner.go]
 status: draft
-checked: dd77bf922
+checked: 1200a579b
 verified: agent:claude-code
 ---
 # The code picker
