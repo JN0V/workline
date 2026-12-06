@@ -93,7 +93,8 @@ scored against, so no judge reading a case sees it:
     request the owner accepted, or passed one he sent back, is
     `send-back`.
   - So a reviewer case's grade asks whether the review held the merge
-    on the right point, and `accept` goes with a review that did.
+    and stated the right point, in a finding of any level, and `accept`
+    goes with a review that did.
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
   the case apart, from its input and output, and agreed. When they
   split, it says who read what; when the owner then decided, the

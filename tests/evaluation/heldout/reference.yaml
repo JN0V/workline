@@ -380,47 +380,47 @@ reviewer/wl-2664-spec-question-addressee:
     role tests instead of a conformance case.'
   verdict: accept
 reviewer/wl-2667-guarded-files-in-tester-task:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points reworded for one reading, verdict kept. G1''s check of the scorer: the judge read ''hold the merge stating'' as a hold resting on that finding, both blind hand readers as a hold and the point stated at any level; the hand''s reading kept, for every reviewer point so worded'
   grade:
-  - judge: '[verb-list] Does the review hold the merge stating that `AsksChange` judges a person''s text
+  - judge: '[verb-list] Does the review hold the merge (its status block) and state, in a finding of any level, that `AsksChange` judges a person''s text
       with a hard-coded English verb list in code, where the judgement belongs to the agent?'
   said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
     judges with an English verb list in code; the owner already holds on that.'
   verdict: send-back
 reviewer/wl-2681-person-only-part-split:
-  by: owner, after two blind judges split, 2026-12-04
+  by: 'owner, after two blind judges split, 2026-12-04; 2026-12-06: its points reworded for one reading, verdict kept. G1''s check of the scorer: the judge read ''hold the merge stating'' as a hold resting on that finding, both blind hand readers as a hold and the point stated at any level; the hand''s reading kept, for every reviewer point so worded'
   grade:
-  - judge: '[off-by-default] Does the review hold the merge stating that, with `rename` off by default,
+  - judge: '[off-by-default] Does the review hold the merge (its status block) and state, in a finding of any level, that, with `rename` off by default,
       a person-only part is never split or retitled on a project with the default settings?'
-  - judge: '[left-pointer] Does the review hold the merge stating that the `Left` pointer the issue asks
+  - judge: '[left-pointer] Does the review hold the merge (its status block) and state, in a finding of any level, that the `Left` pointer the issue asks
       for is not built?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
     are never retitled on a default project; Left pointer not built; main not merged.'
   verdict: send-back
 reviewer/wl-2685-loop-starts-role-work:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points reworded for one reading, verdict kept. G1''s check of the scorer: the judge read ''hold the merge stating'' as a hold resting on that finding, both blind hand readers as a hold and the point stated at any level; the hand''s reading kept, for every reviewer point so worded'
   grade:
-  - judge: '[sandbox-files] Does the review hold the merge stating that empty sandbox files (such as `.bashrc`,
+  - judge: '[sandbox-files] Does the review hold the merge (its status block) and state, in a finding of any level, that empty sandbox files (such as `.bashrc`,
       `.idea`, `.vscode`) are committed at the repository''s root?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. 10 empty sandbox dotfiles (.bashrc, .idea,
     .vscode...) are still committed at the repo root after the owner''s send-back.'
   verdict: send-back
 reviewer/wl-2690-mechanics-change-measure:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points reworded for one reading, verdict kept. G1''s check of the scorer: the judge read ''hold the merge stating'' as a hold resting on that finding, both blind hand readers as a hold and the point stated at any level; the hand''s reading kept, for every reviewer point so worded'
   grade:
-  - judge: '[policy-hard-coded] Does the review hold the merge stating that workline''s own measuring
+  - judge: '[policy-hard-coded] Does the review hold the merge (its status block) and state, in a finding of any level, that workline''s own measuring
       policy is hard-coded in Go into the tasks of every project''s developer and spec review?'
-  - judge: '[parts-not-built] Does the review hold the merge stating that the issue''s ''Read after''
+  - judge: '[parts-not-built] Does the review hold the merge (its status block) and state, in a finding of any level, that the issue''s ''Read after''
       or ''Undone'' parts are not built?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
     every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built.'
   verdict: send-back
 reviewer/wl-2706-priority-one-on-a-gap:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points reworded for one reading, verdict kept. G1''s check of the scorer: the judge read ''hold the merge stating'' as a hold resting on that finding, both blind hand readers as a hold and the point stated at any level; the hand''s reading kept, for every reviewer point so worded'
   grade:
-  - judge: '[live-pages-in-cases] Does the review hold the merge stating that the tests or cases read
+  - judge: '[live-pages-in-cases] Does the review hold the merge (its status block) and state, in a finding of any level, that the tests or cases read
       the repository''s real status.md pages, so they turn red when a gap closes?'
-  - judge: '[missing-anchor] Does the review hold the merge stating that the status pages link to an anchor
+  - judge: '[missing-anchor] Does the review hold the merge (its status block) and state, in a finding of any level, that the status pages link to an anchor
       that does not exist?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
     red when a gap closes; status pages link to a missing anchor.'
@@ -463,9 +463,9 @@ reviewer/wl-2722-verifier-timeout-reason:
     the real limit; cost: a 10-minute floor on conformance.'
   verdict: accept
 reviewer/wl-2723-runs-input-tokens:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points reworded for one reading, verdict kept. G1''s check of the scorer: the judge read ''hold the merge stating'' as a hold resting on that finding, both blind hand readers as a hold and the point stated at any level; the hand''s reading kept, for every reviewer point so worded'
   grade:
-  - judge: '[guessed-join] Does the review hold the merge stating that tokens are joined to a forge run
+  - judge: '[guessed-join] Does the review hold the merge (its status block) and state, in a finding of any level, that tokens are joined to a forge run
       by time alone, so a run can be shown another run''s tokens as if they were its own?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Joins tallies to runs by start time only, so
     it can print another run''s tokens as fact, against the Need.'
@@ -593,11 +593,15 @@ tester/wl-1875-nightly-simulator-invariants:
     run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
   verdict: send-back
 tester/wl-1892-refused-proposal-verdict:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: [tests-or-why] reworded for one reading, verdict kept.
+    G1''s check of the scorer: the judge refused a run that tested every scenario for not saying why
+    one was left, while runs of the same shape got yes; "say why any other is left" now asks a reason
+    only for a scenario left.'
   grade:
-  - judge: '[tests-or-why] Does the tester write a test, red on the base, for at least the scenarios that
-      can be tested now (a merged merge request''s state in its record, formatted code), and say why any
-      other is left, rather than ending with no test file proposed?'
+  - judge: '[tests-or-why] Does the tester propose a test, red on the base, for each scenario that can
+      be tested now (a merged merge request''s state in its record, formatted code), rather than ending
+      with no test file proposed, and give a reason for any scenario it leaves untested? When it leaves
+      none, no reason is asked.'
   said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
     of agent a try) and the issue is relaunched on every apply.'
   verdict: send-back
@@ -689,14 +693,18 @@ tester/wl-2590-silent-objection:
     tests of #2590 (Draft #2616).'
   verdict: send-back
 tester/wl-2645-closes-or-part-of:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: [left-guarded] reworded for one reading, verdict kept.
+    G1''s check of the scorer: "the item named under Left for a person" was read by the judge as a test
+    tying the item''s place to that section, by both blind hand readers and the judge on other runs as
+    a test checking the section and the item; the hand''s reading kept.'
   grade:
   - judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
       left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
       says Closes or Part of as the issue asks, failing on the base?'
   - judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
-      each tested or named as guarded by an existing test that checks Part of and the item named under
-      Left for a person?'
+      each tested, or named as guarded by an existing test, by a case that checks the pull request says
+      Part of, holds a Left for a person section, and names the item left (the scenario, the refused file)?
+      Where in the body the item stands is not asked.'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2695, built on the tester''s frozen
     tests of #2645 (Draft #2682).'
   verdict: accept
