@@ -1790,7 +1790,7 @@ fact	roles/developer/code/developer.go	Post	"its agent wrote no code: nothing to
 fact	roles/developer/code/developer.go	Post	"its agent's only changes were refused as protected: nothing to prove, no pull request; blocked for a person at once, said on the issue"
 fact	roles/developer/code/developer.go	Post	"its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place"
 fact	roles/developer/code/developer.go	Post	"its code does not build, or breaks the test run: "
-judgement	roles/developer/code/developer.go	Pre	" done, each scenario true of your code: tests green are not enough. A part left undone, or that only a person may do: your last message is instead one paragraph, no list, opening on `Not done:`: each part and why.\n"
+judgement	roles/developer/code/developer.go	Pre	" done, each scenario true of your code: tests green are not enough.\n"
 fact	roles/developer/code/developer.go	Pre	"#%d is not one the developer may take"
 fact	roles/developer/code/developer.go	Pre	", or it waits on an open issue, or it has parts"
 fact	roles/developer/code/developer.go	Pre	"Done is the issue's "

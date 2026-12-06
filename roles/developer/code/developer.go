@@ -553,7 +553,7 @@ func Pre(runDir, repo string) int {
 		on = from // its code starts from the tester's Draft, the base in it
 	}
 	ts, tsErr := testerSettings(repo) // none set, or unread, is said in the question; the proof says it again
-	return ask(runDir, repo, on, bounds, taskText(is, bounds, ts.Command, tsErr, s)+"Done is the issue's "+work.Name(work.Validation)+" done, each scenario true of your code: tests green are not enough. A part left undone, or that only a person may do: your last message is instead one paragraph, no list, opening on `Not done:`: each part and why.\n")
+	return ask(runDir, repo, on, bounds, taskText(is, bounds, ts.Command, tsErr, s)+"Done is the issue's "+work.Name(work.Validation)+" done, each scenario true of your code: tests green are not enough.\n")
 }
 
 // ask leaves its agent the question, a worktree of the commit on where it
