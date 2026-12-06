@@ -1144,8 +1144,47 @@ func judgeMaterial(c *caseFile, r *run) string {
 		if len(diff) > 0 || len(pushed) == 0 {
 			fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
 		}
+		material.WriteString(runRecord(r))
 	}
 	return material.String()
+}
+
+// runRecord is what a person reads of a run beside its diff: the pull
+// request it opened, as the line shows it, and the engine's record of
+// the run (its status, findings, notes), such as each new test run red
+// on the base (`red-read`). A diff alone cannot show a test red there;
+// the judge, given the diff alone, refused a test the run had seen red.
+// Empty when the run recorded nothing.
+func runRecord(r *run) string {
+	var b strings.Builder
+	if r.res.RunDir != "" {
+		var mr struct {
+			Title string `yaml:"title"`
+			Body  string `yaml:"body"`
+			Draft bool   `yaml:"draft"`
+		}
+		if data, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "merge-request.yaml")); err == nil && yaml.Unmarshal(data, &mr) == nil && mr.Title+mr.Body != "" {
+			kind := "pull request"
+			if mr.Draft {
+				kind = "Draft pull request"
+			}
+			fmt.Fprintf(&b, "\n## The %s the run opened\n\n%s\n\n%s\n", kind, mr.Title, cut([]byte(mr.Body), 12000))
+		}
+	}
+	if r.res.Status == "" && len(r.res.Findings) == 0 && len(r.res.Notes) == 0 {
+		return b.String()
+	}
+	b.WriteString("\n## What the run recorded\n\nThe engine's record of this run: what it ran and found, beside the change (`red-read`: a new test the engine ran on the base, and the line it failed on).\n\n")
+	if r.res.Status != "" {
+		fmt.Fprintf(&b, "Status: %s\n\n", r.res.Status)
+	}
+	for _, f := range r.res.Findings {
+		fmt.Fprintf(&b, "- %s: %.800s\n", strings.TrimSpace(f.Rule+" "+f.Where), f.Message)
+	}
+	for _, n := range r.res.Notes {
+		fmt.Fprintf(&b, "- note, the role's own words: %.1500s\n", n)
+	}
+	return b.String()
 }
 
 // cut keeps the first n bytes of a diff, said cut.
