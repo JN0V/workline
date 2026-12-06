@@ -127,7 +127,7 @@ func TestBodyUnchanged(t *testing.T) {
 }
 
 func TestAnsweredBy(t *testing.T) {
-	m, e, in, out, c := answeredBy([]call{{"low", "claude-haiku-4-5", 1000, 50, 0.01, "part", "1-lenses", 0, 0, 0}, {"low", "claude-sonnet-5", 2000, 70, 0.02, "judge", "judge/01", 0, 0, 0}})
+	m, e, in, out, c := answeredBy([]call{{"low", "claude-haiku-4-5", 1000, 50, 0.01, "part", "1-lenses", 0, 0, 0, ""}, {"low", "claude-sonnet-5", 2000, 70, 0.02, "judge", "judge/01", 0, 0, 0, ""}})
 	if m != "claude-haiku-4-5>claude-sonnet-5" || e != "low" || in != "3000" || out != "120" || c != "0.0300" {
 		t.Errorf("got %q %q %q %q %q", m, e, in, out, c)
 	}

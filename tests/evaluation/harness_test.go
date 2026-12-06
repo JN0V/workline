@@ -73,6 +73,22 @@ func TestOwnCallsLeaveTheJudgeOut(t *testing.T) {
 	}
 }
 
+func TestReachedLeavesAnAgentThatNeverRanOut(t *testing.T) {
+	unavailable := "agent unavailable: claude's shell needs bubblewrap and socat, socat not installed"
+	r := &run{}
+	r.res.Calls = []call{{Failed: unavailable}, {Task: "part", Failed: unavailable}, {Task: "judge", TokensIn: 500}}
+	if got := reached(r); got != 0 {
+		t.Fatalf("reached = %d, want 0: an agent unavailable never ran, its case unreached", got)
+	}
+	if msg := unreached(&caseFile{Case: "developer/x"}, r); !strings.Contains(msg, "socat not installed") {
+		t.Fatalf("unreached does not say why the call failed:\n%s", msg)
+	}
+	r.res.Calls = append(r.res.Calls, call{Failed: "agent unavailable: claude failed: exit 1", TokensIn: 900, TokensOut: 40}, call{})
+	if got := reached(r); got != 2 {
+		t.Fatalf("reached = %d, want 2: a call that spent tokens ran, its failure the role's to score; a command agent reports none", got)
+	}
+}
+
 func TestHermeticKeepsTheMeasureOut(t *testing.T) {
 	for k, v := range map[string]string{
 		"WORKLINE_EVAL": "claude", "WORKLINE_EVAL_KEEP": "/x", "WORKLINE_HELDOUT_TOKENS": "9",

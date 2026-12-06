@@ -166,7 +166,8 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   judge's tokens in `judge tokens`.
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main.
-- A case whose run never asks the role's agent fails, never scores 0.
+- A case whose run never reaches the role's agent fails, never scores 0:
+  no call, or each failed with no token spent (its agent unavailable).
 - A case plays in a sandbox outside every git repository: the role's
   working folder, `--repo`, temporary folder and git's search stop
   there; the caller's `GIT_*` settings stay out. HOME stays: the
