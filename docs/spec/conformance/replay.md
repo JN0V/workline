@@ -209,6 +209,8 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
 ```
 
 - The toolchains are there: PlatformIO, a JDK 21, the runner's Android SDK.
+- Claude Code's shell is there: bubblewrap and socat, without which a
+  role in a worktree finds its agent unavailable.
 - `env` takes more `WORKLINE_*` variables, `KEY=VALUE` separated by
   spaces or `;`.
 - `cases` is `go test -parallel`: 2 cases at once in a job by default.
