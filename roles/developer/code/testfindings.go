@@ -215,7 +215,7 @@ func disputedOff(r round, repo string) []intent.Intention {
 	}
 	add, remove := blockedMove(repo)
 	n := len(r.Disputed)
-	why := fmt.Sprintf("the review of merge request %d still blocks on %d test finding%s the tester answered no test is needed for: the reviewer and the tester do not agree",
+	why := fmt.Sprintf("the review of merge request %d still blocks on %d test finding%s the tester answered no test is needed for",
 		r.MR, n, devmark.Plural(n))
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},

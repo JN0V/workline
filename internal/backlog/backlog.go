@@ -1518,7 +1518,7 @@ func (p *Plan) summary(role string) {
 		}
 		if lacks := missingSections(is, p.ledger.States[id]); len(lacks) > 0 {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "nothing-proposed", Level: "info", Where: fmt.Sprintf("#%d", id),
-				Message: fmt.Sprintf("read, and nothing was drafted or asked though it lacks %s: read again once it changes or a person comments", strings.Join(lacks, ", "))})
+				Message: fmt.Sprintf("read, and the run wrote no draft nor question; its body holds no text under a heading named %s: read again once it changes or a person comments", strings.Join(lacks, ", "))})
 			if p.Silent == nil {
 				p.Silent = map[int]string{}
 			}
@@ -1591,11 +1591,11 @@ func missingSections(is forge.Issue, st *State) []string {
 // silentMax bounds the agent's note said on an issue, in characters.
 const silentMax = 600
 
-// silentWhy is why an issue read was left with nothing: the sections it
-// lacks, and the agent's note on it — one naming the issue, or any when
+// silentWhy is what a read that left an issue with nothing observed: the
+// headings its body holds no text under, and the agent's note on it — one naming the issue, or any when
 // the run read it alone —, its whitespace folded, clipped.
 func silentWhy(id int, lacks, drops, notes []string, read int) string {
-	why := fmt.Sprintf("it lacks %s, and the agent drafted nothing nor asked", and(lacks))
+	why := fmt.Sprintf("its body holds no text under a heading named %s, and the run wrote no draft nor question for it", and(lacks))
 	if len(drops) > 0 {
 		why += "; " + strings.Join(drops, "; ")
 	}

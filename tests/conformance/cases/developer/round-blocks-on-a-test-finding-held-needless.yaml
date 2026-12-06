@@ -40,7 +40,8 @@ expect:
     issues:
       - id: 3
         labels: ["workline:blocked"]
-        comment-contains: ["still blocks on 1 test finding the tester answered no test is needed for: the reviewer and the tester do not agree"]
+        comment-contains: ["still blocks on 1 test finding the tester answered no test is needed for"]
+        comment-lacks: ["do not agree"]
     merge-requests:
       - id: 2
         comment-contains: ["**Blocked**: the review still blocks on 1 test finding", "\"handed\":true"]

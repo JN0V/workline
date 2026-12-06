@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/kit/devmark"
@@ -90,20 +89,20 @@ func subjects(issue int, own, title, kind string, scope, code []string, s commit
 // mergeRequest is out/merge-request.yaml: the branch's key, the issue's
 // title, its body; ready only when green with no cap reached; the branch
 // from the tester's Draft, the tests in a commit apart; the record kept
-// on it; left, what it leaves for a person beside its refusals.
+// on it; left, what its agent lists as left, beside its refusals.
 func mergeRequest(a devmark.Act, title string, sub Subjects, left ...string) map[string]any {
 	return openedAt(a, title, sub, atHead{}, left, nil)
 }
 
-// openedAt is mergeRequest at its opening's head h: said, its agent's
-// words of a part not done, left too and kept in its record for the next
-// rounds (#2572).
+// openedAt is mergeRequest at its opening's head h: left, what its agent
+// lists as left (LeftFile), kept in its record for the next rounds
+// (#2572); said, its agent's notes, shown and nothing more.
 func openedAt(a devmark.Act, title string, sub Subjects, h atHead, left, said []string) map[string]any {
 	ready := isReady(a)
 	h.Draft = !ready
-	b := describe(a, ready, sub, h, slices.Concat(left, said)...)
+	b := describe(a, ready, sub, h, left, said...)
 	r := a.Written(b)
-	r.Left = said
+	r.Left = left
 	mr := map[string]any{"key": fmt.Sprint(a.Issue), "title": title, "body": b, "draft": !ready,
 		"record": map[string]any{"sticky": devmark.RecordKey, "body": recordBody(r)}, "message": sub.Code}
 	if sub.Code != "" {
@@ -132,60 +131,32 @@ func isReady(a devmark.Act) bool {
 // the round read it; whether the round pushed it; the tries its agent
 // reported; Checks, what the project's checks on the forge said there,
 // "" when still running.
-// Scenarios, the issue's Validation scenarios, and ForPerson, the open
-// issues titled `For a person:` linked to it, say which of its agent's words keep the
-// issue open (#2645); NotRun, the tries those words say not run.
 type atHead struct {
-	Round     int
-	Draft     bool
-	Pushed    bool
-	Tries     []string
-	Checks    string
-	Scenarios []string
-	ForPerson []int
-	NotRun    []string
+	Round  int
+	Draft  bool
+	Pushed bool
+	Tries  []string
+	Checks string
 }
 
 // body is its pull request's body at its opening.
 func body(a devmark.Act, ready bool, left ...string) string {
-	return describe(a, ready, Subjects{}, atHead{Draft: !ready}, left...)
+	return describe(a, ready, Subjects{}, atHead{Draft: !ready}, left)
 }
 
 // describe is its pull request's body at head h: the issue it closes, or
-// is part of when a part is left (after #2216): a file the change needed
-// refused, a Validation scenario its agent's words say not met, a try
-// they say not run that no `For a person:` issue holds (#2645); what
-// changed, what was left out, what ran, what was tried and not at h. Its
-// shipped type's note under its changes. said: its agent's notes.
-func describe(a devmark.Act, ready bool, sub Subjects, h atHead, said ...string) string {
+// is part of when a part is left (after #2216). What is left is a fact
+// or its agent's own field, never read out of prose, the engine stating facts only: a
+// file the change needed refused, as only a person's; left, the items
+// its agent lists in LeftFile. Then what changed, what was left out,
+// what ran, what was tried at h. Its shipped type's note under its
+// changes. said: its agent's notes, shown under NotedHeading; they keep
+// nothing open.
+func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, said ...string) string {
 	var b strings.Builder
 	persons, others := refusals(a.Refused)
-	left, kept, notRun := slices.Clone(persons), []string(nil), []string(nil)
-	var tryLeft bool
-	var unread []string
-	for i, w := range slices.Concat(said, a.Unread) {
-		named, opens, nr, held := partLeft(w, h)
-		// An issue with no scenario: its agent's note keeps it open, as
-		// before #2645, nothing else to read it by.
-		opens = opens || i < len(said) && len(h.Scenarios) == 0
-		notRun = append(notRun, nr...)
-		wTryLeft := len(nr) > held
-		tryLeft = tryLeft || wTryLeft
-		switch {
-		case opens && len(named) > 0:
-			left = append(left, scenariosLine(named)+"\n\n"+w)
-		case opens, i < len(said) && wTryLeft: // a note of a try left keeps it open: never under Noted
-			left = append(left, w)
-		case i < len(said):
-			kept = append(kept, w)
-		default:
-			unread = append(unread, w)
-		}
-	}
-	if tryLeft {
-		left = append(left, fmt.Sprintf("- A try its agent could not run, told under `## %s`: no open `%s` issue linked to this one, and named, holds it.", TriedHeading, ForPersonPrefix))
-	}
-	h.NotRun = notRun
+	left = slices.Concat(persons, left)
+	kept, unread := said, a.Unread
 	if len(left) == 0 {
 		fmt.Fprintf(&b, "Closes #%d\n\n", a.Issue)
 	} else { // on top, where the reviewer's intent lens and a person read first
@@ -239,10 +210,10 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, said ...string)
 		b.WriteString("\n## Left out\n\nRefused at apply, out of its bounds: an issue for a person, not this change.\n\n" + strings.Join(others, "\n") + "\n")
 	}
 	if len(kept) > 0 {
-		fmt.Fprintf(&b, "\n## %s\n\nIts agent's words of a part not done that name none of the issue's Validation scenarios: they do not keep #%d open; a person reads them.\n\n%s\n", NotedHeading, a.Issue, strings.Join(kept, "\n\n"))
+		fmt.Fprintf(&b, "\n## %s\n\nIts agent's notes, as it wrote them. They are not read for what keeps #%d open: that is a file refused, or an item its agent lists in `%s`, both on top.\n\n%s\n", NotedHeading, a.Issue, LeftFile, strings.Join(kept, "\n\n"))
 	}
 	if len(unread) > 0 {
-		b.WriteString("\n## Its agent's words, unread\n\nA person reads them: a part not done, or an objection to a frozen test, may be among them.\n\n")
+		b.WriteString("\n## Its agent's words, unread\n\nRead as no YAML, nothing of them applied: they keep nothing open, and no objection in them reached the tester.\n\n")
 		for _, u := range unread {
 			b.WriteString(u + "\n")
 		}
@@ -320,12 +291,6 @@ func tried(a devmark.Act, ready bool, h atHead) string {
 	default:
 		b.WriteString(checksLine + "pending as this is written: they run on its push.\n")
 	}
-	if len(h.NotRun) > 0 {
-		b.WriteString("- Not run by its agent, as it says why:\n")
-		for _, t := range h.NotRun {
-			fmt.Fprintf(&b, "  - %s\n", t)
-		}
-	}
 	if len(h.Tries) == 0 {
 		b.WriteString("- Not tried: the commands the issue names to verify it, nor a person's use of it.\n")
 		return b.String()
@@ -366,105 +331,9 @@ func tries(texts ...string) []string {
 // pull request.
 const LeftHeading = "Left for a person"
 
-// notDoneWords are its agent's words saying a part left (#2216): they
-// keep the issue open only by the Validation scenario they name (#2645).
-var notDoneWords = regexp.MustCompile(`(?im)^\s*>?\s*(?:not done|left out)\b`)
-
-// notRunWords are its agent's words saying a try it could not run: a
-// paragraph opening on Not tried or Not run (#2645).
-var notRunWords = regexp.MustCompile(`(?i)^(?:[-*>]\s*)?(?:\*\*)?not (?:tried|run)\b`)
-
-// tryWord is a try a paragraph speaks of; notRunPhrase, a run it says
-// not made: `was not run`, `could not run`, `never tried`… (#2645).
-var (
-	tryWord      = regexp.MustCompile(`(?i)\btr(?:y|ies)\b`)
-	notRunPhrase = regexp.MustCompile(`(?i)\b(?:not|never|cannot|can't|couldn't|wasn't|weren't)\s+(?:been\s+|be\s+)?(?:run|ran|tried)\b`)
-)
-
-// saysNotRun says paragraph p tells a try not run, whatever its opening
-// words (#2645): opening on Not tried or Not run; a try it says not run
-// or never tried; or `Not done:` words of a try, as #2612's and #2628's
-// "Not done: the Verification's manual try … was not run".
-func saysNotRun(p string) bool {
-	return notRunWords.MatchString(p) ||
-		tryWord.MatchString(p) && (notDoneWords.MatchString(p) || notRunPhrase.MatchString(p))
-}
-
-// issueNumber is an issue its agent's words name, `#n`.
-var issueNumber = regexp.MustCompile(`#(\d+)\b`)
-
-// fence is a line that opens or closes a fence, `~~~` or three backticks.
-var fence = regexp.MustCompile("(?m)^(?:~~~+|```+)[^\n]*$")
-
-// NotedHeading heads its agent's words of a part not done that keep the
-// issue open not (#2645).
+// NotedHeading heads its agent's notes on its pull request: shown, they
+// keep the issue open not.
 const NotedHeading = "Noted by its agent"
-
-// partLeft reads w, its agent's words, by paragraph, as h's issue holds
-// them (#2645): named, the issue's Validation scenarios its `Not done:`
-// words name; opens, whether those keep the issue open: a scenario
-// named, or, the issue naming none, `Not done:` words alone, nothing else
-// to read them by; notRun, the tries it says not run, each an inert line,
-// held of them by a `For a person:` issue they name.
-func partLeft(w string, h atHead) (named []string, opens bool, notRun []string, held int) {
-	// Closing words unread come fenced: the fence is not theirs.
-	w = fence.ReplaceAllString(strings.ReplaceAll(w, "\r\n", "\n"), "")
-	for _, p := range strings.Split(w, "\n\n") {
-		p = strings.TrimSpace(p)
-		if notDoneWords.MatchString(p) {
-			if len(h.Scenarios) == 0 {
-				opens = true
-			}
-			for _, sc := range h.Scenarios {
-				if namesScenario(p, sc) && !slices.Contains(named, sc) {
-					named, opens = append(named, sc), true
-				}
-			}
-		}
-		if saysNotRun(p) {
-			line := devmark.InertText(strings.Join(strings.Fields(p), " "))
-			if namesAny(p, h.ForPerson) {
-				line += " (held by a linked `" + ForPersonPrefix + "` issue it names)"
-				held++
-			}
-			notRun = append(notRun, line)
-		}
-	}
-	return named, opens, notRun, held
-}
-
-// namesScenario says p names the scenario sc as the issue writes it:
-// its whole name, case and all, between word bounds, bolded or not; a
-// word of it, or a word holding it, names it not (#2645).
-func namesScenario(p, sc string) bool {
-	sc = strings.TrimSpace(sc)
-	if sc == "" {
-		return false
-	}
-	return regexp.MustCompile(`(?:^|[^\pL\pN_])` + regexp.QuoteMeta(sc) + `(?:$|[^\pL\pN_])`).MatchString(p)
-}
-
-// namesAny says p names one of the issues forPerson.
-func namesAny(p string, forPerson []int) bool {
-	for _, m := range issueNumber.FindAllStringSubmatch(p, -1) {
-		if n, err := strconv.Atoi(m[1]); err == nil && slices.Contains(forPerson, n) {
-			return true
-		}
-	}
-	return false
-}
-
-// scenariosLine names the Validation scenarios its agent says not met.
-func scenariosLine(named []string) string {
-	q := make([]string, len(named))
-	for i, n := range named {
-		q[i] = "**" + n + "**"
-	}
-	if len(q) == 1 {
-		return "- The Validation scenario not met, as its agent names it: " + q[0] + "."
-	}
-	return "- The Validation scenarios not met, as its agent names them: " + strings.Join(q, ", ") + "."
-}
 
 // refusals says each refusal, a line each: persons, of a file only a
 // person changes — a gate's, the CI's, one that steers agents, one not
@@ -594,32 +463,21 @@ func readyDescription(a devmark.Act, live, head string) string {
 	return withPerson(strings.Join(lines, "\n"), a, live)
 }
 
-// notDone are its agent's notes of round n that say a part not done, as
-// its description says them under what is left (after #2216).
-func notDone(notes []string, n int) []string {
-	var out []string
-	for _, t := range notes {
-		if notDoneWords.MatchString(t) || notRunWords.MatchString(strings.TrimSpace(t)) {
-			out = append(out, fmt.Sprintf("Its agent's note, review round %d:\n\n%s", n, devmark.InertText(t)))
-		}
-	}
-	return out
-}
-
 // described is a, its round n ended, with the description it writes on
 // its pull request at the head the round ends at (#2572), put in mr: a
-// person's edit on r's, the live one, kept apart; words, its agent's
-// notes and closing words, its tries and its part not done read in them.
-// Kept in its record, for the next round.
-func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pushed bool, words []string, mr map[string]any) devmark.Act {
-	if said := notDone(words, n); len(said) > 0 {
-		a.Left = said
+// person's edit on r's, the live one, kept apart; left, what its agent
+// lists as left this round, nil when it wrote no LeftFile: the last list
+// stands; words, its agent's notes and closing words, its tries read in
+// them. Kept in its record, for the next round.
+func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pushed bool, left, words []string, mr map[string]any) devmark.Act {
+	if left != nil {
+		a.Left = left
 	}
 	a.Unproven = unprovenLines(b.Unproven)
 	cs, _ := committerSettings(repo, fmt.Sprintf("merge request %d", r.MR))
 	sub := subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, union(a.Code, draftCode(repo, a.At, a.From, b)), cs)
-	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: tries(words...), Scenarios: b.Scenarios, ForPerson: b.ForPerson}
-	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left...), a, r.Description)
+	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: tries(words...)}
+	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left), a, r.Description)
 	mr["body"], mr["describe"] = desc, true
 	return a.Written(desc)
 }

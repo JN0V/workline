@@ -1,15 +1,16 @@
 case: developer/claude-not-done-note-posted
 about: >
   Done is the issue's Validation done, not the tests green: what its
-  agent left undone it says in a "Not done:" note, in place of `[]`. A
-  note it closed with `[]` all the same is not lost: posted on top of the
-  pull request as it came, which is then part of #3, never closing it.
+  agent leaves it lists in its file of what is left, and says in a note
+  closed with `[]`. The list makes the pull request part of #3, never
+  closing it; the note is not lost, posted as it came, unread.
 given:
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
   env:
     PATH: "$FIXTURES/claude:$PATH"
+    LEFT: '- "mul of negative numbers: the issue does not say their sign"\n'
     ANSWER: 'Not done: `mul` of negative numbers, the issue does not say their sign.\n\n[]'
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
@@ -39,5 +40,5 @@ expect:
     merge-requests:
       - id: 2
         draft: false
-        body-contains: ["Part of #3\n\n## Left for a person", "The developer's code for part of #3", "Not done: `mul` of negative numbers"]
-        body-lacks: ["Closes #3", "proven on the project's tests", "## Its agent's words, unread"]
+        body-contains: ["Part of #3\n\n## Left for a person", "- Left, as its agent lists it: mul of negative numbers: the issue does not say their sign", "The developer's code for part of #3", "## Its agent's words, unread", "Not done: `mul` of negative numbers"]
+        body-lacks: ["Closes #3", "proven on the project's tests"]

@@ -41,15 +41,13 @@ func TestBodySaysRedUnproven(t *testing.T) {
 	}
 }
 
-// A part left, by its agent's words, a refusal or the Scope, makes the
+// A part left, by its agent's list, a refusal or the Scope, makes the
 // pull request part of its issue, never closing it, never "proven"; an
 // unproven scenario is never "proven" either (after #2216).
 func TestBodyPartOfWhenAPartIsLeft(t *testing.T) {
 	green := &devmark.Proof{Result: devmark.Green}
-	notDone := "Its agent's closing words as they came, read as no YAML: nothing of them applied.\n\n~~~\nNot done: the CI step, only a person.\n~~~\n"
 	for name, a := range map[string]devmark.Act{
-		"not done": {Issue: 3, Proof: green, Unread: []string{notDone}},
-		"refused":  {Issue: 3, Proof: green, Refused: []devmark.Refusal{{File: ".github/workflows/ci.yml", Rule: "gate-file"}}},
+		"refused": {Issue: 3, Proof: green, Refused: []devmark.Refusal{{File: ".github/workflows/ci.yml", Rule: "gate-file"}}},
 	} {
 		b := body(a, true)
 		if !strings.HasPrefix(b, "Part of #3\n\n## "+LeftHeading) || strings.Contains(b, "Closes #3") || strings.Contains(b, "proven on") {

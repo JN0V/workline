@@ -2,8 +2,8 @@ case: developer/claude-not-done-list-posted
 about: >
   A "Not done:" note written as a list, its parts `- part: why`, holds
   no kind the developer writes: never read as proposals and refused,
-  its words posted whole on top of the pull request, part of #3, never
-  closing it.
+  its words posted whole on the pull request, unread. Words keep nothing
+  open (ADR-0078 §2): with no list of what is left, it closes #3.
 given:
   repo: tested-draft
   setup:
@@ -39,5 +39,5 @@ expect:
     merge-requests:
       - id: 2
         draft: false
-        body-contains: ["Part of #3\n\n## Left for a person", "The developer's code for part of #3", "- negatives: the issue does not say their sign"]
-        body-lacks: ["Closes #3", "proven on the project's tests", "## Its agent's words, unread"]
+        body-contains: ["Closes #3", "## Its agent's words, unread", "- negatives: the issue does not say their sign"]
+        body-lacks: ["Part of #3", "## Left for a person"]
