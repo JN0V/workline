@@ -699,6 +699,7 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 	}
 	t.WriteString("\n" + question(is, b, test, testErr, s))
 	t.WriteString("What the change still leaves after this round, that keeps the issue open: list it in `" + LeftFile + "`, YAML, one item each, `- what is left: why`; an empty list, `[]`, says nothing is left any more; no file, your last list stands. " +
+		leftToTask +
 		"A fix that lies in a file beyond the issue's " + work.Name(work.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
 		"Never a fix of the symptom within the " + work.Name(work.Scope) + " in its place.\n\n")
 	t.WriteString("A finding whose fix would turn a frozen test red: never undo the code a frozen test needs for it. " +
@@ -1096,6 +1097,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		}
 	}
 	a.Rounds = append(a.Rounds, this)
+	before := a.Left
 	// Its description rewritten at the head the round ends at (#2572).
 	a = described(runDir, repo, b, r, a, n, len(patches) > 0 || len(takes) > 0, left, slices.Concat(notes, unread), mr)
 	if err := writeMergeRequest(runDir, mr); err != nil {
@@ -1104,6 +1106,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	out := append(slices.Concat(takes, patches), intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": roundBody(this, roundOf(r, s), notes, analysis, a.Widen, refused)}},
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}})
 	out = append(out, others...)
+	out = append(out, leftSent(a.Issue, before, a.Left)...) // what its agent cannot do, to who can (#2573)
 	if len(this.Beside) > 0 {
 		out = append(out, besideSaid(a))
 	}

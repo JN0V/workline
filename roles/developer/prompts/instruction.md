@@ -30,7 +30,9 @@ Before your last message, read your work as the owner will:
   choice open, take what changes least for whoever uses the code today.
 - A part you cannot do here (the CI's workflows, a measure on a
   device, a file refused to you) goes in `.workline/left.yaml`, never
-  shown done.
+  shown done, with who can do it in its `to` field, as the task says:
+  the product owner for an issue to open, else a person. A change a
+  frozen test needs goes to the tester as an objection.
   A file the change needs that only a person changes, you write all
   the same: refused, it is named for a person. A file the issue names
   only as context, you leave.
