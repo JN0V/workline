@@ -40,6 +40,13 @@ for code ([a run](run.md)), with lenses of its own.
     to `code-lines-max` lines, the rest named. None named: that lens is
     not asked, said. [The code a spec names](spec-code.md)
     says how it is found.
+  - beside the spec, what a change to the line's own mechanics owes (the
+    engine's routing, tick, gates, CI templates; not a role's prompt
+    wording): the one measure it should move, one of exactly five (runs a
+    day, fresh tokens per issue, rounds, send-backs, rate-limit failures),
+    its value now and the direction expected; such a spec naming none, or
+    another, is a finding
+    ([#2530](https://github.com/JN0V/workline/issues/2530)).
 - **The spec lenses** (`spec-lenses`, `subject: spec` in their front
   matter), together in one call, each judged by its own question:
   - **ambiguous**: words two readings would build or test differently;

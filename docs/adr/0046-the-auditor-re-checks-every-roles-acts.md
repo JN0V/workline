@@ -386,6 +386,32 @@ Built with [ADR-0054]'s first step, the pick, before any code:
   objections to a frozen test are read in the tester's threads, where
   the tester's answers are drawn.
 
+## Amendment 2026-12-03: a mechanics change read again after a week
+
+From [#2530](https://github.com/JN0V/workline/issues/2530), with
+[ADR-0077's amendment](0077-each-decision-where-it-can-be-proven.md#amendment-2026-12-03-a-change-to-the-lines-mechanics-is-measured-before-and-after).
+Until a process engineer role owns it, the auditor does:
+
+- **What it reads**: each merged pull request that changes the line's
+  own mechanics (the engine's routing, tick, gates, CI templates; not a
+  role's prompt wording), whose body names its measure under
+  `## Measure`: one of runs a day, fresh tokens per issue, rounds,
+  send-backs, rate-limit failures, its value then and the direction
+  expected.
+- **When**: 7 days after its merge, fixed, no setting.
+- **From**: the run history and the records the line already keeps,
+  for the week after the merge and the weeks before it.
+- **What it posts**: both values, on the pull request's issue.
+- **Its judgement**: no threshold in the code. Against the
+  week-to-week spread before the change, it says why the measure moved
+  in the stated direction beyond it, or did not; when it did not, it
+  opens one issue proposing to undo or replace the change, once a pull
+  request, and a person decides.
+- **Not built yet**: no auditor step nor timed job reads the measure
+  again, posts both values, or opens the undo issue; nor the simulator
+  case of a flat measure yielding one such issue, once. What is built
+  is the `## Measure` section a pull request carries.
+
 [#89]: https://github.com/JN0V/workline/issues/89
 [#108]: https://github.com/JN0V/workline/issues/108
 [#136]: https://github.com/JN0V/workline/pull/136

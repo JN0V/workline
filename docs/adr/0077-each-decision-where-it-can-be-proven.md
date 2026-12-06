@@ -125,3 +125,49 @@ page](../research/code-or-prompt-measured.md).
 - **Prompts over code by principle**: measured, 0 of 3, at more tokens.
 - **A line-count goal per package**: fixes follow size (Spearman 0.85),
   not density; a count would aim at volume, not at the hot spots.
+
+## Amendment 2026-12-03: a change to the line's mechanics is measured before and after
+
+From [#2530](https://github.com/JN0V/workline/issues/2530): changes to
+the line's own mechanics landed with no measure named, nor a date to
+read it again (the heartbeat removed, [#2438](https://github.com/JN0V/workline/pull/2438);
+the tests limit, [#2514](https://github.com/JN0V/workline/pull/2514)),
+so one that did not help stays, and they pile up.
+
+- **The line's own mechanics**: the engine's routing, its tick, its
+  gates and the CI templates; not a role's prompt wording.
+- **Named before**: such a change's pull request names, when proposed,
+  the one measure it should move, its value now and the expected
+  direction. The list is closed, five: runs a day, fresh tokens per
+  issue, rounds, send-backs, rate-limit failures; a pull request names
+  no other.
+  - It is this repository's own mechanics policy, not every
+    project's: what asks it of an agent belongs to this repository's
+    own prompts (its `.workline/roles/<role>/prompts/` facets, the
+    developer's task and the reviewer's spec and intent lenses), never
+    to workline's code nor to the prompts it ships. Those facets are
+    not written yet.
+  - The engine carries what an agent names: the developer's agent
+    writes it in `.workline/measure`, the engine takes that file out of
+    its diff and puts it under `## Measure` on the pull request's body,
+    one naming none of the five said so.
+  - Until the acceptance tests of #2530, which look for the five in
+    every project's developer task and spec lens task, are rewritten,
+    those two tasks still say it from the code.
+- **Read after**: 7 days after the merge, the week of this ADR's
+  "What to watch", the measure is read again from the run history and
+  both values posted on its issue ([ADR-0046's
+  amendment](0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-12-03-a-mechanics-change-read-again-after-a-week)).
+  The window is fixed: no setting, and no pull request changes it.
+- **Undone when it did not help**: the code holds no threshold. The
+  auditor judges the measure against the week-to-week spread before
+  the change and says why; not moved in the stated direction beyond
+  it, one issue proposes to undo or replace the change, once, and a
+  person decides.
+- **Not built yet**: the reading after, its post, the undo issue and
+  their simulator case; a mechanics pull request naming no measure is
+  not told so at propose until this repository's intent lens facet
+  asks it.
+- **No new setting nor marker** (decision 5): the measure is a section
+  of the pull request's body, the file its agent writes is read and
+  taken out of its diff, as `.workline/subject` is.
