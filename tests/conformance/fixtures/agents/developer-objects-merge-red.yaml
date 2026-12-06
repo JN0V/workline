@@ -1,0 +1,11 @@
+# The developer's agent in a round on a frozen test the merge turned
+# red: no edit, a note and an objection to the test, on the tester's
+# Draft.
+- note: "The frozen test is red on the merge; I object to it and edit nothing."
+- comment:
+    objection:
+      test: tests/test_mul_two_by_three.sh
+      line: 4
+      scenario: Two by three
+      kind: contradicts
+      why: The merge with main makes this test red; the tester decides whether it still holds.

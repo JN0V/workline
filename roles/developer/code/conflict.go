@@ -7,7 +7,9 @@ package developer
 // round merges the base in, its agent settling the conflict markers only,
 // and the engine commits the merge, two parents: the branch's head and the
 // base, nothing rewritten, pushed with no force. One round that leaves a
-// marker, or turns the tests red, stops: its issue blocked for a person.
+// marker stops: its issue blocked for a person. A merge that turns a test
+// red is pushed all the same, its red said, and the next round fixes it,
+// as a review round's own red (#2556).
 
 import (
 	"bytes"
@@ -332,10 +334,11 @@ func conflictTask(r round, baseName string, is forge.Issue, b Bounds, s Settings
 		"- Remove every marker. Change nothing else: only these files, and in them only what the conflicts need. An edit to another file is refused.\n" +
 		"- Never a frozen test: a conflict in one is the tester's; object to it, as below, and leave its markers.\n" +
 		"- No commit, no git command that moves the branch: the engine makes the merge commit, two parents, your branch and " + baseName + ".\n" +
-		"- Run the tests: the engine proves the merge again, the whole test command, and pushes nothing red.\n" +
+		"- Run the tests: the engine proves the merge again, the whole test command. A test the merge turns red outside these files: " +
+		"leave it, say it in a note; the merge is pushed with its red said, and the next round fixes it, any file the issue needs.\n" +
 		"- In your answer, a `note` a file in conflict, one line: how you settled it. A note is an item of your answer, never a file you write: " +
 		"the engine puts it in the round's comment on the pull request. Write nothing outside your worktree.\n\n" +
-		"One round settles it, or the issue goes to a person.\n\n")
+		"One round settles the markers, or the issue goes to a person.\n\n")
 	t.WriteString(question(is, b, test, testErr, s))
 	return t.String()
 }
@@ -344,9 +347,10 @@ func conflictTask(r round, baseName string, is forge.Issue, b Bounds, s Settings
 const conflictRule = "beyond-the-conflict"
 
 // mergePost holds the merge round's answer: its agent's edits within the
-// files in conflict, no marker left, the tests not red on the merge; then
-// asks the engine for the merge commit. Else nothing is pushed, and its
-// issue is blocked for a person: no second round at this head.
+// files in conflict, no marker left; then asks the engine for the merge
+// commit, its proof's own reds said and left to the next round (#2556).
+// Else nothing is pushed, and its issue is blocked for a person: no
+// second round at this head.
 func mergePost(runDir, repo string, s Settings, r round) int {
 	where := fmt.Sprintf("merge request %d", r.MR)
 	var b Bounds
@@ -422,14 +426,12 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		p, u, caps, found = proven(runDir, repo, at, where, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
 		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
 		for _, f := range found {
-			f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "")
+			f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "; the merge pushed, the next round asked to fix it")
 			v.Findings = append(v.Findings, f)
 		}
-		if p.Result == devmark.Red {
-			failed = "the merge turns the tests red: " + strings.Join(p.Red, ", ")
-		} else {
-			a.Proof, a.Caps = &p, caps
-		}
+		// Its own reds pushed and said, as a review round's (#2556): the
+		// next round fixes them (mergeReds).
+		a.Proof, a.Caps = &p, caps
 	}
 	this.Turns, this.Tokens, this.Cached, this.Tools = u.Turns, u.Tokens, u.Cached, u.Tools
 	a.Refused = append(a.Refused, refused...)
@@ -479,6 +481,9 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 	if failed == "" {
 		fmt.Fprintf(&b, "**The developer**, round %d: %s merged in, its conflicts settled (`%s`), the tests %s. A merge commit, two parents, nothing rewritten: the checks and the reviewer read it next.\n",
 			x.N, base, strings.Join(r.Conflicts, "`, `"), x.Result)
+		if x.Result == devmark.Red && len(x.Own) > 0 {
+			b.WriteString("The merge's own reds are pushed with it, said below: the next round fixes them, or objects to a frozen test on the tester's Draft.\n")
+		}
 	} else {
 		fmt.Fprintf(&b, "**The developer**, round %[1]d: %[2]s not merged in, %[3]s. Nothing pushed; its issue #%[4]d is blocked for a person, who merges %[2]s into `%[5]s` and settles the conflict.\n",
 			x.N, base, failed, r.Record.Issue, r.Branch)
@@ -493,4 +498,102 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 		}
 	}
 	return b.String()
+}
+
+// mergeRedHolds is who asks a round the reds a merge pushed: the merge.
+const mergeRedHolds = "the merge"
+
+// mergeReds asks the reds a settled merge pushed (#2556): its proof's
+// own reds, green on the base, as the last round's proof still reads
+// them, while each round since the merge pushed a red head. A round that
+// pushed nothing, or a green head, ends them: nothing asked again at the
+// same head.
+func mergeReds(a devmark.Act) []devmark.Asked {
+	if len(a.Rounds) == 0 {
+		return nil
+	}
+	last := a.Rounds[len(a.Rounds)-1]
+	for i := len(a.Rounds) - 1; i >= 0; i-- {
+		x := a.Rounds[i]
+		if x.Person || x.Result != devmark.Red || len(x.Own) == 0 {
+			return nil
+		}
+		if x.Merge == "" {
+			continue
+		}
+		if x.Merge != "settled" {
+			return nil
+		}
+		var out []devmark.Asked
+		for _, t := range last.Own {
+			out = append(out, devmark.Asked{Key: "merge-red|" + t, Where: t, Holds: mergeRedHolds,
+				Text: fmt.Sprintf("red since round %d merged the base in, green on the base", x.N)})
+		}
+		return out
+	}
+	return nil
+}
+
+// mergeRedLine is a merge's red as a round asks it and its record keeps.
+func mergeRedLine(a devmark.Asked) string {
+	return fmt.Sprintf("%s's red `%s`: %s", mergeRedHolds, a.Where, a.Text)
+}
+
+// mergeRedTests are the tests of asked that a merge turned red.
+func mergeRedTests(asked []devmark.Asked) []string {
+	var out []string
+	for _, x := range asked {
+		if x.Holds == mergeRedHolds {
+			out = append(out, x.Where)
+		}
+	}
+	return out
+}
+
+// frozenMergeReds marks each merge's red that a frozen acceptance test
+// holds, read at commit at: its Detail the test's file, the tester's by
+// an objection, never the developer's to edit.
+func frozenMergeReds(repo, at string, acceptance []string, asked []devmark.Asked) {
+	for i, x := range asked {
+		if x.Holds != mergeRedHolds {
+			continue
+		}
+		for _, f := range acceptance {
+			if len(frozenRed(repo, at, []string{f}, []string{x.Where})) > 0 {
+				asked[i].Detail = f
+				break
+			}
+		}
+	}
+}
+
+// frozenMergeNote tells a merge's red a frozen test holds whose it is: the
+// tester's, by an objection; "" for any other.
+func frozenMergeNote(a devmark.Asked, b Bounds) string {
+	if a.Detail == "" {
+		return ""
+	}
+	if b.Draft == 0 {
+		return fmt.Sprintf(" It is the frozen test `%s`, read-only to you, and the tester's Draft is closed: change nothing for it, say so in a note.", a.Detail)
+	}
+	return fmt.Sprintf(" It is the frozen test `%s`, read-only to you: if the code cannot hold both intents, object to that test in `%s`, as below, the merge as its why, so that the tester decides; never edit it.", a.Detail, ObjectionsFile)
+}
+
+// mergeRoundLine is a settled merge round as its pull request's record
+// lists it, its reds said for the next round (#2556); "" for another
+// round.
+func mergeRoundLine(x devmark.Round) string {
+	if x.Merge != "settled" || len(x.Asked) == 0 {
+		return ""
+	}
+	rest, ok := strings.CutPrefix(x.Asked[0], "merge ")
+	base, _, found := strings.Cut(rest, " in: ")
+	if !ok || !found {
+		base = "the base"
+	}
+	line := fmt.Sprintf("%s merged in, its conflicts settled, the tests %s", base, x.Result)
+	if x.Result == devmark.Red && len(x.Own) > 0 {
+		line += fmt.Sprintf(" on `%s`, the next round asked to fix them", strings.Join(x.Own, "`, `"))
+	}
+	return line
 }

@@ -88,6 +88,11 @@ type Bounds struct {
 	// Head its branch's commit, where an objection goes on a line.
 	Draft int    `json:"draft,omitempty"`
 	Head  string `json:"head,omitempty"`
+	// unreadDraft, unreadHead: the issue's own open tester Draft whose
+	// record could not be read, and its branch's commit; a review round
+	// whose record names the frozen tests takes it as its Draft (#2556).
+	unreadDraft int
+	unreadHead  string
 	// RedUnproven: why the judge did not settle the Draft's red proof
 	// (ADR-0065), as its record says; its pull request says it too.
 	RedUnproven string `json:"red-unproven,omitempty"`
@@ -177,6 +182,9 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 		if !ok {
 			if n == is.ID {
 				b.Unread = append(b.Unread, mr.ID)
+				if b.unreadDraft == 0 {
+					b.unreadDraft, b.unreadHead = mr.ID, draftHead(repo, mr.Branch)
+				}
 			}
 			continue
 		}
@@ -188,15 +196,21 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 		}
 		if n == is.ID {
 			b.Draft, b.RedUnproven, b.Covers, b.Unproven = mr.ID, r.RedUnproven, r.Covers, r.Unproven
-			for _, ref := range []string{"refs/remotes/origin/" + mr.Branch, "refs/heads/" + mr.Branch} {
-				if h, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
-					b.Head = h
-					break
-				}
-			}
+			b.Head = draftHead(repo, mr.Branch)
 		}
 	}
 	return b, nil
+}
+
+// draftHead is the commit of branch, its remote's first, else the local
+// one's; "" when neither is known.
+func draftHead(repo, branch string) string {
+	for _, ref := range []string{"refs/remotes/origin/" + branch, "refs/heads/" + branch} {
+		if h, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
+			return h
+		}
+	}
+	return ""
 }
 
 // ciFiles are the files and folders a CI runs from: GitHub's workflows and
