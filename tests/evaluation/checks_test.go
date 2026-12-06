@@ -187,6 +187,8 @@ func TestReviewSaidHoldsTheLevels(t *testing.T) {
 		{Rule: "tests", Where: "b.go:9", Message: "Important: untested, a lens that warns", Level: "warn"},
 		{Rule: "simplicity", Where: "c.go:1", Message: "Nit: a name", Level: "warn"},
 		{Rule: "derived-behind", Message: "the count is behind"},
+		{Rule: "verifier", Where: "d.go:2", Message: "Important: held by the project", Level: "block"},
+		{Rule: "simplicity", Where: "e.go:4", Message: "Nit: kept by its judge", Level: "block"},
 	}
 	got := reviewSaid(r)
 	for _, want := range []string{
@@ -197,6 +199,8 @@ func TestReviewSaidHoldsTheLevels(t *testing.T) {
 		"- [warning] tests b.go:9: Important: untested, a lens that warns",
 		"- [nit] simplicity c.go:1: Nit: a name",
 		"- [blocking] derived-behind : the count is behind",
+		"- [Important] verifier d.go:2: Important: held by the project",
+		"- [blocking] simplicity e.go:4: Nit: kept by its judge",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("a review's material lacks %q:\n%s", want, got)
@@ -205,6 +209,10 @@ func TestReviewSaidHoldsTheLevels(t *testing.T) {
 	r.res.Status = "pass"
 	if got := reviewSaid(r); !strings.Contains(got, "Status: pass: the review does not hold the merge") {
 		t.Errorf("a review that passes is not said to let the merge through:\n%s", got)
+	}
+	r.res.Status = ""
+	if got := reviewSaid(r); !strings.Contains(got, "whether the review holds the merge is not known") {
+		t.Errorf("a review with no status is said to hold or not:\n%s", got)
 	}
 }
 

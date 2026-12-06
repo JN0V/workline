@@ -1260,6 +1260,8 @@ func reviewSaid(r *run) string {
 		b.WriteString(": the review holds the merge")
 	case "pass":
 		b.WriteString(": the review does not hold the merge")
+	default:
+		b.WriteString(": whether the review holds the merge is not known")
 	}
 	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning or a nit asks nothing of the developer.\n\n")
 	for _, f := range r.res.Findings {
