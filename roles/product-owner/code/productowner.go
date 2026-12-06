@@ -34,6 +34,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/codepick"
 	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/pathglob"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
@@ -158,6 +159,12 @@ func Pre(runDir, repo string) int {
 	line, err := routing.Load(repo)
 	if err != nil {
 		return fail(err)
+	}
+	// An agent that reads (ADR-0078 §2): the repository at the commit, in
+	// a tree of its own, and one issue a call; no code is picked for it.
+	reads := agent.ReadsFiles(os.Getenv("WORKLINE_AI"))
+	if reads {
+		s.IssuesPerRun = 1
 	}
 	cfg.SpecReview = line.Follows(role, backlog.SpecReviewer)
 	cfg.Tester = line.Runs("tester")
@@ -854,9 +861,12 @@ func Pre(runDir, repo string) int {
 		// The code each issue read names, by the picker the tester and
 		// the reviewer share (ADR-0063 §8): code-lines-max shared among
 		// them, a piece given for one not given again for the next.
-		picker, err := codepick.New(repo, "")
-		if err != nil {
-			return t, err
+		var picker *codepick.Picker // nil for an agent that reads
+		if !reads {
+			var err error
+			if picker, err = codepick.New(repo, ""); err != nil {
+				return t, err
+			}
 		}
 		tests := testsOf(repo)
 		var code []string          // the files the issues name
@@ -873,37 +883,40 @@ func Pre(runDir, repo string) int {
 			t.wasRead[d.is.ID] = true
 			t.ids = append(t.ids, strconv.Itoa(d.is.ID))
 			written, aboutIt := writtenAt(repo, d.is, d.st, tracked, cfg.Archived)
-			share := codeLeft / max(min(n, len(toRead))-i, 1)
-			a := askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, share)
-			a.Bytes = s.CodeBytesMax // each issue's: the context budget bounds the run
-			if d.is.ID == issueEvent() {
-				// Run again for the code its agent said it lacked
-				// (ADR-0063, §6): those files, whole, or their first
-				// lines (#1146). The smallest in bytes first: a short
-				// file whole, not left out behind a long one's first
-				// lines.
-				a.Needs = needed(runDir)
-				slices.SortStableFunc(a.Needs, func(x, y string) int { return neededBytes(picker, x) - neededBytes(picker, y) })
-			}
-			pick := picker.Pick(a)
-			codeLeft -= share - pick.Left
-			picks, pickedFor = append(picks, pick), append(pickedFor, d.is.ID)
-			if c := pick.Cut(); c != "" {
-				var caps, raise []string // the caps that cut it, each by its setting
-				for _, by := range pick.CutBy() {
-					if by == codepick.BytesName {
-						caps = append(caps, fmt.Sprintf("%s (%d bytes)", by, s.CodeBytesMax))
-					} else {
-						caps = append(caps, fmt.Sprintf("%s (its share: %d of %d lines)", by, share, s.CodeLinesMax))
-					}
-					raise = append(raise, verdict.Setting("product-owner", by))
+			var files []string // the code picked for it; none for an agent that reads
+			if !reads {
+				share := codeLeft / max(min(n, len(toRead))-i, 1)
+				a := askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, share)
+				a.Bytes = s.CodeBytesMax // each issue's: the context budget bounds the run
+				if d.is.ID == issueEvent() {
+					// Run again for the code its agent said it lacked
+					// (ADR-0063, §6): those files, whole, or their first
+					// lines (#1146). The smallest in bytes first: a short
+					// file whole, not left out behind a long one's first
+					// lines.
+					a.Needs = needed(runDir)
+					slices.SortStableFunc(a.Needs, func(x, y string) int { return neededBytes(picker, x) - neededBytes(picker, y) })
 				}
-				t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID),
-					Message: fmt.Sprintf("the code given to the product owner's agent for it is cut past %s: %s; raise %s",
-						strings.Join(caps, " and "), c, strings.Join(raise, ", or "))})
+				pick := picker.Pick(a)
+				codeLeft -= share - pick.Left
+				picks, pickedFor = append(picks, pick), append(pickedFor, d.is.ID)
+				if c := pick.Cut(); c != "" {
+					var caps, raise []string // the caps that cut it, each by its setting
+					for _, by := range pick.CutBy() {
+						if by == codepick.BytesName {
+							caps = append(caps, fmt.Sprintf("%s (%d bytes)", by, s.CodeBytesMax))
+						} else {
+							caps = append(caps, fmt.Sprintf("%s (its share: %d of %d lines)", by, share, s.CodeLinesMax))
+						}
+						raise = append(raise, verdict.Setting("product-owner", by))
+					}
+					t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID),
+						Message: fmt.Sprintf("the code given to the product owner's agent for it is cut past %s: %s; raise %s",
+							strings.Join(caps, " and "), c, strings.Join(raise, ", or "))})
+				}
+				files = pick.Named()
+				noCode = noCode || len(files) == 0
 			}
-			files := pick.Named()
-			noCode = noCode || len(files) == 0
 			review := written + kindAsked(d.is, d.st, kindAct)
 			if r := backlog.SpecOpen(d.is, d.comments); cfg.SpecReview && r != nil {
 				review += specFindings(d.is, d.st, d.comments, r)
@@ -983,9 +996,11 @@ func Pre(runDir, repo string) int {
 				}
 			}
 			writeIssue(&task, role, s.rounds(), d.is, d.st, d.notes, files, isOpen, ledger.OwnBlockers(d.is), front[d.is.ID]+review)
-			for _, f := range picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, 0)) {
-				if !slices.Contains(code, f) {
-					code = append(code, f)
+			if !reads {
+				for _, f := range picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, 0)) {
+					if !slices.Contains(code, f) {
+						code = append(code, f)
+					}
 				}
 			}
 			read := *d.st
@@ -1036,7 +1051,10 @@ func Pre(runDir, repo string) int {
 		backlog.Order(ordered)
 		for _, is := range ordered {
 			d := byID[is.ID]
-			files := picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), "", 0))
+			var files []string
+			if !reads {
+				files = picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), "", 0))
+			}
 			if shown < relatedMax && slices.ContainsFunc(files, func(f string) bool { return slices.Contains(code, f) }) {
 				shown++
 				fmt.Fprintf(&related, "## #%d %s\n\n%s\n\n", d.is.ID, d.is.Title, clip(d.is.Body, bodyMax/2))
@@ -1049,6 +1067,11 @@ func Pre(runDir, repo string) int {
 		}
 		if len(others) > 0 {
 			fmt.Fprintf(&task, "# The other open issues, titles only\n\nNot read in this run; a duplicate may be one of them.\n\n%s\n\n", strings.Join(others, "\n"))
+		}
+		if reads {
+			// The whole repository was its to read: each issue's code counts as read.
+			intro += readsSaid(raw)
+			t.codeRead = slices.Clone(t.ids)
 		}
 		writeCode(&task, repo, picks, pickedFor)
 		for i, pk := range picks {
@@ -1080,6 +1103,9 @@ func Pre(runDir, repo string) int {
 	// by title and the start of their body, within what the kind act's
 	// cap leaves once the n issues read in full are counted.
 	waiting := ledger.Waiting(open) >= cfg.ProposalsMax
+	if reads && n > 0 {
+		kindless = nil // one issue a call: no kind read beside it, its own asked with it
+	}
 	light := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
 	for n > 0 {
 		var err error
@@ -1195,7 +1221,23 @@ func Pre(runDir, repo string) int {
 	if err := os.WriteFile(filepath.Join(runDir, "in", "task.md"), []byte(t.text), 0o644); err != nil {
 		return fail(err)
 	}
+	if reads && agent.ReadTree(runDir) == "" {
+		if err := worktree.RunTree(repo, commit, runDir, agent.ReadTreeDir); err != nil {
+			return fail(err)
+		}
+	}
 	return writeFindings(runDir, findings)
+}
+
+// readsSaid tells an agent that reads where the repository is and what
+// bounds its reading: facts only (ADR-0078 §2).
+func readsSaid(settings map[string]any) string {
+	turns := ""
+	if n, ok := settings["ai-max-turns"].(float64); ok && n > 0 {
+		turns = fmt.Sprintf(" %d turns at most, your answer included.", int(n))
+	}
+	return "Your working directory is the repository at this commit, to read: Read, Glob and Grep, no shell, no network, nothing you write there kept." + turns +
+		" No code is given below: read there what the issue names, and what you need beyond it, before you answer.\n\n"
 }
 
 // taskBuilt is a run's task, written once it fits: its text, each issue

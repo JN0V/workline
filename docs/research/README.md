@@ -27,6 +27,7 @@ stars and dates were checked against the GitHub API that day.
 | [documentalist.md](documentalist.md) | How to keep docs true, short and linked to product docs |
 | [release-manager.md](release-manager.md) | Release PR vs tag vs direct, where versions live, what stays human |
 | [product-owner.md](product-owner.md) | What forges, bots and AI triage tools do for a backlog, and what a product owner adds |
+| [product-roles-elsewhere.md](product-roles-elsewhere.md) | How another method's product roles read the project, write a story, ask and get a person's yes; what fits the product owner |
 | [surfacing-proposals.md](surfacing-proposals.md) | Where backlog bots show proposals, how a person says yes, no or "change this", what forges record |
 | [issue-formats.md](issue-formats.md) | Where forges keep an issue format, the names of its sections, a bug with no reproduction, an issue's kind |
 | [priority-and-weight.md](priority-and-weight.md) | Where forges keep an issue's priority and effort, the scales in use, who estimates |

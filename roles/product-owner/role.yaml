@@ -18,6 +18,7 @@ model:
   tier: standard
   effort: medium
   promote-after: 1   # an answer that does not read is asked for again once
+  timeout: 10m       # it reads the repository before it answers
   tasks:
     # The kind's light read (#878): open issues read before with no kind
     # label, by title and whole body, many in one call; its
@@ -48,6 +49,9 @@ intentions: [open, skip, close, keep, sources, milestone, order, effort, kind, s
 without-ai: pass
 
 settings:
+  # The turns of an agent that reads the repository, its answer included
+  # (claude --max-turns); said in its task.
+  ai-max-turns: 40
   # A run reads the issues a person answered on first, then a person's new
   # issues, then those changed since read; one whose code did not change is
   # not read again.

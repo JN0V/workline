@@ -1,0 +1,31 @@
+case: product-owner/reads-the-repository-one-issue-a-call
+about: >
+  claude reads the repository itself (ADR-0078 §2): the product owner
+  gives it a copy at the run's commit, with Read, Glob and Grep alone,
+  its turns capped and said in its task, and one issue a call; no code
+  is picked for it, and no folder list. The code it names as the issue's
+  sources was its to read: its question beside is asked in that run,
+  not held for a next one that would give that code. The other issue waits for its
+  own call.
+given:
+  repo: backlog
+  env: {PATH: "$FIXTURES/claude-reads-an-issue:$PATH"}
+  forge:
+    issues:
+      - {id: 9, title: "Export as XML", body: "## Need\n\nWhen I share rows with a partner, I want them as XML, so their tool reads them.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them as XML, Then the file holds three rows.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: []\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Import an XML file", body: "## Need\n\nWhen a partner sends rows as XML, I want to import them, so I need not retype them.\n\n## Validation\n\n- **Two rows:** Given a file of two rows, When I import it, Then two rows are there.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: []\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: claude}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings: [{rule: needs-code}, {rule: code-first}, {rule: agent-invalid-output}, {rule: agent-unavailable}]
+  forge:
+    issues:
+      - {id: 12, comment-contains: "Which XML layout does the partner use?"}
+  run-files:
+    in/task.md:
+      contains: ["Your working directory is the repository at this commit", "40 turns at most", "1 open issues to read"]
+    in/code-read:
+      contains: ["12"]
+    out/calls.jsonl:
+      contains: ['"tools":{"Read":1}']
