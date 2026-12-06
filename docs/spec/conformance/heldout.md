@@ -83,6 +83,10 @@ scored against, so no judge reading a case sees it:
   a review that missed or held wrongly), `accept` when it was right.
   Not scored: `split` (the judges disagree; the owner decides) and
   `pending` (the case was rebuilt after the judges read it).
+  - `out`: the owner took the case out of its role's score, his reason
+    in `by`, such as a fault the case's own issue asked for: it measures
+    the issue, not the role. Neither played nor scored, it stays, grade
+    and all, for a reader.
   - It judges the role's act, not the pull request. For a reviewer
     case, that is the review: a review that rightly blocked a pull
     request the owner sent back is `accept`; one that blocked a pull
@@ -139,7 +143,7 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
   go test -count=1 -run 'TestHeldOutScorer/reviewer/' ./tests/evaluation/
 ```
 
-- Each case: the judge's questions on `output`; a no is a send-back. A `split` or `pending` case is skipped.
+- Each case: the judge's questions on `output`; a no is a send-back. A `split`, `pending` or `out` case is skipped.
 - The judge ends its answer with `VERDICT: yes` or `VERDICT: no`; that
   line is read, never the note's first word, and an answer without it
   leaves the case not scored.
