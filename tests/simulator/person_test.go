@@ -79,9 +79,11 @@ func (w *world) between(t *testing.T, at time.Time) []string {
 	return append(did, w.forgeMerges(t, at)...)
 }
 
-// person is the scripted person on the forge (ADR-0078, phase 3), at
-// at. Each open pull request out of draft that closes an issue (`Closes
-// #n`) gets their yes, the label `workline:accepted`: one whose issue is
+// person is the scripted person on the forge, at at: the course to V1
+// wants one issue carried to a merge on a scripted label (phase 3 of
+// docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md).
+// Each open pull request out of draft that closes an issue (`Closes #n`)
+// gets their yes, the label `workline:accepted`: one whose issue is
 // blocked waits, its round not over. On an issue, they answer what the
 // line puts to a person, once it has waited late ticks — never when
 // silent: the product owner's question to the reporter, a comment; its
