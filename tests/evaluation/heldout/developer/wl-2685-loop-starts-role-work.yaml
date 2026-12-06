@@ -1,5 +1,7 @@
 case: developer/wl-2685-loop-starts-role-work
-about: 'JN0V/workline issue #2444: the loop alone starts role work; the chains go; a step that ended without moving its issue''s state waits one beat before it is started again. The beat stays 180 s and is set by `WORKLINE_LOOP_BEAT_SECONDS`; no new setting.'
+about: 'JN0V/workline issue #2444: the loop alone starts role work; the chains go; a step that ended without
+  moving its issue''s state waits one beat before it is started again. The beat stays 180 s and is set
+  by `WORKLINE_LOOP_BEAT_SECONDS`; no new setting.'
 given:
   clone:
     repo: JN0V/workline
@@ -8,7 +10,9 @@ given:
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2444 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2444
+  - git checkout -q -B workline/tester/issue-2444 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2444
   forge:
     issues:
     - id: 2444
@@ -16,10 +20,10 @@ given:
       author: JN0V
       insider: true
       labels:
-      - workline:ready
       - enhancement
       - workline:priority/3
-      body: |
+      - workline:ready
+      body: |-
         ## Need
 
         The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
@@ -41,6 +45,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **The loop alone starts role work:** `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork`.
         - **Within one beat:** `github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat`.
@@ -67,12 +72,274 @@ given:
         - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is named as an explicit gap. Only the CI templates stay per forge.
         - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
         - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-03:
+
+          - Moved #2444 to ready: its drafts accepted (workline:accepted) Accepted by JN0V.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [internal/forge/github.go]
+          confirmed: ab425601
+          judged: 38f78a35
+          body: 16f59040f6c3
+          sections:
+              Need: The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
+              Scope: |-
+                  - `defaults/ci/github/workline-loop.yml`: `start()` runs `workline tick --issues` and starts `develop`, `round` and `answer` itself.
+                  - `defaults/ci/github/workline-develop.yml`: remove the apply job's `next` step (`id: next`) and "The issue's next step". The reconcile job no longer dispatches. Remove the `workflow_run` trigger on developer branches (`branches: ["workline/developer/**"]`).
+                  - `defaults/ci/github/workline-answer.yml`: remove its self-chain, `chain="$((CHAIN + 1))"`. Also remove its `workflow_run` trigger, so only the loop starts it.
+                  - Back-off: a step whose run ended with its issue's state unchanged is not started again at the next beat. It waits exactly one beat (180 s) from the end of that run. "State unchanged" means the issue's `workline:` state label is the same when the run ends as when it started. Comments and body edits do not count as a change. Guessed: the code given does not show where the loop decides what is due. It is read in `internal/tick/tick.go`, from the last run's end and the state's.
+                  - `.github/workflows/workline-loop.yml`, `.github/workflows/workline-develop.yml`, `.github/workflows/workline-answer.yml`: ported by a person or a contributor pull request, not the line's developer, who may not edit `.github/`.
+                  - Docs: `docs/tick.md`, `roles/developer/docs/triggers-github.md`.
+                  - Tests: `tests/conformance/loop_test.go`, `tests/conformance/chain_test.go`, `tests/conformance/triggers_test.go` (its expected triggers drop `workflow_run` for develop and answer). Each Validation case gets a conformance case on the fake forge, in `tests/conformance/loop_test.go`.
+                  - Needs the cheap `tick --issues` of [#2443](https://github.com/JN0V/workline/issues/2443).
+                  - No new setting nor marker. The beat stays 180 s (`WORKLINE_LOOP_BEAT_SECONDS`).
+                  - Start cap per beat: unchanged. The loop starts the due steps under the same limit its `start()` applies today. This issue adds no new cap formula. The steps due beyond that limit are started at the next beat, the most urgent first.
+                  - Stays event-driven: the required pull request checks (`test`, `propose`, `workline bounds`), apply's verdict after `workline`, a push to `main` (`release-please`, `workline`), a person's label on a pull request, the loop's own successor.
+                  - Not here: `workline release` off `issues` and `workflow_run` events, `workline fork` folded into apply, the templates' `issues` and `issue_comment` triggers, GitLab.
+                  - Split from [#2422](https://github.com/JN0V/workline/issues/2422) (closed) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
+                  - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is named as an explicit gap. Only the CI templates stay per forge.
+                  - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
+                  - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
+          wrote:
+              Scope: 03bbcde9f4c3
+          answered: c2cad01ea0c4
+          revised: [Scope]
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: "75838e94"
+                model: claude:claude-sonnet-5-5
+                body: 443af02ce940
+                line: 'Named the code #2444 is about: docs/tick.md. The issue''s Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.'
+              - act: blocked
+                level: normal
+                day: "2026-11-30"
+                at: 2b0c1d8b
+                model: claude:claude-sonnet-5-5
+                body: 443af02ce940
+                line: 'Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…'
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop''s start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…'
+              - act: unblock
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…'
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ask
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: c2cad01ea0c4
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-12-03"
+                at: 38f78a35
+                body: 022b866335e1
+                line: 'Moved #2444 to ready: its drafts accepted (workline:accepted)'
+                "yes": '@JN0V'
+          heard: 2
+          heard-last: "7374182940"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T08:34:57Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 38998 in, 3584 out (6 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2444` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 269 of the 15985 lines of the files named given (`defaults/ci/github/workline-loop.yml` 7 of 242 lines, `defaults/ci/github/workline-develop.yml` 14 of 709 lines, `defaults/ci/github/workline-answer.yml` 0 of 232 lines, `internal/tick/tick.go` 11 of 457 lines, `.github/workflows/workline-loop.yml` 31 of 211 lines, and 25 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#2444:25` | Nit: Back-off read in tick.go, not shown to exist — The spec admits it guesses where the loop decides what is due. The tick.go lines given only say it lists due jobs from the forge and routing, with nothing about reading a last run's end or a state label. Fix: Confirm where the due decision is made, or state the back-off as something to build. (shows at internal/tick/tick.go) |
+          | warns | ambiguous | `#2444:14` | Nit: 'Within one beat' and 180 s differ — The Need says 'within one beat', the Validation says 'within 180 s'. The beat can be set to another value by a variable, so the two checks differ. Fix: Use the beat's length in both places, or fix it at 180 s for the test. |
+          | warns | unverifiable | `#2444:15` | Nit: Back-off case lacks the state-unchanged condition — The case does not say whether a comment or body edit counts. The Scope says they do not, yet the Validation never tests that, so a build that backs off on any change passes. Fix: Add a case where only a comment changes and the step is still backed off, and one where the label changes and it is not. |
+          | warns | finding-unfounded |  | dropped, from the contradicted lens: "Answer's workflow_run trigger is not in the file" — its symptom is not found in .github/workflows/workline-answer.yml as it reads at 38f78a3 |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Back-off wait of 'exactly' one beat is not testable" at #2444:25 — the judge: with beats 180 s apart and only the loop starting steps, 'not started again at the next beat' and 'waits exactly one beat (180 s) from the end of that run' give the same next start, and the Validation case 'not started again at that beat' already fixes what is tested. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Start cap 'the same limit' is not named" at #2444:31 — the judge: the Scope line 'Start cap per beat: unchanged ... This issue adds no new cap formula' settles that the builder keeps whatever limit start() applies today, so there is only one reading and no number needs naming. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "The brake case does not say which runs count" at #2444:16 — the judge: the case says 'Then no role run starts, within one beat', so any develop, round or answer run the reconcile started would be a role run and fail the check, and the finding's claim that a test could pass anyway is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Develop reconcile dispatch removal needs the tick test and unlisted checks" at #2444:23 — the judge: the Scope names 'tests/conformance/chain_test.go', so the startsOnce check the finding says is unlisted is in a file the Scope already covers. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "The .github copies are out of the builder's reach, yet tests need them" at #2444:26 — the judge: the Scope names every part the Need touches, including the `.github/workflows/...` files and `tests/conformance/loop_test.go`, so there is no Need/Scope mismatch; the finding's claim that the tests read the `.github` files rests only on the line `for _, f := range loopFiles {`, which is a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=022b866335e1 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T100432.912886015-reviewer","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"},{"kind":"comment","id":"7374182940","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T10:16:30Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 725.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"16f59040f6c3","labeled":"2026-12-03T10:09:15Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"022b866335e1","labels":"workline:accepted","spec":"8d46f3b052d1","given":"internal/forge/github.go","talk":"6ef81506b49c","idle":true}},"v":1,"ran":"2026-12-03T10:11:35Z","spent":{"product-owner":[14670,14717,14870,26289,14627,14914,17290,15158,17428,15168,592,15737,631,16346,15826],"reviewer":[42669,55545,45331,35764,41231],"tester":[290499]},"labels":"-","heard":2,"heard-last":"7374182940"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T14:31:48Z'
+        app: '5138140'
+      - body: |-
+          The files this issue needs, for the product owner's refine:
+
+          - `internal/tick/tick.go`: where the loop decides what is due; the back-off reads here.
+          - `defaults/ci/github/workline-loop.yml`: the loop's `start()`.
+          - `defaults/ci/github/workline-develop.yml`: the apply job's `next` step and the reconcile dispatch to remove.
+          - `defaults/ci/github/workline-answer.yml`: its self-chain.
+          - `internal/forge/`: the forge interface the start goes through (forge-neutral rule in Scope).
+
+          It also waits on [#2443](https://github.com/JN0V/workline/issues/2443), now at needs-tests.
+        author: JN0V
+        insider: true
+        created: '2026-11-30T15:51:01Z'
+      - body: |-
+          @JN0V, to refine this issue: The first Validation scenario, "The loop alone starts role work", says "Given a day of the line". A test cannot use that. Could you rewrite it as a case on the fake forge?
+          Please say which field of a run tells who started it, for example its event name or a marker. Please also say which starters count as the loop (for example `schedule` or the loop's own dispatch). Then the Then can say "no run's starter is anything else".
+          You can also accept the issue as it reads with `workline:accepted`.
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T21:46:19Z'
+        app: '5138140'
+      - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude
+          Code chat, 2026-12-03 09:45Z): Answered in the body on 11-30 ~22:30Z: the Validation is on the
+          fake forge and the Scope names the starter field. GitLab is an explicit gap here: its templates
+          keep their chains until a follow-up issue. The issue is ready as it reads.'
+        author: JN0V
+        insider: true
+        created: '2026-12-03T09:45:23Z'
+      - body: 'Priority moved to 3 (after V1) on the owner''s decision of 2026-12-03: priority 1 now means
+          the issue closes a named role-score gap for V1, or is a line defect holding such an item today.
+          This one does neither: it changes who starts role runs (the loop alone, no chains), a load and
+          brake change; it closes no role-score gap and no gap item waits on it.'
+        author: JN0V
+        insider: true
+        created: '2026-12-03T10:39:46Z'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 4 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2444.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T101135.612596853-tester","day":"2026-12-03","commit":"38f78a35514433dc8046eedac97a5a1c06ea4cf1","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"},{"kind":"comment","id":"7374182940","state":"posted"},{"kind":"comment","id":"7375572256","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T10:44:51Z'
+        app: '5138140'
+    merge-requests:
+    - id: 2680
+      title: 'test: the acceptance tests of #2444'
+      branch: workline/tester/issue-2444
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2444
+
+        The acceptance tests of #2444, written before the code: 4 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | The loop alone starts role work | `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork` |
+        | Within one beat | `github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat` |
+        | Backed off | `github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing` |
+        | The brake stops it | `github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork` |
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the fake forge records no run starters, so the starter is checked by running the template loop's beat with a logging gh stub (every start is the beat's own) and by scanning every step of every job of the develop and answer templates for `gh workflow run`, whatever the step is called, plus the absence of the workflow_run trigger. The answer start is checked with `-f branch=workline/tester/9`, which the stub item carries both as a `branch` field and in its `why` (the Draft's branch, as tick's `why` says it today); the develop starts are matched on exact inputs (`issue=1`, not `issue=10`). assumes: `workline tick --issues` lists a ready issue with no state comment as due, orders priority/1 first, and the back-off reads the fake forge's `labeled` time of the state label against the run's `started` and `updated` (the end), exactly 180 s; a comment or edit alone is no change. assumes: the loop's start() sends `workflow run <file> -f <input> --ref <branch>` as today. Only the template loop is tested, since the developer may not edit .github/. Existing tests that tick without --issues or iterate .github/workflows/workline-loop.yml may need the developer's update.
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork fails on the base on: Failed / loop_alone_test.go:106: the beat ran workline ["tick --forge github --json"]; want `tick --issues` / loop_alone_test.go:114: the beat sent []; want 5 runs: the steps of #1, #2 and #3, the round of !7, the answer of !9
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing fails on the base on: Failed / loop_alone_test.go:238: 60 s after the end, the state unchanged: #1 listed true; want false / loop_alone_test.go:238: 179 s after the end, the state unchanged: #1 listed true; want false
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork fails on the base on: Failed / loop_alone_test.go:260: the beat ran workline ["tick --forge github --json"]; want `tick --issues`, even braked / loop_alone_test.go:263: the braked beat says it would start 0 runs; want 5:
+
+        > red-read (info): github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat fails on the base on: Failed / loop_alone_test.go:178: the beat started the steps []; want the urgent #5 first, then #2 (calls ["workflow run workline-develop.yml -f reconcile=true --ref main" "workflow run workline-gardening.yml -f job=backlog --ref main" "workflow run workline-gardening.yml -f job=docs --ref main"])
+
+        > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
+      comments:
+      - body: "**The acceptance tests of #2444, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `tests/conformance/loop_alone_test.go` | `e103bf2` |\n\nThe green proof requires each of these\
+          \ tests on the code, green on the head: `github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing`, `github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork`,\
+          \ `github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat`.\n\
+          \n<!-- workline:tester-record {\"issue\":2444,\"base\":\"38f78a35514433dc8046eedac97a5a1c06ea4cf1\"\
+          ,\"files\":{\"tests/conformance/loop_alone_test.go\":\"e103bf2c76f61cdfd55fa23c5ec433f4ef308844\"\
+          },\"tests\":[\"github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork\",\"github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing\"\
+          ,\"github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork\",\"github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat\"\
+          ],\"scenarios\":[{\"name\":\"The loop alone starts role work\",\"text\":\"Given a fake forge\
+          \ with three issues falling due and one pull request waiting for a round, When the apply step,\
+          \ a develop run and an answer run end, and then the loop's beat runs, Then every run start the\
+          \ fake forge records for `develop #N`, `round !N` and `answer` names the loop's beat as its\
+          \ starter, and none names `workflow_run`, the apply step or another role run.\"},{\"name\":\"\
+          Within one beat\",\"text\":\"Given an urgent issue and a normal issue that fall due, When the\
+          \ next beat runs, Then both steps start within 180 s, the urgent one first.\"},{\"name\":\"\
+          Backed off\",\"text\":\"Given a step that ended without moving its issue's state, When the next\
+          \ beat runs, Then that step is not started again at that beat.\"},{\"name\":\"The brake stops\
+          \ it\",\"text\":\"Given `WORKLINE_LOOP_DISPATCH=false`, When the next beat runs, Then no role\
+          \ run starts, within one beat.\"}],\"covers\":{\"Backed off\":[\"github.com/JN0V/workline/tests/conformance.TestLoopBacksOffAStepThatMovedNothing\"\
+          ],\"The brake stops it\":[\"github.com/JN0V/workline/tests/conformance.TestLoopBrakeStopsRoleWork\"\
+          ],\"The loop alone starts role work\":[\"github.com/JN0V/workline/tests/conformance.TestLoopAloneStartsRoleWork\"\
+          ],\"Within one beat\":[\"github.com/JN0V/workline/tests/conformance.TestLoopStartsTheUrgentStepFirstWithinOneBeat\"\
+          ]}} -->\n\n<!-- workline:sticky=tester/tests -->"
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T10:44:57Z'
+        app: '5138140'
 run:
   role: developer
   develop: []
 provenance:
-  source: https://github.com/JN0V/workline/pull/2685/commits/025c9ab59aff7abe7ccefcdf6e22215cba8e03e8
-  at: '2026-12-03T15:31:08Z'
+  source: https://github.com/JN0V/workline/pull/2685/commits/bc853cf494539695bfbc528c0c332e2caaf97ac1
+  at: '2026-12-03T12:04:45Z'
+  start: '2026-12-03T10:47:41Z'
+  run: 20261203T104741.129421541-developer
 output:
   base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
-  head: 025c9ab59aff7abe7ccefcdf6e22215cba8e03e8
+  head: bc853cf494539695bfbc528c0c332e2caaf97ac1

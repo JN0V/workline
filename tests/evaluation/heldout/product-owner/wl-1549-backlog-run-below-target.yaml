@@ -7,19 +7,6 @@ given:
   clone:
     repo: JN0V/workline
     head: c045fbade45adee2bbea252da5239a35a9e918b1
-  config:
-    roles:
-      product-owner:
-        settings:
-          autonomy: normal
-          issues-per-run: 15
-          acts:
-            refine:
-              max: 10
-            ready:
-              max: 10
-          archived:
-          - docs/BACKLOG.md
   forge:
     issues:
     - id: 1549
@@ -67,6 +54,51 @@ given:
         - Cost bound: at most one backlog run per issue taken, about 136k input tokens each, measured on run 43616511268 (product owner 1 call, reviewer 21 calls).
       comments:
       - body: |-
+          **The product owner**, on 2026-11-15:
+
+          - Added: —. Changed: Scope. See the issue's edit history.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [.github/workflows/workline-develop.yml, .github/workflows/workline-gardening.yml, internal/line/room.go, internal/engine/engine.go, .workline/config.yaml]
+          confirmed: 74f4367b
+          judged: c045fbad
+          body: 7fa832ef51c9
+          sections:
+              Need: The person running the line needs the product owner to refill Ready as soon as it runs low, so the developer never waits on a clock.
+              Scope: |-
+                  - `.github/workflows/workline-develop.yml`: the job that moves an issue out of Ready (its `next` step already dispatches by `gh workflow run`) asks the engine whether Ready is below target. If so, it dispatches `workline-gardening.yml` with `skip: documentalist`, so only the backlog's roles run. Its token needs `actions: write`.
+                  - `.github/workflows/workline-gardening.yml`: triggers unchanged. Its three schedules stay as the safety net: nightly `17 2 * * *`, weekly docs `7 18 * * 0`, hourly `47 * * * *`. The concurrency group `workline-gardening-backlog` already holds one backlog run at a time. A dispatched run must land in that group, not in the weekly docs one.
+                  - The count is done in the engine, not in workflow shell (the person's answer): the same rule works on a person's machine and in CI, on any forge. Each time Ready is found below `wip.ready`, a backlog run starts, unless one is already running or queued. The workflow only acts on what the engine says, for example a `--json` field saying Ready is below target. Where the engine reports it is the builder's choice; `internal/line/room.go` is the nearest code, and `internal/engine/engine.go` the other candidate.
+                  - The pending run is kept, not replaced: one running and at most one waiting. A further drop while one already waits starts nothing new.
+                  - `.workline/config.yaml`: the target is `wip: {ready: 10}` (line 163); the engine reads it from there, never repeated in a workflow.
+                  - `ci/github/workline-develop.yml`, `ci/github/workline-gardening.yml`: the same for projects built from the template. The template has no backlog concurrency group yet: add one. Its backlog run exists only when the product owner is on the schedule line (`docs/ci.md`): dispatch only then.
+                  - GitLab (`ci/gitlab/workline.gitlab-ci.yml`) is out of Scope for this issue: its gardening is a scheduled pipeline and keeps its clock. A separate issue may add it.
+                  - A run on a person's machine has no clock: out of Scope here.
+                  - Cost bound: at most one backlog run per issue taken, about 136k input tokens each, measured on run 43616511268 (product owner 1 call, reviewer 21 calls).
+          wrote:
+              Scope: 3dad7ab39263
+          answered: 833c58e2604a
+          revised: [Scope]
+          did:
+              - act: refine
+                level: normal
+                day: "2026-11-15"
+                at: c045fbad
+                model: claude:claude-sonnet-5-5
+                body: 833c58e2604a
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+          heard: 1
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-14T20:19:03Z'
+        app: '5138140'
+      - body: |-
           **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 22444 in, 2800 out (2 calls), of 450000 a run (ai-max-tokens).
 
           **Holds it from ready**: 1 important finding open, round 2 of 5. Example, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
@@ -78,9 +110,19 @@ given:
           | warns | ambiguous | `#1549:26` | Nit: Which job moves an issue out of Ready is not named — The trigger is 'the job that moves an issue out of Ready', but several roles and jobs change state, and a person may take an issue by hand. One reading hooks only the developer's step job. The other hooks every state change that lowers Ready. Fix: Name the job or step, and say whether other ways of leaving Ready also trigger. |
           | warns | ambiguous | `#1549:28` | Nit: Engine output unspecified — The Scope says the workflow acts on 'for example' a --json field and leaves the place to the builder. The command, the field name and its meaning when Ready equals target are not fixed, so a test cannot assert one contract. Fix: Name the command and the field, and define 'below' as Ready count strictly less than wip.ready. |
           | warns | unverifiable | `#1549:34` | Nit: Cost bound has no check — The cost bound asks for at most one run per issue taken, but no Validation scenario tests it. A pending-run limit could pass while several runs still start per issue. Fix: Add a Validation scenario counting backlog runs per issue taken. |
-          | warns | out-of-scope | `#1549:31` | Nit: Tests and docs the Need implies are not in Scope — The Scope names the workflows, the engine candidates and the template files, but no test file for the engine rule or the workflows, and no doc upda
-        author: workline-jn0v
-        insider: true
+          | warns | out-of-scope | `#1549:31` | Nit: Tests and docs the Need implies are not in Scope — The Scope names the workflows, the engine candidates and the template files, but no test file for the engine rule or the workflows, and no doc update. `docs/ci.md` appears only as a reference for the schedule-line condition, and the Validation needs tests. Fix: Add the engine test files and `docs/ci.md` to the Scope. |
+          | warns | ambiguous | `#1549:16` | Nit: 'Within 5 minutes' has no measured start — 'Starts within 5 minutes' of the developer taking an issue could be measured to the dispatch call, to the run being queued, or to the first role running. The reading changes what a test asserts. Fix: Say that the run counts as started when the workflow run is created. |
+          | warns | finding-unfounded |  | dropped, from the contradicted lens: "Scope contradicts itself on a run already waiting" — its symptom is not found in #1549 as it reads at c045fba |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=7fa832ef51c9 round=2 open=1 in=Example -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-14T22:37:00Z'
+        app: '5138140'
       - body: |-
           Answers to the reviewer's two questions, from the person (JN0V), posted by their assistant on their explicit instruction (Claude Code session, 2026-11-14 ~22:45 UTC):
 
@@ -88,12 +130,30 @@ given:
           2. **Where the count is done:** in the engine, not in workflow shell, so the same rule works on a person's machine and in CI, on any forge.
         author: JN0V
         insider: true
+        created: '2026-11-14T22:47:59Z'
+      - body: |-
+          **workline's line** waits for the reviewer to read this issue's spec.
+
+          - **Why**: its spec changed since the reviewer read it: ready once it reads it again and no important finding is open.
+          - **Next**: the reviewer's comment on its spec, then the line wakes the product owner to read it.
+
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 37.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"7fa832ef51c9","labeled":"2026-11-15T00:39:02Z","hops":1,"reached":"refine","spec":"6957ec99dba1","asked":"7fa832ef51c9","revise":"6957ec99dba1","last-run":{"product-owner":{"state":"refine","body":"7fa832ef51c9","labels":"-","spec":"6957ec99dba1","given":".github/workflows/workline-develop.yml\n.github/workflows/workline-gardening.yml\n.workline/config.yaml\ninternal/engine/engine.go\ninternal/line/room.go","talk":"554f9221e394"}},"v":1,"given":".github/workflows/workline-develop.yml\n.github/workflows/workline-gardening.yml\n.workline/config.yaml\ninternal/engine/engine.go\ninternal/line/room.go","ran":"2026-11-15T00:40:45Z","spent":{"product-owner":[13011],"reviewer":[24112]},"labels":"-","heard":1} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-15T00:49:08Z'
+        app: '5138140'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:1549
 provenance:
   source: https://github.com/JN0V/workline/issues/1549#issuecomment-6886952855
   at: '2026-11-15T00:57:04Z'
+  start: '2026-11-15T00:49:09Z'
 output:
   text: |
     Labels as the role left them: enhancement, workline:priority/1, workline:to-refine

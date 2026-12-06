@@ -1,24 +1,28 @@
 case: developer/wl-2626-issue-steps-in-one-run
-about: 'JN0V/workline issue #2516: an issue''s due, propose and apply steps each start a run of their own, about 4.6 runs an issue in a busy hour. Validation: one run reads the line, proposes and applies the step; for the same 13 issues, the develop runs spend at most half the calls.'
+about: 'JN0V/workline issue #2516: an issue''s due, propose and apply steps each start a run of their
+  own, about 4.6 runs an issue in a busy hour. Validation: one run reads the line, proposes and applies
+  the step; for the same 13 issues, the develop runs spend at most half the calls.'
 given:
   clone:
     repo: JN0V/workline
     base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
-    head: abf181562ef1d38191781836d3996585a505083f
+    head: ccd9b94a6549e0a554b5958ef6f290a6130aa7c3
   needs:
   - go
   setup:
-  - git checkout -q -B workline/tester/issue-2516 change && git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-2516
+  - git checkout -q -B workline/tester/issue-2516 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2516
   forge:
     issues:
     - id: 2516
       title: One develop run takes an issue's steps, not several cold runs
-      author: JN0V
-      insider: true
+      author: workline-jn0v[bot]
+      bot: true
       labels:
-      - workline:ready
       - task
-      body: |
+      - workline:ready
+      body: |-
         Part of #2510.
 
         ## Need
@@ -34,6 +38,7 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
 
         - **One run for an issue's step:** `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.
         - **Same work, fewer calls:** no test can check it: outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first
@@ -50,16 +55,197 @@ given:
 
         Opened from #2510 by the product-owner role.
 
+        <!-- workline:split=2510/0e8be1b5 -->
 
         ## Assumptions
 
         - Assumption taken on 2026-12-01, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-01:
+
+          - Moved #2516 to ready, its Need and Validation taken as written after no answer, said under Assumptions: its drafts got no answer for 24 h (acts.ask.wait): taken as written, for a person to correct
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [defaults/ci/github/workline-develop.yml, docs/github/calls.md]
+          confirmed: "75838e94"
+          judged: 0fcb3dc2
+          body: 8a20209ee3db
+          sections:
+              Need: The person who leaves the line running needs an issue's due, propose and apply steps not to each start a cold run, so a busy hour does not spend the forge's quota about 4.6 runs an issue.
+              Scope: |-
+                  - `defaults/ci/github/workline-develop.yml`: one run per group of steps, or the next step reusing the same clone.
+                  - `defaults/ci/gitlab/`: its line job, same change.
+                  - `docs/github/calls.md`: the new run count.
+                  - To weigh with #2444 (the loop alone starts each step). Related: #2378, #2443, #2460.
+                  - `.github/workflows/workline-develop.yml` is ported by a contributor's pull request, not the line's developer.
+
+                  Opened from #2510 by the product-owner role.
+          wrote:
+              Need: fcf819ce8c3d
+              Scope: 0aeed54cc02e
+              Validation: cc08e5823a11
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: kind
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: f9f558656e19
+                line: 'Labelled #2516 `task`, a task: It changes how many runs the line starts per issue, to save the forge''s call quota. No behaviour a user sees changes and nothing is wrong today. Wrong? Change the label; the role does not set it again.'
+              - act: ready
+                level: normal
+                day: "2026-12-01"
+                at: 0fcb3dc2
+                model: claude:claude-sonnet-5-5
+                body: f9f558656e19
+                line: 'Moved #2516 to ready, its Need and Validation taken as written after no answer, said under Assumptions: its drafts got no answer for 24 h (acts.ask.wait): taken as written, for a person to correct'
+          heard: 0
+          rules: 2
+          assumed-at: "2026-12-01T14:47:50Z"
+          kind: task
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T14:30:58Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 25467 in, 2953 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2516` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 461 of the 1288 lines of the files named given (`defaults/ci/github/workline-develop.yml` 461 of 687 lines, `.github/workflows/workline-develop.yml` 0 of 601 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2516:13` | Nit: Which steps and what is a 'group' — The Need names due, propose and apply, but 'reads the line, proposes and applies the step' is a single step. Whether several issues' steps or one issue's successive steps share a run is unclear. Fix: Say whether the run takes one step or the issue's chained steps. |
+          | warns | contradicted | `#2516:7` | Nit: 'About 4.6 runs an issue' not backed by the workflow — The spec states a run count per issue as fact. The workflow shows only that a step's apply starts the next by dispatch, and the reconciler starts others; no 4.6 appears in it or in calls.md. Fix: Cite where 4.6 was measured, or drop the figure. (shows at defaults/ci/github/workline-develop.yml) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Half the calls: baseline undefined" at #2516:14 — the judge: the Given clause ('an hour like 12:00–13:00 UTC on 2026-11-30', 'the same 13 issues') gives the baseline as that hour's develop runs, and the Need ('spend the forge's quota') settles which calls are counted. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Past-hour scenario cannot be replayed" at #2516:14 — the judge: the first Validation item, 'one run reads the line, proposes and applies the step, not several runs each reading cold', would fail if the Need went unmet, and 'at most half the calls they spent' sets a threshold against a recorded past hour, so the finding's 'could pass or fail depending on chosen data' is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "GitHub workflow in use is excluded" at #2516:24 — the judge: the Scope names `.github/workflows/workline-develop.yml` itself and says a contributor ports it. The Need asks only that a busy hour not spend about 4.6 runs an issue, which the named `defaults/ci/github/workline-develop.yml` and `defaults/ci/gitlab/` cover. The claim that the Verification would run on this repo's own workflow is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Engine and tests not in Scope" at #2516:21 — the judge: the Need asks only that an issue's 'due, propose and apply steps not each start a cold run', and the Scope's 'defaults/ci/github/workline-develop.yml: one run per group of steps' and 'defaults/ci/gitlab/' cover that; the claim that the engine and tests must change is the finding's guess, since the Need names neither. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2516:20` (ambiguous): One run per group of steps, or the next step reusing the same clone? On: “one run per group of steps, or the next step reusing the same clone.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=f9f558656e19 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T143847.615414744-reviewer","day":"2026-11-30","commit":"75838e94efc5b3ee9607503c0ce4168dc0202c12","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T14:48:31Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 64.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"8a20209ee3db","labeled":"2026-12-01T14:57:33Z","hops":1,"reached":"ready","woke":"2026-12-02T07:49:03Z","held":[89,2247,2255,2344,2480,2489,2490,2511],"last-run":{"product-owner":{"state":"refine","body":"f9f558656e19","labels":"-","spec":"2ee20dc73f93","given":"defaults/ci/github/workline-develop.yml\ndocs/github/calls.md","idle":true}},"v":1,"ran":"2026-12-02T07:49:03Z","spent":{"product-owner":[9400,9587],"tester":[45118]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T15:01:20Z'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 2 scenarios has its test in the Draft's Tests table, or its reason under Not tested (1, for a real try), the tests red on the base and passing the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2516.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261201T144912.556817864-tester","day":"2026-12-01","commit":"0fcb3dc24a717012d87568ff154a46d0f14c4812","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"},{"kind":"comment","id":"7281962107","state":"posted"},{"kind":"comment","id":"7282302367","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T14:57:39Z'
+        app: '5138140'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `defaults/ci/github/workline-develop.yml` overlaps #2511's, taken.
+          - **Next**: #2511's pull request #2531 merges on a person's yes (#2511: a feature), then the developer looks at this issue again at its next run; or #2511 is let go.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261202T074904.269142896-developer","day":"2026-12-02","commit":"6bc3cb9e63c07e17e900506a0b87fdbada5fe0a6","models":[],"items":[{"kind":"issue","id":"2516","state":"open"},{"kind":"comment","id":"7281496533","state":"posted"},{"kind":"comment","id":"7281962107","state":"posted"},{"kind":"comment","id":"7282302367","state":"posted"},{"kind":"comment","id":"7315109039","state":"posted"},{"kind":"comment","id":"7315171025","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T14:59:56Z'
+        app: '5138140'
+    merge-requests:
+    - id: 2570
+      title: 'test: the acceptance tests of #2516'
+      branch: workline/tester/issue-2516
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2516
+
+        The acceptance tests of #2516, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | One run for an issue's step | `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps` |
+
+        **Not tested**, no test can check it; a builder may object:
+
+        - Same work, fewer calls: outside the runner: count the develop runs and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with the change; the second must be at most half the first
+
+        **Unproven**: Same work, fewer calls. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+        > red-read (info): github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps fails on the base on: Failed / develop_one_run_test.go:124: the apply job started another run of the workflow for the next step: "gh workflow run workline-develop.yml --ref main -f issue=12" / calls:
+
+        > proof-scope (info): run on the folders holding the tests alone, ./defaults/ci/github: the pull request's own checks run the whole suite
+      comments:
+      - body: "**The acceptance tests of #2516, frozen**: the tester wrote them before the code, red on\
+          \ the base. Only the tester's own commit changes them: a test that does not fit, object on its\
+          \ line, the comment opened by `workline:objection` (the test, its scenario, the kind, why).\
+          \ Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n\
+          | `defaults/ci/github/develop_one_run_test.go` | `c12e59c` |\n\nThe green proof requires each\
+          \ of these tests on the code, green on the head: `github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps`.\n\
+          \n<!-- workline:tester-record {\"issue\":2516,\"base\":\"0fcb3dc24a717012d87568ff154a46d0f14c4812\"\
+          ,\"files\":{\"defaults/ci/github/develop_one_run_test.go\":\"c12e59ce924dcb63125f497e9419726d8a1aabd2\"\
+          },\"tests\":[\"github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps\"\
+          ],\"scenarios\":[{\"name\":\"One run for an issue's step\",\"text\":\"Given an issue whose step\
+          \ falls due, When the line runs it, Then one run reads the line, proposes and applies the step,\
+          \ not several runs each reading cold.\"},{\"name\":\"Same work, fewer calls\",\"text\":\"Given\
+          \ an hour like 12:00–13:00 UTC on 2026-11-30, When the same 13 issues come in, Then the develop\
+          \ runs spend at most half the calls they spent.\"}],\"covers\":{\"One run for an issue's step\"\
+          :[\"github.com/JN0V/workline/defaults/ci/github.TestDevelopOneRunTakesAnIssuesSteps\"]},\"unproven\"\
+          :[{\"scenario\":\"Same work, fewer calls\",\"why\":\"outside the runner: count the develop runs\
+          \ and their calls of the hour 12:00–13:00 UTC on 2026-11-30 (gh run list --workflow workline-develop.yml\
+          \ --created 2026-11-30T12:00:00Z..2026-11-30T13:00:00Z) and again over the same 13 issues with\
+          \ the change; the second must be at most half the first\"}]} -->\n\n<!-- workline:sticky=tester/tests\
+          \ -->"
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T14:57:45Z'
+        app: '5138140'
 run:
   role: developer
   develop: []
 provenance:
-  source: https://github.com/JN0V/workline/pull/2626/commits/a736139a7b0a69b60da58a3ef10aabb105d0b4a1
-  at: '2026-12-02T15:01:11Z'
+  source: https://github.com/JN0V/workline/pull/2626/commits/b7716057c70847618d66541b73ef07bc5c09cdff
+  at: '2026-12-02T12:42:37Z'
+  start: '2026-12-02T11:43:52Z'
+  run: 20261202T114352.830956449-developer
 output:
   base: 569db972edc7e1b9a5e54fd215c89ee4601f0e0a
-  head: a736139a7b0a69b60da58a3ef10aabb105d0b4a1
+  head: b7716057c70847618d66541b73ef07bc5c09cdff

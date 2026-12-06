@@ -1,0 +1,147 @@
+package seams
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/report"
+	developer "github.com/JN0V/workline/roles/developer/code"
+)
+
+// Seam 2 is the documentalist's block handed to the developer's round:
+// the documentalist's real run on the pull request blocks, the engine
+// shows its findings on the head as the check `workline findings`, and
+// the developer's round, asked as the reconciler asks it, is due on that
+// block.
+
+// developerRequest is a project whose developer's branch for issue #7 is
+// pushed, its pull request open on the fake forge with the developer's
+// record; change makes the branch's commits.
+func developerRequest(t *testing.T, config string, base, change func(w *world)) (w *world, f *forge.Fake, spec, head string) {
+	t.Helper()
+	w = newWorld(t, config)
+	base(w)
+	const branch = "workline/developer/7"
+	w.git("checkout", "-q", "-b", branch)
+	change(w)
+	head = w.git("rev-parse", "HEAD")
+	w.git("push", "-q", "origin", "main", branch)
+	w.git("fetch", "-q", "origin")
+	f, spec = w.fake(forge.FakeState{
+		Issues: []forge.FakeItem{{ID: 7, Title: "Keep users signed in for two hours", Labels: []string{"workline:developing"}, Author: "JN0V", Insider: true,
+			Body: "## Need\n\nI want to stay signed in for two hours.\n\n## Scope\n\n- `src/auth/token.go`: the token's lifetime.\n"}},
+		MergeRequests: []forge.FakeItem{{ID: 1, Branch: branch, Base: "main", Title: "Keep users signed in for two hours", Body: "Closes #7",
+			Comments: []forge.FakeComment{{Body: "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n" +
+				`<!-- workline:developer-act {"act":"code","issue":7,"code":["src/auth/token.go"],"proof":{"result":"green","passed":1}} -->` + "\n<!-- workline:sticky=developer/code -->"}}}},
+	})
+	return w, f, spec, head
+}
+
+// roundAfterTheDocumentalist runs the pull request's line, the
+// documentalist on it with no agent, checks it blocks on rule, has the
+// engine show its findings on the head, and asks the developer's round
+// whether it is due. It gives the block's words and the round's answer.
+func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, head, rule string) (block string, due bool) {
+	t.Helper()
+	res := line.Run("merge-request", engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none",
+		Inputs: map[string]string{"range": "main..HEAD"}, NoApply: true})
+	for _, x := range engine.Blocking(res.Findings) {
+		if x.Rule == rule {
+			block = x.Message
+		}
+	}
+	if block == "" {
+		t.Fatalf("the documentalist did not block on %s: %s (%s), %+v", rule, res.Status, res.Summary, res.Findings)
+	}
+	shown := engine.Annotate(engine.FromMergeRequest{Repo: w.repo, RolesDir: rolesDir, Forge: spec, ID: 1, Head: head},
+		func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
+			return report.Annotations(read, documentalist(report.FromLine(res)))
+		})
+	notes, err := f.Findings(head)
+	if err != nil || !strings.Contains(strings.Join(texts(notes), "\n"), block) {
+		t.Fatalf("the block is not on the head's check `%s`: %v, %+v (%+v)", forge.FindingsCheck, err, notes, shown)
+	}
+	mr, err := f.MergeRequest(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if due, err = developer.RoundDue(f, w.repo, mr); err != nil {
+		t.Fatal(err)
+	}
+	return block, due
+}
+
+// The normal hand-off (#2248): the developer's change takes a user page
+// over its budget, within it on the base; the documentalist blocks, and
+// the developer's round is due on it, to condense or split the page.
+func TestSeam2_NormalBudgetBlockReachesTheDevelopersRound(t *testing.T) {
+	const config = "routing: {events: {merge-request: [documentalist]}}\nroles: {documentalist: {settings: {budgets: {doc-lines: 4}}}}\n"
+	w, f, spec, head := developerRequest(t, config,
+		func(w *world) {
+			w.write("README.md", "# Project\n\nA small project.\n")
+			w.git("add", ".")
+			w.git("commit", "-q", "-m", "docs: the project's page")
+		},
+		func(w *world) {
+			w.write("README.md", "# Project\n\nA small project.\n\nIt signs users in.\n\nTokens last two hours.\n")
+			w.git("commit", "-q", "-am", "docs: say what it does")
+		})
+	block, due := roundAfterTheDocumentalist(t, w, f, spec, head, "doc-too-long")
+	if !due {
+		t.Errorf("no round is due on the documentalist's block on a page taken over its budget (%q)", block)
+	}
+}
+
+// The incident (#2696): the developer's branch sets a doc's `checked` to
+// a commit of its own; the documentalist blocks on it, and no round is
+// due. As four pull requests stood on 2026-12-02: red, no round, nobody
+// told.
+func TestSeam2_IncidentBranchBlockReachesTheDevelopersRound(t *testing.T) {
+	t.Skip("red: #2696")
+	doc := func(checked, hours string) string {
+		return "---\ntype: reference\nsources: [src/auth/token.go]\nchecked: " + checked + "\n---\n# Authentication\n\nAccess tokens last " + hours + ".\n"
+	}
+	w, f, spec, head := developerRequest(t, "routing: {events: {merge-request: [documentalist]}}\n",
+		func(w *world) {
+			w.write("src/auth/token.go", "package auth\n\n// Tokens last one hour.\nconst TokenTTL = 3600\n")
+			w.write("docs/tech/auth.md", doc("HEAD", "one hour"))
+			w.git("add", ".")
+			w.git("commit", "-q", "-m", "feat(auth): sign users in with one-hour tokens")
+			w.write("docs/tech/auth.md", doc(w.git("rev-parse", "--short", "HEAD"), "one hour"))
+			w.git("commit", "-q", "-am", "docs: confirm the auth doc against the code")
+		},
+		func(w *world) {
+			w.write("src/auth/token.go", "package auth\n\n// Tokens last two hours.\nconst TokenTTL = 7200\n")
+			w.git("commit", "-q", "-am", "feat(auth): keep users signed in for two hours")
+			w.write("docs/tech/auth.md", doc(w.git("rev-parse", "--short", "HEAD"), "two hours"))
+			w.git("commit", "-q", "-am", "docs: follow tokens lasting two hours")
+		})
+	block, due := roundAfterTheDocumentalist(t, w, f, spec, head, "checked-not-ancestor")
+	if !due {
+		t.Errorf("no round is due on the documentalist's block the branch causes (%q): the pull request stays red, nobody told", block)
+	}
+}
+
+// documentalist keeps the documentalist's findings of a line's run, the
+// ones `workline apply --line` shows on the head.
+func documentalist(items []report.Item) []report.Item {
+	var out []report.Item
+	for _, i := range items {
+		if i.Role == "documentalist" {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// texts is each annotation's level, title and message.
+func texts(notes []forge.Annotation) []string {
+	var out []string
+	for _, n := range notes {
+		out = append(out, n.Level+" "+n.Title+": "+n.Message)
+	}
+	return out
+}

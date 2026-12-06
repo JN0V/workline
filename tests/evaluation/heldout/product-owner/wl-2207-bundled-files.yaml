@@ -6,19 +6,6 @@ given:
   clone:
     repo: JN0V/workline
     head: 08ad89933df6b49e2385422287be20089f329d94
-  config:
-    roles:
-      product-owner:
-        settings:
-          autonomy: normal
-          issues-per-run: 15
-          acts:
-            refine:
-              max: 10
-            ready:
-              max: 10
-          archived:
-          - docs/BACKLOG.md
   forge:
     issues:
     - id: 2207
@@ -48,6 +35,8 @@ given:
 
         ## Verification
 
+        <!-- workline:verification=tester -->
+
         - **Shipped Markdown:** `github.com/JN0V/workline/tests/conformance.TestConformance/developer/task-on-a-shipped-markdown-typed-fix`.
         - **Plain docs:** no test can check it: kept as today: guarded by `TestConformance/developer/task-on-docs-only-stays-chore`
 
@@ -61,13 +50,152 @@ given:
         - `roles/developer/docs/pull-request.md`: the setting said.
         - Follows [#2201](https://github.com/JN0V/workline/pull/2201).
 
+
         **Owner's decision (2026-11-28):** before 1.0, with no new setting: the line finds the embedded files itself. The earlier pull request #2256 (a `shipped` setting) was closed.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-28:
+
+          - Moved #2207 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The blocking pull request #2256 was closed by the owner's decision, so the block no longer holds. The Scope still descr…
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [roles/developer/code/subject.go, roles/developer/role.yaml, .workline/config.yaml, roles/developer/docs/pull-request.md]
+          confirmed: af68b1bb
+          judged: 08ad8993
+          body: ec88969598ab
+          sections:
+              Need: A project that ships Markdown files needs a task changing them typed `fix`, so the release lists it and bumps its version.
+              Scope: |-
+                  - `roles/developer/code/subject.go`: `shipped` reads a setting of always-shipped globs first, before its built-in list of what is not shipped.
+                  - `roles/developer/role.yaml`: the setting, empty by default.
+                  - `.workline/config.yaml`: workline's own globs, `roles/*/prompts/**`, `roles/*/criteria/**`, `skills/**`.
+                  - `roles/developer/docs/pull-request.md`: the setting said.
+                  - Follows [#2201](https://github.com/JN0V/workline/pull/2201).
+
+
+                  **Owner's decision (2026-11-28):** before 1.0, with no new setting: the line finds the embedded files itself. The earlier pull request #2256 (a `shipped` setting) was closed.
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-25"
+                at: af68b1bb
+                model: claude:claude-sonnet-5-5
+                body: dab8c4f4bd0d
+                line: 'Named the code #2207 is about: roles/developer/code/subject.go, roles/developer/role.yaml, .workline/config.yaml, roles/developer/docs/pull-request.md. roles/developer/code/subject.go says `func commitType(kind string) string {` — Commit t…'
+              - act: kind
+                level: normal
+                day: "2026-11-25"
+                at: af68b1bb
+                model: claude:claude-sonnet-5-5
+                body: dab8c4f4bd0d
+                line: 'Labelled #2207 `enhancement`, a feature: It asks for a new setting, a list of always-shipped globs, which no user has seen. Wrong? Change the label; the role does not set it again.'
+              - act: ready
+                level: normal
+                day: "2026-11-26"
+                at: acaeb00a
+                model: claude:claude-sonnet-5-5
+                body: dab8c4f4bd0d
+                line: 'Moved #2207 to ready: the reviewer read its spec (round 1): no important finding open'
+              - act: unblock
+                level: normal
+                day: "2026-11-28"
+                at: 08ad8993
+                model: claude:claude-sonnet-5-5
+                body: ec88969598ab
+                line: 'Moved #2207 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The blocking pull request #2256 was closed by the owner''s decision, so the block no longer holds. The Scope still descr…'
+          heard: 0
+          rules: 2
+          kind: enhancement
+          ```
+          -->
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261128T092046.080856797-product-owner","day":"2026-11-28","commit":"08ad89933df6b49e2385422287be20089f329d94","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-25T16:42:28Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 41662 in, 2833 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 2 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2207` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 7 of the 168 lines of the files named given (`roles/developer/docs/pull-request.md` 7 of 168 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2207:13` | Important: "Embedded" detection left open — One reading is to parse `//go:embed` directives in Go source and match them against changed files. Another is a heuristic by path. Languages other than Go are said to use "their own way of bundling files" with no list, so builders build different things. Fix: State which bundling mechanisms must be detected, or limit the scope to Go `//go:embed`. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#2207:23` | Nit: Plain docs verification names no new test — The Verification says no test can check it, yet it cites an existing test that does. The wording is inconsistent, and the existing test would pass with the Need unmet. Fix: Say plainly that the existing test guards it, and that it is expected to stay green. |
+          | warns | contradicted | `#2207:7` | Nit: Count of Markdown files unverified — The spec states 53 `.md` files, a figure that changes and that the code given cannot confirm. The listed paths also include `skills/`, which has no `roles/*/` prefix. Fix: Drop the count or say it was true at a given commit. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Scope contradicts the owner's decision" at #2207:29 — the judge: the finding sets the Scope's 'a setting of always-shipped globs' against the owner's 'with no new setting', a conflict inside the spec; it claims nothing the code at subject.go, role.yaml or config.yaml contradicts, and that setting is work not yet built. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope lacks the files that detect embeds" at #2207:29 — the judge: the finding only guesses that callers outside `roles/developer/code/subject.go` must change, since it never shows that `commitType` or `draftCode` live outside that file, and the quoted `func shipped(f string) bool` alone does not prove the embed detection cannot be done within the file the Scope already names. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Settings lines in Scope contradict \"no setting\"" at #2207:30 — the judge: the finding sets the spec's Scope line against its own 'with no setting' and the owner's decision, not against code, and the cited 'proof-command: ""' line and `Settings` (which reads `acts`) neither have nor lack a shipped-globs setting, so nothing shown contradicts the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=ec88969598ab round=2 open=1 in=Validation -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261128T092149.936976294-reviewer","day":"2026-11-28","commit":"08ad89933df6b49e2385422287be20089f329d94","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-25T17:46:02Z'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 2 scenarios has its test in the Draft's Tests table, or its reason under Not tested (1, for a real try), the tests red on the base and passing the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2207.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261126T025033.991704883-tester","day":"2026-11-26","commit":"acaeb00af1772a49d74fa95fe1f7814980a6e548","models":[],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-26T03:09:42Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 455.2k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"ec88969598ab","labeled":"2026-11-28T09:19:56Z","hops":1,"reached":"ready","spec":"122d35593b25","asked":"ec88969598ab","revise":"122d35593b25","last-run":{"product-owner":{"state":"refine","body":"ec88969598ab","labels":"-","spec":"122d35593b25","given":".workline/config.yaml\nroles/developer/code/subject.go\nroles/developer/docs/pull-request.md\nroles/developer/role.yaml","idle":true}},"v":1,"given":".workline/config.yaml\nroles/developer/code/subject.go\nroles/developer/docs/pull-request.md\nroles/developer/role.yaml","ran":"2026-11-28T09:20:44Z","spent":{"developer":[34800,16677,13068,15595],"documentalist":[18504],"product-owner":[21329,11464],"reviewer":[177786,16659,43144],"tester":[55451,30697]},"counted":["4ff0e173","a9bfbf90","5e22eb7b","9e603765","5395eefe","fd4f83d7","f70890b3"],"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-26T03:09:47Z'
+        app: '5138140'
+      - body: |-
+          **The developer** blocks this issue.
+
+          - **Why**: its round on pull request 2256 could not merge main in: the merge turns the tests red: github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said.
+          - **Next**: a person merges main into `workline/developer/2207`, settles the conflict and pushes, never a rebase; then moves the issue back by its label.
+
+          What it was asked:
+
+          - merge main in: it conflicts with main in roles/developer/code/developer.go
+
+          Its note:
+
+          - roles/developer/code/developer.go: kept both sides: the `subjects(...)` call keeps my `shippedGlobs(repo)...` argument, and main's `left` (scopeLeft plus the agent's note) now feeds `mergeRequest(a, title, sub, left...)`. The developer role tests and the conformance developer cases pass. A full `go test ./tests/...` run hit go's default 10-minute timeout in the conformance package, so I did not run the whole suite to completion.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261126T194119.180711115-developer","day":"2026-11-26","commit":"fcb46f911ac544e248f1c9edadd8e9ce40ac25c3","models":[],"items":[{"kind":"issue","id":"2207","state":"open"},{"kind":"comment","id":"7168407284","state":"posted"},{"kind":"comment","id":"7169969708","state":"posted"},{"kind":"comment","id":"7181450330","state":"posted"},{"kind":"comment","id":"7181451744","state":"posted"},{"kind":"comment","id":"7181469842","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-26T03:10:59Z'
+        app: '5138140'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2207
 provenance:
   source: https://github.com/JN0V/workline/issues/2207#issuecomment-7237222522
   at: '2026-11-28T09:24:45Z'
+  start: '2026-11-28T09:23:36Z'
+  run: 20261128T092336.064352654-product-owner
 output:
   text: |
     Labels as the role left them: enhancement, workline:to-refine

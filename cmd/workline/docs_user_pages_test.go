@@ -36,7 +36,6 @@ var userPages = []string{
 	"docs/gitlab/without-template.md",
 	"docs/github/heartbeat.md",
 	"docs/github/own-workflows.md",
-	"docs/ci-forgejo.md",
 	"docs/ci-github-app.md",
 	"docs/ci-gitlab-self-managed.md",
 	"docs/ci-other-forges.md",

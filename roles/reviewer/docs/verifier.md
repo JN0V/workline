@@ -62,9 +62,17 @@ recorded; it now acts.
   each `<where> — why`; and one summary line, `verifier (shadow): K
   kept, D dropped, A added`.
 - **When**: a review of the whole change (on a machine, the run on
-  ready), or a push's run while a point it added stands, so that a
-  commit answering it is read; never the run apart ([apart](apart.md)),
-  nor otherwise a push's run on its new commits alone.
+  ready), or any run while a point it added stands from a commit before
+  the head, so that a commit answering it is read; never the run apart
+  ([apart](apart.md)), nor otherwise a push's run on its new commits
+  alone.
+- **A point never outlives its head unread**
+  ([#2736](https://github.com/JN0V/workline/issues/2736)): the verifier
+  is asked again even when no lens is (no code changed, the commits
+  reviewed already, the other run's turn). Not asked there (the rules
+  block first, a draft) or no answer: its point still blocks, shown as
+  `found reviewing <commit>; the verifier has not read the change again
+  since`, and the next run asks again.
 - **No answer**, said in the summary as `the verifier gave no answer:
   <reason>`, the review as it was: no agent (`ai: none`), a `cmd:` agent
   (it reads no files), a task it could not prepare (a checkout or diff

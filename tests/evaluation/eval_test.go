@@ -167,6 +167,9 @@ type run struct {
 	// this run's (the held-out scorer's sample, heldout_test.go).
 	output      string
 	judgeTokens int // what the judge's calls used, input and output
+	// The branches of the case's origin (../origin.git) before the run,
+	// each at its commit: what the role pushed is what moved.
+	branchesBefore map[string]string
 }
 
 var (
@@ -232,15 +235,16 @@ func evaluate(t *testing.T, pattern string) {
 		}
 		t.Run(c.Case, func(t *testing.T) {
 			t.Parallel()
-			for _, n := range c.Given.Needs {
-				if v, env := strings.CutPrefix(n, "$"); env && os.Getenv(v) == "" || !env && !onPath(n) {
-					t.Skip("skipped: no toolchain: " + n)
-				}
+			if n := missing(&c); n != "" {
+				t.Skip("skipped: no toolchain: " + n)
 			}
 			start := time.Now()
 			r, err := play(t, &c, os.Getenv("WORKLINE_EVAL"))
 			if err != nil {
 				t.Fatal(err)
+			}
+			if c.Output != nil && ownCalls(r) == 0 { // a held-out case measures the role, or nothing
+				t.Fatal(unreached(&c, r))
 			}
 			passed, failed, skipped := grade(&c, r)
 			score := fmt.Sprintf("%d/%d", passed, passed+len(failed))
@@ -371,7 +375,7 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &run{repo: repo, before: map[string]string{}}
+	r := &run{repo: repo, before: map[string]string{}, branchesBefore: originBranches(repo)}
 	head, _ := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
 	r.headBefore = strings.TrimSpace(string(head))
 	for _, g := range c.Grade {
@@ -421,7 +425,7 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 		args = append(args, "--forge", "fake:"+forgeFile)
 	}
 	cmd := exec.Command(engineBin, args...)
-	cmd.Env = env
+	cmd.Dir, cmd.Env = repo, env // the case's clone, never the test's own checkout
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	_ = cmd.Run()
@@ -437,11 +441,23 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 // build makes the case's repository, as the role will find it, and the
 // environment the role runs in.
 func build(t *testing.T, c *caseFile) (work, repo string, env []string, err error) {
-	work = t.TempDir()
+	work = sandbox(t)
 	repo = filepath.Join(work, "repo")
+	tmp := filepath.Join(work, "tmp")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return "", "", nil, err
+	}
 	// The user's config folder stays out: their allowed identities and term
 	// lists are not the case's, and would refuse the fixture's commits.
-	env = append(hermetic(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
+	// Every place the role, and what it runs, finds a repository from is
+	// the sandbox's: its temporary files (a developer's proof runs a suite
+	// whose tests make folders "outside a repository" there), and git never
+	// looks above it. HOME stays: the agent's login is what is evaluated.
+	env = append(hermetic(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"),
+		"TMPDIR="+tmp, "GOTMPDIR="+tmp, "GIT_CEILING_DIRECTORIES="+work)
+	if app := forgeApp(c); app != "" { // the line's job knows its App, and its own comments by it
+		env = append(env, "WORKLINE_APP_ID="+app)
+	}
 	self, _ := filepath.Abs("../..")
 	switch {
 	case c.Given.Clone.Repo != "":
@@ -479,11 +495,15 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		}
 	}
 	cfg := c.Given.Config
+	if c.Given.Clone.Repo != "" && cfg != nil {
+		// A replay plays a real project: the role reads that project's
+		// config at the case's commit, as the line did. The case's config
+		// only sets the keys it names over it, and drops none.
+		cfg = overlay(projectConfig(repo), cfg)
+	}
 	if role, _, _ := measured(c); role != "" {
 		if cfg == nil {
-			if data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml")); err == nil {
-				yaml.Unmarshal(data, &cfg)
-			}
+			cfg = projectConfig(repo)
 		}
 		cfg = withMeasured(cfg, c)
 	}
@@ -511,7 +531,79 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 	return work, repo, env, nil
 }
 
+// projectConfig is the .workline/config.yaml the case's repository holds,
+// nil when it holds none.
+func projectConfig(repo string) map[string]any {
+	var cfg map[string]any
+	if data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml")); err == nil {
+		_ = yaml.Unmarshal(data, &cfg)
+	}
+	return cfg
+}
+
+// overlay is base with each key of over set on it: a map is merged key by
+// key, any other value replaces base's. base keeps every key over does not
+// name.
+func overlay(base, over map[string]any) map[string]any {
+	if base == nil {
+		base = map[string]any{}
+	}
+	for k, v := range over {
+		if sub, ok := v.(map[string]any); ok {
+			if into, ok := base[k].(map[string]any); ok {
+				base[k] = overlay(into, sub)
+				continue
+			}
+		}
+		base[k] = v
+	}
+	return base
+}
+
+// sandbox is a case's folder, outside every git repository: under the
+// temporary folder, else under the user's cache when the temporary folder
+// is in a repository (a TMPDIR inside a checkout), so that nothing a
+// played role runs finds the test's own checkout by looking up.
+func sandbox(t *testing.T) string {
+	t.Helper()
+	bases := []string{os.TempDir()}
+	if cache, err := os.UserCacheDir(); err == nil {
+		bases = append(bases, filepath.Join(cache, "workline", "eval-work"))
+	}
+	for _, base := range bases {
+		if err := os.MkdirAll(base, 0o755); err != nil || inRepository(base) {
+			continue
+		}
+		dir, err := os.MkdirTemp(base, "case-")
+		if err != nil {
+			continue
+		}
+		t.Cleanup(func() { _ = os.RemoveAll(dir) })
+		return dir
+	}
+	t.Fatalf("no folder outside a git repository for the case's sandbox: tried %s", strings.Join(bases, ", "))
+	return ""
+}
+
+// inRepository: git finds a repository at dir or above it.
+func inRepository(dir string) bool {
+	cmd := exec.Command("git", "rev-parse", "--git-dir")
+	cmd.Dir, cmd.Env = dir, hermetic()
+	return cmd.Run() == nil
+}
+
 func onPath(cmd string) bool { _, err := exec.LookPath(cmd); return err == nil }
+
+// missing is the first of the case's needs the machine lacks: a command
+// not on PATH, or an environment variable unset; "" when none.
+func missing(c *caseFile) string {
+	for _, n := range c.Given.Needs {
+		if v, env := strings.CutPrefix(n, "$"); env && os.Getenv(v) == "" || !env && !onPath(n) {
+			return n
+		}
+	}
+	return ""
+}
 
 var mirrors sync.Mutex
 
@@ -922,7 +1014,10 @@ func sh(dir string, env []string, script string) error {
 func hermetic() []string {
 	var env []string
 	for _, kv := range os.Environ() {
-		if name, _, _ := strings.Cut(kv, "="); name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
+		name, _, _ := strings.Cut(kv, "=")
+		// The caller's git settings (a hook's GIT_DIR, GIT_WORK_TREE) would
+		// point the role at the caller's repository, not the case's.
+		if !measureSetting(name) && !strings.HasPrefix(name, "GIT_") && name != "CI" && name != "GITHUB_ACTIONS" && name != "GITLAB_CI" {
 			env = append(env, kv)
 		}
 	}
@@ -932,6 +1027,37 @@ func hermetic() []string {
 		"GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid",
 		"GIT_AUTHOR_DATE=2026-01-03T00:00:00Z", "GIT_COMMITTER_DATE=2026-01-03T00:00:00Z",
 	)
+}
+
+// forgeApp is the GitHub App a case's forge says wrote its comments, by
+// its id: workline's own account where the case was recorded, as its
+// line's job names it (WORKLINE_APP_ID). None when no comment says.
+func forgeApp(c *caseFile) string {
+	for _, kind := range []string{"issues", "merge-requests"} {
+		list, _ := c.Given.Forge[kind].([]any)
+		for _, x := range list {
+			item, _ := x.(map[string]any)
+			coms, _ := item["comments"].([]any)
+			for _, y := range coms {
+				if m, ok := y.(map[string]any); ok {
+					if app, _ := m["app"].(string); app != "" {
+						return app
+					}
+				}
+			}
+		}
+	}
+	return ""
+}
+
+// measureSetting is a setting of the measure alone, kept out of the role's
+// environment: a role whose proof runs this repository's tests (the
+// developer's) would play the evaluation again, with a real agent, inside
+// the case. WORKLINE_JUDGE stays: the engine reads it too, as the judge of
+// the role's own questions (askJudge), so the role keeps the judge it has
+// where it runs.
+func measureSetting(name string) bool {
+	return strings.HasPrefix(name, "WORKLINE_EVAL") || strings.HasPrefix(name, "WORKLINE_HELDOUT") || name == "WORKLINE_JUDGE_AT_LEAST"
 }
 
 // evaluated are the paths a score depends on: the engine, the roles (not
@@ -987,12 +1113,92 @@ func judgeMaterial(c *caseFile, r *run) string {
 	} else {
 		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
 		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-		if len(diff) > 60000 {
-			diff = append(diff[:60000], "\n[cut]\n"...)
+		pushed := pushedDiff(r)
+		if len(diff)+len(pushed) > 60000 {
+			pushed, diff = cut(pushed, 60000), cut(diff, max(0, 60000-len(pushed)))
 		}
-		fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
+		if len(pushed) > 0 { // a tester's Draft, a developer's pull request: what the line reads
+			fmt.Fprintf(&material, "## The change, as the role pushed it\n\n```diff\n%s```\n", pushed)
+		}
+		if len(diff) > 0 || len(pushed) == 0 {
+			fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
+		}
 	}
 	return material.String()
+}
+
+// cut keeps the first n bytes of a diff, said cut.
+func cut(diff []byte, n int) []byte {
+	if len(diff) <= n {
+		return diff
+	}
+	return append(diff[:n:n], "\n[cut]\n"...)
+}
+
+// originBranches are the branches of the case's origin, the bare
+// repository a replay case's setup makes beside its clone, each at its
+// commit; none when it has no origin.
+func originBranches(repo string) map[string]string {
+	out, err := exec.Command("git", "--git-dir", filepath.Join(repo, "..", "origin.git"), "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads").Output()
+	if err != nil {
+		return nil
+	}
+	branches := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if name, sha, ok := strings.Cut(l, " "); ok {
+			branches[name] = sha
+		}
+	}
+	return branches
+}
+
+// pushedDiff is what the role pushed to the case's origin, as the line
+// reads it on the forge: each branch the run made or moved, but main,
+// its diff from main. A tester's Draft and a developer's pull request
+// are there, not in the working tree.
+func pushedDiff(r *run) []byte {
+	var out []byte
+	after := originBranches(r.repo)
+	names := make([]string, 0, len(after))
+	for name := range after {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if name == "main" || r.branchesBefore[name] == after[name] {
+			continue
+		}
+		diff, err := exec.Command("git", "--git-dir", filepath.Join(r.repo, "..", "origin.git"), "diff", "main..."+after[name]).Output()
+		if err != nil || len(diff) == 0 {
+			continue
+		}
+		out = append(out, fmt.Sprintf("# the branch %s\n", name)...)
+		out = append(out, diff...)
+	}
+	return out
+}
+
+// ownCalls are the calls the role made to its agent: a judge's question
+// the engine asks on its behalf is not the role reaching its agent.
+func ownCalls(r *run) int {
+	n := 0
+	for _, c := range r.res.Calls {
+		if c.Task != "judge" {
+			n++
+		}
+	}
+	return n
+}
+
+// unreached says why a run never asked its role's agent: its status and
+// what it said, for a held-out case to fail on, never to score 0.
+func unreached(c *caseFile, r *run) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s never reached its role's agent: status %s", c.Case, r.res.Status)
+	for _, f := range r.res.Findings {
+		fmt.Fprintf(&b, "\n  %s %s: %.300s", f.Rule, f.Where, f.Message)
+	}
+	return b.String()
 }
 
 // reviewSaid is what a review run said, for the judge: its status and

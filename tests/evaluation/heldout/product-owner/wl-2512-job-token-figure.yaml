@@ -6,19 +6,6 @@ given:
   clone:
     repo: JN0V/workline
     head: 7636e3032d8a75bf60f2b2cc05f977a0f004c449
-  config:
-    roles:
-      product-owner:
-        settings:
-          autonomy: normal
-          issues-per-run: 15
-          acts:
-            refine:
-              max: 10
-            ready:
-              max: 10
-          archived:
-          - docs/BACKLOG.md
   forge:
     issues:
     - id: 2512
@@ -26,6 +13,7 @@ given:
       author: JN0V
       insider: true
       labels:
+      - bug
       - documentation
       - workline:to-refine
       body: |-
@@ -53,12 +41,110 @@ given:
         - `docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md` (lines ~102, ~306): a dated amendment, the sums kept as written.
         - Docs only, no code.
         - Related: [#2460](https://github.com/JN0V/workline/issues/2460), whose loop log prints the limit each beat.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-30:
+
+          <!-- workline:act {"role":"product-owner","kind":"sources","run":"20261130T172232.812713922-product-owner","day":"2026-11-30","commit":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2512","state":"open"},{"kind":"comment","id":"7281858069","state":"posted"},{"kind":"comment","id":"7282294236","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"kind","run":"20261130T172232.812713922-product-owner","day":"2026-11-30","commit":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2512","state":"open"},{"kind":"comment","id":"7281858069","state":"posted"},{"kind":"comment","id":"7282294236","state":"posted"}]} -->
+
+          - Named the code #2512 is about: docs/github/calls.md, docs/tick.md, defaults/ci/github/workline-loop.yml, docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md. docs/github/calls.md says `[1,000 REST calls an hour](https://docs.gi…
+          - Labelled #2512 `bug`, a bug: The docs state a wrong figure (1,000 calls an hour) for the job token; a wrong doc is a bug. This repository measured 5,000. Wrong? Change the label; the role does not set it again.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [docs/github/calls.md, docs/tick.md, defaults/ci/github/workline-loop.yml, docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md]
+          confirmed: "75838e94"
+          body: ae6163cfa285
+          sections:
+              Need: A maintainer who sizes the line's calls needs the docs to state the job token's real hourly ceiling, so their sums are right.
+              Scope: |-
+                  - `docs/github/calls.md` (line ~76), `docs/tick.md` (lines ~151, ~189).
+                  - `.github/workflows/workline-loop.yml` comment (line ~85) and the same in `defaults/ci/github/workline-loop.yml`; the repository's own file is ported by a contributor's pull request.
+                  - `docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md` (lines ~102, ~306): a dated amendment, the sums kept as written.
+                  - Docs only, no code.
+                  - Related: [#2460](https://github.com/JN0V/workline/issues/2460), whose loop log prints the limit each beat.
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: ae6163cfa285
+                line: 'Named the code #2512 is about: docs/github/calls.md, docs/tick.md, defaults/ci/github/workline-loop.yml, docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md. docs/github/calls.md says `[1,000 REST calls an hour](https://docs.gi…'
+              - act: kind
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: ae6163cfa285
+                line: 'Labelled #2512 `bug`, a bug: The docs state a wrong figure (1,000 calls an hour) for the job token; a wrong doc is a bug. This repository measured 5,000. Wrong? Change the label; the role does not set it again.'
+          heard: 0
+          rules: 2
+          kind: bug
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T14:44:34Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** waits for the reviewer to read this issue's spec.
+
+          - **Why**: the reviewer has not read its spec yet: ready once it has and no important finding is open, or a person accepts it (workline:accepted).
+          - **Next**: the reviewer's comment on its spec, then the line wakes the product owner to read it.
+
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 32.9k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"ae6163cfa285","labeled":"2026-11-30T13:13:33Z","hops":1,"reached":"refine","asked":"ae6163cfa285","last-run":{"product-owner":{"state":"refine","body":"ae6163cfa285","labels":"-","given":"-"}},"v":1,"given":"-","ran":"2026-11-30T17:22:32Z","spent":{"product-owner":[10214],"reviewer":[22640]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T15:01:01Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 20470 in, 3521 out (3 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2512` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 34 of the 551 lines of the files named given (`defaults/ci/github/workline-loop.yml` 6 of 197 lines, `docs/adr/0069-one-wake-every-five-minutes-starts-what-is-due.md` 28 of 354 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#2512:13` | Important: No check proves the old figure is gone — The Verification is Given/When/Then prose about a reader, with no command or test. For example, nothing greps that "1,000" no longer stands as the job token's ceiling in the named files. The Need would pass unmet if one of the files kept the old figure. Fix: Name a check, for example a grep over the Scope files for the job token's 1,000, or a docs test. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#2512:3` | Nit: "Real" ceiling versus one measurement — The Need asks for the "real hourly ceiling", but the Example is one log line from one repository. The Validation says "as measured here". A builder may write 5,000 as a general fact or as this repository's observation. A job token's limit can vary by plan, so the two readings give different docs. Fix: Say that 5,000 is stated as observed on this repository, not as a general limit. |
+          | warns | out-of-scope | `#2512:20` | Nit: Other docs may carry the figure — The Need says the docs state the ceiling, but the Scope lists only lines in four files. docs/ci-github.md, docs/troubleshooting-limits.md and docs/github/own-workflows.md are linked from the docs above and may carry the same sums. The file headers also hold a `checked:` hash that a change must refresh, and the Scope does not cover that. Fix: Add a search for the old figure across docs, or list every file that carries it. |
+          | warns | contradicted | `#2512:7` | Nit: Doc claims to the "REST calls" budget do not match "core" in the log — calls.md speaks of "1,000 REST calls an hour", while the evidence line speaks of "core" calls, the REST pool. The spec does not say that the GraphQL points are a separate limit. The "under a tenth left" bullet also names both, so the 5,000 applies to REST only. Fix: State that 5,000 is the core (REST) pool, and leave the GraphQL points apart. (shows at docs/github/calls.md) |
+          | warns | finding-unfounded |  | dropped, from the ambiguous lens: "ADR sums kept as written, yet every share must be of 5,000" — its symptom is not found in #2512 as it reads at 7636e30 |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope names the repository's own workflow file but defers it" at #2512:21 — the judge: the finding faults the Scope line 'the repository's own file is ported by a contributor's pull request' as unclear about whether to edit the file, but it never shows that the Need asks for work outside the Scope or that the Scope names something no part of the Need asks for, and the workflow comment that weighs the job token's share falls under 'a doc that weighs a share of the job token'. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2512:20` (ambiguous): Does the 180 s beat default stay at 5,000 calls an hour, or is it revisited? On: “`docs/tick.md` (lines ~151, ~189)”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=ae6163cfa285 round=1 open=1 in=Validation -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T172302.735038462-reviewer","day":"2026-11-30","commit":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2512","state":"open"},{"kind":"comment","id":"7281858069","state":"posted"},{"kind":"comment","id":"7282294236","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T17:24:21Z'
+        app: '5138140'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/workline/issues/2512#issuecomment-7286282439
   at: '2026-11-30T17:26:13Z'
+  start: '2026-11-30T17:25:06Z'
+  run: 20261130T172506.071381753-product-owner
 output:
   text: |
     Labels as the role left them: documentation, workline:to-refine, bug

@@ -290,7 +290,6 @@ its evaluation in
     - on GitLab, a fork's merge request; the weekly sample on GitHub; a
       `checked` found false;
     - `checked` earned by what was read, with a real agent;
-    - the Forgejo sample on a live instance;
     - `whole-chars` raised, its tokens measured;
     - a real agent writing a code example, a real project's
       `examples.check` running on it;

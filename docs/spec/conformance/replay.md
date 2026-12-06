@@ -1,6 +1,6 @@
 ---
-sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
-checked: cd4435c24
+sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
+checked: d8a9bc1c1
 ---
 # Replay set — real misses, played again
 
@@ -17,6 +17,9 @@ so a change to a role is measured on it before and after.
   run sees `main` at `base` and the branch `change` at `head`. It is
   cloned from a mirror in the user's cache
   (`~/.cache/workline/eval-mirrors/`), made and fetched on the first run.
+- The run reads the project's own `.workline/config.yaml` at `head`, as
+  the line did. `given.config`, when present, sets only the keys it names
+  over it and drops none.
 - `given.forge`: the issue and the pull request as they read then.
 - `about` names each point, who found it, and what the line said then.
 

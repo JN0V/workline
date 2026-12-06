@@ -9,19 +9,6 @@ given:
   clone:
     repo: JN0V/workline
     head: b061db1b6e6ef2426fa8ccabe50a59d2712073e6
-  config:
-    roles:
-      product-owner:
-        settings:
-          autonomy: normal
-          issues-per-run: 15
-          acts:
-            refine:
-              max: 10
-            ready:
-              max: 10
-          archived:
-          - docs/BACKLOG.md
   forge:
     issues:
     - id: 2444
@@ -72,6 +59,154 @@ given:
         - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
       comments:
       - body: |-
+          **The product owner**, on 2026-11-30:
+
+          - Named the code #2444 is about: docs/tick.md. The issue's Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.
+          - Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…
+          - Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop's start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…
+          - Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…
+          - Added: —. Changed: Scope. See the issue's edit history.
+          - Asked the reporter a question, in the comment below.
+          - Added: —. Changed: Scope. See the issue's edit history.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [internal/forge/github.go]
+          confirmed: ab425601
+          judged: b061db1b
+          body: 8e503aa24ac6
+          sections:
+              Need: The person who leaves the line running needs the loop alone to start role work, so work starts within one beat and the brake stops it.
+              Scope: |-
+                  - `defaults/ci/github/workline-loop.yml`: `start()` runs `workline tick --issues` and starts `develop`, `round` and `answer` itself.
+                  - `defaults/ci/github/workline-develop.yml`: remove the apply job's `next` step (`id: next`) and "The issue's next step". The reconcile job no longer dispatches. Remove the `workflow_run` trigger on developer branches (`branches: ["workline/developer/**"]`).
+                  - `defaults/ci/github/workline-answer.yml`: remove its self-chain, `chain="$((CHAIN + 1))"`. Also remove its `workflow_run` trigger, so only the loop starts it.
+                  - Back-off: a step whose run ended with its issue's state unchanged is not started again at the next beat. It waits exactly one beat (180 s) from the end of that run. "State unchanged" means the issue's `workline:` state label is the same when the run ends as when it started. Comments and body edits do not count as a change. Guessed: the code given does not show where the loop decides what is due. It is read in `internal/tick/tick.go`, from the last run's end and the state's.
+                  - `.github/workflows/workline-loop.yml`, `.github/workflows/workline-develop.yml`, `.github/workflows/workline-answer.yml`: ported by a person or a contributor pull request, not the line's developer, who may not edit `.github/`.
+                  - Docs: `docs/tick.md`, `roles/developer/docs/triggers-github.md`.
+                  - Tests: `tests/conformance/loop_test.go`, `tests/conformance/chain_test.go`, `tests/conformance/triggers_test.go` (its expected triggers drop `workflow_run` for develop and answer). Each Validation case gets a conformance case on the fake forge, in `tests/conformance/loop_test.go`.
+                  - Needs the cheap `tick --issues` of [#2443](https://github.com/JN0V/workline/issues/2443).
+                  - No new setting nor marker. The beat stays 180 s (`WORKLINE_LOOP_BEAT_SECONDS`).
+                  - Start cap per beat: unchanged. The loop starts the due steps under the same limit its `start()` applies today. This issue adds no new cap formula. The steps due beyond that limit are started at the next beat, the most urgent first.
+                  - Stays event-driven: the required pull request checks (`test`, `propose`, `workline bounds`), apply's verdict after `workline`, a push to `main` (`release-please`, `workline`), a person's label on a pull request, the loop's own successor.
+                  - Not here: `workline release` off `issues` and `workflow_run` events, `workline fork` folded into apply, the templates' `issues` and `issue_comment` triggers, GitLab.
+                  - Split from [#2422](https://github.com/JN0V/workline/issues/2422) (closed) after a step-back analysis. Owner's decision of 2026-11-29: the state + tick model ([#2403](https://github.com/JN0V/workline/pull/2403)).
+                  - 2026-11-30, the owner: Forge-neutral: the mechanism goes through the engine's forge interface, with a conformance case on the fake forge. The GitLab version is done in the same issue, or named as an explicit gap. Only the CI templates stay per forge.
+                  - 2026-11-30 ~21h40Z, the owner: "going through the forge interface" is a design rule, not a Scope path. The Scope names the forge files this issue really changes, so quota issues stop waiting on each other.
+                  - 2026-11-30 ~22h30Z, answering the product owner's question: the starter is the field the forge records for a run start: on GitHub, the run's `event` (`workflow_dispatch` by the loop, `schedule` for the loop's own restart) and the dispatching workflow; on the fake forge, the caller of the dispatch. Starters that count as the loop: the loop's beat (`workline loop`) and its scheduled restart. Anything else (`workflow_run`, a dispatch from apply, develop or answer) is not the loop.
+          wrote:
+              Scope: 03bbcde9f4c3
+          answered: c2cad01ea0c4
+          revised: [Scope]
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: "75838e94"
+                model: claude:claude-sonnet-5-5
+                body: 443af02ce940
+                line: 'Named the code #2444 is about: docs/tick.md. The issue''s Scope names these as the places where role runs are started and chained. The task gives none of them, so the issue is read again with this code at the next run.'
+              - act: blocked
+                level: normal
+                day: "2026-11-30"
+                at: 2b0c1d8b
+                model: claude:claude-sonnet-5-5
+                body: 443af02ce940
+                line: 'Kept #2444 blocked, for a person to lift, read again: The files the person named are still not given to the product owner: they pass the 600-line code limit, and the reviewer is cut at the same limit. The back-off wait and the start-cap fo…'
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Named the code #2444 is about: internal/forge/github.go. These are the files the reporter named: where the loop decides what is due, the loop''s start(), the develop apply and reconcile dispatch, the answer self-chain, and the forge the sta…'
+              - act: unblock
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Moved #2444 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo): The reporter named the files it needs in a comment, so the block no longer holds. The issue goes back to refine, and th…'
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ask
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: bb01a95d7e99
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: b061db1b
+                model: claude:claude-sonnet-5-5
+                body: c2cad01ea0c4
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+          heard: 1
+          heard-last: "7283697882"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T224308.619310328-product-owner","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"}]} -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T08:34:57Z'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 0 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34071 in, 3044 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2444` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 155 of the 15246 lines of the files named given (`defaults/ci/github/workline-loop.yml` 7 of 204 lines, `defaults/ci/github/workline-develop.yml` 7 of 687 lines, `defaults/ci/github/workline-answer.yml` 0 of 230 lines, `internal/tick/tick.go` 4 of 336 lines, `.github/workflows/workline-loop.yml` 30 of 193 lines, and 24 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Loop file states a different quota than the spec's setting" at #2444:16 — the judge: the quoted line `""\|false) ;;` keeps the loop in 'a dry run' when WORKLINE_LOOP_DISPATCH is false, which matches the spec's brake case 'no role run starts', and the claimed 5,000 vs 1,000 quota comment appears nowhere in the code shown, so the finding only guesses. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Back-off 'ended' and 'state unchanged' are underspecified" at #2444:25 — the judge: because beats come every 180 s, a wait of 'exactly one beat (180 s) from the end of that run' always covers just the next beat, so both readings build the same thing, which the spec also states as 'not started again at the next beat'; and 'a step whose run ended with its issue's state unchanged' covers every way a run can end, failed and cancelled included. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Within-one-beat case has no way to measure" at #2444:14 — the judge: the case names a threshold a machine reads ('both steps start within 180 s'), and it would fail if work did not start within one beat; the finding's 'fixed clock' and 'unless order is recorded' are guesses, not something the spec shows. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Reconcile and other dispatchers not named in Scope files" at #2444:37 — the judge: the finding only guesses. It does not show that the fake forge lacks a record of 'the caller of the dispatch', so it does not show that a forge file outside the Scope must change. The Scope also excludes the develop starts it names ('the templates' `issues` and `issue_comment` triggers' under 'Not here'). (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2444:35` (ambiguous): Is the GitLab version done in this issue, or named as a gap? On: “The GitLab version is done in the same issue, or named as an explicit gap.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=8e503aa24ac6 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T224433.407614782-reviewer","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2444","state":"open"},{"kind":"comment","id":"7273085049","state":"posted"},{"kind":"comment","id":"7275368874","state":"posted"},{"kind":"comment","id":"7281518813","state":"posted"},{"kind":"comment","id":"7283697882","state":"posted"},{"kind":"comment","id":"7292874384","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T10:16:30Z'
+        app: '5138140'
+      - body: |-
+          **workline's line** waits for a person on this issue.
+
+          - **Why**: its question of 2026-11-30 21:46 UTC waits on its reporter, until it is answered: no assumption is taken on it.
+          - **Next**: its reporter's answer in a comment wakes the product owner.
+
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 360.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"8e503aa24ac6","labeled":"2026-11-30T21:38:37Z","hops":1,"reached":"refine","spec":"eb1558d5e73c","asked":"8e503aa24ac6","revise":"d237fc705f0d","last-run":{"product-owner":{"state":"refine","body":"8e503aa24ac6","labels":"-","spec":"d237fc705f0d","given":"internal/forge/github.go","talk":"f4a8dabdb741","idle":true}},"v":1,"given":"internal/forge/github.go","ran":"2026-11-30T22:47:15Z","spent":{"product-owner":[14670,14717,14870,26289,14627,14914,17290,15158,17428,15168,592,15737],"reviewer":[42669,55545,45331,35764]},"labels":"-","clean":"d237fc705f0d","heard":1,"heard-last":"7283697882"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T14:31:48Z'
+        app: '5138140'
+      - body: |-
           The files this issue needs, for the product owner's refine:
 
           - `internal/tick/tick.go`: where the loop decides what is due; the back-off reads here.
@@ -83,18 +218,25 @@ given:
           It also waits on [#2443](https://github.com/JN0V/workline/issues/2443), now at needs-tests.
         author: JN0V
         insider: true
+        created: '2026-11-30T15:51:01Z'
       - body: |-
           @JN0V, to refine this issue: The first Validation scenario, "The loop alone starts role work", says "Given a day of the line". A test cannot use that. Could you rewrite it as a case on the fake forge?
           Please say which field of a run tells who started it, for example its event name or a marker. Please also say which starters count as the loop (for example `schedule` or the loop's own dispatch). Then the Then can say "no run's starter is anything else".
           You can also accept the issue as it reads with `workline:accepted`.
-        author: workline-jn0v
-        insider: true
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T21:46:19Z'
+        app: '5138140'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/workline/issues/2444#issuecomment-7273085049
   at: '2026-11-30T22:51:09Z'
+  start: '2026-11-30T22:48:55Z'
+  run: 20261130T224855.360627044-product-owner
 output:
   text: |
     Labels as the role left them: enhancement, workline:priority/1, workline:to-refine

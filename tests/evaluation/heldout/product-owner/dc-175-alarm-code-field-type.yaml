@@ -7,15 +7,6 @@ given:
   clone:
     repo: JN0V/DomoticsCore
     head: 81774f5ad6234f0d51589f7b971ec981a0a3fb68
-  config:
-    roles:
-      product-owner:
-        settings:
-          acts:
-            split:
-              mode: act
-            effort:
-              mode: act
   forge:
     issues:
     - id: 175
@@ -27,12 +18,32 @@ given:
         | LO-21 | HA | `HAAlarmControlPanel::code` is `String` while sibling fields are `char[]` — inconsistent |
 
         Opened from `docs/CODE-ROADMAP.md`, lines 6341 to 6341 by the product-owner role.
+
+        <!-- workline:import=docs/CODE-ROADMAP.md:3a68e8f10fe5 -->
+      comments:
+      - body: |-
+          What workline knows of this issue; edited by the engine, not by hand.
+
+          ```yaml
+          sources: []
+          confirmed: 26b2ee0
+          judged: 0944d89
+          body: d17e6782b21d
+          heard: 0
+          rules: 2
+          ```
+
+          <!-- workline:sticky=product-owner/state -->
+        author: JN0V
+        insider: true
+        created: '2026-10-04T08:25:36Z'
 run:
   role: product-owner
   event: schedule
 provenance:
   source: https://github.com/JN0V/DomoticsCore/issues/175#issuecomment-5978089892
   at: '2026-11-19T10:26:24Z'
+  start: '2026-10-19T07:51:42Z'
 output:
   text: |
     ## Its comment
