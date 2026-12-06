@@ -6,9 +6,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
+
+	"go.yaml.in/yaml/v3"
 )
 
 // The harness's own parts, with no agent: what the judge reads of a run's
@@ -150,5 +153,50 @@ func TestPlayedCaseStaysInItsSandbox(t *testing.T) {
 	}
 	if after := checkoutState(t, outer); after != before {
 		t.Errorf("the played case changed the repository its temporary folder is in:\nbefore:\n%s\nafter:\n%s", before, after)
+	}
+}
+
+// A replayed case reads its project's own config at the case's commit, as
+// the line did: the case's config sets the keys it names and drops none.
+func TestReplayKeepsTheProjectsConfig(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	t.Setenv("TMPDIR", t.TempDir())
+	project := "routing:\n  events: {issue: [product-owner, reviewer]}\nroles:\n  product-owner:\n    settings: {autonomy: normal, issues-per-run: 15}\n  tester: {}\n"
+	src := filepath.Join(t.TempDir(), "src")
+	if err := os.MkdirAll(filepath.Join(src, ".workline"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, ".workline", "config.yaml"), []byte(project), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mirror := filepath.Join(cache, "workline", "eval-mirrors", "owner_project.git")
+	if err := sh(src, hermetic(), "git init -q -b main && git add . && git commit -qm start && git clone -q --mirror . '"+mirror+"'"); err != nil {
+		t.Fatal(err)
+	}
+	head, err := exec.Command("git", "-C", src, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want map[string]any
+	if err := yaml.Unmarshal([]byte(project), &want); err != nil {
+		t.Fatal(err)
+	}
+	for name, over := range map[string]map[string]any{
+		"no config":       nil,
+		"a key set again": {"roles": map[string]any{"product-owner": map[string]any{"settings": map[string]any{"autonomy": "normal"}}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var c caseFile
+			c.Given.Clone.Repo, c.Given.Clone.Head = "owner/project", strings.TrimSpace(string(head))
+			c.Given.Config = over
+			_, repo, _, err := build(t, &c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := projectConfig(repo); !reflect.DeepEqual(got, want) {
+				t.Errorf("the played config is not the project's at the case's commit:\ngot  %v\nwant %v", got, want)
+			}
+		})
 	}
 }
