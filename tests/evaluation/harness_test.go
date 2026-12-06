@@ -56,6 +56,41 @@ func TestPushedDiffReadsWhatMoved(t *testing.T) {
 	}
 }
 
+// TestKeepRunKeepsThePushedChange: a developer commits and pushes its
+// fix, its working tree left clean; the change kept is what it pushed.
+func TestKeepRunKeepsThePushedChange(t *testing.T) {
+	work := t.TempDir()
+	repo := filepath.Join(work, "repo")
+	if err := os.MkdirAll(repo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env := hermetic()
+	setup := "git init -q -b main && printf 'one\\n' > a.txt && git add . && git commit -qm start" +
+		" && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+	if err := sh(repo, env, setup); err != nil {
+		t.Fatal(err)
+	}
+	r := &run{repo: repo, branchesBefore: originBranches(repo)}
+	fix := "git checkout -q -b workline/developer/7 && printf 'fixed\\n' > f.txt && git add . && git commit -qm fix" +
+		" && git push -q origin workline/developer/7"
+	if err := sh(repo, env, fix); err != nil {
+		t.Fatal(err)
+	}
+	keep := t.TempDir()
+	t.Setenv("WORKLINE_EVAL_KEEP", keep)
+	keepRun(t, &caseFile{Case: "developer/x"}, r, "1/2")
+	kept, _ := filepath.Glob(filepath.Join(keep, "developer_x", "*", "change.diff"))
+	if len(kept) != 1 {
+		t.Fatalf("change.diff kept %d times, want once", len(kept))
+	}
+	data, _ := os.ReadFile(kept[0])
+	for _, want := range []string{"# the branch workline/developer/7", "+fixed"} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("change.diff lacks %q, the fix pushed:\n%s", want, data)
+		}
+	}
+}
+
 func TestPushedDiffWithNoOrigin(t *testing.T) {
 	if got := pushedDiff(&run{repo: filepath.Join(t.TempDir(), "repo")}); len(got) != 0 {
 		t.Fatalf("no origin, got:\n%s", got)
@@ -70,6 +105,22 @@ func TestOwnCallsLeaveTheJudgeOut(t *testing.T) {
 	}
 	if got := ownCalls(&run{}); got != 0 {
 		t.Fatalf("no call, ownCalls = %d", got)
+	}
+}
+
+func TestReachedLeavesAnAgentThatNeverRanOut(t *testing.T) {
+	unavailable := "agent unavailable: claude's shell needs bubblewrap and socat, socat not installed"
+	r := &run{}
+	r.res.Calls = []call{{Failed: unavailable}, {Task: "part", Failed: unavailable}, {Task: "judge", TokensIn: 500}}
+	if got := reached(r); got != 0 {
+		t.Fatalf("reached = %d, want 0: an agent unavailable never ran, its case unreached", got)
+	}
+	if msg := unreached(&caseFile{Case: "developer/x"}, r); !strings.Contains(msg, "socat not installed") {
+		t.Fatalf("unreached does not say why the call failed:\n%s", msg)
+	}
+	r.res.Calls = append(r.res.Calls, call{Failed: "agent unavailable: claude failed: exit 1", TokensIn: 900, TokensOut: 40}, call{})
+	if got := reached(r); got != 2 {
+		t.Fatalf("reached = %d, want 2: a call that spent tokens ran, its failure the role's to score; a command agent reports none", got)
 	}
 }
 

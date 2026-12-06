@@ -55,10 +55,15 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version-file: go.mod}
       - uses: ./.github/actions/tests   # the tools workline's tests need, as the test job
+      # Its shell: Claude Code boxes each command with bubblewrap, its
+      # network through socat; either missing, a role in a worktree finds
+      # its agent unavailable and no case reaches it (#900).
       - name: Claude
         run: |
           [ "$HAS_CLAUDE" = true ] || { echo "::error::no CLAUDE_CODE_OAUTH_TOKEN secret: the agent cannot log in"; exit 1; }
           npm install -g @anthropic-ai/claude-code
+          command -v bwrap >/dev/null && command -v socat >/dev/null ||
+            { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends bubblewrap socat; }
       # The cases' toolchains (given.needs): PlatformIO for DomoticsCore,
       # a JDK 21 and the runner's Android SDK ($ANDROID_HOME) for
       # TraceGlass. Each case skips itself when its toolchain is missing.

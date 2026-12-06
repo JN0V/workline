@@ -118,6 +118,9 @@ type call struct {
 	TokensCached int `json:"tokens-cached"`
 	TokensCacheW int `json:"tokens-cache-written"`
 	Turns        int `json:"turns"`
+	// Failed: why the call failed (the agent unreachable, exited in
+	// error, its answer unread).
+	Failed string `json:"failed"`
 }
 
 // answeredBy says which models answered, in order, `>` marking a step up, the
@@ -243,7 +246,7 @@ func evaluate(t *testing.T, pattern string) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if c.Output != nil && ownCalls(r) == 0 { // a held-out case measures the role, or nothing
+			if c.Output != nil && reached(r) == 0 { // a held-out case measures the role, or nothing
 				t.Fatal(unreached(&c, r))
 			}
 			passed, failed, skipped := grade(&c, r)
@@ -312,7 +315,9 @@ func resultRow(version, agentSpec, kase, score string, r *run, failed []string, 
 
 // keepRun copies what a run left, under the folder WORKLINE_EVAL_KEEP
 // names: its run folders (tasks, answers, calls) and the change the role
-// made to the working tree. The repository goes with the test; a
+// made, the branches it pushed then its working tree, as the judge reads
+// them (judgeMaterial): a developer commits and pushes its fix, leaving
+// its working tree clean. The repository goes with the test; a
 // diagnosis reads why a point was lost from these.
 func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 	keep := os.Getenv("WORKLINE_EVAL_KEEP")
@@ -326,6 +331,12 @@ func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 	}
 	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run()
 	diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+	if pushed := pushedDiff(r); len(pushed) > 0 {
+		if len(diff) > 0 {
+			pushed = append(pushed, "# the working tree\n"...)
+		}
+		diff = append(pushed, diff...)
+	}
 	_ = os.WriteFile(filepath.Join(dir, "change.diff"), diff, 0o644)
 	res, _ := json.MarshalIndent(r.res, "", "  ")
 	_ = os.WriteFile(filepath.Join(dir, "result.json"), res, 0o644)
@@ -1190,11 +1201,32 @@ func ownCalls(r *run) int {
 	return n
 }
 
+// reached are the role's own calls its agent answered: a call that
+// failed with no token spent never ran it (claude unavailable, its shell
+// lacking socat; its login refused), and measures nothing of the role.
+func reached(r *run) int {
+	n := 0
+	for _, c := range r.res.Calls {
+		if c.Task != "judge" && !c.neverRan() {
+			n++
+		}
+	}
+	return n
+}
+
+// neverRan says the call failed with nothing spent: its agent never ran.
+func (c call) neverRan() bool { return c.Failed != "" && c.TokensIn+c.TokensOut == 0 }
+
 // unreached says why a run never asked its role's agent: its status and
 // what it said, for a held-out case to fail on, never to score 0.
 func unreached(c *caseFile, r *run) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s never reached its role's agent: status %s", c.Case, r.res.Status)
+	for _, k := range r.res.Calls {
+		if k.Task != "judge" && k.neverRan() {
+			fmt.Fprintf(&b, "\n  call failed: %.300s", k.Failed)
+		}
+	}
 	for _, f := range r.res.Findings {
 		fmt.Fprintf(&b, "\n  %s %s: %.300s", f.Rule, f.Where, f.Message)
 	}

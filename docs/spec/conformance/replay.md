@@ -162,8 +162,9 @@ go run ./tests/evaluation/summary     # per case and per set, a workline commit 
   product owner's questions.
 - `WORKLINE_EVAL_KEEP=<folder>` keeps what each run left, a folder a
   case and run: the run folders (tasks, answers, calls) and the change
-  the role made (`change.diff`). The repository goes with the test; why
-  a point was lost is read there.
+  the role made (`change.diff`): the branches it pushed, then its working
+  tree. The repository goes with the test; why a point was lost is read
+  there.
 - `given.needs` names what a case needs on the machine: PlatformIO
   (`pio`) for DomoticsCore's developer and tester cases, `$ANDROID_HOME`
   and `java` (a JDK 21) for TraceGlass's. Missing, the case is skipped
@@ -209,6 +210,8 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
 ```
 
 - The toolchains are there: PlatformIO, a JDK 21, the runner's Android SDK.
+- Claude Code's shell is there: bubblewrap and socat, without which a
+  role in a worktree finds its agent unavailable.
 - `env` takes more `WORKLINE_*` variables, `KEY=VALUE` separated by
   spaces or `;`.
 - `cases` is `go test -parallel`: 2 cases at once in a job by default.
