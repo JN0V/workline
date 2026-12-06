@@ -221,12 +221,19 @@ func evaluate(t *testing.T, pattern string) {
 	sort.Strings(files)
 	version := worklineVersion()
 	read := readCase
+	out := func(*caseFile) string { return "" }
 	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
 		refs, err := readReferences()
 		if err != nil {
 			t.Fatal(err)
 		}
 		read = func(f string) (caseFile, error) { return readHeldOut(f, refs) }
+		out = func(c *caseFile) string { // the owner took it out of its role's score
+			if ref := refs[c.Case]; ref.Verdict == "out" {
+				return ref.By
+			}
+			return ""
+		}
 	}
 	for _, f := range files {
 		c, err := read(f)
@@ -235,6 +242,9 @@ func evaluate(t *testing.T, pattern string) {
 		}
 		t.Run(c.Case, func(t *testing.T) {
 			t.Parallel()
+			if why := out(&c); why != "" {
+				t.Skip("out of its role's score: " + why)
+			}
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
 			}
