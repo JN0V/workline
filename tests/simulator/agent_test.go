@@ -53,6 +53,10 @@ const (
 	// refused whole, a machine error of its answer, retried within the
 	// budget (#1124). A seeded waiting of the tester's is one.
 	refused outcome = "refused"
+	// ignoresAnswer: the product owner's `ready` that writes nothing of
+	// a person's answer it read, where progress writes it into the
+	// Scope first (#1331, #2767).
+	ignoresAnswer outcome = "ignores-answer"
 )
 
 func (o outcome) machine() bool {
@@ -236,6 +240,8 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		return refused, ask
 	case kind == waiting:
 		return kind, ask
+	case kind == ignoresAnswer && role == "product-owner":
+		return kind, productOwnerOf(task)
 	case kind == hunk && role == "tester":
 		// #1075: a new file's hunk counting fewer lines than it adds.
 		file, content := a.testOf(task)

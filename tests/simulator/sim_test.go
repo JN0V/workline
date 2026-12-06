@@ -73,11 +73,11 @@ var traces = func() []trace {
 		f := fmt.Sprintf("trial-%d", n)
 		tr := trace{name: f, file: f, end: "done"}
 		if n == 33 {
-			// Answered, the product owner writes the answer in and
-			// readies it: that tick reads the forge 52 times, past the
-			// bound of 50 (maxRequests), not raised here without its
-			// measure; a ready that ignores the answer is held and run
-			// again in the same tick (#2767). Silent until then.
+			// Answered, the product owner reads the answer, writes it
+			// in and readies it: that tick reads the forge 52 times, past
+			// the bound of 50 (maxRequests), measured before the
+			// simulator had a person, short when one's comment is read.
+			// Silent until it is measured again (#2772).
 			tr.who = person{silent: true}
 		}
 		ts = append(ts, tr)
@@ -92,6 +92,11 @@ var traces = func() []trace {
 	}
 	one := func(role string, o outcome) map[string][]outcome { return map[string][]outcome{role: {o}} }
 	ts = append(ts,
+		// #2767: the product owner asks, the person answers at once, and
+		// its next `ready` writes nothing of the answer: held, it is run
+		// again in the same tick (the seeds' shrunk script, seed 18).
+		trace{name: "workline-1003-po-ignores-answer", file: "workline-1003", fresh: true, end: "done",
+			by: map[string][]outcome{"product-owner": {waiting, ignoresAnswer}}},
 		// #1048: the tester's test calls a constructor the code lacks, on
 		// #20 as in the trial; on #3, whose Scope names its file; then
 		// the developer's code that does not build.

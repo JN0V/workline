@@ -8,7 +8,7 @@
 #
 # Refine, acted on, nothing more to run: the silent park (#1070, #1062);
 # it never leaves refine. #33's person is silent (sim_test.go says why,
-# #2767). #34: the person's yes on its drafts takes it to Done.
+# #2772). #34: the person's yes on its drafts takes it to Done.
 trial-33 i1-status expected-end
 # #5: the product owner's `ready` refused on a `Draft:` Need and
 # Validation, then the same silent park. Partly the fake's: it answers a
@@ -45,3 +45,6 @@ trial-36-replay i1-status expected-end
 # is its Need (#2554): complete, it is not left unrefined, never blocked
 # for lacking a Need; then the silent park, as #34.
 trial-37-replay i1-status expected-end
+# #2767: a person answered, the product owner's `ready` writes nothing of
+# it: held, the line runs the product owner again in the same tick.
+workline-1003-po-ignores-answer same-tick-twice
