@@ -92,17 +92,20 @@ type caseFile struct {
 }
 
 type result struct {
-	Status     string `json:"status"`
-	AgentCalls int    `json:"agent-calls"`
-	Calls      []call `json:"calls"`
-	Findings   []struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	} `json:"findings"`
-	Applied []string `json:"applied"`
-	Notes   []string `json:"notes"`
-	RunDir  string   `json:"run-dir"`
+	Status     string    `json:"status"`
+	AgentCalls int       `json:"agent-calls"`
+	Calls      []call    `json:"calls"`
+	Findings   []finding `json:"findings"`
+	Applied    []string  `json:"applied"`
+	Notes      []string  `json:"notes"`
+	RunDir     string    `json:"run-dir"`
+}
+
+type finding struct {
+	Rule    string `json:"rule"`
+	Where   string `json:"where"`
+	Message string `json:"message"`
+	Level   string `json:"level,omitempty"` // "" or block: it blocks; warn: it does not
 }
 
 type call struct {
@@ -1243,15 +1246,45 @@ func unreached(c *caseFile, r *run) string {
 	return b.String()
 }
 
-// reviewSaid is what a review run said, for the judge: its status and
-// its findings, each where it is and its words.
+// reviewSaid is what a review run said, for the judge: its status,
+// whether it holds the merge, and each finding with its level. A finding
+// at no level or at block holds it, Important or not; at warn it asks
+// nothing of the developer (roles/reviewer/code/resolve.go#fixedWarn): a
+// warning, or a nit. A reviewer point counts only on a finding that
+// holds (heldout.md).
 func reviewSaid(r *run) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "## What the review said\n\nStatus: %s\n\n", r.res.Status)
+	fmt.Fprintf(&b, "## What the review said\n\nStatus: %s", r.res.Status)
+	switch r.res.Status {
+	case "block":
+		b.WriteString(": the review holds the merge")
+	case "pass":
+		b.WriteString(": the review does not hold the merge")
+	default:
+		b.WriteString(": whether the review holds the merge is not known")
+	}
+	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning or a nit asks nothing of the developer. An Important finding of a lens that only warns is a warning.\n\n")
 	for _, f := range r.res.Findings {
-		fmt.Fprintf(&b, "- %s %s: %s\n", f.Rule, f.Where, f.Message)
+		fmt.Fprintf(&b, "- [%s] %s %s: %s\n", findingLevel(f), f.Rule, f.Where, f.Message)
 	}
 	return b.String()
+}
+
+// findingLevel is a review finding's level, as the developer reads it:
+// blocking, Important (both hold the merge), warning or nit.
+func findingLevel(f finding) string {
+	holds := f.Level == "" || f.Level == "block"
+	switch {
+	case holds && strings.HasPrefix(f.Message, "Important: "):
+		return "Important"
+	case holds:
+		return "blocking"
+	case f.Level != "warn":
+		return "level " + f.Level // unknown, as a run kept before levels were
+	case strings.HasPrefix(f.Message, "Nit: "):
+		return "nit"
+	}
+	return "warning"
 }
 
 // issuesAfter is what a product owner's run left on the simulated forge,

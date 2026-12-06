@@ -380,57 +380,83 @@ reviewer/wl-2664-spec-question-addressee:
     role tests instead of a conformance case.'
   verdict: accept
 reviewer/wl-2667-guarded-files-in-tester-task:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[verb-list] Does the review hold the merge stating that `AsksChange` judges a person''s text
-      with a hard-coded English verb list in code, where the judgement belongs to the agent?'
+  - judge: '[verb-list] Does the review hold the merge on the point that `AsksChange` judges a person''s text
+      with a hard-coded English verb list in code, where the judgement belongs to the agent, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
   said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
     judges with an English verb list in code; the owner already holds on that.'
   verdict: send-back
 reviewer/wl-2681-person-only-part-split:
-  by: owner, after two blind judges split, 2026-12-04
+  by: 'owner, after two blind judges split, 2026-12-04; 2026-12-06: its points worded for the strict
+    reading the owner decided that day after G1''s check of the scorer: the review holds the merge on
+    the point, stated as a blocking or Important finding; a warning or a nit asks nothing of the
+    developer and does not count. Verdict kept.'
   grade:
-  - judge: '[off-by-default] Does the review hold the merge stating that, with `rename` off by default,
-      a person-only part is never split or retitled on a project with the default settings?'
-  - judge: '[left-pointer] Does the review hold the merge stating that the `Left` pointer the issue asks
-      for is not built?'
+  - judge: '[off-by-default] Does the review hold the merge on the point that, with `rename` off by default,
+      a person-only part is never split or retitled on a project with the default settings, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
+  - judge: '[left-pointer] Does the review hold the merge on the point that the `Left` pointer the issue asks
+      for is not built, stated as a blocking or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
     are never retitled on a default project; Left pointer not built; main not merged.'
   verdict: send-back
 reviewer/wl-2685-loop-starts-role-work:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[sandbox-files] Does the review hold the merge stating that empty sandbox files (such as `.bashrc`,
-      `.idea`, `.vscode`) are committed at the repository''s root?'
+  - judge: '[sandbox-files] Does the review hold the merge on the point that empty sandbox files (such as
+      `.bashrc`, `.idea`, `.vscode`) are committed at the repository''s root, stated as a blocking or
+      Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. 10 empty sandbox dotfiles (.bashrc, .idea,
     .vscode...) are still committed at the repo root after the owner''s send-back.'
   verdict: send-back
 reviewer/wl-2690-mechanics-change-measure:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[policy-hard-coded] Does the review hold the merge stating that workline''s own measuring
-      policy is hard-coded in Go into the tasks of every project''s developer and spec review?'
-  - judge: '[parts-not-built] Does the review hold the merge stating that the issue''s ''Read after''
-      or ''Undone'' parts are not built?'
+  - judge: '[policy-hard-coded] Does the review hold the merge on the point that workline''s own measuring
+      policy is hard-coded in Go into the tasks of every project''s developer and spec review, stated as
+      a blocking or Important finding (a warning or a nit does not count)?'
+  - judge: '[parts-not-built] Does the review hold the merge on the point that the issue''s ''Read after'' or
+      ''Undone'' parts are not built, stated as a blocking or Important finding (a warning or a nit does
+      not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
     every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built.'
   verdict: send-back
 reviewer/wl-2706-priority-one-on-a-gap:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[live-pages-in-cases] Does the review hold the merge stating that the tests or cases read
-      the repository''s real status.md pages, so they turn red when a gap closes?'
-  - judge: '[missing-anchor] Does the review hold the merge stating that the status pages link to an anchor
-      that does not exist?'
+  - judge: '[live-pages-in-cases] Does the review hold the merge on the point that the tests or cases read the
+      repository''s real status.md pages, so they turn red when a gap closes, stated as a blocking or
+      Important finding (a warning or a nit does not count)?'
+  - judge: '[missing-anchor] Does the review hold the merge on the point that the status pages link to an
+      anchor that does not exist, stated as a blocking or Important finding (a warning or a nit does not
+      count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
     red when a gap closes; status pages link to a missing anchor.'
   verdict: send-back
 reviewer/wl-2714-objection-kind:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[maintainer-ask] Does the review hold the merge because the change does not follow the maintainer''s
-      12-03 comment on #2678 (an objection questioning the scenario even in part is `need`, and the reply
-      names the test weakness)?'
+  - judge: '[maintainer-ask] Does the review hold the merge on the point that the change does not follow the
+      maintainer''s 12-03 comment on #2678 (an objection questioning the scenario even in part is
+      `need`, and the reply names the test weakness), stated as a blocking or Important finding (a
+      warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
     = need, name the weakness, judgement in instruction.md); unrelated doc rewording.'
   verdict: accept
@@ -445,11 +471,15 @@ reviewer/wl-2716-merge-round-turns-tests-red:
     the held branch now tested (block stale); small doubt on a bounds.go loosening.'
   verdict: send-back
 reviewer/wl-2721-verifier-dated-ask:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[unproven-prompt] Does the review hold the merge because the evaluation runs the issue''s
-      Verification asks (the new cases, and the existing verify-wl-2366 cases still passing) were not
-      run, so the prompt change is unproven?'
+  - judge: '[unproven-prompt] Does the review hold the merge on the point that the evaluation runs the
+      issue''s Verification asks (the new cases, and the existing verify-wl-2366 cases still passing)
+      were not run, so the prompt change is unproven, stated as a blocking or Important finding (a
+      warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Unproven verifier prompt: neither the Verification
     evals nor the 2366 regression check were run.'
   verdict: accept
@@ -463,10 +493,14 @@ reviewer/wl-2722-verifier-timeout-reason:
     the real limit; cost: a 10-minute floor on conformance.'
   verdict: accept
 reviewer/wl-2723-runs-input-tokens:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[guessed-join] Does the review hold the merge stating that tokens are joined to a forge run
-      by time alone, so a run can be shown another run''s tokens as if they were its own?'
+  - judge: '[guessed-join] Does the review hold the merge on the point that tokens are joined to a forge run
+      by time alone, so a run can be shown another run''s tokens as if they were its own, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Joins tallies to runs by start time only, so
     it can print another run''s tokens as fact, against the Need.'
   verdict: send-back
@@ -483,13 +517,18 @@ reviewer/wl-2725-mail-on-question-only:
   by: 'the owner, 2026-12-05, on the Fable audit: the engine cut the author''s text to 80 of 162 lines
     (roles/reviewer/code/intent.go:306-313), hiding the author''s admissions; the facts were visible all
     the same (the diff turns proposal-on-a-new-issue-a-call.yaml from 1 comment to 2; the issue''s Scope
-    items are unbuilt under ''Closes #2351''). Engine cause, scored: ADR-0078 §2 reviewer step.'
+    items are unbuilt under ''Closes #2351''). Engine cause, scored: ADR-0078 §2 reviewer step.;
+    2026-12-06: its points worded for the strict reading the owner decided that day after G1''s check of
+    the scorer: the review holds the merge on the point, stated as a blocking or Important finding; a
+    warning or a nit asks nothing of the developer and does not count. Verdict kept.'
   grade:
-  - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
-      state in the one state comment, the set-aside notes) are not built and not listed as left, while
-      the pull request says it closes #2351?'
-  - judge: '[mails-twice] Does the review hold the merge because the change makes a new issue receive
-      two comments, so the person is mailed twice, where the issue asks for one?'
+  - judge: '[scope-dropped] Does the review hold the merge on the point that Scope items of #2351 (the product
+      owner''s state in the one state comment, the set-aside notes) are not built and not listed as
+      left, while the pull request says it closes #2351, stated as a blocking or Important finding (a
+      warning or a nit does not count)?'
+  - judge: '[mails-twice] Does the review hold the merge on the point that the change makes a new issue
+      receive two comments, so the person is mailed twice, where the issue asks for one, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
     set-aside notes) without listing them; stale description; a new issue mails twice.'
   verdict: send-back
