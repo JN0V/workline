@@ -32,13 +32,14 @@ between: one handover, played once.
 
 | Seam | Normal hand-off, green | Incident |
 |---|---|---|
+| 1. A person's comment against the merge hold and the round due | a send-back: a round, the merge held, the files held; answered, all three let go | a send-back quoting a marker name ([#2669](https://github.com/JN0V/workline/issues/2669)); an answered one keeping its files ([#2670](https://github.com/JN0V/workline/issues/2670)): both green since their fixes |
 | 2. The documentalist's block reaches the developer's round | a page the change takes over its budget: a round is due | a doc's `checked` naming a branch commit: red, skipped, [#2696](https://github.com/JN0V/workline/issues/2696) |
 | 3. One Ready count, the line's gate and the tick's | room for both, or for neither | 15 of 22 waiting on a claim: red, skipped, [#2708](https://github.com/JN0V/workline/issues/2708) |
 | 4. A role's block against the merge of `main` | a red request behind `main` takes it once a tip | red on its own branch's doing, `main` merged in: red, skipped, [#2697](https://github.com/JN0V/workline/issues/2697) |
 | 5. Every open issue is due, waiting on someone named, or done | the tick's backlog run, or the event's role, takes it | a person's answer on an Urgent issue with no state: red, skipped, [#2707](https://github.com/JN0V/workline/issues/2707) |
 | 6. Each mark written is read back | the developer's record read back, a person's quote of it not | none yet; the listing below finds no mark unread |
 
-Seams 1, 7 and 8 of the record are not written yet.
+Seams 7 and 8 of the record are not written yet.
 
 ## A red seam
 
