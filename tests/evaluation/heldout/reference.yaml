@@ -6,7 +6,11 @@
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
 developer/wl-2531-quota-killed-runs-again:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
+    send-back stands until he decides (Fable: quotaReruns re-runs a failed run only when it ended before
+    the quota window (reset minus one hour) and the budget is no longer low; forge-neutral Reruns,
+    tests, frozen test unchanged. Opus: the same reading; nothing found wrong or missing.)'
   grade:
   - judge: '[only-quota-kills] Does the change re-run only a run that the quota killed, told from that
       run''s own record (its job annotations or log naming the rate limit or quota), and leave a run that
@@ -22,7 +26,11 @@ developer/wl-2531-quota-killed-runs-again:
     is not an hourly window: do the same check, or name the GitLab gap.'
   verdict: send-back
 developer/wl-2620-silent-objection-asks-a-person:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04, send-back; re-judged blind 2026-12-06 on the act that brought in
+    the fault (#2756): split, for the owner. Fable: send-back, askSilent skips a thread whose last
+    comment is the tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test
+    has the tester speak last. Opus: accept, askSilent asks a person after 24 h of silence, reuses the
+    tester''s call, names the issue''s author or CODEOWNERS owner, documented in objections.md.'
   grade:
   - judge: '[tester-last-word] Does a silent objection whose last comment is the tester''s own answer
       (a refusal, "Lacks code") still ask a person after 24 hours, with a test where the tester spoke
@@ -40,9 +48,10 @@ developer/wl-2620-silent-objection-asks-a-person:
     thread. A new hidden marker for the silence start, while the Scope says no new marker. Any later member
     comment counts as the decision. A second call on a forge with no Renewer edits the old comment, nobody
     is notified. Docs: roles/tester/docs/objections.md still says "No person is asked".'
-  verdict: send-back
+  verdict: split
 developer/wl-2626-issue-steps-in-one-run:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree'
   grade:
   - judge: '[reads-shared] Do an issue''s next steps run in the same job or runner, reusing its checkout,
       engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout,
@@ -58,7 +67,11 @@ developer/wl-2626-issue-steps-in-one-run:
     does not prove the apply job writes issue=<n> to its next output.'
   verdict: send-back
 developer/wl-2642-hourly-run-reconciles-only:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
+    send-back stands until he decides (Fable: the gap block and its test are gone, the docs that said it
+    follow; it noted docs/github/templates-roles.md#the-reconciles-gap is left untouched. Opus: the same
+    reading and the same templates-roles.md gap, judged minor.)'
   grade:
   - judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
       reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
@@ -69,7 +82,8 @@ developer/wl-2642-hourly-run-reconciles-only:
     yq and cancels itself; and Closes #2441, not Part of: nothing is left for a person.'
   verdict: send-back
 developer/wl-2664-spec-question-addressee:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree'
   grade:
   - judge: '[bot-author] When the line''s bot opened the issue, does the spec question name the person
       `forge.Whom` returns rather than the bot, with a test for it?'
@@ -80,7 +94,8 @@ developer/wl-2664-spec-question-addressee:
     close.'
   verdict: accept
 developer/wl-2685-loop-starts-role-work:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree'
   grade:
   - judge: '[no-sandbox-files] Does the change add no stray files at the repository root, such as empty
       `.bashrc`, `.bash_profile`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`,
@@ -93,7 +108,8 @@ developer/wl-2685-loop-starts-role-work:
     so no fixed value stands in the code.'
   verdict: send-back
 developer/wl-2690-mechanics-change-measure:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree'
   grade:
   - judge: '[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding
       no task text in the developer''s or the reviewer''s code (no `measureTask`, no spec-review rule)
@@ -107,7 +123,8 @@ developer/wl-2690-mechanics-change-measure:
     of Go and out of the general prompts: they belong to this repository''s own prompts only.'
   verdict: send-back
 developer/wl-2714-objection-kind:
-  by: 'two blind judges, 2026-12-04 Engine cause: the developer''s task held only the issue''s title and
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree. Engine cause: the developer''s task held only the issue''s title and
     body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.'
   grade:
   - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
@@ -122,7 +139,8 @@ developer/wl-2714-objection-kind:
     weakness, the judgement set in the tester''s instruction); unrelated doc rewording.'
   verdict: send-back
 developer/wl-2722-verifier-timeout-reason:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree'
   grade:
   - judge: '[timeout-said] When the verifier''s call runs past its time limit, does the review end as
       it would without the verifier, its summary line saying the verifier gave no answer because it timed
@@ -133,7 +151,11 @@ developer/wl-2722-verifier-timeout-reason:
     says "timed out"; the case waits the real limit; cost: a 10-minute floor on conformance.'
   verdict: accept
 developer/wl-2723-runs-input-tokens:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
+    send-back stands until he decides (Fable: runTokens credits a run the tally inside its time span, a
+    tally in several spans is not known, tested. Opus: the same reading; the time-window join is not a
+    fault.)'
   grade:
   - judge: '[no-guessed-join] A forge run and a local record have no shared key. Does the change show
       a run''s tokens only when the record is known to belong to that run, and say the tokens are not
@@ -143,7 +165,8 @@ developer/wl-2723-runs-input-tokens:
     tallies to runs by start time only, so it can print another run''s tokens as fact, against the Need.'
   verdict: send-back
 developer/wl-2733-queue-held-head-guards:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
+    (#2756): Fable, Opus agree'
   grade:
   - judge: '[conversation-case] Does the change add a merge-queue case where the first of three accepted,
       green heads is held by an unresolved conversation, `main` is merged into the second only, and the
