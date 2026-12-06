@@ -1,6 +1,6 @@
 ---
 sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
-checked: d8a9bc1c1
+checked: 8cd6487ec
 ---
 # Held-out set — the owner's judgements, never tuned on
 
@@ -33,6 +33,14 @@ them on what no fix was written from
 - `output`: the role's act, as it was then: `base` and `head` of its
   change, `text` of its words (a review, an issue as it left it), or
   both.
+- A developer's act is the one that brought in the fault the owner sent
+  back, the fault the grade's points name:
+  - most often its first build, on the issue and the tester's Draft;
+  - a review round when the fault came in there, such as a merge of
+    `main` that brought a doc the change makes wrong.
+  - not its last round by default: the owner's words and the points
+    judge the whole branch, and a later round's act may never touch
+    what they name.
 - `provenance`: the role's act, a link and its time. When the forge
   does not hold the time, `at` is empty and `unknown` says why. No
   judge reads it. `start` is S, `run` the run's id.
@@ -43,8 +51,10 @@ A developer's or product owner's case is given the forge at S, the
 start of the run that made the recorded act:
 
 - S is the run id in the act's `workline:act` marker. A developer's
-  act is the push of the recorded head: the last of its runs on the
-  issue started before that commit.
+  act is the push of the recorded head, made by the run whose record
+  says so: on a first build, the run whose comment on the issue says it
+  takes the issue, posted with that push. Another run started between
+  them, one that only waited, is not it.
 - An act naming no run: S is the last write on the issue before the
   act by anyone else, plus a second. The product owner's own writes in
   the ten minutes before the act are taken as its run's.
