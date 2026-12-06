@@ -51,12 +51,19 @@ Else a share of the open issues (`issues-per-run`), in this order:
 1. an issue you commented on since it was read: waiting on you
    ("revise"), set aside, or neither — your word comes first;
 2. an act proposed only for a run's cap;
-3. a person's issue never read, newest first — one opened since the last
+3. a role's finding (`needs-triage`, opened by another role) never read
+   and opened a week ago or more, oldest first: never left behind for
+   ever by newer issues;
+4. a person's issue never read, newest first — one opened since the last
    run is read in the run that first sees it;
-4. one whose code changed, or that a person edited or reopened, or the
+5. a role's finding never read, opened less than a week ago, oldest first;
+6. one whose code changed, or that a person edited or reopened, or the
    reviewer's spec findings to answer;
-5. one read and left with nothing by an older engine, read again once;
-6. the catch-up: an import's or a bot's issue never read, oldest first.
+7. one read and left with nothing by an older engine, read again once;
+8. the catch-up: an import's or another bot's issue never read, oldest
+   first.
+
+A finding a person closed is not open: it is never read.
 
 Past `proposals-max` issues waiting on you, only those you commented on
 are read. The share stops where the prompt would pass the role's context

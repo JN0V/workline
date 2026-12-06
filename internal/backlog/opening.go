@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/JN0V/workline/internal/forge"
 )
@@ -274,6 +275,30 @@ func OpenedBy(body string) string {
 	}
 	role, _, _ := strings.Cut(rest, " -->")
 	return role
+}
+
+// Finding says whether an issue is a role's finding, opened through
+// Openings with its `opened-by` marker on a line of its own: neither a
+// person's issue nor an import (#2632).
+func Finding(is forge.Issue) bool {
+	return OpenedBy(is.Body) != "" && !ByPerson(is)
+}
+
+// FindingWait is how long a role's finding the product owner never read
+// waits behind a person's new issues: past it, it is read before them,
+// oldest first, so it is never left behind for ever (#2632).
+const FindingWait = 7 * 24 * time.Hour
+
+// FoundSince is when a role's finding was opened: the day its keeper's
+// state was written, as Openings writes it on opening; false when no
+// comment of it says when.
+func FoundSince(notes []forge.Note) (time.Time, bool) {
+	for _, n := range notes {
+		if strings.Contains(n.Body, StateMarker(Keeper)) {
+			return moment(n.Created)
+		}
+	}
+	return time.Time{}, false
 }
 
 // CodeKey is the subject of a finding on a line of code: its file and the
