@@ -1,0 +1,13 @@
+# Developer — where it stands (a fixture page)
+
+## Gaps to 1.0
+
+Score 6/10, 2026-12-02, the analysis of that day.
+
+- **developer G1**: defects when the line says green — open. Issues: none yet.
+- **developer G2**: partial pull requests — open. Issues: none yet.
+- **developer G3**: merge rounds — closed on 2026-12-20. Issues: [#2650](https://example.invalid/issues/2650).
+
+## Missing
+
+Nothing else.

@@ -1,0 +1,19 @@
+case: product-owner/order-priority-3-closes-nothing
+about: Given any issue moved to priority 3 by the gap rule, when the run ends, the issue is still open and keeps its other labels; one naming no gap and one naming only a closed gap are both so moved.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {moved-percent-max: 100, acts: {order: {mode: act}}}
+  forge:
+    issues:
+      - {id: 9, title: "A typo in the help", body: "The help says `exprot`.", labels: [bug, enhancement], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Merge rounds of the developer", body: "The developer loops on merge rounds: developer G3.", labels: [help wanted], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: 'cmd:sh "$FIXTURES/agents/order-by-gaps.sh" "$FIXTURES/agents/order-gaps-developer-closed.txt"'}
+expect:
+  findings: [{rule: done, where: "#9", message: "Set #9's priority to 3"}, {rule: done, where: "#10", message: "Set #10's priority to 3"}]
+  forge:
+    issues:
+      - {id: 9, closed: false, labels: [bug, enhancement, workline:priority/3]}
+      - {id: 10, closed: false, labels: [help wanted, workline:priority/3]}

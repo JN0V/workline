@@ -34,6 +34,22 @@ removal of a duplicate test, proven on a copy of workline, on
 Verification written from a real agent's tests, a person's kept, on
 [#1277](https://github.com/JN0V/workline/pull/1277#tried).
 
+## Gaps to 1.0
+
+Score 7/10, 2026-12-02, from the maintainer's analysis of that day. Each
+gap: its ID, one line, `open` or `closed on <day>`, and the issues on
+it, each a link. The product owner gives priority 1 only to an issue
+that names an open gap here, or to a defect of the line holding one
+([the
+rule](../../product-owner/docs/priority-and-effort.md#the-path-to-10));
+a gap closed here counts no more.
+
+- **tester G1**: loose first tests — open. Issues: none yet.
+- **tester G2**: an objection's kind not judged — open. Issues: none
+  yet.
+- **tester G3**: agent-behaviour scenarios untested — open. Issues: none
+  yet.
+
 ## To leave beta
 
 Beta until the three criteria of

@@ -32,6 +32,22 @@ step 3; the pull request, on the pull request of step 4; the review
 loop, on the pull request of step 6; the measure and a real repository,
 on the pull request of step 8.
 
+## Gaps to 1.0
+
+Score 6/10, 2026-12-02, from the maintainer's analysis of that day. Each
+gap: its ID, one line, `open` or `closed on <day>`, and the issues on
+it, each a link. The product owner gives priority 1 only to an issue
+that names an open gap here, or to a defect of the line holding one
+([the
+rule](../../product-owner/docs/priority-and-effort.md#the-path-to-10));
+a gap closed here counts no more.
+
+- **developer G1**: defects when the line says green — open. Issues:
+  [#2573](https://github.com/JN0V/workline/issues/2573).
+- **developer G2**: partial pull requests — open. Issues:
+  [#2551](https://github.com/JN0V/workline/issues/2551).
+- **developer G3**: merge rounds — open. Issues: none yet.
+
 ## To leave beta
 
 Beta until the three criteria of
