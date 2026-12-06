@@ -16,7 +16,7 @@ pre checks the run's commit out in a tree of the run and the agent reads
 it there, with Read, Glob and Grep alone, within `ai-max-turns`, said in
 its task. A run then reads one issue, whatever `issues-per-run` says;
 no code is picked, so `code-lines-max` and `code-bytes-max` bound
-nothing; no kind is read apart; the other open issues are given by
+nothing; no kind is read beside it; the other open issues are given by
 title. The issue counts as one whose code was read (`code-read`): the
 Scope it writes is kept in that run.
 What follows on the code picked holds for any other agent.

@@ -1103,8 +1103,8 @@ func Pre(runDir, repo string) int {
 	// by title and the start of their body, within what the kind act's
 	// cap leaves once the n issues read in full are counted.
 	waiting := ledger.Waiting(open) >= cfg.ProposalsMax
-	if reads {
-		kindless = nil // its kind is asked with the issue, read whole: no light read
+	if reads && n > 0 {
+		kindless = nil // one issue a call: no kind read beside it, its own asked with it
 	}
 	light := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
 	for n > 0 {
