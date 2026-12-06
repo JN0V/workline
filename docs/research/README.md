@@ -78,6 +78,7 @@ stars and dates were checked against the GitHub API that day.
 | [diagnosing-a-role.md](diagnosing-a-role.md) | How to find why a role misses: replay every real miss, classify its cause, score by meaning, enough runs; the lessons of 2026-11-26/27. Overview, pitfalls and strategies: [diagnosing-a-role-findings.md](diagnosing-a-role-findings.md) |
 | [diagnosing-the-reviewer.md](diagnosing-the-reviewer.md) | Which reviewer structure states more of a maintainer's send-back points: lenses, reading, a free agent, a verifier, the model, the judge |
 | [diagnosing-the-developer.md](diagnosing-the-developer.md) | Why developer pull requests are sent back, and what Opus and a checklist change, at what tokens |
+| [test-roles-elsewhere.md](test-roles-elsewhere.md) | How an agent method's test architect designs, traces and reviews tests, and what the tester takes from it |
 | [diagnosing-the-tester.md](diagnosing-the-tester.md) | What the tester still misses at v0.91.0, and which of six arms proves more scenarios |
 | [diagnosing-the-product-owner.md](diagnosing-the-product-owner.md) | What the product owner still misses at v0.91.0, and what 25 lines of instruction move, clause by clause |
 | [diagnosing-the-documentalist.md](diagnosing-the-documentalist.md) | Why the documentalist leaves false claims, and what reading the repository and citing an absence fix on held-out pages |
