@@ -31,7 +31,8 @@ const personAnswer = "The first one, as the title says."
 const owner = "JN0V"
 
 // person is how the scripted person answers what the line puts to
-// them: after late ticks of waiting, or never (silent). A seed draws one
+// them on an issue: after late ticks of waiting, or never (silent). A
+// pull request's yes comes at once, whatever they are. A seed draws one
 // (personOf); a trace with no seed has one who answers at once, unless
 // its case is the person who never comes.
 type person struct {
@@ -83,8 +84,8 @@ func (w *world) between(t *testing.T, at time.Time) []string {
 // wants one issue carried to a merge on a scripted label (phase 3 of
 // docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md).
 // Each open pull request out of draft that closes an issue (`Closes #n`)
-// gets their yes, the label `workline:accepted`: one whose issue is
-// blocked waits, its round not over. On an issue, they answer what the
+// gets their yes, the label `workline:accepted`, at once whatever the
+// draw: one whose issue is blocked waits, its round not over. On an issue, they answer what the
 // line puts to a person, once it has waited late ticks — never when
 // silent: the product owner's question to the reporter, a comment; its
 // drafts, all the issue lacks, their yes, `workline:accepted`. A

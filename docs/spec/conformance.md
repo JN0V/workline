@@ -244,12 +244,16 @@ step 1):
   puts `workline:accepted` on a pull request out of draft that closes an
   issue not blocked, and on an issue whose drafts are all it lacks;
   answers the product owner's question to the reporter with a comment,
-  which the fake product owner writes into the Scope before `ready`.
-  A seed draws when: at once, a tick or two late, or never; a trace
+  which the fake product owner writes into the Scope before `ready`;
+  `workline-1003-po-ignores-answer` plays one whose `ready` ignores it
+  ([#2767](https://github.com/JN0V/workline/issues/2767)). On an issue,
+  a seed draws when: at once, a tick or two late, or never; a trace
   with no seed has one who answers at once (never, for
-  `trial-35-needs-person`, nor for `trial-33` while
-  [#2767](https://github.com/JN0V/workline/issues/2767) stands). A
-  blocked issue is left as it is.
+  `trial-35-needs-person`, nor for `trial-33`, whose answered tick is
+  past the request bound measured before any person,
+  [#2772](https://github.com/JN0V/workline/issues/2772)). A pull
+  request's yes comes at once, whatever the seed. A blocked issue is
+  left as it is.
 - **The merge, by the project's path**: the line of `merge-request`
   judges the accepted head (its steps today none, the reviewer's place),
   its verdict written, then `workline follow --verdict` at `merge:
