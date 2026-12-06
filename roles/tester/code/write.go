@@ -237,24 +237,30 @@ func Pre(runDir, repo string) int {
 	}
 	fmt.Fprintf(&b, "\n## The project's tests\n\n- Run by: `%s`\n- Test files are those matching: %s\n",
 		s.Command, strings.Join(s.Paths, ", "))
-	// An agent that reads files itself reads the project at the base, the
-	// code below its seed (ADR-0063 §8); any other gets the task alone.
+	// An agent that reads files itself reads the project at the base: the
+	// engine gives it the issue, how the tests run and its bounds, and
+	// picks no code for it (ADR-0078 §2). Any other gets the task alone,
+	// its code picked and cut to code-lines-max.
+	var text string
 	if agent.ReadsFiles(os.Getenv("WORKLINE_AI")) {
 		if err := worktree.RunTree(repo, t.Base, runDir, agent.ReadTreeDir); err != nil {
 			return fail(err)
 		}
-		writeReading(&b, s)
-	}
-	intro := b.String()
-	var cuts []string
-	text, lines := fitTask(runDir, repo, s, func(s Settings) string {
-		var b strings.Builder
-		b.WriteString(intro)
-		cuts = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[work.Scope].Text, sources, needs, s)
-		return b.String()
-	})
-	if err := sayCuts(runDir, s, lines, cuts); err != nil {
-		return fail(err)
+		writeReading(&b, "the issue's base", s)
+		text = b.String()
+	} else {
+		intro := b.String()
+		var cuts []string
+		var lines int
+		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
+			var b strings.Builder
+			b.WriteString(intro)
+			cuts = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[work.Scope].Text, sources, needs, s)
+			return b.String()
+		})
+		if err := sayCuts(runDir, s, lines, cuts); err != nil {
+			return fail(err)
+		}
 	}
 	if err := os.WriteFile(filepath.Join(runDir, "in", "task.md"), []byte(text), 0o644); err != nil {
 		return fail(err)
@@ -270,16 +276,14 @@ var hidden = regexp.MustCompile(`(?s)<!--.*?-->`)
 // the project itself.
 const readingHeading = "## Reading the code yourself"
 
-// writeReading tells an agent given a read tree what it is and what to
-// find there: the harness its tests build on, which no issue names.
-func writeReading(b *strings.Builder, s Settings) {
+// writeReading tells an agent given a read tree what it is, at which
+// commit, and its bound: facts alone, what to look for is its prompt's
+// (ADR-0078 §2).
+func writeReading(b *strings.Builder, at string, s Settings) {
 	fmt.Fprintf(b, "\n%s\n\n"+
-		"Your working directory is a copy of the project at the issue's base, to read: Read, Glob and Grep, no shell, nothing you write there kept. "+
-		"The code given below is a start, not all your tests need. Before writing, find the rest yourself:\n\n"+
-		"- the project's own test helpers, stubs, mocks and fixtures, and how its tests set up the code they check;\n"+
-		"- an existing test of the same code, read whole, to copy its setup;\n"+
-		"- each definition a test calls, to call it as it is declared.\n\n"+
-		"Your tests are your answer, as patches, never files written there.\n", readingHeading)
+		"Your working directory is a copy of the project at %s, to read: Read, Glob and Grep, no shell, no network, nothing you write there kept. "+
+		"No code is picked for you: the paths the issue names are where to start.\n\n"+
+		"Your tests are your answer, as patches, never files written there.\n", readingHeading, at)
 	if s.MaxTurns > 0 {
 		fmt.Fprintf(b, "\n- %d turns at most: keep the last one for your answer.\n", s.MaxTurns)
 	}

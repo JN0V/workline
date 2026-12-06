@@ -76,9 +76,9 @@ settings:
   ai-max-tokens: 300000
   ai-max-seconds: 2400
   # The turns of an agent that reads the project itself, with read-only
-  # tools (claude: Read, Glob, Grep, no shell, ADR-0063 §8), when it
-  # writes an issue's tests; told in its task, and enforced by the
-  # engine (claude --max-turns). Another agent reads its task alone,
+  # tools (claude: Read, Glob, Grep, no shell, ADR-0078 §2), when it
+  # writes an issue's tests or answers an objection, no code picked for
+  # it; told in its task, and enforced by the engine (claude --max-turns). Another agent reads its task alone,
   # and asks for the files it lacks (`needs:`).
   ai-max-turns: 40
   # Lines of code and tests given to the agent, all files together: the
