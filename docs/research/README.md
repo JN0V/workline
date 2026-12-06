@@ -52,6 +52,7 @@ stars and dates were checked against the GitHub API that day.
 | [qa-campaigns.md](qa-campaigns.md) | How test campaigns are planned and played on a release candidate: test runs, simulated inputs, hardware-in-the-loop, AI explorers |
 | [line-liveness.md](line-liveness.md) | How controllers, workflow engines and supervisors keep every item moving or saying why, retry their own failures, stop loops, and test it |
 | [skills.md](skills.md) | Which public skills and directories fit optional know-how, who loads the Agent Skills format, how an agent without it gets one, and what to try first |
+| [adversarial-review-loop-2026-12.md](adversarial-review-loop-2026-12.md) | How a public agent method grades review findings, loops fix and review, stops and steps back today; options for the reviewer and the review rounds |
 
 ### Measured
 
