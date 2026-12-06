@@ -165,10 +165,16 @@ func leftIn(data []byte) ([]string, bool) {
 	out := []string{}
 	for _, it := range items {
 		var line string
+		lead := leftLead
 		switch x := it.(type) {
 		case string:
 			line = x
 		case map[string]any:
+			x = maps.Clone(x)
+			if to, ok := x[leftTo].(string); ok && leftLeads[to] != "" {
+				lead = leftLeads[to] // its owner, from the field: never read in its words
+				delete(x, leftTo)
+			}
 			keys := slices.Sorted(maps.Keys(x))
 			for i, k := range keys {
 				keys[i] = fmt.Sprintf("%s: %v", k, x[k])
@@ -180,7 +186,7 @@ func leftIn(data []byte) ([]string, bool) {
 		if line = strings.Join(strings.Fields(line), " "); line == "" {
 			return nil, false
 		}
-		out = append(out, "- Left, as its agent lists it: "+devmark.InertText(line))
+		out = append(out, lead+devmark.InertText(line))
 	}
 	return out, true
 }

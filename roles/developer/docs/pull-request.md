@@ -107,7 +107,7 @@ flowchart LR
 | Section | What it says |
 |---|---|
 | first line | `Closes #<n>`; `Part of #<n>` only when a part is left for a person: merged, the issue stays open. A path the issue's Scope names that only a person changes, untouched and not refused, is a mention: it leaves nothing ([#2645](https://github.com/JN0V/workline/issues/2645)) |
-| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml`, as it wrote it. The engine reads no prose for it ([the agent](agent.md)) |
+| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml`, as it wrote it, led by the owner its `to` field names ([the agent](agent.md)). The engine reads no prose for it ([the agent](agent.md)) |
 | its one line | "proven on the project's tests" only when nothing is left and no scenario is unproven; else the tests green, and what they do not prove |
 | `## Changes` | its code, its tests, the tester's acceptance tests it starts from |
 | `## Unproven` | each scenario the tester said no test proves, with its reason, for [the reviewer's tests lens](../../reviewer/docs/run-lenses.md#4-the-lenses); only when one is |
