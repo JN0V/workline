@@ -8,7 +8,8 @@
 # set, in the files the question names, answers $ANSWER (a JSON
 # string), `[]` by default, in stream-json. STUBS set, it first creates
 # the empty files Claude Code 2.1.314's sandbox binds over, where absent,
-# then writes a package.json of its own; EMPTY names an empty file it
+# then writes a package.json of its own; STUBS=later, the empty files a
+# later Claude Code created on #2685 instead; EMPTY names an empty file it
 # writes on purpose. Like Claude Code 2.1.322, it edits nothing in a
 # folder under a .git folder: it takes such a file for a sensitive one.
 set -eu
@@ -31,7 +32,11 @@ for w in '`lib.sh`' '`tests/test_mul_by_zero.sh`' '`sh run-tests.sh {report}`' '
 	case "$question" in *"$w"*) ;; *) want "the question does not name $w" ;; esac
 done
 case "$question" in *'add() {'* | *'- patch:'*) want "the question pastes code, or asks for patches" ;; esac
-if [ -n "${STUBS:-}" ]; then
+if [ "${STUBS:-}" = later ]; then
+	for f in .bash_profile .bashrc .gitconfig .idea .mcp.json .profile .ripgreprc .vscode .zprofile .zshrc; do
+		[ -e "$f" ] || : >"$f"
+	done
+elif [ -n "${STUBS:-}" ]; then
 	for f in bunfig.toml package.json .npmrc .yarnrc .yarnrc.yml .gitmodules package-lock.json yarn.lock \
 		pnpm-lock.yaml .env .env.local .env.development .env.development.local .env.test .env.test.local \
 		.env.production .env.production.local; do

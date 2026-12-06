@@ -8,7 +8,6 @@
 # more than the code holds. Move the pattern to a pack, then lower or
 # remove its line; never add one: put a new pattern in a pack, or a
 # `// converges: <reason>` comment on its line.
-internal/agent/claude.go package.json 1
 internal/agent/prompt.go .go 9
 internal/kit/codepick/imports.go .cjs 1
 internal/kit/codepick/imports.go .go 1
