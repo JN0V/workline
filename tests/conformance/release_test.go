@@ -90,7 +90,7 @@ func TestReleaseDryRunEachNight(t *testing.T) {
 	}
 	for _, files := range sets {
 		nights := map[int]bool{}
-		off := false // workline's own nightly off until V1 (ADR-0078 §6)
+		off := false // workline's own nightly, off until V1: the line stopped on it
 		for _, f := range files {
 			wf := readWorkflow(t, f)
 			ran, posted := "", ""
