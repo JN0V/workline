@@ -90,6 +90,7 @@ func TestReleaseDryRunEachNight(t *testing.T) {
 	}
 	for _, files := range sets {
 		nights := map[int]bool{}
+		off := false // workline's own nightly off until V1 (ADR-0078 §6)
 		for _, f := range files {
 			wf := readWorkflow(t, f)
 			ran, posted := "", ""
@@ -155,9 +156,10 @@ func TestReleaseDryRunEachNight(t *testing.T) {
 						nights[d] = true
 					}
 				}
+				off = regexp.MustCompile(`\n    nightly: off\n`).Match(cfg)
 			}
 		}
-		if len(nights) == 0 {
+		if len(nights) == 0 && !off {
 			t.Errorf("%v: the dry run runs on no night", files)
 		}
 	}
