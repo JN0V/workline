@@ -92,17 +92,20 @@ type caseFile struct {
 }
 
 type result struct {
-	Status     string `json:"status"`
-	AgentCalls int    `json:"agent-calls"`
-	Calls      []call `json:"calls"`
-	Findings   []struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	} `json:"findings"`
-	Applied []string `json:"applied"`
-	Notes   []string `json:"notes"`
-	RunDir  string   `json:"run-dir"`
+	Status     string    `json:"status"`
+	AgentCalls int       `json:"agent-calls"`
+	Calls      []call    `json:"calls"`
+	Findings   []finding `json:"findings"`
+	Applied    []string  `json:"applied"`
+	Notes      []string  `json:"notes"`
+	RunDir     string    `json:"run-dir"`
+}
+
+type finding struct {
+	Rule    string `json:"rule"`
+	Where   string `json:"where"`
+	Message string `json:"message"`
+	Level   string `json:"level,omitempty"` // "" or block: it blocks; warn: it does not
 }
 
 type call struct {
@@ -1168,7 +1171,7 @@ func runRecord(r *run) string {
 			if mr.Draft {
 				kind = "Draft pull request"
 			}
-			fmt.Fprintf(&b, "\n## The %s the run opened\n\n%s\n\n%s\n", kind, mr.Title, cut([]byte(mr.Body), 12000))
+			fmt.Fprintf(&b, "\n## The %s the run opened\n\nThe role's own words, as the line shows them; its agent's notes are in them.\n\n%s\n\n%s\n", kind, mr.Title, cut([]byte(mr.Body), 12000))
 		}
 	}
 	if r.res.Status == "" && len(r.res.Findings) == 0 && len(r.res.Notes) == 0 {
@@ -1179,7 +1182,11 @@ func runRecord(r *run) string {
 		fmt.Fprintf(&b, "Status: %s\n\n", r.res.Status)
 	}
 	for _, f := range r.res.Findings {
-		fmt.Fprintf(&b, "- %s: %.800s\n", strings.TrimSpace(f.Rule+" "+f.Where), f.Message)
+		level := "blocks"
+		if f.Level != "" && f.Level != "block" {
+			level = f.Level
+		}
+		fmt.Fprintf(&b, "- %s (%s): %.800s\n", strings.TrimSpace(f.Rule+" "+f.Where), level, f.Message)
 	}
 	for _, n := range r.res.Notes {
 		fmt.Fprintf(&b, "- note, the role's own words: %.1500s\n", n)

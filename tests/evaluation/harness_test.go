@@ -282,16 +282,14 @@ func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
 	}
 	r := &run{repo: repo}
 	r.res.Status, r.res.RunDir = "pass", runDir
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"red-read", "t.sticky", "t.sticky fails on the base on: the sticky store has no bound"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "red-read", Where: "t.sticky", Message: "t.sticky fails on the base on: the sticky store has no bound"},
+		finding{Rule: "long-comment", Where: "t.lua:1", Message: "a comment of 12 lines", Level: "warn"})
 	r.res.Notes = []string{"assumes: the fix bounds the sticky store"}
 	got := judgeMaterial(c, r)
 	for _, want := range []string{
-		"## The Draft pull request the run opened", "test: the acceptance tests of #3", "| Sticky growth | `t.sticky` |",
-		"## What the run recorded", "Status: pass", "- red-read t.sticky: t.sticky fails on the base on: the sticky store has no bound",
+		"## The Draft pull request the run opened", "The role's own words", "test: the acceptance tests of #3", "| Sticky growth | `t.sticky` |",
+		"## What the run recorded", "Status: pass", "- red-read t.sticky (blocks): t.sticky fails on the base on: the sticky store has no bound",
+		"- long-comment t.lua:1 (warn): a comment of 12 lines",
 		"- note, the role's own words: assumes: the fix bounds the sticky store",
 	} {
 		if !strings.Contains(got, want) {

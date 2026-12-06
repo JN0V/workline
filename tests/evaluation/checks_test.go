@@ -151,11 +151,7 @@ func TestSplit(t *testing.T) {
 func TestIssuesAfter(t *testing.T) {
 	work := t.TempDir()
 	r := &run{repo: filepath.Join(work, "repo")}
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"done", "#7", "Asked #7's reporter: which size?"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "done", Where: "#7", Message: "Asked #7's reporter: which size?"})
 	forge := `{"issues":[{"id":7,"title":"Too big","labels":["task"],"body":"## Need\n\nSmaller.","comments":["the state, a comment written as its body alone",{"body":"@ann, which size?"}]}]}`
 	if err := os.WriteFile(filepath.Join(work, "forge.json"), []byte(forge), 0o644); err != nil {
 		t.Fatal(err)
@@ -416,11 +412,7 @@ func TestNewChecks(t *testing.T) {
 	write("a.md", "---\nsources: [x]\nchecked: 1234567\njudged: abcdef1\n---\n# A\n")
 	write("b.md", "<!-- workline\nsources: [x]\nchecked: 1234567\n-->\n# B\n")
 	r := &run{repo: dir, headBefore: "abcdef1234", before: map[string]string{"a.md": "---\nchecked: 1234567\n---\n", "b.md": "---\nchecked: 7654321\n---\n"}}
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"count-off", "docs/x.md", "`Clock.h` has 569 lines, not 524 (line 26, Clock/include/Clock.h)"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "count-off", Where: "docs/x.md", Message: "`Clock.h` has 569 lines, not 524 (line 26, Clock/include/Clock.h)"})
 	for _, tc := range []struct {
 		kind string
 		v    any
