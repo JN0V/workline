@@ -189,6 +189,7 @@ func TestReviewSaidHoldsTheLevels(t *testing.T) {
 		{Rule: "derived-behind", Message: "the count is behind"},
 		{Rule: "verifier", Where: "d.go:2", Message: "Important: held by the project", Level: "block"},
 		{Rule: "simplicity", Where: "e.go:4", Message: "Nit: kept by its judge", Level: "block"},
+		{Rule: "verifier", Where: "f.go:5", Message: "Important: kept before levels were", Level: "unknown"},
 	}
 	got := reviewSaid(r)
 	for _, want := range []string{
@@ -201,6 +202,8 @@ func TestReviewSaidHoldsTheLevels(t *testing.T) {
 		"- [blocking] derived-behind : the count is behind",
 		"- [Important] verifier d.go:2: Important: held by the project",
 		"- [blocking] simplicity e.go:4: Nit: kept by its judge",
+		"- [level unknown] verifier f.go:5: Important: kept before levels were",
+		"An Important finding of a lens that only warns is a warning.",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("a review's material lacks %q:\n%s", want, got)

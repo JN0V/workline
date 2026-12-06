@@ -1263,7 +1263,7 @@ func reviewSaid(r *run) string {
 	default:
 		b.WriteString(": whether the review holds the merge is not known")
 	}
-	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning or a nit asks nothing of the developer.\n\n")
+	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning or a nit asks nothing of the developer. An Important finding of a lens that only warns is a warning.\n\n")
 	for _, f := range r.res.Findings {
 		fmt.Fprintf(&b, "- [%s] %s %s: %s\n", findingLevel(f), f.Rule, f.Where, f.Message)
 	}
@@ -1279,6 +1279,8 @@ func findingLevel(f finding) string {
 		return "Important"
 	case holds:
 		return "blocking"
+	case f.Level != "warn":
+		return "level " + f.Level // unknown, as a run kept before levels were
 	case strings.HasPrefix(f.Message, "Nit: "):
 		return "nit"
 	}

@@ -100,6 +100,7 @@ scored against, so no judge reading a case sees it:
     owner, 2026-12-06).
   - The judge reads, for a review, whether its status holds the merge,
     and each finding's level: blocking, Important, warning or nit.
+    An Important finding of a lens that only warns reads as a warning.
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
   the case apart, from its input and output, and agreed. When they
   split, it says who read what; when the owner then decided, the
