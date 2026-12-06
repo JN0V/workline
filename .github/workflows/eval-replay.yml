@@ -1,15 +1,16 @@
 # The evaluation's heavy measures (docs/spec/conformance/replay.md) on
 # GitHub's runners rather than a person's machine: by hand only, each
 # case of each run its own job, side by side. A developer case takes up
-# to ~75 min (17-75 min on 2026-12-06): a job holding several met its own
-# time limit and lost the cases still running; one case a job never does. The code measured is the ref given (a branch,
-# a pull request's head, a SHA): this file is main's, but the ref's code
-# runs (the tests, ./.github/actions/tests) with the agent's login, the
-# line's own secret: dispatch only a ref whose code you trust, never a
-# fork's head. Each job uploads its results.tsv lines, its log, and what
-# a branch keeps of a case when it reads WORKLINE_EVAL_KEEP,
-# WORKLINE_EVAL_FINDINGS or WORKLINE_FREE_TRANSCRIPTS; `rows` gathers
-# every job's lines in one file.
+# to ~75 min (17-75 min on 2026-12-06): a job holding several met its
+# own time limit and lost the cases still running; one case a job never
+# does. The code measured is the ref given (a branch, a pull request's
+# head, a SHA): this file is main's, but the ref's code runs (the tests,
+# ./.github/actions/tests) with the agent's login, the line's own
+# secret: dispatch only a ref whose code you trust, never a fork's head.
+# Each job uploads its results.tsv lines, its log, and what a branch
+# keeps of a case when it reads WORKLINE_EVAL_KEEP, WORKLINE_EVAL_FINDINGS
+# or WORKLINE_FREE_TRANSCRIPTS; `rows` gathers every job's lines in one
+# file.
 name: eval replay
 run-name: "eval replay: ${{ inputs.run }} on ${{ inputs.ref }}, ${{ inputs.eval }}, ${{ inputs.runs }} run(s)"
 on:
@@ -27,7 +28,9 @@ permissions: {contents: read}
 jobs:
   # One job per case and run: the cases the pattern names, read from the
   # ref's case files (a case's name is <role>/<file>, its test the
-  # folder's), matched as go test does, one regexp per '/' element.
+  # folder's), matched as go test does, one regexp per '/' element. A
+  # '|' outside parentheses is refused: go reads it within one element,
+  # not across the pattern, so cases would be dropped without a word.
   # Only files are read here: none of the ref's code runs.
   plan:
     runs-on: ubuntu-latest
@@ -40,6 +43,16 @@ jobs:
         run: |
           [[ "$RUNS" =~ ^[0-9]+$ ]] && (( RUNS >= 1 && RUNS <= 20 )) || { echo "::error::runs must be 1 to 20, not $RUNS"; exit 1; }
           [[ "$PAR" =~ ^[0-9]+$ ]] && (( PAR >= 1 && PAR <= 20 )) || { echo "::error::parallel must be 1 to 20, not $PAR"; exit 1; }
+          depth=0
+          for ((i = 0; i < ${#RUN}; i++)); do
+            ch=${RUN:i:1}
+            case $ch in
+              '('|'[') depth=$((depth + 1)) ;;
+              ')'|']') depth=$((depth - 1)) ;;
+              '|') (( depth )) || { echo "::error::'|' outside parentheses in '$RUN': put it inside one element, as TestReplay/(developer|reviewer)/, or dispatch once per pattern"; exit 1; } ;;
+              '/') (( ! depth )) || { echo "::error::'/' inside parentheses or brackets in '$RUN': this plan cannot read it"; exit 1; } ;;
+            esac
+          done
           IFS=/ read -ra pat <<< "$RUN"
           names=()
           for td in TestEvaluation:cases TestReplay:replay TestHeldOut:heldout; do
@@ -59,7 +72,7 @@ jobs:
           (( ${#names[@]} * RUNS <= 256 )) || { echo "::error::${#names[@]} cases x $RUNS runs: more than GitHub's 256 jobs; narrow run"; exit 1; }
           printf '%s\n' "${names[@]}" > "$RUNNER_TEMP/names"
           jobs=$(jq -Rnc --argjson runs "$RUNS" '[inputs] as $c | [range(1; $runs + 1) as $n | $c[] | split("/") |
-            {n: $n, case: (.[1:] | join("/")), slug: (.[1:] | join("-")), run: (map("^\(.)$") | join("/"))}]' "$RUNNER_TEMP/names")
+            {n: $n, name: join("/"), case: (.[1:] | join("/")), slug: (.[1:] | join("-")), run: (map("^\(.)$") | join("/"))}]' "$RUNNER_TEMP/names")
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
           echo "${#names[@]} case(s) x $RUNS run(s): $(jq length <<< "$jobs") job(s)" >> "$GITHUB_STEP_SUMMARY"
 
@@ -138,9 +151,15 @@ jobs:
           WORKLINE_EVAL: ${{ inputs.eval }}
           WORKLINE_JUDGE: ${{ inputs.judge }}
           RUN: ${{ matrix.run }}
+          NAME: ${{ matrix.name }}
+        # The planned case ran, passed, failed or skipped itself (out of
+        # its role's score, no toolchain), once: else no measure was
+        # taken, and the job says so rather than going green.
         run: |
           set -o pipefail
           go test -count=1 -timeout 240m ./tests/evaluation/ -run "$RUN" -v 2>&1 | tee "$OUT/go-test.log"
+          n=$(grep -cE "^ *--- (PASS|FAIL|SKIP): $NAME \(" "$OUT/go-test.log" || true)
+          [ "$n" = 1 ] || { echo "::error::$NAME: $n result(s) in go test's log, not 1: no measure taken"; exit 1; }
       - name: Rows
         if: always() && env.OUT != ''
         run: |

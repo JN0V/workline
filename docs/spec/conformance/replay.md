@@ -216,6 +216,10 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
   spaces or `;`.
 - `run` names cases as `go test -run` does, in `TestEvaluation`,
   `TestReplay` or `TestHeldOut`; `runs` times each, at most 256 jobs.
+  A `|` goes inside one element, as `TestReplay/(developer|reviewer)/`;
+  outside parentheses it is refused.
+- A job whose case did not run, pass, fail or skip itself fails: no
+  measure is lost without a word.
 - One case a job: a developer case takes up to ~75 min, and a job
   holding several hit its 4-hour limit on 2026-12-06, losing the cases
   still running.
