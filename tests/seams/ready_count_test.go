@@ -56,50 +56,54 @@ func readyWorld(t *testing.T, free, waiting int) (w *world, f *forge.Fake, spec 
 	return w, f, spec
 }
 
-// Seam 3, the line's gate into Ready against the tick's backlog trigger
-// (#2708): both count Ready, and both must count the same issues. The
-// gate (the reconciler, listing what is due) lets the tester's step
-// start while Ready holds fewer issues the developer can take than its
-// limit; the tick then finds a backlog run due for room. On 2026-12-03,
-// Ready held 22 for a limit of 10, 15 of them waiting on a taken claim:
-// the gate counted 7 and let more in, the tick counted 22 and never
-// refilled.
-func TestReadyIsCountedOnce(t *testing.T) {
-	for _, c := range []struct {
-		name          string
-		free, waiting int
-		room          bool
-	}{
-		{"7 free, 15 waiting on a taken claim, of 10", 7, 15, true},
-		{"10 free, 12 waiting on a taken claim, of 10", 10, 12, false},
-		{"7 free, none waiting, of 10", 7, 0, true},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			if c.waiting > 0 && c.room {
-				t.Skip("red: #2708")
-			}
-			w, f, spec := readyWorld(t, c.free, c.waiting)
-			res := line.Run(line.ReconcileEvent, engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
-				Inputs: map[string]string{line.ReconcileInput: "list"}})
-			gate := slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Rule == "state-wakes" && x.Where == "#200" })
-			if gate != c.room {
-				t.Fatalf("the gate: #200's step into Ready starts = %v, want %v: %s (%s)", gate, c.room, res.Status, res.Summary)
-			}
-			cfg, err := routing.Load(w.repo)
-			if err != nil {
-				t.Fatal(err)
-			}
-			open, err := f.Issues()
-			if err != nil {
-				t.Fatal(err)
-			}
-			due, why, unread := line.BacklogDue(cfg, w.repo, f, open, "none")
-			if unread != nil {
-				t.Fatal(unread)
-			}
-			if due != gate {
-				t.Errorf("two Ready counts: the gate finds room = %v, the tick finds a backlog run due = %v (%q)", gate, due, why)
-			}
-		})
+// Seam 3 is the line's gate into Ready against the tick's backlog
+// trigger: both count Ready, and both must count the same issues. The
+// gate (the reconciler, listing what is due) lets the tester's step start
+// while Ready holds fewer issues the developer can take than its limit;
+// the tick then finds a backlog run due for room.
+
+// readyCounts asks both: whether the gate lets #200's step into Ready
+// start, checked against room, and whether the tick finds a backlog run
+// due. The two must agree.
+func readyCounts(t *testing.T, free, waiting int, room bool) {
+	t.Helper()
+	w, f, spec := readyWorld(t, free, waiting)
+	res := line.Run(line.ReconcileEvent, engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
+		Inputs: map[string]string{line.ReconcileInput: "list"}})
+	gate := slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Rule == "state-wakes" && x.Where == "#200" })
+	if gate != room {
+		t.Fatalf("the gate: #200's step into Ready starts = %v, want %v: %s (%s)", gate, room, res.Status, res.Summary)
 	}
+	cfg, err := routing.Load(w.repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	open, err := f.Issues()
+	if err != nil {
+		t.Fatal(err)
+	}
+	due, why, unread := line.BacklogDue(cfg, w.repo, f, open, "none")
+	if unread != nil {
+		t.Fatal(unread)
+	}
+	if due != gate {
+		t.Errorf("two Ready counts: the gate finds room = %v, the tick finds a backlog run due = %v (%q)", gate, due, why)
+	}
+}
+
+// The normal hand-off: Ready below its limit, every issue the
+// developer's to take, the gate lets the tester's step start and the
+// tick asks for a backlog run; Ready full of issues the developer can
+// take, the gate holds the step and the tick asks for none.
+func TestSeam3_NormalReadyIsCountedOnce(t *testing.T) {
+	t.Run("7 free of 10: room", func(t *testing.T) { readyCounts(t, 7, 0, true) })
+	t.Run("10 free of 10, 12 waiting on a taken claim: no room", func(t *testing.T) { readyCounts(t, 10, 12, false) })
+}
+
+// The incident (#2708): on 2026-12-03, Ready held 22 for a limit of 10,
+// 15 of them waiting on a taken claim: the gate counted 7 and let more
+// in, the tick counted 22 and never refilled.
+func TestSeam3_IncidentReadyIsCountedOnce(t *testing.T) {
+	t.Skip("red: #2708")
+	readyCounts(t, 7, 15, true)
 }

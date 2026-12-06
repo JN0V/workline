@@ -30,7 +30,7 @@ import (
 // a mark handed to a function value, or to a call of a package outside
 // this repository the lists do not name, is said "not followed" and
 // fails, to be added to the lists by hand.
-func TestEachMarkWrittenIsRead(t *testing.T) {
+func TestSeam6_EachMarkWrittenIsRead(t *testing.T) {
 	marks := readMarks(t, "../../internal", "../../roles", "../../cmd")
 	if len(marks) < 20 {
 		t.Fatalf("%d marks found in the code: the listing reads too little", len(marks))
@@ -48,7 +48,7 @@ func TestEachMarkWrittenIsRead(t *testing.T) {
 // that reaches its only use through a struct field or a helper's
 // parameter, one whose key only starts like a key that is read; and it
 // keeps a mark that is read through the same paths.
-func TestEachMarkWrittenIsReadCatches(t *testing.T) {
+func TestSeam6_ListingCatchesPlantedMarks(t *testing.T) {
 	const src = `package planted
 
 func marks(f Forge, t Target, kept Kept) {

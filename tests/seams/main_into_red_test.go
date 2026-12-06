@@ -65,13 +65,14 @@ func follows(t *testing.T, w *world) string {
 	return w.git("rev-parse", "workline/developer/1")
 }
 
-// Seam 4, a role's block against the merge of main (#1513): a red pull
+// Seam 4 is a role's block against the merge of main. The normal
+// hand-off (#1513): a red pull
 // request behind main may be red on a cause main has fixed since, so the
 // engine merges main into it. A pull request the tester blocks, behind
 // main, has main merged in, the line to run again on the new head;
 // blocked again there, it is not merged into a second time while main
 // stands.
-func TestMainIsMergedIntoARedRequestOnceATip(t *testing.T) {
+func TestSeam4_NormalMainIsMergedIntoARedRequestOnceATip(t *testing.T) {
 	wrong := verdict.Finding{Rule: "tester-test-wrong", Where: "auth_test.go", Level: "block", Message: "the test fails on a line main has since changed"}
 	w, l, head := redRequest(t)
 	blocks(t, l, head, "tester", wrong)
@@ -103,12 +104,12 @@ var documentalistOn2625 = []verdict.Finding{
 	{Rule: "doc-too-long", Where: "docs/spec/routing.md", Message: "312 lines; the budget is 200: split whole parts into linked pages"},
 }
 
-// Seam 4, the documentalist's block against the merge of main (#2697):
+// The incident (#2697), the documentalist's block:
 // pull request #2625 was red on a block its own branch causes, a doc's
 // `checked` set to a commit of the branch. Main cannot fix that: when
 // main moves, it is not merged in. On 2026-12-02 it was, 11 times, the
 // red the same each time.
-func TestMainIsNotMergedIntoARedItCannotFix(t *testing.T) {
+func TestSeam4_IncidentMainIsNotMergedIntoARedItCannotFix(t *testing.T) {
 	t.Skip("red: #2697")
 	w, l, head := redRequest(t)
 	blocks(t, l, head, "documentalist", documentalistOn2625...)

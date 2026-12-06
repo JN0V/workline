@@ -36,50 +36,62 @@ var (
 	answer = forge.FakeComment{Created: "2026-12-03T14:24:00Z", Author: "JN0V", Insider: true, Body: "The second one: the hold of a comment with no answer."}
 )
 
-// Seam 5, the comment's event against the tick's backlog trigger
-// (#2707): every open issue is due, waiting on someone named,
-// or done. An issue is due when the event on it wakes its state's role,
-// or when the tick finds a backlog run due for it. On 2026-12-03 the
-// owner answered the spec reviewer's question on #2669, Urgent, with no
-// state: the comment woke no role, no backlog run was due, and it sat 5
-// hours until a label was put by hand.
-func TestEveryOpenIssueIsDue(t *testing.T) {
-	for _, c := range []struct {
-		name string
-		is   forge.FakeItem
-		last string
-		red  string
-	}{
-		{"Urgent, no state, labelled since the last backlog run", urgent(1, ""), "2026-12-03T08:00:00Z/2026-12-03T08:10:00Z", ""},
-		{"Urgent, in refine, a person's answer", urgent(1, "workline:to-refine", question, answer), lastBacklogRun, ""},
-		{"Urgent, no state, a person's answer to a question", urgent(1, "", question, answer), lastBacklogRun, "#2707"},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			if c.red != "" {
-				t.Skip("red: " + c.red)
-			}
-			w := newWorld(t, "routing: {events: {schedule: [product-owner], issue: [product-owner, tester, developer]}}\n")
-			f, spec := w.fake(forge.FakeState{Issues: []forge.FakeItem{c.is}})
-			// The event of the last thing that happened on the issue, as
-			// the forge's workflow routes it; listing, nothing started.
-			res := line.Run("issue", engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
-				Target: &forge.Target{Kind: "issue", ID: c.is.ID}, Inputs: map[string]string{line.ReconcileInput: "list"}})
-			woken := slices.Contains(res.Due, c.is.ID)
-			cfg, err := routing.Load(w.repo)
-			if err != nil {
-				t.Fatal(err)
-			}
-			open, err := f.Issues()
-			if err != nil {
-				t.Fatal(err)
-			}
-			due, why, unread := line.BacklogDue(cfg, w.repo, f, open, c.last)
-			if unread != nil {
-				t.Fatal(unread)
-			}
-			if !woken && !due {
-				t.Errorf("#%d is neither due nor waiting on someone named: its event wakes no role (%s), and no backlog run is due (%q)", c.is.ID, res.Summary, why)
-			}
-		})
+// Seam 5 is the event on an issue against the tick's backlog trigger:
+// every open issue is due, waiting on someone named, or done. An issue
+// is due when the event on it wakes its state's role, or when the tick
+// finds a backlog run due for it; one of the two must take it.
+
+// dueBy asks both about the one open issue is: whether the event of the
+// last thing that happened on it wakes its state's role (listing,
+// nothing started), and whether the tick, its last backlog run given,
+// finds one due. said is what each answered, for a failure.
+func dueBy(t *testing.T, is forge.FakeItem, last string) (woken, backlog bool, said string) {
+	t.Helper()
+	w := newWorld(t, "routing: {events: {schedule: [product-owner], issue: [product-owner, tester, developer]}}\n")
+	f, spec := w.fake(forge.FakeState{Issues: []forge.FakeItem{is}})
+	res := line.Run("issue", engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
+		Target: &forge.Target{Kind: "issue", ID: is.ID}, Inputs: map[string]string{line.ReconcileInput: "list"}})
+	cfg, err := routing.Load(w.repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	open, err := f.Issues()
+	if err != nil {
+		t.Fatal(err)
+	}
+	due, why, unread := line.BacklogDue(cfg, w.repo, f, open, last)
+	if unread != nil {
+		t.Fatal(unread)
+	}
+	return slices.Contains(res.Due, is.ID), due, "the event: " + res.Summary + "; the tick: " + why
+}
+
+// The normal hand-off: an Urgent issue with no state, labelled since the
+// last backlog run, is the tick's, a backlog run due; in refine, a
+// person's answer on it is the event's, which wakes the product owner.
+func TestSeam5_NormalEveryOpenIssueIsDue(t *testing.T) {
+	t.Run("Urgent, no state, labelled since the last backlog run: the tick's", func(t *testing.T) {
+		woken, backlog, said := dueBy(t, urgent(1, ""), "2026-12-03T08:00:00Z/2026-12-03T08:10:00Z")
+		if woken || !backlog {
+			t.Errorf("woken by its event = %v, a backlog run due = %v, want the backlog run alone (%s)", woken, backlog, said)
+		}
+	})
+	t.Run("Urgent, in refine, a person's answer: the event's", func(t *testing.T) {
+		woken, _, said := dueBy(t, urgent(1, "workline:to-refine", question, answer), lastBacklogRun)
+		if !woken {
+			t.Errorf("a person's answer on an issue in refine wakes no role (%s)", said)
+		}
+	})
+}
+
+// The incident (#2707): on 2026-12-03 the owner answered the spec
+// reviewer's question on #2669, Urgent, with no state: the comment woke
+// no role, no backlog run was due, and it sat 5 hours until a label was
+// put by hand.
+func TestSeam5_IncidentEveryOpenIssueIsDue(t *testing.T) {
+	t.Skip("red: #2707")
+	woken, backlog, said := dueBy(t, urgent(1, "", question, answer), lastBacklogRun)
+	if !woken && !backlog {
+		t.Errorf("#1 is neither due nor waiting on someone named (%s)", said)
 	}
 }
