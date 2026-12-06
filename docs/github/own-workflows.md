@@ -111,6 +111,9 @@ engine and their triggers
   [the config](../../.workline/config.yaml), the docs on Sunday, the
   backlog when Ready is below its target; run by hand, gardening's
   input `skip` leaves roles out (`documentalist`: the backlog alone);
+- the seeds even in a dry run, the line off on workline
+  ([ADR-0078 §6](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)):
+  workline's own tests, no agent; the rest is logged;
 - the templates' pins, which release-please moves, are never what
   workline's own checks run: a pull request moving them to a version not
   yet tagged stays green
