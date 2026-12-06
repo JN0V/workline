@@ -199,7 +199,7 @@ func mergeRequestText(repo string) (string, error) {
 
 // peopleHead opens what the people of the project said in comments, for the
 // verifier: a later ask, or a waiver, the issue's body may not hold.
-const peopleHead = "## What the people of the project said\n\nTheir comments on the issue the change closes and on the merge request, oldest first, each as written: workline's own and a bot's left out.\n"
+const peopleHead = "## What the people of the project said\n\nTheir comments on the issue the change closes and on the merge request, oldest first, each as written, the latest of each marked: workline's own and a bot's left out.\n"
 
 // peopleSaid is what the people of the project said in comments on the
 // issues the change closes and on the merge request the run is on: what
@@ -243,8 +243,17 @@ func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
 			continue
 		}
 		head := false
-		for _, n := range notes {
-			if !n.Insider || n.Bot || n.Own || kept.Engines(n) || strings.TrimSpace(n.Body) == "" {
+		people := func(n forge.Note) bool {
+			return n.Insider && !n.Bot && !n.Own && !kept.Engines(n) && strings.TrimSpace(n.Body) != ""
+		}
+		latest := -1
+		for i, n := range notes {
+			if people(n) {
+				latest = i
+			}
+		}
+		for i, n := range notes {
+			if !people(n) {
 				continue
 			}
 			if !head {
@@ -257,6 +266,9 @@ func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
 			}
 			if n.Created != "" {
 				by += ", " + n.Created
+			}
+			if i == latest {
+				by += " (the latest)"
 			}
 			fmt.Fprintf(&out, "\n%s:\n\n> %s\n", by, strings.ReplaceAll(strings.TrimSpace(n.Body), "\n", "\n> "))
 		}

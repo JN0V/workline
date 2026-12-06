@@ -46,15 +46,15 @@ func TestVerifierAnswerAfterProse(t *testing.T) {
 		{"first",
 			"I read the change against the issue.\nThe first point holds on the code.\nVerdict: one point stands, one does not.\n\n" +
 				"- note: |\n    KEEP C1 — divides by zero when the list is empty\n    DROP C2 — not this change's\n    BLOCK a/b.go:3 — the Verification's test is missing\n",
-			"verifier (shadow): 1 kept, 1 dropped, 1 added"},
+			"the reader: 1 blocking, 0 warnings; of a first review, 1 kept, 1 dropped"},
 		{"second",
 			"Here is my verification of the review.\nChecked: the diff, the issue and the tests.\nResult: both points stand.\n\n" +
 				"- note: |\n    KEEP C1 — the scenario is not proven\n    KEEP C2 — the message changed\n",
-			"verifier (shadow): 2 kept, 0 dropped, 0 added"},
+			"the reader: 0 blocking, 0 warnings; of a first review, 2 kept, 0 dropped"},
 		{"third",
 			"After reading the files.\nNothing here is blocking by itself.\nNote: the second point is outside this change.\n\n" +
 				"- note: |\n    DROP C1 — already in the base\n    DROP C2 — outside the change\n",
-			"verifier (shadow): 0 kept, 2 dropped, 0 added"},
+			"the reader: 0 blocking, 0 warnings; of a first review, 0 kept, 2 dropped"},
 	} {
 		said, record, v := recordRaw(t, c.raw, parseRefusal)
 		if !strings.HasPrefix(said, c.said) || strings.Contains(record, "no-answer") || v.Status != "block" || v.Summary != "1 finding" {
@@ -68,7 +68,7 @@ func TestVerifierAnswerAfterProse(t *testing.T) {
 func TestVerifierAnswerOfProseOnlyGivesNoAnswer(t *testing.T) {
 	raw := "I could not decide.\nThe review reads fine to me.\nVerdict: unclear, see above.\n"
 	said, record, v := recordRaw(t, raw, parseRefusal)
-	if !strings.HasPrefix(said, "the verifier gave no answer: ") || !strings.Contains(said, "expected a YAML list of proposals") ||
+	if !strings.HasPrefix(said, "the reader gave no answer: ") || !strings.Contains(said, "expected a YAML list of proposals") ||
 		!strings.Contains(record, `"no-answer":"agent answered without valid proposals`) || v.Status != "block" {
 		t.Errorf("said %q, recorded %s, review %+v", said, record, v)
 	}

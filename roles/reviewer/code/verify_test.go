@@ -25,7 +25,7 @@ func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 	t.Setenv("WORKLINE_AI", "fake:x")
 	v := Review{Status: "block", Summary: "1 finding"}
 	askVerifier(runDir, t.TempDir(), &v)
-	if v.Status != "block" || !strings.HasPrefix(v.Summary, "1 finding; the verifier gave no answer: ") || v.Verifier == nil || v.Verifier.NoAnswer == "" {
+	if v.Status != "block" || !strings.HasPrefix(v.Summary, "1 finding; the reader gave no answer: ") || v.Verifier == nil || v.Verifier.NoAnswer == "" {
 		t.Errorf("review = %+v, want it as it was, and the verifier's no answer said", v)
 	}
 	if exists(filepath.Join(runDir, "out", "shadow", "in", "task.md")) {
@@ -41,14 +41,14 @@ func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 func TestVerifierAnswerRecorded(t *testing.T) {
 	cases := []struct{ why, answer, said, record, status string }{
 		{"answered", "- note: |\n    KEEP C1 — divides by zero\n    DROP C2 — not this change's\n    DROP C9 — never shown\n    BLOCK a/b.go:3 — no test\n",
-			"verifier (shadow): 1 kept, 2 dropped, 1 added", `"kept":["C1 — divides by zero"],"dropped":["C2 — not this change's","C9 — never shown"],"added":["a/b.go:3 — no test"]`, "block"},
-		{"answered", "- note: no blocking defect\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
-		{"answered", "- note: \"**No blocking defect.**\"\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
-		{"answered", "- note: NO BLOCKING DEFECT\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
-		{"answered", "- note: I will not verify this change.\n", "the verifier gave no answer: refused, in none of its forms: I will not verify this change.", `"no-answer":"refused, in none of its forms: I will not verify this change."`, "pass"},
-		{"answered", "- finding: {title: x}\n", "the verifier gave no answer: refused, in none of its forms: map[", `"shown":["C1`, "pass"},
-		{"answered", "I will not answer this.\n", "the verifier gave no answer: refused, in none of its forms: ", `"no-answer":"refused, in none of its forms: `, "pass"},
-		{"the agent did not answer within 10m0s", "", "the verifier gave no answer: the agent did not answer within 10m0s", `"no-answer":"the agent did not answer within 10m0s"`, "pass"},
+			"the reader: 1 blocking, 0 warnings; of a first review, 1 kept, 2 dropped", `"kept":["C1 — divides by zero"],"dropped":["C2 — not this change's","C9 — never shown"],"added":["a/b.go:3 — no test"]`, "block"},
+		{"answered", "- note: no blocking defect\n", "the reader: 0 blocking, 0 warnings", `"shown":["C1`, "pass"},
+		{"answered", "- note: \"**No blocking defect.**\"\n", "the reader: 0 blocking, 0 warnings", `"shown":["C1`, "pass"},
+		{"answered", "- note: NO BLOCKING DEFECT\n", "the reader: 0 blocking, 0 warnings", `"shown":["C1`, "pass"},
+		{"answered", "- note: I will not verify this change.\n", "the reader gave no answer: refused, in none of its forms: I will not verify this change.", `"no-answer":"refused, in none of its forms: I will not verify this change."`, verdict.BlockedExternal},
+		{"answered", "- finding: {title: x}\n", "the reader gave no answer: refused, in none of its forms: map[", `"shown":["C1`, verdict.BlockedExternal},
+		{"answered", "I will not answer this.\n", "the reader gave no answer: refused, in none of its forms: ", `"no-answer":"refused, in none of its forms: `, verdict.BlockedExternal},
+		{"the agent did not answer within 10m0s", "", "the reader gave no answer: the agent did not answer within 10m0s", `"no-answer":"the agent did not answer within 10m0s"`, verdict.BlockedExternal},
 	}
 	for _, c := range cases {
 		runDir := t.TempDir()
@@ -66,8 +66,11 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 			}
 		}
 		want := 0
-		if c.status == "block" {
+		switch c.status {
+		case "block":
 			want = exitBlock
+		case verdict.BlockedExternal: // no answer: the change is not reviewed
+			want = exitExternal
 		}
 		if code := verifiedApplied(runDir, t.TempDir(), c.why); code != want {
 			t.Fatalf("%q: exit %d, want %d", c.answer, code, want)
@@ -197,7 +200,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	// A head reviewed already, no lens asked there: asked all the same
 	// (#2736); its point found at the head, it has read it, and is not.
 	reviewed := func(at string) *Verified {
-		st.From, st.Standing[0].At = st.Head, at
+		st.From, st.Held, st.Standing[0].At = st.Head, "reviewed already", at
 		if err := errors.Join(os.Remove(filepath.Join(runDir, "in", "candidates.json")), writeJSON(filepath.Join(runDir, "in", "review-state.json"), st)); err != nil && !errors.Is(err, os.ErrNotExist) {
 			t.Fatal(err)
 		}
@@ -262,24 +265,24 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 		"- note: |\n    BLOCK #2326 — The issue's Verification asks for this before the line runs the reader: …\n"
 	v := afterProseAnswer(t, raw, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 3: could not find expected ':')")
 	record, _ := json.Marshal(v.Verifier)
-	if !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
+	if !strings.Contains(v.Summary, "the reader: 1 blocking, 0 warnings") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
 		t.Errorf("recorded %s, review %+v", record, v)
 	}
 	// The answer of the try on #2726 (#2736), and its variants: a BLOCK
 	// naming nothing adds no point.
 	for _, none := range []string{"BLOCK — none. The first review raised nothing.", "BLOCK none", "BLOCK None.", "BLOCK: none", "BLOCK - nothing", "BLOCK — no.", "BLOCK nothing — the change holds", "**BLOCK** — none", "BLOCK —"} {
-		if v = afterProseAnswer(t, "- note: |\n    "+none+"\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 0 added") || v.Status != "pass" {
+		if v = afterProseAnswer(t, "- note: |\n    "+none+"\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "the reader: 0 blocking, 0 warnings") || v.Status != "pass" {
 			t.Errorf("%q: review %+v", none, v)
 		}
 	}
 	// One naming a place, or only a reason, still adds its point.
 	for _, point := range []string{"BLOCK calc/calc.go:11 — none of the tests calls it", "BLOCK #12 — nothing guards it", "BLOCK — no test calls Average", "BLOCK no_test.go:3 — it is skipped"} {
-		if v = afterProseAnswer(t, "- note: |\n    "+point+"\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || v.Status != "block" {
+		if v = afterProseAnswer(t, "- note: |\n    "+point+"\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "the reader: 1 blocking, 0 warnings") || v.Status != "block" {
 			t.Errorf("%q: review %+v", point, v)
 		}
 	}
 	// A call that failed otherwise is no answer, whatever its words.
-	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the verifier gave no answer: agent unavailable") || v.Status != "pass" {
+	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the reader gave no answer: agent unavailable") || v.Status != verdict.BlockedExternal {
 		t.Errorf("review %+v", v)
 	}
 }
