@@ -306,7 +306,7 @@ func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
 // TestKeptRunJudgedAsPlayed: a run kept under WORKLINE_EVAL_KEEP gives
 // the judge what the run gave it when played, for TestHeldOutScorerReplay:
 // the branch pushed and the working tree apart, the Draft from its run
-// folder moved under the kept one, the findings.
+// folder moved under the kept one, the findings with their level.
 func TestKeptRunJudgedAsPlayed(t *testing.T) {
 	dir := t.TempDir()
 	write := func(name, text string) {
@@ -321,6 +321,7 @@ func TestKeptRunJudgedAsPlayed(t *testing.T) {
 	write("change.diff", "# the branch test/3\n+pushed line\n"+keptTree+"+tree line\n")
 	write("result.json", `{"status":"pass","findings":[{"rule":"red-read","where":"t.sticky","message":"fails on the base"}],"run-dir":"/gone/runs/20261206T1-tester"}`)
 	write("runs/20261206T1-tester/out/merge-request.yaml", "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: the table\n")
+	write("runs/20261206T1-tester/out/verdict.yaml", "status: pass\nfindings:\n  - rule: red-read\n    where: t.sticky\n    message: fails on the base\n    level: warn\n")
 	r, err := readKept(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -332,7 +333,7 @@ func TestKeptRunJudgedAsPlayed(t *testing.T) {
 		"## The change, as the role pushed it\n\n```diff\n# the branch test/3\n+pushed line\n```",
 		"## The change, as the working tree holds it after the role\n\n```diff\n+tree line\n```",
 		"## The Draft pull request the run opened", "test: the acceptance tests of #3",
-		"- red-read t.sticky (blocks): fails on the base",
+		"- red-read t.sticky (warn): fails on the base", // its level from its verdict, kept before result.json held it
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the kept run's material lacks %q:\n%s", want, got)

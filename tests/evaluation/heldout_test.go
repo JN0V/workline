@@ -27,6 +27,8 @@ import (
 	"time"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // recordedOutput is the role's real output, as it was judged: its change
@@ -654,8 +656,20 @@ func readKept(dir string) (*run, error) {
 	if err := json.Unmarshal(data, &r.res); err != nil {
 		return nil, fmt.Errorf("%s: %v", dir, err)
 	}
-	if r.res.RunDir != "" {
-		r.res.RunDir = filepath.Join(dir, "runs", filepath.Base(r.res.RunDir))
+	if r.res.RunDir == "" {
+		return r, nil
+	}
+	r.res.RunDir = filepath.Join(dir, "runs", filepath.Base(r.res.RunDir))
+	// A run kept before result.json held each finding's level: its
+	// verdict, in its run folder, still does.
+	if v, err := verdict.Read(filepath.Join(r.res.RunDir, "out", "verdict.yaml")); err == nil {
+		for i, f := range r.res.Findings {
+			for _, w := range v.Findings {
+				if f.Level == "" && w.Rule == f.Rule && w.Where == f.Where && w.Message == f.Message {
+					r.res.Findings[i].Level = w.Level
+				}
+			}
+		}
 	}
 	return r, nil
 }
