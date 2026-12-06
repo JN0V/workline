@@ -143,8 +143,8 @@ func TestKeysStable(t *testing.T) {
 }
 
 // TestDueOneTimedJobABeat: at most one timed job a tick, in
-// routing.TimedJobs' order; the sample alone; the reconcile and the
-// backlog not counted (#2459).
+// routing.TimedJobs' order; the sample alone; the reconcile, the
+// backlog and the seeds not counted (#2459).
 func TestDueOneTimedJobABeat(t *testing.T) {
 	failedNightly := run("workline gardening nightly", "workline-gardening.yml", "completed", "2026-11-16T02:18:00Z")
 	all := "routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}, timed: {nightly: {at: \"17 2 * * *\"}, seeds: {at: \"0 1 * * *\"}}}\n"
@@ -157,22 +157,25 @@ func TestDueOneTimedJobABeat(t *testing.T) {
 		said   []string
 		unsaid []string
 	}{
-		{"all overdue: the first alone", 10, nil, []string{"reconcile", "nightly"},
-			[]string{"docs: waits for a later beat", "merge: waits for a later beat", "sample: waits for a later beat", "seeds: waits for a later beat"}, nil},
-		{"the backlog not counted", 6, nil, []string{"reconcile", "backlog", "nightly"}, []string{"docs: waits for a later beat"}, nil},
-		{"the next follows", 10, []forge.Run{going("workline gardening nightly", "workline-gardening.yml")}, []string{"reconcile", "docs"},
-			[]string{"merge: waits for a later beat", "sample: waits for the nightly to end", "seeds: waits for a later beat"}, nil},
+		{"all overdue: the first alone, the seeds beside", 10, nil, []string{"reconcile", "nightly", "seeds"},
+			[]string{"docs: waits for a later beat", "merge: waits for a later beat", "sample: waits for a later beat"}, []string{"seeds: waits"}},
+		{"the backlog not counted", 6, nil, []string{"reconcile", "backlog", "nightly", "seeds"}, []string{"docs: waits for a later beat"}, nil},
+		{"the next follows", 10, []forge.Run{going("workline gardening nightly", "workline-gardening.yml")}, []string{"reconcile", "docs", "seeds"},
+			[]string{"merge: waits for a later beat", "sample: waits for the nightly to end"}, []string{"seeds: waits"}},
 		{"the sample waits, the next listed", 10, []forge.Run{going("workline gardening nightly", "workline-gardening.yml"), done[0], done[1]},
 			[]string{"reconcile", "seeds"}, []string{"sample: waits for the nightly to end"}, []string{"seeds: waits"}},
-		{"none while the sample runs", 10, []forge.Run{going("workline sample", "workline-sample.yml")}, []string{"reconcile"},
-			[]string{"nightly: waits for the sample to end", "docs: waits for the sample to end", "merge: waits for the sample to end", "seeds: waits for the sample to end"}, nil},
+		// The seeds cost no call: the sample's run keeps them no more.
+		{"none while the sample runs, but the seeds", 10, []forge.Run{going("workline sample", "workline-sample.yml")}, []string{"reconcile", "seeds"},
+			[]string{"nightly: waits for the sample to end", "docs: waits for the sample to end", "merge: waits for the sample to end"}, []string{"seeds: waits"}},
+		{"the sample listed beside the seeds' run", 10, []forge.Run{done[0], done[1], succeeded(run("workline gardening nightly", "workline-gardening.yml", "completed", "2026-11-16T02:17:00Z")),
+			going("workline test seeds", "test.yml")}, []string{"reconcile", "sample"}, nil, []string{"sample: waits"}},
 		{"the sample alone due", 10, []forge.Run{done[0], done[1], succeeded(run("workline gardening nightly", "workline-gardening.yml", "completed", "2026-11-16T02:17:00Z")),
 			run("workline test seeds", "test.yml", "completed", "2026-11-16T01:00:00Z")}, []string{"reconcile", "sample"}, nil, []string{"sample: waits"}},
 		// A nightly failing fast takes no beat from the others: merge is
 		// the merge queue's hourly net.
-		{"a failed nightly yields the beat", 10, []forge.Run{failedNightly}, []string{"reconcile", "docs"},
+		{"a failed nightly yields the beat", 10, []forge.Run{failedNightly}, []string{"reconcile", "docs", "seeds"},
 			[]string{"nightly: its run \"workline gardening nightly\" at 2026-11-16T02:18:00Z failed; it yields the beat to docs", "merge: waits for a later beat"}, nil},
-		{"a failed nightly, the next beat", 10, []forge.Run{failedNightly, done[1]}, []string{"reconcile", "merge"},
+		{"a failed nightly, the next beat", 10, []forge.Run{failedNightly, done[1]}, []string{"reconcile", "merge", "seeds"},
 			[]string{"nightly: its run \"workline gardening nightly\" at 2026-11-16T02:18:00Z failed; it yields the beat to merge", "sample: waits for a later beat"}, nil},
 		{"a failed nightly alone due: listed again", 10, []forge.Run{failedNightly, done[0], done[1], done[2],
 			run("workline test seeds", "test.yml", "completed", "2026-11-16T01:00:00Z")}, []string{"reconcile", "nightly"}, nil, []string{"nightly: its run"}},

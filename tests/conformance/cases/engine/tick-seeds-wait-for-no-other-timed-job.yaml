@@ -1,0 +1,21 @@
+case: engine/tick-seeds-wait-for-no-other-timed-job
+about: >
+  The simulator's seeds start no agent and cost none of the job token's
+  calls: the tick lists them when due beside another timed job due, here
+  the nightly, never "waits for a later beat". A loop that starts only
+  the seeds, the line off, still gets them each night.
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner]}, timed: {nightly: {at: "17 2 * * *"}, seeds: {at: "41 3 * * *"}, docs: off, merge: off, sample: off}}
+  forge:
+    issues: []
+run:
+  sh: >
+    workline tick --forge "fake:$PWD/../forge.json" --now 2026-11-16T04:00:00Z --json
+    > due.json 2> said.txt
+expect:
+  exit: 0
+  files:
+    due.json: {contains: ['"job":"nightly"', '"job":"seeds"', '"key":"workline test seeds"']}
+    said.txt: {lacks: "seeds: waits"}
