@@ -57,9 +57,10 @@ type provenance struct {
 // no judge reading one sees it: the verdict (send-back when the output
 // fell short, a change sent back or a review that missed or held wrongly;
 // accept when it was right; split when the judges disagree, pending when
-// the case was rebuilt after they read it: neither is scored), who set
-// it, the owner's words, and the points by meaning the scorer asks (the
-// case's grade).
+// the case was rebuilt after they read it: neither is scored; out when
+// the owner took the case out of its role's score: neither played nor
+// scored), who set it, the owner's words, and the points by meaning the
+// scorer asks (the case's grade).
 type reference struct {
 	Verdict string           `yaml:"verdict"`
 	By      string           `yaml:"by"`
@@ -136,7 +137,7 @@ func loadHeldOut(t *testing.T) map[string]*caseFile {
 // asks at least one judge question, and has one reference; every
 // reference names a case. Each role's count is said.
 func TestHeldOutCasesLoad(t *testing.T) {
-	count := map[string]int{}
+	count, out := map[string]int{}, map[string]int{}
 	cases := loadHeldOut(t)
 	refs := loadReferences(t)
 	named := map[string]bool{}
@@ -144,6 +145,9 @@ func TestHeldOutCasesLoad(t *testing.T) {
 		named[c.Case] = true
 		role := filepath.Base(filepath.Dir(f))
 		count[role]++
+		if refs[c.Case].Verdict == "out" {
+			out[role]++
+		}
 		if !heldOutRoles[role] {
 			t.Errorf("%s: %q is not a role V1 measures", f, role)
 		}
@@ -160,8 +164,8 @@ func TestHeldOutCasesLoad(t *testing.T) {
 			t.Errorf("%s: a developer case names no toolchain its project's tests need (given.needs)", f)
 		}
 		ref, ok := refs[c.Case]
-		if !ok || !slices.Contains([]string{"send-back", "accept", "split", "pending"}, ref.Verdict) || ref.By == "" {
-			t.Errorf("%s: no reference with a verdict (send-back, accept, split or pending) and who set it", f)
+		if !ok || !slices.Contains([]string{"send-back", "accept", "split", "pending", "out"}, ref.Verdict) || ref.By == "" {
+			t.Errorf("%s: no reference with a verdict (send-back, accept, split, pending or out) and who set it", f)
 		}
 		if words := verdictWords(filepath.Base(f) + "\n" + c.About); len(words) > 0 {
 			t.Errorf("%s: its name or about states a verdict or the act expected (%s): say what the case is about", f, strings.Join(words, ", "))
@@ -196,7 +200,7 @@ func TestHeldOutCasesLoad(t *testing.T) {
 		}
 	}
 	for role := range heldOutRoles {
-		t.Logf("%s: %d held-out cases", role, count[role]) // the set's size, said; G1 judges it
+		t.Logf("%s: %d held-out cases, %d out of its score", role, count[role], out[role]) // the set's size, said; G1 judges it
 	}
 }
 
@@ -526,7 +530,7 @@ func TestHeldOutScorer(t *testing.T) {
 		c := cases[f]
 		t.Run(c.Case, func(t *testing.T) {
 			t.Parallel()
-			if v := refs[c.Case].Verdict; v == "split" || v == "pending" {
+			if v := refs[c.Case].Verdict; v == "split" || v == "pending" || v == "out" {
 				t.Skip("no reference to score against: " + refs[c.Case].By)
 			}
 			if budget > 0 && spent.Load() >= int64(budget) {

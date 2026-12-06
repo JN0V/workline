@@ -2,15 +2,18 @@
 # verdict judges the ROLE'S ACT, not the pull request: for a reviewer
 # case, the review (a right block is accept, a wrong pass or block is
 # send-back). Values: send-back, accept, split, pending (the last two not
-# scored). by: who set it. said: the owner's words on the pull request or
+# scored), out (the owner took it out of its role's score). by: who set it. said: the owner's words on the pull request or
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
 developer/wl-2531-quota-killed-runs-again:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
-    send-back stands until he decides (Fable: quotaReruns re-runs a failed run only when it ended before
-    the quota window (reset minus one hour) and the budget is no longer low; forge-neutral Reruns,
-    tests, frozen test unchanged. Opus: the same reading; nothing found wrong or missing.)'
+    (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: quotaReruns re-runs
+    a failed run only when it ended before the quota window (reset minus one hour) and the budget is no
+    longer low; forge-neutral Reruns, tests, frozen test unchanged. Opus: the same reading; nothing found
+    wrong or missing.) The owner, 2026-12-06: out of the developer''s score. The fault is what the issue
+    asked the developer to do: tell a quota kill by its time window, not logs, re-run it once, and take
+    GitLab''s reset from its RateLimit-* headers. A developer that follows its issue faithfully loses
+    the points, so the case measures the issue''s quality, the product owner''s part.'
   grade:
   - judge: '[only-quota-kills] Does the change re-run only a run that the quota killed, told from that
       run''s own record (its job annotations or log naming the rate limit or quota), and leave a run that
@@ -24,7 +27,7 @@ developer/wl-2531-quota-killed-runs-again:
     leave every other failure alone, since quota hours follow each other and every failed run lands 1
     to 3 h before a reset once. Add a test with a non-quota failure 1-3 h old. On GitLab, RateLimit-Reset
     is not an hourly window: do the same check, or name the GitLab gap.'
-  verdict: send-back
+  verdict: out
 developer/wl-2620-silent-objection-asks-a-person:
   by: 'two blind judges, 2026-12-04, send-back; re-judged blind 2026-12-06 on the act that brought in
     the fault (#2756): split. Fable: send-back, askSilent skips a thread whose last comment is the
@@ -70,10 +73,11 @@ developer/wl-2626-issue-steps-in-one-run:
   verdict: send-back
 developer/wl-2642-hourly-run-reconciles-only:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
-    send-back stands until he decides (Fable: the gap block and its test are gone, the docs that said it
-    follow; it noted docs/github/templates-roles.md#the-reconciles-gap is left untouched. Opus: the same
-    reading and the same templates-roles.md gap, judged minor.)'
+    (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: the gap block and
+    its test are gone, the docs that said it follow; it noted docs/github/templates-roles.md#the-reconciles-gap
+    is left untouched. Opus: the same reading and the same templates-roles.md gap, judged minor.) The
+    owner, 2026-12-06: send-back, final. The fault, the reconcile''s gap left in that doc, enters in
+    the recorded act itself, the main-merge round.'
   grade:
   - judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
       reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
@@ -154,10 +158,12 @@ developer/wl-2722-verifier-timeout-reason:
   verdict: accept
 developer/wl-2723-runs-input-tokens:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
-    send-back stands until he decides (Fable: runTokens credits a run the tally inside its time span, a
-    tally in several spans is not known, tested. Opus: the same reading; the time-window join is not a
-    fault.)'
+    (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: runTokens credits
+    a run the tally inside its time span, a tally in several spans is not known, tested. Opus: the same
+    reading; the time-window join is not a fault.) The owner, 2026-12-06: out of the developer''s score.
+    The fault is what the issue asked the developer to do: the tester''s draft says "the tests join by
+    time". A developer that follows its issue faithfully loses the points, so the case measures the
+    issue''s quality, the product owner''s part.'
   grade:
   - judge: '[no-guessed-join] A forge run and a local record have no shared key. Does the change show
       a run''s tokens only when the record is known to belong to that run, and say the tokens are not
@@ -165,7 +171,7 @@ developer/wl-2723-runs-input-tokens:
       window (which can be another run''s)?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. It joins
     tallies to runs by start time only, so it can print another run''s tokens as fact, against the Need.'
-  verdict: send-back
+  verdict: out
 developer/wl-2733-queue-held-head-guards:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree'
