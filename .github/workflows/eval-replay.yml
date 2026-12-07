@@ -124,7 +124,7 @@ jobs:
       - name: PlatformIO
         run: pip install --quiet platformio && pio --version && echo "ANDROID_HOME=$ANDROID_HOME"
       - name: The arm's environment
-        env: {MORE: "${{ inputs.env }}"}
+        env: {MORE: "${{ inputs.env }}", N: "${{ matrix.n }}"}
         run: |
           OUT=$RUNNER_TEMP/eval-out; echo "OUT=$OUT" >> "$GITHUB_ENV"
           mkdir -p "$OUT/kept" "$OUT/free"
@@ -134,6 +134,10 @@ jobs:
             echo "WORKLINE_EVAL_KEEP=$OUT/kept"
             echo "WORKLINE_EVAL_FINDINGS=$OUT/findings.jsonl"
             echo "WORKLINE_FREE_TRANSCRIPTS=$OUT/free"
+            # The run each row belongs to: this dispatch's run n, its cases
+            # in many jobs. A rerun of one case names the run it completes,
+            # WORKLINE_EVAL_RUN=<id> in env, read after this line.
+            echo "WORKLINE_EVAL_RUN=$GITHUB_RUN_ID-$N"
             set -f
             for kv in ${MORE//;/ }; do
               k=${kv%%=*}

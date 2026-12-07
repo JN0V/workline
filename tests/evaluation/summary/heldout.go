@@ -15,55 +15,80 @@ import (
 // case over that case's points, times 10; a role's, the mean of its
 // runs' (the owner, 2026-12-07).
 
-// heldRow is one held-out row of results.tsv: a case played once.
+// heldRow is one held-out row of results.tsv: a case played once, in
+// the run its `run` column names ("" in rows written before it).
 type heldRow struct {
-	kase, version, agent, date string
-	got, total                 float64
+	kase, version, agent, models, effort, judge, run, date string
+	got, total                                             float64
 }
 
-type heldKey struct{ role, version, agent string }
+// heldKey groups rows as the main table does, by role in place of case;
+// rows with no run id apart from those with one.
+type heldKey struct {
+	role, version, agent, models, effort, judge string
+	runless                                     bool
+}
 
-// heldScore is a role's score at one workline commit and agent: each
-// run's, their mean and spread.
+// heldScore is a role's score: each run's, their mean and spread. Rows
+// with no run id give the mean alone: the mean over cases of each
+// case's mean share, no run told apart, no spread.
 type heldScore struct {
 	runs                     []float64
 	mean, sample, population float64
 }
 
-// heldOutScores groups the rows by role, workline commit and agent. A
-// case's rows, in date order, are its runs: the k-th row of each case
-// is run k (`go test -count=N` plays every case N times).
+// heldOutScores groups the rows, then by run id. In a run, a case's
+// last row by date counts: a rerun of one case, naming the run it
+// completes, replaces that case's row there and makes no run of its own.
 func heldOutScores(rows []heldRow) map[heldKey]heldScore {
-	byCase := map[heldKey]map[string][]heldRow{}
+	type caseRun struct{ kase, run string }
+	groups := map[heldKey]map[caseRun]heldRow{}
+	runless := map[heldKey]map[string][]float64{}
 	for _, r := range rows {
 		if r.total <= 0 {
 			continue
 		}
 		role, _, _ := strings.Cut(r.kase, "/")
-		k := heldKey{role, r.version, r.agent}
-		if byCase[k] == nil {
-			byCase[k] = map[string][]heldRow{}
+		k := heldKey{role, r.version, r.agent, r.models, r.effort, r.judge, r.run == ""}
+		if k.runless {
+			if runless[k] == nil {
+				runless[k] = map[string][]float64{}
+			}
+			runless[k][r.kase] = append(runless[k][r.kase], r.got/r.total)
+			continue
 		}
-		byCase[k][r.kase] = append(byCase[k][r.kase], r)
+		if groups[k] == nil {
+			groups[k] = map[caseRun]heldRow{}
+		}
+		cr := caseRun{r.kase, r.run}
+		if old, ok := groups[k][cr]; !ok || r.date >= old.date {
+			groups[k][cr] = r
+		}
 	}
 	out := map[heldKey]heldScore{}
-	for k, cases := range byCase {
-		var perRun [][]float64 // run k: each case's share
-		for _, rs := range cases {
-			sort.SliceStable(rs, func(i, j int) bool { return rs[i].date < rs[j].date })
-			for i, r := range rs {
-				for len(perRun) <= i {
-					perRun = append(perRun, nil)
-				}
-				perRun[i] = append(perRun[i], r.got/r.total)
-			}
+	for k, rows := range groups {
+		shares := map[string][]float64{}
+		for cr, r := range rows {
+			shares[cr.run] = append(shares[cr.run], r.got/r.total)
 		}
+		ids := make([]string, 0, len(shares))
+		for id := range shares {
+			ids = append(ids, id)
+		}
+		sort.Strings(ids)
 		var s heldScore
-		for _, shares := range perRun {
-			s.runs = append(s.runs, 10*mean(shares))
+		for _, id := range ids {
+			s.runs = append(s.runs, 10*mean(shares[id]))
 		}
 		s.mean, s.sample, s.population = mean(s.runs), stdDev(s.runs, 1), stdDev(s.runs, 0)
 		out[k] = s
+	}
+	for k, cases := range runless {
+		var each []float64
+		for _, v := range cases {
+			each = append(each, mean(v))
+		}
+		out[k] = heldScore{mean: 10 * mean(each)}
 	}
 	return out
 }
@@ -94,14 +119,20 @@ func printHeldOut(rows []heldRow) {
 	sort.Slice(keys, func(i, j int) bool { return fmt.Sprint(keys[i]) < fmt.Sprint(keys[j]) })
 	fmt.Println()
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(w, "held-out role\tworkline\tagent\truns\tscore /10\tstd dev (sample)\tstd dev (population)\teach run\t")
+	_, _ = fmt.Fprintln(w, "held-out role\tworkline\tagent\tmodels\teffort\tjudge\truns\tscore /10\tstd dev (sample)\tstd dev (population)\teach run\t")
 	for _, k := range keys {
 		s := scores[k]
-		each := make([]string, len(s.runs))
-		for i, r := range s.runs {
-			each[i] = fmt.Sprintf("%.2f", r)
+		runs, sample, population, each := fmt.Sprint(len(s.runs)), fmt.Sprintf("%.2f", s.sample), fmt.Sprintf("%.2f", s.population), ""
+		if k.runless {
+			runs, sample, population, each = "not told apart", "-", "-", "rows with no run id"
+		} else {
+			parts := make([]string, len(s.runs))
+			for i, r := range s.runs {
+				parts[i] = fmt.Sprintf("%.2f", r)
+			}
+			each = strings.Join(parts, " ")
 		}
-		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%d\t%.2f\t%.2f\t%.2f\t%s\t\n", k.role, k.version, k.agent, len(s.runs), s.mean, s.sample, s.population, strings.Join(each, " "))
+		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%.2f\t%s\t%s\t%s\t\n", k.role, k.version, k.agent, k.models, k.effort, k.judge, runs, s.mean, sample, population, each)
 	}
 	_ = w.Flush()
 }

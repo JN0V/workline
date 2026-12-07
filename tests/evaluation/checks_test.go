@@ -27,13 +27,13 @@ func TestResultRowJudgeTokens(t *testing.T) {
 	for i, h := range strings.Split(header, "\t") {
 		col[h] = i
 	}
-	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940}
+	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940, runID: "4711-2"}
 	r.res.Calls = []call{{Model: "a-role", TokensIn: 1200, TokensOut: 30}}
 	row := strings.Split(resultRow("abc1234", "claude", "scorer/developer/wl-1-x", "1/1", r, nil, time.Now()), "\t")
 	if len(row) != len(col) {
 		t.Fatalf("a row of %d fields under a header of %d", len(row), len(col))
 	}
-	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940"} {
+	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940", "run": "4711-2"} {
 		if i, ok := col[name]; !ok || row[i] != want {
 			t.Errorf("column %q: %q, want %q", name, row[min(i, len(row)-1)], want)
 		}
@@ -56,6 +56,10 @@ func TestResultRowJudgeTokens(t *testing.T) {
 			row[col["score"]] != sc.score || row[col["judge tokens"]] != "940" || row[col["failed checks"]] != strings.Join(append(sc.failed, sc.skipped...), "; ") {
 			t.Errorf("scorer row for %+v: verdict %s, row %q", sc, verdict, row)
 		}
+	}
+	// The run id: the process's, its pass number past the first.
+	if runID(1) != evalRun || runID(3) != evalRun+".3" || evalRun == "" {
+		t.Errorf("run ids %q, %q from %q", runID(1), runID(3), evalRun)
 	}
 	r.judgeTokens = 0
 	if row := strings.Split(resultRow("abc1234", "claude", "x", "1/1", r, nil, time.Now()), "\t"); row[col["judge tokens"]] != "" {

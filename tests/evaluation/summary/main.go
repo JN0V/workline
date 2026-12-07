@@ -100,7 +100,7 @@ func main() {
 			if n, err1 := strconv.ParseFloat(got, 64); err1 == nil {
 				if d, err2 := strconv.ParseFloat(total, 64); err2 == nil && d > 0 {
 					if strings.HasPrefix(get("measure"), "heldout") {
-						held = append(held, heldRow{k.kase, get("workline"), get("agent"), get("date"), n, d})
+						held = append(held, heldRow{k.kase, get("workline"), get("agent"), get("models"), get("effort"), get("judge"), get("run"), get("date"), n, d})
 					}
 					g.scores = append(g.scores, n/d)
 					if n == d {

@@ -435,7 +435,7 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 	c.Given.Clone.Repo, c.Given.Clone.Head = "owner/project", strings.TrimSpace(string(head))
 	played := &run{repo: src, headBefore: strings.TrimSpace(string(head))}
 	played.res.Status, played.res.RunDir = "pass", runDir
-	played.res.Notes = []string{"Same behaviour: guarded by test_wifi_connects, the connect checked."}
+	played.res.Notes = []string{"Same behaviour: guarded by test_wifi_connects in test/test_wifi.cpp, the connect checked."}
 	kept := &run{kept: t.TempDir()}
 	kept.res = played.res
 	fixture := *c // a case on a fixture: the played clone, at its head before
@@ -447,11 +447,11 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			got := judgeMaterial(tc.c, tc.r)
 			for _, want := range []string{
-				"## The tests the role names as guards, at its base",
+				"## The tests the role names as guards, at the case's starting commit",
 				"### `TestConformance/merge/queue-updates-only-the-head`: tests/conformance/cases/merge/queue-updates-only-the-head.yaml\n\n```\nabout: only the first is updated\n```",
 				"### `github.com/o/p/internal/forge.TestThreadsInsider`: internal/forge/threads_test.go\n\n```\nfunc TestThreadsInsider(t *testing.T) {\n\t// checks Insider\n}\n```",
-				"### `test_wifi_connects`: test/test_wifi.cpp",
-				"- `TestGone`: not found at the base",
+				"### `test/test_wifi.cpp`: test/test_wifi.cpp",
+				"- `TestGone`: not found at the starting commit",
 			} {
 				if !strings.Contains(got, want) {
 					t.Errorf("the judge's material lacks %q:\n%s", want, got)
@@ -460,7 +460,7 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 			if strings.Contains(got, "func helper") {
 				t.Errorf("a test in a file of many is shown from its own line:\n%s", got)
 			}
-			for _, noise := range []string{"`and/or`", "`tests/conformance`", "`a/b`"} {
+			for _, noise := range []string{"`and/or`", "`tests/conformance`", "`a/b`", "`test_wifi_connects`"} {
 				if strings.Contains(got, noise) {
 					t.Errorf("a word that names no test is taken for a guard, %s:\n%s", noise, got)
 				}
@@ -470,7 +470,7 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 	// A base that cannot be read is said not read, never "not found".
 	gone := *c
 	gone.Given.Clone.Head = strings.Repeat("0", 40)
-	if got := judgeMaterial(&gone, kept); !strings.Contains(got, "Not read: ") || strings.Contains(got, "not found at the base") {
+	if got := judgeMaterial(&gone, kept); !strings.Contains(got, "Not read: ") || strings.Contains(got, "not found at the starting commit") {
 		t.Errorf("an unread base is not said so:\n%s", got)
 	}
 	// A review is judged on what it said: no guards read for it.

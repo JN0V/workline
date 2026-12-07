@@ -36,6 +36,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -172,7 +173,8 @@ type run struct {
 	// What the role produced, as recorded: the judge reads it in place of
 	// this run's (the held-out scorer's sample, heldout_test.go).
 	output      string
-	judgeTokens int // what the judge's calls used, input and output
+	judgeTokens int    // what the judge's calls used, input and output
+	runID       string // the run its row belongs to (evalRun)
 	// The branches of the case's origin (../origin.git) before the run,
 	// each at its commit: what the role pushed is what moved.
 	branchesBefore map[string]string
@@ -229,6 +231,7 @@ func evaluate(t *testing.T, pattern string) {
 	files, _ := filepath.Glob(pattern)
 	sort.Strings(files)
 	version := worklineVersion()
+	id := runID(evaluations.Add(1))
 	read := readCase
 	out := func(*caseFile) string { return "" }
 	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
@@ -308,6 +311,7 @@ func evaluate(t *testing.T, pattern string) {
 			if c.Output != nil { // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
+			r.runID = id
 			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
 				t.Fatal(err)
 			}
@@ -326,7 +330,31 @@ func resultRow(version, agentSpec, kase, score string, r *run, failed []string, 
 	}
 	return strings.Join([]string{time.Now().UTC().Format(time.RFC3339), version, agentSpec, models, efforts,
 		kase, score, fmt.Sprint(r.res.AgentCalls), tokensIn, tokensOut, cost, fmt.Sprintf("%.0f", time.Since(start).Seconds()),
-		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens}, "\t")
+		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens, r.runID}, "\t")
+}
+
+// evalRun is this process's run id: WORKLINE_EVAL_RUN when set (the CI
+// job's dispatch and run number, or the run a rerun completes), else
+// its start and process id. A case's rows of one run share it, so the
+// held-out score groups them by run, whatever their order.
+var evalRun = func() string {
+	if id := os.Getenv("WORKLINE_EVAL_RUN"); id != "" {
+		return id
+	}
+	return fmt.Sprintf("%s-%d", time.Now().UTC().Format("20060102T150405"), os.Getpid())
+}()
+
+// evaluations counts the passes of evaluate in this process: with
+// `-count=N` each is a run of its own.
+var evaluations atomic.Int64
+
+// runID is the run a pass of evaluate is: the process's id, the pass
+// number added past the first.
+func runID(pass int64) string {
+	if pass <= 1 {
+		return evalRun
+	}
+	return fmt.Sprintf("%s.%d", evalRun, pass)
 }
 
 // keepRun copies what a run left, under the folder WORKLINE_EVAL_KEEP
@@ -1202,7 +1230,7 @@ func namedGuards(c *caseFile, r *run) string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString("\n## The tests the role names as guards, at its base\n\nEach test its words name after \"guarded by\", as the repository held it where the role started: a guard is an existing test, which the change does not show.\n\n")
+	b.WriteString("\n## The tests the role names as guards, at the case's starting commit\n\nEach test its words name after \"guarded by\", as the repository held it at the commit the case starts the role on: a guard is an existing test, which the change does not show.\n\n")
 	dir, sha, err := startedAt(c, r)
 	if err != nil {
 		fmt.Fprintf(&b, "Not read: %v\n", err)
@@ -1210,7 +1238,7 @@ func namedGuards(c *caseFile, r *run) string {
 	}
 	listed, err := exec.Command("git", "-C", dir, "ls-tree", "-r", "--name-only", sha).Output()
 	if err != nil {
-		fmt.Fprintf(&b, "Not read: the base %s: %v\n", sha, err)
+		fmt.Fprintf(&b, "Not read: the starting commit %s: %v\n", sha, err)
 		return b.String()
 	}
 	files := strings.Split(strings.TrimSpace(string(listed)), "\n")
@@ -1225,7 +1253,7 @@ func namedGuards(c *caseFile, r *run) string {
 	for _, name := range names {
 		file, line := findGuard(dir, sha, name, files)
 		if file == "" {
-			fmt.Fprintf(&b, "- `%s`: not found at the base\n", name)
+			fmt.Fprintf(&b, "- `%s`: not found at the starting commit\n", name)
 			continue
 		}
 		if budget <= 0 {
@@ -1267,8 +1295,8 @@ type mergeRequest struct {
 var guardedBy = regexp.MustCompile(`(?i)guarded by:?([^\n]*)`)
 
 // guardNames are the words after "guarded by" in a role's words that
-// may name a test: a test id (`TestX`, `pkg.TestX/sub/case`, `test_x`)
-// or a path, which namedGuards keeps only when the base holds it.
+// may name a test: a Go test (`TestX`, `pkg.TestX/sub/case`) or a path,
+// which namedGuards keeps only when the base holds it.
 func guardNames(words string) []string {
 	var names []string
 	for _, m := range guardedBy.FindAllStringSubmatch(words, -1) {
@@ -1285,16 +1313,19 @@ func guardNames(words string) []string {
 	return names
 }
 
-// testID says a name is a test's: one of its parts, past a package's
-// dot, opens on Test or test_.
+// testID says a name is a Go test's: one of its parts, past a
+// package's dot, is Test then a capital, a digit or an underscore. Any
+// other name is a guard only as a path the base holds.
 func testID(name string) bool {
 	for _, s := range strings.Split(name, "/") {
-		if f := s[strings.LastIndex(s, ".")+1:]; strings.HasPrefix(f, "Test") || strings.HasPrefix(f, "test_") {
+		if goTest.MatchString(s[strings.LastIndex(s, ".")+1:]) {
 			return true
 		}
 	}
 	return false
 }
+
+var goTest = regexp.MustCompile(`^Test[A-Z0-9_]`)
 
 // startedAt is the repository and commit the role started from, the
 // same for a played run and a kept one: a case cloned from a repository,
@@ -1335,7 +1366,7 @@ func findGuard(dir, sha, name string, files []string) (string, int) {
 	}
 	fn := ""
 	for _, s := range segs {
-		if f := s[strings.LastIndex(s, ".")+1:]; strings.HasPrefix(f, "Test") || strings.HasPrefix(f, "test_") {
+		if f := s[strings.LastIndex(s, ".")+1:]; goTest.MatchString(f) {
 			fn = f
 			break
 		}
@@ -1344,7 +1375,7 @@ func findGuard(dir, sha, name string, files []string) (string, int) {
 		return "", 0
 	}
 	out, _ := exec.Command("git", "-C", dir, "grep", "-n", "-w", "-e", fn, sha, "--").Output()
-	def := regexp.MustCompile(`(func|def|void|fn|function|TEST|TEST_CASE)\b[^\n]*\b` + regexp.QuoteMeta(fn) + `\b`)
+	def := regexp.MustCompile(`\bfunc\s+` + regexp.QuoteMeta(fn) + `\(`)
 	for _, l := range strings.Split(string(out), "\n") {
 		parts := strings.SplitN(strings.TrimPrefix(l, sha+":"), ":", 3)
 		if len(parts) == 3 && def.MatchString(parts[2]) {

@@ -158,7 +158,11 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
 
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
   rows in `results.tsv` read `heldout` in the measure column, its
-  judge's tokens in `judge tokens`.
+  judge's tokens in `judge tokens`, and the run each belongs to in
+  `run`: `WORKLINE_EVAL_RUN` when set, else the process's start and id,
+  with `.2`, `.3`… for each further pass of `-count`. In CI it is the
+  dispatch's run id and run number; a rerun of one case sets
+  `WORKLINE_EVAL_RUN` to the run it completes.
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main, with the
   pull request it opened and the engine's record of the run: its
@@ -166,11 +170,12 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
 - A tester's or developer's run naming a scenario "guarded by" a test
   gives the judge that test too: a guard exists before the change,
   which does not show it.
-  - Read at the case's commit (`given.clone.head`), played and kept
-    runs alike; a case on a fixture, at its played clone's head.
-  - Taken: a test id (`TestX`, `pkg.TestX/sub/case`, `test_x`), or a
-    path the base holds. A test id not found is said; a base not read
-    is said so.
+  - Read at the case's starting commit (`given.clone.head`), played
+    and kept runs alike; a case on a fixture, at its played clone's
+    head.
+  - Taken: a Go test name (`TestX`, `pkg.TestX/sub/case`), or a path
+    that commit holds. A test name not found is said; a commit not
+    read is said so.
 - A case whose run never reaches the role's agent fails, never scores 0:
   no call, or each failed with no token spent (its agent unavailable).
 - A case plays in a sandbox outside every git repository: the role's
@@ -199,6 +204,12 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   got in the case / points of the case) × 10.
 - **A role's score**: the mean of its runs' scores, with their standard
   deviation, sample and population.
+- **Runs are told apart by the `run` column**, never by order: rows
+  of many jobs interleave, and a run may lack a case. In a run, a
+  case's last row counts, so a rerun naming its run replaces that
+  case's row there and makes no run of its own.
+- **Rows with no run id** (written before the column): the mean over
+  cases of each case's mean share, with no per-run score nor spread.
 - `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
-  held-out rows, per role, workline commit and agent: a case's k-th row
-  is run k.
+  held-out rows, per role, workline commit, agent, models, effort and
+  judge, as its main table groups them.
