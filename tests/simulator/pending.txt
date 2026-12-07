@@ -7,8 +7,8 @@
 # the agent answers, up to the tick its first one breaks.
 #
 # Refine, acted on, nothing more to run: the silent park (#1070, #1062);
-# it never leaves refine. #33's person is silent (sim_test.go says why,
-# #2772). #34: the person's yes on its drafts takes it to Done.
+# it never leaves refine. #33's person answers at once (#2772). #34: the
+# person's yes on its drafts takes it to Done.
 trial-33 i1-status expected-end
 # #5: the product owner's `ready` refused on a `Draft:` Need and
 # Validation, then the same silent park. Partly the fake's: it answers a
@@ -48,3 +48,16 @@ trial-37-replay i1-status expected-end
 # #2767: a person answered, the product owner's `ready` writes nothing of
 # it: held, the line runs the product owner again in the same tick.
 workline-1003-po-ignores-answer same-tick-twice
+# #2779: #34's person never answers its drafts; their 24 h timeout was
+# spent in the trial, and the issue parks with no status. A seed that
+# draws a silent person on trial-34 is held as this trace is.
+trial-34-silent i1-status expected-end
+# #2780: the person's yes on #34's drafts, then the product owner's
+# question: the engine's own `ready` and the question both applied,
+# nothing waits on it. A seed that plays it stays red: a seed's failure
+# is never pending.
+trial-34-needs-person needs-input-on-its-source
+# #2781: a person answered the product owner's question, which it asks
+# again: refused as asked before, the issue left with no status. A seed
+# that plays it stays red.
+trial-19-asks-twice i1-status expected-end
