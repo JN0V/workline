@@ -570,7 +570,7 @@ func placesHold(t *testing.T, f string, c *caseFile, repo string, places []place
 // intent or a claims defect through the engine, a fake reader finding
 // nothing: the reader's task holds what it checks the change against —
 // the issue's words the defect stands on, read from the case's forge, or
-// what the author says (ADR-0078 §2). No real agent, no tokens.
+// what the author says (docs/adr/0078 §2). No real agent, no tokens.
 func TestIntentAndClaimsCasesGiveTheReader(t *testing.T) {
 	agent, _ := filepath.Abs("testdata/review-agent.sh")
 	spec := "cmd:sh " + agent + " " + t.TempDir()

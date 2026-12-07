@@ -12,7 +12,7 @@ import (
 )
 
 // readerAnswered is the review once the one reader answered a run that
-// asked no lens (ADR-0078 §2): the review as post left it, the reader's
+// asked no lens (docs/adr/0078 §2): the review as post left it, the reader's
 // note, the answer applied.
 func readerAnswered(t *testing.T, note, why string) (Review, int) {
 	t.Helper()

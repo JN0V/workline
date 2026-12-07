@@ -62,10 +62,10 @@ type Settings struct {
 	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
 	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
 	FinderFloor     bool     `json:"finder-floor"`         // ask each lens to look for a number of candidates before it stops
-	Tests           []string `json:"-"`                    // the test files, the project's one definition (ADR-0065): what a judge reading tests is shown of them
+	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): what a judge reading tests is shown of them
 	TestsLinesMax   int      `json:"tests-lines-max"`      // lines of those tests a judge is shown, all together
 	JudgeLinesMax   int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
-	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (ADR-0045); 0: it reads none
+	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
 	JudgeReadMax    int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
 	LensesTogether  bool     `json:"lenses-together"`      // the lenses of a run asked in one call, the change given once
 	AIMaxTokens     int      `json:"ai-max-tokens"`        // what a run may spend, all calls together; the engine stops asking
@@ -73,7 +73,7 @@ type Settings struct {
 	TestimonyLines  int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
 	QuestionsMax    int      `json:"questions-max"`        // decisions put to a person a run; the rest counted
 	SpecLenses      []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
-	PipelinePaths   []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (ADR-0051, cut 5)
+	PipelinePaths   []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
 	SpecLinesMax    int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
 	SpecRounds      int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
 	SpecsPerRun     int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
@@ -278,7 +278,7 @@ func prepare(runDir, repo string, s Settings) int {
 		// Its role.yaml's `apart`: elsewhere nothing reads what it would leave.
 		return fail(fmt.Errorf("input warn %q on %s: the lenses that warn read apart on a merge request only", side, ev))
 	}
-	if side == warnOnly { // one reader, on the verdict's run (ADR-0078 §2)
+	if side == warnOnly { // one reader, on the verdict's run (docs/adr/0078 §2)
 		return final(runDir, Review{Status: verdict.Pass, Summary: "one reader reads the change, on the verdict's run: nothing reads apart from it", Warn: side})
 	}
 	rng := input(runDir, "range")
@@ -325,7 +325,7 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	mech = verdict.Levels(mech, enforce)
-	// A guess never blocks (ADR-0065, Rule A): the story guess warns, the
+	// A guess never blocks (docs/adr/0065, Rule A): the story guess warns, the
 	// reader judging the comments it reads.
 	// The rules block on the verdict's run, which reports them; the run
 	// apart waits for them as it does, saying nothing of them again.
@@ -464,7 +464,7 @@ func prepare(runDir, repo string, s Settings) int {
 	unread = slices.DeleteFunc(unread, func(f verdict.Finding) bool { return f.Rule == verdict.CutRule })
 	st.Advisories = append(st.Advisories, unread...)
 	// One reader reads the change whole, in the repository at its head
-	// (ADR-0078 §2): no lens, no judge. Post leaves it its task
+	// (docs/adr/0078 §2): no lens, no judge. Post leaves it its task
 	// (askVerifier); what it blocks on and warns of is the review.
 	var cut int
 	if st.Testimony, cut, err = testimony(repo, st, mr, s.TestimonyLines); err != nil {
@@ -2463,7 +2463,7 @@ func settings(runDir string) (Settings, error) {
 		return s, fmt.Errorf("settings: specs-per-run: %d is not a number from 1 to 20", s.SpecsPerRun)
 	}
 	// A change is read by one reader, whose blocks hold whatever this says
-	// (ADR-0078 §2): by lens, it names a spec lens.
+	// (docs/adr/0078 §2): by lens, it names a spec lens.
 	for lens := range s.AIFindings.ByLens {
 		if !slices.Contains(s.SpecLenses, lens) {
 			return s, fmt.Errorf("settings: ai-findings names %q, not one of the spec lenses %v: a change is read by one reader, whose blocks hold whatever ai-findings says", lens, s.SpecLenses)

@@ -178,7 +178,7 @@ func (st *state) weighing(repo string, s Settings) {
 		return
 	}
 	// Only a block of the tests lens, recorded before one reader replaced
-	// the lenses on a change (ADR-0078 §2): its prompt is gone, its blocks
+	// the lenses on a change (docs/adr/0078 §2): its prompt is gone, its blocks
 	// may still stand on a merge request opened before.
 	readsTests := func(lens string) bool { return lens == "tests" }
 	asked := func(lens, where, title string) bool {

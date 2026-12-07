@@ -19,7 +19,7 @@ import (
 )
 
 // Verified is what the reader (tasks/verify.md) said. One reader is the
-// review of a change (ADR-0078 §2): asked once the rules passed, reading
+// review of a change (docs/adr/0078 §2): asked once the rules passed, reading
 // the repository at the change's head, before the verdict is read and
 // applied; what it blocks on blocks, what it warns of warns. No lens nor
 // judge is asked before it: it is shown no point to keep or drop.

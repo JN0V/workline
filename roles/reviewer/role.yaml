@@ -35,7 +35,7 @@ model:
   effort: medium
   promote-after: 1   # a lens's answer that does not read is asked for again once
   tasks:
-    # The reader (ADR-0078 §2): the one call that reviews a change,
+    # The reader (docs/adr/0078 §2): the one call that reviews a change,
     # reading the repository at its head; its own instruction, its
     # answer one note, 20 minutes at most.
     verify: {tier: frontier, timeout: 20m, instruction: tasks/verify.md, intentions: [note]}
