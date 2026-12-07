@@ -257,16 +257,6 @@ func TestRecord(t *testing.T) {
 	if back := read(left.add([]string{"aa"}, nil).String()); back.LeftBy != nil {
 		t.Errorf("a run added still names lenses that left commits: %+v", back)
 	}
-	// Who reads them on the other run's turn: those of the run's side,
-	// with something to read; the diff-alone facet apart.
-	s := Settings{Lenses: []string{"correctness", "edge-cases", "intent", "claims"}, AIFindings: Gate{ByLens: map[string]string{"correctness": "block"}}}
-	by := Record{LeftBy: []string{"correctness", "intent", "claims", "diff-alone"}}
-	if got, facet := by.leftTo(s, warnOnly, map[string]string{"intent": "no issue"}); !slices.Equal(got, []string{"claims"}) || !facet {
-		t.Errorf("leftTo on the run apart = %v, %v; want claims, the facet", got, facet)
-	}
-	if got, facet := by.leftTo(s, warnApart, nil); !slices.Equal(got, []string{"correctness"}) || facet {
-		t.Errorf("leftTo on the verdict's run = %v, %v; want correctness alone", got, facet)
-	}
 	// The findings that block (#326) read back whole, whatever they hold:
 	// nothing in them ends the comment hiding them, a run added keeps them.
 	blocked := Record{Reviewed: []string{"aa"}, Runs: 1, Blocks: []Block{{Lens: "correctness", At: "aa", Where: "a.go:3",
@@ -300,22 +290,23 @@ func TestRecord(t *testing.T) {
 }
 
 func TestAIFindingsByLens(t *testing.T) {
-	lenses := `"lenses": ["correctness", "edge-cases", "tests"]`
+	lenses := `"spec-lenses": ["ambiguous", "unverifiable", "contradicted"]`
 	for _, c := range []struct {
 		value  string
 		blocks []string // the lenses whose finding blocks
 		err    bool
 	}{
 		{`"warn"`, nil, false},
-		{`"block"`, []string{"correctness", "edge-cases", "tests"}, false},
-		{`{"correctness": "block", "edge-cases": "warn"}`, []string{"correctness"}, false},
+		{`"block"`, []string{"ambiguous", "unverifiable", "contradicted"}, false},
+		{`{"ambiguous": "block", "unverifiable": "warn"}`, []string{"ambiguous"}, false},
+		{`{"correctness": "block"}`, nil, true}, // a change's lens: the reader reads a change
 		{`{}`, nil, false},
 		{`null`, nil, false},
 		{`"blocks"`, nil, true},
 		{`""`, nil, true},
-		{`{"correctness": "on"}`, nil, true},
-		{`{"correctnes": "block"}`, nil, true},
-		{`["correctness"]`, nil, true},
+		{`{"ambiguous": "on"}`, nil, true},
+		{`{"ambiguos": "block"}`, nil, true},
+		{`["ambiguous"]`, nil, true},
 	} {
 		dir := t.TempDir()
 		if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
@@ -333,7 +324,7 @@ func TestAIFindingsByLens(t *testing.T) {
 		if c.err {
 			continue
 		}
-		for _, lens := range []string{"correctness", "edge-cases", "tests"} {
+		for _, lens := range []string{"ambiguous", "unverifiable", "contradicted"} {
 			if got, want := s.AIFindings.Blocks(lens), slices.Contains(c.blocks, lens); got != want {
 				t.Errorf("ai-findings %s: the %s lens blocks = %v, want %v", c.value, lens, got, want)
 			}
@@ -354,7 +345,7 @@ func TestSpecsPerRunBounds(t *testing.T) {
 		if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(`{"lenses": ["correctness"]`+c.set+`}`), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(`{"base": "main"`+c.set+`}`), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		s, err := settings(dir)

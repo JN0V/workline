@@ -50,7 +50,7 @@ func verifierOwes(blocks []Block, head string) bool {
 // run of the lenses reads them. A draft's run, its agent set aside, asks
 // nobody.
 func (st *state) verifierReads(runDir, repo string, s Settings) error {
-	if s.Verifier != "shadow" || !verifierOwes(st.Standing, st.Head) || os.Getenv("WORKLINE_AI_WAITS") == "ready" {
+	if !verifierOwes(st.Standing, st.Head) || os.Getenv("WORKLINE_AI_WAITS") == "ready" {
 		return nil
 	}
 	mr, _ := mergeRequestText(repo) // unread: the commit messages alone
@@ -58,7 +58,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 	if err != nil {
 		return err
 	}
-	if st.Issues, _ = readIssues(repo, closes(repo, s, mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
+	if st.Issues, _ = readIssues(repo, closes(mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
 		st.Beyond = beyondListed(mr, msgs)
 	}
 	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
@@ -77,7 +77,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 func askVerifier(runDir, repo string, v *Review) {
 	st, c, ai, b, shown := state{}, candidates{}, os.Getenv("WORKLINE_AI"), strings.Builder{}, []string{}
 	s, err := settings(runDir)
-	if err != nil || s.Verifier != "shadow" || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil ||
+	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil ||
 		st.Warn == warnOnly || st.Held != "" && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
 		return
 	}
@@ -135,9 +135,7 @@ func points(c candidates) []Finding {
 // unverified says that the verifier gave no answer, and why: the review
 // stands as it was.
 func unverified(v Review, s Settings, why string) Review {
-	if s.Verifier == "shadow" {
-		v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+oneLine(why, 200)
-	}
+	v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+oneLine(why, 200)
 	return v
 }
 

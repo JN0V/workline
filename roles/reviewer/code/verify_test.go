@@ -143,7 +143,7 @@ func TestVerifierApplied(t *testing.T) {
 
 // A point the verifier adds is a block of the record: a later run, on new
 // commits alone, carries it, and asks the verifier again; once it no
-// longer adds it, it goes. With `verifier: off` it stands no more (#2392).
+// longer adds it, it goes. (#2392)
 func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	answer := func(runDir, said string, v Review) Review {
 		t.Helper()
@@ -174,16 +174,10 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	}
 	// The next run, on new commits alone: it still blocks, and the verifier is asked again.
 	st := state{Base: "nope", From: "nope2", Head: "nope3"}
-	st.Standing = standing(t.TempDir(), Settings{Verifier: "shadow"}, st, rec.Blocks)
+	st.Standing = standing(t.TempDir(), Settings{}, st, rec.Blocks)
 	later := review(st, nil, "only the rules ran")
 	if later.Status != "block" || len(later.Record.Blocks) != 1 || len(later.Findings) != 1 || !strings.HasPrefix(later.Findings[0].Message, "Important: b breaks (found reviewing abc1234") {
 		t.Errorf("later review %+v: want it to block on the added point", later)
-	}
-	if len(standing(t.TempDir(), Settings{Verifier: "off"}, st, rec.Blocks)) != 0 {
-		t.Error("with verifier: off, the verifier's block still stands")
-	}
-	if l := answering(st.Standing, []File{{}}, nil); len(l) != 0 {
-		t.Errorf("lenses asked for the verifier's block: %v", l)
 	}
 	runDir := t.TempDir()
 	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),

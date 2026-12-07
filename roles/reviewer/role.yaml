@@ -76,23 +76,6 @@ settings:
   base: main            # `workline review` starts from here when no --base is given
   # Not code: a change touching only these asks nobody.
   ignore: ["*.md", "**/*.md", "docs/**", "LICENSE*", "**/*.txt", "CHANGELOG*"]
-  # In this order on a merge request, one a push (lenses-per-push), the
-  # record turning it; every one on a machine, or with --input lenses=all
-  # (on a merge request, when it becomes ready: the whole change), or on
-  # one no draft (--input draft=false) its record does not say every lens
-  # read (#359). `comments` takes no turn: it is asked only when
-  # story-words flags a comment the new commits add, beside the lens in turn.
-  # `simplicity` (#2411): its lens says `severity: nit`,
-  # so only a finding its judge keeps warns and is asked of the developer;
-  # one the judge cannot tell is a nit. It warns and never blocks, even
-  # under `ai-findings: block`: a `severity: nit` lens warns at most.
-  lenses: [correctness, edge-cases, tests, intent, claims, simplicity, comments]
-  lenses-per-push: 1
-  # On a merge request, after ready (ADR-0050): the new commits a push's
-  # lenses that warn read, those changing code counted, the oldest first;
-  # the rest left, said, for the next push or the run again, first in line.
-  # A lens that blocks, and the run on ready, read every one. 0: every one.
-  commits-per-push: 5
   # A change to what the merge request's own pipeline runs skips no commit
   # on the record (ADR-0051, cut 5): .github/, .gitlab-ci.yml and
   # .workline/, and these paths, for a pipeline that runs scripts from
@@ -102,14 +85,6 @@ settings:
   issues-max: 3         # issues opened a run for what lies outside the change; the rest counted
   diff-lines-max: 1500  # lines of the change's hunks one call is given; past them, the change is read in parts
   code-lines-max: 600   # lines of the files changed a lens is given whole, all together; the others by their hunks
-  # A change past one call — the context budget or diff-lines-max — is read
-  # in parts, as a doc too large is judged (ADR-0009, #446): each part the
-  # lenses, what the author says, every file by name, then a share of the
-  # files; each part a call, its findings judged as one review's. Past
-  # parts-max, no lens is asked, said: the author splits the change. Two
-  # parts spend at most two budgets, 200k tokens, leaving the judges a third
-  # of ai-max-tokens. 1: never in parts. 1 to 8.
-  parts-max: 2
   comment-block-max: 8  # lines of one comment the change adds (long-comment, a warning)
   # Words that often tell a code's history in a comment, not what it does:
   # a guess (ADR-0065, Rule A), never a block. With an agent, the comments
@@ -123,11 +98,6 @@ settings:
   # The independence a verification needs (ADR-0005): context (the same
   # model, apart), model, provider.
   judge-at-least: context
-  # A higher floor for a change a role made, by the Workline-Role trailer
-  # of its commits: the developer's code is judged by another model than
-  # the finder's. A finding outside the change, for an issue,
-  # keeps judge-at-least.
-  judge-at-least-by-role: {developer: model}
   # On a merge request: each finding on its line, the summary comment, and
   # an issue for each verified finding outside the change. false: all of
   # them only in the verdict.
@@ -160,11 +130,6 @@ settings:
   # Every lens a run asks, in one call: the change and its files given
   # once, each finding naming its lens (#147). false: a call each, apart.
   lenses-together: true
-  # The diff-alone facet (lenses/diff-alone.md, #126): a call of its own,
-  # each run, given the change only, not the files nor what the author
-  # says; its findings quoted and judged as a lens's. `--lenses
-  # diff-alone` asks it alone, whatever this says.
-  diff-alone: false
   # What the author says, the lenses' testimony (#126): the messages of the
   # commits reviewed, whole, and the merge request's title and body.
   testimony-lines-max: 80
@@ -196,8 +161,3 @@ settings:
   # three important findings judged) spend about 205k, within
   # ai-max-tokens; past it, the specs after are not read, said. 1 to 20.
   specs-per-run: 5
-  # The verifier (docs/verifier.md, #2308): shadow, once the review is
-  # posted, one agent reading the repository keeps, drops and adds the
-  # findings, recorded, changing nothing; the job waits for it, in CI too.
-  # off: never asked. off or shadow; anything else is refused.
-  verifier: off
