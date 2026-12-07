@@ -159,7 +159,7 @@ func main() {
 	}
 	w.Flush()
 	printSets(groups)
-	printHeldOut(held)
+	printHeldOut(os.Stdout, held)
 	printLenses(lenses, outside)
 }
 
