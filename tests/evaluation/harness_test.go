@@ -403,8 +403,8 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 	src := filepath.Join(t.TempDir(), "src")
 	files := map[string]string{
 		"tests/conformance/cases/merge/queue-updates-only-the-head.yaml": "about: only the first is updated\n",
-		"internal/forge/threads_test.go": "package forge\n\nfunc helper() {}\n\nfunc TestThreadsInsider(t *testing.T) {\n\t// checks Insider\n}\n",
-		"test/test_wifi.cpp":             "void test_wifi_connects(void) {\n  TEST_ASSERT_EQUAL_STRING(\"net\", ssid);\n}\n",
+		"internal/forge/threads_test.go":                                 "package forge\n\nfunc helper() {}\n\nfunc TestThreadsInsider(t *testing.T) {\n\t// checks Insider\n}\n",
+		"test/test_wifi.cpp":                                             "void test_wifi_connects(void) {\n  TEST_ASSERT_EQUAL_STRING(\"net\", ssid);\n}\n",
 	}
 	for name, text := range files {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(src, name)), 0o755); err != nil {
@@ -426,7 +426,7 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(runDir, "out"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	mr := "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: |\n  - A forge with none: kept as today: guarded by TestConformance/merge/queue-updates-only-the-head\n  - Insider: kept as today: guarded by `github.com/o/p/internal/forge.TestThreadsInsider` and TestGone\n"
+	mr := "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: |\n  - A forge with none: kept as today: guarded by TestConformance/merge/queue-updates-only-the-head\n  - Insider: kept as today: guarded by `github.com/o/p/internal/forge.TestThreadsInsider` and TestGone\n  - Left: kept as today: guarded by the checks and/or the reviewer, see tests/conformance and a/b\n"
 	if err := os.WriteFile(filepath.Join(runDir, "out", "merge-request.yaml"), []byte(mr), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -438,9 +438,14 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 	played.res.Notes = []string{"Same behaviour: guarded by test_wifi_connects, the connect checked."}
 	kept := &run{kept: t.TempDir()}
 	kept.res = played.res
-	for name, r := range map[string]*run{"played": played, "kept": kept} {
+	fixture := *c // a case on a fixture: the played clone, at its head before
+	fixture.Given.Clone.Repo, fixture.Given.Clone.Head = "", ""
+	for name, tc := range map[string]struct {
+		c *caseFile
+		r *run
+	}{"played": {c, played}, "kept": {c, kept}, "on a fixture": {&fixture, played}} {
 		t.Run(name, func(t *testing.T) {
-			got := judgeMaterial(c, r)
+			got := judgeMaterial(tc.c, tc.r)
 			for _, want := range []string{
 				"## The tests the role names as guards, at its base",
 				"### `TestConformance/merge/queue-updates-only-the-head`: tests/conformance/cases/merge/queue-updates-only-the-head.yaml\n\n```\nabout: only the first is updated\n```",
@@ -455,7 +460,18 @@ func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
 			if strings.Contains(got, "func helper") {
 				t.Errorf("a test in a file of many is shown from its own line:\n%s", got)
 			}
+			for _, noise := range []string{"`and/or`", "`tests/conformance`", "`a/b`"} {
+				if strings.Contains(got, noise) {
+					t.Errorf("a word that names no test is taken for a guard, %s:\n%s", noise, got)
+				}
+			}
 		})
+	}
+	// A base that cannot be read is said not read, never "not found".
+	gone := *c
+	gone.Given.Clone.Head = strings.Repeat("0", 40)
+	if got := judgeMaterial(&gone, kept); !strings.Contains(got, "Not read: ") || strings.Contains(got, "not found at the base") {
+		t.Errorf("an unread base is not said so:\n%s", got)
 	}
 	// A review is judged on what it said: no guards read for it.
 	c.Run.Role = "reviewer"

@@ -220,9 +220,13 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   pull request it opened and the engine's record of the run: its
   status, findings and notes, such as each new test run red on the base.
 - A tester's or developer's run naming a scenario "guarded by" a test
-  gives the judge that test too, as the repository held it where the
-  role started: a guard exists before the change, which does not show
-  it. A name not found there is said. Played runs and kept ones alike.
+  gives the judge that test too: a guard exists before the change,
+  which does not show it.
+  - Read at the case's commit (`given.clone.head`), played and kept
+    runs alike; a case on a fixture, at its played clone's head.
+  - Taken: a test id (`TestX`, `pkg.TestX/sub/case`, `test_x`), or a
+    path the base holds. A test id not found is said; a base not read
+    is said so.
 - A case whose run never reaches the role's agent fails, never scores 0:
   no call, or each failed with no token spent (its agent unavailable).
 - A case plays in a sandbox outside every git repository: the role's

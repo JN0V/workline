@@ -1208,8 +1208,19 @@ func namedGuards(c *caseFile, r *run) string {
 		fmt.Fprintf(&b, "Not read: %v\n", err)
 		return b.String()
 	}
-	listed, _ := exec.Command("git", "-C", dir, "ls-tree", "-r", "--name-only", sha).Output()
+	listed, err := exec.Command("git", "-C", dir, "ls-tree", "-r", "--name-only", sha).Output()
+	if err != nil {
+		fmt.Fprintf(&b, "Not read: the base %s: %v\n", sha, err)
+		return b.String()
+	}
 	files := strings.Split(strings.TrimSpace(string(listed)), "\n")
+	// A test id is looked for; a path is a guard only when the base holds
+	// that file: "and/or", a folder, a word with a slash are not names.
+	names = slices.DeleteFunc(names, func(n string) bool { return !testID(n) && !slices.Contains(files, n) })
+	if len(names) == 0 {
+		return ""
+	}
+	names = names[:min(len(names), 8)]
 	budget := 20000
 	for _, name := range names {
 		file, line := findGuard(dir, sha, name, files)
@@ -1255,8 +1266,9 @@ type mergeRequest struct {
 
 var guardedBy = regexp.MustCompile(`(?i)guarded by:?([^\n]*)`)
 
-// guardNames are the test names after "guarded by" in a role's words: a
-// test function (`TestX`, `pkg.TestX/sub/case`, `test_x`) or a path.
+// guardNames are the words after "guarded by" in a role's words that
+// may name a test: a test id (`TestX`, `pkg.TestX/sub/case`, `test_x`)
+// or a path, which namedGuards keeps only when the base holds it.
 func guardNames(words string) []string {
 	var names []string
 	for _, m := range guardedBy.FindAllStringSubmatch(words, -1) {
@@ -1265,33 +1277,43 @@ func guardNames(words string) []string {
 			if tok == "" || strings.Contains(tok, "://") || slices.Contains(names, tok) {
 				continue
 			}
-			fn := tok[strings.LastIndex(tok, ".")+1:]
-			if strings.Contains(tok, "/") || strings.HasPrefix(fn, "Test") || strings.HasPrefix(fn, "test_") {
+			if strings.Contains(tok, "/") || testID(tok) {
 				names = append(names, tok)
 			}
 		}
 	}
-	return names[:min(len(names), 8)]
+	return names
 }
 
-// startedAt is the repository and commit the role started from: a
-// played run's own clone at its head before, a kept run's case's commit
-// in the repository's mirror.
+// testID says a name is a test's: one of its parts, past a package's
+// dot, opens on Test or test_.
+func testID(name string) bool {
+	for _, s := range strings.Split(name, "/") {
+		if f := s[strings.LastIndex(s, ".")+1:]; strings.HasPrefix(f, "Test") || strings.HasPrefix(f, "test_") {
+			return true
+		}
+	}
+	return false
+}
+
+// startedAt is the repository and commit the role started from, the
+// same for a played run and a kept one: a case cloned from a repository,
+// its commit (given.clone.head) in that repository's mirror; a case on a
+// fixture, the played run's clone at its head before.
 func startedAt(c *caseFile, r *run) (dir, sha string, err error) {
+	if cl := c.Given.Clone; cl.Repo != "" && cl.Head != "" {
+		work, err := os.MkdirTemp("", "guards")
+		if err != nil {
+			return "", "", err
+		}
+		defer func() { _ = os.RemoveAll(work) }()
+		mirror, err := mirrorWith(work, hermetic(), cl.Repo, cl.Head)
+		return mirror, cl.Head, err
+	}
 	if r.repo != "" && r.headBefore != "" {
 		return r.repo, r.headBefore, nil
 	}
-	cl := c.Given.Clone
-	if cl.Repo == "" || cl.Head == "" {
-		return "", "", fmt.Errorf("the case names no commit the role started from")
-	}
-	work, err := os.MkdirTemp("", "guards")
-	if err != nil {
-		return "", "", err
-	}
-	defer func() { _ = os.RemoveAll(work) }()
-	mirror, err := mirrorWith(work, hermetic(), cl.Repo, cl.Head)
-	return mirror, cl.Head, err
+	return "", "", fmt.Errorf("the case names no commit the role started from")
 }
 
 // findGuard is the file that holds a named test at sha, and the line it
@@ -1321,7 +1343,7 @@ func findGuard(dir, sha, name string, files []string) (string, int) {
 	if fn == "" {
 		return "", 0
 	}
-	out, _ :=exec.Command("git", "-C", dir, "grep", "-n", "-w", "-e", fn, sha, "--").Output()
+	out, _ := exec.Command("git", "-C", dir, "grep", "-n", "-w", "-e", fn, sha, "--").Output()
 	def := regexp.MustCompile(`(func|def|void|fn|function|TEST|TEST_CASE)\b[^\n]*\b` + regexp.QuoteMeta(fn) + `\b`)
 	for _, l := range strings.Split(string(out), "\n") {
 		parts := strings.SplitN(strings.TrimPrefix(l, sha+":"), ":", 3)
