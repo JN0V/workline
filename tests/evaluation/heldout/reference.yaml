@@ -104,12 +104,13 @@ developer/wl-2664-spec-question-addressee:
     (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bot-author]
     and [person-author] asked "with a test for it", while the case''s given, the tester''s Draft,
-    already holds those tests, so a developer doing nothing would score the test half; the owner''s
-    decision of 2026-12-07 on weighting and free points: each kept on the behaviour alone.'
+    already holds those tests, so a developer doing nothing would score the test half: [bot-author]
+    kept on the behaviour alone. [person-author] dropped: naming a person who opened the issue is the
+    base''s behaviour, listed as a guard green there, so a developer doing nothing scored it (the
+    owner''s decision of 2026-12-07 on weighting and free points).'
   grade:
   - judge: '[bot-author] When the line''s bot opened the issue, does the spec question name the person
       `forge.Whom` returns rather than the bot?'
-  - judge: '[person-author] When a person opened the issue, does the question still name that person?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. A small
     correct swap to forge.Whom, tested; nit: role tests instead of a conformance case, and "Part of" should
     close.'
@@ -136,15 +137,15 @@ developer/wl-2690-mechanics-change-measure:
     (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.
     [policy-not-general] named no place for "the general role prompts" nor "this repository''s own":
-    both named, one question; this repository''s own prompts, ADRs and settings stay allowed, as the
-    owner said.'
+    both named, one question; the policy placed in this repository''s own prompts, ADRs or settings,
+    as the owner said, so a change that drops it does not score.'
   grade:
   - judge: '[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding
       no task text in the developer''s or the reviewer''s code (no `measureTask`, no spec-review rule)
       that every project''s runs would get?'
   - judge: '[policy-not-general] Is workline''s own "name the measure" policy kept out of the general
       role prompts and docs every project uses (`roles/<role>/prompts/`, `roles/<role>/docs/`,
-      `skills/`), left only in this repository''s own prompts, ADRs or settings (such as
+      `skills/`), and placed only in this repository''s own prompts, ADRs or settings (such as
       `AGENTS.md`, `docs/adr/`, `.workline/`)?'
   said: 'Not as it stands: instructions to the agent are written in Go and added to every project''s tasks:
     measureTask() asks every developer task in every project to name one of the five measures; specMeasure
