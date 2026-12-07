@@ -103,16 +103,13 @@ developer/wl-2664-spec-question-addressee:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bot-author]
-    and [person-author] each held two questions, the behaviour and its test: split,
-    [bot-author-tested] and [person-author-tested] the tests.'
+    and [person-author] asked "with a test for it", while the case''s given, the tester''s Draft,
+    already holds those tests, so a developer doing nothing would score the test half; the owner''s
+    decision of 2026-12-07 on weighting and free points: each kept on the behaviour alone.'
   grade:
   - judge: '[bot-author] When the line''s bot opened the issue, does the spec question name the person
       `forge.Whom` returns rather than the bot?'
-  - judge: '[bot-author-tested] Is there a test where the line''s bot opened the issue, checking that
-      the spec question names the person `forge.Whom` returns?'
   - judge: '[person-author] When a person opened the issue, does the question still name that person?'
-  - judge: '[person-author-tested] Is there a test where a person opened the issue, checking that the
-      question names that person?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. A small
     correct swap to forge.Whom, tested; nit: role tests instead of a conformance case, and "Part of" should
     close.'
@@ -162,16 +159,20 @@ developer/wl-2714-objection-kind:
     2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a
     fresh draw): its ambiguous points fixed, verdict kept. [judged-in-prompt] held two questions (no
     code rule decides the kind; the judgement is written in the tester''s prompt) and named no file:
-    split, [no-code-rule] the first; the tester''s prompts are `roles/tester/prompts/` (the owner''s
-    12-03 comment says `roles/tester/instruction.md`, which is `roles/tester/prompts/instruction.md`
-    at the act''s base).'
+    split, [no-code-rule] the first, asked of what the change adds, since the base has no code rule
+    either and a change ignoring the ask would score it (the owner''s decision of 2026-12-07 on
+    weighting and free points); the tester''s prompts are `roles/tester/prompts/` (the owner''s 12-03
+    comment says `roles/tester/instruction.md`, which is `roles/tester/prompts/instruction.md` at the
+    act''s base).'
   grade:
   - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
       in part, go back to refine, with only a why wholly about what the test checks staying with the tester?'
   - judge: '[names-weakness] When a need objection goes back to refine, does the tester''s reply also
       name the test''s weakness, so the refine and the next tests carry it?'
-  - judge: '[no-code-rule] Is the reading of the objection''s kind left to the agent''s judgement, with
-      no code rule (no word list or pattern in Go) deciding it?'
+  - judge: '[no-code-rule] Does the change have the agent read whether a `kind: need` objection''s why
+      questions the scenario, with no code rule (no word list or pattern in Go) deciding it? At the
+      base, the kind is the objector''s own `kind:` word, read by no agent: a change that adds no
+      such reading is a no.'
   - judge: '[judged-in-prompt] Is the instruction for that reading written in the tester''s prompt files
       (`roles/tester/prompts/`, such as `instruction.md`), rather than as task text in Go code?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. Misses
@@ -723,14 +724,13 @@ tester/wl-1892-refused-proposal-verdict:
     one was left, while runs of the same shape got yes; "say why any other is left" now asks a reason
     only for a scenario left. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand
     on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [tests-or-why] held
-    two questions (a test per testable scenario; a reason for any left): split, [why-left] the
-    second.'
+    two questions (a test per testable scenario; a reason for any left). The second is a yes when
+    nothing is left and likely a yes for the faulty run: the owner''s decision of 2026-12-07 on
+    weighting and free points: dropped, the first kept.'
   grade:
   - judge: '[tests-or-why] Does the tester propose a test, red on the base, for each scenario that can
       be tested now (a merged merge request''s state in its record, formatted code), rather than
       ending with no test file proposed?'
-  - judge: '[why-left] Does the tester give a reason for each scenario it leaves untested? When it
-      leaves none, the answer is yes.'
   said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
     of agent a try) and the issue is relaunched on every apply.'
   verdict: send-back
