@@ -71,16 +71,13 @@ var traces = func() []trace {
 	trial := []int{3, 4, 5, 16, 18, 19, 20, 33, 34, 35, 36, 37}
 	for _, n := range trial {
 		f := fmt.Sprintf("trial-%d", n)
-		tr := trace{name: f, file: f, end: "done"}
-		if n == 33 {
-			// Answered, the product owner reads the answer, writes it
-			// in and readies it: that tick reads the forge 52 times, past
-			// the bound of 50 (maxRequests), measured before the
-			// simulator had a person, short when one's comment is read.
-			// Silent until it is measured again (#2772).
-			tr.who = person{silent: true}
+		ts = append(ts, trace{name: f, file: f, end: "done"})
+		if n == 34 {
+			// #34 with a person who never answers: its drafts' yes never
+			// comes, and it parks with no status (#2779). A seed that
+			// draws a silent person on trial-34 is held as this trace is.
+			ts = append(ts, trace{name: f + "-silent", file: f, end: "done", who: person{silent: true}})
 		}
-		ts = append(ts, tr)
 	}
 	for _, n := range []int{3, 4, 5, 16, 18} {
 		f := fmt.Sprintf("trial-%d", n)
@@ -130,6 +127,15 @@ var traces = func() []trace {
 		trace{name: "trial-35-tester-needs", file: "trial-35", fresh: true, end: "done", by: one("tester", needsEngine)},
 		trace{name: "trial-35-needs-po-code", file: "trial-35", fresh: true, end: "done", by: one("developer", needsRole)},
 		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "waiting:", by: one("product-owner", needsPerson), who: person{silent: true}},
+		// #2780: the person's yes lands on #34's drafts, then the product
+		// owner asks the person: the engine queues its own `ready` and
+		// applies the question too, which nothing waits on (seed
+		// 47696328488, the first nightly 1,000).
+		trace{name: "trial-34-needs-person", file: "trial-34", end: "done", by: one("product-owner", needsPerson), who: person{late: 2}},
+		// #2781: the person answers the product owner's question, and it
+		// asks the same again: refused, and the issue is left with no
+		// status (seed 1045).
+		trace{name: "trial-19-asks-twice", file: "trial-19", end: "done", by: map[string][]outcome{"product-owner": {progress, malformed, waiting, waiting}}, who: person{late: 2}},
 		// #1061: the developer's new test file beside its Scope, alone,
 		// as the trial's round wrote it: beside the Scope, no ask.
 		trace{name: "trial-35-test-beside", file: "trial-35", fresh: true, end: "done", by: one("developer", testBeside)},

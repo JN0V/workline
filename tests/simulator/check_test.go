@@ -181,8 +181,15 @@ var seeded = []string{pAttributed, pOneLabel, pI3, pBudget, pI2, pNeeds, pReques
 // more than the fewest a step of one reads). Each bound is the next 50
 // above its highest, as the first measure set them (121 to 150, 81 to
 // 100), and is raised only with the measure that needs it.
+// Measured again on 2026-12-07 with the scripted person (#2772), every
+// trace and seeds 1 to 1,000 and 47696328045 to 47696329044: a tick of
+// one call up to 57, a person answering (trial-19: the answer read,
+// written in and readied in one tick), 42 with a silent one; of two
+// calls up to 72, the tick after a person's comment (workline-1004),
+// 64 with a silent one; of three or more, 64. No call, 18. One call
+// past 50: the bound is the next 50 above 57; 72 fits 100 + 50.
 const (
-	maxRequests = 50
+	maxRequests = 100
 	perCallMore = 50
 )
 
@@ -924,11 +931,16 @@ func TestSeeds(t *testing.T) {
 	var runs []trace
 	limits := map[string]checks{}
 	for _, tr := range traces {
+		// A trace's silent twin (trial-34-silent) is not drawn: its
+		// limits hold the trace's seeds that draw a silent person.
+		of, silent := strings.CutSuffix(tr.name, "-silent")
 		v := os.Getenv("SIM_TRACE")
-		if v != "" && v != tr.name || v == "" && (tr.by != nil || tr.replay || tr.tokens != nil) {
+		if v != "" && v != of || v == "" && (tr.by != nil || tr.replay || tr.tokens != nil) {
 			continue
 		}
-		runs = append(runs, tr)
+		if !silent {
+			runs = append(runs, tr)
+		}
 		limits[tr.name] = checks{all: true, skip: []string{pEnd}, known: true}
 		if len(want[tr.name]) > 0 {
 			f, _ := runTrace(t, tr, nil, checks{all: true})
@@ -946,7 +958,7 @@ func TestSeeds(t *testing.T) {
 			if p := os.Getenv("SIM_PERSON"); p != "" {
 				tr.who = parsePerson(p)
 			}
-			if f, log := runTrace(t, tr, parseScript(v), limits[tr.name]); f != nil {
+			if f, log := runTrace(t, tr, parseScript(v), limitsOf(limits, tr)); f != nil {
 				t.Errorf("%s: %s\n%s", tr.name, f, log)
 			}
 		}
@@ -959,18 +971,33 @@ func TestSeeds(t *testing.T) {
 		seed := base + i
 		tr := runs[int(seed)%len(runs)]
 		tr.who = personOf(seed)
-		c := limits[tr.name]
+		c := limitsOf(limits, tr)
 		script := scriptOf(seed)
 		if f, _ := runTrace(t, tr, script, c); f != nil {
 			small := shrink(t, tr, script, f.Property, c)
 			_, log := runTrace(t, tr, small, c)
-			var words []string
+			// An empty script is read as none (SIM_SCRIPT unset): an
+			// agent that always progresses is said so.
+			words := []string{string(progress)}
+			if len(small) > 0 {
+				words = words[:0]
+			}
 			for _, o := range small {
 				words = append(words, string(o))
 			}
 			t.Errorf("%s, seed %d: %s\nreplay: SIM_SEED=%d, or shrunk: SIM_TRACE=%s SIM_PERSON=%s SIM_SCRIPT=%q\n%s", tr.name, seed, f, seed, tr.name, tr.who, strings.Join(words, ","), log)
 		}
 	}
+}
+
+// limitsOf is what a seeded run of tr is held to: its silent twin's
+// limits when the seed drew a silent person and the trace has one, as
+// pending.txt names it, else its own.
+func limitsOf(limits map[string]checks, tr trace) checks {
+	if l, ok := limits[tr.name+"-silent"]; ok && tr.who.silent {
+		return l
+	}
+	return limits[tr.name]
 }
 
 // TestQuietWatch holds the weekly revisit's excuse to a line still
