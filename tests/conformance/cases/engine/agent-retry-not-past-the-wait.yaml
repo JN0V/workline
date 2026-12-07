@@ -5,8 +5,8 @@ given:
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
   env: {WORKLINE_RETRY_PAUSE: "120", REVIEW_LENS_OVERLOADED_CALLS: "5", REVIEW_LENS_COUNT: "$XDG_CONFIG_HOME/review-lens-calls"}
   config: {roles: {reviewer: {settings: {ai-max-seconds: 30}}}}
-run: {role: reviewer, event: review, input: {range: main..HEAD, lenses: correctness}, ai: "cmd:sh $FIXTURES/agents/review-by-lens.sh"}
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "cmd:sh $FIXTURES/agents/review-by-lens.sh"}
 expect:
   status: blocked-external
-  calls: [{task: part, for: 1-correctness}]
+  calls: [{task: verify}]
   no-findings: [{rule: agent-asked-again}]
