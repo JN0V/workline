@@ -9,7 +9,9 @@
   calendar compressed by the maintainer. Code read at `147bf70ee`
   (v0.103.0) on `main`
 - **Amended:** 2026-12-06, [three runs to measure, six to
-  decide](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)
+  decide](#amendment-2026-12-06-three-runs-to-measure-six-to-decide);
+  2026-12-07, [G1 passes on the scorer's known
+  error](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -526,6 +528,44 @@ run scores the mean of (points got / points of the case) × 10 over its
 scored cases, a role the mean of its runs
 ([the score](../spec/conformance/heldout.md#the-score)).
 
+## Amendment 2026-12-07: G1 passes on the scorer's known error
+
+Decided by the maintainer on 2026-12-07, after G1's last draw
+([its rule](../spec/conformance/heldout-scorer.md#the-last-draw-the-owner-2026-12-07)).
+
+- **The fail, as it is**: the scorer agreed with the hand on 16 of 20
+  points of the last draw; the gate asked 18.
+- **The scorer's known error**:
+  - 49 of 60 pooled over three draws (16, 17 and 16 of 20; the first
+    with the old scorer).
+  - 29 of 29 on the points no blind reader flagged (draws 2 and 3).
+  - On the last draw's 6 borderline points, the judge agreed with the
+    owner on 2; 3 of its 4 misses were stricter than the owner.
+- **The gate, amended**: the scorer counts as checked on the points no
+  blind reader flags. G1 passes on its other criteria:
+  - cases: developer 9, product owner 15, reviewer 17, tester 16 scored;
+  - spread (per-case score, sample standard deviation): developer 4.29
+    (0.50, 3 runs), tester 5.94 (0.77, 3), reviewer 4.44 (0.74, 10),
+    product owner 3.95 (0.62, 7; its 3 earlier runs could not be
+    re-judged).
+- **The owner's six rulings** on the borderline points are written into
+  the points. Baselines and arms are re-judged on the same points before
+  any comparison.
+- **Each held-out score** is reported with its known error, about ±1
+  point of 10.
+- **A decision on less than 1 point** (an arm against its baseline, or
+  the 7 at G2): the points where the two differ are read blind by hand,
+  the borderline ones ruled by the owner, before deciding.
+- **The owner's guidance of the day**: rules and points are flexible
+  first, restricted only when sure. Role rules are too strict as they
+  stand ("castrating").
+
 ## Gate log
 
 One dated line per gate: measure, value, pass or fail.
+
+- **G1**, 2026-12-07: scorer against the hand 16 of 20 on the last draw
+  (18 asked): fail as written. Passed on [the
+  amendment](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error):
+  cases 9, 15, 17, 16 (developer, product owner, reviewer, tester);
+  spread 0.50 to 0.77 of 10; the scorer's known error about ±1 point.
