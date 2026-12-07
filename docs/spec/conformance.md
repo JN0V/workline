@@ -380,8 +380,9 @@ replay are told in full in [Evaluation — four measures](conformance/evaluation
 The replay set, real misses on DomoticsCore, TraceGlass and workline played again
 (`given.clone`, `TestReplay`), and how to run one role's set, is in
 [Replay set](conformance/replay.md). The held-out set, the owner's
-send-backs and corrections no fix was written from, sealed, and its
-scorer's check, is in [Held-out set](conformance/heldout.md).
+send-backs and corrections no fix was written from, sealed, is in
+[Held-out set](conformance/heldout.md); its scorer's check, in
+[the scorer, checked](conformance/heldout-scorer.md).
 
 **Pass rates, not the best.** A measure is read over at least five runs per
 model, as the share of runs earning every point, never from the best run.

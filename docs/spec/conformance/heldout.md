@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go]
 checked: 8cd6487ec
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -141,65 +141,9 @@ accepted"…; `TestVerdictWords`), and says each role's count.
 
 ## The scorer, checked
 
-The scorer is the evaluation's judge (`WORKLINE_JUDGE`), another model
-than the role's own where it can be. Before its scores count, it is
-checked on the roles' real outputs:
-
-```sh
-WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
-  go test -count=1 -run 'TestHeldOutScorer/reviewer/' ./tests/evaluation/
-```
-
-- Each case: the judge's questions on `output`; a no is a send-back. A `split`, `pending` or `out` case is skipped.
-- The judge ends its answer with `VERDICT: yes` or `VERDICT: no`; that
-  line is read, never the note's first word, and an answer without it
-  leaves the case not scored.
-- It prints where the scorer and the reference agree, and the judge's tokens.
-- Each case appends a row to `results.tsv`, case `scorer/<case>`,
-  apart from the role's runs: `1/1` where the scorer agrees, `0/1`
-  where not, empty when not scored; the judge's tokens in `judge tokens`.
-- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
-- The gate (G1) asks 18 of 20 or more in agreement.
-
-On played runs, kept with `WORKLINE_EVAL_KEEP`, the judge is asked
-again with today's material and points, no role re-run:
-
-```sh
-WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_REPLAY=<kept folder> \
-  WORKLINE_HELDOUT_POINTS=missing-anchor,tests-or-why \
-  go test -count=1 -run 'TestHeldOutScorerReplay' ./tests/evaluation/
-```
-
-- Each kept run of a held-out case: each point asked, or only the tags
-  `WORKLINE_HELDOUT_POINTS` names.
-- The verdicts go to `rejudged.tsv` in the kept folder: case, run,
-  point, yes or no, the judge's reason, its tokens.
-- A product owner's run kept with no `forge.json` is skipped: the
-  issues it left are not there.
-- A tester's or developer's run whose change was not kept is not
-  asked, its line `not asked: change not kept`: it opened a pull
-  request, or is a developer's, and its `change.diff` holds no branch
-  pushed (kept before `keepRun` kept them). The judge would refuse a
-  change it cannot see.
-- A finding kept with no level, that its run's verdict does not hold,
-  reads as of a level unknown, never as blocking.
-- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many
-  tokens; `rejudged.tsv` is written only when a point was judged.
-
-### The last draw (the owner, 2026-12-07)
-
-G1 ([ADR-0078, phase 1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-1-the-instrument))
-was not passed: 17 of 20 on a fresh draw. Its ambiguous points were
-fixed; one last draw decides, its rule written before it:
-
-- **The draw**: 20 points, a new seed, none drawn before (nor split
-  from one drawn); two blind readers each give their verdict by hand.
-- **Borderline first**: a point either reader flags borderline goes to
-  the owner, who rules on it before the judge's verdicts are opened.
-- **Passed** at 18 of 20 or more, the judge against the hand.
-- **Failed**: the points are not rewritten again. The pooled agreement
-  over the draws is recorded as the scorer's known error, and the gate
-  is amended by a dated owner decision.
+Before its scores count, the scorer is checked on the roles' real
+outputs by hand: [the scorer, checked](heldout-scorer.md), with the
+gate G1 and its last draw.
 
 ## Played
 
@@ -244,3 +188,17 @@ case with an agent that fails at once: each must reach its role's call.
 ```sh
 go test -count=1 -timeout 30m -run '^TestHeldOutReachesItsRole$' ./tests/evaluation/
 ```
+
+## The score
+
+A role's held-out score, out of 10 (the owner, 2026-12-07;
+[ADR-0078's amendment](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-07-80-of-points-is-a-mean-over-cases)):
+
+- **A case weighs 1**; its points share that weight equally.
+- **A run's score**: the mean, over the cases it scored, of (points
+  got in the case / points of the case) × 10.
+- **A role's score**: the mean of its runs' scores, with their standard
+  deviation, sample and population.
+- `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
+  held-out rows, per role, workline commit and agent: a case's k-th row
+  is run k.
