@@ -88,8 +88,11 @@ var jobs = map[string]job{
 const backlogLookBack = 24 * time.Hour
 
 // heavy says whether a timed job is one of the heavy ones: every timed
-// job but the reconcile and the backlog run, one a beat (oneABeat).
-func heavy(name string) bool { return name != "reconcile" && name != "backlog" }
+// job but the reconcile, the backlog run and the seeds, one a beat
+// (oneABeat). The simulator's seeds start no agent and cost none of the
+// job token's calls: they wait for no other job, and no job's run
+// waiting on a person keeps them, nor a loop that starts only them.
+func heavy(name string) bool { return name != "reconcile" && name != "backlog" && name != "seeds" }
 
 // held says whether a timed job is held under forge.HoldUnder percent of
 // the job token's quota (#2460): every heavy job but the merge, which

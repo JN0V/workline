@@ -6,15 +6,6 @@ given:
   clone:
     repo: JN0V/DomoticsCore
     head: 96f5d9ed81f7f6acfae25ee791c576cfd27b5d12
-  config:
-    roles:
-      product-owner:
-        settings:
-          acts:
-            split:
-              mode: act
-            effort:
-              mode: act
   forge:
     issues:
     - id: 191

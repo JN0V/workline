@@ -6,19 +6,6 @@ given:
   clone:
     repo: JN0V/workline
     head: 2845607ad706857a46b7c9f4e877a9b0b481faf9
-  config:
-    roles:
-      product-owner:
-        settings:
-          autonomy: normal
-          issues-per-run: 15
-          acts:
-            refine:
-              max: 10
-            ready:
-              max: 10
-          archived:
-          - docs/BACKLOG.md
   forge:
     issues:
     - id: 2317

@@ -64,8 +64,8 @@ flowchart LR
   run counts as a docs run too.
 - **Going**: a run requested, queued, waiting, pending or in progress,
   started in the last day; not one waiting longer on a person's approval.
-- **One timed job a beat**, the sample alone: the others wait
-  ([one timed job a beat](tick-timed.md)). A job [held](#the-hold) is
+- **One timed job a beat**, the sample alone: the others wait, but
+  the seeds ([one timed job a beat](tick-timed.md)). A job [held](#the-hold) is
   not listed and takes no beat.
 - **`--issues`**: in the place of the reconcile, each issue's step,
   review round and tester's answer the reconciler finds due, as its own
@@ -92,8 +92,8 @@ left, issue work keeps what is left until the quota resets
   hold, lists no heavy timed job, and says the quota unknown
   ([#2534](https://github.com/JN0V/workline/issues/2534)).
 - **The heavy timed jobs held**: every timed job but the reconcile, the
-  backlog run and the merge, which merges what a person already
-  accepted ([#2534](https://github.com/JN0V/workline/issues/2534)).
+  backlog run, the seeds, which cost no call, and the merge, which
+  merges what a person already accepted ([#2534](https://github.com/JN0V/workline/issues/2534)).
   Each held is said on stderr, with the calls left and when the quota
   resets, or that the forge said no reset time:
   `sample: due (…), held: the job token has 250 of its 1000 core calls

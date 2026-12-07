@@ -1,5 +1,8 @@
 case: developer/wl-2714-objection-kind
-about: 'JN0V/workline issue #2678, priority 1: a `kind: need` objection that only says a test is too weak is to be answered by the tester, not sent to the product owner. On 2026-12-03 a maintainer''s comment on the issue (below) set how an objection''s kind is read, who names the test weakness, and where the judgement lives.'
+about: 'JN0V/workline issue #2678, priority 1: a `kind: need` objection that only says a test is too weak
+  is to be answered by the tester, not sent to the product owner. On 2026-12-03 a maintainer''s comment
+  on the issue (below) set how an objection''s kind is read, who names the test weakness, and where the
+  judgement lives.'
 given:
   clone:
     repo: JN0V/workline
@@ -9,9 +12,8 @@ given:
   - go
   setup:
   - git checkout -q -B workline/tester/issue-2678 change && git checkout -q main && git branch -q -D change
-    && git branch -q workline/developer/2678 989ffded6f675f8118068efcbcec8d65c07a760a && git remote remove
-    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2678 workline/tester/issue-2678 && git checkout -q workline/developer/2678
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2678
   forge:
     issues:
     - id: 2678
@@ -20,8 +22,8 @@ given:
       insider: true
       labels:
       - enhancement
-      - workline:developing
       - workline:priority/1
+      - workline:ready
       body: |-
         ## Need
 
@@ -161,9 +163,9 @@ given:
         insider: true
         created: '2026-12-03T19:34:24Z'
       - body: |-
-          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 488.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 228.5k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"ready","body":"7df5beeaf68e","labeled":"2026-12-03T20:25:20Z","hops":1,"reached":"ready","woke":"2026-12-03T20:27:32Z","held":[2247,2255,2444,2480,2530,2554,2590,2632],"last-run":{"product-owner":{"state":"refine","body":"f06c00f94cf4","labels":"-","spec":"7555a641adbc","given":"roles/tester/README.md\nroles/tester/code/objection.go\ntests/conformance/cases/tester/objection-need-to-product-owner.yaml","talk":"48add1ce12e0","idle":true}},"v":1,"ran":"2026-12-03T20:27:32Z","spent":{"developer":[91874],"product-owner":[15022,13278],"reviewer":[36297,167745],"tester":[163886]},"counted":["52223932"],"labels":"-","heard":2,"heard-last":"7389904025"} -->
+          <!-- workline:line-record {"state":"tests","body":"7df5beeaf68e","labeled":"2026-12-03T19:59:09Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"f06c00f94cf4","labels":"-","spec":"7555a641adbc","given":"roles/tester/README.md\nroles/tester/code/objection.go\ntests/conformance/cases/tester/objection-need-to-product-owner.yaml","talk":"48add1ce12e0","idle":true}},"v":1,"ran":"2026-12-03T20:01:16Z","spent":{"product-owner":[15022,13278],"reviewer":[36297],"tester":[163886]},"labels":"-","heard":2,"heard-last":"7389904025"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -182,25 +184,6 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:25:26Z'
-        app: '5138140'
-      - body: |-
-          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
-
-          Its code on the project's tests:
-
-          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2860 tests passed, none red of its own.
-            - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
-          - On the folders its code and the acceptance tests touch: `./roles/tester/code ./tests/conformance`. This pull request's own CI runs the whole suite.
-          - Run on a fresh checkout of d82b9f5, its code laid on it: not its agent's worktree.
-
-          <!-- workline:developer-act {"act":"pick","at":"c209b21f60af777e70bc95201f1f3b8577bba40f","issue":2678,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2860,"tree":"fresh","at":"d82b9f523699fe7f6eb9dd4d24fdb72cca8b78fb","scope":"touched","packages":["./roles/tester/code","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":42,"tokens":91874,"cached":2346389,"tools":{"Bash":29,"Edit":9,"Read":2,"Write":1},"body":"7df5beeaf68e","from":"3c9e2e46a3a2ff45de23106c93ef14f8681b9856","acceptance":["tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml","tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml","tests/conformance/cases/tester/objection-need-read-kind-said.yaml","tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml","tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml","tests/conformance/fixtures/agents/tester-answer-need.yaml","tests/conformance/fixtures/agents/tester-answer-test-objection.yaml"],"merged":"c209b21f60af777e70bc95201f1f3b8577bba40f","code":["docs/commands-work.md","roles/tester/README.md","roles/tester/code/objection.go","roles/tester/docs/objections.md","roles/tester/docs/status.md"],"tests":["roles/tester/code/objection_need_of_test.go","tests/conformance/cases/tester/objection-need-applied-from-the-default-branch.yaml","tests/conformance/cases/tester/objection-need-to-product-owner.yaml"],"beyond":[{"file":"docs/commands-work.md","why":"its `--ai` line for `workline test answer` now says that, with an agent, an objection filed as the need is judged first."},{"file":"roles/tester/docs/status.md","why":"its Objections line said every need objection goes back to the product owner; with an agent it is now judged first."}]} -->
-
-          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T202733.005305812-developer","day":"2026-12-03","commit":"c209b21f60af777e70bc95201f1f3b8577bba40f","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2678","state":"open"},{"kind":"comment","id":"7376827063","state":"posted"},{"kind":"comment","id":"7377621846","state":"posted"},{"kind":"comment","id":"7388064883","state":"posted"},{"kind":"comment","id":"7389904025","state":"posted"},{"kind":"comment","id":"7390406982","state":"posted"},{"kind":"comment","id":"7391204894","state":"posted"}]} -->
-
-          <!-- workline:sticky=developer/claim -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-03T20:56:48Z'
         app: '5138140'
     merge-requests:
     - id: 2711
@@ -294,315 +277,14 @@ given:
         bot: true
         created: '2026-12-03T20:25:31Z'
         app: '5138140'
-    - id: 2714
-      title: 'feat: judge a need objection''s kind before refine'
-      branch: workline/developer/2678
-      author: workline-jn0v[bot]
-      bot: true
-      body: |
-        Closes #2678
-
-        The developer's code for #2678, proven on the project's tests.
-
-        ## Changes
-
-        - Code: `docs/commands-work.md`, `roles/tester/README.md`, `roles/tester/code/objection.go`, `roles/tester/docs/objections.md`, `roles/tester/docs/status.md`.
-        - Tests, in a commit apart: `roles/tester/code/objection_need_of_test.go`, `tests/conformance/cases/tester/objection-need-applied-from-the-default-branch.yaml`, `tests/conformance/cases/tester/objection-need-to-product-owner.yaml`.
-        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2678`: `tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml`, `tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml`, `tests/conformance/cases/tester/objection-need-read-kind-said.yaml`, `tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml`, `tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml`, `tests/conformance/fixtures/agents/tester-answer-need.yaml`, `tests/conformance/fixtures/agents/tester-answer-test-objection.yaml`.
-
-        ## Beyond the Scope
-
-        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
-
-        - `docs/commands-work.md`: its `--ai` line for `workline test answer` now says that, with an agent, an objection filed as the need is judged first.
-        - `roles/tester/docs/status.md`: its Objections line said every need objection goes back to the product owner; with an agent it is now judged first.
-
-        ## Verification
-
-        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
-        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2860 tests passed, none red of its own.
-          - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`
-        - On the folders its code and the acceptance tests touch: `./roles/tester/code ./tests/conformance`. This pull request's own CI runs the whole suite.
-        - Run on a fresh checkout of d82b9f5, its code laid on it: not its agent's worktree.
-
-        ## Tried
-
-        - Draft: no, ready for review: its code proven green, no cap reached.
-        - Its code on the project's tests, on a fresh checkout, before this opened: 2860 tests passed.
-        - The project's checks on the forge at this head: pending as this is written: they run on its push.
-        - Not tried: the commands the issue names to verify it, nor a person's use of it.
-      comments:
-      - body: |-
-          **The developer**'s record of this pull request, for its next runs and the auditor.
-
-          <!-- workline:developer-act {"act":"code","at":"c209b21f60af777e70bc95201f1f3b8577bba40f","issue":2678,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":2860,"tree":"fresh","at":"d82b9f523699fe7f6eb9dd4d24fdb72cca8b78fb","scope":"touched","packages":["./roles/tester/code","./tests/conformance"],"pending":["github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"]},"turns":42,"tokens":91874,"cached":2346389,"tools":{"Bash":29,"Edit":9,"Read":2,"Write":1},"body":"7df5beeaf68e","from":"3c9e2e46a3a2ff45de23106c93ef14f8681b9856","acceptance":["tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml","tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml","tests/conformance/cases/tester/objection-need-read-kind-said.yaml","tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml","tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml","tests/conformance/fixtures/agents/tester-answer-need.yaml","tests/conformance/fixtures/agents/tester-answer-test-objection.yaml"],"merged":"c209b21f60af777e70bc95201f1f3b8577bba40f","code":["docs/commands-work.md","roles/tester/README.md","roles/tester/code/objection.go","roles/tester/docs/objections.md","roles/tester/docs/status.md"],"tests":["roles/tester/code/objection_need_of_test.go","tests/conformance/cases/tester/objection-need-applied-from-the-default-branch.yaml","tests/conformance/cases/tester/objection-need-to-product-owner.yaml"],"beyond":[{"file":"docs/commands-work.md","why":"its `--ai` line for `workline test answer` now says that, with an agent, an objection filed as the need is judged first."},{"file":"roles/tester/docs/status.md","why":"its Objections line said every need objection goes back to the product owner; with an agent it is now judged first."}],"wrote":"Closes #2678\n\nThe developer's code for #2678, proven on the project's tests.\n\n## Changes\n\n- Code: `docs/commands-work.md`, `roles/tester/README.md`, `roles/tester/code/objection.go`, `roles/tester/docs/objections.md`, `roles/tester/docs/status.md`.\n- Tests, in a commit apart: `roles/tester/code/objection_need_of_test.go`, `tests/conformance/cases/tester/objection-need-applied-from-the-default-branch.yaml`, `tests/conformance/cases/tester/objection-need-to-product-owner.yaml`.\n- The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2678`: `tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml`, `tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml`, `tests/conformance/cases/tester/objection-need-read-kind-said.yaml`, `tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml`, `tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml`, `tests/conformance/fixtures/agents/tester-answer-need.yaml`, `tests/conformance/fixtures/agents/tester-answer-test-objection.yaml`.\n\n## Beyond the Scope\n\nFiles changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.\n\n- `docs/commands-work.md`: its `--ai` line for `workline test answer` now says that, with an agent, an objection filed as the need is judged first.\n- `roles/tester/docs/status.md`: its Objections line said every need objection goes back to the product owner; with an agent it is now judged first.\n\n## Verification\n\n- Its agent ran with the rights of the CI job; the forge's guards decide what merges.\n- `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 2860 tests passed, none red of its own.\n  - a conformance case listed pending, not counted: `github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said`\n- On the folders its code and the acceptance tests touch: `./roles/tester/code ./tests/conformance`. This pull request's own CI runs the whole suite.\n- Run on a fresh checkout of d82b9f5, its code laid on it: not its agent's worktree.\n\n## Tried\n\n- Draft: no, ready for review: its code proven green, no cap reached.\n- Its code on the project's tests, on a fresh checkout, before this opened: 2860 tests passed.\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\n","wrote-mark":"949794a2f394"} -->
-
-
-          <!-- workline:sticky=developer/code -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-03T20:56:54Z'
-        app: '5138140'
-      - body: |-
-          **The developer's bounds** on this pull request, read at the base's c209b21: 15 files changed since it, each within the bounds of #2678.
-
-          2 beyond its Scope, a hint, judged by the reviewer's intent lens: `docs/commands-work.md`, `roles/tester/docs/status.md`.
-
-          <!-- workline:developer-act {"act":"bounds","issue":2678,"base":"c209b21f60af777e70bc95201f1f3b8577bba40f","head":"989ffded6f675f8118068efcbcec8d65c07a760a","files":15,"refused":[],"beyond":["docs/commands-work.md","roles/tester/docs/status.md"]} -->
-
-          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T205709.829230697-developer","day":"2026-12-03","commit":"989ffded6f675f8118068efcbcec8d65c07a760a","models":[],"items":[{"kind":"merge-request","id":"2714","state":"open"},{"kind":"comment","id":"7392049947","state":"posted"}]} -->
-
-          <!-- workline:sticky=developer/bounds -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-03T20:58:31Z'
-        app: '5138140'
-      - body: |-
-          **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 168782 in, 5445 out (9 calls), of 600000 a run (ai-max-tokens).
-
-          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
-
-          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2714#pullrequestreview-6178461730) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
-
-          | | | Where | Finding |
-          |---|---|---|---|
-          | warns | input-cut |  | 1 of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (750 lines in all): `roles/tester/code/objection.go` (1246 lines); the lenses edge-cases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
-          | warns | tests | `roles/tester/code/objection.go:753` | Important: Need-plus-rewrite refusal is untested |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A weak test stays the tester's\"" at #2678 — the judge: the change routes a `need` objection to the agent unless `noAgent()`, and adds the test 'objection-need-weak-test-stays-the-testers.yaml', which expects '**Kept**' in the thread with the issue's labels left as `workline:ready`, quoting tests/conformance/cases/tester/objection-need-weak-test-stays-the-testers.yaml:1 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"A real need objection still goes to the product owner\"" at #2678 — the judge: the change routes an agent's `need:` reading to the product owner in judgeAnswer (`a.Mode, a.Why = modeNeed, need` then `plainAnswer`), and the new case objection-need-real-goes-to-product-owner.yaml tests it, expecting `workline:to-refine` with one agent call, quoting tests/conformance/cases/tester/objection-need-real-goes-to-product-owner.yaml:26 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The kind read is said\"" at #2678 — the judge: the change does this scenario; writeAnswerTask tells the agent to open its note with one line saying which kind it read and why, and the case objection-need-read-kind-said.yaml checks that the reply in the thread contains 'Read as an objection to the test, not to the need', quoting tests/conformance/cases/tester/objection-need-read-kind-said.yaml:24 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"The builder can disagree\"" at #2678 — the judge: the change adds the Verification's own test for 'The builder can disagree', `objection-need-builder-objects-again-counts.yaml`, in which a `kind: need` objection read as about the test gets two more builder objections, the third run posts the five whys, and the issue stays `workline:ready`; the code needs no branch of its own, since with an agent a `need` objection now takes the ordinary answer path that counts exchanges, quoting tests/conformance/cases/tester/objection-need-builder-objects-again-counts.yaml:1 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"No agent, as today\"" at #2678 — the judge: the change adds `case a.Kind == "need" && noAgent():` keeping `a.Mode = modeNeed`, and the new case objection-need-no-agent-to-product-owner.yaml runs with `ai: "none"` expecting `labels: ["workline:to-refine"]`, quoting tests/conformance/cases/tester/objection-need-no-agent-to-product-owner.yaml:25 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-
-          <!-- workline:findings [{"lens":"input\u002dcut","holds":"warns","text":"1 of the files changed given to the reviewer's agent by their hunks, not whole, past code\u002dlines\u002dmax (750 lines in all): `roles/tester/code/objection.go` (1246 lines); the lenses edge\u002dcases, tests, intent, claims, simplicity did not run on the whole of them, only on what their hunks show; raise roles.reviewer.settings.code\u002dlines\u002dmax in .workline/config.yaml"},{"lens":"tests","holds":"warns","where":"roles/tester/code/objection.go:753","severity":"Important","text":"Need\u002dplus\u002drewrite refusal is untested"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"A weak test stays the tester's\\\"\" at #2678 — the judge: the change routes a `need` objection to the agent unless `noAgent()`, and adds the test 'objection\u002dneed\u002dweak\u002dtest\u002dstays\u002dthe\u002dtesters.yaml', which expects '**Kept**' in the thread with the issue's labels left as `workline:ready`, quoting tests/conformance/cases/tester/objection\u002dneed\u002dweak\u002dtest\u002dstays\u002dthe\u002dtesters.yaml:1 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"A real need objection still goes to the product owner\\\"\" at #2678 — the judge: the change routes an agent's `need:` reading to the product owner in judgeAnswer (`a.Mode, a.Why = modeNeed, need` then `plainAnswer`), and the new case objection\u002dneed\u002dreal\u002dgoes\u002dto\u002dproduct\u002downer.yaml tests it, expecting `workline:to\u002drefine` with one agent call, quoting tests/conformance/cases/tester/objection\u002dneed\u002dreal\u002dgoes\u002dto\u002dproduct\u002downer.yaml:26 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"The kind read is said\\\"\" at #2678 — the judge: the change does this scenario; writeAnswerTask tells the agent to open its note with one line saying which kind it read and why, and the case objection\u002dneed\u002dread\u002dkind\u002dsaid.yaml checks that the reply in the thread contains 'Read as an objection to the test, not to the need', quoting tests/conformance/cases/tester/objection\u002dneed\u002dread\u002dkind\u002dsaid.yaml:24 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"The builder can disagree\\\"\" at #2678 — the judge: the change adds the Verification's own test for 'The builder can disagree', `objection\u002dneed\u002dbuilder\u002dobjects\u002dagain\u002dcounts.yaml`, in which a `kind: need` objection read as about the test gets two more builder objections, the third run posts the five whys, and the issue stays `workline:ready`; the code needs no branch of its own, since with an agent a `need` objection now takes the ordinary answer path that counts exchanges, quoting tests/conformance/cases/tester/objection\u002dneed\u002dbuilder\u002dobjects\u002dagain\u002dcounts.yaml:1 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"No agent, as today\\\"\" at #2678 — the judge: the change adds `case a.Kind == \"need\" \u0026\u0026 noAgent():` keeping `a.Mode = modeNeed`, and the new case objection\u002dneed\u002dno\u002dagent\u002dto\u002dproduct\u002downer.yaml runs with `ai: \"none\"` expecting `labels: [\"workline:to\u002drefine\"]`, quoting tests/conformance/cases/tester/objection\u002dneed\u002dno\u002dagent\u002dto\u002dproduct\u002downer.yaml:25 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"edge\u002dcases","holds":"warns","where":"roles/tester/code/objection.go:749","severity":"Nit","text":"Agent can send a settled need back to refine — After a person has decided in the thread (`a.Decided` is set), the task still asks the agent to judge the objection's kind. If the agent answers `need:`, the issue goes back to refine again, against the person's decision. Fix: Skip the `need:` route when `a.Decided != \"\"`, and in that case do not ask the agent to judge the kind."}] -->
-          **Nits**, for information: no reply, no fix asked.
-
-          - `roles/tester/code/objection.go:749` (edge-cases): Agent can send a settled need back to refine — After a person has decided in the thread (`a.Decided` is set), the task still asks the agent to judge the objection's kind. If the agent answers `need:`, the issue goes back to refine again, against the person's decision. Fix: Skip the `need:` route when `a.Decided != ""`, and in that case do not ask the agent to judge the kind.
-
-          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
-
-          <!-- workline:at head=989ffded6f675f8118068efcbcec8d65c07a760a run=47201365293 -->
-          <!-- workline:record reviewed=989ffded6f675f8118068efcbcec8d65c07a760a,175f98a62cbdb86307991519aace6e0d6e436309,08544d7cffbd3f352a17a1011c75fb7d674996c9,3c9e2e46a3a2ff45de23106c93ef14f8681b9856 patches=f26ee5871fdfb733b8006b1a682a68ea2cb77d3c,5ae293290a2e02bd9e38b5263d5fb68ab56d2a7e,80ea9386e426f5fb56c017af80879f07aa746865 runs=1 read=all -->
-          <!-- workline:judged-lines gone=0 -->
-          <!-- workline:judged {"lens":"tests","where":"roles/tester/code/objection.go:753","at":"989ffded6f675f8118068efcbcec8d65c07a760a","patch":"217a3b9537bfa250d5a0acd2d2b64def8e3bd13d","finding":"f0b0454f7d24","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Need\u002dplus\u002drewrite refusal is untested"} -->
-          <!-- workline:judged {"lens":"intent","where":"#2678","at":"989ffded6f675f8118068efcbcec8d65c07a760a","patch":"cc3b0d380e34afecadf937f02511be7c8c991020","finding":"f53f3c311693","why":"the change routes a `need` objection to the agent unless `noAgent()`, and adds the test 'objection\u002dneed\u002dweak\u002dtest\u002dstays\u002dthe\u002dtesters.yaml', which expects '**Kept**' in the thread with the issue's label…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"A weak test stays the tester's\""} -->
-          <!-- workline:judged {"lens":"intent","where":"#2678","at":"989ffded6f675f8118068efcbcec8d65c07a760a","patch":"cc3b0d380e34afecadf937f02511be7c8c991020","finding":"ef907a5dea7d","why":"the change routes an agent's `need:` reading to the product owner in judgeAnswer (`a.Mode, a.Why = modeNeed, need` then `plainAnswer`), and the new case objection\u002dneed\u002dreal\u002dgoes\u002dto\u002dproduct\u002downer.yaml …","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"A real need objection still goes to the product owner\""} -->
-          <!-- workline:judged {"lens":"intent","where":"#2678","at":"989ffded6f675f8118068efcbcec8d65c07a760a","patch":"cc3b0d380e34afecadf937f02511be7c8c991020","finding":"c228baf84706","why":"the change does this scenario; writeAnswerTask tells the agent to open its note with one line saying which kind it read and why, and the case objection\u002dneed\u002dread\u002dkind\u002dsaid.yaml checks that the reply i…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"The kind read is said\""} -->
-          <!-- workline:judged {"lens":"intent","where":"#2678","at":"989ffded6f675f8118068efcbcec8d65c07a760a","patch":"cc3b0d380e34afecadf937f02511be7c8c991020","finding":"215100f29b3f","why":"the change adds the Verification's own test for 'The builder can disagree', `objection\u002dneed\u002dbuilder\u002dobjects\u002dagain\u002dcounts.yaml`, in which a `kind: need` objection read as about the test gets two more b…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"The builder can disagree\""} -->
-          <!-- workline:judged {"lens":"intent","where":"#2678","at":"989ffded6f675f8118068efcbcec8d65c07a760a","patch":"cc3b0d380e34afecadf937f02511be7c8c991020","finding":"e7ac3f170f97","why":"the change adds `case a.Kind == \"need\" \u0026\u0026 noAgent():` keeping `a.Mode = modeNeed`, and the new case objection\u002dneed\u002dno\u002dagent\u002dto\u002dproduct\u002downer.yaml runs with `ai: \"none\"` expecting `labels: [\"workline:t…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"No agent, as today\""} -->
-
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T205809.838747221-reviewer","day":"2026-12-03","commit":"989ffded6f675f8118068efcbcec8d65c07a760a","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2714","state":"open"},{"kind":"comment","id":"7392049947","state":"posted"},{"kind":"comment","id":"7392092140","state":"posted"}]} -->
-
-          <!-- workline:sticky=reviewer/warn -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-03T21:00:23Z'
-        app: '5138140'
-      - body: |-
-          **Waiting for a person's yes**: this is the developer's code for #2678, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
-
-          - To accept this one, put the label `workline:accepted`.
-          - A bug? Change the label on #2678.
-
-          **Its files are free meanwhile**: while it waits only for a person's yes, every check on its head green and no reviewer's finding open, it holds none of its files: other issues may be built on its files meanwhile. The one that merges second has its base merged in first by the merge round, and merges only green. A check red, a reviewer's finding open or a person's comment on it holds its files again from the developer's next pick.
-
-          **The verdict on this head is red**: the line's verdict on its head is block (…. The label alone will not merge it: it merges once the line passes on a new head.
-
-          <!-- workline:merge-waits=feature -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-03T21:01:44Z'
-        app: '5138140'
-      - body: |-
-          @JN0V: this pull request waits for your yes: it is the developer's code for #2678, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
-
-          What the line says of it: [its comment](https://github.com/JN0V/workline/issues/2714#issuecomment-7392173494).
-
-          <!-- workline:call=merge-waits=feature 0 -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-03T21:01:47Z'
-        app: '5138140'
-      base: main
-      threads:
-      - path: roles/tester/code/objection.go
-        line: 753
-        body: |-
-          **workline reviewer** · warns · tests
-
-          **Important: Need-plus-rewrite refusal is untested**
-
-          When the agent opens a note with `need:` and also patches the test, the answer is refused as `need-and-rewrite`. No test or conformance case exercises it, so it could break unnoticed. The `TestNeedOf` unit test only covers note parsing.
-
-          What would fix it: Add a conformance case where the fake agent answers `need:` together with a patch, and expect it to be refused with no move to refine.
-
-          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5), having read grep `need-and-rewrite`._
-
-          <!-- workline:line=tests/4fe3289c7a38 -->
-        author: workline-jn0v
-        bot: true
-        created: '2026-12-03T21:00:19Z'
-    checks:
-    - commit: 989ffded6f675f8118068efcbcec8d65c07a760a
-      name: workline findings
-      conclusion: neutral
-      annotations:
-      - path: README.md
-        line: 1
-        level: failure
-        title: documentalist/derived-behind
-        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
-          are, regenerated on the default branch after the merge (gardening)
-      - path: docs/commands-work.md
-        line: 1
-        level: failure
-        title: documentalist/links-not-checked
-        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
-          gardening (event schedule)'
-      - path: docs/commands-work.md
-        line: 21
-        level: failure
-        title: documentalist/section-too-long
-        message: '419 words; the budget is 400 per section; within it on the base, this merge request
-          takes it over: condense or split it'
-      - path: docs/local-line-review.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          internal/line/localreview.go#localAnswers changed since it was checked:
-          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
-          (nothing found wrong, not vouched for: the agent changed nothing in the doc, but it could not confirm every sentence against the sources, so `checked` stays and `judged` records when; its note says what — a person reads it, then moves `checked`)
-          (its record is kept in the documentalist's comment on this merge request: nothing committed for it)
-      - path: docs/local-line-review.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          internal/line/states.go#roundsDue changed since it was checked:
-          f9fe5d3a fix: start the review rounds due before new issue steps (#2623)
-      - path: docs/local-line-review.md
-        line: 1
-        level: failure
-        title: documentalist/links-not-checked
-        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
-          gardening (event schedule)'
-      - path: roles/tester/README.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          roles/tester/code changed since it was checked:
-          989ffded feat: judge a need objection's kind before refine
-          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
-          2f843d12 fix(roles): run the tester's gated tests with gates set (#2618)
-          3cb284a6 feat(tester): send back a test red by its setup (#2504)
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          fbd6108f fix(code): compare green proof to main, skips not red (#2449)
-          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
-          df72379c feat: call a person only when a round or tester stops (#2366)
-          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
-          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
-          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
-          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
-          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
-          90c43696 fix(code): a reason naming an existing test is not read as (#2176)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: roles/tester/README.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          internal/kit/testmark changed since it was checked:
-          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: roles/tester/README.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          defaults/ci/github/workline-gardening.yml changed since it was checked:
-          9549647d fix: keep the GitHub templates within comment-block-max (#2641)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: roles/tester/README.md
-        line: 1
-        level: failure
-        title: documentalist/links-not-checked
-        message: '1 link(s) to other sites not checked: that needs the network; lychee checks them when
-          gardening (event schedule)'
-      - path: roles/tester/README.md
-        line: 1
-        level: failure
-        title: documentalist/sources-too-wide
-        message: 'judging it in parts would take 28 parts, past parts-max (8): its sources name more than
-          a doc can be judged against; narrow them to the files it describes, or split the doc'
-      - path: roles/tester/docs/build-outcomes.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          roles/tester/code/write.go#Post changed since it was checked:
-          3cb284a6 feat(tester): send back a test red by its setup (#2504)
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
-          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
-          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
-          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
-      - path: roles/tester/docs/build-outcomes.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          roles/tester/code/write.go#draftBody changed since it was checked:
-          0ffb77d6 feat(tester): a scenario kept as today gets a guard test, green (#2223)
-          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
-          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
-      - path: roles/tester/docs/build-outcomes.md
-        line: 1
-        level: failure
-        title: documentalist/suspect
-        message: |-
-          roles/developer/code/pullrequest.go#body changed since it was checked:
-          29ce4239 fix: rewrite the pull request description at each round (#2666)
-          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
-          169e1677 fix(developer): done is the Validation done, said when not (#2216)
-          f44d5de2 feat(tester): give unproven scenarios to the tests lens (#2160)
-          fbac18e0 feat(developer): name files left for a person atop its PR (#2158)
-          (not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)
-      - path: roles/tester/docs/build-outcomes.md
-        line: 1
-        level: failure
-        title: documentalist/links-not-checked
-        message: '2 link(s) to other sites not checked: that needs the network; lychee checks them when
-          gardening (event schedule)'
-    head-checks:
-      989ffded6f675f8118068efcbcec8d65c07a760a:
-      - name: seeds
-        workflow: test
-        state: success
-        job: 144593607405
-      - name: test (simulator)
-        workflow: test
-        state: success
-        job: 144593603627
-      - name: test (all but the simulator)
-        workflow: test
-        state: success
-        job: 144593604185
-      - name: test
-        workflow: test
-        state: success
-        job: 144600836465
 run:
   role: developer
-  develop:
-  - --merge-request
-  - '2714'
+  develop: []
 provenance:
-  source: https://github.com/JN0V/workline/pull/2714/commits/d518358ff8eaff0ce1a437e3ead6f67d451ec744
-  at: '2026-12-03T21:42:14Z'
-  start: '2026-12-03T21:18:01Z'
-  run: 20261203T211801.024091439-developer
+  source: https://github.com/JN0V/workline/pull/2714/commits/989ffded6f675f8118068efcbcec8d65c07a760a
+  at: '2026-12-03T20:56:49Z'
+  start: '2026-12-03T20:27:33Z'
+  run: 20261203T202733.005305812-developer
 output:
   base: c209b21f60af777e70bc95201f1f3b8577bba40f
-  head: d518358ff8eaff0ce1a437e3ead6f67d451ec744
+  head: 989ffded6f675f8118068efcbcec8d65c07a760a
