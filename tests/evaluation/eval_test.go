@@ -36,7 +36,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -231,7 +230,7 @@ func evaluate(t *testing.T, pattern string) {
 	files, _ := filepath.Glob(pattern)
 	sort.Strings(files)
 	version := worklineVersion()
-	id := runID(evaluations.Add(1))
+	id := runID(pass(pattern))
 	read := readCase
 	out := func(*caseFile) string { return "" }
 	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
@@ -344,9 +343,20 @@ var evalRun = func() string {
 	return fmt.Sprintf("%s-%d", time.Now().UTC().Format("20060102T150405"), os.Getpid())
 }()
 
-// evaluations counts the passes of evaluate in this process: with
-// `-count=N` each is a run of its own.
-var evaluations atomic.Int64
+// evaluations counts, per set (its pattern), the passes of evaluate in
+// this process: with `-count=N` each pass of a set is a run of its own,
+// TestReplay's passes apart from TestHeldOut's.
+var evaluations = struct {
+	sync.Mutex
+	n map[string]int64
+}{n: map[string]int64{}}
+
+func pass(pattern string) int64 {
+	evaluations.Lock()
+	defer evaluations.Unlock()
+	evaluations.n[pattern]++
+	return evaluations.n[pattern]
+}
 
 // runID is the run a pass of evaluate is: the process's id, the pass
 // number added past the first.

@@ -18,15 +18,17 @@ import (
 // heldRow is one held-out row of results.tsv: a case played once, in
 // the run its `run` column names ("" in rows written before it).
 type heldRow struct {
-	kase, version, agent, models, effort, judge, run, date string
-	got, total                                             float64
+	kase, version, agent, run, date string
+	got, total                      float64
 }
 
-// heldKey groups rows as the main table does, by role in place of case;
-// rows with no run id apart from those with one.
+// heldKey is the arm as dispatched: the role, the workline commit and
+// the agent asked (its `agent` column). The models and judge a row
+// names are those that answered, from case to case, and split nothing.
+// Rows with no run id stand apart from those with one.
 type heldKey struct {
-	role, version, agent, models, effort, judge string
-	runless                                     bool
+	role, version, agent string
+	runless              bool
 }
 
 // heldScore is a role's score: each run's, their mean and spread. Rows
@@ -38,19 +40,23 @@ type heldScore struct {
 }
 
 // heldOutScores groups the rows, then by run id. In a run, a case's
-// last row by date counts: a rerun of one case, naming the run it
-// completes, replaces that case's row there and makes no run of its own.
+// last row by date counts, scored or not: a rerun of one case, naming
+// the run it completes, replaces that case's row there and makes no run
+// of its own; an unscored rerun leaves the case unscored in that run.
 func heldOutScores(rows []heldRow) map[heldKey]heldScore {
 	type caseRun struct{ kase, run string }
 	groups := map[heldKey]map[caseRun]heldRow{}
 	runless := map[heldKey]map[string][]float64{}
 	for _, r := range rows {
-		if r.total <= 0 {
+		role, _, _ := strings.Cut(r.kase, "/")
+		if role == "scorer" { // the scorer's check of a case, not a role's run
 			continue
 		}
-		role, _, _ := strings.Cut(r.kase, "/")
-		k := heldKey{role, r.version, r.agent, r.models, r.effort, r.judge, r.run == ""}
+		k := heldKey{role, r.version, r.agent, r.run == ""}
 		if k.runless {
+			if r.total <= 0 {
+				continue
+			}
 			if runless[k] == nil {
 				runless[k] = map[string][]float64{}
 			}
@@ -69,7 +75,11 @@ func heldOutScores(rows []heldRow) map[heldKey]heldScore {
 	for k, rows := range groups {
 		shares := map[string][]float64{}
 		for cr, r := range rows {
-			shares[cr.run] = append(shares[cr.run], r.got/r.total)
+			if r.total > 0 { // a case's last row unscored: not scored in that run
+				shares[cr.run] = append(shares[cr.run], r.got/r.total)
+			} else if shares[cr.run] == nil {
+				shares[cr.run] = []float64{}
+			}
 		}
 		ids := make([]string, 0, len(shares))
 		for id := range shares {
@@ -91,6 +101,21 @@ func heldOutScores(rows []heldRow) map[heldKey]heldScore {
 		out[k] = heldScore{mean: 10 * mean(each)}
 	}
 	return out
+}
+
+// heldScoreOf reads a row's score, got/total; 0, 0 when it holds none.
+func heldScoreOf(score string) (got, total float64) {
+	g, t, ok := strings.Cut(score, "/")
+	if !ok {
+		return 0, 0
+	}
+	if _, err := fmt.Sscan(g, &got); err != nil {
+		return 0, 0
+	}
+	if _, err := fmt.Sscan(t, &total); err != nil {
+		return 0, 0
+	}
+	return got, total
 }
 
 // stdDev is the spread of v around its mean, over n-ddof: 1 for a
@@ -119,7 +144,7 @@ func printHeldOut(rows []heldRow) {
 	sort.Slice(keys, func(i, j int) bool { return fmt.Sprint(keys[i]) < fmt.Sprint(keys[j]) })
 	fmt.Println()
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(w, "held-out role\tworkline\tagent\tmodels\teffort\tjudge\truns\tscore /10\tstd dev (sample)\tstd dev (population)\teach run\t")
+	_, _ = fmt.Fprintln(w, "held-out role\tworkline\tagent\truns\tscore /10\tstd dev (sample)\tstd dev (population)\teach run\t")
 	for _, k := range keys {
 		s := scores[k]
 		runs, sample, population, each := fmt.Sprint(len(s.runs)), fmt.Sprintf("%.2f", s.sample), fmt.Sprintf("%.2f", s.population), ""
@@ -132,7 +157,7 @@ func printHeldOut(rows []heldRow) {
 			}
 			each = strings.Join(parts, " ")
 		}
-		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%.2f\t%s\t%s\t%s\t\n", k.role, k.version, k.agent, k.models, k.effort, k.judge, runs, s.mean, sample, population, each)
+		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%.2f\t%s\t%s\t%s\t\n", k.role, k.version, k.agent, runs, s.mean, sample, population, each)
 	}
 	_ = w.Flush()
 }

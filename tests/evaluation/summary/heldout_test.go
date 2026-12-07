@@ -50,6 +50,13 @@ func TestHeldOutScoreWeighsEachCaseOne(t *testing.T) {
 			t.Fatalf("runs %v, want [10 10]", s.runs)
 		}
 	})
+	t.Run("an unscored rerun", func(t *testing.T) {
+		// Case b rerun in r1 and unscored: b is not scored in r1, its old row void.
+		s := heldOutScores([]heldRow{row("tester/a", "r1", "01", 1, 1), row("tester/b", "r1", "02", 0, 4), row("tester/b", "r1", "09", 0, 0)})[k]
+		if len(s.runs) != 1 || !near(s.runs[0], 10) {
+			t.Fatalf("runs %v, want [10]", s.runs)
+		}
+	})
 	t.Run("rows with no run id", func(t *testing.T) {
 		// The mean over cases of each case's mean share, no run, no spread.
 		scores := heldOutScores([]heldRow{row("tester/a", "", "01", 1, 1), row("tester/a", "", "02", 0, 1), row("tester/b", "", "03", 4, 4)})
@@ -58,12 +65,27 @@ func TestHeldOutScoreWeighsEachCaseOne(t *testing.T) {
 			t.Fatalf("%+v, want mean 7.5 ((0.5 + 1) / 2 × 10), no runs", s)
 		}
 	})
-	t.Run("another commit or model", func(t *testing.T) {
-		rows := []heldRow{row("tester/a", "r1", "01", 1, 1)}
-		rows = append(rows, heldRow{kase: "tester/a", version: "v1", agent: "claude", models: "m2", run: "r1", date: "02", got: 0, total: 1})
+	t.Run("the arm as dispatched", func(t *testing.T) {
+		// Another commit or agent asked is another score; the scorer's
+		// rows are no role's.
+		rows := []heldRow{row("tester/a", "r1", "01", 1, 1), row("tester/b", "r1", "02", 0, 1),
+			{kase: "tester/a", version: "v2", agent: "claude", run: "r9", date: "03", got: 0, total: 1},
+			{kase: "tester/a", version: "v1", agent: "claude:opus", run: "r8", date: "04", got: 0, total: 1},
+			{kase: "scorer/tester/a", version: "v1", agent: "claude", run: "r1", date: "05", got: 0, total: 1}}
 		scores := heldOutScores(rows)
-		if len(scores) != 2 || !near(scores[k].mean, 10) {
-			t.Fatalf("%+v: another model is another score", scores)
+		if len(scores) != 3 || !near(scores[k].mean, 5) || len(scores[k].runs) != 1 {
+			t.Fatalf("%+v: want 3 arms, v1/claude one run of 5", scores)
 		}
 	})
+}
+
+// A held-out row's score is read even when it holds none: an unscored
+// rerun still replaces its case's row in its run.
+func TestHeldScoreOf(t *testing.T) {
+	if n, d := heldScoreOf("3/4"); n != 3 || d != 4 {
+		t.Errorf("3/4 read %v/%v", n, d)
+	}
+	if n, d := heldScoreOf(""); n != 0 || d != 0 {
+		t.Errorf("no score read %v/%v", n, d)
+	}
 }

@@ -20,7 +20,7 @@ on:
       run: {description: "go test -run pattern: TestReplay/developer/, TestHeldOut/developer/, TestReplay/reviewer/kept-, TestEvaluation/tester/; each case it names is its own job (a developer case takes up to ~75 min)", required: true, default: "TestReplay/developer/"}
       eval: {description: "WORKLINE_EVAL, the arm: claude, claude:sonnet@high", required: true, default: claude}
       judge: {description: "WORKLINE_JUDGE (empty: none; a judge check is then skipped)", required: false, default: ""}
-      env: {description: "more env, KEY=VALUE separated by spaces or ';' (WORKLINE_EVAL_REVIEWER=..., WORKLINE_EVAL_ARM=...)", required: false, default: ""}
+      env: {description: "more env, KEY=VALUE separated by spaces or ';' (WORKLINE_EVAL_REVIEWER=..., WORKLINE_EVAL_ARM=...); WORKLINE_EVAL_RUN=<id> reruns cases into that run, with runs 1 only", required: false, default: ""}
       runs: {description: "how many runs of each case, one job each (1-20; cases x runs at most 256 jobs)", required: true, default: "3"}
       parallel: {description: "jobs at once at most (1-20)", required: true, default: "10"}
 permissions: {contents: read}
@@ -39,9 +39,11 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: "${{ inputs.ref }}", sparse-checkout: tests/evaluation, persist-credentials: false}
       - id: n
-        env: {RUN: "${{ inputs.run }}", RUNS: "${{ inputs.runs }}", PAR: "${{ inputs.parallel }}"}
+        env: {RUN: "${{ inputs.run }}", RUNS: "${{ inputs.runs }}", PAR: "${{ inputs.parallel }}", MORE: "${{ inputs.env }}"}
         run: |
           [[ "$RUNS" =~ ^[0-9]+$ ]] && (( RUNS >= 1 && RUNS <= 20 )) || { echo "::error::runs must be 1 to 20, not $RUNS"; exit 1; }
+          # One run id for every job: runs > 1 would pool its runs as one.
+          [[ "$MORE" != *WORKLINE_EVAL_RUN=* ]] || (( RUNS == 1 )) || { echo "::error::WORKLINE_EVAL_RUN names one run: set runs to 1, not $RUNS"; exit 1; }
           [[ "$PAR" =~ ^[0-9]+$ ]] && (( PAR >= 1 && PAR <= 20 )) || { echo "::error::parallel must be 1 to 20, not $PAR"; exit 1; }
           depth=0
           for ((i = 0; i < ${#RUN}; i++)); do

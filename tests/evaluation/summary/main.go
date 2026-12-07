@@ -96,12 +96,13 @@ func main() {
 			g = &group{}
 			groups[k] = g
 		}
+		if strings.HasPrefix(get("measure"), "heldout") { // unscored too: a rerun's row replaces its run's
+			n, d := heldScoreOf(get("score"))
+			held = append(held, heldRow{get("case"), get("workline"), get("agent"), get("run"), get("date"), n, d})
+		}
 		if got, total, ok := strings.Cut(get("score"), "/"); ok {
 			if n, err1 := strconv.ParseFloat(got, 64); err1 == nil {
 				if d, err2 := strconv.ParseFloat(total, 64); err2 == nil && d > 0 {
-					if strings.HasPrefix(get("measure"), "heldout") {
-						held = append(held, heldRow{k.kase, get("workline"), get("agent"), get("models"), get("effort"), get("judge"), get("run"), get("date"), n, d})
-					}
 					g.scores = append(g.scores, n/d)
 					if n == d {
 						g.passes++

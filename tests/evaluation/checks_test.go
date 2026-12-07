@@ -61,6 +61,10 @@ func TestResultRowJudgeTokens(t *testing.T) {
 	if runID(1) != evalRun || runID(3) != evalRun+".3" || evalRun == "" {
 		t.Errorf("run ids %q, %q from %q", runID(1), runID(3), evalRun)
 	}
+	// Passes are counted per set: another set's first pass is a first.
+	if a, b, c := pass("set-a/*"), pass("set-a/*"), pass("set-b/*"); b != a+1 || c != 1 {
+		t.Errorf("passes %d, %d, then another set's %d: want n, n+1, 1", a, b, c)
+	}
 	r.judgeTokens = 0
 	if row := strings.Split(resultRow("abc1234", "claude", "x", "1/1", r, nil, time.Now()), "\t"); row[col["judge tokens"]] != "" {
 		t.Errorf("no judge asked: the column empty, got %q", row[col["judge tokens"]])

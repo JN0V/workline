@@ -160,9 +160,11 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   rows in `results.tsv` read `heldout` in the measure column, its
   judge's tokens in `judge tokens`, and the run each belongs to in
   `run`: `WORKLINE_EVAL_RUN` when set, else the process's start and id,
-  with `.2`, `.3`… for each further pass of `-count`. In CI it is the
-  dispatch's run id and run number; a rerun of one case sets
-  `WORKLINE_EVAL_RUN` to the run it completes.
+  with `.2`, `.3`… for each further pass of `-count` (counted per
+  test: `TestHeldOut`'s passes apart from `TestReplay`'s). In CI it is
+  the dispatch's run id and run number; a rerun of one case sets
+  `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
+  workflow refuses more: its jobs would share one id).
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main, with the
   pull request it opened and the engine's record of the run: its
@@ -206,10 +208,13 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   deviation, sample and population.
 - **Runs are told apart by the `run` column**, never by order: rows
   of many jobs interleave, and a run may lack a case. In a run, a
-  case's last row counts, so a rerun naming its run replaces that
-  case's row there and makes no run of its own.
+  case's last row counts, scored or not: a rerun naming its run
+  replaces that case's row there and makes no run of its own; an
+  unscored rerun leaves the case unscored in that run.
 - **Rows with no run id** (written before the column): the mean over
   cases of each case's mean share, with no per-run score nor spread.
 - `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
-  held-out rows, per role, workline commit, agent, models, effort and
-  judge, as its main table groups them.
+  held-out rows, per arm as dispatched: role, workline commit and the
+  `agent` column. The models and judge a row names are those that
+  answered, from case to case, and split no score. The scorer's rows
+  (`scorer/<case>`) are no role's run and are left out.
