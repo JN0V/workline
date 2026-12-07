@@ -8,7 +8,8 @@
 // different workline commits are never pooled: a before and an after stay
 // apart. The replay set's cases (docs/spec/conformance/replay.md) are
 // also summed by set: how many cases earned every point in each of their
-// runs, and how many runs did.
+// runs, and how many runs did. The held-out set's rows give each role's
+// score out of 10, each case weighing 1 (heldout.go).
 //
 //	go run ./tests/evaluation/summary [results.tsv]
 package main
@@ -65,6 +66,7 @@ func main() {
 		col[h] = i
 	}
 	groups := map[key]*group{}
+	var held []heldRow
 	lenses := map[lensKey]*lensSum{}
 	outside := map[lensKey]map[string]int{}
 	for {
@@ -93,6 +95,10 @@ func main() {
 		if g == nil {
 			g = &group{}
 			groups[k] = g
+		}
+		if strings.HasPrefix(get("measure"), "heldout") { // unscored too: a rerun's row replaces its run's
+			n, d := heldScoreOf(get("score"))
+			held = append(held, heldRow{get("case"), get("workline"), get("agent"), get("run"), get("date"), n, d})
 		}
 		if got, total, ok := strings.Cut(get("score"), "/"); ok {
 			if n, err1 := strconv.ParseFloat(got, 64); err1 == nil {
@@ -153,6 +159,7 @@ func main() {
 	}
 	w.Flush()
 	printSets(groups)
+	printHeldOut(held)
 	printLenses(lenses, outside)
 }
 

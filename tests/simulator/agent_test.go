@@ -53,6 +53,10 @@ const (
 	// refused whole, a machine error of its answer, retried within the
 	// budget (#1124). A seeded waiting of the tester's is one.
 	refused outcome = "refused"
+	// ignoresAnswer: the product owner's `ready` that writes nothing of
+	// a person's answer it read, where progress writes it into the
+	// Scope first (#1331, #2767).
+	ignoresAnswer outcome = "ignores-answer"
 )
 
 func (o outcome) machine() bool {
@@ -236,6 +240,8 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		return refused, ask
 	case kind == waiting:
 		return kind, ask
+	case kind == ignoresAnswer && role == "product-owner":
+		return kind, productOwnerOf(task)
 	case kind == hunk && role == "tester":
 		// #1075: a new file's hunk counting fewer lines than it adds.
 		file, content := a.testOf(task)
@@ -450,8 +456,41 @@ func (a *simAgent) progressOf(role string, task []byte) string {
 		code, _ := os.ReadFile(filepath.Join(a.work, "repo", h))
 		return patch(h, string(code)+fix)
 	}
+	if a.answered(task) {
+		return a.writesAnswer(task)
+	}
 	return productOwnerOf(task)
 }
+
+// answered says whether the product owner's task gives the scripted
+// person's answer, not yet in its Scope.
+func (a *simAgent) answered(task []byte) bool {
+	return strings.Contains(string(task), "\n> "+personAnswer) && !strings.Contains(string(task), answerWritten)
+}
+
+// writesAnswer is the product owner's answer to a person's answer, as
+// one does (#1331): what it settles written as the Scope, on the first
+// file of the code the task gives that the repository holds, then ready.
+// The fixture holds few of the files a trace's Scope names: one it lacks
+// would leave the whole Scope out.
+func (a *simAgent) writesAnswer(task []byte) string {
+	scope := answerWritten + personAnswer
+	if m := namedCode.FindSubmatch(task); m != nil {
+		for _, f := range strings.Split(string(m[1]), ", ") {
+			if st, err := os.Stat(filepath.Join(a.work, "repo", f)); err == nil && !st.IsDir() {
+				scope += " In `" + f + "`."
+				break
+			}
+		}
+	}
+	return fmt.Sprintf("- refine: {issue: ISSUE, scope: %q, why: \"the reporter answered\"}\n- ready: {issue: ISSUE, why: \"its sections are there\"}\n", scope)
+}
+
+// answerWritten opens the person's answer in the Scope.
+const answerWritten = "The reporter's answer: "
+
+// namedCode is the code the product owner's task gives, its files.
+var namedCode = regexp.MustCompile(`(?m)^Code it names, given below: (.+?)\.$`)
 
 // goFix is the developer's code on a Go issue: what its tests call.
 const goFix = "\n// fixedISSUE is the fix.\nfunc fixedISSUE() bool { return true }\n"

@@ -85,7 +85,7 @@ engine and their triggers
   ([#1871](https://github.com/JN0V/workline/issues/1871)), and no
   reconcile starts the next one ([no heartbeat](heartbeat.md)); the templates
   keep their events. workline-merge.yml keeps its label and issue
-  events; the loop starts its hourly run;
+  events; its hourly run, the loop's, is off until V1 (below);
 - the loop is restarted by the required checks and by a person's
   `workline:` label, as the templates'
   ([restarts](../tick.md#restarts)): workline.yml, workline-bounds.yml
@@ -106,11 +106,17 @@ engine and their triggers
   main's whole-repository checks are
   `route main`'s, once a merge ([main after a merge](../main-after-merge.md));
   the links to other sites are gardening's, at night;
-- the loop dispatches the nightly (02:17 UTC) and test.yml's seeds
-  (03:41 UTC) at the times `routing.timed` gives them in
-  [the config](../../.workline/config.yaml), the docs on Sunday, the
-  backlog when Ready is below its target; run by hand, gardening's
-  input `skip` leaves roles out (`documentalist`: the backlog alone);
+- the loop dispatches test.yml's seeds (03:41 UTC) at the time
+  `routing.timed` gives them in [the config](../../.workline/config.yaml),
+  and the backlog when Ready is below its target; the nightly (02:17
+  UTC), the Sunday docs, merge's hourly run and the weekly sample are
+  `off` until V1, back with the line
+  ([ADR-0078 §6](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1));
+  run by hand, gardening's input `skip` leaves roles out
+  (`documentalist`: the backlog alone);
+- the seeds even in a dry run, the line off on workline
+  ([ADR-0078 §6](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)):
+  workline's own tests, no agent; the rest is logged;
 - the templates' pins, which release-please moves, are never what
   workline's own checks run: a pull request moving them to a version not
   yet tagged stays green

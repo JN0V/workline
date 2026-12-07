@@ -11,17 +11,19 @@ From [what the tick lists](tick.md#what-it-lists): a catch-up starts the
 timed jobs one by one, not in one burst on the API quota
 ([#2459](https://github.com/JN0V/workline/issues/2459)).
 
-- **One a tick**: of `nightly`, `docs`, `merge`, `sample` and `seeds`,
+- **One a tick**: of `nightly`, `docs`, `merge` and `sample`,
   at most one is listed, the first due in
   [the table's](tick.md#what-it-lists) order; each other one due is
   said on stderr: `docs: waits for a later beat`. The next beat lists
   the next one.
 - **Not counted**: the reconcile, its issues' items with `--issues`,
-  and the backlog run, which an Urgent issue starts.
-- **The sample alone**: not listed while another timed job's run is
-  going (`sample: waits for the nightly to end`), and no other timed
-  job listed while the sample's is (`merge: waits for the sample to
-  end`).
+  the backlog run, which an Urgent issue starts, and workline's
+  `seeds`, which start no agent and cost none of the job token's calls:
+  listed when due, whatever else is due or going.
+- **The sample alone**: not listed while the nightly's, the docs' or
+  the merge's run is going (`sample: waits for the nightly to end`),
+  and none of those listed while the sample's is (`merge: waits for the
+  sample to end`). A seeds run keeps nothing waiting, nor waits.
 - **A failed run yields the beat**: a job whose last run since its time
   failed, the nightly, of which only a succeeded run counts, is listed
   only when no other timed job is due; else it is said

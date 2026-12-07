@@ -239,8 +239,28 @@ step 1):
   reads; each trace prints the forge's requests and the
   agent's calls a tick, the highest and the mean, and fails past a bound
   measured (`maxRequests`, its measure beside it).
-- **The forge between ticks** merges a pull request out of draft that
-  closes an issue not blocked, and closes the issue.
+- **A scripted person between ticks**
+  ([ADR-0078, phase 3](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-3-seams-and-the-chain)):
+  puts `workline:accepted` on a pull request out of draft that closes an
+  issue not blocked, and on an issue whose drafts are all it lacks;
+  answers the product owner's question to the reporter with a comment,
+  which the fake product owner writes into the Scope before `ready`;
+  `workline-1003-po-ignores-answer` plays one whose `ready` ignores it
+  ([#2767](https://github.com/JN0V/workline/issues/2767)). On an issue,
+  a seed draws when: at once, a tick or two late, or never; a trace
+  with no seed has one who answers at once (never, for
+  `trial-35-needs-person`). A pull request's yes comes at once,
+  whatever the seed. A blocked issue is left as it is.
+- **A silent twin**: `trial-34-silent` is `trial-34` with a person who
+  never answers, named in `pending.txt`
+  ([#2779](https://github.com/JN0V/workline/issues/2779)). It is not
+  drawn by the seeds: a seed that draws a silent person on `trial-34`
+  is held to its twin's limits.
+- **The merge, by the project's path**: the line of `merge-request`
+  judges the accepted head (its steps today none, the reviewer's place),
+  its verdict written, then `workline follow --verdict` at `merge:
+  {autonomy: cautious}` turns auto-merge on; the forge merges it and
+  closes its issue.
 - **Properties after each tick**: one state label at a time; a machine
   error moves nothing, from the developer's claim at its wake on; no person waited on while a retry is left; every
   open issue has a status; never the same input twice, by the
@@ -269,7 +289,13 @@ step 1):
   its source, the requests' bound), but its own, up to
   the tick its first pending property breaks.
 - **A seed's failure** prints the seed and its shrunk script
-  (`SIM_SEED`, `SIM_SCRIPT`, `SIM_TRACE`), and is never pending.
+  (`SIM_SEED`, `SIM_SCRIPT`, `SIM_TRACE`, `SIM_PERSON`; a script
+  shrunk to nothing prints `progress`), and is never pending: a
+  defect a seed found is frozen as a named trace, and seeds that play
+  it stay red until it is fixed (`trial-34-needs-person`,
+  [#2780](https://github.com/JN0V/workline/issues/2780);
+  `trial-19-asks-twice`,
+  [#2781](https://github.com/JN0V/workline/issues/2781)).
 - **Each night**: 1,000 new seeds (`SIM_SEED_BASE`), the `test` workflow.
 
 ## Evaluation
@@ -361,8 +387,9 @@ replay are told in full in [Evaluation — four measures](conformance/evaluation
 The replay set, real misses on DomoticsCore, TraceGlass and workline played again
 (`given.clone`, `TestReplay`), and how to run one role's set, is in
 [Replay set](conformance/replay.md). The held-out set, the owner's
-send-backs and corrections no fix was written from, sealed, and its
-scorer's check, is in [Held-out set](conformance/heldout.md).
+send-backs and corrections no fix was written from, sealed, is in
+[Held-out set](conformance/heldout.md); its scorer's check, in
+[the scorer, checked](conformance/heldout-scorer.md).
 
 **Pass rates, not the best.** A measure is read over at least five runs per
 model, as the share of runs earning every point, never from the best run.

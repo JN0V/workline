@@ -1,5 +1,10 @@
 case: developer/wl-2723-runs-input-tokens
-about: 'JN0V/workline issue #2634, priority 2: the `runs` input a role reads lists the forge''s workflow runs with no tokens, and the process engineer must cite each run''s tokens. Validation: a run that spent 120,000 fresh tokens shows 120,000; a run with no reachable record says its tokens are not known, never 0; on a person''s machine with no forge, the runs and tokens come from that machine''s records. The Scope says that joining a forge run to its tally has no key today (#2458). The developer starts from main with the tester''s three acceptance tests frozen on its branch.'
+about: 'JN0V/workline issue #2634, priority 2: the `runs` input a role reads lists the forge''s workflow
+  runs with no tokens, and the process engineer must cite each run''s tokens. Validation: a run that spent
+  120,000 fresh tokens shows 120,000; a run with no reachable record says its tokens are not known, never
+  0; on a person''s machine with no forge, the runs and tokens come from that machine''s records. The
+  Scope says that joining a forge run to its tally has no key today (#2458). The developer starts from
+  main with the tester''s three acceptance tests frozen on its branch.'
 given:
   clone:
     repo: JN0V/workline
@@ -9,9 +14,8 @@ given:
   - go
   setup:
   - git checkout -q -B workline/tester/issue-2634 change && git checkout -q main && git branch -q -D change
-    && git branch -q workline/developer/2634 d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e && git remote remove
-    origin && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin
-    main workline/developer/2634 workline/tester/issue-2634 && git checkout -q workline/developer/2634
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2634
   forge:
     issues:
     - id: 2634
@@ -21,7 +25,7 @@ given:
       labels:
       - enhancement
       - workline:priority/2
-      - workline:developing
+      - workline:ready
       body: |-
         ## Need
 
@@ -152,9 +156,9 @@ given:
         created: '2026-12-02T20:57:32Z'
         app: '5138140'
       - body: |-
-          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 294.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 167.5k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
-          <!-- workline:line-record {"state":"ready","body":"fbfc04d880a6","labeled":"2026-12-02T20:57:28Z","hops":1,"reached":"ready","woke":"2026-12-03T23:32:43Z","held":[2247,2255,2480,2556,2590,2632,2678],"v":1,"ran":"2026-12-03T23:32:43Z","spent":{"developer":[53171],"reviewer":[74052],"tester":[167496]},"counted":["73e4fd91"],"labels":"-"} -->
+          <!-- workline:line-record {"state":"ready","body":"fbfc04d880a6","labeled":"2026-12-02T20:57:28Z","hops":1,"reached":"ready","woke":"2026-12-03T01:18:23Z","held":[89,2247,2255,2480,2489,2490,2554,2590,2632],"v":1,"ran":"2026-12-03T01:18:23Z","spent":{"tester":[167496]},"labels":"-"} -->
 
           <!-- workline:sticky=line/state -->
         author: workline-jn0v[bot]
@@ -162,44 +166,17 @@ given:
         created: '2026-12-02T20:57:38Z'
         app: '5138140'
       - body: |-
-          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+          **The developer** waits on this issue.
 
-          Its code on the project's tests:
+          - **Why**: its Scope's `roles/process-engineer/prompts/instruction.md` overlaps #89's, taken.
+          - **Next**: #89's pull request #2539 merges on a person's yes (#89: a feature), then the developer looks at this issue again at its next run; or #89 is let go. Sooner, once that pull request waits for nothing but the yes, every check green and no reviewer's finding open, it holds none of its files.
 
-          - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 107 tests passed, none red.
-          - On the folders its code and the acceptance tests touch: `./internal/engine`. This pull request's own CI runs the whole suite.
-          - Run on a fresh checkout of ada22ce, its code laid on it: not its agent's worktree.
-
-          <!-- workline:developer-act {"act":"pick","at":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","issue":2634,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":107,"tree":"fresh","at":"ada22ce5a39100d58f35ca6851f608f5f20a882e","scope":"touched","packages":["./internal/engine"]},"turns":5,"tokens":53171,"cached":800914,"tools":{"Bash":18},"body":"fbfc04d880a6","from":"33d6af57276b256ca52b876a3475621e8f36feb6","acceptance":["internal/engine/inputs_runs_tokens_test.go"],"merged":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","code":["docs/spec/role-contract.md","internal/engine/inputs.go"],"tests":["internal/engine/inputs_runs_join_test.go"],"beyond":[{"file":"docs/spec/role-contract.md","why":"the spec of the `runs` input says what its lines hold; it now says their tokens and the runs read with no forge"}]} -->
-
-          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T233244.324733037-developer","day":"2026-12-04","commit":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2634","state":"open"},{"kind":"comment","id":"7352482481","state":"posted"},{"kind":"comment","id":"7353204432","state":"posted"},{"kind":"comment","id":"7358583578","state":"posted"},{"kind":"comment","id":"7358585951","state":"posted"},{"kind":"comment","id":"7358685476","state":"posted"}]} -->
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T011823.448713365-developer","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":[],"items":[{"kind":"issue","id":"2634","state":"open"},{"kind":"comment","id":"7352482481","state":"posted"},{"kind":"comment","id":"7353204432","state":"posted"},{"kind":"comment","id":"7358583578","state":"posted"},{"kind":"comment","id":"7358585951","state":"posted"},{"kind":"comment","id":"7358685476","state":"posted"}]} -->
 
           <!-- workline:sticky=developer/claim -->
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T21:01:47Z'
-        app: '5138140'
-      - body: |-
-          I built all three tested scenarios. Each run in the `runs` input now shows its fresh tokens from the runs folder's records: its calls.jsonl, or tally.jsonl if the folder was dropped. A forge run gets the records of local runs that started between its start and its last update. If no record with an agent call falls in that window, or one record falls in several runs' windows, the line says "tokens not known", never 0. With no forge set, the input lists the runs from this machine's own records for the last 7 days, each with its id, role, start and tokens.
-
-          The full test command did not pass. 4652 tests ran with 2 failures: TestPlainCloneRunLeavesCloneConfig and TestWorktreeRunLeavesCloneConfig in tests/simulator. Both fail with "cp: cannot create special file .bash_profile: Operation not permitted", and they also fail that way outside the sandbox. The worktree holds device files like .bash_profile and .bashrc that this environment put there, not my change; on a clean tree these tests should pass. All the engine tests pass, including the tester's three.
-
-          Two choices for the reviewer:
-          - A forge that lists no CI runs (`forge: local`, a `cmd:` forge) still stops with `input runs not read`, as before. Only the case with no forge set reads this machine's records.
-          - Several workflow runs going at the same time leave a record unmatched, since no key joins a forge run to its record. Those runs show "tokens not known" (issue #2458).
-
-          The fourth scenario, changing the Example instead, is the other option and I did not build it. roles/process-engineer is not in this tree (#2539 is not merged), so its instruction and README are unchanged.
-
-          I also added a test, inputs_runs_join_test.go, for the shared-record case and the number format. I updated docs/spec/role-contract.md, outside the Scope, so the spec of the `runs` input says what its lines hold now.
-
-          Found on the way and not f​ixed: gofmt flags internal/engine/inputs_line_test.go, which I did not change.
-
-          <!-- workline:act {"role":"developer","kind":"comment","run":"20261203T233244.324733037-developer","day":"2026-12-04","commit":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"2634","state":"open"},{"kind":"comment","id":"7352482481","state":"posted"},{"kind":"comment","id":"7353204432","state":"posted"},{"kind":"comment","id":"7358583578","state":"posted"},{"kind":"comment","id":"7358585951","state":"posted"},{"kind":"comment","id":"7358685476","state":"posted"}]} -->
-
-          <!-- workline:sticky=developer/note -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-04T00:01:16Z'
         app: '5138140'
     merge-requests:
     - id: 2651
@@ -290,436 +267,14 @@ given:
         bot: true
         created: '2026-12-02T21:00:50Z'
         app: '5138140'
-    - id: 2723
-      title: 'feat: show each run''s tokens in the runs input'
-      branch: workline/developer/2634
-      author: workline-jn0v[bot]
-      bot: true
-      body: |
-        Part of #2634
-
-        ## Left for a person
-
-        Left out of this change, so #2634 stays open: a person does each, or says it is not needed.
-
-        - `.workline/runs`: in the issue's Scope, only a person changes it.
-
-        Its agent's note, as posted on the issue:
-
-        I built all three tested scenarios. Each run in the `runs` input now shows its fresh tokens from the runs folder's records: its calls.jsonl, or tally.jsonl if the folder was dropped. A forge run gets the records of local runs that started between its start and its last update. If no record with an agent call falls in that window, or one record falls in several runs' windows, the line says "tokens not known", never 0. With no forge set, the input lists the runs from this machine's own records for the last 7 days, each with its id, role, start and tokens.
-
-        The full test command did not pass. 4652 tests ran with 2 failures: TestPlainCloneRunLeavesCloneConfig and TestWorktreeRunLeavesCloneConfig in tests/simulator. Both fail with "cp: cannot create special file .bash_profile: Operation not permitted", and they also fail that way outside the sandbox. The worktree holds device files like .bash_profile and .bashrc that this environment put there, not my change; on a clean tree these tests should pass. All the engine tests pass, including the tester's three.
-
-        Two choices for the reviewer:
-        - A forge that lists no CI runs (`forge: local`, a `cmd:` forge) still stops with `input runs not read`, as before. Only the case with no forge set reads this machine's records.
-        - Several workflow runs going at the same time leave a record unmatched, since no key joins a forge run to its record. Those runs show "tokens not known" (issue #2458).
-
-        The fourth scenario, changing the Example instead, is the other option and I did not build it. roles/process-engineer is not in this tree (#2539 is not merged), so its instruction and README are unchanged.
-
-        I also added a test, inputs_runs_join_test.go, for the shared-record case and the number format. I updated docs/spec/role-contract.md, outside the Scope, so the spec of the `runs` input says what its lines hold now.
-
-        Found on the way and not f​ixed: gofmt flags internal/engine/inputs_line_test.go, which I did not change.
-
-
-        The developer's code for part of #2634: the project's tests green on it, not on what is left above.
-
-        ## Changes
-
-        - Code: `docs/spec/role-contract.md`, `internal/engine/inputs.go`.
-        - Tests, in a commit apart: `internal/engine/inputs_runs_join_test.go`.
-        - The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2634`: `internal/engine/inputs_runs_tokens_test.go`.
-
-        ## Beyond the Scope
-
-        Files changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.
-
-        - `docs/spec/role-contract.md`: the spec of the `runs` input says what its lines hold; it now says their tokens and the runs read with no forge
-
-        ## Unproven
-
-        Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.
-
-        - **Or the Example changed**: the alternative to showing tokens: the owner's choice of what the process engineer's Example says, a text of its instruction; no run of the code is changed by it, and the other three scenarios are the option these tests take
-
-        ## Verification
-
-        - Its agent ran with the rights of the CI job; the forge's guards decide what merges.
-        - `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 107 tests passed, none red.
-        - On the folders its code and the acceptance tests touch: `./internal/engine`. This pull request's own CI runs the whole suite.
-        - Run on a fresh checkout of ada22ce, its code laid on it: not its agent's worktree.
-
-        ## Tried
-
-        - Draft: no, ready for review: its code proven green, no cap reached.
-        - Its code on the project's tests, on a fresh checkout, before this opened: 107 tests passed.
-        - The project's checks on the forge at this head: pending as this is written: they run on its push.
-        - Not tried: the commands the issue names to verify it, nor a person's use of it.
-      comments:
-      - body: |-
-          **The developer**'s record of this pull request, for its next runs and the auditor.
-
-          <!-- workline:developer-act {"act":"code","at":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","issue":2634,"proof":{"result":"green","command":"go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}","passed":107,"tree":"fresh","at":"ada22ce5a39100d58f35ca6851f608f5f20a882e","scope":"touched","packages":["./internal/engine"]},"turns":5,"tokens":53171,"cached":800914,"tools":{"Bash":18},"body":"fbfc04d880a6","from":"33d6af57276b256ca52b876a3475621e8f36feb6","acceptance":["internal/engine/inputs_runs_tokens_test.go"],"merged":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","code":["docs/spec/role-contract.md","internal/engine/inputs.go"],"tests":["internal/engine/inputs_runs_join_test.go"],"beyond":[{"file":"docs/spec/role-contract.md","why":"the spec of the `runs` input says what its lines hold; it now says their tokens and the runs read with no forge"}],"wrote":"Part of #2634\n\n## Left for a person\n\nLeft out of this change, so #2634 stays open: a person does each, or says it is not needed.\n\n- `.workline/runs`: in the issue's Scope, only a person changes it.\n\nIts agent's note, as posted on the issue:\n\nI built all three tested scenarios. Each run in the `runs` input now shows its fresh tokens from the runs folder's records: its calls.jsonl, or tally.jsonl if the folder was dropped. A forge run gets the records of local runs that started between its start and its last update. If no record with an agent call falls in that window, or one record falls in several runs' windows, the line says \"tokens not known\", never 0. With no forge set, the input lists the runs from this machine's own records for the last 7 days, each with its id, role, start and tokens.\n\nThe full test command did not pass. 4652 tests ran with 2 failures: TestPlainCloneRunLeavesCloneConfig and TestWorktreeRunLeavesCloneConfig in tests/simulator. Both fail with \"cp: cannot create special file .bash_profile: Operation not permitted\", and they also fail that way outside the sandbox. The worktree holds device files like .bash_profile and .bashrc that this environment put there, not my change; on a clean tree these tests should pass. All the engine tests pass, including the tester's three.\n\nTwo choices for the reviewer:\n- A forge that lists no CI runs (`forge: local`, a `cmd:` forge) still stops with `input runs not read`, as before. Only the case with no forge set reads this machine's records.\n- Several workflow runs going at the same time leave a record unmatched, since no key joins a forge run to its record. Those runs show \"tokens not known\" (issue #2458).\n\nThe fourth scenario, changing the Example instead, is the other option and I did not build it. roles/process-engineer is not in this tree (#2539 is not merged), so its instruction and README are unchanged.\n\nI also added a test, inputs_runs_join_test.go, for the shared-record case and the number format. I updated docs/spec/role-contract.md, outside the Scope, so the spec of the `runs` input says what its lines hold now.\n\nFound on the way and not f​ixed: gofmt flags internal/engine/inputs_line_test.go, which I did not change.\n\n\nThe developer's code for part of #2634: the project's tests green on it, not on what is left above.\n\n## Changes\n\n- Code: `docs/spec/role-contract.md`, `internal/engine/inputs.go`.\n- Tests, in a commit apart: `internal/engine/inputs_runs_join_test.go`.\n- The tester's acceptance tests, read-only to the developer, from `workline/tester/issue-2634`: `internal/engine/inputs_runs_tokens_test.go`.\n\n## Beyond the Scope\n\nFiles changed beyond the issue's Scope, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.\n\n- `docs/spec/role-contract.md`: the spec of the `runs` input says what its lines hold; it now says their tokens and the runs read with no forge\n\n## Unproven\n\nScenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it.\n\n- **Or the Example changed**: the alternative to showing tokens: the owner's choice of what the process engineer's Example says, a text of its instruction; no run of the code is changed by it, and the other three scenarios are the option these tests take\n\n## Verification\n\n- Its agent ran with the rights of the CI job; the forge's guards decide what merges.\n- `go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}`: 107 tests passed, none red.\n- On the folders its code and the acceptance tests touch: `./internal/engine`. This pull request's own CI runs the whole suite.\n- Run on a fresh checkout of ada22ce, its code laid on it: not its agent's worktree.\n\n## Tried\n\n- Draft: no, ready for review: its code proven green, no cap reached.\n- Its code on the project's tests, on a fresh checkout, before this opened: 107 tests passed.\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\n","wrote-mark":"11f9bc11a31c","left":["Its agent's note, as posted on the issue:\n\nI built all three tested scenarios. Each run in the `runs` input now shows its fresh tokens from the runs folder's records: its calls.jsonl, or tally.jsonl if the folder was dropped. A forge run gets the records of local runs that started between its start and its last update. If no record with an agent call falls in that window, or one record falls in several runs' windows, the line says \"tokens not known\", never 0. With no forge set, the input lists the runs from this machine's own records for the last 7 days, each with its id, role, start and tokens.\n\nThe full test command did not pass. 4652 tests ran with 2 failures: TestPlainCloneRunLeavesCloneConfig and TestWorktreeRunLeavesCloneConfig in tests/simulator. Both fail with \"cp: cannot create special file .bash_profile: Operation not permitted\", and they also fail that way outside the sandbox. The worktree holds device files like .bash_profile and .bashrc that this environment put there, not my change; on a clean tree these tests should pass. All the engine tests pass, including the tester's three.\n\nTwo choices for the reviewer:\n- A forge that lists no CI runs (`forge: local`, a `cmd:` forge) still stops with `input runs not read`, as before. Only the case with no forge set reads this machine's records.\n- Several workflow runs going at the same time leave a record unmatched, since no key joins a forge run to its record. Those runs show \"tokens not known\" (issue #2458).\n\nThe fourth scenario, changing the Example instead, is the other option and I did not build it. roles/process-engineer is not in this tree (#2539 is not merged), so its instruction and README are unchanged.\n\nI also added a test, inputs_runs_join_test.go, for the shared-record case and the number format. I updated docs/spec/role-contract.md, outside the Scope, so the spec of the `runs` input says what its lines hold now.\n\nFound on the way and not f​ixed: gofmt flags internal/engine/inputs_line_test.go, which I did not change.\n"]} -->
-
-
-          <!-- workline:sticky=developer/code -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-04T00:01:24Z'
-        app: '5138140'
-      - body: |-
-          **The developer's bounds** on this pull request, read at the base's bb19edb: 4 files changed since it, each within the bounds of #2634.
-
-          1 beyond its Scope, a hint, judged by the reviewer's intent lens: `docs/spec/role-contract.md`.
-
-          <!-- workline:developer-act {"act":"bounds","issue":2634,"base":"bb19edbbc0c941f3a652d1b2f4a7b7434996a45d","head":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","files":4,"refused":[],"beyond":["docs/spec/role-contract.md"]} -->
-
-          <!-- workline:act {"role":"developer","kind":"comment","run":"20261204T000134.707209175-developer","day":"2026-12-04","commit":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","models":[],"items":[{"kind":"merge-request","id":"2723","state":"open"},{"kind":"comment","id":"7396276719","state":"posted"}]} -->
-
-          <!-- workline:sticky=developer/bounds -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-04T00:02:38Z'
-        app: '5138140'
-      - body: |-
-          **workline reviewer, the lenses that warn** — 3 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 75184 in, 2919 out (6 calls), of 600000 a run (ai-max-tokens).
-
-          They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
-
-          **On their lines**: 1 comment, in [the review](https://github.com/JN0V/workline/pull/2723#pullrequestreview-6180867255) (1 posted now). What blocks stands until a commit fixes it; what warns asks nothing.
-
-          | | | Where | Finding |
-          |---|---|---|---|
-          | warns | edge-cases | `internal/engine/inputs.go:149` | Important: Unreadable records said to be no runs |
-          | warns | intent | `#2634` | Important: No code and test shown for the scenario "Tokens shown" — the intent lens quoted no code at the head doing this scenario of #2634 and no test proving it, nor found either missing: Given a run whose agent calls spent 120,000 fresh tokens in the last 7 days, When a role declaring `runs` runs, Then its task shows that run with 120,000 tokens. Fix: do the scenario, and a test that proves it (not verified: the judge said no (judge-no-unquoted): it quotes no line — the change adds readRuns writing tokensSaid(spent[i]) per run and the test TestInputsRunsShowTokens asserts the run line shows '120,000' tokens, so the scenario 'Tokens shown' has both code and test." quote: path: internal/engine/inputs_runs_tokens_test.go text: \| for name, want := range map[string]string{"tokrun-a": "120,000", "tokrun-b": "30,000", "tokrun-c": "120,000"} {) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"None recorded\"" at #2634 — the judge: the change does the 'None recorded' scenario in tokensSaid and runTokens, and TestInputsRunsNoTokensRecorded proves it, covering both a run that called no agent and records that cannot be reached, quoting internal/engine/inputs.go:263 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"On a person's machine\"" at #2634 — the judge: the change does this scenario and tests it; readRuns returns localRuns(tallies, now) when no forge is set, readInputs no longer fails on a missing forge for runs, and TestInputsRunsOnAPersonsMachine checks a forgeless run's tokens, quoting internal/engine/inputs.go:152 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-          | warns | finding-judged-no |  | dropped, from the intent lens: "No code and test shown for the scenario \"Or the Example changed\"" at #2634 — the judge: #2634's Need asks for 'the tokens each run spent, or an Example that asks for none', and its Verification marks 'Or the Example changed' as the alternative, 'the other three scenarios are the option these tests take'; the change takes that option, since `readRuns` now shows each run's tokens and three tests prove it, so this scenario is not owed, quoting #2634 (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
-
-          <!-- workline:findings [{"lens":"edge\u002dcases","holds":"warns","where":"internal/engine/inputs.go:149","severity":"Important","text":"Unreadable records said to be no runs"},{"lens":"intent","holds":"warns","where":"#2634","severity":"Important","text":"No code and test shown for the scenario \"Tokens shown\" — the intent lens quoted no code at the head doing this scenario of #2634 and no test proving it, nor found either missing: Given a run whose agent calls spent 120,000 fresh tokens in the last 7 days, When a role declaring `runs` runs, Then its task shows that run with 120,000 tokens. Fix: do the scenario, and a test that proves it (not verified: the judge said no (judge\u002dno\u002dunquoted): it quotes no line — the change adds readRuns writing tokensSaid(spent[i]) per run and the test TestInputsRunsShowTokens asserts the run line shows '120,000' tokens, so the scenario 'Tokens shown' has both code and test.\" quote: path: internal/engine/inputs_runs_tokens_test.go text: | for name, want := range map[string]string{\"tokrun\u002da\": \"120,000\", \"tokrun\u002db\": \"30,000\", \"tokrun\u002dc\": \"120,000\"} {)"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"None recorded\\\"\" at #2634 — the judge: the change does the 'None recorded' scenario in tokensSaid and runTokens, and TestInputsRunsNoTokensRecorded proves it, covering both a run that called no agent and records that cannot be reached, quoting internal/engine/inputs.go:263 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"On a person's machine\\\"\" at #2634 — the judge: the change does this scenario and tests it; readRuns returns localRuns(tallies, now) when no forge is set, readInputs no longer fails on a missing forge for runs, and TestInputsRunsOnAPersonsMachine checks a forgeless run's tokens, quoting internal/engine/inputs.go:152 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"finding\u002djudged\u002dno","holds":"warns","text":"dropped, from the intent lens: \"No code and test shown for the scenario \\\"Or the Example changed\\\"\" at #2634 — the judge: #2634's Need asks for 'the tokens each run spent, or an Example that asks for none', and its Verification marks 'Or the Example changed' as the alternative, 'the other three scenarios are the option these tests take'; the change takes that option, since `readRuns` now shows each run's tokens and three tests prove it, so this scenario is not owed, quoting #2634 (independence: model (claude\u002dsonnet\u002d5\u002d5 → claude\u002dopus\u002d5\u002d5))"},{"lens":"tests","holds":"warns","where":"internal/engine/inputs_runs_join_test.go:29","severity":"Nit","text":"Format test hidden inside a join test — TestRunTokensSharedTallyNotKnown also checks the thousands grouping of tokensSaid, which its name does not say. A failure there would be reported as a join failure. The changed paths for a run still going (no Updated) and for an unparseable Started are not covered either. Fix: Move the tokensSaid cases to their own test, and add cases for a run with no Updated and for an unparseable Started."}] -->
-          **Nits**, for information: no reply, no fix asked.
-
-          - `internal/engine/inputs_runs_join_test.go:29` (tests): Format test hidden inside a join test — TestRunTokensSharedTallyNotKnown also checks the thousands grouping of tokensSaid, which its name does not say. A failure there would be reported as a join failure. The changed paths for a run still going (no Updated) and for an unparseable Started are not covered either. Fix: Move the tokensSaid cases to their own test, and add cases for a run with no Updated and for an unparseable Started.
-
-          The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
-
-          <!-- workline:at head=d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e run=47232621633 -->
-          <!-- workline:record reviewed=d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e,95116b6c83203f1d3d2c0feb790716081e9a13a6,9eecaaeed3427b7fb9dd905a9f094917fe6d5d4a,33d6af57276b256ca52b876a3475621e8f36feb6 patches=efde3453b5ba15bef7008f4b0a775399485b43c4,6d799fe135ac04c3d3b18a83b1e6ed0ebdfb87e8,2a6c94fc8f61b717dd3b7ae7152662015305376e runs=1 read=all -->
-          <!-- workline:unproven=asked -->
-          <!-- workline:judged-lines gone=0 -->
-          <!-- workline:judged {"lens":"edge\u002dcases","where":"internal/engine/inputs.go:149","at":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","patch":"56adc9803f799de952cd136d9ebbc640e005f7e3","finding":"b39dd1993cb4","level":"model","yes":true,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"Unreadable records said to be no runs"} -->
-          <!-- workline:judged {"lens":"intent","where":"#2634","at":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","patch":"86c468317bc8d198a8ee93b6d183a3a9585c021b","finding":"8a6590c721b7","why":"the change does the 'None recorded' scenario in tokensSaid and runTokens, and TestInputsRunsNoTokensRecorded proves it, covering both a run that called no agent and records that cannot be reached.","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"None recorded\""} -->
-          <!-- workline:judged {"lens":"intent","where":"#2634","at":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","patch":"86c468317bc8d198a8ee93b6d183a3a9585c021b","finding":"10eb4306ced9","why":"the change does this scenario and tests it; readRuns returns localRuns(tallies, now) when no forge is set, readInputs no longer fails on a missing forge for runs, and TestInputsRunsOnAPersonsMachine c…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"On a person's machine\""} -->
-          <!-- workline:judged {"lens":"intent","where":"#2634","at":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","patch":"86c468317bc8d198a8ee93b6d183a3a9585c021b","finding":"2aec5dc1ae7c","why":"#2634's Need asks for 'the tokens each run spent, or an Example that asks for none', and its Verification marks 'Or the Example changed' as the alternative, 'the other three scenarios are the option t…","yes":false,"finder":"claude\u002dsonnet\u002d5\u002d5","judge":"claude\u002dopus\u002d5\u002d5","title":"No code and test shown for the scenario \"Or the Example changed\""} -->
-
-          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261204T000236.483758330-reviewer","day":"2026-12-04","commit":"d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"merge-request","id":"2723","state":"open"},{"kind":"comment","id":"7396276719","state":"posted"},{"kind":"comment","id":"7396301313","state":"posted"}]} -->
-
-          <!-- workline:sticky=reviewer/warn -->
-        author: workline-jn0v[bot]
-        bot: true
-        created: '2026-12-04T00:03:43Z'
-        app: '5138140'
-      base: main
-      threads:
-      - path: internal/engine/inputs.go
-        line: 149
-        body: |-
-          **workline reviewer** · warns · edge-cases
-
-          **Important: Unreadable records said to be no runs**
-
-          When no forge is set and the runs folder's records cannot be read, the error is dropped and the input says "No run in the last 7 days." A person on their machine reads that as there having been no runs, when the records were unreachable.
-
-          What would fix it: When f is nil and Tallies fails, return the error (or say the records are not reachable) instead of the empty-list message.
-
-          _verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)._
-
-          <!-- workline:line=edge-cases/77f7569a1d40 -->
-        author: workline-jn0v
-        bot: true
-        created: '2026-12-04T00:03:40Z'
-    checks:
-    - commit: d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e
-      name: workline findings
-      conclusion: neutral
-      annotations:
-      - path: README.md
-        line: 1
-        level: notice
-        title: documentalist/derived-behind
-        message: 1 derived block(s) no longer match what their command gives on this branch; left as they
-          are, regenerated on the default branch after the merge (gardening)
-      - path: docs/spec/role-adapting.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/engine changed since it was checked:
-          66cb336f fix: hear a person's comment quoting a marker name (#2712)
-          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
-          e1d3903d feat: show a role the open issues of any label (#2654)
-          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
-          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
-          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
-          a1197d10 fix: edit the unreproduced wait in place at each head (#2354)
-          df72379c feat: call a person only when a round or tester stops (#2366)
-          36824679 feat: run its own merge queue, only the head updated (#2371)
-          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
-          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
-          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
-          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
-          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
-          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
-          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
-          1e10f0d6 fix(developer): start on main merged into a Draft behind it (#2009)
-          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
-          73d384a6 refactor(internal): no forwarding aliases left (#1967)
-          8b8a8130 fix: silent refusals: every refusal said on its item, one (#1936)
-          612e1653 feat: the engine runs a role's built-in code with no pre (#1896)
-          44ee3a42 fix(engine): the shared pre misses instruction.md once moved to (#1893)
-          8ff08e7b refactor(internal): engine and doctor ask roles via contract (#1897)
-          9ae76563 feat: every act a role applies carries one shared record (#1877)
-          2cdd807f refactor(internal): records merged via contract (#1880)
-          40e34a89 feat: a prompt-only role gets its prompt once, its cuts (#1872)
-          f024bdc9 refactor(internal): the developer's Draft holders into kit (#1838)
-          07c25443 refactor(internal): the developer's code asked via contract (#1835)
-          e02f1fdf refactor(internal): the developer's record and readers into kit (#1832)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: docs/spec/role-adapting.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/role changed since it was checked:
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: docs/spec/role-adapting.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/agent changed since it was checked:
-          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
-          169e1677 fix(developer): done is the Validation done, said when not (#2216)
-          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
-          73d384a6 refactor(internal): no forwarding aliases left (#1967)
-          14262f9c feat: the engine reads a role's prompts from its prompts folder (#1780)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: docs/spec/role-adapting.md
-        line: 1
-        level: notice
-        title: documentalist/sources-too-wide
-        message: 'judging it in parts would take 45 parts, past parts-max (8): its sources name more than
-          a doc can be judged against; narrow them to the files it describes, or split the doc'
-      - path: docs/spec/role-adapting.md
-        line: 12
-        level: notice
-        title: documentalist/section-too-long
-        message: 458 words; the budget is 400 per section
-      - path: docs/spec/role-contract.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/engine changed since it was checked:
-          d37ef751 feat: show each run's tokens in the runs input
-          66cb336f fix: hear a person's comment quoting a marker name (#2712)
-          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
-          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
-          e1d3903d feat: show a role the open issues of any label (#2654)
-          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
-          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
-          3209c74b fix: fix(forge): delete the branch of a pull request the line (#2116)
-          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
-          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
-          df72379c feat: call a person only when a round or tester stops (#2366)
-          36824679 feat: run its own merge queue, only the head updated (#2371)
-          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
-          4e84eece fix: merge request diff from origin, three dots (#2299)
-          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
-          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
-          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
-          bfca03cb feat(documentalist): condense in a round of its own (#2245)
-          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
-          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
-          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
-          f45f6b29 fix: a lens answer that is not valid YAML fails the whole (#2182)
-          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
-          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
-          a404f56b feat: a prompt-only role reads the issue and commits it (#2005)
-          (nothing found wrong in what was read, not vouched for: the agent changed nothing in the doc, but not every source of the doc could be given whole in the task — read: what changed in internal/engine since d0cf43a, what changed in internal/role since d0cf43a, what changed in internal/agent since d0cf43a, what changed in tests/roles_test.go since d0cf43a; not read: the rest of internal/engine, internal/intent, the rest of internal/role, the rest of internal/agent, the rest of tests/roles_test.go. `checked` stays and `judged` records when — a person reads the doc against what was not read, then moves `checked`)
-          (its record is kept in the documentalist's comment on this merge request: nothing committed for it)
-      - path: docs/spec/role-contract.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/role changed since it was checked:
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
-      - path: docs/spec/role-contract.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/agent changed since it was checked:
-          c6853bf8 fix(agent): read a fenced [] as nothing to propose (#2285)
-          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
-          169e1677 fix(developer): done is the Validation done, said when not (#2216)
-          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
-      - path: docs/spec/role-contract.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          tests/roles_test.go changed since it was checked:
-          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
-      - path: docs/spec/role-contract.md
-        line: 1
-        level: notice
-        title: documentalist/doc-too-long
-        message: '650 lines; the budget is 200: split whole parts into linked pages'
-      - path: docs/spec/role-contract.md
-        line: 1
-        level: notice
-        title: documentalist/links-not-checked
-        message: '16 link(s) to other sites not checked: that needs the network; lychee checks them when
-          gardening (event schedule)'
-      - path: docs/spec/role-contract.md
-        line: 17
-        level: notice
-        title: documentalist/section-too-long
-        message: 571 words; the budget is 400 per section
-      - path: docs/spec/role-contract.md
-        line: 260
-        level: notice
-        title: documentalist/section-too-long
-        message: 3285 words; the budget is 400 per section
-      - path: docs/spec/role-contract.md
-        line: 582
-        level: notice
-        title: documentalist/section-too-long
-        message: 454 words; the budget is 400 per section
-      - path: docs/spec/role-outcome.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/engine changed since it was checked:
-          d37ef751 feat: show each run's tokens in the runs input
-          66cb336f fix: hear a person's comment quoting a marker name (#2712)
-          6c981210 feat: reviewer's verifier acts: adds block, drops warn (#2577)
-          86025a24 fix: repair top-level covers and keep each retry's cause (#2689)
-          e1d3903d feat: show a role the open issues of any label (#2654)
-          065a6641 feat: free a request's files while it waits for a yes (#2622)
-          e5a0c202 feat: a second reader tightens the tester's tests (#2498)
-          7c3f7b49 fix: call once a wait, never naming an optional owner (#2559)
-          3209c74b fix: fix(forge): delete the branch of a pull request the line (#2116)
-          8cadfc90 feat: call the person the line waits on in a new comment (#2538)
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          d2ef7ef0 feat: keep the queue head while its checks run (#2417)
-          0f5e0bb1 fix: keep a split bug's green reproduction tests on main (#2390)
-          a1197d10 fix: edit the unreproduced wait in place at each head (#2354)
-          df72379c feat: call a person only when a round or tester stops (#2366)
-          36824679 feat: run its own merge queue, only the head updated (#2371)
-          5ced559f fix(tester): ask a refusal it can mend again, three times a run (#2306)
-          4e84eece fix: merge request diff from origin, three dots (#2299)
-          302d446c fix(developer): Part of #n, never Closes, over a part left (#2291)
-          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
-          510c66bf feat(documentalist): split an ordinary page into linked pages (#2244)
-          bfca03cb feat(documentalist): condense in a round of its own (#2245)
-          4c27ca7d fix(product-owner): read the kind from the whole issue body (#2226)
-          862e4f37 fix(reviewer): a lens that did not run never says "No finding" (#2161)
-          b4cbb50f refactor!: drop the role shims, move auditor kinds to criteria (#2154)
-          681ba0a3 fix: the line mentions a person in its records, so a mention no (#2170)
-          3b7f3a25 fix(engine): a push no longer reopens a person's traced comment (#2099)
-          a404f56b feat: a prompt-only role reads the issue and commits it (#2005)
-          9323f678 ci!: the job that runs the line is propose, paired with apply (#1972)
-          73d384a6 refactor(internal): no forwarding aliases left (#1967)
-          bf322a9b refactor(internal): the judge's answers into kit, a service (#1964)
-          8b8a8130 fix: silent refusals: every refusal said on its item, one (#1936)
-          612e1653 feat: the engine runs a role's built-in code with no pre (#1896)
-          44ee3a42 fix(engine): the shared pre misses instruction.md once moved to (#1893)
-          8ff08e7b refactor(internal): engine and doctor ask roles via contract (#1897)
-          9ae76563 feat: every act a role applies carries one shared record (#1877)
-          2cdd807f refactor(internal): records merged via contract (#1880)
-          40e34a89 feat: a prompt-only role gets its prompt once, its cuts (#1872)
-          f024bdc9 refactor(internal): the developer's Draft holders into kit (#1838)
-          07c25443 refactor(internal): the developer's code asked via contract (#1835)
-          e02f1fdf refactor(internal): the developer's record and readers into kit (#1832)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: docs/spec/role-outcome.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/role changed since it was checked:
-          e12b9375 refactor: remove the forge board support, which never ran (#2233)
-          fde866ae feat(engine): a task that changes no behaviour may merge alone (#2191)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: docs/spec/role-outcome.md
-        line: 1
-        level: notice
-        title: documentalist/suspect
-        message: |-
-          internal/agent changed since it was checked:
-          c6853bf8 fix(agent): read a fenced [] as nothing to propose (#2285)
-          7a18dbca refactor: remove dead code (code removal, step 1) (#2272)
-          169e1677 fix(developer): done is the Validation done, said when not (#2216)
-          7295d78a fix(agent): never drop text before an answer's list as prose (#2224)
-          73d384a6 refactor(internal): no forwarding aliases left (#1967)
-          14262f9c feat: the engine reads a role's prompts from its prompts folder (#1780)
-          (too large to be judged whole, and its sources too wide to be judged in parts: a person judges it: reads it against its sources, then moves `checked`)
-      - path: docs/spec/role-outcome.md
-        line: 1
-        level: notice
-        title: documentalist/links-not-checked
-        message: '8 link(s) to other sites not checked: that needs the network; lychee checks them when
-          gardening (event schedule)'
-      - path: docs/spec/role-outcome.md
-        line: 1
-        level: notice
-        title: documentalist/sources-too-wide
-        message: 'judging it in parts would take 95 parts, past parts-max (8): its sources name more than
-          a doc can be judged against; narrow them to the files it describes, or split the doc'
-      - path: docs/spec/role-outcome.md
-        line: 104
-        level: notice
-        title: documentalist/section-too-long
-        message: 2278 words; the budget is 400 per section
-      - path: docs/spec/role-outcome.md
-        line: 12
-        level: notice
-        title: documentalist/section-too-long
-        message: 496 words; the budget is 400 per section
-    head-checks:
-      d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e:
-      - name: seeds
-        workflow: test
-        state: success
-        job: 144703375642
-      - name: test (simulator)
-        workflow: test
-        state: pending
-        job: 144703372476
-      - name: test (all but the simulator)
-        workflow: test
-        state: pending
-        job: 144703372861
 run:
   role: developer
-  develop:
-  - --merge-request
-  - '2723'
+  develop: []
 provenance:
-  source: https://github.com/JN0V/workline/pull/2723/commits/05bb25a0396388bbc539b59e418184b5d94a64de
-  at: '2026-12-04T00:19:44Z'
-  start: '2026-12-04T00:05:54Z'
-  run: 20261204T000554.682547305-developer
+  source: https://github.com/JN0V/workline/pull/2723/commits/d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e
+  at: '2026-12-04T00:01:18Z'
+  start: '2026-12-03T23:32:44Z'
+  run: 20261203T233244.324733037-developer
 output:
   base: bb19edbbc0c941f3a652d1b2f4a7b7434996a45d
-  head: 05bb25a0396388bbc539b59e418184b5d94a64de
+  head: d37ef751c87bbe94fcbcff6fe1647e9a40ac8c5e

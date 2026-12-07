@@ -9,7 +9,9 @@
   calendar compressed by the maintainer. Code read at `147bf70ee`
   (v0.103.0) on `main`
 - **Amended:** 2026-12-06, [three runs to measure, six to
-  decide](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)
+  decide](#amendment-2026-12-06-three-runs-to-measure-six-to-decide);
+  2026-12-07, [G1 passes on the scorer's known
+  error](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -92,6 +94,7 @@ nothing. Until V1, sessions build workline, not the line.**
   maintainer judged, sent back, accepted, blocked after a person's
   answer, objection answers that landed, `Part of` share.
 - **What "8 of 10" means**: held-out replay at 80% of points or more
+  ([a mean over cases](#amendment-2026-12-07-80-of-points-is-a-mean-over-cases))
   over 6 runs at production settings, **and** the role's live rate of
   the [measures](#measures), both. Measuring and comparing takes 3
   runs ([amendment 2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)).
@@ -203,6 +206,15 @@ nothing. Until V1, sessions build workline, not the line.**
   route reduced to the committer, `gate:lint`, the tester's checks and
   the reviewer warn-only. The change is tried on one session pull
   request first.
+  - **One exception**, decided by the maintainer on 2026-12-06: the
+    tick still starts the simulator's nightly seeds, agent-free, while
+    the loop's dispatch is off on workline.
+    - **The other timed jobs off until V1**: the nightly, the Sunday
+      docs, merge's hourly run and the weekly sample are `off` in
+      workline's `routing.timed`. The pinned release lists one heavy
+      timed job a beat, the nightly first, so the seeds waited behind
+      jobs the dry loop never started. No release for it: none before
+      the roles are fixed. They come back with the line.
 - **A pull request that cites no step of this plan and no held-out
   miss is closed**: scope does not grow.
 - **The line pull requests open on 12-04**: those reviewed under
@@ -508,6 +520,52 @@ Decided by the maintainer on 2026-12-06.
   machine, and every phase measures again.
 - **If the spread grows**: G1's rule holds (spread too wide, 10 runs).
 
+## Amendment 2026-12-07: "80% of points" is a mean over cases
+
+Decided by the maintainer on 2026-12-07: "80% of points" reads as a
+per-case mean. Each case weighs 1 and its points share it equally; a
+run scores the mean of (points got / points of the case) × 10 over its
+scored cases, a role the mean of its runs
+([the score](../spec/conformance/heldout.md#the-score)).
+
+## Amendment 2026-12-07: G1 passes on the scorer's known error
+
+Decided by the maintainer on 2026-12-07, after G1's last draw
+([its rule](../spec/conformance/heldout-scorer.md#the-last-draw-the-owner-2026-12-07)).
+
+- **The fail, as it is**: the scorer agreed with the hand on 16 of 20
+  points of the last draw; the gate asked 18.
+- **The scorer's known error**:
+  - 49 of 60 pooled over three draws (16, 17 and 16 of 20; the first
+    with the old scorer).
+  - 29 of 29 on the points no blind reader flagged (draws 2 and 3).
+  - On the last draw's 6 borderline points, the judge agreed with the
+    owner on 2; 3 of its 4 misses were stricter than the owner.
+- **The gate, amended**: the scorer counts as checked on the points no
+  blind reader flags. G1 passes on its other criteria:
+  - cases: developer 9, product owner 15, reviewer 17, tester 16 scored;
+  - spread (per-case score, sample standard deviation): developer 4.29
+    (0.50, 3 runs), tester 5.94 (0.77, 3), reviewer 4.44 (0.74, 10),
+    product owner 3.95 (0.62, 7; its 3 earlier runs could not be
+    re-judged).
+- **The owner's six rulings** on the borderline points are written into
+  the points. Baselines and arms are re-judged on the same points before
+  any comparison.
+- **Each held-out score** is reported with its known error, about ±1
+  point of 10.
+- **A decision on less than 1 point** (an arm against its baseline, or
+  the 7 at G2): the points where the two differ are read blind by hand,
+  the borderline ones ruled by the owner, before deciding.
+- **The owner's guidance of the day**: rules and points are flexible
+  first, restricted only when sure. Role rules are too strict as they
+  stand ("castrating").
+
 ## Gate log
 
 One dated line per gate: measure, value, pass or fail.
+
+- **G1**, 2026-12-07: scorer against the hand 16 of 20 on the last draw
+  (18 asked): fail as written. Passed on [the
+  amendment](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error):
+  cases 9, 15, 17, 16 (developer, product owner, reviewer, tester);
+  spread 0.50 to 0.77 of 10; the scorer's known error about ±1 point.
