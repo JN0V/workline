@@ -390,3 +390,80 @@ func TestKeptChangeLostIsNotJudged(t *testing.T) {
 		}
 	}
 }
+
+// TestJudgeMaterialHoldsTheNamedGuards: a tester names a scenario kept as
+// today "guarded by" an existing test, which its change does not show;
+// the judge reads that test as the base held it (G1's check, 2026-12-07:
+// given the change alone, it said a named guard did not exist). A played
+// run reads its own clone; a kept run, its case's commit in the mirror.
+// A name the base lacks is said, never shown as found.
+func TestJudgeMaterialHoldsTheNamedGuards(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	src := filepath.Join(t.TempDir(), "src")
+	files := map[string]string{
+		"tests/conformance/cases/merge/queue-updates-only-the-head.yaml": "about: only the first is updated\n",
+		"internal/forge/threads_test.go": "package forge\n\nfunc helper() {}\n\nfunc TestThreadsInsider(t *testing.T) {\n\t// checks Insider\n}\n",
+		"test/test_wifi.cpp":             "void test_wifi_connects(void) {\n  TEST_ASSERT_EQUAL_STRING(\"net\", ssid);\n}\n",
+	}
+	for name, text := range files {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(src, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(src, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mirror := filepath.Join(cache, "workline", "eval-mirrors", "owner_project.git")
+	if err := sh(src, hermetic(), "git init -q -b main && git add . && git commit -qm start && git clone -q --mirror . '"+mirror+"'"); err != nil {
+		t.Fatal(err)
+	}
+	head, err := exec.Command("git", "-C", src, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	runDir := filepath.Join(t.TempDir(), "run")
+	if err := os.MkdirAll(filepath.Join(runDir, "out"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	mr := "title: 'test: the acceptance tests of #3'\ndraft: true\nbody: |\n  - A forge with none: kept as today: guarded by TestConformance/merge/queue-updates-only-the-head\n  - Insider: kept as today: guarded by `github.com/o/p/internal/forge.TestThreadsInsider` and TestGone\n"
+	if err := os.WriteFile(filepath.Join(runDir, "out", "merge-request.yaml"), []byte(mr), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := &caseFile{Case: "tester/x", About: "an issue"}
+	c.Run.Role = "tester"
+	c.Given.Clone.Repo, c.Given.Clone.Head = "owner/project", strings.TrimSpace(string(head))
+	played := &run{repo: src, headBefore: strings.TrimSpace(string(head))}
+	played.res.Status, played.res.RunDir = "pass", runDir
+	played.res.Notes = []string{"Same behaviour: guarded by test_wifi_connects, the connect checked."}
+	kept := &run{kept: t.TempDir()}
+	kept.res = played.res
+	for name, r := range map[string]*run{"played": played, "kept": kept} {
+		t.Run(name, func(t *testing.T) {
+			got := judgeMaterial(c, r)
+			for _, want := range []string{
+				"## The tests the role names as guards, at its base",
+				"### `TestConformance/merge/queue-updates-only-the-head`: tests/conformance/cases/merge/queue-updates-only-the-head.yaml\n\n```\nabout: only the first is updated\n```",
+				"### `github.com/o/p/internal/forge.TestThreadsInsider`: internal/forge/threads_test.go\n\n```\nfunc TestThreadsInsider(t *testing.T) {\n\t// checks Insider\n}\n```",
+				"### `test_wifi_connects`: test/test_wifi.cpp",
+				"- `TestGone`: not found at the base",
+			} {
+				if !strings.Contains(got, want) {
+					t.Errorf("the judge's material lacks %q:\n%s", want, got)
+				}
+			}
+			if strings.Contains(got, "func helper") {
+				t.Errorf("a test in a file of many is shown from its own line:\n%s", got)
+			}
+		})
+	}
+	// A review is judged on what it said: no guards read for it.
+	c.Run.Role = "reviewer"
+	if got := judgeMaterial(c, played); strings.Contains(got, "names as guards") {
+		t.Errorf("a review's material holds guards:\n%s", got)
+	}
+	// No "guarded by", no section.
+	if got := guardNames("Not tested: a forge with none."); len(got) != 0 {
+		t.Errorf("guards named where none is: %v", got)
+	}
+}

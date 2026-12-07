@@ -1179,8 +1179,159 @@ func judgeMaterial(c *caseFile, r *run) string {
 			fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
 		}
 		material.WriteString(runRecord(r))
+		if c.Run.Role == "tester" || c.Run.Role == "developer" {
+			material.WriteString(namedGuards(c, r))
+		}
 	}
 	return material.String()
+}
+
+// namedGuards are the tests a tester's or developer's own words name as
+// the guard of a scenario kept as today ("guarded by <test>"), each as
+// the repository held it where the role started. A guard is an existing
+// test the change does not show: given the change alone, the judge said
+// a named guard did not exist when it did (G1's check, 2026-12-07). A
+// name not found there is said; empty when the role names none.
+func namedGuards(c *caseFile, r *run) string {
+	words := strings.Join(r.res.Notes, "\n")
+	if mr := openedRequest(r); mr != nil {
+		words += "\n" + mr.Body
+	}
+	names := guardNames(words)
+	if len(names) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("\n## The tests the role names as guards, at its base\n\nEach test its words name after \"guarded by\", as the repository held it where the role started: a guard is an existing test, which the change does not show.\n\n")
+	dir, sha, err := startedAt(c, r)
+	if err != nil {
+		fmt.Fprintf(&b, "Not read: %v\n", err)
+		return b.String()
+	}
+	listed, _ := exec.Command("git", "-C", dir, "ls-tree", "-r", "--name-only", sha).Output()
+	files := strings.Split(strings.TrimSpace(string(listed)), "\n")
+	budget := 20000
+	for _, name := range names {
+		file, line := findGuard(dir, sha, name, files)
+		if file == "" {
+			fmt.Fprintf(&b, "- `%s`: not found at the base\n", name)
+			continue
+		}
+		if budget <= 0 {
+			fmt.Fprintf(&b, "- `%s`: %s, not shown: the guards' room is spent\n", name, file)
+			continue
+		}
+		text, _ := exec.Command("git", "-C", dir, "show", sha+":"+file).Output()
+		if line > 0 { // a test in a file of many: from its line on
+			lines := strings.SplitAfter(string(text), "\n")
+			text = []byte(strings.Join(lines[min(line-1, len(lines)):min(line+79, len(lines))], ""))
+		}
+		shown := cut(text, min(budget, 6000))
+		budget -= len(shown)
+		fmt.Fprintf(&b, "### `%s`: %s\n\n```\n%s\n```\n\n", name, file, strings.TrimRight(string(shown), "\n"))
+	}
+	return b.String()
+}
+
+// openedRequest is the pull request a run opened, from its run folder;
+// nil when it opened none.
+func openedRequest(r *run) *mergeRequest {
+	if r.res.RunDir == "" {
+		return nil
+	}
+	var mr mergeRequest
+	data, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "merge-request.yaml"))
+	if err != nil || yaml.Unmarshal(data, &mr) != nil || mr.Title+mr.Body == "" {
+		return nil
+	}
+	return &mr
+}
+
+type mergeRequest struct {
+	Title string `yaml:"title"`
+	Body  string `yaml:"body"`
+	Draft bool   `yaml:"draft"`
+}
+
+var guardedBy = regexp.MustCompile(`(?i)guarded by:?([^\n]*)`)
+
+// guardNames are the test names after "guarded by" in a role's words: a
+// test function (`TestX`, `pkg.TestX/sub/case`, `test_x`) or a path.
+func guardNames(words string) []string {
+	var names []string
+	for _, m := range guardedBy.FindAllStringSubmatch(words, -1) {
+		for _, tok := range strings.Fields(m[1]) {
+			tok = strings.Trim(tok, "`'\"()[],.;:*")
+			if tok == "" || strings.Contains(tok, "://") || slices.Contains(names, tok) {
+				continue
+			}
+			fn := tok[strings.LastIndex(tok, ".")+1:]
+			if strings.Contains(tok, "/") || strings.HasPrefix(fn, "Test") || strings.HasPrefix(fn, "test_") {
+				names = append(names, tok)
+			}
+		}
+	}
+	return names[:min(len(names), 8)]
+}
+
+// startedAt is the repository and commit the role started from: a
+// played run's own clone at its head before, a kept run's case's commit
+// in the repository's mirror.
+func startedAt(c *caseFile, r *run) (dir, sha string, err error) {
+	if r.repo != "" && r.headBefore != "" {
+		return r.repo, r.headBefore, nil
+	}
+	cl := c.Given.Clone
+	if cl.Repo == "" || cl.Head == "" {
+		return "", "", fmt.Errorf("the case names no commit the role started from")
+	}
+	work, err := os.MkdirTemp("", "guards")
+	if err != nil {
+		return "", "", err
+	}
+	defer func() { _ = os.RemoveAll(work) }()
+	mirror, err := mirrorWith(work, hermetic(), cl.Repo, cl.Head)
+	return mirror, cl.Head, err
+}
+
+// findGuard is the file that holds a named test at sha, and the line it
+// is defined on (0: the whole file is the test). A path is that file; a
+// subtest `A/dir/case` is the file named `case` in a folder `dir` (a
+// conformance case, its YAML); a function is where it is defined.
+func findGuard(dir, sha, name string, files []string) (string, int) {
+	if slices.Contains(files, name) {
+		return name, 0
+	}
+	segs := strings.Split(name, "/")
+	if n := len(segs); n > 1 {
+		stem := func(f string) string { return strings.TrimSuffix(filepath.Base(f), filepath.Ext(f)) }
+		for _, f := range files {
+			if stem(f) == segs[n-1] && filepath.Base(filepath.Dir(f)) == segs[n-2] {
+				return f, 0
+			}
+		}
+	}
+	fn := ""
+	for _, s := range segs {
+		if f := s[strings.LastIndex(s, ".")+1:]; strings.HasPrefix(f, "Test") || strings.HasPrefix(f, "test_") {
+			fn = f
+			break
+		}
+	}
+	if fn == "" {
+		return "", 0
+	}
+	out, _ :=exec.Command("git", "-C", dir, "grep", "-n", "-w", "-e", fn, sha, "--").Output()
+	def := regexp.MustCompile(`(func|def|void|fn|function|TEST|TEST_CASE)\b[^\n]*\b` + regexp.QuoteMeta(fn) + `\b`)
+	for _, l := range strings.Split(string(out), "\n") {
+		parts := strings.SplitN(strings.TrimPrefix(l, sha+":"), ":", 3)
+		if len(parts) == 3 && def.MatchString(parts[2]) {
+			line := 0
+			_, _ = fmt.Sscan(parts[1], &line)
+			return parts[0], line
+		}
+	}
+	return "", 0
 }
 
 // runRecord is what a person reads of a run beside its diff: the pull
@@ -1191,19 +1342,12 @@ func judgeMaterial(c *caseFile, r *run) string {
 // Empty when the run recorded nothing.
 func runRecord(r *run) string {
 	var b strings.Builder
-	if r.res.RunDir != "" {
-		var mr struct {
-			Title string `yaml:"title"`
-			Body  string `yaml:"body"`
-			Draft bool   `yaml:"draft"`
+	if mr := openedRequest(r); mr != nil {
+		kind := "pull request"
+		if mr.Draft {
+			kind = "Draft pull request"
 		}
-		if data, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "merge-request.yaml")); err == nil && yaml.Unmarshal(data, &mr) == nil && mr.Title+mr.Body != "" {
-			kind := "pull request"
-			if mr.Draft {
-				kind = "Draft pull request"
-			}
-			fmt.Fprintf(&b, "\n## The %s the run opened\n\nThe role's own words, as the line shows them; its agent's notes are in them.\n\n%s\n\n%s\n", kind, mr.Title, cut([]byte(mr.Body), 12000))
-		}
+		fmt.Fprintf(&b, "\n## The %s the run opened\n\nThe role's own words, as the line shows them; its agent's notes are in them.\n\n%s\n\n%s\n", kind, mr.Title, cut([]byte(mr.Body), 12000))
 	}
 	if r.res.Status == "" && len(r.res.Findings) == 0 && len(r.res.Notes) == 0 {
 		return b.String()
