@@ -137,7 +137,9 @@ func stdDev(v []float64, ddof int) float64 {
 }
 
 // heldKnownError is the scorer's known error, printed beside each
-// held-out score (ADR-0078's amendment of 2026-12-07: about ±1 point).
+// held-out score: about ±1 point, the owner's decision of 2026-12-07
+// when the scorer's check (gate G1) failed (docs/spec/conformance/
+// heldout-scorer.md, "The last draw").
 const heldKnownError = "±1"
 
 // printHeldOut prints each role's held-out score, out of 10, with the

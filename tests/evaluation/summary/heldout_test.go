@@ -105,7 +105,8 @@ func TestHeldScoreOf(t *testing.T) {
 }
 
 // Each held-out score prints with the scorer's known error, about ±1
-// point (ADR-0078's amendment of 2026-12-07); a role with no run scored
+// point (the owner's decision of 2026-12-07, docs/spec/conformance/
+// heldout-scorer.md, "The last draw"); a role with no run scored
 // prints no score, so no error either.
 func TestHeldOutPrintsKnownError(t *testing.T) {
 	var b bytes.Buffer
