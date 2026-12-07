@@ -221,7 +221,7 @@ func readReview(runDir string, res result) (*reviewRun, error) {
 		rr.Findings = append(rr.Findings, lensFinding{f.Lens, f.Where, f.Severity, f.Title, f.Related, said})
 		rr.Bodies = append(rr.Bodies, findingBody(f))
 	}
-	// The reader's own (ADR-0078 §2), from the verdict: what it blocks on
+	// The reader's own (docs/adr/0078 §2), from the verdict: what it blocks on
 	// is an Important the author sees, what it warns of a nit.
 	for _, f := range res.Findings {
 		if f.Rule != "verifier" {
