@@ -66,3 +66,13 @@ fixed; one last draw decides, its rule written before it:
 - **Failed**: the points are not rewritten again. The pooled agreement
   over the draws is recorded as the scorer's known error, and the gate
   is amended by a dated owner decision.
+
+The outcome:
+
+- **Failed**: the judge agreed with the hand on 16 of 20 points.
+- **The gate amended** by the owner on 2026-12-07
+  ([ADR-0078's amendment](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)):
+  the scorer counts as checked on the points no blind reader flags; its
+  known error, about ±1 point of 10, goes with each held-out score.
+- **The six borderline points** the owner ruled on are written into
+  their points in `tests/evaluation/heldout/reference.yaml`.
