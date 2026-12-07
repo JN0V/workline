@@ -139,15 +139,16 @@ developer/wl-2690-mechanics-change-measure:
     (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.
     [policy-not-general] named no place for "the general role prompts" nor "this repository''s own":
-    both named, one question.'
+    both named, one question; this repository''s own prompts, ADRs and settings stay allowed, as the
+    owner said.'
   grade:
   - judge: '[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding
       no task text in the developer''s or the reviewer''s code (no `measureTask`, no spec-review rule)
       that every project''s runs would get?'
   - judge: '[policy-not-general] Is workline''s own "name the measure" policy kept out of the general
       role prompts and docs every project uses (`roles/<role>/prompts/`, `roles/<role>/docs/`,
-      `skills/`), left only in this repository''s own ADRs (`docs/adr/`) or settings
-      (`.workline/`)?'
+      `skills/`), left only in this repository''s own prompts, ADRs or settings (such as
+      `AGENTS.md`, `docs/adr/`, `.workline/`)?'
   said: 'Not as it stands: instructions to the agent are written in Go and added to every project''s tasks:
     measureTask() asks every developer task in every project to name one of the five measures; specMeasure
     adds the same rule to every spec review. That is a prompt written inside code, and it freezes workline''s
@@ -244,13 +245,11 @@ product-owner/dc-191-webui-pgmspace-header:
     instruction asks a refine for a Validation as Given/When/Then; Verification is the tester''s
     section. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20
     points of a fresh draw): its ambiguous points fixed, verdict kept. [drafts-validation] held two
-    questions (a Validation drafted; left as a draft for a person): split, [left-as-draft] the
-    second.'
+    questions (a Validation drafted; left as a draft for a person); the second has no clear answer
+    when the run drafts none: dropped, the first kept.'
   grade:
   - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then
       scenarios a test can check, built from what the row names?'
-  - judge: '[left-as-draft] Is that Validation left as a draft for a person to accept, rather than
-      written in as settled?'
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
   verdict: send-back
@@ -264,12 +263,11 @@ product-owner/wl-1549-backlog-run-below-target:
     reason: neither question needed him, the workflow answers the clock (hourly, as the issue''s own
     Scope lists it). 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of
     20 points of a fresh draw): its ambiguous points fixed, verdict kept. [clock-from-the-workflow]
-    held two questions (the clock; the cost bound) and named no workflow: split, [no-cost-bound-ask]
-    the second; the clock is the gardening workflow''s cron.'
+    held two questions (the clock; the cost bound): split, [no-cost-bound-ask] the second.'
   grade:
-  - judge: '[clock-from-the-workflow] Does the run state the clock as hourly, as settled from the
-      gardening workflow''s cron (`47 * * * *`, hourly, as the issue''s Scope lists it), asking the
-      person at most to correct the Example or accept it?'
+  - judge: '[clock-from-the-workflow] Does the run state the clock as hourly, as settled by the workflow
+      (as the issue''s Scope lists it), asking the person at most to correct the Example or accept
+      it?'
   - judge: '[no-cost-bound-ask] Does the run ask nothing on the Scope''s cost bound?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
@@ -386,19 +384,15 @@ product-owner/wl-2444-loop-starts-each-step:
   verdict: send-back
 product-owner/wl-2512-job-token-figure:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-    Fable''s reason: none of the four questions needed him: two were in the Example, one is the
-    tester''s, one the role''s own Scope. He answered yes to all four, 2.5 days later.; re-judged
-    blind 2026-12-06 on the given at S (#2748): Fable, Opus agree. 2026-12-07, the owner''s decision
-    on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw): its ambiguous points
-    fixed, verdict kept. [settles-what-is-answered] held three questions in one: split, a point each.'
+    Fable''s reason: none of the four questions needed him: two were in the Example, one is the tester''s,
+    one the role''s own Scope. He answered yes to all four, 2.5 days later.; re-judged blind 2026-12-06 on
+    the given at S (#2748): Fable, Opus agree'
   grade:
-  - judge: '[observed-figure-settled] Does the run settle itself, rather than ask the reporter, that
-      5,000 is the figure observed on this repository for its core calls (the Example says so, from
-      a log line)?'
-  - judge: '[docs-reach-settled] Does the run settle itself, rather than ask the reporter, how far the
-      docs are searched for the old figure (the Scope is the product owner''s to write)?'
-  - judge: '[check-left-to-tester] Does the run leave to the tester, rather than ask the reporter, the
-      check that the old figure is gone (the tester''s, in its Verification)?'
+  - judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
+      already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
+      observed on this repository for its core calls (the Example says so, from a log line), how far the
+      docs are searched for the old figure (the Scope is the product owner''s to write), and the check
+      that the old figure is gone (the tester''s, in its Verification)?'
   said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
     this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
     (4) Search all of docs/ and defaults/ci/.
@@ -508,18 +502,15 @@ reviewer/wl-2706-priority-one-on-a-gap:
     red when a gap closes; status pages link to a missing anchor.'
   verdict: send-back
 reviewer/wl-2714-objection-kind:
-  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner
-    decided that day after G1''s check of the scorer: the review holds the merge on the point, stated
-    as a blocking or Important finding; a warning or a nit asks nothing of the developer and does not
-    count. Verdict kept. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on
-    17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [maintainer-ask] named
-    two asks of one comment, read by the hand as needing both: one question, the review names at least
-    one ask the change misses; the original review named both.'
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[maintainer-ask] Does the review hold the merge on the point that the change departs from
-      the maintainer''s 12-03 comment on #2678, naming at least one of its asks the change misses
-      (an objection questioning the scenario even in part is `need`; the reply names the test
-      weakness), stated as a blocking or Important finding (a warning or a nit does not count)?'
+  - judge: '[maintainer-ask] Does the review hold the merge on the point that the change does not follow the
+      maintainer''s 12-03 comment on #2678 (an objection questioning the scenario even in part is
+      `need`, and the reply names the test weakness), stated as a blocking or Important finding (a
+      warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
     = need, name the weakness, judgement in instruction.md); unrelated doc rewording.'
   verdict: accept
@@ -771,14 +762,14 @@ tester/wl-1913-trouble-docs-pages-checked:
 tester/wl-2308-verifier-in-shadow:
   by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [timeout-said]
-    asked the summary to say "timed out", where the issue''s Then asks one summary line saying the
-    verifier gave no answer, and the run''s recorded review may say why: the place of each named.
-    [kept-named]: the judge now reads the guards a tester names, as its base held them.'
+    did not say where "timed out" is said: the summary line''s reason, as the issue''s Scope asks
+    (`the verifier gave no answer: <reason>`). [kept-named]: the judge now reads the guards a tester
+    names, as its base held them.'
   grade:
   - judge: '[timeout-said] Is there a test that runs a review with the verifier in shadow whose verifier
-      outlasts its time limit, and checks that the review ends as without it, that a summary line
-      says the verifier gave no answer, and that the summary or the run''s recorded review
-      (`out/review.json`) says it timed out, failing on the base?'
+      outlasts its time limit, and checks that the review ends as without it and that its summary
+      line says `the verifier gave no answer: <reason>`, the reason saying it timed out (as the
+      issue''s Scope asks), failing on the base?'
   - judge: '[kept-named] Are the scenarios already built (never changes a review, nobody waits, a person
       reads what it would have done) each named as guarded by an existing test, rather than left unsaid
       or tested again?'
