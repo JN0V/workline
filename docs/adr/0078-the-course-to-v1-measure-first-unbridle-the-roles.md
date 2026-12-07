@@ -538,7 +538,10 @@ Decided by the maintainer on 2026-12-07, after G1's last draw
 - **The scorer's known error**:
   - 49 of 60 pooled over three draws (16, 17 and 16 of 20; the first
     with the old scorer).
-  - 29 of 29 on the points no blind reader flagged (draws 2 and 3).
+  - 26 of 26 on the points neither blind reader flagged, a flag of
+    any degree counted: borderline, mild or slight (draws 2 and 3: 12
+    and 14). Counting only the points flagged borderline, 30 of 30 (15
+    and 15); the 29 first written here counted "mild" and not "slight".
   - On the last draw's 6 borderline points, the judge agreed with the
     owner on 2; 3 of its 4 misses were stricter than the owner.
 - **The gate, amended**: the scorer counts as checked on the points no

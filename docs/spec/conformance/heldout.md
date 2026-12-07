@@ -215,10 +215,17 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   another lands on another line.
 - **A run with no case scored** counts as no run, never as 0: the
   summary names it apart, and gives no score when no run is left.
+- **Its known error**: each held-out score is reported with the
+  scorer's known error, about ±1 point
+  ([ADR-0078's amendment of the same day](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)).
+- **A decision on less than 1 point** (an arm against its baseline, or
+  the 7 at G2): the points where the two sides differ are read blind by
+  hand, and the borderline ones ruled by the owner, before deciding.
 - **Rows with no run id** (written before the column): the mean over
   cases of each case's mean share, with no per-run score nor spread.
 - `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
   held-out rows, per arm as dispatched: role, workline commit and the
   `agent` column. The models and judge a row names are those that
   answered, from case to case, and split no score. The scorer's rows
-  (`scorer/<case>`) are no role's run and are left out.
+  (`scorer/<case>`) are no role's run and are left out. Each score
+  prints with its known error, `±1`.

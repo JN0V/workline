@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"math"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -136,8 +136,15 @@ func stdDev(v []float64, ddof int) float64 {
 	return math.Sqrt(t / float64(len(v)-ddof))
 }
 
-// printHeldOut prints each role's held-out score, out of 10.
-func printHeldOut(rows []heldRow) {
+// heldKnownError is the scorer's known error, printed beside each
+// held-out score: about ±1 point, the owner's decision of 2026-12-07
+// when the scorer's check (gate G1) failed (docs/spec/conformance/
+// heldout-scorer.md, "The last draw").
+const heldKnownError = "±1"
+
+// printHeldOut prints each role's held-out score, out of 10, with the
+// scorer's known error.
+func printHeldOut(out io.Writer, rows []heldRow) {
 	scores := heldOutScores(rows)
 	if len(scores) == 0 {
 		return
@@ -147,13 +154,13 @@ func printHeldOut(rows []heldRow) {
 		keys = append(keys, k)
 	}
 	sort.Slice(keys, func(i, j int) bool { return fmt.Sprint(keys[i]) < fmt.Sprint(keys[j]) })
-	fmt.Println()
-	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	_, _ = fmt.Fprintln(out)
+	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 	_, _ = fmt.Fprintln(w, "held-out role\tworkline\tagent\truns\tscore /10\tstd dev (sample)\tstd dev (population)\teach run\t")
 	for _, k := range keys {
 		s := scores[k]
 		runs, sample, population, each := fmt.Sprint(len(s.runs)), fmt.Sprintf("%.2f", s.sample), fmt.Sprintf("%.2f", s.population), ""
-		score := fmt.Sprintf("%.2f", s.mean)
+		score := fmt.Sprintf("%.2f %s", s.mean, heldKnownError)
 		if k.runless {
 			runs, sample, population, each = "not told apart", "-", "-", "rows with no run id"
 		} else {

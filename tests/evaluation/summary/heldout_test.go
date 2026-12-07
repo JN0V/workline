@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -99,5 +101,33 @@ func TestHeldScoreOf(t *testing.T) {
 	}
 	if n, d := heldScoreOf(""); n != 0 || d != 0 {
 		t.Errorf("no score read %v/%v", n, d)
+	}
+}
+
+// Each held-out score prints with the scorer's known error, about ±1
+// point (the owner's decision of 2026-12-07, docs/spec/conformance/
+// heldout-scorer.md, "The last draw"); a role with no run scored
+// prints no score, so no error either.
+func TestHeldOutPrintsKnownError(t *testing.T) {
+	var b bytes.Buffer
+	printHeldOut(&b, []heldRow{
+		{kase: "tester/a", version: "v1", agent: "claude", run: "r1", date: "01", got: 1, total: 1},
+		{kase: "tester/a", version: "v1", agent: "claude", run: "r2", date: "02", got: 1, total: 2},
+		{kase: "reviewer/a", version: "v1", agent: "claude", run: "r3", date: "03", got: 0, total: 0},
+	})
+	var tester, reviewer string
+	for _, line := range strings.Split(b.String(), "\n") {
+		switch {
+		case strings.HasPrefix(line, "tester"):
+			tester = line
+		case strings.HasPrefix(line, "reviewer"):
+			reviewer = line
+		}
+	}
+	if !strings.Contains(tester, "7.50 ±1") {
+		t.Errorf("tester line %q, want its score 7.50 with ±1", tester)
+	}
+	if reviewer == "" || strings.Contains(reviewer, "±1") {
+		t.Errorf("reviewer line %q, want a line with no score nor error", reviewer)
 	}
 }
