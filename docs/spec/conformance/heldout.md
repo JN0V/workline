@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#namedGuards, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
 checked: 8cd6487ec
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -186,6 +186,21 @@ WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_REPLAY=<kept folder> \
 - `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many
   tokens; `rejudged.tsv` is written only when a point was judged.
 
+### The last draw (the owner, 2026-12-07)
+
+G1 ([ADR-0078, phase 1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-1-the-instrument))
+was not passed: 17 of 20 on a fresh draw. Its ambiguous points were
+fixed; one last draw decides, its rule written before it:
+
+- **The draw**: 20 points, a new seed, none drawn before (nor split
+  from one drawn); two blind readers each give their verdict by hand.
+- **Borderline first**: a point either reader flags borderline goes to
+  the owner, who rules on it before the judge's verdicts are opened.
+- **Passed** at 18 of 20 or more, the judge against the hand.
+- **Failed**: the points are not rewritten again. The pooled agreement
+  over the draws is recorded as the scorer's known error, and the gate
+  is amended by a dated owner decision.
+
 ## Played
 
 ```sh
@@ -204,6 +219,10 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   a developer's on the branch it pushed, its diff from main, with the
   pull request it opened and the engine's record of the run: its
   status, findings and notes, such as each new test run red on the base.
+- A tester's or developer's run naming a scenario "guarded by" a test
+  gives the judge that test too, as the repository held it where the
+  role started: a guard exists before the change, which does not show
+  it. A name not found there is said. Played runs and kept ones alike.
 - A case whose run never reaches the role's agent fails, never scores 0:
   no call, or each failed with no token spent (its agent unavailable).
 - A case plays in a sandbox outside every git repository: the role's
