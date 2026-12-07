@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go]
 checked: 8cd6487ec
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -141,50 +141,9 @@ accepted"…; `TestVerdictWords`), and says each role's count.
 
 ## The scorer, checked
 
-The scorer is the evaluation's judge (`WORKLINE_JUDGE`), another model
-than the role's own where it can be. Before its scores count, it is
-checked on the roles' real outputs:
-
-```sh
-WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
-  go test -count=1 -run 'TestHeldOutScorer/reviewer/' ./tests/evaluation/
-```
-
-- Each case: the judge's questions on `output`; a no is a send-back. A `split`, `pending` or `out` case is skipped.
-- The judge ends its answer with `VERDICT: yes` or `VERDICT: no`; that
-  line is read, never the note's first word, and an answer without it
-  leaves the case not scored.
-- It prints where the scorer and the reference agree, and the judge's tokens.
-- Each case appends a row to `results.tsv`, case `scorer/<case>`,
-  apart from the role's runs: `1/1` where the scorer agrees, `0/1`
-  where not, empty when not scored; the judge's tokens in `judge tokens`.
-- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
-- The gate (G1) asks 18 of 20 or more in agreement.
-
-On played runs, kept with `WORKLINE_EVAL_KEEP`, the judge is asked
-again with today's material and points, no role re-run:
-
-```sh
-WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_REPLAY=<kept folder> \
-  WORKLINE_HELDOUT_POINTS=missing-anchor,tests-or-why \
-  go test -count=1 -run 'TestHeldOutScorerReplay' ./tests/evaluation/
-```
-
-- Each kept run of a held-out case: each point asked, or only the tags
-  `WORKLINE_HELDOUT_POINTS` names.
-- The verdicts go to `rejudged.tsv` in the kept folder: case, run,
-  point, yes or no, the judge's reason, its tokens.
-- A product owner's run kept with no `forge.json` is skipped: the
-  issues it left are not there.
-- A tester's or developer's run whose change was not kept is not
-  asked, its line `not asked: change not kept`: it opened a pull
-  request, or is a developer's, and its `change.diff` holds no branch
-  pushed (kept before `keepRun` kept them). The judge would refuse a
-  change it cannot see.
-- A finding kept with no level, that its run's verdict does not hold,
-  reads as of a level unknown, never as blocking.
-- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many
-  tokens; `rejudged.tsv` is written only when a point was judged.
+Before its scores count, the scorer is checked on the roles' real
+outputs by hand: [the scorer, checked](heldout-scorer.md), with the
+gate G1 and its last draw.
 
 ## Played
 
@@ -199,11 +158,26 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
 
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
   rows in `results.tsv` read `heldout` in the measure column, its
-  judge's tokens in `judge tokens`.
+  judge's tokens in `judge tokens`, and the run each belongs to in
+  `run`: `WORKLINE_EVAL_RUN` when set, else the process's start and id,
+  with `.2`, `.3`… for each further pass of `-count` (counted per
+  test: `TestHeldOut`'s passes apart from `TestReplay`'s). In CI it is
+  the dispatch's run id and run number; a rerun of one case sets
+  `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
+  workflow refuses more: its jobs would share one id).
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main, with the
   pull request it opened and the engine's record of the run: its
   status, findings and notes, such as each new test run red on the base.
+- A tester's or developer's run naming a scenario "guarded by" a test
+  gives the judge that test too: a guard exists before the change,
+  which does not show it.
+  - Read at the case's starting commit (`given.clone.head`), played
+    and kept runs alike; a case on a fixture, at its played clone's
+    head.
+  - Taken: a Go test name (`TestX`, `pkg.TestX/sub/case`), or a path
+    that commit holds. A test name not found is said; a commit not
+    read is said so.
 - A case whose run never reaches the role's agent fails, never scores 0:
   no call, or each failed with no token spent (its agent unavailable).
 - A case plays in a sandbox outside every git repository: the role's
@@ -221,3 +195,26 @@ case with an agent that fails at once: each must reach its role's call.
 ```sh
 go test -count=1 -timeout 30m -run '^TestHeldOutReachesItsRole$' ./tests/evaluation/
 ```
+
+## The score
+
+A role's held-out score, out of 10 (the owner, 2026-12-07;
+[ADR-0078's amendment](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-07-80-of-points-is-a-mean-over-cases)):
+
+- **A case weighs 1**; its points share that weight equally.
+- **A run's score**: the mean, over the cases it scored, of (points
+  got in the case / points of the case) × 10.
+- **A role's score**: the mean of its runs' scores, with their standard
+  deviation, sample and population.
+- **Runs are told apart by the `run` column**, never by order: rows
+  of many jobs interleave, and a run may lack a case. In a run, a
+  case's last row counts, scored or not: a rerun naming its run
+  replaces that case's row there and makes no run of its own; an
+  unscored rerun leaves the case unscored in that run.
+- **Rows with no run id** (written before the column): the mean over
+  cases of each case's mean share, with no per-run score nor spread.
+- `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
+  held-out rows, per arm as dispatched: role, workline commit and the
+  `agent` column. The models and judge a row names are those that
+  answered, from case to case, and split no score. The scorer's rows
+  (`scorer/<case>`) are no role's run and are left out.

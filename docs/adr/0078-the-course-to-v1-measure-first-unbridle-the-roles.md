@@ -92,6 +92,7 @@ nothing. Until V1, sessions build workline, not the line.**
   maintainer judged, sent back, accepted, blocked after a person's
   answer, objection answers that landed, `Part of` share.
 - **What "8 of 10" means**: held-out replay at 80% of points or more
+  ([a mean over cases](#amendment-2026-12-07-80-of-points-is-a-mean-over-cases))
   over 6 runs at production settings, **and** the role's live rate of
   the [measures](#measures), both. Measuring and comparing takes 3
   runs ([amendment 2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)).
@@ -516,6 +517,14 @@ Decided by the maintainer on 2026-12-06.
 - **Why it matters**: a developer pass takes about 5 h on a shared
   machine, and every phase measures again.
 - **If the spread grows**: G1's rule holds (spread too wide, 10 runs).
+
+## Amendment 2026-12-07: "80% of points" is a mean over cases
+
+Decided by the maintainer on 2026-12-07: "80% of points" reads as a
+per-case mean. Each case weighs 1 and its points share it equally; a
+run scores the mean of (points got / points of the case) × 10 over its
+scored cases, a role the mean of its runs
+([the score](../spec/conformance/heldout.md#the-score)).
 
 ## Gate log
 
