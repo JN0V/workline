@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 )
@@ -37,6 +38,7 @@ type heldKey struct {
 type heldScore struct {
 	runs                     []float64
 	mean, sample, population float64
+	unscored                 []string // runs with no case scored: no score, never a 0
 }
 
 // heldOutScores groups the rows, then by run id. In a run, a case's
@@ -88,6 +90,10 @@ func heldOutScores(rows []heldRow) map[heldKey]heldScore {
 		sort.Strings(ids)
 		var s heldScore
 		for _, id := range ids {
+			if len(shares[id]) == 0 { // every case of it unscored: nothing measured
+				s.unscored = append(s.unscored, id)
+				continue
+			}
 			s.runs = append(s.runs, 10*mean(shares[id]))
 		}
 		s.mean, s.sample, s.population = mean(s.runs), stdDev(s.runs, 1), stdDev(s.runs, 0)
@@ -109,13 +115,12 @@ func heldScoreOf(score string) (got, total float64) {
 	if !ok {
 		return 0, 0
 	}
-	if _, err := fmt.Sscan(g, &got); err != nil {
+	n, err1 := strconv.ParseFloat(g, 64)
+	d, err2 := strconv.ParseFloat(t, 64)
+	if err1 != nil || err2 != nil {
 		return 0, 0
 	}
-	if _, err := fmt.Sscan(t, &total); err != nil {
-		return 0, 0
-	}
-	return got, total
+	return n, d
 }
 
 // stdDev is the spread of v around its mean, over n-ddof: 1 for a
@@ -148,6 +153,7 @@ func printHeldOut(rows []heldRow) {
 	for _, k := range keys {
 		s := scores[k]
 		runs, sample, population, each := fmt.Sprint(len(s.runs)), fmt.Sprintf("%.2f", s.sample), fmt.Sprintf("%.2f", s.population), ""
+		score := fmt.Sprintf("%.2f", s.mean)
 		if k.runless {
 			runs, sample, population, each = "not told apart", "-", "-", "rows with no run id"
 		} else {
@@ -156,8 +162,14 @@ func printHeldOut(rows []heldRow) {
 				parts[i] = fmt.Sprintf("%.2f", r)
 			}
 			each = strings.Join(parts, " ")
+			if len(s.unscored) > 0 {
+				each = strings.TrimSpace(each + fmt.Sprintf(" (not counted, no case scored: %s)", strings.Join(s.unscored, ", ")))
+			}
+			if len(s.runs) == 0 {
+				score, sample, population = "-", "-", "-"
+			}
 		}
-		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%.2f\t%s\t%s\t%s\t\n", k.role, k.version, k.agent, runs, s.mean, sample, population, each)
+		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t\n", k.role, k.version, k.agent, runs, score, sample, population, each)
 	}
 	_ = w.Flush()
 }

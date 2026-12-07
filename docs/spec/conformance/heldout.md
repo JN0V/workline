@@ -210,7 +210,11 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   of many jobs interleave, and a run may lack a case. In a run, a
   case's last row counts, scored or not: a rerun naming its run
   replaces that case's row there and makes no run of its own; an
-  unscored rerun leaves the case unscored in that run.
+  unscored rerun leaves the case unscored in that run. A rerun
+  completes its run only on the same workline commit and agent:
+  another lands on another line.
+- **A run with no case scored** counts as no run, never as 0: the
+  summary names it apart, and gives no score when no run is left.
 - **Rows with no run id** (written before the column): the mean over
   cases of each case's mean share, with no per-run score nor spread.
 - `go run ./tests/evaluation/summary` prints it from `results.tsv`'s

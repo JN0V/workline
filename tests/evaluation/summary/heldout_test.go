@@ -57,6 +57,18 @@ func TestHeldOutScoreWeighsEachCaseOne(t *testing.T) {
 			t.Fatalf("runs %v, want [10]", s.runs)
 		}
 	})
+	t.Run("a run with no case scored", func(t *testing.T) {
+		// r2's only case unscored: r2 is no run of 0, it is said apart.
+		s := heldOutScores([]heldRow{row("tester/a", "r1", "01", 1, 1), row("tester/a", "r2", "02", 0, 0)})[k]
+		if len(s.runs) != 1 || !near(s.mean, 10) || len(s.unscored) != 1 || s.unscored[0] != "r2" {
+			t.Fatalf("%+v, want one run of 10, r2 not counted", s)
+		}
+		// No run scored at all: no score, not a 0.
+		none := heldOutScores([]heldRow{row("tester/a", "r3", "03", 0, 0)})[k]
+		if len(none.runs) != 0 || len(none.unscored) != 1 {
+			t.Fatalf("%+v, want no run, r3 not counted", none)
+		}
+	})
 	t.Run("rows with no run id", func(t *testing.T) {
 		// The mean over cases of each case's mean share, no run, no spread.
 		scores := heldOutScores([]heldRow{row("tester/a", "", "01", 1, 1), row("tester/a", "", "02", 0, 1), row("tester/b", "", "03", 4, 4)})
