@@ -273,7 +273,6 @@ fact	internal/backlog/backlog.go	checkRefining	"already in the body, left as it 
 fact	internal/backlog/backlog.go	checkRefining	"could not tell which files #%d is about, so its %[2]s was left out: add a %[2]s naming them, or leave it"
 fact	internal/backlog/backlog.go	checkRefining	"its %[1]s named %[2]s, which the repository does not hold, so it was left out: name a path it holds, a glob matching one, or a new file on a line `New:`"
 fact	internal/backlog/backlog.go	checkRefining	"its %s line naming `%s` was left out: not in the repository; the other lines are written"
-fact	internal/backlog/backlog.go	checkRefining	"not asked: the code #%d is about, named in this run, is read first, at the next run; asked then only if it does not answer"
 fact	internal/backlog/backlog.go	checkRefining	"not moved to ready: "
 fact	internal/backlog/backlog.go	checkRefining	"not moved to ready: #%d carries %s, the label of an issue the line cannot test; a person removes it to let it go on"
 fact	internal/backlog/backlog.go	checkRefining	"not moved to ready: #%d is developing"
