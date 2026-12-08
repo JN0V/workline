@@ -95,8 +95,16 @@ func askVerifier(runDir, repo string, v *Review) {
 	if agent.ReadsFiles(ai) && errors.Join(err, err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
+	shownDiff, all := cutLines(diff, s.DiffLinesMax, "the change is cut here, past diff-lines-max: the files below are not shown")
 	task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
-		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, capLines(diff, s.DiffLinesMax, "the rest is in the files"))
+		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, shownDiff)
+	if all > 0 { // what is not shown is named, and the review is said not whole (the merge policy holds on it)
+		left := unshown(diff, shownDiff)
+		task += "\n## Files the change touches, not shown above\n\nThe change is past what one task shows. Read each in the repository at the head, against the base:\n\n- " + strings.Join(left, "\n- ") + "\n"
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "review-not-whole", Level: "warn",
+			Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past diff-lines-max, %d %s not shown but named: the review may not be whole; raise %s, or split the change",
+				all, s.DiffLinesMax, len(left), plural(len(left), "file", "files"), verdict.Setting("reviewer", "diff-lines-max"))})
+	}
 	if len(shown) > 0 {
 		task += "\n## A first review\n\n" + b.String()
 	}
@@ -447,4 +455,20 @@ func afterProse(path string) []intent.Intention {
 		return out
 	}
 	return nil
+}
+
+// unshown are the files of diff whose part does not begin in shown, the
+// head of diff a task shows: by their `diff --git` line, in order.
+func unshown(diff, shown string) []string {
+	var out []string
+	for _, l := range strings.Split(diff, "\n") {
+		if !strings.HasPrefix(l, "diff --git a/") {
+			continue
+		}
+		if !strings.Contains(shown, l+"\n") {
+			_, b, _ := strings.Cut(l, " b/")
+			out = append(out, b)
+		}
+	}
+	return out
 }
