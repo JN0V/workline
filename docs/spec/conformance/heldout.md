@@ -135,7 +135,8 @@ scored against, so no judge reading a case sees it:
 `TestHeldOutChangedAlone` refuses a change that both tunes a role (its
 `prompts/`, `code/` or `role.yaml`, a skill under `skills/`, or a case
 of `cases/`, `replay/` or `meaning/points.yaml`) and touches the held-out set: one pull request
-each. It reads the commits since the merge base with
+each. A case [moved to the tune set](#moved-to-the-tune-set) tunes nothing: its replay file
+beside its held-out file leaving, same role and name. It reads the commits since the merge base with
 `WORKLINE_HELDOUT_BASE` (`origin/main` by default) with git alone; with
 no such base, as in a shallow clone, it says so and is skipped.
 
@@ -144,6 +145,21 @@ reference and each reference a case, refuses a case file that holds a
 `grade`, or whose name or `about` holds the words of a verdict on it
 ("a good", "should", "expected", "the owner", "sent back", "was
 accepted"…; `TestVerdictWords`), and says each role's count.
+
+## Moved to the tune set
+
+A case a fix was written from leaves the held-out set
+([ADR-0078 §1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#1-measure-first-on-held-out-cases)):
+
+- its file moves to `tests/evaluation/replay/<role>/`, same name;
+- its `grade` goes into the file, the rest of its reference (`by`,
+  `said`, `verdict`) kept above it as a comment, with the day it moved
+  and why; its entry leaves `reference.yaml`;
+- its `output` and `provenance` stay: `TestReplay` plays it as any
+  replay case, a run that never reaches the role's agent failed.
+- 2026-12-08: four tester cases, read by the audit of the tester's
+  rules to write its fix
+  ([the audit](../../research/hard-rules-audit-2026-12/tester.md)).
 
 ## The scorer, checked
 

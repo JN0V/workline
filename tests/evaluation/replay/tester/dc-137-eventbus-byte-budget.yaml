@@ -115,3 +115,21 @@ output:
     - the docs path — the build flag test and the documented-bound fallbacks read docs/components/core/technical-reference.md and EventBus.h from disk, found from the working directory, its parents, or the directories above __FILE__. assumes: the documented-bound fallback names `lastByTopic` in the Sticky Events or Backpressure section of the reference page; a bound stated another way would not satisfy it.
 
     > suite-record (info): DomoticsCore-Core/test_eventbus_topic_bound.native:test_eventbus_topic_bound: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen
+# Held out until 2026-12-08, then moved to the tune set: an audit of
+# the tester's rules read it to write a fix (ADR-0078 §1). Its reference then:
+#  by: 'the owner, 2026-12-05, on two blind judges (Fable, Opus: send-back) and a Fable audit; 12-04
+#    judges had said accept. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand
+#    on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bound-checked]
+#    held two questions (either outcome accepted; the documented path checks a stated bound): split,
+#    [either-outcome] the first.'
+#  said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
+#    and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
+#  verdict: send-back
+grade:
+- judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
+    flag) each have a test that fails on the base?'
+- judge: '[either-outcome] Does each test accept either outcome the Validation allows (memory bounded,
+    or the bound documented)?'
+- judge: '[bound-checked] Does each test''s ''bound documented'' path check the behaviour or a bound
+    the documentation states for the thing its scenario names, rather than the mere presence of
+    an identifier in the docs?'
