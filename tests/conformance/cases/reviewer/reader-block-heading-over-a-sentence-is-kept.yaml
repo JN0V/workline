@@ -1,0 +1,14 @@
+case: reviewer/reader-block-heading-over-a-sentence-is-kept
+about: "Under `ai-findings: block`, the reader writes `**BLOCK**`, then a sentence opening on \"Nothing\" that names the place: a line naming a place is never read as none. The answer is no answer, never a pass (#2811)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-under-a-heading-in-a-sentence"}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  summary: "the reader gave no answer: a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: **BLOCK** Nothing guards the divisor at calc/calc.go:11"

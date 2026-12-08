@@ -358,7 +358,9 @@ func TestReaderLinesNeverDropAHold(t *testing.T) {
 	for _, said := range []string{"BLOCK: a.go:3 — x", "**BLOCK** a.go:3 — x", "`BLOCK a.go:3` — x", "Block a.go:3 — x",
 		"**BLOCK**\n- a.go:3 — x", "BLOCK:\n\na.go:3 — x", "BLOCK\n* a.go:3 — x", "## BLOCK\n1. a.go:3 — x", "**BLOCK**", "Blocking:\n- a.go:3 — x",
 		"BLOCKING a.go:3 — x", "BLOCKER: a.go:3 — x", "BLOCKER — the count is off", "❌ BLOCK a.go — x", "BLOCK:a.go:3 — none of the callers check it",
-		"**BLOCK**\nthe count is off"} {
+		"**BLOCK**\nthe count is off", "**BLOCK**\n- Nothing guards the divisor at a.go:3", "**BLOCK**\nNone of the callers check a.go:3",
+		"**BLOCK**\n---\n- a.go:3 — x", "**BLOCK**\n```\na.go:3 — x\n```", "**BLOCK**\n-\n  a.go:3 — x", "**Blocking**\n- a.go:3 — x",
+		"## Blocking issues\n- a.go:3 — x", "### Blockers\n- a.go:3 — x", "Blocking defects:\n- a.go:3 — x", "[BLOCK] calc.go — x", "(BLOCK) calc.go — x"} {
 		var vf Verified
 		if _, unread := readLines(warn+said+"\n", &vf); len(unread) != 1 || len(vf.Added) != 0 || len(vf.Warned) != 1 {
 			t.Errorf("%q: unread %q, added %q, warned %q", said, unread, vf.Added, vf.Warned)
@@ -370,7 +372,7 @@ func TestReaderLinesNeverDropAHold(t *testing.T) {
 			t.Errorf("%q: unread %q, added %q", said, unread, vf.Added)
 		}
 	}
-	for _, none := range []string{"**BLOCK** — none", "**BLOCK**\n- none", "BLOCK:\n\nNone.", "Blocking: none", "**BLOCK**"} {
+	for _, none := range []string{"**BLOCK** — none", "**BLOCK**\n- none", "BLOCK:\n\nNone.", "Blocking: none", "**BLOCK**", "**BLOCK**\n---\nNothing.", "## Blocking issues\nNone", "Blocking defects: none"} {
 		var vf Verified
 		if _, unread := readLines(none+"\nno blocking defect\n", &vf); len(unread) != 0 || len(vf.Added) != 0 {
 			t.Errorf("%q, naming nothing: unread %q, added %q", none, unread, vf.Added)
@@ -383,7 +385,7 @@ func TestReaderLinesNeverDropAHold(t *testing.T) {
 		}
 	}
 	for said, want := range map[string]bool{"no blocking defect": true, "**No blocking defect.**": true, "`no blocking defect`": true, "No blocking defects.": true,
-		"- no blocking defect": true, "I cannot say there is no blocking defect.": false, "no blocking defect yet": false} {
+		"- no blocking defect": true, "No blocking defects found.": true, "\"no blocking defect\"": true, "“No blocking defects.”": true, "I cannot say there is no blocking defect.": false, "no blocking defect yet": false} {
 		if clean, _ := readLines(said+"\n", &Verified{}); clean != want {
 			t.Errorf("%q: clean %v, want %v", said, clean, want)
 		}
