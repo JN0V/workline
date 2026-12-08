@@ -60,6 +60,8 @@ var refineRewritten = map[string]string{
 	"  `refine`, the Validation among those it revises); a person's, a person": "  `refine`, the Validation among those it revises); a person's, the",
 	"  rewrites it, the agent told to `ask` its reporter.":                     "  it themselves.",
 	"  did not write since it last read it) answers it; on any":                "  did not write since it last read it) answers it. The role reads an",
+	// ADR-0078: only a near copy is dropped.
+	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.
