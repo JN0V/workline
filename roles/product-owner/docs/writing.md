@@ -155,9 +155,9 @@ amended; [worked case](proposed-headings.md#each-thing-said-once)):
 - **Your text on top is the Need**, when no Need heading follows: the
   product owner adds Validation and the builder's part, never a Need
   restating it.
-- **A draft that says again what is above it is not written**: past
-  `repeated-percent-max` ([settings](settings.md)), 40% of its words
-  already said. Validation is never measured: it restates the case.
+- **A draft that copies what is above it is not written**: past
+  `repeated-percent-max` ([settings](settings.md)), 90% of its words
+  already said. A paraphrase that adds a fact is written. Validation is never measured: it restates the case.
 - **What you said yes to is written whole**: a proposal you accepted, a
   text you agreed to.
 - **Who decides whose text it is**: the engine, from the digest it kept

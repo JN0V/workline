@@ -41,7 +41,7 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
     person's text on top; an example or a bug's steps with all above
     them as the issue will read — the text on top, unless taken into the
     Need, and the Need. Never Validation, which restates the case by
-    design. Past `repeated-percent-max` (40 by default, 1 to 100), the
+    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the
     draft is left out, the rest of the refine kept (`repeated`, said),
     and the issue's line says "Not written: the Example, which said
     again what is above it." A person's text is only read; what a

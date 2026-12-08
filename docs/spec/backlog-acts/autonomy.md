@@ -22,7 +22,7 @@ next-max: 5                                 # the ready issues the summary lists
 stuck-days: 14                              # an issue waiting on a person longer is said stuck, 1 to 365
 changed-needs: false                        # "A changed need"
 moved-percent-max: 20                       # the share of the open issues a run moves
-repeated-percent-max: 40                    # an example already said above it is not written
+repeated-percent-max: 90                    # an example that copies what is above it is not written
 acts:
   open: {mode: act, max: 30}
   sources: {mode: act, max: 10}

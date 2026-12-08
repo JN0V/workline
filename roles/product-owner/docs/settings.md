@@ -46,7 +46,7 @@ project's top-level `autonomy`, else `normal`; the task says which
 | `archived` | `[]` | files no longer a source: a change to their lines flags nothing |
 | `changed-needs` | `false` | a changed Need or Scope flags the issues built on it ([ADR-0032](../../../docs/adr/0032-a-changed-need-flags-the-issues-built-on-it.md)) |
 | `moved-percent-max` | `20` | with `milestone` or `order` on: the share of the open issues a run moves |
-| `repeated-percent-max` | `40` (1 to 100) | a draft whose words are past this share, in percent, already said above it is not written ([each thing said once](writing.md#each-thing-said-once)) |
+| `repeated-percent-max` | `90` (1 to 100) | a draft whose words are past this share, in percent, already said above it is not written ([each thing said once](writing.md#each-thing-said-once)) |
 | `priority`, `effort` | unset | where the project keeps each: unset, workline's own labels and no effort; `auto` finds it; `{in: labels, prefix: P}` names a family ([below](#priority-and-effort)) |
 | `kinds` | unset | the label set per kind, the first the project has: unset, `bug`, `enhancement`, `task` ([the kind](kind.md)) |
 

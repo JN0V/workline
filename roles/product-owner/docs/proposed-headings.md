@@ -128,8 +128,8 @@ the link checker: it names the lychee page and stops.
   follows: the role adds Acceptance criteria and the builder's part,
   and no Problem restating it.
 - **An Example kept** adds a fact: the feature's above shares 17% of its
-  words with its Problem, the bug's steps 3%. Past 40%
-  (`repeated-percent-max`), a draft is not written.
+  words with its Problem, the bug's steps 3%. Only a near copy, past
+  90% (`repeated-percent-max`), is not written.
 
 ## A bug with no steps
 
