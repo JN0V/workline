@@ -1155,7 +1155,7 @@ var slashLine = regexp.MustCompile(`(?m)^(\s*)/`)
 // Inert is a text the role writes on a forge with every line that starts
 // with `/` escaped, outside fenced code (Fenced): GitLab runs a quick
 // action at a line's start when a comment or a description is written,
-// and when it is edited (ADR-0038). The escape shows as the `/` it was.
+// and when it is edited. The escape shows as the `/` it was.
 func Inert(text string) string {
 	lines := strings.Split(text, "\n")
 	fenced, _ := Fenced(lines, false)
@@ -1168,16 +1168,11 @@ func Inert(text string) string {
 }
 
 // Fenced says of each line whether it is a fence or inside a fenced
-// block, as CommonMark reads them: a fence is a run of three backticks or
-// more, indented three spaces at most (a tab counts four), no backtick
-// after it on its line ("```x```" is inline code); its block closes at a
-// run of the same as long at least, alone on its line, indented as
-// little; an indented line is never a fence. With tildes, a run of ~ is
-// a fence too, of its own kind: GitLab's quick actions are not known to
-// skip one, so Inert does not count it. open is the fence a block left
-// open at the end, "" when none. Every text made inert reads fences by
-// this one rule, so that none reads one the forge does not, or misses
-// one it reads.
+// block, as CommonMark reads them: a run of three backticks or more,
+// indented three spaces at most (a tab counts four), no backtick after
+// it; closed by as long a run alone on its line. With tildes, a run of ~
+// is one too; Inert does not count it, GitLab's quick actions not known
+// to skip it. open is the fence left open at the end, "" when none.
 func Fenced(lines []string, tildes bool) (fenced []bool, open string) {
 	fenced = make([]bool, len(lines))
 	for i, l := range lines {
