@@ -18,4 +18,4 @@ expect:
     issues:
       - id: 7
         comments: 1
-        comment-contains: ["**The product owner** read this issue and did not refine it.", "- **Why**: it lacks Validation and Scope, and the agent drafted nothing nor asked; its note: #7 needs a Scope, but no code was given for it.", "- **Next**: it waits on its reporter: complete it, or answer in a comment, and the product owner reads it again", "silent: "]
+        comment-contains: ["**The product owner** read this issue and did not refine it.", "- **Why**: its body holds no text under a heading named Validation and Scope, and the run wrote no draft nor question for it; its note: #7 needs a Scope, but no code was given for it.", "- **Next**: it waits on its reporter: complete it, or answer in a comment, and the product owner reads it again", "silent: "]

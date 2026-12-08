@@ -25,7 +25,7 @@ run: {route: issue, target: {issue: 10}, ai: none}
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: state-waits, where: "#10", message: "waits on a person of the project: the product owner read it and left it lacking Need"}]
+  findings: [{rule: state-waits, where: "#10", message: "waits on a person of the project: the product owner read it and its run wrote no draft nor question; its body holds no text under a heading named Need"}]
   no-findings: [{rule: refine-capped}, {rule: state-wakes}]
   forge:
     issues:
