@@ -4,6 +4,7 @@ about: >
   shown as files of 0 lines: given empty, the agent took them for empty
   files and found no test possible (#801).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "mkdir -p src/calc && printf 'add() { echo $(($1 + $2)); }\\nx=1\\n' > src/calc/add.sh && printf 'sub() { echo $(($1 - $2)); }\\n' > src/calc/sub.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -18,7 +19,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains: ["### `src/calc/add.sh` (2 lines: lines 1 to 1 given", "Not given, past code-lines-max (1 lines in all), not empty:", "- `src/calc/sub.sh` (1 lines)"]

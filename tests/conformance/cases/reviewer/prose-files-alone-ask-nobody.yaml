@@ -1,0 +1,13 @@
+case: reviewer/prose-files-alone-ask-nobody
+about: "A change touching only prose for people, named exactly as the default ignore names it (README.md at the root and in a folder, README, LICENSE, COPYING.txt, CHANGELOG.md, a page under docs/), asks nobody (#2807's review)."
+given:
+  repo: reviewed
+  setup:
+    - "mkdir -p calc docs && printf 'calc\\n' > README.md && printf 'the calc package\\n' > calc/README.rst && printf 'readme\\n' > README && printf 'MIT\\n' > LICENSE && printf 'GPL\\n' > COPYING.txt && printf '## 1.1\\n' > CHANGELOG.md && printf 'usage\\n' > docs/usage.md && git add -A && git commit -qm 'docs: say what calc is'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 0

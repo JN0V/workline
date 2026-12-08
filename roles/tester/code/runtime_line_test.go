@@ -28,26 +28,13 @@ func TestFailingLineReadsTheReportFirst(t *testing.T) {
 	if err := readReport(file, r.results, r.suite, nil, nil, r.faults); err != nil {
 		t.Fatal(err)
 	}
-	got, setup := failingLine(r, "pkg.TestMul", "unrelated output")
-	if got != "Failed / mul_test.go:9: got 5, want 6" || setup != "" {
-		t.Errorf("failing line = %q, setup %q", got, setup)
+	got := failingLine(r, "pkg.TestMul", "unrelated output")
+	if got != "Failed / mul_test.go:9: got 5, want 6" {
+		t.Errorf("failing line = %q", got)
 	}
-	got, setup = failingLine(r, "pkg.TestQuiet", "setup\ncurl: (22) The requested URL returned error: 404\n")
+	got = failingLine(r, "pkg.TestQuiet", "setup\ncurl: (22) The requested URL returned error: 404\n")
 	if !strings.HasPrefix(got, "setup / curl: (22) The requested URL returned error: 404") || !strings.Contains(got, "the run's output") {
 		t.Errorf("failing line = %q, want the output's end, said so", got)
-	}
-	if setup != "curl: (22) The requested URL returned error: 404" {
-		t.Errorf("setup = %q, want the 404 line", setup)
-	}
-}
-
-// A setup line deep in a report's text, past the lines quoted, still
-// opens the quote.
-func TestFailingLineQuotesASetupSignFirst(t *testing.T) {
-	r := ran{faults: map[string]string{"pkg.TestFetch": "step 1\nstep 2\nstep 3\nstep 4\nfetch: HTTP 404 Not Found\n"}}
-	got, setup := failingLine(r, "pkg.TestFetch", "")
-	if setup != "fetch: HTTP 404 Not Found" || !strings.HasPrefix(got, "fetch: HTTP 404 Not Found / step 1") {
-		t.Errorf("failing line = %q, setup %q", got, setup)
 	}
 }
 
@@ -69,17 +56,18 @@ func TestRedAtRunTimeWithNoAgentOpensAsBefore(t *testing.T) {
 	}
 }
 
-// A red by its own assertion, no sign of a setup failure in its line, is
-// red as before with an agent on: the judge is not asked, the line said.
-func TestRedByItsAssertionNotJudged(t *testing.T) {
+// A red by its own assertion is read by the judge too, with an agent
+// on: no word list tells a Then from a setup (#2482).
+func TestRedByItsAssertionJudgedToo(t *testing.T) {
 	repo, base, runDir, s, patches := runtimeRed(t, "test_mul.sh",
 		". ./lib.sh\ngot=$(mul 2 3)\n[ \"$got\" = 6 ] || { echo \"FAIL mul 2 3: got $got, want 6\" >&2; exit 1; }\n")
-	v, tests, _, asked, err := proveJudged(runDir, repo, base, patches, s)
-	if err != nil || asked {
-		t.Fatalf("asked %v, err %v: want no judge", asked, err)
+	_, _, _, asked, err := proveJudged(runDir, repo, base, patches, s)
+	if err != nil || !asked {
+		t.Fatalf("asked %v, err %v: want the judge asked", asked, err)
 	}
-	if v.Status != verdict.Pass || len(tests) != 1 || !strings.Contains(findingsText(v), "got 5, want 6") {
-		t.Fatalf("proof = %+v, tests %q", v, tests)
+	q, err := os.ReadFile(filepath.Join(runDir, "out", "judge", redProof, "question.yaml"))
+	if err != nil || !strings.Contains(string(q), "got 5, want 6") {
+		t.Errorf("the question does not quote the failing line (%v):\n%s", err, q)
 	}
 }
 
@@ -106,13 +94,12 @@ func TestRedAtRunTimeAsksOfTheFailingLine(t *testing.T) {
 	}
 }
 
-// A test its report says nothing of takes its line from the run's output,
-// shared by every test: a 404 another test printed before the output's
-// end is not this test's setup sign (#2482, review round 2).
-func TestFailingLineFromTheOutputTakesNoSignOfAnotherTest(t *testing.T) {
+// A test its report says nothing of takes its line from the run's
+// output's end: a line another test printed earlier is not quoted.
+func TestFailingLineFromTheOutputTakesItsEnd(t *testing.T) {
 	output := "TestFetch: curl: (22) The requested URL returned error: 404\nok 1\nok 2\nmul 2 3: got 5, want 6\n"
-	got, setup := failingLine(ran{faults: map[string]string{}}, "pkg.TestMul", output)
-	if setup != "" || strings.Contains(got, "404") {
-		t.Errorf("failing line = %q, setup %q: want the output's end, no sign of another test", got, setup)
+	got := failingLine(ran{faults: map[string]string{}}, "pkg.TestMul", output)
+	if strings.Contains(got, "404") {
+		t.Errorf("failing line = %q: want the output's end, no line of another test", got)
 	}
 }

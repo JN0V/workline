@@ -1,16 +1,19 @@
 package tester
 
 // The objection (ADR-0055, a test that does not fit): the builder comments
-// on a test's line, opened by `workline:objection`, naming the test, its
-// scenario, the kind and why. A fresh tester run reads the scenario first
-// and answers in the thread: kept, with its reason, or rewritten, its own
-// commit referring to the thread, still red on the base. The need itself
-// goes to the product owner. Three answers a thread; still open after the
-// second, the third run loads the shared five whys skill and posts the
-// analysis with its answer; past the third, the product owner settles it,
-// then the issue is blocked (ADR-0059).
+// on a test's line, opened by `workline:objection`, and says why in its
+// own words; it may name the test, its scenario and a kind, one a line
+// (`test:`, `scenario:`, `kind:`, `why:`), and none is required: the
+// tester's agent reads it. A fresh tester run answers
+// in the thread: kept, with its reason, or rewritten, its own commit
+// referring to the thread, still red on the base. A kind naming the need
+// itself goes to the product owner. Three answers a thread; still open
+// after the second, the third run is offered the shared five whys skill,
+// its analysis posted when given; past the third, the product owner
+// settles it, then the issue is blocked.
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -36,6 +39,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/whys"
@@ -72,7 +76,9 @@ type objection struct {
 var fieldLine = regexp.MustCompile(`(?i)^\s*(?:[-*+]\s+)?(\**)\s*(test|scenario|kind|why)\s*\**\s*:\s*(.*)$`)
 
 // parseObjection reads `test:`, `scenario:`, `kind:`, `why:` lines; why
-// runs to the end. The kind is one of kinds, by its word.
+// runs to the end. The kind is one of kinds, by its word. None is
+// required: the first comment's whole text is the why of an objection
+// with no `why:` line (freeForm).
 func parseObjection(body string) (objection, []string) {
 	var o objection
 	text := strings.TrimSpace(body)
@@ -107,6 +113,18 @@ func parseObjection(body string) (objection, []string) {
 	return o, o.missing()
 }
 
+// freeForm is the objection the thread's first comment opens: its fields
+// as parseObjection reads them, its whole text, the marker aside, its
+// why when it gives no `why:` line. A free-form objection is read by the
+// agent, never refused for its form.
+func freeForm(body string) objection {
+	o, _ := parseObjection(body)
+	if strings.TrimSpace(o.Why) == "" {
+		o.Why = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(body), testmark.ObjectionWord))
+	}
+	return o
+}
+
 // with is o, each field r gives replacing its own.
 func (o objection) with(r objection) objection {
 	for _, f := range []struct {
@@ -120,22 +138,14 @@ func (o objection) with(r objection) objection {
 	return o
 }
 
-// missing names the fields o lacks.
+// missing names what o lacks to be answered: words, nothing else. The
+// test is the thread's line, the scenario and the kind the agent's to
+// read when not named.
 func (o objection) missing() []string {
-	var missing []string
-	if o.Test == "" {
-		missing = append(missing, "test")
+	if strings.TrimSpace(o.Why) == "" {
+		return []string{"why"}
 	}
-	if o.Scenario == "" && kindOf(o.Kind) != "missing" {
-		missing = append(missing, "scenario")
-	}
-	if kindOf(o.Kind) == "" {
-		missing = append(missing, "kind (one of: "+kindNames()+")")
-	}
-	if o.Why == "" {
-		missing = append(missing, "why")
-	}
-	return missing
+	return nil
 }
 
 func kindOf(s string) string {
@@ -356,7 +366,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	}
 	// The first comment's fields, then those the builder gave in a reply,
 	// the latest kept: an unreadable objection is completed in the thread.
-	o, _ := parseObjection(t.Comments[0].Body)
+	o := freeForm(t.Comments[0].Body)
 	byPerson := testmark.PersonsThread(t, testmark.AnyWriter)
 	if byPerson {
 		// A person's review comment: a test missing, on the line it is on.
@@ -416,23 +426,21 @@ func answerPre(runDir, repo string, s Settings) int {
 	case a.Answers >= exchanges:
 		a.Mode = modeSettle
 	case len(unread) > 0:
-		a.Mode, a.Why = modeMalformed, "it names no "+strings.Join(unread, ", no ")
+		a.Mode, a.Why = modeMalformed, "it says nothing past its marker"
 	case r.Files[t.Path] == "":
 		a.Mode, a.Why = modeMalformed, "its line is in `"+t.Path+"`, not one of the tester's tests ("+strings.Join(r.files(), ", ")+")"
-	case a.Scenario.Name == "" && a.Kind != "missing":
-		var names []string
-		for _, sc := range scenarios {
-			names = append(names, sc.Name)
-		}
-		a.Mode, a.Why = modeMalformed, fmt.Sprintf("its scenario %q is none of #%d's (%s)", o.Scenario, issue, strings.Join(names, ", "))
-	case a.Kind == "need":
+	case a.Kind == "need" && a.Scenario.Name != "":
 		a.Mode = modeNeed
 	default:
 		a.Mode = modeAgent
 	}
 	a.FiveWhys = a.Mode == modeAgent && a.Decided == "" && a.Answers == 2
-	if a.Kind == "missing" {
+	if a.Scenario.Name == "" {
+		// No scenario named, or one the issue lacks: the agent reads them
+		// all, and tells which the test is about.
 		a.Scenarios = scenarios
+	}
+	if a.Kind == "missing" {
 		a.From, a.Found, a.Title = reviewedOn(o.Why)
 		if a.From > 0 && a.Found != "" {
 			a.Code, a.CodeUnread = foundCode(f, repo, a.From, work.LineOff(a.Found), s)
@@ -474,11 +482,22 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
 		}
 		b.WriteString("\n")
+	} else if a.Scenario.Name == "" {
+		fmt.Fprintf(&b, "# An objection to a test of #%d: %s\n\n", a.Issue, is.Title)
+		b.WriteString("## The scenarios, a person's\n\nThe objection names none of them: read which the test is about.\n\n")
+		for _, sc := range a.Scenarios {
+			fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
+		}
+		b.WriteString("\n")
 	} else {
 		fmt.Fprintf(&b, "# An objection to a test of #%d: %s\n\n", a.Issue, is.Title)
 		fmt.Fprintf(&b, "## The scenario, a person's\n\n- **%s:** %s\n\n", a.Scenario.Name, a.Scenario.Text)
 	}
-	fmt.Fprintf(&b, "## The objection: %s\n\n", kindName(a.Kind))
+	if a.Kind != "" {
+		fmt.Fprintf(&b, "## The objection: %s\n\n", kindName(a.Kind))
+	} else {
+		b.WriteString("## The objection, in the builder's words\n\n")
+	}
 	for i, c := range t.Comments {
 		who := "the builder"
 		if i == 0 && a.Kind == "missing" && testmark.PersonsThread(t, testmark.AnyWriter) {
@@ -523,8 +542,23 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			fmt.Fprintf(&b, "\n## The code you said you lacked, `%s`\n\n````\n%s\n````\n", p, strings.TrimRight(string(data), "\n"))
 		}
 	}
+	// An agent that reads files itself answers on the project as this
+	// checkout has it, the Draft's head: the test objected to, the code
+	// pushed under it, the helpers both call. It never
+	// lacks code; any other agent is given what it asks for (`needs:`).
+	reads := agent.ReadsFiles(os.Getenv("WORKLINE_AI"))
+	if reads {
+		if err := worktree.RunTree(repo, "HEAD", runDir, agent.ReadTreeDir); err != nil {
+			return fail(err)
+		}
+		writeReading(&b, "the head of your Draft, the tests and the code as they stand", s)
+	}
 	head := b.String()
 	b.Reset()
+	lacks := "- **Lacks code**: a `note` opening `needs:`, the files you lack and why, when the code given does not let you write it.\n"
+	if reads {
+		lacks = ""
+	}
 	if a.Kind == "missing" {
 		b.WriteString("\n## Your answer\n\n" +
 			"The reviewer found a behaviour of the change with no test, its cause in the code: you are the one who writes the acceptance tests.\n\n" +
@@ -532,12 +566,14 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			"It goes in `" + a.File + "`, or in another of your tests of #" + fmt.Sprint(a.Issue) + " listed above, if any, never a new file: a patch of any other file is refused. " +
 			"It checks a scenario's Then, and fails on the code before the change.\n" +
 			"- **None needed**: a `note`, why no acceptance test is needed (a scenario's test covers it already, naming it; or it is no behaviour a scenario asks).\n" +
-			"- **Lacks code**: a `note` opening `needs:`, the files you lack and why, when the code given does not let you write it.\n")
+			lacks)
 	} else {
 		b.WriteString("\n## Your answer\n\n" +
 			"- **Kept**: a `note`, the reason the test holds for the scenario.\n" +
-			"- **Rewritten**: the same file whole as a `patch` with `file` and `content`, and a `note`, why. " +
-			"It still checks the scenario's Then, and fails on the code before the change.\n")
+			"- **Rewritten**: each file you change as a `patch`, whole with `file` and `content` (or a diff of one of your tests), and a `note`, why: " +
+			"the test objected to, another of your tests of #" + fmt.Sprint(a.Issue) + " (" + strings.Join(a.Record.files(), ", ") + "), a helper or fixture of theirs, " +
+			"or a new file beside them; never a file already there that is not yours. " +
+			"The tests still check the scenarios' Then, and fail on the code before the change.\n")
 	}
 	if covers := declaredAt(a.Record); covers != "" {
 		b.WriteString("- **Its tests, as declared**: a rewrite keeps these ids, or gives a `covers` entry, " +
@@ -545,12 +581,12 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			"one entry naming every test that covers it now:\n" + covers)
 	}
 	if a.FiveWhys {
-		b.WriteString("- **The five whys**: two answers did not settle this thread. First run the five whys skill below on it; " +
-			"give the analysis as its own `note`, and answer as its root cause says: a rewrite when the test is the cause, kept when it is not.\n")
+		b.WriteString("- **The five whys**, if they help: two answers did not settle this thread. The five whys skill below may find its root cause; " +
+			"give the analysis as its own `note` opening with `Five whys`, posted with your answer, and answer as the cause says.\n")
 	}
 	tail := b.String()
 	text := head + tail
-	if a.Kind == "interface" {
+	if a.Kind == "interface" && !reads {
 		var cuts []string
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
@@ -619,6 +655,15 @@ func sayRefusal(runDir string, a answer) {
 	}
 }
 
+// about names what the objection is about: its scenario, or, none named,
+// the test's file.
+func (a answer) about() string {
+	if a.Scenario.Name != "" {
+		return "scenario **" + a.Scenario.Name + "**"
+	}
+	return "`" + a.File + "`"
+}
+
 // reply is the tester's reply in the objection's thread.
 func (a answer) reply(text string) intent.Intention {
 	return intent.Intention{Kind: "comment", Value: map[string]any{"thread": a.Thread, "body": text + "\n\n" + testmark.AnswerMark}}
@@ -638,7 +683,7 @@ func (a answer) left() string {
 func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 	switch a.Mode {
 	case modeMalformed:
-		return []intent.Intention{{Kind: "comment", Value: map[string]any{"thread": a.Thread, "body": fmt.Sprintf("**Not answered**: %s. An objection opens with `%s`, then `test:`, `scenario:` (its name in #%d), `kind:` (%s) and `why:`, one a line; reply in this thread with the ones to fix.\n\n%s",
+		return []intent.Intention{{Kind: "comment", Value: map[string]any{"thread": a.Thread, "body": fmt.Sprintf("**Not answered**: %s. An objection opens with `%s`, then says why the test does not fit, in your words, on a line of one of the tester's tests of #%d; it may name its `scenario:` and its `kind:` (%s). Reply in this thread.\n\n%s",
 				a.Why, testmark.ObjectionWord, a.Issue, kindNames(), testmark.UnreadMark)}}},
 			verdict.Verdict{Status: verdict.Pass, Summary: "an objection the tester cannot read, said in its thread" + a.left(),
 				Findings: []verdict.Finding{{Rule: "objection-unreadable", Level: "warn", Where: a.URL, Message: a.Why}}}
@@ -646,7 +691,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 		quoted := strings.ReplaceAll(a.Objection.Why, "\n", "\n> ")
 		return append([]intent.Intention{
 				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": backlog.Said("The tester",
-					fmt.Sprintf("asks the product owner to settle an objection to its test, scenario **%s**, merge request %d ([the thread](%s))", a.Scenario.Name, a.MR, a.URL),
+					fmt.Sprintf("asks the product owner to settle an objection to its test, %s, merge request %d ([the thread](%s))", a.about(), a.MR, a.URL),
 					fmt.Sprintf("%d answers, and the builder still objects: \"%s\"", a.Answers, quoted),
 					"the product owner amends the scenario, or keeps it and says why; the tester then keeps or adapts its test. Objected to again after that, the issue is blocked")}},
 				a.reply(fmt.Sprintf("**The product owner settles it**: %d answers, and the objection still stands. #%d goes back to the product owner, which amends the scenario or keeps it; objected to again after that, #%d is blocked.\n\n%s",
@@ -656,7 +701,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 					Message: fmt.Sprintf("%d answers did not settle it: #%d back to the product owner", a.Answers, a.Issue)}}}
 	case modeBlocked:
 		who, said := "A person", backlog.Said("The tester",
-			fmt.Sprintf("blocks this issue: an objection to its test, scenario **%s**, merge request %d ([the thread](%s)), still stands", a.Scenario.Name, a.MR, a.URL),
+			fmt.Sprintf("blocks this issue: an objection to its test, %s, merge request %d ([the thread](%s)), still stands", a.about(), a.MR, a.URL),
 			"the builder objects again after the product owner settled it",
 			"a person on the loop reads the thread, decides in it, and moves the issue back by its label")
 		if a.Author != "" && !backlog.Bot(a.Author) {
@@ -726,20 +771,23 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		}
 	}
 	reason := strings.TrimSpace(strings.Join(notes, "\n\n"))
+	if reason == "" && len(analyses) > 0 { // the analysis alone: its words are the reason
+		reason, analyses = strings.TrimSpace(strings.Join(analyses, "\n\n")), nil
+	}
 	if reason == "" {
 		return block("no-reason", "the answer gives no reason, a `note`: kept or rewritten, the builder is told why")
 	}
+	// The five whys are offered, never required: given in the skill's
+	// form, posted as it lays them out; else in the tester's words.
 	why := ""
-	if a.FiveWhys {
-		if len(analyses) != 1 {
-			return block("five-whys-missing", fmt.Sprintf("two answers did not settle this thread: the answer gives the five whys as one `note` opening with `Five whys`, as the skill says (%d given)", len(analyses)))
+	for _, n := range analyses {
+		if w, err := whys.Parse(n); err == nil && why == "" {
+			why = "\n\n" + w.Markdown()
+		} else {
+			why += "\n\n" + strings.TrimSpace(n)
 		}
-		w, err := whys.Parse(analyses[0])
-		if err != nil {
-			return block("five-whys-unreadable", "the five whys do not follow the skill's form: "+err.Error())
-		}
-		why = "\n\n" + w.Markdown()
 	}
+	a.FiveWhys = len(analyses) > 0
 	at, _ := git(repo, "rev-parse", "HEAD")
 	missing := a.Kind == "missing"
 	act := testmark.Answered{Act: "kept", At: strings.TrimSpace(at), Model: asked(runDir), Scenario: a.Scenario, Test: a.File, Whys: a.FiveWhys, Missing: missing}
@@ -784,62 +832,89 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		}
 		return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "the test is kept, the reason in the thread" + whysSaid(a) + left})
 	}
-	for i, p := range patches {
-		files := intent.PatchFiles(p.Value)
-		if diff, ok := p.Value.(string); ok && missing && len(files) == 1 && a.Record.Files[files[0]] != "" {
-			// A test added is a diff by nature: laid on the file, whole.
-			content, err := laidWhole(repo, files[0], diff)
+	// Each file written whole, the last patch of a file standing: the
+	// tester's own tests of the issue, their helpers and fixtures, or a
+	// new file beside them; never a file already there that is not its
+	// own (a rewrite may touch more than one file).
+	var files []string
+	byFile := map[string]intent.Intention{}
+	for _, p := range patches {
+		pf := intent.PatchFiles(p.Value)
+		if len(pf) != 1 {
+			return block("rewrite-other-file", "a patch writes one file: not "+strings.Join(pf, ", "))
+		}
+		f := pf[0]
+		if diff, ok := p.Value.(string); ok && a.Record.Files[f] != "" {
+			// A diff of one of its tests: laid on the file, whole.
+			content, err := laidWhole(repo, f, diff)
 			if err != nil {
-				return block("patch-unreadable", "the test added does not apply to `"+files[0]+"`: "+err.Error())
+				return block("patch-unreadable", "the patch does not apply to `"+f+"`: "+err.Error())
 			}
-			p = intent.Intention{Kind: "patch", Value: map[string]any{"file": files[0], "content": content}}
-			patches[i] = p
-		}
-		if missing && i == 0 && len(files) == 1 && a.Record.Files[files[0]] != "" {
-			a.File = files[0] // a test missing goes in any of its tests, one: the first patch's
-			act.Test = a.File
-		}
-		if missing && i == 0 && len(files) == 1 && a.Record.Files[files[0]] == "" && inTestFolder(a.Record, files[0]) {
-			// A new file is new: a file already on the branch, not the
-			// tester's, is never overwritten by the whole-content patch.
-			if _, err := os.Stat(filepath.Join(repo, filepath.FromSlash(files[0]))); err == nil {
-				return block("rewrite-other-file", "a test missing goes in a new file: `"+files[0]+"` exists already and is not one of the tester's tests")
-			}
-			// Tests are one case a file: a test missing is a new file, in a
-			// folder holding one of the tester's tests (#1668).
-			a.File = files[0]
-			act.Test = a.File
-		}
-		if len(files) != 1 || files[0] != a.File {
-			if missing {
-				return block("rewrite-other-file", "a test missing goes in one of the tester's tests of the issue, one file: not "+strings.Join(files, ", "))
-			}
-			return block("rewrite-other-file", "a rewrite changes the objected test alone, `"+a.File+"`: not "+strings.Join(files, ", "))
+			p = intent.Intention{Kind: "patch", Value: map[string]any{"file": f, "content": content}}
 		}
 		if _, ok := p.Value.(map[string]any); !ok {
-			return block("rewrite-not-whole", "a rewrite gives the test whole, `file` and `content`, never a diff")
+			return block("rewrite-not-whole", "a patch of `"+f+"`, a new file, gives it whole, `file` and `content`, never a diff")
 		}
+		if a.Record.Files[f] == "" {
+			if !inTestFolder(a.Record, f) {
+				return block("rewrite-other-file", "`"+f+"` is none of the tester's tests of #"+fmt.Sprint(a.Issue)+" ("+strings.Join(a.Record.files(), ", ")+"), nor a new file in a folder holding one")
+			}
+			// A new file is new: a file already on the branch, not the
+			// tester's, is never overwritten by the whole-content patch.
+			if _, err := os.Stat(filepath.Join(repo, filepath.FromSlash(f))); err == nil {
+				return block("rewrite-other-file", "`"+f+"` exists already and is not one of the tester's tests: it is never overwritten; write a new file")
+			}
+		}
+		if _, ok := byFile[f]; !ok {
+			files = append(files, f)
+		}
+		byFile[f] = p
 	}
-	if line, ok := baseLineChanged(repo, a.Record.Base, a.File, patches[len(patches)-1]); !ok {
-		// A file the tests share with the base's: its lines stay (#1259).
-		return block("test-line-changed", "the rewrite changes or removes "+line+" of this file as the base holds it: a rewrite changes the tester's own lines alone")
+	patches = patches[:0]
+	for _, f := range files {
+		patches = append(patches, byFile[f])
+	}
+	if missing || !slices.Contains(files, a.File) {
+		a.File = files[0] // the test said written: the objected one, else the first
+		act.Test = a.File
+	}
+	for _, f := range files {
+		if line, ok := baseLineChanged(repo, a.Record.Base, f, byFile[f]); !ok {
+			// A file the tests share with the base's: its lines stay (#1259).
+			return block("test-line-changed", "the rewrite changes or removes "+line+" of `"+f+"` as the base holds it: a rewrite changes the tester's own lines alone")
+		}
 	}
 	s.issue = a.Text
 	entries, _ := coversOf(intents)
 	s.guards, _ = guardsOf(entries) // a guard rewritten, its entry saying so, is green on the base
-	proved, readers := patches[len(patches)-1:], []string(nil)
-	if !s.Tests().Test(a.File) {
+	proved, readers := slices.Clone(patches), []string(nil)
+	var fixtures []string
+	for _, f := range files {
+		if !s.Tests().Test(f) {
+			fixtures = append(fixtures, f)
+		}
+	}
+	if len(fixtures) > 0 {
 		// A fixture holds no test: it is proven red through the frozen
 		// tests that read it, laid on the base beside it (#2484).
-		if readers = fixtureReaders(repo, a.Record, a.File, s.Tests()); len(readers) == 0 {
-			return block("no-test-reads", "no test reads "+a.File+": none of the frozen tests, in its folder or above, names it, so the rewrite is not proven red")
+		// Each fixture its own readers: every file of the rewrite proven.
+		for _, f := range fixtures {
+			read := fixtureReaders(repo, a.Record, f, s.Tests())
+			if len(read) == 0 {
+				return block("no-test-reads", "no test reads "+f+": none of the frozen tests, in its folder or above, names it, so the rewrite is not proven red")
+			}
+			for _, t := range read {
+				if !slices.Contains(readers, t) && !slices.Contains(files, t) {
+					readers = append(readers, t)
+				}
+			}
 		}
 		var err error
 		if proved, err = withReaders(repo, a.Record, proved, readers); err != nil {
 			return fail(err)
 		}
-		// The fixture counts with the tests: the proof is of tests alone.
-		s.Paths = append(slices.Clone(s.Paths), a.File)
+		// The fixtures count with the tests: the proof is of tests alone.
+		s.Paths = append(slices.Clone(s.Paths), fixtures...)
 	}
 	proof, newTests, blobs, asked, err := proveJudged(runDir, repo, a.Record.Base, proved, s)
 	if err != nil {
@@ -861,19 +936,26 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 			Message: "proven through the frozen tests that read it, " + codes(readers) + ": " + codes(newTests) + " red on the base with the rewrite"})
 	}
 	act.Act, act.Blob = "rewritten", blobs[a.File]
-	r := a.Record.rewritten(a.File, blobs[a.File], *proof).retested(repo, a.File, newTests, erroredOf(runDir, newTests), s)
+	r := a.Record
+	for _, f := range files {
+		r = r.rewritten(f, blobs[f], *proof)
+	}
+	r = r.retested(repo, files, newTests, erroredOf(runDir, newTests), s)
 	// Its scenario still has its tests, as declared: never one guessed
 	// from a name (ADR-0065, change 4).
-	if why := r.recovered(intents, newTests, a.File); why != "" {
+	if why := r.recovered(intents, newTests, files...); why != "" {
 		return block("scenario-without-test", why)
 	}
 	word := "**Rewritten**"
-	if missing {
-		word = "**Added** in `" + a.File + "`"
+	if len(files) > 1 {
+		word += " " + codes(files) + ","
 	}
-	out := []intent.Intention{patches[len(patches)-1],
-		reply(word + ", the tester's own commit on this branch, red on the base: " + reason + why + unprovenSaid(*proof) + "\n" + act.Line()),
-		{Kind: "comment", Value: r.intention()["comment"]}}
+	if missing {
+		word = "**Added** in " + codes(files)
+	}
+	out := append(slices.Clone(patches),
+		reply(word+", the tester's own commit on this branch, red on the base: "+reason+why+unprovenSaid(*proof)+"\n"+act.Line()),
+		intent.Intention{Kind: "comment", Value: r.intention()["comment"]})
 	out = append(out, a.toReview(word+": "+reason)...)
 	for _, in := range intents {
 		if in.Kind == "note" && (!a.FiveWhys || !whys.Is(noteText(in.Value))) {
@@ -883,7 +965,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), out); err != nil {
 		return fail(err)
 	}
-	data, err := yaml.Marshal(map[string]any{"push": objectionCommit(a.File, a.URL, missing, committerSettings(repo))})
+	data, err := yaml.Marshal(map[string]any{"push": commitFor(files, a.URL, missing, committerSettings(repo))})
 	if err != nil {
 		return fail(err)
 	}
@@ -967,6 +1049,26 @@ func objectionCommit(file, url string, missing bool, cs commitmsg.Settings) stri
 	return s + "\n\nFile: " + file + "\n\nRefs " + url
 }
 
+// commitFor is the message of the tester's commit on an objection that
+// writes files: one, objectionCommit's; more, their count in the subject
+// and each path in the body.
+func commitFor(files []string, url string, missing bool, cs commitmsg.Settings) string {
+	if len(files) == 1 {
+		return objectionCommit(files[0], url, missing, cs)
+	}
+	msg := objectionCommit(files[0], url, missing, cs)
+	subject, _, _ := strings.Cut(msg, "\n")
+	typ, _, _ := strings.Cut(subject, ": ")
+	s := fmt.Sprintf("%s: rewrite %d test files on an objection", typ, len(files))
+	if missing {
+		s = fmt.Sprintf("%s: add the tests the review asks for", typ)
+	}
+	if limit := cmp.Or(cs.SubjectMax, subjectMax); utf8.RuneCountInString(s) > limit {
+		s = subject
+	}
+	return s + "\n\nFiles: " + strings.Join(files, ", ") + "\n\nRefs " + url
+}
+
 // laidWhole is file as diff leaves it, laid on HEAD on an index of its
 // own: the checkout is not touched.
 func laidWhole(repo, file, diff string) (string, error) {
@@ -1036,12 +1138,12 @@ func (r record) rewritten(file, blob string, proof verdict.Verdict) record {
 	return r
 }
 
-// retested is the record once file is rewritten, its new tests added: the
-// file's old tests come off its Tests, those named file:name and those a
+// retested is the record once files are rewritten, their new tests added:
+// the files' old tests come off its Tests, those named file:name and those a
 // run of the base with the file as frozen (HEAD's) reports. That run
 // failing, the record keeps no test ids, said by the green proof: never
 // a test required that the rewrite renamed.
-func (r record) retested(repo, file string, added, errored []string, s Settings) record {
+func (r record) retested(repo string, files, added, errored []string, s Settings) record {
 	if len(r.Tests) == 0 {
 		return r
 	}
@@ -1050,12 +1152,15 @@ func (r record) retested(repo, file string, added, errored []string, s Settings)
 		r.Tests, r.Errored = nil, nil
 		return r
 	}
-	old, f := run(repo, r.Base, []string{file}, strings.TrimSpace(head), s, "on the base with "+file+" as frozen")
+	old, f := run(repo, r.Base, files, strings.TrimSpace(head), s, "on the base with "+strings.Join(files, ", ")+" as frozen")
 	if f != nil && f.Rule != "report-missing" { // no report: a build broken, its tests named file:name
 		r.Tests, r.Errored = nil, nil
 		return r
 	}
-	return r.withTests(file, old.results, added, errored)
+	for _, file := range files {
+		r = r.withTests(file, old.results, added, errored)
+	}
+	return r
 }
 
 // withTests is r, file's old tests (those old reports, or named file:name)

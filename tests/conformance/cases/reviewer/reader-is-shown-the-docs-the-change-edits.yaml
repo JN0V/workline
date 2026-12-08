@@ -1,0 +1,17 @@
+case: reviewer/reader-is-shown-the-docs-the-change-edits
+about: "A change edits code and a page of prose the reviewer's ignore leaves out of the diff: the reader's task names the page, so the half a person would read is not hidden, and leaves its diff out, so it never pushes the code past the cut (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && mkdir -p docs && printf 'Average divides by the count less one.\\n' > docs/usage.md && git add docs/usage.md && git commit -qam 'fix: average over the count'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["## Files the change touches, not in the diff above", "- docs/usage.md", "return total / (len(values) - 1)"]
+      not-contains: ["Average divides by the count less one."]

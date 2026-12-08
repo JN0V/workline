@@ -1,0 +1,16 @@
+case: reviewer/code-named-like-prose-is-read
+about: "A change touching only code whose name starts like a page of prose (calc/README_gen.go, README.sh, LICENSE_check.sh, CHANGELOG.py) is read: the default ignore names prose files exactly, never by a prefix that catches code, so no code merges unread (#2807's review)."
+given:
+  repo: reviewed
+  setup:
+    - "printf 'package calc\\n\\n// Banner is printed first.\\nconst Banner = \"calc\"\\n' > calc/README_gen.go && printf 'echo readme-sh\\n' > README.sh && printf 'echo license-check\\n' > LICENSE_check.sh && printf 'print(\"changelog-py\")\\n' > CHANGELOG.py && git add calc README.sh LICENSE_check.sh CHANGELOG.py && git commit -qm 'build: banner and scripts'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["+const Banner = \"calc\"", "+echo readme-sh", "+echo license-check", "+print(\"changelog-py\")"]

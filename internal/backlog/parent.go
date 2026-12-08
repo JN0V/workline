@@ -341,9 +341,14 @@ func proof(item string, parts []Part) quoted {
 	return weak
 }
 
-// noTestCan opens the tester's line for a scenario no test can check:
-// "- **Empty day:** no test can check it: <why>".
-const noTestCan = "no test can check it"
+// noTestCan opens the tester's line, as it wrote it before, for a
+// scenario no test can check: "- **Empty day:** no test can check it:
+// <why>"; noNewTest, as it writes it now, the tester's words after it.
+const (
+	noTestCan = "no test can check it"
+	noNewTest = "no new test, the tester says"
+	guardedBy = "guarded by"
+)
 
 // scenarioProof is, for an item a part's Validation quotes, the scenario
 // that quotes it and the tests the part's Verification declares for that
@@ -372,8 +377,23 @@ func scenarioProof(want, validation string, verification work.Section) quoted {
 		if plain(label) != plain(name) {
 			continue
 		}
-		if why, ok := strings.CutPrefix(strings.TrimSpace(text), noTestCan); ok {
+		said, newWords := strings.CutPrefix(strings.TrimSpace(text), noNewTest)
+		why, ok := strings.CutPrefix(strings.TrimSpace(text), noTestCan)
+		if newWords {
+			// The tester's words: a test is read only where it names one
+			// it keeps, after "guarded by"; any other code span is a word
+			// of its reason, and a person judges.
+			if _, guard, found := strings.Cut(said, guardedBy); found && codeSpan.MatchString(guard) {
+				text = guard
+			} else {
+				why, ok = said, true
+			}
+		}
+		if ok {
 			q.short = fmt.Sprintf("its %s says no test can check it", heading)
+			if newWords {
+				q.short = fmt.Sprintf("its %s gives no new test for it", heading)
+			}
 			if why = strings.TrimRight(strings.TrimLeft(why, " :"), " ."); why != "" {
 				q.short += " (" + why + ")"
 			}

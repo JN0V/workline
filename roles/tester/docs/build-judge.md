@@ -18,7 +18,7 @@ sources:
   - roles/tester/code/tester.go#runIn
   - roles/tester/role.yaml#settings.judge-read-rounds
   - roles/tester/role.yaml#settings.judge-read-lines-max
-checked: e81df7b34
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # The judge of a broken build
@@ -65,12 +65,13 @@ What each does to the run: [what follows](build-outcomes.md).
 A new test that built and ran on the base and failed is red by the line
 it failed on: what its report says of it (its failure's message and
 text), else the run's output's end. Each such line is said on the Draft,
-per test (`red-read`). When one of them bears a sign of a setup failure
-(a download refused, an HTTP 4xx or 5xx, a host not reached, a variable
-unset, a dead link), the judge reads them, with an agent, asked whether
-each fails on its own assertion on what its scenario says, not on its
-setup ([#2482](https://github.com/JN0V/workline/issues/2482)); with no
-such sign, the red stands as before, no judge paid:
+per test (`red-read`). With an agent, the judge reads them all, asked
+whether each fails on its own assertion on what its scenario says, not
+on its setup (a download refused, a variable unset, a dead link)
+([#2482](https://github.com/JN0V/workline/issues/2482)); no word list
+decides it for the judge, one call a Draft
+([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)); with no agent,
+the red stands, its lines said:
 
 | The judge | The proof |
 |---|---|

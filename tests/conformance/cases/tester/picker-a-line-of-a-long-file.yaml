@@ -5,6 +5,7 @@ about: >
   #33: an issue naming one line of a 7,576-line roadmap. The task holds
   the code the issue names, in its Need as in its Scope.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - |
@@ -26,7 +27,7 @@ given:
         body: "## Need\n\nThe item at `docs/CODE-ROADMAP.md:6353` was fixed since: strike it.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario.\n\n## Scope\n\n- `docs/CODE-ROADMAP.md:6353`: the item to strike.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains: ["| WebUI | `wsBuffer_[]` static member defined in header", "an item of the roadmap, line 6352 |", "an item of the roadmap, line 6354 |"]

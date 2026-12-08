@@ -5,6 +5,7 @@ about: >
   `test_x[1]`; the name declared is found as every row, the scenario
   proven by them all.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-declared-parametrised"}
 expect:
   status: pass
   summary: "3 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: declared-test-missing}, {rule: declared-test-ambiguous}]
   forge:
     merge-requests:

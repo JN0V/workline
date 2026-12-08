@@ -213,7 +213,7 @@ type expectSpec struct {
 	Findings   []findingWant `yaml:"findings"`
 	NoFindings []findingWant `yaml:"no-findings"` // findings that must not be there
 	// AgainStatus, AgainFindings: with then: again, the second run's alone,
-	// where status and findings read both runs' findings together.
+	// where status is the second run's too and findings read both runs'.
 	AgainStatus   string                       `yaml:"again-status"`
 	AgainFindings []findingWant                `yaml:"again-findings"`
 	Checks        []checkWant                  `yaml:"checks"`    // the doctor's checks, ok ones too

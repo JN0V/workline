@@ -4,6 +4,7 @@ about: >
   test, the natural form of a test added (#1265): laid on the file, it
   is proven and pushed whole, as a rewrite is.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -29,7 +30,7 @@ given:
 run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-missing-diff", then: resume}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_mul_by_zero.sh: "mul 0 -7"

@@ -5,6 +5,7 @@ about: >
   The refusal is written on the issue though the run blocks (ADR-0059,
   decision 1).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"

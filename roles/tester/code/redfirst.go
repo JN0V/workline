@@ -158,12 +158,10 @@ func (r *redFirst) built(b *strings.Builder, errs []buildError, output string, l
 // failingLine is the line a red test failed on, as the run read it: what
 // its report says of it (its failure's message and text, a runner's
 // framing lines left out), else the run's output's last lines, the test
-// command's own words; masked, on one line, clipped. setup is the first
-// line of that text that bears a sign of a setup failure (setupSign), ""
-// when none does: the line quoted opens on it. From the run's output,
-// shared by every test of the run, the sign is read only in the lines
-// quoted, its end: a 404 another test printed earlier is not this one's.
-func failingLine(r ran, id string, output string) (line, setup string) {
+// command's own words; masked, on one line, clipped. Whether that line
+// is the test's Then or its setup is the judge's to read, never a word
+// list's (#2482).
+func failingLine(r ran, id string, output string) string {
 	text, from := r.faults[id], ""
 	if strings.TrimSpace(text) == "" {
 		text, from = output, " (the run's output: its report says nothing of it)"
@@ -177,34 +175,15 @@ func failingLine(r ran, id string, output string) (line, setup string) {
 		kept = append(kept, l)
 	}
 	if len(kept) == 0 {
-		return "(no line said)", ""
+		return "(no line said)"
 	}
-	signed := kept // where a setup sign is this test's: its report's text, whole
 	if from == "" {
 		kept = kept[:min(len(kept), failingLines)] // a report's text opens on why
 	} else {
 		kept = kept[max(0, len(kept)-failingLines):] // an output ends on why
-		signed = kept
 	}
-	if i := slices.IndexFunc(signed, setupSign.MatchString); i >= 0 {
-		setup = signed[i]
-	}
-	if setup != "" && !slices.Contains(kept, setup) {
-		kept = append([]string{setup}, kept[:min(len(kept), failingLines-1)]...)
-	}
-	return clipRunes(forge.Mask(strings.Join(kept, " / ")), quoteLine) + from, setup
+	return clipRunes(forge.Mask(strings.Join(kept, " / ")), quoteLine) + from
 }
-
-// setupSign is a line saying a test's setup failed, not its assertion: a
-// download or a request refused (an HTTP 4xx or 5xx, a host not
-// reached), a variable unset, a file or a link missing (#2482: a curl
-// 404 with RUNNER_TEMP unset, a fixture's dead link). Its red is the
-// judge's to read; a red with no such line passes as before, its line
-// said (the fast path, which may only pass). A missing command is no
-// sign: in a shell project it is the name the issue adds.
-var setupSign = regexp.MustCompile(`(?i)(?:^(?:curl|wget): |returned error: [45]\d\d|\bHTTP(?:/[\d.]+)? [45]\d\d\b|\b404 not found\b|` +
-	`\bunbound variable\b|\bparameter (?:null or )?not set\b|\bdead link\b|\bbroken link\b|` +
-	`\bconnection refused\b|\bcould not resolve host\b|\bname or service not known\b|\bnetwork is unreachable\b)`)
 
 // framing is a runner's line around a test's own words: Go's `=== RUN`,
 // `--- FAIL`, a bare FAIL or exit status.

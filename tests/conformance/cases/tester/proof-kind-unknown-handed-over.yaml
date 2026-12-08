@@ -1,0 +1,29 @@
+case: tester/proof-kind-unknown-handed-over
+about: >
+  A proof the engine has no kind for: asked again once,
+  the kinds listed, so a slip of a kind's name is said; named again, it
+  is the tester's to name: recorded as none, its words kept whole with
+  the name it gave, and the issue handed over, never blocked.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-proof-unknown"}
+expect:
+  status: pass
+  agent-calls: 2
+  run-files:
+    out/feedback.md: {contains: ["proof-kind-unknown", "flaky-n-of-n, existing-suite, docs-checks or none"]}
+  findings: [{rule: no-test-applies, level: info, where: "#3", message: "none: eyeballed: it looks right."}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:ready"], comment-contains: ["eyeballed: it looks right.", "it goes on to the developer", "tester-proof {\"kind\":\"none\""]}

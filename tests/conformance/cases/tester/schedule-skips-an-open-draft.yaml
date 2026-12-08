@@ -4,6 +4,7 @@ about: >
   is skipped: the scheduled run takes the next ready one (ADR-0055,
   step 4: one issue a run, an open Draft skipped).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -25,7 +26,7 @@ given:
 run: {route: schedule, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   pushed:
     workline/tester/issue-3:
       tests/test_mul_by_zero.sh: "Scenario: By zero"

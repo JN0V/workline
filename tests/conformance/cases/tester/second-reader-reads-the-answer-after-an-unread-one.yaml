@@ -4,6 +4,7 @@ about: >
   second reader reads the readable answer that follows, objects, and the
   tester's last answer, sending 601 bytes, is the Draft (#2326).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -19,7 +20,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-after-unread"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 4
+  agent-calls: 5
   run-files:
     out/feedback.md: {contains: ["limit of 700 bytes"]}
   pushed:

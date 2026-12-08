@@ -18,7 +18,7 @@ sources:
   - roles/tester/code/repro.go#unreproduced
   - roles/tester/code/repro.go#bugProof
   - roles/product-owner/role.yaml#settings.acts.ask
-checked: e81df7b34
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # Proof kinds and bugs not reproduced
@@ -55,8 +55,8 @@ When no new test fits, the tester's agent names the proof that does
   ([how](refused.md)).
 ### Lacking code, sent back, refused
 
-- **Read tools** (`claude`): the agent finds what it lacks in a
-  read-only copy, writes the test, and lists what it could not confirm
+- **Read tools** (`claude`): the agent reads the code in a
+  read-only copy, none picked for it, writes the test, and lists what it could not confirm
   in `assumes:` notes, shown on the Draft as **Assumed**
   ([ADR-0063 §8](../../../docs/adr/0063-every-open-issue-is-due-waiting-or-done.md#8-one-code-picker-and-tools-where-the-agent-has-them)).
 - **Short of code** (`needs: <paths> — why`), an agent without read
@@ -80,9 +80,13 @@ When no new test fits, the tester's agent names the proof that does
   and its runs, `runs: <N>`; both kept in the record. The developer's
   proof runs that test N times
   ([N runs of N](../../developer/docs/proof.md#a-flaky-test-n-runs-of-n)).
-- **Refused**: a kind it does not know (`proof-kind-unknown`), one with
-  no reason (`proof-reason-missing`), a `flaky-n-of-n` naming no test
-  (`proof-test-missing`); the issue keeps its state.
+- **Another kind, in the tester's words**: asked again once, the kinds
+  listed; named again, recorded as `none`, its name and reason kept
+  whole, handed over
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **Refused**: a kind with no reason (`proof-reason-missing`), a
+  `flaky-n-of-n` naming no test (`proof-test-missing`); the issue keeps
+  its state.
 
 ## A bug not reproduced
 

@@ -6,6 +6,7 @@ about: >
   same answer again blocks, said on the issue, which the line blocks and
   the product owner reads again; no Draft opened.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-declared-missing"}
 expect:
   status: block
-  agent-calls: 5
+  agent-calls: 6
   findings: [{rule: declared-test-missing, where: "By zero"}]
   run-files:
     out/feedback.md: {contains: ["tests.test_mul_nowhere"]}

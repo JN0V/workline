@@ -9,6 +9,7 @@ about: >
   PlatformIO and fails each new test; the answer's second patch, a line
   of it written without its `+`, is still laid as the file's line.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: dc-trial
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -73,7 +74,7 @@ run: {test: [write, --issue, "56"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc56-
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: scenario-without-test}, {rule: patch-unreadable}]
   forge:
     merge-requests:

@@ -6,6 +6,7 @@ about: >
   and exits 0. That base run is an empty run, no test green there, so
   the new test is still proven red with the tests laid on the base.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "mkdir -p mod/src/test && printf 'plugins {}\\n' > mod/build.gradle.kts && git add mod && git commit -qm 'build: a module'"
@@ -24,7 +25,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-in.sh
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: proof-scope, level: info, where: draft-command, message: "the folders holding the tests alone, ./mod:"}]
   pushed:
     workline/tester/issue-3:

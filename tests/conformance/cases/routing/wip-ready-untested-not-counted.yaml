@@ -7,6 +7,7 @@ about: >
   to Ready. Counted, #1 would keep the tester waiting, and the tester
   would keep #1 waiting: a deadlock.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -26,7 +27,7 @@ given:
 run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: state-wakes, level: info, where: "#6", message: "its state, tests, wakes the tester"}]
   no-findings: [{rule: state-waits}]
   pushed:

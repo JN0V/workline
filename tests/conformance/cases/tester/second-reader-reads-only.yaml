@@ -5,6 +5,7 @@ about: >
   answers NO OBJECTION, and the Draft holds the tester's test and
   nothing the reader's call changed in the project.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -19,10 +20,11 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-no-objection"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   calls:
     - {}
     - {tools: "map[Glob:0 Grep:0 Read:0]"}
+    - {task: judge}
   pushed:
     workline/tester/issue-3:
       tests/test_over_600_refused.sh: "refused 601"

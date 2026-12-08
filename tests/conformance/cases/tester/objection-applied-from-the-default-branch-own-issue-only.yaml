@@ -4,6 +4,7 @@ about: >
   issue its Draft was opened for, nothing else: a run proposing a label on
   another issue is refused whole, nothing of it applied.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -25,6 +26,6 @@ given:
 run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-rewritten", then: resume, apply-from: {merge-request: 1, base: main, head: workline/tester/issue-3, intents: [{label: {issue: 9, add: ["workline:ready"]}}]}}
 expect:
   status: block
-  agent-calls: 1
+  agent-calls: 2
   findings: [{rule: run-refused, level: block, message: "it proposes a label on another issue than its merge request's"}]
   not-pushed: [workline/tester/issue-3]

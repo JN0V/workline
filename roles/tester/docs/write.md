@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: e81df7b34
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # Write an issue's tests
@@ -51,19 +51,21 @@ workline test write --issue 42 --ai claude
     ([routing](../../../docs/spec/routing.md#the-line-of-states)).
   - What was cut is said in the run (`input-cut`), with the setting that
     raises it.
-- **With `claude`, it reads the project too**: a copy at the issue's
-  base, read-only (Read, Glob, Grep; no shell), the picker's code its
-  start; it finds the test helpers itself, and a helper it could not
-  confirm is listed on the Draft as assumed. What it read is logged
-  with the call
-  ([ADR-0063 §8](../../../docs/adr/0063-every-open-issue-is-due-waiting-or-done.md#8-one-code-picker-and-tools-where-the-agent-has-them)).
-  Another agent reads its task alone, and names the files it lacks
-  (`needs:`), given at once.
+- **With `claude`, it reads the project itself**: a copy at the issue's
+  base, read-only (Read, Glob, Grep; no shell, no network). No code is
+  picked for it: its task holds the issue, how the tests run and its
+  turns
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  A helper it could not confirm is listed on the Draft as assumed;
+  what it read is logged with the call.
+- **Another agent reads its task alone**: the code above, picked and
+  cut; it names the files it lacks (`needs:`), given at once.
 
 ## The tests it writes
 
-- **One test a scenario, declared**: the agent says which test covers
-  which scenario, a `covers` entry each; one test may cover several.
+- **The tests each scenario needs, declared**: the agent says which test
+  covers which scenario, a `covers` entry each; one test may cover
+  several.
   - The id is the test's as the report names it; a parametrised test by
     its name for all its rows.
   - Each id must be one of the new tests red on the base, or, the build
@@ -74,9 +76,17 @@ workline test write --issue 42 --ai claude
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red
     ([#2164](https://github.com/JN0V/workline/issues/2164)).
-  - A scenario no test can check gets a reason instead, listed in the
-    Draft as not tested, for a builder to object to
-    ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario)).
+  - A scenario a reader checks better than a test (a fact a doc states
+    in free prose, a look) gets the tester's reason instead, never a
+    keyword test; what the code does (a value, a message, a file it
+    writes) stays tested. A literal token the Then names in a named
+    place (a doc names a flag beside a macro) is tested exactly.
+  - A scenario that allows several outcomes (fix it, or document the
+    bound): its test passes on each, or it has none and a reason; never
+    a test red by design on an allowed one. The Draft says it as the tester's, under No new test, for
+    a builder to object to
+    ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario),
+    [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
 - **Where the project keeps its tests**: what `test-paths` names, never
   the code. A new file, or one already there, as the agent judges: to
   that one it only adds lines, none changed nor removed.

@@ -5,6 +5,7 @@ about: >
   scenario and is red on the base; the record moves to it, and the reply
   says why.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -27,7 +28,7 @@ run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-
 expect:
 
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "tr -d"

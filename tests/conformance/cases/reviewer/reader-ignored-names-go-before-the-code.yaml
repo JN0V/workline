@@ -1,0 +1,19 @@
+case: reviewer/reader-ignored-names-go-before-the-code
+about: "A small code fix beside 60 generated pages under paths 3,000 characters long, which the default ignore keeps out of the diff: even 50 of their names would pass what the reviewer's context budget leaves the task, so the names go, counted, and the code is shown whole, never cut for a list of names (#2807's review)."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && seg=$(printf 'g%.0s' $(seq 1 240)) && for i in $(seq 1 60); do d=docs/p$(printf %02d $i); for j in $(seq 1 12); do d=$d/$seg$j; done; mkdir -p $d && printf 'page\\n' > $d/index.md; done && git add -A && git commit -qm 'fix: average over the count'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings:
+    - {rule: review-not-whole}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["return total / (len(values) - 1)", "## Files the change touches, not in the diff above", "- and 60 more, not named here"]
+      not-contains: ["- docs/p01/", "Files the change touches, not shown whole above"]

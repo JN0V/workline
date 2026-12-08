@@ -9,6 +9,7 @@ given:
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   env:
+    WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"
     ALWAYS: "1"
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
@@ -22,7 +23,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-re
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 3 # the tester, its reader twice
+  agent-calls: 4 # the tester, its reader twice
   run-files:
     second-reader/out/not-read.txt: {contains: ["the tester's second reader did not read its tests: its answer could not be read, asked twice: its answer was no YAML list: ", "its first answer is proved as it is"]}
     second-reader/out/refused-0-answer.txt: {contains: ["I read the test and the code."]}

@@ -1,0 +1,23 @@
+case: reviewer/reader-is-given-every-commit-s-message
+about: "A push after a review: the reader is given the messages of every commit of the change, those read on the earlier run too, whole past what the author's text was once cut at, so the author's own admissions at the bottom reach it (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count' -m 'The first commit says why: n minus one is the sample mean.'"
+    - "sed -i \"s/@reviewed@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
+    - "printf '\\n// Double returns twice n.\\nfunc Double(n int) int { return 2 * n }\\n' >> calc/calc.go && git commit -qam 'feat: double a count' -m \"$(seq -f 'line %g of the reason' 1 120)\""
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments:
+          - "**workline reviewer** — No finding on the commits reviewed.\n\n<!-- workline:record reviewed=@reviewed@ runs=1 -->\n\n<!-- workline:sticky=reviewer/summary -->"
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["The first commit says why: n minus one is the sample mean.", "line 120 of the reason"]
+      not-contains: ["Reviewed before, not shown here", "past testimony-lines-max"]

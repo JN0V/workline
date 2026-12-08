@@ -10,6 +10,7 @@ given:
     - "sed -i 's|>/dev/null 2>&1|>/dev/null|' run-tests.sh && git commit -qam 'chore: the tests say their errors'"
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   env:
+    WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"
     NAMED: "1"
   config:
     roles:
@@ -30,7 +31,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-stub-
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "$(mul 2 3)"

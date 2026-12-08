@@ -7,6 +7,7 @@ about: >
   DomoticsCore issue), so it is never cut: the answer is refused, the
   agent asked again with the reader's error, and its next answer read.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: dc-trial
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -79,7 +80,7 @@ run: {test: [write, --issue, "55"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc55-
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 4 # the unread answer, the one asked again, and its second reader, given a replayed answer it cannot read, asked again once (#2326)
+  agent-calls: 5 # the unread answer, the one asked again, and its second reader, given a replayed answer it cannot read, asked again once (#2326)
   no-findings: [{rule: answer-mended, message: "prose before the list"}, {rule: no-test-written}]
   forge:
     merge-requests:

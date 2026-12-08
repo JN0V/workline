@@ -1,9 +1,10 @@
-case: tester/objection-five-whys-missing-refused
+case: tester/objection-missing-two-files-added
 about: >
-  Still open after the tester's second answer, the five whys are due:
-  a third answer that gives no analysis is refused, and said
-  in the thread (ADR-0055, the shared skill).
+  A test the review finds missing may take more than one file:
+  an answer adding it in two of the tester's tests is proven red on
+  the base with both, and said added in both.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -13,7 +14,7 @@ given:
     issues:
       - id: 3
         title: "Multiply two numbers"
-        labels: ["workline:ready"]
+        labels: ["workline:developing"]
         body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
     merge-requests:
       - id: 1
@@ -21,13 +22,22 @@ given:
         draft: true
         comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
         threads:
-          - {id: "7", path: tests/test_mul_two_by_three.sh, line: 4, author: builder, body: "workline:objection\n- test: tests/test_mul_two_by_three.sh\n- scenario: Two by three\n- kind: over-specified\n- why: too strict", replies: ["Kept: first.\n\n<!-- workline:tester-answer -->", {body: "still too strict", author: builder}, "Kept: second.\n\n<!-- workline:tester-answer -->", {body: "still", author: builder}]}
-run: {test: [answer, --merge-request, "1"], ai: "fake:tester-answer-kept"}
+          - {id: "7", path: tests/test_mul_by_zero.sh, line: 4, author: builder, body: "workline:objection\n- test: tests/test_mul_by_zero.sh\n- kind: missing\n- why: the reviewer's tests lens, on pull request 2, `lib.sh:2`: Important: mul of a negative factor has no test — nothing runs mul -2 3."}
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+run: {test: [answer, --merge-request, "1"], ai: "fake:tester-answer-missing-two-files"}
 expect:
-  status: block
-  findings: [{rule: five-whys-missing}]
+  status: pass
+  agent-calls: 2
+  summary: "the test missing is added, red on the base"
+  pushed:
+    workline/tester/issue-3:
+      tests/test_mul_two_by_three.sh: "$(mul -2 3)"
+      tests/test_mul_by_zero.sh: "$(mul -5 0)"
   forge:
     merge-requests:
       - id: 1
         threads:
-          - {path: tests/test_mul_two_by_three.sh, replies: 5, replies-contain: ["refused", "five-whys-missing"]}
+          - {path: tests/test_mul_by_zero.sh, replies: 1, replies-contain: ["**Added** in `tests/test_mul_two_by_three.sh`, `tests/test_mul_by_zero.sh`"]}
