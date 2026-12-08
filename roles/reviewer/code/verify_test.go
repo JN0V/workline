@@ -360,6 +360,12 @@ func TestReaderLinesNeverDropAHold(t *testing.T) {
 			t.Errorf("%q: unread %q, added %q", said, unread, vf.Added)
 		}
 	}
+	for _, prose := range []string{"The BLOCK above is wrong, read it as a warning.", "Block quotes are fine here."} {
+		var vf Verified
+		if _, unread := readLines(warn+prose+"\n", &vf); len(unread) != 0 || len(vf.Warned) != 1 {
+			t.Errorf("%q, prose: unread %q, warned %q", prose, unread, vf.Warned)
+		}
+	}
 	for said, want := range map[string]bool{"no blocking defect": true, "**No blocking defect.**": true, "I cannot say there is no blocking defect.": false} {
 		if clean, _ := readLines(said+"\n", &Verified{}); clean != want {
 			t.Errorf("%q: clean %v, want %v", said, clean, want)

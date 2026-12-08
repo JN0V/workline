@@ -29,8 +29,10 @@ flowchart LR
   on an issue), `WARN <path>:<line> — why`, or a line `no blocking
   defect` alone. A reason may run on the lines after its line.
   - **A hold in another form** (`BLOCK:`, `**BLOCK**`, `1. BLOCK`,
-    `Block`) is no answer: the change is not reviewed, never passed
-    with the hold lost ([#2805](https://github.com/JN0V/workline/issues/2805)).
+    `Block a.go:3`, BLOCK before a place anywhere in a line) is no
+    answer: the change is not reviewed, never passed with the hold lost
+    ([#2805](https://github.com/JN0V/workline/issues/2805)). Prose
+    naming the word (`the BLOCK above`) is not a hold.
   - **`no blocking defect` inside a sentence** is no answer either: a
     refusal quoting it never passes.
 - **Prose before its note** is left out, not asked again: when the

@@ -249,19 +249,27 @@ func readLines(said string, vf *Verified) (clean bool, unread []string) {
 	return clean, unread
 }
 
-// blockWord is BLOCK as a word, in capitals: a reader's hold in a form
-// not read.
-var blockWord = regexp.MustCompile(`\bBLOCK\b`)
+// blockAt is BLOCK in capitals before a place, `<path>:<line>` or
+// `#<n>`, wherever it stands in a line.
+var blockAt = regexp.MustCompile(`\bBLOCK\b[^A-Za-z0-9#]*(\S+:[0-9]+|#[0-9]+)`)
 
-// namesBlock says whether a line names a block in a form readLines does
-// not read: BLOCK in capitals anywhere, or Block opening it, the marks of
-// a list, a heading, emphasis or code before it.
+// namesBlock says whether a line names a hold in a form readLines does
+// not read: BLOCK in capitals opening it, the marks of a list, a heading,
+// emphasis or code before it; Block opening it before a place; or BLOCK
+// before a place anywhere. Prose naming the word (`the BLOCK above`) is
+// none.
 func namesBlock(t string) bool {
-	if blockWord.MatchString(t) {
+	if blockAt.MatchString(t) {
 		return true
 	}
-	first, _, _ := strings.Cut(strings.TrimLeft(t, "-*>#`_ 0123456789.)"), " ")
-	return strings.EqualFold(strings.TrimRight(first, "*`_:.,"), "block")
+	first, rest, _ := strings.Cut(strings.TrimLeft(t, "-*>#`_ 0123456789.)"), " ")
+	switch word := strings.TrimRight(first, "*`_:.,"); {
+	case word == "BLOCK":
+		return true
+	case strings.EqualFold(word, "block"):
+		return blockAt.MatchString("BLOCK " + rest)
+	}
+	return false
 }
 
 // noPoint tells whether what follows KEEP, DROP or BLOCK names nothing to
