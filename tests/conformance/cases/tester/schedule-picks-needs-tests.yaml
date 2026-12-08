@@ -6,6 +6,7 @@ about: >
   issue is passed over, as a ready one is, and so is one blocked. Its
   proven Draft moves the issue to ready.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -31,7 +32,7 @@ given:
 run: {route: schedule, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "Scenario: Two by three"

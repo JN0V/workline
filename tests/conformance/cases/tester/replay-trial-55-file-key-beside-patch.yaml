@@ -9,6 +9,7 @@ about: >
   and the first answer is read: its tests, in a PlatformIO project of
   their own the WebUI's test_filter does not hide, are proven red.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: dc-trial
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -81,7 +82,7 @@ run: {test: [write, --issue, "55"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc55-
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: answer-mended, level: warn, message: "a `content:` beside its patch"}]
   no-findings: [{rule: agent-invalid-output}, {rule: no-test-written}]
   forge:

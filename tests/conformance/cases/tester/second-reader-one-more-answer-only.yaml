@@ -5,6 +5,7 @@ about: >
   that second answer, sending 650 bytes, is the Draft, with no third
   round: three agent calls, no more.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-objects-twice"
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 3
+  agent-calls: 4
   pushed:
     workline/tester/issue-3:
       tests/test_over_600_refused.sh: "refused 650"

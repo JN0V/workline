@@ -6,6 +6,7 @@ about: >
   branch. The comment names no objection and no scenario; it is
   a person of the project's, on a line of a test.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -27,7 +28,7 @@ given:
 run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-missing-added", then: resume}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["Nothing runs mul -2 3: please add a test for a negative factor."]

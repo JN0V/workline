@@ -7,6 +7,7 @@ about: >
   in it, keeps #4 waiting: the limit is not overrun within one run. The
   developer's steps are left out (`skip`).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -36,7 +37,7 @@ given:
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", input: {skip: developer}}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   findings:
     - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}
     - {rule: state-waits, level: info, where: "#4", message: "ready holds 2 open issues the developer can take, its limit 2"}

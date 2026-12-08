@@ -7,8 +7,9 @@ about: >
   once more, told which test passes on the base (#1156). The second
   answer, the first cut to its red test, keeps Enabled console and
   Restart as today: the Draft opens with the red test, those scenarios
-  under Not tested.
+  under No new test.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: dc-trial
   setup:
     - "echo 'DomoticsCore-RemoteConsole/test_remoteconsole_enabled_listener test_enabled_console_and_restart' >> tools/green-tests.txt && git commit -qam 'test: a case green today'"
@@ -74,9 +75,9 @@ run: {test: [write, --issue, "56"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc56-
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 3
+  agent-calls: 4
   run-files:
     out/feedback.md: {contains: ["test-green-on-base", "test_enabled_console_and_restart", "kept as today"]}
   forge:
     merge-requests:
-      - {id: 1, branch: workline/tester/issue-56, draft: true, body-contains: ["test_disabled_console", "Not tested", "kept as today"]}
+      - {id: 1, branch: workline/tester/issue-56, draft: true, body-contains: ["test_disabled_console", "**No new test**", "kept as today"]}

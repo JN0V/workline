@@ -6,6 +6,7 @@ about: >
   defined at its end. The task holds the code the issue names, in its
   Need as in its Scope. Its code-lines-max is 600: the header is longer.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - |
@@ -23,7 +24,7 @@ given:
         body: "## Need\n\n`wsBuffer_` and `bufferLock_` are declared in `DomoticsCore-WebUI/include/DomoticsCore/WebUI.h` (lines 82-83). Check where each is defined: two sources that include it fail to link.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario.\n\n## Scope\n\n- `DomoticsCore-WebUI/include/DomoticsCore/WebUI.h`: where `wsBuffer_` and `bufferLock_` are defined.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains: ["char WebUIComponent::wsBuffer_[WEBUI_WS_BUFFER_SIZE];", "HAL::Platform::RecursiveLock WebUIComponent::bufferLock_;"]

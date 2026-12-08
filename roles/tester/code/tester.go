@@ -452,25 +452,21 @@ func prove(repo, base string, s Settings) proven {
 		}
 	}
 	// Each new test red when it ran on the base, the line it failed on
-	// read and said, per test, on the Draft; one whose line bears a sign
-	// of a setup failure (a download's 404, an unset variable, a
-	// fixture's dead link) puts the reds to the judge: is each its Then
-	// (#2482)? With no such sign, they are red as before.
+	// read and said, per test, on the Draft, and put to the judge: is
+	// each its Then, or its setup (#2482)? No word list decides it.
 	if v.Status == verdict.Pass {
 		output := unrooted(redRun.output, redRun.roots)
 		var reds []string
-		signed := false // a line bears a setup failure's sign: the judge reads it
 		for _, id := range added {
 			if redRun.results[id] != failed {
 				continue
 			}
-			line, setup := failingLine(redRun, id, output)
+			line := failingLine(redRun, id, output)
 			reds = append(reds, id+": "+line)
-			signed = signed || setup != ""
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "red-read", Level: "info", Where: id,
 				Message: fmt.Sprintf("%s fails on the base on: %s", id, line)})
 		}
-		if signed {
+		if len(reds) > 0 {
 			if dbt == nil {
 				dbt = &doubt{Base: ch.base, Where: cmp.Or(first(ch.tests), s.Report)}
 				dbt.Facts = reader.ranFacts(reds, nil, output, s.BuildErrors)

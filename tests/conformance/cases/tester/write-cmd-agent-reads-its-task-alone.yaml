@@ -6,6 +6,7 @@ about: >
   and it asks for the files it lacks with `needs:`, as before. Its
   tests are proven and opened as a Draft as any agent's.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -21,7 +22,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:[ ! -f lib.sh ] && grep 'needs: <the
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains: ["add() { echo $(($1 + $2)); }"]

@@ -5,6 +5,7 @@ about: >
   reader objects, naming that change; the tester answers again, and
   that second answer, sending 601 bytes, is the Draft.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-weak-then-tigh
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 3
+  agent-calls: 4
   run-files:
     out/feedback.md: {contains: ["limit of 700 bytes"]}
   pushed:

@@ -8,6 +8,7 @@ about: >
   and the scenarios as the run read them; the commit names the role and
   the model, for the auditor's weekly sample (ADR-0046).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -23,7 +24,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: input-cut}]
   pushed:
     workline/tester/issue-3:

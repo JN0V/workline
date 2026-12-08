@@ -11,7 +11,7 @@ given:
   setup:
     - "sed -i 's|>/dev/null 2>&1|>/dev/null|' run-tests.sh && git commit -qam 'chore: the tests say their errors'"
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
-  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-no.yaml"}
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-no-then-yes.yaml"}
   config:
     roles:
       tester:
@@ -31,7 +31,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-stub-
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 4
+  agent-calls: 5
   run-files:
     out/feedback.md: {contains: ["build-broken", "the judge: the test calls a helper the issue never asks for"]}
   pushed:

@@ -6,6 +6,7 @@ about: >
   (#761, seen on #608). The second answer reads: its tests are proven
   red and the Draft opens.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -21,7 +22,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-malfo
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 4 # the unread answer, the one asked again, and its second reader, its first answer unread and asked again once (#2326)
+  agent-calls: 5 # the unread answer, the one asked again, and its second reader, its first answer unread and asked again once (#2326)
   no-findings: [{rule: agent-invalid-output}, {rule: no-test-written}]
   pushed:
     workline/tester/issue-3:

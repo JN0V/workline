@@ -104,6 +104,7 @@ func answeredWith(t *testing.T, repo string, a answer, s Settings, content strin
 // named red.
 func TestFixtureRewriteIsProvenThroughItsTests(t *testing.T) {
 	repo, a, s := fixtureAnswer(t, "#!/bin/sh\n# TestRead: Given testdata/in.txt, When added, Then six\ncat testdata/in.txt\n", calcFixture)
+	t.Setenv("WORKLINE_AI", "none") // no judge of its red line: proven as the run said
 	code, v, runDir := answeredWith(t, repo, a, s, "rewritten\n3 3\n")
 	for _, f := range v.Findings {
 		if f.Rule == "no-new-test" {
@@ -161,6 +162,7 @@ func TestFixtureRewriteNoTestReadsIsRefused(t *testing.T) {
 // Kept as today.
 func TestTestFileRewriteIsJudgedAsToday(t *testing.T) {
 	repo, a, s := fixtureAnswer(t, "#!/bin/sh\n# TestRead: Given testdata/in.txt, When added, Then six\ncat testdata/in.txt\n", calcTestFile)
+	t.Setenv("WORKLINE_AI", "none") // no judge of its red line: proven as the run said
 	code, v, runDir := answeredWith(t, repo, a, s, "#!/bin/sh\n# rewritten TestRead: Given testdata/in.txt, When added, Then six\ncat testdata/in.txt\n")
 	if code != 0 || v.Status != verdict.Pass || !strings.Contains(v.Summary, "rewritten") {
 		t.Fatalf("exit %d, verdict %s (%s): %+v; want the test's rewrite kept", code, v.Status, v.Summary, v.Findings)

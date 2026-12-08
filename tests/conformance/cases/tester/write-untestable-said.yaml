@@ -3,6 +3,7 @@ about: >
   A scenario no test can check (a person's look) is said, not faked: the
   Draft lists it as not tested, with the tester's reason.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -22,4 +23,4 @@ expect:
     merge-requests:
       - id: 1
         draft: true
-        body-contains: ["Not tested", "a person reads the printed table by eye"]
+        body-contains: ["**No new test**", "a person reads the printed table by eye"]

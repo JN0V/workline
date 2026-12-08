@@ -5,6 +5,7 @@ about: >
   for no objection. Its second answer objects; the tester, told so,
   sends 601 bytes, and that answer is the Draft (#2326).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-re
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 4 # the tester, its reader twice, the tester once more
+  agent-calls: 5 # the tester, its reader twice, the tester once more
   run-files:
     second-reader/out/feedback.md: {contains: ["- agent-invalid-output: its answer was no YAML list: ", "Answer with one `note`"]}
     second-reader/out/refused-0-answer.txt: {contains: ["I read the test and the code."]}

@@ -5,6 +5,7 @@ about: >
   reviewer's tests lens to weigh whether a guard test can prove it; the
   other scenario's test is proven red, the Draft opened, the issue ready.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -27,4 +28,5 @@ expect:
     merge-requests:
       - id: 1
         draft: true
-        body-contains: ["Not tested", "Add unchanged: kept as today: the existing suite guards it.", "**Unproven**: Add unchanged.", "the reviewer's tests lens weighs whether a test can"]
+        body-contains: ["**No new test**", "Add unchanged: the tester says: kept as today: the existing suite guards it.", "for the reviewer's tests lens"]
+        body-lacks: ["no test can check it", "**Unproven**"]

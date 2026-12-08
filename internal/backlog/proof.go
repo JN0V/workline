@@ -299,6 +299,11 @@ func HandedOver(comments []string) (Proof, bool) {
 // of "no test possible" sent back to the product owner says another.
 const HandedOverSaid = "**The tester** finds that no acceptance test applies to this issue."
 
+// AlreadyTrue opens the tester's reason when it holds the base already
+// does what a feature asks, its tests green there: the product owner is
+// told so, never "no test possible".
+const AlreadyTrue = "Already true today? The tester says: "
+
 // NoTest is the tester's "no test possible" on an issue, and its digest:
 // what a product owner's pick answers. False when the tester's last word
 // on it is another.

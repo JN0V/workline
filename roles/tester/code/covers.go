@@ -43,7 +43,7 @@ func coversOf(intents []intent.Intention) ([]declared, []verdict.Finding) {
 		sc, _ := m["scenario"].(string)
 		if !ok || strings.TrimSpace(sc) == "" {
 			bad = append(bad, verdict.Finding{Rule: "covers-unreadable", Where: fmt.Sprintf("covers %d", i+1),
-				Message: "a covers entry is `{scenario: <its name>, tests: [<test id>, …]}`, or `{scenario: <its name>, reason: <why no test can check it>}`"})
+				Message: "a covers entry is `{scenario: <its name>, tests: [<test id>, …]}`, or `{scenario: <its name>, reason: <why it needs no new test, in your words>}`"})
 			continue
 		}
 		c := declared{Scenario: strings.TrimSpace(sc)}
@@ -104,7 +104,7 @@ func held(covers []declared, scenarios []work.Scenario) (tested map[string][]str
 			}
 		default:
 			findings = append(findings, verdict.Finding{Rule: "covers-empty", Where: scenarios[i].Name,
-				Message: "its covers entry names no test and gives no reason: name the tests that check it, or say why none can"})
+				Message: "its covers entry names no test and gives no reason: name the tests that check it, or say why it needs no new test"})
 		}
 	}
 	for _, sc := range scenarios {
@@ -120,7 +120,7 @@ func held(covers []declared, scenarios []work.Scenario) (tested map[string][]str
 		}
 		findings = append(findings, verdict.Finding{Rule: "scenario-without-test", Where: sc.Name,
 			Message: "no covers entry for this scenario: declare the tests that check it, `- covers: {scenario: " + sc.Name +
-				", tests: [<test id>]}`, or why none can, `reason:` in place of `tests:`; one test may cover several scenarios"})
+				", tests: [<test id>]}`, or why it needs no new test, `reason:` in place of `tests:`; one test may cover several scenarios"})
 	}
 	return tested, said, findings
 }
@@ -228,14 +228,14 @@ func found(tested map[string][]string, scenarios []work.Scenario, newTests, writ
 // changed, the answer's to mend: asked again with them before any block.
 var answerMends = map[string]bool{"scenario-without-test": true, "covers-unreadable": true, "covers-unknown-scenario": true, "covers-empty": true, "test-line-changed": true}
 
-// recovered keeps the record's covers true once file is rewritten on an
+// recovered keeps the record's covers true once files are rewritten on an
 // objection: a covers entry of the answer for a scenario of the record
 // names its tests now, each found among the rewrite's new tests; every
 // scenario keeps those of its ids the record still holds. Why the rewrite
 // is refused, "" when it is not: an id declared and not found, or a
 // scenario left with none of its tests. A record with no covers, written
 // before, has none to keep; one whose test ids its run lost keeps them.
-func (r *record) recovered(intents []intent.Intention, newTests []string, file string) string {
+func (r *record) recovered(intents []intent.Intention, newTests []string, files ...string) string {
 	var names []string
 	for _, sc := range r.Scenarios {
 		names = append(names, sc.Name)
@@ -254,7 +254,7 @@ func (r *record) recovered(intents []intent.Intention, newTests []string, file s
 		}
 		scenario := names[i]
 		for _, id := range c.Tests {
-			ids, others := declaredIn(id, newTests, []string{file})
+			ids, others := declaredIn(id, newTests, files)
 			if len(others) > 0 {
 				return fmt.Sprintf("`%s`, declared for %s, ends several of the rewrite's tests (%s): declare the one meant by a longer id", id, scenario, codes(others))
 			}

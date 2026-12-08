@@ -51,15 +51,30 @@ var (
 	kept     = intent.Intention{Kind: "covers", Value: map[string]any{"scenario": "Addition kept", "tests": []any{"app.test_add"}, "reason": "kept as today"}}
 )
 
-// Guards alone: given only a guard test, its other scenario said not
-// tested, when the tests are proven on the base, then the guard is
-// refused as any test green there: nothing shows what the base lacks.
-func TestGuardsAloneAreGreenOnTheBase(t *testing.T) {
-	code, runDir := guardPost(t, []intent.Intention{addGuard,
-		{Kind: "covers", Value: map[string]any{"scenario": "Multiply two numbers", "reason": "a person reads it"}}, kept})
+// Guards alone: given only a guard test, its other scenario given a
+// reason, and the tester's note that the base already does it, when the
+// tests are proven on the base, then no Draft opens, nothing red, and
+// the product owner is asked whether the issue is already true today,
+// the tester's words and its guard said: never handed on as passed,
+// never blocked. With no such note, the product owner is not asked: the
+// engine never says it for the tester.
+func TestGuardsAloneAskTheProductOwner(t *testing.T) {
+	reason := intent.Intention{Kind: "covers", Value: map[string]any{"scenario": "Multiply two numbers", "reason": "a person reads it"}}
+	code, runDir := guardPost(t, []intent.Intention{addGuard, reason, kept})
+	if out, _ := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml")); strings.Contains(string(out), "Already true today?") {
+		t.Errorf("Post = %d, the product owner asked with no note of the tester's:\n%s", code, out)
+	}
+	code, runDir = guardPost(t, []intent.Intention{addGuard, reason, kept,
+		{Kind: "note", Value: "mul is already there: the base multiplies."}})
 	said, _ := os.ReadFile(filepath.Join(runDir, "out", "verdict.yaml"))
-	if !strings.Contains(string(said), "test-green-on-base") {
-		t.Errorf("Post = %d, a guard alone not refused green on the base:\n%s", code, said)
+	out, _ := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml"))
+	for _, want := range []string{"Already true today? The tester says:", "a person reads it", "app.test_add", "workline:to-refine"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("Post = %d, the product owner not asked with %q:\n%s\n%s", code, want, said, out)
+		}
+	}
+	if code != 0 || !strings.Contains(string(said), "already-true-asked") {
+		t.Errorf("Post = %d:\n%s", code, said)
 	}
 	if _, err := os.Stat(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
 		t.Error("a Draft opened with a guard alone")

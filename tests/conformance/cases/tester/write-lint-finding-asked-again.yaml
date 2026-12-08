@@ -7,6 +7,7 @@ about: >
   agent, not blocked at once. The second answer lints: the Draft opens,
   the issue moves to ready.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -23,7 +24,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/tester-mul-unchecked-once.sh"}
 expect:
   status: pass
-  agent-calls: 3
+  agent-calls: 4
   no-findings: [{rule: tests-lint}]
   run-files:
     out/feedback.md: {contains: ["tests-lint", "tests/test_mul_by_zero.sh:4", "errcheck", "Exit status of `rm` is not checked"]}

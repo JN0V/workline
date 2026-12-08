@@ -5,6 +5,7 @@ about: >
   tools/ops.sh). The tester hands its agent each such file whole, under
   the code the Scope names, never nothing.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
@@ -21,7 +22,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains: ["## The code the Scope names", "### `lib.sh`", "add() { echo", "### `tools/ops.sh`", "sub() { echo"]

@@ -1,0 +1,27 @@
+case: tester/feature-all-green-twice-no-note-blocks
+about: >
+  A feature whose every test passes on the base, told so and sent green
+  again, with no note of the tester's saying the base already does it:
+  the engine does not say it for the tester. It blocks, as a test green on
+  the base does; the product owner is not asked.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Add takes a negative number"
+        author: ann
+        insider: true
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total a refund, I want to add a negative amount, so I need not subtract by hand.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n- **Minus one:** Given the library, When I add -1 and 1, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-all-green-twice-no-note"}
+expect:
+  status: block
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:needs-tests"], comment-lacks: ["already true today"]}
+  not-pushed: [workline/tester/issue-3]

@@ -8,6 +8,7 @@ about: >
   table and the tests pass the project's lint: the issue moves to ready,
   every other state's label off, said on it. No agent decides the move.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -24,7 +25,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   findings:
     - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}
     - {rule: state-moved, level: info, where: "#3", message: "the issue moves to ready"}

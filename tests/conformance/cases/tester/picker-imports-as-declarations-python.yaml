@@ -7,6 +7,7 @@ about: >
   path only. The same rule for every language, here Python, by
   indentation, its relative and absolute imports.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - |
@@ -24,7 +25,7 @@ given:
         body: "## Need\n\nA cart holding euros and dollars sums them as one: its total is wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario.\n\n## Scope\n\n- `shop/cart.py`: `total()` refuses two currencies.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains:

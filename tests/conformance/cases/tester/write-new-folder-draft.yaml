@@ -5,6 +5,7 @@ about: >
   the folder, as git does for a diff, and writes the file on the work
   branch: the Draft opens with it.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     # The runner reads the tests' subfolders too; tests/mul is not there yet.
@@ -22,7 +23,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-new-folder"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   pushed:
     workline/tester/issue-3:
       tests/mul/test_mul_two_by_three.sh: "Scenario: Two by three"

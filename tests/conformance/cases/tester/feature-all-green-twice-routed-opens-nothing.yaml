@@ -1,0 +1,30 @@
+case: tester/feature-all-green-twice-routed-opens-nothing
+about: >
+  The same feature, every test green on the base twice, run as the line
+  runs it (routed, a merge request opened for a Draft): the product owner
+  is asked "already true today?", and no merge request opens, Draft or
+  not, holding the green tests.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Add takes a negative number"
+        author: ann
+        insider: true
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total a refund, I want to add a negative amount, so I need not subtract by hand.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n- **Minus one:** Given the library, When I add -1 and 1, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: `add`.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-all-green-twice"}
+expect:
+  status: pass
+  not-pushed: [workline/tester/issue-3, workline/tester/tester]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:to-refine"], comment-contains: ["asks the product owner whether this issue is already true today", "add already sums a negative number"]}
+    merge-requests:
+      - {id: 1, absent: true}

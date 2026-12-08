@@ -6,6 +6,7 @@ about: >
   marked errored: the green proof does not block when the code's run
   names the file's real tests instead.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - |
@@ -24,7 +25,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   forge:
     merge-requests:
       - id: 1

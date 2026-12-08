@@ -9,6 +9,7 @@ about: >
   draft-command alone. The Draft says
   where the proof ran.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -25,7 +26,7 @@ run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-in.sh
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: proof-scope, level: info, where: draft-command, message: "the folders holding the tests alone, ./tests:"}]
   pushed:
     workline/tester/issue-3:

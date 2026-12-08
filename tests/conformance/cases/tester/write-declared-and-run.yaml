@@ -7,6 +7,7 @@ about: >
   (`test_mul_case_a`): each scenario is covered, its row in the Draft
   and in the record, which the developer's objections read.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -22,7 +23,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-declared"}
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: scenario-without-test}, {rule: declared-test-missing}]
   forge:
     merge-requests:

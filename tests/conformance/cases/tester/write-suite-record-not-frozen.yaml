@@ -6,6 +6,7 @@ about: >
   written in the tester's files are frozen: a green run never writes
   the record, so freezing it would block every fix (#1325).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   findings: [{rule: suite-record, level: info, where: junit.xml}]
   forge:
     merge-requests:
