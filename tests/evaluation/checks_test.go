@@ -728,7 +728,7 @@ func TestReviewerWithFakeAgent(t *testing.T) {
 	kept := filepath.Join(t.TempDir(), "findings.jsonl")
 	t.Setenv("WORKLINE_EVAL_FINDINGS", kept)
 	t.Setenv("WORKLINE_EVAL_ARM", "reader, fake")
-	t.Setenv("WORKLINE_EVAL_REVIEWER", "")
+	t.Setenv("WORKLINE_EVAL_REVIEWER", "{ai-findings: block}") // the reader's BLOCK holds only then
 	r, err := play(t, c, spec)
 	if err != nil {
 		t.Fatal(err)
