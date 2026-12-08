@@ -79,17 +79,11 @@ output:
     - Claims match the code: a person reads each claim of the prose against the files its sources name and records each false one in the pull request: no test can judge prose
 
     > proof-scope (info): run on the folders holding the tests alone, ./cmd/workline: the pull request's own checks run the whole suite
-# Held out until 2026-12-08, then moved to the tune set: an audit of
-# the tester's rules read it to write a fix (ADR-0078 §1). Its reference then:
-#  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-#    Fable''s reason: tests on the docs'' state of one day (none suspect, a pinned commit) turned red when
-#    main was merged and blocked the developer. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [pages-tested]: a
-#    no-internals test that skips one-word names (common English words) is acceptable (the owner finds
-#    the rule itself too strict, #2786). Verdict kept.'
-#  said: 'Please gate the TestLot* tests in cmd/workline/docs_trouble_pages_test.go with docsTestsOnly(t)
-#    (they then run only with WORKLINE_DOCS_TESTS=1), as the other tests that read the docs'' state do
-#    since #2097: they run in the weekly docs job, not on every pull request.'
-#  verdict: send-back
+# Held out until 2026-12-08; moved to the tune set when the audit of the
+# tester's rules read it to write its fix. Verdict then: send-back, by the
+# owner (2026-12-04); 2026-12-07, a test of internals that skips one-word
+# names counts for [pages-tested]. Its reference whole:
+# tests/evaluation/heldout/reference.yaml at d361a9655.
 grade:
 - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
     sources, a link to the specification, no internals, judged fields kept) have a test that reads the

@@ -152,9 +152,10 @@ A case a fix was written from leaves the held-out set
 ([ADR-0078 §1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#1-measure-first-on-held-out-cases)):
 
 - its file moves to `tests/evaluation/replay/<role>/`, same name;
-- its `grade` goes into the file, the rest of its reference (`by`,
-  `said`, `verdict`) kept above it as a comment, with the day it moved
-  and why; its entry leaves `reference.yaml`;
+- its `grade` goes into the file, above it a short comment: the day it
+  moved and why, its verdict and who set it, the owner's rulings on its
+  points, and the commit whose `reference.yaml` holds its entry whole;
+  the entry leaves `reference.yaml`;
 - its `output` and `provenance` stay: `TestReplay` plays it as any
   replay case, a run that never reaches the role's agent failed.
 - 2026-12-08: four tester cases, read by the audit of the tester's

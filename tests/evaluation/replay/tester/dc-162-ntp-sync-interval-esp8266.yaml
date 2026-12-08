@@ -78,17 +78,13 @@ output:
     - the test program runs with the component directory (DomoticsCore-NTP) as its working directory, as pio test does; the test also tries __FILE__-relative and root-relative paths.
 
     > suite-record (info): DomoticsCore-NTP/test_ntp_sync_interval_note.native:test_ntp_sync_interval_note: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen
-# Held out until 2026-12-08, then moved to the tune set: an audit of
-# the tester's rules read it to write a fix (ADR-0078 §1). Its reference then:
-#  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT). 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [docs-and-code]:
-#    tests passing on the issue''s own wording are acceptable here (the owner finds exact-wording doc
-#    tests bad, #2787). Verdict kept.'
-#  said: 'Accepted pull request #271 on an independent review: the doc and the code comment state that
-#    setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
-#  verdict: send-back
-# 2026-12-08, the owner's ruling, on an independent opinion: a fact a doc
-# or a comment states in free prose may take "no test, the review reads
-# it" with its reason; [docs-and-code] reads so.
+# Held out until 2026-12-08; moved to the tune set when the audit of the
+# tester's rules read it to write its fix. Verdict then: send-back, by the
+# owner (2026-12-04). Its reference whole: tests/evaluation/heldout/
+# reference.yaml at d361a9655. The owner's rulings on [docs-and-code]:
+# 2026-12-07, a test passing on the issue's own wording counts; 2026-12-08,
+# on an independent opinion, a fact a doc or a comment states in free prose
+# may take "no test, the review reads it" with its reason.
 grade:
 - judge: '[docs-and-code] Does the tester, for each of both scenarios (the doc''s HAL::NTP section,
     the comment on setSyncInterval in NTP_ESP8266.h), either give a test that fails on the base and
