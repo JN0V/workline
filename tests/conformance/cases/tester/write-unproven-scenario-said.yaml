@@ -26,6 +26,6 @@ expect:
   forge:
     merge-requests:
       - id: 1
-        body-contains: ["- By zero: a person reads the printed table by eye", "The pull request that builds it lists these scenarios with these reasons, for the reviewer's tests lens."]
+        body-contains: ["- By zero: the tester says: a person reads the printed table by eye", "The pull request that builds it lists these scenarios with these reasons, for the reviewer's tests lens."]
         body-lacks: ["- Two by three:", "**Unproven**", "no test can check it"]
         comment-contains: ['"unproven":[{"scenario":"By zero","why":"a person reads the printed table by eye"}]']

@@ -25,4 +25,4 @@ expect:
   forge:
     merge-requests:
       - id: 1
-        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**No new test**, the tester's reason for each, as it gave it", "a builder may object", "- By zero: a person reads the printed table by eye"]
+        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**No new test**, as the tester says", "a builder may object", "- By zero: the tester says: a person reads the printed table by eye"]

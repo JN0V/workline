@@ -12,11 +12,11 @@ import (
 // proves it.
 func TestScenarioProofReadsNoNewTest(t *testing.T) {
 	validation := "- **Empty day:** Given a day with no sale, When I export it, Then an empty day writes a header only.\n"
-	q := scenarioProof("an empty day writes a header only", validation, work.Section{Text: "- **Empty day:** no new test, the tester's reason: the report opens in a spreadsheet app.\n"})
+	q := scenarioProof("an empty day writes a header only", validation, work.Section{Text: "- **Empty day:** no new test, the tester says: the report opens in a spreadsheet app.\n"})
 	if !strings.Contains(q.short, "gives no new test for it (the report opens in a spreadsheet app): a person judges") {
 		t.Errorf("short = %q", q.short)
 	}
-	q = scenarioProof("an empty day writes a header only", validation, work.Section{Text: "- **Empty day:** no new test, the tester's reason: kept as today: guarded by `tests.test_empty`.\n"})
+	q = scenarioProof("an empty day writes a header only", validation, work.Section{Text: "- **Empty day:** no new test, the tester says: kept as today: guarded by `tests.test_empty`.\n"})
 	if q.short != "" || len(q.tests) != 1 || q.tests[0] != "tests.test_empty" {
 		t.Errorf("a guard named is not its proof: %+v", q)
 	}

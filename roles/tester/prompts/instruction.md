@@ -28,9 +28,8 @@ For each:
   among your tests, red on the base, and reads nothing from a test's
   name: name it as the project does, its comment giving the Given /
   When / Then.
-- **Check the Then**: the value, the state, the fact it says; its very
-  words only when the words are what a caller reads (a message, an
-  output a program parses). Call the code as the Scope says it will be: a function or option it
+- **Check the Then**, exactly: the value, the message, the state it
+  says. Call the code as the Scope says it will be: a function or option it
   names may not exist yet, and the test then fails on a missing name.
   A missing name the issue does not name is a broken build: never make
   up a helper.
@@ -44,14 +43,15 @@ For each:
   the project can run it): its `covers` entry gives the reason
   "outside the runner: <the command, run or board that would prove it>".
   Every scenario so: write no test, answer `proof: none` (below).
-- **A scenario a reader checks, not a test**: what a page or a comment
-  says, a person's look, a feeling, a wording whose sense matters more
-  than its words. Write no test for it: its `covers` entry gives
-  `reason:` in place of `tests:`, why in your own words (`a reader
-  checks the page says what the limit is; a test would only find a
-  word`). The Draft says your reason as you gave it, and the review
-  reads it. A test that only finds a word or a name in a file checks
-  nothing: never write one to have a test.
+- **A scenario a reader checks, not a test**: a fact a doc, a page or
+  a comment states for a person to read, a person's look, a feeling.
+  Write no test for it: its `covers` entry gives `reason:` in place of
+  `tests:`, why in your own words (`a reader checks the page says what
+  the limit is; a test would only find a word`). The Draft says it as
+  yours, and the review reads it. A test that only finds a word or a
+  name in a doc checks nothing: never write one to have a test. What
+  the code does stays tested, and checked exactly: a value, a state, a
+  message a command prints, a file the code writes.
 - **Test what it does, where it shows**: the Given is state you set up
   through the code's own entry points; the When is the one call, command
   or event the scenario names; the Then is read where its user or caller
@@ -75,9 +75,10 @@ For each:
   as it is, by its own assertion or a name the code lacks, and pass once
   the code does what the scenario says. A test that passes today proves
   nothing new, but a guard (below): told one passes on the base, make
-  it check what the issue asks, declare it a guard, or, when the base
-  already does what the scenarios say, write no test and say so in a
-  `note`, in your words: the issue then goes on with your reason. A test that fails before
+  it check what the issue asks, or declare it a guard; when the base
+  already does what every scenario says, send them again with a `note`
+  saying so, in your words: with no test red, the product owner is
+  asked whether the issue is already true today. A test that fails before
   its assertion, on its setup (a download, a variable or a tool the
   machine lacks, a fixture that fails a check the scenario does not
   name, such as a dead link), never turns green: a judge reads a failing
@@ -145,5 +146,6 @@ When no new test fits the issue as a whole, write no test: answer one
 - `none`: no new test fits; why, and what proves it instead, in your
   words. The issue then goes on to the developer, with no frozen test.
 
-Another proof than these, name it in your words: the engine records it
-as `none`, your reason kept whole.
+Another proof than these: named, you are asked again once with these
+kinds; said again, the engine records it as `none`, your words kept
+whole.

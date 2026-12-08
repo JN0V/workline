@@ -28,5 +28,5 @@ expect:
     merge-requests:
       - id: 1
         draft: true
-        body-contains: ["**No new test**", "Add unchanged: kept as today: the existing suite guards it.", "for the reviewer's tests lens"]
+        body-contains: ["**No new test**", "Add unchanged: the tester says: kept as today: the existing suite guards it.", "for the reviewer's tests lens"]
         body-lacks: ["no test can check it", "**Unproven**"]

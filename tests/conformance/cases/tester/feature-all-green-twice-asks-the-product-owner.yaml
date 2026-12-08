@@ -1,10 +1,10 @@
-case: tester/feature-all-green-twice-handed-over
+case: tester/feature-all-green-twice-asks-the-product-owner
 about: >
   A feature whose every test passes on the base, told so and sent green
   again (ADR-0078, §2): the tester holds the base already does it. No
-  Draft opens, nothing red; the issue goes on, its proof the project's
-  suite, the tester's words and its green tests named on it; never
-  blocked for a person.
+  Draft opens, nothing red, and it is neither handed on as passed nor
+  blocked: the product owner is asked "already true today?", the
+  tester's words and its green tests said, as a "no test possible" is.
 given:
   repo: tested
   setup:
@@ -22,10 +22,10 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-all-green-twice"}
 expect:
   status: pass
-  summary: "no new test: existing-suite; the issue moves to ready"
+  summary: "no new test: none; the issue moves to refine"
   forge:
     issues:
-      - {id: 3, labels: ["workline:ready"], comment-contains: ["add already sums a negative number", "pass on the base already", "`tests.test_add_minus_one`", "tester-proof {\"kind\":\"existing-suite\""]}
+      - {id: 3, labels: ["workline:to-refine"], comment-contains: ["asks the product owner whether this issue is already true today", "Already true today? The tester says: add already sums a negative number", "pass on the base already", "`tests.test_add_minus_one`", "back to the product owner (refine)"]}
   run-files:
     out/feedback.md: {contains: ["test-green-on-base"]}
   not-pushed: [workline/tester/issue-3]

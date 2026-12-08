@@ -93,19 +93,19 @@ func isBug(t task) bool {
 	return kind == backlog.KindBug
 }
 
-// toldGreen says whether the agent was told in this run that a test of
-// its passes on the base: the feedback it answered names the finding.
-func toldGreen(runDir string) bool {
+// toldOf says whether the agent was told in this run of a finding of
+// rule: the feedback it answered names it.
+func toldOf(runDir, rule string) bool {
 	data, err := os.ReadFile(filepath.Join(runDir, "out", "feedback.md"))
-	return err == nil && strings.Contains(string(data), "test-green-on-base")
+	return err == nil && strings.Contains(string(data), rule)
 }
 
 // alreadyHolds says whether a refused proof of a feature is only its
-// new tests passing on the base, each a guard: declared so, or sent
-// green again once told (greenGuards). The base already does what the
-// scenarios say, as the tester holds: its tests, those green ones, are
-// returned; no Draft opens with no red test, and the issue goes on.
-func alreadyHolds(t task, proof verdict.Verdict, s Settings, newTests, written []string) ([]string, bool) {
+// new tests passing on the base, none red: each a guard declared so, or
+// all sent green again once told. The tester holds the base already does
+// what the scenarios say: its green tests are returned, for the product
+// owner to be asked; no Draft opens with no red test.
+func alreadyHolds(runDir string, t task, proof verdict.Verdict, s Settings, newTests, written []string) ([]string, bool) {
 	if isBug(t) {
 		return nil, false
 	}
@@ -122,7 +122,7 @@ func alreadyHolds(t task, proof verdict.Verdict, s Settings, newTests, written [
 	if len(green) == 0 || len(green) != len(newTests) {
 		return nil, false
 	}
-	if s.greenGuards {
+	if toldOf(runDir, "test-green-on-base") {
 		return green, true
 	}
 	for _, id := range green {
@@ -148,5 +148,5 @@ func heldReason(notes []string, intents []intent.Intention, green []string) stri
 	if said == "" {
 		said = "the tester's tests of its scenarios already pass"
 	}
-	return said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
+	return "Already true today? The tester says: " + said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
 }

@@ -38,14 +38,39 @@ func proofOf(notes []string) (backlog.Proof, bool) {
 // recorded on the issue, and the issue moved on — to the state after its
 // own, for none too: no acceptance test applies, the developer goes on.
 func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.Proof) int {
+	return recorded(runDir, repo, t, intents, p, false)
+}
+
+// askOwner ends a run whose feature's tests all pass on the base, told
+// so and sent green again, or guards alone: the tester holds the base
+// already does what the issue asks. Never handed on as passed, nor
+// blocked: the product owner is asked "already true today?", the
+// tester's words its record's reason, as a "no test possible" is
+// (ADR-0059, decision 4): it picks a proof, or rewrites the scenarios;
+// the same body sent back unchanged goes to Blocked (#815).
+func askOwner(runDir, repo string, t task, intents []intent.Intention, reason string) int {
+	return recorded(runDir, repo, t, intents, backlog.Proof{Kind: backlog.KindNone, Reason: reason}, true)
+}
+
+// recorded records p on the issue and moves it: on, or, owner, back to
+// the product owner's state.
+func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog.Proof, owner bool) int {
 	where := fmt.Sprintf("#%d", t.Issue)
 	if p.Reason == "" {
 		return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "a proof kind with no reason",
 			Findings: []verdict.Finding{{Rule: "proof-reason-missing", Where: where, Message: "the note names the kind `" + p.Kind + "` and no reason: each kind says why no new test fits"}}})
 	}
 	if p.Kind != backlog.KindNone && backlog.ProofKinds[p.Kind] == "" {
-		// A proof the engine has no kind for is the tester's to name: no
-		// new test, its words kept whole, its kind's name with them.
+		kinds := fmt.Sprintf("%s, %s, %s or %s", backlog.KindFlaky, backlog.KindSuite, backlog.KindDocs, backlog.KindNone)
+		if !toldOf(runDir, "proof-kind-unknown") {
+			// Asked again once, the kinds listed: a slip of a kind's name
+			// (flaky-n-of-n) never loses its runs unsaid.
+			return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "an unknown proof kind", Again: true,
+				Findings: []verdict.Finding{{Rule: "proof-kind-unknown", Where: where,
+					Message: fmt.Sprintf("`%s` is none of the engine's proof kinds: %s; name one, or say it again in your words: it is then recorded as %s, your words kept whole", p.Kind, kinds, backlog.KindNone)}}})
+		}
+		// Said again: the tester's to name, recorded as none, its words
+		// kept whole, its kind's name with them (ADR-0078, §2).
 		p = backlog.Proof{Kind: backlog.KindNone, Reason: p.Kind + ": " + p.Reason}
 	}
 	if p.Kind == backlog.KindFlaky && !backlog.TestName.MatchString(p.Test) {
@@ -73,7 +98,22 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 	if !ours {
 		to, next = "", "whoever builds it proves it so, "+backlog.ProofKinds[p.Kind]+"; its state kept, not the tester's"
 	}
-	if p.Kind == backlog.KindNone {
+	if p.Kind == backlog.KindNone && owner {
+		p.Body = t.Body       // the body it read: sent again unchanged, Blocked (#815)
+		p.Retried = t.Retried // after a retest: no second one (#1053)
+		to, did, rule = "", "asks the product owner whether this issue is already true today", "already-true-asked"
+		for _, o := range line.States {
+			if o.Role == "product-owner" {
+				to = o.Name
+			}
+		}
+		if to == "" {
+			return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "already true today, and no state of the product owner's to ask it in",
+				Findings: []verdict.Finding{{Rule: "no-product-owner-state", Where: where,
+					Message: "the routing's states name none the product owner's: the issue keeps its state; add one, or have a person settle it"}}})
+		}
+		next = "back to the product owner (" + to + "): it picks a proof kind, such as existing-suite, or rewrites the scenarios so a test fails today; a person of the project may name one in a comment, `proof: <kind> — why`"
+	} else if p.Kind == backlog.KindNone {
 		// No acceptance test applies: handed over to the developer, who
 		// builds it with no frozen test (#1941). The record takes no body:
 		// it is no word sent back to the product owner.

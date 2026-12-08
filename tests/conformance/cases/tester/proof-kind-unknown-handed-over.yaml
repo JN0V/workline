@@ -1,8 +1,9 @@
 case: tester/proof-kind-unknown-handed-over
 about: >
-  A proof the engine has no kind for is the tester's to name (ADR-0078,
-  §2): recorded as none, the tester's words kept whole with the name it
-  gave, and the issue handed over to the developer, never blocked.
+  A proof the engine has no kind for (ADR-0078, §2): asked again once,
+  the kinds listed, so a slip of a kind's name is said; named again, it
+  is the tester's to name: recorded as none, its words kept whole with
+  the name it gave, and the issue handed over, never blocked.
 given:
   repo: tested
   setup:
@@ -19,6 +20,9 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-proof-unknown"}
 expect:
   status: pass
+  agent-calls: 2
+  run-files:
+    out/feedback.md: {contains: ["proof-kind-unknown", "flaky-n-of-n, existing-suite, docs-checks or none"]}
   findings: [{rule: no-test-applies, level: info, where: "#3", message: "none: eyeballed: it looks right."}]
   forge:
     issues:

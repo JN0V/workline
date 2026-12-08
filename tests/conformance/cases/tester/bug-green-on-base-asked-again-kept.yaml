@@ -35,4 +35,4 @@ expect:
       - id: 1
         branch: workline/tester/issue-3
         draft: true
-        body-contains: ["**No new test**", "Add unchanged: kept as today: the existing suite guards it."]
+        body-contains: ["**No new test**", "Add unchanged: the tester says: kept as today: the existing suite guards it."]

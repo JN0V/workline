@@ -343,11 +343,11 @@ func proof(item string, parts []Part) quoted {
 
 // noTestCan opens the tester's line, as it wrote it before, for a
 // scenario no test can check: "- **Empty day:** no test can check it:
-// <why>"; noNewTest, as it writes it now, the tester's reason after it
+// <why>"; noNewTest, as it writes it now, the tester's words after it
 // (ADR-0078, §2).
 const (
 	noTestCan = "no test can check it"
-	noNewTest = "no new test, the tester's reason"
+	noNewTest = "no new test, the tester says"
 )
 
 // scenarioProof is, for an item a part's Validation quotes, the scenario

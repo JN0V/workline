@@ -1,10 +1,9 @@
-case: tester/write-green-on-base-told-kept-as-guard
+case: tester/write-green-on-base-not-opened
 about: >
-  A test the tester writes that passes on the base beside a red one, for
-  a feature: told so, it is asked once more (#1156). Sent green again,
-  the tester holds the base already does it: the test stands as a guard,
-  green on the base and on the head, and the Draft opens with the red
-  one, said so (ADR-0078, §2); never blocked for a person.
+  A test the tester writes that passes on the base proves nothing: the
+  red-first check refuses it, and the Draft is not opened as proven.
+  The refusal is written on the issue though the run blocks (ADR-0059,
+  decision 1).
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
@@ -20,10 +19,11 @@ given:
         body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-green-on-base"}
 expect:
-  status: pass
-  summary: "green there after the tester was told, kept as guards"
-  run-files:
-    out/feedback.md: {contains: ["test-green-on-base", "tests.test_mul_by_zero"]}
+  status: block
+  findings: [{rule: test-green-on-base, where: tests.test_mul_by_zero}]
+  not-pushed: [workline/tester/issue-3]
   forge:
     merge-requests:
-      - {id: 1, branch: workline/tester/issue-3, draft: true, body-contains: ["`tests.test_mul_by_zero`, green there after the tester was told, kept as guards"]}
+      - {id: 1, absent: true}
+    issues:
+      - {id: 3, comments: 1, comment-contains: ["**The tester** wrote no tests for this issue this run", "passes on the base", "- **Next**:"]}

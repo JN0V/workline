@@ -897,15 +897,17 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	if len(fixtures) > 0 {
 		// A fixture holds no test: it is proven red through the frozen
 		// tests that read it, laid on the base beside it (#2484).
+		// Each fixture its own readers: every file of the rewrite proven.
 		for _, f := range fixtures {
-			for _, t := range fixtureReaders(repo, a.Record, f, s.Tests()) {
+			read := fixtureReaders(repo, a.Record, f, s.Tests())
+			if len(read) == 0 {
+				return block("no-test-reads", "no test reads "+f+": none of the frozen tests, in its folder or above, names it, so the rewrite is not proven red")
+			}
+			for _, t := range read {
 				if !slices.Contains(readers, t) && !slices.Contains(files, t) {
 					readers = append(readers, t)
 				}
 			}
-		}
-		if len(readers) == 0 && len(fixtures) == len(files) {
-			return block("no-test-reads", "no test reads "+strings.Join(fixtures, ", ")+": none of the frozen tests, in its folder or above, names it, so the rewrite is not proven red")
 		}
 		var err error
 		if proved, err = withReaders(repo, a.Record, proved, readers); err != nil {

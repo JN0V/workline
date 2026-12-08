@@ -53,15 +53,21 @@ var (
 
 // Guards alone: given only a guard test, its other scenario given a
 // reason, when the tests are proven on the base, then no Draft opens,
-// nothing red, and the issue is handed over in the tester's words, its
-// guard named: the base already does it (ADR-0078, §2).
-func TestGuardsAloneHandOver(t *testing.T) {
+// nothing red, and the product owner is asked whether the issue is
+// already true today, the tester's words and its guard said: never
+// handed on as passed, never blocked (ADR-0078, §2).
+func TestGuardsAloneAskTheProductOwner(t *testing.T) {
 	code, runDir := guardPost(t, []intent.Intention{addGuard,
 		{Kind: "covers", Value: map[string]any{"scenario": "Multiply two numbers", "reason": "a person reads it"}}, kept})
 	said, _ := os.ReadFile(filepath.Join(runDir, "out", "verdict.yaml"))
 	out, _ := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml"))
-	if code != 0 || !strings.Contains(string(said), "existing-suite") || !strings.Contains(string(out), "a person reads it") || !strings.Contains(string(out), "app.test_add") {
-		t.Errorf("Post = %d, guards alone not handed over in the tester's words:\n%s\n%s", code, said, out)
+	for _, want := range []string{"Already true today? The tester says:", "a person reads it", "app.test_add", "workline:to-refine"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("Post = %d, the product owner not asked with %q:\n%s\n%s", code, want, said, out)
+		}
+	}
+	if code != 0 || !strings.Contains(string(said), "already-true-asked") {
+		t.Errorf("Post = %d:\n%s", code, said)
 	}
 	if _, err := os.Stat(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
 		t.Error("a Draft opened with a guard alone")
