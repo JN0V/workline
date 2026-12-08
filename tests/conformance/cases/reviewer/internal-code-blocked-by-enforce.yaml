@@ -1,0 +1,12 @@
+case: reviewer/internal-code-blocked-by-enforce
+about: "A project that sets enforce: {internal-code: block}, as it could when block was the rule's default, still has it hold: a code internal to the project in a comment the change adds blocks, never a warning in silence (#2807's review)."
+given:
+  repo: reviewed
+  setup:
+    - "printf '\\n// Double returns twice n (PROJ-12).\\nfunc Double(n int) int { return 2 * n }\\n' >> calc/calc.go && git commit -qam 'feat: double a count'"
+  config: {roles: {reviewer: {enforce: {internal-code: block}}}}
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: none}
+expect:
+  status: block
+  findings: [{rule: internal-code, where: "calc/calc.go:20", message: "PROJ-12"}]
+  no-findings: [{rule: internal-code, level: warn}]

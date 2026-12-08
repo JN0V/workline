@@ -61,6 +61,17 @@ func comment(file, line string) (text string, ok, whole bool) {
 	return "", false, false
 }
 
+// internalCodeLevel is the level internal-code gives: block when the
+// project sets it so, in the setting, or in its enforce, which for this
+// rule raises a warning too: before warn was its default, enforce's block
+// kept it holding, and a project saying block never gets less.
+func internalCodeLevel(s Settings, enforce map[string]string) string {
+	if enforce["internal-code"] == "block" {
+		return "block"
+	}
+	return s.InternalCode
+}
+
 // mechanical runs the rule no judgement is needed for on the comments a
 // change adds: a code internal to the project, at the level the setting
 // internal-code gives it, a warning unless the project sets block. A line

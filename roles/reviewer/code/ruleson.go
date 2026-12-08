@@ -40,6 +40,7 @@ func RulesOn(repo, base, head string) ([]verdict.Finding, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.InternalCode = internalCodeLevel(s, cfg.Roles[reviewmark.Name].Enforce)
 	found, err := mechanical(change, s, codes)
 	if err != nil {
 		return nil, err

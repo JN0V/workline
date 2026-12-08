@@ -100,21 +100,20 @@ func askVerifier(runDir, repo string, v *Review) {
 	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
-	prose, _ := ignoredFiles(repo, s, st.Base, st.Head)
-	taskOf := func(chars int) (string, int, string, []string, string) {
+	ignored, errIgnored := ignoredFiles(repo, s, st.Base, st.Head)
+	if errIgnored != nil { // said, never read as none
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "ignored-unlisted", Level: "warn",
+			Message: "the files the change touches that `ignore` keeps out of the reader's diff could not be listed (" + errIgnored.Error() + "): the reader was not told which they are"})
+	}
+	canRead := strings.HasPrefix(where, "Your working directory")
+	taskOf := func(chars, names int) (string, int, string, []string, string) {
 		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
 		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
 			short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
-		if len(prose) > 0 { // named, never inlined: their diff would push the code past the cut
-			read := "Read each in the repository at the head when it bears on the change: a page the change makes false, one it should have updated."
-			if !strings.HasPrefix(where, "Your working directory") {
-				read = "You cannot read them: they are named so you know they changed."
-			}
-			task += "\n## Files the change touches, not in the diff above\n\nProse the project's `ignore` keeps out of the diff, not out of the review. " + read + "\n\n- " + strings.Join(prose, "\n- ") + "\n"
-		}
+		task += ignoredSaid(ignored, errIgnored, names, canRead)
 		if all > 0 { // what is not shown whole is named
 			read := "Read each in the repository at the head, against the base."
-			if !strings.HasPrefix(where, "Your working directory") {
+			if !canRead {
 				read = "You cannot read them: what you were not shown is not reviewed, so never answer that it holds nothing."
 			}
 			task += "\n## Files the change touches, not shown whole above\n\nThe change is past what one task shows. " + read + "\n\n- " + strings.Join(left, "\n- ") + "\n"
@@ -125,15 +124,20 @@ func askVerifier(runDir, repo string, v *Review) {
 		return task, all, shownDiff, left, past
 	}
 	// The diff within diff-lines-max and three quarters of the room the
-	// context budget leaves (diffRoom, as notWhole says it); what else the
-	// task holds past its quarter, the diff is cut again to fit, said.
-	room := readerRoom(runDir, repo)
-	task, _, shownDiff, _, _ := taskOf(room * 3 / 4)
+	// context budget leaves (diffRoom, as notWhole says it). The code comes
+	// first: past the room, the names of the files ignore keeps out go,
+	// their count said, before the diff is cut again to fit, said.
+	room, names := readerRoom(runDir, repo), min(len(ignored), ignoredNamesMax)
+	task, _, shownDiff, _, _ := taskOf(room*3/4, names)
+	if room > 0 && len(task) > room && names > 0 {
+		names = 0
+		task, _, shownDiff, _, _ = taskOf(room*3/4, names)
+	}
 	if over := len(task) - room; room > 0 && over > 0 {
 		var all int
 		var left []string
 		var past string
-		if task, all, shownDiff, left, past = taskOf(max(len(shownDiff)-over-1024, 1)); all > 0 && !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "review-not-whole" }) {
+		if task, all, shownDiff, left, past = taskOf(max(len(shownDiff)-over-1024, 1), names); all > 0 && !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "review-not-whole" }) {
 			v.Findings = append(v.Findings, notWholeSaid(all, strings.Count(shownDiff, "\n")-2, len(left), past))
 		}
 	}
@@ -641,21 +645,56 @@ func wholeChange(repo string, s Settings, base, head string) (string, error) {
 	return git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
 }
 
+// ignoredNamesMax is the most files ignore keeps out of the diff that the
+// reader's task names; the rest are counted.
+const ignoredNamesMax = 50
+
 // ignoredFiles are the files base..head changes that the reviewer's
 // ignore leaves out of the reader's diff, by their path at head: named to
 // the reader, not shown.
-func ignoredFiles(repo string, s Settings, base, head string) ([]string, error) {
+func ignoredFiles(repo string, s Settings, base, head string) ([]File, error) {
 	all, err := changedFiles(repo, base, head)
 	if err != nil {
 		return nil, err
 	}
-	var out []string
+	var out []File
 	for _, f := range all {
 		if !f.Same && pathglob.Any(s.Ignore, f.Path) {
-			out = append(out, f.Path)
+			out = append(out, f)
 		}
 	}
 	return out, nil
+}
+
+// ignoredSaid is the part of the reader's task naming the files ignore
+// keeps out of the diff: the first names of them, each deleted one said
+// so, the rest counted; or why they could not be listed. Never inlined:
+// their diff would push the code past the cut.
+func ignoredSaid(files []File, err error, names int, canRead bool) string {
+	const head = "\n## Files the change touches, not in the diff above\n\n"
+	if err != nil {
+		return head + "The files the project's `ignore` keeps out of the diff could not be listed (" + err.Error() + "): the change may touch more than the diff above shows.\n"
+	}
+	if len(files) == 0 {
+		return ""
+	}
+	read := "Read each in the repository at the head when it bears on the change: a page the change makes false, one it should have updated."
+	if !canRead {
+		read = "You cannot read them: they are named so you know they changed."
+	}
+	var b strings.Builder
+	b.WriteString(head + "The project's `ignore` keeps these out of the diff, not out of the review. " + read + "\n\n")
+	for _, f := range files[:names] {
+		if f.Deleted {
+			fmt.Fprintf(&b, "- %s (deleted)\n", f.Path)
+		} else {
+			fmt.Fprintf(&b, "- %s\n", f.Path)
+		}
+	}
+	if rest := len(files) - names; rest > 0 {
+		fmt.Fprintf(&b, "- and %d more, not named here\n", rest)
+	}
+	return b.String()
 }
 
 // notWhole says a change past diff-lines-max, or past what the context

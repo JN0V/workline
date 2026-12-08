@@ -1,0 +1,20 @@
+case: reviewer/reader-ignored-names-capped-code-whole
+about: "A small code fix beside 3,000 generated pages the default ignore keeps out of the diff, and one page deleted: the reader's task shows the code whole, names the first 50 pages (the deleted one said deleted) and counts the rest, so a list of names never pushes the code out of the task (#2807's review)."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && mkdir -p docs && printf 'old\\n' > docs/old.md && git add docs && git commit -qm 'docs: an old page'"
+    - "git checkout -qb fix && git rm -q docs/old.md && sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && for i in $(seq 1 3000); do d=docs/reference/generated-api-section-$(printf %04d $i)/a-long-generated-reference-page-name; mkdir -p $d && printf 'page\\n' > $d/index.md; done && git add -A && git commit -qm 'fix: average over the count'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings:
+    - {rule: review-not-whole}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["return total / (len(values) - 1)", "## Files the change touches, not in the diff above", "- docs/old.md (deleted)", "- and 2951 more, not named here"]
+      not-contains: ["generated-api-section-0051/", "Files the change touches, not shown whole above", "Prose"]

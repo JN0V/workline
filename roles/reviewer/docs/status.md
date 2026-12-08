@@ -74,14 +74,15 @@ Cases in
 its measure in
 [tests/evaluation/cases/reviewer](../../../tests/evaluation/cases/reviewer).
 
-- **Rules on the comments a change adds**, no agent while they block:
-  `ticket-code-in-comment`, `long-comment-block-reported`.
-- **A story word in a comment judged, never blocking**:
-  `bug-story-warns-without-ai`, `bug-story-word-in-a-right-comment-not-blocked`,
-  `bug-story-judged-by-the-comments-lens`,
-  `bug-story-judged-on-its-push-whatever-the-turn`.
-- **Only code reviewed**, commits reviewed whole not asked again:
-  `docs-only-asks-nobody`, `reviewed-commits-not-asked-again`,
+- **The rule on the comments a change adds** (`internal-code`), a
+  warning by default, no agent while it blocks: `ticket-code-in-comment`,
+  `rule-at-block-still-holds-the-review`, `internal-code-blocked-by-enforce`,
+  `internal-code-bad-value-said`.
+- **Only code reviewed**, prose named exactly, commits reviewed whole not
+  asked again: `docs-only-asks-nobody`, `prose-files-alone-ask-nobody`,
+  `code-named-like-prose-is-read`, `instruction-files-alone-are-read`,
+  `reader-ignored-names-capped-code-whole`,
+  `reader-ignored-names-go-before-the-code`, `reviewed-commits-not-asked-again`,
   `push-without-code-asks-nobody`, `lens-given-new-commits-files`.
 - **A rebase not reviewed again**: `rebased-commits-not-asked-again`,
   `rebased-commit-changed-by-a-conflict-reviewed-again`,

@@ -72,12 +72,17 @@ without-ai: block
 
 settings:
   base: main            # `workline review` starts from here when no --base is given
-  # Prose for people only, by its place or its name, never by its
-  # extension: a .md or .txt file may be read by a tool or an agent
-  # (CMakeLists.txt, requirements.txt, AGENTS.md, a prompt). A change
-  # touching only these asks nobody; beside code, the reader is given
-  # their names, not their diff.
-  ignore: ["docs/**", "**/README*", "LICENSE*", "COPYING*", "CHANGELOG*"]
+  # Prose for people only, by its place or its exact name, never by its
+  # extension nor a prefix: a .md or .txt file may be read by a tool or an
+  # agent (CMakeLists.txt, requirements.txt, AGENTS.md, a prompt), and
+  # README_gen.go or LICENSE_check.sh are code. A change touching only
+  # these asks nobody; beside code, the reader is given their names, not
+  # their diff.
+  ignore: ["docs/**", "**/README", "**/README.md", "**/README.rst",
+    "**/README.txt", "**/LICENSE", "**/LICENSE.md", "**/LICENSE.rst",
+    "**/LICENSE.txt", "**/COPYING", "**/COPYING.md", "**/COPYING.rst",
+    "**/COPYING.txt", "**/CHANGELOG", "**/CHANGELOG.md", "**/CHANGELOG.rst",
+    "**/CHANGELOG.txt"]
   # A change to what the merge request's own pipeline runs skips no commit
   # on the record (ADR-0051, cut 5): .github/, .gitlab-ci.yml and
   # .workline/, and these paths, for a pipeline that runs scripts from

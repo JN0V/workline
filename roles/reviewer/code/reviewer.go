@@ -243,6 +243,10 @@ type Spent struct {
 // (ADR-0045).
 func Pre(runDir, repo string) int {
 	s, err := settings(runDir)
+	if bad := (settingInvalid{}); errors.As(err, &bad) { // said in the run's findings, never read as another value
+		return final(runDir, Review{Status: verdict.Block, Summary: "a setting of the reviewer does not read: nothing is reviewed until it is fixed",
+			Findings: []verdict.Finding{{Rule: "setting-invalid", Message: bad.Error()}}})
+	}
 	if err != nil {
 		return fail(err)
 	}
@@ -313,20 +317,20 @@ func prepare(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	mech, err := mechanical(change, s, codes)
-	if err != nil {
-		return fail(err)
-	}
 	// The rules at the levels the project set them to (`enforce`), before
 	// they decide anything: one set to warn is shown, never holds the
-	// lenses; one set to off is not said (#550).
+	// lenses; one set to off is not said (#550); internal-code set to
+	// block there blocks (internalCodeLevel).
 	enforce, err := enforcement(repo)
 	if err != nil {
 		return fail(err)
 	}
+	s.InternalCode = internalCodeLevel(s, enforce)
+	mech, err := mechanical(change, s, codes)
+	if err != nil {
+		return fail(err)
+	}
 	mech = verdict.Levels(mech, enforce)
-	// A guess never blocks (docs/adr/0065, Rule A): the story guess warns, the
-	// reader judging the comments it reads.
 	// The rules block on the verdict's run, which reports them; the run
 	// apart waits for them as it does, saying nothing of them again.
 	rulesHold := status(mech) == verdict.Block
@@ -2446,6 +2450,11 @@ func testsOf(repo string) testdef.Def {
 	return d
 }
 
+// settingInvalid is a setting the project gave that does not read: the
+// run is refused, said in its findings (setting-invalid), never read as
+// another value (principle 12).
+type settingInvalid struct{ error }
+
 func settings(runDir string) (Settings, error) {
 	s := Settings{Base: "main", FindingsMax: 10, IssuesMax: 3, DiffLinesMax: 1500, CodeLinesMax: 600, TestsLinesMax: 300, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
@@ -2453,22 +2462,22 @@ func settings(runDir string) (Settings, error) {
 		return s, err
 	}
 	if err := json.Unmarshal(data, &s); err != nil {
-		return s, fmt.Errorf("settings: %w", err)
+		return s, settingInvalid{fmt.Errorf("settings: %w", err)}
 	}
 	if s.SpecRounds < 1 || s.SpecRounds > 20 {
-		return s, fmt.Errorf("settings: spec-rounds: %d is not a number from 1 to 20", s.SpecRounds)
+		return s, settingInvalid{fmt.Errorf("settings: spec-rounds: %d is not a number from 1 to 20", s.SpecRounds)}
 	}
 	if s.SpecsPerRun < 1 || s.SpecsPerRun > 20 {
-		return s, fmt.Errorf("settings: specs-per-run: %d is not a number from 1 to 20", s.SpecsPerRun)
+		return s, settingInvalid{fmt.Errorf("settings: specs-per-run: %d is not a number from 1 to 20", s.SpecsPerRun)}
 	}
 	if s.InternalCode != "warn" && s.InternalCode != "block" {
-		return s, fmt.Errorf("settings: internal-code: %q is not warn nor block", s.InternalCode)
+		return s, settingInvalid{fmt.Errorf("settings: internal-code: %q is not warn nor block", s.InternalCode)}
 	}
 	// One reader reads a change (docs/adr/0078 §2): what a project still
 	// sets for the lenses it replaced is read no more, and said (gone).
 	var set map[string]json.RawMessage
 	if err := json.Unmarshal(data, &set); err != nil {
-		return s, fmt.Errorf("settings: %w", err)
+		return s, settingInvalid{fmt.Errorf("settings: %w", err)}
 	}
 	for _, k := range goneSettings {
 		if _, ok := set[k]; ok {

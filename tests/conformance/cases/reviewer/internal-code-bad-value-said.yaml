@@ -1,0 +1,12 @@
+case: reviewer/internal-code-bad-value-said
+about: "internal-code set to a value other than warn or block stops the run, and the run's findings say why: never read as warn, never an engine error alone (principle 12, #2807's review)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {internal-code: "off"}}}}
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: block
+  findings: [{rule: setting-invalid, message: "internal-code: \"off\" is not warn nor block"}]
+  no-findings: [{rule: engine-error}]
+  agent-calls: 0

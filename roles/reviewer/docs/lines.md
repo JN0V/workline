@@ -6,7 +6,6 @@ sources:
   - roles/reviewer/code/lines.go#lineBody
   - roles/reviewer/code/lines.go#ruleBody
   - roles/reviewer/code/lines.go#shortMessage
-  - roles/reviewer/code/rules.go#storyRule
   - roles/reviewer/code/rules.go#mechanical
   - roles/reviewer/code/reviewer.go#found
   - roles/reviewer/code/reviewer.go#group
