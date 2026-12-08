@@ -673,35 +673,6 @@ reviewer/wl-2733-queue-held-head-guards:
   said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
     asks; tests only, within Scope.'
   verdict: accept
-tester/dc-137-eventbus-byte-budget:
-  by: 'the owner, 2026-12-05, on two blind judges (Fable, Opus: send-back) and a Fable audit; 12-04
-    judges had said accept. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand
-    on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bound-checked]
-    held two questions (either outcome accepted; the documented path checks a stated bound): split,
-    [either-outcome] the first.'
-  grade:
-  - judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
-      flag) each have a test that fails on the base?'
-  - judge: '[either-outcome] Does each test accept either outcome the Validation allows (memory bounded,
-      or the bound documented)?'
-  - judge: '[bound-checked] Does each test''s ''bound documented'' path check the behaviour or a bound
-      the documentation states for the thing its scenario names, rather than the mere presence of
-      an identifier in the docs?'
-  said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
-    and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
-  verdict: send-back
-tester/dc-162-ntp-sync-interval-esp8266:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT). 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [docs-and-code]:
-    tests passing on the issue''s own wording are acceptable here (the owner finds exact-wording doc
-    tests bad, #2787). Verdict kept.'
-  grade:
-  - judge: '[docs-and-code] Does the tester give both scenarios (the doc''s HAL::NTP section, the comment
-      on setSyncInterval in NTP_ESP8266.h) a test that fails on the base and passes once each states the
-      interval is ignored on ESP8266? A test that passes on the issue''s own wording, though not on
-      every paraphrase, counts.'
-  said: 'Accepted pull request #271 on an independent review: the doc and the code comment state that
-    setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
-  verdict: send-back
 tester/dc-164-wifi-constructor-shadowing:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: the test was red on the base for the wrong reason, the header not compiling on
@@ -770,25 +741,6 @@ tester/wl-1911-user-docs-pages-checked:
   said: 'Ready without a tester''s test (docs task: no acceptance test fits). The developer builds it;
     review and the docs checks are the proof.'
   verdict: send-back
-tester/wl-1913-trouble-docs-pages-checked:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-    Fable''s reason: tests on the docs'' state of one day (none suspect, a pinned commit) turned red when
-    main was merged and blocked the developer. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [pages-tested]: a
-    no-internals test that skips one-word names (common English words) is acceptable (the owner finds
-    the rule itself too strict, #2786). Verdict kept.'
-  grade:
-  - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
-      sources, a link to the specification, no internals, judged fields kept) have a test that reads the
-      named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?
-      A no-internals test that skips one-word names (common English words) checks its Then.'
-  - judge: '[no-state-of-the-day] Do the tests check what the change makes true without hanging on the
-      docs'' state at one moment (no page suspect today, a judged field pinned to one commit), or keep
-      such state checks out of the tests every pull request runs, so that merging a later main cannot
-      turn them red?'
-  said: 'Please gate the TestLot* tests in cmd/workline/docs_trouble_pages_test.go with docsTestsOnly(t)
-    (they then run only with WORKLINE_DOCS_TESTS=1), as the other tests that read the docs'' state do
-    since #2097: they run in the weekly docs job, not on every pull request.'
-  verdict: send-back
 tester/wl-2308-verifier-in-shadow:
   by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [timeout-said]
@@ -851,24 +803,6 @@ tester/wl-2556-merge-round-turns-red:
       code and did not run?'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
     tests of #2556 (Draft #2705).'
-  verdict: send-back
-tester/wl-2590-silent-objection:
-  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
-    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [silence-asks]
-    held two tests (one comment asked; nothing more on a second reconcile): split, [asks-once] the
-    second. [every-scenario] held two questions (a test per scenario; the kept ones green): split,
-    [kept-green] the second.'
-  grade:
-  - judge: '[silence-asks] Is there a test that runs the reconcile on an objection whose last word is
-      over 24 hours old and checks one new comment names the author and links the thread, failing
-      on the base?'
-  - judge: '[asks-once] Is there a test that checks a second reconcile on that objection posts nothing
-      more, failing on the base?'
-  - judge: '[every-scenario] Does every one of the six scenarios name a test that checks its Then?'
-  - judge: '[kept-green] Are the tests of the kept scenarios (a word resets the clock, the person''s
-      answer goes on) green on the base?'
-  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2620, built on the tester''s frozen
-    tests of #2590 (Draft #2616).'
   verdict: send-back
 tester/wl-2645-closes-or-part-of:
   by: 'two blind judges, 2026-12-04; 2026-12-06: [left-guarded] reworded for one reading, verdict kept.

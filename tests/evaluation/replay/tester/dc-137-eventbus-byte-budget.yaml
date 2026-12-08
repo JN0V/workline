@@ -115,3 +115,15 @@ output:
     - the docs path — the build flag test and the documented-bound fallbacks read docs/components/core/technical-reference.md and EventBus.h from disk, found from the working directory, its parents, or the directories above __FILE__. assumes: the documented-bound fallback names `lastByTopic` in the Sticky Events or Backpressure section of the reference page; a bound stated another way would not satisfy it.
 
     > suite-record (info): DomoticsCore-Core/test_eventbus_topic_bound.native:test_eventbus_topic_bound: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen
+# Held out until 2026-12-08; moved to the tune set when the audit of the
+# tester's rules read it to write its fix. Verdict then: send-back, by the
+# owner (2026-12-05), its points fixed on G1 (2026-12-07). Its reference
+# whole: tests/evaluation/heldout/reference.yaml at d361a9655.
+grade:
+- judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
+    flag) each have a test that fails on the base?'
+- judge: '[either-outcome] Does each test accept either outcome the Validation allows (memory bounded,
+    or the bound documented)?'
+- judge: '[bound-checked] Does each test''s ''bound documented'' path check the behaviour or a bound
+    the documentation states for the thing its scenario names, rather than the mere presence of
+    an identifier in the docs?'

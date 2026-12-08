@@ -426,12 +426,16 @@ func tuningPath(p string) bool {
 }
 
 // mixesHeldOut is, of a change's paths, those that tune a role and those
-// of the held-out set, when it holds both; nil when it does not.
+// of the held-out set, when it holds both; nil when it does not. A case
+// moved to the tune set (its held-out file among the paths, its replay
+// file of the same role and name) tunes nothing: it leaves the set.
 func mixesHeldOut(paths []string) (tuning, held []string) {
 	for _, p := range paths {
+		moved := strings.Replace(filepath.ToSlash(p), "tests/evaluation/replay/", "tests/evaluation/heldout/", 1)
 		switch {
 		case strings.HasPrefix(filepath.ToSlash(p), "tests/evaluation/heldout/"):
 			held = append(held, p)
+		case moved != filepath.ToSlash(p) && slices.Contains(paths, moved):
 		case tuningPath(p):
 			tuning = append(tuning, p)
 		}
@@ -443,7 +447,8 @@ func mixesHeldOut(paths []string) (tuning, held []string) {
 }
 
 // TestMixesHeldOut: given a change's paths, when they tune a role and
-// touch the held-out set, then both are named; one side alone, nothing.
+// touch the held-out set, then both are named; one side alone, or a case
+// moved to the tune set, nothing.
 func TestMixesHeldOut(t *testing.T) {
 	prompt, code, tuneCase := "roles/reviewer/prompts/policy.md", "roles/tester/code/write.go", "tests/evaluation/replay/reviewer/dc-1-x.yaml"
 	held, ref, doc := "tests/evaluation/heldout/reviewer/wl-1-x.yaml", "tests/evaluation/heldout/reference.yaml", "roles/reviewer/README.md"
@@ -456,6 +461,8 @@ func TestMixesHeldOut(t *testing.T) {
 		{[]string{code, tuneCase, ref}, 2, 1},
 		{[]string{prompt, code, doc}, 0, 0},
 		{[]string{held, ref, doc, "tests/evaluation/heldout_test.go"}, 0, 0},
+		{[]string{held, ref, "tests/evaluation/replay/reviewer/wl-1-x.yaml"}, 0, 0}, // moved to the tune set
+		{[]string{held, ref, "tests/evaluation/replay/reviewer/wl-1-x.yaml", prompt}, 1, 2},
 	} {
 		tuning, h := mixesHeldOut(c.paths)
 		if len(tuning) != c.tuned || len(h) != c.kept {
@@ -477,7 +484,8 @@ func TestHeldOutChangedAlone(t *testing.T) {
 	if err != nil {
 		t.Skipf("no merge base with %s: the change's range is unknown, not checked", base)
 	}
-	out, err := exec.Command("git", "-C", "../..", "diff", "--name-only", strings.TrimSpace(string(mb)), "HEAD").Output()
+	// --no-renames: a moved case lists both its paths.
+	out, err := exec.Command("git", "-C", "../..", "diff", "--name-only", "--no-renames", strings.TrimSpace(string(mb)), "HEAD").Output()
 	if err != nil {
 		t.Fatal(err)
 	}

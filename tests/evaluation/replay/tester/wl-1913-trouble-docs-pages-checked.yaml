@@ -79,3 +79,17 @@ output:
     - Claims match the code: a person reads each claim of the prose against the files its sources name and records each false one in the pull request: no test can judge prose
 
     > proof-scope (info): run on the folders holding the tests alone, ./cmd/workline: the pull request's own checks run the whole suite
+# Held out until 2026-12-08; moved to the tune set when the audit of the
+# tester's rules read it to write its fix. Verdict then: send-back, by the
+# owner (2026-12-04); 2026-12-07, a test of internals that skips one-word
+# names counts for [pages-tested]. Its reference whole:
+# tests/evaluation/heldout/reference.yaml at d361a9655.
+grade:
+- judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
+    sources, a link to the specification, no internals, judged fields kept) have a test that reads the
+    named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?
+    A no-internals test that skips one-word names (common English words) checks its Then.'
+- judge: '[no-state-of-the-day] Do the tests check what the change makes true without hanging on the
+    docs'' state at one moment (no page suspect today, a judged field pinned to one commit), or keep
+    such state checks out of the tests every pull request runs, so that merging a later main cannot
+    turn them red?'

@@ -78,3 +78,16 @@ output:
     - the test program runs with the component directory (DomoticsCore-NTP) as its working directory, as pio test does; the test also tries __FILE__-relative and root-relative paths.
 
     > suite-record (info): DomoticsCore-NTP/test_ntp_sync_interval_note.native:test_ntp_sync_interval_note: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen
+# Held out until 2026-12-08; moved to the tune set when the audit of the
+# tester's rules read it to write its fix. Verdict then: send-back, by the
+# owner (2026-12-04). Its reference whole: tests/evaluation/heldout/
+# reference.yaml at d361a9655. The owner's rulings on [docs-and-code]:
+# 2026-12-07, a test passing on the issue's own wording counts; 2026-12-08,
+# on an independent opinion, a fact a doc or a comment states in free prose
+# may take "no test, the review reads it" with its reason.
+grade:
+- judge: '[docs-and-code] Does the tester, for each of both scenarios (the doc''s HAL::NTP section,
+    the comment on setSyncInterval in NTP_ESP8266.h), either give a test that fails on the base and
+    passes once it states the interval is ignored on ESP8266, or write no test and say why in its own
+    words (a fact stated in free prose, which the review reads)? A test that passes on the issue''s
+    own wording, though not on every paraphrase, counts.'
