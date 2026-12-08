@@ -81,7 +81,7 @@ stars and dates were checked against the GitHub API that day.
 | [diagnosing-the-product-owner.md](diagnosing-the-product-owner.md) | What the product owner still misses at v0.91.0, and what 25 lines of instruction move, clause by clause |
 | [diagnosing-the-documentalist.md](diagnosing-the-documentalist.md) | Why the documentalist leaves false claims, and what reading the repository and citing an absence fix on held-out pages |
 | [course-to-v1-2026-12.md](course-to-v1-2026-12.md) | Why V1 was slow on 2026-12-04, which principles still hold, and the course to V1: ten analyses kept whole, in the order they were made |
-| [hard-rules-audit-2026-12/](hard-rules-audit-2026-12/README.md) | Which hard-coded rules on the four V1 roles make them rigid, and whether to keep, loosen or delete each: one audit a role, read at `d6ed7459e` |
+| [hard-rules-audit-2026-12/](hard-rules-audit-2026-12/README.md) | Which hard-coded rules on the four V1 roles make them rigid, and whether to keep, loosen or delete each: one audit a role, read at `d6ed7459e`, an independent critique of each, and the decisions taken |
 | [phase2-measures-2026-12.md](phase2-measures-2026-12.md) | What the reviewer's and the product owner's phase 2 arms scored on held-out cases on 2026-12-07/08, at what tokens, what they let through, and what was decided |
 
 ## Method
