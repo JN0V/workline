@@ -377,6 +377,7 @@ func TestReaderBlocksByAIFindings(t *testing.T) {
 		{`{"correctness": "block"}`, true}, {`{"intent": "block", "tests": "warn"}`, true},
 		{`{"correctness": "warn"}`, false}, {`{"ambiguous": "block"}`, false},
 		{`{"security": "block"}`, true}, {`{"security": "warn"}`, false}, // a project's own lens: the reader stands in for it
+		{`{"verifier": "block"}`, true}, {`{"verifier": "warn"}`, false}, // the reader's own rule
 	} {
 		dir := t.TempDir()
 		data := `{"spec-lenses": ["ambiguous"], "ai-findings": ` + c.value + `}`

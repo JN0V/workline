@@ -2484,7 +2484,7 @@ func settings(runDir string) (Settings, error) {
 	var own, ownBlocks []string
 	for lens, v := range s.AIFindings.ByLens {
 		switch {
-		case slices.Contains(s.SpecLenses, lens) || slices.Contains(changeLenses, lens):
+		case slices.Contains(s.SpecLenses, lens) || slices.Contains(changeLenses, lens) || lens == verifierLens:
 		case v == "block":
 			ownBlocks = append(ownBlocks, lens)
 		default:
@@ -2502,8 +2502,9 @@ func settings(runDir string) (Settings, error) {
 
 // readerBlocks says whether the reader's BLOCK holds the merge: when the
 // project asked findings to block, `ai-findings: block`, or, by lens, one
-// the reader stands in for set to block (standsFor): a change's lens it
-// replaced (docs/adr/0078 §2), or one of the project's own. Under the
+// the reader stands in for set to block (standsFor): its own, `verifier`,
+// a change's lens it replaced (docs/adr/0078 §2), or one of the
+// project's own. Under the
 // default, warn, or a spec's lens alone set to block, what it would
 // block on warns.
 func (s Settings) readerBlocks() bool {
@@ -2518,12 +2519,13 @@ func (s Settings) readerBlocks() bool {
 	return false
 }
 
-// standsFor says whether the reader stands in for a lens on a change: one
-// of the lenses it replaced, or any other a spec is not read through (a
+// standsFor says whether the reader stands in for a lens on a change:
+// its own, `verifier`, the rule on each of its findings; one of the
+// lenses it replaced; or any other a spec is not read through (a
 // project's own, which no reader asks). A block such a lens recorded
 // before stands no more once the reader has read the head.
 func (s Settings) standsFor(lens string) bool {
-	return lens != verifierLens && !slices.Contains(s.SpecLenses, lens)
+	return !slices.Contains(s.SpecLenses, lens)
 }
 
 // goneSettings are the settings of the lenses one reader replaced on a
