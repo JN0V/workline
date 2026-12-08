@@ -413,10 +413,12 @@ func resummarized(runDir, repo string, s Settings, st state, v *Review) error {
 	return intent.Write(file, intents)
 }
 
-// afterProse reads the verifier's note list in its raw answer, the engine
-// having refused it for the lines of prose that open it: the list from its
-// first line opening on `- note:`, each item a note; none, nil. The verify
-// task's only kind is note: a line of prose is never a note lost.
+// afterProse reads the reader's note list in its raw answer, the engine
+// having refused it for the prose around it (#2582, #2793): the list from
+// its first line opening on `- note:` to the first line after it that is
+// neither indented, blank nor another item, each item a note; none, nil.
+// The verify task's only kind is note: a line of prose is never a note
+// lost.
 func afterProse(path string) []intent.Intention {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -427,8 +429,12 @@ func afterProse(path string) []intent.Intention {
 		if !strings.HasPrefix(l, "- note:") {
 			continue
 		}
+		end := i + 1
+		for end < len(lines) && (lines[end] == "" || strings.HasPrefix(lines[end], " ") || strings.HasPrefix(lines[end], "\t") || strings.HasPrefix(lines[end], "- ")) {
+			end++
+		}
 		var list []map[string]any
-		if yaml.Unmarshal([]byte(strings.Join(lines[i:], "\n")), &list) != nil || len(list) == 0 {
+		if yaml.Unmarshal([]byte(strings.Join(lines[i:end], "\n")), &list) != nil || len(list) == 0 {
 			return nil
 		}
 		var out []intent.Intention
