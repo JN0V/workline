@@ -1174,10 +1174,10 @@ func Inert(text string) string {
 // Fenced says of each line whether it is a fence or inside a fenced
 // block: a run of three backticks or more at the line's very start, no
 // backtick after it; closed by as long a run, indented three spaces at
-// most, then only spaces or tabs. With tildes, a run of ~ is one too.
-// open is the fence left open at the end, "" when none. A fence the
-// forge reads elsewhere (indented, in a list item) is not one here: a
-// text made inert escapes it (FenceLike).
+// most, then only spaces or tabs (a CRLF line's \r dropped). With
+// tildes, a run of ~ is one too. open is the fence left open at the end,
+// "" when none. A fence read elsewhere (indented, in a list item) is not
+// one here: a text made inert escapes it (FenceLike).
 func Fenced(lines []string, tildes bool) (in []bool, open string) {
 	return fenced(lines, tildes, 0)
 }
@@ -1188,7 +1188,7 @@ func fenced(lines []string, tildes bool, indent int) (in []bool, open string) {
 	for i, l := range lines {
 		t := strings.TrimLeft(l, " ")
 		lead := len(l) - len(t)
-		t = strings.TrimRight(t, " \t")
+		t = strings.TrimRight(t, " \t\r")
 		if open == "" {
 			if lead <= indent {
 				open = fenceRun(t, tildes)

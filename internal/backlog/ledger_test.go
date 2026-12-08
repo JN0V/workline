@@ -32,6 +32,9 @@ func TestInert(t *testing.T) {
 		{"- x\n  ```\n/merge\n```", "- x\n  ```\n\\/merge\n```"},
 		{"\u00a0```\n/merge", "\u00a0```\n\\/merge"},
 		{"\f```\n/merge", "\f```\n\\/merge"},
+		// A CRLF text: its fences close as the forge's, so the line after
+		// a closed block is escaped.
+		{"```\r\ncode\r\n```\r\n/merge", "```\r\ncode\r\n```\r\n\\/merge"},
 		// A fence with an info string opens a block; one whose info
 		// string holds a backtick does not.
 		{"```go\n/close\n```\n/close", "```go\n/close\n```\n\\/close"},
