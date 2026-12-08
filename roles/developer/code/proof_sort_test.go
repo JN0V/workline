@@ -1,6 +1,9 @@
 package developer
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -61,5 +64,33 @@ func TestNoPendingFileNoPendingCase(t *testing.T) {
 	p, _ := Prove(repo, "HEAD", []intent.Intention{{Kind: "patch", Value: libDiff}}, nil, nil, Settings{})
 	if p.Result != devmark.Red || len(p.Pending) > 0 {
 		t.Fatalf("got %+v, want its red counted: no pending-file set", p)
+	}
+}
+
+// A line its branch adds to the pending-file, main's tip not listing
+// it, does not count: its agent never makes its own red test pending.
+func TestPendingLineOnlyOnItsBranchCounted(t *testing.T) {
+	const pendingCase = "github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"
+	testerGives(t,
+		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{pendingCase}, Exit: "exit status 1"},
+		contract.TestOutcome{}, &verdict.Finding{Rule: "report-missing", Where: "base", Message: "no report"})
+	repo := gitRepo(t, map[string]string{
+		"src/lib.go":                    "package lib\n",
+		"tests/conformance/pending.txt": "# pending\n",
+	})
+	git := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	git("switch", "-q", "-c", "workline/developer/3")
+	if err := os.WriteFile(filepath.Join(repo, "tests/conformance/pending.txt"), []byte("# pending\nrouting/ready-overlap-gone-wait-said\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git("commit", "-q", "-am", "test: its own red listed pending")
+	p, _ := Prove(repo, "HEAD", []intent.Intention{{Kind: "patch", Value: libDiff}}, nil, nil, Settings{PendingFile: "tests/conformance/pending.txt"})
+	if p.Result == devmark.Green || len(p.Pending) > 0 {
+		t.Fatalf("got %+v, want its red counted: only its branch lists it pending", p)
 	}
 }

@@ -234,11 +234,25 @@ func sortReds(p *devmark.Proof, repo, at, pendingFile string, ts contract.TestSe
 // pendingCases are the tests the project's pending-file lists at the
 // commit at, known red, not counted (D2 in
 // docs/research/hard-rules-audit-2026-12/developer-rules.md): a project
-// setting, none when unset or absent.
+// setting, none when unset or absent. A line counts only when main's tip
+// lists it too: an agent that adds its own red test to the list, in this
+// run or a round before, at its branch's head, never makes it green. No
+// main to read, at's list alone.
 func pendingCases(repo, at, file string) []string {
 	if file = strings.TrimSpace(file); file == "" {
 		return nil
 	}
+	cases := listedAt(repo, at, file)
+	if ref := mainRef(repo); ref != "" {
+		onMain := listedAt(repo, ref, file)
+		cases = slices.DeleteFunc(cases, func(c string) bool { return !slices.Contains(onMain, c) })
+	}
+	return cases
+}
+
+// listedAt are the lines of file at the commit at, comments and blank
+// lines left out; none when it is not there.
+func listedAt(repo, at, file string) []string {
 	data, err := exec.Command("git", "-C", repo, "show", at+":"+file).Output()
 	if err != nil {
 		return nil

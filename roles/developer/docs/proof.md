@@ -65,7 +65,9 @@ base ([#2449](https://github.com/JN0V/workline/issues/2449)):
 
 - **A pending test**: a red test whose id ends in a line of the
   project's `pending-file` setting is not counted; unset, none is.
-  workline sets it to its `tests/conformance/pending.txt`.
+  A line counts only when `main`'s tip lists it too: one its branch
+  adds never makes its own red test pending. workline sets it to its
+  `tests/conformance/pending.txt`.
 - **Red on the base too**: the other reds, the same tests run again on
   the base, `main`'s tip, within `proof-seconds`; a test red there too
   is not counted, listed "red on the base too" in the Verification.
