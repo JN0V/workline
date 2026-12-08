@@ -8,6 +8,7 @@ about: >
   pack's row and gives the function whole, its last line too, not only the lines around its name. No
   built-in pack knows .ex.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - |
@@ -53,7 +54,7 @@ given:
         body: "## Need\n\n`total()` sums every item's price, but a free item has none.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario.\n\n## Scope\n\n- `lib/shop.ex`: `total()`.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md:
       contains: ["def total(items) do", "    |> round_cents()\n  end"]

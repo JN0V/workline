@@ -44,9 +44,9 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 			Findings: []verdict.Finding{{Rule: "proof-reason-missing", Where: where, Message: "the note names the kind `" + p.Kind + "` and no reason: each kind says why no new test fits"}}})
 	}
 	if p.Kind != backlog.KindNone && backlog.ProofKinds[p.Kind] == "" {
-		return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "an unknown proof kind",
-			Findings: []verdict.Finding{{Rule: "proof-kind-unknown", Where: where,
-				Message: fmt.Sprintf("`%s` is no proof kind: %s, %s or %s, or %s when no test is possible", p.Kind, backlog.KindFlaky, backlog.KindSuite, backlog.KindDocs, backlog.KindNone)}}})
+		// A proof the engine has no kind for is the tester's to name: no
+		// new test, its words kept whole, its kind's name with them.
+		p = backlog.Proof{Kind: backlog.KindNone, Reason: p.Kind + ": " + p.Reason}
 	}
 	if p.Kind == backlog.KindFlaky && !backlog.TestName.MatchString(p.Test) {
 		msg := "the note names no test (`test: <name>`): the developer's proof runs it N times"

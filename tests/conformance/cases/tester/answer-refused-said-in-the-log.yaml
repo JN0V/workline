@@ -1,7 +1,7 @@
 case: tester/answer-refused-said-in-the-log
 about: >
-  An answer the tester refuses (a test missing added in two of its
-  tests, where one file is asked) is said where a person reads: on
+  An answer the tester refuses (a test missing written over a file
+  already there that is not the tester's) is said where a person reads: on
   stderr, the block's summary and each finding as `rule: message`,
   while stdout keeps the result's JSON.
 given:
@@ -28,7 +28,7 @@ given:
         title: "Multiply two numbers"
         body: "Closes #3"
 run:
-  sh: 'workline test answer --merge-request 1 --forge fake:../forge.json --ai "fake:$FIXTURES/agents/tester-answer-missing-two-files.yaml" --json'
+  sh: 'workline test answer --merge-request 1 --forge fake:../forge.json --ai "fake:$FIXTURES/agents/tester-answer-missing-existing-file.yaml" --json'
 expect:
   exit: 1
   stdout: ['"status": "block"', '"rule": "rewrite-other-file"']

@@ -522,6 +522,11 @@ func Post(runDir, repo string) int {
 		return refusePost(runDir, t.Issue, verdict.Verdict{Status: verdict.Block, Summary: "the tests do not hold to the issue's scenarios", Findings: findings, Again: again})
 	}
 	s.issue = t.Text
+	// Told in this run its tests pass on the base, and sent green again,
+	// the tester holds the base does it: they stand as guards beside any
+	// red one, and alone they hand the issue over (ADR-0078, §2). A bug
+	// is shown by a red test only.
+	s.greenGuards = toldGreen(runDir) && !isBug(t)
 	proof, newTests, blobs, asked, err := proveJudged(runDir, repo, t.Base, patches, s)
 	if err != nil {
 		return fail(err)
@@ -542,6 +547,9 @@ func Post(runDir, repo string) int {
 		proof.Findings = slices.DeleteFunc(proof.Findings, func(f verdict.Finding) bool { return f.Rule == "no-new-test" && f.Level == "warn" })
 		if notShown(t, *proof, len(newTests)) {
 			return unreproduced(runDir, t, intents, *proof)
+		}
+		if green, ok := alreadyHolds(t, *proof, s, newTests, order); ok {
+			return proved(runDir, repo, t, intents, backlog.Proof{Kind: backlog.KindSuite, Reason: heldReason(notes, intents, green)})
 		}
 		// A test that does not build but for what the issue adds is the
 		// agent's to mend, as a lint finding is: asked once more with the
@@ -642,7 +650,7 @@ func testsDone(runDir, repo string, t task, intents []intent.Intention, untested
 	}
 	why := fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint", len(t.Scenarios))
 	if untested > 0 {
-		why = fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, or its reason under Not tested (%d, for a real try), "+
+		why = fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, or the tester's reason under No new test (%d), "+
 			"the tests red on the base and passing the project's lint", len(t.Scenarios), untested)
 	}
 	intents = append(intents,
@@ -1019,7 +1027,8 @@ func codes(ids []string) string { return "`" + strings.Join(ids, "`, `") + "`" }
 
 // testPlan is the issue's Verification the tester writes from its tests
 // (ADR-0066), as a human tester writes the test plan: each scenario and
-// the tests its agent declared prove it, or why none can; a test file
+// the tests its agent declared prove it, or the tester's reason for no
+// new test, as it gave it; a test file
 // alone, the file is all it proves.
 func testPlan(t task, tested map[string][]string, said map[string]string, alone []string) string {
 	var b strings.Builder
@@ -1027,7 +1036,7 @@ func testPlan(t task, tested map[string][]string, said map[string]string, alone 
 		if ids, ok := tested[sc.Name]; ok {
 			fmt.Fprintf(&b, "- **%s:** %s%s.\n", sc.Name, codes(ids), aloneSaid(ids, alone))
 		} else if n, ok := said[sc.Name]; ok {
-			fmt.Fprintf(&b, "- **%s:** no test can check it: %s\n", sc.Name, strings.ReplaceAll(strings.TrimSpace(n), "\n", " "))
+			fmt.Fprintf(&b, "- **%s:** no new test, the tester's reason: %s\n", sc.Name, strings.ReplaceAll(strings.TrimSpace(n), "\n", " "))
 		}
 	}
 	fmt.Fprintf(&b, "\nEach test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/%s`. Written by the tester from its tests.", taskKey(t.Issue))
@@ -1080,18 +1089,15 @@ func draftBody(t task, tested map[string][]string, said map[string]string, alone
 			"so only the file is proven; the code's change must run a test of it, green.\n", codes(alone))
 	}
 	if len(said) > 0 {
-		b.WriteString("\n**Not tested**, no test can check it; a builder may object:\n\n")
+		// The tester's words, never the engine's judgement of them: a
+		// reason may name a test already there, or a reader's check.
+		b.WriteString("\n**No new test**, the tester's reason for each, as it gave it; a builder may object:\n\n")
 		for _, sc := range t.Scenarios {
 			if n, ok := said[sc.Name]; ok {
-				fmt.Fprintf(&b, "- %s: %s\n", sc.Name, strings.ReplaceAll(n, "\n", " "))
+				fmt.Fprintf(&b, "- %s: %s\n", devmark.InertText(sc.Name), strings.ReplaceAll(n, "\n", " "))
 			}
 		}
-		var asked []string // each name inert: its @ pings no one
-		for _, x := range unprovenScenarios(t, said) {
-			asked = append(asked, devmark.InertText(x.Scenario))
-		}
-		fmt.Fprintf(&b, "\n**Unproven**: %s. No test proves %s: the pull request that builds it lists %[2]s, "+
-			"and the reviewer's tests lens weighs whether a test can.\n", strings.Join(asked, ", "), map[bool]string{true: "it", false: "them"}[len(asked) == 1])
+		b.WriteString("\nThe pull request that builds it lists these scenarios with these reasons, for the reviewer's tests lens.\n")
 	}
 	if len(assumes) > 0 {
 		b.WriteString("\n**Assumed**, not confirmed in the code by the tester:\n\n")
@@ -1226,10 +1232,11 @@ func toMend(findings []verdict.Finding) ([]verdict.Finding, bool) {
 		found = true
 		switch f.Message {
 		case greenOnBase:
-			told[i].Message += "; if its scenario keeps what the base already does, the test is its guard: " +
-				"its covers entry gives the reason \"kept as today\" beside its tests; a guard counts only beside a test red on the base " +
-				"(else name the proof instead, `proof: existing-suite`); " +
-				"else make it check what the issue asks, so that it fails on the base"
+			told[i].Message += "; make it check what the issue asks, so that it fails on the base; " +
+				"or, if its scenario keeps what the base already does, the test is its guard: " +
+				"its covers entry gives the reason \"kept as today\" beside its tests; " +
+				"or, if the base already does what the scenarios say, write no test and say why in a `note`: the issue goes on with your reason. " +
+				"Sent green again, it stands as a guard, and with no test red the issue goes on with your words"
 		case skippedOnBase:
 			told[i].Message += "; make it run on the base, and fail there: a test that skips itself when what the issue adds is missing checks nothing yet"
 		}

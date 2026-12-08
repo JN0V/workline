@@ -16,9 +16,15 @@ func TestParseObjection(t *testing.T) {
 	if len(missing) > 0 || o.Test != "TestTwoByThree" || o.Scenario != "Two by three" || kindOf(o.Kind) != "interface" || o.Why != "mul takes a list,\nnot two numbers." {
 		t.Fatalf("%+v, missing %v", o, missing)
 	}
-	_, missing = parseObjection("workline:objection\ntest: x\nwhy: too strict")
-	if !slices.Equal(missing, []string{"scenario", "kind (one of: " + kindNames() + ")"}) {
+	// Free-form: no field is required, the words are the why.
+	if _, missing = parseObjection("workline:objection\ntest: x\nwhy: too strict"); len(missing) > 0 {
 		t.Fatalf("missing %v", missing)
+	}
+	if o := freeForm("workline:objection\nThis test checks a word, not the limit."); o.Why != "This test checks a word, not the limit." || len(o.missing()) > 0 {
+		t.Fatalf("free form %+v", o)
+	}
+	if o := freeForm("workline:objection\n"); !slices.Equal(o.missing(), []string{"why"}) {
+		t.Fatalf("an empty objection is answered: %+v", o)
 	}
 	if o, _ := parseObjection("workline:objection\nwhy: use the `validate`"); o.Why != "use the `validate`" {
 		t.Fatalf("why %q", o.Why)

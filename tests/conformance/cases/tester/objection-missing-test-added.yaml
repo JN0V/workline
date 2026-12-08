@@ -7,6 +7,7 @@ about: >
   answer is said in the thread and on the pull request whose review
   found it.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -32,7 +33,7 @@ given:
 run: {test: [answer, --merge-request, "1", --no-apply], ai: "fake:tester-answer-missing-added", then: resume}
 expect:
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   run-files:
     in/task.md:
       contains: ["A test the review finds missing", "**Two by three:**", "**By zero:**", "**Added**", "**None needed**", "`tests/test_mul_two_by_three.sh`"]

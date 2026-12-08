@@ -4,6 +4,7 @@ about: >
   that guards it, `tests.test_add`: no new test, the Draft keeps the
   reason as written, the reviewer's tests lens to weigh it.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -24,4 +25,5 @@ expect:
     merge-requests:
       - id: 1
         draft: true
-        body-contains: ["Not tested", "Add unchanged: kept as today: guarded by `tests.test_add`."]
+        body-contains: ["**No new test**", "Add unchanged: kept as today: guarded by `tests.test_add`."]
+        body-lacks: ["no test can check it", "**Unproven**"]

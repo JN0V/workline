@@ -1,8 +1,8 @@
-case: tester/proof-kind-unknown-blocks
+case: tester/proof-kind-unknown-handed-over
 about: >
-  A proof kind the engine does not know is refused (ADR-0059, decision
-  4): flaky-n-of-n, existing-suite, docs-checks, or none; the issue keeps
-  its state.
+  A proof the engine has no kind for is the tester's to name (ADR-0078,
+  §2): recorded as none, the tester's words kept whole with the name it
+  gave, and the issue handed over to the developer, never blocked.
 given:
   repo: tested
   setup:
@@ -18,8 +18,8 @@ given:
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-proof-unknown"}
 expect:
-  status: block
-  findings: [{rule: proof-kind-unknown, where: "#3", message: "`eyeballed` is no proof kind"}]
+  status: pass
+  findings: [{rule: no-test-applies, level: info, where: "#3", message: "none: eyeballed: it looks right."}]
   forge:
     issues:
-      - {id: 3, labels: ["workline:needs-tests"]}
+      - {id: 3, labels: ["workline:ready"], comment-contains: ["eyeballed: it looks right.", "it goes on to the developer", "tester-proof {\"kind\":\"none\""]}

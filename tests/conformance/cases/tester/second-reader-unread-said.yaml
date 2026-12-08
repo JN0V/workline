@@ -5,6 +5,7 @@ about: >
   answer is the Draft, and the run records why its reader did not read
   its tests, never silently, with no new rule code (#2326).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-unreadable"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 3 # the tester, its reader twice
+  agent-calls: 4 # the tester, its reader twice
   run-files:
     second-reader/out/not-read.txt: {contains: ["the tester's second reader did not read its tests: its answer could not be read, asked twice: its answer was no YAML list: "]}
     second-reader/out/feedback.md: {contains: ["- agent-invalid-output: its answer was no YAML list: "]}

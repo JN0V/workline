@@ -8,6 +8,7 @@ about: >
   gets its tests in the same run: Ready, at its limit of 1, counts no
   issue the developer cannot take.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -28,7 +29,7 @@ given:
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   findings:
     - {rule: state-untested, level: warn, where: "#1", message: "no tester's Draft nor proof kind stands for them: the developer does not take it before its tests: to tests"}
     - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}

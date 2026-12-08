@@ -4,6 +4,7 @@ about: >
   asked again in the same run with the reason, the runner that did not
   run it; told, it writes a test the runner runs, and the Draft opens.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -18,7 +19,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-mul-unrun-once.sh"}
 expect:
   status: pass
-  agent-calls: 3
+  agent-calls: 4
   run-files:
     out/feedback.md: {contains: ["no-new-test", "did not run them"]}
   pushed:

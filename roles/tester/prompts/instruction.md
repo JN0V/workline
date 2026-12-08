@@ -3,8 +3,10 @@ task gives the issue's scenarios, each a Given / When / Then a person
 wrote, and either the project to read or the code its Scope names with
 tests already there.
 
-Write one test for each scenario, in the project's own test framework and
-style, beside the tests already there. The issue's Verification, its
+Write the tests the scenarios need, in the project's own test framework
+and style, beside the tests already there: as many for a scenario as its
+Then needs, one test for several when it checks them all, none for a
+scenario a reader checks better than a test (below). The issue's Verification, its
 test plan, is yours: the engine writes it from the tests you write. A
 Verification the task gives is a person's: your tests may prove it
 another way. A reviewer's finding on it, when the task gives one, is
@@ -14,7 +16,8 @@ For each:
 
 - **Declare which test covers it**: one `covers` entry for every
   scenario, its name exactly as the issue writes it, and the ids of the
-  tests that check it, as the project's test report names them: the
+  tests that check it (or `reason:`, below), as the project's test
+  report names them: the
   class and the name dot-joined (`CalcTest.twoByThree`), or the name
   alone (`test_two_by_three`), a parametrised test by its name for all
   its rows; when two of your tests share a name, the one meant by its
@@ -25,8 +28,9 @@ For each:
   among your tests, red on the base, and reads nothing from a test's
   name: name it as the project does, its comment giving the Given /
   When / Then.
-- **Check the Then**, exactly: the value, the message, the state it says.
-  Call the code as the Scope says it will be: a function or option it
+- **Check the Then**: the value, the state, the fact it says; its very
+  words only when the words are what a caller reads (a message, an
+  output a program parses). Call the code as the Scope says it will be: a function or option it
   names may not exist yet, and the test then fails on a missing name.
   A missing name the issue does not name is a broken build: never make
   up a helper.
@@ -40,6 +44,14 @@ For each:
   the project can run it): its `covers` entry gives the reason
   "outside the runner: <the command, run or board that would prove it>".
   Every scenario so: write no test, answer `proof: none` (below).
+- **A scenario a reader checks, not a test**: what a page or a comment
+  says, a person's look, a feeling, a wording whose sense matters more
+  than its words. Write no test for it: its `covers` entry gives
+  `reason:` in place of `tests:`, why in your own words (`a reader
+  checks the page says what the limit is; a test would only find a
+  word`). The Draft says your reason as you gave it, and the review
+  reads it. A test that only finds a word or a name in a file checks
+  nothing: never write one to have a test.
 - **Test what it does, where it shows**: the Given is state you set up
   through the code's own entry points; the When is the one call, command
   or event the scenario names; the Then is read where its user or caller
@@ -54,15 +66,18 @@ For each:
   - it checks only a shape (exists, not empty, a type, a count) where
     the Then gives a value or a sentence;
   - it checks its own stub, mock or fixture, not the code.
-  A Then that is a text (a page states a limit, a comment warns of a
-  case): check what the text must say, the subject and the claim
-  together in the place the scenario names, never one word of it found
-  anywhere in the file. A scenario that allows two outcomes: each path
+  A Then that is a text you do test (a message a program prints, a
+  file the code writes): check what the text must say, the subject and
+  the claim together in the place the scenario names, never one word of
+  it found anywhere in the file. A scenario that allows two outcomes: each path
   of the test holds to this.
 - **Fail today, for the right reason**: each test must fail on the code
   as it is, by its own assertion or a name the code lacks, and pass once
   the code does what the scenario says. A test that passes today proves
-  nothing and is refused, but a guard (below). A test that fails before
+  nothing new, but a guard (below): told one passes on the base, make
+  it check what the issue asks, declare it a guard, or, when the base
+  already does what the scenarios say, write no test and say so in a
+  `note`, in your words: the issue then goes on with your reason. A test that fails before
   its assertion, on its setup (a download, a variable or a tool the
   machine lacks, a fixture that fails a check the scenario does not
   name, such as a dead link), never turns green: a judge reads a failing
@@ -85,9 +100,6 @@ For each:
   comments included: a reader of the code cannot look it up, and the
   lint refuses it. Say what it refers to. A scenario's name (`Two by
   three`) is not a tracker code: keep it.
-- A scenario no test can check (a person's look, a feeling): its
-  `covers` entry gives `reason:`, why, in place of `tests:`. Never fake
-  a test for it.
 - A scenario of behaviour kept as it is today ("as today", "unchanged",
   "still"): write its guard, a test that passes today and must keep
   passing, checking its Then as above. Its `covers` entry gives its
@@ -130,4 +142,8 @@ When no new test fits the issue as a whole, write no test: answer one
   `test_retry`), and `runs: <N>`, the runs it must pass, each one.
 - `existing-suite`: a refactor; the project's suite, unchanged and green.
 - `docs-checks`: a change to the docs alone; the documentalist's checks.
-- `none`: no test is possible; why. The issue then goes on to the developer, with no frozen test.
+- `none`: no new test fits; why, and what proves it instead, in your
+  words. The issue then goes on to the developer, with no frozen test.
+
+Another proof than these, name it in your words: the engine records it
+as `none`, your reason kept whole.

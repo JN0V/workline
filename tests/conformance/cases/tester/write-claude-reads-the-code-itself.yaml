@@ -16,7 +16,7 @@ given:
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
-  env: {PATH: "$FIXTURES/claude-reads:$PATH"}
+  env: {PATH: "$FIXTURES/claude-reads:$PATH", WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
   forge:
@@ -29,7 +29,7 @@ run: {test: [write, --issue, "3"], ai: claude}
 expect:
   status: pass
   summary: "2 new tests, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: agent-unavailable}, {rule: agent-invalid-output}, {rule: needs-code}]
   run-files:
     in/task.md:

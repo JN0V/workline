@@ -51,15 +51,17 @@ var (
 	kept     = intent.Intention{Kind: "covers", Value: map[string]any{"scenario": "Addition kept", "tests": []any{"app.test_add"}, "reason": "kept as today"}}
 )
 
-// Guards alone: given only a guard test, its other scenario said not
-// tested, when the tests are proven on the base, then the guard is
-// refused as any test green there: nothing shows what the base lacks.
-func TestGuardsAloneAreGreenOnTheBase(t *testing.T) {
+// Guards alone: given only a guard test, its other scenario given a
+// reason, when the tests are proven on the base, then no Draft opens,
+// nothing red, and the issue is handed over in the tester's words, its
+// guard named: the base already does it (ADR-0078, §2).
+func TestGuardsAloneHandOver(t *testing.T) {
 	code, runDir := guardPost(t, []intent.Intention{addGuard,
 		{Kind: "covers", Value: map[string]any{"scenario": "Multiply two numbers", "reason": "a person reads it"}}, kept})
 	said, _ := os.ReadFile(filepath.Join(runDir, "out", "verdict.yaml"))
-	if !strings.Contains(string(said), "test-green-on-base") {
-		t.Errorf("Post = %d, a guard alone not refused green on the base:\n%s", code, said)
+	out, _ := os.ReadFile(filepath.Join(runDir, "out", "intentions.yaml"))
+	if code != 0 || !strings.Contains(string(said), "existing-suite") || !strings.Contains(string(out), "a person reads it") || !strings.Contains(string(out), "app.test_add") {
+		t.Errorf("Post = %d, guards alone not handed over in the tester's words:\n%s\n%s", code, said, out)
 	}
 	if _, err := os.Stat(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
 		t.Error("a Draft opened with a guard alone")

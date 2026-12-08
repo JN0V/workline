@@ -5,6 +5,7 @@ about: >
   untouched since. It is no person's: the tester writes its own in its
   place, from its tests, as it would on an issue with none.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -24,7 +25,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md: {not-contains: ["The multiplication works well."]}
   forge:

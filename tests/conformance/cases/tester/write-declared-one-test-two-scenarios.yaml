@@ -4,6 +4,7 @@ about: >
   same test for both, as the Verification may ask. The report holds it
   red on the base: both scenarios are covered, no name read.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -19,7 +20,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-declared-one-for-two"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: scenario-without-test}]
   forge:
     merge-requests:

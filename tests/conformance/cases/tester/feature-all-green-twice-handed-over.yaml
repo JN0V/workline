@@ -1,0 +1,31 @@
+case: tester/feature-all-green-twice-handed-over
+about: >
+  A feature whose every test passes on the base, told so and sent green
+  again (ADR-0078, §2): the tester holds the base already does it. No
+  Draft opens, nothing red; the issue goes on, its proof the project's
+  suite, the tester's words and its green tests named on it; never
+  blocked for a person.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Add takes a negative number"
+        author: ann
+        insider: true
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total a refund, I want to add a negative amount, so I need not subtract by hand.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n- **Minus one:** Given the library, When I add -1 and 1, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-all-green-twice"}
+expect:
+  status: pass
+  summary: "no new test: existing-suite; the issue moves to ready"
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:ready"], comment-contains: ["add already sums a negative number", "pass on the base already", "`tests.test_add_minus_one`", "tester-proof {\"kind\":\"existing-suite\""]}
+  run-files:
+    out/feedback.md: {contains: ["test-green-on-base"]}
+  not-pushed: [workline/tester/issue-3]

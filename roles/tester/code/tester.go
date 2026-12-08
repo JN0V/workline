@@ -125,6 +125,10 @@ type Settings struct {
 	// guards, when set, are the tests declared to guard a scenario kept
 	// as today: green on the base, never refused for it.
 	guards []string
+	// greenGuards: a new test green on the base is a guard, whatever its
+	// entry says; set once the tester was told so in the run and
+	// answered with it green again, the issue no bug (ADR-0078, §2).
+	greenGuards bool
 }
 
 // SettingsFrom reads the tester's merged settings.
@@ -381,7 +385,7 @@ func prove(repo, base string, s Settings) proven {
 			missing++ // not built on the base: a missing name, red
 		case r == failed:
 			red++
-		case r == passed && slices.ContainsFunc(s.guards, func(g string) bool { ids, _ := declaredIn(g, added, ch.tests); return slices.Contains(ids, id) }):
+		case r == passed && (s.greenGuards || slices.ContainsFunc(s.guards, func(g string) bool { ids, _ := declaredIn(g, added, ch.tests); return slices.Contains(ids, id) })):
 			guards = append(guards, id) // a guard of a scenario kept as today: green there, as it must be
 		case r == passed:
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-green-on-base", Where: id,
@@ -412,7 +416,9 @@ func prove(repo, base string, s Settings) proven {
 	if onHead {
 		v.Summary += ", green on the head"
 	}
-	if len(guards) > 0 {
+	if len(guards) > 0 && s.greenGuards {
+		v.Summary += fmt.Sprintf(" but %s, green there after the tester was told, kept as guards", codes(guards))
+	} else if len(guards) > 0 {
 		v.Summary += fmt.Sprintf(" but %s, a guard of a scenario kept as today, green there", codes(guards))
 	}
 	if missing > 0 {
@@ -452,25 +458,21 @@ func prove(repo, base string, s Settings) proven {
 		}
 	}
 	// Each new test red when it ran on the base, the line it failed on
-	// read and said, per test, on the Draft; one whose line bears a sign
-	// of a setup failure (a download's 404, an unset variable, a
-	// fixture's dead link) puts the reds to the judge: is each its Then
-	// (#2482)? With no such sign, they are red as before.
+	// read and said, per test, on the Draft, and put to the judge: is
+	// each its Then, or its setup (#2482)? No word list decides it.
 	if v.Status == verdict.Pass {
 		output := unrooted(redRun.output, redRun.roots)
 		var reds []string
-		signed := false // a line bears a setup failure's sign: the judge reads it
 		for _, id := range added {
 			if redRun.results[id] != failed {
 				continue
 			}
-			line, setup := failingLine(redRun, id, output)
+			line := failingLine(redRun, id, output)
 			reds = append(reds, id+": "+line)
-			signed = signed || setup != ""
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "red-read", Level: "info", Where: id,
 				Message: fmt.Sprintf("%s fails on the base on: %s", id, line)})
 		}
-		if signed {
+		if len(reds) > 0 {
 			if dbt == nil {
 				dbt = &doubt{Base: ch.base, Where: cmp.Or(first(ch.tests), s.Report)}
 				dbt.Facts = reader.ranFacts(reds, nil, output, s.BuildErrors)

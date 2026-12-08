@@ -11,6 +11,7 @@ package tester
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -84,4 +85,68 @@ func bugProof(t task, p backlog.Proof) string {
 		return ""
 	}
 	return fmt.Sprintf("#%d is a bug: only a test that fails on the base shows it, never %s; write that test, or say none is possible", t.Issue, p.Kind)
+}
+
+// isBug says whether the issue is a bug.
+func isBug(t task) bool {
+	kind, _ := backlog.KindOf(t.Labels)
+	return kind == backlog.KindBug
+}
+
+// toldGreen says whether the agent was told in this run that a test of
+// its passes on the base: the feedback it answered names the finding.
+func toldGreen(runDir string) bool {
+	data, err := os.ReadFile(filepath.Join(runDir, "out", "feedback.md"))
+	return err == nil && strings.Contains(string(data), "test-green-on-base")
+}
+
+// alreadyHolds says whether a refused proof of a feature is only its
+// new tests passing on the base, each a guard: declared so, or sent
+// green again once told (greenGuards). The base already does what the
+// scenarios say, as the tester holds: its tests, those green ones, are
+// returned; no Draft opens with no red test, and the issue goes on.
+func alreadyHolds(t task, proof verdict.Verdict, s Settings, newTests, written []string) ([]string, bool) {
+	if isBug(t) {
+		return nil, false
+	}
+	var green []string
+	for _, f := range proof.Findings {
+		switch {
+		case f.Level != "":
+		case f.Rule == "test-green-on-base" && f.Message == greenOnBase:
+			green = append(green, f.Where)
+		default:
+			return nil, false
+		}
+	}
+	if len(green) == 0 || len(green) != len(newTests) {
+		return nil, false
+	}
+	if s.greenGuards {
+		return green, true
+	}
+	for _, id := range green {
+		if !slices.ContainsFunc(s.guards, func(g string) bool { ids, _ := declaredIn(g, newTests, written); return slices.Contains(ids, id) }) {
+			return nil, false
+		}
+	}
+	return green, true
+}
+
+// heldReason is the tester's reason for an issue the base already does:
+// its notes and its covers entries' reasons, in its words, then the
+// tests that pass on the base, a fact.
+func heldReason(notes []string, intents []intent.Intention, green []string) string {
+	var words []string
+	for _, n := range notes {
+		if _, ok := strings.CutPrefix(strings.TrimSpace(n), assumesWord); !ok && strings.TrimSpace(n) != "" {
+			words = append(words, strings.TrimSpace(n))
+		}
+	}
+	words = append(words, reasons(intents)...)
+	said := strings.Join(words, " ")
+	if said == "" {
+		said = "the tester's tests of its scenarios already pass"
+	}
+	return said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
 }

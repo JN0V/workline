@@ -6,6 +6,7 @@ about: >
   tester's last answer, sending 601 bytes, is the Draft — never a reader
   refused before its call, silently (#2326).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "mkdir -p src && awk 'BEGIN { for (i = 1; i <= 1500; i++) printf \"# %047d\\n\", i }' > src/long.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -20,7 +21,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-reader-on-a-large-scope.sh"}
 expect:
   status: pass
-  agent-calls: 3
+  agent-calls: 4
   run-files:
     second-reader/in/task.md: {contains: ["Over the limit", "(cut here: ", "refused 900"]}
   pushed:

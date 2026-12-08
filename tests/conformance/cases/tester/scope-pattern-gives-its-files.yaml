@@ -4,6 +4,7 @@ about: >
   tester the files it matches as the code it names, and not the others
   of the folder: given nothing, it found no test possible (#801).
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "mkdir -p src/calc && printf 'add() { echo $(($1 + $2)); }\\n' > src/calc/add.sh && printf 'package calc\\n' > src/calc/add.go && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -18,6 +19,6 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   run-files:
     in/task.md: {contains: ["## The code the Scope names", "### `src/calc/add.sh`", "add() { echo"], not-contains: "### `src/calc/add.go`"}

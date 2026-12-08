@@ -6,6 +6,7 @@ about: >
   today, its test dropped: the Draft opens with the red test, the other
   scenario listed as not tested.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -23,7 +24,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-green-then-kept"}
 expect:
   status: pass
   summary: "1 new test, red on the base"
-  agent-calls: 3
+  agent-calls: 4
   run-files:
     out/feedback.md: {contains: ["test-green-on-base", "tests.test_add_unchanged", "kept as today"]}
   pushed:
@@ -34,4 +35,4 @@ expect:
       - id: 1
         branch: workline/tester/issue-3
         draft: true
-        body-contains: ["Not tested", "Add unchanged: kept as today: the existing suite guards it."]
+        body-contains: ["**No new test**", "Add unchanged: kept as today: the existing suite guards it."]

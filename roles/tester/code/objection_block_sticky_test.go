@@ -11,7 +11,7 @@ import (
 
 // blockedReply runs judgeAnswer on an answer that is refused, and returns
 // the key of the comment its reply to the builder is kept in.
-func blockedReply(t *testing.T, a answer, notes []string) any {
+func blockedReply(t *testing.T, a answer, notes []string, patches ...intent.Intention) any {
 	t.Helper()
 	t.Setenv("WORKLINE_AI", "claude")
 	runDir := t.TempDir()
@@ -22,6 +22,7 @@ func blockedReply(t *testing.T, a answer, notes []string) any {
 	for _, n := range notes {
 		intents = append(intents, intent.Intention{Kind: "note", Value: n})
 	}
+	intents = append(intents, patches...)
 	if len(intents) > 0 {
 		if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), intents); err != nil {
 			t.Fatal(err)
@@ -42,17 +43,15 @@ func blockedReply(t *testing.T, a answer, notes []string) any {
 }
 
 // Said on the item; Updated in place
-// Given a tester's answer that is refused (no reason, then five whys
-// missing, two other reasons),
+// Given a tester's answer that is refused (no reason, then a rewrite of a
+// file not its own, two other reasons),
 // When the tester's reply is written for the builder's thread each time,
 // Then the reply is one sticky comment, kept under the same key whatever
 // the reason, so a second refusal updates it and adds no other.
 func TestBlockedAnswerReplyIsOneStickyComment(t *testing.T) {
 	a := answer{Thread: "t1", File: "test_x.py", URL: "https://example.invalid/mr/1"}
 	first := blockedReply(t, a, nil)
-	b := a
-	b.FiveWhys = true
-	second := blockedReply(t, b, []string{"because the test holds"})
+	second := blockedReply(t, a, []string{"because the test holds"}, intent.Intention{Kind: "patch", Value: map[string]any{"file": "elsewhere/x.py", "content": "x\n"}})
 	if first == nil || first == "" {
 		t.Fatalf("the reply of a refused answer is no sticky comment: key %v", first)
 	}

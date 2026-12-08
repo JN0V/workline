@@ -5,6 +5,7 @@ about: >
   it, here a rewrite, beyond the bound; the builder's further comments
   are not one.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
@@ -27,7 +28,7 @@ run: {test: [answer, --merge-request, "1"], ai: "fake:tester-answer-rewritten"}
 expect:
 
   status: pass
-  agent-calls: 1
+  agent-calls: 2
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "tr -d"

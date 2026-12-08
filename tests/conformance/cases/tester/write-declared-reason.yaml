@@ -2,9 +2,10 @@ case: tester/write-declared-reason
 about: >
   A reason instead of a test (ADR-0065, change 4): an entry saying why no
   test can check a scenario covers it by its reason. The Draft says it,
-  under Not tested, for a builder to object to; the other scenario has
+  under No new test, in its words, for a builder to object to; the other scenario has
   its declared test.
 given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
@@ -19,9 +20,9 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-declared-reason"}
 expect:
   status: pass
-  agent-calls: 2
+  agent-calls: 3
   no-findings: [{rule: scenario-without-test}]
   forge:
     merge-requests:
       - id: 1
-        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**Not tested**", "a builder may object", "- By zero: a person reads the printed table by eye"]
+        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**No new test**, the tester's reason for each, as it gave it", "a builder may object", "- By zero: a person reads the printed table by eye"]
