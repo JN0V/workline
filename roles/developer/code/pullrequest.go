@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
 
+	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
@@ -379,8 +380,28 @@ func withPerson(engine string, a devmark.Act, live string) string {
 // the person's apart.
 func splitPerson(d string) (engine, person string) {
 	d = strings.ReplaceAll(d, "\r\n", "\n")
-	engine, person, _ = strings.Cut(d, personMark)
-	return engine, strings.TrimSpace(person)
+	at := personAt(d)
+	if at < 0 {
+		return d, ""
+	}
+	return d[:at], strings.TrimSpace(d[at+len(personMark):])
+}
+
+// personAt is where personMark opens on d outside every fenced block,
+// -1 when it does not: its agent's text keeps a block as written, the
+// engine quotes its words in one, and a marker there is the agent's,
+// never the opening of a person's part.
+func personAt(d string) int {
+	lines := strings.Split(d, "\n")
+	fenced, _ := backlog.Fenced(lines, true)
+	off := 0
+	for i, l := range lines {
+		if i > 0 && !fenced[i] && l == "## "+FromPersonHeading && strings.HasPrefix(d[off-1:], personMark) {
+			return off - 1
+		}
+		off += len(l) + 1
+	}
+	return -1
 }
 
 // personPart is a person's text on live, the description on the forge:
@@ -410,8 +431,8 @@ func personPart(a devmark.Act, live string) string {
 		engine, _ := splitPerson(a.Wrote)
 		if engine = strings.TrimSpace(engine); strings.HasPrefix(l, engine) {
 			rest := l[len(engine):]
-			if _, p, ok := strings.Cut(rest, personMark); ok {
-				rest = p
+			if at := personAt(rest); at >= 0 {
+				rest = rest[at+len(personMark):]
 			} else if strings.HasPrefix(strings.TrimSpace(rest), "## "+FromPersonHeading+"\n") {
 				_, rest, _ = strings.Cut(strings.TrimSpace(rest), "\n")
 			}
