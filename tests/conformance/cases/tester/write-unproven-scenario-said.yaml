@@ -2,7 +2,7 @@ case: tester/write-unproven-scenario-said
 about: >
   A scenario with no new test: its entry gives a reason in place of a
   test. The Draft says the tester's reason as it gave it, never the
-  engine's judgement of it (ADR-0078, §2), and its record keeps it with
+  engine's judgement of it, and its record keeps it with
   its reason, for the developer's pull request and the reviewer's tests
   lens there.
 given:

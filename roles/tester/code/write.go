@@ -239,7 +239,7 @@ func Pre(runDir, repo string) int {
 		s.Command, strings.Join(s.Paths, ", "))
 	// An agent that reads files itself reads the project at the base: the
 	// engine gives it the issue, how the tests run and its bounds, and
-	// picks no code for it (ADR-0078 §2). Any other gets the task alone,
+	// picks no code for it. Any other gets the task alone,
 	// its code picked and cut to code-lines-max.
 	var text string
 	if agent.ReadsFiles(os.Getenv("WORKLINE_AI")) {
@@ -277,8 +277,7 @@ var hidden = regexp.MustCompile(`(?s)<!--.*?-->`)
 const readingHeading = "## Reading the code yourself"
 
 // writeReading tells an agent given a read tree what it is, at which
-// commit, and its bound: facts alone, what to look for is its prompt's
-// (ADR-0078 §2).
+// commit, and its bound: facts alone, what to look for is its prompt's.
 func writeReading(b *strings.Builder, at string, s Settings) {
 	fmt.Fprintf(b, "\n%s\n\n"+
 		"Your working directory is a copy of the project at %s, to read: Read, Glob and Grep, no shell, no network, nothing you write there kept. "+

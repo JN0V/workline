@@ -1,6 +1,6 @@
 case: tester/proof-kind-unknown-handed-over
 about: >
-  A proof the engine has no kind for (ADR-0078, §2): asked again once,
+  A proof the engine has no kind for: asked again once,
   the kinds listed, so a slip of a kind's name is said; named again, it
   is the tester's to name: recorded as none, its words kept whole with
   the name it gave, and the issue handed over, never blocked.

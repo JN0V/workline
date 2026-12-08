@@ -1,7 +1,7 @@
 case: tester/feature-all-green-twice-asks-the-product-owner
 about: >
   A feature whose every test passes on the base, told so and sent green
-  again (ADR-0078, §2): the tester holds the base already does it. No
+  again: the tester holds the base already does it. No
   Draft opens, nothing red, and it is neither handed on as passed nor
   blocked: the product owner is asked "already true today?", the
   tester's words and its green tests said, as a "no test possible" is.

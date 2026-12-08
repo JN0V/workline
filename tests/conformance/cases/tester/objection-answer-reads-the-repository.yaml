@@ -1,7 +1,7 @@
 case: tester/objection-answer-reads-the-repository
 about: >
-  The tester's answer to an objection reads the repository itself
-  (ADR-0078 §2): claude gets a copy of the project at the Draft's head,
+  The tester's answer to an objection reads the repository itself:
+  claude gets a copy of the project at the Draft's head,
   where the test objected to and the code under it stand, with Read,
   Glob and Grep alone, no shell, no edit. Its task says so and gives
   the issue's scenario, the thread and the test; it offers no "Lacks

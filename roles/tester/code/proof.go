@@ -45,8 +45,8 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 // so and sent green again, or guards alone: the tester holds the base
 // already does what the issue asks. Never handed on as passed, nor
 // blocked: the product owner is asked "already true today?", the
-// tester's words its record's reason, as a "no test possible" is
-// (ADR-0059, decision 4): it picks a proof, or rewrites the scenarios;
+// tester's words its record's reason, as a "no test possible" is: it
+// picks a proof, or rewrites the scenarios;
 // the same body sent back unchanged goes to Blocked (#815).
 func askOwner(runDir, repo string, t task, intents []intent.Intention, reason string) int {
 	return recorded(runDir, repo, t, intents, backlog.Proof{Kind: backlog.KindNone, Reason: reason}, true)
@@ -70,7 +70,7 @@ func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog
 					Message: fmt.Sprintf("`%s` is none of the engine's proof kinds: %s; name one, or say it again in your words: it is then recorded as %s, your words kept whole", p.Kind, kinds, backlog.KindNone)}}})
 		}
 		// Said again: the tester's to name, recorded as none, its words
-		// kept whole, its kind's name with them (ADR-0078, §2).
+		// kept whole, its kind's name with them.
 		p = backlog.Proof{Kind: backlog.KindNone, Reason: p.Kind + ": " + p.Reason}
 	}
 	if p.Kind == backlog.KindFlaky && !backlog.TestName.MatchString(p.Test) {

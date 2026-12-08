@@ -55,7 +55,7 @@ var (
 // reason, when the tests are proven on the base, then no Draft opens,
 // nothing red, and the product owner is asked whether the issue is
 // already true today, the tester's words and its guard said: never
-// handed on as passed, never blocked (ADR-0078, §2).
+// handed on as passed, never blocked.
 func TestGuardsAloneAskTheProductOwner(t *testing.T) {
 	code, runDir := guardPost(t, []intent.Intention{addGuard,
 		{Kind: "covers", Value: map[string]any{"scenario": "Multiply two numbers", "reason": "a person reads it"}}, kept})

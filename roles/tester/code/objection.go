@@ -3,14 +3,14 @@ package tester
 // The objection (ADR-0055, a test that does not fit): the builder comments
 // on a test's line, opened by `workline:objection`, and says why in its
 // own words; it may name the test, its scenario and a kind, one a line
-// (`test:`, `scenario:`, `kind:`, `why:`), and none is required
-// (ADR-0078, §2): the tester's agent reads it. A fresh tester run answers
+// (`test:`, `scenario:`, `kind:`, `why:`), and none is required: the
+// tester's agent reads it. A fresh tester run answers
 // in the thread: kept, with its reason, or rewritten, its own commit
 // referring to the thread, still red on the base. A kind naming the need
 // itself goes to the product owner. Three answers a thread; still open
 // after the second, the third run is offered the shared five whys skill,
 // its analysis posted when given; past the third, the product owner
-// settles it, then the issue is blocked (ADR-0059).
+// settles it, then the issue is blocked.
 
 import (
 	"cmp"
@@ -116,7 +116,7 @@ func parseObjection(body string) (objection, []string) {
 // freeForm is the objection the thread's first comment opens: its fields
 // as parseObjection reads them, its whole text, the marker aside, its
 // why when it gives no `why:` line. A free-form objection is read by the
-// agent, never refused for its form (ADR-0078, §2).
+// agent, never refused for its form.
 func freeForm(body string) objection {
 	o, _ := parseObjection(body)
 	if strings.TrimSpace(o.Why) == "" {
@@ -544,7 +544,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	}
 	// An agent that reads files itself answers on the project as this
 	// checkout has it, the Draft's head: the test objected to, the code
-	// pushed under it, the helpers both call (ADR-0078 §2). It never
+	// pushed under it, the helpers both call. It never
 	// lacks code; any other agent is given what it asks for (`needs:`).
 	reads := agent.ReadsFiles(os.Getenv("WORKLINE_AI"))
 	if reads {
@@ -835,7 +835,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	// Each file written whole, the last patch of a file standing: the
 	// tester's own tests of the issue, their helpers and fixtures, or a
 	// new file beside them; never a file already there that is not its
-	// own (ADR-0078, §2: a rewrite may touch more than one file).
+	// own (a rewrite may touch more than one file).
 	var files []string
 	byFile := map[string]intent.Intention{}
 	for _, p := range patches {

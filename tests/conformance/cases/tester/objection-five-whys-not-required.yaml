@@ -1,7 +1,7 @@
 case: tester/objection-five-whys-not-required
 about: >
   Still open after the tester's second answer, the five whys are
-  offered, never required (ADR-0078, §2): a third answer that gives no
+  offered, never required: a third answer that gives no
   analysis is answered in the thread as any, the test kept.
 given:
   repo: tested-draft

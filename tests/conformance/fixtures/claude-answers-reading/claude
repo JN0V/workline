@@ -1,6 +1,6 @@
 #!/bin/sh
 # A stand-in for `claude -p` as the tester's answer to an objection runs
-# it (ADR-0078 §2): it fails, saying why, unless given Read, Glob and
+# it: it fails, saying why, unless given Read, Glob and
 # Grep alone, in a copy of the repository at the Draft's head (the test
 # objected to is there), its task saying it reads and offering no
 # "Lacks code". Then it reads the test and the code, and keeps the test.

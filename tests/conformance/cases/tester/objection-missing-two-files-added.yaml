@@ -1,7 +1,7 @@
 case: tester/objection-missing-two-files-added
 about: >
-  A test the review finds missing may take more than one file (ADR-0078,
-  §2): an answer adding it in two of the tester's tests is proven red on
+  A test the review finds missing may take more than one file:
+  an answer adding it in two of the tester's tests is proven red on
   the base with both, and said added in both.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}

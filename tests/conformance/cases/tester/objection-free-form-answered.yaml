@@ -1,8 +1,8 @@
 case: tester/objection-free-form-answered
 about: >
   An objection in the builder's own words, no `test:`, `scenario:`,
-  `kind:` nor `why:` line, is read by the tester's agent (ADR-0078,
-  §2): never refused for its form. Its task gives every scenario, none
+  `kind:` nor `why:` line, is read by the tester's agent:
+  never refused for its form. Its task gives every scenario, none
   named, and the builder's words; the answer is said in the thread.
 given:
   repo: tested-draft

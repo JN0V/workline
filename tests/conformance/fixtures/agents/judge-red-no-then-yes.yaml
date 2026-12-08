@@ -1,4 +1,4 @@
-# The tester's judge (ADR-0065): no on its first question, the test's
+# The tester's judge: no on its first question, the test's
 # own mistake; yes on the next, the test red for its Then.
 calls:
   - [{note: "no: the test calls a helper the issue never asks for, or calls what the base has wrongly."}]

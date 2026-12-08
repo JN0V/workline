@@ -6,7 +6,7 @@ about: >
   said in its task, its prompt the role's alone: its instruction and
   answer's shape the system prompt, the same each call, cached
   (#1128), its task on stdin. The engine picks no
-  code for it (ADR-0078 §2): the issue, how the tests run and its
+  code for it: the issue, how the tests run and its
   bounds are the task. Its tests are its answer, as patches,
   proven red on the base and opened as a Draft; what a test assumes
   that it could not confirm is said on the Draft. What it read is
