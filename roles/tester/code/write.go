@@ -542,7 +542,9 @@ func Post(runDir, repo string) int {
 		if notShown(t, *proof, len(newTests)) {
 			return unreproduced(runDir, t, intents, *proof)
 		}
-		if green, ok := alreadyHolds(runDir, t, *proof, s, newTests, order); ok {
+		// Asked only in the tester's own words: with no note saying the
+		// base already does it, the green tests block as before.
+		if green, ok := alreadyHolds(runDir, t, *proof, s, newTests, order); ok && saysHeld(notes) {
 			return askOwner(runDir, repo, t, intents, heldReason(notes, intents, green))
 		}
 		// A test that does not build but for what the issue adds is the

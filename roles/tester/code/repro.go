@@ -133,20 +133,27 @@ func alreadyHolds(runDir string, t task, proof verdict.Verdict, s Settings, newT
 	return green, true
 }
 
-// heldReason is the tester's reason for an issue the base already does:
-// its notes and its covers entries' reasons, in its words, then the
-// tests that pass on the base, a fact.
-func heldReason(notes []string, intents []intent.Intention, green []string) string {
+// heldNotes are the tester's notes in its own words: none an assumption.
+func heldNotes(notes []string) []string {
 	var words []string
 	for _, n := range notes {
 		if _, ok := strings.CutPrefix(strings.TrimSpace(n), assumesWord); !ok && strings.TrimSpace(n) != "" {
 			words = append(words, strings.TrimSpace(n))
 		}
 	}
-	words = append(words, reasons(intents)...)
-	said := strings.Join(words, " ")
-	if said == "" {
-		said = "the tester's tests of its scenarios already pass"
-	}
+	return words
+}
+
+// saysHeld says whether the tester itself said, in a note, that the base
+// already does what the issue asks: the engine never says it for it.
+func saysHeld(notes []string) bool {
+	return len(heldNotes(notes)) > 0
+}
+
+// heldReason is the tester's reason for an issue the base already does:
+// its notes and its covers entries' reasons, in its words, then the
+// tests that pass on the base, a fact.
+func heldReason(notes []string, intents []intent.Intention, green []string) string {
+	said := strings.Join(append(heldNotes(notes), reasons(intents)...), " ")
 	return "Already true today? The tester says: " + said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
 }
