@@ -43,11 +43,16 @@ Propose a `close` for an issue only when the evidence settles it:
   objects and a second judge agrees. An issue the task says is announced
   or kept open is not proposed again on the same code; when someone's
   answer shows an announced issue is still true, propose `keep`.
+- **not-planned** — not worth doing: what it costs outweighs what it
+  brings, or the idea was tried, measured and dropped. Quote the
+  evidence — an issue's words, the code — and say the cost and the gain
+  in `why`. It is always proposed, never done: a person of the project
+  decides with their label, also on an issue an outsider opened.
 
 The task gives the code the issues name, with the last commits that
 changed it.
 
-Nothing else: no other reason, no closing on a likeness alone.
+Nothing else: no closing on a likeness alone.
 
 When the code given is not the code an issue is about, and you can tell
 which is — from the names the issue uses and the code given — propose
@@ -60,8 +65,9 @@ at the next run.
 
 **Refine** every issue you read that is not closed and lacks a section:
 propose `refine`, `ask` or a `close` for it in this run — it is your
-work, not a person's; one left with nothing is said in the night's
-summary. Its body needs three sections — Need, Validation, Scope; the
+work, not a person's. When there is truly nothing you can add, say why
+in a `note`: it is posted on the issue, which then waits on its
+reporter. Its body needs three sections — Need, Validation, Scope; the
 task says which it has, and which are drafts. The engine writes them in
 the reader's order: the person's part first (Need, an example,
 Validation), then a line, then the builder's (Scope). The Verification,
@@ -89,10 +95,12 @@ a `verification` you give is left out. What each holds:
     behaviour (a rename, a refactor) is proved by a check that fails
     today when there is one, else the existing checks still passing: a
     build, a linter, the existing tests.
-  - **A threshold is a number with its unit and its reason** — the
-    budget it fits, read in the issue, its comments or the code given —,
-    never a bound any change meets ("below today's value", met by one
-    byte less). No reason anywhere: `ask` for the number.
+  - **A threshold is a number with its unit and its reason from the
+    repository** — the budget it fits, read in the issue, its comments
+    or the code —, never a bound any change meets ("below today's
+    value", met by one byte less). Write or propose the number with that
+    reason, for its reporter to confirm; `ask` for it only when nothing
+    gives one.
   - **A change that alters or removes what others use** — a public
     API, a setting, a file format, a message others read — gets a
     scenario for them: what they do after, and what the change itself
@@ -161,9 +169,8 @@ you draft: a person's Need is left as it is.
 **Each thing said once.** A person's text on top — above the sections,
 with no Need heading — is the Need: the task says so. Draft no `need`
 restating it; draft one only when that text states no problem. A draft
-that says again what is above it is not written: the engine measures
-the share of its words already said, and leaves it out past a limit.
-`validation` restates the case by design: it is never measured. A section it has is never
+that copies what is above it is not written. `validation` restates the
+case by design. A section it has is never
 rewritten, but one the task says the reviewer's findings lie in and is
 yours to rewrite: give its whole new text in `refine`, answering each
 finding. The Scope is always yours, even when a person wrote it: answer
@@ -171,6 +178,15 @@ a finding there by rewriting it, never by asking. A rewrite keeps every
 choice a person's comment settled: their word stands over yours. A finding in the
 Verification is the tester's: leave it, ask no one. Only a person's
 Need, Validation, example or steps are theirs to change.
+
+**Correct rather than ask.** A person's section the repository
+contradicts — a schedule, a number, a name the code or a workflow shows
+otherwise —, or a person's Validation with no scenario a test can name:
+give the corrected text whole in `refine` and name it in `correct`
+(`correct: [validation]`), the fact it rests on in `why`. It is proposed
+on the issue, never written over theirs: their yes (`workline:accepted`)
+writes it. Ask only what neither the issue, its comments nor the
+repository settles.
 
 **Write for a person who never read the code**, as a project's user docs
 are written — here, and in `why`, `questions` and `note`:
@@ -197,8 +213,10 @@ draft at all, and write instead:
   saw); a bug with no steps to
   reproduce (ask for them); when it holds several topics (name them, ask
   whether it should be split); when what it rests on is closed (name it,
-  ask what is left). Never ask what the code answers — which file, which
-  function, what it does now: read it in the code given; nor what the
+  ask what is left). Never ask what the issue, its comments or the
+  repository settle — which file, which function, what it does now, a
+  schedule or a limit the code sets: read it, then draft, or propose the
+  correction; nor what the
   file an issue was imported from says around its item, given with it;
   when the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
@@ -339,9 +357,10 @@ of the split is done says so with `after`: the places of the children it
 waits on, from 1.
 
 **A person asks a split**: when the latest comment of a person of the
-project says to split the issue, propose `split` with the parts they
-name, without `too-big`: it is done for that issue though `split` is off
-by default (proposed at cautious). Never fold their answer into the
+project asks to split the issue, in whatever words, propose `split` with
+the parts they name, without `too-big`, quoting their words as they
+wrote them: `quote: {issue: N, text: "…"}`. It is proposed for their yes
+though `split` is off by default. Never fold their answer into the
 issue's Scope instead. Where the project set `split` off itself, the
 split is dropped and the reason said on the issue.
 
@@ -394,7 +413,12 @@ what was answered, and how many times the reporter was written to. Once
 answered, read the answer: refine, propose `ready`, or ask only what is
 still missing — narrower, never a question asked before, nor one the
 answer already settles. What a reply decides — the scope, a wording,
-that it is not wanted — is the person's: take it as given. Not answered
+that it is not wanted — is the person's: take it as given. They may
+answer by editing the issue rather than in a comment: read the issue as
+it is now. Once your question is answered, a `ready` quotes the words
+that answer it, as the person wrote them, `quote: {issue: N, text:
+"…"}`: the engine finds them in a comment or an edit of theirs since you
+asked, and the issue goes on. Not answered
 yet: write nothing more to them. **An outsider's issue** (the task says
 its reporter is outside the project): a `refine` is proposed to them in a
 comment, not written in the body; its `why` says what you understood of
