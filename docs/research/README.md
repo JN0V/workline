@@ -52,6 +52,9 @@ stars and dates were checked against the GitHub API that day.
 | [qa-campaigns.md](qa-campaigns.md) | How test campaigns are planned and played on a release candidate: test runs, simulated inputs, hardware-in-the-loop, AI explorers |
 | [line-liveness.md](line-liveness.md) | How controllers, workflow engines and supervisors keep every item moving or saying why, retry their own failures, stop loops, and test it |
 | [skills.md](skills.md) | Which public skills and directories fit optional know-how, who loads the Agent Skills format, how an agent without it gets one, and what to try first |
+| [single-reader-review.md](single-reader-review.md) | What the BMAD Method's code review asks as one adversarial reader, and which of its questions and evidence rules the reviewer takes |
+| [product-roles-elsewhere.md](product-roles-elsewhere.md) | How the BMAD Method's product roles moved to reading the project themselves, one story a call, and what the product owner takes |
+| [test-roles-elsewhere.md](test-roles-elsewhere.md) | How the BMAD Method's test roles turn acceptance criteria into tests, set depth and review them, and what the tester takes |
 
 ### Measured
 
