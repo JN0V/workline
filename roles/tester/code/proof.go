@@ -41,15 +41,12 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 	return recorded(runDir, repo, t, intents, p, false)
 }
 
-// askOwner ends a run whose feature's tests all pass on the base, told
-// so and sent green again, or guards alone: the tester holds the base
-// already does what the issue asks. Never handed on as passed, nor
-// blocked: the product owner is asked "already true today?", the
-// tester's words its record's reason, as a "no test possible" is: it
-// picks a proof, or rewrites the scenarios;
-// the same body sent back unchanged goes to Blocked (#815). Its green
-// tests are dropped with the rest of what the answer proposed to write:
-// routed, they would open a merge request that is no Draft.
+// askOwner ends a run whose feature's tests all pass on the base, the
+// tester's note saying the base already does it: never handed on as
+// passed, the product owner asked "already true today?" in the tester's
+// words, to pick a proof or rewrite the scenarios (sent back unchanged,
+// Blocked, #815). Its green tests are dropped, never pushed: routed,
+// they would open a merge request that is no Draft.
 func askOwner(runDir, repo string, t task, intents []intent.Intention, reason string) int {
 	intents = slices.DeleteFunc(slices.Clone(intents), func(i intent.Intention) bool { return i.Kind == "patch" })
 	return recorded(runDir, repo, t, intents, backlog.Proof{Kind: backlog.KindNone, Reason: reason}, true)

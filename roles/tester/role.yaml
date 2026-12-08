@@ -178,7 +178,7 @@ settings:
         - '^ImportError: cannot import name ''(?P<name>[^'']+)'''
       test-name: '(?m)^\s*(?:async\s+)?def (test\w*)\s*\('
   # The judge of a red test's failing line may read the base before it
-  # answers (ADR-0045): its rounds of reads, and the lines served, all rounds
+  # answers: its rounds of reads, and the lines served, all rounds
   # together. 0 rounds: it answers from the facts alone.
   judge-read-rounds: 2
   judge-read-lines-max: 400
