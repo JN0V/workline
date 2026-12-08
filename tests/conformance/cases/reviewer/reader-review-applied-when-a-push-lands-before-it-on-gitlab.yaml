@@ -1,0 +1,27 @@
+case: reviewer/reader-review-applied-when-a-push-lands-before-it-on-gitlab
+about: "On GitLab, a push lands while the run before it waits to be applied (#375): the push's proposing job waits for that apply, one resource group a merge request. The apply writes the review of the head its run judged, the record in it; the push's run reads that record, and the reader reads the new head. The comment counts both runs (#2805)."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"
+  forge: {issues: [], merge-requests: [{id: 5, labels: [], comments: []}]}
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-warns"
+  no-apply: true
+  then: applied-between
+  pushed:
+    - "printf 'package calc\\n\\n// Half halves a count.\\nfunc Half(n int) int { return n / 2 }\\n' > calc/half.go && git add calc/half.go && git commit -qm 'feat: halve a count'"
+  forge: gitlab
+expect:
+  status: pass
+  agent-calls: 2
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        comment-contains:
+          - " runs=2 -->"
