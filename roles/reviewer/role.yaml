@@ -3,12 +3,11 @@ name: reviewer
 mission: A change is reviewed before it merges — what it breaks found, quoted and verified — and the person merges.
 
 # review: `workline review` on a machine, at the end of development, on
-#         base..HEAD: every lens, for the author's agent to fix before pushing.
-# merge-request: on the forge, the commits not reviewed yet, one lens a push;
-#         every lens once, on the whole change, when it becomes ready
-#         (--input lenses=all, or --input draft=false and a record not
-#         saying every lens read it, #359): a safety net; opt-in in the
-#         project's routing (ADR-0020).
+#         base..HEAD: the one reader, for the author's agent to fix before
+#         pushing.
+# merge-request: on the forge, the one reader on the whole change at each
+#         head with commits not read yet (docs/adr/0078 §2); none on a
+#         draft; opt-in in the project's routing (docs/adr/0020).
 # spec:   a spec before it is built (#128): a file (--input spec=<file>) or
 #         an issue by its number (--input issue=<n>), every spec lens;
 #         `workline review --spec` or `--issue` on a machine.
@@ -19,10 +18,10 @@ mission: A change is reviewed before it merges — what it breaks found, quoted 
 # issue:  the line of states (ADR-0059): after the product owner woke on
 #         an issue to refine, that issue's spec alone, at once.
 events: [review, merge-request, spec, schedule, issue]
-# On a merge request, the lenses that only warn (`ai-findings`) can read
-# apart from the verdict (ADR-0050): the verdict's line asks the lenses
-# that block (`route --warn-apart`), a line of its own the others, posting
-# in a comment of their own (`route --warn-only`).
+# On a merge request, a line apart from the verdict (docs/adr/0050,
+# `route --warn-only`) once read the lenses that only warn; the one reader
+# reads on the verdict's run, and the run apart asks nobody, said. Kept
+# while the templates still start it.
 apart: [merge-request]
 
 requires: [git]
@@ -33,7 +32,7 @@ model:
   capability: reasoning
   tier: standard
   effort: medium
-  promote-after: 1   # a lens's answer that does not read is asked for again once
+  promote-after: 1   # a spec lens's answer that does not read is asked for again once; the reader of a change is asked once a run
   tasks:
     # The reader (docs/adr/0078 §2): the one call that reviews a change,
     # reading the repository at its head; its own instruction, its

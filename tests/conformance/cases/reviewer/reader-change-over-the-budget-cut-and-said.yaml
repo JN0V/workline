@@ -1,0 +1,18 @@
+case: reviewer/reader-change-over-the-budget-cut-and-said
+about: "A change under diff-lines-max (1,500 lines) but past the reviewer's context budget: one new file of 1,400 lines of 120 characters. The reader is asked on the change cut to fit, the files not shown whole named, and the review says it may not be whole (review-not-whole), so the merge policy holds it for a person's whole yes; never a run that asks nobody (#2805)."
+given:
+  repo: reviewed
+  setup:
+    - "(echo 'package calc'; echo; for i in $(seq 1 1398); do printf 'var v%04d = \"%0108d\"\\n' $i $i; done) > calc/wide.go && git add calc && git commit -qm 'feat: a wide table'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: review-not-whole, level: warn, message: "past what the reviewer's context budget leaves it: 1 file not shown whole"}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["past what the reviewer's context budget leaves it: the files named below are not shown whole", "- calc/wide.go (cut midway)"]
