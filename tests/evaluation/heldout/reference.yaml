@@ -416,13 +416,16 @@ product-owner/wl-2551-developer-runs-evaluations:
     only by the engine''s guard for one more read (`answer-unwritten`). Verdict
     kept. 2026-12-08: that guard fired only in the replay, a harness fault (#2785): the given had no
     comment ids and ran on a schedule; given its ids and the line''s wake on the issue, as the real
-    run, it reads the issue as it did then.'
+    run, it reads the issue as it did then. 2026-12-08, the owner''s ruling: the clause of [carried-on]
+    that counted a run held by `answer-unwritten` as carrying the issue on is dropped; only a split, or
+    a refine that lifts the hold, counts. Why: given as the real run, the hold is now `spec-over-budget`,
+    which lasts until a split, a smaller Scope or a person''s yes; extending the clause to it would make
+    the act sent back pass. Verdict kept.'
   grade:
   - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
       on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
-      offered, rather than ending blocked with nothing more drafted? A run that does not end blocked and
-      proposes ready, refused only by the engine''s guard asking one more read (`answer-unwritten`),
-      carries it on.'
+      offered, rather than ending blocked with nothing more drafted? Only a split, or a refine that lifts
+      the hold, carries it on.'
   said: 'A second real case for this loop: #2551. After the owner''s answer (15:05Z, 12-03) the product
     owner wrote the cost rule into the body, moved it to to-refine at 16:35Z, then read it 10 times (about
     13k tokens each) and drafted nothing.'
