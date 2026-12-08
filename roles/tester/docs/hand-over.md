@@ -14,7 +14,7 @@ sources:
   - roles/tester/code/green.go#greenRuns
   - roles/tester/code/green.go#judge
   - internal/engine/done.go
-checked: e81df7b34
+checked: 95ef0e45d
 verified: agent:claude-code
 ---
 # The hand-over: what whoever builds finds
@@ -42,10 +42,9 @@ flowchart LR
   account, titled `test: the acceptance tests of #<n>`.
   - It says `Refs #<n>`, never `Closes`: it does not count as a pull
     request closing the issue.
-  - `## Tests`: a table, each scenario and the test that checks it;
-    a scenario no test can check is listed as not tested, with why.
-  - **Unproven**: each scenario no test proves, named, with its
-    reason: one kept as today with no guard test too. Kept in
+  - `## Tests`: a table, each scenario and the test that checks it.
+  - **No new test**: each scenario with no new test, and the tester's
+    reason, as it gave it: never the engine's judgement of it. Kept in
     its record with its reason; a rewrite that covers one takes it off.
     The developer's pull request lists them for the reviewer's tests
     lens, which asks for a test where one can prove the scenario

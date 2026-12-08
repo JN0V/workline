@@ -8,7 +8,7 @@ sources:
   - roles/tester/code/notrun.go#notRun
   - roles/tester/code/kept.go#guardsOf
   - internal/kit/verdict/outcome.go#machineKinds
-checked: e81df7b34
+checked: 95ef0e45d
 verified: agent:claude-code
 ---
 # When the tester refuses an issue
@@ -21,8 +21,15 @@ An issue it does not take is refused before any agent is asked
 
 - **One comment of the tester's**, edited on each refusal: why, and
   what comes next.
-- **Its own tests refused too**: a test green on the base, a scenario
-  with no test: asked again first, told which, three times at most
+- **A test green on the base**, for a feature: asked again once, told
+  which. Sent green again, the tester holds the base already does it:
+  the test stands as a guard beside a red one; with none red, the issue
+  goes on with the project's suite as its proof, the tester's words and
+  the green tests said on it. Guards alone, declared so, go on at once
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  A bug's tests all green: [not reproduced](proof-kinds.md#a-bug-not-reproduced).
+- **Its own tests refused too**: a scenario with no test, a lint
+  finding: asked again first, told which, three times at most
   in the run; still refused, said
   in the same comment, the run blocks. In
   `workline:needs-tests`, the line then blocks the issue, `workline:blocked`,
@@ -42,8 +49,8 @@ An issue it does not take is refused before any agent is asked
   refused for a test green on the base when its covers entry says
   "kept as today": that test is its guard, green there as it must be
   ([#2164](https://github.com/JN0V/workline/issues/2164)). One that
-  names an existing test instead is kept as written, listed unproven
-  for the reviewer's tests lens.
+  names an existing test instead is kept as written, listed under No
+  new test for the reviewer's tests lens.
 - **An answer that does not read** (a list item indented one space
   too far): asked again with the reader's error, three times at most;
   still unreadable, refused and said, no fifth call

@@ -18,7 +18,7 @@ sources:
   - roles/tester/code/repro.go#unreproduced
   - roles/tester/code/repro.go#bugProof
   - roles/product-owner/role.yaml#settings.acts.ask
-checked: 1200a579b
+checked: 95ef0e45d
 verified: agent:claude-code
 ---
 # Proof kinds and bugs not reproduced
@@ -80,9 +80,12 @@ When no new test fits, the tester's agent names the proof that does
   and its runs, `runs: <N>`; both kept in the record. The developer's
   proof runs that test N times
   ([N runs of N](../../developer/docs/proof.md#a-flaky-test-n-runs-of-n)).
-- **Refused**: a kind it does not know (`proof-kind-unknown`), one with
-  no reason (`proof-reason-missing`), a `flaky-n-of-n` naming no test
-  (`proof-test-missing`); the issue keeps its state.
+- **Another kind, in the tester's words**: recorded as `none`, its
+  name and reason kept whole, handed over
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **Refused**: a kind with no reason (`proof-reason-missing`), a
+  `flaky-n-of-n` naming no test (`proof-test-missing`); the issue keeps
+  its state.
 
 ## A bug not reproduced
 

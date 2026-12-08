@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: 1200a579b
+checked: 95ef0e45d
 verified: agent:claude-code
 ---
 # Frozen tests and objections
@@ -31,10 +31,13 @@ them; a builder who disagrees objects, never edits.
 ## An objection, and a test missing
 
 - **An objection**: a comment on the test's line in the Draft, opened by
-  `workline:objection`, one field a line: `test:`, `scenario:`,
-  `kind:` (wrong interface, over-specified, contradicts another
-  scenario, untestable as written, the need itself, a test missing),
-  `why:`.
+  `workline:objection`, then why, in the builder's words
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  - It may name `scenario:`, `kind:` (wrong interface, over-specified,
+    contradicts another scenario, untestable as written, the need
+    itself, a test missing) and `why:`, one a line; none is required.
+  - No scenario named, or one the issue lacks: the agent reads them
+    all. Nothing past the marker: `Not answered`, said in the thread.
 - **A test missing** ([#1265](https://github.com/JN0V/workline/issues/1265)):
   the review found a behaviour with no test, on code; the developer
   sends it, naming no scenario. The agent reads every scenario and
@@ -65,7 +68,10 @@ them; a builder who disagrees objects, never edits.
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only));
   another agent reads its task alone. It answers:
   - *kept*, with its reason;
-  - *rewritten*: its own commit on the branch, `Refs` the thread. Its subject keeps within the
+  - *rewritten*: its own commit on the branch, `Refs` the thread. It
+    may touch more than one file: the tester's tests of the issue,
+    their fixtures, or a new file beside them, never a file already
+    there that is not its own. Its subject keeps within the
     committer's subject limit and starts with a type the committer allows
     (`test` unless the project's settings forbid it). It
     must be red on the base, and keep its scenarios' declared tests,
@@ -78,13 +84,12 @@ them; a builder who disagrees objects, never edits.
     it, it is refused (`no-test-reads`, `no test reads <path>`)
     ([#2484](https://github.com/JN0V/workline/issues/2484)).
   - Either keeps a hidden line for the [weekly sample](../../../docs/weekly-sample.md).
-- **The need itself** goes to the product owner, with no agent: the
+- **The need itself**, its scenario named, goes to the product owner, with no agent: the
   issue back to `workline:to-refine`, said there and in the thread.
 - **Bounded**: three answers a thread (`objection-exchanges`).
-  - The third first runs the
-    [five whys](../../../skills/five-whys/SKILL.md) on the thread and
-    posts them with its answer: the chain, the root cause, one action.
-    Missing or malformed, the answer is refused and asked again.
+  - The third is offered the
+    [five whys](../../../skills/five-whys/SKILL.md) on the thread: given,
+    they are posted with its answer; not given, the answer stands.
   - After it, the product owner settles it: the issue back to refine,
     said there and in the thread.
   - Objected to again after that, the issue goes `workline:blocked`, its

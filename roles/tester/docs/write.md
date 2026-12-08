@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: 1200a579b
+checked: 95ef0e45d
 verified: agent:claude-code
 ---
 # Write an issue's tests
@@ -63,8 +63,9 @@ workline test write --issue 42 --ai claude
 
 ## The tests it writes
 
-- **One test a scenario, declared**: the agent says which test covers
-  which scenario, a `covers` entry each; one test may cover several.
+- **The tests each scenario needs, declared**: the agent says which test
+  covers which scenario, a `covers` entry each; one test may cover
+  several.
   - The id is the test's as the report names it; a parametrised test by
     its name for all its rows.
   - Each id must be one of the new tests red on the base, or, the build
@@ -75,9 +76,12 @@ workline test write --issue 42 --ai claude
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red
     ([#2164](https://github.com/JN0V/workline/issues/2164)).
-  - A scenario no test can check gets a reason instead, listed in the
-    Draft as not tested, for a builder to object to
-    ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario)).
+  - A scenario a reader checks better than a test (what a page says, a
+    look) gets the tester's reason instead, never a keyword test. The
+    Draft says it as the tester gave it, under No new test, for a
+    builder to object to
+    ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario),
+    [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
 - **Where the project keeps its tests**: what `test-paths` names, never
   the code. A new file, or one already there, as the agent judges: to
   that one it only adds lines, none changed nor removed.

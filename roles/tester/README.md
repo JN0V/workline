@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: e81df7b34
+checked: 95ef0e45d
 verified: agent:claude-code
 ---
 # Tester
@@ -30,8 +30,8 @@ file. All roles: [docs/roles.md](../../docs/roles.md). Where it stands:
 **Does**, today (steps 1 to 7 of the
 [build plan](../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md#build-plan)):
 
-- `workline test write --issue <n>`: has the agent write one test for
-  each named scenario of an issue waiting for its tests, in the project's own framework;
+- `workline test write --issue <n>`: has the agent write the tests
+  the named scenarios of an issue waiting for its tests need, in the project's own framework;
 - proves them red on the base (a guard of a scenario kept as today
   green), with no agent, then commits them on a
   work branch, opened as a Draft;
@@ -65,7 +65,7 @@ workline test write --issue 42 --ai claude
   ([writing an issue](../product-owner/docs/writing.md)).
 - **The agent is a choice**: none, `claude`, `cmd:<any command>`. With
   none, nothing is written and the issue waits for its tests.
-- **What comes out**: one test a scenario, proven red on the base, in
+- **What comes out**: the tests its scenarios need, proven red on the base, in
   a Draft on `workline/tester/issue-<n>`, with a `## Tests` table.
 - **What it refuses**: each finding is written on the issue.
 - **All of it**: [write an issue's tests](docs/write.md), and
@@ -102,7 +102,8 @@ workline test check --base origin/main
 
 ## What the check says
 
-- **Blocks**: a new test green on the base (`test-green-on-base`), red on
+- **Blocks**: a new test green on the base (`test-green-on-base`; a
+  write [hands it over](docs/refused.md) once told), red on
   the head (`test-red-on-head`), no report, a broken build the judge
   does not settle (`build-broken`), a test the judge finds red on its
   setup, not its Then (`red-wrong-reason`, before the Draft).
