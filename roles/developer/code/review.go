@@ -46,13 +46,15 @@ type round struct {
 	Heard  []string        `json:"heard,omitempty"` // the ids of a person's comments it reads
 	// Body: its issue's body as the round reads it (BodyMark), when it
 	// changed since the code was written (#1271).
-	Body     string `json:"body,omitempty"`
-	Nits     int    `json:"nits"`
-	Runs     int    `json:"review-runs"`
-	ReviewAt string `json:"review-at,omitempty"` // the head the reviewer's summary read
-	FiveWhys bool   `json:"five-whys"`
-	Person   bool   `json:"person"`          // past the last round: no agent, a person
-	Ready    bool   `json:"ready,omitempty"` // its Draft green, nothing asked: marked ready, no agent (#969)
+	Body string `json:"body,omitempty"`
+	Nits int    `json:"nits"`
+	// NitRows: the nits, one line each, shown to its agent as optional.
+	NitRows  []string `json:"nit-rows,omitempty"`
+	Runs     int      `json:"review-runs"`
+	ReviewAt string   `json:"review-at,omitempty"` // the head the reviewer's summary read
+	FiveWhys bool     `json:"five-whys"`
+	Person   bool     `json:"person"`          // past the last round: no agent, a person
+	Ready    bool     `json:"ready,omitempty"` // its Draft green, nothing asked: marked ready, no agent (#969)
 	// Backstop: why its issue's runs reached their backstop, no round run
 	// (ADR-0064, §5; backstop.go).
 	Backstop string `json:"backstop,omitempty"`
@@ -461,7 +463,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 			continue
 		}
 		asked, nits := devmark.ReviewRows(c)
-		r.Asked, r.Nits = append(r.Asked, asked...), r.Nits+nits
+		r.Asked, r.Nits, r.NitRows = append(r.Asked, asked...), r.Nits+nits, append(r.NitRows, devmark.ReviewNits(c)...)
 		if why := devmark.RecordUnread(c); why != "" && r.RecordUnread == "" {
 			r.RecordUnread = why
 		}
@@ -689,13 +691,22 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		}
 	}
 	if len(r.ToTester) > 0 {
-		t.WriteString("\n## Sent to the tester, not yours\n\nThe review's test findings on your code: the tester adds each acceptance test, or says why none is needed. Write no test for them, change nothing for them.\n\n")
+		t.WriteString("\n## Sent to the tester\n\nThe review's test findings on your code: the tester adds each acceptance test, or says why none is needed. " +
+			"A unit test of your own code that one shows missing, you may write in this round, in a test file of your own, never a frozen one; the acceptance test stays the tester's.\n\n")
 		for _, l := range testerLines(r.ToTester) {
 			fmt.Fprintf(&t, "- %s\n", l)
 		}
 	}
-	if r.Nits > 0 {
-		fmt.Fprintf(&t, "\nThe reviewer showed %d nit%s too: not asked, leave them.\n", r.Nits, devmark.Plural(r.Nits))
+	switch {
+	case len(r.NitRows) > 0:
+		// This round runs anyway: its nits shown, optional, never asked
+		// (C1 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		t.WriteString("\n## Optional: the reviewer's nits\n\nNot asked, and never a round of their own. Fix one in this change only when it is small and safe; leave the rest.\n\n")
+		for _, n := range r.NitRows {
+			fmt.Fprintf(&t, "- %s\n", n)
+		}
+	case r.Nits > 0:
+		fmt.Fprintf(&t, "\nThe reviewer showed %d nit%s too: not asked.\n", r.Nits, devmark.Plural(r.Nits))
 	}
 	t.WriteString("\n" + question(is, b, test, testErr, s))
 	t.WriteString("What the change still leaves after this round, that keeps the issue open: list it in `" + LeftFile + "`, YAML, one item each, `- what is left: why`; an empty list, `[]`, says nothing is left any more; no file, your last list stands. " +
@@ -1010,6 +1021,17 @@ func reviewPost(runDir, repo string, s Settings) int {
 				mr["title"] = subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, now, cs).Code
 			}
 		}
+	}
+	// Silent on a red check (no fix, no note, nothing listed nor
+	// objected): asked once more in this run, the check's log as its
+	// feedback, before a person is (C4 in
+	// docs/research/hard-rules-audit-2026-12/developer-rules.md); an
+	// answer that says why it cannot goes to a person at once.
+	silent := len(notes) == 0 && len(analyses) == 0 && len(others) == 0 && left == nil && len(unread) == 0 && len(refused) == 0 && len(said) == 0
+	if red := redChecks(r.Asked); len(patches) == 0 && len(takes) == 0 && heldRed == nil && len(red) > 0 && silent && !askedAgain(runDir) {
+		return refuseAnswer(runDir, verdict.Verdict{Status: verdict.Block, Again: true, Summary: "the round's answer has no fix and says nothing: asked once more",
+			Findings: []verdict.Finding{{Rule: "round-silent", Where: where,
+				Message: fmt.Sprintf("the red check %s has no fix and no note in your answer: fix it, or say in a note why you cannot, then a person is asked", strings.Join(red, ", "))}}})
 	}
 	if len(patches) == 0 && len(takes) == 0 {
 		this.Bounds = "held"

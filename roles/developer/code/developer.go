@@ -893,7 +893,19 @@ func Post(runDir, repo string) int {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
 			Message: "its agent's only changes were refused as protected: nothing to prove, no pull request; blocked for a person at once, said on the issue"})
 		v.Summary += "; blocked for a person"
-		return writeBlockedProtected(runDir, repo, a, s, told, refused, v)
+		return writeBlockedAtOnce(runDir, repo, a, s, told, refusedWhy(refused), slices.Concat(suggested(a.Issue, refused), leftSent(a.Issue, nil, left)), v)
+	}
+	if len(patches) == 0 && draft == nil && len(left) > 0 {
+		// No code, and its agent says why in its list of what is left,
+		// each item to who its `to` names: the reason stated, nothing to
+		// wait claim-hours for; a silent no-code keeps the wait (#1084,
+		// D5 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
+			Message: fmt.Sprintf("its agent wrote no code and lists %d item%s it cannot do in `%s`: no pull request; blocked at once, each item sent to who its `to` field names", len(left), devmark.Plural(len(left)), LeftFile)})
+		v.Summary += "; blocked at once, its reasons sent"
+		a.Left = left
+		return writeBlockedAtOnce(runDir, repo, a, s, told, fmt.Sprintf("its agent wrote no code and lists why in `%s`, each item sent to who can do it", LeftFile),
+			slices.Concat(leftSent(a.Issue, nil, left), suggested(a.Issue, refused)), v)
 	}
 	if len(patches) == 0 && draft == nil {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
@@ -1221,9 +1233,19 @@ func onlyProtected(refused []devmark.Refusal) bool {
 	return true
 }
 
-// writeBlockedProtected claims the issue and blocks it for a person in
-// the same run, the refused files and why said on it (#1418).
-func writeBlockedProtected(runDir, repo string, a devmark.Act, s Settings, told []intent.Intention, refused []devmark.Refusal, v verdict.Verdict) int {
+// refusedWhy says the refused files and why, on one line.
+func refusedWhy(refused []devmark.Refusal) string {
+	var b strings.Builder
+	for _, r := range refused {
+		fmt.Fprintf(&b, "`%s`: %s; ", r.File, why(r))
+	}
+	return "its agent's only changes were refused at apply: " + strings.TrimSuffix(b.String(), "; ")
+}
+
+// writeBlockedAtOnce claims the issue and blocks it for a person in the
+// same run, why said on it (#1418), then what goes with it: the refused
+// changes, the items to who can do them.
+func writeBlockedAtOnce(runDir, repo string, a devmark.Act, s Settings, told []intent.Intention, reason string, with []intent.Intention, v verdict.Verdict) int {
 	add, remove := []string{backlog.LabelBlocked}, []string{backlog.LabelReady}
 	if line, err := routing.Load(repo); err == nil {
 		if ad, rm, err := line.Move("blocked"); err == nil {
@@ -1233,17 +1255,12 @@ func writeBlockedProtected(runDir, repo string, a devmark.Act, s Settings, told 
 	if !slices.Contains(remove, s.ClaimLabel) {
 		remove = append(remove, s.ClaimLabel)
 	}
-	var b strings.Builder
-	for _, r := range refused {
-		fmt.Fprintf(&b, "`%s`: %s; ", r.File, why(r))
-	}
-	say := backlog.Said(who, "blocks this issue",
-		"its agent's only changes were refused at apply: "+strings.TrimSuffix(b.String(), "; "),
+	say := backlog.Said(who, "blocks this issue", reason,
 		"a person makes the change, or decides it, then moves the issue back by its label")
 	out := slices.Concat(claimOf(a, s), told, []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		{Kind: "comment", Value: map[string]any{"issue": a.Issue, "body": say}},
-	})
+	}, with)
 	if code := writeIntents(runDir, "", out); code != 0 {
 		return code
 	}

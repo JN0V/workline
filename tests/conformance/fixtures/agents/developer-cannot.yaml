@@ -1,0 +1,9 @@
+# The developer's agent writing no code, and saying why in its list of
+# what is left, each item to who can do it.
+- patch:
+    file: .workline/left.yaml
+    content: |
+      - the release workflow: only a person changes the CI
+        to: person
+      - a changelog entry for the release: no issue asks one yet
+        to: product-owner
