@@ -151,7 +151,7 @@ func ReviewRows(comment string) (asked []Asked, nits int) {
 
 // ReviewNits are the nits of the reviewer's comment, from its findings
 // record, one line each, `lens` `where`: text: shown to a round that
-// runs anyway, never asked (ADR-0051).
+// runs anyway, never asked: a nit holds no merge.
 func ReviewNits(comment string) []string {
 	m := reviewerFindings.FindStringSubmatch(comment)
 	if m == nil {

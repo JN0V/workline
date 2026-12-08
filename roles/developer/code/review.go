@@ -887,7 +887,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.mostTurns <= 1 && len(u.Tools) == 0 &&
 		len(notes) == 0 && len(analyses) == 0
 	// The five whys are asked, never a reason to drop the round's fix
-	// (ADR-0078 §2): what came is posted, its form's slips warned.
+	// (the audit's B9): what came is posted, its form's slips warned.
 	analysis, whysSaid := fiveWhysPosted(r.FiveWhys && !unreached, analyses)
 	// Its worktree's diff from its branch's head, held as an issue run's.
 	base := r.At
@@ -1461,7 +1461,7 @@ type whySaid struct{ rule, msg string }
 // fiveWhysPosted is the five whys a round posts when due: each analysis
 // its agent gave, as the skill's form reads it, else as it came, fenced;
 // none given, none, said. Their form is asked, never a reason to drop the
-// round's fix (ADR-0078 §2; docs/research/hard-rules-audit-2026-12/developer-rules.md,
+// round's fix (docs/research/hard-rules-audit-2026-12/developer-rules.md,
 // B9).
 func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
 	if !due {

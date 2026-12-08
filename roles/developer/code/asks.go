@@ -1,6 +1,6 @@
 package developer
 
-// What its agent cannot do goes to who can (#2573, ADR-0078 §2): each
+// What its agent cannot do goes to who can (#2573): each
 // item of its LeftFile names who does it in its `to` field, the product
 // owner or a person, a person when none; the engine routes by that
 // field, never by the item's words. An ask on a frozen test is the

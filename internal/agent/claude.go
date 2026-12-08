@@ -271,16 +271,9 @@ func shellTools(tree, goos string) error {
 }
 
 // rootNames are the names at tree's root before Claude Code runs there;
-// no tree, nil.
-//
-// Claude Code, its commands' environment scrubbed, creates empty files at
-// its folder's root where absent, for its sandbox to bind over, so that no
-// command writes them; it lists them in .git/info/exclude, which a linked
-// worktree's .git, a file, cannot hold: left there, they would be the
-// agent's code (#745). Which files changes with its version (.env* and
-// package.json in 2.1.314; .bashrc, .gitconfig, .idea, .mcp.json and more
-// later, on #2685), so none is listed here: an empty file new at the root
-// is its sandbox's.
+// no tree, nil. Its sandbox creates empty files at the root, which vary
+// by its version (#745, #2685): an empty file new at the root is its
+// sandbox's, none listed here.
 func rootNames(tree string) map[string]bool {
 	if tree == "" {
 		return nil
