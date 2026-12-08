@@ -893,7 +893,9 @@ func Post(runDir, repo string) int {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
 			Message: "its agent's only changes were refused as protected: nothing to prove, no pull request; blocked for a person at once, said on the issue"})
 		v.Summary += "; blocked for a person"
-		return writeBlockedAtOnce(runDir, repo, a, s, told, refusedWhy(refused), slices.Concat(suggested(a.Issue, refused), leftSent(a.Issue, nil, left)), v)
+		var sugg []intent.Intention
+		sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
+		return writeBlockedAtOnce(runDir, repo, a, s, told, refusedWhy(refused), slices.Concat(sugg, leftSent(a.Issue, nil, left)), v)
 	}
 	if len(patches) == 0 && draft == nil && len(left) > 0 {
 		// No code, and its agent says why in its list of what is left,
@@ -904,8 +906,10 @@ func Post(runDir, repo string) int {
 			Message: fmt.Sprintf("its agent wrote no code and lists %d item%s it cannot do in `%s`: no pull request; blocked at once, each item sent to who its `to` field names", len(left), devmark.Plural(len(left)), LeftFile)})
 		v.Summary += "; blocked at once, its reasons sent"
 		a.Left = left
+		var sugg []intent.Intention
+		sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
 		return writeBlockedAtOnce(runDir, repo, a, s, told, fmt.Sprintf("its agent wrote no code and lists why in `%s`, each item sent to who can do it", LeftFile),
-			slices.Concat(leftSent(a.Issue, nil, left), suggested(a.Issue, refused)), v)
+			slices.Concat(leftSent(a.Issue, nil, left), sugg), v)
 	}
 	if len(patches) == 0 && draft == nil {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
@@ -987,7 +991,9 @@ func Post(runDir, repo string) int {
 	// The claim carries the record, the refusals in it (ADR-0046).
 	// What pre said on the other issues follows it.
 	// What its agent cannot do, to who can (#2573).
-	if code := writeIntents(runDir, "", slices.Concat(claimOf(a, s), told, kept[len(claim):], leftSent(a.Issue, nil, left), suggested(a.Issue, refused))); code != 0 {
+	var sugg []intent.Intention
+	sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
+	if code := writeIntents(runDir, "", slices.Concat(claimOf(a, s), told, kept[len(claim):], leftSent(a.Issue, nil, left), sugg)); code != 0 {
 		return code
 	}
 	return writeVerdict(runDir, v)

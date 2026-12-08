@@ -109,6 +109,10 @@ type Act struct {
 	// a user page taken over its budget: the same head is never asked
 	// twice (#2248).
 	DocsAt string `json:"docs-at,omitempty"`
+	// Suggested: the digest of each refused change already posted for a
+	// person (Digest of its file and diff): the same change is posted
+	// once, never again at each round that refuses it.
+	Suggested []string `json:"suggested,omitempty"`
 	// Widen: its last round's wait, for a person or the tester (#938,
 	// #987).
 	Widen *Widen `json:"widen,omitempty"`

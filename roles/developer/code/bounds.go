@@ -885,17 +885,22 @@ const (
 // refused as theirs to make, as its agent wrote it (A4 in
 // docs/research/hard-rules-audit-2026-12/developer-rules.md): fenced,
 // cut at a line, its markers and keywords inert, never applied by the
-// line; none when none was refused so.
-func suggested(issue int, refused []devmark.Refusal) []intent.Intention {
+// line; none when none was refused so, or each was posted before:
+// posted, the digests of those its record keeps, returned with the ones
+// this comment shows.
+func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.Intention, []string) {
 	var b strings.Builder
+	posted = slices.Clone(posted)
 	n := 0
 	for _, r := range refused {
-		if r.Diff == "" {
+		key := devmark.Digest(r.File + "\n" + r.Diff)
+		if r.Diff == "" || slices.Contains(posted, key) {
 			continue
 		}
 		if n++; n > suggestShown {
 			continue
 		}
+		posted = append(posted, key)
 		text, cut := strings.TrimRight(r.Diff, "\n"), ""
 		if len(text) > suggestMax {
 			at := strings.LastIndexByte(text[:suggestMax], '\n')
@@ -912,12 +917,12 @@ func suggested(issue int, refused []devmark.Refusal) []intent.Intention {
 		fmt.Fprintf(&b, "\n`%s` (%s):\n\n%sdiff\n%s\n%s\n", r.File, r.Rule, fence, strings.ReplaceAll(text, "@", "@\u200b"), fence)
 	}
 	if n == 0 {
-		return nil
+		return nil, posted
 	}
 	head := fmt.Sprintf("**The developer**: its change for #%d needed %d file%s only a person changes. Refused at apply, never applied by the line: each as its agent wrote it, for a person to apply or drop.\n", issue, n, devmark.Plural(n))
 	if n > suggestShown {
 		head += fmt.Sprintf("\nThe first %d shown; the rest in the run's folder.\n", suggestShown)
 	}
 	// {body, issue} alone: a new comment, one the forge mails (#2352).
-	return []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": issue, "body": head + b.String()}}}
+	return []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": issue, "body": head + b.String()}}}, posted
 }

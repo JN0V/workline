@@ -1119,11 +1119,15 @@ func reviewPost(runDir, repo string, s Settings) int {
 	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)
 	}
+	// A person's files it needed, as it wrote them: each change posted
+	// once, its record keeping it before it is written.
+	var sugg []intent.Intention
+	sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
 	out := append(slices.Concat(takes, patches), intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": roundBody(this, roundOf(r, s), notes, analysis, a.Widen, refused)}},
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}})
 	out = append(out, others...)
 	out = append(out, leftSent(a.Issue, before, a.Left)...) // what its agent cannot do, to who can (#2573)
-	out = append(out, suggested(a.Issue, refused)...)       // a person's files it needed, as it wrote them
+	out = append(out, sugg...)
 	if len(this.Beside) > 0 {
 		out = append(out, besideSaid(a))
 	}
