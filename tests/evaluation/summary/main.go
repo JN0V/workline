@@ -9,9 +9,11 @@
 // apart. The replay set's cases (docs/spec/conformance/replay.md) are
 // also summed by set: how many cases earned every point in each of their
 // runs, and how many runs did. The held-out set's rows give each role's
-// score out of 10, each case weighing 1 (heldout.go).
+// score out of 10, each case weighing 1 (heldout.go). `compare` reads an
+// arm against a baseline, case by case (compare.go).
 //
 //	go run ./tests/evaluation/summary [results.tsv]
+//	go run ./tests/evaluation/summary compare arm.tsv baseline.tsv
 package main
 
 import (
@@ -44,6 +46,13 @@ type group struct {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "compare" {
+		if err := runCompare(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	path := "tests/evaluation/results.tsv"
 	if len(os.Args) > 1 {
 		path = os.Args[1]
