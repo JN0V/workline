@@ -4,7 +4,7 @@ Part of [the hard-coded rules on each role, audited](README.md) (2026-12-08), re
 
 ## Summary
 
-1. Base `origin/main` at `d6ed7459e`; the phase-2 arm `feat/reviewer-one-reader` at `62667dcad` (PR [#2760](https://github.com/JN0V/workline/pull/2760)); 28 rules still stand once it merges: KEEP 9, LOOSEN 10, DELETE 8, 1 for the owner.
+1. Base `origin/main` at `d6ed7459e`; the phase-2 arm `feat/reviewer-one-reader` at `62667dcad` (PR [#2760](https://github.com/JN0V/workline/pull/2760)); 28 rules still stand once it merges: KEEP 10, LOOSEN 9, DELETE 8, 1 for the owner (counted from the table below; the run first wrote KEEP 9, LOOSEN 10).
 2. PR [#2760](https://github.com/JN0V/workline/pull/2760) already removes most rules on a change: lens turns, 5 commits a push, parts, finder floor, quote-or-drop, per-scenario answers, a judge per finding, the 10/3/3 caps, 8 lens prompts, 207 cases. Not re-proposed.
 3. What stays rigid falls in four groups: what the reader is not shown, how its answer is parsed, rules that silence it, and the spec review.
 4. **Answer envelope (R9)**: the answer must be a YAML list, contain `BLOCK`/`WARN` lines or the literal `no blocking defect`, and is asked once. The PR's last measure lost 3 of 51 case runs to it, each scored 0.
@@ -12,7 +12,7 @@ Part of [the hard-coded rules on each role, audited](README.md) (2026-12-08), re
 6. **Ignored files cut from the reader's diff (R1)**: docs edited beside code are not shown or named. `wl-2706` and `wl-2726` plausibly hinge on it; inferred, not replayed.
 7. **Issue filtered by six headings and 160 lines (R8)**; other roles' comments, the tester's answer included, are hidden from the reader (R12).
 8. **`internal-code` regexp blocks and withholds the whole review (R4)**: no agent is asked until a comment is reworded. Real misfires: [#1191](https://github.com/JN0V/workline/issues/1191), [#1777](https://github.com/JN0V/workline/issues/1777), [#1040](https://github.com/JN0V/workline/issues/1040).
-9. **`bug-story` word list and `long-comment` over 8 lines (R5, R6)**: the reviewer's own "mots-clés à la con". After [#2760](https://github.com/JN0V/workline/pull/2760) nobody judges the guess; delete both.
+9. **`bug-story` word list and `long-comment` over 8 lines (R5, R6)**: the reviewer's own checks on keywords, the kind the maintainer named. After [#2760](https://github.com/JN0V/workline/pull/2760) nobody judges the guess; delete both.
 10. **Spec review is untouched by [#2760](https://github.com/JN0V/workline/pull/2760)**: four fixed lenses, a quote found verbatim or the finding is dropped, a finder floor, a judge per finding, a code picker.
 11. **`answeredInSpec` (S5)** deletes a finding when a line starts with the scenario's name: a judgement by string match, in the reviewer's name.
 12. KEEP: record of heads read, a block standing until re-read, draft wait, release bumps and moves, `ai-findings`, spec rounds and queue caps, "no readable answer is no review", config refusals.

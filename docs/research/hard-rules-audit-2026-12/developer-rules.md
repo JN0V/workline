@@ -139,7 +139,7 @@ The rules of [the developer's audit](developer.md), one by one, read only at `or
 - **D1. Ready only when green, no cap, agent not failed** — `dev/pullrequest.go:126`. **KEEP**.
 - **D2. The proof** — `dev/proof.go:71-180`. **KEEP**. Defect: `dev/proof.go:236` hard-codes workline's own `tests/conformance/pending.txt`; it should be a setting.
 - **D3. Does not build: asked again once** — `dev/developer.go:901-920` ([#1083](https://github.com/JN0V/workline/issues/1083)). **KEEP**; the model for C4.
-- **D4. Caps** — `role.yaml:83-86`, `dev/proof.go:398`. **KEEP** as guardrails.
+- **D4. Caps** — `role.yaml:74-82`, `dev/proof.go:398`. **KEEP** as guardrails.
 - **D5. No code: claim kept 24 h, then blocked** — `dev/developer.go:885-888`, `dev/said.go:79`, `internal/line/claimwait.go`. Why: [#1084](https://github.com/JN0V/workline/issues/1084), [#1120](https://github.com/JN0V/workline/issues/1120). A human says why the same day. **LOOSEN**: a stated reason goes to its owner at once. Confidence medium.
 - **D6. Per-issue token backstop** — `internal/line/backstop.go:35`. **KEEP**.
 

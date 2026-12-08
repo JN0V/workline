@@ -15,8 +15,8 @@ is listed on each page and not proposed again.
   rules and points are flexible first, restricted only when sure; role
   rules are too strict as they stand ("castrating").
 - **The owner's request of 2026-12-08**: find the rules set in stone
-  that make the roles rigid, the keyword checks first ("mots-clés à la
-  con", dumb keywords), and say for each whether to keep, loosen or
+  that make the roles rigid, the checks on keywords first, which the
+  maintainer named as the worst, and say for each whether to keep, loosen or
   delete it.
 
 ## Method
@@ -65,3 +65,9 @@ is listed on each page and not proposed again.
   issue and pull request numbers made links, a title and a preface line
   added, and the three pages over 200 lines split into a page and its
   rule pages.
+- **Corrected after the pull request's review**, each said where it
+  stands: the developer's non-test Go line count (7,615, with its
+  command), its caps' lines (`role.yaml:74-82`), the reviewer's tally
+  (KEEP 10, LOOSEN 9), and how the product owner's 141 refusals were
+  counted. A quoted word of the maintainer's is replaced by a neutral
+  wording.

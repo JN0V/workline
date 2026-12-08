@@ -5,7 +5,7 @@ Part of [the hard-coded rules on each role, audited](README.md) (2026-12-08), re
 ## Summary
 
 1. Audit on `origin/main` at `d6ed7459e`, by reading only: no replay, no agent call.
-2. The surface is 141 coded refusals in `internal/backlog/`, about 25 silent rewrites, a 4,666-word instruction and 404 conformance cases for this role.
+2. The surface is about 141 coded refusals in `internal/backlog/` (the lines `return "<rule>", <reason>` in its non-test Go, `git grep -E 'return "[a-z][a-z0-9-]*", '`: 141 lines, 96 rule codes; a few may not be refusals), about 25 silent rewrites, a 4,666-word instruction and 404 conformance cases for this role.
 3. The pattern: the role answers, then the engine re-judges the answer with string tests and puts its own reason in place of the role's.
 4. PR [#2759](https://github.com/JN0V/workline/pull/2759) changes what the role reads, not these output rules; it scored 3.56 against 4.48, with the same zeros in both (dc-175, wl-1773, wl-2377, wl-2444, wl-2512).
 5. PR [#2791](https://github.com/JN0V/workline/pull/2791) removes `code-first` only; PR [#2751](https://github.com/JN0V/workline/pull/2751) rewords "drafted nothing" and "lacks Need" but, as far as its description says, keeps the block.
@@ -27,7 +27,7 @@ All `file:line` are on `origin/main` at `d6ed7459e`.
 - **Read**: `roles/product-owner/` (role.yaml, prompts, code), `internal/backlog/` (where every act is checked), `internal/line/` (what the line does with a read that wrote nothing), `internal/work/` (headings, scenarios, Scope paths).
 - **Also read**: the 15 held-out cases and their points (`tests/evaluation/heldout/reference.yaml`), the conformance cases under `tests/conformance/cases/product-owner/`, PRs [#2759](https://github.com/JN0V/workline/pull/2759), [#2791](https://github.com/JN0V/workline/pull/2791), [#2751](https://github.com/JN0V/workline/pull/2751), issues [#2785](https://github.com/JN0V/workline/issues/2785), [#2790](https://github.com/JN0V/workline/issues/2790).
 - **Evidence**: where a rule is tied to a held-out miss, it comes from the case's points and recorded output, or from a replay already told in a PR (cited). Otherwise it is marked "unsure".
-- **Not read in full**: the 141 refusals were listed by `grep`; I read `check`, `checkRefining`, `Decide` and the files cited below, not every line of `internal/backlog/`.
+- **Not read in full**: the about 141 refusals were listed by `grep`; I read `check`, `checkRefining`, `Decide` and the files cited below, not every line of `internal/backlog/`.
 
 ## What the open pull requests already remove (not re-proposed)
 

@@ -4,7 +4,7 @@ Part of [the hard-coded rules on each role, audited](README.md) (2026-12-08), re
 
 ## Summary
 
-1. "Mots-clés à la con" is true twice: the tester's own doc tests grep keywords (4 of 16 held-out cases), and the engine reads keywords in the tester's answer.
+1. The maintainer's charge of checks on keywords is true twice: the tester's own doc tests grep keywords (4 of 16 held-out cases), and the engine reads keywords in the tester's answer.
 2. Doc-test examples: `wl-2590` asks a page for `/(?i)\bauthor\b/` and `(silen|stall|no word)`; `dc-162` wants "no effect" then "esp8266" ([#2787](https://github.com/JN0V/workline/issues/2787)); `dc-137` looks for `lastByTopic`; `wl-1913` ([#2786](https://github.com/JN0V/workline/issues/2786)).
 3. Their cause is three prompt mandates: "one test for each scenario", "check the Then, exactly", and no exit for a prose scenario (`T/prompts/instruction.md:5,27,68,100`).
 4. Engine keywords: reason prefix `kept as today` (`T/code/kept.go:12`), a 4-kind `proof:` enum (`T/code/proof.go:48`), `Five whys` form (`T/code/objection.go:735`), objection `kind:` by substring (`objection.go:141`), a failing-line word list (`T/code/redfirst.go:205`).

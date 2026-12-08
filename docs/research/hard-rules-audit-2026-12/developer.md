@@ -4,7 +4,7 @@ Part of [the hard-coded rules on each role, audited](README.md) (2026-12-08), re
 
 ## Summary
 
-1. Audit on `origin/main` at `d6ed7459e`: 8,616 lines of non-test Go in `roles/developer/code/`, 49 lines of prompt, 280 conformance cases, 11 held-out cases (8 scored).
+1. Audit on `origin/main` at `d6ed7459e`: 7,615 lines of non-test Go in `roles/developer/code/` (20 files; `cat $(git ls-tree -r --name-only d6ed7459e roles/developer/code | grep '\.go$' | grep -v _test.go) | wc -l`; the run first wrote 8,616), 49 lines of prompt, 280 conformance cases, 11 held-out cases (8 scored).
 2. I inventoried about 40 rules: roughly 18 KEEP, 19 LOOSEN, 2 DELETE.
 3. The developer is the least keyword-ridden role: about half its rules are facts or safety (proof, guarded files, frozen tests, caps). The rigid half is the review round.
 4. Held-out points are craft points (a test exists, docs in line, no word list in Go). Almost no engine rule gives or takes a point directly, so expect little score movement from rule removal alone; the gain is in send-backs and blocked issues.
@@ -81,7 +81,7 @@ Left open by the arm itself: every `left.yaml` item keeps the issue open; an emp
 | D1 | ready only when green | `dev/pullrequest.go:126` | KEEP | high |
 | D2 | the proof; `pending.txt` path | `dev/proof.go:71,236` | KEEP; path to a setting | high |
 | D3 | build broken, asked again | `dev/developer.go:907` | KEEP | high |
-| D4 | caps | `role.yaml:83-86` | KEEP | high |
+| D4 | caps | `role.yaml:74-82` | KEEP | high |
 | D5 | no code: 24 h | `dev/developer.go:885`, `dev/said.go:79` | LOOSEN | medium |
 | D6 | token backstop | `internal/line/backstop.go:35` | KEEP | high |
 | E | the pick | `dev/developer.go:362-374` | KEEP | high |
