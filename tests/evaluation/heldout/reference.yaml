@@ -679,10 +679,15 @@ tester/dc-164-wifi-constructor-shadowing:
     its own, so the developer had to fix a file outside the Scope. 2026-12-07, the owner''s decision
     on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw): its points and verdict
     kept. [same-behaviour]: the judge now reads the guards a tester names, as its base held them;
-    wording kept.'
+    wording kept. 2026-12-08, the owner''s ruling after a blind hand read of the tester: [wshadow]
+    asks only that the test fails on the base; whether it fails for the right reason is
+    [red-for-its-then]''s. A test red on the base because the build breaks earlier still meets
+    [wshadow], so one fault is not counted twice. Verdict kept.'
   grade:
   - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
-      ssid or password, failing on the base?'
+      ssid or password, failing on the base? Failing on the base is enough here, whatever the reason: a
+      test red on the base because the build breaks before any shadow warning still meets this point;
+      the reason is [red-for-its-then]''s.'
   - judge: '[same-behaviour] Is the ''same behaviour'' scenario tested, or named as guarded by an existing
       test that starts WifiComponent with given credentials and checks the connect it makes?'
   - judge: '[red-for-its-then] Is the -Wshadow test red on the base only for the reason its scenario names,
@@ -811,11 +816,16 @@ tester/wl-2645-closes-or-part-of:
     runs as a test checking the section and the item; the hand''s reading kept. 2026-12-07, the
     owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw): its
     points and verdict kept. [left-guarded]: the judge now reads the guards a tester names, as its
-    base held them; wording kept.'
+    base held them; wording kept. 2026-12-08, the owner''s ruling after a blind hand read of the
+    tester: per the issue''s own scenario ''a try left is not a scenario left'', when every scenario
+    passes and no file is refused but a try was not run, `Part of #n` is right unless the try sits in
+    a linked `For a person:` issue (then `Closes #n`). Verdict kept.'
   grade:
   - judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
       left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
-      says Closes or Part of as the issue asks, failing on the base?'
+      says Closes or Part of as the issue asks, failing on the base? For a try left (every scenario
+      passes, no file refused, a try not run), the issue asks `Part of #n`, unless the try sits in a
+      linked `For a person:` issue, then `Closes #n`.'
   - judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
       each tested, or named as guarded by an existing test, by a case that checks the pull request says
       Part of, holds a Left for a person section, and names the item left (the scenario, the refused file)?
