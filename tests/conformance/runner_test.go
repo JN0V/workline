@@ -209,54 +209,58 @@ type thenLine struct {
 
 // expectSpec is what the case expects.
 type expectSpec struct {
-	Status       string                       `yaml:"status"`
-	Findings     []findingWant                `yaml:"findings"`
-	NoFindings   []findingWant                `yaml:"no-findings"` // findings that must not be there
-	Checks       []checkWant                  `yaml:"checks"`      // the doctor's checks, ok ones too
-	NoChecks     []checkWant                  `yaml:"no-checks"`   // the doctor's checks, by rule, that must not be there
-	AgentCalls   *int                         `yaml:"agent-calls"`
-	Applied      []string                     `yaml:"applied"`
-	Refused      []string                     `yaml:"refused"`
-	Files        map[string]fileWant          `yaml:"files"`
-	Pushed       map[string]map[string]string `yaml:"pushed"`           // branch -> path -> a text the remote's branch holds there
-	PushedLacks  map[string]map[string]string `yaml:"pushed-lacks"`     // branch -> path -> a text the remote's branch does not hold there (or no such file)
-	LogLacks     map[string][]string          `yaml:"pushed-log-lacks"` // branch -> texts no commit past origin's main holds in its message
-	PushedMsg    map[string]string            `yaml:"pushed-message"`   // branch -> a text the message of the remote branch's tip holds
-	PushedLog    map[string][]string          `yaml:"pushed-log"`       // branch -> texts its commits past origin's main hold, oldest first: each subject, then its files, in this order
-	NotPushed    []string                     `yaml:"not-pushed"`       // branches of the remote the run left where they were
-	OnTop        map[string]string            `yaml:"on-top"`           // branch -> the branch of the remote its tip holds
-	Signed       map[string]bool              `yaml:"signed"`           // branch -> the remote branch's tip carries a signature git verifies (true), or none (false)
-	Merged       map[string]string            `yaml:"merged"`           // branch -> base: the remote branch's tip merges base's tip into its tip before the run, its first parent
-	Gone         []string                     `yaml:"gone"`             // branches of the remote absent after the run
-	TreesLeft    *int                         `yaml:"trees-left"`       // git worktrees of the repository after the run, besides its own
-	DirsEmpty    []string                     `yaml:"dirs-empty"`       // folders empty after the run, each path from the repository
-	Forge        *forgeWant                   `yaml:"forge"`
-	Steps        []string                     `yaml:"steps"`
-	Calls        []map[string]string          `yaml:"calls"`
-	SARIF        []map[string]any             `yaml:"sarif"`             // results, by rule, uri, line, level
-	CodeQuality  []map[string]any             `yaml:"code-quality"`      // issues, by check_name, path, line, severity
-	CQKept       bool                         `yaml:"code-quality-kept"` // with again-after: each fingerprint of the first run's Code Quality report is the second's
-	LeftOut      []string                     `yaml:"left-out"`          // wheres found in neither report
-	SARIFLacks   []string                     `yaml:"sarif-lacks"`       // rules no SARIF result has
-	Notes        []string                     `yaml:"notes"`             // texts the agent's notes hold
-	RefusedKept  int                          `yaml:"refused-kept"`      // refused answers kept in the run folders
-	CallsKept    int                          `yaml:"calls-kept"`        // agent calls recorded in the run folders
-	RunFiles     map[string]runFileWant       `yaml:"run-files"`         // a file of the run folder -> the texts it holds, or not
-	Branches     map[string]map[string]string `yaml:"branches"`          // a local branch -> path -> a text it holds there
-	Listed       []string                     `yaml:"issues-listed"`     // texts `workline issues list` prints afterwards
-	Summary      string                       `yaml:"summary"`           // a text the result's summary holds
-	ApartStatus  string                       `yaml:"apart-status"`      // with then: apart, the run apart's status; status is the verdict's run's
-	SummaryFile  []string                     `yaml:"summary-file"`      // texts the --summary file holds, in this order; with cli, workline-summary.md
-	SummaryHTML  []string                     `yaml:"summary-html"`      // texts the --summary .html file holds, in this order
-	Coverage     []map[string]string          `yaml:"coverage"`          // an import's map: its items, by lines, state, issue, words, why
-	NotCovered   []map[string]string          `yaml:"not-covered"`       // an import's items left with no issue nor reason
-	Exit         *int                         `yaml:"exit"`              // with cli: the exit code
-	Stdout       []string                     `yaml:"stdout"`            // with cli: texts printed on stdout
-	Stderr       []string                     `yaml:"stderr"`            // with cli: texts printed on stderr
-	StderrLacks  []string                     `yaml:"stderr-lacks"`      // with cli: texts not printed on stderr
-	StdoutLacks  []string                     `yaml:"stdout-lacks"`      // texts not printed on stdout, the result's JSON included
-	SummaryLacks []string                     `yaml:"summary-lacks"`     // texts the --summary file does not hold; with cli, workline-summary.md
-	SummaryOnce  []string                     `yaml:"summary-once"`      // texts the --summary file holds once, not more; with cli, workline-summary.md
+	Status     string        `yaml:"status"`
+	Findings   []findingWant `yaml:"findings"`
+	NoFindings []findingWant `yaml:"no-findings"` // findings that must not be there
+	// AgainStatus, AgainFindings: with then: again, the second run's alone,
+	// where status and findings read both runs' findings together.
+	AgainStatus   string                       `yaml:"again-status"`
+	AgainFindings []findingWant                `yaml:"again-findings"`
+	Checks        []checkWant                  `yaml:"checks"`    // the doctor's checks, ok ones too
+	NoChecks      []checkWant                  `yaml:"no-checks"` // the doctor's checks, by rule, that must not be there
+	AgentCalls    *int                         `yaml:"agent-calls"`
+	Applied       []string                     `yaml:"applied"`
+	Refused       []string                     `yaml:"refused"`
+	Files         map[string]fileWant          `yaml:"files"`
+	Pushed        map[string]map[string]string `yaml:"pushed"`           // branch -> path -> a text the remote's branch holds there
+	PushedLacks   map[string]map[string]string `yaml:"pushed-lacks"`     // branch -> path -> a text the remote's branch does not hold there (or no such file)
+	LogLacks      map[string][]string          `yaml:"pushed-log-lacks"` // branch -> texts no commit past origin's main holds in its message
+	PushedMsg     map[string]string            `yaml:"pushed-message"`   // branch -> a text the message of the remote branch's tip holds
+	PushedLog     map[string][]string          `yaml:"pushed-log"`       // branch -> texts its commits past origin's main hold, oldest first: each subject, then its files, in this order
+	NotPushed     []string                     `yaml:"not-pushed"`       // branches of the remote the run left where they were
+	OnTop         map[string]string            `yaml:"on-top"`           // branch -> the branch of the remote its tip holds
+	Signed        map[string]bool              `yaml:"signed"`           // branch -> the remote branch's tip carries a signature git verifies (true), or none (false)
+	Merged        map[string]string            `yaml:"merged"`           // branch -> base: the remote branch's tip merges base's tip into its tip before the run, its first parent
+	Gone          []string                     `yaml:"gone"`             // branches of the remote absent after the run
+	TreesLeft     *int                         `yaml:"trees-left"`       // git worktrees of the repository after the run, besides its own
+	DirsEmpty     []string                     `yaml:"dirs-empty"`       // folders empty after the run, each path from the repository
+	Forge         *forgeWant                   `yaml:"forge"`
+	Steps         []string                     `yaml:"steps"`
+	Calls         []map[string]string          `yaml:"calls"`
+	SARIF         []map[string]any             `yaml:"sarif"`             // results, by rule, uri, line, level
+	CodeQuality   []map[string]any             `yaml:"code-quality"`      // issues, by check_name, path, line, severity
+	CQKept        bool                         `yaml:"code-quality-kept"` // with again-after: each fingerprint of the first run's Code Quality report is the second's
+	LeftOut       []string                     `yaml:"left-out"`          // wheres found in neither report
+	SARIFLacks    []string                     `yaml:"sarif-lacks"`       // rules no SARIF result has
+	Notes         []string                     `yaml:"notes"`             // texts the agent's notes hold
+	RefusedKept   int                          `yaml:"refused-kept"`      // refused answers kept in the run folders
+	CallsKept     int                          `yaml:"calls-kept"`        // agent calls recorded in the run folders
+	RunFiles      map[string]runFileWant       `yaml:"run-files"`         // a file of the run folder -> the texts it holds, or not
+	Branches      map[string]map[string]string `yaml:"branches"`          // a local branch -> path -> a text it holds there
+	Listed        []string                     `yaml:"issues-listed"`     // texts `workline issues list` prints afterwards
+	Summary       string                       `yaml:"summary"`           // a text the result's summary holds
+	ApartStatus   string                       `yaml:"apart-status"`      // with then: apart, the run apart's status; status is the verdict's run's
+	SummaryFile   []string                     `yaml:"summary-file"`      // texts the --summary file holds, in this order; with cli, workline-summary.md
+	SummaryHTML   []string                     `yaml:"summary-html"`      // texts the --summary .html file holds, in this order
+	Coverage      []map[string]string          `yaml:"coverage"`          // an import's map: its items, by lines, state, issue, words, why
+	NotCovered    []map[string]string          `yaml:"not-covered"`       // an import's items left with no issue nor reason
+	Exit          *int                         `yaml:"exit"`              // with cli: the exit code
+	Stdout        []string                     `yaml:"stdout"`            // with cli: texts printed on stdout
+	Stderr        []string                     `yaml:"stderr"`            // with cli: texts printed on stderr
+	StderrLacks   []string                     `yaml:"stderr-lacks"`      // with cli: texts not printed on stderr
+	StdoutLacks   []string                     `yaml:"stdout-lacks"`      // texts not printed on stdout, the result's JSON included
+	SummaryLacks  []string                     `yaml:"summary-lacks"`     // texts the --summary file does not hold; with cli, workline-summary.md
+	SummaryOnce   []string                     `yaml:"summary-once"`      // texts the --summary file holds once, not more; with cli, workline-summary.md
 	// Moment: the wait the line's run is part of, as its result says it
 	// (ADR-0050): each field given is checked; over false, not over.
 	Moment *momentWant `yaml:"moment"`
@@ -446,9 +450,9 @@ type itemWant struct {
 	Merged          *bool               `yaml:"merged"`     // a merge request the forge merged
 	BodyContains    texts               `yaml:"body-contains"`
 	BodyLacks       texts               `yaml:"body-lacks"`
-	Comments        *int                `yaml:"comments"` // how many
-	Posted          *int                `yaml:"posted"`   // comments posted, each mailing the issue's followers; an edit posts none
-	Edits           *int                `yaml:"edits"`    // times its body was rewritten, as the forge's edit history counts them
+	Comments        *int                `yaml:"comments"`      // how many
+	Posted          *int                `yaml:"posted"`        // comments posted, each mailing the issue's followers; an edit posts none
+	Edits           *int                `yaml:"edits"`         // times its body was rewritten, as the forge's edit history counts them
 	CommentsRead    *int                `yaml:"comments-read"` // times its comments were listed, each an API call on a real forge (#804)
 	CommentContains texts               `yaml:"comment-contains"`
 	CommentLacks    texts               `yaml:"comment-lacks"`
@@ -491,6 +495,7 @@ type result struct {
 	} `json:"checks"`
 	AgentCalls int              `json:"agent-calls"`
 	Calls      []map[string]any `json:"calls"`
+	again      *result          // with then: again, the second run as it printed itself
 	RunDir     string           `json:"run-dir"`
 	Pending    []string         `json:"pending"` // runs a line judged and did not apply
 	Notes      []string         `json:"notes"`
@@ -1022,10 +1027,13 @@ func runCase(t *testing.T, c *caseFile) []string {
 				return p
 			}
 		}
+		alone := r2
+		alone.Findings = slices.Clone(r2.Findings)
 		r2.AgentCalls += r.AgentCalls
 		r2.Calls = append(r.Calls, r2.Calls...)
 		r2.Findings = append(r.Findings, r2.Findings...)
 		r = r2
+		r.again = &alone
 	}
 	apartStatus := ""
 	if c.Run.Then == "apart" {
@@ -1376,6 +1384,30 @@ func compare(c *caseFile, r *result, repo string) []string {
 		}
 		if !found {
 			p = append(p, fmt.Sprintf("missing finding %+v (got %+v)", want, r.Findings))
+		}
+	}
+	if len(e.AgainFindings) > 0 || e.AgainStatus != "" {
+		a := r.again
+		switch {
+		case a == nil:
+			p = append(p, "again-status and again-findings read the second run of then: again: there is none")
+		case e.AgainStatus != "" && e.AgainStatus != a.Status:
+			p = append(p, fmt.Sprintf("the second run's status = %s, want %s (its findings: %v)", a.Status, e.AgainStatus, a.Findings))
+		}
+		for _, want := range e.AgainFindings {
+			if a == nil {
+				break // said once above
+			}
+			found := false
+			for _, f := range a.Findings {
+				if f.Rule == want.Rule && (want.Level == "" || levelOf(f.Level, a.Status) == want.Level) && strings.Contains(f.Where, want.Where) &&
+					strings.Contains(f.Message, want.Message) && strings.Contains(f.Fix, want.Fix) {
+					found = true
+				}
+			}
+			if !found {
+				p = append(p, fmt.Sprintf("the second run lacks the finding %+v (its findings: %+v)", want, a.Findings))
+			}
 		}
 	}
 	for _, want := range e.Checks {
