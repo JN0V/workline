@@ -21,13 +21,6 @@ An issue it does not take is refused before any agent is asked
 
 - **One comment of the tester's**, edited on each refusal: why, and
   what comes next.
-- **Every test of a feature green on the base**: asked again once,
-  told which. Sent green again, or guards alone declared so, the tester
-  holds the base already does it: no Draft, and the product owner is
-  asked "already true today?", the tester's words and the green tests
-  said, as a "no test possible" is; never blocked, never handed on as
-  passed ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
-  A bug's tests all green: [not reproduced](proof-kinds.md#a-bug-not-reproduced).
 - **Its own tests refused too**: a test green on the base beside a red
   one, a scenario with no test: asked again first, told which, three times at most
   in the run; still refused, said
@@ -66,3 +59,15 @@ An issue it does not take is refused before any agent is asked
   ([#1149](https://github.com/JN0V/workline/issues/1149)).
 - **Not a job's log alone**: a person on the issue sees why no Draft
   came.
+
+## Already true today?
+
+- **Every test of a feature green on the base**: asked again once,
+  told which.
+- **Sent green again, or guards alone declared so**: the tester holds
+  the base already does it. No Draft; the product owner is asked
+  "already true today?", the tester's words and the green tests said,
+  as a "no test possible" is
+  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  Never blocked, never handed on as passed.
+- **A bug's tests all green**: [not reproduced](proof-kinds.md#a-bug-not-reproduced).
