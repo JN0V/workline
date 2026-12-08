@@ -3159,7 +3159,10 @@ func insert(body string, m work.Meaning, text string) string {
 		}
 	}
 	name := work.Name(m)
-	section := func(i int) string { // at the level of heading i
+	section := func(i int) string { // at the level of heading i; "## " beside a bold label
+		if !strings.HasPrefix(lines[i], "#") {
+			return "## " + name + "\n\n" + text
+		}
 		return lines[i][:strings.Index(lines[i], " ")+1] + name + "\n\n" + text
 	}
 	order := layout()
@@ -3261,6 +3264,10 @@ func fill(body, name, text string) string {
 		tail := ""
 		if end < len(lines) {
 			tail = "\n\n" + strings.Join(lines[end:], "\n")
+		}
+		if !strings.HasPrefix(l, "#") {
+			// A bold label, its old text maybe on its line: a heading now.
+			lines[i] = "## " + name
 		}
 		return strings.Join(lines[:i+1], "\n") + "\n\n" + text + tail
 	}

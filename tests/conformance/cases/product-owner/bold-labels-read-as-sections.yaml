@@ -1,0 +1,19 @@
+case: product-owner/bold-labels-read-as-sections
+about: >
+  A person writes their issue's sections as bold labels, `**Need:** …`,
+  `**Validation**`, `**Scope**`, as a person reads them (#2317). The
+  product owner reads them as those sections: nothing is said missing, no
+  second Validation nor Scope is written, and its ready is taken.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "The monthly report loses sales", body: "**Need:** the shop's owner needs the monthly report to count every sale, so the books match the bank.\n\n**Validation**\n\n- **Three sales:** Given a day of three sales, When the monthly report runs, Then it counts three.\n\n**Scope**\n\n`src/export/csv.go`", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-bold-then-ready-nine}
+expect:
+  findings:
+    - {rule: nothing-to-refine, where: "#9"}
+  no-findings: [{rule: not-ready, where: "#9"}, {rule: nothing-proposed, where: "#9"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:ready], body-lacks: ["## Validation", "## Scope", "Again"]}

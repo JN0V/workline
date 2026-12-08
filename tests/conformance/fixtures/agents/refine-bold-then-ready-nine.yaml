@@ -1,0 +1,7 @@
+# The product owner gives #9 a Validation and a Scope it already has under
+# bold labels, then readies it.
+- refine:
+    issue: 9
+    validation: "- **Again:** Given three sales, When the report runs, Then it counts three."
+    scope: "`src/export/csv.go`"
+- ready: {issue: 9, why: "Need, Validation and Scope are there, under bold labels"}

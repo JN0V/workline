@@ -46,8 +46,12 @@ func parts(content string) []part {
 	var out []part
 	content, _ = Footer(content)
 	for _, l := range strings.Split(content, "\n") {
-		if h, ok := Heading(l); ok {
-			out = append(out, part{heading: h})
+		if h, rest, ok := Label(l); ok {
+			p := part{heading: h}
+			if rest != "" {
+				p.text = rest + "\n"
+			}
+			out = append(out, p)
 			continue
 		}
 		if n := len(out); n > 0 && out[n-1].heading != "" {
@@ -182,15 +186,54 @@ const NoResponse = "_No response_"
 
 // Heading reads a section's heading line, "## Name" or "### Name". One
 // naming a Gherkin scenario, "### Scenario: Old debt", is no section: a
-// scenario of the section it lies in (Scenarios).
+// scenario of the section it lies in (Scenarios). A bold label of the
+// table's on its own line, "**Need:** …" or "**Validation**", is read as
+// that section's heading too, as a person reads it (Label).
 func Heading(line string) (string, bool) {
+	h, _, ok := Label(line)
+	return h, ok
+}
+
+// boldLabel is a line opening on a bold label: "**Need:** text",
+// "**Need**: text", "**Validation**"; its colon inside the bold or after
+// it, or none.
+var boldLabel = regexp.MustCompile(`^ {0,3}(?:\*\*|__)([^*_:\n]+?)\s*(:?)\s*(?:\*\*|__)\s*(:?)[ \t]*(.*)$`)
+
+// Label reads a section's heading line, and the text on the same line
+// after it: none for "## Name" or "### Name"; for a bold label the table
+// names (BoldLabel), the text after it, its heading the table's own.
+func Label(line string) (heading, rest string, ok bool) {
 	line = strings.TrimRight(line, "\r")
 	for _, p := range []string{"## ", "### "} {
 		if h, ok := strings.CutPrefix(line, p); ok && !keyword.MatchString(strings.TrimSpace(h)) {
-			return strings.TrimSpace(h), true
+			return strings.TrimSpace(h), "", true
 		}
 	}
-	return "", false
+	return BoldLabel(line)
+}
+
+// BoldLabel reads a line that opens on a bold label naming a section of
+// the table, matched whatever its case: its heading as the table writes
+// it, and the text after it on the line. A label the table does not hold
+// is no heading; a bullet ("- **Scenario: …**") never is one.
+func BoldLabel(line string) (heading, rest string, ok bool) {
+	m := boldLabel.FindStringSubmatch(strings.TrimRight(line, "\r"))
+	if m == nil {
+		return "", "", false
+	}
+	h := strings.TrimSpace(m[1])
+	for _, r := range Headings {
+		for _, name := range r.Headings {
+			if strings.EqualFold(name, h) {
+				rest = strings.TrimSpace(m[4])
+				if rest != "" && m[2] == "" && m[3] == "" {
+					return "", "", false // "**Need** of the users…": a bold word in a sentence
+				}
+				return r.Headings[0], rest, true
+			}
+		}
+	}
+	return "", "", false
 }
 
 // Ready moves an item to ready if its four sections are written, and says
