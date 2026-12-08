@@ -7,7 +7,7 @@ mission: A change is reviewed before it merges — what it breaks found, quoted 
 #         pushing.
 # merge-request: on the forge, the one reader on the whole change at each
 #         head with commits not read yet (docs/adr/0078 §2); none on a
-#         draft; opt-in in the project's routing (ADR-0020).
+#         draft; opt-in in the project's routing (docs/adr/0020).
 # spec:   a spec before it is built (#128): a file (--input spec=<file>) or
 #         an issue by its number (--input issue=<n>), every spec lens;
 #         `workline review --spec` or `--issue` on a machine.
@@ -18,7 +18,7 @@ mission: A change is reviewed before it merges — what it breaks found, quoted 
 # issue:  the line of states (ADR-0059): after the product owner woke on
 #         an issue to refine, that issue's spec alone, at once.
 events: [review, merge-request, spec, schedule, issue]
-# On a merge request, a line apart from the verdict (ADR-0050,
+# On a merge request, a line apart from the verdict (docs/adr/0050,
 # `route --warn-only`) once read the lenses that only warn; the one reader
 # reads on the verdict's run, and the run apart asks nobody, said. Kept
 # while the templates still start it.
