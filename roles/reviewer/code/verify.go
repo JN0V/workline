@@ -169,6 +169,9 @@ func verified(runDir, why string) int {
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
 	line := fmt.Sprintf("the reader: %d blocking, %d warnings", len(vf.Added), len(vf.Warned))
+	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
+		line = fmt.Sprintf("the reader: 0 blocking, %d warnings (%d it would block on, ai-findings: warn)", len(vf.Added)+len(vf.Warned), len(vf.Added))
+	}
 	if n := len(vf.Kept) + len(vf.Dropped); n > 0 {
 		line += fmt.Sprintf("; of a first review, %d kept, %d dropped", len(vf.Kept), len(vf.Dropped))
 	}
@@ -289,6 +292,11 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	}
 	for _, a := range vf.Added {
 		where, reason := addedOf(a)
+		if !s.readerBlocks() { // ai-findings warns: shown as an Important, holds nothing, not kept
+			v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Important: " + reason})
+			changed = true
+			continue
+		}
 		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Message: "Important: " + reason})
 		if v.Subject != "spec" { // kept in the record: a later run carries it (#326)
 			path, _, ok := fileLine(where)

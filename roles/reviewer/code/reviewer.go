@@ -55,7 +55,7 @@ type Settings struct {
 	FindingsMax     int      `json:"findings-max"`         // findings on the change reported a run; the rest counted
 	IssuesMax       int      `json:"issues-max"`           // issues opened a run for what lies outside the change
 	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change's hunks one call is given; past them, the change is read in parts (#446)
-	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the files changed given to a lens, all together
+	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
 	CommentBlockMax int      `json:"comment-block-max"`    // lines of one comment added
 	StoryWords      []string `json:"story-words"`          // what tells a bug's story in a comment
 	AIFindings      Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
@@ -73,6 +73,7 @@ type Settings struct {
 	TestimonyLines  int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
 	QuestionsMax    int      `json:"questions-max"`        // decisions put to a person a run; the rest counted
 	SpecLenses      []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
+	Gone            []string `json:"-"`                    // what the project still sets that one reader replaced: read no more, said
 	PipelinePaths   []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
 	SpecLinesMax    int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
 	SpecRounds      int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
@@ -378,6 +379,7 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	st := state{Head: head, From: start, Base: base, Change: change, Mechanical: mech, Commits: sp.Commits, Patches: sp.Patches, Record: rec, Every: ready, Advisories: advisories, Read: read, Warn: side, Line: line, OwnTip: ownTip, OwnFiles: ownFiles}
+	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
 	st.Standing = standing(repo, s, st, rec.Blocks)
@@ -2462,14 +2464,57 @@ func settings(runDir string) (Settings, error) {
 	if s.SpecsPerRun < 1 || s.SpecsPerRun > 20 {
 		return s, fmt.Errorf("settings: specs-per-run: %d is not a number from 1 to 20", s.SpecsPerRun)
 	}
-	// A change is read by one reader, whose blocks hold whatever this says
-	// (docs/adr/0078 §2): by lens, it names a spec lens.
+	// One reader reads a change (docs/adr/0078 §2): what a project still
+	// sets for the lenses it replaced is read no more, and said (gone).
+	var set map[string]json.RawMessage
+	if err := json.Unmarshal(data, &set); err != nil {
+		return s, fmt.Errorf("settings: %w", err)
+	}
+	for _, k := range goneSettings {
+		if _, ok := set[k]; ok {
+			s.Gone = append(s.Gone, "`"+k+"`")
+		}
+	}
 	for lens := range s.AIFindings.ByLens {
-		if !slices.Contains(s.SpecLenses, lens) {
-			return s, fmt.Errorf("settings: ai-findings names %q, not one of the spec lenses %v: a change is read by one reader, whose blocks hold whatever ai-findings says", lens, s.SpecLenses)
+		if !slices.Contains(s.SpecLenses, lens) && !slices.Contains(changeLenses, lens) {
+			return s, fmt.Errorf("settings: ai-findings names %q, not one of the spec lenses %v nor a change's %v", lens, s.SpecLenses, changeLenses)
 		}
 	}
 	return s, nil
+}
+
+// readerBlocks says whether the reader's BLOCK holds the merge: when the
+// project asked findings to block, `ai-findings: block`, or one of a
+// change's lenses set to block, which the reader replaced (docs/adr/0078
+// §2). Under the default, warn, what it would block on warns.
+func (s Settings) readerBlocks() bool {
+	if s.AIFindings.ByLens == nil {
+		return s.AIFindings.All == "block"
+	}
+	return slices.ContainsFunc(changeLenses, s.AIFindings.Blocks)
+}
+
+// goneSettings are the settings of the lenses one reader replaced on a
+// change (docs/adr/0078 §2); changeLenses, those lenses: in ai-findings,
+// one set to block makes the reader block.
+var (
+	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier"}
+	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
+)
+
+// goneSaid says, on a change's review, what the project still asks of
+// the lenses one reader replaced: read no more. lenses is the run's
+// `lenses` input; `all`, the run on ready's, is the engine's own.
+func goneSaid(s Settings, lenses string) []verdict.Finding {
+	gone := s.Gone
+	if lenses != "" && lenses != "all" {
+		gone = append(slices.Clone(gone), "`--lenses "+lenses+"`")
+	}
+	if len(gone) == 0 {
+		return nil
+	}
+	return []verdict.Finding{{Rule: "setting-gone", Level: "warn",
+		Message: "read no more, one reader reads the change (docs/adr/0078): " + strings.Join(gone, ", ") + "; take them off the project's settings"}}
 }
 
 // Gate is what a verified important finding does: warn or block, one value

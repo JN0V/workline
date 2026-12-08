@@ -90,7 +90,7 @@ func TestVerifierTaskQuotesPeople(t *testing.T) {
 	runDir := t.TempDir()
 	people := peopleHead + "\n### On the issue #4\n\nowner:\n\n> The real run is waived.\n"
 	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Base: base, From: base, Head: head, People: people}),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		t.Fatal(err)

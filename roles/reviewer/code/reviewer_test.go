@@ -1,6 +1,7 @@
 package reviewer
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -299,7 +300,7 @@ func TestAIFindingsByLens(t *testing.T) {
 		{`"warn"`, nil, false},
 		{`"block"`, []string{"ambiguous", "unverifiable", "contradicted"}, false},
 		{`{"ambiguous": "block", "unverifiable": "warn"}`, []string{"ambiguous"}, false},
-		{`{"correctness": "block"}`, nil, true}, // a change's lens: the reader reads a change
+		{`{"correctness": "block", "ambiguous": "block"}`, []string{"ambiguous"}, false}, // a change's lens: read no more
 		{`{}`, nil, false},
 		{`null`, nil, false},
 		{`"blocks"`, nil, true},
@@ -328,6 +329,58 @@ func TestAIFindingsByLens(t *testing.T) {
 			if got, want := s.AIFindings.Blocks(lens), slices.Contains(c.blocks, lens); got != want {
 				t.Errorf("ai-findings %s: the %s lens blocks = %v, want %v", c.value, lens, got, want)
 			}
+		}
+	}
+}
+
+// What a project still sets for the lenses one reader replaced is read no
+// more, never refused: said once a run, in one warning.
+func TestGoneSettingsSaid(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	data := `{"verifier": "off", "lenses": ["correctness"], "parts-max": 4, "spec-lenses": ["ambiguous"], "ai-findings": {"correctness": "block", "intent": "block", "ambiguous": "block"}}`
+	if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := settings(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.AIFindings.Blocks("ambiguous") || !s.readerBlocks() {
+		t.Errorf("ai-findings %+v: want the spec lens kept, the reader blocking for its change's lenses", s.AIFindings)
+	}
+	said := goneSaid(s, "correctness")
+	want := "read no more, one reader reads the change (docs/adr/0078): `lenses`, `parts-max`, `verifier`, `--lenses correctness`; take them off the project's settings"
+	if len(said) != 1 || said[0].Rule != "setting-gone" || said[0].Level != "warn" || said[0].Message != want {
+		t.Errorf("said %+v, want one warning: %s", said, want)
+	}
+	if said := goneSaid(Settings{}, "all"); said != nil {
+		t.Errorf("nothing gone, the run on ready's lenses=all: said %+v", said)
+	}
+}
+
+// The reader's BLOCK holds the merge only when the project asked findings
+// to block: ai-findings block, or a change's lens set to block; a spec
+// lens set to block, or the default warn, leaves it warning.
+func TestReaderBlocksByAIFindings(t *testing.T) {
+	for _, c := range []struct {
+		value string
+		want  bool
+	}{
+		{`"warn"`, false}, {`"block"`, true}, {`{}`, false},
+		{`{"correctness": "block"}`, true}, {`{"intent": "block", "tests": "warn"}`, true},
+		{`{"correctness": "warn"}`, false}, {`{"ambiguous": "block"}`, false},
+	} {
+		dir := t.TempDir()
+		data := `{"spec-lenses": ["ambiguous"], "ai-findings": ` + c.value + `}`
+		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "in"), 0o755), os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(data), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+		s, err := settings(dir)
+		if err != nil || s.readerBlocks() != c.want {
+			t.Errorf("ai-findings %s: reader blocks %v (%v), want %v", c.value, s.readerBlocks(), err, c.want)
 		}
 	}
 }

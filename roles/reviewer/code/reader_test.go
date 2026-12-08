@@ -21,7 +21,7 @@ func readerAnswered(t *testing.T, note, why string) (Review, int) {
 	st := state{Head: "abc1234", Record: Record{Reviewed: []string{"old1234"}}}
 	before := Review{Subject: "code", Status: verdict.Pass, Complete: true, Record: Record{Reviewed: []string{"old1234", "abc1234"}}, Verifier: &Verified{}}
 	err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), st),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 		writeJSON(filepath.Join(runDir, "out", "review.json"), before))

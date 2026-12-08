@@ -17,7 +17,7 @@ import (
 func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 	runDir := t.TempDir()
 	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Base: "nope", From: "nope", Head: "nope"}),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		t.Fatal(err)
@@ -54,7 +54,7 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 		runDir := t.TempDir()
 		dir := filepath.Join(runDir, "out", "shadow")
 		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{}),
 			writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 			writeJSON(filepath.Join(runDir, "out", "review.json"), Review{Status: "pass", Summary: "0 findings", Verifier: &Verified{Shown: []string{"C1 correctness, at a.go:1: x", "C2 tests, at a.go:2: y"}}})); err != nil {
@@ -149,7 +149,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 		t.Helper()
 		dir := filepath.Join(runDir, "out", "shadow")
 		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow", "ai-findings": "block"}`), 0o644),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"}),
 			writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 			writeJSON(filepath.Join(runDir, "out", "review.json"), v),
@@ -181,7 +181,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	}
 	runDir := t.TempDir()
 	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), st),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		t.Fatal(err)
@@ -224,7 +224,7 @@ func TestVerifierAnswerMovesTheStandingCount(t *testing.T) {
 	apply := func(summary string, stood int) (Review, error) {
 		runDir := t.TempDir()
 		if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow", "ai-findings": "block"}`), 0o644),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"})); err != nil {
 			t.Fatal(err)
 		}
@@ -289,7 +289,7 @@ func afterProseAnswer(t *testing.T, raw, why string) Review {
 	runDir := t.TempDir()
 	dir := filepath.Join(runDir, "out", "shadow")
 	if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{}),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 		writeJSON(filepath.Join(runDir, "out", "review.json"), Review{Status: "pass", Summary: "0 findings", Verifier: &Verified{}}),

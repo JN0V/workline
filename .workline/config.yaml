@@ -137,6 +137,10 @@ roles:
       ignore: ["*.md", "docs/**", "roles/*/README.md", "roles/*/docs/**", ".github/**/*.md", "tests/**/*.md", "LICENSE*", "**/*.txt", "CHANGELOG*",
         "tests/evaluation/judge-replay/**", "tests/evaluation/results.tsv", "tests/simulator/traces/**", "tests/conformance/fixtures/code/**",
         "tests/evaluation/heldout/**"]
+      # A finding blocks here (2026-10-15, #360): the reader's BLOCK holds
+      # the merge, as a verified correctness finding did; the role's
+      # default, warn, leaves it a warning.
+      ai-findings: {correctness: block}
       # The push of 2026-11-14: each backlog run reads up to ten specs,
       # not five, so a run can fill Ready to its limit (10); the run of
       # 18:12 UTC readied 5, Ready back to 2 within the hour. Ten at about
@@ -145,8 +149,9 @@ roles:
       specs-per-run: 10
       # The ten specs above, at about 41k tokens a spec, fit it.
       ai-max-tokens: 600000
-      # The whole change the reader is shown in its task, not the role's
-      # 600 lines (#2491); the spec lenses' named code too.
+      # The code a spec names, given to the spec lenses, and the whole
+      # change a judge is shown, not the role's 600 lines (#2491). The
+      # reader's change is cut by diff-lines-max.
       code-lines-max: 750
 routing:
   # Before a push, the committer checks the commits leaving the machine, and
