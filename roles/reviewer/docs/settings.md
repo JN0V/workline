@@ -33,7 +33,7 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 
 | Key | Default | |
 |---|---|---|
-| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more and blocks nothing |
+| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, `{verifier: block}` (the rule on each of the reader's findings) or one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more: set to block, it makes the reader's holds block, the reader standing in for it, and a block it recorded before goes once the reader reads the head ([#2811](https://github.com/JN0V/workline/issues/2811)) |
 | `judge-at-least` | `context` | `model` or `provider`: the judge's independence |
 | `judge-at-least-by-role` | `{developer: model}` | a higher floor for a change a role's commits made: the [developer](../../developer/README.md)'s code judged by another model; a finding outside it keeps `judge-at-least` |
 | `forge-writes` | `true` | `false`: no comment, on a line or the summary, nor issue: the verdict only |

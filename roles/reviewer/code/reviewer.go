@@ -2477,29 +2477,55 @@ func settings(runDir string) (Settings, error) {
 		}
 	}
 	// A lens of the project's own, named in ai-findings, is asked no more
-	// on a change: said, and it makes the reader block on nothing; the
-	// review goes on (`ai-findings: block` makes it block).
-	var own []string
-	for lens := range s.AIFindings.ByLens {
-		if !slices.Contains(s.SpecLenses, lens) && !slices.Contains(changeLenses, lens) {
+	// on a change: said. Set to block, it makes the reader's holds block,
+	// as a change's lens does: the reader reads what that lens read, and a
+	// hold the project asked for is never let through; set to warn, it
+	// holds nothing. The review goes on.
+	var own, ownBlocks []string
+	for lens, v := range s.AIFindings.ByLens {
+		switch {
+		case slices.Contains(s.SpecLenses, lens) || slices.Contains(changeLenses, lens) || lens == verifierLens:
+		case v == "block":
+			ownBlocks = append(ownBlocks, lens)
+		default:
 			own = append(own, lens)
 		}
 	}
+	if slices.Sort(ownBlocks); len(ownBlocks) > 0 {
+		s.Gone = append(s.Gone, fmt.Sprintf("`ai-findings` for %s (no reader asks that lens: set to block, it makes the reader's holds block the merge, whatever they find)", strings.Join(ownBlocks, ", ")))
+	}
 	if slices.Sort(own); len(own) > 0 {
-		s.Gone = append(s.Gone, fmt.Sprintf("`ai-findings` for %s (no reader asks that lens: it makes nothing block; `ai-findings: block` makes the reader's holds block)", strings.Join(own, ", ")))
+		s.Gone = append(s.Gone, fmt.Sprintf("`ai-findings` for %s (no reader asks that lens: it makes nothing block)", strings.Join(own, ", ")))
 	}
 	return s, nil
 }
 
 // readerBlocks says whether the reader's BLOCK holds the merge: when the
-// project asked findings to block, `ai-findings: block`, or one of a
-// change's lenses set to block, which the reader replaced (docs/adr/0078
-// §2). Under the default, warn, what it would block on warns.
+// project asked findings to block, `ai-findings: block`, or, by lens, one
+// the reader stands in for set to block (standsFor): its own, `verifier`,
+// a change's lens it replaced (docs/adr/0078 §2), or one of the
+// project's own. Under the
+// default, warn, or a spec's lens alone set to block, what it would
+// block on warns.
 func (s Settings) readerBlocks() bool {
 	if s.AIFindings.ByLens == nil {
 		return s.AIFindings.All == "block"
 	}
-	return slices.ContainsFunc(changeLenses, s.AIFindings.Blocks)
+	for lens, v := range s.AIFindings.ByLens {
+		if v == "block" && s.standsFor(lens) {
+			return true
+		}
+	}
+	return false
+}
+
+// standsFor says whether the reader stands in for a lens on a change:
+// its own, `verifier`, the rule on each of its findings; one of the
+// lenses it replaced; or any other a spec is not read through (a
+// project's own, which no reader asks). A block such a lens recorded
+// before stands no more once the reader has read the head.
+func (s Settings) standsFor(lens string) bool {
+	return !slices.Contains(s.SpecLenses, lens)
 }
 
 // goneSettings are the settings of the lenses one reader replaced on a
