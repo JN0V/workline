@@ -44,14 +44,26 @@ For each:
   "outside the runner: <the command, run or board that would prove it>".
   Every scenario so: write no test, answer `proof: none` (below).
 - **A scenario a reader checks, not a test**: a fact a doc, a page or
-  a comment states for a person to read, a person's look, a feeling.
-  Write no test for it: its `covers` entry gives `reason:` in place of
-  `tests:`, why in your own words (`a reader checks the page says what
-  the limit is; a test would only find a word`). The Draft says it as
-  yours, and the review reads it. A test that only finds a word or a
-  name in a doc checks nothing: never write one to have a test. What
-  the code does stays tested, and checked exactly: a value, a state, a
-  message a command prints, a file the code writes.
+  a comment states in free prose for a person to read, a person's look,
+  a feeling. Write no test for it: its `covers` entry gives `reason:` in
+  place of `tests:`, why in your own words (`the page states the limit
+  in prose; the review reads it`). The Draft says it as yours. A test
+  that only finds a word of such prose checks nothing: never write one
+  to have a test.
+  - **When the words are the contract, test them exactly**: a Then that
+    names a literal identifier, key, flag or token that must stand in a
+    named place (a page names `build_flags` beside a given macro; a
+    header lists a given key) gets a test that this token stands in
+    that place, beside what the Then names, never anywhere in the file.
+  - What the code does stays tested, and checked exactly: a value, a
+    state, a message a command prints, a file the code writes.
+- **Never refuse an outcome the scenario allows**: when its Then or the
+  Validation accepts more than one outcome (fix it, or document the
+  bound; change the value, or say why it stays), each test of it passes
+  on every allowed outcome, the documented one included. When no test
+  can, without finding a word of prose, write none for it: `reason:`,
+  why in your words. A test red by design on an allowed outcome blocks
+  a right change.
 - **Test what it does, where it shows**: the Given is state you set up
   through the code's own entry points; the When is the one call, command
   or event the scenario names; the Then is read where its user or caller
@@ -61,7 +73,8 @@ For each:
 - **Before you answer, try to cheat each test**: name the cheapest wrong
   change that would turn it green. Rewrite a test that passes when:
   - a name or a word is added somewhere and nothing behaves differently
-    (an identifier present in a page or a header, a key in a config);
+    (an identifier present in a page or a header, a key in a config),
+    unless that token in that place is the Then (above);
   - its assertion cannot fail, or sits in a branch that may not run;
   - it checks only a shape (exists, not empty, a type, a count) where
     the Then gives a value or a sentence;
@@ -70,7 +83,7 @@ For each:
   file the code writes): check what the text must say, the subject and
   the claim together in the place the scenario names, never one word of
   it found anywhere in the file. A scenario that allows two outcomes: each path
-  of the test holds to this.
+  of the test holds to this, and neither path is refused.
 - **Fail today, for the right reason**: each test must fail on the code
   as it is, by its own assertion or a name the code lacks, and pass once
   the code does what the scenario says. A test that passes today proves
