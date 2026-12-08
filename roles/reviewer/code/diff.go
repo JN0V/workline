@@ -31,9 +31,10 @@ type Change struct {
 // deleted; where it was before, when it moved; and whether it moved
 // whole, its content the same.
 type File struct {
-	Path string
-	Was  string
-	Same bool
+	Path    string
+	Was     string
+	Same    bool
+	Deleted bool // gone at the head: its Path is where it was
 }
 
 // changedFiles lists the files from..to changed, renames found as git's
@@ -52,7 +53,7 @@ func changedFiles(repo, from, to string) ([]File, error) {
 		if !strings.HasPrefix(fields[i], ":") || len(meta) < 5 || i+1 >= len(fields) {
 			continue
 		}
-		f := File{Path: fields[i+1]}
+		f := File{Path: fields[i+1], Deleted: meta[4] == "D"}
 		i++
 		if s := meta[4]; (s[0] == 'R' || s[0] == 'C') && i+1 < len(fields) {
 			f.Was, f.Path, f.Same = f.Path, fields[i+1], meta[2] == meta[3]

@@ -2,7 +2,8 @@ case: tester/write-reviewer-rule-asked-again
 about: >
   The tester's test opens on a comment quoting an internal code, `LO-4`,
   as on a C++ trial (#1040). The project routes the reviewer on its pull
-  requests: its rules are among the tester's lint, so the agent is asked
+  requests and sets its internal-code rule to block (a warning by
+  default): its rules are among the tester's lint, so the agent is asked
   once more with the finding, before the Draft opens and freezes the
   test. The second answer passes them: the Draft opens.
 given:
@@ -10,7 +11,7 @@ given:
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   config:
-    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}, reviewer: {settings: {internal-code: block}}}
     routing: {events: {issue: [tester], merge-request: [reviewer]}}
   forge:
     issues:

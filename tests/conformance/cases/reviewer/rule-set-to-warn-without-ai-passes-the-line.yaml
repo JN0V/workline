@@ -1,12 +1,12 @@
 case: reviewer/rule-set-to-warn-without-ai-passes-the-line
-about: "The merge request of #550: a project with no agent sets a rule to warn, and the record of the last review does not read. Both are warnings: the line passes, and its summary shows them; the change waits for a person's review, said."
+about: "The merge request of #550: a project with no agent sets a rule to block in its settings and to warn by its enforcement, which wins, and the record of the last review does not read. Both are warnings: the line passes, and its summary shows them; the change waits for a person's review, said."
 given:
   repo: reviewed
   setup:
     - "printf '\\n// Double returns twice n (PROJ-12).\\nfunc Double(n int) int { return 2 * n }\\n' >> calc/calc.go && git commit -qam 'feat: double a count'"
   config:
     routing: {events: {merge-request: [reviewer]}}
-    roles: {reviewer: {enforce: {internal-code: warn}}}
+    roles: {reviewer: {settings: {internal-code: block}, enforce: {internal-code: warn}}}
   forge:
     issues: []
     merge-requests:

@@ -60,33 +60,20 @@ func TestComment(t *testing.T) {
 	}
 }
 
-func TestLongCommentCountsWholeLines(t *testing.T) {
-	var added []Line
-	for i := range 12 {
-		added = append(added, Line{"a.go", i + 1, fmt.Sprintf("\tField%d int // what it holds", i)})
-	}
-	c := Change{Added: map[string][]Line{"a.go": added}}
-	found, err := mechanical(c, Settings{CommentBlockMax: 8}, commitmsg.Settings{})
-	if err != nil || len(found) != 0 {
-		t.Errorf("comments after code are no block: %v %v", found, err)
-	}
-	for i := range added {
-		added[i].Text = "// a line of a long comment"
-	}
-	if found, _ := mechanical(c, Settings{CommentBlockMax: 8}, commitmsg.Settings{}); len(found) != 1 || found[0].Where != "a.go:1" {
-		t.Errorf("twelve comment lines: %v", found)
-	}
-}
-
-func TestStoryOverTwoLines(t *testing.T) {
+// A code internal to the project in a comment added warns by default
+// (internal-code: warn) and holds the review only when the project sets
+// block; nothing else a comment says is a rule's.
+func TestInternalCodeAtTheSettingsLevel(t *testing.T) {
 	c := Change{Added: map[string][]Line{"a.go": {
-		{"a.go", 7, "// Args splits the range. Fields used"},
+		{"a.go", 7, "// Args splits the range (PROJ-12). Fields used"},
 		{"a.go", 8, "// to drop the empty words."},
 		{"a.go", 9, "func Args() {}"},
 	}}}
-	found, err := mechanical(c, Settings{StoryWords: []string{`\bused to\b`}}, commitmsg.Settings{})
-	if err != nil || len(found) != 1 || found[0].Rule != "bug-story" || found[0].Level != "warn" || found[0].Where != "a.go:7" {
-		t.Errorf("a story over two lines of one comment: %v %v", found, err)
+	for _, level := range []string{"warn", "block"} {
+		found, err := mechanical(c, Settings{InternalCode: level}, commitmsg.Settings{InternalCodes: []string{`\b[A-Z]{1,4}-[0-9]+\b`}})
+		if err != nil || len(found) != 1 || found[0].Rule != "internal-code" || found[0].Level != level || found[0].Where != "a.go:7" {
+			t.Errorf("internal-code: %s: %v %v", level, found, err)
+		}
 	}
 }
 

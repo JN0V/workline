@@ -9,7 +9,7 @@ sources:
 
 From [workline on GitHub Actions](../ci-github.md), beside
 [the pull requests' templates](templates.md): the reasons their comments
-leave out, to stay within the reviewer's `comment-block-max`.
+leave out, to stay short.
 
 ## workline-develop.yml
 

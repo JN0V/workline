@@ -60,12 +60,12 @@ beside the verdict's, and posts once it answered.
     ([#588](https://github.com/JN0V/workline/issues/588));
   - it left commits past five a push: no run records what it left
     ([#591](https://github.com/JN0V/workline/issues/591)).
-- **The rules** (`internal-code`
-  [and the others](run.md#12-the-range-the-rules)) block on the verdict's
-  run. While they block, the run apart asks no lens either, and says
-  nothing of them again.
-  They are read at the levels the project sets in
-  `roles.<name>.enforce` first.
+- **The rule** (`internal-code`,
+  [set to block](run.md#12-the-range-the-rules)) blocks on the verdict's
+  run. While it blocks, the run apart asks no lens either, and says
+  nothing of it again.
+  It is read at the level the project sets in
+  `roles.<name>.enforce` first; `block` there makes it block too.
 - **Every lens blocking** (`ai-findings: block`): the run apart asks
   nothing and writes nothing. **None blocking**: the verdict's run asks
   no lens; its summary comment still holds the rules and its record.

@@ -10,9 +10,7 @@ sources:
 # Why the pull requests' templates do what they do
 
 From [workline on GitHub Actions](../ci-github.md). Each template's
-comments say what it does in a few lines, within the reviewer's
-`comment-block-max`, so a file copied as it is raises no `long-comment`;
-the reasons are here. The roles' and the schedule's templates:
+comments say what it does in a few lines; the reasons are here. The roles' and the schedule's templates:
 [their reasons](templates-roles.md).
 
 ## workline.yml

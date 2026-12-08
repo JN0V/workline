@@ -1,7 +1,8 @@
 case: reviewer/rule-at-block-still-holds-the-review
-about: "A rule at block holds the review (#550): the code internal to the project blocks and no agent is asked. The story guess on the next line is no finding: with an agent there, the comments lens judges it on the run after the fix (ADR-0065, Rule A)."
+about: "A rule the project sets to block holds the review (#550): the code internal to the project blocks and no agent is asked. A word list no longer guesses at the comment's story on the next line: the reader judges comments."
 given:
   repo: reviewed
+  config: {roles: {reviewer: {settings: {internal-code: block}}}}
   setup:
     - "printf '\\n// Double returns twice n (PROJ-12).\\n// The bug was an overflow here.\\nfunc Double(n int) int { return 2 * n }\\n' >> calc/calc.go && git commit -qam 'feat: double a count'"
 run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:review-nothing"}
@@ -11,4 +12,3 @@ expect:
   summary: "the rules found what the author must fix first"
   findings:
     - {rule: internal-code, level: block, where: "calc/calc.go:20", message: "PROJ-12"}
-  no-findings: [{rule: bug-story}]

@@ -90,7 +90,9 @@ blocking findings, one at least, are all set to `warn` or `off` becomes a
 `pass` that shows what is left; a block with none to lower — no finding, or
 warnings only — stands. A finding its role gives as a warning (`record-unread`) never
 counts as blocking; `block` leaves a rule at its role's level, never raising a
-warning ([#99](https://github.com/JN0V/workline/issues/99)). A role that
+warning ([#99](https://github.com/JN0V/workline/issues/99)), but for the
+reviewer's `internal-code`, whose `block` there blocks as its setting
+does: a warning by default now, block was its default before. A role that
 decides on its findings before its verdict reads them at these levels first:
 the reviewer's rules hold its lenses only while one still blocks
 ([#550](https://github.com/JN0V/workline/issues/550)). Rules start in `warn`,

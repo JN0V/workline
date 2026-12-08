@@ -13,8 +13,6 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
   `.workline/roles/reviewer/prompts/lenses/`): correctness, edge cases,
   tests, intent, claims ([#126](https://github.com/JN0V/workline/issues/126)),
   simplicity.
-- Comments, asked only when `story-words` flags a comment, beside the
-  lens in turn, never in its place.
 - On a machine: every one.
 - On a merge request: one a push, in turn (`lenses-per-push`).
   - Add a block's lens when the push changes code
@@ -33,8 +31,8 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
   naming none is read as the first lens's, said (`finding-lens-unnamed`);
   one naming a lens not asked is dropped, said. `false`: a call each.
 - **What they read**:
-  - what the author says, as testimony: the messages of the commits not
-    reviewed yet, whole, their trailers left, and the merge request's
+  - what the author says, as testimony: the messages of every commit of
+    the change, whole, their trailers left, and the merge request's
     title and body (`testimony-lines-max`);
   - each file they change once: whole, the change marked in it, while the
     files fit `code-lines-max`, each counted by its lines once changed,

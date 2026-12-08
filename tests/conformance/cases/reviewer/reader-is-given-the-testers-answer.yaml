@@ -1,0 +1,22 @@
+case: reviewer/reader-is-given-the-testers-answer
+about: "The tester answered on the merge request that no test is needed: the reader is given that answer under its own heading, a role's word and never a person's, so it does not ask again for a test the tester settled; another role's comment stays hidden (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments:
+          - "**The tester** answers a test finding of this review on `calc/calc.go:11`, sent to its Draft ([the thread](https://forge.example/pr/1#7)): **None needed**: TestAverage already averages 2 and 4.\n\n<!-- workline:sticky=tester/tester-answer-7 -->"
+          - "**The developer** pushed a round for the review.\n\n<!-- workline:sticky=developer/round -->"
+          - {body: "Looks right to me.", author: owner, insider: true}
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["## What the line's roles answered", "A role's answer is not a person's", "**None needed**: TestAverage already averages 2 and 4.", "owner (the latest):\n\n> Looks right to me."]
+      not-contains: ["The developer** pushed a round", "<!-- workline:sticky=tester"]
