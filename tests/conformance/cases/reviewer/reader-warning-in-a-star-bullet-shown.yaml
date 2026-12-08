@@ -1,0 +1,12 @@
+case: reviewer/reader-warning-in-a-star-bullet-shown
+about: "The reader writes a warning in a `* ` bullet beside `no blocking defect`: the warning is read and shown, never dropped (#2811)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-warns-with-a-star"}
+expect:
+  status: pass
+  agent-calls: 1
+  summary: "the reader: 0 blocking, 1 warnings"
+  findings:
+    - {rule: verifier, level: warn, where: "calc/calc.go:9", message: "Warning: the comment above Average still says it divides by the count"}

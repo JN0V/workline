@@ -1,0 +1,5 @@
+# The reviewer's one reader, warning in a `* ` bullet, blocking on nothing
+# (#2811).
+- note: |
+    * WARN calc/calc.go:9 — the comment above Average still says it divides by the count
+    no blocking defect

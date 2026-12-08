@@ -1,0 +1,4 @@
+# The reviewer's one reader, finding nothing that holds the merge, its
+# answer plural and closed by a period (#2811).
+- note: |
+    No blocking defects.

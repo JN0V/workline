@@ -1,0 +1,4 @@
+# The reviewer's one reader, finding nothing that holds the merge, its
+# answer in backticks as the prompt shows it (#2811).
+- note: |
+    `no blocking defect`

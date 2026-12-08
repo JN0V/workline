@@ -211,32 +211,59 @@ func verified(runDir, why string) int {
 }
 
 // readLines reads the reader's lines into vf: `KEEP`, `DROP`, `BLOCK`
-// and `WARN`, each opening its line (a bullet's `- ` aside), a reason
-// running on the lines after it, up to a blank line or the next form,
-// kept whole. clean is a line `no blocking defect`, alone on it: a
-// sentence holding those words is not one. unread are the lines that
-// name a block in another form (`BLOCK:`, `**BLOCK**`, `1. BLOCK`,
-// `Block`), which no reading may drop in silence; one naming nothing
-// (`**BLOCK** — none`) holds nothing.
+// and `WARN`, each opening its line (a bullet's `- `, `* `, `+ ` or
+// `1. ` aside), a reason running on the lines after it, up to a blank
+// line or the next form, kept whole. clean is a line `no blocking
+// defect`, alone on it, in backticks, bold, plural or closed by a period
+// as well: a sentence holding those words is not one. unread are the
+// lines that name a block in another form (`BLOCK:`, `**BLOCK**`,
+// `BLOCKING`, `Block a.go:3`), which no reading may drop in silence; one
+// naming nothing (`**BLOCK** — none`) holds nothing. A block written as
+// a heading, nothing after it on its line (`**BLOCK**`, `BLOCK:`), is
+// read with the line after it: unread, but when that line names nothing
+// or is the clean answer.
 func readLines(said string, vf *Verified) (clean bool, unread []string) {
 	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added, "WARN": &vf.Warned}
 	var last *string // the item a reason's next line runs on
+	heading := ""    // a block's heading, waiting for the line naming its place
 	for _, l := range strings.Split(said, "\n") {
-		t := strings.TrimSpace(l)
-		t = strings.TrimSpace(strings.TrimPrefix(t, "- "))
+		t := strings.TrimSpace(bullet.ReplaceAllString(strings.TrimSpace(l), ""))
 		f := strings.Fields(t)
+		if heading != "" && t != "" {
+			if f[0] != "BLOCK" || words(f[1:]) == 0 { // the line under it says its place, or none
+				if isClean(t) { // under it, the reader says nothing blocks
+					heading, clean, last = "", true, nil
+					continue
+				}
+				if !noPoint(f) {
+					unread = append(unread, heading+" "+t)
+				}
+				heading, last = "", nil
+				continue
+			}
+			heading = "" // a BLOCK line of its own under it: read as it is
+		}
 		switch {
 		case len(f) > 0 && to[f[0]] != nil:
 			last = nil
-			if len(f) > 1 && !noPoint(f[1:]) {
+			switch {
+			case f[0] == "BLOCK" && words(f[1:]) == 0:
+				heading = t
+			case len(f) > 1 && !noPoint(f[1:]):
 				list := to[f[0]]
 				*list = append(*list, strings.Join(f[1:], " "))
 				last = &(*list)[len(*list)-1]
 			}
-		case strings.ToLower(strings.Trim(t, "*_.! ")) == "no blocking defect":
+		case isClean(t):
 			clean, last = true, nil
 		case namesBlock(t):
-			if !noPoint(f[1:]) { // `BLOCK: none` holds nothing, in any form
+			_, rest, _ := strings.Cut(strings.TrimLeftFunc(t, notLetter), " ")
+			switch r := strings.Fields(rest); {
+			case blockAt.MatchString(t): // a place is never none
+				unread = append(unread, t)
+			case words(r) == 0:
+				heading = t
+			case !noPoint(r): // `BLOCK: none` holds nothing, in any form
 				unread = append(unread, t)
 			}
 			last = nil
@@ -246,30 +273,60 @@ func readLines(said string, vf *Verified) (clean bool, unread []string) {
 			*last += " " + t
 		}
 	}
+	if heading != "" { // a heading over nothing: what it holds is not said
+		unread = append(unread, heading)
+	}
 	return clean, unread
 }
 
-// blockAt is BLOCK in capitals before a place, `<path>:<line>` or
-// `#<n>`, wherever it stands in a line.
-var blockAt = regexp.MustCompile(`\bBLOCK\b[^A-Za-z0-9#]*(\S+:[0-9]+|#[0-9]+)`)
+// isClean says whether a line is the clean answer, `no blocking defect`,
+// alone on it: in backticks, bold, plural or closed by a period as well.
+func isClean(t string) bool {
+	return slices.Contains([]string{"no blocking defect", "no blocking defects"}, strings.ToLower(strings.Trim(t, "*_.!` ")))
+}
+
+// bullet is the mark of a list item opening a line.
+var bullet = regexp.MustCompile(`^([-*+]|[0-9]+[.)])\s+`)
+
+// blockAt is BLOCK in capitals, or BLOCKING, BLOCKER or BLOCKS, before a
+// place, `<path>:<line>` or `#<n>`, wherever it stands in a line.
+var blockAt = regexp.MustCompile(`\bBLOCK(S|ING|ERS?)?\b[^A-Za-z0-9#]*(\S+:[0-9]+|#[0-9]+)`)
 
 // namesBlock says whether a line names a hold in a form readLines does
-// not read: BLOCK in capitals opening it, the marks of a list, a heading,
-// emphasis or code before it; Block opening it before a place; or BLOCK
-// before a place anywhere. Prose naming the word (`the BLOCK above`) is
-// none.
+// not read: BLOCK, BLOCKING, BLOCKER or BLOCKS in capitals opening it,
+// whatever marks, emphasis or sign stand before it; Block or Blocking
+// opening it before a place, or alone as a heading (`Blocking:`); or
+// BLOCK before a place anywhere. Prose naming the word (`the BLOCK
+// above`) is none.
 func namesBlock(t string) bool {
 	if blockAt.MatchString(t) {
 		return true
 	}
-	first, rest, _ := strings.Cut(strings.TrimLeft(t, "-*>#`_ 0123456789.)"), " ")
-	switch word := strings.TrimRight(first, "*`_:.,"); {
-	case word == "BLOCK":
-		return true
-	case strings.EqualFold(word, "block"):
-		return blockAt.MatchString("BLOCK " + rest)
+	first, rest, _ := strings.Cut(strings.TrimLeftFunc(t, notLetter), " ")
+	word := strings.TrimRight(first, "*`_:.,!")
+	switch strings.ToUpper(word) {
+	case "BLOCK", "BLOCKS", "BLOCKING", "BLOCKER", "BLOCKERS":
+		return word == strings.ToUpper(word) || words(strings.Fields(rest)) == 0 && strings.HasSuffix(strings.TrimRight(first, "*`_"), ":") ||
+			blockAt.MatchString("BLOCK "+rest)
 	}
 	return false
+}
+
+// notLetter is what is not a letter.
+func notLetter(r rune) bool { return !unicode.IsLetter(r) }
+
+// notWord is what is neither a letter nor a digit.
+func notWord(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }
+
+// words counts the words among fields, dashes and marks aside.
+func words(fields []string) int {
+	n := 0
+	for _, f := range fields {
+		if strings.TrimFunc(f, notWord) != "" {
+			n++
+		}
+	}
+	return n
 }
 
 // noPoint tells whether what follows KEEP, DROP or BLOCK names nothing to
