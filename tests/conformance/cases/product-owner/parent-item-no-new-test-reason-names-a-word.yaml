@@ -1,0 +1,22 @@
+case: product-owner/parent-item-no-new-test-reason-names-a-word
+about: >
+  A split parent's item, its part closed, the part's Verification giving
+  no new test for its scenario in the tester's words, which name a word
+  in a code span: the word is no test. The item reads not proved, a
+  person judges; no test is looked for by that word.
+given:
+  repo: backlog-tested
+  forge:
+    sub-issues: true
+    issues:
+      - {id: 9, title: "Sales export", body: "Export a day's sales as CSV.\n\n## Verification\n\n- The export page names the separator.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nsplit: [12]\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Say the separator", body: "Part of #9.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Separator:** Given the export page, When I read it, Then the export page names the separator.\n\n---\n\n## Verification\n\n<!-- workline:verification=tester -->\n\n- **Separator:** no new test, the tester says: the page names `csv_separator` in prose; the review reads it.\n\nWritten by the tester from its tests.", labels: [], parent: 9, closed: true, reason: completed, closed-by: [{kind: pull-request, ref: "#21", text: "docs(export): name the separator"}]}
+run: {role: product-owner, event: schedule, ai: none}
+expect:
+  agent-calls: 0
+  findings:
+    - {rule: parent-to-accept, where: "#9", message: "not proved: 1 Verification item(s)"}
+  forge:
+    issues:
+      - {id: 9, closed: false, comment-contains: "its Verification gives no new test for it (the page names `csv_separator` in prose; the review reads it): a person judges"}
+      - {id: 9, comment-lacks: ["proved by `csv_separator`", "no test `csv_separator`"]}

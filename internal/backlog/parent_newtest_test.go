@@ -16,6 +16,10 @@ func TestScenarioProofReadsNoNewTest(t *testing.T) {
 	if !strings.Contains(q.short, "gives no new test for it (the report opens in a spreadsheet app): a person judges") {
 		t.Errorf("short = %q", q.short)
 	}
+	q = scenarioProof("an empty day writes a header only", validation, work.Section{Text: "- **Empty day:** no new test, the tester says: the page names `header_only` in prose; the review reads it.\n"})
+	if len(q.tests) != 0 || !strings.HasSuffix(q.short, ": a person judges") {
+		t.Errorf("a word of the reason is read as a test: %+v", q)
+	}
 	q = scenarioProof("an empty day writes a header only", validation, work.Section{Text: "- **Empty day:** no new test, the tester says: kept as today: guarded by `tests.test_empty`.\n"})
 	if q.short != "" || len(q.tests) != 1 || q.tests[0] != "tests.test_empty" {
 		t.Errorf("a guard named is not its proof: %+v", q)

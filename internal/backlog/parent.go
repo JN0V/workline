@@ -347,6 +347,7 @@ func proof(item string, parts []Part) quoted {
 const (
 	noTestCan = "no test can check it"
 	noNewTest = "no new test, the tester says"
+	guardedBy = "guarded by"
 )
 
 // scenarioProof is, for an item a part's Validation quotes, the scenario
@@ -378,8 +379,15 @@ func scenarioProof(want, validation string, verification work.Section) quoted {
 		}
 		said, newWords := strings.CutPrefix(strings.TrimSpace(text), noNewTest)
 		why, ok := strings.CutPrefix(strings.TrimSpace(text), noTestCan)
-		if newWords && !codeSpan.MatchString(said) {
-			why, ok = said, true
+		if newWords {
+			// The tester's words: a test is read only where it names one
+			// it keeps, after "guarded by"; any other code span is a word
+			// of its reason, and a person judges.
+			if _, guard, found := strings.Cut(said, guardedBy); found && codeSpan.MatchString(guard) {
+				text = guard
+			} else {
+				why, ok = said, true
+			}
 		}
 		if ok {
 			q.short = fmt.Sprintf("its %s says no test can check it", heading)
