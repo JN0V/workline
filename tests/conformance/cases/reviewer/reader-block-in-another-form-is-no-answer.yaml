@@ -1,0 +1,10 @@
+case: reviewer/reader-block-in-another-form-is-no-answer
+about: "The reader holds the merge in a form not read (`BLOCK: <path>`) beside a warning that reads: the hold is never dropped in silence. The answer is no answer, the change not reviewed, the run blocked-external, asked again on the next run (#2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-in-another-form"}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  summary: "the reader gave no answer: a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: BLOCK: calc/calc.go:11"

@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -84,7 +86,6 @@ func askVerifier(runDir, repo string, v *Review) {
 		return
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
-	shownDiff, all, left := cutChange(diff, s.DiffLinesMax)
 	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
 		return
 	}
@@ -97,17 +98,34 @@ func askVerifier(runDir, repo string, v *Review) {
 	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
-	task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
-		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, shownDiff)
-	if all > 0 { // what is not shown whole is named
-		read := "Read each in the repository at the head, against the base."
-		if !strings.HasPrefix(where, "Your working directory") {
-			read = "You cannot read them: what you were not shown is not reviewed, so never answer that it holds nothing."
+	taskOf := func(chars int) (string, int, string, []string, string) {
+		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
+		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
+			short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, shownDiff)
+		if all > 0 { // what is not shown whole is named
+			read := "Read each in the repository at the head, against the base."
+			if !strings.HasPrefix(where, "Your working directory") {
+				read = "You cannot read them: what you were not shown is not reviewed, so never answer that it holds nothing."
+			}
+			task += "\n## Files the change touches, not shown whole above\n\nThe change is past what one task shows. " + read + "\n\n- " + strings.Join(left, "\n- ") + "\n"
 		}
-		task += "\n## Files the change touches, not shown whole above\n\nThe change is past what one task shows. " + read + "\n\n- " + strings.Join(left, "\n- ") + "\n"
+		if len(shown) > 0 {
+			task += "\n## A first review\n\n" + b.String()
+		}
+		return task, all, shownDiff, left, past
 	}
-	if len(shown) > 0 {
-		task += "\n## A first review\n\n" + b.String()
+	// The diff within diff-lines-max and three quarters of the room the
+	// context budget leaves (diffRoom, as notWhole says it); what else the
+	// task holds past its quarter, the diff is cut again to fit, said.
+	room := readerRoom(runDir, repo)
+	task, _, shownDiff, _, _ := taskOf(room * 3 / 4)
+	if over := len(task) - room; room > 0 && over > 0 {
+		var all int
+		var left []string
+		var past string
+		if task, all, shownDiff, left, past = taskOf(max(len(shownDiff)-over-1024, 1)); all > 0 && !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "review-not-whole" }) {
+			v.Findings = append(v.Findings, notWholeSaid(all, strings.Count(shownDiff, "\n")-2, len(left), past))
+		}
 	}
 	if err = errors.Join(err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
@@ -168,13 +186,12 @@ func verified(runDir, why string) int {
 	for _, in := range intents {
 		said += fmt.Sprintln(in.Value)
 	}
-	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added, "WARN": &vf.Warned}
-	for _, l := range strings.Split(said, "\n") {
-		if f := strings.Fields(strings.TrimLeft(l, " >*-")); len(f) > 1 && to[f[0]] != nil && !noPoint(f[1:]) {
-			*to[f[0]] = append(*to[f[0]], strings.Join(f[1:], " "))
-		}
-	}
-	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added)+len(vf.Warned) == 0 && !strings.Contains(strings.ToLower(said), "no blocking defect") {
+	clean, unread := readLines(said, vf)
+	switch {
+	case why != "answered":
+	case len(unread) > 0: // a hold never lost to its form: no answer, asked again
+		why = "a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: " + oneLine(unread[0], 200)
+	case len(vf.Kept)+len(vf.Dropped)+len(vf.Added)+len(vf.Warned) == 0 && !clean:
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
 	line := fmt.Sprintf("the reader: %d blocking, %d warnings", len(vf.Added), len(vf.Warned))
@@ -191,6 +208,60 @@ func verified(runDir, why string) int {
 		return fail(err)
 	}
 	return 0
+}
+
+// readLines reads the reader's lines into vf: `KEEP`, `DROP`, `BLOCK`
+// and `WARN`, each opening its line (a bullet's `- ` aside), a reason
+// running on the lines after it, up to a blank line or the next form,
+// kept whole. clean is a line `no blocking defect`, alone on it: a
+// sentence holding those words is not one. unread are the lines that
+// name a block in another form (`BLOCK:`, `**BLOCK**`, `1. BLOCK`,
+// `Block`), which no reading may drop in silence; one naming nothing
+// (`**BLOCK** — none`) holds nothing.
+func readLines(said string, vf *Verified) (clean bool, unread []string) {
+	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added, "WARN": &vf.Warned}
+	var last *string // the item a reason's next line runs on
+	for _, l := range strings.Split(said, "\n") {
+		t := strings.TrimSpace(l)
+		t = strings.TrimSpace(strings.TrimPrefix(t, "- "))
+		f := strings.Fields(t)
+		switch {
+		case len(f) > 0 && to[f[0]] != nil:
+			last = nil
+			if len(f) > 1 && !noPoint(f[1:]) {
+				list := to[f[0]]
+				*list = append(*list, strings.Join(f[1:], " "))
+				last = &(*list)[len(*list)-1]
+			}
+		case strings.ToLower(strings.Trim(t, "*_.! ")) == "no blocking defect":
+			clean, last = true, nil
+		case namesBlock(t):
+			if !noPoint(f[1:]) { // `BLOCK: none` holds nothing, in any form
+				unread = append(unread, t)
+			}
+			last = nil
+		case t == "":
+			last = nil
+		case last != nil:
+			*last += " " + t
+		}
+	}
+	return clean, unread
+}
+
+// blockWord is BLOCK as a word, in capitals: a reader's hold in a form
+// not read.
+var blockWord = regexp.MustCompile(`\bBLOCK\b`)
+
+// namesBlock says whether a line names a block in a form readLines does
+// not read: BLOCK in capitals anywhere, or Block opening it, the marks of
+// a list, a heading, emphasis or code before it.
+func namesBlock(t string) bool {
+	if blockWord.MatchString(t) {
+		return true
+	}
+	first, _, _ := strings.Cut(strings.TrimLeft(t, "-*>#`_ 0123456789.)"), " ")
+	return strings.EqualFold(strings.TrimRight(first, "*`_:.,"), "block")
 }
 
 // noPoint tells whether what follows KEEP, DROP or BLOCK names nothing to
@@ -238,7 +309,7 @@ func applied(runDir, repo string) int {
 			return fail(err)
 		}
 		notRead(&v, st, v.Verifier.NoAnswer)
-		if err := resummarized(runDir, repo, s, st, &v); err != nil {
+		if err := resummarized(runDir, repo, s, st, &v, nil); err != nil {
 			return fail(err)
 		}
 		return written(runDir, v)
@@ -277,10 +348,16 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	// The verifier read the change again: what it added before stands no
 	// more but by its answer now (standing keeps it until then), and the
 	// summary counts it no more among the findings of a review before
-	// (Stood, the count it was written with).
+	// (Stood, the count it was written with). A block of a lens it
+	// replaced, recorded on a merge request open before one reader read
+	// changes (docs/adr/0078 §2), no lens reads again: the reader read the
+	// head whole, its answer now holds or not in its place.
+	read := func(lens, where string) bool {
+		return lens == verifierLens || slices.Contains(changeLenses, lens) && slices.ContainsFunc(st.Standing, func(b Block) bool { return b.Lens == lens && b.Where == where })
+	}
 	gone, found := len(v.Record.Blocks), len(v.Findings)
-	v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens })
-	v.Findings = slices.DeleteFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens })
+	v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return read(b.Lens, b.Where) })
+	v.Findings = slices.DeleteFunc(v.Findings, func(f verdict.Finding) bool { return read(f.Rule, f.Where) })
 	gone -= len(v.Record.Blocks)
 	changed := gone > 0 || len(v.Findings) != found
 	if gone > 0 {
@@ -317,22 +394,33 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		}
 		changed = true
 	}
-	for _, a := range vf.Warned { // said, never held on: not kept in the record
+	// Its warnings within findings-max, its holds first and never cut;
+	// the rest counted in the summary.
+	room := len(vf.Warned)
+	if s.FindingsMax > 0 {
+		room = max(min(room, s.FindingsMax-len(vf.Added)), 0)
+	}
+	for _, a := range vf.Warned[:room] { // said, never held on: not kept in the record
 		where, reason := addedOf(a)
 		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Warning: " + reason})
 		changed = true
 	}
-	if !changed {
-		return nil
+	if left := len(vf.Warned) - room; left > 0 {
+		v.Summary += fmt.Sprintf("; %d more %s of the reader's not shown, past findings-max", left, plural(left, "warning", "warnings"))
+		changed = true
 	}
-	v.Status = status(v.Findings)
-	switch {
-	case before == verdict.Block && v.Status == verdict.Pass:
-		v.Summary = strings.Replace(v.Summary, "; the author fixes what blocks", "", 1)
-	case before != verdict.Block && v.Status == verdict.Block:
-		v.Summary += "; the author fixes what blocks"
+	if changed {
+		v.Status = status(v.Findings)
+		switch {
+		case before == verdict.Block && v.Status == verdict.Pass:
+			v.Summary = strings.Replace(v.Summary, "; the author fixes what blocks", "", 1)
+		case before != verdict.Block && v.Status == verdict.Block:
+			v.Summary += "; the author fixes what blocks"
+		}
 	}
-	return resummarized(runDir, repo, s, st, v)
+	// Written again whatever changed: the reader read the head, so the
+	// threads of the lenses it replaced are settled with it (answered).
+	return resummarized(runDir, repo, s, st, v, &lensesRead{reader: v.Subject != "spec"})
 }
 
 // dropPoint makes the finding of the change the verifier dropped warn,
@@ -396,7 +484,9 @@ func reasonOf(why string) string {
 
 // resummarized writes the summary comment again, the verifier's answer
 // applied, in place of the one pre proposed; none proposed, nothing.
-func resummarized(runDir, repo string, s Settings, st state, v *Review) error {
+// Given what was read (r), it settles the threads answered again; nil,
+// those pre settled stand.
+func resummarized(runDir, repo string, s Settings, st state, v *Review, r *lensesRead) error {
 	file := filepath.Join(runDir, "out", "intentions.yaml")
 	if _, err := os.Stat(file); err != nil {
 		return nil // refused whole, or never written: nothing to write again
@@ -418,7 +508,7 @@ func resummarized(runDir, repo string, s Settings, st state, v *Review) error {
 	if at < 0 {
 		return nil
 	}
-	intents[at] = summaryIntention(repo, s, st, v, v.Change, issues, nil)
+	intents[at] = summaryIntention(repo, s, st, v, v.Change, issues, r)
 	return intent.Write(file, intents)
 }
 
@@ -468,18 +558,79 @@ func wholeChange(repo string, s Settings, base, head string) (string, error) {
 	return git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
 }
 
-// notWhole says a change past diff-lines-max on every run of its head,
-// the reader asked or not (a re-run reads nothing new): the review may not
-// be whole, and the merge policy holds on it.
-func notWhole(repo string, s Settings, base, head string) []verdict.Finding {
+// notWhole says a change past diff-lines-max, or past what the context
+// budget leaves the diff (diffRoom), on every run of its head, the reader
+// asked or not (a re-run reads nothing new): the review may not be whole,
+// and the merge policy holds on it.
+func notWhole(runDir, repo string, s Settings, base, head string) []verdict.Finding {
 	diff, err := wholeChange(repo, s, base, head)
-	_, all, left := cutChange(diff, s.DiffLinesMax)
+	shown, all, left, past := cutChange(diff, s.DiffLinesMax, diffRoom(runDir, repo))
 	if err != nil || all == 0 {
 		return nil
 	}
-	return []verdict.Finding{{Rule: "review-not-whole", Level: "warn",
-		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past diff-lines-max: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
-			all, s.DiffLinesMax, len(left), plural(len(left), "file", "files"), verdict.Setting("reviewer", "diff-lines-max"))}}
+	return []verdict.Finding{notWholeSaid(all, strings.Count(shown, "\n")-2, len(left), past)}
+}
+
+// notWholeSaid is review-not-whole: the change of all lines cut to shown,
+// past what cut it, files not shown whole.
+func notWholeSaid(all, shown, files int, past string) verdict.Finding {
+	raise := verdict.Setting("reviewer", "diff-lines-max")
+	if past != "diff-lines-max" {
+		raise = "the role's context budget (context.budget in its role.yaml)"
+	}
+	return verdict.Finding{Rule: "review-not-whole", Level: "warn",
+		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past %s: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
+			all, shown, past, files, plural(files, "file", "files"), raise)}
+}
+
+// readerRoom is the characters the reader's task may hold for its call
+// to stay within the role's context budget, measured as the engine
+// measures it: the same role and facets (agent.Prompt), agent.Tokens, the
+// run's size factor in. 0 when the role or its budget is not known: the
+// engine then says a prompt too large when it asks.
+func readerRoom(runDir, repo string) int {
+	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), roleName())
+	if err != nil || r.Context.Budget <= 0 {
+		return 0
+	}
+	asked := *r.ForTask("verify").Asked()
+	budget := asked.Context.Budget * role.SizeFactor()
+	asked.Context.Budget = 0
+	dir, err := os.MkdirTemp(filepath.Join(runDir, "in"), "measure-")
+	if err != nil {
+		return 0
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	if os.MkdirAll(filepath.Join(dir, "in"), 0o755) != nil || os.WriteFile(filepath.Join(dir, "in", "task.md"), nil, 0o644) != nil {
+		return 0
+	}
+	system, user, err := agent.Prompt(agent.Request{RunDir: dir, Repo: repo, Role: &asked})
+	if err != nil {
+		return 0
+	}
+	return max(charsWithin(budget)-len(system)-len(user), 1)
+}
+
+// diffRoom is the characters of the diff the reader's task holds: three
+// quarters of its room, the rest left to what the author says, the issue,
+// the comments and the files named. 0: no limit known.
+func diffRoom(runDir, repo string) int {
+	return readerRoom(runDir, repo) * 3 / 4
+}
+
+// charsWithin is the most characters a prompt holds within so many
+// tokens, by agent.Tokens' own estimate, whatever its ratio.
+func charsWithin(budget int) int {
+	lo, hi := 0, max(budget, 0)*16
+	for lo < hi {
+		mid := (lo + hi + 1) / 2
+		if agent.Tokens(mid) <= budget {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	return lo
 }
 
 // diffPathOf is the file a `diff --git` line names, its new path; git
@@ -500,15 +651,26 @@ func diffPathOf(l string) string {
 }
 
 // cutChange is the change as the reader's task shows it, cut past max
-// lines: the diff shown, the lines the change holds (0: not cut), and the
-// files not shown whole, the one the cut falls in first.
-func cutChange(diff string, max int) (shown string, all int, left []string) {
+// lines or, chars above 0, past that many characters, whichever comes
+// first: the diff shown, the lines the change holds (0: not cut), the
+// files not shown whole, the one the cut falls in first, and what cut it.
+func cutChange(diff string, max, chars int) (shown string, all int, left []string, past string) {
 	lines := strings.SplitAfter(diff, "\n")
 	if lines[len(lines)-1] == "" { // the newline ending the last line opens none
 		lines = lines[:len(lines)-1]
 	}
-	if max <= 0 || len(lines) <= max {
-		return diff, 0, nil
+	at, size, past := len(lines), 0, "diff-lines-max"
+	for i, l := range lines {
+		if size += len(l); max > 0 && i >= max || chars > 0 && size > chars {
+			at = i
+			if max <= 0 || i < max {
+				past = "what the reviewer's context budget leaves it"
+			}
+			break
+		}
+	}
+	if at == len(lines) {
+		return diff, 0, nil, ""
 	}
 	midway := ""
 	for i, l := range lines {
@@ -516,10 +678,10 @@ func cutChange(diff string, max int) (shown string, all int, left []string) {
 		if name == "" {
 			continue
 		}
-		if i < max {
+		if i < at {
 			midway = name + " (cut midway)"
 		} else {
-			if i == max {
+			if i == at {
 				midway = "" // the cut falls between two files
 			}
 			left = append(left, name)
@@ -528,5 +690,5 @@ func cutChange(diff string, max int) (shown string, all int, left []string) {
 	if midway != "" {
 		left = append([]string{midway}, left...)
 	}
-	return strings.Join(lines[:max], "") + "\n(the change is cut here, past diff-lines-max: the files named below are not shown whole)\n", len(lines), left
+	return strings.Join(lines[:at], "") + "\n(the change is cut here, past " + past + ": the files named below are not shown whole)\n", len(lines), left, past
 }

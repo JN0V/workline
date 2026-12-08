@@ -1,0 +1,10 @@
+case: reviewer/reader-refusal-quoting-the-phrase-is-no-answer
+about: "The reader refuses in a sentence that holds `no blocking defect`: only that line alone closes a clean review, so the change is not reviewed, never passed (#2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-refuses-quoting-the-phrase"}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  summary: "the reader gave no answer: refused, in none of its forms"

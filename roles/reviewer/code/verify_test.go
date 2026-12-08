@@ -218,29 +218,33 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 
 // The summary's count of the findings of a review before follows the
 // verifier's answer (#2736): written with Stood, it loses those of the
-// verifier that went, whatever the record's other blocks; a summary that
-// does not hold that count fails the run, never left saying they stand.
+// verifier that went, and a lens's the reader replaced, no lens reading
+// them again; a summary that does not hold that count fails the run,
+// never left saying they stand.
 func TestVerifierAnswerMovesTheStandingCount(t *testing.T) {
 	apply := func(summary string, stood int) (Review, error) {
 		runDir := t.TempDir()
 		if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
 			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
-			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"})); err != nil {
+			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234", Standing: []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}}})); err != nil {
 			t.Fatal(err)
 		}
 		v := Review{Status: "block", Summary: summary, Stood: stood, Verifier: &Verified{},
 			Findings: []verdict.Finding{{Rule: verifierLens, Where: "a.go:1", Message: "Important: a breaks (found reviewing 0000000"}, {Rule: "correctness", Where: "b.go:2", Message: "Important: b breaks"}}}
-		// The record: the verifier's block, a lens's standing, and a lens's of
-		// this review, its finding not among the review's groups.
-		v.Record.Blocks = []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}, {Lens: "tests", At: "abc1234", Where: "c.go:3"}}
+		// The record: the verifier's block, and a lens's standing from a
+		// review before one reader replaced the lenses.
+		v.Record.Blocks = []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}}
 		err := applyVerifier(runDir, t.TempDir(), &v)
 		return v, err
 	}
 	v, err := apply("1 findings on the change"+still(2)+"; tokens: 1 in", 2)
-	if want := "1 findings on the change" + still(1) + "; tokens: 1 in"; err != nil || v.Summary != want || v.Stood != 1 || len(v.Record.Blocks) != 2 {
+	if want := "1 findings on the change; tokens: 1 in"; err != nil || v.Summary != want || v.Stood != 0 || len(v.Record.Blocks) != 0 || len(v.Findings) != 0 {
 		t.Errorf("summary %q, stood %d, blocks %+v, %v: want %q", v.Summary, v.Stood, v.Record.Blocks, err, want)
 	}
-	if v, err = apply("only the rules ran"+still(1), 1); err != nil || v.Summary != "only the rules ran" || v.Stood != 0 {
+	if _, err = apply("only the rules ran"+still(1), 1); err == nil {
+		t.Error("a summary counting fewer than the blocks that went: want an error")
+	}
+	if v, err = apply("only the rules ran"+still(2), 2); err != nil || v.Summary != "only the rules ran" || v.Stood != 0 {
 		t.Errorf("summary %q, stood %d, %v: want the count gone", v.Summary, v.Stood, err)
 	}
 	if _, err = apply("a summary without its count", 2); err == nil {
@@ -335,9 +339,34 @@ func TestCutChangeNamesWhatIsNotShownWhole(t *testing.T) {
 		{three, 15, nil}, // exactly diff-lines-max: not cut
 		{"diff --git \"a/caf\\303\\251.go\" \"b/caf\\303\\251.go\"\n+x\n+x\n+x\n", 2, []string{"café.go (cut midway)"}},
 	} {
-		shown, all, left := cutChange(c.diff, c.max)
+		shown, all, left, _ := cutChange(c.diff, c.max, 0)
 		if !slices.Equal(left, c.want) || (c.want == nil) != (all == 0) || c.want != nil && !strings.Contains(shown, "not shown whole") {
 			t.Errorf("max %d: left %q, all %d; want %q", c.max, left, all, c.want)
 		}
+	}
+}
+
+// A reader's lines
+// Given a hold written in a form not read, beside a warning that reads,
+// When the reviewer reads the answer,
+// Then the hold is never lost: the line is unread; a sentence holding
+// "no blocking defect" is no clean answer; a reason running on the next
+// line is kept whole.
+func TestReaderLinesNeverDropAHold(t *testing.T) {
+	warn := "WARN b.go:7 — a stale comment\n"
+	for _, said := range []string{"BLOCK: a.go:3 — x", "**BLOCK** a.go:3 — x", "1. BLOCK a.go:3 — x", "`BLOCK a.go:3` — x", "Block a.go:3 — x"} {
+		var vf Verified
+		if _, unread := readLines(warn+said+"\n", &vf); len(unread) != 1 || len(vf.Added) != 0 {
+			t.Errorf("%q: unread %q, added %q", said, unread, vf.Added)
+		}
+	}
+	for said, want := range map[string]bool{"no blocking defect": true, "**No blocking defect.**": true, "I cannot say there is no blocking defect.": false} {
+		if clean, _ := readLines(said+"\n", &Verified{}); clean != want {
+			t.Errorf("%q: clean %v, want %v", said, clean, want)
+		}
+	}
+	var vf Verified
+	if _, unread := readLines("- BLOCK a.go:3 — the count is off\n  by one past the end\n\nno blocking defect\n", &vf); len(unread) != 0 || len(vf.Added) != 1 || vf.Added[0] != "a.go:3 — the count is off by one past the end" {
+		t.Errorf("a wrapped reason: added %q, unread %q", vf.Added, unread)
 	}
 }

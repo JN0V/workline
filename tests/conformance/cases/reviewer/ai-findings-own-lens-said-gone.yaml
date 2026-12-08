@@ -1,0 +1,16 @@
+case: reviewer/ai-findings-own-lens-said-gone
+about: "A project names a lens of its own in ai-findings (`{security: block}`): no reader asks that lens, so the review goes on, the setting said read no more and blocking nothing; never a review failing on its settings (#2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: {security: block}}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: setting-gone, level: warn, message: "`ai-findings` for security (no reader asks that lens: it makes nothing block"}
+    - {rule: verifier, level: warn, where: "calc/calc.go:11"}

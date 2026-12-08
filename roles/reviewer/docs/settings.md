@@ -33,7 +33,7 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 
 | Key | Default | |
 |---|---|---|
-| `ai-findings` | `warn` | `block`: a verified important finding blocks; by lens, `{correctness: block}` (below) |
+| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more and blocks nothing |
 | `judge-at-least` | `context` | `model` or `provider`: the judge's independence |
 | `judge-at-least-by-role` | `{developer: model}` | a higher floor for a change a role's commits made: the [developer](../../developer/README.md)'s code judged by another model; a finding outside it keeps `judge-at-least` |
 | `forge-writes` | `true` | `false`: no comment, on a line or the summary, nor issue: the verdict only |
@@ -59,10 +59,10 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 
 | Key | Default | |
 |---|---|---|
-| `findings-max` | `10` | findings on the change a run; the rest counted |
+| `findings-max` | `10` | the reader's findings shown a run, its holds never cut; the rest counted |
 | `issues-max` | `3` | issues opened a run for what lies outside it |
 | `questions-max` | `3` | questions put to a person a run; the rest counted |
-| `diff-lines-max` | `1500` | lines of the change's hunks one call is given; past them, in parts |
+| `diff-lines-max` | `1500` | lines of the change the reader's task shows; past them, or past three quarters of what the context budget leaves the task, the files not shown whole named and `review-not-whole` said |
 | `parts-max` | `2` | parts a change too large for one call is read in, 1 to 8; past them, no lens asked ([in parts](parts.md)) |
 | `code-lines-max` | `600` | lines of changed files a lens is given whole; the others by their hunks |
 | `judge-lines-max` | `200` | lines of code a judge is shown, the rest named; `0`: the 31 lines around the cause |

@@ -1,0 +1,15 @@
+case: reviewer/reader-findings-max-cuts-its-warnings
+about: "findings-max applies to the reader: its holds are always shown, its warnings within what is left, the rest counted in the summary (#2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {findings-max: 1}}}}
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  summary: "1 more warning of the reader's not shown, past findings-max"
+  findings:
+    - {rule: verifier, where: "calc/calc.go:11", message: "divides by zero"}
+  no-findings:
+    - {rule: verifier, where: "calc/calc.go:9"}

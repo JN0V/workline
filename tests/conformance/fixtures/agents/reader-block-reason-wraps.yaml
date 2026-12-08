@@ -1,0 +1,4 @@
+# The reviewer's one reader, its hold's reason running on a second line.
+- note: |
+    BLOCK calc/calc.go:11 — a list of one value divides by zero
+      and nothing guards it before the division

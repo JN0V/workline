@@ -52,9 +52,9 @@ const (
 type Settings struct {
 	Base            string   `json:"base"`                 // where a review on a machine starts from, when no range is given
 	Ignore          []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
-	FindingsMax     int      `json:"findings-max"`         // findings on the change reported a run; the rest counted
+	FindingsMax     int      `json:"findings-max"`         // the reader's findings shown a run, its holds never cut; the rest counted
 	IssuesMax       int      `json:"issues-max"`           // issues opened a run for what lies outside the change
-	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change's hunks one call is given; past them, the change is read in parts (#446)
+	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
 	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
 	CommentBlockMax int      `json:"comment-block-max"`    // lines of one comment added
 	StoryWords      []string `json:"story-words"`          // what tells a bug's story in a comment
@@ -380,7 +380,7 @@ func prepare(runDir, repo string, s Settings) int {
 	}
 	st := state{Head: head, From: start, Base: base, Change: change, Mechanical: mech, Commits: sp.Commits, Patches: sp.Patches, Record: rec, Every: ready, Advisories: advisories, Read: read, Warn: side, Line: line, OwnTip: ownTip, OwnFiles: ownFiles}
 	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
-	st.Advisories = append(st.Advisories, notWhole(repo, s, base, head)...)
+	st.Advisories = append(st.Advisories, notWhole(runDir, repo, s, base, head)...)
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
 	st.Standing = standing(repo, s, st, rec.Blocks)
@@ -2476,10 +2476,17 @@ func settings(runDir string) (Settings, error) {
 			s.Gone = append(s.Gone, "`"+k+"`")
 		}
 	}
+	// A lens of the project's own, named in ai-findings, is asked no more
+	// on a change: said, and it makes the reader block on nothing; the
+	// review goes on (`ai-findings: block` makes it block).
+	var own []string
 	for lens := range s.AIFindings.ByLens {
 		if !slices.Contains(s.SpecLenses, lens) && !slices.Contains(changeLenses, lens) {
-			return s, fmt.Errorf("settings: ai-findings names %q, not one of the spec lenses %v nor a change's %v", lens, s.SpecLenses, changeLenses)
+			own = append(own, lens)
 		}
+	}
+	if slices.Sort(own); len(own) > 0 {
+		s.Gone = append(s.Gone, fmt.Sprintf("`ai-findings` for %s (no reader asks that lens: it makes nothing block; `ai-findings: block` makes the reader's holds block)", strings.Join(own, ", ")))
 	}
 	return s, nil
 }

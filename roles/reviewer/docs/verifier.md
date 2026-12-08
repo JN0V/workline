@@ -25,9 +25,14 @@ flowchart LR
   its judge said, as C1, C2…
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
-- **Answers**: one note, `KEEP C<n> — why` or `DROP C<n> — why` for each
-  point, `BLOCK <path>:<line> — why` for what the lenses missed, or
-  `no blocking defect`.
+- **Answers**: one note, `BLOCK <path>:<line> — why` (or `BLOCK #<n>`
+  on an issue), `WARN <path>:<line> — why`, or a line `no blocking
+  defect` alone. A reason may run on the lines after its line.
+  - **A hold in another form** (`BLOCK:`, `**BLOCK**`, `1. BLOCK`,
+    `Block`) is no answer: the change is not reviewed, never passed
+    with the hold lost ([#2805](https://github.com/JN0V/workline/issues/2805)).
+  - **`no blocking defect` inside a sentence** is no answer either: a
+    refusal quoting it never passes.
 - **Prose before its note** is left out, not asked again: when the
   engine refuses its answer for the lines of prose that open it, post
   reads its note list from the first line opening on `- note:` in

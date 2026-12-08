@@ -306,7 +306,7 @@ func TestAIFindingsByLens(t *testing.T) {
 		{`"blocks"`, nil, true},
 		{`""`, nil, true},
 		{`{"ambiguous": "on"}`, nil, true},
-		{`{"ambiguos": "block"}`, nil, true},
+		{`{"security": "block"}`, nil, false}, // a project's own lens: said gone, the review goes on
 		{`["ambiguous"]`, nil, true},
 	} {
 		dir := t.TempDir()
@@ -321,6 +321,9 @@ func TestAIFindingsByLens(t *testing.T) {
 		if (err != nil) != c.err {
 			t.Errorf("ai-findings %s: error %v, want one: %v", c.value, err, c.err)
 			continue
+		}
+		if own := strings.Contains(c.value, "security"); own != slices.ContainsFunc(s.Gone, func(g string) bool { return strings.Contains(g, "security") }) {
+			t.Errorf("ai-findings %s: gone %q", c.value, s.Gone)
 		}
 		if c.err {
 			continue
