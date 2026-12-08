@@ -1,0 +1,24 @@
+case: developer/no-code-reason-keeps-refused-posted
+about: >
+  Its agent writes no code the line may push and says why in its list
+  of what is left, beside a patch the bounds cannot read and a change to
+  a file only a person changes: the
+  issue is blocked at once, the change posted for a person, and the
+  claim's record keeps it as posted, so that no later round posts it
+  again.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - {id: 2, title: "Release on a tag", labels: ["workline:ready"], body: "## Need\n\nI want a release on each tag.\n\n## Scope\n\n- `lib.sh`: nothing to change here.\n"}
+run: {develop: [], ai: "fake:developer-cannot-and-ci"}
+expect:
+  agent-calls: 1
+  not-pushed: [workline/developer/2]
+  forge:
+    issues:
+      - id: 2
+        labels: ["workline:blocked"]
+        comment-contains: ["Refused at apply, never applied by the line", "**For a person**", "\"suggested\":[\""]
