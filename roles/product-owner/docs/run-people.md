@@ -37,10 +37,11 @@ On an issue waiting on you, it is "revise":
 
 ## 5. The reporter
 
-- **Never asked what the code answers**: an ask on an issue whose code
-  the same run names (`sources`) is not asked; the issue is read again
-  with that code at the next run
-  ([#548](https://github.com/JN0V/workline/issues/548)).
+- **Never asked what the code answers**: the role's own judgement, its
+  prompt says so
+  ([#548](https://github.com/JN0V/workline/issues/548)). An ask beside
+  the code the same run names (`sources`) is asked; that code is read
+  at the next run all the same.
 - **Asked again** only after they answered, never the same question
   twice, `acts.ask.rounds` times at most
   ([ADR-0021](../../../docs/adr/0021-the-product-owner-talks-with-the-reporter.md)):

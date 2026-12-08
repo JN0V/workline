@@ -89,12 +89,13 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
 - **`ask`** comments on the issue, naming its reporter, with the agent's
   questions. The answer is a person's comment: the issue is read again at
   the next run. Unanswered past `acts.ask.wait`, it times out
-  ([below](refine-questions.md#a-question-nobody-answers)). An `ask` beside a `sources` the same run does alone for
-  the same issue is not asked (`code-first`, `codeFirst`): the issue is
-  read again with that code first, and its reporter never asked what the
-  code answers ([#548](https://github.com/JN0V/workline/issues/548)),
-  nor, for an imported issue, what the file it came from says around its
-  item: the task gives it ([Reading](reading.md)).
+  ([below](refine-questions.md#a-question-nobody-answers)). An `ask` beside a `sources` for the same issue is asked;
+  the code named is read at the next run all the same. Whether the code
+  answers the question is the role's to judge: its prompt says never to
+  ask what the code answers
+  ([#548](https://github.com/JN0V/workline/issues/548)), nor, for an
+  imported issue, what the file it came from says around its item: the
+  task gives it ([Reading](reading.md)).
 - An issue whose body a person changed since it was read — a draft
   accepted, a section written — is read again (its state's `body`, a
   digest of the body when it was last read or written by the engine).

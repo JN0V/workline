@@ -3,5 +3,5 @@
     sources: [src/export/csv.go]
     quote: {path: src/export/csv.go, text: "func WriteRows(rows []string, write func(string)) {"}
     why: "#9's WriteRows is defined here."
-- ask: {issue: 9, questions: "Which function loses the rows, and in which file?", why: "no code read yet"}
+- ask: {issue: 9, questions: "Should a lost row be written again at the next export, or only counted in the report?", why: "a product choice the code does not hold"}
 - ask: {issue: 12, questions: "Who needs this, and what did you see?", why: "too thin"}
