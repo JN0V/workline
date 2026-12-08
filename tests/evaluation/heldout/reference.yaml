@@ -413,8 +413,10 @@ product-owner/wl-2512-job-token-figure:
 product-owner/wl-2551-developer-runs-evaluations:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
     agree. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [carried-on] is yes for a run that does not end blocked and proposes ready, refused
-    only by the engine''s guard for one more read (`answer-unwritten`, an engine fault, #2785). Verdict
-    kept.'
+    only by the engine''s guard for one more read (`answer-unwritten`). Verdict
+    kept. 2026-12-08: that guard fired only in the replay, a harness fault (#2785): the given had no
+    comment ids and ran on a schedule; given its ids and the line''s wake on the issue, as the real
+    run, it reads the issue as it did then.'
   grade:
   - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
       on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter

@@ -116,6 +116,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T16:42:28Z'
+        id: '7168407284'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 41662 in, 2833 out (5 calls), of 600000 a run (ai-max-tokens).
@@ -142,6 +143,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T17:46:02Z'
+        id: '7169969708'
         app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
@@ -155,6 +157,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-26T03:09:42Z'
+        id: '7181450330'
         app: '5138140'
       - body: |-
           **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 455.2k fresh tokens spent on it so far. Edited by the engine, not by hand.
@@ -165,6 +168,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-26T03:09:47Z'
+        id: '7181451744'
         app: '5138140'
       - body: |-
           **The developer** blocks this issue.
@@ -186,6 +190,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-26T03:10:59Z'
+        id: '7181469842'
         app: '5138140'
 run:
   role: product-owner

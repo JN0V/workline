@@ -97,6 +97,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-14T20:19:03Z'
+        id: '6883627025'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 22444 in, 2800 out (2 calls), of 450000 a run (ai-max-tokens).
@@ -122,6 +123,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-14T22:37:00Z'
+        id: '6885289971'
         app: '5138140'
       - body: |-
           Answers to the reviewer's two questions, from the person (JN0V), posted by their assistant on their explicit instruction (Claude Code session, 2026-11-14 ~22:45 UTC):
@@ -131,6 +133,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-14T22:47:59Z'
+        id: '6885418248'
       - body: |-
           **workline's line** waits for the reviewer to read this issue's spec.
 
@@ -145,6 +148,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-15T00:49:08Z'
+        id: '6886855369'
         app: '5138140'
 run:
   role: product-owner

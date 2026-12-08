@@ -59,16 +59,22 @@ start of the run that made the recorded act:
   act by anyone else, plus a second. The product owner's own writes in
   the ten minutes before the act are taken as its run's.
 - A product owner the line woke on the issue just before S runs on
-  that issue event.
+  that issue event (`event: issue`, `target: issue:<n>`): on a
+  schedule, it may find nothing new on the issue and read nothing.
 - Each comment keeps the App that wrote it, as GitHub says; the role
   is given that App's id (`WORKLINE_APP_ID`), as its line's job is, so
   it tells its own records from others'.
+- Each comment keeps its id, as GitHub gives it: the product owner's
+  state names the last comment it read by it (`heard-last`); without
+  it, that comment is not found and is taken as unread
+  ([#2785](https://github.com/JN0V/workline/issues/2785)).
 - At S: every comment created before S, the role's own included, in
   its version at S (GitHub's edit history), review threads' comments
   too; bodies and labels as at S; nothing created after S.
-- `TestHeldOutGivenBeforeStart` checks it with no network;
-  `TestHeldOutGivenAtStart`, with `WORKLINE_HELDOUT_FORGE` set, against
-  GitHub, comments and review threads, and logs each case's S.
+- `TestHeldOutGivenBeforeStart` checks it with no network, each
+  comment's id there; `TestHeldOutGivenAtStart`, with
+  `WORKLINE_HELDOUT_FORGE` set, against GitHub, comments with their ids
+  and review threads, and logs each case's S.
 
 A rebuilt `given` leaves the reference as the judges set it, on
 another input: the case is `pending` until judges read it again,

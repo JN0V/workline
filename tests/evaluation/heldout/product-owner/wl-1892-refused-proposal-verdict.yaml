@@ -60,6 +60,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-19T12:17:35Z'
+        id: '7008858320'
       - body: |-
           **workline reviewer**, its spec — 5 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 27782 in, 2806 out (4 calls), of 450000 a run (ai-max-tokens).
 
@@ -90,6 +91,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-19T13:15:13Z'
+        id: '7010201439'
         app: '5138140'
       - body: |-
           **The tester** wrote no tests for this issue this run.
@@ -102,6 +104,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-19T14:09:25Z'
+        id: '7011505318'
         app: '5138140'
       - body: |-
           **workline's line** saw the tester's run on this issue fail (answer).
@@ -117,6 +120,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-19T14:09:27Z'
+        id: '7011506090'
         app: '5138140'
       - body: 'Taken off the line by the owner in a session (2026-11-19): the tester loops on ''no test
           file proposed'' (~20 min of agent per try) and the issue is relaunched on every apply. Back
@@ -124,6 +128,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-19T14:36:29Z'
+        id: '7012242219'
 run:
   role: product-owner
   event: issue

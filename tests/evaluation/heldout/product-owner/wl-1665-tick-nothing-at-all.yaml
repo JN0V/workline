@@ -104,6 +104,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-16T18:10:37Z'
+        id: '6924897386'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 6 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 37577 in, 3107 out (5 calls), of 450000 a run (ai-max-tokens).
@@ -131,12 +132,14 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-17T01:40:38Z'
+        id: '6935206077'
         app: '5138140'
       - body: 'Parked until the 1.0 tag by the owner''s intake freeze (D3), with `workline:parked` and
           `workline:priority/4` (was `workline:priority/1`): [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
         author: JN0V
         insider: true
         created: '2026-11-17T19:35:52Z'
+        id: '6958770152'
       - body: |
           **The owner's decision**, 2026-11-17 about 22:30 CET, given in a session and recorded here by the session's assistant:
 
@@ -157,12 +160,14 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-17T21:08:57Z'
+        id: '6961071716'
       - body: 'Unparked and set to priority/1 on the owner''s decision of 2026-11-17 ([comment](https://github.com/JN0V/workline/issues/1665#issuecomment-6961071716)),
           relayed by the session''s assistant on the owner''s instruction. No state label: the slices
           are built as the owner''s own pull requests by a contributor.'
         author: JN0V
         insider: true
         created: '2026-11-17T21:13:01Z'
+        id: '6961167983'
       - body: |-
           Real dispatch turned ON on workline: repository variable `WORKLINE_LOOP_DISPATCH=true`, set 2026-11-18 13:27:20 UTC by an assistant on JN0V's explicit instruction in a Claude Code session (~14:45 CET, "Oui, activer"), after #1797 merged (786d304). The old event triggers stay for now. The loop run started before was cancelled (it read the variable at its start) and a fresh one dispatched: run 44313925007. A one-hour watch follows; any runaway sets it back.
 
@@ -170,6 +175,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-18T13:27:52Z'
+        id: '6979956537'
 run:
   role: product-owner
   event: schedule

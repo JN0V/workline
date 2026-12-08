@@ -107,6 +107,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T16:48:22Z'
+        id: '7352482481'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 5 findings on the spec, 2 questions for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 22516 in, 3030 out (3 calls), of 600000 a run (ai-max-tokens).
@@ -141,6 +142,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T17:20:39Z'
+        id: '7353204432'
         app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
@@ -154,6 +156,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T20:57:32Z'
+        id: '7358583578'
         app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 167.5k fresh tokens spent on it so far. Edited by the engine, not by hand.
@@ -164,6 +167,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T20:57:38Z'
+        id: '7358585951'
         app: '5138140'
       - body: |-
           **The developer** waits on this issue.
@@ -177,6 +181,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T21:01:47Z'
+        id: '7358685476'
         app: '5138140'
     merge-requests:
     - id: 2651
@@ -248,6 +253,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T20:57:37Z'
+        id: '7358585289'
         app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
@@ -266,6 +272,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T21:00:50Z'
+        id: '7358662785'
         app: '5138140'
 run:
   role: developer

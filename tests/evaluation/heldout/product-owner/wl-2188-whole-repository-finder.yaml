@@ -74,6 +74,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T16:42:17Z'
+        id: '7168402673'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 2 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 17751 in, 2238 out (4 calls), of 600000 a run (ai-max-tokens).
@@ -103,6 +104,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-25T17:45:54Z'
+        id: '7169966730'
         app: '5138140'
 run:
   role: product-owner
