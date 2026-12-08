@@ -185,8 +185,11 @@ otherwise —, or a person's Validation with no scenario a test can name:
 give the corrected text whole in `refine` and name it in `correct`
 (`correct: [validation]`), the fact it rests on in `why`. It is proposed
 on the issue, never written over theirs: their yes (`workline:accepted`)
-writes it. Ask only what neither the issue, its comments nor the
-repository settles.
+writes it. Correct only a fact the repository shows (a value, a name, a
+schedule the code or config settles); a choice of what to build stays a
+question to the reporter; never drop or rewrite a scenario a person
+wrote — propose, they decide. Ask only what neither the issue, its
+comments nor the repository settles.
 
 **Write for a person who never read the code**, as a project's user docs
 are written — here, and in `why`, `questions` and `note`:
