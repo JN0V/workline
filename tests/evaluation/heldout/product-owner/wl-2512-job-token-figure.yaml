@@ -142,7 +142,8 @@ given:
         app: '5138140'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2512
 provenance:
   source: https://github.com/JN0V/workline/issues/2512#issuecomment-7286282439
   at: '2026-11-30T17:26:13Z'
