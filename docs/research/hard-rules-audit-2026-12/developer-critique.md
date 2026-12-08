@@ -4,7 +4,8 @@ An independent critique of [the developer's audit](developer.md), part of [the h
 
 Read at `d6ed7459e`; every cited `file:line` matches the code within a few lines, except the citation errors noted. Not checked: [ADR-0067](../../adr/0067-a-role-request-behind-main-merges-main-in.md)'s rationale, the phase-2 branch, the tester's side of B8/C2, any firing counts. No held-out points read.
 
-**Per recommendation (LOOSEN / DELETE)**
+## Per recommendation (LOOSEN / DELETE)
+
 - **A2** (linked pages, no CODEOWNERS): DISAGREE. With no CODEOWNERS this is the only fence on pages agents are told to read (`internal/steer/steer.go:48-75`), and merge policy can merge with no label. No firing found, so the gain is speculative. Lighter: drop only "a linked folder, all of it", and have doctor suggest a CODEOWNERS.
 - **A4** (refused diff posted as a suggestion): AGREE WITH CAUTION. Keep the refusal and the at-once block ([#1418](https://github.com/JN0V/workline/issues/1418)). Post the diff inert, fenced and capped, never auto-applied. The "live" evidence is mis-cited: [#2392](https://github.com/JN0V/workline/issues/2392)'s 1.4M tokens is a product-owner failure in the research table, not this rule. The prompt contradiction is real (`instruction.md:31-33` against `developer.go:668-669`); fix it regardless.
 - **A5** (mode 644, text only): AGREE for a new text file of mode 100755 ([#1330](https://github.com/JN0V/workline/issues/1330) shows script projects are real). DISAGREE for binaries: neither the reviewer nor gitleaks can read them. Cited PR [#348](https://github.com/JN0V/workline/pull/348) is unrelated (App key).
@@ -30,22 +31,26 @@ Read at `d6ed7459e`; every cited `file:line` matches the code within a few lines
 - **`policy.md` DELETE**: DISAGREE on which copy. `internal/agent/prompt.go:130-131,206` puts it last in the user message "on purpose", after refusal feedback. Delete lines 39-43 of `instruction.md` instead.
 - **B10** (drop "one line"): AGREE, trivial.
 
-**KEEPs to question**
+## KEEPs to question
+
 - **C5/C6** are right, but the five-whys trigger `n >= 3` (`review.go:332`) is a hard-coded round number the audit files under B9 only.
 - **A1**: keep, though A4's patch hand-over matters most here.
 
-**Missed by the auditor**
+## Missed by the auditor
+
 - `InertText` escapes every line opening on a code fence, `#`, `---` or `<` (`inert.go:20-24`): a note cannot hold a code block or command output. That hurts readability more than the broken "fix".
 - `tries()` splits on blank-line paragraphs, so a try in a list item under another opener is lost.
 - A round retitles the pull request when the computed type flips (`review.go:1015-1019`); it belongs to B6.
 - `toTesterOnly` runs no agent and counts no round; C2 removes that saving.
 
-**Safest, most gain**
+## Safest, most gain
+
 1. B9: never discard a fix for the form of the five whys.
 2. D2 plus the A4 prompt contradiction: plain defects, no behaviour risk.
 3. A4 hand-over of the refused diff, inert and capped, with A5 limited to executable text files.
 
-**Riskiest**
+## Riskiest
+
 1. B6: agent-chosen commit type, silent release-notes loss ([#2198](https://github.com/JN0V/workline/issues/2198)).
 2. B8 alone, and C2 without an arm: [#913](https://github.com/JN0V/workline/issues/913) and [#1265](https://github.com/JN0V/workline/issues/1265) return.
 3. A2, with G 26-29 and B3 close behind: steering self-edit, tests edited to go green, issues closed by mistake.

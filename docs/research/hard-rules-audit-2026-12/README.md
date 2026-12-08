@@ -116,5 +116,5 @@ in the critique's form where they differ.
   counted. A quoted word of the maintainer's is replaced by a neutral
   wording.
 - **The critiques** are kept as written: the harness's lines and local
-  paths removed, issue and pull request numbers made links, a title and
-  a preface line added.
+  paths removed, issue, pull request and ADR numbers made links, bold
+  labels made headings, a title and a preface line added.

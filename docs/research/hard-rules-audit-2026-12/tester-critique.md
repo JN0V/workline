@@ -4,7 +4,8 @@ An independent critique of [the tester's audit](tester.md), part of [the hard-co
 
 Verified at `d6ed7459e`; read-only, nothing pushed or commented. The cited code is where the audit says, except where noted.
 
-**Per recommendation (LOOSEN / DELETE)**
+## Per recommendation (LOOSEN / DELETE)
+
 - **A2** no named scenario — DISAGREE. `internal/work/scenarios.go:38-52` already names an unnamed Given by its Then. Scenario names key `covers`, the frozen record, the Verification, Unproven and objections, so agent-invented names leave them unanchored. No live firing is cited.
 - **O1** stray entry refuses whole — AGREE. Drop the entry and warn, never apply it; the gain is small, since only a contract test fires it.
 - **O3** exact scenario name — AGREE. `sameScenario` (`covers.go:71`) already ignores case, bold and colon; `norm()` (`write.go:1155`) is already used for objections. Keep an unmatched entry a finding, not a silent drop.
@@ -28,13 +29,15 @@ Verified at `d6ed7459e`; read-only, nothing pushed or commented. The cited code 
 - **P6** git isolation moved — AGREE WITH CAUTION. Move it to workline's own project instructions in the same change, or its tests pick up a person's hooks again ([#944](https://github.com/JN0V/workline/pull/944)); small gain.
 - **P8** exit for a prose scenario — AGREE WITH CAUTION. The engine exit exists already (`covers` `reason:`), so this is prompt-only and cheap. Bound it to "a doc states a fact"; a CLI message or a generated file stays tested.
 
-**KEEPs to question**
+## KEEPs to question
+
 - **O10** `no-test-written`: its hand-over already exists (`write.go:471-476`, [#2039](https://github.com/JN0V/workline/pull/2039) merged). `wl-1892` and `wl-1911` are probably stale as hinges for top 2; replay them before citing them.
 - **A4, O13, J4**: fine as digest or count guards.
 - **J13** "5 at most" and **R8** (reporter asked on one green run): both are unmeasured; LOOSEN candidates on evidence.
 - **A5, O9, J9** are marked "done", but [#2758](https://github.com/JN0V/workline/pull/2758) is still open, and only for `claude`. They are not done on main, and `cmd:` agents keep them.
 
-**Missed by the audit**
+## Missed by the audit
+
 - Tops 1 and 2 together let an issue pass with no red test at all, in the tester's own words; each is argued alone, and nothing is measured.
 - `instruction.md:71` teaches trigger words ("as today", "unchanged", "still") for a guard: a keyword rule in the prompt.
 - `instruction.md:54-58`: "each file whole, never a diff", "add only when given it whole".
@@ -43,12 +46,14 @@ Verified at `d6ed7459e`; read-only, nothing pushed or commented. The cited code 
 - `covers-empty` and `declared-test-ambiguous` follow the same re-ask-then-block path as O4.
 - Not checked by me: the four held-out outputs cited for O12, and the 5.94 baseline.
 
-**Safest, most gain**
+## Safest, most gain
+
 1. J2 with [#2714](https://github.com/JN0V/workline/pull/2714): the only rule with live misroutes counted.
 2. P8 and P2, bounded to doc facts ([#2787](https://github.com/JN0V/workline/issues/2787)): prompt-only, reversible.
 3. O12 reworded as "the tester says", record kept; then O3 and J5, which cost almost nothing.
 
-**Riskiest**
+## Riskiest
+
 1. R1 end and R2: the red-first proof becomes optional for features.
 2. R3 deleted without an always-on judge: wrong-reason reds get frozen again.
 3. O6 and R7: an existing test weakened, or unlinted tests frozen where the developer cannot fix them. A2 follows closely.

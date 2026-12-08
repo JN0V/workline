@@ -4,7 +4,7 @@ An independent critique of [the reviewer's audit](reviewer.md), part of [the har
 
 Critique of the reviewer audit (code read at `d6ed7459e`; "(PR)" = `62667dcad`). Cited lines check out unless said; nothing was replayed or measured.
 
-**Per recommendation**
+## Per recommendation
 
 - **R1 LOOSEN — AGREE WITH CAUTION.** Confirmed: `codeFiles` drops ignored paths (`reviewer.go:585-605`) and the PR's diff uses that pathspec. Name the ignored files changed rather than inline their diff: a large docs or CHANGELOG diff would push code past the 1500-line cut, and the reader would start duplicating the documentalist.
 - **R4 LOOSEN — AGREE WITH CAUTION.** Confirmed: `rulesHold` returns before any agent (`reviewer.go:349`, `427-431`); `internal-code` has no level, so it blocks. Default it to warn first. Deleting `rulesHold` while the rule still blocks pays one whole-repository read on a head that must change, then a second. [#1777](https://github.com/JN0V/workline/issues/1777) was fixed by rewording the templates ([#1778](https://github.com/JN0V/workline/pull/1778)), so any user citing `ADR-12` or `RFC-7` in a comment still hits it.
@@ -30,20 +30,20 @@ Critique of the reviewer audit (code read at `d6ed7459e`; "(PR)" = `62667dcad`).
 - **S6 `spec-lines-max` LOOSEN — AGREE. Picker DELETE with S1 — AGREE, same caution as S1.**
 - **S8 LOOSEN — AGREE.** Prompt only, no code checks it; negligible either way.
 
-**KEEPs to challenge, and what was missed**
+## KEEPs to challenge, and what was missed
 
 - **R2 KEEP — should be LOOSEN.** The default `ignore` (`role.yaml:78`) holds `**/*.md` and `**/*.txt`. A user's change to `CMakeLists.txt`, `requirements.txt`, `AGENTS.md` or prompt files alone "asks nobody" and passes. workline's own config narrows it because its prompts are code; users get no such protection.
 - **R15 KEEP — weaker than stated.** On the PR, 1500 lines are shown and the rest is "in the files", with no file list. For an agent without file access the rest is silently unread, yet the head is recorded as reviewed. List every changed file, or say "not reviewed whole".
 - **R10 —** the `ai-findings` switch still names eight dead lenses (`reviewer.go:2502`, PR): a config trap.
 - **Gains —** "+0.3" and "+0.5 to +1 of 10" are inferred, and the cited held-out cases move to the tune set, so they cannot prove their own fix.
 
-**Safest with most gain**
+## Safest with most gain
 
 1. R9, raw-answer parsing only (keep the phrase).
 2. R7, with a far cap and the whole commit range shown.
 3. R6 delete, together with R4 defaulted to warn.
 
-**Riskiest**
+## Riskiest
 
 1. Dropping the `no blocking defect` requirement (R9/R19): silent passes.
 2. R12 unfiltered, and R13 before it: self-waivers, or [#1303](https://github.com/JN0V/workline/issues/1303) back.

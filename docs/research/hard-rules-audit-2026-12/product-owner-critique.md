@@ -4,7 +4,7 @@ An independent critique of [the product owner's audit](product-owner.md), part o
 
 Verified on `d6ed7459e` by reading code and origin issues only; nothing replayed, pushed or commented. The role's prompt is at `roles/product-owner/prompts/instruction.md`, not the path the audit gives; the lines I checked (B3, B4, B8) match. No held-out points read.
 
-**Per recommendation**
+## Per recommendation
 
 - **A1 DELETE `scenarios-unread`: DISAGREE as written.** The premise "the tester reads the Validation as written" is false.
   - `testsFirst` (`internal/engine/backlog.go:823-826`) sends an issue to tests only if `work.Scenarios` finds one.
@@ -44,13 +44,13 @@ Verified on `d6ed7459e` by reading code and origin issues only; nothing replayed
 - **B7 LOOSEN comment cuts: DISAGREE, premise false.** A counted person's comments are already neither clipped nor dropped (`productowner.go:1608-1625`: `if !c.person { clipSaid }`, and "every comment of a person who counts" is kept). Only roles, bots and uncounted authors are cut, which is a sound guard. Nothing to do.
 - **B8 prompt lines: AGREE.** One caution: "do not draft at all" may loosen only if "never invent" stays.
 
-**KEEPs to question**
+## KEEPs to question
 
 - **C11 `ready-looks-done` and `close-beside-refine`:** the engine picks which of the role's two contradicting acts wins. Returning the contradiction to the role is closer to a colleague. Low priority, no firing that hurt.
 - **C4 `asks-spent` (3 rounds):** a fixed count; fine as a guardrail, but it should be a warning.
 - All other KEEPs stand.
 
-**Missed by the auditor**
+## Missed by the auditor
 
 - **`sources-same`** (`backlog.go:1920-1923`) refuses naming the same code twice. It is the direct cause of the "lacks code it had itself named" block on [#2377](https://github.com/JN0V/workline/issues/2377), and A8 does not remove it.
 - **The feature label means never** (`assume.go:97-104`): the root of A7 is the guess by label, and only half of it is addressed.
@@ -58,13 +58,13 @@ Verified on `d6ed7459e` by reading code and origin issues only; nothing replayed
 - **The `Draft:` and `IsDraft` holds in `NotReady`** (`backlog.go:3287-3292`): a string mark blocks ready, the same family as A1.
 - **The roughly 25 silent rewrites** are counted in the summary, but only A9 and A10 are examined.
 
-**Safest with most gain**
+## Safest with most gain
 
 1. A8, in the split form above: the largest live effect on the Blocked column.
 2. B4 with the prompt half of B3: prompt-only, reversible, the main class of misses.
 3. A2 step 1 with A4: small, mechanical, and they remove feeders of the block.
 
-**Riskiest**
+## Riskiest
 
 1. A1 as written: untested fixes merge silently.
 2. A7 as written: silence becomes a yes on a product choice.
