@@ -120,6 +120,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T11:31:51Z'
+        id: '7376827063'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34731 in, 2917 out (5 calls), of 600000 a run (ai-max-tokens).
@@ -147,6 +148,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T12:06:04Z'
+        id: '7377621846'
         app: '5138140'
       - body: |-
           The product owner's. If the why questions what the scenario asks, even in part, the tester answers `need` and the issue goes back to refine. The tester's reply names the test weakness too, so the refine and the next tests carry it. Only a why that is all about what the test checks stays with the tester. This is the agent's judgement, set in `roles/tester/instruction.md`. No code rule, no new kind.
@@ -155,6 +157,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T18:23:26Z'
+        id: '7388064883'
       - body: |-
           Moved to refine: a priority-1 issue with no state label is read only by a backlog run, and none was due before tonight; the person's answers above came after the last one.
 
@@ -162,6 +165,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T19:34:24Z'
+        id: '7389904025'
       - body: |-
           **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 228.5k fresh tokens spent on it so far. Edited by the engine, not by hand.
 
@@ -171,6 +175,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T19:53:58Z'
+        id: '7390406982'
         app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
@@ -184,6 +189,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:25:26Z'
+        id: '7391204894'
         app: '5138140'
     merge-requests:
     - id: 2711
@@ -276,6 +282,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T20:25:31Z'
+        id: '7391207105'
         app: '5138140'
 run:
   role: developer

@@ -174,6 +174,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T08:34:57Z'
+        id: '7273085049'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 38998 in, 3584 out (6 calls), of 600000 a run (ai-max-tokens).
@@ -203,6 +204,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T10:16:30Z'
+        id: '7275368874'
         app: '5138140'
       - body: |-
           **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 725.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
@@ -213,6 +215,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:31:48Z'
+        id: '7281518813'
         app: '5138140'
       - body: |-
           The files this issue needs, for the product owner's refine:
@@ -227,6 +230,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-30T15:51:01Z'
+        id: '7283697882'
       - body: |-
           @JN0V, to refine this issue: The first Validation scenario, "The loop alone starts role work", says "Given a day of the line". A test cannot use that. Could you rewrite it as a case on the fake forge?
           Please say which field of a run tells who started it, for example its event name or a marker. Please also say which starters count as the loop (for example `schedule` or the loop's own dispatch). Then the Then can say "no run's starter is anything else".
@@ -236,6 +240,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T21:46:19Z'
+        id: '7292874384'
         app: '5138140'
       - body: 'Answer to the product owner''s question, given on the owner''s instruction (JN0V, Claude
           Code chat, 2026-12-03 09:45Z): Answered in the body on 11-30 ~22:30Z: the Validation is on the
@@ -244,6 +249,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T09:45:23Z'
+        id: '7374182940'
       - body: 'Priority moved to 3 (after V1) on the owner''s decision of 2026-12-03: priority 1 now means
           the issue closes a named role-score gap for V1, or is a line defect holding such an item today.
           This one does neither: it changes who starts role runs (the loop alone, no chains), a load and
@@ -251,6 +257,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T10:39:46Z'
+        id: '7375572256'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -263,6 +270,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T10:44:51Z'
+        id: '7375709092'
         app: '5138140'
     merge-requests:
     - id: 2680
@@ -331,6 +339,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T10:44:57Z'
+        id: '7375711259'
         app: '5138140'
 run:
   role: developer

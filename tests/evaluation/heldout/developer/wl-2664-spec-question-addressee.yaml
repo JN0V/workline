@@ -108,6 +108,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:50Z'
+        id: '7278069787'
         app: '5138140'
       - body: |-
           @JN0V, to refine this issue: When a bot opened the issue, which person should the question name? The Validation says "the person the project's config says to ask (or the repository owner)", but no such setting shows in the code. Should it be the repository owner, a new setting, or the person who last commented on the issue?
@@ -116,6 +117,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:52Z'
+        id: '7278070757'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 26472 in, 2961 out (3 calls), of 600000 a run (ai-max-tokens).
@@ -140,6 +142,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:57Z'
+        id: '7278072591'
         app: '5138140'
       - body: |-
           **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 223.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
@@ -150,6 +153,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T12:10:58Z'
+        id: '7278073300'
         app: '5138140'
       - body: |
           Answer to the product owner's question, given on the owner's instruction (JN0V, Claude Code chat, 2026-12-03 06:39Z):
@@ -158,6 +162,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T06:40:07Z'
+        id: '7370094301'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -170,6 +175,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T07:14:01Z'
+        id: '7370750231'
         app: '5138140'
     merge-requests:
     - id: 2660
@@ -219,6 +225,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-03T07:14:08Z'
+        id: '7370752488'
         app: '5138140'
 run:
   role: developer

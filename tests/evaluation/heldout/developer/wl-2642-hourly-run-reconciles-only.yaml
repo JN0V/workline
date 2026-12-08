@@ -90,6 +90,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T08:34:55Z'
+        id: '7273084200'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 2 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 21771 in, 2656 out (3 calls), of 600000 a run (ai-max-tokens).
@@ -114,6 +115,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T10:16:27Z'
+        id: '7275367437'
         app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
@@ -127,6 +129,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T15:48:06Z'
+        id: '7283611209'
         app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 110.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
@@ -137,6 +140,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T15:48:07Z'
+        id: '7283612108'
         app: '5138140'
       - body: |-
           **The developer** waits on this issue.
@@ -150,6 +154,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T16:40:57Z'
+        id: '7285062282'
         app: '5138140'
     merge-requests:
     - id: 2524
@@ -204,6 +209,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T16:39:26Z'
+        id: '7285022950'
         app: '5138140'
     - id: 2642
       title: 'feat: the hourly reconcile reads no gap, cancels no run'
@@ -256,6 +262,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T18:23:29Z'
+        id: '7354500138'
         app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's 065a664: 7 files changed since it, each within the bounds of #2441.
@@ -270,6 +277,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T18:28:48Z'
+        id: '7354655877'
         app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2441, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
@@ -283,6 +291,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T18:31:31Z'
+        id: '7354732776'
         app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2441, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
@@ -293,6 +302,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T18:31:33Z'
+        id: '7354733722'
         app: '5138140'
       base: main
     head-checks:

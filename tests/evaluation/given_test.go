@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -16,10 +17,14 @@ import (
 // A held-out case of a role that reads the forge (the developer, the
 // product owner) is given the forge as it stood at S, the start of the
 // run that made the act (heldout.md, "The forge at S"): every comment
-// created before S, in its version at S; nothing created after.
+// created before S, in its version at S, with its id on the forge;
+// nothing created after.
 
-// givenComment is a comment as a case holds it.
-type givenComment struct{ Body, Created string }
+// givenComment is a comment as a case holds it. ID is the forge's: the
+// product owner's state names the last comment it read by it
+// (`heard-last`), and the fake forge's own, its place, is not found
+// there (#2785).
+type givenComment struct{ Body, Created, ID string }
 
 // givenItems are the issues and merge requests of a case's forge, each
 // with its comments, by "issue:N" or "merge-request:N".
@@ -39,7 +44,8 @@ func givenItems(c *caseFile) map[string][]givenComment {
 				case map[string]any:
 					body, _ := v["body"].(string)
 					created, _ := v["created"].(string)
-					out[key] = append(out[key], givenComment{Body: body, Created: created})
+					id, _ := v["id"].(string)
+					out[key] = append(out[key], givenComment{Body: body, Created: created, ID: id})
 				}
 			}
 		}
@@ -65,7 +71,8 @@ func forgeRead(c *caseFile) bool {
 }
 
 // TestHeldOutGivenBeforeStart: each such case names S, its run's start
-// when the act names its run, and holds no comment created at or after S.
+// when the act names its run, and holds no comment created at or after S,
+// nor one without its id.
 func TestHeldOutGivenBeforeStart(t *testing.T) {
 	refs := loadReferences(t)
 	files, _ := filepath.Glob("heldout/*/*.yaml")
@@ -96,6 +103,9 @@ func TestHeldOutGivenBeforeStart(t *testing.T) {
 				if x.Created == "" || x.Created >= p.Start {
 					t.Errorf("%s: %s holds a comment created %q, not before S %s: %.80q", c.Case, key, x.Created, p.Start, x.Body)
 				}
+				if x.ID == "" {
+					t.Errorf("%s: %s holds a comment created %q with no id, its id on the forge", c.Case, key, x.Created)
+				}
 			}
 		}
 	}
@@ -103,7 +113,8 @@ func TestHeldOutGivenBeforeStart(t *testing.T) {
 
 // TestHeldOutGivenAtStart reads each case's issues and merge requests on
 // the forge and asks that the case holds their comments as they stood at
-// S: the same comments, each in its version then (GitHub's edit history).
+// S: the same comments, each in its version then (GitHub's edit history),
+// with its id.
 // It reads GitHub with `gh`: run only when WORKLINE_HELDOUT_FORGE is set.
 // Its log is the cases' table: case, S, its run, the comments given.
 func TestHeldOutGivenAtStart(t *testing.T) {
@@ -138,7 +149,7 @@ func TestHeldOutGivenAtStart(t *testing.T) {
 					continue
 				}
 				for i := range want {
-					if given[i].Created != want[i].Created || given[i].Body != want[i].Body {
+					if given[i].Created != want[i].Created || given[i].Body != want[i].Body || given[i].ID != want[i].ID {
 						t.Errorf("%s: comment %d (%s) differs from its version at %s", key, i+1, want[i].Created, s)
 					}
 				}
@@ -172,6 +183,7 @@ func commentsAt(repo, n, s string) ([]givenComment, error) {
 		return nil, fmt.Errorf("gh api: %v", err)
 	}
 	var pages [][]struct {
+		ID      int64  `json:"id"`
 		NodeID  string `json:"node_id"`
 		Body    string `json:"body"`
 		Created string `json:"created_at"`
@@ -192,7 +204,7 @@ func commentsAt(repo, n, s string) ([]givenComment, error) {
 					return nil, err
 				}
 			}
-			out = append(out, givenComment{Body: body, Created: c.Created})
+			out = append(out, givenComment{Body: body, Created: c.Created, ID: strconv.FormatInt(c.ID, 10)})
 		}
 	}
 	return out, nil

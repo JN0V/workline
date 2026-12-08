@@ -114,6 +114,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T02:24:55Z'
+        id: '7332806745'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 39709 in, 4063 out (5 calls), of 600000 a run (ai-max-tokens).
@@ -147,6 +148,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T06:54:40Z'
+        id: '7337548090'
         app: '5138140'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
@@ -160,6 +162,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:12:43Z'
+        id: '7342131346'
         app: '5138140'
       - body: |-
           **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 602.9k fresh tokens spent on it so far. Edited by the engine, not by hand.
@@ -170,6 +173,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:12:50Z'
+        id: '7342134196'
         app: '5138140'
       - body: |-
           **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
@@ -189,6 +193,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:01:19Z'
+        id: '7343311280'
         app: '5138140'
       - body: |-
           Done (#2590). The full test command passes: 4470 tests, 42 skipped, none failing. A separate loop that only waited for that run was stopped at its time limit, likely because its `pgrep` matched its own command line. It ran no tests and changes no result.
@@ -206,6 +211,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:01:20Z'
+        id: '7343311753'
         app: '5138140'
     merge-requests:
     - id: 2616
@@ -294,6 +300,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:12:49Z'
+        id: '7342133564'
         app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
@@ -308,6 +315,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T10:15:19Z'
+        id: '7342195006'
         app: '5138140'
     - id: 2620
       title: 'feat: ask a person on an objection silent for 24 h'
@@ -374,6 +382,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:01:26Z'
+        id: '7343314251'
         app: '5138140'
       - body: |-
           **The developer's bounds** on this pull request, read at the base's fa823e2: 13 files changed since it, each within the bounds of #2590.
@@ -388,6 +397,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:02:55Z'
+        id: '7343349307'
         app: '5138140'
       - body: |-
           **Waiting for a person's yes**: this is the developer's code for #2590, a feature: its issue labelled `enhancement`. The project's merge policy is `normal`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.
@@ -399,6 +409,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:06:27Z'
+        id: '7343433156'
         app: '5138140'
       - body: |-
           @JN0V: this pull request waits for your yes: it is the developer's code for #2590, a feature: its issue labelled `enhancement`. To accept it, put the label `workline:accepted`.
@@ -409,6 +420,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:06:30Z'
+        id: '7343434395'
         app: '5138140'
       - body: |-
           **Docs judged, nothing pushed** — the documentalist found nothing to fix in these docs, and could not vouch for every sentence, so `checked` stays. Their record is kept here, not committed to the branch: the next push does not judge them again unless they or their sources change, and once this is merged, gardening writes it on the default branch, if they are still as judged.
@@ -423,6 +435,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:36:40Z'
+        id: '7344159095'
         app: '5138140'
       - body: |-
           **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
@@ -439,6 +452,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:36:41Z'
+        id: '7344159681'
         app: '5138140'
       - body: |-
           **workline reviewer** — 0 findings on the change; lenses: correctness; tokens: 52612 in, 3760 out (3 calls), of 600000 a run (ai-max-tokens).
@@ -470,6 +484,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T11:36:46Z'
+        id: '7344161469'
         app: '5138140'
       - body: |-
           **The developer**, review round 2, 1 of 5 on a blocking finding: its fix pushed, the project's tests green.
@@ -494,6 +509,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T13:38:20Z'
+        id: '7347199079'
         app: '5138140'
       - body: |-
           **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 171640 in, 6656 out (10 calls), of 600000 a run (ai-max-tokens).
@@ -536,6 +552,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-02T14:08:14Z'
+        id: '7348048073'
         app: '5138140'
       base: main
       threads:

@@ -145,6 +145,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:10Z'
+        id: '7304297631'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 0 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; not every lens answered: not reviewed whole; tokens: 0 in, 0 out (0 calls), of 600000 a run (ai-max-tokens).
@@ -166,6 +167,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:16Z'
+        id: '7304299661'
         app: '5138140'
       - body: |-
           **workline's line** waits for the reviewer to read this issue's spec.
@@ -181,6 +183,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T07:38:17Z'
+        id: '7304300167'
         app: '5138140'
       - body: |-
           To complete this issue for the product owner (its author, the owner's assistant, 2026-12-01, on the owner's instruction):
@@ -192,6 +195,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-01T15:20:24Z'
+        id: '7315745356'
       - body: 'Priority moved to 1 on the owner''s decision of 2026-12-03: it closes developer G1 and
           G2, send-backs that ask for evaluation runs the CI developer cannot do, leaving the pull request
           partial (also tester G3, agent-behaviour scenarios untested), on the path to V1 (role scores
@@ -199,6 +203,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T10:40:03Z'
+        id: '7375579118'
       - body: |-
           No fixed N. A budget here is a guardrail against drift, not a hard stop. The product owner estimates the cost; that estimate is the order of magnitude, not a ceiling set in advance. A moderate overrun (under about twice the estimate) goes on, and the pull request says so. A clear overrun (twice or more) sends the issue back to the product owner, who splits it or re-estimates it; it never stops the work silently.
 
@@ -206,6 +211,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-03T15:05:15Z'
+        id: '7382539423'
 run:
   role: product-owner
   event: schedule
