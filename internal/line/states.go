@@ -460,14 +460,16 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	if !ok && s.Name == refineState && name == backlog.Keeper && had && rec.State == refineState && rec.Last[name].Idle {
 		// The product owner's run on this very text, code and comments
 		// drafted nothing, and no other rule says what it waits on
-		// (#1800): never left with no status. Lacking a section, it waits
-		// on its reporter, the product owner's note the reason; complete,
-		// it had nothing to add: acted, below. Never Blocked (ADR-0078).
+		// (#1800): never left with no status. It waits on its reporter,
+		// the product owner's note the reason: lacking a section, or
+		// complete with nothing to add. Never Blocked (ADR-0078).
 		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
-			if waits := unrefinedWaits(is, notes); waits != "" {
-				res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: waits})
-				return nil, nil, nil
+			waits := unrefinedWaits(is, notes)
+			if waits == "" {
+				waits = idleWaits(is)
 			}
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: waits})
+			return nil, nil, nil
 		}
 	}
 	if !ok {

@@ -166,17 +166,28 @@ func waitsOn(is forge.Issue, notes []forge.Note) (who, why string) {
 	if lacks == "" {
 		return "", ""
 	}
-	switch a := strings.TrimPrefix(is.Author, "@"); {
-	case a == "" || backlog.Bot(a):
-		who = "a person of the project" // a role's or a bot's issue is the project's (#429)
-	default:
-		who = "its reporter (" + a + ")" // named, never called: no mention
-	}
+	who = waitsWho(is)
 	why = fmt.Sprintf("the product owner read it and its run wrote no draft nor question; %s", noText(lacks))
 	if st != nil && st.Silent != "" {
 		why = "the product owner read it: " + st.Silent
 	}
 	return who, why
+}
+
+// waitsWho names whom an issue waits on: its reporter, or a person of the
+// project for a role's or a bot's issue (#429); named, never called.
+func waitsWho(is forge.Issue) string {
+	if a := strings.TrimPrefix(is.Author, "@"); a != "" && !backlog.Bot(a) {
+		return "its reporter (" + a + ")"
+	}
+	return "a person of the project"
+}
+
+// idleWaits is the line's word on a complete issue the product owner read
+// on the same text, code and comments and moved nowhere (ADR-0078): it had
+// nothing to add, so it waits on its reporter, never Blocked.
+func idleWaits(is forge.Issue) string {
+	return "waits on " + waitsWho(is) + ": the product owner read it as it is, complete, and neither readied it nor asked anything; its note, if any, is on the issue"
 }
 
 // unrefinedSaid is the line's word on the issue, after the product
