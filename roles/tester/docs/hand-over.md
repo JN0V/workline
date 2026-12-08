@@ -14,7 +14,7 @@ sources:
   - roles/tester/code/green.go#greenRuns
   - roles/tester/code/green.go#judge
   - internal/engine/done.go
-checked: 95ef0e45d
+checked: a7a95025c
 verified: agent:claude-code
 ---
 # The hand-over: what whoever builds finds
@@ -43,9 +43,10 @@ flowchart LR
   - It says `Refs #<n>`, never `Closes`: it does not count as a pull
     request closing the issue.
   - `## Tests`: a table, each scenario and the test that checks it.
-  - **No new test**: each scenario with no new test, and the tester's
-    reason, as it gave it: never the engine's judgement of it. Kept in
-    its record with its reason; a rewrite that covers one takes it off.
+  - **No new test**: each scenario with no new test, "the tester says"
+    and its words: never the engine's judgement of them. Kept in its
+    record, unproven, with its reason; a rewrite that covers one takes
+    it off.
     The developer's pull request lists them for the reviewer's tests
     lens, which asks for a test where one can prove the scenario
     ([the lenses](../../reviewer/docs/run-lenses.md#4-the-lenses)).

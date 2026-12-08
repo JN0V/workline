@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: 95ef0e45d
+checked: a7a95025c
 verified: agent:claude-code
 ---
 # Frozen tests and objections
@@ -71,7 +71,8 @@ them; a builder who disagrees objects, never edits.
   - *rewritten*: its own commit on the branch, `Refs` the thread. It
     may touch more than one file: the tester's tests of the issue,
     their fixtures, or a new file beside them, never a file already
-    there that is not its own. Its subject keeps within the
+    there that is not its own; each proven red, a fixture through the
+    frozen tests that read it. Its subject keeps within the
     committer's subject limit and starts with a type the committer allows
     (`test` unless the project's settings forbid it). It
     must be red on the base, and keep its scenarios' declared tests,

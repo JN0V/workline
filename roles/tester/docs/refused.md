@@ -8,7 +8,7 @@ sources:
   - roles/tester/code/notrun.go#notRun
   - roles/tester/code/kept.go#guardsOf
   - internal/kit/verdict/outcome.go#machineKinds
-checked: 95ef0e45d
+checked: a7a95025c
 verified: agent:claude-code
 ---
 # When the tester refuses an issue
@@ -21,15 +21,15 @@ An issue it does not take is refused before any agent is asked
 
 - **One comment of the tester's**, edited on each refusal: why, and
   what comes next.
-- **A test green on the base**, for a feature: asked again once, told
-  which. Sent green again, the tester holds the base already does it:
-  the test stands as a guard beside a red one; with none red, the issue
-  goes on with the project's suite as its proof, the tester's words and
-  the green tests said on it. Guards alone, declared so, go on at once
-  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **Every test of a feature green on the base**: asked again once,
+  told which. Sent green again, or guards alone declared so, the tester
+  holds the base already does it: no Draft, and the product owner is
+  asked "already true today?", the tester's words and the green tests
+  said, as a "no test possible" is; never blocked, never handed on as
+  passed ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
   A bug's tests all green: [not reproduced](proof-kinds.md#a-bug-not-reproduced).
-- **Its own tests refused too**: a scenario with no test, a lint
-  finding: asked again first, told which, three times at most
+- **Its own tests refused too**: a test green on the base beside a red
+  one, a scenario with no test: asked again first, told which, three times at most
   in the run; still refused, said
   in the same comment, the run blocks. In
   `workline:needs-tests`, the line then blocks the issue, `workline:blocked`,

@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: 95ef0e45d
+checked: a7a95025c
 verified: agent:claude-code
 ---
 # Write an issue's tests
@@ -76,10 +76,11 @@ workline test write --issue 42 --ai claude
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red
     ([#2164](https://github.com/JN0V/workline/issues/2164)).
-  - A scenario a reader checks better than a test (what a page says, a
-    look) gets the tester's reason instead, never a keyword test. The
-    Draft says it as the tester gave it, under No new test, for a
-    builder to object to
+  - A scenario a reader checks better than a test (a fact a doc states,
+    a look) gets the tester's reason instead, never a keyword test;
+    what the code does (a value, a message, a file it writes) stays
+    tested. The Draft says it as the tester's, under No new test, for
+    a builder to object to
     ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario),
     [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
 - **Where the project keeps its tests**: what `test-paths` names, never
