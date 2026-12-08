@@ -310,3 +310,32 @@ func afterProseAnswer(t *testing.T, raw, why string) Review {
 	}
 	return v
 }
+
+// A change past diff-lines-max names each file not shown whole: the one
+// the cut falls in first, then those after it; a cut between two files
+// names only those after it; one file cut names it alone.
+func TestCutChangeNamesWhatIsNotShownWhole(t *testing.T) {
+	file := func(name string, n int) string {
+		s := "diff --git a/" + name + " b/" + name + "\n"
+		for i := 0; i < n; i++ {
+			s += "+x\n"
+		}
+		return s
+	}
+	three := file("a.go", 4) + file("b.go", 4) + file("c.go", 4)
+	for _, c := range []struct {
+		diff string
+		max  int
+		want []string
+	}{
+		{three, 7, []string{"b.go (cut midway)", "c.go"}},
+		{three, 5, []string{"b.go", "c.go"}},
+		{file("only.go", 9), 4, []string{"only.go (cut midway)"}},
+		{three, 100, nil},
+	} {
+		shown, all, left := cutChange(c.diff, c.max)
+		if !slices.Equal(left, c.want) || (c.want == nil) != (all == 0) || c.want != nil && !strings.Contains(shown, "not shown whole") {
+			t.Errorf("max %d: left %q, all %d; want %q", c.max, left, all, c.want)
+		}
+	}
+}

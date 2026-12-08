@@ -1,0 +1,22 @@
+case: reviewer/reader-change-past-diff-lines-max-not-whole-on-a-re-run
+about: "A change past what one task shows (diff-lines-max) is reviewed, then the review runs again on the same head (the merge request reopened, a job run again). Nobody is asked again, and the second run still says the review may not be whole (review-not-whole): the merge policy keeps holding the head for a person's whole yes."
+given:
+  repo: reviewed
+  setup:
+    - "for f in a b c; do (echo 'package calc'; echo; for i in $(seq 1 798); do echo \"var v${i}_$f = $i\"; done) > calc/big_$f.go; done && git add calc && git commit -qm 'feat: three large files'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-nothing"
+  then: again
+  again-ai: "fake:reader-blocks-nothing"
+expect:
+  status: pass
+  agent-calls: 1  # the first run only
+  findings:
+    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2419 to 1500 lines, past diff-lines-max: 2 files not shown whole, named to it: the review may not be whole"}

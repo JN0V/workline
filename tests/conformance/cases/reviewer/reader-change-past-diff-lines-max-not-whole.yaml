@@ -1,5 +1,5 @@
 case: reviewer/reader-change-past-diff-lines-max-not-whole
-about: "A change past what one task shows (diff-lines-max, 1500 lines): three new files of 800 lines each. The reader's task shows the change up to the cut and names each file it does not show, to read in the repository; the review says it may not be whole (review-not-whole), so the merge policy holds it for a person's whole yes."
+about: "A change past what one task shows (diff-lines-max, 1500 lines): three new files of 800 lines each. The reader's task shows the change up to the cut and names each file it does not show whole, the one the cut falls in first; the review says it may not be whole (review-not-whole), so the merge policy holds it for a person's whole yes."
 given:
   repo: reviewed
   setup:
@@ -12,7 +12,7 @@ expect:
   status: pass
   agent-calls: 1
   findings:
-    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2419 to 1500 lines, past diff-lines-max, 1 file not shown but named: the review may not be whole"}
+    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2419 to 1500 lines, past diff-lines-max: 2 files not shown whole, named to it: the review may not be whole"}
   run-files:
     out/shadow/in/task.md:
-      contains: ["past diff-lines-max: the files below are not shown", "## Files the change touches, not shown above", "- calc/big_c.go"]
+      contains: ["past diff-lines-max: the files named below are not shown whole", "## Files the change touches, not shown whole above", "- calc/big_b.go (cut midway)\n- calc/big_c.go\n"]
