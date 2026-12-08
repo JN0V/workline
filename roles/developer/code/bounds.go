@@ -881,17 +881,13 @@ const (
 	suggestShown = 3
 )
 
-// suggested is the new comment on issue that hands a person each change
-// refused as theirs to make, as its agent wrote it (A4 in
-// docs/research/hard-rules-audit-2026-12/developer-rules.md): fenced
-// by a run of ~ longer than any in it, cut at a line, never applied by
-// the line. Kept as written, so that a person may copy it: in a fenced
-// block of a comment no forge notifies an @ nor closes an issue; only
-// `<!--`, which workline itself would read as its record's marker, is
-// shown as `<!- -`, said beside it. None when none was refused so, or
-// each was posted before:
-// posted, the digests of those its record keeps, returned with the ones
-// this comment shows.
+// suggested is the new comment on issue handing a person each change
+// refused as theirs, as its agent wrote it (A4 of the developer's rules
+// audit): in backticks longer than any run in it, cut at a line, never
+// applied. Copyable: no forge acts on an @ or a keyword in a fenced
+// block; only `<!--`, workline's own marker, shows as `<!- -`, said.
+// None when none was refused, or each was posted before: posted, the
+// digests its record keeps, returned with those this comment shows.
 func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.Intention, []string) {
 	var b strings.Builder
 	posted = slices.Clone(posted)
@@ -919,9 +915,11 @@ func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.
 			text = strings.ReplaceAll(text, "<!--", "<!- -")
 		}
 		text += cut
-		fence := "~~~"
+		// Backticks, as every inert text reads a fence (backlog.Fenced):
+		// a `/` line in it is left as written, never escaped.
+		fence := "```"
 		for strings.Contains(text, fence) {
-			fence += "~"
+			fence += "`"
 		}
 		fmt.Fprintf(&b, "\n`%s` (%s):%s\n\n%sdiff\n%s\n%s\n", r.File, r.Rule, said, fence, text, fence)
 	}
