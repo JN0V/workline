@@ -667,9 +667,12 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 		"list in the file `" + LeftFile + "` of your worktree, YAML, one item each, `- what is left: why`; the engine reads it and takes it out of your diff. " +
 		"With an item the pull request says `Part of` the issue and lists them for a person; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
 		leftToTask +
+		"What you ran yourself beyond the tests (a command the issue names, a use by hand), list in the file `" + TriedFile + "` of your worktree, YAML, one item each, `- what you ran: what it showed`; " +
+		"the pull request shows them under `## " + TriedHeading + "` as you wrote them. " +
 		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue, said in your answer. " +
-		"Never, whatever the change needs: the files the project's CODEOWNERS lists, agent files (AGENTS.md, CLAUDE.md…) and, with no CODEOWNERS, the pages they link, " +
-		"`.workline/` (but the files named here), the CI's workflows, a gate's definition: such a change is reverted.\n")
+		"Only a person changes the files the project's CODEOWNERS lists, agent files (AGENTS.md, CLAUDE.md…) and, with no CODEOWNERS, the pages they link, " +
+		"`.workline/` (but the files named here), the CI's workflows, a gate's definition: a change to one is never applied. " +
+		"When the issue needs one, write it all the same: the engine leaves it out of the pull request and posts its diff on the issue for a person to apply.\n")
 	if frozen := b.acceptance(); len(frozen) > 0 {
 		t.WriteString("\n## The tester's acceptance tests: frozen\n\nIn your worktree, read-only to you; make them pass. A change to one is reverted.\n\n")
 		for _, f := range frozen {
@@ -942,7 +945,7 @@ func Post(runDir, repo string) int {
 		}
 		// The tries its agent reported, under `## Tried` (#2572); what
 		// keeps the issue open, as its agent lists it (LeftFile).
-		mr := openedAt(a, title, sub, atHead{Tries: tries(append([]string{note}, a.Unread...)...)}, left, said)
+		mr := openedAt(a, title, sub, atHead{Tries: triedIn(runDir), Words: note != "" || len(a.Unread) > 0}, left, said)
 		if sub.Refused != "" {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "subject-refused", Level: "warn", Where: where, Message: fmt.Sprintf("its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place", sub.Refused, sub.Code)})
 		}
@@ -981,8 +984,10 @@ func held(runDir, repo, base string, b Bounds, claim, proposed []intent.Intentio
 	if err != nil {
 		return nil, nil, nil, nil, nil, nil, err
 	}
-	if rest, answered, said, listed := leftAnswered(proposed); listed {
-		proposed, left, unread = rest, answered, append(unread, said...)
+	rest, answered, said, listed := leftAnswered(runDir, proposed)
+	proposed, unread = rest, append(unread, said...)
+	if listed {
+		left = answered
 	}
 	// What its agent edited in the worktree is code too: its diff, held
 	// to the same bounds; the engine removes the worktree (ADR-0056).

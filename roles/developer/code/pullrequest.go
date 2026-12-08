@@ -9,7 +9,6 @@ package developer
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -129,13 +128,15 @@ func isReady(a devmark.Act) bool {
 // atHead is what a description says of the head it is written at (#2572):
 // the review round that wrote it, 0 its opening; a Draft on the forge as
 // the round read it; whether the round pushed it; the tries its agent
-// reported; Checks, what the project's checks on the forge said there,
-// "" when still running.
+// listed (TriedFile); Words, whether it said anything beside its code;
+// Checks, what the project's checks on the forge said there, "" when
+// still running.
 type atHead struct {
 	Round  int
 	Draft  bool
 	Pushed bool
 	Tries  []string
+	Words  bool
 	Checks string
 }
 
@@ -291,40 +292,21 @@ func tried(a devmark.Act, ready bool, h atHead) string {
 	default:
 		b.WriteString(checksLine + "pending as this is written: they run on its push.\n")
 	}
-	if len(h.Tries) == 0 {
-		b.WriteString("- Not tried: the commands the issue names to verify it, nor a person's use of it.\n")
-		return b.String()
-	}
-	b.WriteString("- Tried by its agent, as it reports it:\n")
-	for _, t := range h.Tries {
-		fmt.Fprintf(&b, "  - %s\n", t)
-	}
-	b.WriteString("- Not tried: a person's use of it; the commands the issue names to verify it, but for what its agent reports above.\n")
-	return b.String()
-}
-
-// tryWords are its agent's words that report a try: a note, or a
-// paragraph of its closing words, opening on Tried, Ran or Run (#2572);
-// each made one inert line.
-var tryWords = regexp.MustCompile(`(?i)^(?:[-*>]\s*)?(?:\*\*)?(?:tried|ran|run|tested by hand)\b`)
-
-// tries are the tries its agent reported in texts, its notes and its
-// closing words.
-func tries(texts ...string) []string {
-	var out []string
-	for _, t := range texts {
-		for _, p := range strings.Split(strings.ReplaceAll(t, "\r\n", "\n"), "\n\n") {
-			p = strings.TrimSpace(p)
-			if !tryWords.MatchString(p) {
-				continue
-			}
-			line := strings.Join(strings.Fields(p), " ")
-			if line = devmark.InertText(line); !slices.Contains(out, line) {
-				out = append(out, line)
-			}
+	switch {
+	case len(h.Tries) > 0:
+		fmt.Fprintf(&b, "- Tried by its agent, as it lists it in `%s`:\n", TriedFile)
+		for _, t := range h.Tries {
+			fmt.Fprintf(&b, "  - %s\n", t)
 		}
+	case h.Words:
+		// Its words are shown as it wrote them, never read for a try:
+		// the engine says what it knows, no "not tried" in its name.
+		fmt.Fprintf(&b, "- Its agent lists no try in `%s`; what it says it ran, if anything, is in its own words on this pull request.\n", TriedFile)
+	default:
+		fmt.Fprintf(&b, "- Its agent lists no try in `%s`, and says nothing beside its code.\n", TriedFile)
 	}
-	return out
+	b.WriteString("- Not tried by a person.\n")
+	return b.String()
 }
 
 // LeftHeading heads what its change left for a person, on top of its
@@ -476,7 +458,7 @@ func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pus
 	a.Unproven = unprovenLines(b.Unproven)
 	cs, _ := committerSettings(repo, fmt.Sprintf("merge request %d", r.MR))
 	sub := subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, union(a.Code, draftCode(repo, a.At, a.From, b)), cs)
-	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: tries(words...)}
+	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: triedIn(runDir), Words: slices.ContainsFunc(words, func(w string) bool { return strings.TrimSpace(w) != "" })}
 	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left), a, r.Description)
 	mr["body"], mr["describe"] = desc, true
 	return a.Written(desc)

@@ -1,6 +1,8 @@
 package developer
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -96,11 +98,30 @@ func TestReadyDescriptionSaysReady(t *testing.T) {
 	}
 }
 
-// Its agent's notes and closing words that report a try are under
-// `## Tried`; the others not.
-func TestTriesReadFromItsWords(t *testing.T) {
-	got := tries("Renamed a helper.", "Done.\n\nTried: ran `make probe` on a clone; it printed 3.\n\nNothing else.", "- Ran the CLI by hand.")
-	if len(got) != 2 || !strings.Contains(got[0], "make probe") || !strings.Contains(got[1], "Ran the CLI") {
-		t.Errorf("tries = %q", got)
+// What its agent lists in TriedFile is under `## Tried`, as it wrote
+// it; with none, the description says what the engine knows and never
+// asserts "not tried" in its agent's name (the audit's B4).
+func TestTriesFromItsList(t *testing.T) {
+	run := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(run, "out"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if u := triedWrite(run, []byte("- ran `make probe` on a clone: it printed 3\n- cmd: workline doctor\n  result: green\n")); len(u) != 0 {
+		t.Fatalf("unread: %v", u)
+	}
+	got := triedIn(run)
+	if len(got) != 2 || !strings.Contains(got[0], "make probe") || got[1] != "cmd: workline doctor; result: green" {
+		t.Fatalf("tries = %q", got)
+	}
+	a := devmark.Act{Act: "code", Issue: 3}
+	if d := tried(a, false, atHead{Tries: got}); !strings.Contains(d, "- Tried by its agent, as it lists it in `"+TriedFile+"`:\n  - ") {
+		t.Errorf("its tries not listed:\n%s", d)
+	}
+	words := tried(a, false, atHead{Words: true})
+	if strings.Contains(words, "Not tried: the commands") || !strings.Contains(words, "in its own words on this pull request") {
+		t.Errorf("no list, words beside its code:\n%s", words)
+	}
+	if u := triedWrite(run, []byte("ran: [it")); len(u) != 1 {
+		t.Errorf("a list that does not read is not shown as it came: %v", u)
 	}
 }

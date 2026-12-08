@@ -78,11 +78,11 @@ func TestLeftIn(t *testing.T) {
 func TestLeftAnsweredAsAPatch(t *testing.T) {
 	code := intent.Intention{Kind: "patch", Value: map[string]any{"file": "lib.sh", "content": "mul() { :; }\n"}}
 	list := intent.Intention{Kind: "patch", Value: map[string]any{"file": LeftFile, "content": "- a try: no trial copy here\n"}}
-	rest, left, unread, listed := leftAnswered([]intent.Intention{code, list})
+	rest, left, unread, listed := leftAnswered(t.TempDir(), []intent.Intention{code, list})
 	if !listed || len(rest) != 1 || rest[0].Value.(map[string]any)["file"] != "lib.sh" || len(left) != 1 || !strings.HasSuffix(left[0], "a try: no trial copy here") || len(unread) != 0 {
 		t.Fatalf("listed %v, rest %v, left %q, unread %q", listed, rest, left, unread)
 	}
-	if rest, left, _, listed := leftAnswered([]intent.Intention{code}); listed || left != nil || len(rest) != 1 {
+	if rest, left, _, listed := leftAnswered(t.TempDir(), []intent.Intention{code}); listed || left != nil || len(rest) != 1 {
 		t.Fatalf("no list: listed %v, left %#v, rest %v", listed, left, rest)
 	}
 }

@@ -115,7 +115,7 @@ flowchart LR
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |
 | `## Noted by its agent` | its agent's note, as it wrote it: shown, it keeps the issue open not; only when one is, at its opening |
 | `## Verification` | with whose rights its agent ran; what ran and its result, each cap reached ([the proof](proof.md)) |
-| `## Tried` | at its head: its Draft state; its tests on a fresh checkout; the project's checks on the forge, pending while they run; each try its agent reports in its notes or closing words (a paragraph opening on `Tried`, `Ran` or `Run`); what was not tried: the issue's Verification commands but for those tries, a person's use |
+| `## Tried` | at its head: its Draft state; its tests on a fresh checkout; the project's checks on the forge, pending while they run; each try its agent lists in `.workline/tried.yaml`, as it wrote it; with none, that it lists none, its words read by no rule; a person's use, not tried |
 | `## From a person` | a person's edit of the description, kept as they left it; only when one was ([below](#rewritten-at-each-head)) |
 
 ### Rewritten at each head

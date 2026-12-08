@@ -132,25 +132,27 @@ func TestRoundRewritesTheDescriptionAtItsHead(t *testing.T) {
 }
 
 // The try kept
-// Given an agent's closing words that report a try,
+// Given an agent that lists a try in its TriedFile, and says another in
+// prose,
 // When the description is written,
-// Then the try is under `## Tried`, not only in the closing words.
-func TestTryInTheClosingWordsIsUnderTried(t *testing.T) {
+// Then the listed try is under `## Tried` as it wrote it; its prose is
+// never read for one (the audit's B4).
+func TestTryListedIsUnderTried(t *testing.T) {
 	testerGives(t,
 		contract.TestOutcome{Passed: []string{"T.ok"}},
 		contract.TestOutcome{Passed: []string{"T.ok"}}, nil)
-	const try = "Tried: ran `go run ./cmd/probe --check` by hand; it printed 3 lines."
-	const other = "Renamed the helper `mulAll` in src/lib.go."
-	body, _ := roundDescription(t, []intent.Intention{{Kind: "patch", Value: libDiff}}, try, other)
+	list := intent.Intention{Kind: "patch", Value: map[string]any{"file": TriedFile, "content": "- ran `go run ./cmd/probe --check` by hand: it printed 3 lines\n"}}
+	const prose = "Tried: renamed the helper `mulAll` in src/lib.go."
+	body, _ := roundDescription(t, []intent.Intention{{Kind: "patch", Value: libDiff}, list}, prose)
 	if strings.TrimSpace(body) == "" {
 		t.Fatal("a round that pushes writes no description for its pull request")
 	}
 	tried := triedPart(t, body)
 	if !strings.Contains(tried, "go run ./cmd/probe --check") {
-		t.Errorf("the try the agent reported is not under ## Tried:\n%s", body)
+		t.Errorf("the try the agent listed is not under ## Tried:\n%s", body)
 	}
-	if strings.Contains(tried, "Renamed the helper") {
-		t.Errorf("a note that reports no try is under ## Tried:\n%s", tried)
+	if strings.Contains(tried, "renamed the helper") {
+		t.Errorf("a try read out of prose is under ## Tried:\n%s", tried)
 	}
 }
 

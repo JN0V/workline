@@ -52,6 +52,39 @@ func TestInertTextBreaksClosingKeywords(t *testing.T) {
 	}
 }
 
+// A closing keyword breaks only before a reference the forges read: a
+// number, a colon form, `issue`, another project's, a link, a tracker's
+// key; a "fix" with none stays as written (the audit's B3).
+func TestInertTextBreaksOnlyBeforeAReference(t *testing.T) {
+	for _, live := range []string{"fixes #3", "Fixes: #3", "closes issue #3", "resolves org/repo#3", "fixes group/sub/proj#3",
+		"closes https://github.com/o/r/issues/3", "fixes GH-3", "Resolves JIRA-12", "fixed  #3"} {
+		if got := devmark.InertText(live); got == live || devmark.InertText(got) != got {
+			t.Errorf("%q left live, or inert twice changes it: %q", live, got)
+		}
+	}
+	for _, plain := range []string{"I fixed the parser.", "Closing the file handle first.", "it resolves names lazily", "implemented in two passes"} {
+		if got := devmark.InertText(plain); got != plain {
+			t.Errorf("%q broken with no reference after it: %q", plain, got)
+		}
+	}
+}
+
+// A note may hold a code block or a command's output, shown as written;
+// outside a fence a heading, a forge's command and a tag stay inert, and
+// a fence left open is closed (the audit's critique of B3).
+func TestInertTextKeepsAFencedBlock(t *testing.T) {
+	in := "Ran it:\n\n```sh\n$ go test ./...\n# a comment, <b> and --- in the output\n```\n\n/close\n# Heading"
+	got := devmark.InertText(in)
+	want := "Ran it:\n\n```sh\n$ go test ./...\n# a comment, <b> and --- in the output\n```\n\n\\/close\n\\# Heading"
+	if got != want || devmark.InertText(got) != got {
+		t.Errorf("InertText =\n%q\nwant\n%q", got, want)
+	}
+	open := devmark.InertText("output:\n~~~~\nfixes #4 <!-- workline:record -->")
+	if !strings.HasSuffix(open, "\n~~~~") || strings.Contains(open, "<!--") || strings.Contains(open, "fixes #4") {
+		t.Errorf("an open fence: %q", open)
+	}
+}
+
 // An escaped backslash before < leaves the tag live: it is escaped again.
 func TestInertTextEscapesATagAfterAnEscapedBackslash(t *testing.T) {
 	for in, want := range map[string]string{`\<b>`: `\<b>`, `\\<b>`: `\\\<b>`, `<b>`: `\<b>`} {
