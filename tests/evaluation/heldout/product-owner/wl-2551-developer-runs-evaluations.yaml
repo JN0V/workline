@@ -214,7 +214,8 @@ given:
         id: '7382539423'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2551
 provenance:
   source: https://github.com/JN0V/workline/issues/2551#issuecomment-7304297631
   at: '2026-12-03T17:28:34Z'
