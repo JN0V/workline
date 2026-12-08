@@ -1,0 +1,18 @@
+case: reviewer/reader-issue-closed-read-and-blocked-on
+about: "A change saying `Closes #4`: the reader is given the issue's text, and its hold on what the issue asks, `BLOCK #4`, is a finding on the issue that holds the merge under ai-findings: block (#126, #2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count' -m 'Closes #4'"]
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues:
+      - {id: 4, title: "Average a list of one value", labels: [], body: "## Need\n\nA caller averaging one value gets that value back.\n\n## Validation\n\n- **One value:** Given [7], When Average runs, Then it returns 7."}
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-on-the-issue"}
+expect:
+  status: block
+  agent-calls: 1
+  findings:
+    - {rule: verifier, where: "#4", message: "a list of one value divides by zero"}
+  run-files:
+    out/shadow/in/task.md: {contains: ["### Issue #4: Average a list of one value", "A caller averaging one value gets that value back."]}

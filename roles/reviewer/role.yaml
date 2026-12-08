@@ -3,12 +3,11 @@ name: reviewer
 mission: A change is reviewed before it merges — what it breaks found, quoted and verified — and the person merges.
 
 # review: `workline review` on a machine, at the end of development, on
-#         base..HEAD: every lens, for the author's agent to fix before pushing.
-# merge-request: on the forge, the commits not reviewed yet, one lens a push;
-#         every lens once, on the whole change, when it becomes ready
-#         (--input lenses=all, or --input draft=false and a record not
-#         saying every lens read it, #359): a safety net; opt-in in the
-#         project's routing (ADR-0020).
+#         base..HEAD: the one reader, for the author's agent to fix before
+#         pushing.
+# merge-request: on the forge, the one reader on the whole change at each
+#         head with commits not read yet (docs/adr/0078 §2); none on a
+#         draft; opt-in in the project's routing (docs/adr/0020).
 # spec:   a spec before it is built (#128): a file (--input spec=<file>) or
 #         an issue by its number (--input issue=<n>), every spec lens;
 #         `workline review --spec` or `--issue` on a machine.
@@ -19,10 +18,10 @@ mission: A change is reviewed before it merges — what it breaks found, quoted 
 # issue:  the line of states (ADR-0059): after the product owner woke on
 #         an issue to refine, that issue's spec alone, at once.
 events: [review, merge-request, spec, schedule, issue]
-# On a merge request, the lenses that only warn (`ai-findings`) can read
-# apart from the verdict (ADR-0050): the verdict's line asks the lenses
-# that block (`route --warn-apart`), a line of its own the others, posting
-# in a comment of their own (`route --warn-only`).
+# On a merge request, a line apart from the verdict (docs/adr/0050,
+# `route --warn-only`) once read the lenses that only warn; the one reader
+# reads on the verdict's run, and the run apart asks nobody, said. Kept
+# while the templates still start it.
 apart: [merge-request]
 
 requires: [git]
@@ -33,18 +32,17 @@ model:
   capability: reasoning
   tier: standard
   effort: medium
-  promote-after: 1   # a lens's answer that does not read is asked for again once
+  promote-after: 1   # a spec lens's answer that does not read is asked for again once; the reader of a change is asked once a run
   tasks:
-    # The verifier, in shadow (settings.verifier, docs/verifier.md): one
-    # call after the review is posted, reading the repository; its own
-    # instruction, its answer one note, 10 minutes at most.
-    verify: {tier: frontier, timeout: 10m, instruction: tasks/verify.md, intentions: [note]}
+    # The reader (docs/adr/0078 §2): the one call that reviews a change,
+    # reading the repository at its head; its own instruction, its
+    # answer one note, 20 minutes at most.
+    verify: {tier: frontier, timeout: 20m, instruction: tasks/verify.md, intentions: [note]}
 
 context:
-  # Estimated tokens, 711 + 0.82 a character (#235): the lenses' call, the
-  # change (diff-lines-max) and the files it changes (code-lines-max); real
-  # calls up to 97.0k tokens in (a lens of 117k characters, #147). A change
-  # past it is read in parts, each within it (parts-max, #446).
+  # Estimated tokens, 711 + 0.82 a character (#235): a spec lens's call or
+  # a judge's. The reader of a change is given the change up to
+  # diff-lines-max and reads the rest in the repository.
   budget: 100000
 
 duties:
@@ -76,23 +74,6 @@ settings:
   base: main            # `workline review` starts from here when no --base is given
   # Not code: a change touching only these asks nobody.
   ignore: ["*.md", "**/*.md", "docs/**", "LICENSE*", "**/*.txt", "CHANGELOG*"]
-  # In this order on a merge request, one a push (lenses-per-push), the
-  # record turning it; every one on a machine, or with --input lenses=all
-  # (on a merge request, when it becomes ready: the whole change), or on
-  # one no draft (--input draft=false) its record does not say every lens
-  # read (#359). `comments` takes no turn: it is asked only when
-  # story-words flags a comment the new commits add, beside the lens in turn.
-  # `simplicity` (#2411): its lens says `severity: nit`,
-  # so only a finding its judge keeps warns and is asked of the developer;
-  # one the judge cannot tell is a nit. It warns and never blocks, even
-  # under `ai-findings: block`: a `severity: nit` lens warns at most.
-  lenses: [correctness, edge-cases, tests, intent, claims, simplicity, comments]
-  lenses-per-push: 1
-  # On a merge request, after ready (ADR-0050): the new commits a push's
-  # lenses that warn read, those changing code counted, the oldest first;
-  # the rest left, said, for the next push or the run again, first in line.
-  # A lens that blocks, and the run on ready, read every one. 0: every one.
-  commits-per-push: 5
   # A change to what the merge request's own pipeline runs skips no commit
   # on the record (ADR-0051, cut 5): .github/, .gitlab-ci.yml and
   # .workline/, and these paths, for a pipeline that runs scripts from
@@ -100,34 +81,23 @@ settings:
   pipeline-paths: []
   findings-max: 10      # findings on the change checked and shown a run; the rest counted
   issues-max: 3         # issues opened a run for what lies outside the change; the rest counted
-  diff-lines-max: 1500  # lines of the change's hunks one call is given; past them, the change is read in parts
-  code-lines-max: 600   # lines of the files changed a lens is given whole, all together; the others by their hunks
-  # A change past one call — the context budget or diff-lines-max — is read
-  # in parts, as a doc too large is judged (ADR-0009, #446): each part the
-  # lenses, what the author says, every file by name, then a share of the
-  # files; each part a call, its findings judged as one review's. Past
-  # parts-max, no lens is asked, said: the author splits the change. Two
-  # parts spend at most two budgets, 200k tokens, leaving the judges a third
-  # of ai-max-tokens. 1: never in parts. 1 to 8.
-  parts-max: 2
+  diff-lines-max: 1500  # lines of the change the reader's task shows; past them, the files not shown are named and the review says it may not be whole (review-not-whole)
+  code-lines-max: 600   # lines of the code a spec names given to its lenses, and of the whole change a judge is shown
   comment-block-max: 8  # lines of one comment the change adds (long-comment, a warning)
   # Words that often tell a code's history in a comment, not what it does:
   # a guess (ADR-0065, Rule A), never a block. With an agent, the comments
   # lens judges each comment they flag; with none, bug-story warns.
   story-words: ['\bused to\b', '\bthe bug was\b', '\bpreviously\b']
-  # What the lenses find warns until the evaluation has measured it (#90);
-  # block: an important finding the judge verified blocks. One value for
-  # every lens, or by lens, a lens not named warning:
-  # {correctness: block, edge-cases: warn}.
+  # What the reader of a change blocks on (docs/adr/0078 §2): warn, the
+  # default, shows it as an Important that holds nothing; it holds the
+  # merge under block, or a map setting one of a change's former lenses
+  # to block ({correctness: block}). For a spec, an important finding the
+  # judge verified: one value for every spec lens, or by lens, a lens not
+  # named warning.
   ai-findings: warn
   # The independence a verification needs (ADR-0005): context (the same
   # model, apart), model, provider.
   judge-at-least: context
-  # A higher floor for a change a role made, by the Workline-Role trailer
-  # of its commits: the developer's code is judged by another model than
-  # the finder's. A finding outside the change, for an issue,
-  # keeps judge-at-least.
-  judge-at-least-by-role: {developer: model}
   # On a merge request: each finding on its line, the summary comment, and
   # an issue for each verified finding outside the change. false: all of
   # them only in the verdict.
@@ -160,11 +130,6 @@ settings:
   # Every lens a run asks, in one call: the change and its files given
   # once, each finding naming its lens (#147). false: a call each, apart.
   lenses-together: true
-  # The diff-alone facet (lenses/diff-alone.md, #126): a call of its own,
-  # each run, given the change only, not the files nor what the author
-  # says; its findings quoted and judged as a lens's. `--lenses
-  # diff-alone` asks it alone, whatever this says.
-  diff-alone: false
   # What the author says, the lenses' testimony (#126): the messages of the
   # commits reviewed, whole, and the merge request's title and body.
   testimony-lines-max: 80
@@ -196,8 +161,3 @@ settings:
   # three important findings judged) spend about 205k, within
   # ai-max-tokens; past it, the specs after are not read, said. 1 to 20.
   specs-per-run: 5
-  # The verifier (docs/verifier.md, #2308): shadow, once the review is
-  # posted, one agent reading the repository keeps, drops and adds the
-  # findings, recorded, changing nothing; the job waits for it, in CI too.
-  # off: never asked. off or shadow; anything else is refused.
-  verifier: off

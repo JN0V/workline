@@ -1,0 +1,10 @@
+case: reviewer/reader-clean-answer-in-backticks-passes
+about: "The reader answers that nothing blocks in a common variant of `no blocking defect` (in backticks, as the prompt shows it): read as the clean answer, the change passes, never left unreviewed (#2811)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-nothing-in-backticks"}
+expect:
+  status: pass
+  agent-calls: 1
+  summary: "the reader: 0 blocking, 0 warnings"

@@ -1,0 +1,11 @@
+case: reviewer/ai-findings-bad-value-refused
+about: "ai-findings set to a value other than warn or block stops the run: never read as warn (principle 12, #222). A lens it names that no reader asks is said instead (reviewer/ai-findings-own-lens-said-gone, #2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: {correctness: blocks}}}}}
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: block
+  findings: [{rule: engine-error, message: "pre exited with code 99"}]
+  agent-calls: 0

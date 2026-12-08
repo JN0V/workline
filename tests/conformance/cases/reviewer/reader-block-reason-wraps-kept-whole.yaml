@@ -1,0 +1,11 @@
+case: reviewer/reader-block-reason-wraps-kept-whole
+about: "The reader's hold has its reason on two lines: the finding keeps it whole, so the author reads all of why (#2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-block-reason-wraps"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: verifier, level: warn, where: "calc/calc.go:11", message: "divides by zero and nothing guards it before the division"}

@@ -1,0 +1,17 @@
+case: reviewer/ai-findings-own-lens-said-gone
+about: "A project names a lens of its own in ai-findings (`{security: block}`): no reader asks that lens, so the review goes on, never failing on its settings (#2805). The reader stands in for it: what the reader blocks on holds the merge, and the warning says so plainly (#2811)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: {security: block}}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: block
+  agent-calls: 1
+  summary: "the reader: 1 blocking, 1 warnings"
+  findings:
+    - {rule: setting-gone, level: warn, message: "`ai-findings` for security (no reader asks that lens: set to block, it makes the reader's holds block the merge, whatever they find)"}
+    - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero and nothing guards it"}

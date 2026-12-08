@@ -1,0 +1,6 @@
+# The reviewer's one reader, holding the merge under a heading (`**BLOCK**`),
+# its place on the next line, beside a warning that reads (#2811).
+- note: |
+    **BLOCK**
+    - calc/calc.go:11 — a list of one value divides by zero and nothing guards it
+    WARN calc/calc.go:9 — the comment above Average still says it divides by the count

@@ -137,6 +137,50 @@ measure, so the points whose judge pass rate differed were read by hand.
 - **#2759's arm**: under its baseline by 0.92, at 2.2 times its fresh
   tokens.
 
+## Arms read case by case
+
+The arms above, read again from their kept rows as paired per-case
+differences, as [the Freehand paper](freehand-paper.md) does: the case
+is the unit, not the case run.
+
+- **Per case**: each side's mean over its runs, out of 10, then the
+  difference, arm − baseline; the mean of those over the cases both
+  sides scored.
+- **95% interval**: 10,000 bootstrap draws, of the cases, then of each
+  drawn case's runs on each side.
+- **p**: a paired sign-flip permutation over the cases, two-sided, every
+  sign tried.
+- **Run mean (sd)**: each run's score over the same cases, as before.
+- `go run ./tests/evaluation/summary compare arm.tsv baseline.tsv`
+  prints it, per case and summed.
+
+| Arm | Run | Baseline | Cases | Difference | 95% interval | Wins / ties / losses | p | Arm mean (sd) | Baseline mean (sd) |
+|---|---|---|---|---|---|---|---|---|---|
+| Reviewer, soft reader (`62667dcad`) | [48008821481](https://github.com/JN0V/workline/actions/runs/48008821481) | lenses, re-judged, 10 runs | 17 | **+1.83** | +0.12 to +3.64 | 11 / 2 / 4 | 0.055 | 6.27 (0.17) | 4.44 (0.74) |
+| Reviewer, [#2807](https://github.com/JN0V/workline/pull/2807) (`2f37baa6`) | [48041621342](https://github.com/JN0V/workline/actions/runs/48041621342) | `main` (`d361a965`), [48041120283](https://github.com/JN0V/workline/actions/runs/48041120283) | 17 | +0.29 | −0.29 to +1.08 | 2 / 14 / 1 | 0.50 | 6.47 (0.00) | 6.18 (0.00) |
+| Product owner, [#2791](https://github.com/JN0V/workline/pull/2791) (`843945803`) | [48014803409](https://github.com/JN0V/workline/actions/runs/48014803409) | `main` (`b8e92e804`), [48014633902](https://github.com/JN0V/workline/actions/runs/48014633902) | 15 | **+1.22** | +0.11 to +2.67 | 5 / 10 / 0 | 0.062 | 4.11 (0.51) | 2.89 (0.19) |
+| Product owner, [#2804](https://github.com/JN0V/workline/pull/2804) (`12d64ac8`) | [48032297818](https://github.com/JN0V/workline/actions/runs/48032297818) | `main` (`b8e92e804`), [48014633902](https://github.com/JN0V/workline/actions/runs/48014633902) | 15 | +0.56 | −1.11 to +2.33 | 4 / 7 / 4 | 0.56 | 3.44 (0.38) | 2.89 (0.19) |
+| Tester, [#2758](https://github.com/JN0V/workline/pull/2758) (`bec9301d`) | [48047843795](https://github.com/JN0V/workline/actions/runs/48047843795) | `main`, re-judged, 3 runs | 12 | +0.72 | −0.83 to +2.29 | 5 / 5 / 2 | 0.27 | 7.08 (1.16) | 6.37 (0.28) |
+| Developer, [#2769](https://github.com/JN0V/workline/pull/2769) (`6558dc35`) | [48031868944](https://github.com/JN0V/workline/actions/runs/48031868944) | `main`, re-judged, 3 runs | 9 | −0.19 | −1.20 to +0.70 | 1 / 7 / 1 | 1.00 | 4.19 (0.36) | 4.38 (0.53) |
+
+- **No arm clears p < 0.05** at 3 runs on 9 to 17 cases. The soft reader
+  and [#2791](https://github.com/JN0V/workline/pull/2791) come closest: their intervals stay above 0,
+  just; each rests on a few cases (the soft reader: wl-2664 +10, wl-2728
+  +8, wl-2726 +7; #2791: wl-1767 +6.67).
+- **Ties dominate** where an arm changes little: 14 of 17 for #2807, 7 of
+  9 for the developer. A run mean hides that the arm moved 3 cases.
+- **[#2804](https://github.com/JN0V/workline/pull/2804) moves many cases both ways** (4 up, 4 down) for
+  +0.56: a different role, not a better one, on Sonnet.
+- **The tester's 12 cases** leave out the four moved to the tune set by
+  [#2810](https://github.com/JN0V/workline/pull/2810); its baseline over those 12 is 6.37, not the 5.94
+  of the 16.
+- **The rows**: each run's `eval-replay-rows`, but the developer's,
+  read from its jobs' rows: one job, rerun, landed after the rows were
+  gathered (27 rows, not 26). The re-judged baselines are those of the
+  [reviewer's](#baseline-the-lenses) and the same re-judge on the
+  tester's and the developer's kept answers (judge `claude:opus`, the
+  points of `main` at `643512599`).
+
 ## Not measured
 
 - More than 3 runs of any arm; GitLab; a `cmd:` agent as the reader.

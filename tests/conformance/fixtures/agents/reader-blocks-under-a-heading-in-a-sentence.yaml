@@ -1,0 +1,7 @@
+# The reviewer's one reader, holding the merge under `**BLOCK**`, the line
+# under it a sentence opening on "Nothing" that names the place, beside a
+# warning that reads (#2811).
+- note: |
+    **BLOCK**
+    - Nothing guards the divisor at calc/calc.go:11: a list of one value divides by zero
+    WARN calc/calc.go:9 — the comment above Average still says it divides by the count

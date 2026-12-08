@@ -1,0 +1,26 @@
+case: reviewer/reader-block-still-true-stays
+about: "The reader blocked a merge request on a point of its own (ADR-0078 §2); the author pushes a commit that leaves it true (the README only). The reader is asked again at the new head, blocks on it again, and the merge stays held, its point at the same place."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-and-warns"
+  then: again
+  again-after: ["printf 'Average needs one value at least.\\n' >> README.md && git commit -qam 'docs: say what Average needs'"]
+  again-ai: "fake:reader-blocks-and-warns"
+expect:
+  status: block
+  agent-calls: 2
+  findings:
+    - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero and nothing guards it"}
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["| **blocks** |", "`calc/calc.go:11`"]}

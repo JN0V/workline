@@ -1,0 +1,4 @@
+# The reviewer's one reader, holding the merge on what the issue the
+# change closes asks.
+- note: |
+    BLOCK #4 — a list of one value divides by zero, where the issue asks Average of [7] to be 7

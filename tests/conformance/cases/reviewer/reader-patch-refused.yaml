@@ -1,0 +1,11 @@
+case: reviewer/reader-patch-refused
+about: "The reader proposing a patch in place of its note: the reviewer never changes the code nor approves. The patch is never applied, and with no note the change is not reviewed, never passed (#2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-patches"}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  summary: "the reader gave no answer: refused, in none of its forms"
+  files: {calc/calc.go: {contains: "return total / (len(values) - 1)"}}

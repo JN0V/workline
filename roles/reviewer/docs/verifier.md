@@ -25,9 +25,27 @@ flowchart LR
   its judge said, as C1, C2…
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
-- **Answers**: one note, `KEEP C<n> — why` or `DROP C<n> — why` for each
-  point, `BLOCK <path>:<line> — why` for what the lenses missed, or
-  `no blocking defect`.
+- **Answers**: one note, `BLOCK <path>:<line> — why` (or `BLOCK #<n>`
+  on an issue), `WARN <path>:<line> — why`, or a line `no blocking
+  defect` alone. A reason may run on the lines after its line. A
+  bullet's mark before a line (`- `, `* `, `+ `, `1. `) is read past.
+  - **A hold in another form** (`BLOCK:`, `**BLOCK**`, `BLOCKING`,
+    `BLOCKER`, `❌ BLOCK`, `[BLOCK]`, `Block a.go:3`, BLOCK before a
+    place anywhere in a line) is no answer: the change is not reviewed,
+    never passed with the hold lost
+    ([#2805](https://github.com/JN0V/workline/issues/2805)). Prose
+    naming the word (`the BLOCK above`) is not a hold.
+  - **A hold as a heading** (`**BLOCK**`, `BLOCK:`, `## BLOCK`,
+    `**Blocking**`, `### Blockers`, `Blocking issues:`, alone on its
+    line) is read with the first line under it, a rule, a fence or an
+    empty bullet skipped: no answer the same way. Only a line that is
+    just `none` or `no blocking defect` holds nothing; one naming a place
+    never does
+    ([#2811](https://github.com/JN0V/workline/issues/2811)).
+  - **`no blocking defect` inside a sentence** is no answer either: a
+    refusal quoting it never passes. Alone on its line, it reads in
+    backticks, quotes, bold, plural, closed by a period or by `found`
+    (`` `no blocking defect` ``, `No blocking defects found.`).
 - **Prose before its note** is left out, not asked again: when the
   engine refuses its answer for the lines of prose that open it, post
   reads its note list from the first line opening on `- note:` in

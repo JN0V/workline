@@ -32,6 +32,7 @@ stars and dates were checked against the GitHub API that day.
 | [priority-and-weight.md](priority-and-weight.md) | Where forges keep an issue's priority and effort, the scales in use, who estimates |
 | [self-evaluation.md](self-evaluation.md) | How automation and agents are judged in production, and how self-improving systems keep people in control |
 | [code-review.md](code-review.md) | How AI code reviewers find, verify and post findings; what reviews a spec before it is built |
+| [single-reader-review.md](single-reader-review.md) | What one adversarial reader of a whole change asks and how it grounds a finding; what the reviewer's single reader borrows |
 | [code-navigation.md](code-navigation.md) | How tools find a function's bounds, callers and callees with no build, in any language |
 | [code-outline.md](code-outline.md) | How tools give a file's declarations without bodies and follow its imports, with no parser per language |
 | [judge-reads-code.md](judge-reads-code.md) | How judges and reviewers get the code beyond a fixed context — the model reading, its caps, its cost |
@@ -52,6 +53,7 @@ stars and dates were checked against the GitHub API that day.
 | [qa-campaigns.md](qa-campaigns.md) | How test campaigns are planned and played on a release candidate: test runs, simulated inputs, hardware-in-the-loop, AI explorers |
 | [line-liveness.md](line-liveness.md) | How controllers, workflow engines and supervisors keep every item moving or saying why, retry their own failures, stop loops, and test it |
 | [skills.md](skills.md) | Which public skills and directories fit optional know-how, who loads the Agent Skills format, how an agent without it gets one, and what to try first |
+| [freehand-paper.md](freehand-paper.md) | What the Freehand paper (a bare harness beats rule-heavy ones on frontier models, loses on the tier below) changes for the roles, and what the maintainer decided |
 | [single-reader-review.md](single-reader-review.md) | What the BMAD Method's code review asks as one adversarial reader, and which of its questions and evidence rules the reviewer takes |
 | [product-roles-elsewhere.md](product-roles-elsewhere.md) | How the BMAD Method's product roles moved to reading the project themselves, one story a call, and what the product owner takes |
 | [test-roles-elsewhere.md](test-roles-elsewhere.md) | How the BMAD Method's test roles turn acceptance criteria into tests, set depth and review them, and what the tester takes |

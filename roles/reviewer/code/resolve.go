@@ -19,6 +19,7 @@ import (
 type lensesRead struct {
 	lenses []string
 	files  []string
+	reader bool // the one reader read the head whole: a lens it replaced reads nothing again
 }
 
 // answered are the reviewer's own open threads on this run's side that
@@ -27,7 +28,8 @@ type lensesRead struct {
 // for the tests lens) and found it no more; or the test file the tester
 // answered it added, read by its lens this run, the finding not raised
 // again (#2194); or the tester's answer that no test is needed for it,
-// weighed, holds (#1303). A thread a person opened or spoke in is left;
+// weighed, holds (#1303); or its lens is one the reader replaced, the
+// reader having read the head (#2805). A thread a person opened or spoke in is left;
 // one unread is said, never an error.
 func answered(repo string, s Settings, st state, lines []forge.LineComment, r lensesRead) ([]string, *verdict.Finding) {
 	t := mergeRequest()
@@ -96,7 +98,7 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 			continue
 		}
 		by, _, _ := strings.Cut(keys[0], "/")
-		if !ofThisSide(s, st, by) {
+		if !ofThisSide(st) {
 			continue
 		}
 		// A lens asked this run that did not answer whole could not raise
@@ -110,19 +112,20 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		// run: the file need not touch the finding's by name (#2194).
 		file, ok := answerTo(added, fmt.Sprintf("%s:%d", t.Path, t.Line), title)
 		testRead := ok && slices.Contains(r.lenses, by) && slices.Contains(r.files, file)
-		if gone(linesOf(t.Path), t.Path, by, keys[0]) || readAgain(repo, s, st, r, lensOf, by, t.Path) || warnFixed || weighed || testRead {
+		// A lens one reader replaced (docs/adr/0078 §2) reads the file no
+		// more: the reader having read the head whole, its answer stands in
+		// the thread's place (#2805).
+		replaced := r.reader && slices.Contains(changeLenses, by)
+		if gone(linesOf(t.Path), t.Path, by, keys[0]) || readAgain(repo, s, st, r, lensOf, by, t.Path) || warnFixed || weighed || testRead || replaced {
 			out = append(out, t.ID)
 		}
 	}
 	return out, nil
 }
 
-// ofThisSide says whether a key's finder is this run's to settle: a lens
-// of its side, or a rule on the verdict's run.
-func ofThisSide(s Settings, st state, by string) bool {
-	if slices.Contains(s.Lenses, by) {
-		return s.ofSide(st.Warn, by)
-	}
+// ofThisSide says whether a key's finder is this run's to settle: on the
+// verdict's run, every one; the reader reads the change on that run.
+func ofThisSide(st state) bool {
 	return st.Warn != warnOnly
 }
 

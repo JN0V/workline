@@ -41,9 +41,6 @@ func unprovenOf(repo string, limit int) string {
 // unprovenHeading is the developer's heading for them.
 const unprovenHeading = "Unproven"
 
-// testsLens is the lens they are given to.
-const testsLens = "tests"
-
 // unprovenListed are the bullets under `## Unproven` in the pull
 // request's text, "" for none.
 func unprovenListed(text string) string {
@@ -62,15 +59,4 @@ func unprovenListed(text string) string {
 		return ""
 	}
 	return strings.Join(out, "\n") + "\n"
-}
-
-// unprovenText is what the tests lens is told of them, after its own
-// question; "" for none.
-func unprovenText(list string) string {
-	if list == "" {
-		return ""
-	}
-	return "\n\nThe tester said no test proves these scenarios of the issue, each with its reason. " +
-		"For each the change makes testable, a test missing is a finding of this lens, Important: its cause the code that does the scenario, quoted, " +
-		"the scenario named. None where the reason shows no test can check it.\n\n" + list
 }

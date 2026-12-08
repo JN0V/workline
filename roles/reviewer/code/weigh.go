@@ -177,11 +177,10 @@ func (st *state) weighing(repo string, s Settings) {
 	if len(st.Answers) == 0 {
 		return
 	}
-	lensOf := lensReader(repo)
-	readsTests := func(lens string) bool {
-		l, err := lensOf(lens)
-		return err == nil && l.Judge.Reads == "tests"
-	}
+	// Only a block of the tests lens, recorded before one reader replaced
+	// the lenses on a change (docs/adr/0078 §2): its prompt is gone, its blocks
+	// may still stand on a merge request opened before.
+	readsTests := func(lens string) bool { return lens == "tests" }
 	asked := func(lens, where, title string) bool {
 		return slices.ContainsFunc(st.Weigh, func(w weigh) bool {
 			return w.Lens == lens && fileOf(w.Where) == fileOf(where) && reviewmark.FindingTitle(w.Title) == reviewmark.FindingTitle(title)
@@ -225,7 +224,7 @@ func (st *state) weighing(repo string, s Settings) {
 			where := fmt.Sprintf("%s:%d", t.Path, t.Line)
 			title, _ := lineTitle(t.Comments[0].Body)
 			reason, ok := answerTo(st.Answers, where, title)
-			if !ok || !readsTests(by) || !ofThisSide(s, *st, by) || asked(by, where, title) {
+			if !ok || !readsTests(by) || !ofThisSide(*st) || asked(by, where, title) {
 				continue
 			}
 			if _, ok := weighedOf(st.Record.Weighed, by, where, title, answerKey(reason)); ok {

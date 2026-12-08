@@ -1,0 +1,27 @@
+case: reviewer/reader-record-merged-when-two-runs-judged-before-either-applied-on-gitlab
+about: "On GitLab, a push lands between a run's end and its apply (#375): the push's run reads the record before that apply wrote it. Each apply merges the record the comment holds into its own: one summary comment holding both runs' commits, both runs counted (ADR-0046, #2805)."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"
+  forge: {issues: [], merge-requests: [{id: 5, labels: [], comments: []}]}
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-warns"
+  no-apply: true
+  then: judged-twice
+  pushed:
+    - "printf 'package calc\\n\\n// Half halves a count.\\nfunc Half(n int) int { return n / 2 }\\n' > calc/half.go && git add calc/half.go && git commit -qm 'feat: halve a count'"
+  forge: gitlab
+expect:
+  status: pass
+  agent-calls: 2
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        comment-contains:
+          - " runs=2 -->"

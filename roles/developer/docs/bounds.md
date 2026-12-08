@@ -137,7 +137,7 @@ did not foresee, a build file, a test fake, a helper
   round lists its own in its commit's message and its comment. The
   verdict says them (`beyond-scope`, info); the record keeps them.
 - **Judged**: the reviewer's
-  [`intent` lens](../../reviewer/prompts/lenses/intent.md) reads the list and
+  [reader](../../reviewer/prompts/tasks/verify.md) reads the list and
   flags a file off the task; the auditor samples the lists
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)).
 - **Before**: a file outside the Scope was refused, and the step asked

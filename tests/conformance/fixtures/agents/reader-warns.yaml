@@ -1,0 +1,4 @@
+# The reviewer's one reader: it warns of one point and blocks on nothing.
+- note: |
+    WARN calc/calc.go:9 — the comment above Average still says it divides by the count
+    no blocking defect

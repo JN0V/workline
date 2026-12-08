@@ -1,0 +1,14 @@
+case: reviewer/reader-block-under-a-colon-is-kept
+about: "Under `ai-findings: block`, the reader writes its hold as a heading (`BLOCK:`), its place on the next line, beside a warning that reads: the hold is never lost, never a pass. The answer is no answer, the change not reviewed, asked again on the next run (#2811)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-under-a-colon"}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  summary: "the reader gave no answer: a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: BLOCK: calc/calc.go:11"

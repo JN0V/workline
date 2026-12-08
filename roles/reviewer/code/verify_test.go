@@ -17,7 +17,7 @@ import (
 func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 	runDir := t.TempDir()
 	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Base: "nope", From: "nope", Head: "nope"}),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		t.Fatal(err)
@@ -25,7 +25,7 @@ func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 	t.Setenv("WORKLINE_AI", "fake:x")
 	v := Review{Status: "block", Summary: "1 finding"}
 	askVerifier(runDir, t.TempDir(), &v)
-	if v.Status != "block" || !strings.HasPrefix(v.Summary, "1 finding; the verifier gave no answer: ") || v.Verifier == nil || v.Verifier.NoAnswer == "" {
+	if v.Status != "block" || !strings.HasPrefix(v.Summary, "1 finding; the reader gave no answer: ") || v.Verifier == nil || v.Verifier.NoAnswer == "" {
 		t.Errorf("review = %+v, want it as it was, and the verifier's no answer said", v)
 	}
 	if exists(filepath.Join(runDir, "out", "shadow", "in", "task.md")) {
@@ -41,20 +41,20 @@ func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 func TestVerifierAnswerRecorded(t *testing.T) {
 	cases := []struct{ why, answer, said, record, status string }{
 		{"answered", "- note: |\n    KEEP C1 — divides by zero\n    DROP C2 — not this change's\n    DROP C9 — never shown\n    BLOCK a/b.go:3 — no test\n",
-			"verifier (shadow): 1 kept, 2 dropped, 1 added", `"kept":["C1 — divides by zero"],"dropped":["C2 — not this change's","C9 — never shown"],"added":["a/b.go:3 — no test"]`, "block"},
-		{"answered", "- note: no blocking defect\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
-		{"answered", "- note: \"**No blocking defect.**\"\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
-		{"answered", "- note: NO BLOCKING DEFECT\n", "verifier (shadow): 0 kept, 0 dropped, 0 added", `"shown":["C1`, "pass"},
-		{"answered", "- note: I will not verify this change.\n", "the verifier gave no answer: refused, in none of its forms: I will not verify this change.", `"no-answer":"refused, in none of its forms: I will not verify this change."`, "pass"},
-		{"answered", "- finding: {title: x}\n", "the verifier gave no answer: refused, in none of its forms: map[", `"shown":["C1`, "pass"},
-		{"answered", "I will not answer this.\n", "the verifier gave no answer: refused, in none of its forms: ", `"no-answer":"refused, in none of its forms: `, "pass"},
-		{"the agent did not answer within 10m0s", "", "the verifier gave no answer: the agent did not answer within 10m0s", `"no-answer":"the agent did not answer within 10m0s"`, "pass"},
+			"the reader: 1 blocking, 0 warnings; of a first review, 1 kept, 2 dropped", `"kept":["C1 — divides by zero"],"dropped":["C2 — not this change's","C9 — never shown"],"added":["a/b.go:3 — no test"]`, "block"},
+		{"answered", "- note: no blocking defect\n", "the reader: 0 blocking, 0 warnings", `"shown":["C1`, "pass"},
+		{"answered", "- note: \"**No blocking defect.**\"\n", "the reader: 0 blocking, 0 warnings", `"shown":["C1`, "pass"},
+		{"answered", "- note: NO BLOCKING DEFECT\n", "the reader: 0 blocking, 0 warnings", `"shown":["C1`, "pass"},
+		{"answered", "- note: I will not verify this change.\n", "the reader gave no answer: refused, in none of its forms: I will not verify this change.", `"no-answer":"refused, in none of its forms: I will not verify this change."`, verdict.BlockedExternal},
+		{"answered", "- finding: {title: x}\n", "the reader gave no answer: refused, in none of its forms: map[", `"shown":["C1`, verdict.BlockedExternal},
+		{"answered", "I will not answer this.\n", "the reader gave no answer: refused, in none of its forms: ", `"no-answer":"refused, in none of its forms: `, verdict.BlockedExternal},
+		{"the agent did not answer within 10m0s", "", "the reader gave no answer: the agent did not answer within 10m0s", `"no-answer":"the agent did not answer within 10m0s"`, verdict.BlockedExternal},
 	}
 	for _, c := range cases {
 		runDir := t.TempDir()
 		dir := filepath.Join(runDir, "out", "shadow")
 		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{}),
 			writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 			writeJSON(filepath.Join(runDir, "out", "review.json"), Review{Status: "pass", Summary: "0 findings", Verifier: &Verified{Shown: []string{"C1 correctness, at a.go:1: x", "C2 tests, at a.go:2: y"}}})); err != nil {
@@ -66,8 +66,11 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 			}
 		}
 		want := 0
-		if c.status == "block" {
+		switch c.status {
+		case "block":
 			want = exitBlock
+		case verdict.BlockedExternal: // no answer: the change is not reviewed
+			want = exitExternal
 		}
 		if code := verifiedApplied(runDir, t.TempDir(), c.why); code != want {
 			t.Fatalf("%q: exit %d, want %d", c.answer, code, want)
@@ -140,13 +143,13 @@ func TestVerifierApplied(t *testing.T) {
 
 // A point the verifier adds is a block of the record: a later run, on new
 // commits alone, carries it, and asks the verifier again; once it no
-// longer adds it, it goes. With `verifier: off` it stands no more (#2392).
+// longer adds it, it goes. (#2392)
 func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	answer := func(runDir, said string, v Review) Review {
 		t.Helper()
 		dir := filepath.Join(runDir, "out", "shadow")
 		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow", "ai-findings": "block"}`), 0o644),
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"}),
 			writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 			writeJSON(filepath.Join(runDir, "out", "review.json"), v),
@@ -171,20 +174,14 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	}
 	// The next run, on new commits alone: it still blocks, and the verifier is asked again.
 	st := state{Base: "nope", From: "nope2", Head: "nope3"}
-	st.Standing = standing(t.TempDir(), Settings{Verifier: "shadow"}, st, rec.Blocks)
+	st.Standing = standing(t.TempDir(), Settings{}, st, rec.Blocks)
 	later := review(st, nil, "only the rules ran")
 	if later.Status != "block" || len(later.Record.Blocks) != 1 || len(later.Findings) != 1 || !strings.HasPrefix(later.Findings[0].Message, "Important: b breaks (found reviewing abc1234") {
 		t.Errorf("later review %+v: want it to block on the added point", later)
 	}
-	if len(standing(t.TempDir(), Settings{Verifier: "off"}, st, rec.Blocks)) != 0 {
-		t.Error("with verifier: off, the verifier's block still stands")
-	}
-	if l := answering(st.Standing, []File{{}}, nil); len(l) != 0 {
-		t.Errorf("lenses asked for the verifier's block: %v", l)
-	}
 	runDir := t.TempDir()
 	if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), st),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		t.Fatal(err)
@@ -197,7 +194,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	// A head reviewed already, no lens asked there: asked all the same
 	// (#2736); its point found at the head, it has read it, and is not.
 	reviewed := func(at string) *Verified {
-		st.From, st.Standing[0].At = st.Head, at
+		st.From, st.Held, st.Standing[0].At = st.Head, "reviewed already", at
 		if err := errors.Join(os.Remove(filepath.Join(runDir, "in", "candidates.json")), writeJSON(filepath.Join(runDir, "in", "review-state.json"), st)); err != nil && !errors.Is(err, os.ErrNotExist) {
 			t.Fatal(err)
 		}
@@ -221,29 +218,33 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 
 // The summary's count of the findings of a review before follows the
 // verifier's answer (#2736): written with Stood, it loses those of the
-// verifier that went, whatever the record's other blocks; a summary that
-// does not hold that count fails the run, never left saying they stand.
+// verifier that went, and a lens's the reader replaced, no lens reading
+// them again; a summary that does not hold that count fails the run,
+// never left saying they stand.
 func TestVerifierAnswerMovesTheStandingCount(t *testing.T) {
 	apply := func(summary string, stood int) (Review, error) {
 		runDir := t.TempDir()
 		if err := errors.Join(os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow", "ai-findings": "block"}`), 0o644),
-			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234"})); err != nil {
+			os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
+			writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234", Standing: []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}}})); err != nil {
 			t.Fatal(err)
 		}
 		v := Review{Status: "block", Summary: summary, Stood: stood, Verifier: &Verified{},
 			Findings: []verdict.Finding{{Rule: verifierLens, Where: "a.go:1", Message: "Important: a breaks (found reviewing 0000000"}, {Rule: "correctness", Where: "b.go:2", Message: "Important: b breaks"}}}
-		// The record: the verifier's block, a lens's standing, and a lens's of
-		// this review, its finding not among the review's groups.
-		v.Record.Blocks = []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}, {Lens: "tests", At: "abc1234", Where: "c.go:3"}}
+		// The record: the verifier's block, and a lens's standing from a
+		// review before one reader replaced the lenses.
+		v.Record.Blocks = []Block{{Lens: verifierLens, At: "0000000", Where: "a.go:1"}, {Lens: "correctness", Where: "b.go:2"}}
 		err := applyVerifier(runDir, t.TempDir(), &v)
 		return v, err
 	}
 	v, err := apply("1 findings on the change"+still(2)+"; tokens: 1 in", 2)
-	if want := "1 findings on the change" + still(1) + "; tokens: 1 in"; err != nil || v.Summary != want || v.Stood != 1 || len(v.Record.Blocks) != 2 {
+	if want := "1 findings on the change; tokens: 1 in"; err != nil || v.Summary != want || v.Stood != 0 || len(v.Record.Blocks) != 0 || len(v.Findings) != 0 {
 		t.Errorf("summary %q, stood %d, blocks %+v, %v: want %q", v.Summary, v.Stood, v.Record.Blocks, err, want)
 	}
-	if v, err = apply("only the rules ran"+still(1), 1); err != nil || v.Summary != "only the rules ran" || v.Stood != 0 {
+	if _, err = apply("only the rules ran"+still(1), 1); err == nil {
+		t.Error("a summary counting fewer than the blocks that went: want an error")
+	}
+	if v, err = apply("only the rules ran"+still(2), 2); err != nil || v.Summary != "only the rules ran" || v.Stood != 0 {
 		t.Errorf("summary %q, stood %d, %v: want the count gone", v.Summary, v.Stood, err)
 	}
 	if _, err = apply("a summary without its count", 2); err == nil {
@@ -262,24 +263,31 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 		"- note: |\n    BLOCK #2326 — The issue's Verification asks for this before the line runs the reader: …\n"
 	v := afterProseAnswer(t, raw, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 3: could not find expected ':')")
 	record, _ := json.Marshal(v.Verifier)
-	if !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
+	if !strings.Contains(v.Summary, "the reader: 1 blocking, 0 warnings") || !strings.Contains(string(record), "#2326") || strings.Contains(string(record), "first review raised") || v.Status != "block" {
 		t.Errorf("recorded %s, review %+v", record, v)
 	}
 	// The answer of the try on #2726 (#2736), and its variants: a BLOCK
 	// naming nothing adds no point.
 	for _, none := range []string{"BLOCK — none. The first review raised nothing.", "BLOCK none", "BLOCK None.", "BLOCK: none", "BLOCK - nothing", "BLOCK — no.", "BLOCK nothing — the change holds", "**BLOCK** — none", "BLOCK —"} {
-		if v = afterProseAnswer(t, "- note: |\n    "+none+"\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 0 added") || v.Status != "pass" {
+		if v = afterProseAnswer(t, "- note: |\n    "+none+"\n    no blocking defect\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "the reader: 0 blocking, 0 warnings") || v.Status != "pass" {
 			t.Errorf("%q: review %+v", none, v)
 		}
 	}
 	// One naming a place, or only a reason, still adds its point.
 	for _, point := range []string{"BLOCK calc/calc.go:11 — none of the tests calls it", "BLOCK #12 — nothing guards it", "BLOCK — no test calls Average", "BLOCK no_test.go:3 — it is skipped"} {
-		if v = afterProseAnswer(t, "- note: |\n    "+point+"\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "verifier (shadow): 0 kept, 0 dropped, 1 added") || v.Status != "block" {
+		if v = afterProseAnswer(t, "- note: |\n    "+point+"\n", "agent answered without valid proposals: prose"); !strings.Contains(v.Summary, "the reader: 1 blocking, 0 warnings") || v.Status != "block" {
 			t.Errorf("%q: review %+v", point, v)
 		}
 	}
+	// Prose after the note, or a tag, is left out too (#2793): the note is
+	// read, its points taken.
+	for _, after := range []string{"\nI'm holding the merge on the block: it is enough on its own.\n", "</br>\n", "<br>\n\n**Verdict: hold the merge.** The rest is fine.\n"} {
+		if v = afterProseAnswer(t, raw+"    WARN a.go:3 — the comment is stale\n"+after, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 8: could not find expected ':')"); !strings.Contains(v.Summary, "the reader: 1 blocking, 1 warnings") || v.Status != "block" {
+			t.Errorf("prose after the note %q: review %+v", after, v)
+		}
+	}
 	// A call that failed otherwise is no answer, whatever its words.
-	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the verifier gave no answer: agent unavailable") || v.Status != "pass" {
+	if v = afterProseAnswer(t, raw, "agent unavailable: timed out"); !strings.Contains(v.Summary, "the reader gave no answer: agent unavailable") || v.Status != verdict.BlockedExternal {
 		t.Errorf("review %+v", v)
 	}
 }
@@ -292,7 +300,7 @@ func afterProseAnswer(t *testing.T, raw, why string) Review {
 	runDir := t.TempDir()
 	dir := filepath.Join(runDir, "out", "shadow")
 	if err := errors.Join(os.MkdirAll(filepath.Join(dir, "out"), 0o755), os.MkdirAll(filepath.Join(runDir, "in"), 0o755),
-		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"verifier": "shadow"}`), 0o644),
+		os.WriteFile(filepath.Join(runDir, "in", "settings.json"), []byte(`{"ai-findings": "block"}`), 0o644),
 		writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{}),
 		writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{}),
 		writeJSON(filepath.Join(runDir, "out", "review.json"), Review{Status: "pass", Summary: "0 findings", Verifier: &Verified{}}),
@@ -305,4 +313,91 @@ func afterProseAnswer(t *testing.T, raw, why string) Review {
 		t.Fatal(err)
 	}
 	return v
+}
+
+// A change past diff-lines-max names each file not shown whole: the one
+// the cut falls in first, then those after it; a cut between two files
+// names only those after it; one file cut names it alone.
+func TestCutChangeNamesWhatIsNotShownWhole(t *testing.T) {
+	file := func(name string, n int) string {
+		s := "diff --git a/" + name + " b/" + name + "\n"
+		for i := 0; i < n; i++ {
+			s += "+x\n"
+		}
+		return s
+	}
+	three := file("a.go", 4) + file("b.go", 4) + file("c.go", 4)
+	for _, c := range []struct {
+		diff string
+		max  int
+		want []string
+	}{
+		{three, 7, []string{"b.go (cut midway)", "c.go"}},
+		{three, 5, []string{"b.go", "c.go"}},
+		{file("only.go", 9), 4, []string{"only.go (cut midway)"}},
+		{three, 100, nil},
+		{three, 15, nil}, // exactly diff-lines-max: not cut
+		{"diff --git \"a/caf\\303\\251.go\" \"b/caf\\303\\251.go\"\n+x\n+x\n+x\n", 2, []string{"café.go (cut midway)"}},
+	} {
+		shown, all, left, _ := cutChange(c.diff, c.max, 0)
+		if !slices.Equal(left, c.want) || (c.want == nil) != (all == 0) || c.want != nil && !strings.Contains(shown, "not shown whole") {
+			t.Errorf("max %d: left %q, all %d; want %q", c.max, left, all, c.want)
+		}
+	}
+}
+
+// A reader's lines
+// Given a hold written in a form not read, beside a warning that reads,
+// When the reviewer reads the answer,
+// Then the hold is never lost: the line is unread, a heading read with
+// the line under it; a sentence holding "no blocking defect" is no clean
+// answer, the phrase in backticks, plural or closed by a period is one; a
+// reason running on the next line is kept whole.
+func TestReaderLinesNeverDropAHold(t *testing.T) {
+	warn := "WARN b.go:7 — a stale comment\n"
+	for _, said := range []string{"BLOCK: a.go:3 — x", "**BLOCK** a.go:3 — x", "`BLOCK a.go:3` — x", "Block a.go:3 — x",
+		"**BLOCK**\n- a.go:3 — x", "BLOCK:\n\na.go:3 — x", "BLOCK\n* a.go:3 — x", "## BLOCK\n1. a.go:3 — x", "**BLOCK**", "Blocking:\n- a.go:3 — x",
+		"BLOCKING a.go:3 — x", "BLOCKER: a.go:3 — x", "BLOCKER — the count is off", "❌ BLOCK a.go — x", "BLOCK:a.go:3 — none of the callers check it",
+		"**BLOCK**\nthe count is off", "**BLOCK**\n- Nothing guards the divisor at a.go:3", "**BLOCK**\nNone of the callers check a.go:3",
+		"**BLOCK**\n---\n- a.go:3 — x", "**BLOCK**\n```\na.go:3 — x\n```", "**BLOCK**\n-\n  a.go:3 — x", "**Blocking**\n- a.go:3 — x",
+		"## Blocking issues\n- a.go:3 — x", "### Blockers\n- a.go:3 — x", "Blocking defects:\n- a.go:3 — x", "[BLOCK] calc.go — x", "(BLOCK) calc.go — x"} {
+		var vf Verified
+		if _, unread := readLines(warn+said+"\n", &vf); len(unread) != 1 || len(vf.Added) != 0 || len(vf.Warned) != 1 {
+			t.Errorf("%q: unread %q, added %q, warned %q", said, unread, vf.Added, vf.Warned)
+		}
+	}
+	for _, said := range []string{"* BLOCK a.go:3 — x", "+ BLOCK a.go:3 — x", "1. BLOCK a.go:3 — x", "2) BLOCK a.go:3 — x", "## BLOCK\nBLOCK a.go:3 — x"} {
+		var vf Verified
+		if _, unread := readLines(warn+said+"\n", &vf); len(unread) != 0 || len(vf.Added) != 1 || vf.Added[0] != "a.go:3 — x" {
+			t.Errorf("%q: unread %q, added %q", said, unread, vf.Added)
+		}
+	}
+	for _, none := range []string{"**BLOCK** — none", "**BLOCK**\n- none", "BLOCK:\n\nNone.", "Blocking: none", "**BLOCK**", "**BLOCK**\n---\nNothing.", "## Blocking issues\nNone", "Blocking defects: none"} {
+		var vf Verified
+		if _, unread := readLines(none+"\nno blocking defect\n", &vf); len(unread) != 0 || len(vf.Added) != 0 {
+			t.Errorf("%q, naming nothing: unread %q, added %q", none, unread, vf.Added)
+		}
+	}
+	for _, prose := range []string{"The BLOCK above is wrong, read it as a warning.", "Block quotes are fine here.", "Blocking calls are fine here.", "This BLOCKS nothing."} {
+		var vf Verified
+		if _, unread := readLines(warn+prose+"\n", &vf); len(unread) != 0 || len(vf.Warned) != 1 {
+			t.Errorf("%q, prose: unread %q, warned %q", prose, unread, vf.Warned)
+		}
+	}
+	for said, want := range map[string]bool{"no blocking defect": true, "**No blocking defect.**": true, "`no blocking defect`": true, "No blocking defects.": true,
+		"- no blocking defect": true, "No blocking defects found.": true, "\"no blocking defect\"": true, "“No blocking defects.”": true, "I cannot say there is no blocking defect.": false, "no blocking defect yet": false} {
+		if clean, _ := readLines(said+"\n", &Verified{}); clean != want {
+			t.Errorf("%q: clean %v, want %v", said, clean, want)
+		}
+	}
+	for _, said := range []string{"* WARN a.go:3 — x", "+ WARN a.go:3 — x", "1. WARN a.go:3 — x"} {
+		var vf Verified
+		if clean, unread := readLines(said+"\nno blocking defect\n", &vf); !clean || len(unread) != 0 || len(vf.Warned) != 1 {
+			t.Errorf("%q: clean %v, unread %q, warned %q", said, clean, unread, vf.Warned)
+		}
+	}
+	var vf Verified
+	if _, unread := readLines("- BLOCK a.go:3 — the count is off\n  by one past the end\n\nno blocking defect\n", &vf); len(unread) != 0 || len(vf.Added) != 1 || vf.Added[0] != "a.go:3 — the count is off by one past the end" {
+		t.Errorf("a wrapped reason: added %q, unread %q", vf.Added, unread)
+	}
 }

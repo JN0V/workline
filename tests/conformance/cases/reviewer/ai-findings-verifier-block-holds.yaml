@@ -1,0 +1,17 @@
+case: reviewer/ai-findings-verifier-block-holds
+about: "A project sets `ai-findings: {verifier: block}`, the rule on each of the reader's findings: what the reader blocks on holds the merge, and no warning says that setting is read no more (#2811)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: {verifier: block}}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: block
+  agent-calls: 1
+  summary: "the reader: 1 blocking, 1 warnings"
+  no-findings: [{rule: setting-gone}]
+  findings:
+    - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero and nothing guards it"}

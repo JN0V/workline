@@ -33,21 +33,6 @@ func TestSaidByAuthor(t *testing.T) {
 	}
 }
 
-// On a merge request the turn runs over every lens, one with nothing to
-// read passed over: a run count names the same place whether an issue is
-// closed or not.
-func TestLensesInTurnPassOver(t *testing.T) {
-	t.Setenv("WORKLINE_EVENT", "merge-request")
-	s := Settings{Lenses: []string{"correctness", "intent", "claims"}, LensesPerPush: 1}
-	skip := map[string]string{"intent": "no issue"}
-	for runs, want := range []string{"correctness", "claims", "claims", "correctness"} {
-		got, _, err := lenses(t.TempDir(), s, Record{Runs: runs}, skip, false, "")
-		if err != nil || len(got) != 1 || got[0] != want {
-			t.Errorf("runs %d: %v %v, want %s", runs, got, err, want)
-		}
-	}
-}
-
 // An issue is given by its Need, Example, Steps, Validation,
 // Verification and Scope, nothing else; one without them, whole.
 func TestIssueText(t *testing.T) {

@@ -24,6 +24,9 @@ What a case can check after its run, beyond the example in
 - `no-checks` — the doctor's checks that must not be there, by `rule`.
 - `no-findings` — findings that must not be there (by `rule` and `where`,
   and `level`, a part of the message and of `fix` when given).
+- `again-status`, `again-findings` — with `then: again`, the second run's
+  status and findings alone, read as `status` and `findings` are; those
+  two read both runs' findings together.
 - `agent-calls` — how many times the agent was called.
 - `calls` — each call, in order: the fields listed must match (`agent`,
   `task`, `tier`, `effort`, `asked`, `model`).

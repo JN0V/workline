@@ -57,7 +57,7 @@ The Scope also holds a new test file beside it
 - a test the definition misses is code: beyond the Scope, listed;
   `workline doctor` says how to set `test-paths`;
 - one named like a class of the main code is beside it too: the
-  reviewer's [`tests` lens](../../reviewer/prompts/lenses/tests.md) judges
+  reviewer's [reader](../../reviewer/prompts/tasks/verify.md) judges
   whether it replaces that class when the tests run (a JVM
   classpath);
 - the root is a home only to a Scope file at the root: a Scope

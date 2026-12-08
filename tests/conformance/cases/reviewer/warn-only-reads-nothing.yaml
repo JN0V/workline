@@ -1,0 +1,16 @@
+case: reviewer/warn-only-reads-nothing
+about: "One reader reads a change on the verdict's run (ADR-0078 §2): the run apart, told to read what warns (ADR-0050), has nothing left to read. It asks no agent and writes no comment, on any push."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config:
+    routing: {events: {merge-request: [reviewer]}}
+  forge: {merge-requests: [{id: 5, labels: [], comments: []}]}
+run: {route: merge-request, warn-only: true, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: pass
+  agent-calls: 0
+  applied: []
+  forge:
+    merge-requests:
+      - {id: 5, comments: 0}

@@ -221,6 +221,19 @@ func readReview(runDir string, res result) (*reviewRun, error) {
 		rr.Findings = append(rr.Findings, lensFinding{f.Lens, f.Where, f.Severity, f.Title, f.Related, said})
 		rr.Bodies = append(rr.Bodies, findingBody(f))
 	}
+	// The reader's own (docs/adr/0078 §2), from the verdict: what it blocks on
+	// is an Important the author sees, what it warns of a nit.
+	for _, f := range res.Findings {
+		if f.Rule != "verifier" {
+			continue
+		}
+		severity := "important"
+		if strings.HasPrefix(f.Message, "Warning: ") {
+			severity = "nit"
+		}
+		rr.Findings = append(rr.Findings, lensFinding{f.Rule, f.Where, severity, f.Message, true, ""})
+		rr.Bodies = append(rr.Bodies, f.Message)
+	}
 	// Each call by what it answered (`for`: its part, or its judge's
 	// question, asked again for each round of reads); in order when the
 	// agent's calls do not say it.

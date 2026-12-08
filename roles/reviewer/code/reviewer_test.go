@@ -1,6 +1,7 @@
 package reviewer
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -257,16 +258,6 @@ func TestRecord(t *testing.T) {
 	if back := read(left.add([]string{"aa"}, nil).String()); back.LeftBy != nil {
 		t.Errorf("a run added still names lenses that left commits: %+v", back)
 	}
-	// Who reads them on the other run's turn: those of the run's side,
-	// with something to read; the diff-alone facet apart.
-	s := Settings{Lenses: []string{"correctness", "edge-cases", "intent", "claims"}, AIFindings: Gate{ByLens: map[string]string{"correctness": "block"}}}
-	by := Record{LeftBy: []string{"correctness", "intent", "claims", "diff-alone"}}
-	if got, facet := by.leftTo(s, warnOnly, map[string]string{"intent": "no issue"}); !slices.Equal(got, []string{"claims"}) || !facet {
-		t.Errorf("leftTo on the run apart = %v, %v; want claims, the facet", got, facet)
-	}
-	if got, facet := by.leftTo(s, warnApart, nil); !slices.Equal(got, []string{"correctness"}) || facet {
-		t.Errorf("leftTo on the verdict's run = %v, %v; want correctness alone", got, facet)
-	}
 	// The findings that block (#326) read back whole, whatever they hold:
 	// nothing in them ends the comment hiding them, a run added keeps them.
 	blocked := Record{Reviewed: []string{"aa"}, Runs: 1, Blocks: []Block{{Lens: "correctness", At: "aa", Where: "a.go:3",
@@ -300,22 +291,23 @@ func TestRecord(t *testing.T) {
 }
 
 func TestAIFindingsByLens(t *testing.T) {
-	lenses := `"lenses": ["correctness", "edge-cases", "tests"]`
+	lenses := `"spec-lenses": ["ambiguous", "unverifiable", "contradicted"]`
 	for _, c := range []struct {
 		value  string
 		blocks []string // the lenses whose finding blocks
 		err    bool
 	}{
 		{`"warn"`, nil, false},
-		{`"block"`, []string{"correctness", "edge-cases", "tests"}, false},
-		{`{"correctness": "block", "edge-cases": "warn"}`, []string{"correctness"}, false},
+		{`"block"`, []string{"ambiguous", "unverifiable", "contradicted"}, false},
+		{`{"ambiguous": "block", "unverifiable": "warn"}`, []string{"ambiguous"}, false},
+		{`{"correctness": "block", "ambiguous": "block"}`, []string{"ambiguous"}, false}, // a change's lens: read no more
 		{`{}`, nil, false},
 		{`null`, nil, false},
 		{`"blocks"`, nil, true},
 		{`""`, nil, true},
-		{`{"correctness": "on"}`, nil, true},
-		{`{"correctnes": "block"}`, nil, true},
-		{`["correctness"]`, nil, true},
+		{`{"ambiguous": "on"}`, nil, true},
+		{`{"security": "block"}`, nil, false}, // a project's own lens: said gone, the review goes on
+		{`["ambiguous"]`, nil, true},
 	} {
 		dir := t.TempDir()
 		if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
@@ -330,13 +322,71 @@ func TestAIFindingsByLens(t *testing.T) {
 			t.Errorf("ai-findings %s: error %v, want one: %v", c.value, err, c.err)
 			continue
 		}
+		if own := strings.Contains(c.value, "security"); own != slices.ContainsFunc(s.Gone, func(g string) bool { return strings.Contains(g, "security") }) {
+			t.Errorf("ai-findings %s: gone %q", c.value, s.Gone)
+		}
 		if c.err {
 			continue
 		}
-		for _, lens := range []string{"correctness", "edge-cases", "tests"} {
+		for _, lens := range []string{"ambiguous", "unverifiable", "contradicted"} {
 			if got, want := s.AIFindings.Blocks(lens), slices.Contains(c.blocks, lens); got != want {
 				t.Errorf("ai-findings %s: the %s lens blocks = %v, want %v", c.value, lens, got, want)
 			}
+		}
+	}
+}
+
+// What a project still sets for the lenses one reader replaced is read no
+// more, never refused: said once a run, in one warning.
+func TestGoneSettingsSaid(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	data := `{"verifier": "off", "lenses": ["correctness"], "parts-max": 4, "spec-lenses": ["ambiguous"], "ai-findings": {"correctness": "block", "intent": "block", "ambiguous": "block"}}`
+	if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := settings(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.AIFindings.Blocks("ambiguous") || !s.readerBlocks() {
+		t.Errorf("ai-findings %+v: want the spec lens kept, the reader blocking for its change's lenses", s.AIFindings)
+	}
+	said := goneSaid(s, "correctness")
+	want := "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): `lenses`, `parts-max`, `verifier`, `--lenses correctness`; take them off the project's settings"
+	if len(said) != 1 || said[0].Rule != "setting-gone" || said[0].Level != "warn" || said[0].Message != want {
+		t.Errorf("said %+v, want one warning: %s", said, want)
+	}
+	if said := goneSaid(Settings{}, "all"); said != nil {
+		t.Errorf("nothing gone, the run on ready's lenses=all: said %+v", said)
+	}
+}
+
+// The reader's BLOCK holds the merge only when the project asked findings
+// to block: ai-findings block, or a change's lens or one of the project's
+// own set to block; a spec lens set to block, or the default warn, leaves
+// it warning.
+func TestReaderBlocksByAIFindings(t *testing.T) {
+	for _, c := range []struct {
+		value string
+		want  bool
+	}{
+		{`"warn"`, false}, {`"block"`, true}, {`{}`, false},
+		{`{"correctness": "block"}`, true}, {`{"intent": "block", "tests": "warn"}`, true},
+		{`{"correctness": "warn"}`, false}, {`{"ambiguous": "block"}`, false},
+		{`{"security": "block"}`, true}, {`{"security": "warn"}`, false}, // a project's own lens: the reader stands in for it
+		{`{"verifier": "block"}`, true}, {`{"verifier": "warn"}`, false}, // the reader's own rule
+	} {
+		dir := t.TempDir()
+		data := `{"spec-lenses": ["ambiguous"], "ai-findings": ` + c.value + `}`
+		if err := errors.Join(os.MkdirAll(filepath.Join(dir, "in"), 0o755), os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(data), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+		s, err := settings(dir)
+		if err != nil || s.readerBlocks() != c.want {
+			t.Errorf("ai-findings %s: reader blocks %v (%v), want %v", c.value, s.readerBlocks(), err, c.want)
 		}
 	}
 }
@@ -354,7 +404,7 @@ func TestSpecsPerRunBounds(t *testing.T) {
 		if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(`{"lenses": ["correctness"]`+c.set+`}`), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(`{"base": "main"`+c.set+`}`), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		s, err := settings(dir)

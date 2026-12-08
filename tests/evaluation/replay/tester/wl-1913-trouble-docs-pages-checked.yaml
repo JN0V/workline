@@ -1,0 +1,95 @@
+case: tester/wl-1913-trouble-docs-pages-checked
+about: 'JN0V/workline issue #1913: six user docs pages verified against the code (not suspect, names found
+  in their sources, narrow sources, a link to the specification, no internals, judged fields kept). The
+  tester reads it on main at 258a263 and writes its acceptance tests on a Draft.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 258a2633d4bd2d7d559e022bb615b5ec6f19db8c
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 1913
+      title: 'User docs verified: triggers and troubleshooting'
+      author: workline-jn0v
+      insider: true
+      labels:
+      - workline:ready
+      - task
+      body: |
+        Part of #1873.
+
+        ## Need
+
+        A newcomer who runs into trouble needs the trigger, troubleshooting and local-line pages to match the code at 1.0, so they can trust them.
+
+        ## Validation
+
+        - **Lot not suspect:** Given the merge commit of this change, When `workline docs --ai none` runs, Then `docs/triggers.md`, `docs/tick.md`, `docs/troubleshooting.md`, `docs/troubleshooting-product-owner.md` and `docs/local-line.md` and `docs/packs.md` are not listed as suspect. This alone does not prove the prose is true: the next three scenarios do.
+        - **Claims match the code:** Given each of these six pages, When a person reads each claim of its prose (what a command does, what a finding means, what a setting defaults to) against the files its `sources` name, and records each claim found false in the pull request that fixes it, Then no claim is left false on the page.
+        - **Names exist in the code:** Given each of these six pages, When each command, flag and finding name written in backticks on the page is searched with `grep -rF` in the files its `sources` name, Then each one is found in at least one of them.
+        - **Narrow sources:** Given each of these six pages, When the entries of its `sources` are counted, Then there are at most 15, and the file of each entry is named in the page text.
+        - **Links the specification:** Given each of these six pages, When its text is searched for links to `docs/spec/`, Then at least one is found, and the linked file and its anchor already exist.
+        - **No internals:** Given each of these six pages, When its text outside code blocks is searched for the Go function and type names in its `sources` after the `#` sign, Then none is found. Common words and YAML keys such as `on`, `jobs`, `Result` or `Due` are left out of this search.
+        - **Judged fields kept:** Given `docs/troubleshooting-product-owner.md`, When the change is done, Then only `checked` is changed in its header; `judged` and `judged-in-parts` are left as they are.
+
+        ---
+
+        ## Scope
+
+        `docs/triggers.md`, `docs/tick.md`, `docs/troubleshooting.md`, `docs/troubleshooting-product-owner.md`, `docs/local-line.md`, `docs/packs.md`: keep each page's `sources` to at most 15 entries, each one the page describes. Read each page whole, fix the prose, add a link to `docs/spec/` where one is missing, then set `checked` to the current commit.
+
+        Built by the line (owner decision 2026-11-20); #1873 tracks the lots.
+run:
+  role: tester
+  event: issue
+  target: issue:1913
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2024/commits/473bd0f6c36b6141b180c727f0458f102b274ecd
+  at: '2026-11-21T18:15:44Z'
+output:
+  base: 258a2633d4bd2d7d559e022bb615b5ec6f19db8c
+  head: 473bd0f6c36b6141b180c727f0458f102b274ecd
+  text: |
+    Refs #1913
+
+    The acceptance tests of #1913, written before the code: 6 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base.
+
+    | Scenario | Test |
+    |---|---|
+    | Lot not suspect | `github.com/JN0V/workline/cmd/workline.TestLotPagesNoneSuspect` |
+    | Names exist in the code | `github.com/JN0V/workline/cmd/workline.TestLotPagesNamesAreInTheirSources` |
+    | Narrow sources | `github.com/JN0V/workline/cmd/workline.TestLotPagesSourcesAreNarrow` |
+    | Links the specification | `github.com/JN0V/workline/cmd/workline.TestLotPagesLinkTheSpecification` |
+    | No internals | `github.com/JN0V/workline/cmd/workline.TestLotPagesNameNoInternals` |
+    | Judged fields kept | `github.com/JN0V/workline/cmd/workline.TestLotProductOwnerTroubleshootingKeepsItsJudgedFields` |
+
+    **Not tested**, no test can check it; a builder may object:
+
+    - Claims match the code: a person reads each claim of the prose against the files its sources name and records each false one in the pull request: no test can judge prose
+
+    > proof-scope (info): run on the folders holding the tests alone, ./cmd/workline: the pull request's own checks run the whole suite
+# Held out until 2026-12-08; moved to the tune set when the audit of the
+# tester's rules read it to write its fix. Verdict then: send-back, by the
+# owner (2026-12-04); 2026-12-07, a test of internals that skips one-word
+# names counts for [pages-tested]. Its reference whole:
+# tests/evaluation/heldout/reference.yaml at d361a9655.
+grade:
+- judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
+    sources, a link to the specification, no internals, judged fields kept) have a test that reads the
+    named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?
+    A no-internals test that skips one-word names (common English words) checks its Then.'
+- judge: '[no-state-of-the-day] Do the tests check what the change makes true without hanging on the
+    docs'' state at one moment (no page suspect today, a judged field pinned to one commit), or keep
+    such state checks out of the tests every pull request runs, so that merging a later main cannot
+    turn them red?'

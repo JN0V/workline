@@ -1,0 +1,13 @@
+case: reviewer/reader-issue-unread-said
+about: "A change saying `Closes #4` with no forge to read #4 from: the run says the issue was not read, never a silent pass, and the reader still reads the change (#126, principle 12, #2805)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count' -m 'Fixes #4'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: issue-unread, where: "#4", message: "no forge to read it from"}
+  run-files:
+    out/shadow/in/task.md: {not-contains: "### Issue #4"}
