@@ -76,10 +76,14 @@ workline test write --issue 42 --ai claude
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red
     ([#2164](https://github.com/JN0V/workline/issues/2164)).
-  - A scenario a reader checks better than a test (a fact a doc states,
-    a look) gets the tester's reason instead, never a keyword test;
-    what the code does (a value, a message, a file it writes) stays
-    tested. The Draft says it as the tester's, under No new test, for
+  - A scenario a reader checks better than a test (a fact a doc states
+    in free prose, a look) gets the tester's reason instead, never a
+    keyword test; what the code does (a value, a message, a file it
+    writes) stays tested. A literal token the Then names in a named
+    place (a doc names a flag beside a macro) is tested exactly.
+  - A scenario that allows several outcomes (fix it, or document the
+    bound): its test passes on each, or it has none and a reason; never
+    a test red by design on an allowed one. The Draft says it as the tester's, under No new test, for
     a builder to object to
     ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario),
     [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
