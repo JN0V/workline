@@ -108,7 +108,7 @@ func holdFor(repo string, a devmark.Act, r round, why, next string, notes []stri
 	if len(notes) > 0 {
 		b.WriteString("\nIts note:\n\n")
 		for _, n := range notes {
-			fmt.Fprintf(&b, "- %s\n", devmark.InertText(strings.ReplaceAll(strings.TrimSpace(n), "\n", " ")))
+			fmt.Fprintf(&b, "- %s\n", devmark.InertLine(strings.TrimSpace(n)))
 		}
 	}
 	for _, o := range objections {

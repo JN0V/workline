@@ -22,8 +22,16 @@ func TestInert(t *testing.T) {
 		// A fence indented four spaces, or by a tab, is no fence.
 		{"    ```\n/close", "    ```\n\\/close"},
 		{"\t```\n/close", "\t```\n\\/close"},
-		// Indented three spaces, it is one.
-		{"   ```\n/close\n```", "   ```\n/close\n```"},
+		// Indented three spaces, a fence for some readers only: a `/`
+		// in it is escaped, in doubt; and one after it, whatever the
+		// fence at the line's start opens.
+		{"   ```\n/close\n```", "   ```\n\\/close\n```"},
+		{"   ```\nx\n```\n/merge", "   ```\nx\n```\n\\/merge"},
+		// A fence in a list item ends with it; one after a no-break
+		// space or a form feed is no fence.
+		{"- x\n  ```\n/merge\n```", "- x\n  ```\n\\/merge\n```"},
+		{"\u00a0```\n/merge", "\u00a0```\n\\/merge"},
+		{"\f```\n/merge", "\f```\n\\/merge"},
 		// A fence with an info string opens a block; one whose info
 		// string holds a backtick does not.
 		{"```go\n/close\n```\n/close", "```go\n/close\n```\n\\/close"},

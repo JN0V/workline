@@ -203,7 +203,7 @@ func triedWrite(runDir string, data []byte) (unread []string) {
 			line = fmt.Sprint(x)
 		}
 		if line = strings.Join(strings.Fields(line), " "); line != "" {
-			lines = append(lines, devmark.InertText(line))
+			lines = append(lines, devmark.InertLine(line))
 		}
 	}
 	if len(lines) > 0 {
@@ -259,7 +259,7 @@ func leftIn(data []byte) ([]string, bool) {
 		if line = strings.Join(strings.Fields(line), " "); line == "" {
 			return nil, false
 		}
-		out = append(out, lead+devmark.InertText(line))
+		out = append(out, lead+devmark.InertLine(line))
 	}
 	return out, true
 }

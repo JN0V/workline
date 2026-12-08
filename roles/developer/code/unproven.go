@@ -19,9 +19,9 @@ const unprovenLead = "Scenarios of the issue no test proves, as the tester said,
 func unprovenLines(us []testmark.Unproven) []string {
 	var out []string
 	for _, u := range us {
-		l := "- **" + devmark.InertText(u.Scenario) + "**"
+		l := "- **" + devmark.InertLine(u.Scenario) + "**"
 		if u.Why != "" {
-			l += ": " + devmark.InertText(u.Why)
+			l += ": " + devmark.InertLine(u.Why)
 		}
 		out = append(out, l)
 	}

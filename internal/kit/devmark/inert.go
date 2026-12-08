@@ -3,6 +3,7 @@ package devmark
 import (
 	"regexp"
 	"strings"
+	"unicode"
 
 	"github.com/JN0V/workline/internal/backlog"
 )
@@ -15,22 +16,27 @@ import (
 var closingRef = regexp.MustCompile(`(?i)\b(close[sd]?|closing|fix(?:e[sd]|ing)?|resolve[sd]?|resolving|implement(?:s|ed|ing)?)(?:\s*:\s*|\s+)(?:issues?\s+)?(?:#\d|gh-\d|https?://|[\w.-]+(?:/[\w.-]+)+[#!]\d|[a-z][a-z0-9_]+-\d)`)
 
 // InertText is the agent's text made safe in a forge's comment or body:
-// outside a fence, a heading, a rule, a forge's command, a tag and a run
-// of ~ a forge may read as a fence are escaped; inside one, the text is
+// outside a fence, a heading, a rule, a forge's command, a tag and any
+// line a reader may take for a fence are escaped; inside one, the text is
 // kept, a record's marker defused, an open fence closed at the end.
-// Fences are read by backlog.Fenced, the rule every inert text follows,
-// backticks alone: a forge never reads one this does not, nor misses one.
-// An @ notifies no one, a closing keyword before a reference closes
-// nothing, on the next line too. Twice inert, a text is the same.
+// Fences are backlog.Fenced's, opened at a line's start only: every
+// other fence-like line is escaped, so the forge opens no fence this
+// does not. An @ notifies no one, a closing keyword before a reference
+// closes nothing, on the next line too. Twice inert, a text is the same.
 func InertText(s string) string {
-	lines := strings.Split(Unclosing(strings.ReplaceAll(s, "\r\n", "\n")), "\n")
+	s = strings.ReplaceAll(strings.ReplaceAll(s, "\r\n", "\n"), "\r", "\n")
+	lines := strings.Split(Unclosing(s), "\n")
 	inFence, open := backlog.Fenced(lines, false)
 	for i, l := range lines {
 		if inFence[i] {
 			continue
 		}
-		t := strings.TrimLeft(l, " \t")
-		for _, p := range []string{"#", "---", "===", "/", "~~~"} {
+		t := strings.TrimLeftFunc(l, unicode.IsSpace)
+		if backlog.FenceLike(l) {
+			lines[i] = "\\" + t
+			continue
+		}
+		for _, p := range []string{"#", "---", "===", "/"} {
 			if strings.HasPrefix(t, p) {
 				lines[i] = "\\" + t
 				break
@@ -52,6 +58,18 @@ func InertText(s string) string {
 		out.WriteString(breakAts([]rune(l), true))
 	}
 	return out.String()
+}
+
+// InertLine is a text shown on one line, after a lead (an item of a
+// list, a scenario's name): its line breaks spaces, made inert as
+// InertText, with no fence kept, so that it never opens one below its
+// lead.
+func InertLine(s string) string {
+	s = strings.Join(strings.FieldsFunc(s, func(r rune) bool { return r == '\n' || r == '\r' }), " ")
+	if backlog.FenceLike(s) {
+		s = "\\" + strings.TrimLeftFunc(s, unicode.IsSpace)
+	}
+	return InertText(s)
 }
 
 // breakAts is rs, each @ broken, and outside a fence (tags) each < escaped.

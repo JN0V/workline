@@ -3,60 +3,54 @@ package devmark
 import (
 	"strings"
 	"testing"
-
-	"github.com/JN0V/workline/internal/backlog"
 )
 
-// live is each line of text a forge reads as written, outside any fence
-// it reads (backlog.Fenced, tildes counted as a forge counts them), that
-// opens a heading, a tag, a forge's command or a rule.
-func live(text string) []string {
-	lines := strings.Split(text, "\n")
-	fenced, _ := backlog.Fenced(lines, true)
-	var out []string
-	for i, l := range lines {
-		t := strings.TrimLeft(l, " \t")
-		if fenced[i] || len(l)-len(t) > 3 {
-			continue
-		}
-		for _, p := range []string{"#", "<", "/", "---", "==="} {
-			if strings.HasPrefix(t, p) {
-				out = append(out, l)
-			}
-		}
-	}
-	return out
-}
-
-// A fence the forge reads differently from a naive reading, inline code
-// on one line, a tab-indented fence, a closing fence indented four
-// spaces, a run of ~, never lets a heading, a tag or a command pass as
-// written; the fence appended at the end closes what the forge has open,
-// so the description's own sections after the text stay sections.
+// A fence the forge reads elsewhere than at a line's start, or not at
+// all, is escaped, never kept: inline code on one line, a tab-indented
+// fence, one in a list item, one after a no-break space, a form feed or
+// a vertical tab, a run of ~. A closing fence indented four spaces, or
+// followed by a no-break space, closes nothing; at two spaces it closes.
+// The fence appended closes what is open, so a section after the text
+// stays a section. Each expected text is written out.
 func TestInertTextReadsFencesAsTheForge(t *testing.T) {
-	tail := "# heading\n<details>\n/merge\n---"
-	for name, in := range map[string]string{
-		"inline code":           "```go test``` passes\n" + tail,
-		"a tab-indented fence":  "\t```\n" + tail,
-		"a fence four spaces":   "    ```\n" + tail,
-		"a closing fence at 4":  "```\nkept\n    ```\n" + tail + "\n```\n" + tail,
-		"a run of tildes":       "~~~\n" + tail,
-		"a run of tildes, open": "```\nkept\n~~~\n```\n" + tail,
-		"left open":             "```sh\n" + tail,
-		"a longer fence open":   "````\n```\n" + tail,
+	const tail = "# heading\n<details>\n/merge"
+	const esc = "\\# heading\n\\<details>\n\\/merge"
+	for _, c := range []struct{ name, in, want string }{
+		{"inline code", "```go test``` passes\n" + tail, "\\```go test``` passes\n" + esc},
+		{"a tab-indented fence", "\t```\n" + tail, "\\```\n" + esc},
+		{"a fence in a list item", "- x\n  ```\n" + tail, "- x\n\\```\n" + esc},
+		{"a fence after a no-break space", "\u00a0```\n" + tail, "\\```\n" + esc},
+		{"a fence after a form feed", "\f```\n" + tail, "\\```\n" + esc},
+		{"a fence after a vertical tab", "\v```\n" + tail, "\\```\n" + esc},
+		{"a run of tildes", "~~~\n" + tail, "\\~~~\n" + esc},
+		{"a closing fence at four", "```\nkept\n    ```\n# in\n```\n" + tail, "```\nkept\n    ```\n# in\n```\n" + esc},
+		{"a closing fence at two", "```\nkept\n  ```\n" + tail, "```\nkept\n  ```\n" + esc},
+		{"a closing fence, a no-break space after", "```\nkept\n```\u00a0\n" + tail, "```\nkept\n```\u00a0\n" + tail + "\n```"},
+		{"a closing fence after a no-break space", "```\nkept\n ```\n" + tail, "```\nkept\n ```\n" + tail + "\n```"},
+		{"left open", "```sh\n" + tail, "```sh\n" + tail + "\n```"},
+		{"a carriage return alone", "x\r# heading", "x\n\\# heading"},
 	} {
-		got := InertText(in)
-		if l := live(got); len(l) > 0 {
-			t.Errorf("%s: lines read as written: %q\nin %q", name, l, got)
-		}
-		desc := got + "\n\n## Tried\n\nNot tried."
-		lines := strings.Split(desc, "\n")
-		fenced, open := backlog.Fenced(lines, true)
-		if open != "" || fenced[len(lines)-3] {
-			t.Errorf("%s: the section after it swallowed in a fence: %q", name, desc)
+		got := InertText(c.in)
+		if got != c.want {
+			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
 		}
 		if InertText(got) != got {
-			t.Errorf("%s: inert twice changes it: %q -> %q", name, got, InertText(got))
+			t.Errorf("%s: inert twice changes it: %q", c.name, InertText(got))
+		}
+	}
+}
+
+// A one-line text after a lead keeps no fence: one opening it, or a
+// line break, never opens a block below its lead.
+func TestInertLineKeepsNoFence(t *testing.T) {
+	for in, want := range map[string]string{
+		"```sh":                "\\```sh",
+		"  ~~~ x":              "\\~~~ x",
+		"a\n```\n# b":          "a ``` # b",
+		"# x <b> @me fixes #3": "\\# x \\<b> @\u200bme f\u200bixes #3",
+	} {
+		if got := InertLine(in); got != want {
+			t.Errorf("InertLine(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

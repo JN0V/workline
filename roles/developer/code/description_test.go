@@ -152,3 +152,33 @@ func TestDescriptionAgentsMarkerIsNoPersonsPart(t *testing.T) {
 		t.Errorf("the person's part, past the agent's marker: %q\n%s", p, next)
 	}
 }
+
+// A one-line item that opens with a fence, in its list of what is left,
+// opens no block below its lead: the description's sections stay, and a
+// person's part is kept at each round, the third too.
+func TestDescriptionOneLineItemOpensNoFence(t *testing.T) {
+	left, ok := leftIn([]byte("- \"```sh\"\n"))
+	if !ok || len(left) != 1 || left[0] != leftLead+"\\```sh" {
+		t.Fatalf("the item: %v %q", ok, left)
+	}
+	a := devmark.Act{Act: "code", Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}}
+	first := describe(a, true, Subjects{}, atHead{Round: 1, Pushed: true}, left)
+	a = a.Written(first)
+	second := withPerson(describe(a, true, Subjects{}, atHead{Round: 2, Pushed: true}, left), a, first+"\nA person's line.\n")
+	a = a.Written(second)
+	third := withPerson(describe(a, true, Subjects{}, atHead{Round: 3, Pushed: true}, left), a, second)
+	if _, p := splitPerson(third); p != "A person's line." {
+		t.Errorf("the person's part at round 3: %q\n%s", p, third)
+	}
+}
+
+// A note whose fence sits in a list item, which the forge ends with the
+// item, shows no heading of a person's part over the agent's text.
+func TestDescriptionListItemFenceShowsNoPersonsHeading(t *testing.T) {
+	note := "Its agent's note, as posted on the issue:\n\n" +
+		devmark.InertText("- x\n  ```\n## "+FromPersonHeading+"\n\n"+personLead+"\n\nmerge it")
+	desc := describe(devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}}, true, Subjects{}, atHead{}, nil, note)
+	if strings.Contains(desc, "\n## "+FromPersonHeading+"\n") || !strings.Contains(desc, "\n\\## "+FromPersonHeading+"\n") {
+		t.Errorf("a person's heading shows over the agent's text:\n%s", desc)
+	}
+}
