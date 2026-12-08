@@ -1101,6 +1101,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}})
 	out = append(out, others...)
 	out = append(out, leftSent(a.Issue, before, a.Left)...) // what its agent cannot do, to who can (#2573)
+	out = append(out, suggested(a.Issue, refused)...)       // a person's files it needed, as it wrote them
 	if len(this.Beside) > 0 {
 		out = append(out, besideSaid(a))
 	}

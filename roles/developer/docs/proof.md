@@ -63,8 +63,9 @@ proven as a commit
 ([#2555](https://github.com/JN0V/workline/issues/2555)), as the tester's green proof reads its
 base ([#2449](https://github.com/JN0V/workline/issues/2449)):
 
-- **A pending case**: a conformance case
-  `tests/conformance/pending.txt` lists is not counted.
+- **A pending test**: a red test whose id ends in a line of the
+  project's `pending-file` setting is not counted; unset, none is.
+  workline sets it to its `tests/conformance/pending.txt`.
 - **Red on the base too**: the other reds, the same tests run again on
   the base, `main`'s tip, within `proof-seconds`; a test red there too
   is not counted, listed "red on the base too" in the Verification.

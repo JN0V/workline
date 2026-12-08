@@ -89,6 +89,10 @@ settings:
   # `{test}` in it: the test a flaky-n-of-n proof names, "" for another
   # issue, e.g. `gotestsum --junitfile {report} -- -run '{test}' {packages}`.
   proof-command: ""
+  # A file of the project listing the tests known red, one a line: a red
+  # test whose id ends in `/<line>` is not counted against the change
+  # (docs/proof.md). Unset, none.
+  pending-file: ""
   # The runs of a flaky-n-of-n proof when the tester's record names
   # none: the named test passes each, the proof green N runs of N
   # (docs/proof.md).

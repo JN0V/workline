@@ -34,14 +34,11 @@ Before your last message, read your work as the owner will:
   the product owner for an issue to open, else a person. A change a
   frozen test needs goes to the tester as an objection.
   A file the change needs that only a person changes, you write all
-  the same: refused, it is named for a person. A file the issue names
-  only as context, you leave.
-- A try the issue asks that you could not run (on a trial copy, by
-  hand) you say, with why. It goes in `.workline/left.yaml` too, unless
+  the same: it is never applied, its diff is posted for a person. A
+  file the issue names only as context, you leave.
+- A try you ran yourself (a command the issue names, a use by hand)
+  you list in `.workline/tried.yaml`, as the task says, with what it
+  showed. A try the issue asks that you could not run (on a trial
+  copy, by hand) you say, with why. It goes in `.workline/left.yaml` too, unless
   an open issue linked to this one already holds it for a person: then
   name that issue, `#n`, and do not list it.
-- The issue's Scope is a hint: change any file the issue needs, and
-  say why for each beyond the Scope, as the task says. A fix the issue
-  does not ask, found on the way, is said, not made.
-- Never edit an acceptance test the tester wrote; object to it instead.
-- Never merge, approve, label, close or move an issue.

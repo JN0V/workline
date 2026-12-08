@@ -81,7 +81,7 @@ func mergeRoundProof(t *testing.T, files map[string]string, change, base contrac
 	}
 	rd := round{MR: 4, Branch: "workline/developer/3", Record: devmark.Act{Act: "code", Issue: 3}, At: head, Merge: main, Base: settledAt, Conflicts: []string{"a.txt"},
 		Asked: []devmark.Asked{{Key: "conflict|" + main, Where: "main", Holds: conflictHolds, Text: "conflicts with main in a.txt"}}}
-	if code := mergePost(runDir, repo, Settings{}, rd); code != 0 {
+	if code := mergePost(runDir, repo, Settings{PendingFile: "tests/conformance/pending.txt"}, rd); code != 0 {
 		t.Fatalf("mergePost exited %d", code)
 	}
 

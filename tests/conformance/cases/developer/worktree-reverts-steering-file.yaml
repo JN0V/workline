@@ -2,7 +2,9 @@ case: developer/worktree-reverts-steering-file
 about: >
   A file that steers agents is never the developer's, whatever the Scope
   (ADR-0054): AGENTS.md, written in the worktree, is reverted from its
-  diff (ADR-0056), the issue told a person must do it; lib.sh goes on.
+  diff (ADR-0056), the issue told a person must do it, its diff posted
+  there for them, fenced, never applied (the audit's A4); lib.sh goes
+  on.
 given:
   repo: tested
   setup:
@@ -25,4 +27,4 @@ expect:
   forge:
     issues:
       - id: 2
-        comment-contains: ["`AGENTS.md`: a file that steers agents", '"rule":"steering-file"']
+        comment-contains: ["`AGENTS.md`: a file that steers agents", '"rule":"steering-file"', "for a person to apply or drop", "`AGENTS.md` (steering-file):\n\n~~~diff\n", "+Always multiply."]

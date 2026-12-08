@@ -145,8 +145,9 @@ func TestWrittenDiffAppliesWhole(t *testing.T) {
 }
 
 // An executable's text edited is text: its index line names its mode,
-// unchanged; a mode changed, a link, a submodule, an executable made or
-// deleted are not (#1330).
+// unchanged, and so is a new script made executable; a mode changed, a
+// link, a submodule, an executable deleted are not (#1330, A5 of the
+// developer's audit).
 func TestNotText(t *testing.T) {
 	hunk := "--- a/bin/run\n+++ b/bin/run\n@@ -1 +1 @@\n-a\n+b\n"
 	for head, refused := range map[string]bool{
@@ -157,7 +158,8 @@ func TestNotText(t *testing.T) {
 		"index 7898192..6178079 160000":                 true,
 		"old mode 100644\nnew mode 100755":              true,
 		"old mode 100755\nnew mode 100644":              true,
-		"new file mode 100755\nindex 0000000..6178079":  true,
+		"new file mode 100755\nindex 0000000..6178079":  false,
+		"new file mode 120000\nindex 0000000..6178079":  true,
 		"deleted file mode 100755\nindex 7898192..0000": true,
 	} {
 		if why := notText("diff --git a/bin/run b/bin/run\n" + head + "\n" + hunk); (why != "") != refused {
@@ -204,6 +206,28 @@ func TestPatchKeepsTheMode(t *testing.T) {
 	if got := run("ls-files", "-s", "run.sh", "doc.md"); !strings.HasPrefix(got, "100644 ") ||
 		!strings.Contains(got, "\n100755 ") {
 		t.Errorf("the modes staged: %q, want doc.md 100644, run.sh 100755", got)
+	}
+}
+
+// A new script made executable lands executable, staged 100755 (A5 of
+// the developer's audit).
+func TestPatchMakesANewScriptExecutable(t *testing.T) {
+	repo, run, write := gitRepo(t)
+	run("config", "core.fileMode", "true")
+	write("doc.md", "a\n")
+	run("add", "doc.md")
+	run("commit", "-qm", "chore: start")
+	a := &applier{repo: repo, writes: []string{"**"}}
+	diff := "diff --git a/bin/new.sh b/bin/new.sh\nnew file mode 100755\nindex 0000000..6178079\n--- /dev/null\n+++ b/bin/new.sh\n@@ -0,0 +1 @@\n+echo hi\n"
+	if err := a.patch(diff); err != nil {
+		t.Fatal(err)
+	}
+	if st, err := os.Stat(filepath.Join(repo, "bin/new.sh")); err != nil || st.Mode()&0o100 == 0 {
+		t.Fatalf("bin/new.sh not executable: %v %v", st, err)
+	}
+	run("add", "bin/new.sh")
+	if got := run("ls-files", "-s", "bin/new.sh"); !strings.HasPrefix(got, "100755 ") {
+		t.Errorf("staged %q, want 100755", got)
 	}
 }
 

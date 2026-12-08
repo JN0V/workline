@@ -157,7 +157,7 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		// on a commit, no patches, sorts them when asked: the merge
 		// round's, whose merge is the commit (#2555).
 		if p.Result == devmark.Red && len(p.Red) > 0 && p.Passed > 0 && (len(patches) > 0 || s.sortCommit) {
-			sortReds(&p, repo, at, ts, deadline, scope)
+			sortReds(&p, repo, at, s.PendingFile, ts, deadline, scope)
 		}
 		return p, nil
 	}
@@ -182,8 +182,8 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 // is the base's, not counted; the rest are the change's. All counted
 // gone, the proof is green. The base not run, the reds stay, unsorted:
 // said, never called the change's.
-func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadline time.Time, scope contract.TestScope) {
-	pending := pendingCases(repo, at)
+func sortReds(p *devmark.Proof, repo, at, pendingFile string, ts contract.TestSettings, deadline time.Time, scope contract.TestScope) {
+	pending := pendingCases(repo, at, pendingFile)
 	var reds []string
 	for _, t := range p.Red {
 		if isPending(t, pending) {
@@ -231,14 +231,15 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadl
 	}
 }
 
-// pendingCasesFile lists the conformance cases the engine does not pass
-// yet: run, a skip when they fail.
-const pendingCasesFile = "tests/conformance/pending.txt"
-
-// pendingCases are the cases pendingCasesFile lists at the commit at;
-// none when it has none.
-func pendingCases(repo, at string) []string {
-	data, err := exec.Command("git", "-C", repo, "show", at+":"+pendingCasesFile).Output()
+// pendingCases are the tests the project's pending-file lists at the
+// commit at, known red, not counted (D2 in
+// docs/research/hard-rules-audit-2026-12/developer-rules.md): a project
+// setting, none when unset or absent.
+func pendingCases(repo, at, file string) []string {
+	if file = strings.TrimSpace(file); file == "" {
+		return nil
+	}
+	data, err := exec.Command("git", "-C", repo, "show", at+":"+file).Output()
 	if err != nil {
 		return nil
 	}
@@ -254,9 +255,6 @@ func pendingCases(repo, at string) []string {
 // isPending says the test id is a conformance case listed pending: its
 // runner's package, then the case's name.
 func isPending(id string, pending []string) bool {
-	if !strings.Contains(id, "conformance") {
-		return false
-	}
 	return slices.ContainsFunc(pending, func(c string) bool { return strings.HasSuffix(id, "/"+c) })
 }
 

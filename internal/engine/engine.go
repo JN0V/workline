@@ -3843,9 +3843,14 @@ func notText(diff string) string {
 			return "the patch renames or copies a file (" + l + "): a role changes text, in place"
 		case strings.HasPrefix(l, "old mode ") || strings.HasPrefix(l, "new mode "):
 			return "the patch changes a file's mode (" + l + "): a role changes text"
-		case strings.HasPrefix(l, "new file mode ") || strings.HasPrefix(l, "deleted file mode "):
+		case strings.HasPrefix(l, "new file mode "):
+			// A new script lands executable: its text is still text.
+			if mode := l[strings.LastIndex(l, " ")+1:]; mode != "100644" && mode != "100755" {
+				return "the patch makes a file of mode " + mode + ": a role writes text files"
+			}
+		case strings.HasPrefix(l, "deleted file mode "):
 			if mode := l[strings.LastIndex(l, " ")+1:]; mode != "100644" {
-				return "the patch makes or deletes a file of mode " + mode + ": a role writes text files"
+				return "the patch deletes a file of mode " + mode + ": a role writes text files"
 			}
 		case strings.HasPrefix(l, "index "):
 			// The mode an index line gives is the file's, unchanged: an

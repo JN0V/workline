@@ -224,6 +224,7 @@ type expectSpec struct {
 	Files         map[string]fileWant          `yaml:"files"`
 	Pushed        map[string]map[string]string `yaml:"pushed"`           // branch -> path -> a text the remote's branch holds there
 	PushedLacks   map[string]map[string]string `yaml:"pushed-lacks"`     // branch -> path -> a text the remote's branch does not hold there (or no such file)
+	PushedModes   map[string]map[string]string `yaml:"pushed-modes"`     // branch -> path -> the mode the remote's branch holds it at, `100755`
 	LogLacks      map[string][]string          `yaml:"pushed-log-lacks"` // branch -> texts no commit past origin's main holds in its message
 	PushedMsg     map[string]string            `yaml:"pushed-message"`   // branch -> a text the message of the remote branch's tip holds
 	PushedLog     map[string][]string          `yaml:"pushed-log"`       // branch -> texts its commits past origin's main hold, oldest first: each subject, then its files, in this order
@@ -1474,6 +1475,15 @@ func compare(c *caseFile, r *result, repo string) []string {
 			out, err := exec.Command("git", "-C", repo, "show", "origin/"+branch+":"+path).Output()
 			if err != nil || !strings.Contains(string(out), text) {
 				p = append(p, fmt.Sprintf("origin's %s does not hold %q in %s", branch, text, path))
+			}
+		}
+	}
+	for branch, files := range e.PushedModes {
+		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
+		for path, mode := range files {
+			out, err := exec.Command("git", "-C", repo, "ls-tree", "origin/"+branch, "--", path).Output()
+			if got, _, _ := strings.Cut(string(out), " "); err != nil || got != mode {
+				p = append(p, fmt.Sprintf("origin's %s holds %s at mode %q, want %s", branch, path, got, mode))
 			}
 		}
 	}

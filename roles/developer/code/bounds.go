@@ -639,11 +639,15 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				}
 				bad = append(bad, ref)
 			}
+			shown := false // the patch's diff, once, on its first file a person's
 			for _, f := range files {
 				if r := c.rule(f); r != "" {
 					ref := devmark.Refusal{File: path.Clean(filepath.ToSlash(f)), Rule: r}
 					if r == "bounds-unread" {
 						ref.Detail = c.unread.Error()
+					}
+					if personsFile(r) && !shown {
+						ref.Diff, shown = patchText(i.Value), true
 					}
 					bad = append(bad, ref)
 				}
@@ -852,4 +856,68 @@ func objectionHint(b Bounds) string {
 		}
 	}
 	return ""
+}
+
+// personsFile says a rule refuses a file only a person changes: a gate's
+// or the CI's, one that steers agents.
+func personsFile(rule string) bool { return rule == "gate-file" || rule == "steering-file" }
+
+// patchText is a patch as its agent wrote it: its diff, or its file's
+// whole content.
+func patchText(v any) string {
+	if diff, ok := v.(string); ok {
+		return diff
+	}
+	m, _ := v.(map[string]any)
+	content, _ := m["content"].(string)
+	return fmt.Sprintf("%v, its whole content:\n%s", m["file"], content)
+}
+
+// Its refused changes posted, at most suggestMax bytes each and
+// suggestShown of them: a person reads them, the rest stay in the run's
+// folder.
+const (
+	suggestMax   = 3000
+	suggestShown = 3
+)
+
+// suggested is the new comment on issue that hands a person each change
+// refused as theirs to make, as its agent wrote it (A4 in
+// docs/research/hard-rules-audit-2026-12/developer-rules.md): fenced,
+// cut at a line, its markers and keywords inert, never applied by the
+// line; none when none was refused so.
+func suggested(issue int, refused []devmark.Refusal) []intent.Intention {
+	var b strings.Builder
+	n := 0
+	for _, r := range refused {
+		if r.Diff == "" {
+			continue
+		}
+		if n++; n > suggestShown {
+			continue
+		}
+		text, cut := strings.TrimRight(r.Diff, "\n"), ""
+		if len(text) > suggestMax {
+			at := strings.LastIndexByte(text[:suggestMax], '\n')
+			if at <= 0 {
+				at = suggestMax
+			}
+			text, cut = strings.ToValidUTF8(text[:at], ""), "\n… (cut: whole in the run's folder)"
+		}
+		text = devmark.Unclosing(strings.ReplaceAll(text, "<!--", "<!- -")) + cut
+		fence := "~~~"
+		for strings.Contains(text, fence) {
+			fence += "~"
+		}
+		fmt.Fprintf(&b, "\n`%s` (%s):\n\n%sdiff\n%s\n%s\n", r.File, r.Rule, fence, strings.ReplaceAll(text, "@", "@\u200b"), fence)
+	}
+	if n == 0 {
+		return nil
+	}
+	head := fmt.Sprintf("**The developer**: its change for #%d needed %d file%s only a person changes. Refused at apply, never applied by the line: each as its agent wrote it, for a person to apply or drop.\n", issue, n, devmark.Plural(n))
+	if n > suggestShown {
+		head += fmt.Sprintf("\nThe first %d shown; the rest in the run's folder.\n", suggestShown)
+	}
+	// {body, issue} alone: a new comment, one the forge mails (#2352).
+	return []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": issue, "body": head + b.String()}}}
 }

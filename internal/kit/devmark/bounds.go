@@ -12,6 +12,10 @@ type Refusal struct {
 	Rule string `json:"rule"`
 	// Detail is why the bounds could not be read, for bounds-unread.
 	Detail string `json:"detail,omitempty"`
+	// Diff is the refused change as its agent wrote it, a file only a
+	// person changes: posted for them inert, never applied, never kept
+	// in the record.
+	Diff string `json:"-"`
 }
 
 // Beyond is a file a change wrote beyond its issue's Scope, and the
