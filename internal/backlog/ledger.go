@@ -1189,19 +1189,17 @@ func fenced(lines []string, tildes bool, indent int) (in []bool, open string) {
 		t := strings.TrimLeft(l, " ")
 		lead := len(l) - len(t)
 		t = strings.TrimRight(t, " \t")
-		switch {
-		case open == "":
+		if open == "" {
 			if lead <= indent {
-				if open = fenceRun(t, tildes); open != "" {
-					in[i] = true
-				}
+				open = fenceRun(t, tildes)
+				in[i] = open != ""
 			}
-		default:
-			in[i] = true
-			c := open[:1]
-			if n := len(t) - len(strings.TrimLeft(t, c)); lead <= 3 && n >= len(open) && n == len(t) {
-				open = ""
-			}
+			continue
+		}
+		in[i] = true
+		c := open[:1]
+		if n := len(t) - len(strings.TrimLeft(t, c)); lead <= 3 && n >= len(open) && n == len(t) {
+			open = ""
 		}
 	}
 	return in, open
