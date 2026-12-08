@@ -3,6 +3,8 @@ package devmark
 import (
 	"regexp"
 	"strings"
+
+	"github.com/JN0V/workline/internal/backlog"
 )
 
 // closingRef is a closing keyword the forges read as closing the issue
@@ -10,36 +12,33 @@ import (
 // reference (a number, another project's, a link, a tracker's key). With
 // none after it, it closes nothing and is left as written
 // (docs/research/hard-rules-audit-2026-12/developer-rules.md, B3).
-var closingRef = regexp.MustCompile(`(?i)\b(close[sd]?|closing|fix(?:e[sd]|ing)?|resolve[sd]?|resolving|implement(?:s|ed|ing)?)(?:\s*:\s*|\s+)(?:issues?\s+)?(?:#|gh-\d|https?://|[\w.-]+(?:/[\w.-]+)+[#!]\d|[a-z][a-z0-9_]+-\d)`)
+var closingRef = regexp.MustCompile(`(?i)\b(close[sd]?|closing|fix(?:e[sd]|ing)?|resolve[sd]?|resolving|implement(?:s|ed|ing)?)(?:\s*:\s*|\s+)(?:issues?\s+)?(?:#\d|gh-\d|https?://|[\w.-]+(?:/[\w.-]+)+[#!]\d|[a-z][a-z0-9_]+-\d)`)
 
 // InertText is the agent's text made safe in a forge's comment or body:
-// outside a fence, a heading, a rule, a forge's command and a tag are
-// escaped; inside one, the text is kept, a record's marker defused, an
-// open fence closed at the end. An @ notifies no one, a closing keyword
-// before a reference closes nothing. Twice inert, a text is the same.
+// outside a fence, a heading, a rule, a forge's command, a tag and a run
+// of ~ a forge may read as a fence are escaped; inside one, the text is
+// kept, a record's marker defused, an open fence closed at the end.
+// Fences are read by backlog.Fenced, the rule every inert text follows,
+// backticks alone: a forge never reads one this does not, nor misses one.
+// An @ notifies no one, a closing keyword before a reference closes
+// nothing, on the next line too. Twice inert, a text is the same.
 func InertText(s string) string {
-	lines := strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
-	fence := "" // the fence open, "" outside one
-	inFence := make([]bool, len(lines))
+	lines := strings.Split(Unclosing(strings.ReplaceAll(s, "\r\n", "\n")), "\n")
+	inFence, open := backlog.Fenced(lines, false)
 	for i, l := range lines {
+		if inFence[i] {
+			continue
+		}
 		t := strings.TrimLeft(l, " \t")
-		if fence != "" {
-			inFence[i] = true
-			if strings.HasPrefix(t, fence) && strings.Trim(strings.TrimSpace(t), fence[:1]) == "" {
-				fence = ""
+		for _, p := range []string{"#", "---", "===", "/", "~~~"} {
+			if strings.HasPrefix(t, p) {
+				lines[i] = "\\" + t
+				break
 			}
-			continue
-		}
-		if f := fenceOf(t); f != "" && len(l)-len(t) < 4 {
-			fence, inFence[i] = f, true
-			continue
-		}
-		if strings.HasPrefix(t, "#") || strings.HasPrefix(t, "---") || strings.HasPrefix(t, "===") || strings.HasPrefix(t, "/") {
-			lines[i] = "\\" + t
 		}
 	}
-	if fence != "" {
-		lines, inFence = append(lines, fence), append(inFence, true)
+	if open != "" {
+		lines, inFence = append(lines, open), append(inFence, true)
 	}
 	var out strings.Builder
 	for i, l := range lines {
@@ -47,23 +46,12 @@ func InertText(s string) string {
 			out.WriteByte('\n')
 		}
 		if inFence[i] {
-			out.WriteString(breakAts([]rune(Unclosing(strings.ReplaceAll(l, "<!--", "<!- -"))), false))
+			out.WriteString(breakAts([]rune(strings.ReplaceAll(l, "<!--", "<!- -")), false))
 			continue
 		}
-		out.WriteString(breakAts([]rune(Unclosing(l)), true))
+		out.WriteString(breakAts([]rune(l), true))
 	}
 	return out.String()
-}
-
-// fenceOf is the fence a line opens, its run of ``` or ~~~, "" for none.
-func fenceOf(t string) string {
-	for _, c := range []string{"`", "~"} {
-		if strings.HasPrefix(t, c+c+c) {
-			n := len(t) - len(strings.TrimLeft(t, c))
-			return strings.Repeat(c, n)
-		}
-	}
-	return ""
 }
 
 // breakAts is rs, each @ broken, and outside a fence (tags) each < escaped.

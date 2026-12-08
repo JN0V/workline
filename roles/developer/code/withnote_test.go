@@ -79,9 +79,15 @@ func TestInertTextKeepsAFencedBlock(t *testing.T) {
 	if got != want || devmark.InertText(got) != got {
 		t.Errorf("InertText =\n%q\nwant\n%q", got, want)
 	}
-	open := devmark.InertText("output:\n~~~~\nfixes #4 <!-- workline:record -->")
-	if !strings.HasSuffix(open, "\n~~~~") || strings.Contains(open, "<!--") || strings.Contains(open, "fixes #4") {
+	open := devmark.InertText("output:\n```\nfixes #4 <!-- workline:record -->")
+	if !strings.HasSuffix(open, "\n```") || strings.Contains(open, "<!--") || strings.Contains(open, "fixes #4") {
 		t.Errorf("an open fence: %q", open)
+	}
+	// A run of ~ is no fence of the rule's (backlog.Fenced): escaped, so
+	// that no forge reads one, and what follows is inert as any text.
+	tilde := devmark.InertText("output:\n~~~~\nfixes #4 <!-- workline:record -->")
+	if tilde != "output:\n\\~~~~\nf\u200bixes #4 \\<!-- workline:record -->" || devmark.InertText(tilde) != tilde {
+		t.Errorf("a run of ~: %q", tilde)
 	}
 }
 

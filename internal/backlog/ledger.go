@@ -1153,34 +1153,66 @@ func proposedSays(accepted string) string {
 var slashLine = regexp.MustCompile(`(?m)^(\s*)/`)
 
 // Inert is a text the role writes on a forge with every line that starts
-// with `/` escaped, outside fenced code: GitLab runs a quick action at a
-// line's start when a comment or a description is written, and when it is
-// edited (ADR-0038). The escape shows as the `/` it was.
+// with `/` escaped, outside fenced code (Fenced): GitLab runs a quick
+// action at a line's start when a comment or a description is written,
+// and when it is edited (ADR-0038). The escape shows as the `/` it was.
 func Inert(text string) string {
 	lines := strings.Split(text, "\n")
-	fence := 0 // the backticks of the fenced block the line is in; 0 outside
+	fenced, _ := Fenced(lines, false)
 	for i, l := range lines {
-		t := strings.TrimSpace(l)
-		n := len(t) - len(strings.TrimLeft(t, "`"))
-		indent := len(strings.ReplaceAll(l[:len(l)-len(strings.TrimLeft(l, " \t"))], "\t", "    "))
-		switch {
-		case indent > 3:
-			// Indented code, or a line inside a fenced block: never a
-			// fence (CommonMark).
-		case fence == 0 && n >= 3 && !strings.Contains(t[n:], "`"):
-			// A fence opens only with no backtick after it: "```x```" is
-			// inline code, its line text like any other.
-			fence = n
-			continue
-		case fence > 0 && n >= fence && strings.Trim(t, "`") == "":
-			fence = 0
-			continue
-		}
-		if fence == 0 {
+		if !fenced[i] {
 			lines[i] = slashLine.ReplaceAllString(l, `$1\/`)
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+// Fenced says of each line whether it is a fence or inside a fenced
+// block, as CommonMark reads them: a fence is a run of three backticks or
+// more, indented three spaces at most (a tab counts four), no backtick
+// after it on its line ("```x```" is inline code); its block closes at a
+// run of the same as long at least, alone on its line, indented as
+// little; an indented line is never a fence. With tildes, a run of ~ is
+// a fence too, of its own kind: GitLab's quick actions are not known to
+// skip one, so Inert does not count it. open is the fence a block left
+// open at the end, "" when none. Every text made inert reads fences by
+// this one rule, so that none reads one the forge does not, or misses
+// one it reads.
+func Fenced(lines []string, tildes bool) (fenced []bool, open string) {
+	fenced = make([]bool, len(lines))
+	for i, l := range lines {
+		t := strings.TrimSpace(l)
+		indent := len(strings.ReplaceAll(l[:len(l)-len(strings.TrimLeft(l, " \t"))], "\t", "    "))
+		switch {
+		case indent > 3:
+			// Indented code, or a line inside a fenced block: never a
+			// fence.
+			fenced[i] = open != ""
+		case open == "":
+			if open = fenceRun(t, tildes); open != "" {
+				fenced[i] = true
+			}
+		default:
+			fenced[i] = true
+			c := open[:1]
+			if n := len(t) - len(strings.TrimLeft(t, c)); n >= len(open) && strings.Trim(t, c) == "" {
+				open = ""
+			}
+		}
+	}
+	return fenced, open
+}
+
+// fenceRun is the fence t opens, its run of backticks, or of tildes
+// with tildes; "" for none.
+func fenceRun(t string, tildes bool) string {
+	if n := len(t) - len(strings.TrimLeft(t, "`")); n >= 3 && !strings.Contains(t[n:], "`") {
+		return t[:n]
+	}
+	if n := len(t) - len(strings.TrimLeft(t, "~")); tildes && n >= 3 {
+		return t[:n]
+	}
+	return ""
 }
 
 // recordLines are the lines of an act's record in the role's state
