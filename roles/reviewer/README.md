@@ -12,7 +12,7 @@ flowchart LR
   finds["<b>Finds</b><br/>what the change breaks<br/>what it leaves out<br/>each finding checked"]
   asks["<b>Asks</b><br/>a choice only<br/>a person makes"]
   person["<b>Left to a person</b><br/>fix, approve, merge"]
-  out["<b>Lands in</b><br/>your terminal<br/>its lines, one summary<br/>issues"]
+  out["<b>Lands in</b><br/>your terminal<br/>one summary comment<br/>issues"]
   when --> role
   role --> finds --> out
   role --> asks --> out

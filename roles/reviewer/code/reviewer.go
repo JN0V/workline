@@ -2514,7 +2514,7 @@ func goneSaid(s Settings, lenses string) []verdict.Finding {
 		return nil
 	}
 	return []verdict.Finding{{Rule: "setting-gone", Level: "warn",
-		Message: "read no more, one reader reads the change (docs/adr/0078): " + strings.Join(gone, ", ") + "; take them off the project's settings"}}
+		Message: "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): " + strings.Join(gone, ", ") + "; take them off the project's settings"}}
 }
 
 // Gate is what a verified important finding does: warn or block, one value

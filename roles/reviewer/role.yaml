@@ -41,10 +41,9 @@ model:
     verify: {tier: frontier, timeout: 20m, instruction: tasks/verify.md, intentions: [note]}
 
 context:
-  # Estimated tokens, 711 + 0.82 a character (#235): the lenses' call, the
-  # change (diff-lines-max) and the files it changes (code-lines-max); real
-  # calls up to 97.0k tokens in (a lens of 117k characters, #147). A change
-  # past it is read in parts, each within it (parts-max, #446).
+  # Estimated tokens, 711 + 0.82 a character (#235): a spec lens's call or
+  # a judge's. The reader of a change is given the change up to
+  # diff-lines-max and reads the rest in the repository.
   budget: 100000
 
 duties:
@@ -83,8 +82,8 @@ settings:
   pipeline-paths: []
   findings-max: 10      # findings on the change checked and shown a run; the rest counted
   issues-max: 3         # issues opened a run for what lies outside the change; the rest counted
-  diff-lines-max: 1500  # lines of the change's hunks one call is given; past them, the change is read in parts
-  code-lines-max: 600   # lines of the files changed a lens is given whole, all together; the others by their hunks
+  diff-lines-max: 1500  # lines of the change the reader's task shows; past them, the files not shown are named and the review says it may not be whole (review-not-whole)
+  code-lines-max: 600   # lines of the code a spec names given to its lenses, and of the whole change a judge is shown
   comment-block-max: 8  # lines of one comment the change adds (long-comment, a warning)
   # Words that often tell a code's history in a comment, not what it does:
   # a guess (ADR-0065, Rule A), never a block. With an agent, the comments

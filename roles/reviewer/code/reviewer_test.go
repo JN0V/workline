@@ -352,7 +352,7 @@ func TestGoneSettingsSaid(t *testing.T) {
 		t.Errorf("ai-findings %+v: want the spec lens kept, the reader blocking for its change's lenses", s.AIFindings)
 	}
 	said := goneSaid(s, "correctness")
-	want := "read no more, one reader reads the change (docs/adr/0078): `lenses`, `parts-max`, `verifier`, `--lenses correctness`; take them off the project's settings"
+	want := "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): `lenses`, `parts-max`, `verifier`, `--lenses correctness`; take them off the project's settings"
 	if len(said) != 1 || said[0].Rule != "setting-gone" || said[0].Level != "warn" || said[0].Message != want {
 		t.Errorf("said %+v, want one warning: %s", said, want)
 	}
