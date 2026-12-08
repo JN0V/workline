@@ -118,3 +118,44 @@ func TestAgentWordsReadWhatIsLeft(t *testing.T) {
 		t.Fatalf("a list unread: %q, %q, %v", left, unread, err)
 	}
 }
+
+// A round whose agent writes no list of what is left keeps the last
+// one: its pull request stays part of its issue; a list written empty
+// clears it, and it closes the issue.
+func TestNoListTheLastStands(t *testing.T) {
+	run, repo := t.TempDir(), t.TempDir()
+	last := []string{"- Left, as its agent lists it: By zero: the issue does not say the sign"}
+	a := devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}, Left: last}
+	mr := map[string]any{}
+	got := described(run, repo, Bounds{}, round{MR: 1}, a, 2, true, nil, nil, mr)
+	body, _ := mr["body"].(string)
+	if len(got.Left) != 1 || got.Left[0] != last[0] || !strings.HasPrefix(body, "Part of #3\n") || strings.Contains(body, "Closes #3") {
+		t.Fatalf("no file: left %q, body:\n%s", got.Left, body)
+	}
+	got = described(run, repo, Bounds{}, round{MR: 1}, a, 2, true, []string{}, nil, mr)
+	body, _ = mr["body"].(string)
+	if len(got.Left) != 0 || !strings.HasPrefix(body, "Closes #3\n") {
+		t.Fatalf("a list written empty: left %q, body:\n%s", got.Left, body)
+	}
+}
+
+// An agent answering in patches lists what is left in a patch: held
+// reads it as the list, and never keeps nor refuses it as code.
+func TestHeldReadsTheListAnsweredAsAPatch(t *testing.T) {
+	run, repo := t.TempDir(), t.TempDir()
+	list := intent.Intention{Kind: "patch", Value: map[string]any{"file": LeftFile, "content": "- a try: no trial copy here\n"}}
+	kept, refused, _, left, unread, _, err := held(run, repo, "", Bounds{}, nil, []intent.Intention{list})
+	if err != nil || len(left) != 1 || !strings.HasSuffix(left[0], "a try: no trial copy here") || len(unread) != 0 {
+		t.Fatalf("left %q, unread %q, err %v", left, unread, err)
+	}
+	for _, k := range kept {
+		if m, _ := k.Value.(map[string]any); m["file"] == LeftFile {
+			t.Errorf("the list kept as code: %v", k)
+		}
+	}
+	for _, r := range refused {
+		if r.File == LeftFile {
+			t.Errorf("the list refused as code: %v", r)
+		}
+	}
+}
