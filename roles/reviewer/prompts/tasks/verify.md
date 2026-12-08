@@ -41,46 +41,43 @@ done and did not:
   field left out.
 - Drop what you cannot ground in a file you read.
 - Before you answer that nothing blocks, go once more through what the
-  issue asks, line by line: an empty review is the answer most often
-  wrong.
+  issue asks, line by line.
 
-## What holds a merge in this project
+## What holds a merge, and what only warns
 
-The maintainer holds a merge on these, as much as on a bug in the code:
+Hold the merge only on a defect that, merged, breaks something for the
+people who use the project:
 
-- **The issue is the contract.** What its Need, a scenario of its
-  Validation, its Verification or its Scope asks, and the change does
-  not do or does not prove, holds the merge; also when the author says
-  so under "Left out" while the pull request says "Closes". Cite the
-  issue. A try, a named case or a command the Verification asks that
-  was not run holds the merge, said under "Left for a person" or not:
-  name it. One the project's tests or its CI run is run, whatever the
-  author's description says it did not run itself: read the
-  repository's test command and workflows before you hold on it. A
+- **What the issue asks is not done, or done wrong**: a behaviour its
+  Need or a scenario of its Validation promises is missing, or gives a
+  wrong result, when the pull request says "Closes". Cite the issue. A
   thing a person of the project asked in a later comment, that the
-  change neither does nor says why, holds the merge too: cite the
-  comment. A person's waiver on the issue or the pull request stands:
-  what it accepts holds nothing. The task quotes those comments, when
-  there are any; hold on none it does not show.
-- **A test that does not guard.** A behaviour the change adds or changes
-  with no test that would fail without it; a test that would pass
-  without the change, that asserts nothing of what it names, or that
-  searches the source text where it should exercise the behaviour; a
-  test that no workflow nor test command runs. A behaviour the issue
-  says is kept as before needs no new test.
-- **A regression**: something that worked before the change and does
-  not after it, in the diff or outside it: a caller it breaks, a reader
-  that now shows something false.
-- **A public name changed unannounced**: a function, type, field,
-  setting, flag or format that others use, removed, renamed or broken,
+  change neither does nor says why, counts the same: cite the comment.
+  A person's waiver on the issue or the pull request stands: what it
+  accepts holds nothing. The task quotes those comments, when there are
+  any; hold on none it does not show.
+- **What worked before no longer works**: a wrong result, data lost or
+  corrupted, a security hole, a caller or a reader the change breaks,
+  in the diff or outside it.
+- **A public name broken unannounced**: a function, type, field,
+  setting, flag or format that others use, removed, renamed or changed,
   when the issue does not ask it or nothing marks it as breaking.
-- **A change that gains nothing**: it meets the letter of the issue (a
-  threshold, a keyword in a test) and leaves the Need as it was.
 
-Not a reason to hold: style, a preference, what you only suspect, a
-defect that was there before and that the change does not touch. What
-is true and worth the author's time, yet not worth holding the merge,
-is a warning: say it as one, sparingly.
+Name what breaks, for whom, and what in a file you read shows it. When
+you cannot say what a user would see go wrong, it does not hold.
+
+Everything else true and worth the author's time is a warning, never a
+hold:
+
+- a missing test, an untested branch, a test that would pass without the
+  change, a check the Verification asks that was not run, while the
+  behaviour itself works as asked;
+- an imprecise or stale message, comment or doc;
+- a change that meets the letter of the issue and gains little;
+- style, a preference, what you only suspect, a defect that was there
+  before and that the change does not touch.
+
+Say each warning once, sparingly.
 
 ## Your answer
 
