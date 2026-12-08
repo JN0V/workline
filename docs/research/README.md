@@ -52,6 +52,9 @@ stars and dates were checked against the GitHub API that day.
 | [qa-campaigns.md](qa-campaigns.md) | How test campaigns are planned and played on a release candidate: test runs, simulated inputs, hardware-in-the-loop, AI explorers |
 | [line-liveness.md](line-liveness.md) | How controllers, workflow engines and supervisors keep every item moving or saying why, retry their own failures, stop loops, and test it |
 | [skills.md](skills.md) | Which public skills and directories fit optional know-how, who loads the Agent Skills format, how an agent without it gets one, and what to try first |
+| [single-reader-review.md](single-reader-review.md) | What the BMAD Method's code review asks as one adversarial reader, and which of its questions and evidence rules the reviewer takes |
+| [product-roles-elsewhere.md](product-roles-elsewhere.md) | How the BMAD Method's product roles moved to reading the project themselves, one story a call, and what the product owner takes |
+| [test-roles-elsewhere.md](test-roles-elsewhere.md) | How the BMAD Method's test roles turn acceptance criteria into tests, set depth and review them, and what the tester takes |
 
 ### Measured
 
@@ -78,6 +81,8 @@ stars and dates were checked against the GitHub API that day.
 | [diagnosing-the-product-owner.md](diagnosing-the-product-owner.md) | What the product owner still misses at v0.91.0, and what 25 lines of instruction move, clause by clause |
 | [diagnosing-the-documentalist.md](diagnosing-the-documentalist.md) | Why the documentalist leaves false claims, and what reading the repository and citing an absence fix on held-out pages |
 | [course-to-v1-2026-12.md](course-to-v1-2026-12.md) | Why V1 was slow on 2026-12-04, which principles still hold, and the course to V1: ten analyses kept whole, in the order they were made |
+| [hard-rules-audit-2026-12/](hard-rules-audit-2026-12/README.md) | Which hard-coded rules on the four V1 roles make them rigid, and whether to keep, loosen or delete each: one audit a role, read at `d6ed7459e` |
+| [phase2-measures-2026-12.md](phase2-measures-2026-12.md) | What the reviewer's and the product owner's phase 2 arms scored on held-out cases on 2026-12-07/08, at what tokens, what they let through, and what was decided |
 
 ## Method
 

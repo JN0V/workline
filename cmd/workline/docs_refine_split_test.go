@@ -43,6 +43,14 @@ var refineRewritten = map[string]string{
 	// #2569: the late-answer mark is written with the login bare, never an @.
 	"  (`assumed-at`) marks each line \"Answered by @x on <day>: their answer": "  \"Answered by <login> on <day>: their answer stands over it\", the",
 	"  stands over it\", with no agent, and is read as a person's comment on":  "  agent, and is read as a person's comment on",
+	// The engine states facts, the role judges: an ask beside a sources is
+	// asked, the role judging what the code answers.
+	"  ([below]()). An `ask` beside a `sources` the same run does alone for":   "  ([below]()). An `ask` beside a `sources` for the same issue is asked;",
+	"  the same issue is not asked (`code-first`, `codeFirst`): the issue is":  "  the code named is read at the next run all the same. Whether the code",
+	"  read again with that code first, and its reporter never asked what the": "  answers the question is the role's to judge: its prompt says never to",
+	"  code answers ([#548]()),": "  ask what the code answers",
+	"  nor, for an imported issue, what the file it came from says around its": "  ([#548]()), nor, for an",
+	"  item: the task gives it ([Reading]()).":                                 "  task gives it ([Reading]()).",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.

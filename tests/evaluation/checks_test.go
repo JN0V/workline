@@ -27,13 +27,13 @@ func TestResultRowJudgeTokens(t *testing.T) {
 	for i, h := range strings.Split(header, "\t") {
 		col[h] = i
 	}
-	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940}
+	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940, runID: "4711-2"}
 	r.res.Calls = []call{{Model: "a-role", TokensIn: 1200, TokensOut: 30}}
 	row := strings.Split(resultRow("abc1234", "claude", "scorer/developer/wl-1-x", "1/1", r, nil, time.Now()), "\t")
 	if len(row) != len(col) {
 		t.Fatalf("a row of %d fields under a header of %d", len(row), len(col))
 	}
-	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940"} {
+	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940", "run": "4711-2"} {
 		if i, ok := col[name]; !ok || row[i] != want {
 			t.Errorf("column %q: %q, want %q", name, row[min(i, len(row)-1)], want)
 		}
@@ -56,6 +56,14 @@ func TestResultRowJudgeTokens(t *testing.T) {
 			row[col["score"]] != sc.score || row[col["judge tokens"]] != "940" || row[col["failed checks"]] != strings.Join(append(sc.failed, sc.skipped...), "; ") {
 			t.Errorf("scorer row for %+v: verdict %s, row %q", sc, verdict, row)
 		}
+	}
+	// The run id: the process's, its pass number past the first.
+	if runID(1) != evalRun || runID(3) != evalRun+".3" || evalRun == "" {
+		t.Errorf("run ids %q, %q from %q", runID(1), runID(3), evalRun)
+	}
+	// Passes are counted per set: another set's first pass is a first.
+	if a, b, c := pass("set-a/*"), pass("set-a/*"), pass("set-b/*"); b != a+1 || c != 1 {
+		t.Errorf("passes %d, %d, then another set's %d: want n, n+1, 1", a, b, c)
 	}
 	r.judgeTokens = 0
 	if row := strings.Split(resultRow("abc1234", "claude", "x", "1/1", r, nil, time.Now()), "\t"); row[col["judge tokens"]] != "" {
@@ -127,7 +135,7 @@ func TestBodyUnchanged(t *testing.T) {
 }
 
 func TestAnsweredBy(t *testing.T) {
-	m, e, in, out, c := answeredBy([]call{{"low", "claude-haiku-4-5", 1000, 50, 0.01, "part", "1-lenses", 0, 0, 0}, {"low", "claude-sonnet-5", 2000, 70, 0.02, "judge", "judge/01", 0, 0, 0}})
+	m, e, in, out, c := answeredBy([]call{{"low", "claude-haiku-4-5", 1000, 50, 0.01, "part", "1-lenses", 0, 0, 0, ""}, {"low", "claude-sonnet-5", 2000, 70, 0.02, "judge", "judge/01", 0, 0, 0, ""}})
 	if m != "claude-haiku-4-5>claude-sonnet-5" || e != "low" || in != "3000" || out != "120" || c != "0.0300" {
 		t.Errorf("got %q %q %q %q %q", m, e, in, out, c)
 	}
@@ -151,11 +159,7 @@ func TestSplit(t *testing.T) {
 func TestIssuesAfter(t *testing.T) {
 	work := t.TempDir()
 	r := &run{repo: filepath.Join(work, "repo")}
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"done", "#7", "Asked #7's reporter: which size?"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "done", Where: "#7", Message: "Asked #7's reporter: which size?"})
 	forge := `{"issues":[{"id":7,"title":"Too big","labels":["task"],"body":"## Need\n\nSmaller.","comments":["the state, a comment written as its body alone",{"body":"@ann, which size?"}]}]}`
 	if err := os.WriteFile(filepath.Join(work, "forge.json"), []byte(forge), 0o644); err != nil {
 		t.Fatal(err)
@@ -174,6 +178,52 @@ func TestIssuesAfter(t *testing.T) {
 	c.Run.Role = "documentalist"
 	if got := issuesAfter(c, r); got != "" {
 		t.Errorf("another role's judge reads the working tree alone: %q", got)
+	}
+}
+
+// TestReviewSaidHoldsTheLevels: a reviewer point counts only on a
+// finding that holds the merge (heldout.md), so the judge reads, for a
+// review, whether its status holds and each finding's level, as the
+// developer reads them: blocking, Important, warning, nit.
+func TestReviewSaidHoldsTheLevels(t *testing.T) {
+	r := &run{}
+	r.res.Status = "block"
+	r.res.Findings = []finding{
+		{Rule: "verifier", Where: "status.md:25", Message: "Important: the anchor does not exist"},
+		{Rule: "long-comment", Where: "a.sh:1", Message: "a comment of 12 lines", Level: "warn"},
+		{Rule: "verifier", Where: "a.go:3", Message: "Warning: two readings", Level: "warn"},
+		{Rule: "tests", Where: "b.go:9", Message: "Important: untested, a lens that warns", Level: "warn"},
+		{Rule: "simplicity", Where: "c.go:1", Message: "Nit: a name", Level: "warn"},
+		{Rule: "derived-behind", Message: "the count is behind"},
+		{Rule: "verifier", Where: "d.go:2", Message: "Important: held by the project", Level: "block"},
+		{Rule: "simplicity", Where: "e.go:4", Message: "Nit: kept by its judge", Level: "block"},
+		{Rule: "verifier", Where: "f.go:5", Message: "Important: kept before levels were", Level: "unknown"},
+	}
+	got := reviewSaid(r)
+	for _, want := range []string{
+		"Status: block: the review holds the merge",
+		"- [Important] verifier status.md:25: Important: the anchor does not exist",
+		"- [warning] long-comment a.sh:1: a comment of 12 lines",
+		"- [warning] verifier a.go:3: Warning: two readings",
+		"- [warning] tests b.go:9: Important: untested, a lens that warns",
+		"- [nit] simplicity c.go:1: Nit: a name",
+		"- [blocking] derived-behind : the count is behind",
+		"- [Important] verifier d.go:2: Important: held by the project",
+		"- [blocking] simplicity e.go:4: Nit: kept by its judge",
+		"- [level unknown] verifier f.go:5: Important: kept before levels were",
+		"An Important finding of a lens that only warns is a warning.",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("a review's material lacks %q:\n%s", want, got)
+		}
+	}
+	r.res.Status = "pass"
+	if got := reviewSaid(r); !strings.Contains(got, "Status: pass: the review does not hold the merge") {
+		t.Errorf("a review that passes is not said to let the merge through:\n%s", got)
+	}
+	r.res.Status = ""
+	if got := reviewSaid(r); !strings.Contains(got, "whether the review holds the merge is not known") {
+		t.Errorf("a review with no status is said to hold or not:\n%s", got)
 	}
 }
 
@@ -416,11 +466,7 @@ func TestNewChecks(t *testing.T) {
 	write("a.md", "---\nsources: [x]\nchecked: 1234567\njudged: abcdef1\n---\n# A\n")
 	write("b.md", "<!-- workline\nsources: [x]\nchecked: 1234567\n-->\n# B\n")
 	r := &run{repo: dir, headBefore: "abcdef1234", before: map[string]string{"a.md": "---\nchecked: 1234567\n---\n", "b.md": "---\nchecked: 7654321\n---\n"}}
-	r.res.Findings = append(r.res.Findings, struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	}{"count-off", "docs/x.md", "`Clock.h` has 569 lines, not 524 (line 26, Clock/include/Clock.h)"})
+	r.res.Findings = append(r.res.Findings, finding{Rule: "count-off", Where: "docs/x.md", Message: "`Clock.h` has 569 lines, not 524 (line 26, Clock/include/Clock.h)"})
 	for _, tc := range []struct {
 		kind string
 		v    any

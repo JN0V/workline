@@ -162,8 +162,9 @@ go run ./tests/evaluation/summary     # per case and per set, a workline commit 
   product owner's questions.
 - `WORKLINE_EVAL_KEEP=<folder>` keeps what each run left, a folder a
   case and run: the run folders (tasks, answers, calls) and the change
-  the role made (`change.diff`). The repository goes with the test; why
-  a point was lost is read there.
+  the role made (`change.diff`): the branches it pushed, then its working
+  tree. The repository goes with the test; why a point was lost is read
+  there.
 - `given.needs` names what a case needs on the machine: PlatformIO
   (`pio`) for DomoticsCore's developer and tester cases, `$ANDROID_HOME`
   and `java` (a JDK 21) for TraceGlass's. Missing, the case is skipped
@@ -201,7 +202,7 @@ WORKLINE_FREE_REVIEWER=claude:sonnet@medium WORKLINE_EVAL_RESULTS=free.tsv \
 ## On GitHub's runners
 
 [eval-replay.yml](../../../.github/workflows/eval-replay.yml), by hand,
-runs a set off a person's machine, each run its own job:
+runs a set off a person's machine, each case of each run its own job:
 
 ```sh
 gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
@@ -209,9 +210,20 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
 ```
 
 - The toolchains are there: PlatformIO, a JDK 21, the runner's Android SDK.
+- Claude Code's shell is there: bubblewrap and socat, without which a
+  role in a worktree finds its agent unavailable.
 - `env` takes more `WORKLINE_*` variables, `KEY=VALUE` separated by
   spaces or `;`.
-- `cases` is `go test -parallel`: 2 cases at once in a job by default.
+- `run` names cases as `go test -run` does, in `TestEvaluation`,
+  `TestReplay` or `TestHeldOut`; `runs` times each, at most 256 jobs.
+  A `|` goes inside one element, as `TestReplay/(developer|reviewer)/`;
+  outside parentheses it is refused.
+- A job whose case did not run, pass, fail or skip itself fails: no
+  measure is lost without a word.
+- One case a job: a developer case takes up to ~75 min, and a job
+  holding several hit its 4-hour limit on 2026-12-06, losing the cases
+  still running.
+- `parallel` caps the jobs at once, 10 by default.
 - Each job's artifact holds its `results.tsv` lines and its log; the
   runs kept too when the branch reads `WORKLINE_EVAL_KEEP`,
   `WORKLINE_EVAL_FINDINGS` or `WORKLINE_FREE_TRANSCRIPTS`.

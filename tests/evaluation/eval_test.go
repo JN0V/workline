@@ -92,17 +92,20 @@ type caseFile struct {
 }
 
 type result struct {
-	Status     string `json:"status"`
-	AgentCalls int    `json:"agent-calls"`
-	Calls      []call `json:"calls"`
-	Findings   []struct {
-		Rule    string `json:"rule"`
-		Where   string `json:"where"`
-		Message string `json:"message"`
-	} `json:"findings"`
-	Applied []string `json:"applied"`
-	Notes   []string `json:"notes"`
-	RunDir  string   `json:"run-dir"`
+	Status     string    `json:"status"`
+	AgentCalls int       `json:"agent-calls"`
+	Calls      []call    `json:"calls"`
+	Findings   []finding `json:"findings"`
+	Applied    []string  `json:"applied"`
+	Notes      []string  `json:"notes"`
+	RunDir     string    `json:"run-dir"`
+}
+
+type finding struct {
+	Rule    string `json:"rule"`
+	Where   string `json:"where"`
+	Message string `json:"message"`
+	Level   string `json:"level,omitempty"` // "" or block: it blocks; warn: it does not
 }
 
 type call struct {
@@ -118,6 +121,9 @@ type call struct {
 	TokensCached int `json:"tokens-cached"`
 	TokensCacheW int `json:"tokens-cache-written"`
 	Turns        int `json:"turns"`
+	// Failed: why the call failed (the agent unreachable, exited in
+	// error, its answer unread).
+	Failed string `json:"failed"`
 }
 
 // answeredBy says which models answered, in order, `>` marking a step up, the
@@ -166,10 +172,14 @@ type run struct {
 	// What the role produced, as recorded: the judge reads it in place of
 	// this run's (the held-out scorer's sample, heldout_test.go).
 	output      string
-	judgeTokens int // what the judge's calls used, input and output
+	judgeTokens int    // what the judge's calls used, input and output
+	runID       string // the run its row belongs to (evalRun)
 	// The branches of the case's origin (../origin.git) before the run,
 	// each at its commit: what the role pushed is what moved.
 	branchesBefore map[string]string
+	// kept: a run kept under WORKLINE_EVAL_KEEP (keepRun), judged again
+	// with no role re-run: its change and forge are read from there.
+	kept string
 }
 
 var (
@@ -220,13 +230,21 @@ func evaluate(t *testing.T, pattern string) {
 	files, _ := filepath.Glob(pattern)
 	sort.Strings(files)
 	version := worklineVersion()
+	id := runID(pass(pattern))
 	read := readCase
+	out := func(*caseFile) string { return "" }
 	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
 		refs, err := readReferences()
 		if err != nil {
 			t.Fatal(err)
 		}
 		read = func(f string) (caseFile, error) { return readHeldOut(f, refs) }
+		out = func(c *caseFile) string { // the owner took it out of its role's score
+			if ref := refs[c.Case]; ref.Verdict == "out" {
+				return ref.By
+			}
+			return ""
+		}
 	}
 	for _, f := range files {
 		c, err := read(f)
@@ -235,6 +253,9 @@ func evaluate(t *testing.T, pattern string) {
 		}
 		t.Run(c.Case, func(t *testing.T) {
 			t.Parallel()
+			if why := out(&c); why != "" {
+				t.Skip("out of its role's score: " + why)
+			}
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
 			}
@@ -243,7 +264,7 @@ func evaluate(t *testing.T, pattern string) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if c.Output != nil && ownCalls(r) == 0 { // a held-out case measures the role, or nothing
+			if c.Output != nil && reached(r) == 0 { // a held-out case measures the role, or nothing
 				t.Fatal(unreached(&c, r))
 			}
 			passed, failed, skipped := grade(&c, r)
@@ -289,6 +310,7 @@ func evaluate(t *testing.T, pattern string) {
 			if c.Output != nil { // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
+			r.runID = id
 			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
 				t.Fatal(err)
 			}
@@ -307,12 +329,49 @@ func resultRow(version, agentSpec, kase, score string, r *run, failed []string, 
 	}
 	return strings.Join([]string{time.Now().UTC().Format(time.RFC3339), version, agentSpec, models, efforts,
 		kase, score, fmt.Sprint(r.res.AgentCalls), tokensIn, tokensOut, cost, fmt.Sprintf("%.0f", time.Since(start).Seconds()),
-		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens}, "\t")
+		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens, r.runID}, "\t")
+}
+
+// evalRun is this process's run id: WORKLINE_EVAL_RUN when set (the CI
+// job's dispatch and run number, or the run a rerun completes), else
+// its start and process id. A case's rows of one run share it, so the
+// held-out score groups them by run, whatever their order.
+var evalRun = func() string {
+	if id := os.Getenv("WORKLINE_EVAL_RUN"); id != "" {
+		return id
+	}
+	return fmt.Sprintf("%s-%d", time.Now().UTC().Format("20060102T150405"), os.Getpid())
+}()
+
+// evaluations counts, per set (its pattern), the passes of evaluate in
+// this process: with `-count=N` each pass of a set is a run of its own,
+// TestReplay's passes apart from TestHeldOut's.
+var evaluations = struct {
+	sync.Mutex
+	n map[string]int64
+}{n: map[string]int64{}}
+
+func pass(pattern string) int64 {
+	evaluations.Lock()
+	defer evaluations.Unlock()
+	evaluations.n[pattern]++
+	return evaluations.n[pattern]
+}
+
+// runID is the run a pass of evaluate is: the process's id, the pass
+// number added past the first.
+func runID(pass int64) string {
+	if pass <= 1 {
+		return evalRun
+	}
+	return fmt.Sprintf("%s.%d", evalRun, pass)
 }
 
 // keepRun copies what a run left, under the folder WORKLINE_EVAL_KEEP
 // names: its run folders (tasks, answers, calls) and the change the role
-// made to the working tree. The repository goes with the test; a
+// made, the branches it pushed then its working tree, as the judge reads
+// them (judgeMaterial): a developer commits and pushes its fix, leaving
+// its working tree clean. The repository goes with the test; a
 // diagnosis reads why a point was lost from these.
 func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 	keep := os.Getenv("WORKLINE_EVAL_KEEP")
@@ -324,15 +383,51 @@ func keepRun(t *testing.T, c *caseFile, r *run, score string) {
 		t.Logf("  run not kept: %v", err)
 		return
 	}
-	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run()
-	diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+	pushed, diff := runChange(r)
+	if len(pushed) > 0 {
+		if len(diff) > 0 {
+			pushed = append(pushed, keptTree...)
+		}
+		diff = append(pushed, diff...)
+	}
 	_ = os.WriteFile(filepath.Join(dir, "change.diff"), diff, 0o644)
 	res, _ := json.MarshalIndent(r.res, "", "  ")
 	_ = os.WriteFile(filepath.Join(dir, "result.json"), res, 0o644)
+	if data, err := os.ReadFile(forgeFile(r)); err == nil {
+		_ = os.WriteFile(filepath.Join(dir, "forge.json"), data, 0o644)
+	}
 	if runs := filepath.Join(r.repo, ".git", "workline", "runs"); exec.Command("cp", "-r", runs, filepath.Join(dir, "runs")).Run() != nil {
 		t.Logf("  run folders not kept: %s", runs)
 	}
 	t.Logf("  kept: %s", dir)
+}
+
+// keptTree parts a kept change.diff: the branches pushed (each from
+// "# the branch "), then the working tree.
+const keptTree = "# the working tree\n"
+
+// runChange is the change the role made: the branches it pushed, then
+// its working tree, new files in it; a kept run's, from its change.diff.
+func runChange(r *run) (pushed, diff []byte) {
+	if r.kept != "" {
+		data, _ := os.ReadFile(filepath.Join(r.kept, "change.diff"))
+		if !bytes.HasPrefix(data, []byte("# the branch ")) {
+			return nil, data
+		}
+		pushed, diff, _ = bytes.Cut(data, []byte(keptTree))
+		return pushed, diff
+	}
+	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
+	diff, _ = exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+	return pushedDiff(r), diff
+}
+
+// forgeFile is the simulated forge a run left (a product owner's issues).
+func forgeFile(r *run) string {
+	if r.kept != "" {
+		return filepath.Join(r.kept, "forge.json")
+	}
+	return filepath.Join(r.repo, "..", "forge.json")
 }
 
 // appendResult appends a run's line to results.tsv, one writer at a time.
@@ -1111,9 +1206,7 @@ func judgeMaterial(c *caseFile, r *run) string {
 	} else if c.Run.Role == "reviewer" && c.Review == nil {
 		material.WriteString(reviewSaid(r)) // a review is what it said, not a file
 	} else {
-		_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
-		diff, _ := exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
-		pushed := pushedDiff(r)
+		pushed, diff := runChange(r)
 		if len(diff)+len(pushed) > 60000 {
 			pushed, diff = cut(pushed, 60000), cut(diff, max(0, 60000-len(pushed)))
 		}
@@ -1123,8 +1216,220 @@ func judgeMaterial(c *caseFile, r *run) string {
 		if len(diff) > 0 || len(pushed) == 0 {
 			fmt.Fprintf(&material, "## The change, as the working tree holds it after the role\n\n```diff\n%s```\n", diff)
 		}
+		material.WriteString(runRecord(r))
+		if c.Run.Role == "tester" || c.Run.Role == "developer" {
+			material.WriteString(namedGuards(c, r))
+		}
 	}
 	return material.String()
+}
+
+// namedGuards are the tests a tester's or developer's own words name as
+// the guard of a scenario kept as today ("guarded by <test>"), each as
+// the repository held it where the role started. A guard is an existing
+// test the change does not show: given the change alone, the judge said
+// a named guard did not exist when it did (G1's check, 2026-12-07). A
+// name not found there is said; empty when the role names none.
+func namedGuards(c *caseFile, r *run) string {
+	words := strings.Join(r.res.Notes, "\n")
+	if mr := openedRequest(r); mr != nil {
+		words += "\n" + mr.Body
+	}
+	names := guardNames(words)
+	if len(names) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("\n## The tests the role names as guards, at the case's starting commit\n\nEach test its words name after \"guarded by\", as the repository held it at the commit the case starts the role on: a guard is an existing test, which the change does not show.\n\n")
+	dir, sha, err := startedAt(c, r)
+	if err != nil {
+		fmt.Fprintf(&b, "Not read: %v\n", err)
+		return b.String()
+	}
+	listed, err := exec.Command("git", "-C", dir, "ls-tree", "-r", "--name-only", sha).Output()
+	if err != nil {
+		fmt.Fprintf(&b, "Not read: the starting commit %s: %v\n", sha, err)
+		return b.String()
+	}
+	files := strings.Split(strings.TrimSpace(string(listed)), "\n")
+	// A test id is looked for; a path is a guard only when the base holds
+	// that file: "and/or", a folder, a word with a slash are not names.
+	names = slices.DeleteFunc(names, func(n string) bool { return !testID(n) && !slices.Contains(files, n) })
+	if len(names) == 0 {
+		return ""
+	}
+	names = names[:min(len(names), 8)]
+	budget := 20000
+	for _, name := range names {
+		file, line := findGuard(dir, sha, name, files)
+		if file == "" {
+			fmt.Fprintf(&b, "- `%s`: not found at the starting commit\n", name)
+			continue
+		}
+		if budget <= 0 {
+			fmt.Fprintf(&b, "- `%s`: %s, not shown: the guards' room is spent\n", name, file)
+			continue
+		}
+		text, _ := exec.Command("git", "-C", dir, "show", sha+":"+file).Output()
+		if line > 0 { // a test in a file of many: from its line on
+			lines := strings.SplitAfter(string(text), "\n")
+			text = []byte(strings.Join(lines[min(line-1, len(lines)):min(line+79, len(lines))], ""))
+		}
+		shown := cut(text, min(budget, 6000))
+		budget -= len(shown)
+		fmt.Fprintf(&b, "### `%s`: %s\n\n```\n%s\n```\n\n", name, file, strings.TrimRight(string(shown), "\n"))
+	}
+	return b.String()
+}
+
+// openedRequest is the pull request a run opened, from its run folder;
+// nil when it opened none.
+func openedRequest(r *run) *mergeRequest {
+	if r.res.RunDir == "" {
+		return nil
+	}
+	var mr mergeRequest
+	data, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "merge-request.yaml"))
+	if err != nil || yaml.Unmarshal(data, &mr) != nil || mr.Title+mr.Body == "" {
+		return nil
+	}
+	return &mr
+}
+
+type mergeRequest struct {
+	Title string `yaml:"title"`
+	Body  string `yaml:"body"`
+	Draft bool   `yaml:"draft"`
+}
+
+var guardedBy = regexp.MustCompile(`(?i)guarded by:?([^\n]*)`)
+
+// guardNames are the words after "guarded by" in a role's words that
+// may name a test: a Go test (`TestX`, `pkg.TestX/sub/case`) or a path,
+// which namedGuards keeps only when the base holds it.
+func guardNames(words string) []string {
+	var names []string
+	for _, m := range guardedBy.FindAllStringSubmatch(words, -1) {
+		for _, tok := range strings.Fields(m[1]) {
+			tok = strings.Trim(tok, "`'\"()[],.;:*")
+			if tok == "" || strings.Contains(tok, "://") || slices.Contains(names, tok) {
+				continue
+			}
+			if strings.Contains(tok, "/") || testID(tok) {
+				names = append(names, tok)
+			}
+		}
+	}
+	return names
+}
+
+// testID says a name is a Go test's: one of its parts, past a
+// package's dot, is Test then a capital, a digit or an underscore. Any
+// other name is a guard only as a path the base holds.
+func testID(name string) bool {
+	for _, s := range strings.Split(name, "/") {
+		if goTest.MatchString(s[strings.LastIndex(s, ".")+1:]) {
+			return true
+		}
+	}
+	return false
+}
+
+var goTest = regexp.MustCompile(`^Test[A-Z0-9_]`)
+
+// startedAt is the repository and commit the role started from, the
+// same for a played run and a kept one: a case cloned from a repository,
+// its commit (given.clone.head) in that repository's mirror; a case on a
+// fixture, the played run's clone at its head before.
+func startedAt(c *caseFile, r *run) (dir, sha string, err error) {
+	if cl := c.Given.Clone; cl.Repo != "" && cl.Head != "" {
+		work, err := os.MkdirTemp("", "guards")
+		if err != nil {
+			return "", "", err
+		}
+		defer func() { _ = os.RemoveAll(work) }()
+		mirror, err := mirrorWith(work, hermetic(), cl.Repo, cl.Head)
+		return mirror, cl.Head, err
+	}
+	if r.repo != "" && r.headBefore != "" {
+		return r.repo, r.headBefore, nil
+	}
+	return "", "", fmt.Errorf("the case names no commit the role started from")
+}
+
+// findGuard is the file that holds a named test at sha, and the line it
+// is defined on (0: the whole file is the test). A path is that file; a
+// subtest `A/dir/case` is the file named `case` in a folder `dir` (a
+// conformance case, its YAML); a function is where it is defined.
+func findGuard(dir, sha, name string, files []string) (string, int) {
+	if slices.Contains(files, name) {
+		return name, 0
+	}
+	segs := strings.Split(name, "/")
+	if n := len(segs); n > 1 {
+		stem := func(f string) string { return strings.TrimSuffix(filepath.Base(f), filepath.Ext(f)) }
+		for _, f := range files {
+			if stem(f) == segs[n-1] && filepath.Base(filepath.Dir(f)) == segs[n-2] {
+				return f, 0
+			}
+		}
+	}
+	fn := ""
+	for _, s := range segs {
+		if f := s[strings.LastIndex(s, ".")+1:]; goTest.MatchString(f) {
+			fn = f
+			break
+		}
+	}
+	if fn == "" {
+		return "", 0
+	}
+	out, _ := exec.Command("git", "-C", dir, "grep", "-n", "-w", "-e", fn, sha, "--").Output()
+	def := regexp.MustCompile(`\bfunc\s+` + regexp.QuoteMeta(fn) + `\(`)
+	for _, l := range strings.Split(string(out), "\n") {
+		parts := strings.SplitN(strings.TrimPrefix(l, sha+":"), ":", 3)
+		if len(parts) == 3 && def.MatchString(parts[2]) {
+			line := 0
+			_, _ = fmt.Sscan(parts[1], &line)
+			return parts[0], line
+		}
+	}
+	return "", 0
+}
+
+// runRecord is what a person reads of a run beside its diff: the pull
+// request it opened, as the line shows it, and the engine's record of
+// the run (its status, findings, notes), such as each new test run red
+// on the base (`red-read`). A diff alone cannot show a test red there;
+// the judge, given the diff alone, refused a test the run had seen red.
+// Empty when the run recorded nothing.
+func runRecord(r *run) string {
+	var b strings.Builder
+	if mr := openedRequest(r); mr != nil {
+		kind := "pull request"
+		if mr.Draft {
+			kind = "Draft pull request"
+		}
+		fmt.Fprintf(&b, "\n## The %s the run opened\n\nThe role's own words, as the line shows them; its agent's notes are in them.\n\n%s\n\n%s\n", kind, mr.Title, cut([]byte(mr.Body), 12000))
+	}
+	if r.res.Status == "" && len(r.res.Findings) == 0 && len(r.res.Notes) == 0 {
+		return b.String()
+	}
+	b.WriteString("\n## What the run recorded\n\nThe engine's record of this run: what it ran and found, beside the change (`red-read`: a new test the engine ran on the base, and the line it failed on).\n\n")
+	if r.res.Status != "" {
+		fmt.Fprintf(&b, "Status: %s\n\n", r.res.Status)
+	}
+	for _, f := range r.res.Findings {
+		level := "blocks"
+		if f.Level != "" && f.Level != "block" {
+			level = f.Level
+		}
+		fmt.Fprintf(&b, "- %s (%s): %.800s\n", strings.TrimSpace(f.Rule+" "+f.Where), level, f.Message)
+	}
+	for _, n := range r.res.Notes {
+		fmt.Fprintf(&b, "- note, the role's own words: %.1500s\n", n)
+	}
+	return b.String()
 }
 
 // cut keeps the first n bytes of a diff, said cut.
@@ -1190,26 +1495,77 @@ func ownCalls(r *run) int {
 	return n
 }
 
+// reached are the role's own calls its agent answered: a call that
+// failed with no token spent never ran it (claude unavailable, its shell
+// lacking socat; its login refused), and measures nothing of the role.
+func reached(r *run) int {
+	n := 0
+	for _, c := range r.res.Calls {
+		if c.Task != "judge" && !c.neverRan() {
+			n++
+		}
+	}
+	return n
+}
+
+// neverRan says the call failed with nothing spent: its agent never ran.
+func (c call) neverRan() bool { return c.Failed != "" && c.TokensIn+c.TokensOut == 0 }
+
 // unreached says why a run never asked its role's agent: its status and
 // what it said, for a held-out case to fail on, never to score 0.
 func unreached(c *caseFile, r *run) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s never reached its role's agent: status %s", c.Case, r.res.Status)
+	for _, k := range r.res.Calls {
+		if k.Task != "judge" && k.neverRan() {
+			fmt.Fprintf(&b, "\n  call failed: %.300s", k.Failed)
+		}
+	}
 	for _, f := range r.res.Findings {
 		fmt.Fprintf(&b, "\n  %s %s: %.300s", f.Rule, f.Where, f.Message)
 	}
 	return b.String()
 }
 
-// reviewSaid is what a review run said, for the judge: its status and
-// its findings, each where it is and its words.
+// reviewSaid is what a review run said, for the judge: its status,
+// whether it holds the merge, and each finding with its level. A finding
+// at no level or at block holds it, Important or not; at warn it asks
+// nothing of the developer (roles/reviewer/code/resolve.go#fixedWarn): a
+// warning, or a nit. A reviewer point counts only on a finding that
+// holds (heldout.md).
 func reviewSaid(r *run) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "## What the review said\n\nStatus: %s\n\n", r.res.Status)
+	fmt.Fprintf(&b, "## What the review said\n\nStatus: %s", r.res.Status)
+	switch r.res.Status {
+	case "block":
+		b.WriteString(": the review holds the merge")
+	case "pass":
+		b.WriteString(": the review does not hold the merge")
+	default:
+		b.WriteString(": whether the review holds the merge is not known")
+	}
+	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning or a nit asks nothing of the developer. An Important finding of a lens that only warns is a warning.\n\n")
 	for _, f := range r.res.Findings {
-		fmt.Fprintf(&b, "- %s %s: %s\n", f.Rule, f.Where, f.Message)
+		fmt.Fprintf(&b, "- [%s] %s %s: %s\n", findingLevel(f), f.Rule, f.Where, f.Message)
 	}
 	return b.String()
+}
+
+// findingLevel is a review finding's level, as the developer reads it:
+// blocking, Important (both hold the merge), warning or nit.
+func findingLevel(f finding) string {
+	holds := f.Level == "" || f.Level == "block"
+	switch {
+	case holds && strings.HasPrefix(f.Message, "Important: "):
+		return "Important"
+	case holds:
+		return "blocking"
+	case f.Level != "warn":
+		return "level " + f.Level // unknown, as a run kept before levels were
+	case strings.HasPrefix(f.Message, "Nit: "):
+		return "nit"
+	}
+	return "warning"
 }
 
 // issuesAfter is what a product owner's run left on the simulated forge,
@@ -1231,7 +1587,7 @@ func issuesAfter(c *caseFile, r *run) string {
 			Comments []json.RawMessage `json:"comments"` // a comment is its body alone, or a note
 		} `json:"issues"`
 	}
-	data, err := os.ReadFile(filepath.Join(r.repo, "..", "forge.json"))
+	data, err := os.ReadFile(forgeFile(r))
 	if err != nil || json.Unmarshal(data, &forge) != nil {
 		return ""
 	}

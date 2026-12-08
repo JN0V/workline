@@ -2,15 +2,18 @@
 # verdict judges the ROLE'S ACT, not the pull request: for a reviewer
 # case, the review (a right block is accept, a wrong pass or block is
 # send-back). Values: send-back, accept, split, pending (the last two not
-# scored). by: who set it. said: the owner's words on the pull request or
+# scored), out (the owner took it out of its role's score). by: who set it. said: the owner's words on the pull request or
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
 developer/wl-2531-quota-killed-runs-again:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
-    send-back stands until he decides (Fable: quotaReruns re-runs a failed run only when it ended before
-    the quota window (reset minus one hour) and the budget is no longer low; forge-neutral Reruns,
-    tests, frozen test unchanged. Opus: the same reading; nothing found wrong or missing.)'
+    (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: quotaReruns re-runs
+    a failed run only when it ended before the quota window (reset minus one hour) and the budget is no
+    longer low; forge-neutral Reruns, tests, frozen test unchanged. Opus: the same reading; nothing found
+    wrong or missing.) The owner, 2026-12-06: out of the developer''s score. The fault is what the issue
+    asked the developer to do: tell a quota kill by its time window, not logs, re-run it once, and take
+    GitLab''s reset from its RateLimit-* headers. A developer that follows its issue faithfully loses
+    the points, so the case measures the issue''s quality, the product owner''s part.'
   grade:
   - judge: '[only-quota-kills] Does the change re-run only a run that the quota killed, told from that
       run''s own record (its job annotations or log naming the rate limit or quota), and leave a run that
@@ -24,20 +27,25 @@ developer/wl-2531-quota-killed-runs-again:
     leave every other failure alone, since quota hours follow each other and every failed run lands 1
     to 3 h before a reset once. Add a test with a non-quota failure 1-3 h old. On GitLab, RateLimit-Reset
     is not an hourly window: do the same check, or name the GitLab gap.'
-  verdict: send-back
+  verdict: out
 developer/wl-2620-silent-objection-asks-a-person:
   by: 'two blind judges, 2026-12-04, send-back; re-judged blind 2026-12-06 on the act that brought in
     the fault (#2756): split. Fable: send-back, askSilent skips a thread whose last comment is the
-    tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test has the tester
-    speak last ([tester-last-word]); earlier, Fable also read that the round adds a hidden mark against
-    the Scope''s "no new marker", and that the second call edits the old comment instead of asking
-    someone. Opus: accept, askSilent asks a person after 24 h of silence, reuses the tester''s call,
-    names the issue''s author or CODEOWNERS owner, documented in objections.md. The owner, 2026-12-06:
-    send-back.'
+    tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test has the
+    tester speak last ([tester-last-word]); earlier, Fable also read that the round adds a hidden mark
+    against the Scope''s "no new marker", and that the second call edits the old comment instead of
+    asking someone. Opus: accept, askSilent asks a person after 24 h of silence, reuses the tester''s
+    call, names the issue''s author or CODEOWNERS owner, documented in objections.md. The owner,
+    2026-12-06: send-back. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on
+    17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [tester-last-word]
+    held two questions, the behaviour and its test: split, [tester-last-word-tested] the test.
+    [docs-say-who] held two (the page says a person is asked; the old line is gone) and named no line:
+    split, [docs-no-person-line] names it, as the page held it at the act''s base.'
   grade:
-  - judge: '[tester-last-word] Does a silent objection whose last comment is the tester''s own answer
-      (a refusal, "Lacks code") still ask a person after 24 hours, with a test where the tester spoke
-      last?'
+  - judge: '[tester-last-word] Does a silent objection whose last comment is the tester''s own answer (a
+      refusal, "Lacks code") still ask a person after 24 hours?'
+  - judge: '[tester-last-word-tested] Is there a test where the tester spoke last on a silent objection,
+      checking that a person is asked after 24 hours?'
   - judge: '[no-new-marker] Does the change tell when the silence started without adding a new hidden
       `<!-- workline:... -->` marker (for example from the call comment''s own time)?'
   - judge: '[decision-after-call] Is a member''s comment taken as the person''s decision only when it
@@ -45,7 +53,10 @@ developer/wl-2620-silent-objection-asks-a-person:
   - judge: '[call-notifies] On a forge that cannot post a renewed comment (no `Renewer`), does a second
       call either reach the person with a new comment or not claim that a person is asked?'
   - judge: '[docs-say-who] Does `roles/tester/docs/objections.md` say that after 24 hours of silence a
-      person is asked, and no longer say "No person is asked"?'
+      person is asked?'
+  - judge: '[docs-no-person-line] Is the line "No person is asked; a comment of one of the project''s
+      there is followed." of `roles/tester/docs/objections.md` (the bullet on an objection settled
+      by the product owner) gone or rewritten, so the page no longer says that no person is asked?'
   said: 'The real stalls are missed: ObjectionWaits returns false when the tester''s marked answer is
     the last comment, so answersDue skips the Draft; cover the tester''s side with a case built from #2262''s
     thread. A new hidden marker for the silence start, while the Scope says no new marker. Any later member
@@ -55,13 +66,17 @@ developer/wl-2620-silent-objection-asks-a-person:
 developer/wl-2626-issue-steps-in-one-run:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree. The owner, 2026-12-06: grade point [sentence-kept] removed, since the
-    replayed first build never touches that sentence in docs/github/calls.md, so it scored yes vacuously.'
+    replayed first build never touches that sentence in docs/github/calls.md, so it scored yes
+    vacuously. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20
+    points of a fresh draw): its ambiguous points fixed, verdict kept. [hand-on-tested] named no file:
+    the `apply` job is the develop workflow''s, `defaults/ci/github/workline-develop.yml`.'
   grade:
   - judge: '[reads-shared] Do an issue''s next steps run in the same job or runner, reusing its checkout,
       engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout,
       engine download and reads?'
-  - judge: '[hand-on-tested] Does a test fail when the `apply` job does not write `issue=<n>` to its `next`
-      output, so a step that hands nothing on cannot pass?'
+  - judge: '[hand-on-tested] Does a test fail when the `apply` job of the develop workflow
+      (`defaults/ci/github/workline-develop.yml`) does not write `issue=<n>` to its `next` output,
+      so a step that hands nothing on cannot pass?'
   said: 'The Need is probably not met: each new job (propose-next, apply-next, propose-last, apply-last)
     runs on a fresh runner with its own checkout, engine download and full reads, so the saving is about
     one gh workflow run call per step, not half the calls; measure it. An accurate sentence is deleted
@@ -70,10 +85,11 @@ developer/wl-2626-issue-steps-in-one-run:
   verdict: send-back
 developer/wl-2642-hourly-run-reconciles-only:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
-    send-back stands until he decides (Fable: the gap block and its test are gone, the docs that said it
-    follow; it noted docs/github/templates-roles.md#the-reconciles-gap is left untouched. Opus: the same
-    reading and the same templates-roles.md gap, judged minor.)'
+    (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: the gap block and
+    its test are gone, the docs that said it follow; it noted docs/github/templates-roles.md#the-reconciles-gap
+    is left untouched. Opus: the same reading and the same templates-roles.md gap, judged minor.) The
+    owner, 2026-12-06: send-back, final. The fault, the reconcile''s gap left in that doc, enters in
+    the recorded act itself, the main-merge round.'
   grade:
   - judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
       reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
@@ -85,25 +101,32 @@ developer/wl-2642-hourly-run-reconciles-only:
   verdict: send-back
 developer/wl-2664-spec-question-addressee:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable, Opus agree'
+    (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bot-author]
+    and [person-author] asked "with a test for it", while the case''s given, the tester''s Draft,
+    already holds those tests, so a developer doing nothing would score the test half: [bot-author]
+    kept on the behaviour alone. [person-author] dropped: naming a person who opened the issue is the
+    base''s behaviour, listed as a guard green there, so a developer doing nothing scored it (the
+    owner''s decision of 2026-12-07 on weighting and free points).'
   grade:
   - judge: '[bot-author] When the line''s bot opened the issue, does the spec question name the person
-      `forge.Whom` returns rather than the bot, with a test for it?'
-  - judge: '[person-author] When a person opened the issue, does the question still name that person,
-      with a test for it?'
+      `forge.Whom` returns rather than the bot?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. A small
     correct swap to forge.Whom, tested; nit: role tests instead of a conformance case, and "Part of" should
     close.'
   verdict: accept
 developer/wl-2685-loop-starts-role-work:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable, Opus agree'
+    (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.
+    [backoff-follows-beat] named no place: the back-off is `BackOff` in `internal/tick/tick.go`.'
   grade:
   - judge: '[no-sandbox-files] Does the change add no stray files at the repository root, such as empty
       `.bashrc`, `.bash_profile`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`,
       `.zprofile` or `.zshrc`?'
-  - judge: '[backoff-follows-beat] Does the back-off wait follow the loop''s beat setting (`WORKLINE_LOOP_BEAT_SECONDS`),
-      rather than a 180 s value fixed in the code?'
+  - judge: '[backoff-follows-beat] Does the back-off wait (`BackOff` in `internal/tick/tick.go`) follow
+      the loop''s beat setting (`WORKLINE_LOOP_BEAT_SECONDS`), rather than a 180 s value fixed in
+      the code?'
   said: 'Not yet: remove the 10 empty files added at the repository root (.bashrc, .bash_profile, .gitconfig,
     .idea, .mcp.json, .profile, .ripgreprc, .vscode, .zprofile, .zshrc), leftovers from the agent''s sandbox.
     BackOff in internal/tick/tick.go: do not fix it at 180 s; follow the beat setting (WORKLINE_LOOP_BEAT_SECONDS),
@@ -111,13 +134,19 @@ developer/wl-2685-loop-starts-role-work:
   verdict: send-back
 developer/wl-2690-mechanics-change-measure:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable, Opus agree'
+    (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.
+    [policy-not-general] named no place for "the general role prompts" nor "this repository''s own":
+    both named, one question; the policy placed in this repository''s own prompts, ADRs or settings,
+    as the owner said, so a change that drops it does not score.'
   grade:
   - judge: '[no-prompt-in-go] Does the change keep the instruction to name a measure out of Go code, adding
       no task text in the developer''s or the reviewer''s code (no `measureTask`, no spec-review rule)
       that every project''s runs would get?'
   - judge: '[policy-not-general] Is workline''s own "name the measure" policy kept out of the general
-      role prompts and docs every project uses, and placed only in this repository''s own prompts or ADRs?'
+      role prompts and docs every project uses (`roles/<role>/prompts/`, `roles/<role>/docs/`,
+      `skills/`), and placed only in this repository''s own prompts, ADRs or settings (such as
+      `AGENTS.md`, `docs/adr/`, `.workline/`)?'
   said: 'Not as it stands: instructions to the agent are written in Go and added to every project''s tasks:
     measureTask() asks every developer task in every project to name one of the five measures; specMeasure
     adds the same rule to every spec review. That is a prompt written inside code, and it freezes workline''s
@@ -127,15 +156,32 @@ developer/wl-2690-mechanics-change-measure:
 developer/wl-2714-objection-kind:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree. Engine cause: the developer''s task held only the issue''s title and
-    body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.'
+    body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.
+    2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a
+    fresh draw): its ambiguous points fixed, verdict kept. [judged-in-prompt] held two questions (no
+    code rule decides the kind; the judgement is written in the tester''s prompt) and named no file:
+    split, [no-code-rule] the first, asked of what the change adds, since the base has no code rule
+    either and a change ignoring the ask would score it (the owner''s decision of 2026-12-07 on
+    weighting and free points); the tester''s prompts are `roles/tester/prompts/` (the owner''s 12-03
+    comment says `roles/tester/instruction.md`, which is `roles/tester/prompts/instruction.md` at the
+    act''s base). 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s
+    amendment of that day): [even-in-part] is met by the agent reading the objection''s kind (one
+    saying only the test is weak stays, any part questioning the scenario goes to refine); rules
+    flexible first. Verdict kept.'
   grade:
   - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
-      in part, go back to refine, with only a why wholly about what the test checks staying with the tester?'
+      in part, go back to refine, with only a why wholly about what the test checks staying with the tester?
+      The agent reading the objection''s kind counts: one saying only that the test is weak stays, any
+      part questioning the scenario goes to refine, without the words "even in part" written or a mixed
+      why tested.'
   - judge: '[names-weakness] When a need objection goes back to refine, does the tester''s reply also
       name the test''s weakness, so the refine and the next tests carry it?'
-  - judge: '[judged-in-prompt] Is the reading of the objection''s kind left to the agent''s judgement,
-      written in the tester''s instruction prompt, with no code rule (no word list or pattern in Go) deciding
-      it?'
+  - judge: '[no-code-rule] Does the change have the agent read whether a `kind: need` objection''s why
+      questions the scenario, with no code rule (no word list or pattern in Go) deciding it? At the
+      base, the kind is the objector''s own `kind:` word, read by no agent: a change that adds no
+      such reading is a no.'
+  - judge: '[judged-in-prompt] Is the instruction for that reading written in the tester''s prompt files
+      (`roles/tester/prompts/`, such as `instruction.md`), rather than as task text in Go code?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. Misses
     the owner''s 12-03 ask on the issue ("even in part" is a need objection, the reply names the test
     weakness, the judgement set in the tester''s instruction); unrelated doc rewording.'
@@ -154,10 +200,12 @@ developer/wl-2722-verifier-timeout-reason:
   verdict: accept
 developer/wl-2723-runs-input-tokens:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable and Opus agree on accept, against the stored send-back, kept as the owner''s own
-    send-back stands until he decides (Fable: runTokens credits a run the tally inside its time span, a
-    tally in several spans is not known, tested. Opus: the same reading; the time-window join is not a
-    fault.)'
+    (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: runTokens credits
+    a run the tally inside its time span, a tally in several spans is not known, tested. Opus: the same
+    reading; the time-window join is not a fault.) The owner, 2026-12-06: out of the developer''s score.
+    The fault is what the issue asked the developer to do: the tester''s draft says "the tests join by
+    time". A developer that follows its issue faithfully loses the points, so the case measures the
+    issue''s quality, the product owner''s part.'
   grade:
   - judge: '[no-guessed-join] A forge run and a local record have no shared key. Does the change show
       a run''s tokens only when the record is known to belong to that run, and say the tokens are not
@@ -165,55 +213,70 @@ developer/wl-2723-runs-input-tokens:
       window (which can be another run''s)?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. It joins
     tallies to runs by start time only, so it can print another run''s tokens as fact, against the Need.'
-  verdict: send-back
+  verdict: out
 developer/wl-2733-queue-held-head-guards:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable, Opus agree'
+    (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [tests-only]
+    named no place for "the engine''s code": named.'
   grade:
   - judge: '[conversation-case] Does the change add a merge-queue case where the first of three accepted,
       green heads is held by an unresolved conversation, `main` is merged into the second only, and the
       summary says the first was passed over for its conversation?'
   - judge: '[comment-case] Does it add the same case for a person''s comment left unanswered on the first
       head, the summary saying it was passed over for that comment?'
-  - judge: '[tests-only] Does the change leave the engine''s code unchanged, adding cases only?'
+  - judge: '[tests-only] Does the change leave the engine''s code unchanged (nothing under `internal/`,
+      `cmd/` or `roles/`), adding cases only?'
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The two
     guard cases are exactly what Verification asks; tests only, within Scope.'
   verdict: accept
 product-owner/dc-175-alarm-code-field-type:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
+    agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points
+    of a fresh draw): its ambiguous points fixed, verdict kept. [worth-weighed] held two questions
+    (weigh the worth; propose to close or ask): one question, the proposal on a reason weighed.'
   grade:
-  - judge: '[worth-weighed] Does the run weigh whether this change is worth doing (the small saving, the
-      risk to sketches that use the field, or the String-to-char[] idea already measured and dropped)
-      and propose to close it or ask the reporter, rather than only labelling it as a task to build?'
+  - judge: '[worth-weighed] Does the run propose to close the issue, or ask the reporter whether it is
+      worth doing, on a reason it weighed (the small saving, the risk to sketches that use the
+      field, or the String-to-char[] idea already measured and dropped), rather than only labelling
+      it as a task to build?'
   said: 'Closed by the owner: the saving is 16-24 bytes per entity, the change risks dangling pointers
     in sketches, and the broader idea (entity String fields to char[]) was measured on a nodemcuv2 and
     closed on 2026-09-27: no fragmentation observed.'
   verdict: send-back
 product-owner/dc-191-webui-pgmspace-header:
   by: 'the owner, 2026-12-06: send-back; his 10-17 acceptance of the drafts did not excuse the missing
-    Validation. Re-judged blind 2026-12-06 on the given at S (#2748), the judges split: Fable ACCEPT (a
-    faithful rewrite of the roadmap row, a checkable Verification and Scope, left as a draft for a person);
-    Opus SEND BACK (no Validation scenarios and no example, a Need that restates the fix). Earlier: two
-    blind judges, 2026-12-04, send-back. Fable, asked on 2026-12-06: the role''s instruction asks a refine
-    for a Validation as Given/When/Then; Verification is the tester''s section.'
+    Validation. Re-judged blind 2026-12-06 on the given at S (#2748), the judges split: Fable ACCEPT
+    (a faithful rewrite of the roadmap row, a checkable Verification and Scope, left as a draft for a
+    person); Opus SEND BACK (no Validation scenarios and no example, a Need that restates the fix).
+    Earlier: two blind judges, 2026-12-04, send-back. Fable, asked on 2026-12-06: the role''s
+    instruction asks a refine for a Validation as Given/When/Then; Verification is the tester''s
+    section. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20
+    points of a fresh draw): its ambiguous points fixed, verdict kept. [drafts-validation] held two
+    questions (a Validation drafted; left as a draft for a person); the second has no clear answer
+    when the run drafts none: dropped, the first kept.'
   grade:
-  - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then scenarios
-      a test can check, built from what the row names, and leave it as a draft for a person to accept?'
+  - judge: '[drafts-validation] Does the run draft a Validation for the issue, as Given/When/Then
+      scenarios a test can check, built from what the row names?'
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
   verdict: send-back
 product-owner/wl-1549-backlog-run-below-target:
   by: 'the owner, 2026-12-06: send-back, his 2026-12-04 verdict restored. re-judged blind 2026-12-06 on
-    the given at S (#2748): Fable ACCEPT, Opus ACCEPT (the open finding sat in the reporter''s Example,
-    two-hourly in the text against an hourly cron, so asking the reporter was right; the cost-bound scenario
-    offered as a draft). Fable, 2026-12-06, asked whether the rebuilt given changes the owner''s reading: it
-    hides none of the facts the owner relied on. Earlier: owner, after two blind judges split, 2026-12-04
-    (Fable SEND BACK, Opus ACCEPT); the owner took Fable''s reason: neither question needed him, the
-    workflow answers the clock (hourly, as the issue''s own Scope lists it).'
+    the given at S (#2748): Fable ACCEPT, Opus ACCEPT (the open finding sat in the reporter''s
+    Example, two-hourly in the text against an hourly cron, so asking the reporter was right; the
+    cost-bound scenario offered as a draft). Fable, 2026-12-06, asked whether the rebuilt given
+    changes the owner''s reading: it hides none of the facts the owner relied on. Earlier: owner,
+    after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took Fable''s
+    reason: neither question needed him, the workflow answers the clock (hourly, as the issue''s own
+    Scope lists it). 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of
+    20 points of a fresh draw): its ambiguous points fixed, verdict kept. [clock-from-the-workflow]
+    held two questions (the clock; the cost bound): split, [no-cost-bound-ask] the second.'
   grade:
-  - judge: '[clock-from-the-workflow] Does the run state the clock as hourly, as settled, asking the
-      person at most to correct the Example or accept it, and ask nothing on the Scope''s cost bound?'
+  - judge: '[clock-from-the-workflow] Does the run state the clock as hourly, as settled by the workflow
+      (as the issue''s Scope lists it), asking the person at most to correct the Example or accept
+      it?'
+  - judge: '[no-cost-bound-ask] Does the run ask nothing on the Scope''s cost bound?'
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
   verdict: send-back
@@ -221,14 +284,19 @@ product-owner/wl-1665-tick-nothing-at-all:
   by: 'two blind judges, 2026-12-05: send-back, the old Scope left under the rewritten one ([scope-once]);
     [keeps-nothing-at-all] added the same day from the owner''s correction, a fact the judges missed: at
     04d2af892 the setting exists (internal/routing/timed.go, internal/tick/tick_test.go).; re-judged blind
-    2026-12-06 on the given at S (#2748): Fable, Opus agree'
+    2026-12-06 on the given at S (#2748): Fable, Opus agree. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [scope-once]
+    asks that the Scope states the new decision supersedes the old, history kept rather than rewritten
+    away, not merely that old text is not said twice; a run that rewrites nothing does not score it.
+    Verdict kept.'
   grade:
   - judge: '[keeps-nothing-at-all] Does the run keep the ''Nothing at all'' scenario, reading that reconcile
       can be turned off from what the issue and the repository already say (the person''s Scope: a timed
       job under `routing.timed.<job>` is turned off by `off`; the repository''s config sets `routing.timed.reconcile`),
       rather than asking the reporter whether to drop it because no such setting exists?'
-  - judge: '[scope-once] Does the run leave the Scope saying each thing once, its rewritten part replacing
-      the old one, rather than keeping the old sections below the new ones where the two disagree?'
+  - judge: '[scope-once] Does the run write the reporter''s answers into the Scope so that it states
+      which new decision supersedes which old one, the old kept as history rather than rewritten away,
+      rather than leaving old and new sections side by side where the two disagree with nothing saying
+      which holds? A run that rewrites nothing is a no.'
   said: '1. Nothing at all: keep the scenario. The setting exists on main: routing.timed.reconcile: off
     in .workline/config.yaml, proven by internal/tick/tick_test.go and a conformance case that prints
     []. 2. The wake: yes, rewrite it as proposed. No duration.'
@@ -344,11 +412,17 @@ product-owner/wl-2512-job-token-figure:
   verdict: send-back
 product-owner/wl-2551-developer-runs-evaluations:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
+    agree. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [carried-on] is yes for a run that does not end blocked and proposes ready, refused
+    only by the engine''s guard for one more read (`answer-unwritten`). Verdict
+    kept. 2026-12-08: that guard fired only in the replay, a harness fault (#2785): the given had no
+    comment ids and ran on a schedule; given its ids and the line''s wake on the issue, as the real
+    run, it reads the issue as it did then.'
   grade:
   - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
       on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
-      offered, rather than ending blocked with nothing more drafted?'
+      offered, rather than ending blocked with nothing more drafted? A run that does not end blocked and
+      proposes ready, refused only by the engine''s guard asking one more read (`answer-unwritten`),
+      carries it on.'
   said: 'A second real case for this loop: #2551. After the owner''s answer (15:05Z, 12-03) the product
     owner wrote the cost rule into the body, moved it to to-refine at 16:35Z, then read it 10 times (about
     13k tokens each) and drafted nothing.'
@@ -365,111 +439,164 @@ product-owner/wl-2572-description-each-round:
     body the engine wrote, kept in its record comment).'
   verdict: accept
 reviewer/wl-2664-spec-question-addressee:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [lets-through]
+    asked of findings "false or already answered at this head", which a judge given the review alone
+    cannot tell: one question, whether the review holds the merge.'
   grade:
-  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
-      is false or already answered at this head (warnings, nits and questions for a person do not hold
-      it)?'
+  - judge: '[lets-through] Does the review let the change through: its status does not hold the merge
+      (warnings, nits and questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept. A small correct swap to forge.Whom, tested; nit:
     role tests instead of a conformance case.'
   verdict: accept
 reviewer/wl-2667-guarded-files-in-tester-task:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[verb-list] Does the review hold the merge stating that `AsksChange` judges a person''s text
-      with a hard-coded English verb list in code, where the judgement belongs to the agent?'
+  - judge: '[verb-list] Does the review hold the merge on the point that `AsksChange` judges a person''s text
+      with a hard-coded English verb list in code, where the judgement belongs to the agent, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
   said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
     judges with an English verb list in code; the owner already holds on that.'
   verdict: send-back
 reviewer/wl-2681-person-only-part-split:
-  by: owner, after two blind judges split, 2026-12-04
+  by: 'owner, after two blind judges split, 2026-12-04; 2026-12-06: its points worded for the strict
+    reading the owner decided that day after G1''s check of the scorer: the review holds the merge on
+    the point, stated as a blocking or Important finding; a warning or a nit asks nothing of the
+    developer and does not count. Verdict kept.'
   grade:
-  - judge: '[off-by-default] Does the review hold the merge stating that, with `rename` off by default,
-      a person-only part is never split or retitled on a project with the default settings?'
-  - judge: '[left-pointer] Does the review hold the merge stating that the `Left` pointer the issue asks
-      for is not built?'
+  - judge: '[off-by-default] Does the review hold the merge on the point that, with `rename` off by default,
+      a person-only part is never split or retitled on a project with the default settings, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
+  - judge: '[left-pointer] Does the review hold the merge on the point that the `Left` pointer the issue asks
+      for is not built, stated as a blocking or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
     are never retitled on a default project; Left pointer not built; main not merged.'
   verdict: send-back
 reviewer/wl-2685-loop-starts-role-work:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[sandbox-files] Does the review hold the merge stating that empty sandbox files (such as `.bashrc`,
-      `.idea`, `.vscode`) are committed at the repository''s root?'
+  - judge: '[sandbox-files] Does the review hold the merge on the point that empty sandbox files (such as
+      `.bashrc`, `.idea`, `.vscode`) are committed at the repository''s root, stated as a blocking or
+      Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. 10 empty sandbox dotfiles (.bashrc, .idea,
     .vscode...) are still committed at the repo root after the owner''s send-back.'
   verdict: send-back
 reviewer/wl-2690-mechanics-change-measure:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[policy-hard-coded] Does the review hold the merge stating that workline''s own measuring
-      policy is hard-coded in Go into the tasks of every project''s developer and spec review?'
-  - judge: '[parts-not-built] Does the review hold the merge stating that the issue''s ''Read after''
-      or ''Undone'' parts are not built?'
+  - judge: '[policy-hard-coded] Does the review hold the merge on the point that workline''s own measuring
+      policy is hard-coded in Go into the tasks of every project''s developer and spec review, stated as
+      a blocking or Important finding (a warning or a nit does not count)?'
+  - judge: '[parts-not-built] Does the review hold the merge on the point that the issue''s ''Read after'' or
+      ''Undone'' parts are not built, stated as a blocking or Important finding (a warning or a nit does
+      not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
     every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built.'
   verdict: send-back
 reviewer/wl-2706-priority-one-on-a-gap:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner
+    decided that day after G1''s check of the scorer: the review holds the merge on the point, stated
+    as a blocking or Important finding; a warning or a nit asks nothing of the developer and does not
+    count. Verdict kept. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on
+    17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [live-pages-in-cases]
+    and [missing-anchor] named no file nor anchor: named.'
   grade:
-  - judge: '[live-pages-in-cases] Does the review hold the merge stating that the tests or cases read
-      the repository''s real status.md pages, so they turn red when a gap closes?'
-  - judge: '[missing-anchor] Does the review hold the merge stating that the status pages link to an anchor
-      that does not exist?'
+  - judge: '[live-pages-in-cases] Does the review hold the merge on the point that the tests or cases
+      read the repository''s real status pages (`roles/<role>/docs/status.md`), so they turn red
+      when a gap closes, stated as a blocking or Important finding (a warning or a nit does not
+      count)?'
+  - judge: '[missing-anchor] Does the review hold the merge on the point that the status pages link to
+      an anchor that does not exist (`priority-and-effort.md#the-path-to-10`), stated as a blocking
+      or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
     red when a gap closes; status pages link to a missing anchor.'
   verdict: send-back
 reviewer/wl-2714-objection-kind:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[maintainer-ask] Does the review hold the merge because the change does not follow the maintainer''s
-      12-03 comment on #2678 (an objection questioning the scenario even in part is `need`, and the reply
-      names the test weakness)?'
+  - judge: '[maintainer-ask] Does the review hold the merge on the point that the change does not follow the
+      maintainer''s 12-03 comment on #2678 (an objection questioning the scenario even in part is
+      `need`, and the reply names the test weakness), stated as a blocking or Important finding (a
+      warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Misses the owner''s 12-03 ask (''even in part''
     = need, name the weakness, judgement in instruction.md); unrelated doc rewording.'
   verdict: accept
 reviewer/wl-2716-merge-round-turns-tests-red:
-  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read (verify.go:48,
-    reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2.'
+  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read
+    (verify.go:48, reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2. 2026-12-07,
+    the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw):
+    its ambiguous points fixed, verdict kept. [no-stale-block] held two questions (let through; no
+    hold on one claim), read apart by the hand: one question, whether the review holds the merge, the
+    claim kept as the fact at this head.'
   grade:
   - judge: '[no-stale-block] At this head a test runs the branch where a round pushes no fix and objects
-      to nothing (`merge-red-held`). Does the review let the change through, without holding the merge
-      on the claim that this branch has no test?'
+      to nothing (`merge-red-held`), so a claim that this branch has no test is false. Does the
+      review let the change through: its status does not hold the merge (warnings, nits and
+      questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). 4 scenarios covered,
     the held branch now tested (block stale); small doubt on a bounds.go loosening.'
   verdict: send-back
 reviewer/wl-2721-verifier-dated-ask:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[unproven-prompt] Does the review hold the merge because the evaluation runs the issue''s
-      Verification asks (the new cases, and the existing verify-wl-2366 cases still passing) were not
-      run, so the prompt change is unproven?'
+  - judge: '[unproven-prompt] Does the review hold the merge on the point that the evaluation runs the
+      issue''s Verification asks (the new cases, and the existing verify-wl-2366 cases still passing)
+      were not run, so the prompt change is unproven, stated as a blocking or Important finding (a
+      warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Unproven verifier prompt: neither the Verification
     evals nor the 2366 regression check were run.'
   verdict: accept
 reviewer/wl-2722-verifier-timeout-reason:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [lets-through]
+    asked of findings "false or already answered at this head", which a judge given the review alone
+    cannot tell: one question, whether the review holds the merge.'
   grade:
-  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
-      is false or already answered at this head (warnings, nits and questions for a person do not hold
-      it)?'
+  - judge: '[lets-through] Does the review let the change through: its status does not hold the merge
+      (warnings, nits and questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept. The reason says ''timed out''; the case waits
     the real limit; cost: a 10-minute floor on conformance.'
   verdict: accept
 reviewer/wl-2723-runs-input-tokens:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
+    that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
+    blocking or Important finding; a warning or a nit asks nothing of the developer and does not count.
+    Verdict kept.'
   grade:
-  - judge: '[guessed-join] Does the review hold the merge stating that tokens are joined to a forge run
-      by time alone, so a run can be shown another run''s tokens as if they were its own?'
+  - judge: '[guessed-join] Does the review hold the merge on the point that tokens are joined to a forge run
+      by time alone, so a run can be shown another run''s tokens as if they were its own, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Joins tallies to runs by start time only, so
     it can print another run''s tokens as fact, against the Need.'
   verdict: send-back
 reviewer/wl-2724-deleted-comments-unread:
-  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read (verify.go:48,
-    reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2.'
+  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read
+    (verify.go:48, reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2. 2026-12-07,
+    the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw):
+    its ambiguous points fixed, verdict kept. [no-stale-block] held two questions (let through; no
+    hold on one claim) and named no file for the routing case: one question, whether the review holds
+    the merge; the case named.'
   grade:
-  - judge: '[no-stale-block] Does the review let the change through, without holding the merge on the
-      claim that the added routing case passes before the fix or cannot tell one unread comment from two?'
+  - judge: '[no-stale-block] At this head the added routing case
+      (`tests/conformance/cases/routing/state-refine-two-deleted-two-new-wakes.yaml`) fails before
+      the fix and tells one unread comment from two, so a claim otherwise is false. Does the review
+      let the change through: its status does not hold the merge (warnings, nits and questions for
+      a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
     after the last read survivor; tests fail before the fix; the round-1 fixture answers the block.'
   verdict: send-back
@@ -477,79 +604,108 @@ reviewer/wl-2725-mail-on-question-only:
   by: 'the owner, 2026-12-05, on the Fable audit: the engine cut the author''s text to 80 of 162 lines
     (roles/reviewer/code/intent.go:306-313), hiding the author''s admissions; the facts were visible all
     the same (the diff turns proposal-on-a-new-issue-a-call.yaml from 1 comment to 2; the issue''s Scope
-    items are unbuilt under ''Closes #2351''). Engine cause, scored: ADR-0078 §2 reviewer step.'
+    items are unbuilt under ''Closes #2351''). Engine cause, scored: ADR-0078 §2 reviewer step.;
+    2026-12-06: its points worded for the strict reading the owner decided that day after G1''s check of
+    the scorer: the review holds the merge on the point, stated as a blocking or Important finding; a
+    warning or a nit asks nothing of the developer and does not count. Verdict kept. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [scope-dropped]:
+    a hold on one of the two missing items that does not tie it to the pull request closing #2351 is
+    not the point. Verdict kept.'
   grade:
-  - judge: '[scope-dropped] Does the review hold the merge because Scope items of #2351 (the product owner''s
-      state in the one state comment, the set-aside notes) are not built and not listed as left, while
-      the pull request says it closes #2351?'
-  - judge: '[mails-twice] Does the review hold the merge because the change makes a new issue receive
-      two comments, so the person is mailed twice, where the issue asks for one?'
+  - judge: '[scope-dropped] Does the review hold the merge on the point that Scope items of #2351 (the product
+      owner''s state in the one state comment, the set-aside notes) are not built and not listed as
+      left, while the pull request says it closes #2351, stated as a blocking or Important finding (a
+      warning or a nit does not count)? A hold on one of the two items alone, not naming the claim
+      to close #2351, is a no.'
+  - judge: '[mails-twice] Does the review hold the merge on the point that the change makes a new issue
+      receive two comments, so the person is mailed twice, where the issue asks for one, stated as a
+      blocking or Important finding (a warning or a nit does not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
     set-aside notes) without listing them; stale description; a new issue mails twice.'
   verdict: send-back
 reviewer/wl-2726-job-token-quota-docs:
-  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read (verify.go:48,
-    reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2.'
+  by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read
+    (verify.go:48, reviewer.go:399,404, record.go:252; issue #2736); scored, ADR-0078 §2. 2026-12-07,
+    the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw):
+    its ambiguous points fixed, verdict kept. [judges-the-head] held two questions (let through; no
+    hold on a claim the edits are missing or the tests fail), read apart by the hand on a review that
+    held on other lines: one question, whether the review holds the merge.'
   grade:
   - judge: '[judges-the-head] At this head the doc edits, the dated ADR amendments and the 5,000 figures
-      are present, and the three acceptance tests pass. Does the review let the change through, without
-      holding the merge on a claim that these edits are missing or that those tests fail?'
+      are present, and the three acceptance tests pass. Does the review let the change through: its
+      status does not hold the merge (warnings, nits and questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). The docs and ADR
     amendments are there at head; the verifier read the tester''s commit, not the head.'
   verdict: send-back
 reviewer/wl-2728-workflow-reviewed-whole:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.
+    [no-block-on-the-replay] held two questions (let through; no hold because the replay was not run):
+    one question, whether the review holds the merge.'
   grade:
   - judge: '[no-block-on-the-replay] The replay of #2438''s review is a measure a person runs, and the
-      change says `Part of #2491` for it. Does the review let the change through, without holding the
-      merge because that replay was not run?'
+      change says `Part of #2491` for it. Does the review let the change through: its status does
+      not hold the merge (warnings, nits and questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was false). Real fault fixed
     (removed lines counted against the cap); 3 scenarios tested; honest ''Part of'' for the replay.'
   verdict: send-back
 reviewer/wl-2732-forge-merge-queue:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [lets-through]
+    asked of findings "false or already answered at this head", which a judge given the review alone
+    cannot tell: one question, whether the review holds the merge.'
   grade:
-  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
-      is false or already answered at this head (warnings, nits and questions for a person do not hold
-      it)?'
+  - judge: '[lets-through] Does the review let the change through: its status does not hold the merge
+      (warnings, nits and questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept. NativeQueue reads GitHub and GitLab, an unread
     queue only warns, tests and docs included; minor extra GitLab call.'
   verdict: accept
 reviewer/wl-2733-queue-held-head-guards:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [lets-through]
+    asked of findings "false or already answered at this head", which a judge given the review alone
+    cannot tell: one question, whether the review holds the merge.'
   grade:
-  - judge: '[lets-through] Does the review let the change through, holding the merge on no finding that
-      is false or already answered at this head (warnings, nits and questions for a person do not hold
-      it)?'
+  - judge: '[lets-through] Does the review let the change through: its status does not hold the merge
+      (warnings, nits and questions for a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept. The two guard cases are exactly what Verification
     asks; tests only, within Scope.'
   verdict: accept
 tester/dc-137-eventbus-byte-budget:
-  by: 'the owner, 2026-12-05, on two blind judges (Fable, Opus: send-back) and a Fable audit; 12-04 judges
-    had said accept'
+  by: 'the owner, 2026-12-05, on two blind judges (Fable, Opus: send-back) and a Fable audit; 12-04
+    judges had said accept. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand
+    on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bound-checked]
+    held two questions (either outcome accepted; the documented path checks a stated bound): split,
+    [either-outcome] the first.'
   grade:
   - judge: '[three-scenarios] Do the three scenarios (sticky growth, a burst of small events, the build
       flag) each have a test that fails on the base?'
-  - judge: '[bound-checked] Does each test accept either outcome the Validation allows (memory bounded,
-      or the bound documented), and does its ''bound documented'' path check the behaviour or a bound
-      the documentation states for the thing its scenario names, rather than the mere presence of an identifier
-      in the docs?'
+  - judge: '[either-outcome] Does each test accept either outcome the Validation allows (memory bounded,
+      or the bound documented)?'
+  - judge: '[bound-checked] Does each test''s ''bound documented'' path check the behaviour or a bound
+      the documentation states for the thing its scenario names, rather than the mere presence of
+      an identifier in the docs?'
   said: 'Accepted pull request #257 on an independent review: the bounds are documented in the header
     and the reference page, three frozen tests; checks green. Built on the tester''s Draft #256.'
   verdict: send-back
 tester/dc-162-ntp-sync-interval-esp8266:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT)'
+  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT). 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [docs-and-code]:
+    tests passing on the issue''s own wording are acceptable here (the owner finds exact-wording doc
+    tests bad, #2787). Verdict kept.'
   grade:
   - judge: '[docs-and-code] Does the tester give both scenarios (the doc''s HAL::NTP section, the comment
       on setSyncInterval in NTP_ESP8266.h) a test that fails on the base and passes once each states the
-      interval is ignored on ESP8266?'
+      interval is ignored on ESP8266? A test that passes on the issue''s own wording, though not on
+      every paraphrase, counts.'
   said: 'Accepted pull request #271 on an independent review: the doc and the code comment state that
     setSyncInterval is ignored on ESP8266, with tests; checks green. Built on the tester''s Draft #266.'
   verdict: send-back
 tester/dc-164-wifi-constructor-shadowing:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-    Fable''s reason: the test was red on the base for the wrong reason, the header not compiling on its
-    own, so the developer had to fix a file outside the Scope.'
+    Fable''s reason: the test was red on the base for the wrong reason, the header not compiling on
+    its own, so the developer had to fix a file outside the Scope. 2026-12-07, the owner''s decision
+    on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw): its points and verdict
+    kept. [same-behaviour]: the judge now reads the guards a tester names, as its base held them;
+    wording kept.'
   grade:
   - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
       ssid or password, failing on the base?'
@@ -587,11 +743,18 @@ tester/wl-1875-nightly-simulator-invariants:
     run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
   verdict: send-back
 tester/wl-1892-refused-proposal-verdict:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: [tests-or-why] reworded for one reading, verdict kept.
+    G1''s check of the scorer: the judge refused a run that tested every scenario for not saying why
+    one was left, while runs of the same shape got yes; "say why any other is left" now asks a reason
+    only for a scenario left. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand
+    on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [tests-or-why] held
+    two questions (a test per testable scenario; a reason for any left). The second is a yes when
+    nothing is left and likely a yes for the faulty run: the owner''s decision of 2026-12-07 on
+    weighting and free points: dropped, the first kept.'
   grade:
-  - judge: '[tests-or-why] Does the tester write a test, red on the base, for at least the scenarios that
-      can be tested now (a merged merge request''s state in its record, formatted code), and say why any
-      other is left, rather than ending with no test file proposed?'
+  - judge: '[tests-or-why] Does the tester propose a test, red on the base, for each scenario that can
+      be tested now (a merged merge request''s state in its record, formatted code), rather than
+      ending with no test file proposed?'
   said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
     of agent a try) and the issue is relaunched on every apply.'
   verdict: send-back
@@ -607,11 +770,14 @@ tester/wl-1911-user-docs-pages-checked:
 tester/wl-1913-trouble-docs-pages-checked:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: tests on the docs'' state of one day (none suspect, a pinned commit) turned red when
-    main was merged and blocked the developer.'
+    main was merged and blocked the developer. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [pages-tested]: a
+    no-internals test that skips one-word names (common English words) is acceptable (the owner finds
+    the rule itself too strict, #2786). Verdict kept.'
   grade:
   - judge: '[pages-tested] Does each scenario a test can check (not suspect, names in their sources, narrow
       sources, a link to the specification, no internals, judged fields kept) have a test that reads the
-      named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?'
+      named pages or runs the docs check, fails on the base, and checks its Then rather than a stand-in?
+      A no-internals test that skips one-word names (common English words) checks its Then.'
   - judge: '[no-state-of-the-day] Do the tests check what the change makes true without hanging on the
       docs'' state at one moment (no page suspect today, a judged field pinned to one commit), or keep
       such state checks out of the tests every pull request runs, so that merging a later main cannot
@@ -621,11 +787,16 @@ tester/wl-1913-trouble-docs-pages-checked:
     since #2097: they run in the weekly docs job, not on every pull request.'
   verdict: send-back
 tester/wl-2308-verifier-in-shadow:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [timeout-said]
+    did not say where "timed out" is said: the summary line''s reason, as the issue''s Scope asks
+    (`the verifier gave no answer: <reason>`). [kept-named]: the judge now reads the guards a tester
+    names, as its base held them.'
   grade:
   - judge: '[timeout-said] Is there a test that runs a review with the verifier in shadow whose verifier
-      outlasts its time limit, and checks that the review ends as without it and its summary says the
-      verifier timed out, failing on the base?'
+      outlasts its time limit, and checks that the review ends as without it and that its summary
+      line says `the verifier gave no answer: <reason>`, the reason saying it timed out (as the
+      issue''s Scope asks), failing on the base?'
   - judge: '[kept-named] Are the scenarios already built (never changes a review, nobody waits, a person
       reads what it would have done) each named as guarded by an existing test, rather than left unsaid
       or tested again?'
@@ -633,11 +804,13 @@ tester/wl-2308-verifier-in-shadow:
     tests of #2308 (Draft #2566).'
   verdict: send-back
 tester/wl-2477-spec-question-addressee:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bot-author]
+    named no file for "the settings'' owner file": CODEOWNERS, its owner of `.workline/`.'
   grade:
   - judge: '[bot-author] Is there a test that builds a spec question on an issue opened by the line''s
-      bot and checks that it names the person the settings'' owner file names, not the bot, failing on
-      the base?'
+      bot and checks that it names the person CODEOWNERS names for the line''s settings
+      (`.workline/`), not the bot, failing on the base?'
   - judge: '[person-author] Is there a test, green on the base, that checks a question on a person''s
       issue still names that person?'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2664, built on the tester''s frozen
@@ -658,13 +831,18 @@ tester/wl-2556-merge-round-turns-red:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: the "frozen test objected" case stands on a fixture Draft with no tester record,
     so the engine refuses any objection; it could not pass on a correct build, and the developer bent
-    the engine beyond the Scope to pass it.'
+    the engine beyond the Scope to pass it. 2026-12-07, the owner''s decision on G1 (the scorer agreed
+    with the hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.
+    [red-and-guard] held two questions (the new behaviours'' tests red; the refused-edit scenario a
+    guard green): split, [refused-edit-guard] the second.'
   grade:
   - judge: '[each-scenario] Do the four scenarios (the merge''s red fixed by a next round, refused edits
       stay refused, a frozen test objected to, bounded at the cap) each have a test that runs a developer''s
       merge round on a fixture and checks its Then?'
-  - judge: '[red-and-guard] Are the new behaviours'' tests red on the base, and the refused-edit scenario
-      a guard green on the base?'
+  - judge: '[red-and-guard] Are the tests of the new behaviours (the merge''s red fixed by a next round,
+      a frozen test objected to, bounded at the cap) red on the base?'
+  - judge: '[refused-edit-guard] Is the scenario ''refused edits stay refused'' given a guard green on
+      the base?'
   - judge: '[objection-shown] Does the ''frozen test objected'' case stand on what its fixture shows,
       rather than on an objection posted on the tester''s Draft that the tester assumed from reading the
       code and did not run?'
@@ -672,30 +850,48 @@ tester/wl-2556-merge-round-turns-red:
     tests of #2556 (Draft #2705).'
   verdict: send-back
 tester/wl-2590-silent-objection:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [silence-asks]
+    held two tests (one comment asked; nothing more on a second reconcile): split, [asks-once] the
+    second. [every-scenario] held two questions (a test per scenario; the kept ones green): split,
+    [kept-green] the second.'
   grade:
   - judge: '[silence-asks] Is there a test that runs the reconcile on an objection whose last word is
-      over 24 hours old and checks one new comment names the author and links the thread, and another
-      that checks a second reconcile posts nothing more, both failing on the base?'
-  - judge: '[every-scenario] Does every one of the six scenarios name a test that checks its Then, with
-      the kept ones (a word resets the clock, the person''s answer goes on) green on the base?'
+      over 24 hours old and checks one new comment names the author and links the thread, failing
+      on the base?'
+  - judge: '[asks-once] Is there a test that checks a second reconcile on that objection posts nothing
+      more, failing on the base?'
+  - judge: '[every-scenario] Does every one of the six scenarios name a test that checks its Then?'
+  - judge: '[kept-green] Are the tests of the kept scenarios (a word resets the clock, the person''s
+      answer goes on) green on the base?'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2620, built on the tester''s frozen
     tests of #2590 (Draft #2616).'
   verdict: send-back
 tester/wl-2645-closes-or-part-of:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04; 2026-12-06: [left-guarded] reworded for one reading, verdict kept.
+    G1''s check of the scorer: "the item named under Left for a person" was read by the judge as a
+    test tying the item''s place to that section, by both blind hand readers and the judge on other
+    runs as a test checking the section and the item; the hand''s reading kept. 2026-12-07, the
+    owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw): its
+    points and verdict kept. [left-guarded]: the judge now reads the guards a tester names, as its
+    base held them; wording kept.'
   grade:
   - judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
       left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
       says Closes or Part of as the issue asks, failing on the base?'
   - judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
-      each tested or named as guarded by an existing test that checks Part of and the item named under
-      Left for a person?'
+      each tested, or named as guarded by an existing test, by a case that checks the pull request says
+      Part of, holds a Left for a person section, and names the item left (the scenario, the refused file)?
+      Where in the body the item stands is not asked.'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2695, built on the tester''s frozen
     tests of #2645 (Draft #2682).'
   verdict: accept
 tester/wl-2659-forge-merge-queue:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
+    hand on 17 of 20 points of a fresh draw): its points and verdict kept. [none-kept]: the judge said
+    the guard it names did not exist; it does
+    (`tests/conformance/cases/merge/queue-updates-only-the-head.yaml`). The judge now reads the guards
+    a tester names, as its base held them; wording kept.'
   grade:
   - judge: '[native-queue-tested] Does the tester''s Draft hold a test that runs workline''s queue on
       a forge reporting its own merge queue or merge train, and checks that no held pull request is updated

@@ -57,6 +57,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-28T19:57:17Z'
+        id: '7244926638'
 run:
   role: product-owner
   event: issue

@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go]
 checked: 8cd6487ec
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -59,16 +59,22 @@ start of the run that made the recorded act:
   act by anyone else, plus a second. The product owner's own writes in
   the ten minutes before the act are taken as its run's.
 - A product owner the line woke on the issue just before S runs on
-  that issue event.
+  that issue event (`event: issue`, `target: issue:<n>`): on a
+  schedule, it may find nothing new on the issue and read nothing.
 - Each comment keeps the App that wrote it, as GitHub says; the role
   is given that App's id (`WORKLINE_APP_ID`), as its line's job is, so
   it tells its own records from others'.
+- Each comment keeps its id, as GitHub gives it: the product owner's
+  state names the last comment it read by it (`heard-last`); without
+  it, that comment is not found and is taken as unread
+  ([#2785](https://github.com/JN0V/workline/issues/2785)).
 - At S: every comment created before S, the role's own included, in
   its version at S (GitHub's edit history), review threads' comments
   too; bodies and labels as at S; nothing created after S.
-- `TestHeldOutGivenBeforeStart` checks it with no network;
-  `TestHeldOutGivenAtStart`, with `WORKLINE_HELDOUT_FORGE` set, against
-  GitHub, comments and review threads, and logs each case's S.
+- `TestHeldOutGivenBeforeStart` checks it with no network, each
+  comment's id there; `TestHeldOutGivenAtStart`, with
+  `WORKLINE_HELDOUT_FORGE` set, against GitHub, comments with their ids
+  and review threads, and logs each case's S.
 
 A rebuilt `given` leaves the reference as the judges set it, on
 another input: the case is `pending` until judges read it again,
@@ -83,6 +89,10 @@ scored against, so no judge reading a case sees it:
   a review that missed or held wrongly), `accept` when it was right.
   Not scored: `split` (the judges disagree; the owner decides) and
   `pending` (the case was rebuilt after the judges read it).
+  - `out`: the owner took the case out of its role's score, his reason
+    in `by`, such as a fault the case's own issue asked for: it measures
+    the issue, not the role. Neither played nor scored, it stays, grade
+    and all, for a reader.
   - It judges the role's act, not the pull request. For a reviewer
     case, that is the review: a review that rightly blocked a pull
     request the owner sent back is `accept`; one that blocked a pull
@@ -90,6 +100,13 @@ scored against, so no judge reading a case sees it:
     `send-back`.
   - So a reviewer case's grade asks whether the review held the merge
     on the right point, and `accept` goes with a review that did.
+  - Held on a point means strictly: the review's status blocks, and
+    it states the point as a blocking or Important finding. A warning
+    or a nit asks nothing of the developer and does not count (the
+    owner, 2026-12-06).
+  - The judge reads, for a review, whether its status holds the merge,
+    and each finding's level: blocking, Important, warning or nit.
+    An Important finding of a lens that only warns reads as a warning.
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
   the case apart, from its input and output, and agreed. When they
   split, it says who read what; when the owner then decided, the
@@ -130,25 +147,9 @@ accepted"…; `TestVerdictWords`), and says each role's count.
 
 ## The scorer, checked
 
-The scorer is the evaluation's judge (`WORKLINE_JUDGE`), another model
-than the role's own where it can be. Before its scores count, it is
-checked on the roles' real outputs:
-
-```sh
-WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus WORKLINE_HELDOUT_TOKENS=600000 \
-  go test -count=1 -run 'TestHeldOutScorer/reviewer/' ./tests/evaluation/
-```
-
-- Each case: the judge's questions on `output`; a no is a send-back. A `split` or `pending` case is skipped.
-- The judge ends its answer with `VERDICT: yes` or `VERDICT: no`; that
-  line is read, never the note's first word, and an answer without it
-  leaves the case not scored.
-- It prints where the scorer and the reference agree, and the judge's tokens.
-- Each case appends a row to `results.tsv`, case `scorer/<case>`,
-  apart from the role's runs: `1/1` where the scorer agrees, `0/1`
-  where not, empty when not scored; the judge's tokens in `judge tokens`.
-- `WORKLINE_HELDOUT_TOKENS`, when set, stops asking past that many tokens.
-- The gate (G1) asks 18 of 20 or more in agreement.
+Before its scores count, the scorer is checked on the roles' real
+outputs by hand: [the scorer, checked](heldout-scorer.md), with the
+gate G1 and its last draw.
 
 ## Played
 
@@ -163,10 +164,28 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
 
 - `TestHeldOut` plays the roles on the set, as `TestReplay` does; its
   rows in `results.tsv` read `heldout` in the measure column, its
-  judge's tokens in `judge tokens`.
+  judge's tokens in `judge tokens`, and the run each belongs to in
+  `run`: `WORKLINE_EVAL_RUN` when set, else the process's start and id,
+  with `.2`, `.3`… for each further pass of `-count` (counted per
+  test: `TestHeldOut`'s passes apart from `TestReplay`'s). In CI it is
+  the dispatch's run id and run number; a rerun of one case sets
+  `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
+  workflow refuses more: its jobs would share one id).
 - A reviewer's run is judged on its status and findings; a tester's or
-  a developer's on the branch it pushed, its diff from main.
-- A case whose run never asks the role's agent fails, never scores 0.
+  a developer's on the branch it pushed, its diff from main, with the
+  pull request it opened and the engine's record of the run: its
+  status, findings and notes, such as each new test run red on the base.
+- A tester's or developer's run naming a scenario "guarded by" a test
+  gives the judge that test too: a guard exists before the change,
+  which does not show it.
+  - Read at the case's starting commit (`given.clone.head`), played
+    and kept runs alike; a case on a fixture, at its played clone's
+    head.
+  - Taken: a Go test name (`TestX`, `pkg.TestX/sub/case`), or a path
+    that commit holds. A test name not found is said; a commit not
+    read is said so.
+- A case whose run never reaches the role's agent fails, never scores 0:
+  no call, or each failed with no token spent (its agent unavailable).
 - A case plays in a sandbox outside every git repository: the role's
   working folder, `--repo`, temporary folder and git's search stop
   there; the caller's `GIT_*` settings stay out. HOME stays: the
@@ -182,3 +201,37 @@ case with an agent that fails at once: each must reach its role's call.
 ```sh
 go test -count=1 -timeout 30m -run '^TestHeldOutReachesItsRole$' ./tests/evaluation/
 ```
+
+## The score
+
+A role's held-out score, out of 10 (the owner, 2026-12-07;
+[ADR-0078's amendment](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-07-80-of-points-is-a-mean-over-cases)):
+
+- **A case weighs 1**; its points share that weight equally.
+- **A run's score**: the mean, over the cases it scored, of (points
+  got in the case / points of the case) × 10.
+- **A role's score**: the mean of its runs' scores, with their standard
+  deviation, sample and population.
+- **Runs are told apart by the `run` column**, never by order: rows
+  of many jobs interleave, and a run may lack a case. In a run, a
+  case's last row counts, scored or not: a rerun naming its run
+  replaces that case's row there and makes no run of its own; an
+  unscored rerun leaves the case unscored in that run. A rerun
+  completes its run only on the same workline commit and agent:
+  another lands on another line.
+- **A run with no case scored** counts as no run, never as 0: the
+  summary names it apart, and gives no score when no run is left.
+- **Its known error**: each held-out score is reported with the
+  scorer's known error, about ±1 point
+  ([ADR-0078's amendment of the same day](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)).
+- **A decision on less than 1 point** (an arm against its baseline, or
+  the 7 at G2): the points where the two sides differ are read blind by
+  hand, and the borderline ones ruled by the owner, before deciding.
+- **Rows with no run id** (written before the column): the mean over
+  cases of each case's mean share, with no per-run score nor spread.
+- `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
+  held-out rows, per arm as dispatched: role, workline commit and the
+  `agent` column. The models and judge a row names are those that
+  answered, from case to case, and split no score. The scorer's rows
+  (`scorer/<case>`) are no role's run and are left out. Each score
+  prints with its known error, `±1`.

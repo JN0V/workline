@@ -762,8 +762,10 @@ type Plan struct {
 	// which Persist writes in the issue's state comment, with those it
 	// holds already: the one comment the role keeps there.
 	Records map[int][]string `yaml:"-"`
-	// codeFirst are the issues this run names the code of: no ask on them
-	// (#548).
+	// codeFirst are the issues this run names the code of: read at the
+	// next run, their Scope written from it (#970); an ask beside it is
+	// asked: what the code answers is the role's to judge, not the
+	// engine's to guess.
 	codeFirst map[int]bool
 	// firstNamed are the sources each codeFirst issue was named this
 	// run: all given by the task, its Scope written now stands (#1089).
@@ -1039,8 +1041,8 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 		indexes = append(indexes, i)
 	}
 	slices.Sort(indexes)
-	// A sources is decided before the asks: an ask waits only for code a
-	// sources done in this run names (#548).
+	// A sources is decided first: the acts after it on the same issue know
+	// its code is named in this run, read at the next (codeFirst, #970).
 	// A blocked issue's unblock or keep after the acts on its text: a
 	// narrowing or widening of its Scope is decided first, whatever the
 	// agent's order, so one dropped holds the unblock (#1193, #1061).
@@ -1382,7 +1384,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 					p.recordUndepend(c)
 				}
 				if c.Do == "sources" && c.Ticked == "" {
-					p.codeFirst[c.Issue] = true // its code read at the next run: no ask on it now
+					p.codeFirst[c.Issue] = true // its code read at the next run
 					p.firstNamed[c.Issue] = append(p.firstNamed[c.Issue], c.Sources...)
 				}
 				if c.Do == "ask" {
@@ -2634,9 +2636,6 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 	case "ask":
 		if strings.TrimSpace(c.Questions) == "" {
 			return "ask-empty", "nothing asked: the question was empty"
-		}
-		if p.codeFirst[c.Issue] {
-			return "code-first", fmt.Sprintf("not asked: the code #%d is about, named in this run, is read first, at the next run; asked then only if it does not answer", c.Issue)
 		}
 	}
 	return "", ""

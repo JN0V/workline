@@ -112,6 +112,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:11:27Z'
+        id: '7213250696'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 5 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 50160 in, 3487 out (6 calls), of 600000 a run (ai-max-tokens).
@@ -140,6 +141,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:13:13Z'
+        id: '7213282840'
         app: '5138140'
       - body: |-
           @JN0V, to refine this issue: Two details are left open. (1) After how long does the verifier count as timed out? Give the time and the reason for it. (2) Where should the run's record of kept, dropped and added findings live, and what should the one summary line say exactly? The draft uses "the verifier gave no answer".
@@ -148,6 +150,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T08:14:53Z'
+        id: '7213315130'
         app: '5138140'
       - body: 'Answers, from the owner (JN0V) in Claude Code chat at 2026-11-27T10:07:54Z, now in the
           issue''s Verification: (1) the verifier counts as timed out after 10 minutes, the reviewer''s
@@ -159,6 +162,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-27T10:07:55Z'
+        id: '7215511865'
       - body: 'Label put in the owner''s name (JN0V), on the owner''s explicit instruction for this issue,
           2026-11-27T10:07:54Z: "Oui, sur les deux" in Claude Code chat, on the summary "the specs fixed
           per the line''s spec review (pass threshold / conformance case per scenario and command; the
@@ -168,6 +172,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-27T10:07:58Z'
+        id: '7215513000'
       - body: |-
           **The tester** wrote the acceptance tests of this issue, as a Draft.
 
@@ -180,6 +185,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T10:55:16Z'
+        id: '7216465161'
         app: '5138140'
       - body: |-
           **The developer** waits on this issue.
@@ -193,12 +199,14 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-27T11:35:34Z'
+        id: '7217252192'
         app: '5138140'
       - body: 'Line budget removed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-29T07:15Z
           (ADR-0077, #2405).'
         author: JN0V
         insider: true
         created: '2026-11-29T08:09:49Z'
+        id: '7252926247'
       - body: |-
           Checked 2026-12-01 against main (2264e21a1) by an independent run, on the owner's (JN0V) instruction: partly delivered, not done. What is left, for the product owner to narrow this issue to:
           - Built by #2312, on for workline by #2319; the eight `reviewer/verifier-*` cases are on main.
@@ -207,6 +215,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-12-01T08:00:12Z'
+        id: '7304748929'
       - body: |-
           - **Proposes**: Close it yourself if you agree: what it asks looks done already. roles/reviewer/code/verify.go says `line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))` — The code already has what this issue asks for, added by commit 519cb9c3 (#2312). `askVerifier` in `roles/reviewer/code/verify.go` leaves the verifier's task for after the post, and a `verifier` field is written to `out/review.json`. A preparation error, a `cmd:` agent or no agent ends in 'the verifier gave no answer' instead of aborting the review. `shadow` in `internal/engine/engine.go` asks the verifier only after the run is settled and applied, so nobody waits for it. A person should check the conformance cases pass, then close this issue. The role does not close it (`close-obsolete` is off).
 
@@ -273,6 +282,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T08:14:51Z'
+        id: '7305065748'
         app: '5138140'
     merge-requests:
     - id: 2566
@@ -341,6 +351,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-12-01T10:26:03Z'
+        id: '7308182406'
         app: '5138140'
 run:
   role: developer

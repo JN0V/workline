@@ -209,9 +209,18 @@ routing:
   # nightly and the simulator's seeds at the times their crons had: the
   # loop starts them, workline's own workflows hold no cron for them
   # (docs/github/own-workflows.md).
+  # Off until V1, while the line is stopped on workline (the course to
+  # V1, §6, in docs/adr/): the nightly ("17 2 * * *" when back), the
+  # Sunday docs, merge's hourly run and the weekly sample. The loop's
+  # dispatch is off here, so they ran nothing; the pinned release lists
+  # one heavy job a beat, the nightly first, and the seeds starved
+  # behind them. Back with the line.
   timed:
     reconcile: {gap: 15}
-    nightly: {at: "17 2 * * *"}
+    nightly: off
+    docs: off
+    merge: off
+    sample: off
     seeds: {at: "41 3 * * *"}
   events: {pre-push: [committer, documentalist], merge-request: [committer, documentalist, "gate:lint", tester, reviewer, inspector],
     schedule: [documentalist, product-owner, reviewer], issue: [product-owner, reviewer, tester, developer]}

@@ -160,6 +160,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T08:34:57Z'
+        id: '7273085049'
         app: '5138140'
       - body: |-
           **workline reviewer**, its spec — 0 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 34071 in, 3044 out (5 calls), of 600000 a run (ai-max-tokens).
@@ -190,6 +191,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T10:16:30Z'
+        id: '7275368874'
         app: '5138140'
       - body: |-
           **workline's line** waits for a person on this issue.
@@ -205,6 +207,7 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T14:31:48Z'
+        id: '7281518813'
         app: '5138140'
       - body: |-
           The files this issue needs, for the product owner's refine:
@@ -219,6 +222,7 @@ given:
         author: JN0V
         insider: true
         created: '2026-11-30T15:51:01Z'
+        id: '7283697882'
       - body: |-
           @JN0V, to refine this issue: The first Validation scenario, "The loop alone starts role work", says "Given a day of the line". A test cannot use that. Could you rewrite it as a case on the fake forge?
           Please say which field of a run tells who started it, for example its event name or a marker. Please also say which starters count as the loop (for example `schedule` or the loop's own dispatch). Then the Then can say "no run's starter is anything else".
@@ -228,10 +232,12 @@ given:
         author: workline-jn0v[bot]
         bot: true
         created: '2026-11-30T21:46:19Z'
+        id: '7292874384'
         app: '5138140'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:2444
 provenance:
   source: https://github.com/JN0V/workline/issues/2444#issuecomment-7273085049
   at: '2026-11-30T22:51:09Z'

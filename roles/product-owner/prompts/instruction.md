@@ -202,8 +202,8 @@ draft at all, and write instead:
   file an issue was imported from says around its item, given with it;
   when the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
-  `sources` for the same issue is not asked: the issue is read again with
-  its code first;
+  `sources` for the same issue is asked: ask only what the code you
+  name cannot answer, the rest waits for that code at the next run;
 - a `close` as obsolete, its code quoted, when the code given already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.

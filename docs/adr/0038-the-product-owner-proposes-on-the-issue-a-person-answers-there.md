@@ -453,3 +453,25 @@ none of its 11 proposals answered
   code holds. An `ask` beside a `sources` the same run does for the same
   issue is not asked: the issue is read again with its code at the next
   run, and asked then only what the code does not answer.
+
+## Amendment (2026-12-08): an ask beside a sources is asked
+
+The engine stated a guess as a rule: it dropped every `ask` beside a
+`sources` the same run named for the same issue (`code-first`, above).
+Per [ADR-0078 §2](0078-the-course-to-v1-measure-first-unbridle-the-roles.md)
+(the engine states facts, the role judges; loosen first, restrict on
+evidence), it is gone
+([#2791](https://github.com/JN0V/workline/pull/2791)).
+
+- **Asked now.** The ask is posted; the code named is read at the next
+  run all the same.
+- **Why.** In the held-out measure of 2026-12-07 it fired 5 times on 3
+  issues: on one, the question was a product choice no code holds; on
+  the two others, the code held all or part of the answer.
+- **The risk.** The reporter asked what the repository answers, the
+  case of [#548](https://github.com/JN0V/workline/issues/548), comes
+  back. Only the prompt's "never ask what the code answers" stands
+  against it, as the role's judgement.
+- **The way back.** If the product owner's measure shows such asks, a
+  guard narrower than "any ask beside a sources" comes back, on that
+  evidence.
