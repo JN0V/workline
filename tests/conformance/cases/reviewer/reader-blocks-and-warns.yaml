@@ -1,9 +1,9 @@
 case: reviewer/reader-blocks-and-warns
-about: "One reader is the review of a change (ADR-0078 §2): no lens nor judge is asked, one agent call reads the change. What it blocks on is an Important at the place it names, in the verdict, the record and the comment on the merge request; what it warns of is shown and holds nothing. The project's `verifier` setting chooses nothing: off, the reader reads all the same."
+about: "One reader is the review of a change (ADR-0078 §2): no lens nor judge is asked, one agent call reads the change. What it blocks on is an Important at the place it names, in the verdict, the record and the comment on the merge request; what it warns of is shown and holds nothing. It holds because the project asked findings to block (`ai-findings`, a change's former lens set to block). The project's `verifier` setting chooses nothing: off, the reader reads all the same, said read no more."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
-  config: {roles: {reviewer: {settings: {verifier: off}}}}
+  config: {roles: {reviewer: {settings: {ai-findings: {correctness: block}, verifier: off}}}}
   forge:
     issues: []
     merge-requests: [{id: 5, labels: [], comments: []}]
