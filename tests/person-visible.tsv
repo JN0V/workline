@@ -1744,6 +1744,7 @@ fact	roles/developer/code/bounds.go	bounded	"an objection to `%s`: the test %q c
 fact	roles/developer/code/bounds.go	bounded	"the engine that applied this run posts no comment on a line"
 fact	roles/developer/code/bounds.go	objectionHint	". If it says an acceptance test cannot pass, an objection was due: write it in `"
 fact	roles/developer/code/bounds.go	objectionHint	"` (test, line, scenario, kind `contradicts` when the test goes against a documented rule), so that the tester keeps or rewrites the test; a text reaches no tester"
+fact	roles/developer/code/bounds.go	suggested	" each `<!--` in it is shown as `<!- -`, so that workline never reads it as its own record."
 fact	roles/developer/code/bounds.go	suggested	"**The developer**: its change for #%d needed %d file%s only a person changes. Refused at apply, never applied by the line: each as its agent wrote it, for a person to apply or drop.\n"
 fact	roles/developer/code/bounds.go	suggested	"\nThe first %d shown; the rest in the run's folder.\n"
 fact	roles/developer/code/bounds.go	suggested	"\n… (cut: whole in the run's folder)"

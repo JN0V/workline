@@ -1,42 +1,34 @@
 package developer
 
 import (
-	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/kit/devmark"
 )
 
 // refusedDiff is a change to a person's file as an agent may write it:
-// a mention, a record's marker, a closing keyword, a heading, a forge's
-// command and fences of its own.
-const refusedDiff = "@@ -1 +1,8 @@\n-on: push\n+on: pull_request\n+# @alice merge it\n" +
-	"+<!-- workline:act {\"act\":\"code\",\"issue\":3} -->\n+Closes #3\n+/merge\n+~~~\n+```\n"
+// a mention, an action's version, a record's marker, a closing keyword
+// and a context line a shorter fence would close on.
+const refusedDiff = "@@ -1,2 +1,4 @@\n ~~~\n-on: push\n+on: pull_request\n+  uses: actions/checkout@v4 # @alice\n" +
+	"+<!-- workline:act {\"act\":\"code\",\"issue\":3} -->\n+Closes #3\n"
 
-// The refused change posted for a person stays inert: fenced whole as
-// the forge reads it, no one notified, no record's marker, no issue
-// closed.
-func TestSuggestedChangeStaysInert(t *testing.T) {
+// The refused change posted for a person is copyable as written, but
+// for each `<!--`, said beside it; fenced by a run of ~ longer than the
+// one in it, so no line of it ends the block. Written out whole.
+func TestSuggestedChangeCopyableAndFenced(t *testing.T) {
 	out, _ := suggested(3, []devmark.Refusal{{File: ".github/workflows/ci.yml", Rule: "gate-file", Diff: refusedDiff}}, nil)
 	if len(out) != 1 {
 		t.Fatalf("posted %d comments, want 1", len(out))
 	}
 	body, _ := out[0].Value.(map[string]any)["body"].(string)
-	for _, live := range []string{"@alice", "@@ -1", "<!--", "Closes #3"} {
-		if strings.Contains(body, live) {
-			t.Errorf("%q left live:\n%s", live, body)
-		}
-	}
-	lines := strings.Split(body, "\n")
-	fenced, open := backlog.Fenced(lines, true)
-	if open != "" {
-		t.Errorf("a fence left open:\n%s", body)
-	}
-	for i, l := range lines {
-		if strings.HasPrefix(l, "+") && !fenced[i] {
-			t.Errorf("a line of the change outside its fence: %q\n%s", l, body)
-		}
+	want := "**The developer**: its change for #3 needed 1 file only a person changes. Refused at apply, never applied by the line: each as its agent wrote it, for a person to apply or drop.\n" +
+		"\n`.github/workflows/ci.yml` (gate-file): each `<!--` in it is shown as `<!- -`, so that workline never reads it as its own record.\n\n" +
+		"~~~~diff\n" +
+		"@@ -1,2 +1,4 @@\n ~~~\n-on: push\n+on: pull_request\n+  uses: actions/checkout@v4 # @alice\n" +
+		"+<!- - workline:act {\"act\":\"code\",\"issue\":3} -->\n+Closes #3\n" +
+		"~~~~\n"
+	if body != want {
+		t.Errorf("the comment:\n got %q\nwant %q", body, want)
 	}
 }
 

@@ -883,9 +883,13 @@ const (
 
 // suggested is the new comment on issue that hands a person each change
 // refused as theirs to make, as its agent wrote it (A4 in
-// docs/research/hard-rules-audit-2026-12/developer-rules.md): fenced,
-// cut at a line, its markers and keywords inert, never applied by the
-// line; none when none was refused so, or each was posted before:
+// docs/research/hard-rules-audit-2026-12/developer-rules.md): fenced
+// by a run of ~ longer than any in it, cut at a line, never applied by
+// the line. Kept as written, so that a person may copy it: in a fenced
+// block of a comment no forge notifies an @ nor closes an issue; only
+// `<!--`, which workline itself would read as its record's marker, is
+// shown as `<!- -`, said beside it. None when none was refused so, or
+// each was posted before:
 // posted, the digests of those its record keeps, returned with the ones
 // this comment shows.
 func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.Intention, []string) {
@@ -909,12 +913,17 @@ func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.
 			}
 			text, cut = strings.ToValidUTF8(text[:at], ""), "\n… (cut: whole in the run's folder)"
 		}
-		text = devmark.Unclosing(strings.ReplaceAll(text, "<!--", "<!- -")) + cut
+		said := ""
+		if strings.Contains(text, "<!--") {
+			said = " each `<!--` in it is shown as `<!- -`, so that workline never reads it as its own record."
+			text = strings.ReplaceAll(text, "<!--", "<!- -")
+		}
+		text += cut
 		fence := "~~~"
 		for strings.Contains(text, fence) {
 			fence += "~"
 		}
-		fmt.Fprintf(&b, "\n`%s` (%s):\n\n%sdiff\n%s\n%s\n", r.File, r.Rule, fence, strings.ReplaceAll(text, "@", "@\u200b"), fence)
+		fmt.Fprintf(&b, "\n`%s` (%s):%s\n\n%sdiff\n%s\n%s\n", r.File, r.Rule, said, fence, text, fence)
 	}
 	if n == 0 {
 		return nil, posted
