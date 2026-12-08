@@ -96,7 +96,7 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 			continue
 		}
 		by, _, _ := strings.Cut(keys[0], "/")
-		if !ofThisSide(s, st, by) {
+		if !ofThisSide(st) {
 			continue
 		}
 		// A lens asked this run that did not answer whole could not raise
@@ -117,12 +117,9 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 	return out, nil
 }
 
-// ofThisSide says whether a key's finder is this run's to settle: a lens
-// of its side, or a rule on the verdict's run.
-func ofThisSide(s Settings, st state, by string) bool {
-	if slices.Contains(s.Lenses, by) {
-		return s.ofSide(st.Warn, by)
-	}
+// ofThisSide says whether a key's finder is this run's to settle: on the
+// verdict's run, every one; the reader reads the change on that run.
+func ofThisSide(st state) bool {
 	return st.Warn != warnOnly
 }
 

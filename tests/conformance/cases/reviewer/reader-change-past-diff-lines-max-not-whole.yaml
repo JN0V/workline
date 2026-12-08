@@ -1,0 +1,18 @@
+case: reviewer/reader-change-past-diff-lines-max-not-whole
+about: "A change past what one task shows (diff-lines-max, 1500 lines): three new files of 800 lines each. The reader's task shows the change up to the cut and names each file it does not show whole, the one the cut falls in first; the review says it may not be whole (review-not-whole), so the merge policy holds it for a person's whole yes."
+given:
+  repo: reviewed
+  setup:
+    - "for f in a b c; do (echo 'package calc'; echo; for i in $(seq 1 798); do echo \"var v${i}_$f = $i\"; done) > calc/big_$f.go; done && git add calc && git commit -qm 'feat: three large files'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2418 to 1500 lines, past diff-lines-max: 2 files not shown whole, named to it: the review may not be whole"}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["past diff-lines-max: the files named below are not shown whole", "## Files the change touches, not shown whole above", "- calc/big_b.go (cut midway)\n- calc/big_c.go\n"]

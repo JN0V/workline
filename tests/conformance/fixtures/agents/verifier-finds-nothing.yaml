@@ -1,4 +1,0 @@
-# The verifier, asked alone on a run no lens reads: it reads the change
-# again and finds no blocking defect.
-- note: |
-    no blocking defect

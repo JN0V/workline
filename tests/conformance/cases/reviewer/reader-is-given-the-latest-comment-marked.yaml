@@ -1,0 +1,20 @@
+case: reviewer/reader-is-given-the-latest-comment-marked
+about: "The one reader is given what the people of the project said on the merge request, oldest first, the latest marked: what a person asked last weighs most."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments:
+          - {body: "Keep the count as the divisor.", author: owner, insider: true}
+          - {body: "Changed my mind: n minus one is right, say it in the README.", author: owner, insider: true}
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["owner:\n\n> Keep the count as the divisor.", "owner (the latest):\n\n> Changed my mind"]

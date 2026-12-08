@@ -1,0 +1,22 @@
+case: reviewer/reader-same-head-asks-nobody-again
+about: "The reader blocked a merge request at its head (ADR-0078 §2); the review runs again with no new commit. The reader has read that head: nobody is asked, and its point still holds the merge."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-and-warns"
+  then: again
+  again-ai: "fake:reader-blocks-nothing"
+expect:
+  status: block
+  agent-calls: 1
+  findings:
+    - {rule: verifier, where: "calc/calc.go:11"}

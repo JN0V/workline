@@ -50,40 +50,34 @@ const (
 
 // Settings are the role's settings, as merged by the engine.
 type Settings struct {
-	Base            string            `json:"base"`                   // where a review on a machine starts from, when no range is given
-	Ignore          []string          `json:"ignore"`                 // files that are not code: a change touching only these asks nobody
-	Lenses          []string          `json:"lenses"`                 // the lenses, in the order a merge request takes them in turn
-	LensesPerPush   int               `json:"lenses-per-push"`        // on a merge request: lenses a push gets
-	CommitsPerPush  int               `json:"commits-per-push"`       // on a merge request, after ready: new commits the lenses that warn read a push, the oldest first; 0: every one (ADR-0050)
-	FindingsMax     int               `json:"findings-max"`           // findings on the change reported a run; the rest counted
-	IssuesMax       int               `json:"issues-max"`             // issues opened a run for what lies outside the change
-	DiffLinesMax    int               `json:"diff-lines-max"`         // lines of the change's hunks one call is given; past them, the change is read in parts (#446)
-	PartsMax        int               `json:"parts-max"`              // parts a change too large for one call may be read in; past them, no lens asked (#446)
-	CodeLinesMax    int               `json:"code-lines-max"`         // lines of the files changed given to a lens, all together
-	CommentBlockMax int               `json:"comment-block-max"`      // lines of one comment added
-	StoryWords      []string          `json:"story-words"`            // what tells a bug's story in a comment
-	AIFindings      Gate              `json:"ai-findings"`            // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
-	JudgeAtLeast    string            `json:"judge-at-least"`         // the independence a verification needs: context, model, provider
-	JudgeByRole     map[string]string `json:"judge-at-least-by-role"` // a higher floor for a finding on a change a role made, by its commits' Workline-Role (the developer's: model); one outside it keeps judge-at-least
-	ForgeWrites     bool              `json:"forge-writes"`           // on a merge request: the comments on lines, the summary comment and the issues
-	FinderFloor     bool              `json:"finder-floor"`           // ask each lens to look for a number of candidates before it stops
-	Tests           []string          `json:"-"`                      // the test files, the project's one definition (ADR-0065): what a judge reading tests is shown of them
-	TestsLinesMax   int               `json:"tests-lines-max"`        // lines of those tests a judge is shown, all together
-	JudgeLinesMax   int               `json:"judge-lines-max"`        // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
-	JudgeReadRounds int               `json:"judge-read-rounds"`      // rounds of reads a judge of the code may ask before it answers (ADR-0045); 0: it reads none
-	JudgeReadMax    int               `json:"judge-read-lines-max"`   // lines read for one judge, all its rounds together
-	LensesTogether  bool              `json:"lenses-together"`        // the lenses of a run asked in one call, the change given once
-	AIMaxTokens     int               `json:"ai-max-tokens"`          // what a run may spend, all calls together; the engine stops asking
-	IssueLinesMax   int               `json:"issue-lines-max"`        // lines of the issues the change closes the lenses are given, all together
-	TestimonyLines  int               `json:"testimony-lines-max"`    // lines of what the author says (commit messages, the merge request) the lenses are given
-	QuestionsMax    int               `json:"questions-max"`          // decisions put to a person a run; the rest counted
-	DiffAlone       bool              `json:"diff-alone"`             // ask the diff-alone facet too, apart, given the change only
-	SpecLenses      []string          `json:"spec-lenses"`            // the lenses a spec is read through (#128)
-	PipelinePaths   []string          `json:"pipeline-paths"`         // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (ADR-0051, cut 5)
-	SpecLinesMax    int               `json:"spec-lines-max"`         // lines of a spec the lenses are given; the rest cut, said
-	SpecRounds      int               `json:"spec-rounds"`            // on the forge: reviews in a row with a finding open, then a person (#128)
-	SpecsPerRun     int               `json:"specs-per-run"`          // on the forge: the specs a run reads; the rest wait for the next (#433)
-	Verifier        string            `json:"verifier"`               // off, or shadow: before the verdict, an agent reading the repository keeps, drops (a warning) and adds (a block) findings (verify.go)
+	Base            string   `json:"base"`                 // where a review on a machine starts from, when no range is given
+	Ignore          []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
+	FindingsMax     int      `json:"findings-max"`         // findings on the change reported a run; the rest counted
+	IssuesMax       int      `json:"issues-max"`           // issues opened a run for what lies outside the change
+	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change's hunks one call is given; past them, the change is read in parts (#446)
+	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
+	CommentBlockMax int      `json:"comment-block-max"`    // lines of one comment added
+	StoryWords      []string `json:"story-words"`          // what tells a bug's story in a comment
+	AIFindings      Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
+	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
+	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
+	FinderFloor     bool     `json:"finder-floor"`         // ask each lens to look for a number of candidates before it stops
+	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): what a judge reading tests is shown of them
+	TestsLinesMax   int      `json:"tests-lines-max"`      // lines of those tests a judge is shown, all together
+	JudgeLinesMax   int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
+	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
+	JudgeReadMax    int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
+	LensesTogether  bool     `json:"lenses-together"`      // the lenses of a run asked in one call, the change given once
+	AIMaxTokens     int      `json:"ai-max-tokens"`        // what a run may spend, all calls together; the engine stops asking
+	IssueLinesMax   int      `json:"issue-lines-max"`      // lines of the issues the change closes the lenses are given, all together
+	TestimonyLines  int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
+	QuestionsMax    int      `json:"questions-max"`        // decisions put to a person a run; the rest counted
+	SpecLenses      []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
+	Gone            []string `json:"-"`                    // what the project still sets that one reader replaced: read no more, said
+	PipelinePaths   []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
+	SpecLinesMax    int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
+	SpecRounds      int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
+	SpecsPerRun     int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
 }
 
 // alone is the facet given the change only, apart from the lenses (#126):
@@ -254,11 +248,6 @@ func Pre(runDir, repo string) int {
 		return fail(err)
 	}
 	s.Tests = testsOf(repo).Patterns()
-	lensOf := lensReader(repo)
-	s.AIFindings.nits = slices.DeleteFunc(slices.Clone(s.Lenses), func(l string) bool {
-		ln, err := lensOf(l)
-		return err != nil || ln.Severity != "nit"
-	})
 	switch {
 	case os.Getenv("WORKLINE_JUDGED") == "answered":
 		// A judge that asked to read is served, and asked again, before
@@ -290,8 +279,8 @@ func prepare(runDir, repo string, s Settings) int {
 		// Its role.yaml's `apart`: elsewhere nothing reads what it would leave.
 		return fail(fmt.Errorf("input warn %q on %s: the lenses that warn read apart on a merge request only", side, ev))
 	}
-	if side == warnOnly && !s.warns() {
-		return final(runDir, Review{Status: verdict.Pass, Summary: "every lens blocks (ai-findings): nothing reads apart from the verdict", Warn: side})
+	if side == warnOnly { // one reader, on the verdict's run (docs/adr/0078 §2)
+		return final(runDir, Review{Status: verdict.Pass, Summary: "one reader reads the change, on the verdict's run: nothing reads apart from it", Warn: side})
 	}
 	rng := input(runDir, "range")
 	if rng == "" {
@@ -337,13 +326,8 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	mech = verdict.Levels(mech, enforce)
-	// A guess never blocks, its miss judged (ADR-0065, Rule A): with an
-	// agent, the comments a story word flags go to the lens that judges
-	// them (its `hints`), not to the verdict; with none, the guess warns.
-	hinted := hintedLens(repo, s)
-	if ai := os.Getenv("WORKLINE_AI"); hinted != "" && ai != "" && ai != "none" {
-		mech = slices.DeleteFunc(mech, func(f verdict.Finding) bool { return f.Rule == storyRule })
-	}
+	// A guess never blocks (docs/adr/0065, Rule A): the story guess warns, the
+	// reader judging the comments it reads.
 	// The rules block on the verdict's run, which reports them; the run
 	// apart waits for them as it does, saying nothing of them again.
 	rulesHold := status(mech) == verdict.Block
@@ -395,6 +379,8 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	st := state{Head: head, From: start, Base: base, Change: change, Mechanical: mech, Commits: sp.Commits, Patches: sp.Patches, Record: rec, Every: ready, Advisories: advisories, Read: read, Warn: side, Line: line, OwnTip: ownTip, OwnFiles: ownFiles}
+	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
+	st.Advisories = append(st.Advisories, notWhole(repo, s, base, head)...)
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
 	st.Standing = standing(repo, s, st, rec.Blocks)
@@ -464,15 +450,13 @@ func prepare(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	ids := closes(repo, s, mr, msgs)
+	ids := closes(mr, msgs)
 	var unread []verdict.Finding
 	st.Issues, unread = readIssues(repo, ids, s.IssueLinesMax)
 	if len(st.Issues) > 0 {
 		st.Beyond = beyondListed(mr, msgs)
 	}
-	if s.Verifier == "shadow" { // the verifier alone reads them: a later ask holds, a waiver stands
-		st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
-	}
+	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax) // the reader's: a later ask holds, a waiver stands
 	if !st.Record.Unproven {
 		st.Unproven = unprovenOf(repo, s.TestimonyLines)
 	}
@@ -482,99 +466,21 @@ func prepare(runDir, repo string, s Settings) int {
 	issueCuts := slices.DeleteFunc(slices.Clone(unread), func(f verdict.Finding) bool { return f.Rule != verdict.CutRule })
 	unread = slices.DeleteFunc(unread, func(f verdict.Finding) bool { return f.Rule == verdict.CutRule })
 	st.Advisories = append(st.Advisories, unread...)
-	skip, err := unasked(repo, s.Lenses, st.Issues, ids)
-	if err != nil {
-		return fail(err)
-	}
-	// The lens judging the story guess reads what the commits not reviewed
-	// yet add; with nothing flagged it is not asked, and not said.
-	if hinted != "" && enforce[storyRule] != "off" {
-		added, err := readChange(repo, st.lensFrom(), head, files)
-		if err != nil {
-			return fail(err)
-		}
-		var guessed []verdict.Finding
-		if guessed, st.Hints, err = rules(added, s, codes); err != nil {
-			return fail(err)
-		}
-		// A run told its lenses, that one left out: the guess warns.
-		if asked := input(runDir, "lenses"); asked != "" && asked != "all" && !named(runDir, hinted) {
-			st.Mechanical = append(st.Mechanical, slices.DeleteFunc(guessed, func(f verdict.Finding) bool { return f.Rule != storyRule })...)
-			st.Hints = nil
-		}
-	}
-	if hinted != "" && len(st.Hints) == 0 {
-		skip[hinted] = "no comment a story word flags"
-	}
-	for _, l := range s.Lenses {
-		if why, ok := skip[l]; ok && (l != hinted || named(runDir, l)) { // nothing flagged: said only to a run told to ask it
-			st.Skipped = append(st.Skipped, fmt.Sprintf("%s (%s)", l, why))
-		}
-	}
-	st.Lenses, st.Alone, err = lenses(runDir, s, rec, skip, ready, hinted)
-	if err != nil {
-		return fail(err)
-	}
-	if input(runDir, "lenses") == "" {
-		st.Lenses = union(st.Lenses, answering(st.Standing, files, skip))
-		if !ready {
-			st.Lenses = union(st.Lenses, retested(repo, s, head, rec.Judged, files, skip))
-		}
-		if len(st.Hints) > 0 { // on its turn or not: a guess is judged on the push that adds it
-			st.Lenses = union(st.Lenses, []string{hinted})
-		}
-	}
-	if len(st.Lenses) == 0 && !st.Alone {
-		return final(runDir, review(st, nil, "no lens asked can review this change: not asked: "+strings.Join(st.Skipped, ", ")))
-	}
-	// Of the lenses this push takes, in turn or every one on ready, each
-	// run asks those of its side (ADR-0050); the other's are its to ask.
-	// The commits a lens of this side left past commits-per-push are its
-	// to read, on the other's turn too (#591).
-	if other := st.side(s); len(st.Lenses) == 0 && !st.Alone {
-		if st.Lenses, st.Alone = rec.leftTo(s, side, skip); len(st.Lenses) == 0 && !st.Alone {
-			return otherSide(runDir, repo, s, st, other, sp.New)
-		}
-	}
-	// After ready, the lenses that warn read at most commits-per-push new
-	// commits a push, the oldest first; the rest wait, said (ADR-0050).
-	if err := capCommits(repo, s, &st, sp); err != nil {
-		return fail(err)
-	}
-	if st.Upto != "" {
-		if files, err = codeFiles(repo, s, st.lensFrom(), st.Upto); err != nil {
-			return fail(err)
-		}
-		if len(files) == 0 {
-			return recordOnly(runDir, s, st, st.Fresh-len(st.Left))
-		}
-	}
+	// One reader reads the change whole, in the repository at its head
+	// (docs/adr/0078 §2): no lens, no judge. Post leaves it its task
+	// (askVerifier); what it blocks on and warns of is the review.
 	var cut int
 	if st.Testimony, cut, err = testimony(repo, st, mr, s.TestimonyLines); err != nil {
 		return fail(err)
 	}
-	st.Together = s.LensesTogether && len(st.Lenses) > 1
-	why, err := ask(runDir, repo, s, &st, files)
-	if err != nil {
-		return fail(err)
-	}
-	if why != "" {
-		return tooLarge(runDir, repo, s, st, why)
-	}
-	st.Advisories = append(st.Advisories, issueCuts...) // said once the lenses are asked to read them
+	st.Advisories = append(st.Advisories, issueCuts...)
 	if cut > 0 {
 		st.Advisories = append(st.Advisories, cutSaid("", "what the author says (the commit messages, the merge request)", cut, s.TestimonyLines, "testimony-lines-max"))
 	}
-	if err := st.askWeighs(runDir, repo, s); err != nil {
+	if err := errors.Join(writeJSON(filepath.Join(runDir, "in", "review-state.json"), st), writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		return fail(err)
 	}
-	if err := st.askKept(runDir, repo, s); err != nil {
-		return fail(err)
-	}
-	if err := writeJSON(filepath.Join(runDir, "in", "review-state.json"), st); err != nil {
-		return fail(err)
-	}
-	return 0
+	return settle(runDir, repo, s)
 }
 
 // codeFiles is the code the commits from..head change: the files its
@@ -680,30 +586,6 @@ const (
 	warnOnly  = "only"
 )
 
-// side keeps of the lenses the run takes those of its side: the lenses
-// that block (`ai-findings`) on the verdict's run, those that warn on the
-// run apart, the diff-alone facet by its own; and returns the others, the
-// other run's. A run not split keeps them all.
-func (st *state) side(s Settings) []string {
-	if st.Warn == "" {
-		return nil
-	}
-	mine := func(lens string) bool { return s.ofSide(st.Warn, lens) }
-	var kept, other []string
-	for _, l := range st.Lenses {
-		if mine(l) {
-			kept = append(kept, l)
-		} else {
-			other = append(other, l)
-		}
-	}
-	st.Lenses = kept
-	if st.Alone && !mine(alone) {
-		st.Alone, other = false, append(other, alone)
-	}
-	return other
-}
-
 // ofSide says whether a lens, or the diff-alone facet, is a run's to ask:
 // one that blocks on the verdict's run, one that warns on the run apart,
 // any on a run not split.
@@ -711,61 +593,10 @@ func (s Settings) ofSide(warn, lens string) bool {
 	return warn == "" || s.AIFindings.Blocks(lens) == (warn == warnApart)
 }
 
-// warns says whether a lens of the project only warns, or the diff-alone
-// facet, when on: what the run apart has to read at all.
-func (s Settings) warns() bool {
-	for _, l := range s.Lenses {
-		if !s.AIFindings.Blocks(l) {
-			return true
-		}
-	}
-	return s.DiffAlone && !s.AIFindings.Blocks(alone)
-}
-
-// otherSide settles a run whose push takes only the other run's lenses
-// (ADR-0050): nobody asked here, the commits recorded and the turn moved
-// on, as the other run moves its own; on ready, every lens of this side
-// read, none being asked. The summary comment says where they read. A
-// lens of this side owing them is asked instead, never passed over
-// (lenses, #588): a commit recorded here is one none of them had to read.
-func otherSide(runDir, repo string, s Settings, st state, other []string, fresh int) int {
-	why := fmt.Sprintf("no lens that blocks on this push: %s, which only %s, %s apart from the verdict, in %s own comment", strings.Join(other, ", "),
-		plural(len(other), "warns", "warn"), plural(len(other), "reads", "read"), plural(len(other), "its", "their"))
-	if st.Warn == warnOnly {
-		why = fmt.Sprintf("no lens that warns on this push: %s, which %s, %s it on the verdict's run", strings.Join(other, ", "),
-			plural(len(other), "blocks", "block"), plural(len(other), "reads", "read"))
-	}
-	v := review(st, nil, fmt.Sprintf("%s; the %d new %s recorded", why, fresh, plural(fresh, "commit", "commits")))
-	v.NotRead = "the lenses that warn read them apart, in their own comment"
-	if st.Warn == warnOnly {
-		v.NotRead = "the lenses that block read them on the verdict's run"
-	}
-	v.Complete = true
-	v.Record = st.Record.add(st.Commits, st.Patches)
-	v.Record.Blocks, v.Record.Owed = st.Standing, false
-	everyLens(st, &v, true)
-	var fallback []intent.Intention
-	if mergeRequest() != nil && s.ForgeWrites {
-		fallback = append(fallback, summaryIntention(repo, s, st, &v, nil, 0, &lensesRead{}))
-	}
-	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), fallback); err != nil {
-		return fail(err)
-	}
-	if err := writeJSON(filepath.Join(runDir, "in", "review.json"), v); err != nil {
-		return fail(err)
-	}
-	return 0
-}
-
 // closes are the issues the change says it closes, in the merge request's
-// text and the commit messages, read when a lens needs the issue.
-func closes(repo string, s Settings, mr, msgs string) []int {
-	for _, name := range s.Lenses {
-		if l, err := readLens(repo, name); err == nil && l.Needs == "issue" { // one failing to read stops the run
-			return forge.For("", append(strings.SplitN(mr, "\n\n", 2), msgs)...) // its title, its body: each opening a text
-		}
-	}
-	return nil
+// text and the commit messages, for the reader.
+func closes(mr, msgs string) []int {
+	return forge.For("", append(strings.SplitN(mr, "\n\n", 2), msgs)...) // its title, its body: each opening a text
 }
 
 // lensFrom is where the diff a lens reads starts.
@@ -896,366 +727,6 @@ func everyLens(st state, v *Review, answered bool) {
 			plural(n, "the lens", "the lenses"), strings.Join(v.Record.Failed, ", "), plural(n, "is asked", "are asked"))})
 }
 
-// lenses are the lenses this run asks: every one on a machine, or on the
-// run on ready (every, runOnReady); on a merge request, the next in turn,
-// or those the run is told (`lenses=`); before either, those owing the
-// commits after the record (#588). A lens
-// in skip, which has nothing to read in this change, is never asked. With
-// them, the diff-alone facet, when its setting is on; a run told which
-// lenses to ask asks it only when it names it, whatever its setting. The
-// lens judging the story guess (hinted) takes no turn: it is asked on the
-// push whose comments the guess flags, beside the lens in turn.
-func lenses(runDir string, s Settings, rec Record, skip map[string]string, every bool, hinted string) ([]string, bool, error) {
-	if len(s.Lenses) == 0 {
-		return nil, false, fmt.Errorf("settings: no lenses")
-	}
-	var usable []string
-	for _, l := range s.Lenses {
-		if _, ok := skip[l]; !ok {
-			usable = append(usable, l)
-		}
-	}
-	asked := input(runDir, "lenses")
-	switch {
-	case asked == "all":
-		return usable, s.DiffAlone, nil
-	case asked != "":
-		var out []string
-		named := false
-		for _, l := range strings.Split(asked, ",") {
-			l = strings.TrimSpace(l)
-			if l == alone {
-				named = true
-				continue
-			}
-			if !slices.Contains(s.Lenses, l) {
-				return nil, false, fmt.Errorf("lens %q: not one of %s, %s", l, strings.Join(s.Lenses, ", "), alone)
-			}
-			if slices.Contains(usable, l) && !slices.Contains(out, l) {
-				out = append(out, l)
-			}
-		}
-		return out, named, nil
-	case os.Getenv("WORKLINE_EVENT") != "merge-request":
-		return usable, s.DiffAlone, nil
-	}
-	// The lenses that did not answer read their commits before the turn
-	// moves on, whosever turn it is (#588); on the run on ready past its
-	// retry, they alone: the others read the whole change already.
-	var owed []string
-	for _, l := range rec.Failed {
-		if l == alone || slices.Contains(usable, l) {
-			owed = append(owed, l)
-		}
-	}
-	if len(owed) > 0 && !rec.Retried && !rec.Owed {
-		facet := slices.Contains(owed, alone) || !every && s.DiffAlone
-		return slices.DeleteFunc(owed, func(l string) bool { return l == alone }), facet, nil
-	}
-	switch {
-	case every: // the run on ready (#129, #359)
-		return usable, s.DiffAlone, nil
-	case len(usable) == 0:
-		return nil, s.DiffAlone, nil
-	}
-	// In turn over every lens, one with nothing to read passed over: the
-	// same run count names the same place in the turn whatever this
-	// change closes.
-	turn := slices.DeleteFunc(slices.Clone(s.Lenses), func(l string) bool { return l == hinted })
-	usable = slices.DeleteFunc(usable, func(l string) bool { return l == hinted })
-	if len(turn) == 0 || len(usable) == 0 {
-		return nil, s.DiffAlone, nil
-	}
-	n := max(1, min(s.LensesPerPush, len(usable)))
-	var out []string
-	for i := 0; len(out) < n && i < len(turn); i++ { // a lens named twice counts once
-		if l := turn[(rec.Runs+i)%len(turn)]; slices.Contains(usable, l) && !slices.Contains(out, l) {
-			out = append(out, l)
-		}
-	}
-	return out, s.DiffAlone, nil
-}
-
-// fileLines are the lines of a file once changed, in its marked body: the
-// lines the change removes, and git's "\ No newline" notes, are not the
-// file's (#2491). A 690-line workflow with 80 lines rewritten is 690 lines
-// against code-lines-max, not 770.
-func fileLines(body string) int {
-	n := 0
-	for _, l := range strings.SplitAfter(body, "\n") {
-		if l == "" || strings.HasPrefix(l, "-") || strings.HasPrefix(l, `\`) {
-			continue
-		}
-		n++
-	}
-	return n
-}
-
-// unasked are the lenses this change gives nothing to read, each with why:
-// one needing the issue the change closes, when it closes none it could
-// read (#126).
-func unasked(repo string, names []string, issues []ClosedIssue, ids []int) (map[string]string, error) {
-	skip := map[string]string{}
-	for _, name := range names {
-		l, err := readLens(repo, name)
-		if err != nil {
-			return nil, err
-		}
-		if l.Subject == "spec" {
-			return nil, fmt.Errorf("lens %q reads a spec: it belongs under spec-lenses, not lenses", name)
-		}
-		if l.Needs == "issue" && len(issues) == 0 {
-			skip[name] = "the change closes no issue"
-			if len(ids) > 0 {
-				skip[name] = "no issue it closes could be read"
-			}
-		}
-	}
-	return skip, nil
-}
-
-// ask writes the lenses' parts: the lens, the commits not reviewed yet,
-// and the files they change. A change past one call's context budget or
-// diff-lines-max is read in parts, a share of its files each, st.Parts
-// saying how many (#446); one that would take more than parts-max writes
-// none, and ask says why.
-func ask(runDir, repo string, s Settings, st *state, files []File) (string, error) {
-	// Each file once (#147): whole, the change marked in it, while the
-	// files fit in code-lines-max; the others by the change's hunks. A file
-	// given whole and again in the diff was a third of a lens's call.
-	var units []unit
-	var hunked []File
-	var past []string // files hunked past code-lines-max, said (#1159)
-	left := s.CodeLinesMax
-	for _, f := range files {
-		body, ok := marked(repo, st.lensFrom(), st.lensTo(), f)
-		n := fileLines(body)
-		if !ok || n > left {
-			if ok {
-				past = append(past, fmt.Sprintf("`%s` (%d lines)", f.Path, n))
-			}
-			hunked = append(hunked, f)
-			continue
-		}
-		left -= n
-		units = append(units, unit{path: f.Path, whole: true, label: f.Path, text: body})
-	}
-	// sayHunked says those files once the lenses are asked: a change no
-	// lens reads says why, not what they would have read.
-	sayHunked := func() {
-		n := len(past)
-		if n == 0 {
-			return
-		}
-		if n > 5 {
-			past = append(past[:5], fmt.Sprintf("and %d more", n-5))
-		}
-		st.Advisories = append(st.Advisories, verdict.Finding{Rule: verdict.CutRule, Level: "warn",
-			Message: fmt.Sprintf("%d of the files changed given to the reviewer's agent by their hunks, not whole, past code-lines-max (%d lines in all): %s; the lenses %s did not run on the whole of them, only on what their hunks show; raise %s",
-				n, s.CodeLinesMax, strings.Join(past, ", "), strings.Join(st.Lenses, ", "), verdict.Setting("reviewer", "code-lines-max"))})
-	}
-	if len(hunked) > 0 {
-		// Each by whole functions where they fit (#1334), else 5 lines of context.
-		var plain []File
-		var wide strings.Builder
-		for _, f := range hunked {
-			if d, ok := withFunctions(repo, st.lensFrom(), st.lensTo(), f, s.CodeLinesMax/4); ok {
-				wide.WriteString(d)
-				continue
-			}
-			plain = append(plain, f)
-		}
-		if wide.Len() > 0 {
-			units = append(units, fileDiffs(wide.String())...)
-		}
-		if len(plain) > 0 {
-			diff, err := git(repo, append([]string{"diff", "-U5", "--no-color", "--no-ext-diff", "--find-renames", st.lensFrom(), st.lensTo(), "--"}, pathspec(plain)...)...)
-			if err != nil {
-				return "", err
-			}
-			units = append(units, fileDiffs(diff)...)
-		}
-	}
-	floor := func(size int) string {
-		if !s.FinderFloor { // a floor on candidates, never on what is shown; from the size of what is read
-			return ""
-		}
-		each := ""
-		if st.Together {
-			each = " for each lens"
-		}
-		return fmt.Sprintf("\nLook for at least %d candidates%s before you stop; then give only those whose cause you can quote, important or nit as each deserves.\n", candidatesFor(size), each)
-	}
-	read := map[string]Lens{}
-	for _, lens := range st.Lenses {
-		l, err := readLens(repo, lens)
-		if err != nil {
-			return "", err
-		}
-		if l.Hints != "" {
-			l.Text = strings.TrimSpace(l.Text) + hintsText(st.Hints)
-		}
-		if lens == testsLens && st.Unproven != "" {
-			// Once on its pull request: the tester's and the judge's
-			// answers settle what it finds, never asked again.
-			l.Text = strings.TrimSpace(l.Text) + unprovenText(st.Unproven)
-			st.UnprovenGiven = true
-		}
-		read[lens] = l
-	}
-	// The issues closed only when a lens asked reads them: on a merge
-	// request, a push asking another lens does not pay for them.
-	purpose := ""
-	if slices.ContainsFunc(st.Lenses, func(l string) bool { return read[l].Needs == "issue" }) {
-		purpose = whatFor(st.Issues, st.Beyond)
-	}
-	write := func(name, task string) error {
-		dir := filepath.Join(runDir, "in", "parts", name)
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.Join(dir, "task.md"), []byte(task), 0o644)
-	}
-	// The diff-alone facet: its own call, the change only, once the
-	// lenses' parts are known to be asked.
-	facet := func() error {
-		if !st.Alone {
-			return nil
-		}
-		task, err := aloneTask(repo, s, st, files)
-		if err != nil {
-			return err
-		}
-		return write(partName(*st, alone), task)
-	}
-	// What each call asks before the change: one for the lenses together,
-	// the change given once, their questions differing, what they read not
-	// (#147); else one a lens.
-	type call struct{ lens, head string }
-	var calls []call
-	if st.Together {
-		var b strings.Builder
-		fmt.Fprintf(&b, "# Lenses: %s\n\nEach lens below is a question of its own: ask each in turn, of the whole change, and name in each finding the lens that found it: `lens:` one of %s.\n",
-			strings.Join(st.Lenses, ", "), strings.Join(st.Lenses, ", "))
-		for _, lens := range st.Lenses {
-			fmt.Fprintf(&b, "\n## Lens: %s\n\n%s\n", lens, strings.TrimSpace(read[lens].Text))
-		}
-		calls = []call{{st.Lenses[0], b.String()}}
-	} else {
-		for _, lens := range st.Lenses {
-			calls = append(calls, call{lens, fmt.Sprintf("# Lens: %s\n\n%s\n", lens, strings.TrimSpace(read[lens].Text))})
-		}
-	}
-	longest := 0
-	for _, c := range calls {
-		longest = max(longest, len(c.head))
-	}
-	put := func(share []unit, k, n int) error {
-		text, size := lensMaterial(st.Testimony, purpose, share)
-		note := ""
-		if n > 1 {
-			note = partNote(k, n, files)
-		}
-		for _, c := range calls {
-			if err := write(sharePart(*st, c.lens, k), c.head+floor(size)+"\n"+note+text); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
-	// The whole change in one call, while it fits the role's context
-	// budget and diff-lines-max.
-	room, err := taskRoom(runDir, repo)
-	if err != nil {
-		return "", err
-	}
-	text, size := lensMaterial(st.Testimony, purpose, units)
-	diffLines := 0
-	for _, u := range units {
-		diffLines += u.lines()
-	}
-	if (room == 0 || longest+len(floor(size))+1+len(text) <= room) && (s.DiffLinesMax <= 0 || diffLines <= s.DiffLinesMax) {
-		if err := put(units, 1, 1); err != nil {
-			return "", err
-		}
-		sayHunked()
-		return "", facet()
-	}
-	// Else in parts (ADR-0009's way): what every part holds first, then a
-	// share of the files, in the order of their paths, a directory kept
-	// together where it fits.
-	sort.SliceStable(units, func(i, j int) bool { return units[i].path < units[j].path })
-	skeleton, _ := lensMaterial(st.Testimony, purpose, nil)
-	share := 0 // no limit but diff-lines-max: the role's budget is not known
-	if room > 0 {
-		share = room - longest - len(floor(math.MaxInt)) - 1 - len(partNote(99, 99, files)) - len(skeleton)
-		if share < unitsRoomMin {
-			return fmt.Sprintf("what every part holds before its share of the change — the lenses, what the author says, the issue it closes, every file it touches by name — leaves less than %d characters within the role's context budget: no lens asked; split the change into smaller ones, each reviewed apart", unitsRoomMin), nil
-		}
-	}
-	parts := pack(units, share, s.DiffLinesMax)
-	if len(parts) > s.PartsMax {
-		return fmt.Sprintf("the change would take %d parts, each within the role's context budget and diff-lines-max, past parts-max (%d): no lens asked; split it into smaller changes, each reviewed apart", len(parts), s.PartsMax), nil
-	}
-	st.Parts = len(parts)
-	for k, p := range parts {
-		if err := put(p, k+1, len(parts)); err != nil {
-			return "", err
-		}
-	}
-	sayHunked()
-	return "", facet()
-}
-
-// tooLarge settles a run whose change would take more parts than
-// parts-max (#446): no lens asked, no token spent, the change not
-// reviewed whole, said; its commits not recorded, the summary comment
-// still written on a merge request, for its author.
-func tooLarge(runDir, repo string, s Settings, st state, why string) int {
-	v := review(st, []verdict.Finding{{Rule: "review-not-whole", Level: "warn", Message: why}}, "")
-	v.Lenses = facets(st)
-	v.Summary = "0 findings on the change; lenses: " + strings.Join(v.Lenses, ", ") + "; no lens asked, the change too large: not reviewed whole" + still(len(st.Standing))
-	if len(st.Skipped) > 0 {
-		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
-	}
-	var fallback []intent.Intention
-	if mergeRequest() != nil && s.ForgeWrites {
-		fallback = append(fallback, summaryIntention(repo, s, st, &v, nil, 0, nil))
-	}
-	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), fallback); err != nil {
-		return fail(err)
-	}
-	if err := writeJSON(filepath.Join(runDir, "in", "review.json"), v); err != nil {
-		return fail(err)
-	}
-	return 0
-}
-
-// aloneTask is the diff-alone facet's question (#126): its text and the
-// change, as a diff with three lines around each hunk, up to
-// diff-lines-max; nothing else, not the files it changes whole, not what
-// the author says, not the issue it closes. Its own call: the lenses'
-// shared material is what it must not hold.
-func aloneTask(repo string, s Settings, st *state, files []File) (string, error) {
-	l, err := readLens(repo, alone)
-	if err != nil {
-		return "", err
-	}
-	diff, err := git(repo, append([]string{"diff", "-U3", "--no-color", "--no-ext-diff", "--find-renames", st.lensFrom(), st.lensTo(), "--"}, pathspec(files)...)...)
-	if err != nil {
-		return "", err
-	}
-	diff, cut := cutLines(diff, s.DiffLinesMax, "the change is cut here: review what is above")
-	if cut > 0 {
-		st.Advisories = append(st.Advisories, cutSaid("", "the change the diff-alone facet reads", cut, s.DiffLinesMax, "diff-lines-max"))
-	}
-	floor := ""
-	if s.FinderFloor {
-		floor = fmt.Sprintf("\nLook for at least %d candidates before you stop; then give only those whose cause you can quote, important or nit as each deserves.\n", candidatesFor(len(diff)))
-	}
-	return fmt.Sprintf("# Lens: %s\n\n%s\n%s\n## The change\n\n```diff\n%s```\n", alone, strings.TrimSpace(l.Text), floor, diff), nil
-}
-
 // candidatesFor is the finder floor for what a lens reads, from its size in
 // bytes: one, and one more as the square root of its kilobytes grows, up
 // to ten.
@@ -1342,36 +813,6 @@ func readLens(repo, name string) (Lens, error) {
 		return l, fmt.Errorf("lens %q: severity %q: only `nit` is known", name, l.Severity)
 	}
 	return l, nil
-}
-
-// named tells whether the run is told to ask lens by its name (`lenses=`).
-func named(runDir, lens string) bool {
-	return slices.Contains(strings.Split(strings.ReplaceAll(input(runDir, "lenses"), " ", ""), ","), lens)
-}
-
-// hintedLens is the lens of the project that judges the story guess (its
-// `hints`), "" when none: the guess then warns, agent or not.
-func hintedLens(repo string, s Settings) string {
-	for _, name := range s.Lenses {
-		if l, err := readLens(repo, name); err == nil && l.Hints == storyRule { // one failing to read stops the run that asks the lenses (unasked)
-			return name
-		}
-	}
-	return ""
-}
-
-// hintsText is what the lens judging a guess is given of it: each comment
-// flagged, where it starts and the words that flagged it.
-func hintsText(hints []Hint) string {
-	if len(hints) == 0 {
-		return ""
-	}
-	var b strings.Builder
-	b.WriteString("\n\nThe comments a word list flags (story-words), a guess for you to judge, never a verdict by itself:\n\n")
-	for _, h := range hints {
-		fmt.Fprintf(&b, "- `%s` (%q): %s\n", h.Where, h.Word, h.Comment)
-	}
-	return strings.TrimRight(b.String(), "\n")
 }
 
 // readLenses reads what each lens answered, finds each finding's quotes
@@ -1680,7 +1121,7 @@ func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int)
 				c.Same = map[string]reviewmark.Answered{}
 			}
 			c.Same[JudgeKey(f)] = same
-			if before, ok := judgedBefore(st.Record, f.Lens, same, judgeFloor(repo, s, st)); ok {
+			if before, ok := judgedBefore(st.Record, f.Lens, same, judgeFloor(s)); ok {
 				if c.Reused == nil {
 					c.Reused = map[string]reviewmark.Answered{}
 				}
@@ -2170,7 +1611,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		i := strings.LastIndex(a, "\x00")
 		keys[a[:i]] = a[i+1:]
 	}
-	floor := judgeFloor(repo, s, st)
+	floor := judgeFloor(s)
 	unjudged := 0 // findings the judge was not asked of, the run's tokens spent
 	reused := 0   // findings judged before on the same patch, their verdicts kept (ADR-0050, step 6)
 	var readsDone []JudgeRead
@@ -2403,20 +1844,30 @@ func Post(runDir, repo string) int {
 	if err := readJSON(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
 		return fail(err)
 	}
-	if v.Complete && v.Subject != "spec" {
+	askVerifier(runDir, repo, &v)
+	// The reader asked: the record is kept once it answered (applied).
+	if v.Complete && v.Subject != "spec" && v.Verifier == nil {
 		if err := saveLocal(repo, v.Warn, v.Record); err != nil {
 			return fail(err)
 		}
 	}
-	askVerifier(runDir, repo, &v)
+	return written(runDir, v)
+}
+
+// written writes the review and its verdict post settled, and tells the
+// engine how it ends: a block, the agent out of reach, or nothing.
+func written(runDir string, v Review) int {
 	if err := writeJSON(filepath.Join(runDir, "out", "review.json"), v); err != nil {
 		return fail(err)
 	}
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &verdict.Verdict{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Final: true}); err != nil {
 		return fail(err)
 	}
-	if v.Status == verdict.Block {
+	switch v.Status {
+	case verdict.Block:
 		return exitBlock
+	case verdict.BlockedExternal:
+		return exitExternal
 	}
 	return 0
 }
@@ -2639,14 +2090,19 @@ func summary(v Review, issues, failed, unjudged int) string {
 	if v.Subject == "spec" {
 		on = "the spec"
 	}
-	parts = append(parts, fmt.Sprintf("%d findings on %s", len(v.Change), on))
+	if v.Subject == "spec" || len(v.Lenses) > 0 {
+		parts = append(parts, fmt.Sprintf("%d findings on %s", len(v.Change), on))
+	}
 	if n := len(v.Questions); n > 0 {
 		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
 	}
 	if issues > 0 {
 		parts = append(parts, fmt.Sprintf("%d issues proposed for what lies outside it", issues))
 	}
-	s := strings.Join(parts, ", ") + "; lenses: " + strings.Join(v.Lenses, ", ")
+	s := strings.Join(parts, ", ")
+	if len(v.Lenses) > 0 {
+		s += "; lenses: " + strings.Join(v.Lenses, ", ")
+	}
 	if v.Parts > 1 {
 		s += fmt.Sprintf("; read in %d parts, the change too large for one call", v.Parts)
 	}
@@ -2995,7 +2451,7 @@ func testsOf(repo string) testdef.Def {
 }
 
 func settings(runDir string) (Settings, error) {
-	s := Settings{Base: "main", FindingsMax: 10, IssuesMax: 3, DiffLinesMax: 1500, PartsMax: 2, CodeLinesMax: 600, TestsLinesMax: 300, JudgeLinesMax: 200, LensesPerPush: 1, CommitsPerPush: 5, IssueLinesMax: 160, TestimonyLines: 80, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5, Verifier: "off"}
+	s := Settings{Base: "main", FindingsMax: 10, IssuesMax: 3, DiffLinesMax: 1500, CodeLinesMax: 600, TestsLinesMax: 300, JudgeLinesMax: 200, IssueLinesMax: 160, TestimonyLines: 80, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
 	if err != nil {
 		return s, err
@@ -3009,24 +2465,57 @@ func settings(runDir string) (Settings, error) {
 	if s.SpecsPerRun < 1 || s.SpecsPerRun > 20 {
 		return s, fmt.Errorf("settings: specs-per-run: %d is not a number from 1 to 20", s.SpecsPerRun)
 	}
-	if s.PartsMax < 1 || s.PartsMax > 8 {
-		return s, fmt.Errorf("settings: parts-max: %d is not a number from 1 to 8", s.PartsMax)
+	// One reader reads a change (docs/adr/0078 §2): what a project still
+	// sets for the lenses it replaced is read no more, and said (gone).
+	var set map[string]json.RawMessage
+	if err := json.Unmarshal(data, &set); err != nil {
+		return s, fmt.Errorf("settings: %w", err)
 	}
-	if s.Verifier != "off" && s.Verifier != "shadow" {
-		return s, fmt.Errorf("settings: verifier: %q is neither off nor shadow", s.Verifier)
-	}
-	if s.CommitsPerPush < 0 {
-		return s, fmt.Errorf("settings: commits-per-push: %d is below 0 (0: every new commit)", s.CommitsPerPush)
-	}
-	if slices.Contains(s.Lenses, alone) {
-		return s, fmt.Errorf("settings: lenses names %q, a facet asked apart by its own setting, diff-alone", alone)
+	for _, k := range goneSettings {
+		if _, ok := set[k]; ok {
+			s.Gone = append(s.Gone, "`"+k+"`")
+		}
 	}
 	for lens := range s.AIFindings.ByLens {
-		if !slices.Contains(s.Lenses, lens) && !slices.Contains(s.SpecLenses, lens) && lens != alone {
-			return s, fmt.Errorf("settings: ai-findings names %q, not one of the lenses %v, the spec lenses %v, nor %s", lens, s.Lenses, s.SpecLenses, alone)
+		if !slices.Contains(s.SpecLenses, lens) && !slices.Contains(changeLenses, lens) {
+			return s, fmt.Errorf("settings: ai-findings names %q, not one of the spec lenses %v nor a change's %v", lens, s.SpecLenses, changeLenses)
 		}
 	}
 	return s, nil
+}
+
+// readerBlocks says whether the reader's BLOCK holds the merge: when the
+// project asked findings to block, `ai-findings: block`, or one of a
+// change's lenses set to block, which the reader replaced (docs/adr/0078
+// §2). Under the default, warn, what it would block on warns.
+func (s Settings) readerBlocks() bool {
+	if s.AIFindings.ByLens == nil {
+		return s.AIFindings.All == "block"
+	}
+	return slices.ContainsFunc(changeLenses, s.AIFindings.Blocks)
+}
+
+// goneSettings are the settings of the lenses one reader replaced on a
+// change (docs/adr/0078 §2); changeLenses, those lenses: in ai-findings,
+// one set to block makes the reader block.
+var (
+	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier"}
+	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
+)
+
+// goneSaid says, on a change's review, what the project still asks of
+// the lenses one reader replaced: read no more. lenses is the run's
+// `lenses` input; `all`, the run on ready's, is the engine's own.
+func goneSaid(s Settings, lenses string) []verdict.Finding {
+	gone := s.Gone
+	if lenses != "" && lenses != "all" {
+		gone = append(slices.Clone(gone), "`--lenses "+lenses+"`")
+	}
+	if len(gone) == 0 {
+		return nil
+	}
+	return []verdict.Finding{{Rule: "setting-gone", Level: "warn",
+		Message: "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): " + strings.Join(gone, ", ") + "; take them off the project's settings"}}
 }
 
 // Gate is what a verified important finding does: warn or block, one value
@@ -3034,14 +2523,10 @@ func settings(runDir string) (Settings, error) {
 type Gate struct {
 	All    string            // the one value, when no map is given
 	ByLens map[string]string // by lens, when a map is given
-	nits   []string          // the lenses saying `severity: nit`: they warn, whatever the gate says (#2411)
 }
 
 // Blocks says whether a verified important finding of the lens blocks.
 func (g Gate) Blocks(lens string) bool {
-	if slices.Contains(g.nits, lens) {
-		return false
-	}
 	if g.ByLens != nil {
 		return g.ByLens[lens] == "block"
 	}

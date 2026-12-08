@@ -254,10 +254,8 @@ func (r Record) owing(asked, failed []string) []string {
 func standing(repo string, s Settings, st state, blocks []Block) []Block {
 	var out []Block
 	for _, b := range blocks {
-		if b.Lens == verifierLens { // the verifier's: until it reads again (#2392), while it is asked
-			if s.Verifier == "shadow" {
-				out = append(out, b)
-			}
+		if b.Lens == verifierLens { // the reader's: until it reads again (#2392)
+			out = append(out, b)
 			continue
 		}
 		if !s.AIFindings.Blocks(b.Lens) {
@@ -271,66 +269,6 @@ func standing(repo string, s Settings, st state, blocks []Block) []Block {
 			b.Where, b.Cause.Path = f.Where, f.Cause.Path
 		}
 		out = append(out, b)
-	}
-	return out
-}
-
-// answering are the lenses of the standing blocks whose cause's file the
-// commits a lens reads change: each is asked, whosever turn it is, so that
-// a commit that may answer a block is never recorded unread by its lens,
-// the block then held until its line changed (ADR-0020, amended). A lens
-// with nothing to read in this change (skip) is not.
-func answering(blocks []Block, files []File, skip map[string]string) []string {
-	var out []string
-	for _, b := range blocks {
-		if _, ok := skip[b.Lens]; ok || slices.Contains(out, b.Lens) || b.Lens == verifierLens { // no lens: the verifier reads it again
-			continue
-		}
-		if len(files) > 0 { // a fix may lie in any file, not only its cause's (#1598)
-			out = append(out, b.Lens)
-		}
-	}
-	return out
-}
-
-// retested are the lenses whose judge reads tests, asked again on a push
-// that changes a test file touching the file of a finding of theirs a
-// run before judged true (#1417): their conversation is settled only by
-// their reading again (readAgain), and the turn of lenses may give the
-// push another lens. A push changing no such test asks none of them; a
-// finding judged true, then false on a later run, asks nothing.
-func retested(repo string, s Settings, head string, judged []reviewmark.Answered, files []File, skip map[string]string) []string {
-	changed := paths(files)
-	lensOf := lensReader(repo)
-	tested, last := map[string]bool{}, map[string]bool{}
-	var out []string
-	for _, j := range slices.Backward(judged) { // a finding's last verdict alone: a later no drops it
-		key := j.Lens + "\x1f" + j.Where + "\x1f" + j.Title
-		if last[key] {
-			continue
-		}
-		last[key] = true
-		if !j.Yes || slices.Contains(out, j.Lens) || !slices.Contains(s.Lenses, j.Lens) {
-			continue
-		}
-		if _, ok := skip[j.Lens]; ok {
-			continue
-		}
-		path, _, ok := fileLine(j.Where)
-		if !ok {
-			continue
-		}
-		if l, err := lensOf(j.Lens); err != nil || l.Judge.Reads != "tests" {
-			continue
-		}
-		hit, seen := tested[path]
-		if !seen {
-			hit = slices.ContainsFunc(testFiles(repo, head, path, s.Tests), func(f string) bool { return slices.Contains(changed, f) })
-			tested[path] = hit
-		}
-		if hit {
-			out = append(out, j.Lens)
-		}
 	}
 	return out
 }

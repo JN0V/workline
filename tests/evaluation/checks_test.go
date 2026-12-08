@@ -566,15 +566,14 @@ func placesHold(t *testing.T, f string, c *caseFile, repo string, places []place
 	}
 }
 
-// TestIntentAndClaimsCasesGiveTheirLens plays each case planting an intent
-// or a claims defect through the engine, a fake agent finding nothing:
-// the lenses' call asks that lens, and holds what it checks the change
-// against — the issue's words the defect stands on, read from the case's
-// forge, or what the author says. No real agent, no tokens.
-func TestIntentAndClaimsCasesGiveTheirLens(t *testing.T) {
+// TestIntentAndClaimsCasesGiveTheReader plays each case planting an
+// intent or a claims defect through the engine, a fake reader finding
+// nothing: the reader's task holds what it checks the change against —
+// the issue's words the defect stands on, read from the case's forge, or
+// what the author says (docs/adr/0078 §2). No real agent, no tokens.
+func TestIntentAndClaimsCasesGiveTheReader(t *testing.T) {
 	agent, _ := filepath.Abs("testdata/review-agent.sh")
 	spec := "cmd:sh " + agent + " " + t.TempDir()
-	t.Setenv("WORKLINE_JUDGE", spec)
 	t.Setenv("WORKLINE_EVAL_REVIEWER", "")
 	t.Setenv("WORKLINE_EVAL_LENSES", "")
 	asked := map[string]int{}
@@ -586,9 +585,9 @@ func TestIntentAndClaimsCasesGiveTheirLens(t *testing.T) {
 		for _, d := range c.Review.Defects {
 			switch d.Lens {
 			case "intent":
-				want = append(want, "## Lens: intent", d.At[0].Text)
+				want = append(want, d.At[0].Text)
 			case "claims":
-				want = append(want, "## Lens: claims", "## What the author says")
+				want = append(want, "## What the author says")
 			default:
 				continue
 			}
@@ -601,13 +600,13 @@ func TestIntentAndClaimsCasesGiveTheirLens(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		task, err := os.ReadFile(filepath.Join(r.res.RunDir, "in", "parts", "1-lenses", "task.md"))
+		task, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "shadow", "in", "task.md"))
 		if err != nil {
-			t.Fatalf("%s: the lenses' call: %v", f, err)
+			t.Fatalf("%s: the reader's task: %v", f, err)
 		}
 		for _, w := range want {
 			if !strings.Contains(string(task), w) {
-				t.Errorf("%s: the lenses' call lacks %q", f, w)
+				t.Errorf("%s: the reader's task lacks %q", f, w)
 			}
 		}
 	}
@@ -714,11 +713,10 @@ func TestScoreReview(t *testing.T) {
 }
 
 // TestReviewerWithFakeAgent plays a reviewer case through the engine with a
-// fake agent (testdata/review-agent.sh): the run's folder is read back —
-// each lens's answers, the quotes not found again, the judge's verdicts,
-// the tokens each lens's call and its judges used, what a block would have
-// held — and scored, the lenses asked apart and together. No real agent,
-// no tokens.
+// fake reader (testdata/review-agent.sh): what it blocks on is read back
+// as an Important at its place, what it warns of as a nit, and scored by
+// place — the planted defect found, the warning holding nothing; each
+// run's findings are kept whole, its arm named. No real agent, no tokens.
 func TestReviewerWithFakeAgent(t *testing.T) {
 	agent, _ := filepath.Abs("testdata/review-agent.sh")
 	answers, _ := filepath.Abs("testdata/review-answers")
@@ -727,67 +725,28 @@ func TestReviewerWithFakeAgent(t *testing.T) {
 		t.Fatal("no case correctness-checkout-drops-the-coupon-error")
 	}
 	spec := "cmd:sh " + agent + " " + answers
-	t.Setenv("WORKLINE_JUDGE", spec)
 	kept := filepath.Join(t.TempDir(), "findings.jsonl")
 	t.Setenv("WORKLINE_EVAL_FINDINGS", kept)
-	t.Setenv("WORKLINE_EVAL_ARM", "lens, fake")
-	defer func() { // each run's findings are kept whole, for the scorer by meaning
-		data, _ := os.ReadFile(kept)
-		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-		if len(lines) != 2 {
-			t.Fatalf("WORKLINE_EVAL_FINDINGS holds %d lines for 2 runs:\n%s", len(lines), data)
-		}
-		for i, line := range lines { // the second run names no arm: the agent asked is its arm
-			arm := []string{`{"arm":"lens, fake",`, `{"arm":"cmd:sh `}[i]
-			for _, want := range []string{arm, `"case":"correctness-checkout-drops-the-coupon-error","tokens_in":`,
-				`"severity":"important","refused":false,"title":"`, `"refused":true`,
-				`"body":"Checkout returns the full price and no error for \"SAVEx\", which its doc calls an error.\nFix: return the error ParseCoupon gives."`} {
-				if !strings.Contains(line, want) {
-					t.Errorf("run %d: the findings kept lack %s:\n%s", i+1, want, line)
-				}
-			}
-		}
-	}()
-	for _, run := range []struct {
-		settings string
-		want     []string
-	}{
-		{"{lenses-together: false}", []string{ // each lens a call of its own: its tokens, and its judges'
-			"correctness planted=1 found=1 own=1 judge-no=0 fp=0 nits=0 dropped=1 outside=0 opened=0 answers=2 unfounded=0 in=2100 out=210 own-verified=1 fp-verified=0 unsure=0 questions=0 judges=2",
-			"edge-cases planted=0 found=0 own=0 judge-no=0 fp=1 nits=0 dropped=0 outside=1 opened=1 answers=2 unfounded=0 in=2100 out=210 own-verified=0 fp-verified=1 unsure=0 questions=0 judges=2",
-			"tests planted=0 found=0 own=0 judge-no=0 fp=0 nits=1 dropped=0 outside=0 opened=0 answers=2 unfounded=1 in=100 out=10 own-verified=0 fp-verified=0 unsure=0 questions=0 judges=0",
-		}},
-		{"", []string{ // the role's own way: one call, its answers and tokens the `lenses` part's
-			"lenses planted=0 found=0 own=0 judge-no=0 fp=0 nits=0 dropped=0 outside=0 opened=0 answers=6 unfounded=0 in=100 out=10",
-			"correctness planted=1 found=1 own=1 judge-no=0 fp=0 nits=0 dropped=1 outside=0 opened=0 answers=0 unfounded=0 in=2000 out=200 own-verified=1 fp-verified=0 unsure=0 questions=0 judges=2",
-			"edge-cases planted=0 found=0 own=0 judge-no=0 fp=1 nits=0 dropped=0 outside=1 opened=1 answers=0 unfounded=0 in=2000 out=200 own-verified=0 fp-verified=1",
-			"tests planted=0 found=0 own=0 judge-no=0 fp=0 nits=1 dropped=0 outside=0 opened=0 answers=0 unfounded=1 in=0 out=0",
-		}},
-	} {
-		t.Setenv("WORKLINE_EVAL_REVIEWER", run.settings)
-		if run.settings == "" {
-			t.Setenv("WORKLINE_EVAL_ARM", "")
-			t.Setenv("WORKLINE_EVAL", spec)
-		}
-		r, err := play(t, c, spec)
-		if err != nil {
-			t.Fatal(err)
-		}
-		passed, failed, _ := grade(c, r)
-		t.Logf("%s: %d/%d; %v\n%s\n%s", run.settings, passed, passed+len(failed), failed, r.measure, strings.Join(r.reviewNotes, "\n"))
-		if passed != 1 || len(failed) != 1 || !strings.HasPrefix(failed[0], "clean:") {
-			t.Errorf("%s: the defect found, an unplanted finding shown: passed %d, failed %v", run.settings, passed, failed)
-		}
-		for _, want := range run.want {
-			if !strings.Contains(r.measure, want) {
-				t.Errorf("%s: measure lacks %q:\n%s", run.settings, want, r.measure)
-			}
-		}
-		if !strings.HasPrefix(r.measure, "floor=") || strings.HasPrefix(r.measure, "floor=0") {
-			t.Errorf("the finder floor is read from the lenses' task: %s", r.measure)
-		}
-		if r.judgedBy != "fake-judge (provider)" {
-			t.Errorf("judged by %q", r.judgedBy)
+	t.Setenv("WORKLINE_EVAL_ARM", "reader, fake")
+	t.Setenv("WORKLINE_EVAL_REVIEWER", "{ai-findings: block}") // the reader's BLOCK holds only then
+	r, err := play(t, c, spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	passed, failed, _ := grade(c, r)
+	t.Logf("%d/%d; %v\n%s\n%s", passed, passed+len(failed), failed, r.measure, strings.Join(r.reviewNotes, "\n"))
+	if r.res.Status != "block" || passed == 0 || len(failed) != 0 {
+		t.Errorf("the planted defect blocked on, the warning holding nothing: status %s, passed %d, failed %v", r.res.Status, passed, failed)
+	}
+	data, err := os.ReadFile(kept)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := strings.TrimSpace(string(data))
+	for _, want := range []string{`{"arm":"reader, fake",`, `"case":"correctness-checkout-drops-the-coupon-error","tokens_in":100,"tokens_out":10,`,
+		`"place":"shop/checkout.go:9","severity":"important","refused":false,`, `"place":"shop/checkout.go:1","severity":"nit",`} {
+		if !strings.Contains(line, want) {
+			t.Errorf("the findings kept lack %s:\n%s", want, line)
 		}
 	}
 }

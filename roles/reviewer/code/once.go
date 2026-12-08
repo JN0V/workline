@@ -9,96 +9,12 @@ import (
 
 	"github.com/JN0V/workline/internal/kit/judgemark"
 	"github.com/JN0V/workline/internal/kit/reviewmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // After the run on ready, AI reads only what is new (ADR-0050, step 6):
 // the record keeps the commits read, by patch id (#286); here, the lenses
 // that warn read at most commits-per-push new commits a push, and a
 // finding judged once keeps its verdict while its patch stays the same.
-
-// capCommits caps the new commits a run whose lenses all warn reads a push
-// on a merge request, once every lens read it on ready (read=all): past
-// commits-per-push of them changing code, counted the oldest first, merges
-// aside, the lenses read up to the last one within it (st.Upto); those are
-// recorded, the rest left for the next run, said. The run on ready, a run
-// asking a lens that blocks, and a machine's review read every one: what
-// can hold the verdict is never left unread.
-func capCommits(repo string, s Settings, st *state, sp span) error {
-	if s.CommitsPerPush <= 0 || st.Every || len(st.Line) > 0 || !st.Record.ReadAll || mergeRequest() == nil || len(sp.Fresh) <= s.CommitsPerPush {
-		return nil
-	}
-	for _, l := range facets(*st) {
-		if s.AIFindings.Blocks(l) {
-			return nil
-		}
-	}
-	upto, n := "", 0
-	for i, c := range sp.Fresh {
-		if sp.merges[c] {
-			continue
-		}
-		// A commit git cannot diff with its parent is counted: never one
-		// left out of the count in silence.
-		if code, err := codeFiles(repo, s, c+"^", c); err == nil && len(code) == 0 {
-			continue
-		}
-		if n++; n == s.CommitsPerPush+1 {
-			upto = sp.Fresh[i-1]
-		}
-	}
-	if upto == "" {
-		return nil
-	}
-	out, err := git(repo, "rev-list", st.Base+".."+upto)
-	if err != nil {
-		return err
-	}
-	held := strings.Fields(out)
-	var commits, patches, left []string
-	for _, c := range st.Commits {
-		if slices.Contains(held, c) {
-			commits = append(commits, c)
-			if p, ok := sp.patchOf[c]; ok {
-				patches = append(patches, p)
-			}
-		}
-	}
-	for _, c := range sp.Fresh {
-		if !slices.Contains(held, c) {
-			left = append(left, c)
-		}
-	}
-	// The diff a lens reads starts from the base that commit holds: a merge
-	// of the base left past the cap is not read as the base's code undone.
-	base := st.Base
-	if _, err := git(repo, "merge-base", "--is-ancestor", st.Base, upto); err != nil {
-		mb, err := git(repo, "merge-base", st.Base, upto)
-		if err != nil {
-			return err
-		}
-		base = strings.TrimSpace(mb)
-	}
-	st.Before = ""
-	switch {
-	case st.From == st.Base && base != st.Base:
-		st.Before = base
-	case st.From != st.Base:
-		if st.Before, err = mergedIn(repo, base, st.From); err != nil {
-			st.Advisories = append(st.Advisories, verdict.Finding{Rule: "base-not-set-apart", Level: "warn",
-				Message: "the base's code the new commits merged in could not be set apart (" + err.Error() + "): the lens is given it too"})
-		}
-	}
-	st.Upto, st.Fresh, st.Commits, st.Patches, st.Left = upto, len(sp.Fresh), commits, patches, left
-	names := make([]string, len(left))
-	for i, c := range left {
-		names[i] = short(c)
-	}
-	st.Advisories = append(st.Advisories, verdict.Finding{Rule: "commits-left", Level: "warn",
-		Message: fmt.Sprintf("%d new commits change code, past the %d the lenses that warn read a push (commits-per-push): the oldest %d read; the %d left, %s, are read first at the next push, or when this run runs again on the same head",
-			n, s.CommitsPerPush, s.CommitsPerPush, len(left), strings.Join(names, ", "))})
-	return nil
-}
 
 // recorded is the record once the commits the lenses read are added:
 // past commits-per-push, it names the lenses that left the rest (#591).
@@ -109,27 +25,6 @@ func (st state) recorded() Record {
 		r.LeftBy = facets(st)
 	}
 	return r
-}
-
-// leftTo are the lenses of this run, and whether the diff-alone facet,
-// that read the commits the last run left past commits-per-push when this
-// push's turn is the other run's (#591): those that left them, still with
-// something to read (skip). The run apart never records them unread on
-// the turn of a lens that blocks, which reads them for the verdict alone.
-func (r Record) leftTo(s Settings, side string, skip map[string]string) ([]string, bool) {
-	var out []string
-	facet := false
-	for _, l := range r.LeftBy {
-		_, skipped := skip[l]
-		switch {
-		case !s.ofSide(side, l):
-		case l == alone:
-			facet = true
-		case slices.Contains(s.Lenses, l) && !skipped && !slices.Contains(out, l):
-			out = append(out, l)
-		}
-	}
-	return out, facet
 }
 
 // leftSaid is what a summary says of the commits left past commits-per-push.
@@ -228,26 +123,11 @@ func patchOf(repo, base, head, file string) string {
 	return id
 }
 
-// judgeFloor is the independence a verification needs on this change:
-// judge-at-least, raised by judge-at-least-by-role for each role whose
-// Workline-Role trailer a commit of the change carries — the developer's
-// code judged at model (ADR-0054). A log not read keeps the setting.
-func judgeFloor(repo string, s Settings, st state) string {
+// judgeFloor is the independence a verification needs: judge-at-least.
+func judgeFloor(s Settings) string {
 	floor := s.JudgeAtLeast
 	if floor == "" {
 		floor = "context"
-	}
-	if len(s.JudgeByRole) == 0 || st.Base == "" || st.Head == "" {
-		return floor
-	}
-	out, err := git(repo, "log", "--format=%(trailers:key=Workline-Role,valueonly,separator=%x2c)", st.Base+".."+st.Head)
-	if err != nil {
-		return floor
-	}
-	for _, r := range strings.FieldsFunc(out, func(c rune) bool { return c == ',' || c == '\n' }) {
-		if f := s.JudgeByRole[strings.TrimSpace(r)]; judgemark.Levels[f] > judgemark.Levels[floor] {
-			floor = f
-		}
 	}
 	return floor
 }

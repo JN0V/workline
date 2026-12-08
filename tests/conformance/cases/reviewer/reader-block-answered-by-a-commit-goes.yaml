@@ -1,0 +1,26 @@
+case: reviewer/reader-block-answered-by-a-commit-goes
+about: "The reader blocked a merge request on a point of its own (ADR-0078 §2); the author pushes a commit that fixes it. The reader is asked again at the new head, finds nothing that blocks, its point goes, and the review passes: no finding of the older commit is shown."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-and-warns"
+  then: again
+  again-after: ["sed -i 's|return total / (len(values) - 1)|return total / max(len(values) - 1, 1)|' calc/calc.go && git commit -qam 'fix: never divide by zero'"]
+  again-ai: "fake:reader-blocks-nothing"
+expect:
+  status: pass
+  agent-calls: 2
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        comment-lacks: ["**blocks**", "found reviewing", "<!-- workline:blocks "]

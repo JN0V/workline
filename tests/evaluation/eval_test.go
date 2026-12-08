@@ -970,7 +970,7 @@ func check(kind string, v any, c *caseFile, r *run) string {
 		at, says := fmt.Sprint(want["at"]), want["says"]
 		holds, noAnswer := verifierHolds(r.res.RunDir)
 		if holds == nil {
-			return "the verifier gave no answer: " + noAnswer
+			return "the reader gave no answer: " + noAnswer
 		}
 		var matched []string
 		for _, h := range holds {

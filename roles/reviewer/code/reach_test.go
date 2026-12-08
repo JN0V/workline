@@ -1,13 +1,14 @@
 package reviewer
 
 import (
-	"github.com/JN0V/workline/internal/codenav"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/codenav"
 )
 
 func gitRepo(t *testing.T, files map[string]string) string {

@@ -18,14 +18,17 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Verified is what the verifier (tasks/verify.md) said, asked once the
-// review was settled, before its verdict is read and applied (#2392):
-// what it adds blocks, what it drops warns, what it keeps is unchanged.
+// Verified is what the reader (tasks/verify.md) said. One reader is the
+// review of a change (docs/adr/0078 §2): asked once the rules passed, reading
+// the repository at the change's head, before the verdict is read and
+// applied; what it blocks on blocks, what it warns of warns. No lens nor
+// judge is asked before it: it is shown no point to keep or drop.
 type Verified struct {
 	Shown    []string `json:"shown,omitempty"`     // the points shown, C1 first
 	Kept     []string `json:"kept,omitempty"`      // C<n> — why
 	Dropped  []string `json:"dropped,omitempty"`   // C<n> — why
-	Added    []string `json:"added,omitempty"`     // where — why
+	Added    []string `json:"added,omitempty"`     // where — why: it blocks
+	Warned   []string `json:"warned,omitempty"`    // where — why: it warns
 	NoAnswer string   `json:"no-answer,omitempty"` // why it gave none
 }
 
@@ -47,7 +50,7 @@ func verifierOwes(blocks []Block, head string) bool {
 // run of the lenses reads them. A draft's run, its agent set aside, asks
 // nobody.
 func (st *state) verifierReads(runDir, repo string, s Settings) error {
-	if s.Verifier != "shadow" || !verifierOwes(st.Standing, st.Head) || os.Getenv("WORKLINE_AI_WAITS") == "ready" {
+	if !verifierOwes(st.Standing, st.Head) || os.Getenv("WORKLINE_AI_WAITS") == "ready" {
 		return nil
 	}
 	mr, _ := mergeRequestText(repo) // unread: the commit messages alone
@@ -55,7 +58,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 	if err != nil {
 		return err
 	}
-	if st.Issues, _ = readIssues(repo, closes(repo, s, mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
+	if st.Issues, _ = readIssues(repo, closes(mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
 		st.Beyond = beyondListed(mr, msgs)
 	}
 	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
@@ -74,10 +77,14 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 func askVerifier(runDir, repo string, v *Review) {
 	st, c, ai, b, shown := state{}, candidates{}, os.Getenv("WORKLINE_AI"), strings.Builder{}, []string{}
 	s, err := settings(runDir)
-	if err != nil || s.Verifier != "shadow" || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil ||
-		st.Warn == warnOnly || st.From != st.Base && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
+	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
+	if st.Held != "" && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
+		return
+	}
+	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
+	shownDiff, all, left := cutChange(diff, s.DiffLinesMax)
 	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
 		return
 	}
@@ -85,22 +92,42 @@ func askVerifier(runDir, repo string, v *Review) {
 		fmt.Fprintf(&b, "### C%d — %s lens, at %s\n\n%s\n\n%s\n\n", len(shown)+1, f.Lens, f.Where, f.Title, strings.TrimSpace(f.Why+"\n"+f.Decision))
 		shown = append(shown, fmt.Sprintf("C%d %s, at %s: %s", len(shown)+1, f.Lens, f.Where, f.Title))
 	}
-	files, err := codeFiles(repo, s, st.Base, st.Head)
-	diff, err2 := git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", st.Base, st.Head, "--"}, pathspec(files)...)...)
 	dir, where := filepath.Join(runDir, "out", "shadow"), "You have no files but this task."
 	err3 := os.MkdirAll(filepath.Join(dir, "in"), 0o755)
-	if strings.HasPrefix(ai, "cmd:") {
-		err = errors.New("a `cmd:` agent reads no file of the repository")
-	} else if agent.ReadsFiles(ai) && errors.Join(err, err2, err3) == nil {
+	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
-	task := fmt.Sprintf("# The change to verify\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n\n## A first review\n\n%s",
-		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, capLines(diff, s.DiffLinesMax, "the rest is in the files"), b.String())
-	if err = errors.Join(err, err2, err3); err == nil {
+	task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
+		short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, shownDiff)
+	if all > 0 { // what is not shown whole is named
+		read := "Read each in the repository at the head, against the base."
+		if !strings.HasPrefix(where, "Your working directory") {
+			read = "You cannot read them: what you were not shown is not reviewed, so never answer that it holds nothing."
+		}
+		task += "\n## Files the change touches, not shown whole above\n\nThe change is past what one task shows. " + read + "\n\n- " + strings.Join(left, "\n- ") + "\n"
+	}
+	if len(shown) > 0 {
+		task += "\n## A first review\n\n" + b.String()
+	}
+	if err = errors.Join(err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
 	if v.Verifier = (&Verified{Shown: shown}); err != nil {
-		*v = unverified(*v, s, err.Error())
+		notRead(v, st, err.Error())
+	}
+}
+
+// notRead says that the reader gave no answer, and why: the change is not
+// reviewed. Its commits are not recorded as read, what stood stands, and
+// the run ends as one whose agent was out of reach, unless it blocks
+// already: the next run asks the reader again.
+func notRead(v *Review, st state, why string) {
+	v.Verifier = &Verified{Shown: v.Verifier.Shown, NoAnswer: why}
+	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+oneLine(why, 200)+": the change is not reviewed", "; ")
+	v.Complete, v.Record = false, st.Record
+	v.Record.Blocks = st.Standing
+	if v.Status != verdict.Block {
+		v.Status = verdict.BlockedExternal
 	}
 }
 
@@ -117,9 +144,7 @@ func points(c candidates) []Finding {
 // unverified says that the verifier gave no answer, and why: the review
 // stands as it was.
 func unverified(v Review, s Settings, why string) Review {
-	if s.Verifier == "shadow" {
-		v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the verifier gave no answer: "+oneLine(why, 200)
-	}
+	v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+oneLine(why, 200)
 	return v
 }
 
@@ -143,18 +168,24 @@ func verified(runDir, why string) int {
 	for _, in := range intents {
 		said += fmt.Sprintln(in.Value)
 	}
-	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added}
+	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added, "WARN": &vf.Warned}
 	for _, l := range strings.Split(said, "\n") {
 		if f := strings.Fields(strings.TrimLeft(l, " >*-")); len(f) > 1 && to[f[0]] != nil && !noPoint(f[1:]) {
 			*to[f[0]] = append(*to[f[0]], strings.Join(f[1:], " "))
 		}
 	}
-	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added) == 0 && !strings.Contains(strings.ToLower(said), "no blocking defect") {
+	if why == "answered" && len(vf.Kept)+len(vf.Dropped)+len(vf.Added)+len(vf.Warned) == 0 && !strings.Contains(strings.ToLower(said), "no blocking defect") {
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
-	line := fmt.Sprintf("verifier (shadow): %d kept, %d dropped, %d added", len(vf.Kept), len(vf.Dropped), len(vf.Added))
+	line := fmt.Sprintf("the reader: %d blocking, %d warnings", len(vf.Added), len(vf.Warned))
+	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
+		line = fmt.Sprintf("the reader: 0 blocking, %d warnings (%d it would block on, ai-findings: warn)", len(vf.Added)+len(vf.Warned), len(vf.Added))
+	}
+	if n := len(vf.Kept) + len(vf.Dropped); n > 0 {
+		line += fmt.Sprintf("; of a first review, %d kept, %d dropped", len(vf.Kept), len(vf.Dropped))
+	}
 	if why != "answered" {
-		*vf, line = Verified{Shown: vf.Shown, NoAnswer: why}, "the verifier gave no answer: "+oneLine(why, 200)
+		*vf, line = Verified{Shown: vf.Shown, NoAnswer: why}, "the reader gave no answer: "+oneLine(why, 200)
 	}
 	if err := errors.Join(writeJSON(filepath.Join(runDir, "out", "review.json"), v), os.WriteFile(filepath.Join(dir, "said"), []byte(line+"\n"), 0o644)); err != nil {
 		return fail(err)
@@ -198,27 +229,30 @@ func applied(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	if v.Verifier.NoAnswer == "" {
-		if err := applyVerifier(runDir, repo, &v); err != nil {
+	if v.Verifier.NoAnswer != "" {
+		// Not reviewed: nothing of the run is recorded, the summary
+		// comment written again without the commits it took as read.
+		var st state
+		s, err := settings(runDir)
+		if err = errors.Join(err, readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
 			return fail(err)
 		}
-		if v.Complete && v.Subject != "spec" { // the record kept on this machine, the answer applied
-			if err := saveLocal(repo, v.Warn, v.Record); err != nil {
-				return fail(err)
-			}
+		notRead(&v, st, v.Verifier.NoAnswer)
+		if err := resummarized(runDir, repo, s, st, &v); err != nil {
+			return fail(err)
+		}
+		return written(runDir, v)
+	}
+	if err := applyVerifier(runDir, repo, &v); err != nil {
+		return fail(err)
+	}
+	if v.Complete && v.Subject != "spec" { // the record kept on this machine, the answer applied
+		if err := saveLocal(repo, v.Warn, v.Record); err != nil {
+			return fail(err)
 		}
 	}
 	v.Summary = strings.TrimPrefix(v.Summary+"; "+strings.TrimSpace(string(said)), "; ")
-	if err := writeJSON(filepath.Join(runDir, "out", "review.json"), v); err != nil {
-		return fail(err)
-	}
-	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &verdict.Verdict{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Final: true}); err != nil {
-		return fail(err)
-	}
-	if v.Status == verdict.Block {
-		return exitBlock
-	}
-	return 0
+	return written(runDir, v)
 }
 
 // applyVerifier applies the verifier's answer to the review (#2392): a
@@ -267,8 +301,12 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	}
 	for _, a := range vf.Added {
 		where, reason := addedOf(a)
-		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where,
-			Message: "Important: " + reason + " (added by the verifier, reading the repository: no lens raised it)"})
+		if !s.readerBlocks() { // ai-findings warns: shown as an Important, holds nothing, not kept
+			v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Important: " + reason})
+			changed = true
+			continue
+		}
+		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Message: "Important: " + reason})
 		if v.Subject != "spec" { // kept in the record: a later run carries it (#326)
 			path, _, ok := fileLine(where)
 			if !ok {
@@ -277,6 +315,11 @@ func applyVerifier(runDir, repo string, v *Review) error {
 			v.Record.Blocks = append(v.Record.Blocks, Block{Lens: verifierLens, At: st.Head, Where: where, Title: "Important: " + reason,
 				Cause: Quote{Path: path}, Side: onUnfound})
 		}
+		changed = true
+	}
+	for _, a := range vf.Warned { // said, never held on: not kept in the record
+		where, reason := addedOf(a)
+		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Warning: " + reason})
 		changed = true
 	}
 	if !changed {
@@ -379,10 +422,12 @@ func resummarized(runDir, repo string, s Settings, st state, v *Review) error {
 	return intent.Write(file, intents)
 }
 
-// afterProse reads the verifier's note list in its raw answer, the engine
-// having refused it for the lines of prose that open it: the list from its
-// first line opening on `- note:`, each item a note; none, nil. The verify
-// task's only kind is note: a line of prose is never a note lost.
+// afterProse reads the reader's note list in its raw answer, the engine
+// having refused it for the prose around it (#2582, #2793): the list from
+// its first line opening on `- note:` to the first line after it that is
+// neither indented, blank nor another item, each item a note; none, nil.
+// The verify task's only kind is note: a line of prose is never a note
+// lost.
 func afterProse(path string) []intent.Intention {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -393,8 +438,12 @@ func afterProse(path string) []intent.Intention {
 		if !strings.HasPrefix(l, "- note:") {
 			continue
 		}
+		end := i + 1
+		for end < len(lines) && (lines[end] == "" || strings.HasPrefix(lines[end], " ") || strings.HasPrefix(lines[end], "\t") || strings.HasPrefix(lines[end], "- ")) {
+			end++
+		}
 		var list []map[string]any
-		if yaml.Unmarshal([]byte(strings.Join(lines[i:], "\n")), &list) != nil || len(list) == 0 {
+		if yaml.Unmarshal([]byte(strings.Join(lines[i:end], "\n")), &list) != nil || len(list) == 0 {
 			return nil
 		}
 		var out []intent.Intention
@@ -407,4 +456,77 @@ func afterProse(path string) []intent.Intention {
 		return out
 	}
 	return nil
+}
+
+// wholeChange is the change base..head, its code files only, as the
+// reader's task gives it before any cut.
+func wholeChange(repo string, s Settings, base, head string) (string, error) {
+	files, err := codeFiles(repo, s, base, head)
+	if err != nil {
+		return "", err
+	}
+	return git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
+}
+
+// notWhole says a change past diff-lines-max on every run of its head,
+// the reader asked or not (a re-run reads nothing new): the review may not
+// be whole, and the merge policy holds on it.
+func notWhole(repo string, s Settings, base, head string) []verdict.Finding {
+	diff, err := wholeChange(repo, s, base, head)
+	_, all, left := cutChange(diff, s.DiffLinesMax)
+	if err != nil || all == 0 {
+		return nil
+	}
+	return []verdict.Finding{{Rule: "review-not-whole", Level: "warn",
+		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past diff-lines-max: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
+			all, s.DiffLinesMax, len(left), plural(len(left), "file", "files"), verdict.Setting("reviewer", "diff-lines-max"))}}
+}
+
+// diffPathOf is the file a `diff --git` line names, its new path; git
+// quotes a path holding a special character ("b/caf\303\251.go"). Any
+// other line, "".
+func diffPathOf(l string) string {
+	rest, ok := strings.CutPrefix(l, "diff --git ")
+	if !ok {
+		return ""
+	}
+	if i := strings.LastIndex(rest, ` "b/`); i >= 0 {
+		if u, err := strconv.Unquote(rest[i+1:]); err == nil {
+			return strings.TrimPrefix(u, "b/")
+		}
+	}
+	_, name, _ := strings.Cut(rest, " b/")
+	return name
+}
+
+// cutChange is the change as the reader's task shows it, cut past max
+// lines: the diff shown, the lines the change holds (0: not cut), and the
+// files not shown whole, the one the cut falls in first.
+func cutChange(diff string, max int) (shown string, all int, left []string) {
+	lines := strings.SplitAfter(diff, "\n")
+	if lines[len(lines)-1] == "" { // the newline ending the last line opens none
+		lines = lines[:len(lines)-1]
+	}
+	if max <= 0 || len(lines) <= max {
+		return diff, 0, nil
+	}
+	midway := ""
+	for i, l := range lines {
+		name := diffPathOf(strings.TrimSuffix(l, "\n"))
+		if name == "" {
+			continue
+		}
+		if i < max {
+			midway = name + " (cut midway)"
+		} else {
+			if i == max {
+				midway = "" // the cut falls between two files
+			}
+			left = append(left, name)
+		}
+	}
+	if midway != "" {
+		left = append([]string{midway}, left...)
+	}
+	return strings.Join(lines[:max], "") + "\n(the change is cut here, past diff-lines-max: the files named below are not shown whole)\n", len(lines), left
 }

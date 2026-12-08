@@ -12,7 +12,7 @@ flowchart LR
   finds["<b>Finds</b><br/>what the change breaks<br/>what it leaves out<br/>each finding checked"]
   asks["<b>Asks</b><br/>a choice only<br/>a person makes"]
   person["<b>Left to a person</b><br/>fix, approve, merge"]
-  out["<b>Lands in</b><br/>your terminal<br/>its lines, one summary<br/>issues"]
+  out["<b>Lands in</b><br/>your terminal<br/>one summary comment<br/>issues"]
   when --> role
   role --> finds --> out
   role --> asks --> out
@@ -141,14 +141,18 @@ lenses that block, and a warn finding may post after it
 
 - **Where**: under `roles: {reviewer: {settings: …}}` in
   `.workline/config.yaml` ([config reference](../../docs/config.md)).
-- **Which lenses, how many a push, what blocks** (`lenses`,
-  `lenses-per-push`, `ai-findings`), the judge's independence
-  (`judge-at-least`), and `forge-writes`.
+- **What blocks** (`ai-findings`): one reader reads a change
+  ([ADR-0078 §2](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  - `warn`, the default: what it would block on is shown, an Important
+    that holds nothing.
+  - `block`, or a map setting a change's former lens to block
+    (`{correctness: block}`): it holds the merge.
+  - The spec lenses, by lens, as before.
+- The judge's independence (`judge-at-least`), and `forge-writes`.
 - **Caps**: findings, issues, questions, lines read and tokens a run may
   spend ([caps](docs/settings.md#caps)).
-- **The verifier**, off by default: with `verifier: shadow`, before the
-  verdict, one more agent reading the repository keeps, drops and adds
-  findings: what it drops warns, its reason shown; what it adds blocks,
-  run after run, until it reads the change again and no longer adds it
-  ([the verifier](docs/verifier.md)).
+- **Gone with the lenses**: `lenses`, `lenses-per-push`,
+  `commits-per-push`, `parts-max`, `diff-alone`,
+  `judge-at-least-by-role`, `verifier`. Still set, they are read no
+  more, said in one warning a run.
 - **Every key**, its default and what it does: [settings](docs/settings.md).

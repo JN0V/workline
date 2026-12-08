@@ -32,6 +32,7 @@ stars and dates were checked against the GitHub API that day.
 | [priority-and-weight.md](priority-and-weight.md) | Where forges keep an issue's priority and effort, the scales in use, who estimates |
 | [self-evaluation.md](self-evaluation.md) | How automation and agents are judged in production, and how self-improving systems keep people in control |
 | [code-review.md](code-review.md) | How AI code reviewers find, verify and post findings; what reviews a spec before it is built |
+| [single-reader-review.md](single-reader-review.md) | What one adversarial reader of a whole change asks and how it grounds a finding; what the reviewer's single reader borrows |
 | [code-navigation.md](code-navigation.md) | How tools find a function's bounds, callers and callees with no build, in any language |
 | [code-outline.md](code-outline.md) | How tools give a file's declarations without bodies and follow its imports, with no parser per language |
 | [judge-reads-code.md](judge-reads-code.md) | How judges and reviewers get the code beyond a fixed context — the model reading, its caps, its cost |

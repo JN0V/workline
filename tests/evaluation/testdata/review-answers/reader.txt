@@ -1,0 +1,2 @@
+BLOCK shop/checkout.go:9 — a coupon that does not read is charged without an error: Checkout returns the full price and no error for "SAVEx", which its doc calls an error
+WARN shop/checkout.go:1 — the cart's total may overflow
