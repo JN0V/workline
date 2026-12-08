@@ -37,9 +37,24 @@ import (
 
 const boundsFile = "bounds.json"
 
-// NoteMax is the most bytes of the one note the developer may post on its
-// own issue.
+// NoteMax is the most bytes of the one comment the developer posts on its
+// own issue, its notes joined: a bound, as #694 asks, the note copied
+// into its pull request's body and read by other roles.
 const NoteMax = 4000
+
+// cutAtLine is text within max bytes: whole, or cut at its last line
+// that fits (a rune's start when no line does), a fence it opened closed.
+func cutAtLine(text string, max int) (string, bool) {
+	if len(text) <= max {
+		return text, false
+	}
+	cut := strings.LastIndexByte(text[:max], '\n')
+	if cut <= 0 {
+		for cut = max; cut > 0 && !utf8.RuneStart(text[cut]); cut-- {
+		}
+	}
+	return devmark.InertText(strings.TrimRight(text[:cut], "\n") + "\n…"), true
+}
 
 // noteOf is the body of the note bounded kept among the proposals after the
 // claim: a comment on the issue, with no merge request nor objection.
@@ -607,8 +622,7 @@ func compact(s string) string {
 func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []intent.Intention, refused []devmark.Refusal, said []string) {
 	c := newChecker(repo, b)
 	var objections []forge.LineComment
-	var note *intent.Intention
-	noted := false
+	var notes []string // its notes on its own issue, joined in its one comment
 	isClaim := func(i intent.Intention) bool {
 		return slices.ContainsFunc(claim, func(f intent.Intention) bool { return f.Kind == i.Kind && same(f.Value, i.Value) })
 	}
@@ -666,28 +680,21 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				said = append(said, fmt.Sprintf("a note on #%s: the developer's one note is on its own issue, #%d (not-the-developers)", on, b.Issue)+objectionHint(b))
 			case strings.TrimSpace(body) == "":
 				said = append(said, "a note with no body: nothing to post")
-			case noted:
-				said = append(said, fmt.Sprintf("a note on #%d: the developer posts one note only, the first is kept (not-the-developers)", b.Issue))
 			default:
-				noted = true
-				body = devmark.InertText(body) // posted as the developer: it forges no heading and pings no one
-				if len(body) > NoteMax {
-					cut := NoteMax
-					for cut > 0 && !utf8.RuneStart(body[cut]) {
-						cut--
-					}
-					body = body[:cut]
-					said = append(said, fmt.Sprintf("a note on #%d: cut to its limit of %d bytes", b.Issue, NoteMax))
-				}
-				note = &intent.Intention{Kind: "comment", Value: map[string]any{"issue": b.Issue, "sticky": "note", "body": body}}
+				notes = append(notes, strings.TrimSpace(body))
 			}
 		default:
 			said = append(said, fmt.Sprintf("a %s: the developer never labels, accepts, merges, closes nor moves an issue (ADR-0054)", i.Kind))
 		}
 	}
 	kept = append(slices.Clone(claim), kept...)
-	if note != nil {
-		kept = append(kept, *note)
+	if len(notes) > 0 {
+		// posted as the developer: it forges no heading and pings no one
+		body, cut := cutAtLine(devmark.InertText(strings.Join(notes, "\n\n")), NoteMax)
+		if cut {
+			said = append(said, fmt.Sprintf("a note on #%d: cut at a line, to its limit of %d bytes", b.Issue, NoteMax))
+		}
+		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{"issue": b.Issue, "sticky": "note", "body": body}})
 	}
 	if len(objections) > 0 {
 		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{

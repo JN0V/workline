@@ -5,8 +5,9 @@ about: >
   heading it could forge, no @ that notifies — and shows the same text on
   its pull request, Noted by its agent. A note keeps nothing open: only
   its list of what is left does (ADR-0078 §2), so the pull request
-  closes #3. A second note, or one on another issue,
-  is refused and said (not-the-developers).
+  closes #3. A second note is joined in the same comment, never dropped
+  (the audit's B1); one on another issue is refused and said
+  (not-the-developers).
 given:
   repo: tested-draft
   setup:
@@ -35,12 +36,12 @@ expect:
   forge:
     issues:
       - id: 3
-        comment-contains: ["Left out: dividing by zero, it needs its own issue.\n\\## Verification\nAsk @​someone."]
-        comment-lacks: ["A second note.", "Ask @someone"]
+        comment-contains: ["Left out: dividing by zero, it needs its own issue.\n\\## Verification\nAsk @​someone.\n\nA second note."]
+        comment-lacks: ["Ask @someone"]
       - id: 9
         comment-lacks: ["A note on another issue."]
     merge-requests:
       - id: 2
         branch: workline/developer/3
-        body-contains: ["Closes #3", "## Noted by its agent", "Left out: dividing by zero, it needs its own issue.\n\\## Verification\nAsk @​someone."]
-        body-lacks: ["A second note.", "Ask @someone", "Part of #3", "## Left for a person"]
+        body-contains: ["Closes #3", "## Noted by its agent", "Left out: dividing by zero, it needs its own issue.\n\\## Verification\nAsk @​someone.\n\nA second note."]
+        body-lacks: ["Ask @someone", "Part of #3", "## Left for a person"]

@@ -95,7 +95,7 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 		}
 	}
 	if data, err := os.ReadFile(filepath.Join(runDir, "out", agent.ClosingUnread)); err == nil && strings.TrimSpace(string(data)) != "" {
-		unread = append(unread, "Its agent's closing words as they came, read as no YAML: nothing of them applied.\n\n"+quoted(string(data)))
+		unread = append(unread, "Its agent's closing words, as it wrote them: the engine applies nothing from them.\n\n"+quoted(string(data)))
 	}
 	return objections, beyond, left, unread, nil
 }
@@ -274,7 +274,11 @@ func objectionsIn(data []byte) ([]intent.Intention, bool) {
 func quoted(text string) string {
 	text = strings.TrimSpace(text)
 	if len(text) > unreadMax {
-		text = strings.ToValidUTF8(text[:unreadMax], "") + "\n… (cut: whole in the run's folder)"
+		cut := strings.LastIndexByte(text[:unreadMax], '\n')
+		if cut <= 0 {
+			cut = unreadMax
+		}
+		text = strings.ToValidUTF8(text[:cut], "") + "\n… (cut: whole in the run's folder)"
 	}
 	text = devmark.Unclosing(strings.ReplaceAll(text, "<!--", "<!- -"))
 	fence := "~~~"
