@@ -32,7 +32,12 @@ trial-5-replay i1-status expected-end
 trial-16-replay i1-status expected-end
 trial-19-replay i1-status expected-end
 trial-20-replay i1-status expected-end
-trial-33-replay i1-status expected-end
+# #33: its first answer names its heap suite and asks its reporter, both
+# taken (an ask beside its sources is asked). The scripted person answers;
+# the trial's second answer asks again, its third assumes on no question
+# and drafts nothing, said on it. It never leaves refine: it ends blocked,
+# the product owner due and never run again.
+trial-33-replay expected-end
 # #35: given the folder it named, the product owner's next answer quotes
 # nothing and drafts nothing: blocked for a person, said (#1875). The
 # scripted person answers questions and drafts, never a block: a comment
