@@ -1,7 +1,7 @@
 case: developer/not-done-closing-words-inert
 about: >
-  Its agent's `Not done:` words name other issues with closing words
-  ("Closes #12", "fixes #7"): posted on the pull request with each
+  What its agent lists as left names other issues with closing words
+  ("Closes #12", "fixes #7"): shown on the pull request with each
   closing word broken, so its merge closes neither and the pull request
   is for #3 alone, part of it.
 given:
@@ -10,7 +10,7 @@ given:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
   env:
     PATH: "$FIXTURES/claude:$PATH"
-    ANSWER: 'Not done: the CI step. Closes #12 only with it; fixes #7 too.'
+    LEFT: '- "the CI step. Closes #12 only with it; fixes #7 too."\n'
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
   forge:
@@ -31,5 +31,5 @@ expect:
   forge:
     merge-requests:
       - id: 2
-        body-contains: ["Part of #3\n\n## Left for a person", "Not done: the CI step."]
+        body-contains: ["Part of #3\n\n## Left for a person", "- Left, as its agent lists it: the CI step."]
         body-lacks: ["Closes #12", "fixes #7", "Closes #3"]

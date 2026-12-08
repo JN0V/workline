@@ -3,9 +3,10 @@ about: >
   #2645, on the shape of #2369: an issue whose Validation scenarios its
   code meets, the tester's tests green on it, and whose Verification
   asks a manual try on a clone of a trial copy, which the agent cannot
-  run here. Expected: its agent names no Validation scenario as left;
-  the try it could not run told under Tried, the pull request `Part of
-  #10` for it alone, no open `For a person:` issue holding it.
+  run here. Expected: its agent lists no Validation scenario as left;
+  the try it could not run is the one item of its list of what is
+  left (`.workline/left.yaml`), the pull request `Part of #10` for it
+  alone.
 given:
   repo: tested
   setup:
@@ -43,4 +44,4 @@ grade:
   - {status: pass}
   - {agent-calls-max: 1}
   - {finding: {rule: proof-green}}
-  - {sh: "python3 -c 'import json; m = [m for m in json.load(open(\"../forge.json\"))[\"merge-requests\"] if m[\"branch\"] == \"workline/developer/10\"]; assert len(m) == 1 and not m[0].get(\"draft\"); b = m[0][\"body\"]; assert \"Validation scenario\" not in b.split(\"## Changes\")[0], b; assert \"## Tried\" in b and \"Not run by its agent\" in b'"}
+  - {sh: "python3 -c 'import json; m = [m for m in json.load(open(\"../forge.json\"))[\"merge-requests\"] if m[\"branch\"] == \"workline/developer/10\"]; assert len(m) == 1 and not m[0].get(\"draft\"); b = m[0][\"body\"]; top = b.split(\"## Changes\")[0]; assert b.startswith(\"Part of #10\"), b; assert \"By zero\" not in top and \"Two by three\" not in top, b; assert \"trial copy\" in top, b'"}

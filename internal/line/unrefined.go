@@ -161,13 +161,19 @@ func codeSaid(shown []string) string {
 // instead, the code it was given said (shown).
 func refineAgain(rec Record, lacks string, sources, shown []string) (Record, string, string) {
 	if rec.Given != "" && rec.Given == givenKey(sources) {
-		return rec, "", fmt.Sprintf(unrefinedWhy+" on this text with %s, and left it lacking %s, nothing asked: read again, it would get the same; a person names the files it is about in a comment, or completes it",
-			codeSaid(shown), lacks)
+		return rec, "", fmt.Sprintf(unrefinedWhy+" on this text with %s, and its run wrote no draft nor question; %s: no run is due until its text or a comment on it changes",
+			codeSaid(shown), noText(lacks))
 	}
 	if rec.Retry >= RefineRetries {
-		return rec, "", fmt.Sprintf(unrefinedWhy+" %d times on the same text and left it lacking %s, nothing asked: a person completes it, or names its files in a comment",
-			rec.Retry+1, lacks)
+		return rec, "", fmt.Sprintf(unrefinedWhy+" %d times on the same text, and no run wrote a draft nor a question; %s: no run is due until its text or a comment on it changes",
+			rec.Retry+1, noText(lacks))
 	}
 	rec.Retry++
-	return rec, fmt.Sprintf("the product owner's last read left it lacking %s, nothing asked: woken again, %d of %d", lacks, rec.Retry, RefineRetries), ""
+	return rec, fmt.Sprintf("the product owner's last read wrote no draft nor question, and %s: woken again, %d of %d", noText(lacks), rec.Retry, RefineRetries), ""
+}
+
+// noText says what the engine reads of the sections named: a fact of the
+// body's headings, never that the issue lacks its need: the engine states facts only.
+func noText(sections string) string {
+	return "its body holds no text under a heading named " + sections
 }

@@ -21,10 +21,10 @@ run: {route: issue, target: {issue: 10}, ai: none}
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: state-same-input, level: warn, where: "#10", message: "read again, it would get the same"}]
+  findings: [{rule: state-same-input, level: warn, where: "#10", message: "on this same text, code and comments: no run is due until its text, a comment on it or its label changes"}]
   no-findings: [{rule: state-wakes}]
   forge:
     issues:
       - id: 10
         labels: [workline:blocked]
-        comment-contains: ["**workline's line** blocks this issue.", "a person completes it"]
+        comment-contains: ["**workline's line** blocks this issue.", "no run is due until its text, a comment on it or its label changes"]

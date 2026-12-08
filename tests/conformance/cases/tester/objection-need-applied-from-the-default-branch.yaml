@@ -31,8 +31,8 @@ expect:
     issues:
       - id: 3
         labels: ["workline:to-refine"]
-        comment-contains: ["objects to the need itself", "Two by three", "needs decimals", "#thread-7"]
+        comment-contains: ["objection declares `kind: need`", "Two by three", "needs decimals", "#thread-7"]
     merge-requests:
       - id: 1
         threads:
-          - {path: tests/test_mul_two_by_three.sh, replies: 1, replies-contain: ["Sent to the product owner", "#3 is back to refine"]}
+          - {path: tests/test_mul_two_by_three.sh, replies: 1, replies-contain: ["Moved to refine", "this objection declares `kind: need`", "no tester's agent read it", "#3 is back to refine"]}

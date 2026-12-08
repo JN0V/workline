@@ -10,9 +10,11 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -31,21 +33,37 @@ const ObjectionsFile = ".workline/objections.yaml"
 // to its one-line reason.
 const BeyondFile = ".workline/beyond.yaml"
 
+// LeftFile is where, in its worktree, its agent lists what its change
+// leaves that keeps the issue open, read out of no prose: a YAML list, an item
+// what is left and why. With an item its pull request is part of the
+// issue; with none, or no file, it closes it.
+const LeftFile = ".workline/left.yaml"
+
 // SubjectFile is where, in its worktree, its agent writes its summary.
 const SubjectFile = ".workline/subject"
 
 // unreadMax bounds the words posted as they came.
 const unreadMax = 3000
 
-// agentWords are its agent's objections and its reasons for the files
-// beyond the Scope, read from its worktree's files, then removed so that
-// its diff never holds them; and, as they came, its words that did not
-// read: a file, its closing words.
-func agentWords(runDir string) (objections []intent.Intention, beyond map[string]string, unread []string, err error) {
+// agentWords are its agent's objections, its reasons for the files
+// beyond the Scope and what it lists as left (nil with no LeftFile),
+// read from its worktree's files, then removed so that its diff never
+// holds them; and, as they came, its words that did not read: a file,
+// its closing words.
+func agentWords(runDir string) (objections []intent.Intention, beyond map[string]string, left, unread []string, err error) {
 	if tree := agent.Worktree(runDir); tree != "" {
-		data, said, err := wordsFile(tree, BeyondFile, "reasons for the files beyond the "+scopeName)
+		data, said, err := wordsFile(tree, LeftFile, "list of what is left")
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, nil, nil, nil, err
+		}
+		unread = append(unread, said...)
+		if data != nil {
+			read, said := leftRead(data)
+			left, unread = read, append(unread, said...)
+		}
+		data, said, err = wordsFile(tree, BeyondFile, "reasons for the files beyond the "+scopeName)
+		if err != nil {
+			return nil, nil, nil, nil, err
 		}
 		unread = append(unread, said...)
 		if data != nil {
@@ -57,7 +75,7 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 		}
 		data, said, err = wordsFile(tree, SubjectFile, "subject")
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, nil, nil, nil, err
 		}
 		unread = append(unread, said...)
 		_ = os.WriteFile(filepath.Join(runDir, "out", "subject"), data, 0o644)
@@ -65,7 +83,7 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 		// to post. Removed, a folder whole, it reaches no branch either.
 		data, said, err = wordsFile(tree, ObjectionsFile, "objections file")
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, nil, nil, nil, err
 		}
 		unread = append(unread, said...)
 		if data != nil {
@@ -79,7 +97,7 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 	if data, err := os.ReadFile(filepath.Join(runDir, "out", agent.ClosingUnread)); err == nil && strings.TrimSpace(string(data)) != "" {
 		unread = append(unread, "Its agent's closing words as they came, read as no YAML: nothing of them applied.\n\n"+quoted(string(data)))
 	}
-	return objections, beyond, unread, nil
+	return objections, beyond, left, unread, nil
 }
 
 // wordsFile reads, then removes, a file its agent writes in its worktree
@@ -106,6 +124,65 @@ func wordsFile(tree, name, what string) (data []byte, said []string, err error) 
 		return nil, nil, fmt.Errorf("its agent's %s: %w", name, err)
 	}
 	return data, nil, nil
+}
+
+// leftRead is a list of what is left as it reads; one that does not is
+// never read as nothing left: it keeps the issue open, said, and is
+// shown as it came.
+func leftRead(data []byte) (left, unread []string) {
+	if read, ok := leftIn(data); ok {
+		return read, nil
+	}
+	return []string{"- Its list of what is left, `" + LeftFile + "`, could not be read as YAML: shown below, as it came."},
+		[]string{"Its list of what is left, `" + LeftFile + "`, could not be read as YAML. As it came:\n\n" + quoted(string(data))}
+}
+
+// leftAnswered takes out of an answer's proposals the patch that writes
+// LeftFile whole: an agent that answers with patches, editing no
+// worktree, lists what is left in the same file. listed says one did.
+func leftAnswered(proposed []intent.Intention) (rest []intent.Intention, left, unread []string, listed bool) {
+	for _, in := range proposed {
+		m, _ := in.Value.(map[string]any)
+		content, whole := m["content"].(string)
+		if in.Kind != "patch" || !whole || path.Clean(filepath.ToSlash(fmt.Sprint(m["file"]))) != LeftFile {
+			rest = append(rest, in)
+			continue
+		}
+		left, unread = leftRead([]byte(content))
+		listed = true
+	}
+	return rest, left, unread, listed
+}
+
+// leftIn reads a list of what is left: a list, each item a text or a map
+// of what is left to why; one line an item, inert. Empty, nothing is
+// left: never nil, so that a list written empty clears an earlier one.
+func leftIn(data []byte) ([]string, bool) {
+	var items []any
+	if yaml.Unmarshal(data, &items) != nil {
+		return nil, false
+	}
+	out := []string{}
+	for _, it := range items {
+		var line string
+		switch x := it.(type) {
+		case string:
+			line = x
+		case map[string]any:
+			keys := slices.Sorted(maps.Keys(x))
+			for i, k := range keys {
+				keys[i] = fmt.Sprintf("%s: %v", k, x[k])
+			}
+			line = strings.Join(keys, "; ")
+		default:
+			return nil, false
+		}
+		if line = strings.Join(strings.Fields(line), " "); line == "" {
+			return nil, false
+		}
+		out = append(out, "- Left, as its agent lists it: "+devmark.InertText(line))
+	}
+	return out, true
 }
 
 // beyondIn reads a file of reasons: a map, path to reason, or a list of

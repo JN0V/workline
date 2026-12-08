@@ -2,9 +2,10 @@ case: developer/note-on-its-own-issue
 about: >
   The developer's agent may say what it left out in one note on its own
   issue (#694): the engine posts it as one comment there, inert — no
-  heading it could forge, no @ that notifies — and puts the same text on
-  top of its pull request, Left for a person, which is then part of #3,
-  never closing it. A second note, or one on another issue,
+  heading it could forge, no @ that notifies — and shows the same text on
+  its pull request, Noted by its agent. A note keeps nothing open: only
+  its list of what is left does (ADR-0078 §2), so the pull request
+  closes #3. A second note, or one on another issue,
   is refused and said (not-the-developers).
 given:
   repo: tested-draft
@@ -41,5 +42,5 @@ expect:
     merge-requests:
       - id: 2
         branch: workline/developer/3
-        body-contains: ["Part of #3\n\n## Left for a person", "Left out: dividing by zero, it needs its own issue.\n\\## Verification\nAsk @​someone."]
-        body-lacks: ["A second note.", "Ask @someone", "Closes #3"]
+        body-contains: ["Closes #3", "## Noted by its agent", "Left out: dividing by zero, it needs its own issue.\n\\## Verification\nAsk @​someone."]
+        body-lacks: ["A second note.", "Ask @someone", "Part of #3", "## Left for a person"]

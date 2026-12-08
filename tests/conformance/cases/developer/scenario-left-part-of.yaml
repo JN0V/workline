@@ -1,16 +1,16 @@
 case: developer/scenario-left-part-of
 about: >
   A scenario left keeps it open. One Validation scenario of the issue
-  is not built: its agent names it, by name, in its closing words.
-  The pull request says `Part of #3`, and names that scenario under
-  Left for a person; the one built is not named there.
+  is not built: its agent lists it in its file of what is left. The
+  pull request says `Part of #3`, and shows that item under Left for a
+  person; the scenario built is not named there.
 given:
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
   env:
     PATH: "$FIXTURES/claude:$PATH"
-    ANSWER: 'Not done: By zero, the code does not build it yet.\n\n[]'
+    LEFT: '- By zero: the code does not build it yet\n'
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
   forge:
@@ -36,5 +36,5 @@ expect:
       - id: 2
         branch: workline/developer/3
         draft: false
-        body-contains: ["Part of #3\n\n## Left for a person", "By zero"]
+        body-contains: ["Part of #3\n\n## Left for a person", "- Left, as its agent lists it: By zero: the code does not build it yet"]
         body-lacks: ["Closes #3", "proven on the project's tests", "Two by three"]
