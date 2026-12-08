@@ -6,12 +6,12 @@ does each role's arm score over its baseline on the held-out cases, at
 what tokens, and does it still let through what the maintainer let
 through? Kept here so the numbers outlive the pull requests and runs.
 
-**Decided (the owner, 2026-12-08)**:
+**Decided (the maintainer, in session, 2026-12-08)**, in their words:
 
 - **Reviewer**: the soft reader (one reader, holds only on what breaks
-  for users) accepted, pending a fix
+  for users), "accepted pending a fix"
   ([#2760](https://github.com/JN0V/workline/pull/2760)).
-- **Reviewer**: the BMAD-faithful reader not kept
+- **Reviewer**: the BMAD-faithful reader, "not kept"
   ([#2795](https://github.com/JN0V/workline/pull/2795)).
 - **Product owner**: [#2791](https://github.com/JN0V/workline/pull/2791)
   (the engine's `code-first` guard removed) accepted.
@@ -27,8 +27,9 @@ through? Kept here so the numbers outlive the pull requests and runs.
 - **Fresh tokens**: input not read from cache, plus cache writes, plus
   output, a case run.
 - **Let through**: case runs that do not hold the merge, on the
-  maintainer's cases where the change went through: 4 cases (2664, 2722,
-  2732, 2733), or 8.
+  maintainer's cases where the change went through: 4 cases whose point
+  is to let it through (2664, 2722, 2732, 2733), or the 8 the maintainer
+  accepted (those 4 and 2716, 2724, 2726, 2728).
 - **Under 1 point** from the baseline, the ADR asks the differing points
   read blind by hand.
 
@@ -40,9 +41,12 @@ through? Kept here so the numbers outlive the pull requests and runs.
   of `main` at `643512599` (after the owner's six rulings).
 - Its CI runs [47709342357](https://github.com/JN0V/workline/actions/runs/47709342357)
   and [47764138905](https://github.com/JN0V/workline/actions/runs/47764138905),
-  judged on the older points: **4.37**.
-- Fresh tokens: **70.1k** a case run (256k with cache reads).
-- Let through: **27 of 40** (4 cases), **32 of 56** (8 cases).
+  judged on the older points: **4.41** (750 and 170 case runs).
+- Fresh tokens, those CI runs: **73.4k** a case run (241k with cache
+  reads). The 70.1k (256k) in [#2760](https://github.com/JN0V/workline/pull/2760)
+  is the 12-05 baseline, 6 runs on this machine.
+- Let through, 10 runs: **27 of 40** (4 cases), **48 of 80** (8 cases);
+  over 7 of those runs, 32 of 56 (8 cases).
 
 ### The arms
 
@@ -65,7 +69,8 @@ last, on [#2795](https://github.com/JN0V/workline/pull/2795).
 - **Soft reader**: holds only on what breaks for the project's users (the
   issue's ask not done or done wrong, a regression, a public name broken
   unannounced); a missing test or check is a warning. +1.83 over the
-  baseline; fresh tokens 0.34 times its.
+  baseline; fresh tokens 0.33 times the CI baseline's 73.4k (0.34 times
+  the 12-05 baseline's 70.1k).
   - Let through **24 of 24** on 8 cases; 0 of 51 `blocked-external`.
   - Points met, strict (two measures) then soft, of 3 or 6: gained 2664
     0, 0 → 3; 2722 0, 1 → 3; 2726 1, 0 → 3; 2728 0, 0 → 3; 2732 1, 2 →
@@ -74,8 +79,10 @@ last, on [#2795](https://github.com/JN0V/workline/pull/2795).
 - **BMAD-faithful reader**: BMAD Method `v7.2.1` (commit `5b9138e6`), its
   adversarial review and triage in one call, at least ten issues, graded
   `critical` to `low`; `critical` and `high` block. 0.49 under the strict
-  reader at `8ea9a85c9`, under the baseline, 1.54 times its fresh tokens.
-  - 1.5 `BLOCK` and 7.1 `WARN` a case run; 0 of 51 `blocked-external`.
+  reader at `8ea9a85c9`, under the baseline; 1.54 times that strict
+  reader's fresh tokens.
+  - 1.5 `BLOCK` and 7.0 `WARN` a case run (355 `medium` or `low`, 1
+    ungraded); 0 of 51 `blocked-external`.
   - Let through 2664 0/3, 2722 3/3, 2732 2/3, 2733 3/3.
   - Points it found but graded `medium`, so only warned, where they
     should hold: 2706, 2725. Details in
@@ -98,8 +105,9 @@ measure, so the points whose judge pass rate differed were read by hand.
 ### What the soft reader still misses
 
 - **Send-back points met** (share of the points of changes the maintainer
-  sent back), per an independent review: soft **0.30**, baseline 0.29,
-  strict 0.54.
+  sent back), per an independent review: soft **0.30**; baseline 0.29
+  over 7 runs (0.31 over 10); strict 0.54 on its second measure (0.59 its
+  two measures pooled).
 - It often names the point, but files it as a warning: filed as
   [#2798](https://github.com/JN0V/workline/issues/2798); the one-reader
   follow-ups as [#2799](https://github.com/JN0V/workline/issues/2799).
