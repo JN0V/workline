@@ -210,18 +210,11 @@ func verified(runDir, why string) int {
 	return 0
 }
 
-// readLines reads the reader's lines into vf: `KEEP`, `DROP`, `BLOCK`
-// and `WARN`, each opening its line (a bullet's `- `, `* `, `+ ` or
-// `1. ` aside), a reason running on the lines after it, up to a blank
-// line or the next form, kept whole. clean is a line `no blocking
-// defect`, alone on it, in backticks, bold, plural or closed by a period
-// as well: a sentence holding those words is not one. unread are the
-// lines that name a block in another form (`BLOCK:`, `**BLOCK**`,
-// `BLOCKING`, `Block a.go:3`), which no reading may drop in silence; one
-// naming nothing (`**BLOCK** — none`) holds nothing. A block written as
-// a heading, nothing after it on its line (`**BLOCK**`, `BLOCK:`), is
-// read with the line after it: unread, but when that line names nothing
-// or is the clean answer.
+// readLines reads the reader's lines into vf: KEEP, DROP, BLOCK and WARN
+// opening a line (a list's mark aside), a reason running on the lines
+// after it. clean is `no blocking defect` alone on its line, in a common
+// variant. unread are holds in another form, or as a heading over a
+// place, never dropped in silence (docs/verifier.md).
 func readLines(said string, vf *Verified) (clean bool, unread []string) {
 	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added, "WARN": &vf.Warned}
 	var last *string // the item a reason's next line runs on
