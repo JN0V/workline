@@ -47,8 +47,11 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 // blocked: the product owner is asked "already true today?", the
 // tester's words its record's reason, as a "no test possible" is: it
 // picks a proof, or rewrites the scenarios;
-// the same body sent back unchanged goes to Blocked (#815).
+// the same body sent back unchanged goes to Blocked (#815). Its green
+// tests are dropped with the rest of what the answer proposed to write:
+// routed, they would open a merge request that is no Draft.
 func askOwner(runDir, repo string, t task, intents []intent.Intention, reason string) int {
+	intents = slices.DeleteFunc(slices.Clone(intents), func(i intent.Intention) bool { return i.Kind == "patch" })
 	return recorded(runDir, repo, t, intents, backlog.Proof{Kind: backlog.KindNone, Reason: reason}, true)
 }
 
