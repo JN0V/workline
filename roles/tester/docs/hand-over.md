@@ -14,7 +14,7 @@ sources:
   - roles/tester/code/green.go#greenRuns
   - roles/tester/code/green.go#judge
   - internal/engine/done.go
-checked: a7a95025c
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # The hand-over: what whoever builds finds

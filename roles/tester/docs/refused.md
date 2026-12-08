@@ -8,7 +8,7 @@ sources:
   - roles/tester/code/notrun.go#notRun
   - roles/tester/code/kept.go#guardsOf
   - internal/kit/verdict/outcome.go#machineKinds
-checked: a7a95025c
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # When the tester refuses an issue

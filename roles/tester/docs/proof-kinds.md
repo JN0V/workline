@@ -18,7 +18,7 @@ sources:
   - roles/tester/code/repro.go#unreproduced
   - roles/tester/code/repro.go#bugProof
   - roles/product-owner/role.yaml#settings.acts.ask
-checked: a7a95025c
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # Proof kinds and bugs not reproduced

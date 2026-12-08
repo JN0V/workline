@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml
-checked: a7a95025c
+checked: d6ed7459e
 verified: agent:claude-code
 ---
 # Write an issue's tests
