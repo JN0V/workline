@@ -365,8 +365,9 @@ func TestGoneSettingsSaid(t *testing.T) {
 }
 
 // The reader's BLOCK holds the merge only when the project asked findings
-// to block: ai-findings block, or a change's lens set to block; a spec
-// lens set to block, or the default warn, leaves it warning.
+// to block: ai-findings block, or a change's lens or one of the project's
+// own set to block; a spec lens set to block, or the default warn, leaves
+// it warning.
 func TestReaderBlocksByAIFindings(t *testing.T) {
 	for _, c := range []struct {
 		value string
@@ -375,6 +376,7 @@ func TestReaderBlocksByAIFindings(t *testing.T) {
 		{`"warn"`, false}, {`"block"`, true}, {`{}`, false},
 		{`{"correctness": "block"}`, true}, {`{"intent": "block", "tests": "warn"}`, true},
 		{`{"correctness": "warn"}`, false}, {`{"ambiguous": "block"}`, false},
+		{`{"security": "block"}`, true}, {`{"security": "warn"}`, false}, // a project's own lens: the reader stands in for it
 	} {
 		dir := t.TempDir()
 		data := `{"spec-lenses": ["ambiguous"], "ai-findings": ` + c.value + `}`

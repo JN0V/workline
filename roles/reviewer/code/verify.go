@@ -418,7 +418,7 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	// changes (docs/adr/0078 §2), no lens reads again: the reader read the
 	// head whole, its answer now holds or not in its place.
 	read := func(lens, where string) bool {
-		return lens == verifierLens || slices.Contains(changeLenses, lens) && slices.ContainsFunc(st.Standing, func(b Block) bool { return b.Lens == lens && b.Where == where })
+		return lens == verifierLens || s.standsFor(lens) && slices.ContainsFunc(st.Standing, func(b Block) bool { return b.Lens == lens && b.Where == where })
 	}
 	gone, found := len(v.Record.Blocks), len(v.Findings)
 	v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return read(b.Lens, b.Where) })
