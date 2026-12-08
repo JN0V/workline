@@ -12,7 +12,7 @@ expect:
   status: pass
   agent-calls: 1
   findings:
-    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2419 to 1500 lines, past diff-lines-max: 2 files not shown whole, named to it: the review may not be whole"}
+    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2418 to 1500 lines, past diff-lines-max: 2 files not shown whole, named to it: the review may not be whole"}
   run-files:
     out/shadow/in/task.md:
       contains: ["past diff-lines-max: the files named below are not shown whole", "## Files the change touches, not shown whole above", "- calc/big_b.go (cut midway)\n- calc/big_c.go\n"]

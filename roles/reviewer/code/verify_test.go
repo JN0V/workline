@@ -332,6 +332,8 @@ func TestCutChangeNamesWhatIsNotShownWhole(t *testing.T) {
 		{three, 5, []string{"b.go", "c.go"}},
 		{file("only.go", 9), 4, []string{"only.go (cut midway)"}},
 		{three, 100, nil},
+		{three, 15, nil}, // exactly diff-lines-max: not cut
+		{"diff --git \"a/caf\\303\\251.go\" \"b/caf\\303\\251.go\"\n+x\n+x\n+x\n", 2, []string{"café.go (cut midway)"}},
 	} {
 		shown, all, left := cutChange(c.diff, c.max)
 		if !slices.Equal(left, c.want) || (c.want == nil) != (all == 0) || c.want != nil && !strings.Contains(shown, "not shown whole") {

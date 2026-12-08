@@ -80,17 +80,11 @@ func askVerifier(runDir, repo string, v *Review) {
 	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
-	files, err := codeFiles(repo, s, st.Base, st.Head)
-	diff, err2 := git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", st.Base, st.Head, "--"}, pathspec(files)...)...)
-	shownDiff, all, left := cutChange(diff, s.DiffLinesMax)
-	if all > 0 && errors.Join(err, err2) == nil { // said on every run of the head, asked or not: the merge policy holds on it
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "review-not-whole", Level: "warn",
-			Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past diff-lines-max: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
-				all, s.DiffLinesMax, len(left), plural(len(left), "file", "files"), verdict.Setting("reviewer", "diff-lines-max"))})
-	}
 	if st.Held != "" && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
 		return
 	}
+	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
+	shownDiff, all, left := cutChange(diff, s.DiffLinesMax)
 	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
 		return
 	}
@@ -100,7 +94,7 @@ func askVerifier(runDir, repo string, v *Review) {
 	}
 	dir, where := filepath.Join(runDir, "out", "shadow"), "You have no files but this task."
 	err3 := os.MkdirAll(filepath.Join(dir, "in"), 0o755)
-	if agent.ReadsFiles(ai) && errors.Join(err, err2, err3) == nil {
+	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
 	task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
@@ -115,7 +109,7 @@ func askVerifier(runDir, repo string, v *Review) {
 	if len(shown) > 0 {
 		task += "\n## A first review\n\n" + b.String()
 	}
-	if err = errors.Join(err, err2, err3); err == nil {
+	if err = errors.Join(err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
 	if v.Verifier = (&Verified{Shown: shown}); err != nil {
@@ -464,18 +458,62 @@ func afterProse(path string) []intent.Intention {
 	return nil
 }
 
+// wholeChange is the change base..head, its code files only, as the
+// reader's task gives it before any cut.
+func wholeChange(repo string, s Settings, base, head string) (string, error) {
+	files, err := codeFiles(repo, s, base, head)
+	if err != nil {
+		return "", err
+	}
+	return git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
+}
+
+// notWhole says a change past diff-lines-max on every run of its head,
+// the reader asked or not (a re-run reads nothing new): the review may not
+// be whole, and the merge policy holds on it.
+func notWhole(repo string, s Settings, base, head string) []verdict.Finding {
+	diff, err := wholeChange(repo, s, base, head)
+	_, all, left := cutChange(diff, s.DiffLinesMax)
+	if err != nil || all == 0 {
+		return nil
+	}
+	return []verdict.Finding{{Rule: "review-not-whole", Level: "warn",
+		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past diff-lines-max: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
+			all, s.DiffLinesMax, len(left), plural(len(left), "file", "files"), verdict.Setting("reviewer", "diff-lines-max"))}}
+}
+
+// diffPathOf is the file a `diff --git` line names, its new path; git
+// quotes a path holding a special character ("b/caf\303\251.go"). Any
+// other line, "".
+func diffPathOf(l string) string {
+	rest, ok := strings.CutPrefix(l, "diff --git ")
+	if !ok {
+		return ""
+	}
+	if i := strings.LastIndex(rest, ` "b/`); i >= 0 {
+		if u, err := strconv.Unquote(rest[i+1:]); err == nil {
+			return strings.TrimPrefix(u, "b/")
+		}
+	}
+	_, name, _ := strings.Cut(rest, " b/")
+	return name
+}
+
 // cutChange is the change as the reader's task shows it, cut past max
 // lines: the diff shown, the lines the change holds (0: not cut), and the
 // files not shown whole, the one the cut falls in first.
 func cutChange(diff string, max int) (shown string, all int, left []string) {
 	lines := strings.SplitAfter(diff, "\n")
+	if lines[len(lines)-1] == "" { // the newline ending the last line opens none
+		lines = lines[:len(lines)-1]
+	}
 	if max <= 0 || len(lines) <= max {
 		return diff, 0, nil
 	}
 	midway := ""
 	for i, l := range lines {
-		_, name, ok := strings.Cut(strings.TrimSuffix(l, "\n"), " b/")
-		if !strings.HasPrefix(l, "diff --git a/") || !ok {
+		name := diffPathOf(strings.TrimSuffix(l, "\n"))
+		if name == "" {
 			continue
 		}
 		if i < max {

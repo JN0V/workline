@@ -380,6 +380,7 @@ func prepare(runDir, repo string, s Settings) int {
 	}
 	st := state{Head: head, From: start, Base: base, Change: change, Mechanical: mech, Commits: sp.Commits, Patches: sp.Patches, Record: rec, Every: ready, Advisories: advisories, Read: read, Warn: side, Line: line, OwnTip: ownTip, OwnFiles: ownFiles}
 	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
+	st.Advisories = append(st.Advisories, notWhole(repo, s, base, head)...)
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
 	st.Standing = standing(repo, s, st, rec.Blocks)
