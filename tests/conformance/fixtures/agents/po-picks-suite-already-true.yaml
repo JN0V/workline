@@ -1,0 +1,1 @@
+- ready: {issue: 9, why: "the tester says the base already sums a negative number; its tests there prove it", proof: {kind: existing-suite, reason: "tests.test_add_minus_one passes on the base: add already sums a negative number"}}

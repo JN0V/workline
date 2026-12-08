@@ -155,5 +155,5 @@ func saysHeld(notes []string) bool {
 // tests that pass on the base, a fact.
 func heldReason(notes []string, intents []intent.Intention, green []string) string {
 	said := strings.Join(append(heldNotes(notes), reasons(intents)...), " ")
-	return "Already true today? The tester says: " + said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
+	return backlog.AlreadyTrue + said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
 }

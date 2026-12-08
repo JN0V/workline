@@ -1,0 +1,33 @@
+case: product-owner/proof-picked-after-already-true
+about: >
+  The tester found every test of a feature green on the base and said,
+  in its words, that the code already does it: the issue went back to
+  refine. The product owner is told the tester says it is already true
+  today, never "no test possible", and picks the suite already there as
+  its proof. The issue goes to ready, the kind kept for the developer.
+given:
+  repo: backlog
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Add takes a negative number"
+        body: "## Need\n\nWhen I total a refund, I want to add a negative amount.\n\n## Validation\n\n- **Minus one:** Given the library, When I add -1 and 1, Then I get 0.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**The tester** asks the product owner whether this issue is already true today.\n\n<!-- workline:tester-proof {\"kind\":\"none\",\"reason\":\"Already true today? The tester says: add already sums a negative number. Its tests pass on the base already, so no Draft opens: `tests.test_add_minus_one`.\"} -->\n<!-- workline:sticky=tester/issue -->"
+run: {role: product-owner, event: schedule, ai: fake:po-picks-suite-already-true}
+expect:
+  run-files:
+    in/task.md:
+      contains: ["The tester says it is already true today: add already sums a negative number", "pick `existing-suite` and name them"]
+      not-contains: ["No test possible"]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:ready]
+        comment-contains: ["kind: existing-suite"]
