@@ -1,0 +1,27 @@
+case: developer/no-code-list-unread-says-so
+about: >
+  Its agent writes no code, and its list of what is left does not read
+  as YAML: nothing is sent to anyone, and the issue says so, not "each
+  item sent". The list is shown as it came on the issue, blocked at once
+  for a person.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - {id: 2, title: "Release on a tag", labels: ["workline:ready"], body: "## Need\n\nI want a release on each tag.\n\n## Scope\n\n- `lib.sh`: nothing to change here.\n"}
+run: {develop: [], ai: "fake:developer-cannot-unread"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: no-code, level: warn, where: "#2", message: "could not be read: no pull request; blocked at once, nothing sent"}
+  no-findings:
+    - {rule: no-code, message: "each item sent"}
+  not-pushed: [workline/developer/2]
+  forge:
+    issues:
+      - id: 2
+        labels: ["workline:blocked"]
+        comment-contains: ["**The developer** blocks this issue.", "could not be read: shown below as it came, nothing sent", "the release workflow: [only a person changes the CI"]
+        comment-lacks: ["each item sent to who can do it", "**For a person**"]

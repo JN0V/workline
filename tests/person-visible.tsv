@@ -1802,6 +1802,8 @@ fact	roles/developer/code/developer.go	Post	"; proven green, its pull request re
 fact	roles/developer/code/developer.go	Post	"Its agent's note, as posted on the issue:\n\n"
 fact	roles/developer/code/developer.go	Post	"its agent wrote no code and lists %d item%s it cannot do in `%s`: no pull request; blocked at once, each item sent to who its `to` field names"
 fact	roles/developer/code/developer.go	Post	"its agent wrote no code and lists why in `%s`, each item sent to who can do it"
+fact	roles/developer/code/developer.go	Post	"its agent wrote no code, and its list of what is left, `%s`, could not be read: no pull request; blocked at once, nothing sent, its list shown as it came on the issue"
+fact	roles/developer/code/developer.go	Post	"its agent wrote no code, and its list of what is left, `%s`, could not be read: shown below as it came, nothing sent"
 fact	roles/developer/code/developer.go	Post	"its agent wrote no code: nothing to prove, no pull request; blocked for a person after %d hours on the same body, said on the issue"
 fact	roles/developer/code/developer.go	Post	"its agent's only changes were refused as protected: nothing to prove, no pull request; blocked for a person at once, said on the issue"
 fact	roles/developer/code/developer.go	Post	"its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place"

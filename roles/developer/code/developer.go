@@ -902,14 +902,21 @@ func Post(runDir, repo string) int {
 		// each item to who its `to` names: the reason stated, nothing to
 		// wait claim-hours for; a silent no-code keeps the wait (#1084,
 		// D5 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
-			Message: fmt.Sprintf("its agent wrote no code and lists %d item%s it cannot do in `%s`: no pull request; blocked at once, each item sent to who its `to` field names", len(left), devmark.Plural(len(left)), LeftFile)})
+		// A list that did not read sends nothing: said so, its text shown
+		// as it came in the claim on the issue.
+		sent := leftSent(a.Issue, nil, left)
+		msg := fmt.Sprintf("its agent wrote no code and lists %d item%s it cannot do in `%s`: no pull request; blocked at once, each item sent to who its `to` field names", len(left), devmark.Plural(len(left)), LeftFile)
+		reason := fmt.Sprintf("its agent wrote no code and lists why in `%s`, each item sent to who can do it", LeftFile)
+		if len(sent) == 0 {
+			msg = fmt.Sprintf("its agent wrote no code, and its list of what is left, `%s`, could not be read: no pull request; blocked at once, nothing sent, its list shown as it came on the issue", LeftFile)
+			reason = fmt.Sprintf("its agent wrote no code, and its list of what is left, `%s`, could not be read: shown below as it came, nothing sent", LeftFile)
+		}
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where, Message: msg})
 		v.Summary += "; blocked at once, its reasons sent"
 		a.Left = left
 		var sugg []intent.Intention
 		sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
-		return writeBlockedAtOnce(runDir, repo, a, s, told, fmt.Sprintf("its agent wrote no code and lists why in `%s`, each item sent to who can do it", LeftFile),
-			slices.Concat(leftSent(a.Issue, nil, left), sugg), v)
+		return writeBlockedAtOnce(runDir, repo, a, s, told, reason, slices.Concat(sent, sugg), v)
 	}
 	if len(patches) == 0 && draft == nil {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
