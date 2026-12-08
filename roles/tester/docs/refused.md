@@ -64,10 +64,14 @@ An issue it does not take is refused before any agent is asked
 
 - **Every test of a feature green on the base**: asked again once,
   told which.
-- **Sent green again, or guards alone declared so**: the tester holds
-  the base already does it. No Draft; the product owner is asked
-  "already true today?", the tester's words and the green tests said,
-  as a "no test possible" is
+- **Sent green again, or guards alone declared so, with the tester's
+  note** that the base already does it: no Draft, no merge request,
+  its green tests not pushed. The issue goes back to the product owner,
+  told "the tester says it is already true today", the tester's words
+  and the green tests said
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
-  Never blocked, never handed on as passed.
+  It picks `existing-suite`, naming them, or rewrites the scenarios so a
+  test fails today. Never handed on as passed.
+- **With no such note**: it blocks, as a test green on the base does;
+  the engine never says it for the tester.
 - **A bug's tests all green**: [not reproduced](proof-kinds.md#a-bug-not-reproduced).
