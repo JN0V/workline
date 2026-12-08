@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -373,18 +374,39 @@ func checkInventory(found []visibleEntry, data string) ([]string, error) {
 
 // baseRecorded is the judgement count the inventory records at the merge
 // base of HEAD with origin/main, in the repository at root; false when
-// that cannot be read (no origin/main, no such file there yet).
-func baseRecorded(root string) (int, bool) {
+// that cannot be read (no origin/main, no such file there yet). onMain
+// says whether origin/main itself holds the file.
+func baseRecorded(root string) (count int, ok, onMain bool) {
+	onMain = exec.Command("git", "-C", root, "cat-file", "-e", "origin/main:tests/"+inventoryFile).Run() == nil
 	base, err := exec.Command("git", "-C", root, "merge-base", "HEAD", "origin/main").Output()
 	if err != nil {
-		return 0, false
+		return 0, false, onMain
 	}
 	data, err := exec.Command("git", "-C", root, "show", strings.TrimSpace(string(base))+":tests/"+inventoryFile).Output()
 	if err != nil {
-		return 0, false
+		return 0, false, onMain
 	}
 	recorded, _, err := readInventory(string(data))
-	return recorded, err == nil
+	return recorded, err == nil, onMain
+}
+
+// baseSkipped is what a comparison with main that could not be made
+// does: a defect in CI once main holds the file, or when CI cannot tell
+// whether it does (no origin/main); a log line elsewhere, or while main
+// does not hold it yet.
+func baseSkipped(ci, onMain, mainRead bool) (defect bool) {
+	return ci && (onMain || !mainRead)
+}
+
+// inCI says whether the tests run in continuous integration: GitHub
+// Actions sets GITHUB_ACTIONS, most others CI.
+func inCI() bool {
+	return os.Getenv("GITHUB_ACTIONS") == "true" || os.Getenv("CI") != ""
+}
+
+// mainReadable says whether origin/main names a commit at root.
+func mainReadable(root string) bool {
+	return exec.Command("git", "-C", root, "rev-parse", "--verify", "--quiet", "origin/main^{commit}").Run() == nil
 }
 
 // raisedFromBase is the defect of a count recorded above main's: one

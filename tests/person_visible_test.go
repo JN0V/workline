@@ -32,8 +32,13 @@ func TestPersonVisibleInventory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%s: %v", inventoryFile, err)
 	}
-	if base, ok := baseRecorded(".."); !ok {
-		t.Logf("%s: no count at the merge base with origin/main to compare with", inventoryFile)
+	if base, ok, onMain := baseRecorded(".."); !ok {
+		const skipped = "no count at the merge base with origin/main to compare with"
+		if baseSkipped(inCI(), onMain, mainReadable("..")) {
+			defects = append(defects, skipped+": in CI, once main holds the file, the comparison must run; fetch origin/main whole (fetch-depth: 0) and merge it")
+		} else {
+			t.Logf("%s: %s", inventoryFile, skipped)
+		}
 	} else if d := raisedFromBase(string(data), base); d != "" {
 		defects = append(defects, d)
 	}
@@ -137,6 +142,28 @@ func TestPersonVisibleCountNotAboveMain(t *testing.T) {
 	}
 	if d := raisedFromBase(risen, 1) + raisedFromBase(inventorySampleFile, 1); d != "" {
 		t.Fatalf("a count kept or lowered: %q", d)
+	}
+}
+
+// Given a comparison with main that could not be made, When the tests
+// run in CI with main holding the file, or with no origin/main to tell,
+// Then it is a defect; outside CI, or while main lacks the file, it is
+// a log line.
+func TestPersonVisibleBaseSkippedFailsInCI(t *testing.T) {
+	for _, c := range []struct {
+		name                 string
+		ci, onMain, mainRead bool
+		defect               bool
+	}{
+		{"CI, main holds it", true, true, true, true},
+		{"CI, no origin/main", true, false, false, true},
+		{"CI, main lacks it yet", true, false, true, false},
+		{"local, main holds it", false, true, true, false},
+		{"local, no origin/main", false, false, false, false},
+	} {
+		if got := baseSkipped(c.ci, c.onMain, c.mainRead); got != c.defect {
+			t.Errorf("%s: defect %v, want %v", c.name, got, c.defect)
+		}
 	}
 }
 
