@@ -46,8 +46,8 @@ func scenariosUnreadWhy(own bool) string {
 // scenariosUnreadSaid is what the issue's state tells a person of it: why
 // it waits in refine, and who rewrites its Validation, how.
 func scenariosUnreadSaid(silent string) string {
-	next := "a person rewrites each scenario of its " + work.Name(work.Validation) + " as " + work.ScenarioForm +
-		", or as a `Scenario: <name>` line with its Given / When / Then below; it then goes to its tests"
+	next := "a person accepts the named scenarios the product owner proposes from its words (" + LabelAccepted + "), or rewrites each scenario of its " +
+		work.Name(work.Validation) + " as " + work.ScenarioForm + ", or as a `Scenario: <name>` line with its Given / When / Then below; it then goes to its tests"
 	if strings.HasSuffix(silent, rewritesOwn) {
 		next = "the product owner rewrites its " + work.Name(work.Validation) + ", each scenario " + work.ScenarioForm +
 			"; or a person does; it then goes to its tests"
@@ -63,7 +63,8 @@ func ScenariosUnreadTask(own bool) string {
 	if own {
 		return s + "It is yours to rewrite: answer with a `refine` giving its whole new " + work.Name(work.Validation) + " in that form, its meaning unchanged.\n"
 	}
-	return s + "It is a person's, never rewritten: `ask` its reporter to write each scenario in that form.\n"
+	return s + "It is a person's, never written over: propose its scenarios — a `refine` giving its whole " + work.Name(work.Validation) +
+		" in that form, from their words, with `correct: [validation]`. It is proposed for their yes, theirs kept until then.\n"
 }
 
 // unreadStill says whether an issue held for its unread scenarios still

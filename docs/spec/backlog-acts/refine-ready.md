@@ -17,7 +17,7 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   missing); a mark left in a section a person edited is taken out.
   A person's text on top is the Need whatever it opens on, a role's
   never; the run's word on an issue it drafted nothing on, and the line's
-  block of one left unrefined, read it the same (`backlog.Missing`,
+  word on one left unrefined, waiting on its reporter, read it the same (`backlog.Missing`,
   [#2554](https://github.com/JN0V/workline/issues/2554)).
   A Need or Validation whose writer opened it with `Draft:` is not
   final either: held the same way, never taken as an assumption, and the
@@ -48,8 +48,10 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   ([#855](https://github.com/JN0V/workline/issues/855),
   [#1019](https://github.com/JN0V/workline/issues/1019)):
   the role's own text, the agent is told once a body to rewrite it (a
-  `refine`, the Validation among those it revises); a person's, a person
-  rewrites it, the agent told to `ask` its reporter.
+  `refine`, the Validation among those it revises); a person's, the
+  agent told to propose its named scenarios from their words (a
+  `refine` naming it in `correct`), which a person accepts, or rewrites
+  it themselves.
   An issue ready from before the line, kept by a `ready`, goes there
   too while it has no Draft of the tester's open nor a proof kind
   recorded; otherwise its labels stay

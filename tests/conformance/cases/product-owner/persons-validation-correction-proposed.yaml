@@ -1,0 +1,25 @@
+case: product-owner/persons-validation-correction-proposed
+about: >
+  A person's Validation in prose, no scenario the tester reads (#1019):
+  the product owner does not ask them to rewrite it; it gives the named
+  scenarios from their words, naming the section in `correct`
+  (ADR-0078). Never written over theirs: the body is left word for
+  word, the corrected text proposed on the issue for their yes.
+given:
+  repo: backlog
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}}
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\nAnn reads the report of a day of three sales and accepts it.\n\n## Scope\n\nsrc/export/csv.go", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:correct-persons-validation}
+expect:
+  findings: [{rule: proposed, where: "#9", message: "Replace its Validation with the corrected text below; what is there stays until a person says yes."}]
+  no-findings: [{rule: nothing-to-refine}, {rule: section-kept}, {rule: done, where: "#9"}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:proposed]
+        body-contains: "## Validation\n\nAnn reads the report of a day of three sales and accepts it."
+        body-lacks: "A day of three sales:**"
+        comment-contains: ["**Proposes**: Replace its Validation with the corrected text below", "- **A day of three sales:** Given a day of three sales, When Ann reads its report, Then it counts three sales."]

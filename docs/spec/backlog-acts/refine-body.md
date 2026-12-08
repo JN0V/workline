@@ -47,9 +47,11 @@ files named, an anchor after `#` aside, or in a file inside a folder named
 (`no-quote` otherwise). None is needed only when no code was given —
 the state names no sources, the title and body no file of the commit —:
 named from the repository's folders
-([#951](https://github.com/JN0V/workline/issues/951)). The sources its
-state names already, their code given in the run, are dropped
-(`sources-same`): named again, the issue would only be read again. A
+([#951](https://github.com/JN0V/workline/issues/951)). Sources its
+state names already, their code given in the run, are nothing new to
+read: no act, said in the run's findings (`sources-same`), never a
+refusal the issue is held on
+([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)). A
 folder is given at the next run as the list of its files. Done, the issue's
 state gets them and loses `judged`: it is read again, with that code, at the
 next run.

@@ -1280,7 +1280,7 @@ func revise(is forge.Issue, st *backlog.State, a *backlog.Answer, max int) strin
 	if len(mine) > 0 {
 		fmt.Fprintf(&b, "give a `refine` with the whole new text of the sections that are still yours (%s), answering them; ", strings.Join(mine, ", "))
 	}
-	fmt.Fprintf(&b, "propose again what still stands, changed as they ask, and nothing they turned down. A %s, %s, %s or %s a person wrote, or a section they deleted, is theirs: never written. When they ask for nothing you can change, say why in a `note`.\n",
+	fmt.Fprintf(&b, "propose again what still stands, changed as they ask, and nothing they turned down. A %s, %s, %s or %s a person wrote is theirs: never written over — a correction they ask for is proposed, with `correct` naming it, for their yes; a section they deleted is never written. When they ask for nothing you can change, say why in a `note`.\n",
 		work.Name(work.Need), work.Name(work.Validation), work.Name(work.Example), work.Name(work.Steps))
 	return b.String()
 }
@@ -1559,7 +1559,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	if st.Silent != "" && !strings.HasPrefix(st.Silent, backlog.NoTestSilent) && !backlog.HeldForScenarios(st.Silent) {
 		// Read before and left unrefined (#951): refined now, from its
 		// text and the code given, or asked — never left so again.
-		fmt.Fprintf(b, "Left unrefined when last read: %s. Refine it now from its text and the code given — or the repository's folders —, or ask its reporter.\n", strings.TrimSuffix(st.Silent, "."))
+		fmt.Fprintf(b, "Left unrefined when last read: %s. Read it as it is now: refine it from its text and the code — or the repository's folders —, propose a correction, or ask its reporter what only they can say. Nothing to add is an answer too: say why in a `note`, which is posted on the issue for its reporter.\n", strings.TrimSuffix(st.Silent, "."))
 	}
 	fmt.Fprintf(b, "Sources: %s. Confirmed at: %s.\n", sources, st.Confirmed)
 	if len(files) > 0 {
@@ -2578,7 +2578,7 @@ func specFindings(is forge.Issue, st *backlog.State, comments []string, r *backl
 		// the reporter until the Validation changes again.
 		fmt.Fprintf(&b, "%s: a person's, never rewritten, and a person accepted the issue: leave it, ask no one. ", strings.Join(theirs, ", "))
 	} else if len(theirs) > 0 {
-		fmt.Fprintf(&b, "%s: a person's, never rewritten: `ask` its reporter. ", strings.Join(theirs, ", "))
+		fmt.Fprintf(&b, "%s: a person's, never written over: when the issue, its comments or the repository settle the finding, propose the corrected text — a `refine` giving it whole, with `correct` naming it — for their yes; `ask` its reporter only what none of them settles. ", strings.Join(theirs, ", "))
 	}
 	if len(testers) > 0 {
 		// The tester writes the test plan (ADR-0066): its finding is the

@@ -375,14 +375,14 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// error backoff): what it left unread waits for the next tick, never a second step on the same tick
 		// (ADR-0063, step 1; #1091).
 		// Read on this body and left unrefined, nothing waiting on a
-		// person (#951): not acted; woken again, then blocked — at once
-		// when its code is the same as last read (#980).
+		// person (#951): woken again only for code its last read was not
+		// given (#980); on the same code it waits on its reporter, the
+		// product owner's note the reason, never Blocked (ADR-0078).
 		if lacks, sources := unrefined(is, notes); lacks != "" {
-			shown := append(slices.Clone(sources), backlog.PathsIn(x.repo, is.Title+"\n"+is.Body)...)
-			again, said, why := refineAgain(rec, lacks, sources, shown)
-			if why != "" {
-				res.Findings = append(res.Findings, verdict.Finding{Rule: "refine-capped", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-				return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why, comments), Blocked: why}, nil
+			again, said := refineAgain(rec, lacks, sources)
+			if said == "" {
+				res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: unrefinedWaits(is, notes)})
+				return nil, nil, nil
 			}
 			ok, now = true, again
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unrefined", Level: "info", Where: where, Message: said})
@@ -459,13 +459,15 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	}
 	if !ok && s.Name == refineState && name == backlog.Keeper && had && rec.State == refineState && rec.Last[name].Idle {
 		// The product owner's run on this very text, code and comments
-		// wrote nothing, and no other rule says what it waits on (#1800):
-		// never left as acted with no status. Blocked, the fact on the
-		// issue: what ran, on what, and what makes a run due again.
+		// drafted nothing, and no other rule says what it waits on
+		// (#1800): never left with no status. Lacking a section, it waits
+		// on its reporter, the product owner's note the reason; complete,
+		// it had nothing to add: acted, below. Never Blocked (ADR-0078).
 		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
-			why := fmt.Sprintf("the %s read it in %s on this same text, code and comments and its run wrote nothing on it: no run is due until its text, a comment on it or its label changes", strings.ReplaceAll(name, "-", " "), s.Name)
-			res.Findings = append(res.Findings, verdict.Finding{Rule: "needs-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why, comments), Blocked: why}, nil
+			if waits := unrefinedWaits(is, notes); waits != "" {
+				res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: waits})
+				return nil, nil, nil
+			}
 		}
 	}
 	if !ok {

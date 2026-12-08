@@ -108,7 +108,7 @@ func kindSection(list []forge.Issue) string {
 	}
 	var b strings.Builder
 	b.WriteString("# Issues read for their kind alone\n\n")
-	b.WriteString("No kind label tells these, and they are not read in full in this run: by their title and body, propose `kind` on each — bug, feature or task — and nothing else on them.\n\n")
+	b.WriteString("No kind label tells these, and they are not read in full in this run: by their title and body, propose `kind` on each — bug, feature or task —, with `full: true` on one that asks more than a kind, and nothing else on them.\n\n")
 	for _, is := range list {
 		body := strings.TrimSpace(htmlComment.ReplaceAllString(is.Body, ""))
 		if body == "" {

@@ -65,18 +65,19 @@ engine checks before it does anything.
   whole when no line is left ([writing](writing.md)); never `ready` on
   an issue developing
   ([#1504](https://github.com/JN0V/workline/issues/1504)); an
-  outsider's issue proposed; never closed as not planned.
+  outsider's issue proposed; a closing as not planned only proposed,
+  a person's label deciding it.
 - An issue read and left with nothing that refines it — a kind or an
   order alone counts for nothing — is said in the summary, and on the
   issue: what it lacks, each act dropped and why, the agent's note, and
   when it is read again.
-- In refine, the line wakes the product owner on it again, twice at
-  most on the same text, told to refine it now; then it blocks the
-  issue for you
-  ([ADR-0059, amended](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-an-issue-left-unrefined-is-woken-again)).
-  Given the same code as its last read, it is not woken again: blocked
-  at once, the code it got said
-  ([amended again](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-read-again-is-given-new-code-or-none-is-made)).
+- In refine, the line wakes the product owner on it again only when it
+  named code its last read did not get
+  ([ADR-0059, amended](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-read-again-is-given-new-code-or-none-is-made)).
+  On the same text and code it is never blocked for it: it waits on its
+  reporter, the product owner's note the reason
+  ([ADR-0078](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  An edit or a comment wakes it.
 - Its sources named from the repository's folders, or only code the
   run did not give, need no line quoted: the issue is read again with
   that code.

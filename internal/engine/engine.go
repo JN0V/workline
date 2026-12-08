@@ -3589,6 +3589,9 @@ func (a *applier) apply(in intent.Intention) error {
 		if err := a.forge.Comment(is, backlog.Inert(backlog.Comment(d.Act, a.role)), a.marker()); err != nil {
 			return err
 		}
+		if d.Act.Reason == backlog.NotPlanned {
+			return a.forge.(forge.Backlog).Close(d.Act.Issue, forge.NotPlanned)
+		}
 		return a.forge.(forge.Backlog).Close(d.Act.Issue, d.Act.DuplicateOf)
 	case "keep":
 		d := a.plan.Decision(a.index)
@@ -3666,6 +3669,11 @@ func (a *applier) apply(in intent.Intention) error {
 		return a.refining(d.Act)
 	case "kind":
 		d := a.plan.Decision(a.index)
+		if d != nil && d.Act.Full {
+			if err := a.fullRead(d.Act.Issue); err != nil {
+				return err
+			}
+		}
 		if d == nil || d.Mode != backlog.Act {
 			return nil
 		}

@@ -12,15 +12,20 @@ Part of [Acts on the backlog](../backlog-acts.md): closing an issue as a duplica
 ```yaml
 - close:
     issue: 12
-    reason: duplicate          # duplicate | obsolete
+    reason: duplicate          # duplicate | obsolete | not-planned
     duplicate-of: 7            # a duplicate's original
     quote: {issue: 7, text: "the export drops the last row"}
     # or, for obsolete: {path: src/export/csv.go, text: "for i := 0; i <= len(rows); i++"}
     why: "#7 reports the same row dropped by WriteRows."
 ```
 
-- **Never not planned.** Refusing a need is the person's (principle 1): any
-  other reason is dropped (`close-reason`), the issue left open.
+- **Not planned, proposed only.** Refusing a need is the person's
+  (principle 1); recommending it is the role's
+  ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
+  a `close` as `not-planned`, its evidence quoted, is always proposed on
+  the issue, whatever the project sets, and a person's yes closes it as
+  not planned. Any other reason is dropped (`close-reason`), the issue
+  left open.
 - **No quote, no act.** The quote must be found again, as written but for
   spaces, in the file at the commit the run is on, or in the issue's title,
   body or one of its comments. A quote missing or not found drops the act

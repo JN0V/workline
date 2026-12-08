@@ -26,4 +26,4 @@ expect:
         body-lacks: "A test writes three rows"
         comment-contains: ["answered: d424ff914f28", "revised: [Scope]", "Scope: "]
   run-files:
-    in/task.md: {contains: ["yours to rewrite: Scope", "Validation: a person's, never rewritten"]}
+    in/task.md: {contains: ["yours to rewrite: Scope", "Validation: a person's, never written over"]}

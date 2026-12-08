@@ -19,6 +19,13 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   ([ADR-0060](../../adr/0060-the-person-is-on-the-loop.md)); the Need,
   the Validation, an example or a bug's steps while its own
   ([A spec read before ready](spec-review.md), [A person's answers](answers.md)).
+  **A correction of a person's section**
+  ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
+  a `refine` naming the Need, an example, the steps or the Validation in
+  `correct` (`correct: [validation]`), with another text for it, is
+  proposed on the issue, never written over theirs; what else the refine
+  adds is written as usual. A person's `workline:accepted` writes the
+  corrected text in place of theirs.
   **In the reader's order** (the table's, `work.Headings`): the person's part — Need,
   an `example` (`## Example`) or a bug's `steps` (`## Steps to
   reproduce`), Validation — above a thematic break `---`; the builder's —

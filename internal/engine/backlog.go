@@ -349,6 +349,26 @@ func (a *applier) kind(c backlog.Proposal) error {
 	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
+// fullRead marks an issue its light read found asking more than a kind:
+// its state loses `judged`, so a later run reads it in full (ADR-0078).
+// One with no state is read in full anyway.
+func (a *applier) fullRead(id int) error {
+	t := forge.Target{Kind: "issue", ID: id}
+	comments, err := a.forge.(forge.Backlog).Comments(t)
+	if err != nil {
+		return err
+	}
+	st, found, err := backlog.ReadState(comments, a.role)
+	if err != nil {
+		return fmt.Errorf("#%d: its state comment: %w", id, err)
+	}
+	if !found || st.Judged == "" {
+		return nil
+	}
+	st.Judged = ""
+	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+}
+
 // size grants an issue a size tier and records it in its state
 // (ADR-0064, §3): read again first, a tier put since is a person's,
 // kept, said; the label created where the project has none.

@@ -114,10 +114,6 @@ type Record struct {
 	// record from before, whose block a machine error may have made
 	// (revisit.go).
 	V int `json:"v,omitempty"`
-	// Retry: in refine, the times the line woke the product owner again
-	// on the same body, its last read having left the issue unrefined
-	// (unrefined.go, #951); past RefineRetries, Blocked.
-	Retry int `json:"retry,omitempty"`
 	// Given: in refine, the code the product owner's state named when
 	// the line last woke it, its sources ("-" for none): read again on
 	// the same body and the same code, it would get the same input, so it
@@ -369,9 +365,6 @@ func recordBody(r Record, role string) string {
 	}
 	said := fmt.Sprintf("**workline's line** last woke the %s on this issue, %s (%d state %s so far).",
 		strings.ReplaceAll(role, "-", " "), in, r.Hops, plural(r.Hops, "step", "steps"))
-	if r.Retry > 0 && role != "" {
-		said += fmt.Sprintf(" Woken again on the same text, %d of %d: its last read left the issue unrefined; past that, the issue is blocked for a person.", r.Retry, RefineRetries)
-	}
 	if r.Dropped != "" && r.Dropped == r.Body && role != "" {
 		said += " The product owner's rewrite of what the reviewer found was not written: woken again, once, on the same text; if that one is not written either, the issue waits for a person."
 	}
@@ -796,6 +789,12 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 			return backlog.Said("workline's line", "waits for a person on this issue",
 				"the product owner proposes what it wrote, which a person decides: "+strings.Join(left, "; "), yes)
 		}
+	}
+	if s, ok := cfg.StateOf(is.Labels); ok && s.Name == refineState {
+		// Left lacking a section, nothing drafted nor asked, its code the
+		// same: its reporter's to complete, said with the product owner's
+		// note (ADR-0078), never left with no word.
+		return unrefinedSaid(is, notes, rec)
 	}
 	return ""
 }

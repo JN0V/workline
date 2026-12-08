@@ -4,10 +4,11 @@ about: >
   sources from the repository's folders, no line quoted, as it is told
   to. One whose code was given, its text naming a file, still quotes a
   line of it. The sources are written, and the issue is read again with them.
-  Sources the repository does not hold are dropped, as the same sources
-  named again with their code given; the issue, left with nothing else
-  that refines it, says so in its comment: what was dropped and why,
-  and what comes next.
+  Sources the repository does not hold are dropped; the issue, left
+  with nothing else that refines it, says so in its comment: what was
+  dropped and why, and what comes next. The same sources named again,
+  their code given, are no refusal (ADR-0078): nothing new to read,
+  said in the run's findings, never as a reason on the issue.
 given:
   repo: backlog
   forge:
@@ -37,11 +38,11 @@ expect:
   findings:
     - {rule: done, where: "#9", message: "Named the code #9 is about: src/export."}
     - {rule: sources-unknown, where: "#10"}
-    - {rule: sources-same, where: "#11", message: "#11 names src/export already"}
+    - {rule: sources-same, level: info, where: "#11", message: "#11 names src/export already, its code given in this run: nothing new to read"}
     - {rule: no-quote, where: "#12"}
   no-findings: [{rule: no-quote, where: "#9"}, {rule: no-quote, where: "#10"}, {rule: no-quote, where: "#11"}]
   forge:
     issues:
       - {id: 9, comment-contains: "sources: [src/export]\n", comment-lacks: "did not refine it"}
       - {id: 10, comment-contains: ["read this issue and did not refine it", "`sources` dropped", "src/import", "**Next**"]}
-      - {id: 11, comment-contains: ["read this issue and did not refine it", "`sources` dropped: #11 names src/export already"]}
+      - {id: 11, comment-contains: "read this issue and did not refine it", comment-lacks: "`sources` dropped"}

@@ -1,0 +1,23 @@
+case: product-owner/kind-light-read-flags-a-full-read
+about: >
+  The kind's light read gives each issue its kind; one that asks more
+  than a kind — whether it is worth doing — it flags with `full: true`
+  (ADR-0078). That issue gets its kind, and its state loses `judged`:
+  a later run reads it in full. The other keeps its state as it was.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Shrink the alarm code field", body: "Make the alarm code a byte instead of an int.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Export to JSON", body: "Add a JSON export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:kind-light-full-read}
+expect:
+  status: pass
+  agent-calls: 1
+  calls: [{agent: fake, task: kind}]
+  run-files:
+    in/task.md: {contains: "with `full: true` on one that asks more than a kind"}
+  forge:
+    issues:
+      - {id: 9, labels: [task], comment-contains: "kind: task", comment-lacks: "judged: d8c4dff"}
+      - {id: 10, labels: [enhancement], comment-contains: ["kind: enhancement", "judged: d8c4dff"]}

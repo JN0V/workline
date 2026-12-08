@@ -1,0 +1,23 @@
+case: product-owner/split-asked-in-other-words-proposed
+about: >
+  A person of the project asks a split in their own words, never the
+  word "split" (ADR-0078): the product owner reads them, and its split
+  quotes their comment. The engine finds those words in a comment of a
+  person of the project: the split, off by default, is proposed on the
+  issue for their yes. One whose quoted words no person of the project
+  wrote — here a bot's comment — stays off.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Export fixes", body: "Rows lost, commas split cells.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->", {body: "Make it two issues, one per bug, please.", author: ann, insider: true}]}
+      - {id: 10, title: "More formats", body: "JSON and XML.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->", {body: "Make it two issues.", author: "helper[bot]", bot: true}]}
+run: {role: product-owner, event: schedule, ai: fake:split-asked-in-other-words}
+expect:
+  findings: [{rule: proposed, where: "#9", message: "Split it into 2 issues, each linked to it"}]
+  no-findings: [{rule: proposed, where: "#10"}, {rule: done, where: "#9"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:proposed], comment-contains: "**Proposes**: Split it into 2 issues, each linked to it: \"Keep the last row\", \"Quote commas\"."}
+      - {id: 10, labels: []}
+      - {id: 11, absent: true}

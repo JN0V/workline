@@ -4,8 +4,8 @@ about: >
   The line records the code each read was given. One whose state names
   the same code as when the line last woke the product owner on it, or
   still none, is not woken again: read again, it would get the same. It
-  is to be blocked at once, the code it was given said. One whose last
-  read named new code is woken again, with that code. No agent asked.
+  waits on its reporter, never blocked (ADR-0078). One whose last read
+  named new code is woken again, with that code. No agent asked.
 given:
   repo: backlog
   config:
@@ -38,9 +38,10 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: refine-capped, where: "#9", message: "read it on this text with only the code of `src/export`, and its run wrote no draft nor question; its body holds no text under a heading named Scope: no run is due until its text or a comment on it changes"}
-    - {rule: refine-capped, where: "#10", message: "read it on this text with no code: its text names no file of the repository, nor did the product owner"}
-    - {rule: state-unrefined, where: "#11", message: "woken again, 1 of 2"}
+    - {rule: state-waits, where: "#9", message: "waits on a person of the project: the product owner read it and its run wrote no draft nor question; its body holds no text under a heading named Scope"}
+    - {rule: state-waits, where: "#10", message: "waits on a person of the project: the product owner read it and its run wrote no draft nor question; its body holds no text under a heading named Scope"}
+    - {rule: state-unrefined, where: "#11", message: "woken again, with the code its state names now"}
+  no-findings: [{rule: refine-capped}]
   forge:
     issues:
       - {id: 9, labels: [workline:to-refine]}

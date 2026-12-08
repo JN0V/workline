@@ -48,6 +48,14 @@ func offer(c Proposal) string {
 		if c.ToReporter {
 			return say(fmt.Sprintf("Propose to its reporter (an outsider), in a comment, the sections %s: nothing is written in the issue until they or a maintainer agree.", and(c.Added)))
 		}
+		if len(c.Correct) > 0 {
+			var lines []string
+			if rest := slices.DeleteFunc(slices.Clone(c.Added), func(n string) bool { return slices.Contains(c.Correct, n) }); len(rest) > 0 {
+				lines = append(lines, addSections(rest))
+			}
+			lines = append(lines, corrected(c))
+			return say(strings.Join(append(lines, notWritten(c)...), " "))
+		}
 		return say(strings.Join(append([]string{addSections(c.Added)}, notWritten(c)...), " "))
 	case "ready":
 		return say(fmt.Sprintf("Label it `%s`: offered to whoever builds next.", LabelReady))

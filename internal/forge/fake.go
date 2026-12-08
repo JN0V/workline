@@ -570,8 +570,11 @@ func (f *Fake) Close(id, dup int) error {
 			return err
 		}
 		it.Closed, it.Reason = true, "completed"
-		if dup > 0 {
+		switch {
+		case dup > 0:
 			it.Reason = "duplicate"
+		case dup == NotPlanned:
+			it.Reason = "not_planned"
 		}
 		return nil
 	})
