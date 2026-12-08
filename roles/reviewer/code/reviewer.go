@@ -56,8 +56,7 @@ type Settings struct {
 	IssuesMax       int      `json:"issues-max"`           // issues opened a run for what lies outside the change
 	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
 	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
-	CommentBlockMax int      `json:"comment-block-max"`    // lines of one comment added
-	StoryWords      []string `json:"story-words"`          // what tells a bug's story in a comment
+	InternalCode    string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
 	AIFindings      Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
 	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
 	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
@@ -138,8 +137,8 @@ type state struct {
 	Testimony  string              `json:"testimony,omitempty"` // what the author says of it, as the lenses were given it
 	Beyond     string              `json:"beyond,omitempty"`    // the files the author lists beyond the issue's Scope, and why, for the intent lens (ADR-0065)
 	People     string              `json:"people,omitempty"`    // what the people of the project said in comments on the issues and the merge request, for the verifier (peopleSaid)
+	Roles      string              `json:"roles,omitempty"`     // what workline's other roles answered on the merge request, the tester's, for the reader (rolesSaid)
 	Skipped    []string            `json:"skipped,omitempty"`   // lenses not asked, each with why
-	Hints      []Hint              `json:"hints,omitempty"`     // the comments the story guess flags, for the lens judging them (ADR-0065, Rule A)
 	Spec       *Spec               `json:"spec,omitempty"`      // the spec reviewed, when the subject is a spec (#128)
 	Part       string              `json:"part,omitempty"`      // one spec of several a run reads: what its parts' names start with (#433)
 	Specs      []state             `json:"specs,omitempty"`     // on the forge: the specs the run reads, each reviewed as if alone (#433)
@@ -457,6 +456,7 @@ func prepare(runDir, repo string, s Settings) int {
 		st.Beyond = beyondListed(mr, msgs)
 	}
 	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax) // the reader's: a later ask holds, a waiver stands
+	st.Roles = rolesSaid(repo, s.IssueLinesMax)              // the reader's: the tester's answers, a role's word
 	if !st.Record.Unproven {
 		st.Unproven = unprovenOf(repo, s.TestimonyLines)
 	}
@@ -765,7 +765,6 @@ type Lens struct {
 	Subject string `yaml:"subject"` // spec: a lens of a spec, under spec-lenses (#128); empty, of code
 	Needs   string `yaml:"needs"`   // issue: asked only of a change closing an issue, given it (#126); code: of a spec naming code, given it (#128)
 	Cites   string `yaml:"cites"`   // claim: each finding quotes a claim of the author, found again in what they said, or is dropped
-	Hints   string `yaml:"hints"`   // bug-story: given the comments that rule's guess flags, asked only when it flags one (ADR-0065, Rule A)
 	Judge   struct {
 		Question string `yaml:"question"` // empty: judgeQuestion
 		Reads    string `yaml:"reads"`    // tests: the tests that touch the cause's file; issue: the issues the change closes; code: the code a spec's finding stands on
@@ -805,9 +804,6 @@ func readLens(repo, name string) (Lens, error) {
 	}
 	if l.Cites != "" && l.Cites != "claim" {
 		return l, fmt.Errorf("lens %q: cites %q: only `claim` is known", name, l.Cites)
-	}
-	if l.Hints != "" && l.Hints != storyRule {
-		return l, fmt.Errorf("lens %q: hints %q: only `%s` is known", name, l.Hints, storyRule)
 	}
 	if l.Severity != "" && l.Severity != "nit" {
 		return l, fmt.Errorf("lens %q: severity %q: only `nit` is known", name, l.Severity)
@@ -2451,7 +2447,7 @@ func testsOf(repo string) testdef.Def {
 }
 
 func settings(runDir string) (Settings, error) {
-	s := Settings{Base: "main", FindingsMax: 10, IssuesMax: 3, DiffLinesMax: 1500, CodeLinesMax: 600, TestsLinesMax: 300, JudgeLinesMax: 200, IssueLinesMax: 160, TestimonyLines: 80, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
+	s := Settings{Base: "main", FindingsMax: 10, IssuesMax: 3, DiffLinesMax: 1500, CodeLinesMax: 600, TestsLinesMax: 300, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
 	if err != nil {
 		return s, err
@@ -2464,6 +2460,9 @@ func settings(runDir string) (Settings, error) {
 	}
 	if s.SpecsPerRun < 1 || s.SpecsPerRun > 20 {
 		return s, fmt.Errorf("settings: specs-per-run: %d is not a number from 1 to 20", s.SpecsPerRun)
+	}
+	if s.InternalCode != "warn" && s.InternalCode != "block" {
+		return s, fmt.Errorf("settings: internal-code: %q is not warn nor block", s.InternalCode)
 	}
 	// One reader reads a change (docs/adr/0078 §2): what a project still
 	// sets for the lenses it replaced is read no more, and said (gone).
@@ -2532,7 +2531,7 @@ func (s Settings) standsFor(lens string) bool {
 // change (docs/adr/0078 §2); changeLenses, those lenses: in ai-findings,
 // one set to block makes the reader block.
 var (
-	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier"}
+	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words"}
 	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
 )
 

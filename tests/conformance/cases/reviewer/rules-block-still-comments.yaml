@@ -1,7 +1,8 @@
 case: reviewer/rules-block-still-comments
-about: "A merge request a rule blocks gets the summary comment too, before any agent is asked; no lens ran, so the record does not move (#226)."
+about: "A merge request a rule set to block blocks gets the summary comment too, before any agent is asked; no lens ran, so the record does not move (#226)."
 given:
   repo: reviewed
+  config: {roles: {reviewer: {settings: {internal-code: block}}}}
   setup:
     - "printf '\\n// Double returns twice n (PROJ-12).\\nfunc Double(n int) int { return 2 * n }\\n' >> calc/calc.go && git commit -qam 'feat: double a count'"
   forge:

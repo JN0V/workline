@@ -16,6 +16,7 @@ import (
 	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/pathglob"
 	"github.com/JN0V/workline/internal/role"
 	"go.yaml.in/yaml/v3"
 )
@@ -64,6 +65,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 		st.Beyond = beyondListed(mr, msgs)
 	}
 	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
+	st.Roles = rolesSaid(repo, s.IssueLinesMax)
 	if st.Testimony, _, err = testimony(repo, *st, mr, s.TestimonyLines); err != nil {
 		return err
 	}
@@ -98,10 +100,18 @@ func askVerifier(runDir, repo string, v *Review) {
 	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
 		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
+	prose, _ := ignoredFiles(repo, s, st.Base, st.Head)
 	taskOf := func(chars int) (string, int, string, []string, string) {
 		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
-		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
-			short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, shownDiff)
+		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
+			short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
+		if len(prose) > 0 { // named, never inlined: their diff would push the code past the cut
+			read := "Read each in the repository at the head when it bears on the change: a page the change makes false, one it should have updated."
+			if !strings.HasPrefix(where, "Your working directory") {
+				read = "You cannot read them: they are named so you know they changed."
+			}
+			task += "\n## Files the change touches, not in the diff above\n\nProse the project's `ignore` keeps out of the diff, not out of the review. " + read + "\n\n- " + strings.Join(prose, "\n- ") + "\n"
+		}
 		if all > 0 { // what is not shown whole is named
 			read := "Read each in the repository at the head, against the base."
 			if !strings.HasPrefix(where, "Your working directory") {
@@ -629,6 +639,23 @@ func wholeChange(repo string, s Settings, base, head string) (string, error) {
 		return "", err
 	}
 	return git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
+}
+
+// ignoredFiles are the files base..head changes that the reviewer's
+// ignore leaves out of the reader's diff, by their path at head: named to
+// the reader, not shown.
+func ignoredFiles(repo string, s Settings, base, head string) ([]string, error) {
+	all, err := changedFiles(repo, base, head)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, f := range all {
+		if !f.Same && pathglob.Any(s.Ignore, f.Path) {
+			out = append(out, f.Path)
+		}
+	}
+	return out, nil
 }
 
 // notWhole says a change past diff-lines-max, or past what the context

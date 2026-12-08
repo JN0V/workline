@@ -11,23 +11,22 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 | Key | Default | |
 |---|---|---|
 | `base` | `main` | where `workline review` starts without `--base` |
-| `ignore` | `*.md`, `**/*.md`, `docs/**`, `LICENSE*`, `**/*.txt`, `CHANGELOG*` | not code: a change touching only these asks nobody |
-| `lenses` | `[correctness, edge-cases, tests, intent, claims, simplicity, comments]` | in this order, in turn, on a merge request; a lens with nothing to read skipped; `comments` takes no turn, asked whenever `story-words` flags a comment |
+| `ignore` | `docs/**`, `**/README*`, `LICENSE*`, `COPYING*`, `CHANGELOG*` | prose for people only, by place or name, never by extension (a `.txt` or `.md` file may be a build file or an agent's instruction); a change touching only these asks nobody; beside code, the reader is given their names, not their diff |
+| `lenses` | `[correctness, edge-cases, tests, intent, claims, simplicity, comments]` | in this order, in turn, on a merge request; a lens with nothing to read skipped |
 | `lenses-per-push` | `1` | `--input lenses=all` asks every one, on the whole change: the templates pass it when the merge request becomes ready |
 | `commits-per-push` | `5` | after ready: new commits a lens that warns reads a push, the oldest first; the rest at the next push, said; none left when what its own pipeline runs changes; `0`: every one ([more](ready.md#after-ready-only-what-is-new)) |
 | `pipeline-paths` | none | what else the merge request's own pipeline runs, besides `.github/`, `.gitlab-ci.yml` and `.workline/`, as `[ci/, scripts/ci/]`: a change to it skips no commit on the record ([more](run-record.md#3-the-record)) |
 | `lenses-together` | `true` | the lenses of a run in one call; `false`: a call each |
 | `diff-alone` | `false` | `true`: one more call, given the change only |
 
-## Specs, and comments
+## Specs, and comments added
 
 | Key | Default | |
 |---|---|---|
 | `spec-lenses` | `[ambiguous, unverifiable, out-of-scope, contradicted]` | the lenses a spec is read through |
 | `spec-rounds` | `5` | on the forge: reviews in a row leaving a finding open, then a question to a person (1 to 20) |
 | `specs-per-run` | `5` | on the forge: the specs a run reads, the rest at the next run (1 to 20; [a spec](spec-forge.md)) |
-| `comment-block-max` | `8` | lines of one added comment (`long-comment`, a warning) |
-| `story-words` | `used to`, `the bug was`, `previously` | a comment that may tell the code's history: a guess the `comments` lens judges; with no agent, or no lens with `hints: bug-story`, a warning |
+| `internal-code` | `warn` | a code internal to the project (the committer's lists) in a comment the change adds; `block`: no agent is asked until it is reworded |
 
 ## What blocks, and who judges
 
@@ -69,7 +68,7 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 | `judge-read-rounds` | `2` | rounds of reads a judge may ask before it answers, 8 at most ([when the judge reads](judge.md#when-the-judge-reads)); `0`: none, a no drops the finding |
 | `judge-read-lines-max` | `400` | lines read for one judge, all its rounds; the rest named; `0`: no read |
 | `tests-lines-max` | `300` | lines of tests a tests-lens judge is shown |
-| `testimony-lines-max` | `80` | lines of what the author says (commit messages, the merge request) |
-| `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the verifier, of the people's comments on them and on the merge request |
+| `testimony-lines-max` | `1000` | lines of what the author says: every commit's message, whole, and the merge request; a far guardrail |
+| `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the reader, of the people's comments on them and on the merge request, and of the tester's answers |
 | `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid; `0`: no cap |
 | `spec-lines-max` | `300` | lines of a spec given; the rest cut, said |

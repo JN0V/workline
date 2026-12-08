@@ -1,0 +1,16 @@
+case: reviewer/instruction-files-alone-are-read
+about: "A change touching only an agent's instruction file and a build file that end in .md and .txt is read: an extension never tells prose for people from a file a tool or an agent reads, so the default ignore names places and names, not extensions (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
+given:
+  repo: reviewed
+  setup:
+    - "printf 'Run the tests before a commit.\\n' > AGENTS.md && printf 'requests==2.32.3\\n' > requirements.txt && git add AGENTS.md requirements.txt && git commit -qm 'build: pin the client'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["+Run the tests before a commit.", "+requests==2.32.3"]

@@ -1,7 +1,8 @@
 case: reviewer/run-on-ready-held-by-a-rule-owes-every-lens
-about: "A merge request opened ready whose change a rule blocks asks no lens (#129): the comment's record says every lens is owed, for the run after the fix."
+about: "A merge request opened ready whose change a rule set to block blocks asks no lens (#129): the comment's record says every lens is owed, for the run after the fix."
 given:
   repo: reviewed
+  config: {roles: {reviewer: {settings: {internal-code: block}}}}
   setup:
     - "printf '\\n// Double returns twice n (PROJ-12).\\nfunc Double(n int) int { return 2 * n }\\n' >> calc/calc.go && git commit -qam 'feat: double a count'"
   forge:

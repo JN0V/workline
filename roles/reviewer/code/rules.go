@@ -3,7 +3,6 @@ package reviewer
 import (
 	"fmt"
 	"path"
-	"regexp"
 	"sort"
 	"strings"
 
@@ -62,105 +61,33 @@ func comment(file, line string) (text string, ok, whole bool) {
 	return "", false, false
 }
 
-// Hint is a comment a guess flags for a lens to judge (ADR-0065, Rule
-// A): where it starts, the words that made the guess, the comment whole.
-type Hint struct {
-	Rule    string `json:"rule"`
-	Where   string `json:"where"`
-	Word    string `json:"word"`
-	Comment string `json:"comment"`
-}
-
-// storyRule is the rule whose guess, a word of story-words in a comment,
-// a lens judges when an agent is there (its `hints`); with none, it warns.
-const storyRule = "bug-story"
-
-// mechanical runs the rules no judgement is needed for on the comments a
-// change adds: a code internal to the project, a block too long; and the
-// guess of a bug's story, which only warns. A line the change did not add
-// is not looked at.
+// mechanical runs the rule no judgement is needed for on the comments a
+// change adds: a code internal to the project, at the level the setting
+// internal-code gives it, a warning unless the project sets block. A line
+// the change did not add is not looked at; whatever else a comment says
+// is the reader's to judge.
 func mechanical(c Change, s Settings, codes commitmsg.Settings) ([]verdict.Finding, error) {
-	out, _, err := rules(c, s, codes)
-	return out, err
-}
-
-// rules is mechanical, with the comments the story guess flags as hints.
-func rules(c Change, s Settings, codes commitmsg.Settings) ([]verdict.Finding, []Hint, error) {
-	var story []*regexp.Regexp
-	for _, w := range s.StoryWords {
-		re, err := regexp.Compile("(?i)" + w)
-		if err != nil {
-			return nil, nil, fmt.Errorf("story-words %q: %w", w, err)
-		}
-		story = append(story, re)
-	}
 	files := make([]string, 0, len(c.Added))
 	for f := range c.Added {
 		files = append(files, f)
 	}
 	sort.Strings(files)
 	var out []verdict.Finding
-	var hints []Hint
-	// A story may run over the lines of one comment ("Fields used / to
-	// drop"): it is looked for in the comment's lines joined.
-	tells := func(f string, lines []Line) {
-		joined, starts := "", []int{}
-		for _, l := range lines {
-			starts = append(starts, len(joined))
-			joined += l.Text + " "
-		}
-		for _, re := range story {
-			if loc := re.FindStringIndex(joined); loc != nil {
-				at := lines[0].At
-				for i, st := range starts {
-					if st <= loc[0] {
-						at = lines[i].At
-					}
-				}
-				word := strings.TrimSpace(joined[loc[0]:loc[1]])
-				where := fmt.Sprintf("%s:%d", f, at)
-				out = append(out, verdict.Finding{Rule: storyRule, Level: "warn", Where: where,
-					Message: fmt.Sprintf("the comment may tell the code's history (%q), a guess by a word list (story-words) that no lens judged: if it does, say what the code does now; how it was, and the bug, belong in the commit message", word)})
-				hints = append(hints, Hint{Rule: storyRule, Where: where, Word: word, Comment: strings.TrimSpace(joined)})
-				return
-			}
-		}
-	}
 	for _, f := range files {
-		var block []Line // whole-line comments, one after the other
-		flush := func() {
-			if s.CommentBlockMax > 0 && len(block) > s.CommentBlockMax {
-				out = append(out, verdict.Finding{Rule: "long-comment", Level: "warn", Where: fmt.Sprintf("%s:%d", f, block[0].At),
-					Message: fmt.Sprintf("a comment of %d lines; the limit is %d: say what the code does in a few lines, and put the reasons in the docs", len(block), s.CommentBlockMax)})
-			}
-			if len(block) > 0 {
-				tells(f, block)
-			}
-			block = nil
-		}
 		for _, l := range c.Added[f] {
-			text, ok, whole := comment(f, l.Text)
-			if !whole || len(block) > 0 && block[len(block)-1].At != l.At-1 {
-				flush()
-			}
+			text, ok, _ := comment(f, l.Text)
 			if !ok {
 				continue
 			}
-			if whole {
-				block = append(block, Line{f, l.At, text})
-			} else {
-				tells(f, []Line{{f, l.At, text}})
-			}
 			found, err := commitmsg.InternalCodes(text, codes)
 			if err != nil {
-				return nil, nil, err
+				return nil, err
 			}
 			for _, code := range found {
-				out = append(out, verdict.Finding{Rule: "internal-code", Where: fmt.Sprintf("%s:%d", f, l.At),
+				out = append(out, verdict.Finding{Rule: "internal-code", Level: s.InternalCode, Where: fmt.Sprintf("%s:%d", f, l.At),
 					Message: fmt.Sprintf("%q means nothing to a reader of the code: say what it refers to", code)})
 			}
 		}
-		flush()
 	}
-	return out, hints, nil
+	return out, nil
 }
