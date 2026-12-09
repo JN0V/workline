@@ -29,7 +29,7 @@ sources:
   - roles/reviewer/role.yaml#duties.writes
   - roles/tester/role.yaml#duties.writes
   - roles/tester/role.yaml#settings.test-paths
-checked: 61a183c
+checked: 3837a3e94
 verified: agent:documentalist
 ---
 # Gates — v1 (draft)
