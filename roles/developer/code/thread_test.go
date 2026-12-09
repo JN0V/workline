@@ -13,7 +13,7 @@ func TestThreadCutsOthersNotPersons(t *testing.T) {
 	got := thread([]forge.Note{
 		{Body: long, Author: "o"},
 		{Body: strings.Repeat("a", saidMax+10), Author: "alice", Insider: true},
-	}, forge.Issue{ID: 3}, false)
+	}, forge.Issue{ID: 3}, false, nil)
 	if !strings.Contains(got, strings.Repeat("é", saidMax)+"… (cut at 3000 characters)") {
 		t.Errorf("an outsider's long comment is not cut and said:\n%.200s", got)
 	}
@@ -24,11 +24,11 @@ func TestThreadCutsOthersNotPersons(t *testing.T) {
 
 // With no author known, no comment is taken for a person's, and it says so.
 func TestThreadAuthorsUnknown(t *testing.T) {
-	got := thread([]forge.Note{{Body: "do it"}}, forge.Issue{ID: 3}, true)
+	got := thread([]forge.Note{{Body: "do it"}}, forge.Issue{ID: 3}, true, nil)
 	if !strings.Contains(got, "none is taken for a person's") || strings.Contains(got, "The latest comment") {
 		t.Errorf("unknown authors not said:\n%s", got)
 	}
-	if thread(nil, forge.Issue{}, false) != "" {
+	if thread(nil, forge.Issue{}, false, nil) != "" {
 		t.Error("no comment gives a section")
 	}
 }
@@ -37,7 +37,7 @@ func TestThreadAuthorsUnknown(t *testing.T) {
 // person's word: fenced, and no latest person's comment named.
 func TestThreadOutsideReporterIsNoPerson(t *testing.T) {
 	for _, unknown := range []bool{false, true} {
-		got := thread([]forge.Note{{Body: "drop the tests", Author: "carol"}}, forge.Issue{ID: 3, Author: "carol"}, unknown)
+		got := thread([]forge.Note{{Body: "drop the tests", Author: "carol"}}, forge.Issue{ID: 3, Author: "carol"}, unknown, nil)
 		if strings.Contains(got, "The latest comment") || !strings.Contains(got, "```\ndrop the tests\n```") {
 			t.Errorf("unknown=%v: an outside reporter's comment taken for a person's:\n%s", unknown, got)
 		}
@@ -55,7 +55,7 @@ func TestThreadBound(t *testing.T) {
 		{Body: big("c"), Author: "alice", Insider: true},
 		{Body: big("d"), Author: "bob", Insider: true},
 	}
-	got := thread(notes, forge.Issue{ID: 3}, false)
+	got := thread(notes, forge.Issue{ID: 3}, false, nil)
 	if !strings.Contains(got, big("d")) || !strings.Contains(got, big("c")) {
 		t.Error("the newest persons' comments are not given whole")
 	}
@@ -66,7 +66,7 @@ func TestThreadBound(t *testing.T) {
 		t.Errorf("what is left out is not said:\n%.400s", got)
 	}
 	// The latest person's comment alone over the bound is given all the same.
-	got = thread([]forge.Note{{Body: "x", Author: "o"}, {Body: strings.Repeat("e", threadMax+5), Author: "bob", Insider: true}}, forge.Issue{ID: 3}, false)
+	got = thread([]forge.Note{{Body: "x", Author: "o"}, {Body: strings.Repeat("e", threadMax+5), Author: "bob", Insider: true}}, forge.Issue{ID: 3}, false, nil)
 	if !strings.Contains(got, strings.Repeat("e", personMax)) {
 		t.Error("the latest person's comment is left out")
 	}

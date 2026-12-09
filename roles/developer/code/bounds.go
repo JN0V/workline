@@ -129,6 +129,9 @@ type Bounds struct {
 	// AuthorsUnknown: the forge read them without saying who is of the
 	// project; none is then taken for a person's.
 	AuthorsUnknown bool `json:"-"`
+	// Own: workline's own account on the forge, whose records the task
+	// leaves out; nil when the forge could not say.
+	Own *forge.Own `json:"-"`
 }
 
 // readBounds reads, on the forge, what bounds the issue's patches.
@@ -152,6 +155,9 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 		return b, err
 	}
 	b.Notes = notes
+	if own, err := forge.OwnAccount(f); err == nil {
+		b.Own = &own
+	}
 	comments := forge.Bodies(notes)
 	if st, found, err := backlog.ReadState(comments, "product-owner"); found && err == nil {
 		for _, s := range st.Sources {
