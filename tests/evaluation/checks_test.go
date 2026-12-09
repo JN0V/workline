@@ -960,3 +960,27 @@ func TestWithMeasured(t *testing.T) {
 		t.Errorf("a case measuring no setting: %v, want the config's on", v)
 	}
 }
+
+// A replayed developer's proof gets two of the tester's runs, the
+// change's and the base's: the project's suite-max-seconds, else the
+// role's; a proof-seconds the project sets stays.
+func TestWithProofBudget(t *testing.T) {
+	proof := func(cfg map[string]any) any {
+		return cfg["roles"].(map[string]any)["developer"].(map[string]any)["settings"].(map[string]any)["proof-seconds"]
+	}
+	project := map[string]any{"roles": map[string]any{"tester": map[string]any{"settings": map[string]any{"suite-max-seconds": 1500}}}}
+	if v := proof(withProofBudget(project)); v != 3000 {
+		t.Errorf("suite-max-seconds 1500: proof-seconds %v, want 3000", v)
+	}
+	r, err := role.Load("../../roles", "tester")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, want := proof(withProofBudget(map[string]any{})), 2*r.Settings["suite-max-seconds"].(int); v != want {
+		t.Errorf("no project setting: proof-seconds %v, want %v, twice the role's", v, want)
+	}
+	own := map[string]any{"roles": map[string]any{"developer": map[string]any{"settings": map[string]any{"proof-seconds": 120}}}}
+	if v := proof(withProofBudget(own)); v != 120 {
+		t.Errorf("the project's own proof-seconds: %v, want 120 kept", v)
+	}
+}
