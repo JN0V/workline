@@ -1,11 +1,11 @@
 package developer
 
 // The issue's comments in the task (#2714's send-back): facts only, who
-// wrote each, when, and its text, by the product owner's trust rules
-// (ADR-0038): workline's own comments left out, a person of the
+// wrote each, when, and its text, by the product owner's rules of who
+// counts on an issue: workline's own comments left out, a person of the
 // project's given whole, another's cut, a long thread's oldest others
-// left out. What a comment weighs against the body is the role's prompt
-// (ADR-0077), never said here.
+// left out. What a comment weighs against the body is a judgement, the
+// role's prompt's (prompts/instruction.md), never said here.
 
 import (
 	"fmt"
