@@ -5,8 +5,8 @@ import (
 	"time"
 )
 
-// The line's facts ADR-0078's counter reads beside the roles' send-backs
-// (#2679): the developer's changes saying `Part of`, the blocks after a
+// The line's facts the send-back counter reads beside the roles'
+// send-backs (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md, #2679): the developer's changes saying `Part of`, the blocks after a
 // person's answer, the tester's objection answers that landed.
 
 // opened is a change a role opened: when, and whether its description

@@ -13,7 +13,8 @@ import (
 
 // Counts are the window's raw counts (#2679): read with no agent, they
 // say how many, never how good; the process engineer judges them against
-// each role's criteria (ADR-0019, ADR-0078 §1).
+// each role's criteria, in its status page: the engine counts, an agent
+// judges (docs/adr/0019-the-line-evaluates-itself.md).
 type Counts struct {
 	// Roles: per role, its pull requests closed or merged in the window,
 	// and those a person sent back: a person's comment before their last
