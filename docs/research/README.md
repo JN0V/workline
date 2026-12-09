@@ -88,6 +88,7 @@ stars and dates were checked against the GitHub API that day.
 | [phase2-measures-2026-12.md](phase2-measures-2026-12.md) | What the reviewer's and the product owner's phase 2 arms scored on held-out cases on 2026-12-07/08, at what tokens, what they let through, and what was decided |
 | [developer-act-not-fault-2026-12.md](developer-act-not-fault-2026-12.md) | Why the developer scores ~1.9 on its send-back cases: which replayed acts are not the fault's, its score with and without them, the proof's budget, and what was decided |
 | [live-and-heldout-2026-12.md](live-and-heldout-2026-12.md) | Each role's live share of items sent back, 11-20 to 12-04, read with no agent, combined with its held-out scores on accepted and sent-back cases into one estimated score, with its assumptions and limits |
+| [structure-v2-rules-2026-12/](structure-v2-rules-2026-12/README.md) | Which coded rules each role carries and whether to keep, unblock, prompt or delete each, and the order of the moves to structure v2: read at `6855d082f` |
 
 ## Method
 
