@@ -72,8 +72,9 @@ func Issue(r *Result, now string) (body string, changed, any bool) {
 	any = len(entries) > 0
 	// The head read moved, the issue is edited: the next read starts there.
 	changed = !sameEntries(entries, prev.Entries) || prev.Head != "" && prev.Head != r.Head
-	// The counts moved, the issue is edited, its triggers the same or none.
-	if r.Counts != nil && !strings.Contains(now, backlog.Inert(r.Counts.table(r.Day))) {
+	// The counts moved, the issue is edited, its triggers the same or none;
+	// with no issue open, counts alone open none, so nothing changed.
+	if r.Counts != nil && now != "" && !strings.Contains(now, backlog.Inert(r.Counts.table(r.Day))) {
 		changed = true
 	}
 
