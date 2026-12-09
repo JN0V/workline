@@ -46,6 +46,7 @@ without losing what works?
 | 8 | [Structure v2 and the tests](course-to-v1-2026-12/08-structure-v2-and-tests.md) | The tree the maintainer kept; seam tests and a wider simulator before any move |
 | 9 | [Scores, 2026-12-04](course-to-v1-2026-12/09-scores-2026-12-04.md) | Product owner 6, tester 6, developer 6, reviewer 5; no progress since 12-02 |
 | 10 | [Why the roles judge badly](course-to-v1-2026-12/10-why-roles-judge-badly.md) | The engine cuts inputs and speaks in a role's place; no instrument measures a role |
+| 11 | [The course re-read, 2026-12-09](course-to-v1-2026-12/11-re-read-2026-12-09.md) | Added after the ten: G2 fails (held out 4.19, 4.44, 6.47, 7.08); release now, the gate's limits, the paths to G2 |
 
 ## What they agree on
 
