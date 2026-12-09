@@ -1,0 +1,22 @@
+case: engine/wake-counts-merges
+about: "5 merged pull requests, 3 by the line's roles, 1 by a person, 1 by an app, 4 linking an issue: the counts show 3, 1 and 1 by author kind, and 4 of 5 linking an issue."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  forge:
+    issues:
+      - {id: 1, title: "a", body: "x", labels: [], closed: true}
+      - {id: 2, title: "b", body: "x", labels: [], closed: true}
+      - {id: 3, title: "c", body: "x", labels: [], closed: true}
+      - {id: 4, title: "d", body: "x", labels: [], closed: true}
+    merge-requests:
+      - {id: 41, title: "a", branch: workline/developer/1, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", closes: [1], labels: []}
+      - {id: 42, title: "b", branch: workline/developer/2, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", closes: [2], labels: []}
+      - {id: 43, title: "c", branch: workline/developer/3, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", closes: [3], labels: []}
+      - {id: 44, title: "d", branch: feat/d, base: main, author: alice, merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", closes: [4], labels: []}
+      - {id: 45, title: "bump", branch: dependabot/go_modules/x, base: main, bot: true, author: "dependabot[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: []}
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main"]}
+expect:
+  exit: 0
+  stdout: ["| merges by author | roles 3, person 1, app 1 |", "| merges linking an issue | 4 of 5 |"]

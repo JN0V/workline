@@ -1,0 +1,19 @@
+case: engine/wake-counts-one-table
+about: "The line ran in the window: the drift issue holds one table of the raw counts, edited in place, with no new comment."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  forge:
+    issues:
+      - {id: 1, title: "workline: where the line may be drifting", body: "**No trigger met**", labels: []}
+    merge-requests:
+      - {id: 21, title: "t", branch: workline/developer/21, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main", --issue]}
+expect:
+  exit: 0
+  stderr: ["issue #1 kept"]
+  forge:
+    issues:
+      - {id: 1, body-contains: ["| send-backs, developer | 1 of 1 |", "| Part of, developer | 0 of 1 |"], comments: 0, posted: 0, edits: 1}
+      - {id: 2, absent: true}

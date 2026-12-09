@@ -39,7 +39,7 @@ func TestWeeklyDeveloperSentBack(t *testing.T) {
 			Commits: []commit{{At: at("2026-12-03T08:00:00Z")}}},
 	}
 	got := weekly(changes, nil, since, until)
-	want := []row{{Role: "developer", Week: since, Judged: 3, SentBack: 1}}
+	want := []row{{Role: "developer", From: since, Judged: 3, SentBack: 1}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
@@ -56,8 +56,8 @@ func TestWeeklyReviewerOverruledPass(t *testing.T) {
 	}
 	got := weekly([]change{back(1, "success"), back(2, "failure")}, nil, since, until)
 	want := []row{
-		{Role: "developer", Week: at("2026-12-07T00:00:00Z"), Judged: 2, SentBack: 2},
-		{Role: "reviewer", Week: at("2026-12-07T00:00:00Z"), Judged: 2, SentBack: 1},
+		{Role: "developer", From: at("2026-12-07T00:00:00Z"), Judged: 2, SentBack: 2},
+		{Role: "reviewer", From: at("2026-12-07T00:00:00Z"), Judged: 2, SentBack: 1},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
@@ -74,7 +74,7 @@ func TestWeeklyProductOwnerUndone(t *testing.T) {
 		{Number: 3, At: at("2026-11-29T10:00:00Z"), Undone: true},
 	}
 	got := weekly(nil, ready, since, until)
-	want := []row{{Role: "product-owner", Week: since, Judged: 2, SentBack: 1}}
+	want := []row{{Role: "product-owner", From: since, Judged: 2, SentBack: 1}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
@@ -149,8 +149,8 @@ func TestReadReadies(t *testing.T) {
 // no rate, target nor threshold.
 func TestWriteRows(t *testing.T) {
 	var b bytes.Buffer
-	_ = writeRows(&b, []row{{Role: "developer", Week: since, Judged: 18, SentBack: 9}})
-	want := "week        role       judged  sent back\n2026-11-30  developer  18      9\n"
+	_ = writeRows(&b, "week", []row{{Role: "developer", From: since, Judged: 18, SentBack: 9}})
+	want := "week        role       judged  sent back  accepted\n2026-11-30  developer  18      9          9\n"
 	if b.String() != want {
 		t.Errorf("got\n%q\nwant\n%q", b.String(), want)
 	}
