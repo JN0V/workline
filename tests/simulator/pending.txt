@@ -57,11 +57,6 @@ workline-1003-po-ignores-answer same-tick-twice
 # spent in the trial, and the issue parks with no status. A seed that
 # draws a silent person on trial-34 is held as this trace is.
 trial-34-silent i1-status expected-end
-# #2780: the person's yes on #34's drafts, then the product owner's
-# question: the engine's own `ready` and the question both applied,
-# nothing waits on it. A seed that plays it stays red: a seed's failure
-# is never pending.
-trial-34-needs-person needs-input-on-its-source
 # #2781: a person answered the product owner's question, which it asks
 # again: refused as asked before, the issue left with no status. A seed
 # that plays it stays red.

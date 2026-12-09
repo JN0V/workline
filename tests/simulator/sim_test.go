@@ -128,8 +128,8 @@ var traces = func() []trace {
 		trace{name: "trial-35-needs-po-code", file: "trial-35", fresh: true, end: "done", by: one("developer", needsRole)},
 		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "waiting:", by: one("product-owner", needsPerson), who: person{silent: true}},
 		// #2780: the person's yes lands on #34's drafts, then the product
-		// owner asks the person: the engine queues its own `ready` and
-		// applies the question too, which nothing waits on (seed
+		// owner's agent would ask the person: the engine readies it with
+		// no agent, so no question is posted that nothing waits on (seed
 		// 47696328488, the first nightly 1,000).
 		trace{name: "trial-34-needs-person", file: "trial-34", end: "done", by: one("product-owner", needsPerson), who: person{late: 2}},
 		// #2781: the person answers the product owner's question, and it

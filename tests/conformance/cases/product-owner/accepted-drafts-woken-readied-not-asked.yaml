@@ -1,0 +1,28 @@
+case: product-owner/accepted-drafts-woken-readied-not-asked
+about: >
+  A person accepts an issue's drafts with workline:accepted, and the
+  label's event wakes the role on that issue alone. The engine moves it
+  to ready itself, with no agent: the agent is not asked on it, so no
+  question is posted beside the ready that nothing would wait on (#2780).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft, workline:accepted]
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:ask-plain-line}
+expect:
+  status: pass
+  agent-calls: 0
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:ready]
+        body-lacks: "<!-- workline:draft -->"
+        comment-lacks: "Should `--verbose=false` print the plain line"
