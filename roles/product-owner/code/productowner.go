@@ -261,7 +261,7 @@ func Pre(runDir, repo string) int {
 	asked := false                                           // a question for the judge written: the judge first
 	notesOf := map[int][]forge.Note{}                        // each issue's comments, for what waits on a person
 	timedOut := map[int]backlog.Silence{}                    // a question unanswered past acts.ask.wait, for the role's assumption (ADR-0060)
-	draftsTaken := map[int]bool{}                            // drafts unanswered past it, taken as written with no agent
+	readied := map[int]bool{}                                // moved to ready by the engine, with no agent: drafts accepted, or past acts.ask.wait
 	var waits []backlog.Wait                                 // the issues waiting on a person, for the summary (ADR-0031)
 	var kindless []forge.Issue                               // read before, no kind label: their kind read alone (#878)
 	for _, is := range open {
@@ -377,6 +377,7 @@ func Pre(runDir, repo string) int {
 			// the agent read an answer to the text proposed (#390).
 			// Never a split parent (#1208): its parts are what is built.
 			if !unheard && !noTestStands && len(backlog.SplitInto(is, st)) == 0 {
+				readied[is.ID] = true
 				fallback = append(fallback, intent.Intention{Kind: "ready", Value: map[string]any{
 					"issue": is.ID, "why": "its drafts accepted (" + backlog.AcceptedLabel(b) + ")", "ticked": who, "own": true}})
 			}
@@ -578,7 +579,7 @@ func Pre(runDir, repo string) int {
 				return exitExternal
 			}
 			if taken {
-				draftsTaken[is.ID] = true
+				readied[is.ID] = true
 				fallback = append(fallback, intent.Intention{Kind: "ready", Value: map[string]any{
 					"issue": is.ID, "own": true,
 					"why": fmt.Sprintf("its drafts got no answer for %s (acts.ask.wait): taken as written, for a person to correct", cfg.Wait.Say())}})
@@ -806,9 +807,11 @@ func Pre(runDir, repo string) int {
 			}
 		}
 		rest = slices.DeleteFunc(slices.Concat(toRead, rest), func(d due) bool { return d.is.ID == n })
-		if draftsTaken[n] && slices.ContainsFunc(rest0, func(d due) bool { return d.is.ID == n }) {
-			// Woken for its drafts past the delay alone: taken as written,
-			// with no agent (ADR-0060).
+		if readied[n] && slices.ContainsFunc(rest0, func(d due) bool { return d.is.ID == n }) {
+			// Woken for its drafts alone, past the delay (ADR-0060) or
+			// accepted with the label: the engine readies it, with no
+			// agent — an agent's act beside it, a question, would be
+			// applied with nothing left to wait on it (#2780).
 			rest = append(rest, one...)
 			one = nil
 		}
@@ -1678,8 +1681,8 @@ func noTestSaid(reason string, spent bool) string {
 	}
 	return head + fmt.Sprintf(
 		"Pick its proof in place of new tests — `ready` with `proof: {kind: <kind>, reason: <why it proves the need>}`, the kind one of: %s (%s), %s (%s), %s (%s; add `test: <its name>` and, if not the project's setting, `runs: <N>`). "+
-		"Or rewrite what keeps a test from being written — its %s, yours to rewrite; its %s where it is your draft, so a test checks it — with a `refine` giving each section whole, or ask its reporter: a `ready` with no proof sends it back to its tests beside that rewrite. %s"+
-		"A `ready` alone is refused, and the line blocks the issue for a person.\n",
+			"Or rewrite what keeps a test from being written — its %s, yours to rewrite; its %s where it is your draft, so a test checks it — with a `refine` giving each section whole, or ask its reporter: a `ready` with no proof sends it back to its tests beside that rewrite. %s"+
+			"A `ready` alone is refused, and the line blocks the issue for a person.\n",
 		backlog.KindSuite, backlog.ProofKinds[backlog.KindSuite], backlog.KindDocs, backlog.ProofKinds[backlog.KindDocs],
 		backlog.KindFlaky, backlog.ProofKinds[backlog.KindFlaky], work.Name(work.Scope), work.Name(work.Validation), retest)
 }
