@@ -31,9 +31,9 @@ developer/wl-2531-quota-killed-runs-again:
 developer/wl-2620-silent-objection-asks-a-person:
   act-not-fault: 'The rule of 2026-12-09, one for every developer case: the replayed act against the act whose diff first
     holds the faulted lines. Replayed: review round 3, on workline/developer/2590 at 20e701fe, which already
-    holds `return !IsTesters(...)` (internal/kit/testmark/testmark.go:78) and the line "No person is asked"
-    (roles/tester/docs/objections.md:88). The first build, bbbfa902, wrote them. Played and scored; the
-    summary also gives the score without it.'
+    holds `return !IsTesters(...)` (internal/kit/testmark/testmark.go:78), written by the first build
+    bbbfa902, and the line "No person is asked" (roles/tester/docs/objections.md:88), on main already at
+    fa823e2c and left by that first build. Played and scored; the summary also gives the score without it.'
   by: 'two blind judges, 2026-12-04, send-back; re-judged blind 2026-12-06 on the act that brought in
     the fault (#2756): split. Fable: send-back, askSilent skips a thread whose last comment is the
     tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test has the

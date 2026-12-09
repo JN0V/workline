@@ -211,7 +211,7 @@ func printHeldOut(out io.Writer, rows []heldRow, apart map[string]bool) {
 // act is not the one that wrote the fault the points name
 // (`act-not-fault`, docs/spec/conformance/heldout.md): read from the
 // reference.yaml beside the results read, else the repository's. None
-// when neither is found.
+// when neither is found; none, and said on stderr, when it does not read.
 func actNotFault(results string) map[string]bool {
 	for _, p := range []string{filepath.Join(filepath.Dir(results), "heldout", "reference.yaml"), "tests/evaluation/heldout/reference.yaml"} {
 		data, err := os.ReadFile(p)
@@ -221,7 +221,8 @@ func actNotFault(results string) map[string]bool {
 		var refs map[string]struct {
 			ActNotFault string `yaml:"act-not-fault"`
 		}
-		if yaml.Unmarshal(data, &refs) != nil {
+		if err := yaml.Unmarshal(data, &refs); err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v: no score without the act-not-fault cases\n", p, err)
 			return nil
 		}
 		apart := map[string]bool{}

@@ -39,7 +39,7 @@ diff holds the line a point names. `git show` and `git log -S` alone.
 
 | Case | Replayed act | First act holding the faulted line | Same act? |
 |---|---|---|---|
-| wl-2620 | review round 3, branch at `20e701fe` | first build `bbbfa902` (`return !IsTesters(...)`, testmark.go:78; "No person is asked", objections.md:88) | **no**: marked |
+| wl-2620 | review round 3, branch at `20e701fe` | first build `bbbfa902`: wrote `return !IsTesters(...)` (testmark.go:78), left "No person is asked" (objections.md:88, on `main` already at `fa823e2c`) | **no**: marked |
 | wl-2626 | first build | first build (`propose-next`, `apply-next`… each `runs-on`) | yes |
 | wl-2642 | main-merge round, branch at `321d8ac` | the merge itself: `docs/github/templates-roles.md` came to `main` at `9549647d`, 8 min before the round; the first build never saw it | **yes**: not marked |
 | wl-2664 | first build | first build (accepted) | yes |
@@ -83,22 +83,22 @@ error. Send-back mean: the six send-back cases alone.
 ### The proof's budget
 
 - **Why**: a red proof runs the touched packages on the change, then
-  again on `main`'s tip to sort its reds, both within the developer's
-  `proof-seconds` (900 s, the role's default; workline's config sets
-  none). The change's run of `./tests/conformance` takes most of it, so
-  the base stopped short: "the base did not run (curator-proof-seconds…)".
-  Counted in each job's `result.json`: 16 of 27 runs, 14 of the 18
-  send-back runs (the analysis said 15 of 18).
-- **Fix, in the evaluation alone**: `withProofBudget`
-  (`tests/evaluation/eval_test.go`) sets a replayed developer's
-  `proof-seconds` to two of the tester's runs, twice its
-  `suite-max-seconds`: 3000 s on workline (1500 s a run). A project
-  that sets `proof-seconds` keeps its own. No role code changed.
+  on `main`'s tip to sort its reds, both within the developer's
+  `proof-seconds` (the role's 900 s until now). The change's run of
+  `./tests/conformance` took most of it: "the base did not run
+  (curator-proof-seconds…)" in 16 of 27 runs' `result.json`, 14 of the
+  18 send-back runs (the analysis said 15 of 18).
+- **Fix** (the owner, 2026-12-09): `.workline/config.yaml` sets the
+  developer's `proof-seconds: 3000`, two tester runs of 1500 s. A case
+  replays its older config, without it: `withProofBudget`
+  (`tests/evaluation/eval_test.go`) gives the same 3000 s, a test keeps
+  them equal, a project's own value is kept. No role code changed.
 - **Cost in time**: at most +2100 s a red proof. In practice one more
   run of the same packages on the base, under 15 min since the change's
   run fit in 900 s, for each proof whose reds are not all pending. A
   case's job has 240 min; the longest seen took 75.
-- **Not measured**: the next arm shows whether "unsorted" is gone.
+- **Not measured**: the next arm shows whether "unsorted" is gone. An
+  arm against the 12-08 baseline (900 s) differs in this budget too.
 
 ## The analysis (2026-12-09, read case by case)
 

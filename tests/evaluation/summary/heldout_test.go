@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -185,5 +186,19 @@ func TestActNotFaultRead(t *testing.T) {
 	got := actNotFault(filepath.Join(dir, "results.tsv"))
 	if len(got) != 1 || !got["developer/a"] {
 		t.Errorf("apart %v, want developer/a alone", got)
+	}
+	// One that does not read: none apart, and said, never silently.
+	if err := os.WriteFile(filepath.Join(dir, "heldout", "reference.yaml"), []byte("developer/a: [\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r, w, _ := os.Pipe()
+	stderr := os.Stderr
+	os.Stderr = w
+	got = actNotFault(filepath.Join(dir, "results.tsv"))
+	os.Stderr = stderr
+	_ = w.Close()
+	said, _ := io.ReadAll(r)
+	if got != nil || !strings.Contains(string(said), "no score without the act-not-fault cases") {
+		t.Errorf("apart %v, said %q: want none, and the error said", got, said)
 	}
 }
