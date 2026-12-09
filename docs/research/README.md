@@ -86,6 +86,7 @@ stars and dates were checked against the GitHub API that day.
 | [course-to-v1-2026-12.md](course-to-v1-2026-12.md) | Why V1 was slow on 2026-12-04, which principles still hold, and the course to V1: ten analyses kept whole, in the order they were made |
 | [hard-rules-audit-2026-12/](hard-rules-audit-2026-12/README.md) | Which hard-coded rules on the four V1 roles make them rigid, and whether to keep, loosen or delete each: one audit a role, read at `d6ed7459e` |
 | [phase2-measures-2026-12.md](phase2-measures-2026-12.md) | What the reviewer's and the product owner's phase 2 arms scored on held-out cases on 2026-12-07/08, at what tokens, what they let through, and what was decided |
+| [developer-act-not-fault-2026-12.md](developer-act-not-fault-2026-12.md) | Why the developer scores ~1.9 on its send-back cases: which replayed acts are not the fault's, its score with and without them, the proof's budget, and what was decided |
 
 ## Method
 
