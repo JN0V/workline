@@ -337,10 +337,11 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			res.Waiting = append(res.Waiting, is.ID)
 		case held && rec.AnswerHeld != n:
 			// Its ready held for their word, nothing of it written in
-			// the spec: woken once more, to read it again.
+			// the spec, or the question they answered asked again
+			// (#2781): woken once more, to read it again.
 			ok, now.AnswerHeld = true, n
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-comment-held", Level: "info", Where: where,
-				Message: "the product owner's ready was held: a person's comment it read is not in the spec; woken once more, to read their word again"})
+				Message: "the product owner's run was held: a person's comment it read is not in the spec, its ready held or their question asked again; woken once more, to read their word again"})
 		}
 	}
 	personWaits := "" // a question, or drafts, waiting on a person within the delay (#1082)

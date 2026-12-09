@@ -2056,6 +2056,11 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 	}
 	if c.Do == "ask" || c.ToReporter {
 		rule, why, left := conversation(role, comments, c)
+		if rule == "asked-before" && p.holdAnswer(p.issues[c.Issue]) {
+			// Its reporter answered it (#2781): their answer held, read
+			// once more at the next run, never a park with no status.
+			why += "; its answer is read once more"
+		}
 		if rule != "" {
 			return rule, why
 		}

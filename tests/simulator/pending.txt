@@ -54,7 +54,3 @@ trial-37-replay i1-status expected-end
 # spent in the trial, and the issue parks with no status. A seed that
 # draws a silent person on trial-34 is held as this trace is.
 trial-34-silent i1-status expected-end
-# #2781: a person answered the product owner's question, which it asks
-# again: refused as asked before, the issue left with no status. A seed
-# that plays it stays red.
-trial-19-asks-twice i1-status expected-end

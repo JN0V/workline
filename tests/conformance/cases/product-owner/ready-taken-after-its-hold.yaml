@@ -23,7 +23,7 @@ run: {role: product-owner, event: schedule, ai: fake:ready-over-an-answer}
 expect:
   no-findings: [{rule: answer-unwritten}]
   run-files:
-    in/task.md: {contains: "Your `ready` on it was held last run"}
+    in/task.md: {contains: "Your last run on it was held"}
   forge:
     issues:
       - id: 9
