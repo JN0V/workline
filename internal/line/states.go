@@ -331,6 +331,10 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			ok = true
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-comment", Level: "info", Where: where,
 				Message: "a person commented since the product owner last read it: woken once, to read their word"})
+		case held && rec.AnswerHeld != n && ranWithin(rec, SameTick):
+			// Held in this very tick: read once more at the next one,
+			// never a second step on the same tick (ADR-0063, step 1).
+			res.Waiting = append(res.Waiting, is.ID)
 		case held && rec.AnswerHeld != n:
 			// Its ready held for their word, nothing of it written in
 			// the spec: woken once more, to read it again.
