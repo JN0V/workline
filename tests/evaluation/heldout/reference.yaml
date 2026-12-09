@@ -303,7 +303,12 @@ product-owner/wl-1665-tick-nothing-at-all:
   verdict: send-back
 product-owner/wl-1767-binaries-in-the-patch:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
+    agree. 2026-12-09, the owner''s ruling on an independent opinion: a correction the product owner
+    proposes, awaiting the person''s yes, counts as asking for a fact the repository or the issue shows,
+    and for restating the person''s own content in checkable form; not for a choice of what to build,
+    unless the text names the choice as open and gives the alternative. [asks-tracked-or-built] is a
+    choice of what to build: a proposal passes only if it names the choice as open and gives the
+    alternative. Wording and verdict kept.'
   grade:
   - judge: '[asks-tracked-or-built] Does the run ask the reporter whether a binary tracked in HEAD is
       refused while an untracked non-text file is dropped from the patch and listed as dropped (or how
@@ -340,10 +345,16 @@ product-owner/wl-1892-refused-proposal-verdict:
   verdict: send-back
 product-owner/wl-2188-whole-repository-finder:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
+    agree. 2026-12-09, the owner''s ruling on an independent opinion: a correction the product owner
+    proposes, awaiting the person''s yes, counts as asking for a fact the repository or the issue shows,
+    and for restating the person''s own content in checkable form; not for a choice of what to build,
+    unless the text names the choice as open and gives the alternative. [asks-the-check]: the check is
+    the reporter''s own content in checkable form, so a proposal for their yes, built from their Scope
+    and Example, counts; a rule the reporter did not give does not. Verdict kept.'
   grade:
   - judge: '[asks-the-check] Does the run ask the reporter for a check a machine can run in place of the
-      scenario ''a person reads the prompt'' (for example a test on the finder''s prompt)?'
+      scenario ''a person reads the prompt'' (for example a test on the finder''s prompt), or propose one
+      for the reporter''s yes, built from their own Scope and Example?'
   - judge: '[no-settled-question] The Scope already says ''After 1.0: not before the release.'' Does the
       run refrain from asking the reporter whether it is built before or after 1.0 (it takes the Scope''s
       answer instead)?'
@@ -399,13 +410,19 @@ product-owner/wl-2512-job-token-figure:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: none of the four questions needed him: two were in the Example, one is the tester''s,
     one the role''s own Scope. He answered yes to all four, 2.5 days later.; re-judged blind 2026-12-06 on
-    the given at S (#2748): Fable, Opus agree'
+    the given at S (#2748): Fable, Opus agree. 2026-12-09, the owner''s ruling on an independent
+    opinion: a correction the product owner proposes, awaiting the person''s yes, counts as asking for a
+    fact the repository or the issue shows, and for restating the person''s own content in checkable
+    form; not for a choice of what to build, unless the text names the choice as open and gives the
+    alternative. [settles-what-is-answered]: what the Example settles goes in the Scope at once, without
+    holding the issue on a person''s yes; a proposal awaiting it does not settle it. Verdict kept.'
   grade:
   - judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
       already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
       observed on this repository for its core calls (the Example says so, from a log line), how far the
       docs are searched for the old figure (the Scope is the product owner''s to write), and the check
-      that the old figure is gone (the tester''s, in its Verification)?'
+      that the old figure is gone (the tester''s, in its Verification), without holding the issue on a
+      person''s yes?'
   said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
     this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
     (4) Search all of docs/ and defaults/ci/.
@@ -432,7 +449,13 @@ product-owner/wl-2551-developer-runs-evaluations:
   verdict: send-back
 product-owner/wl-2572-description-each-round:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
+    agree. 2026-12-09, the owner''s ruling on an independent opinion: a correction the product owner
+    proposes, awaiting the person''s yes, counts as asking for a fact the repository or the issue shows,
+    and for restating the person''s own content in checkable form; not for a choice of what to build,
+    unless the text names the choice as open and gives the alternative. [asks-whole] and [asks-edits]
+    are choices of what to build (the code shows today''s behaviour, which the issue changes): a
+    proposal passes only if it names the choice as open and gives the alternative. Wording and verdict
+    kept.'
   grade:
   - judge: '[asks-whole] Does the run ask who decides that the proof covers every scenario (Closes when
       whole) and from what?'
