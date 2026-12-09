@@ -15,7 +15,7 @@ expect:
   findings:
     - {rule: done, where: "#7", message: "Refined #7: Need (draft, from the text on top)."}
     - {rule: done, where: "#8", message: "Refined #8: Need (draft, from the text on top), Scope."}
-    - {rule: repeated, where: "#10", message: "its Need draft was not written: 100% of its words are said above it already, past 40 (repeated-percent-max)"}
+    - {rule: repeated, where: "#10", message: "its Need draft was not written: 100% of its words are said above it already, past 90 (repeated-percent-max)"}
     - {rule: repeated, where: "#11", message: "its Need draft was not written: 100% of its words"}
     - {rule: done, where: "#12", message: "Refined #12: Need (draft, from the text on top)."}
     - {rule: description-kept, where: "#13", message: "its description is left as it is: a role's text on top is taken into the Need it drafts, never rewritten apart"}

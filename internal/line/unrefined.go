@@ -1,12 +1,13 @@
 package line
 
-// An issue left unrefined (ADR-0059, amended for #951): the product
-// owner read it in refine, on its body as it is, and left it lacking a
-// section — nothing drafted nor asked, nothing waiting on a person. Its
-// run is not "acted": the line wakes it again on the same body, at most
-// RefineRetries times, then blocks the issue, the reason on it. Never on
-// the same code as its last read (#980): that read again would get the
-// same input; the issue is blocked at once, the code it lacks said.
+// An issue left unrefined (#951): the
+// product owner read it in refine, on its body as it is, and left it
+// lacking a section — nothing drafted nor asked, nothing waiting on a
+// person. Its run is not "acted": the line wakes it again only when its
+// state names code its last read was not given (#980). Read again on the
+// same text and code, it would get the same: the issue waits on its
+// reporter instead, the product owner's own note its reason, never
+// Blocked. A change to its text, or a comment, wakes the product owner.
 
 import (
 	"fmt"
@@ -17,13 +18,9 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// RefineRetries is how many times the line wakes the product owner
-// again on an issue it left unrefined, its body the same: past it, the
-// issue is blocked for a person.
-const RefineRetries = 2
-
-// unrefinedWhy opens the reason the line gives an issue it blocks for
-// being left unrefined: its record says so when it is read again (#1206).
+// unrefinedWhy opens the reason the line gave an issue it blocked for
+// being left unrefined, before such an issue waited on its reporter: its
+// record says so when it is read again (#1206).
 const unrefinedWhy = "the product owner read it"
 
 // unrefinedBlock says whether the line blocked the issue of rec from
@@ -146,30 +143,81 @@ func givenNow(comments []string) string {
 	return givenKey(st.Sources)
 }
 
-// codeSaid says the code a read was given, for the line's reason: the
-// paths its sources and its text name.
-func codeSaid(shown []string) string {
-	if len(shown) == 0 {
-		return "no code: its text names no file of the repository, nor did the product owner"
+// unrefinedWaits is the line's word on an issue left lacking sections
+// that is not woken again: it waits on its reporter, named,
+// the product owner's note on it the reason; "" when it lacks none.
+func unrefinedWaits(is forge.Issue, notes []forge.Note) string {
+	who, why := waitsOn(is, notes)
+	if why == "" {
+		return ""
 	}
-	return "only the code of `" + strings.Join(slices.Compact(slices.Sorted(slices.Values(shown))), "`, `") + "`"
+	return "waits on " + who + ": " + why
+}
+
+// waitsOn is whom an issue left lacking sections waits on, its reporter
+// named, and why: the product owner's note on it, or what it lacks; why
+// is "" when it lacks none.
+func waitsOn(is forge.Issue, notes []forge.Note) (who, why string) {
+	st, found, err := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
+	if err != nil || !found {
+		st = nil
+	}
+	lacks := strings.Join(backlog.Missing(is, st), ", ")
+	if lacks == "" {
+		return "", ""
+	}
+	who = waitsWho(is)
+	why = fmt.Sprintf("the product owner read it and its run wrote no draft nor question; %s", noText(lacks))
+	if st != nil && st.Silent != "" {
+		why = "the product owner read it: " + st.Silent
+	}
+	return who, why
+}
+
+// waitsWho names whom an issue waits on: its reporter, or a person of the
+// project for a role's or a bot's issue (#429); named, never called.
+func waitsWho(is forge.Issue) string {
+	if a := strings.TrimPrefix(is.Author, "@"); a != "" && !backlog.Bot(a) {
+		return "its reporter (" + a + ")"
+	}
+	return "a person of the project"
+}
+
+// idleWaits is the line's word on a complete issue the product owner read
+// on the same text, code and comments and moved nowhere: it had
+// nothing to add, so it waits on its reporter, never Blocked.
+func idleWaits(is forge.Issue) string {
+	return "waits on " + waitsWho(is) + ": the product owner read it as it is, complete, and its run neither readied it nor asked anything"
+}
+
+// unrefinedSaid is the line's word on the issue, after the product
+// owner's run left it waiting on its reporter: "" when it does not, or
+// the line wakes it again for code it named.
+func unrefinedSaid(is forge.Issue, notes []forge.Note, rec Record) string {
+	lacks, sources := unrefined(is, notes)
+	if lacks == "" {
+		return ""
+	}
+	if _, again := refineAgain(rec, lacks, sources); again != "" {
+		return ""
+	}
+	who, why := waitsOn(is, notes)
+	if why == "" {
+		return ""
+	}
+	return backlog.Said("workline's line", "waits on "+who+" on this issue", why,
+		"a person completes it, or answers in a comment: the product owner reads it again then")
 }
 
 // refineAgain is the record of an issue woken again for being left
-// unrefined, and what the line says of it; past RefineRetries, or on the
-// same code its last read had (sources), the reason it is blocked
-// instead, the code it was given said (shown).
-func refineAgain(rec Record, lacks string, sources, shown []string) (Record, string, string) {
+// unrefined, its state naming code its last read was not given (#980),
+// and what the line says of it; "" when that code is the same: read
+// again, it would get the same, and it waits on its reporter.
+func refineAgain(rec Record, lacks string, sources []string) (Record, string) {
 	if rec.Given != "" && rec.Given == givenKey(sources) {
-		return rec, "", fmt.Sprintf(unrefinedWhy+" on this text with %s, and its run wrote no draft nor question; %s: no run is due until its text or a comment on it changes",
-			codeSaid(shown), noText(lacks))
+		return rec, ""
 	}
-	if rec.Retry >= RefineRetries {
-		return rec, "", fmt.Sprintf(unrefinedWhy+" %d times on the same text, and no run wrote a draft nor a question; %s: no run is due until its text or a comment on it changes",
-			rec.Retry+1, noText(lacks))
-	}
-	rec.Retry++
-	return rec, fmt.Sprintf("the product owner's last read wrote no draft nor question, and %s: woken again, %d of %d", noText(lacks), rec.Retry, RefineRetries), ""
+	return rec, fmt.Sprintf("the product owner's last read wrote no draft nor question, and %s: woken again, with the code its state names now", noText(lacks))
 }
 
 // noText says what the engine reads of the sections named: a fact of the

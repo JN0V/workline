@@ -692,15 +692,16 @@ whose result moves the issue to the next. The table is the routing's
   in refine, acted on, the product owner's state shows it read the body
   as it is and left a required section missing, nothing waiting on a
   person — no question unanswered, no drafts, no proposal, not split,
-  left nor set aside. The step is due again on the same body
-  (`state-unrefined`; `retry` in the record), twice at most
-  (`line.RefineRetries`); the third time the issue moves to
-  `workline:blocked`, what it lacks said (`refine-capped`). A body
-  changed starts the count again. Never on the same code
-  ([#980](https://github.com/JN0V/workline/issues/980)): the record
-  keeps the sources each wake gave (`given`); the state naming the same
-  when its read left it unrefined, the issue is blocked at once, the
-  code it was given said (`refine-capped`).
+  left nor set aside. The step is due again only for code that read was
+  not given ([#980](https://github.com/JN0V/workline/issues/980)): the
+  record keeps the sources each wake gave (`given`), and a state naming
+  others wakes it (`state-unrefined`). On the same code it is not due:
+  read again it would get the same. It is never blocked for it
+  ([ADR-0078](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
+  it waits on its reporter, named — a role's or a bot's issue on a
+  person of the project —, the product owner's note the reason
+  (`state-waits`), said on the issue. A body changed or a comment wakes
+  it as for any issue.
 - **Never read, due again**
   ([#1041](https://github.com/JN0V/workline/issues/1041)): in refine,
   woken on this body, the product owner's state shows it never read the

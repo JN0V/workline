@@ -1,0 +1,7 @@
+# #9's Validation is a person's prose: the product owner proposes it as
+# named scenarios, from their words, for their yes.
+- refine:
+    issue: 9
+    validation: "- **A day of three sales:** Given a day of three sales, When Ann reads its report, Then it counts three sales."
+    correct: [validation]
+    why: "Its Validation names no scenario a test can name: the same check, as one named scenario."

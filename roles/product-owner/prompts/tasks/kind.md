@@ -18,5 +18,7 @@ Read the whole body before you choose: a title or a first line that
 reads as a chore may describe a defect below. A bug's fix merges once a
 test that fails shows the bug; a feature waits for a person: never call
 a bug a feature, whatever its size. When the text does not tell, say so
-in a `note` rather than guess. Nothing else is proposed on these issues.
-A person's kind stands.
+in a `note` rather than guess. Nothing else is proposed on these issues,
+but when one asks more than a kind — whether it is worth doing, a
+closing to weigh, a question to put —, add `full: true` to its `kind`:
+it is read in full at a later run. A person's kind stands.

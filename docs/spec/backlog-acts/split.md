@@ -37,10 +37,14 @@ An issue too big to be one need is broken into its parts (ADR-0022):
   (`once-a-run`).
 - **Asked by a person**
   ([#1667](https://github.com/JN0V/workline/issues/1667)): the latest
-  comment of a person of the project asking a split — not a question,
-  no negation before the word — turns `split` on for that issue, where it
-  is off by default: `act`, `propose` at `cautious`. Where the project
-  set it off itself, dropped (`split-off`), said on the issue.
+  comment of a person of the project asking a split, in their words,
+  turns `split` on for that issue, where it is off by default: the split
+  quotes it (`quote: {issue, text}`), and the engine finds those words in
+  a comment of a person of the project, never a bot's. What they mean is
+  the role's to read
+  ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
+  the split is proposed, for their yes. Where the project set it off
+  itself, dropped (`split-off`), said on the issue.
 - **The parent's Verification**, when it has one: the product owner
   quotes each item, word for word, in the scenario of the child's
   Validation that delivers it, so the parent's comment says it proved

@@ -1,7 +1,9 @@
-after blocked, the trial went on to refine, the simulator stopped; unused: 1 developer, 2 product-owner, 1 tester
+after refine, the trial went on to blocked, the simulator stopped; unused: 1 developer, 3 product-owner, 1 tester
 The trial's product owner was woken again by the spec reviewer's findings, between its
 answers; the simulator's line has no reviewer. The product owner's first answer names the
 code it lacks, given at once, run again in its step (ADR-0063, step 2); its second answer,
 read through the engine's reader, quotes nothing and drafts nothing: blocked for a person,
 said (#1875), as the trial was. The trial went on after a person; the answers left unused
 are those it gave after.
+Since ADR-0078 a read that drafts nothing on the same text and code is never blocked: the issue
+waits on its reporter in refine, so the simulator stops there, one product owner answer more unused.

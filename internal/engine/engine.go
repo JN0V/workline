@@ -3518,7 +3518,7 @@ func (a *applier) apply(in intent.Intention) error {
 		if st == nil || !found || st.Body != backlog.BodyDigest(is.Body) {
 			return nil // none, or one that does not read: left as it is
 		}
-		st.Keep(body)
+		st.Written(body)
 		return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(backlog.Keeper), false)
 	case "label":
 		m, _ := in.Value.(map[string]any)
@@ -3588,6 +3588,9 @@ func (a *applier) apply(in intent.Intention) error {
 		}
 		if err := a.forge.Comment(is, backlog.Inert(backlog.Comment(d.Act, a.role)), a.marker()); err != nil {
 			return err
+		}
+		if d.Act.Reason == backlog.NotPlanned {
+			return a.forge.(forge.Backlog).Close(d.Act.Issue, forge.NotPlanned)
 		}
 		return a.forge.(forge.Backlog).Close(d.Act.Issue, d.Act.DuplicateOf)
 	case "keep":
@@ -3666,6 +3669,11 @@ func (a *applier) apply(in intent.Intention) error {
 		return a.refining(d.Act)
 	case "kind":
 		d := a.plan.Decision(a.index)
+		if d != nil && d.Act.Full {
+			if err := a.fullRead(d.Act.Issue); err != nil {
+				return err
+			}
+		}
 		if d == nil || d.Mode != backlog.Act {
 			return nil
 		}

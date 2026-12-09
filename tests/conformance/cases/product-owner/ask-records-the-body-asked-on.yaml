@@ -1,0 +1,26 @@
+case: product-owner/ask-records-the-body-asked-on
+about: >
+  The role asks its reporter a product choice. The engine records in the
+  issue's state the body it asked on: its digest (`asked-on`) and its
+  lines' (`asked-lines`). A later `ready` quoting an answer is read
+  against them: only words on a line a person wrote since count.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, enhancement]
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want a shorter output, so my scripts read it.\n\n## Validation\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:ask-plain-line}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, enhancement]
+        comment-contains: ["asked-on: 06c9f99d24e8", "asked-lines: [06f13ece, 1d18a726"]

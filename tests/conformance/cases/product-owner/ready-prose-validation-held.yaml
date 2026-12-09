@@ -4,7 +4,8 @@ about: >
   Validation is prose, no scenario named, is held (#1019): it would reach
   ready with no test written first, its tests skipped. The issue stays
   in refine, its state says why and the form expected; the Validation a
-  person's, a person rewrites it.
+  person's, the product owner proposes its named scenarios for their
+  yes, or a person rewrites it (ADR-0078).
 given:
   repo: backlog
   config:
@@ -17,4 +18,4 @@ expect:
   findings: [{rule: scenarios-unread, where: "#9", message: "not moved to ready: its Validation names no scenario the tester reads"}]
   forge:
     issues:
-      - {id: 9, labels: [workline:to-refine], comment-contains: ["leaves this issue in refine: no test would be written first", "its Validation names no scenario the tester reads", "a person rewrites each scenario of its Validation as `- **Name:** Given …, When …, Then …`"]}
+      - {id: 9, labels: [workline:to-refine], comment-contains: ["leaves this issue in refine: no test would be written first", "its Validation names no scenario the tester reads", "a person accepts named scenarios the product owner proposes from its words, when it proposes them (workline:accepted), or rewrites each scenario of its Validation as `- **Name:** Given …, When …, Then …`"]}

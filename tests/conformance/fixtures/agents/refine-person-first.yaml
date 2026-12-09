@@ -12,7 +12,7 @@
     scope: "WriteRows in src/export/csv.go."
     sources: [src/export/csv.go]
     verification: "A test with a sale at 18:59 fails today and passes after the fix."
-    need: "Accountants lose the last sale of each day in the daily export."
+    need: "The export drops the last sale of each day."
     steps: "1. Make 3 sales on 8 Oct, the last at 18:59.\n2. Export 8 Oct.\n- **Expected:** 3 rows. **Actual:** 2 rows. Version 0.21.0."
     validation: "- **Last sale:** Given 3 sales on 8 Oct, the last at 18:59, When Ann exports 8 Oct, Then the file holds 3 rows."
     why: "A bug the reporter told in a line."

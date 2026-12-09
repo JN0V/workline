@@ -349,6 +349,26 @@ func (a *applier) kind(c backlog.Proposal) error {
 	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
+// fullRead marks an issue its light read found asking more than a kind:
+// its state loses `judged`, so a later run reads it in full.
+// One with no state is read in full anyway.
+func (a *applier) fullRead(id int) error {
+	t := forge.Target{Kind: "issue", ID: id}
+	comments, err := a.forge.(forge.Backlog).Comments(t)
+	if err != nil {
+		return err
+	}
+	st, found, err := backlog.ReadState(comments, a.role)
+	if err != nil {
+		return fmt.Errorf("#%d: its state comment: %w", id, err)
+	}
+	if !found || st.Judged == "" {
+		return nil
+	}
+	st.Judged = ""
+	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+}
+
 // size grants an issue a size tier and records it in its state
 // (ADR-0064, §3): read again first, a tier put since is a person's,
 // kept, said; the label created where the project has none.
@@ -492,7 +512,7 @@ func (a *applier) split(c backlog.Proposal) error {
 		st.After = after
 	}
 	if body != "" {
-		st.Keep(body) // the engine's own change: not read again for it
+		st.Written(body) // the engine's own change: not read again for it
 	}
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
@@ -527,7 +547,7 @@ func (a *applier) undepend(c backlog.Proposal) error {
 	if err != nil || !found {
 		return err // no state yet: the body is read as it is at its first
 	}
-	st.Keep(body)
+	st.Written(body)
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
@@ -570,7 +590,7 @@ func (a *applier) depend(id int, blockers []int, digest bool) error {
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", id, err)
 	}
-	st.Keep(body)
+	st.Written(body)
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
@@ -606,7 +626,7 @@ func (a *applier) assume(c backlog.Proposal) error {
 	if c.Answered == "" {
 		st.Assumed, st.AssumedAt = max(st.Assumed, c.Round), clock.Now().UTC().Format(time.RFC3339)
 	}
-	st.Keep(body)
+	st.Written(body)
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
@@ -655,7 +675,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 			}
 			is.Body = body
 			st.AssumedAt = clock.Now().UTC().Format(time.RFC3339)
-			st.Keep(body)
+			st.Written(body)
 			if err := f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false); err != nil {
 				return err
 			}
@@ -813,7 +833,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, body string, sources, 
 		}
 		st.SetWrote(name, backlog.SectionDigest(body, name))
 	}
-	st.Keep(body)
+	st.Written(body)
 	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false)
 }
 

@@ -1,0 +1,23 @@
+case: product-owner/not-planned-proposed-never-done
+about: >
+  Refusing a need is the person's (ADR-0018), recommending it the role's
+  (ADR-0078): a closing as not planned, its evidence quoted, is proposed
+  on the issue, never done, whatever the project sets for closings. The
+  issue stays open, waiting on a person's label.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts: {close-duplicate: {mode: act}, close-obsolete: {mode: act}, close-not-planned: {mode: act}}
+  forge:
+    issues:
+      - {id: 12, title: "Last row missing in CSV", body: "In my CSV export the last row is missing.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:close-not-planned}
+expect:
+  findings: [{rule: proposed, where: "#12", message: "Close it as not planned, if a person of the project agrees"}]
+  no-findings: [{rule: close-reason}, {rule: done, where: "#12"}]
+  forge:
+    issues:
+      - {id: 12, closed: false, labels: [workline:proposed], comment-contains: ["Close it as not planned", "Nobody exports single rows."]}

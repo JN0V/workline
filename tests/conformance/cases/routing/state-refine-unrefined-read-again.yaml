@@ -24,7 +24,7 @@ expect:
   status: pass
   agent-calls: 1
   findings:
-    - {rule: state-unrefined, where: "#9", message: "woken again, 1 of 2"}
+    - {rule: state-unrefined, where: "#9", message: "woken again, with the code its state names now"}
     - {rule: state-wakes, where: "#9"}
   run-files:
     in/task.md: {contains: ["Left unrefined when last read: it lacks Verification and Scope", "Sources: src/export."]}

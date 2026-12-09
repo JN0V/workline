@@ -1,0 +1,3 @@
+# A product choice the issue leaves open: asked of its reporter, nothing
+# else written.
+- ask: {issue: 9, questions: "Should `--verbose=false` print the plain line, as `--short` does?", why: "The flag's output is not said."}

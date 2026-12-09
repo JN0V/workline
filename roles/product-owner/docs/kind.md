@@ -80,6 +80,10 @@ changes. A light read gives it a kind
   its own, `kind`, with a short instruction
   ([prompts/tasks/kind.md](../prompts/tasks/kind.md)). It answers `kind` or
   `note` only; anything else is dropped, said.
+- **More than a kind**: an issue that asks more — whether it is worth
+  doing, a closing to weigh — gets `full: true` on its `kind`; it is
+  read in full at a later run
+  ([ADR-0078](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
 - **Its cost**, by the engine's estimate on a real backlog: alone, with
   its short instruction, about a quarter of what the full instruction
   costs

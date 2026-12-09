@@ -21,6 +21,10 @@ type Target struct {
 
 func (t Target) String() string { return fmt.Sprintf("%s #%d", t.Kind, t.ID) }
 
+// NotPlanned, as Close's dup, closes an issue as not planned: a person's
+// yes to the role's proposal that it is not worth doing.
+const NotPlanned = -1
+
 // Issue is what the line reads from a work item.
 type Issue struct {
 	ID        int      `json:"id"`
@@ -273,8 +277,9 @@ type Backlog interface {
 	// Comments does; with ErrAuthorsUnknown, they are read, none taken for
 	// a person of the project.
 	Notes(t Target) ([]Note, error)
-	// Close closes an issue: as a duplicate of dup when dup > 0, else as
-	// completed. Closing one already closed changes nothing.
+	// Close closes an issue: as a duplicate of dup when dup > 0, as not
+	// planned when dup is NotPlanned (a forge that keeps no reason closes
+	// it), else as completed. Closing one already closed changes nothing.
 	Close(id, dup int) error
 	// Milestones lists the open milestones, with their due dates.
 	Milestones() ([]Milestone, error)

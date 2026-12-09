@@ -73,8 +73,9 @@ hand:
   `workline route reconcile --ai claude` runs what is due
   ([the reconciler](spec/routing.md#the-reconciler)).
 - **A product owner run that wrote nothing**, on the same text, code
-  and comments: the issue moves to `workline:blocked` and says that
-  fact; a change to its text, a comment or its label makes a run due.
+  and comments: the issue stays in refine and says it waits on its
+  reporter, with the product owner's note; complete it, or answer in a
+  comment.
 - **A run that changed nothing**: run again after the body or labels
   change, or after you answer with `workline issues comment`; the line
   does not ask twice on the same input

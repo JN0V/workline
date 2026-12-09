@@ -1,0 +1,17 @@
+# Ann asked the split of #9 without the word "split": the
+# product owner reads her words, and quotes them. #10's quote is in no
+# comment of a person of the project: no split asked there.
+- split:
+    issue: 9
+    quote: {issue: 9, text: "Make it two issues, one per bug"}
+    into:
+      - {title: "Keep the last row", need: "Every row.", validation: "- **Last row:** Given three rows, When I export them, Then the file holds three.", scope: "`src/export/csv.go`", sources: [src/export/csv.go]}
+      - {title: "Quote commas", need: "Whole cells.", validation: "- **Comma:** Given a cell with a comma, When I export it, Then the cell stays whole.", scope: "`src/export/csv.go`", sources: [src/export/csv.go]}
+    why: "Ann asked for one issue per bug."
+- split:
+    issue: 10
+    quote: {issue: 10, text: "Make it two issues"}
+    into:
+      - {title: "Export as JSON", need: "JSON.", validation: "- **JSON:** Given rows, When exported, Then JSON is written.", scope: "`src/export/csv.go`", sources: [src/export/csv.go]}
+      - {title: "Export as XML", need: "XML.", validation: "- **XML:** Given rows, When exported, Then XML is written.", scope: "`src/export/csv.go`", sources: [src/export/csv.go]}
+    why: "Two formats."

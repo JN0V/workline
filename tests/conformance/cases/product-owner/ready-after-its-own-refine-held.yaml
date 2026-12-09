@@ -1,0 +1,27 @@
+case: product-owner/ready-after-its-own-refine-held
+about: >
+  The role asked its reporter on a feature, then wrote the Scope itself
+  in a later run, nobody answering. Its `ready` quotes words of the Need
+  that were there when it asked: the body changed since, but only by the
+  line, so no person answered. Held: silence is never a yes (#2218).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, enhancement]
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, as `--short` prints it, so my scripts read it.\n\n## Validation\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nasked-on: 7164b02af999\nasked-lines: [\"3034f10d\", \"593be891\", \"80937328\", \"99b05857\", \"aa5b02a5\", \"cb3f91d5\", \"f8c8710e\"]\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "@ann, to refine this issue: Should `--verbose=false` print the plain line, as `--short` does?\n\n<!-- workline:product-owner/ask -->", created: "2026-10-01T23:50:00Z"}
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:refine-its-own-scope, then: again, again-ai: fake:ready-quoting-the-answer}
+expect:
+  status: pass
+  findings:
+    - {rule: not-ready, where: "#9", message: "not moved to ready: #9's question waits for a person's answer"}
+  forge:
+    issues:
+      - {id: 9, labels: [workline:to-refine, enhancement]}

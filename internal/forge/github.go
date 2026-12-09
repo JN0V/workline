@@ -667,8 +667,11 @@ func (g *github) editors(t Target) (map[string]string, error) {
 // the engine's comment, "Duplicate of #n", which GitHub links.
 func (g *github) Close(id, dup int) error {
 	reason := "completed"
-	if dup > 0 {
+	switch {
+	case dup > 0:
 		reason = "duplicate"
+	case dup == NotPlanned:
+		reason = "not_planned"
 	}
 	_, err := g.api("-X", "PATCH", fmt.Sprintf("repos/{owner}/{repo}/issues/%d", id), "-f", "state=closed", "-f", "state_reason="+reason)
 	return err

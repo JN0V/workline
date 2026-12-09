@@ -57,7 +57,16 @@ assumption, written on the issue, and the issue goes on.
   a feature's delay is `never`, today at every level (`Delay.For`), and
   its question unanswered holds its `ready`, whatever run asked it, until
   a person's `workline:accepted` or their edit of the body (one the role
-  did not write since it last read it) answers it; on any
+  did not write since it last read it) answers it. The role reads an
+  answer wherever it was written
+  ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
+  its `ready` that quotes the words answering it (`quote: {issue,
+  text}`) is taken once the engine finds them in a counted comment after
+  the ask, or on a line of the body a person wrote or changed since the
+  ask: never words there when it asked, nor words the line wrote. Its
+  state keeps the body it asked on, `asked-on` (its digest) and
+  `asked-lines` (its lines' digests); each body the line writes since is
+  added to them. Never in the run that asks; on any
   issue, the agent told its question timed out takes no assumption and
   gives no `ready` on a choice the issue says is undecided or open, nor
   on a threshold it asked. Woken for it once, the

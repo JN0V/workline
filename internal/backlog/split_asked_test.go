@@ -43,20 +43,21 @@ func askedSplitFixture(t *testing.T, comment string) (*forge.Fake, string) {
 }
 
 // askedSplitProposal is the product owner's split of #7 into two parts,
-// not past its size.
+// not past its size, quoting the person's comment that asks it.
 func askedSplitProposal() Proposal {
-	return Proposal{Do: "split", Issue: 7, Why: "the person asked for it", Into: []Child{
+	return Proposal{Do: "split", Issue: 7, Why: "the person asked for it", Quote: &Quote{Issue: 7, Text: "one issue for the CSV export, one for the JSON export"}, Into: []Child{
 		{Title: "Export CSV", Need: "Orders are exported as CSV.", Validation: "- **CSV:** Given orders, When exported, Then a CSV is written.", Scope: "`export.go`", Sources: []string{"export.go"}},
 		{Title: "Export JSON", Need: "Orders are exported as JSON.", Validation: "- **JSON:** Given orders, When exported, Then a JSON is written.", Scope: "`export.go`", Sources: []string{"export.go"}},
 	}}
 }
 
-// Split asked, split done: Given an issue whose person writes "split" with
-// the parts, When the product owner runs on that comment, Then the split
-// is done (it opens the parts, each linked to the issue, and says so),
-// though `split` is off by default and the issue is not past its size.
-func TestSplitAskedByAPersonIsDone(t *testing.T) {
-	f, repo := askedSplitFixture(t, "split: one issue for the CSV export, one for the JSON export")
+// Split asked, split proposed: Given an issue whose person asks a split,
+// in any words, When the product owner's split quotes that comment, Then
+// the split is proposed for their yes, though `split` is off by default
+// and the issue is not past its size: what their words mean is the
+// role's to read, that a person of the project wrote them the engine's.
+func TestSplitAskedByAPersonIsProposed(t *testing.T) {
+	f, repo := askedSplitFixture(t, "Découpe-la en deux: one issue for the CSV export, one for the JSON export")
 	cfg := Config{
 		Level:        Normal,
 		Wait:         DefaultWait,
@@ -69,11 +70,31 @@ func TestSplitAskedByAPersonIsDone(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, d := range plan.Decisions {
-		if d.Act.Do == "split" && d.Mode == Act {
+		if d.Act.Do == "split" && d.Mode == Propose {
 			return
 		}
 	}
-	t.Fatalf("a person asked a split on #7, yet it is not planned as done: %+v %+v", plan.Decisions, plan.Findings)
+	t.Fatalf("a person asked a split on #7, yet it is not proposed: %+v %+v", plan.Decisions, plan.Findings)
+}
+
+// Split unasked: Given an issue whose only comment is a bot's, or no
+// comment holds the words the split quotes, When the product owner
+// splits it, Then the split stays off: no person of the project asked it.
+func TestSplitQuotingNoPersonStaysOff(t *testing.T) {
+	for _, comment := range []string{"", "please keep it whole"} {
+		f, repo := askedSplitFixture(t, comment)
+		cfg := Config{Level: Normal, Wait: DefaultWait, MovedPercent: 100,
+			Acts: map[string]Setting{"split": {Mode: Off, Max: 2}}, Scope: []int{7}}
+		plan, err := Decide(f, repo, role, cfg, map[int]Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range plan.Decisions {
+			if d.Act.Do == "split" && d.Mode != Off {
+				t.Errorf("comment %q: a split no person asked is planned as %s", comment, d.Mode)
+			}
+		}
+	}
 }
 
 // Split asked, split off: Given a project that set `split` off, When a

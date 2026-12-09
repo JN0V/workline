@@ -16,7 +16,7 @@ import (
 
 // RepeatedPercentMax is the share of a draft's words already said above it
 // past which it is not written, by default (`repeated-percent-max`).
-const RepeatedPercentMax = 40
+const RepeatedPercentMax = 90
 
 // commonWords are left out of the measure: words any sentence holds, which
 // say nothing of what it is about.

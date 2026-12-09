@@ -1,0 +1,28 @@
+case: product-owner/persons-validation-correction-accepted
+about: >
+  A person of the project labels workline:accepted an issue whose
+  Validation the product owner proposed to correct (ADR-0078): at the
+  next run the engine writes the corrected text over theirs, as their
+  yes says, with no agent, and moves the issue on.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\nAnn reads the report of a day of three sales and accepts it.\n\n---\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:proposed, workline:accepted]
+        label-events: [{label: workline:accepted, added: true, author: ann, insider: true, created: "2026-10-08T07:00:00Z"}]
+        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\nproposed:\n  - act: refine\n    line: 'Replace its Validation with the corrected text below.'\n    proposal: {do: refine, issue: 9, validation: '- **A day of three sales:** Given a day of three sales, When Ann reads its report, Then it counts three sales.', correct: [Validation], added: [Validation], why: 'the same check, as one named scenario'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+run: {role: product-owner, event: schedule, ai: none}
+expect:
+  agent-calls: 0
+  findings: [{rule: done-as-accepted, where: "#9", message: "Accepted by ann."}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:ready]
+        body-contains: "- **A day of three sales:** Given a day of three sales, When Ann reads its report, Then it counts three sales."
+        body-lacks: "Ann reads the report of a day of three sales and accepts it."
