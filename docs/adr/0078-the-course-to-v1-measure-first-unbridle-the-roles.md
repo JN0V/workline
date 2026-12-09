@@ -573,10 +573,13 @@ re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
 - **Release now**: 0.104.0 is released and DomoticsCore goes back on
   the line, pinned to it, with a daily label pass
   ([§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily)).
-  This reverses the 12-06 hold "no release before the roles are fixed"
-  ([§6](#6-the-line-stops-working-on-workline-until-v1)).
-  - **Why**: the live half has the longest lead time, and only the
-    real line gives fresh held-out cases.
+  This reverses the 12-06 hold of
+  [§6](#6-the-line-stops-working-on-workline-until-v1): "none before
+  the roles are fixed".
+  - **Why**, in [the re-read's
+    reasoning](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md#conclusions):
+    the live half has the longest lead time, and only the real line
+    gives fresh held-out cases.
 - **Phase 4 starts now, whole**, in parallel with lane A, instead of
   being cut to its first three steps by [phase
   2](#phase-2-unbridle-the-roles-silence-the-engine)'s "if it fails"
@@ -588,11 +591,8 @@ re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
     `main`. Seams 7 and 8 and green nightly seeds no longer do.
   - **Each move** stays move-only, and is reverted alone if it turns a
     test red.
-- **G2 is re-gated** as soon as the fixes of [the re-read's section
-  3](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md#3-paths-to-g2-by-expected-gain-per-effort)
-  land, at the maintainer's call; not on a fixed 12-16.
-- **V1 on 12-18 is not credible**, said today; its date is set after
-  that re-gate.
+- **G2 is re-gated** sooner than 12-16, when the maintainer calls it.
+- **V1 on 12-18 is not credible**, said today.
 
 ## Gate log
 
