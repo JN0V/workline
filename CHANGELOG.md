@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.104.0](https://github.com/JN0V/workline/compare/v0.103.0...v0.104.0) (2026-12-09)
+
+
+### Features
+
+* ask a person on an objection silent for 24 h ([#2620](https://github.com/JN0V/workline/issues/2620)) ([dd31cf0](https://github.com/JN0V/workline/commit/dd31cf0b0afc627f257586ceca21b563e4b8c786))
+* count a file by its lines once changed ([#2728](https://github.com/JN0V/workline/issues/2728)) ([5bc3b63](https://github.com/JN0V/workline/commit/5bc3b638a29de8126cae56591609d50a0af04ead))
+* count each role's send-backs per week from the forge ([#2737](https://github.com/JN0V/workline/issues/2737)) ([b132adf](https://github.com/JN0V/workline/commit/b132adf1badd940255cba77a637f3f34a8ff23d1))
+* count send-backs, Part of, blocks and merges per day ([#2831](https://github.com/JN0V/workline/issues/2831)) ([6855d08](https://github.com/JN0V/workline/commit/6855d082fc5c22aa74bdbbf8bab6c038f16b96d8))
+* **developer:** phase 2 arm, the developer unbridled ([#2769](https://github.com/JN0V/workline/issues/2769)) ([bdd6397](https://github.com/JN0V/workline/commit/bdd6397ab84cebef94c5e70d3c7d7da6da6cc68a))
+* **developer:** the task holds the issue's comments ([#2829](https://github.com/JN0V/workline/issues/2829)) ([3bbe872](https://github.com/JN0V/workline/commit/3bbe87249b0ac0e21754685218fd540cc16e161c))
+* guard the queue passing over a held head ([#2733](https://github.com/JN0V/workline/issues/2733)) ([707a407](https://github.com/JN0V/workline/commit/707a407a7ea05925acba6b4016df229d887e871a))
+* name the person, not a bot, in a spec question ([#2664](https://github.com/JN0V/workline/issues/2664)) ([008b354](https://github.com/JN0V/workline/commit/008b35429c615b2a8bc4f01ed2c02276141b38c7))
+* **product-owner:** an open choice stays a question ([#2827](https://github.com/JN0V/workline/issues/2827)) ([3837a3e](https://github.com/JN0V/workline/commit/3837a3e94428b8ef47c1098c792e29fe95f5e2f6))
+* **product-owner:** fewer engine rules on its judgement ([#2804](https://github.com/JN0V/workline/issues/2804)) ([79a4051](https://github.com/JN0V/workline/commit/79a4051b90f9b687ae33f8fe9c2543d2e0b57bbb))
+* **reviewer:** review a change with one reader ([#2760](https://github.com/JN0V/workline/issues/2760)) ([d361a96](https://github.com/JN0V/workline/commit/d361a965509ed64be9cd8e1b47b735faa1545bfd))
+* **reviewer:** the reader sees the whole change ([#2807](https://github.com/JN0V/workline/issues/2807)) ([1915e7a](https://github.com/JN0V/workline/commit/1915e7af39f3c49836bb33c01055f9af21628efa))
+* say a timed-out verifier call timed out ([#2722](https://github.com/JN0V/workline/issues/2722)) ([3986a48](https://github.com/JN0V/workline/commit/3986a4855742f2090ac714658669208fb1a835d6))
+* say part of only for a scenario or file left ([#2695](https://github.com/JN0V/workline/issues/2695)) ([9f13fe1](https://github.com/JN0V/workline/commit/9f13fe1e2f9d362752b363637b5f1aa4b508da0c))
+* seal a held-out set and check its scorer on real outputs ([#2738](https://github.com/JN0V/workline/issues/2738)) ([db26378](https://github.com/JN0V/workline/commit/db26378309cc169ed1035ff28ad87ad0fb71923b))
+* stand aside for the forge's own merge queue ([#2732](https://github.com/JN0V/workline/issues/2732)) ([f1c22a0](https://github.com/JN0V/workline/commit/f1c22a00557cbd30d58201b5aae6b009f7171be2))
+* **tester:** read the repository to write and to answer ([#2758](https://github.com/JN0V/workline/issues/2758)) ([079280b](https://github.com/JN0V/workline/commit/079280ba337d677dd5dec5bad5c2fac5638b771f))
+
+
+### Bug Fixes
+
+* accept a record catching up ahead as progress in i3 ([#2731](https://github.com/JN0V/workline/issues/2731)) ([147bf70](https://github.com/JN0V/workline/commit/147bf70eee30f421765a06c3dfd7235a2d7194b2))
+* **ci:** eval replay runs one case per job ([#2775](https://github.com/JN0V/workline/issues/2775)) ([f756681](https://github.com/JN0V/workline/commit/f756681a7a73f14b14f1b3a38d553a88062753b9))
+* **config:** turn off workline's other timed jobs until V1 ([#2774](https://github.com/JN0V/workline/issues/2774)) ([71ede9b](https://github.com/JN0V/workline/commit/71ede9bce79d253a505ea96b1098b3c1449be2d6))
+* count a person's text on top as its need ([#2625](https://github.com/JN0V/workline/issues/2625)) ([bb19edb](https://github.com/JN0V/workline/commit/bb19edbbc0c941f3a652d1b2f4a7b7434996a45d))
+* **eval:** replay on the project's config at its commit ([#2757](https://github.com/JN0V/workline/issues/2757)) ([f26abb8](https://github.com/JN0V/workline/commit/f26abb8904055880ceefcbf60711fbb5723eadca))
+* **evaluation:** a held-out run with no case scored is no 0 ([#2784](https://github.com/JN0V/workline/issues/2784)) ([6435125](https://github.com/JN0V/workline/commit/64351259942cec56798443c7f489ca19cb0048e7))
+* **evaluation:** read the judge's verdict line, keep its tokens ([#2746](https://github.com/JN0V/workline/issues/2746)) ([24d12cd](https://github.com/JN0V/workline/commit/24d12cdcdf6d4792e304c3c799031e92bd08b2c9))
+* **evaluation:** replay's agent runs; unreached is not graded ([#2764](https://github.com/JN0V/workline/issues/2764)) ([632cc1e](https://github.com/JN0V/workline/commit/632cc1ed5be678b541e2595831145ced350d6295))
+* **evaluation:** reviewer points read strictly ([#2778](https://github.com/JN0V/workline/issues/2778)) ([020cb99](https://github.com/JN0V/workline/commit/020cb99d40a671a644e244c2c6d18d402de838dc))
+* **evaluation:** the judge sees the run's record, replay kept ([#2777](https://github.com/JN0V/workline/issues/2777)) ([7554904](https://github.com/JN0V/workline/commit/7554904db00c90f345a14a6bfab91b4d7abc9201))
+* hear a person's comment quoting a marker name ([#2712](https://github.com/JN0V/workline/issues/2712)) ([66cb336](https://github.com/JN0V/workline/commit/66cb336f72a114d6917c45a549398b696f1e5dd5))
+* **product-owner:** ask beside the sources named in the same run ([#2791](https://github.com/JN0V/workline/issues/2791)) ([f011419](https://github.com/JN0V/workline/commit/f0114198732284db160447043e6150d532bb4802))
+* **reviewer:** a hold written as a heading is never lost ([#2812](https://github.com/JN0V/workline/issues/2812)) ([7404f09](https://github.com/JN0V/workline/commit/7404f09e8be3f147452ae7b5a1fa1ee64e8740ba))
+* **reviewer:** read a verifier block again at each new head ([#2752](https://github.com/JN0V/workline/issues/2752)) ([91f52f6](https://github.com/JN0V/workline/commit/91f52f674241ba3b12222069a1dde3aa0d4ae311))
+* **reviewer:** the one reader's gaps found in its full read ([#2806](https://github.com/JN0V/workline/issues/2806)) ([796d965](https://github.com/JN0V/workline/commit/796d96516d84533cf855ad380ec3e996d7626632))
+* the engine states facts in five places, inventoried ([#2751](https://github.com/JN0V/workline/issues/2751)) ([2653842](https://github.com/JN0V/workline/commit/2653842aaa50b71597a071915c44df3e5d98cc1c))
+* **tick:** start the nightly seeds on the tick, the line off ([#2771](https://github.com/JN0V/workline/issues/2771)) ([ed16160](https://github.com/JN0V/workline/commit/ed161604f2d4efd4146d19f77fa79bbb6a449803))
+
 ## [0.103.0](https://github.com/JN0V/workline/compare/v0.102.0...v0.103.0) (2026-12-03)
 
 
