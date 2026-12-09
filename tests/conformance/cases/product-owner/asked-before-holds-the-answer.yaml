@@ -1,0 +1,22 @@
+case: product-owner/asked-before-holds-the-answer
+about: >
+  A question its reporter answered, asked again (#2781): the ask is
+  refused as asked before, nothing written on the issue, and Ann's answer
+  is held as a held `ready`'s is (#1331): unheard again (`heard: 0`), the
+  hold kept in the state (`answer-held: 1`), so the line wakes the product
+  owner once more to read her word, never leaving it with no status.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->", "@ann, to refine this issue: Which rows are lost: the last one, or any?\n\n<!-- workline:product-owner/ask -->", {body: "Not sure.", author: ann, insider: true}]}
+run: {role: product-owner, event: schedule, ai: fake:ask-the-same-again}
+expect:
+  findings: [{rule: asked-before, where: "#9", message: "its answer is read once more"}]
+  forge:
+    issues:
+      - id: 9
+        comments: 3
+        comment-contains: "heard: 0\n"
+      - id: 9
+        comment-contains: "answer-held: 1\n"
