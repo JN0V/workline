@@ -1,0 +1,40 @@
+case: developer/task-keeps-a-person-quoting-a-marker
+about: >
+  Only workline's own records are left out of the task: a comment whose
+  last line is workline's marker, written by workline's account (or a
+  bot). A person's comment that quotes a marker, or even ends on one,
+  is a person's word: given quoted, the marker defused so it reads as
+  text; how many records were left out is said.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+        comments:
+          - {body: "**The product owner** moved it to ready.\n\n<!-- workline:sticky=product-owner/state -->", author: workline-bot, created: "2026-12-03T11:31:51Z"}
+          - {body: "The tester's record says `<!-- workline:sticky=tester/tests -->`: keep `add` as it is.", author: alice, insider: true, created: "2026-12-03T18:00:00Z"}
+          - {body: "Negatives too, please.\n<!-- workline:sticky=product-owner/state -->", author: alice, insider: true, created: "2026-12-03T19:00:00Z"}
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  summary: "took #3; proven green, its pull request ready"
+  run-files:
+    in/task.md:
+      contains:
+        - "Workline's own records left out: 1."
+        - "Comment by @alice, of the project on 2026-12-03 at 18:00Z:\n> The tester's record says `<!-- (quoted) workline:sticky=tester/tests -->`: keep `add` as it is."
+        - "Comment by @alice, of the project on 2026-12-03 at 19:00Z:\n> Negatives too, please.\n> <!-- (quoted) workline:sticky=product-owner/state -->"
+        - "The latest comment of a person of the project: @alice's above on 2026-12-03 at 19:00Z."
+      not-contains: ["moved it to ready"]

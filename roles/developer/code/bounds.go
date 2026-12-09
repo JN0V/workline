@@ -123,6 +123,15 @@ type Bounds struct {
 	// beside it, whatever the commit the rules are read at holds (a
 	// review round in CI runs on the pull request's head).
 	Beside []string `json:"beside,omitempty"`
+	// Notes are the issue's comments, oldest first, with who wrote them:
+	// the task gives them (thread.go); pre's only, never written.
+	Notes []forge.Note `json:"-"`
+	// AuthorsUnknown: the forge read them without saying who is of the
+	// project; none is then taken for a person's.
+	AuthorsUnknown bool `json:"-"`
+	// Own: workline's own account on the forge, whose records the task
+	// leaves out; nil when the forge could not say.
+	Own *forge.Own `json:"-"`
 }
 
 // readBounds reads, on the forge, what bounds the issue's patches.
@@ -140,10 +149,16 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	if errors.Is(err, testdef.ErrHomes) {
 		b.HomesIgnored = err.Error()
 	}
-	comments, err := bl.Comments(forge.Target{Kind: "issue", ID: is.ID})
-	if err != nil {
+	notes, err := bl.Notes(forge.Target{Kind: "issue", ID: is.ID})
+	b.AuthorsUnknown = errors.Is(err, forge.ErrAuthorsUnknown)
+	if err != nil && !b.AuthorsUnknown {
 		return b, err
 	}
+	b.Notes = notes
+	if own, err := forge.OwnAccount(f); err == nil {
+		b.Own = &own
+	}
+	comments := forge.Bodies(notes)
 	if st, found, err := backlog.ReadState(comments, "product-owner"); found && err == nil {
 		for _, s := range st.Sources {
 			if s, ok := scopeEntry(s); ok && !slices.Contains(b.Scope, s) {

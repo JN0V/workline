@@ -29,8 +29,8 @@ sources:
   - roles/reviewer/role.yaml#duties.writes
   - roles/tester/role.yaml#duties.writes
   - roles/tester/role.yaml#settings.test-paths
-checked: e2e165c2d
-verified: agent:claude-code
+checked: 3837a3e94
+verified: agent:documentalist
 ---
 # Gates — v1 (draft)
 
