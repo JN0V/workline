@@ -63,12 +63,16 @@ type provenance struct {
 // the case was rebuilt after they read it: neither is scored; out when
 // the owner took the case out of its role's score: neither played nor
 // scored), who set it, the owner's words, and the points by meaning the
-// scorer asks (the case's grade).
+// scorer asks (the case's grade). ActNotFault, on a developer's later
+// round, says why the replayed act is not the one whose diff first holds
+// the faulted lines: still played and scored, the summary also gives the
+// role's score without it.
 type reference struct {
-	Verdict string           `yaml:"verdict"`
-	By      string           `yaml:"by"`
-	Said    string           `yaml:"said"`
-	Grade   []map[string]any `yaml:"grade"`
+	Verdict     string           `yaml:"verdict"`
+	By          string           `yaml:"by"`
+	Said        string           `yaml:"said"`
+	ActNotFault string           `yaml:"act-not-fault"`
+	Grade       []map[string]any `yaml:"grade"`
 }
 
 // readReferences reads heldout/reference.yaml strictly.
@@ -169,6 +173,9 @@ func TestHeldOutCasesLoad(t *testing.T) {
 		ref, ok := refs[c.Case]
 		if !ok || !slices.Contains([]string{"send-back", "accept", "split", "pending", "out"}, ref.Verdict) || ref.By == "" {
 			t.Errorf("%s: no reference with a verdict (send-back, accept, split, pending or out) and who set it", f)
+		}
+		if ref.ActNotFault != "" && (role != "developer" || len(c.Run.Develop) == 0) {
+			t.Errorf("%s: act-not-fault on no developer's later round: a first build is the first act on its branch", f)
 		}
 		if words := verdictWords(filepath.Base(f) + "\n" + c.About); len(words) > 0 {
 			t.Errorf("%s: its name or about states a verdict or the act expected (%s): say what the case is about", f, strings.Join(words, ", "))

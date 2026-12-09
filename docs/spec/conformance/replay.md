@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
+sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#withProofBudget, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
 checked: d8a9bc1c1
 ---
 # Replay set — real misses, played again
@@ -20,6 +20,11 @@ so a change to a role is measured on it before and after.
 - The run reads the project's own `.workline/config.yaml` at `head`, as
   the line did. `given.config`, when present, sets only the keys it names
   over it and drops none.
+- One setting is added: a developer's `proof-seconds`, unless the
+  project's config at that commit sets it, is twice the tester's
+  `suite-max-seconds`, so a red proof has time to run its base and sort
+  its reds: on workline, the 3000 s its config sets today
+  ([why](../../research/developer-act-not-fault-2026-12.md#the-proofs-budget)).
 - `given.forge`: the issue and the pull request as they read then.
 - `about` names each point, who found it, and what the line said then.
 

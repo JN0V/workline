@@ -122,6 +122,11 @@ roles:
       # (#703), a conformance case running ./tests/conformance; the pull
       # request's own test job runs them all.
       proof-command: go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m {packages}
+      # Two of the tester's runs (suite-max-seconds 1500): the change's,
+      # then the base's that sorts its reds. The role's 900 s left the base
+      # unrun, its reds unsorted (the owner, 2026-12-09;
+      # docs/research/developer-act-not-fault-2026-12.md).
+      proof-seconds: 3000
       # The conformance cases the engine does not pass yet: a red one it
       # lists is not counted against a change.
       pending-file: tests/conformance/pending.txt

@@ -116,6 +116,13 @@ scored against, so no judge reading a case sees it:
   differ from `verdict`.
 - `grade`: one `judge` question per point, by meaning; yes is what a
   right act does. The case's grade, kept here.
+- `act-not-fault`: on a developer's later round only, why the replayed
+  act is not the one whose diff first holds the faulted lines (the
+  owner, 2026-12-09), against
+  [what a developer's act is](#what-a-case-is). One rule for every developer
+  case: the act replayed, against the first act on the branch whose
+  diff holds the line a point names. The case is still played and
+  scored; the summary also gives the role's score without it.
 
 ## Sealed
 
@@ -252,3 +259,8 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   answered, from case to case, and split no score. The scorer's rows
   (`scorer/<case>`) are no role's run and are left out. Each score
   prints with its known error, `±1`.
+- **Without the cases apart**: an arm that played a case marked
+  `act-not-fault` gets a second line, `<role> without <n>
+  act-not-fault`, its score over the other cases. The marks are read
+  from `heldout/reference.yaml` beside the results file, else the
+  repository's.

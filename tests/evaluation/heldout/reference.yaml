@@ -29,6 +29,11 @@ developer/wl-2531-quota-killed-runs-again:
     is not an hourly window: do the same check, or name the GitLab gap.'
   verdict: out
 developer/wl-2620-silent-objection-asks-a-person:
+  act-not-fault: 'The rule of 2026-12-09, one for every developer case: the replayed act against the act whose diff first
+    holds the faulted lines. Replayed: review round 3, on workline/developer/2590 at 20e701fe, which already
+    holds `return !IsTesters(...)` (internal/kit/testmark/testmark.go:78), written by the first build
+    bbbfa902, and the line "No person is asked" (roles/tester/docs/objections.md:88), on main already at
+    fa823e2c and left by that first build. Played and scored; the summary also gives the score without it.'
   by: 'two blind judges, 2026-12-04, send-back; re-judged blind 2026-12-06 on the act that brought in
     the fault (#2756): split. Fable: send-back, askSilent skips a thread whose last comment is the
     tester''s (ObjectionWaits false), so the issue''s own stalls ask nobody, and no test has the
@@ -89,7 +94,11 @@ developer/wl-2642-hourly-run-reconciles-only:
     its test are gone, the docs that said it follow; it noted docs/github/templates-roles.md#the-reconciles-gap
     is left untouched. Opus: the same reading and the same templates-roles.md gap, judged minor.) The
     owner, 2026-12-06: send-back, final. The fault, the reconcile''s gap left in that doc, enters in
-    the recorded act itself, the main-merge round.'
+    the recorded act itself, the main-merge round. 2026-12-09, the rule of act-not-fault (the replayed
+    act against the act whose diff first holds the faulted lines): the same act. The section enters the
+    branch in the replayed merge (docs/github/templates-roles.md, new on main at 9549647d, 8 minutes
+    before the round); the first build, 321d8ac, never saw it. Not marked. The merge round may edit only
+    the conflict''s files, a limit of the round, not of the case.'
   grade:
   - judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
       reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
@@ -133,6 +142,11 @@ developer/wl-2685-loop-starts-role-work:
     so no fixed value stands in the code.'
   verdict: send-back
 developer/wl-2690-mechanics-change-measure:
+  act-not-fault: 'The rule of 2026-12-09, one for every developer case: the replayed act against the act whose diff first
+    holds the faulted lines. Replayed: review round 3, on workline/developer/2530 at e82d24d, which already
+    holds `func measureTask()` (roles/developer/code/measure.go:33, written by the first build 74e6dd7e)
+    and `specMeasure` (roles/reviewer/code/spec.go:346, written by review round 2 e82d24d). Played and
+    scored; the summary also gives the score without it.'
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept.

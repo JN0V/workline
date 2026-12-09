@@ -602,6 +602,12 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		}
 		cfg = withMeasured(cfg, c)
 	}
+	if c.Run.Role == "developer" && c.Given.Clone.Repo != "" {
+		if cfg == nil {
+			cfg = projectConfig(repo)
+		}
+		cfg = withProofBudget(cfg)
+	}
 	if c.Review != nil {
 		// The reviewer as a review on a machine runs it, every lens in one
 		// call (#147), unless the measure sets otherwise (#360):
@@ -780,6 +786,36 @@ func withMeasured(cfg map[string]any, c *caseFile) map[string]any {
 		}
 	}
 	return withSetting(cfg, role, key, value)
+}
+
+// withProofBudget gives a replayed developer's proof time to sort its
+// reds: the change's run of the tests, then the base's, both within the
+// developer's proof-seconds (roles/developer/code/proof.go, sortReds).
+// The role's 900 s held the change's run of workline's suite alone, so
+// the base did not run in 16 of 27 runs of 2026-12-08 and their reds were
+// unsorted (docs/research/developer-act-not-fault-2026-12.md). Two of
+// the tester's runs, each up to its suite-max-seconds (the project's,
+// else the role's), unless the project sets proof-seconds itself:
+// workline's own config sets 3000 since 2026-12-09, but a case replays
+// the config at its commit, older, so this gives it the same value.
+func withProofBudget(cfg map[string]any) map[string]any {
+	run := 0
+	if roles, ok := cfg["roles"].(map[string]any); ok {
+		if t, ok := roles["tester"].(map[string]any); ok {
+			if settings, ok := t["settings"].(map[string]any); ok {
+				run, _ = settings["suite-max-seconds"].(int)
+			}
+		}
+	}
+	if run <= 0 {
+		if r, err := role.Load("../../roles", "tester"); err == nil {
+			run, _ = r.Settings["suite-max-seconds"].(int)
+		}
+	}
+	if run <= 0 {
+		return cfg
+	}
+	return withSetting(cfg, "developer", "proof-seconds", 2*run)
 }
 
 // withSetting is a project config with a role's setting set, unless the

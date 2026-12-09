@@ -2,7 +2,10 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -114,7 +117,7 @@ func TestHeldOutPrintsKnownError(t *testing.T) {
 		{kase: "tester/a", version: "v1", agent: "claude", run: "r1", date: "01", got: 1, total: 1},
 		{kase: "tester/a", version: "v1", agent: "claude", run: "r2", date: "02", got: 1, total: 2},
 		{kase: "reviewer/a", version: "v1", agent: "claude", run: "r3", date: "03", got: 0, total: 0},
-	})
+	}, nil)
 	var tester, reviewer string
 	for _, line := range strings.Split(b.String(), "\n") {
 		switch {
@@ -129,5 +132,73 @@ func TestHeldOutPrintsKnownError(t *testing.T) {
 	}
 	if reviewer == "" || strings.Contains(reviewer, "±1") {
 		t.Errorf("reviewer line %q, want a line with no score nor error", reviewer)
+	}
+}
+
+// A case whose replayed act is not the one that wrote its fault
+// (reference.yaml's act-not-fault) stays in the role's score; a second
+// line gives the score without it, its count named. An arm that did not
+// play it gets no second line.
+func TestHeldOutPrintsWithoutActNotFault(t *testing.T) {
+	var b bytes.Buffer
+	printHeldOut(&b, []heldRow{
+		{kase: "developer/a", version: "v1", agent: "claude", run: "r1", date: "01", got: 1, total: 1},
+		{kase: "developer/b", version: "v1", agent: "claude", run: "r1", date: "02", got: 0, total: 2},
+		{kase: "developer/a", version: "v1", agent: "claude", run: "r2", date: "03", got: 1, total: 2},
+		{kase: "developer/b", version: "v1", agent: "claude", run: "r2", date: "04", got: 0, total: 2},
+		{kase: "tester/a", version: "v1", agent: "claude", run: "r3", date: "05", got: 1, total: 1},
+	}, map[string]bool{"developer/b": true})
+	var all, without string
+	lines := 0
+	for _, line := range strings.Split(b.String(), "\n") {
+		switch {
+		case strings.HasPrefix(line, "developer without 1 act-not-fault"):
+			without = line
+		case strings.HasPrefix(line, "developer"):
+			all = line
+		case strings.HasPrefix(line, "tester without"):
+			t.Errorf("tester line %q: it played no case apart", line)
+		}
+		if line != "" {
+			lines++
+		}
+	}
+	// With b: r1 (10 + 0) / 2 = 5, r2 (5 + 0) / 2 = 2.5; without: r1 10, r2 5.
+	if !strings.Contains(all, "3.75 ±1") || !strings.Contains(without, "7.50 ±1") || !strings.Contains(without, "10.00 5.00") {
+		t.Errorf("developer %q, without %q: want 3.75 with b, 7.50 (10.00 5.00) without", all, without)
+	}
+	if lines != 4 { // the header, developer twice, tester once
+		t.Errorf("%d lines, want 4:\n%s", lines, b.String())
+	}
+}
+
+// The cases apart are read from reference.yaml beside the results, else
+// the repository's: those with a non-empty act-not-fault alone.
+func TestActNotFaultRead(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "heldout"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ref := "developer/a:\n  verdict: send-back\n  act-not-fault: 'an earlier round wrote it'\ndeveloper/b:\n  verdict: accept\n"
+	if err := os.WriteFile(filepath.Join(dir, "heldout", "reference.yaml"), []byte(ref), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := actNotFault(filepath.Join(dir, "results.tsv"))
+	if len(got) != 1 || !got["developer/a"] {
+		t.Errorf("apart %v, want developer/a alone", got)
+	}
+	// One that does not read: none apart, and said, never silently.
+	if err := os.WriteFile(filepath.Join(dir, "heldout", "reference.yaml"), []byte("developer/a: [\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r, w, _ := os.Pipe()
+	stderr := os.Stderr
+	os.Stderr = w
+	got = actNotFault(filepath.Join(dir, "results.tsv"))
+	os.Stderr = stderr
+	_ = w.Close()
+	said, _ := io.ReadAll(r)
+	if got != nil || !strings.Contains(string(said), "no score without the act-not-fault cases") {
+		t.Errorf("apart %v, said %q: want none, and the error said", got, said)
 	}
 }
