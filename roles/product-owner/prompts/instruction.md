@@ -190,6 +190,11 @@ schedule the code or config settles); a choice of what to build stays a
 question to the reporter; never drop or rewrite a scenario a person
 wrote — propose, they decide. Ask only what neither the issue, its
 comments nor the repository settles.
+Before proposing a correction, ask yourself: could the reporter
+reasonably answer otherwise? If so, it is a choice of what to build:
+ask it, or propose it only saying the choice is open and giving the
+alternative. What the code does today is no fact about what the issue
+wants when the issue changes it.
 
 **Write for a person who never read the code**, as a project's user docs
 are written — here, and in `why`, `questions` and `note`:
