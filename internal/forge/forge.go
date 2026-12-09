@@ -22,7 +22,7 @@ type Target struct {
 func (t Target) String() string { return fmt.Sprintf("%s #%d", t.Kind, t.ID) }
 
 // NotPlanned, as Close's dup, closes an issue as not planned: a person's
-// yes to the role's proposal that it is not worth doing (ADR-0078).
+// yes to the role's proposal that it is not worth doing.
 const NotPlanned = -1
 
 // Issue is what the line reads from a work item.

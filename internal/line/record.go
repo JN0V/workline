@@ -793,7 +793,7 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 	if s, ok := cfg.StateOf(is.Labels); ok && s.Name == refineState {
 		// Left lacking a section, nothing drafted nor asked, its code the
 		// same: its reporter's to complete, said with the product owner's
-		// note (ADR-0078), never left with no word.
+		// note, never left with no word.
 		return unrefinedSaid(is, notes, rec)
 	}
 	return ""

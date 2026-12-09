@@ -51,16 +51,16 @@ var refineRewritten = map[string]string{
 	"  code answers ([#548]()),": "  ask what the code answers",
 	"  nor, for an imported issue, what the file it came from says around its": "  ([#548]()), nor, for an",
 	"  item: the task gives it ([Reading]()).":                                 "  task gives it ([Reading]()).",
-	// ADR-0078: the same sources named again are no refusal, only said.
+	// The same sources named again are no refusal, only said.
 	"([#951]()). The sources its":                                          "([#951]()). Sources its",
 	"state names already, their code given in the run, are dropped":        "state names already, their code given in the run, are nothing new to",
 	"(`sources-same`): named again, the issue would only be read again. A": "([ADR-0078]()). A",
-	// ADR-0078: a person's prose Validation gets its scenarios proposed; a
+	// A person's prose Validation gets its scenarios proposed; a
 	// ready quoting an answer is taken.
 	"  `refine`, the Validation among those it revises); a person's, a person": "  `refine`, the Validation among those it revises); a person's, the",
 	"  rewrites it, the agent told to `ask` its reporter.":                     "  it themselves.",
 	"  did not write since it last read it) answers it; on any":                "  did not write since it last read it) answers it. The role reads an",
-	// ADR-0078: only a near copy is dropped.
+	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }
 

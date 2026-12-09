@@ -377,7 +377,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// Read on this body and left unrefined, nothing waiting on a
 		// person (#951): woken again only for code its last read was not
 		// given (#980); on the same code it waits on its reporter, the
-		// product owner's note the reason, never Blocked (ADR-0078).
+		// product owner's note the reason, never Blocked.
 		if lacks, sources := unrefined(is, notes); lacks != "" {
 			again, said := refineAgain(rec, lacks, sources)
 			if said == "" {
@@ -462,7 +462,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// drafted nothing, and no other rule says what it waits on
 		// (#1800): never left with no status. It waits on its reporter,
 		// the product owner's note the reason: lacking a section, or
-		// complete with nothing to add. Never Blocked (ADR-0078).
+		// complete with nothing to add. Never Blocked.
 		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
 			waits := unrefinedWaits(is, notes)
 			if waits == "" {

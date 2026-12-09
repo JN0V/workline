@@ -6,7 +6,7 @@ import "testing"
 // 2026-10-11 (their edit history), and the two examples kept in the
 // worked examples of ADR-0039: each draft that said again what is above
 // it was past the old 40, each example kept is under it; none is a
-// near copy, past 90, the default since ADR-0078 phase 2.
+// near copy, past 90, the default since the product owner judges what it reads.
 func TestRepeatedOnRealIssues(t *testing.T) {
 	const (
 		top103  = "On Linux without brew or cargo, `workline setup` cannot install lychee, the link checker. It only names the lychee page. Wanted: fetch lychee's release binary, pinned."

@@ -51,7 +51,7 @@ var (
 
 // target is what a wait must name to count (state-waits): an issue, room
 // in a state, a time, or the person it waits on — its reporter by name,
-// or a person of the project (ADR-0063; ADR-0078: an issue left
+// or a person of the project (an issue left
 // unrefined waits on its reporter).
 var target = regexp.MustCompile(`#\d+|\broom\b|\d{4}-\d\d-\d\d|^waits on (?:its reporter \(\S+\)|a person of the project):`)
 

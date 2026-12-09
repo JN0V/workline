@@ -1,4 +1,4 @@
 # The kind's light read: #9 asks more than a kind (whether it is worth
-# doing at all): flagged for a full read (ADR-0078).
+# doing at all): flagged for a full read.
 - kind: {issue: 9, kind: task, full: true, why: "a byte saving on a field; whether it is worth its risk needs a full read"}
 - kind: {issue: 10, kind: feature, why: "a new export"}

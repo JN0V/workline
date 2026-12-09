@@ -1,7 +1,7 @@
 package backlog
 
-// A correction the role proposes on a section of the person's part
-// (ADR-0078): where the repository settles what a person wrote wrong, or a
+// A correction the role proposes on a section of the person's part:
+// where the repository settles what a person wrote wrong, or a
 // person's Validation names no scenario the tester reads, the role gives
 // the corrected text in a `refine`, naming it in `correct`. It is never
 // written over theirs (section-kept): it is proposed on the issue, and a
