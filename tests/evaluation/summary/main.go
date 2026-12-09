@@ -168,7 +168,7 @@ func main() {
 	}
 	w.Flush()
 	printSets(groups)
-	printHeldOut(os.Stdout, held)
+	printHeldOut(os.Stdout, held, actNotFault(path))
 	printLenses(lenses, outside)
 }
 
