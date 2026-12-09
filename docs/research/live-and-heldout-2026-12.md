@@ -38,6 +38,8 @@ kind? Read on 2026-12-09, with no agent; nothing here is a sign-off.
   `eval-replay-rows`, read again here.
 - The developer's split matches [its page](developer-act-not-fault-2026-12.md):
   accepted 2664 10, 2722 6.7, 2733 10; sent back 1.85.
+- **The developer's 2 `out` cases** (2531, 2723), which the owner took
+  out of its score, are left out of both kinds.
 
 ## Other readings of the same counts
 
