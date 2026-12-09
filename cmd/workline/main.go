@@ -954,7 +954,7 @@ func docsCmd(args []string) int {
 			fmt.Fprintln(os.Stderr, "workline: reviewing needs a person, on a terminal")
 			return fail(64, "no-terminal", "reviewing needs a person, on a terminal")
 		}
-		defer tty.Close()
+		defer func() { _ = tty.Close() }()
 		if _, err := review.Docs(root, docs, bufio.NewReader(tty), tty, review.Open); err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return fail(1, "review-failed", err.Error())
@@ -978,10 +978,10 @@ func docsCmd(args []string) int {
 	var in *bufio.Reader
 	out := io.Writer(os.Stderr)
 	if tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0); err == nil {
-		defer tty.Close()
+		defer func() { _ = tty.Close() }()
 		in, out = bufio.NewReader(tty), tty
 	}
-	fmt.Fprintf(out, "workline: judging the docs made suspect by the commits since %s\n", from)
+	_, _ = fmt.Fprintf(out, "workline: judging the docs made suspect by the commits since %s\n", from)
 	judged, err := judgeDocs(root, rng, *ai, in, out)
 	if err != nil {
 		var gf *gitFailedError
@@ -998,7 +998,7 @@ func docsCmd(args []string) int {
 		// Judged, and nothing left for a person: the next run starts here.
 		head := revParse(root, "HEAD")
 		if err := exec.Command("git", "-C", root, "update-ref", docsJudgedRef, head).Run(); err == nil {
-			fmt.Fprintf(out, "workline: docs judged up to %.7s (%s)\n", head, docsJudgedRef)
+			_, _ = fmt.Fprintf(out, "workline: docs judged up to %.7s (%s)\n", head, docsJudgedRef)
 		}
 	}
 	return pass()
@@ -1143,19 +1143,19 @@ func judgeDocs(root, rng, ai string, in *bufio.Reader, out io.Writer) (bool, err
 			msg = err.Error()
 		}
 		err = fmt.Errorf("git status failed: %s", msg)
-		fmt.Fprintln(out, "workline:", err)
+		_, _ = fmt.Fprintln(out, "workline:", err)
 		return false, &gitFailedError{err}
 	}
 	if len(dirty) > 0 {
-		fmt.Fprintf(out, "workline: docs have changes not committed:\n%scommit or stash them first, so what the documentalist proposes is reviewed alone\n", dirty)
+		_, _ = fmt.Fprintf(out, "workline: docs have changes not committed:\n%scommit or stash them first, so what the documentalist proposes is reviewed alone\n", dirty)
 		return false, nil
 	}
 	rolesDir, err := resolveRoles(os.Getenv("WORKLINE_ROLES"))
 	if err != nil {
-		fmt.Fprintln(out, "workline:", err)
+		_, _ = fmt.Fprintln(out, "workline:", err)
 		return false, nil
 	}
-	fmt.Fprintln(out, "workline: the documentalist judges the docs these commits made suspect…")
+	_, _ = fmt.Fprintln(out, "workline: the documentalist judges the docs these commits made suspect…")
 	res := engine.Run(engine.Options{Repo: root, RolesDir: rolesDir, Role: "documentalist", Event: "pre-push",
 		AI: ai, DefaultAI: userDefaultAI(), Inputs: map[string]string{"range": rng}})
 	for _, f := range res.Findings {
@@ -1173,11 +1173,11 @@ func judgeDocs(root, rng, ai string, in *bufio.Reader, out io.Writer) (bool, err
 			if last := lines[len(lines)-1]; len(lines) > 1 && strings.HasPrefix(last, "(") {
 				msg += " " + last // what became of it: a person judges it, a later round
 			}
-			fmt.Fprintf(out, "  %s %s: %s\n", f.Rule, f.Where, msg)
+			_, _ = fmt.Fprintf(out, "  %s %s: %s\n", f.Rule, f.Where, msg)
 		}
 	}
 	for _, n := range res.Notes {
-		fmt.Fprintf(out, "  note from the agent: %s\n", strings.ReplaceAll(n, "\n", "\n    "))
+		_, _ = fmt.Fprintf(out, "  note from the agent: %s\n", strings.ReplaceAll(n, "\n", "\n    "))
 	}
 	// A doc of the range no agent judged yet — none was asked, or it waits
 	// for a later round — keeps the ref where it is; one a person must read
@@ -1191,7 +1191,7 @@ func judgeDocs(root, rng, ai string, in *bufio.Reader, out io.Writer) (bool, err
 	if res.Status != verdict.Pass {
 		// The run stopped at the round it was in: the docs of that round,
 		// and those left for later rounds, were not judged.
-		fmt.Fprintf(out, "workline: %s — %s; the docs it was judging, and those after them, are not judged yet: run `workline docs` again\n", res.Status, res.Summary)
+		_, _ = fmt.Fprintf(out, "workline: %s — %s; the docs it was judging, and those after them, are not judged yet: run `workline docs` again\n", res.Status, res.Summary)
 	}
 	docs, err := changedDocs(root)
 	if err != nil {
@@ -1199,11 +1199,11 @@ func judgeDocs(root, rng, ai string, in *bufio.Reader, out io.Writer) (bool, err
 		return false, &gitFailedError{err}
 	}
 	if len(docs) == 0 {
-		fmt.Fprintf(out, "workline: %s — no doc changed\n", res.Status)
+		_, _ = fmt.Fprintf(out, "workline: %s — no doc changed\n", res.Status)
 		return res.Status == verdict.Pass && waiting == 0, nil
 	}
 	if in == nil {
-		fmt.Fprintf(out, "workline: %d doc(s) changed in your working tree, for a person to review (git diff), commit what is right, restore the rest\n", len(docs))
+		_, _ = fmt.Fprintf(out, "workline: %d doc(s) changed in your working tree, for a person to review (git diff), commit what is right, restore the rest\n", len(docs))
 		return false, nil
 	}
 	if _, err := review.Docs(root, docs, in, out, review.Open); err != nil {
@@ -3139,9 +3139,9 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 			}{total, coverage}, "", "  ")
 			fmt.Println(string(data))
 		} else {
-			fmt.Fprintln(out, total.Summary)
+			_, _ = fmt.Fprintln(out, total.Summary)
 			if len(total.Pending) > 0 {
-				fmt.Fprintf(out, "  to apply: workline apply %s\n", strings.Join(total.Pending, " "))
+				_, _ = fmt.Fprintf(out, "  to apply: workline apply %s\n", strings.Join(total.Pending, " "))
 			}
 		}
 		return code
@@ -3218,7 +3218,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 			shares[len(shares)-1].Own = from - 1
 		}
 		shares = append(shares, sh) // what would be opened is the map's, its quotes checked
-		fmt.Fprintf(out, "lines %d to %d: %s\n", from, to, res.Status)
+		_, _ = fmt.Fprintf(out, "lines %d to %d: %s\n", from, to, res.Status)
 		if res.Status != verdict.Pass {
 			total.Status = res.Status
 			total.Summary = fmt.Sprintf("stopped at lines %d to %d (%s); %d issues opened before — run it again: what is open is not opened twice", from, to, res.Summary, opened)
@@ -3239,7 +3239,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 	var findings []verdict.Finding
 	coverage, findings = backlog.Cover(root, file, strings.Split(string(data), "\n"), shares, before, after, apply)
 	total.Findings = append(total.Findings, findings...)
-	fmt.Fprint(out, coverage.Text())
+	_, _ = fmt.Fprint(out, coverage.Text())
 	opened, proposed = 0, 0
 	for _, m := range coverage.Items {
 		switch m.State {

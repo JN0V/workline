@@ -93,20 +93,20 @@ func dispatch(args []string) int {
 // topHelp is what `workline --help` prints: every command a person runs,
 // one line each, then where to read more.
 func topHelp(w io.Writer) {
-	fmt.Fprintln(w, "usage: workline <command> [<arguments>] [options]")
-	fmt.Fprintln(w, "\nCommands:")
+	_, _ = fmt.Fprintln(w, "usage: workline <command> [<arguments>] [options]")
+	_, _ = fmt.Fprintln(w, "\nCommands:")
 	var hidden []string
 	for _, c := range commands {
 		if c.hidden {
 			hidden = append(hidden, c.name)
 			continue
 		}
-		fmt.Fprintf(w, "  %-9s %s\n", c.name, c.about)
+		_, _ = fmt.Fprintf(w, "  %-9s %s\n", c.name, c.about)
 	}
-	fmt.Fprintf(w, "\nInternal, run by the installed hooks and the shipped roles: %s.\n", strings.Join(hidden, ", "))
-	fmt.Fprintln(w, "\n`workline <command> --help` (or `workline help <command>`) shows its arguments and options.")
-	fmt.Fprintln(w, "Exit codes: 0 pass, 1 block or error, 2 human, 3 blocked-external, 64 misuse.")
-	fmt.Fprintln(w, "More: https://github.com/JN0V/workline/blob/main/docs/usage.md")
+	_, _ = fmt.Fprintf(w, "\nInternal, run by the installed hooks and the shipped roles: %s.\n", strings.Join(hidden, ", "))
+	_, _ = fmt.Fprintln(w, "\n`workline <command> --help` (or `workline help <command>`) shows its arguments and options.")
+	_, _ = fmt.Fprintln(w, "Exit codes: 0 pass, 1 block or error, 2 human, 3 blocked-external, 64 misuse.")
+	_, _ = fmt.Fprintln(w, "More: https://github.com/JN0V/workline/blob/main/docs/usage.md")
 }
 
 func helpCmd(args []string) int {
@@ -240,9 +240,9 @@ func commandHelp(w io.Writer, fs *flag.FlagSet) {
 	name := fs.Name()
 	c := lookupCommand(name)
 	if c == nil {
-		fmt.Fprintf(w, "usage: workline %s [options]\n", name)
+		_, _ = fmt.Fprintf(w, "usage: workline %s [options]\n", name)
 	} else {
-		fmt.Fprintf(w, "usage: %s\n\n%s.\n", strings.TrimSpace("workline "+c.name+" "+c.args), upperFirst(c.about))
+		_, _ = fmt.Fprintf(w, "usage: %s\n\n%s.\n", strings.TrimSpace("workline "+c.name+" "+c.args), upperFirst(c.about))
 	}
 	type opt struct{ left, usage string }
 	var opts []opt
@@ -273,13 +273,13 @@ func commandHelp(w io.Writer, fs *flag.FlagSet) {
 		return
 	}
 	width = min(width, 28)
-	fmt.Fprintln(w, "\nOptions:")
+	_, _ = fmt.Fprintln(w, "\nOptions:")
 	for _, o := range opts {
 		if len(o.left) > width {
-			fmt.Fprintf(w, "  %s\n  %-*s  %s\n", o.left, width, "", o.usage)
+			_, _ = fmt.Fprintf(w, "  %s\n  %-*s  %s\n", o.left, width, "", o.usage)
 			continue
 		}
-		fmt.Fprintf(w, "  %-*s  %s\n", width, o.left, o.usage)
+		_, _ = fmt.Fprintf(w, "  %-*s  %s\n", width, o.left, o.usage)
 	}
 }
 
