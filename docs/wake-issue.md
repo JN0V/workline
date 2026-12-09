@@ -45,6 +45,10 @@ Part of [The wake](wake.md).
   - Open blocked issues, one row per reason the line recorded.
   - GitHub dates a push by its commit; GitLab lists none of the first
     three yet.
+  - On GitHub, the line run under a person's token is not told from
+    that person: its comments count as send-backs; its pull requests,
+    not a bot's, are left out of send-backs, `Part of` and hours, and
+    their merges counted as a person's.
 - **What was not read** is said under *Not read*, never taken for
   nothing found: no forge, a read refused, a forge that keeps no
   rulesets or no `workline/accepted` (GitLab). Closing links unread, no
