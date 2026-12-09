@@ -31,13 +31,16 @@ type readied struct {
 	Undone bool
 }
 
-// row is one role's count over one week.
+// row is one role's count over one period: a week or a day.
 type row struct {
 	Role     string
-	Week     time.Time // its Monday, UTC
+	From     time.Time // the period's first instant, UTC: a Monday, or a day
 	Judged   int
 	SentBack int
 }
+
+// Accepted: judged and not sent back.
+func (r row) Accepted() int { return r.Judged - r.SentBack }
 
 // judged: the change was merged, or a person said something on it.
 func (c change) judged() bool { return c.Merged || len(c.Persons) > 0 }
@@ -75,21 +78,29 @@ func monday(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day()-d, 0, 0, 0, 0, time.UTC)
 }
 
-// weekly counts, per role and week, the items in [since, until) a person
+// dayOf is the day t falls in, at 00:00 UTC.
+func dayOf(t time.Time) time.Time { return t.UTC().Truncate(24 * time.Hour) }
+
+// weekly is tally by week.
+func weekly(changes []change, ready []readied, since, until time.Time) []row {
+	return tally(changes, ready, since, until, monday)
+}
+
+// tally counts, per role and period (by: its first instant), the items in [since, until) a person
 // judged and those they sent back: a developer's or tester's closed
 // change, the reviewer's verdict on a change sent back, an issue the line
 // set ready (docs/spec/conformance/live-rate.md says each).
-func weekly(changes []change, ready []readied, since, until time.Time) []row {
+func tally(changes []change, ready []readied, since, until time.Time, by func(time.Time) time.Time) []row {
 	counts := map[[2]string]*row{}
 	add := func(role string, at time.Time, sentBack bool) {
 		if at.Before(since) || !at.Before(until) {
 			return
 		}
-		w := monday(at)
+		w := by(at)
 		k := [2]string{role, w.Format(time.DateOnly)}
 		r := counts[k]
 		if r == nil {
-			r = &row{Role: role, Week: w}
+			r = &row{Role: role, From: w}
 			counts[k] = r
 		}
 		r.Judged++
@@ -117,8 +128,8 @@ func weekly(changes []change, ready []readied, since, until time.Time) []row {
 		rows = append(rows, *r)
 	}
 	sort.Slice(rows, func(i, j int) bool {
-		if !rows[i].Week.Equal(rows[j].Week) {
-			return rows[i].Week.Before(rows[j].Week)
+		if !rows[i].From.Equal(rows[j].From) {
+			return rows[i].From.Before(rows[j].From)
 		}
 		return rows[i].Role < rows[j].Role
 	})
