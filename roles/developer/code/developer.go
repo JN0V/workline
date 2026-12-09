@@ -652,12 +652,12 @@ func testsBeside(d testdef.Def) string {
 		strings.Join(d.Patterns(), "`, `"), where)
 }
 
-// question is what an issue run and a review round ask alike: the issue,
-// what bounds the code and the run, the frozen tests, the test command;
+// question is what an issue run and a review round ask alike: the issue
+// and its comments, what bounds the code and the run, the frozen tests, the test command;
 // it ends on the answer's first words, the caller's own rules after them.
 func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) string {
 	var t strings.Builder
-	fmt.Fprintf(&t, "# Issue #%d: %s\n\n%s\n\n## What you may change\n\n", is.ID, is.Title, strings.TrimSpace(is.Body))
+	fmt.Fprintf(&t, "# Issue #%d: %s\n\n%s\n\n%s## What you may change\n\n", is.ID, is.Title, strings.TrimSpace(is.Body), thread(b.Notes, is, b.AuthorsUnknown))
 	if len(b.Scope) == 0 {
 		fmt.Fprintf(&t, "The issue's %s names no path.\n", scopeName)
 	} else {

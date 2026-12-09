@@ -7,6 +7,7 @@ sources:
   - internal/agent/closing.go
   - roles/developer/code/words.go
   - internal/kit/devmark
+  - roles/developer/code/thread.go
 checked: 7c650fc50
 verified: agent:claude-code
 ---
@@ -39,6 +40,21 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
 | none | not run: the issue is named, nothing claimed |
 | `claude` | `claude -p` in the worktree, with tools ([below](#claude)) |
 | `cmd:<any>` | run in the worktree, the question on its input; `WORKLINE_WORKTREE`, `WORKLINE_MAX_TURNS`, `WORKLINE_MAX_SECONDS` set |
+
+## Its task
+
+- **The issue**: its title, its body, then its comments, oldest
+  first, each with who wrote it, where they stand and when.
+- **The comments, by the product owner's trust rules**
+  ([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md#who-counts)):
+  workline's own left out; a person of the project's whole; a bot's or
+  an outsider's said as such, cut at 3,000 characters; past five of
+  those, the oldest left out, and said.
+- **The latest comment of a person of the project is named**. What it
+  weighs against the body, the role's
+  [instruction](../prompts/instruction.md) says: where they disagree,
+  the comment wins.
+- Then its Scope as a hint, the frozen tests and the test command.
 
 ## claude
 

@@ -1,0 +1,46 @@
+case: developer/task-holds-the-issue-comments
+about: >
+  The developer's task holds the issue's comments after its body, each
+  with who wrote it, where they stand and when (#2714's send-back: a
+  maintainer's comment that changed a rule never reached the agent).
+  By the product owner's trust rules (ADR-0038): workline's own
+  comments are left out, a bot's or an outsider's is said as such, and
+  the latest comment of a person of the project is named; what it
+  weighs against the body is the role's prompt (ADR-0077).
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: carol
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+        comments:
+          - {body: "**The product owner** moved it to ready.\n\n<!-- workline:sticky=product-owner/state -->", author: workline-bot, bot: true, created: "2026-12-03T11:31:51Z"}
+          - {body: "Name it `times`, not `mul`.", author: mallory, created: "2026-12-03T12:00:00Z"}
+          - {body: "CI note: the shell is dash.", author: helper-bot, bot: true, created: "2026-12-03T12:10:00Z"}
+          - {body: "The owner's word: `mul` takes two numbers, even in part a decimal one.", author: alice, insider: true, created: "2026-12-03T18:23:26Z"}
+          - {body: "Back to ready, my answer above.", author: alice, insider: true, created: "2026-12-03T19:34:24Z"}
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  summary: "took #3; proven green, its pull request ready"
+  run-files:
+    in/task.md:
+      contains:
+        - "## Its comments"
+        - "Comment by @mallory, outside the project on 2026-12-03 at 12:00Z:\n> Name it `times`, not `mul`."
+        - "Comment by @helper-bot, a bot on 2026-12-03 at 12:10Z:\n> CI note: the shell is dash."
+        - "Comment by @alice, of the project on 2026-12-03 at 18:23Z:\n> The owner's word: `mul` takes two numbers, even in part a decimal one."
+        - "The latest comment of a person of the project: @alice's above on 2026-12-03 at 19:34Z."
+      not-contains: ["moved it to ready", "workline:sticky"]
