@@ -131,6 +131,13 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   run last, what worked before kept, what is left listed in
   `.workline/left.yaml`
   ([the instruction](../prompts/instruction.md)).
+- **Then a review of its own diff**, before it answers, re-read
+  against the issue: each Validation true for the Need's reason, not
+  only its words; docs still telling the old behaviour searched for;
+  no constant copying a setting that has a name; no judgement or model
+  text in code where the project keeps it in a prompt. A pass of the
+  same agent, told in its instruction: no engine step, no checker
+  ([ADR-0077](../../../docs/adr/0077-each-decision-where-it-can-be-proven.md)).
 - **Another model, for the developer alone**: `--ai
   claude:sonnet@medium` on `workline develop`
   ([the agent](../../../docs/usage.md#the-agent)). In CI, its

@@ -49,3 +49,22 @@ Before your last message, read your work as the owner will:
   copy, by hand) you say, with why. It goes in `.workline/left.yaml` too, unless
   an open issue linked to this one already holds it for a person: then
   name that issue, `#n`, and do not list it.
+Then, the checklist done, review your change once more as a fresh
+reader would, before you answer: run `git diff` against the base, read
+the issue again (body, comments, Need first), and set aside what you
+meant to write. Fix what fails, run the test command again after a
+fix, then answer:
+- Each Validation scenario holds for the reason the Need gives, not only
+  in its words: where the Need rules something out (a cost, a delay, a
+  step it wants gone), your design does not do it by another
+  road, even where the Scope's letter allows it; of two ways the Scope
+  offers, the one the Need asks.
+- A doc, a page or a comment still describing the old behaviour: search
+  for the old words and names, not only the new ones, and fix each.
+- A number or a string your change writes that copies a setting, a
+  flag or a constant that already has a name: read the name, so that
+  changing it changes your code too. A value the issue quotes beside a
+  name is that name's value today, not a second constant.
+- Judgement or text for a model written in code where the project keeps
+  it in a prompt file or a config: move it there, as the project's
+  rules (its agents' guide, its decisions) say.
