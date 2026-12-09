@@ -773,7 +773,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			st.AnswerHeld = h[1]
 		}
 		if p.askedNow[id] > 0 {
-			st.AskedOn = BodyDigest(is.Body) // the text its question was asked on (answerQuoted)
+			st.Asked(is.Body) // the text its question was asked on (answerQuoted)
 		}
 		if p.scopeLost[id] {
 			st.Dropped = BodyDigest(is.Body)

@@ -168,9 +168,14 @@ type State struct {
 	// comments stay unheard, read once more; its next `ready` is taken.
 	AnswerHeld int `yaml:"answer-held,omitempty"`
 	// AskedOn is the digest of the body the role last asked its reporter
-	// on (ADR-0078): a body changed since that holds the words its later
-	// `ready` quotes is their answer, read wherever they wrote it.
+	// on, moved onto each body the line writes since: a body changed
+	// since is a person's edit.
 	AskedOn string `yaml:"asked-on,omitempty"`
+	// AskedLines are the digests of that body's lines, with those of each
+	// body the line wrote since: the words a later `ready` quotes answer
+	// the question in the body only on a line outside them, one a person
+	// wrote or changed since the ask (answerQuoted).
+	AskedLines []string `yaml:"asked-lines,omitempty"`
 }
 
 // StateMarker marks the comment holding an issue's state.
@@ -260,9 +265,10 @@ func FormatState(s State) string {
 		Held      int               `yaml:"answer-held,omitempty"`
 		Dropped   string            `yaml:"dropped,omitempty"`
 		AskedOn   string            `yaml:"asked-on,omitempty"`
+		AskedL    []string          `yaml:"asked-lines,flow,omitempty"`
 	}{s.Sources, s.Confirmed, s.Judged, s.Comments, s.Body, s.Priority, s.Effort, s.Title, s.Split, s.After, s.Kept, s.Sections, s.Wrote, s.Answered, s.Revised, s.Plain, s.Deleted,
 		s.Proposed, s.Done, s.Undone, s.Did, s.Closed, s.Label, s.Aside, s.Heard, s.HeardLast, s.Revisions, s.Rules, s.Left, s.Proof, s.NoTest, s.Retest, s.Silent, s.Unread,
-		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.Dropped, s.AskedOn})
+		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.Dropped, s.AskedOn, s.AskedLines})
 	// The record is kept out of sight, in an HTML comment (#548): a forge
 	// mails what a comment shows, and a person reads there only what the
 	// role tells them, never its record.
@@ -591,7 +597,7 @@ type Proposal struct {
 	// deleted (State.Deleted), never written again (ADR-0038).
 	Refused []string `yaml:"refused,omitempty"`
 	// Correct, the agent's, on a refine: the sections of the person's part
-	// it gives a corrected text for (ADR-0078), by meaning; the engine
+	// it gives a corrected text for, by meaning; the engine
 	// keeps those the body holds with another text, by heading. Proposed,
 	// never written over theirs until a person says yes (correct.go).
 	Correct   []string `yaml:"correct,omitempty"`
@@ -910,7 +916,7 @@ func number(v any) (int, bool) {
 }
 
 // NotPlanned is the reason of a closing the role proposes as not worth
-// doing (ADR-0078): always proposed, a person's yes closing it, never
+// doing: always proposed, a person's yes closing it, never
 // done by the role whatever the project sets.
 const NotPlanned = "not-planned"
 
@@ -1219,16 +1225,15 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			if c.Do == "split" && !c.TooBig && s.Mode == Off && p.asked[c.Issue] && !p.config.SplitOff() {
 				// A person asked this split, their comment quoted: on for
 				// this issue, proposed for their yes, the reading of their
-				// words being the role's (ADR-0078).
+				// words being the role's.
 				s = Setting{Mode: Propose, Max: max(s.Max, 1)}
 			}
 			if c.Do == "keep" {
 				s = Setting{Mode: Act} // keeping an issue open is never held back
 			}
 			if c.Do == "close" && c.Reason == NotPlanned {
-				// Not worth doing: the role recommends, a person decides
-				// (ADR-0018, ADR-0078); never done alone, whatever the
-				// project sets.
+				// Not worth doing: the role recommends, a person decides;
+				// never done alone, whatever the project sets.
 				s = Setting{Mode: Propose}
 			}
 			if c.Do == "close" && c.Parent {
@@ -1646,7 +1651,7 @@ func missingSections(is forge.Issue, st *State) []string {
 }
 
 // silentMax bounds the agent's note said on an issue, in characters: its
-// word posted whole (ADR-0078), only a runaway cut.
+// word posted whole, only a runaway cut.
 const silentMax = 6000
 
 // silentWhy is what a read that left an issue with nothing observed: the
@@ -1975,10 +1980,10 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 			return rule, why
 		}
 		if st := p.ledger.States[c.Issue]; st != nil && len(st.Sources) > 0 && !slices.ContainsFunc(c.Sources, func(s string) bool { return !slices.Contains(st.Sources, s) }) {
-			// Only code it names already, given in this run: nothing new to
-			// read, nothing it lacks (#951). Said, never a refusal the
-			// issue is held on (ADR-0078).
-			return "sources-same", fmt.Sprintf("#%d names %s already, its code given in this run: nothing new to read", c.Issue, strings.Join(c.Sources, ", "))
+			// Only code its state names already: nothing new to read
+			// (#951); whether it was given whole is the run's input-cut. Said, never a refusal the
+			// issue is held on.
+			return "sources-same", fmt.Sprintf("#%d names %s already, sources its state records: nothing new to read", c.Issue, strings.Join(c.Sources, ", "))
 		}
 	} else if c.Do == "close" && !slices.Contains(closeReasons, c.Reason) && (!c.Parent || c.Reason != "completed") {
 		return "close-reason", fmt.Sprintf("not closed: the role closes a duplicate, an issue the code made obsolete, or proposes one as not planned; %q is none of them", c.Reason)
@@ -2627,7 +2632,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		}
 		if c.Ticked != "" {
 			// A person's yes to the correction proposed: written over the
-			// section, as they agreed (ADR-0078).
+			// section, as they agreed.
 			for _, h := range c.Correct {
 				if !slices.Contains(c.Revise, h) {
 					c.Revise = append(c.Revise, h)
@@ -2668,12 +2673,13 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		_, open := Unanswered(p.ledger.Notes[c.Issue], role, is)
 		if open && !answered && p.askedNow[c.Issue] == 0 && p.config.Wait.For(is).Never {
 			// Its own question, answered as the role reads it: the ready
-			// quotes the answer, found again where a person wrote it since
-			// the ask (ADR-0078). Silence is never a yes (#2218).
+			// quotes the answer, found again in a person's comment since
+			// the ask, or on a line of the body a person wrote or changed
+			// since (answerQuoted). Silence is never a yes (#2218).
 			answered = p.answerQuoted(is, st, c.Quote)
 		}
 		if (open && !answered || p.askedNow[c.Issue] > 0) && p.config.Wait.For(is).Never {
-			return "not-ready", fmt.Sprintf("not moved to ready: #%d's question waits for a person's answer; a ready that quotes it, `quote: {issue, text}`, is taken once those words are where a person wrote them since the ask", c.Issue)
+			return "not-ready", fmt.Sprintf("not moved to ready: #%d's question waits for a person's answer; a ready that quotes it, `quote: {issue, text}`, is taken once those words are in a person's comment since the ask, or on a line of the body a person wrote or changed since", c.Issue)
 		}
 		if l := p.config.Untestable; l != "" && slices.Contains(is.Labels, l) {
 			return "not-ready", fmt.Sprintf("not moved to ready: #%d carries %s, the label of an issue the line cannot test; a person removes it to let it go on", c.Issue, l)
@@ -4206,9 +4212,10 @@ func namesPath(line, path string) bool {
 
 // answerQuoted says whether a person answered the role's open question on
 // an issue with the words q quotes: in a comment of a person who counts
-// after the ask, or in the body, changed since the ask (State.AskedOn).
-// Whether those words answer it is the role's judgement; that a person
-// wrote them after it asked, the engine's.
+// after the ask, or on lines of the body a person wrote or changed since
+// the ask (State.AskedLines): never words there when it asked, nor words
+// the line wrote. Whether those words answer it is the role's judgement;
+// that a person wrote them after it asked, the engine's.
 func (p *Plan) answerQuoted(is forge.Issue, st *State, q *Quote) bool {
 	if q == nil || q.Issue != is.ID || strings.TrimSpace(q.Text) == "" || p.ledger == nil {
 		return false
@@ -4227,14 +4234,14 @@ func (p *Plan) answerQuoted(is forge.Issue, st *State, q *Quote) bool {
 	if slices.ContainsFunc(Counted(notes[after+1:], is), func(n forge.Note) bool { return strings.Contains(squeeze(n.Body), want) }) {
 		return true
 	}
-	return st != nil && st.AskedOn != "" && st.AskedOn != BodyDigest(is.Body) && strings.Contains(squeeze(is.Body), want)
+	return st != nil && st.AskedOn != "" && st.AskedOn != BodyDigest(is.Body) && st.writtenSince(is.Body, want)
 }
 
 // markAsked reads whether a person of the project asked the split c
 // proposes, and keeps it in p.asked: the split quotes their comment on the
 // issue, `quote: {issue, text}`, and the engine finds those words again in
 // a comment of a person of the project, never a bot's (#1726). What the
-// words mean is the role's to judge (ADR-0078); that they are there, and
+// words mean is the role's to judge; that they are there, and
 // whose they are, the engine's. A failed read is an error, never "no ask".
 func (p *Plan) markAsked(f forge.Backlog, c Proposal) error {
 	if p.asked == nil {

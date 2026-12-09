@@ -46,7 +46,7 @@ func scenariosUnreadWhy(own bool) string {
 // scenariosUnreadSaid is what the issue's state tells a person of it: why
 // it waits in refine, and who rewrites its Validation, how.
 func scenariosUnreadSaid(silent string) string {
-	next := "a person accepts the named scenarios the product owner proposes from its words (" + LabelAccepted + "), or rewrites each scenario of its " +
+	next := "a person accepts named scenarios the product owner proposes from its words, when it proposes them (" + LabelAccepted + "), or rewrites each scenario of its " +
 		work.Name(work.Validation) + " as " + work.ScenarioForm + ", or as a `Scenario: <name>` line with its Given / When / Then below; it then goes to its tests"
 	if strings.HasSuffix(silent, rewritesOwn) {
 		next = "the product owner rewrites its " + work.Name(work.Validation) + ", each scenario " + work.ScenarioForm +

@@ -1,6 +1,6 @@
 package line
 
-// An issue left unrefined (ADR-0059, amended for #951; ADR-0078): the
+// An issue left unrefined (#951): the
 // product owner read it in refine, on its body as it is, and left it
 // lacking a section — nothing drafted nor asked, nothing waiting on a
 // person. Its run is not "acted": the line wakes it again only when its
@@ -144,7 +144,7 @@ func givenNow(comments []string) string {
 }
 
 // unrefinedWaits is the line's word on an issue left lacking sections
-// that is not woken again (ADR-0078): it waits on its reporter, named,
+// that is not woken again: it waits on its reporter, named,
 // the product owner's note on it the reason; "" when it lacks none.
 func unrefinedWaits(is forge.Issue, notes []forge.Note) string {
 	who, why := waitsOn(is, notes)
@@ -184,10 +184,10 @@ func waitsWho(is forge.Issue) string {
 }
 
 // idleWaits is the line's word on a complete issue the product owner read
-// on the same text, code and comments and moved nowhere (ADR-0078): it had
+// on the same text, code and comments and moved nowhere: it had
 // nothing to add, so it waits on its reporter, never Blocked.
 func idleWaits(is forge.Issue) string {
-	return "waits on " + waitsWho(is) + ": the product owner read it as it is, complete, and neither readied it nor asked anything; its note, if any, is on the issue"
+	return "waits on " + waitsWho(is) + ": the product owner read it as it is, complete, and its run neither readied it nor asked anything"
 }
 
 // unrefinedSaid is the line's word on the issue, after the product

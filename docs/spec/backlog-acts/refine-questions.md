@@ -62,8 +62,11 @@ assumption, written on the issue, and the issue goes on.
   ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
   its `ready` that quotes the words answering it (`quote: {issue,
   text}`) is taken once the engine finds them in a counted comment after
-  the ask, or in a body changed since the ask (`asked-on` in its state,
-  the body's digest when it asked); never in the run that asks; on any
+  the ask, or on a line of the body a person wrote or changed since the
+  ask: never words there when it asked, nor words the line wrote. Its
+  state keeps the body it asked on, `asked-on` (its digest) and
+  `asked-lines` (its lines' digests); each body the line writes since is
+  added to them. Never in the run that asks; on any
   issue, the agent told its question timed out takes no assumption and
   gives no `ready` on a choice the issue says is undecided or open, nor
   on a threshold it asked. Woken for it once, the

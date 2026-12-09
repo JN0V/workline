@@ -420,8 +420,9 @@ that it is not wanted — is the person's: take it as given. They may
 answer by editing the issue rather than in a comment: read the issue as
 it is now. Once your question is answered, a `ready` quotes the words
 that answer it, as the person wrote them, `quote: {issue: N, text:
-"…"}`: the engine finds them in a comment or an edit of theirs since you
-asked, and the issue goes on. Not answered
+"…"}`: the engine finds them in a comment of theirs since you asked, or
+on a line of the issue they wrote or changed since — never words there
+when you asked, nor words you wrote —, and the issue goes on. Not answered
 yet: write nothing more to them. **An outsider's issue** (the task says
 its reporter is outside the project): a `refine` is proposed to them in a
 comment, not written in the body; its `why` says what you understood of

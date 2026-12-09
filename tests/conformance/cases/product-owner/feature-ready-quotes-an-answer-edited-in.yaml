@@ -1,9 +1,10 @@
 case: product-owner/feature-ready-quotes-an-answer-edited-in
 about: >
-  A person answered the role's question on a feature by editing the
-  issue, and the role read the new text in a later run (ADR-0078): its
-  `ready` quotes the words that answer it, and the engine finds them in
-  the body, changed since the ask. Taken: the feature goes on.
+  A person answered the role's question on a feature by editing a line
+  of the Need, and the role read that edit in a run since without
+  readying it (ADR-0078). Its `ready` now quotes the words that answer
+  it, and the engine finds them on a line absent from the body it asked
+  on (`asked-lines`). Taken: the feature goes on.
 given:
   repo: backlog
   forge:
@@ -15,7 +16,7 @@ given:
         labels: [workline:to-refine, enhancement]
         body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, as `--short` prints it, so my scripts read it.\n\n## Validation\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
-          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nasked-on: 000000000000\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 75f8469c0823\nasked-on: 06c9f99d24e8\nasked-lines: [\"06f13ece\", \"1d18a726\", \"3034f10d\", \"593be891\", \"80937328\", \"aa5b02a5\", \"c86f7559\", \"cb3f91d5\", \"f8c8710e\"]\n```\n\n<!-- workline:sticky=product-owner/state -->"
           - {body: "@ann, to refine this issue: Should `--verbose=false` print the plain line, as `--short` does?\n\n<!-- workline:product-owner/ask -->", created: "2026-10-01T23:50:00Z"}
 run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:ready-quoting-the-answer}
 expect:

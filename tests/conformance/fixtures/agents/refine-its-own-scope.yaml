@@ -1,0 +1,7 @@
+# Its question still open, the product owner writes the Scope itself from
+# the code: its own words, never a person's answer.
+- refine:
+    issue: 9
+    scope: "`src/export/csv.go`"
+    sources: [src/export/csv.go]
+    why: "its code"
