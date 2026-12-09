@@ -25,14 +25,10 @@ The opinion's plan, in its order:
    2626 and 2685 × 3 only, accepted only above the run spread and proven
    on fresh send-backs.
 
-Not now:
-
-- effort `high` (the analysis's 5);
-- the merge round editing beyond its conflict (its 4);
-- the send-back given to the round as its finding (it hands over the
-  answer);
-- the paid first-build re-replays of 2620, 2690 (up to 13 M tokens a
-  run), until 2 and 3 are in.
+Not now: effort `high` (the analysis's 5); the merge round editing
+beyond its conflict (its 4); the send-back given to the round as its
+finding (it hands over the answer); the paid first-build re-replays of
+2620, 2690 (up to 13 M tokens a run), until 2 and 3 are in.
 
 ## Step 1: what was done
 
@@ -81,10 +77,8 @@ error. Send-back mean: the six send-back cases alone.
 
 - The arm against main moves by -0.19, -0.24, -0.28: under the ±1
   known error in all three.
-- Sources: main, the re-judged rows of run 47661206912; the arm, the 27
-  `results.tsv` of run 48031868944's jobs. Its merged rows file lacks
-  wl-2664's row of run 2 (1/1); the summary over it says 3.97, not 4.19.
-  The summary over the 27 files gives 4.19 and 5.12, as above.
+- The arm's rows: its 27 jobs' `results.tsv` (the merged file lacks
+  wl-2664's run 2, so says 3.97); the summary over them gives 4.19, 5.12.
 
 ### The proof's budget
 
@@ -104,27 +98,17 @@ error. Send-back mean: the six send-back cases alone.
   run of the same packages on the base, under 15 min since the change's
   run fit in 900 s, for each proof whose reds are not all pending. A
   case's job has 240 min; the longest seen took 75.
-- **Not measured**: no paid run since; the next developer arm shows
-  whether "unsorted" is gone (count it in `result.json`, 0 tokens).
+- **Not measured**: the next arm shows whether "unsorted" is gone.
 
 ## The analysis (2026-12-09, read case by case)
 
-### Pour le mainteneur
-
-Le 1,9/10 mesure surtout la construction des cas, pas le talent du
-développeur. Sur les 6 cas renvoyés, trois (wl-2620, wl-2690, wl-2642)
-ne rejouent pas le premier build : un tour de revue 3, ou une fusion de
-main. Pour 2620 et 2690, les fautes sont **déjà dans la branche** de
-départ (`20e701fe` contient `!IsTesters(...)`, `e82d24d` contient
-`measureTask()`) ; la tâche demande autre chose. *(Correction du
-2026-12-09 : pour 2642, la doc fautive arrive dans la fusion rejouée
-elle-même ; c'est le tour qui ne peut pas l'éditer, voir
-[la règle](#one-rule-all-nine-cases).)* wl-2714 perd 2 points parce que
-le commentaire du 12-03 n'arrive jamais dans la tâche. Il reste environ
-3 points et demi de vrais choix du modèle : 2626 (de nouveaux runners),
-2685 (180 s codés en dur au lieu de `WORKLINE_LOOP_BEAT_SECONDS`), la
-moitié de « even-in-part » sur 2714. Aucun plafond n'est atteint ;
-l'effort est `medium` et la preuve dépasse son budget.
+Its summary: the 1.9 measures the cases more than the developer. Of 14
+points missed, 8 come from faults an earlier round wrote, 1 from an edit
+the engine refuses, 2 from the owner's comment cut from the task; about
+3.5 are the model's own choices, all one kind: the Scope's letter over
+the Need (new jobs, a literal 180 s, overlapping rules). No cap binds. (Corrected 2026-12-09:
+wl-2642's doc enters in the replayed merge itself, see
+[the rule](#one-rule-all-nine-cases).)
 
 ### Scores (arm, 3 runs; baseline in brackets)
 
@@ -169,33 +153,19 @@ l'effort est `medium` et la preuve dépasse son budget.
   part". names-weakness and judged-in-prompt: (b). even-in-part: (a) on
   top of (b).
 
-### Totals (14 points missed by majority, of 18)
-
-- (e) a fault from an earlier round: 8 (2620 ×6, 2690 ×2), most also (b).
-- (d) the engine refuses the edit: 1 (2642).
-- (b) input cut, the owner's comment missing: 2 (2714).
-- (a) the agent's own judgement: about 3.5 (2626 ×2, 2685, half of
-  2714's even-in-part, 2620's call-notifies 1/3).
-- (c) caps: 0 directly; but the proof's base did not run, so every red
-  was unsorted.
-- The real misses, on cases it could win, are one kind: **the Scope's
-  letter over the Need** (new jobs, a literal 180 s, overlapping rules).
-
 ### Ranked changes (most expected gain first)
 
-1. **Fix the instrument for 2620, 2690** (and 2642, see the rule):
-   replay the act that wrote the fault, or give the round the send-back
-   as its finding; until then, mark them and do not read them as skill.
+1. **Fix the instrument**: replay the act that wrote the fault, or
+   give the round the send-back; until then, mark the cases.
 2. **The issue's comments in the developer's task**, the newest owner
-   comment marked as overriding the body
-   ([ADR-0074](../adr/0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)
-   direction: it reads, the engine states facts). Expected: 2714 +2.
-3. **A self-review before the answer, in a fresh context**: does each
-   Validation hold for the Need's reason, which doc still states the old
-   behaviour, which constant copies a named setting. A prompt in
-   `roles/developer/prompts/`, not Go. About 25 M tokens for 9 runs.
-4. **Let the merge round fix what `main` made wrong**, and give the
-   evaluation's proof its budget.
+   comment overriding the body
+   ([ADR-0074](../adr/0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)).
+   Expected: 2714 +2.
+3. **A self-review in a fresh context**, a prompt in
+   `roles/developer/prompts/`: the Need's reason, docs left stating the
+   old behaviour, constants copying a named setting. About 25 M tokens.
+4. **The merge round fixes what `main` made wrong**; the eval's proof
+   gets its budget.
 5. **Effort `high`** for issues whose Scope spans more than 3 files.
 
 ### What not to do
@@ -212,11 +182,8 @@ l'effort est `medium` et la preuve dépasse son budget.
 
 ## The opinion (2026-12-09, independent of the analysis)
 
-- **Checked, 0 tokens**: `20e701fe:internal/kit/testmark/testmark.go:78`
-  holds `return !IsTesters(...)`; `e82d24d` holds `measureTask()`;
-  `question()` prints only the title and body; the 12-03 text is in
-  wl-2714's case, so the engine has it and drops it. Not checked then:
-  the scores and the proof count (checked above).
+- **Checked, 0 tokens**: the two start branches hold the faults; the
+  task drops wl-2714's 12-03 comment, which the engine has.
 - **Replaying the act that wrote the fault** is a fix:
   [ADR-0078 §1](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#1-measure-first-on-held-out-cases)
   defines a case as the role's real input, and a point the act cannot
@@ -228,8 +195,6 @@ l'effort est `medium` et la preuve dépasse son budget.
 - **Guard**: one rule for all 9 cases, the points untouched, no prompt
   or role code in the same pull request, old and new scores side by side.
 - **Cheapest per point**: the issue's comments (a few lines, about 2
-  points, a live defect on every commented issue; wl-2714 then moves to
-  the tune set). The self-review aims at the only real judgement misses
-  but costs about 25 M tokens, and code-to-prompt moves won 0 of 3. The
-  merge round's edits: 1 point on one case. Effort `high` pays on every
-  run, forever, for misses that are about reading the Need.
+  points, a live defect; wl-2714 then moves to the tune set). The
+  self-review costs about 25 M tokens; code-to-prompt moves won 0 of 3.
+  The merge round's edits: 1 point. Effort `high` pays on every run.
