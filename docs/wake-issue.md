@@ -8,6 +8,8 @@ sources:
   - internal/wake/wake.go#Read
   - internal/wake/wake.go#From
   - internal/wake/wake.go#readForge
+  - internal/wake/counts.go#readCounts
+  - internal/wake/counts.go#table
   - cmd/workline/wake.go#wakeCmd
 checked: e2e165c2d
 verified: agent:claude-code
@@ -30,6 +32,19 @@ Part of [The wake](wake.md).
 - **The cord**: anyone, a person or a role, puts `step-back` on an issue
   or a merge request; the next merge lists it. The wake makes the label
   when it is missing.
+- **One table of raw counts** over the 14 days, edited in place with
+  the rest ([#2679](https://github.com/JN0V/workline/issues/2679)): how
+  many, never how good; the process engineer judges them.
+  - Send-backs per role: its pull requests closed or merged; sent back,
+    a person's comment before a later head.
+  - `Part of`: the developer's pull requests opened, those opening on
+    `Part of #n`.
+  - Hours from a person's comment to the next push: median and count.
+  - Merges by author (the line's roles, a person, another app), and
+    those closing an issue or saying `Part of #n`.
+  - Open blocked issues, one row per reason the line recorded.
+  - GitHub dates a push by its commit; GitLab lists none of the first
+    three yet.
 - **What was not read** is said under *Not read*, never taken for
   nothing found: no forge, a read refused, a forge that keeps no
   rulesets or no `workline/accepted` (GitLab). Closing links unread, no

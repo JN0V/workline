@@ -1,0 +1,43 @@
+case: engine/wake-counts-blocks
+about: "3 open issues blocked with one recorded reason and 2 with another: the counts show one row per reason, 3 and 2, each reason as the engine recorded it, none hard-coded."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  forge:
+    issues:
+      - id: 11
+        title: "a"
+        body: "x"
+        labels: [workline:blocked]
+        comments:
+          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the tester refused its tests","v":1} -->'
+      - id: 12
+        title: "b"
+        body: "x"
+        labels: [workline:blocked]
+        comments:
+          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the tester refused its tests","v":1} -->'
+      - id: 13
+        title: "c"
+        body: "x"
+        labels: [workline:blocked]
+        comments:
+          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the tester refused its tests","v":1} -->'
+      - id: 14
+        title: "d"
+        body: "x"
+        labels: [workline:blocked]
+        comments:
+          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the developer proof stayed red","v":1} -->'
+      - id: 15
+        title: "e"
+        body: "x"
+        labels: [workline:blocked]
+        comments:
+          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the developer proof stayed red","v":1} -->'
+    merge-requests: []
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main"]}
+expect:
+  exit: 0
+  stdout: ["| blocked: the tester refused its tests | 3 |", "| blocked: the developer proof stayed red | 2 |"]

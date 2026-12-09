@@ -7,6 +7,7 @@ package backlog
 // says.
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -207,4 +208,34 @@ func orList(names []string) string {
 func (p *Plan) sizeAsked(id int) bool {
 	is, ok := p.issues[id]
 	return ok && p.config.SizeAsked && p.config.Sized == id && slices.Contains(is.Labels, LabelBlocked)
+}
+
+// lineRecord marks the line's record of an issue (internal/line's
+// Record): its sticky comment, and the record's own line in it.
+const (
+	lineRecordSticky = "<!-- workline:sticky=line/state -->"
+	lineRecordMark   = "<!-- workline:line-record "
+)
+
+// BlockedWhy is the reason the line recorded for blocking an issue, as
+// it wrote it, read from its record among the issue's comments, the last
+// first: "" when it recorded none (#2679).
+func BlockedWhy(comments []string) string {
+	for _, c := range slices.Backward(comments) {
+		if !strings.Contains(c, lineRecordSticky) {
+			continue
+		}
+		_, after, ok := strings.Cut(c, lineRecordMark)
+		if !ok {
+			continue
+		}
+		data, _, _ := strings.Cut(after, " -->")
+		var r struct {
+			Why string `json:"why"`
+		}
+		if json.Unmarshal([]byte(data), &r) == nil {
+			return r.Why
+		}
+	}
+	return ""
 }

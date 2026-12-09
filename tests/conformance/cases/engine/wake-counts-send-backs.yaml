@@ -1,0 +1,23 @@
+case: engine/wake-counts-send-backs
+about: "10 developer pull requests merged in the window, 4 with a person's comment before their last head: the counts show send-backs 4 of 10."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  forge:
+    issues: []
+    merge-requests:
+      - {id: 21, title: "t", branch: workline/developer/21, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 22, title: "t", branch: workline/developer/22, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 23, title: "t", branch: workline/developer/23, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 24, title: "t", branch: workline/developer/24, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], comments: [{body: "please change", author: alice, insider: true, created: "2026-01-01T10:00:00Z"}], pushes: [{head: "main~1", at: "2026-01-01T09:00:00Z"}, {head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 25, title: "t", branch: workline/developer/25, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], pushes: [{head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 26, title: "t", branch: workline/developer/26, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], pushes: [{head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 27, title: "t", branch: workline/developer/27, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], pushes: [{head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 28, title: "t", branch: workline/developer/28, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], pushes: [{head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 29, title: "t", branch: workline/developer/29, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], pushes: [{head: main, at: "2026-01-01T14:30:00Z"}]}
+      - {id: 30, title: "t", branch: workline/developer/30, base: main, bot: true, author: "workline[bot]", merged: true, merged-at: "2026-01-02T12:00:00Z", merged-as: main, created: "2026-01-01T08:00:00Z", labels: [], pushes: [{head: main, at: "2026-01-01T14:30:00Z"}]}
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main"]}
+expect:
+  exit: 0
+  stdout: ["| send-backs, developer | 4 of 10 |"]

@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/JN0V/workline/internal/backlog"
 )
 
 // Title is the one issue the wake keeps on the forge.
@@ -70,6 +72,10 @@ func Issue(r *Result, now string) (body string, changed, any bool) {
 	any = len(entries) > 0
 	// The head read moved, the issue is edited: the next read starts there.
 	changed = !sameEntries(entries, prev.Entries) || prev.Head != "" && prev.Head != r.Head
+	// The counts moved, the issue is edited, its triggers the same or none.
+	if r.Counts != nil && !strings.Contains(now, backlog.Inert(r.Counts.table(r.Day))) {
+		changed = true
+	}
 
 	body = render(r, entries, 0)
 	if len(body) <= limit {
@@ -144,6 +150,9 @@ func render(r *Result, entries []Entry, left int) string {
 			fmt.Fprintf(&b, "- %s (`%s`, %s)\n", e.Text, short(e.At), e.Day)
 		}
 		b.WriteString("\n")
+	}
+	if r.Counts != nil {
+		b.WriteString(r.Counts.table(r.Day))
 	}
 	if r.Facts != "" {
 		b.WriteString(r.Facts + "\n\n")

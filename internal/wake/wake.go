@@ -83,6 +83,7 @@ type Result struct {
 	Entries []Entry  `json:"entries"`
 	Facts   string   `json:"facts,omitempty"`
 	Unread  []string `json:"unread,omitempty"` // what could not be read, and why
+	Counts  *Counts  `json:"counts,omitempty"` // the window's raw counts (#2679); nil with no forge
 }
 
 // Read reads the triggers the range before..after meets, and those the
@@ -392,6 +393,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 	if !closesRead {
 		closes = nil
 	}
+	r.Counts = readCounts(f, o.Branch, at.Add(-Window), at, merged, closes, unread)
 	r.Facts = facts(g, after, at, merged, closes)
 }
 

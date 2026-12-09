@@ -1,0 +1,23 @@
+case: engine/wake-counts-part-of
+about: "10 developer pull requests opened in the window, 6 saying Part of: the counts show Part of 6 of 10."
+given:
+  repo: basic
+  setup:
+    - "printf 'a\\n' > a.txt && git add . && git commit -q -m 'feat: a'"
+  forge:
+    issues: []
+    merge-requests:
+      - {id: 31, title: "t", body: "Part of #5", branch: workline/developer/31, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 32, title: "t", body: "Part of #5", branch: workline/developer/32, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 33, title: "t", body: "Part of #5", branch: workline/developer/33, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 34, title: "t", body: "Part of #5", branch: workline/developer/34, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 35, title: "t", body: "Part of #5", branch: workline/developer/35, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 36, title: "t", body: "Part of #5", branch: workline/developer/36, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 37, title: "t", body: "Closes #5", branch: workline/developer/37, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 38, title: "t", body: "Closes #6", branch: workline/developer/38, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 39, title: "t", body: "Closes #7", branch: workline/developer/39, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+      - {id: 40, title: "t", body: "Closes #8", branch: workline/developer/40, base: main, bot: true, author: "workline[bot]", created: "2026-01-01T08:00:00Z", labels: []}
+run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main"]}
+expect:
+  exit: 0
+  stdout: ["| Part of, developer | 6 of 10 |"]
