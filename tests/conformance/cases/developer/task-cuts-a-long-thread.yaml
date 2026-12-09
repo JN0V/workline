@@ -38,7 +38,7 @@ expect:
       contains:
         - "(2 earlier comments left out, none a person's of the project)"
         - "> The first word of a person: keep `add` as it is."
-        - "> outsider three"
-        - "> outsider seven"
+        - "```\noutsider three\n```"
+        - "```\noutsider seven\n```"
         - "The latest comment of a person of the project: @alice's above."
       not-contains: ["outsider one", "outsider two"]

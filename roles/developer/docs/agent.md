@@ -47,9 +47,13 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
   first, each with who wrote it, where they stand and when.
 - **The comments, by the product owner's trust rules**
   ([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md#who-counts)):
-  workline's own left out; a person of the project's whole; a bot's or
-  an outsider's said as such, cut at 3,000 characters; past five of
-  those, the oldest left out, and said.
+  workline's own left out; a person of the project's quoted whole; a
+  bot's or an outsider's said as such, its text in a fence, as data,
+  cut at 3,000 characters; past five of those, the oldest left out, and
+  said. An outside reporter's comment is never a person's.
+- **Bounded**: 40,000 characters for all the comments, the newest
+  first; the latest person's comment is always given whole, what is
+  left out said.
 - **The latest comment of a person of the project is named**. What it
   weighs against the body, the role's
   [instruction](../prompts/instruction.md) says: where they disagree,
