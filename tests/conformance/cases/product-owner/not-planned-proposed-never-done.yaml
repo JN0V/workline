@@ -10,7 +10,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {close-duplicate: {mode: act}, close-obsolete: {mode: act}}
+          acts: {close-duplicate: {mode: act}, close-obsolete: {mode: act}, close-not-planned: {mode: act}}
   forge:
     issues:
       - {id: 12, title: "Last row missing in CSV", body: "In my CSV export the last row is missing.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

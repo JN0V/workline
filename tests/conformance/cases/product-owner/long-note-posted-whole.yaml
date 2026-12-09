@@ -1,0 +1,21 @@
+case: product-owner/long-note-posted-whole
+about: >
+  The role read an issue lacking sections, drafted nothing and said why
+  in a long note, over 600 characters. The note is the reason the issue
+  waits on its reporter: it is posted whole, its last words included,
+  never cut to a few lines.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 7, title: "Totals are wrong", body: "The totals at the bottom are wrong.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: []\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:po-notes-at-length}
+expect:
+  status: pass
+  findings: [{rule: nothing-proposed, where: "#7"}]
+  forge:
+    issues:
+      - id: 7
+        comments: 1
+        comment-contains: ["its note: #7 needs a Scope", "the whole note reaches the issue."]
+        comment-lacks: "…"
