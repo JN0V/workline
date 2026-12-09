@@ -795,7 +795,9 @@ func withMeasured(cfg map[string]any, c *caseFile) map[string]any {
 // the base did not run in 16 of 27 runs of 2026-12-08 and their reds were
 // unsorted (docs/research/developer-act-not-fault-2026-12.md). Two of
 // the tester's runs, each up to its suite-max-seconds (the project's,
-// else the role's), unless the project sets proof-seconds itself.
+// else the role's), unless the project sets proof-seconds itself:
+// workline's own config sets 3000 since 2026-12-09, but a case replays
+// the config at its commit, older, so this gives it the same value.
 func withProofBudget(cfg map[string]any) map[string]any {
 	run := 0
 	if roles, ok := cfg["roles"].(map[string]any); ok {

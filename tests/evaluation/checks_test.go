@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"go.yaml.in/yaml/v3"
+
 	"github.com/JN0V/workline/internal/role"
 )
 
@@ -982,5 +984,28 @@ func TestWithProofBudget(t *testing.T) {
 	own := map[string]any{"roles": map[string]any{"developer": map[string]any{"settings": map[string]any{"proof-seconds": 120}}}}
 	if v := proof(withProofBudget(own)); v != 120 {
 		t.Errorf("the project's own proof-seconds: %v, want 120 kept", v)
+	}
+}
+
+// The evaluation measures workline's production settings: its config's
+// proof-seconds is what withProofBudget gives a case whose older config
+// lacks it.
+func TestWithProofBudgetIsProduction(t *testing.T) {
+	data, err := os.ReadFile("../../.workline/config.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg map[string]any
+	if err := yaml.Unmarshal(data, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	dev := cfg["roles"].(map[string]any)["developer"].(map[string]any)["settings"].(map[string]any)
+	want, ok := dev["proof-seconds"]
+	if !ok {
+		t.Fatal("workline's config sets no developer proof-seconds")
+	}
+	delete(dev, "proof-seconds") // as a case's older config reads
+	if got := withProofBudget(cfg)["roles"].(map[string]any)["developer"].(map[string]any)["settings"].(map[string]any)["proof-seconds"]; got != want {
+		t.Errorf("withProofBudget gives %v, workline's config %v: the evaluation measures off production", got, want)
 	}
 }
