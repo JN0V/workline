@@ -808,7 +808,7 @@ func Pre(runDir, repo string) int {
 		}
 		rest = slices.DeleteFunc(slices.Concat(toRead, rest), func(d due) bool { return d.is.ID == n })
 		if readied[n] && slices.ContainsFunc(rest0, func(d due) bool { return d.is.ID == n }) {
-			// Woken for its drafts alone, past the delay (ADR-0060) or
+			// Woken for its drafts alone, unanswered past acts.ask.wait or
 			// accepted with the label: the engine readies it, with no
 			// agent — an agent's act beside it, a question, would be
 			// applied with nothing left to wait on it (#2780).
