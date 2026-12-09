@@ -176,8 +176,16 @@ func committerSettings(repo, where string) (commitmsg.Settings, []verdict.Findin
 	return s, nil
 }
 
-// reviewSubject is the subject of a review round's fix commit.
-func reviewSubject(issue, round int, s commitmsg.Settings) string {
+// reviewSubject is the subject of a review round's fix commit: its
+// agent's summary (own, one line, its own `type: ` dropped) when the
+// project's commit rules pass it, else the round said.
+func reviewSubject(issue, round int, own string, s commitmsg.Settings) string {
+	if own = strings.TrimSpace(own); own != "" && !strings.ContainsAny(own, "\r\n") {
+		mine := subject("fix", "", summaryOf(typeHead.ReplaceAllString(own, ""), s), s)
+		if found, err := commitmsg.Check(mine, s); err == nil && len(found) == 0 {
+			return mine
+		}
+	}
 	return subject("fix", "", fmt.Sprintf("the review's findings on #%d, round %d", issue, round), s)
 }
 

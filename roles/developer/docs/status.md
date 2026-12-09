@@ -130,11 +130,11 @@ hold:
   `pr-closes-issue-on-gitlab`, `pr-closes-issue-on-a-forge-command`,
   `pr-splits-code-tests`, `agent-env-has-no-token`,
   `pr-judged-at-model`.
-- **One note on its own issue**
+- **Its notes on its own issue**
   ([#694](https://github.com/JN0V/workline/issues/694)): what the agent
-  left out, posted once on its issue, inert and cut to 4,000 bytes, the
-  same text in the pull request's `## Left for a person`; a second note, or one
-  elsewhere, refused ([the bounds](bounds.md#what-else-it-refuses)).
+  left out, joined in one comment on its issue, inert, cut at a line
+  past 4,000 bytes, the same text in the pull request; one elsewhere
+  refused ([the bounds](bounds.md#what-else-it-refuses)).
   Case `developer/note-on-its-own-issue`.
 - **Left for a person, on top**: a file refused as only a person's to
   change is named first in its pull request
@@ -258,12 +258,14 @@ hold:
 
 - **The review loop** (step 6): a fresh run a reviewer's verdict or a
   person's comment on its pull request, reading its record, not a
-  memory; what blocks and what is Important asked, nits not; its fix
-  bounded, proven and pushed on its branch; the five whys at round
-  three, a person past round five; the GitHub jobs and the GitLab
+  memory; what blocks and what is Important asked, nits shown optional;
+  its fix bounded, proven and pushed on its branch; the five whys at
+  round three, warned, never a reason to drop the fix; a person past
+  round five; the GitHub jobs and the GitLab
   ones ([the review loop](review-loop.md)). Cases
   `developer/fixes-blocking-finding`, `skips-nits`,
   `reads-trace-not-memory`, `round-three-five-whys`,
+  `round-three-six-whys-kept`, `round-silent-on-a-red-check-asked-again`,
   `round-five-hands-to-person`, `person-comment-is-a-round`,
   `round-applied-from-the-default-branch`.
 - **A gate red is a round** ([#891](https://github.com/JN0V/workline/issues/891)):

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
 	"os"
 	"os/exec"
@@ -146,10 +145,10 @@ func (c claude) Propose(req Request) (Call, error) {
 	inGroup(cmd)
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
-	stubs := absentStubs(tree)
+	before := rootNames(tree)
 	runErr := settled(ctx, cmd.Run())
 	_ = killGroup(cmd)
-	removeStubs(tree, stubs)
+	removeStubs(tree, before)
 	stdout := out.Bytes()
 	if tree != "" || reads != "" {
 		var read []string
@@ -271,35 +270,42 @@ func shellTools(tree, goos string) error {
 	return nil
 }
 
-// claudeStubs are the files Claude Code creates empty in its folder, where
-// absent, when its commands' environment is scrubbed: its sandbox binds
-// over them, so that no command writes them. It lists them in
-// .git/info/exclude, which a linked worktree's .git, a file, cannot hold:
-// left there, they would be the agent's code (#745). Claude Code 2.1.314.
-var claudeStubs = []string{
-	"bunfig.toml", "package.json", ".npmrc", ".yarnrc", ".yarnrc.yml", ".gitmodules",
-	"package-lock.json", "yarn.lock", "pnpm-lock.yaml",
-	".env", ".env.local", ".env.development", ".env.development.local",
-	".env.test", ".env.test.local", ".env.production", ".env.production.local",
-}
-
-// absentStubs are the stubs tree lacks before Claude Code runs there; no
-// tree, none.
-func absentStubs(tree string) []string {
-	var absent []string
-	for _, s := range claudeStubs {
-		if _, err := os.Lstat(filepath.Join(tree, s)); tree != "" && errors.Is(err, fs.ErrNotExist) {
-			absent = append(absent, s)
-		}
+// rootNames are the names at tree's root before Claude Code runs there;
+// no tree, nil. Its sandbox creates empty files at the root, which vary
+// by its version (#745, #2685): an empty file new at the root is its
+// sandbox's, none listed here.
+func rootNames(tree string) map[string]bool {
+	if tree == "" {
+		return nil
 	}
-	return absent
+	entries, err := os.ReadDir(tree)
+	if err != nil {
+		return nil
+	}
+	names := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		names[e.Name()] = true
+	}
+	return names
 }
 
-// removeStubs removes each of the stubs tree lacked that is now an empty
-// file: one its agent wrote holds something, and stays.
-func removeStubs(tree string, absent []string) {
-	for _, s := range absent {
-		p := filepath.Join(tree, s)
+// removeStubs removes each file at tree's root that was not there before
+// (rootNames) and is an empty plain file: a file its agent wrote there
+// holds something, and stays. Below the root nothing is removed: an empty
+// __init__.py is code. No tree, or its root unread before, nothing.
+func removeStubs(tree string, before map[string]bool) {
+	if before == nil {
+		return
+	}
+	entries, err := os.ReadDir(tree)
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		if before[e.Name()] || !e.Type().IsRegular() {
+			continue
+		}
+		p := filepath.Join(tree, e.Name())
 		if st, err := os.Lstat(p); err == nil && st.Mode().IsRegular() && st.Size() == 0 {
 			_ = os.Remove(p)
 		}

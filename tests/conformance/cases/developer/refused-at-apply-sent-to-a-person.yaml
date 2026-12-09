@@ -4,7 +4,8 @@ about: >
   not write, and the developer's only change is that one. Its code is
   refused as protected, so nothing is written: the issue goes to a
   person in the same run, its claim off, not after the claim kept
-  24 hours.
+  24 hours; the change refused is posted there as its agent wrote it,
+  for a person to apply, never applied by the line (the audit's A4).
 given:
   repo: tested
   setup:
@@ -23,5 +24,5 @@ expect:
     issues:
       - id: 2
         labels: ["workline:blocked"]
-        comment-contains: ["`.github/workflows/ci.yml`", "a person"]
+        comment-contains: ["`.github/workflows/ci.yml`", "a person", "Refused at apply, never applied by the line", ".github/workflows/ci.yml, its whole content:\non: push", "\"suggested\":[\""]
         comment-lacks: ["24 hours after it was taken"]

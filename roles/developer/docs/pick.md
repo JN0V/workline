@@ -98,7 +98,9 @@ claim is a label, on every forge:
   alone leaves the issue in no state, off the line.
 - **No code, no pull request**: the comment says so, and when the issue
   is blocked for a person, its body unchanged
-  ([letting a claim go](#letting-a-claim-go)). Meanwhile the claim holds no Scope: an issue overlapping it
+  ([letting a claim go](#letting-a-claim-go)). An agent that lists why
+  in `.workline/left.yaml` is blocked at once, each item sent to who its
+  `to` names: a reason stated waits for nothing. Meanwhile the claim holds no Scope: an issue overlapping it
   may be taken.
   - **A Draft already green**: a person may push to the tester's Draft
     (a guarded file too: the bounds on its pull request pass a person's commit, said)

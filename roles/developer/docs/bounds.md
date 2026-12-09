@@ -85,18 +85,19 @@ what each agent gets: [the agent](agent.md)).
   An interrupted run's tree is removed with its run, 50 runs later.
 - **What is taken**: the diff against that commit, new files in,
   whatever the agent committed, a deleted file a deletion; one patch a
-  file, held to the rules above. A file's mode is not read: an
-  executable script edited keeps its mode
-  ([#1330](https://github.com/JN0V/workline/issues/1330)).
+  file, held to the rules above. An executable script edited keeps
+  its mode ([#1330](https://github.com/JN0V/workline/issues/1330)); a
+  new one lands executable.
 - **Not its code**: the empty files `claude` creates for its sandbox
   (`.env*`, `package.json` and 15 more), removed once it ran
   ([the agent](agent.md#claude)). An empty file the agent writes, such
   as an `__init__.py`, stays its code.
 - **Refused before the rules**: a link out of the tree
   (`symlink-out`); another link, a binary, a submodule (`not-text`).
-- **Reverted**: a refused file leaves nothing. The worktree stays
-  while the agent may be asked again, then the engine removes it,
-  whatever post did; only what passes the bounds goes on.
+- **Reverted**: a refused file leaves nothing on the branch; one only
+  a person changes is posted on the issue as its agent wrote it,
+  fenced, three at most, for them to apply: never applied. The
+  worktree goes once the agent is asked no more.
 
 ## On the pull request
 
@@ -158,7 +159,7 @@ did not foresee, a build file, a test fake, a helper
 
 - **Labels and comments of the agent's** (`not-the-developers`): the
   claim is the engine's; it never accepts, merges, closes or moves an
-  issue. Two comments are allowed: an objection, one note.
+  issue. Two comments are allowed: an objection, a note.
 - **An objection** to a frozen test. The agent
   writes the test, its line, the scenario, the kind and why in its
   worktree's objections file, as [its question shows](agent.md); the
@@ -182,11 +183,10 @@ did not foresee, a build file, a test fake, a helper
 - **An objection to a test that is not frozen** for the issue, or
   missing a field, or when the Draft's commit cannot be read: refused,
   said.
-- **One note on its own issue**: what the agent left out, plain text
-  naming no issue included. Posted there once, made inert (no heading,
-  tag or mention), cut to 4,000 bytes; the same text in the pull
-  request's `## Left for a person` ([the pull request](pull-request.md)). A
-  second note, or one elsewhere, is refused (`not-the-developers`).
+- **Its notes on its own issue**: joined in one comment, inert (a
+  code block kept; no heading, mention, forge command, nor closing
+  keyword before a reference), cut at a line past 4,000 bytes; the
+  same in [the pull request](pull-request.md). Elsewhere, refused.
 
 ## Not yet
 

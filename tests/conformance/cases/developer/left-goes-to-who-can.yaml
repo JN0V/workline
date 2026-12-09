@@ -1,0 +1,50 @@
+case: developer/left-goes-to-who-can
+about: >
+  What its agent cannot do goes to who can (#2573). Its agent lists two
+  items in .workline/left.yaml: a follow-up issue, `to: product-owner`,
+  and a port to the CI's workflows, with no `to`. The engine routes by
+  that field, never by the words: one new comment on the issue, which
+  the forge mails, lists the first for the product owner and the second
+  for a person. The pull request lists each under its owner and says
+  `Part of #3`.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  env:
+    PATH: "$FIXTURES/claude:$PATH"
+    LEFT: '- open a follow-up issue to cache the parsed config: found on the way\n  to: product-owner\n- port this to .github/workflows/ci.yml: only a person changes the CI workflows\n'
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: claude}
+expect:
+  status: pass
+  agent-calls: 1
+  pushed:
+    workline/developer/3:
+      lib.sh: "mul()"
+  forge:
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        body-contains:
+          - "Part of #3\n\n## Left for a person"
+          - "- Left for the product owner, as its agent lists it: open a follow-up issue to cache the parsed config: found on the way"
+          - "- Left, as its agent lists it: port this to .github/workflows/ci.yml: only a person changes the CI workflows"
+        body-lacks: ["Closes #3", "to: product-owner"]
+    issues:
+      - id: 3
+        comment-contains:
+          - "**For the product owner**, an issue to open or this one to change:\n\n- open a follow-up issue to cache the parsed config: found on the way"
+          - "**For a person**:\n\n- port this to .github/workflows/ci.yml: only a person changes the CI workflows"

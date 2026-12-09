@@ -1,0 +1,27 @@
+case: developer/tried-listed-under-tried
+about: >
+  Its agent lists what it ran by hand in `.workline/tried.yaml`: its
+  pull request shows each under `## Tried` as it wrote it, and the file
+  leaves its diff. Its words are never read for a try (the audit's B4).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {EDIT: tried}
+  forge:
+    issues:
+      - {id: 2, title: "Multiply", labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function.\n"}
+run: {develop: [], ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
+expect:
+  status: pass
+  agent-calls: 1
+  pushed:
+    workline/developer/2:
+      lib.sh: "mul()"
+  pushed-lacks:
+    workline/developer/2:
+      .workline/tried.yaml: "it printed 6"
+  forge:
+    merge-requests:
+      - id: 1
+        body-contains: ["## Tried", "- Tried by its agent, as it lists it in `.workline/tried.yaml`:\n  - sh bin/probe 2 3: it printed 6", "- Not tried by a person."]

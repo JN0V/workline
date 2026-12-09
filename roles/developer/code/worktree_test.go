@@ -8,9 +8,10 @@ import (
 	"testing"
 )
 
-// The worktree's diff: one patch a text file, untracked files in, a
-// deletion a patch, a link refused, a link out of the tree said so, a
-// name holding a link's mode no link; the worktree left to the engine.
+// The worktree's diff: one patch a text file, untracked files in, a new
+// script executable, a deletion a patch, a link refused, a link out of
+// the tree said so, a name holding a link's mode no link; the worktree
+// left to the engine.
 func TestWorktreeCode(t *testing.T) {
 	repo := t.TempDir()
 	t.Setenv("GIT_CONFIG_GLOBAL", "/dev/null")
@@ -52,10 +53,11 @@ func TestWorktreeCode(t *testing.T) {
 	var got []string
 	for _, p := range patches {
 		diff := p.Value.(string)
-		if strings.Contains(diff, "100755") {
-			t.Errorf("a mode read: %s", diff)
-		}
 		files, _ := touched(diff)
+		// A new script made executable lands so (A5); no other mode read.
+		if executable := strings.Contains(diff, "new file mode 100755"); executable != (strings.Join(files, ",") == "a.sh") || strings.Count(diff, "100755") > 1 {
+			t.Errorf("a mode read, or a new script's lost: %s", diff)
+		}
 		got = append(got, strings.Join(files, ","))
 		if strings.Contains(diff, "gone.sh") && !strings.Contains(diff, "deleted file mode") {
 			t.Errorf("gone.sh's patch is no deletion: %s", diff)

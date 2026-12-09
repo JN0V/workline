@@ -74,7 +74,7 @@ func openedPR(t *testing.T, files map[string]string) (draft bool, body string) {
 			t.Fatal(err)
 		}
 	}
-	writeJSON("settings.json", map[string]any{})
+	writeJSON("settings.json", map[string]any{"pending-file": "tests/conformance/pending.txt"})
 	writeJSON(pickFile, devmark.Act{Act: "code", Issue: 3, At: base})
 	writeJSON(boundsFile, Bounds{Issue: 3, Kind: devmark.KindTask, Scope: []string{"src/lib.go"}})
 	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), []intent.Intention{{Kind: "patch", Value: libDiff}}); err != nil {

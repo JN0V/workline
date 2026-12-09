@@ -45,29 +45,38 @@ func TestOneNote(t *testing.T) {
 }
 
 // Bounded: Given an agent that writes three notes, or one far too long,
-// When the developer applies them, Then only one comment is posted, cut to
-// its limit, and the rest is refused and said.
+// When the developer applies them, Then one comment is posted, the three
+// joined in it, nothing refused; a long one cut at a line, within its
+// limit, said.
 func TestBounded(t *testing.T) {
 	b := Bounds{Issue: 7}
 	repo := t.TempDir()
 
 	three := []intent.Intention{noteOn(7, "first gap"), noteOn(7, "second gap"), noteOn(7, "third gap")}
 	kept, _, said := bounded(repo, b, nil, three)
-	if got := notesKept(kept, 0); len(got) != 1 {
-		t.Errorf("three notes: want one comment, got %d", len(got))
+	got := notesKept(kept, 0)
+	if len(got) != 1 {
+		t.Fatalf("three notes: want one comment, got %d", len(got))
 	}
-	if len(said) < 2 {
-		t.Errorf("three notes: want the two others said, got %v", said)
+	if body, _ := got[0]["body"].(string); body != "first gap\n\nsecond gap\n\nthird gap" {
+		t.Errorf("three notes: want them joined, got %q", body)
+	}
+	if len(said) != 0 {
+		t.Errorf("three notes: nothing refused, got %v", said)
 	}
 
-	long := strings.Repeat("x", 200000)
-	kept, _, _ = bounded(repo, b, nil, []intent.Intention{noteOn(7, long)})
-	got := notesKept(kept, 0)
+	long := strings.Repeat(strings.Repeat("x", 99)+"\n", 2000)
+	kept, _, said = bounded(repo, b, nil, []intent.Intention{noteOn(7, long)})
+	got = notesKept(kept, 0)
 	if len(got) != 1 {
 		t.Fatalf("long note: want one comment, got %d", len(got))
 	}
-	if body, _ := got[0]["body"].(string); len(body) == 0 || len(body) >= len(long) {
-		t.Errorf("long note: body of %d bytes is not cut to a limit", len(body))
+	body, _ := got[0]["body"].(string)
+	if len(body) == 0 || len(body) > NoteMax+len("\n…") || !strings.HasSuffix(body, strings.Repeat("x", 99)+"\n…") {
+		t.Errorf("long note: body of %d bytes is not cut at a line within its limit: ...%q", len(body), body[max(0, len(body)-120):])
+	}
+	if len(said) != 1 || !strings.Contains(said[0], "cut at a line") {
+		t.Errorf("long note: the cut is not said: %v", said)
 	}
 }
 

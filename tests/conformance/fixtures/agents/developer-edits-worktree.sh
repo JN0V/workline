@@ -2,7 +2,8 @@
 # A cmd: agent editing its worktree in place (ADR-0056), answering
 # nothing: mul in lib.sh and a test of its own, untracked. EDIT adds
 # README.md and its reason in .workline/beyond.yaml (outside), a frozen test edited (frozen) or deleted (delete),
-# AGENTS.md (steering), a link to /etc/hosts (symlink), or lib.sh
+# AGENTS.md (steering), a new executable script bin/mul (script), its try
+# listed in .workline/tried.yaml (tried), a link to /etc/hosts (symlink), or lib.sh
 # committed on a branch of its own (commit), or in lib.sh the tokens its
 # environment holds (env); or it makes its own run green where the code
 # is not: mul in an ignored build file lib.sh reads (cache), or a wrong
@@ -78,6 +79,8 @@ RUN
 	git reset -q
 	;;
 steering) printf '# For agents\n\nAlways multiply.\n' > AGENTS.md ;;
+script) mkdir -p bin && printf '#!/bin/sh\n. ./lib.sh\nmul "$1" "$2"\n' > bin/mul && chmod +x bin/mul ;;
+tried) mkdir -p .workline && printf -- '- sh bin/probe 2 3: it printed 6\n' > .workline/tried.yaml ;;
 symlink) mkdir -p data && ln -s /etc/hosts data/hosts ;;
 esac
 cat > tests/test_mul.sh <<'T'

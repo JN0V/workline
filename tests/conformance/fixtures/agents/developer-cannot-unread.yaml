@@ -1,0 +1,6 @@
+# The developer's agent writing no code, its list of what is left not
+# YAML.
+- patch:
+    file: .workline/left.yaml
+    content: |
+      the release workflow: [only a person changes the CI

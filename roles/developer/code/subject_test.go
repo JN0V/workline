@@ -79,10 +79,17 @@ func TestSubjectsPassTheCommitterCheck(t *testing.T) {
 			t.Errorf("%s: Draft title %q is %d characters, over %d", tc.name, got.Code, n, forge.TitleMax)
 		}
 	}
-	if m := reviewSubject(3, 2, s); m != "fix: the review's findings on #3, round 2" {
+	if m := reviewSubject(3, 2, "", s); m != "fix: the review's findings on #3, round 2" {
 		t.Errorf("review subject = %q", m)
 	} else if f, err := commitmsg.Check(m+"\n\nWorkline-Role: developer", s); err != nil || len(f) > 0 {
 		t.Errorf("review subject %q refused: %v %v", m, f, err)
+	}
+	// Its agent's summary of the round, when the rules pass it (the audit's B7).
+	if m := reviewSubject(3, 2, "fix: guard the empty list", s); m != "fix: guard the empty list" {
+		t.Errorf("review subject of its own summary = %q", m)
+	}
+	if m := reviewSubject(3, 2, strings.Repeat("long ", 30), s); m != "fix: the review's findings on #3, round 2" {
+		t.Errorf("review subject of a summary the rules refuse = %q", m)
 	}
 }
 

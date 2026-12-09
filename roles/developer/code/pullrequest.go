@@ -9,13 +9,13 @@ package developer
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
 
+	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
@@ -129,13 +129,15 @@ func isReady(a devmark.Act) bool {
 // atHead is what a description says of the head it is written at (#2572):
 // the review round that wrote it, 0 its opening; a Draft on the forge as
 // the round read it; whether the round pushed it; the tries its agent
-// reported; Checks, what the project's checks on the forge said there,
-// "" when still running.
+// listed (TriedFile); Words, whether it said anything beside its code;
+// Checks, what the project's checks on the forge said there, "" when
+// still running.
 type atHead struct {
 	Round  int
 	Draft  bool
 	Pushed bool
 	Tries  []string
+	Words  bool
 	Checks string
 }
 
@@ -291,40 +293,21 @@ func tried(a devmark.Act, ready bool, h atHead) string {
 	default:
 		b.WriteString(checksLine + "pending as this is written: they run on its push.\n")
 	}
-	if len(h.Tries) == 0 {
-		b.WriteString("- Not tried: the commands the issue names to verify it, nor a person's use of it.\n")
-		return b.String()
-	}
-	b.WriteString("- Tried by its agent, as it reports it:\n")
-	for _, t := range h.Tries {
-		fmt.Fprintf(&b, "  - %s\n", t)
-	}
-	b.WriteString("- Not tried: a person's use of it; the commands the issue names to verify it, but for what its agent reports above.\n")
-	return b.String()
-}
-
-// tryWords are its agent's words that report a try: a note, or a
-// paragraph of its closing words, opening on Tried, Ran or Run (#2572);
-// each made one inert line.
-var tryWords = regexp.MustCompile(`(?i)^(?:[-*>]\s*)?(?:\*\*)?(?:tried|ran|run|tested by hand)\b`)
-
-// tries are the tries its agent reported in texts, its notes and its
-// closing words.
-func tries(texts ...string) []string {
-	var out []string
-	for _, t := range texts {
-		for _, p := range strings.Split(strings.ReplaceAll(t, "\r\n", "\n"), "\n\n") {
-			p = strings.TrimSpace(p)
-			if !tryWords.MatchString(p) {
-				continue
-			}
-			line := strings.Join(strings.Fields(p), " ")
-			if line = devmark.InertText(line); !slices.Contains(out, line) {
-				out = append(out, line)
-			}
+	switch {
+	case len(h.Tries) > 0:
+		fmt.Fprintf(&b, "- Tried by its agent, as it lists it in `%s`:\n", TriedFile)
+		for _, t := range h.Tries {
+			fmt.Fprintf(&b, "  - %s\n", t)
 		}
+	case h.Words:
+		// Its words are shown as it wrote them, never read for a try:
+		// the engine says what it knows, no "not tried" in its name.
+		fmt.Fprintf(&b, "- Its agent lists no try in `%s`; what it says it ran, if anything, is in its own words on this pull request.\n", TriedFile)
+	default:
+		fmt.Fprintf(&b, "- Its agent lists no try in `%s`, and says nothing beside its code.\n", TriedFile)
 	}
-	return out
+	b.WriteString("- Not tried by a person.\n")
+	return b.String()
 }
 
 // LeftHeading heads what its change left for a person, on top of its
@@ -397,8 +380,28 @@ func withPerson(engine string, a devmark.Act, live string) string {
 // the person's apart.
 func splitPerson(d string) (engine, person string) {
 	d = strings.ReplaceAll(d, "\r\n", "\n")
-	engine, person, _ = strings.Cut(d, personMark)
-	return engine, strings.TrimSpace(person)
+	at := personAt(d)
+	if at < 0 {
+		return d, ""
+	}
+	return d[:at], strings.TrimSpace(d[at+len(personMark):])
+}
+
+// personAt is where personMark opens on d outside every fenced block,
+// -1 when it does not: its agent's text keeps a block as written, the
+// engine quotes its words in one, and a marker there is the agent's,
+// never the opening of a person's part.
+func personAt(d string) int {
+	lines := strings.Split(d, "\n")
+	fenced, _ := backlog.Fenced(lines, true)
+	off := 0
+	for i, l := range lines {
+		if i > 0 && !fenced[i] && l == "## "+FromPersonHeading && strings.HasPrefix(d[off-1:], personMark) {
+			return off - 1
+		}
+		off += len(l) + 1
+	}
+	return -1
 }
 
 // personPart is a person's text on live, the description on the forge:
@@ -428,8 +431,8 @@ func personPart(a devmark.Act, live string) string {
 		engine, _ := splitPerson(a.Wrote)
 		if engine = strings.TrimSpace(engine); strings.HasPrefix(l, engine) {
 			rest := l[len(engine):]
-			if _, p, ok := strings.Cut(rest, personMark); ok {
-				rest = p
+			if at := personAt(rest); at >= 0 {
+				rest = rest[at+len(personMark):]
 			} else if strings.HasPrefix(strings.TrimSpace(rest), "## "+FromPersonHeading+"\n") {
 				_, rest, _ = strings.Cut(strings.TrimSpace(rest), "\n")
 			}
@@ -476,7 +479,7 @@ func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pus
 	a.Unproven = unprovenLines(b.Unproven)
 	cs, _ := committerSettings(repo, fmt.Sprintf("merge request %d", r.MR))
 	sub := subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, union(a.Code, draftCode(repo, a.At, a.From, b)), cs)
-	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: tries(words...)}
+	h := atHead{Round: n, Draft: r.Draft, Pushed: pushed, Tries: triedIn(runDir), Words: slices.ContainsFunc(words, func(w string) bool { return strings.TrimSpace(w) != "" })}
 	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left), a, r.Description)
 	mr["body"], mr["describe"] = desc, true
 	return a.Written(desc)

@@ -1,0 +1,13 @@
+# The developer's agent writing no code it may push: a CI workflow only
+# a person changes, refused, a patch the bounds cannot read, and why in
+# its list of what is left.
+- patch:
+    file: .github/workflows/release.yml
+    content: |
+      on: {push: {tags: ["v*"]}}
+- patch:
+    file: .workline/left.yaml
+    content: |
+      - the release workflow: only a person changes the CI
+        to: person
+- patch: "no diff at all"

@@ -1,0 +1,26 @@
+case: developer/worktree-new-script-lands-executable
+about: >
+  A new script its agent makes executable in the worktree is a text
+  file: it lands, its mode 100755, as a person's script would (the
+  audit's A5). A binary or a link is still refused.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {EDIT: script}
+  forge:
+    issues:
+      - {id: 2, title: "Multiply from the shell", labels: ["workline:ready"], body: "## Need\n\nI want to multiply from the shell.\n\n## Scope\n\n- `lib.sh`: a `mul` function.\n- `bin/mul`: a script calling it.\n"}
+run: {develop: [], ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings: [{rule: not-text}]
+  pushed:
+    workline/developer/2:
+      lib.sh: "mul()"
+      bin/mul: "mul \"$1\" \"$2\""
+  pushed-modes:
+    workline/developer/2:
+      bin/mul: "100755"
+      lib.sh: "100644"

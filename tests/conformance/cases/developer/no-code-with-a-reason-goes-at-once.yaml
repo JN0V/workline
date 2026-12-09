@@ -1,0 +1,26 @@
+case: developer/no-code-with-a-reason-goes-at-once
+about: >
+  Its agent writes no code and says why in its list of what is left,
+  each item naming who can do it (ADR-0078 §2): the reason is stated, so
+  nothing waits claim-hours. The issue is blocked in the same run, each
+  item sent once to its owner in a new comment; a silent no-code keeps
+  the wait (the audit's D5).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - {id: 2, title: "Release on a tag", labels: ["workline:ready"], body: "## Need\n\nI want a release on each tag.\n\n## Scope\n\n- `lib.sh`: nothing to change here.\n"}
+run: {develop: [], ai: "fake:developer-cannot"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: no-code, level: warn, where: "#2", message: "blocked at once, each item sent to who its `to` field names"}
+  not-pushed: [workline/developer/2]
+  forge:
+    issues:
+      - id: 2
+        labels: ["workline:blocked"]
+        comment-contains: ["**The developer** blocks this issue.", "lists why in `.workline/left.yaml`", "**For the product owner**", "a changelog entry for the release: no issue asks one yet", "**For a person**", "the release workflow: only a person changes the CI"]
+        comment-lacks: ["24 hours after it was taken"]

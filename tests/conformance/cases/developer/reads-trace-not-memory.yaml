@@ -4,7 +4,8 @@ about: >
   before did, it reads from its record on the pull request, the round
   count with it; the reviewer's runs it read already are not a new
   verdict. Here round 1 is recorded, the reviewer ran again: round 2,
-  the first round told in its question.
+  the first round told in its question. The round runs anyway, so the
+  reviewer's nit is shown as optional, never asked (the audit's C1).
 given:
   repo: tested-draft
   setup:
@@ -36,8 +37,8 @@ expect:
   agent-calls: 1
   run-files:
     in/task.md:
-      contains: ["Review round 2, 2 of 5 on a blocking finding", "you remember none of it", "Round 1: 1 asked, the tests red", "I want to multiply.", "**still there** after a round", "1 nit too: not asked"]
-      not-contains: ["name the operands", "# Skill: five-whys"]
+      contains: ["Review round 2, 2 of 5 on a blocking finding", "you remember none of it", "Round 1: 1 asked, the tests red", "I want to multiply.", "**still there** after a round", "## Optional: the reviewer's nits", "style `lib.sh:2`: name the operands"]
+      not-contains: ["# Skill: five-whys"]
   forge:
     merge-requests:
       - id: 2

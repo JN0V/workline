@@ -37,9 +37,24 @@ import (
 
 const boundsFile = "bounds.json"
 
-// NoteMax is the most bytes of the one note the developer may post on its
-// own issue.
+// NoteMax is the most bytes of the one comment the developer posts on its
+// own issue, its notes joined: a bound, as #694 asks, the note copied
+// into its pull request's body and read by other roles.
 const NoteMax = 4000
+
+// cutAtLine is text within max bytes: whole, or cut at its last line
+// that fits (a rune's start when no line does), a fence it opened closed.
+func cutAtLine(text string, max int) (string, bool) {
+	if len(text) <= max {
+		return text, false
+	}
+	cut := strings.LastIndexByte(text[:max], '\n')
+	if cut <= 0 {
+		for cut = max; cut > 0 && !utf8.RuneStart(text[cut]); cut-- {
+		}
+	}
+	return devmark.InertText(strings.TrimRight(text[:cut], "\n") + "\n…"), true
+}
 
 // noteOf is the body of the note bounded kept among the proposals after the
 // claim: a comment on the issue, with no merge request nor objection.
@@ -607,8 +622,7 @@ func compact(s string) string {
 func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []intent.Intention, refused []devmark.Refusal, said []string) {
 	c := newChecker(repo, b)
 	var objections []forge.LineComment
-	var note *intent.Intention
-	noted := false
+	var notes []string // its notes on its own issue, joined in its one comment
 	isClaim := func(i intent.Intention) bool {
 		return slices.ContainsFunc(claim, func(f intent.Intention) bool { return f.Kind == i.Kind && same(f.Value, i.Value) })
 	}
@@ -625,11 +639,15 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				}
 				bad = append(bad, ref)
 			}
+			shown := false // the patch's diff, once, on its first file a person's
 			for _, f := range files {
 				if r := c.rule(f); r != "" {
 					ref := devmark.Refusal{File: path.Clean(filepath.ToSlash(f)), Rule: r}
 					if r == "bounds-unread" {
 						ref.Detail = c.unread.Error()
+					}
+					if personsFile(r) && !shown {
+						ref.Diff, shown = patchText(i.Value), true
 					}
 					bad = append(bad, ref)
 				}
@@ -666,28 +684,21 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				said = append(said, fmt.Sprintf("a note on #%s: the developer's one note is on its own issue, #%d (not-the-developers)", on, b.Issue)+objectionHint(b))
 			case strings.TrimSpace(body) == "":
 				said = append(said, "a note with no body: nothing to post")
-			case noted:
-				said = append(said, fmt.Sprintf("a note on #%d: the developer posts one note only, the first is kept (not-the-developers)", b.Issue))
 			default:
-				noted = true
-				body = devmark.InertText(body) // posted as the developer: it forges no heading and pings no one
-				if len(body) > NoteMax {
-					cut := NoteMax
-					for cut > 0 && !utf8.RuneStart(body[cut]) {
-						cut--
-					}
-					body = body[:cut]
-					said = append(said, fmt.Sprintf("a note on #%d: cut to its limit of %d bytes", b.Issue, NoteMax))
-				}
-				note = &intent.Intention{Kind: "comment", Value: map[string]any{"issue": b.Issue, "sticky": "note", "body": body}}
+				notes = append(notes, strings.TrimSpace(body))
 			}
 		default:
 			said = append(said, fmt.Sprintf("a %s: the developer never labels, accepts, merges, closes nor moves an issue (ADR-0054)", i.Kind))
 		}
 	}
 	kept = append(slices.Clone(claim), kept...)
-	if note != nil {
-		kept = append(kept, *note)
+	if len(notes) > 0 {
+		// posted as the developer: it forges no heading and pings no one
+		body, cut := cutAtLine(devmark.InertText(strings.Join(notes, "\n\n")), NoteMax)
+		if cut {
+			said = append(said, fmt.Sprintf("a note on #%d: cut at a line, to its limit of %d bytes", b.Issue, NoteMax))
+		}
+		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{"issue": b.Issue, "sticky": "note", "body": body}})
 	}
 	if len(objections) > 0 {
 		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{
@@ -845,4 +856,80 @@ func objectionHint(b Bounds) string {
 		}
 	}
 	return ""
+}
+
+// personsFile says a rule refuses a file only a person changes: a gate's
+// or the CI's, one that steers agents.
+func personsFile(rule string) bool { return rule == "gate-file" || rule == "steering-file" }
+
+// patchText is a patch as its agent wrote it: its diff, or its file's
+// whole content.
+func patchText(v any) string {
+	if diff, ok := v.(string); ok {
+		return diff
+	}
+	m, _ := v.(map[string]any)
+	content, _ := m["content"].(string)
+	return fmt.Sprintf("%v, its whole content:\n%s", m["file"], content)
+}
+
+// Its refused changes posted, at most suggestMax bytes each and
+// suggestShown of them: a person reads them, the rest stay in the run's
+// folder.
+const (
+	suggestMax   = 3000
+	suggestShown = 3
+)
+
+// suggested is the new comment on issue handing a person each change
+// refused as theirs, as its agent wrote it (A4 of the developer's rules
+// audit): in backticks longer than any run in it, cut at a line, never
+// applied. Copyable: no forge acts on an @ or a keyword in a fenced
+// block; only `<!--`, workline's own marker, shows as `<!- -`, said.
+// None when none was refused, or each was posted before: posted, the
+// digests its record keeps, returned with those this comment shows.
+func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.Intention, []string) {
+	var b strings.Builder
+	posted = slices.Clone(posted)
+	n := 0
+	for _, r := range refused {
+		key := devmark.Digest(r.File + "\n" + r.Diff)
+		if r.Diff == "" || slices.Contains(posted, key) {
+			continue
+		}
+		if n++; n > suggestShown {
+			continue
+		}
+		posted = append(posted, key)
+		text, cut := strings.TrimRight(r.Diff, "\n"), ""
+		if len(text) > suggestMax {
+			at := strings.LastIndexByte(text[:suggestMax], '\n')
+			if at <= 0 {
+				at = suggestMax
+			}
+			text, cut = strings.ToValidUTF8(text[:at], ""), "\n… (cut: whole in the run's folder)"
+		}
+		said := ""
+		if strings.Contains(text, "<!--") {
+			said = " each `<!--` in it is shown as `<!- -`, so that workline never reads it as its own record."
+			text = strings.ReplaceAll(text, "<!--", "<!- -")
+		}
+		text += cut
+		// Backticks, as every inert text reads a fence (backlog.Fenced):
+		// a `/` line in it is left as written, never escaped.
+		fence := "```"
+		for strings.Contains(text, fence) {
+			fence += "`"
+		}
+		fmt.Fprintf(&b, "\n`%s` (%s):%s\n\n%sdiff\n%s\n%s\n", r.File, r.Rule, said, fence, text, fence)
+	}
+	if n == 0 {
+		return nil, posted
+	}
+	head := fmt.Sprintf("**The developer**: its change for #%d needed %d file%s only a person changes. Refused at apply, never applied by the line: each as its agent wrote it, for a person to apply or drop.\n", issue, n, devmark.Plural(n))
+	if n > suggestShown {
+		head += fmt.Sprintf("\nThe first %d shown; the rest in the run's folder.\n", suggestShown)
+	}
+	// {body, issue} alone: a new comment, one the forge mails (#2352).
+	return []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": issue, "body": head + b.String()}}}, posted
 }

@@ -7,6 +7,7 @@ package developer
 // they came, so that an objection written there is not lost in silence.
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -42,8 +43,19 @@ const LeftFile = ".workline/left.yaml"
 // SubjectFile is where, in its worktree, its agent writes its summary.
 const SubjectFile = ".workline/subject"
 
-// unreadMax bounds the words posted as they came.
-const unreadMax = 3000
+// TriedFile is where, in its worktree, its agent lists what it tried
+// beyond the tests (a command the issue names, a run by hand): a YAML
+// list, one try an item, shown under `## Tried` as it wrote it; never
+// read out of prose (B4 in
+// docs/research/hard-rules-audit-2026-12/developer-rules.md).
+const TriedFile = ".workline/tried.yaml"
+
+// triedOut, in a run's out/, holds the tries its agent listed, one
+// inert line each, as JSON; absent when it listed none.
+const triedOut = "tried.json"
+
+// unreadMax bounds the words posted as they came, cut at a line.
+const unreadMax = 4000
 
 // agentWords are its agent's objections, its reasons for the files
 // beyond the Scope and what it lists as left (nil with no LeftFile),
@@ -73,6 +85,14 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 			}
 			beyond = read
 		}
+		data, said, err = wordsFile(tree, TriedFile, "list of tries")
+		if err != nil {
+			return nil, nil, nil, nil, err
+		}
+		unread = append(unread, said...)
+		if data != nil {
+			unread = append(unread, triedWrite(runDir, data)...)
+		}
 		data, said, err = wordsFile(tree, SubjectFile, "subject")
 		if err != nil {
 			return nil, nil, nil, nil, err
@@ -95,7 +115,7 @@ func agentWords(runDir string) (objections []intent.Intention, beyond map[string
 		}
 	}
 	if data, err := os.ReadFile(filepath.Join(runDir, "out", agent.ClosingUnread)); err == nil && strings.TrimSpace(string(data)) != "" {
-		unread = append(unread, "Its agent's closing words as they came, read as no YAML: nothing of them applied.\n\n"+quoted(string(data)))
+		unread = append(unread, "Its agent's closing words, as it wrote them: the engine applies nothing from them.\n\n"+quoted(string(data)))
 	}
 	return objections, beyond, left, unread, nil
 }
@@ -137,21 +157,74 @@ func leftRead(data []byte) (left, unread []string) {
 		[]string{"Its list of what is left, `" + LeftFile + "`, could not be read as YAML. As it came:\n\n" + quoted(string(data))}
 }
 
-// leftAnswered takes out of an answer's proposals the patch that writes
-// LeftFile whole: an agent that answers with patches, editing no
-// worktree, lists what is left in the same file. listed says one did.
-func leftAnswered(proposed []intent.Intention) (rest []intent.Intention, left, unread []string, listed bool) {
+// leftAnswered takes out of an answer's proposals the patches that write
+// LeftFile or TriedFile whole: an agent that answers with patches,
+// editing no worktree, lists what is left and what it tried in the same
+// files. listed says it wrote LeftFile.
+func leftAnswered(runDir string, proposed []intent.Intention) (rest []intent.Intention, left, unread []string, listed bool) {
 	for _, in := range proposed {
 		m, _ := in.Value.(map[string]any)
 		content, whole := m["content"].(string)
-		if in.Kind != "patch" || !whole || path.Clean(filepath.ToSlash(fmt.Sprint(m["file"]))) != LeftFile {
+		file := path.Clean(filepath.ToSlash(fmt.Sprint(m["file"])))
+		switch {
+		case in.Kind != "patch" || !whole:
 			rest = append(rest, in)
-			continue
+		case file == LeftFile:
+			left, unread = leftRead([]byte(content))
+			listed = true
+		case file == TriedFile:
+			unread = append(unread, triedWrite(runDir, []byte(content))...)
+		default:
+			rest = append(rest, in)
 		}
-		left, unread = leftRead([]byte(content))
-		listed = true
 	}
 	return rest, left, unread, listed
+}
+
+// triedWrite keeps the tries a TriedFile lists in the run's out/, one
+// inert line each; one that does not read is shown as it came, and no
+// try is kept from it.
+func triedWrite(runDir string, data []byte) (unread []string) {
+	var items []any
+	if yaml.Unmarshal(data, &items) != nil {
+		return []string{"Its list of tries, `" + TriedFile + "`, could not be read as YAML. As it came:\n\n" + quoted(string(data))}
+	}
+	var lines []string
+	for _, it := range items {
+		var line string
+		switch x := it.(type) {
+		case map[string]any:
+			keys := slices.Sorted(maps.Keys(x))
+			for i, k := range keys {
+				keys[i] = fmt.Sprintf("%s: %v", k, x[k])
+			}
+			line = strings.Join(keys, "; ")
+		default:
+			line = fmt.Sprint(x)
+		}
+		if line = strings.Join(strings.Fields(line), " "); line != "" {
+			lines = append(lines, devmark.InertLine(line))
+		}
+	}
+	if len(lines) > 0 {
+		if out, err := json.Marshal(lines); err == nil {
+			_ = os.WriteFile(filepath.Join(runDir, "out", triedOut), out, 0o644)
+		}
+	}
+	return nil
+}
+
+// triedIn are the tries its agent listed in this run, nil when none.
+func triedIn(runDir string) []string {
+	data, err := os.ReadFile(filepath.Join(runDir, "out", triedOut))
+	if err != nil {
+		return nil
+	}
+	var lines []string
+	if json.Unmarshal(data, &lines) != nil {
+		return nil
+	}
+	return lines
 }
 
 // leftIn reads a list of what is left: a list, each item a text or a map
@@ -165,10 +238,16 @@ func leftIn(data []byte) ([]string, bool) {
 	out := []string{}
 	for _, it := range items {
 		var line string
+		lead := leftLead
 		switch x := it.(type) {
 		case string:
 			line = x
 		case map[string]any:
+			x = maps.Clone(x)
+			if to, ok := x[leftTo].(string); ok && leftLeads[to] != "" {
+				lead = leftLeads[to] // its owner, from the field: never read in its words
+				delete(x, leftTo)
+			}
 			keys := slices.Sorted(maps.Keys(x))
 			for i, k := range keys {
 				keys[i] = fmt.Sprintf("%s: %v", k, x[k])
@@ -180,7 +259,7 @@ func leftIn(data []byte) ([]string, bool) {
 		if line = strings.Join(strings.Fields(line), " "); line == "" {
 			return nil, false
 		}
-		out = append(out, "- Left, as its agent lists it: "+devmark.InertText(line))
+		out = append(out, lead+devmark.InertLine(line))
 	}
 	return out, true
 }
@@ -268,7 +347,11 @@ func objectionsIn(data []byte) ([]intent.Intention, bool) {
 func quoted(text string) string {
 	text = strings.TrimSpace(text)
 	if len(text) > unreadMax {
-		text = strings.ToValidUTF8(text[:unreadMax], "") + "\n… (cut: whole in the run's folder)"
+		cut := strings.LastIndexByte(text[:unreadMax], '\n')
+		if cut <= 0 {
+			cut = unreadMax
+		}
+		text = strings.ToValidUTF8(text[:cut], "") + "\n… (cut: whole in the run's folder)"
 	}
 	text = devmark.Unclosing(strings.ReplaceAll(text, "<!--", "<!- -"))
 	fence := "~~~"

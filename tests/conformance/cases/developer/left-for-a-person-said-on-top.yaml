@@ -29,4 +29,4 @@ expect:
         body-contains: ["Part of #2\n\n## Left for a person\n\nLeft out of this change, so #2 stays open", "- `.github/workflows/ci.yml`: refused at apply: a gate's definition or the CI's"]
         body-lacks: ["Closes #2", "proven on the project's tests"]
     issues:
-      - {id: 2, labels: ["workline:developing"]}
+      - {id: 2, labels: ["workline:developing"], comment-contains: ["\"suggested\":[\""]}

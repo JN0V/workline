@@ -46,13 +46,15 @@ type round struct {
 	Heard  []string        `json:"heard,omitempty"` // the ids of a person's comments it reads
 	// Body: its issue's body as the round reads it (BodyMark), when it
 	// changed since the code was written (#1271).
-	Body     string `json:"body,omitempty"`
-	Nits     int    `json:"nits"`
-	Runs     int    `json:"review-runs"`
-	ReviewAt string `json:"review-at,omitempty"` // the head the reviewer's summary read
-	FiveWhys bool   `json:"five-whys"`
-	Person   bool   `json:"person"`          // past the last round: no agent, a person
-	Ready    bool   `json:"ready,omitempty"` // its Draft green, nothing asked: marked ready, no agent (#969)
+	Body string `json:"body,omitempty"`
+	Nits int    `json:"nits"`
+	// NitRows: the nits, one line each, shown to its agent as optional.
+	NitRows  []string `json:"nit-rows,omitempty"`
+	Runs     int      `json:"review-runs"`
+	ReviewAt string   `json:"review-at,omitempty"` // the head the reviewer's summary read
+	FiveWhys bool     `json:"five-whys"`
+	Person   bool     `json:"person"`          // past the last round: no agent, a person
+	Ready    bool     `json:"ready,omitempty"` // its Draft green, nothing asked: marked ready, no agent (#969)
 	// Backstop: why its issue's runs reached their backstop, no round run
 	// (ADR-0064, §5; backstop.go).
 	Backstop string `json:"backstop,omitempty"`
@@ -461,7 +463,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 			continue
 		}
 		asked, nits := devmark.ReviewRows(c)
-		r.Asked, r.Nits = append(r.Asked, asked...), r.Nits+nits
+		r.Asked, r.Nits, r.NitRows = append(r.Asked, asked...), r.Nits+nits, append(r.NitRows, devmark.ReviewNits(c)...)
 		if why := devmark.RecordUnread(c); why != "" && r.RecordUnread == "" {
 			r.RecordUnread = why
 		}
@@ -689,25 +691,36 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		}
 	}
 	if len(r.ToTester) > 0 {
-		t.WriteString("\n## Sent to the tester, not yours\n\nThe review's test findings on your code: the tester adds each acceptance test, or says why none is needed. Write no test for them, change nothing for them.\n\n")
+		t.WriteString("\n## Sent to the tester\n\nThe review's test findings on your code: the tester adds each acceptance test, or says why none is needed. " +
+			"A unit test of your own code that one shows missing, you may write in this round, in a test file of your own, never a frozen one; the acceptance test stays the tester's.\n\n")
 		for _, l := range testerLines(r.ToTester) {
 			fmt.Fprintf(&t, "- %s\n", l)
 		}
 	}
-	if r.Nits > 0 {
-		fmt.Fprintf(&t, "\nThe reviewer showed %d nit%s too: not asked, leave them.\n", r.Nits, devmark.Plural(r.Nits))
+	switch {
+	case len(r.NitRows) > 0:
+		// This round runs anyway: its nits shown, optional, never asked
+		// (C1 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		t.WriteString("\n## Optional: the reviewer's nits\n\nNot asked, and never a round of their own. Fix one in this change only when it is small and safe; leave the rest.\n\n")
+		for _, n := range r.NitRows {
+			fmt.Fprintf(&t, "- %s\n", n)
+		}
+	case r.Nits > 0:
+		fmt.Fprintf(&t, "\nThe reviewer showed %d nit%s too: not asked.\n", r.Nits, devmark.Plural(r.Nits))
 	}
 	t.WriteString("\n" + question(is, b, test, testErr, s))
 	t.WriteString("What the change still leaves after this round, that keeps the issue open: list it in `" + LeftFile + "`, YAML, one item each, `- what is left: why`; an empty list, `[]`, says nothing is left any more; no file, your last list stands. " +
+		leftToTask +
 		"A fix that lies in a file beyond the issue's " + work.Name(work.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
 		"Never a fix of the symptom within the " + work.Name(work.Scope) + " in its place.\n\n")
 	t.WriteString("A finding whose fix would turn a frozen test red: never undo the code a frozen test needs for it. " +
 		"Object to the test, as above; say so in the finding's note. " +
 		"On a green head, a fix the proof finds red on a frozen test is not pushed.\n\n")
-	t.WriteString("Its diff is your fix: the cause, not the symptom. Then answer a `note` a finding, one line, what you did; " +
-		"a finding you hold wrong: say why in its note, change nothing for it, the reviewer decides a finding is fixed. An objection, if any, as above.\n")
+	t.WriteString("Its diff is your fix: the cause, not the symptom. Then answer a `note` a finding, what you did; " +
+		"a finding you hold wrong: say why in its note, change nothing for it, the reviewer decides a finding is fixed. An objection, if any, as above. " +
+		"Your fix commit's summary, if you write one: one line in `" + SubjectFile + "`; with none, the commit names the round.\n")
 	if r.FiveWhys {
-		t.WriteString("\n**The five whys**: a finding is still there at this round. First run the five whys skill below on it; give the analysis as its own `note`, and fix the root cause it names.\n")
+		t.WriteString("\n**The five whys**: a finding is still there at this round. First run the five whys skill below on it; give the analysis as its own `note`, and fix the root cause it names. Its form helps the next reader; your fix is kept whatever its form.\n")
 	}
 	return t.String()
 }
@@ -873,19 +886,9 @@ func reviewPost(runDir, repo string, s Settings) int {
 	u := used(runDir)
 	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.mostTurns <= 1 && len(u.Tools) == 0 &&
 		len(notes) == 0 && len(analyses) == 0
-	analysis := ""
-	if r.FiveWhys && !unreached {
-		if len(analyses) != 1 {
-			return refuseAnswer(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the round's answer is refused",
-				Findings: []verdict.Finding{{Rule: "five-whys-missing", Where: where, Message: fmt.Sprintf("a finding is still there at round three: the answer gives the five whys as one `note` opening with `Five whys`, as the skill says (%d given)", len(analyses))}}})
-		}
-		w, err := whys.Parse(analyses[0])
-		if err != nil {
-			return refuseAnswer(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the round's answer is refused",
-				Findings: []verdict.Finding{{Rule: "five-whys-unreadable", Where: where, Message: "the five whys do not follow the skill's form: " + err.Error()}}})
-		}
-		analysis = w.Markdown()
-	}
+	// The five whys are asked, never a reason to drop the round's fix
+	// (the audit's B9): what came is posted, its form's slips warned.
+	analysis, whysSaid := fiveWhysPosted(r.FiveWhys && !unreached, analyses)
 	// Its worktree's diff from its branch's head, held as an issue run's.
 	base := r.At
 	if r.Base != "" {
@@ -938,9 +941,11 @@ func reviewPost(runDir, repo string, s Settings) int {
 			Findings: []verdict.Finding{{Rule: "round-not-run", Level: "warn", Where: where,
 				Message: fmt.Sprintf("its agent could not be reached (%s), spent nothing and changed nothing: no round counted, said on the pull request; the next run asks the findings again", u.failed)}}})
 	}
-	if r.FiveWhys && unreached { // it changed something before it failed: no round without its whys
-		return refuseAnswer(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the round's answer is refused",
-			Findings: []verdict.Finding{{Rule: "five-whys-missing", Where: where, Message: "a finding is still there at round three: the answer gives the five whys as one `note` opening with `Five whys`, as the skill says (0 given)"}}})
+	if r.FiveWhys && unreached { // it changed something before it failed: its change kept, the whys missing said
+		_, whysSaid = fiveWhysPosted(true, nil)
+	}
+	for _, w := range whysSaid {
+		v.Findings = append(v.Findings, verdict.Finding{Rule: w.rule, Level: "warn", Where: where, Message: w.msg})
 	}
 	this := devmark.Round{N: n, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: r.FiveWhys, Tester: testerLines(r.ToTester)}
 	if len(r.ToTester) > 0 {
@@ -1001,7 +1006,8 @@ func reviewPost(runDir, repo string, s Settings) int {
 			v.Summary += ", its fix pushed, the tests " + p.Result
 			cs, unread := committerSettings(repo, where)
 			v.Findings = append(v.Findings, unread...)
-			push := reviewSubject(a.Issue, n, cs)
+			own, _ := os.ReadFile(filepath.Join(runDir, "out", "subject"))
+			push := reviewSubject(a.Issue, n, string(own), cs)
 			if len(this.Beyond) > 0 {
 				// In its commit, where the reviewer's intent lens reads
 				// it with the commits not reviewed yet.
@@ -1015,6 +1021,17 @@ func reviewPost(runDir, repo string, s Settings) int {
 				mr["title"] = subjects(a.Issue, "", issueTitle(runDir, a.Issue), b.Kind, b.Scope, now, cs).Code
 			}
 		}
+	}
+	// Silent on a red check (no fix, no note, nothing listed nor
+	// objected): asked once more in this run, the check's log as its
+	// feedback, before a person is (C4 in
+	// docs/research/hard-rules-audit-2026-12/developer-rules.md); an
+	// answer that says why it cannot goes to a person at once.
+	silent := len(notes) == 0 && len(analyses) == 0 && len(others) == 0 && left == nil && len(unread) == 0 && len(refused) == 0 && len(said) == 0
+	if red := redChecks(r.Asked); len(patches) == 0 && len(takes) == 0 && heldRed == nil && len(red) > 0 && silent && !askedAgain(runDir) {
+		return refuseAnswer(runDir, verdict.Verdict{Status: verdict.Block, Again: true, Summary: "the round's answer has no fix and says nothing: asked once more",
+			Findings: []verdict.Finding{{Rule: "round-silent", Where: where,
+				Message: fmt.Sprintf("the red check %s has no fix and no note in your answer: fix it, or say in a note why you cannot, then a person is asked", strings.Join(red, ", "))}}})
 	}
 	if len(patches) == 0 && len(takes) == 0 {
 		this.Bounds = "held"
@@ -1096,14 +1113,21 @@ func reviewPost(runDir, repo string, s Settings) int {
 		}
 	}
 	a.Rounds = append(a.Rounds, this)
+	before := a.Left
 	// Its description rewritten at the head the round ends at (#2572).
 	a = described(runDir, repo, b, r, a, n, len(patches) > 0 || len(takes) > 0, left, slices.Concat(notes, unread), mr)
 	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)
 	}
+	// A person's files it needed, as it wrote them: each change posted
+	// once, its record keeping it before it is written.
+	var sugg []intent.Intention
+	sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
 	out := append(slices.Concat(takes, patches), intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": roundBody(this, roundOf(r, s), notes, analysis, a.Widen, refused)}},
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}})
 	out = append(out, others...)
+	out = append(out, leftSent(a.Issue, before, a.Left)...) // what its agent cannot do, to who can (#2573)
+	out = append(out, sugg...)
 	if len(this.Beside) > 0 {
 		out = append(out, besideSaid(a))
 	}
@@ -1433,4 +1457,43 @@ func stallPre(runDir string, f forge.Forge, kept forge.Kept, repo string, mr for
 		"The rounds start again when the branch's head or its base moves: a push to the branch, or a new commit on %s.\n\n%s",
 		who, x.Rule, x.Message, mr.Base, stallRecord(*x))
 	return writeIntents(runDir, "fallback.yaml", []intent.Intention{{Kind: "comment", Value: body}}), true
+}
+
+// whySaid is a slip of the five whys, warned in the round's verdict.
+type whySaid struct{ rule, msg string }
+
+// fiveWhysPosted is the five whys a round posts when due: each analysis
+// its agent gave, as the skill's form reads it, else as it came, fenced;
+// none given, none, said. Their form is asked, never a reason to drop the
+// round's fix (docs/research/hard-rules-audit-2026-12/developer-rules.md,
+// B9).
+func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
+	if !due {
+		return "", nil
+	}
+	if len(analyses) == 0 {
+		return "", []whySaid{{"five-whys-missing", "a finding is still there at round three, and its agent gave no five whys (a `note` opening with `Five whys`, as the skill says): its fix kept all the same, the round counted"}}
+	}
+	var out []string
+	var said []whySaid
+	for _, t := range analyses {
+		w, err := whys.Parse(t)
+		if err == nil {
+			out = append(out, w.Markdown())
+			continue
+		}
+		said = append(said, whySaid{"five-whys-unreadable", "its five whys do not follow the skill's form (" + err.Error() + "): posted as they came, its fix kept"})
+		out = append(out, "**Five whys**, as its agent wrote them:\n\n"+quoted(t))
+	}
+	if len(analyses) > 1 {
+		said = append(said, whySaid{"five-whys-several", fmt.Sprintf("%d five whys given, one asked: each posted", len(analyses))})
+	}
+	return strings.Join(out, "\n"), said
+}
+
+// askedAgain says its agent was asked again in this run already: the
+// engine left it its feedback.
+func askedAgain(runDir string) bool {
+	_, err := os.Stat(filepath.Join(runDir, "out", "feedback.md"))
+	return err == nil
 }

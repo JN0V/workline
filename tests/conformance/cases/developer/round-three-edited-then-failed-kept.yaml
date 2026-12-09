@@ -1,8 +1,9 @@
-case: developer/round-three-edited-then-failed-refused
+case: developer/round-three-edited-then-failed-kept
 about: >
   At round three, the five whys owed, a round whose agent edited a
-  file and then failed as unavailable did change something: its answer
-  is refused for lacking the five whys, and no round is counted.
+  file and then failed as unavailable did change something: its fix is
+  kept, proven and pushed, the round counted, the five whys missing
+  warned, never a reason to drop the fix (the audit's B9).
 given:
   repo: tested-draft
   setup:
@@ -30,11 +31,14 @@ given:
           - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | correctness | `lib.sh:2` | Important: mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply.\"}] -->\n<!-- workline:record reviewed=1111111 runs=3 -->\n<!-- workline:sticky=reviewer/summary -->"
 run: {develop: [--merge-request, "2"], ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
 expect:
-  status: blocked-external
-  findings: [{rule: five-whys-missing, where: "merge request 2", message: "(0 given)"}]
+  status: pass
+  findings: [{rule: five-whys-missing, where: "merge request 2", level: warn, message: "its fix kept all the same"}]
   no-findings: [{rule: round-not-run}]
-  not-pushed: [workline/developer/3]
+  pushed:
+    workline/developer/3:
+      lib.sh: "$(($1 * $2))"
   forge:
     merge-requests:
       - id: 2
-        comment-lacks: ["review round 3,", "\"round\":3", "round 3 not run"]
+        comment-contains: ["review round 3,"]
+        comment-lacks: ["round 3 not run"]

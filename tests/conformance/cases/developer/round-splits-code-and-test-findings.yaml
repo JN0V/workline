@@ -1,9 +1,10 @@
 case: developer/round-splits-code-and-test-findings
 about: >
   The review asks a code finding and a test finding (#1265): the round's
-  agent is asked the code finding alone, the test finding said as the
-  tester's, not its to fix; the round sends it to the tester's Draft, an
-  objection of kind missing, and pushes its fix of the code.
+  agent is asked the code finding, the test finding said as the
+  tester's, with leave to write a unit test of its own code for it (the
+  audit's C2); the round sends it to the tester's Draft, an objection of
+  kind missing, and pushes its fix of the code.
 given:
   repo: tested-draft
   setup:
@@ -39,7 +40,7 @@ expect:
       lib.sh: "$1 * $2"
   run-files:
     in/task.md:
-      contains: ["## What to fix", "mul adds its operands", "## Sent to the tester, not yours", "Write no test for them"]
+      contains: ["## What to fix", "mul adds its operands", "## Sent to the tester", "A unit test of your own code that one shows missing, you may write in this round", "the acceptance test stays the tester's"]
   forge:
     merge-requests:
       - id: 1

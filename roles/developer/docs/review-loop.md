@@ -52,7 +52,11 @@ step 6).
   head, and the issue. Nothing else.
 - **What it asks the agent**: the findings that block, and those that
   warn and are Important; a gate's new finding; a project check red;
-  a person's comment, as a finding; the issue's new body. Nits are counted, never asked.
+  a person's comment, as a finding; the issue's new body. Nits are
+  never asked: a round that runs anyway shows them, optional.
+- **Test findings**: sent to the tester ([tests in a round](review-tests.md)); its agent
+  may still write a unit test of its own code for one, the acceptance
+  test the tester's.
 - **Where its agent works**: as an issue run's
   ([the agent](agent.md)), in a worktree of its pull request's head,
   with tools, its [caps](proof.md#the-caps) the same. The question
@@ -123,8 +127,10 @@ failed — is marked ready for review once its rounds make it green
 - **`review-rounds`** (5): the rounds that dispute a blocking finding; its autonomy level sets 3 at `cautious`, 8 at `enterprising`, unless set here ([autonomy](../../../docs/autonomy.md)).
 - **At round three**, a finding still there loads the shared
   [five whys skill](../../../skills/five-whys/SKILL.md): the analysis
-  goes in the round's comment, the fix aims at its root cause. Without
-  it, the answer is refused.
+  goes in the round's comment, the fix aims at its root cause. Missing,
+  or off the skill's form, it is warned and posted as it came: the fix
+  is never dropped for it
+  ([the audit](../../../docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
   not agree on the code findings left; test findings still go to the
   tester, never counted against them. Its issue goes `workline:blocked`, the reason on it and on

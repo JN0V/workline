@@ -2,6 +2,7 @@ package devmark
 
 import (
 	"encoding/json"
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -146,6 +147,27 @@ func ReviewRows(comment string) (asked []Asked, nits int) {
 		asked = append(asked, ReviewFinding(x.Holds, x.Lens, x.Where, msg))
 	}
 	return asked, nits
+}
+
+// ReviewNits are the nits of the reviewer's comment, from its findings
+// record, one line each, `lens` `where`: text: shown to a round that
+// runs anyway, never asked: a nit holds no merge.
+func ReviewNits(comment string) []string {
+	m := reviewerFindings.FindStringSubmatch(comment)
+	if m == nil {
+		return nil
+	}
+	list, err := decodeRows(m[1])
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, x := range list {
+		if x.Severity == "Nit" {
+			out = append(out, fmt.Sprintf("%s `%s`: %s", x.Lens, x.Where, x.Text))
+		}
+	}
+	return out
 }
 
 // ReviewFinding is a reviewer's finding asked, its key the same round

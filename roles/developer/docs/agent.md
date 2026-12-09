@@ -156,6 +156,15 @@ It answers with its edits; its diff is its code
   left: why`. The engine reads the file and takes it out of the diff;
   it reads no prose for it
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **What it cannot do goes to who can**
+  ([#2573](https://github.com/JN0V/workline/issues/2573)): an item's
+  `to` field names who does it, `product-owner` (an issue to open, or
+  this one to change) or `person`, the default.
+  - Each item new since the last list is posted once, in one new
+    comment on the issue, which the forge mails, under its owner.
+  - The engine routes by the field, never by the item's words.
+  - A change a frozen test needs is the tester's, as an objection
+    in `.workline/objections.yaml` (above), never an item.
 - **Done is the issue's Validation done**, each scenario true of the
   code: tests green are not enough.
 - **Closing words that do not read never cost the code**: it is still

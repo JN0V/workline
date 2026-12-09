@@ -37,8 +37,9 @@ func worktreeCode(runDir, base string) (patches []intent.Intention, refused []de
 	if tree == "" {
 		return nil, nil, nil
 	}
-	// Modes are not the developer's (a role writes text files): an
-	// executable bit the agent set is not read.
+	// Modes are not read on files the base has (a role writes text): an
+	// executable bit the agent set on one is not taken; a new text file
+	// it made executable lands so (executableNew).
 	if _, err := treeGit(tree, "add", "-A"); err != nil {
 		return nil, nil, fmt.Errorf("its agent's worktree: %w", err)
 	}
@@ -58,7 +59,7 @@ func worktreeCode(runDir, base string) (patches []intent.Intention, refused []de
 			refused = append(refused, devmark.Refusal{File: name, Rule: rule})
 			continue
 		}
-		patches = append(patches, intent.Intention{Kind: "patch", Value: diff})
+		patches = append(patches, intent.Intention{Kind: "patch", Value: executableNew(tree, name, diff)})
 	}
 	return patches, refused, nil
 }
@@ -83,6 +84,19 @@ func notTextFile(tree, name, diff string) string {
 		}
 	}
 	return ""
+}
+
+// executableNew is the diff of a new text file its agent made
+// executable, its mode 100755, as a script lands (A5 in
+// docs/research/hard-rules-audit-2026-12/developer-rules.md); any other
+// diff as it is.
+func executableNew(tree, name, diff string) string {
+	const plain = "\nnew file mode 100644\n"
+	st, err := os.Lstat(filepath.Join(tree, filepath.FromSlash(name)))
+	if err != nil || !st.Mode().IsRegular() || st.Mode().Perm()&0o111 == 0 || !strings.Contains(diff, plain) {
+		return diff
+	}
+	return strings.Replace(diff, plain, "\nnew file mode 100755\n", 1)
 }
 
 // linkOrModule says a header line of a diff gives a link's or a
