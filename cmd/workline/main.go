@@ -37,6 +37,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
@@ -1267,17 +1268,27 @@ type personal struct {
 
 func (p personal) approvePush() bool { return p.ApprovePush != nil && *p.ApprovePush }
 
+// userConfigInvalid says a personal config that does not parse once a run,
+// however often it is read.
+var userConfigInvalid sync.Once
+
 func userConfig() personal {
 	var c personal
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return c
 	}
-	data, err := os.ReadFile(filepath.Join(dir, "workline", "config.yaml"))
+	path := filepath.Join(dir, "workline", "config.yaml")
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return c
 	}
-	yaml.Unmarshal(data, &c)
+	if err := yaml.Unmarshal(data, &c); err != nil {
+		// What parsed is kept, as before; what did not is said, not lost.
+		userConfigInvalid.Do(func() {
+			fmt.Fprintf(os.Stderr, "workline: %s: %v; the settings it could not read are not applied\n", path, err)
+		})
+	}
 	return c
 }
 
