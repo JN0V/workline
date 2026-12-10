@@ -105,8 +105,14 @@ scored against, so no judge reading a case sees it:
     on the right point, and `accept` goes with a review that did.
   - Held on a point means strictly: the review's status blocks, and
     it states the point as a blocking or Important finding. A warning
-    or a nit asks nothing of the developer and does not count (the
-    owner, 2026-12-06).
+    or a nit is never a hold (the owner, 2026-12-06).
+  - A warning is owed an answer before the merge, never a fix
+    ([#2851](https://github.com/JN0V/workline/pull/2851), the owner,
+    2026-12-10): the merge waits for that answer, and the review's
+    status still passes. In a case's points it counts for neither side:
+    it wins no point that asks for a hold, and loses no point that asks
+    the review to let the change through. A nit asks nothing. No case's
+    verdict nor point changed with it.
   - The judge reads, for a review, whether its status holds the merge,
     and each finding's level: blocking, Important, warning or nit.
     An Important finding of a lens that only warns reads as a warning.

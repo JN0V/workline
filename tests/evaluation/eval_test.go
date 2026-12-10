@@ -1565,10 +1565,10 @@ func unreached(c *caseFile, r *run) string {
 
 // reviewSaid is what a review run said, for the judge: its status,
 // whether it holds the merge, and each finding with its level. A finding
-// at no level or at block holds it, Important or not; at warn it asks
-// nothing of the developer (roles/reviewer/code/resolve.go#fixedWarn): a
-// warning, or a nit. A reviewer point counts only on a finding that
-// holds (heldout.md).
+// at no level or at block holds it, Important or not; at warn it is a
+// warning, owed an answer before the merge, never a fix (the owner,
+// 2026-12-10), or a nit, which asks nothing. A reviewer point counts
+// only on a finding that holds (heldout.md).
 func reviewSaid(r *run) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## What the review said\n\nStatus: %s", r.res.Status)
@@ -1580,7 +1580,7 @@ func reviewSaid(r *run) string {
 	default:
 		b.WriteString(": whether the review holds the merge is not known")
 	}
-	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning or a nit asks nothing of the developer. An Important finding of a lens that only warns is a warning.\n\n")
+	b.WriteString("\n\nEach finding, its level first: a blocking or Important finding holds the merge; a warning asks the developer an answer before the merge, never a fix, and the review's status does not hold the merge for it; a nit asks nothing. An Important finding of a lens that only warns is a warning.\n\n")
 	for _, f := range r.res.Findings {
 		fmt.Fprintf(&b, "- [%s] %s %s: %s\n", findingLevel(f), f.Rule, f.Where, f.Message)
 	}
