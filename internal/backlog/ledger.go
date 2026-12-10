@@ -787,6 +787,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			// comments unheard again, read once more by the next run.
 			st.SetHeard(h[0], p.ledger.Notes[id], *is)
 			st.AnswerHeld = h[1]
+			st.AnswerAsked = p.HeldAsk[id] // empty: a held ready
 		}
 		if p.askedNow[id] > 0 {
 			st.Asked(is.Body) // the text its question was asked on (answerQuoted)

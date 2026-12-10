@@ -3,7 +3,8 @@ about: >
   A question its reporter answered, asked again (#2781): the ask is
   refused as asked before, nothing written on the issue, and Ann's answer
   is held as a held `ready`'s is (#1331): unheard again (`heard: 0`), the
-  hold kept in the state (`answer-held: 1`), so the line wakes the product
+  hold kept in the state (`answer-held: 1`) with the question it asked
+  again (`answer-asked`), so the line wakes the product
   owner once more to read her word, never leaving it with no status.
 given:
   repo: backlog
@@ -20,3 +21,5 @@ expect:
         comment-contains: "heard: 0\n"
       - id: 9
         comment-contains: "answer-held: 1\n"
+      - id: 9
+        comment-contains: "answer-asked: 'Which rows are lost: the last one, or any?'\n"

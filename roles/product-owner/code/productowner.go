@@ -1322,10 +1322,16 @@ func commented(n forge.Note, is forge.Issue, st *backlog.State, notes []forge.No
 		}
 		b.WriteString(latestWord)
 		if st.AnswerHeld > 0 && st.AnswerHeld == len(backlog.Counted(notes, is)) {
-			// Its ready held for them last run (#1331), or the question
-			// they answered asked again (#2781): read again, line by line
-			// against the spec, before a ready taken this time.
-			fmt.Fprintf(&b, "Your last run on it was held: you read these comments and wrote nothing of them, a `ready` held or a question they answered asked again, which is never asked twice. Check each against the spec, line by line: "+
+			// Held last run, its case named (#2781): the question they
+			// answered asked again, or its ready held for them (#1331).
+			// Read again, line by line against the spec, before a ready
+			// taken this time.
+			if st.AnswerAsked != "" {
+				fmt.Fprintf(&b, "Your last run on it was held: you asked them again %q, a question they answered already. Do not ask it again: their answer is in the comments above. ", st.AnswerAsked)
+			} else {
+				b.WriteString("Your `ready` on it was held last run: you read these comments and wrote nothing of them. ")
+			}
+			fmt.Fprintf(&b, "Check each against the spec, line by line: "+
 				"what one settles that the spec leaves out or says otherwise goes into the %s with a `refine`. Propose `ready` again only if the spec already says all of it: it is taken this time.\n", work.Name(work.Scope))
 		}
 		return b.String()
