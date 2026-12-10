@@ -67,9 +67,9 @@ func TestBeforeReuses(t *testing.T) {
 	in := beforeRows(
 		[6]string{"2026-12-08T01", "dev/a", "1/2", "heldout", "100-1", fpA},
 		[6]string{"2026-12-08T02", "dev/a", "2/2", "heldout", "100-2", fpA},
-		[6]string{"2026-12-08T03", "dev/a", "0/2", "heldout", "100-2", fpA2}, // another engine: not this measure
-		[6]string{"2026-12-09T01", "dev/a", "2/2", "heldout", "200-1", fpA},  // another dispatch: pooled
-		[6]string{"2026-12-09T02", "dev/a", "0/2", "heldout", "200-1", fpA},  // a rerun of that run: replaces it
+		[6]string{"2026-12-08T03", "dev/a", "0/2", "heldout", "100-2", fpA2},                               // another engine: not this measure
+		[6]string{"2026-12-09T01", "dev/a", "2/2", "heldout", "200-1", strings.ReplaceAll(fpA, " ", "  ")}, // another dispatch, spaced apart: pooled
+		[6]string{"2026-12-09T02", "dev/a", "0/2", "heldout", "200-1", fpA},                                // a rerun of that run: replaces it
 		[6]string{"2026-12-08T01", "dev/b", "1/1", "heldout; split", "100-1", fpB},
 		[6]string{"2026-12-08T01", "dev/b", "1/1", "", "100-1", fpB},               // not a held-out row
 		[6]string{"2026-12-08T01", "scorer/dev/b", "1/1", "heldout", "100-1", fpB}, // the scorer's

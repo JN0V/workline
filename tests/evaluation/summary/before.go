@@ -163,7 +163,7 @@ func reuse(want map[string]fingerprint.Parts, results io.Reader) (beforeReport, 
 		if !ok || !strings.HasPrefix(get("measure"), "heldout") {
 			continue
 		}
-		if get("fingerprint") == p.String() {
+		if got, ok := fingerprint.Parse(get("fingerprint")); ok && got == p {
 			rep.rows, matched[kase] = append(rep.rows, row), true
 			continue
 		}
