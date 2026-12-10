@@ -288,7 +288,7 @@ A site that writes no level is counted as blocking; for the engine and the line 
 - **Its critiques and the decisions of 12-08** are in pull request [#2803](https://github.com/JN0V/workline/pull/2803), still open: not on main.
 - **[`roles/reviewer/docs/status.md`](../../../roles/reviewer/docs/status.md)** still describes the lenses [#2760](https://github.com/JN0V/workline/pull/2760) deleted.
 - **[ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md) and [page 06](../course-to-v1-2026-12/06-engine-module-map.md)** say 126.6k lines of non-test Go; the tree has 129,432 in 376 files.
-- **[Page 07](../course-to-v1-2026-12/07-structure-and-consolidation.md) and [ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md)** say six wrong-way imports; against the strict table of page 08 the tree has 55 (see [the move plan](moves.md)).
+- **[Page 07](../course-to-v1-2026-12/07-structure-and-consolidation.md) and [ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md)** say six wrong-way imports; against the layer table of [#2838](https://github.com/JN0V/workline/pull/2838) (page 08's, with roles importing only the runner's contract since the maintainer's decision of 2026-12-10) the tree has 44 package edges (see [the move plan](moves.md)).
 - **[Page 08](../course-to-v1-2026-12/08-structure-v2-and-tests.md)** predates `tests/seams/` and places `settle.go` in `line/request`; the code ties it to the landing files (see [the move plan](moves.md)).
 
 ## What I did not check

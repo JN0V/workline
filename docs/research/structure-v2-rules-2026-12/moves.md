@@ -23,7 +23,7 @@ Measured on `origin/main` `6855d082f` (2026-12-09). Non-test Go: 129,432 lines i
 
 ## What the code says that the pages do not
 
-- **55 wrong-way imports, not six.** Against the strict table of [page 08](../course-to-v1-2026-12/08-structure-v2-and-tests.md) the tree has 55 package edges going the wrong way. [Page 07](../course-to-v1-2026-12/07-structure-and-consolidation.md) and [ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md) counted six against another target. `tests/imports_check_test.go` checks two things today: the core never imports a role, a role never imports another role.
+- **44 wrong-way imports, not six.** Against the layer table of [#2838](https://github.com/JN0V/workline/pull/2838), built on the strict table of [page 08](../course-to-v1-2026-12/08-structure-v2-and-tests.md) and on the maintainer's decision of 2026-12-10 (a role imports only the runner's contract, `internal/contract` and `internal/role`), the tree has 44 package edges going the wrong way; 20 of them are roles importing the runner. [Page 07](../course-to-v1-2026-12/07-structure-and-consolidation.md) and [ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md) counted six against another target. An earlier draft of this page counted 55 (one per engine file, not per package). `tests/imports_check_test.go` checks two things today: the core never imports a role, a role never imports another role.
 - **A split of a Go package is never one rename.** Unexported names that cross the cut must be exported, and `tests/no_alias_test.go` forbids aliases. Each split is two pull requests: (a) rename in place, (b) `git mv` with the package clause and the import lines.
 - **A file split inside a package shows no rename** in `git diff -M`. `main.go` and `backlog.go` need another proof: the same declarations before and after.
 - **`engine/backlog.go` cannot move by a rename.** It uses 16 unexported names of the run (122 uses) and `engine.go` calls 20 of its methods.
@@ -51,7 +51,7 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 
 | # | What moves where | Size | Collides with | Proof | Can run beside |
 |---|---|---|---|---|---|
-| **M1** | The layer table in `tests/imports_check_test.go`: each package mapped to its v2 unit, the 55 wrong-way edges listed as pending. No file moves. | 1 test file, about 150 lines, one pending list | Nothing | The test passes with the list and fails when an edge is added; the list may only shrink | M2, M3 |
+| **M1** | The layer table in `tests/imports_check_test.go`: each package mapped to its v2 unit, the 44 wrong-way package edges listed as pending ([#2838](https://github.com/JN0V/workline/pull/2838)). No file moves. | 1 test file, about 150 lines, one pending list | Nothing | The test passes with the list and fails when an edge is added; the list may only shrink | M2, M3 |
 | **M2** | `cmd/workline/main.go` cut into one file per command, same package (19 commands) | 1 file of 3,395 lines and 79 functions into about 20; 37 test files untouched | Nothing | No rename shows. Proof: the sorted list of top-level declarations (`go doc -all -u` or a short `go/ast` script) is the same before and after; the binary builds to the same symbols | M1, M3 |
 | **M3** | The rules table: `tests/rules.tsv` (rule code, role, file, class) and a test that fails when the code and the table differ. Seeded by the script behind [the inventory](inventory.md), committed with it. | 1 table of about 1,000 lines, 1 test | Nothing in code. A fix that adds or cuts a rule code adds a line: a trivial rebase | The test is the proof | M1, M2 |
 | **M4** | Seven leaf packages to `internal/base/`: `clock`, `pathglob`, `gitrange`, `scale`, `intent`, `kit/verdict`, `whys` | 10 files, 1,894 lines; import lines in 249 files | Import lines of both fixes' files: a rebase with no hand work. Best merged on a quiet hour | Renames plus import lines only | After M1 |
@@ -73,16 +73,17 @@ M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes beha
 
 M4 and M6a can follow the same day. Everything that touches the two files waits for [#2833](https://github.com/JN0V/workline/pull/2833) and for [#2781](https://github.com/JN0V/workline/issues/2781)'s fix.
 
-## Decisions the table of M1 needs from the maintainer
+## The wrong-way edges of M1, after the maintainer's decision
 
-The 55 wrong-way edges fall in a few groups. Each is either a move or a change of the table:
+The maintainer decided on 2026-12-10 ([#2838](https://github.com/JN0V/workline/pull/2838)): a role may import only the runner's contract, `internal/contract` and `internal/role`. With that, `layersPending` in [#2838](https://github.com/JN0V/workline/pull/2838) lists 44 package edges in five groups. The moves should take each one out:
 
-1. **Roles import the runner beyond its contract** (about 22 edges: `agent`, `role`, `kit/worktree`, `kit/codepick`, `kit/judgemark`; all four roles and the documentalist). Either the table lets roles import `agent`, or the contract grows. I recommend: let roles import the runner whole. A rule that 22 edges break is not the code's rule.
-2. **Roles import `line/states`** (developer: `line.Runs`, `PersonReady`, `Move`, `routing.Load` in 6 files; product owner; tester). These are true wrong-way edges: the facts should come in the role's input.
-3. **The runner imports `line/issue` and `line/states`** (`engine.go` uses backlog 51 times; `report` uses `line` 51 times). Fixed by M5, M6d and by moving `report` above the line.
-4. **Checks import the runner** (`gate` uses `agent.InGroup` and `KillGroup`, and `role.CheckConfig`). Fixed by M5 (`base/proc`) and by placing `role` at the checks' level.
-5. **`forge` imports `steer`** (`PlacesOf`, `ParseCodeowners`): move the two parsers to `forge` or to `base`.
-6. **`sample` imports five units** (7 edges): leave it pending; its fate is a V1 decision.
+1. **Roles import the runner beyond its contract** (20 edges: `agent`, `engine`, `judge`, `kit/worktree`, `kit/codepick`, `kit/judgemark`). 15 from the developer, documentalist, product owner, reviewer and tester; 5 from `sample`. The contract grows, or the role gets the fact in its input.
+2. **Roles read `line/states` or `line/landing`** (9 edges; developer: `line.Runs`, `PersonReady`, `Move`, `routing.Load` in 6 files; product owner; tester; reviewer and documentalist read `release`; `sample` reads `line`). True wrong-way edges: the facts should come in the role's input.
+3. **The runner reads the issue's record and the line's states** (10 edges, `release` included; `engine.go` uses backlog 51 times; `report` uses `line` 51 times and imports `sample`). Fixed by M5, M6d and by moving `report` above the line.
+4. **Checks import the runner; `forge` imports checks** (4 edges). `gate` uses `agent.InGroup` and `KillGroup` (fixed by M5, `base/proc`) and `role.CheckConfig`; `kit/commitmsg` imports `role` too. `forge` imports `steer` (`PlacesOf`, `ParseCodeowners`): move the two parsers to `forge` or to `base`.
+5. **The line's states import its landing** (1 edge, `line` → `release`): to settle when the landing moves (M6b).
+
+`sample`'s fate stays a V1 decision; until then its edges stay pending.
 
 ## Deletions (M9)
 
