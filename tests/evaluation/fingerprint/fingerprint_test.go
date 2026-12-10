@@ -197,6 +197,28 @@ func TestFingerprintFailsLoud(t *testing.T) {
 	}
 }
 
+// TestFingerprintParallel: TestHeldOut asks each case's fingerprint from
+// its own parallel subtest; run with -race.
+func TestFingerprintParallel(t *testing.T) {
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("no go on PATH")
+	}
+	s, err := New(tree(t), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []string{"dev/wl-1-a", "rev/wl-3-c"} {
+		t.Run(c, func(t *testing.T) {
+			t.Parallel()
+			for range 20 {
+				if _, err := s.Case(c); err != nil {
+					t.Error(err)
+				}
+			}
+		})
+	}
+}
+
 func TestPlayed(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go on PATH")

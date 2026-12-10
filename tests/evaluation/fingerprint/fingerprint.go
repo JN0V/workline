@@ -1,25 +1,8 @@
-// Package fingerprint names what a held-out case's score depends on, so
-// a measure recorded in results.tsv is reused while none of it changed
-// (docs/spec/conformance/heldout.md, "A measure reused"). Five parts,
-// each the first 8 hex of a SHA-256 over file contents or settings:
-//
-//   - role: the measured role's files the workline binary is built from:
-//     its non-test Go and the files it embeds (role.yaml, prompts,
-//     criteria). Not its README, docs nor tests: no run reads them.
-//   - engine: every other file the binary is built from, as `go list`
-//     names them, and go.mod, go.sum; another measured role's files
-//     left out but its role.yaml, which the developer's proof reads
-//     (the tester's test-command).
-//   - harness: tests/evaluation/*.go, the code that builds the case,
-//     plays it and asks the judge its prompt.
-//   - case: the case's file and its reference's verdict and grade; not
-//     `by`, `said` nor `act-not-fault`, which no scorer reads.
-//   - settings: the measure's WORKLINE_EVAL* and WORKLINE_JUDGE*, the
-//     agent and judge asked, an arm's settings; not where its rows and
-//     kept files go nor its run's name.
-//
-// A model that answers under the same name (`claude:opus` after a
-// release) is no part: the rows' models and judge columns say it.
+// Package fingerprint names what a held-out case's score depends on, in
+// five parts: the role's files in the binary, the engine's, the harness,
+// the case with its points, the measure's settings. A measure recorded
+// with the same fingerprint is reused (docs/spec/conformance/heldout.md,
+// "A measure reused", says what each part holds and leaves out).
 package fingerprint
 
 import (
@@ -32,6 +15,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -84,6 +68,7 @@ type Set struct {
 	measured          []string // the roles with held-out cases
 	harness, settings string
 	refs              map[string]scored
+	mu                sync.Mutex           // Case is called from parallel subtests
 	roles             map[string][2]string // role → its role and engine parts
 }
 
@@ -198,13 +183,16 @@ func (s *Set) Case(kase string) (Parts, error) {
 	if err != nil {
 		return Parts{}, err
 	}
+	s.mu.Lock()
 	re, ok := s.roles[role]
 	if !ok {
 		if re, err = s.role(role); err != nil {
+			s.mu.Unlock()
 			return Parts{}, err
 		}
 		s.roles[role] = re
 	}
+	s.mu.Unlock()
 	return Parts{Role: re[0], Engine: re[1], Harness: s.harness, Case: short(append(append(data, 0), refData...)), Settings: s.settings}, nil
 }
 
