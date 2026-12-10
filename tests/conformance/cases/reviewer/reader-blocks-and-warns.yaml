@@ -15,7 +15,7 @@ expect:
   summary: "the reader: 1 blocking, 1 warnings"
   findings:
     - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero and nothing guards it"}
-    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Warning: the comment above Average still says it divides by the count"}
+    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Important: the comment above Average still says it divides by the count"}
   run-files:
     out/shadow/in/task.md:
       contains: ["# The change to review", "return total / (len(values) - 1)"]

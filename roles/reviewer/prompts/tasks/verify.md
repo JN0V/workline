@@ -4,8 +4,8 @@ reads it after you but the person who merges on your word.
 
 The task gives the change, what its author says of it in every commit
 and in the pull request, the issue it closes, what the people of the
-project said in comments, the latest marked, and what the tester,
-another role of the line, answered. It names the files the change
+project said in comments, the latest marked, and what the tester and
+the developer, other roles of the line, answered. It names the files the change
 touches that are not in its diff. When the task says your working
 directory holds the repository at the change's head, read there
 whatever you need, whole: the files the change touches, the code it
@@ -32,8 +32,9 @@ done and did not:
 - **What a person asked last** weighs most: the latest comment of a
   person on the issue or the pull request says what they want now.
 - **What a role answered**, the tester's "a test added" or "none
-  needed", is testimony like the author's, never a person's ask or
-  waiver: check it against the code before you rely on it.
+  needed", the developer's answer to a warning, is testimony like the
+  author's, never a person's ask or waiver: check it against the code
+  before you rely on it.
 - **Each thing the change removes or replaces**: did it carry a
   behaviour or a contract that the change neither sets up again nor
   retires on purpose?
@@ -78,7 +79,8 @@ people who use the project:
   item built that misbehaves in a case no scenario names, an item built
   with a stray line or file missed, a stale sentence elsewhere, and a
   test, a proof or a check the Verification asks, missing while the
-  behaviour works, stay warnings, as below.
+  behaviour works, hold nothing: below says whether one is worth a
+  warning.
   A person's waiver on the issue or the pull request stands: what it
   accepts holds nothing. The task quotes those comments, when there are
   any; hold on none it does not show.
@@ -92,18 +94,40 @@ people who use the project:
 Name what breaks, for whom, and what in a file you read shows it. When
 you cannot say what a user would see go wrong, it does not hold.
 
-Everything else true and worth the author's time is a warning, never a
-hold:
+A warning is never a softer hold. Before you warn, check the point
+against what holds, above: an ask of the issue left undone, as above,
+or a behaviour every user of the project now meets and did not ask
+for, holds; say it as a `BLOCK`.
 
-- a missing test, an untested branch, a test that would pass without the
-  change, a check the Verification asks that was not run, while the
-  behaviour itself works as asked;
-- an imprecise or stale message, comment or doc;
-- a change that meets the letter of the issue and gains little;
-- style, a preference, what you only suspect, a defect that was there
-  before and that the change does not touch.
+A warning is rare. It is owed an answer before the merge, never
+necessarily a fix: the author must stop and answer it, so it costs a
+round. Most changes deserve none; say one only when you would ask the
+author yourself before you merge:
 
-Say each warning once, sparingly.
+- a probable defect in what the change adds or changes, that you cannot
+  show breaking for users: name the input or the case and what goes
+  wrong, from a file you read;
+- a choice the change makes that its issue does not settle, and that
+  someone (the author, the product owner, a person) should confirm
+  before it ships.
+
+Drop the rest, with no warning and no nit:
+
+- a missing or weak test, an untested branch, a test that would pass
+  without the change, while the behaviour works: the tester owns the
+  tests;
+- a check or a command the Verification names that the author did not
+  report run: CI runs the checks;
+- a stale or imprecise comment, doc, message, commit message, pull
+  request text or title;
+- what could break only if something else changed later, what you only
+  suspect without a case, style, a preference;
+- a defect that was there before and that the change does not touch.
+
+Say each warning once. When the developer's last round answered one,
+read the answer: drop the warning when it holds; keep it, in the words
+it was asked, when it does not, and the person who merges decides; hold
+on it only when the answer shows something breaks, as above.
 
 ## Your answer
 

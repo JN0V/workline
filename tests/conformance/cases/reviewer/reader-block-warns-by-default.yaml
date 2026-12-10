@@ -13,7 +13,7 @@ expect:
   summary: "the reader: 0 blocking, 2 warnings (1 it would block on, ai-findings: warn)"
   findings:
     - {rule: verifier, where: "calc/calc.go:11", level: warn, message: "Important: a list of one value divides by zero and nothing guards it"}
-    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Warning: the comment above Average still says it divides by the count"}
+    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Important: the comment above Average still says it divides by the count"}
   forge:
     merge-requests:
       - {id: 5, comments: 1, comment-lacks: ["| **blocks** |", "<!-- workline:blocks "]}

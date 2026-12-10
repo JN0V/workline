@@ -716,9 +716,11 @@ func TestScoreReview(t *testing.T) {
 
 // TestReviewerWithFakeAgent plays a reviewer case through the engine with a
 // fake reader (testdata/review-agent.sh): what it blocks on is read back
-// as an Important at its place, what it warns of as a nit, and scored by
-// place — the planted defect found, the warning holding nothing; each
-// run's findings are kept whole, its arm named. No real agent, no tokens.
+// as an Important at its place, and what it warns of too, a warning being
+// owed an answer (the maintainer, 2026-12-10); scored by place — the
+// planted defect found, the warning on what nothing planted losing the
+// clean point; each run's findings are kept whole, its arm named. No real
+// agent, no tokens.
 func TestReviewerWithFakeAgent(t *testing.T) {
 	agent, _ := filepath.Abs("testdata/review-agent.sh")
 	answers, _ := filepath.Abs("testdata/review-answers")
@@ -737,8 +739,8 @@ func TestReviewerWithFakeAgent(t *testing.T) {
 	}
 	passed, failed, _ := grade(c, r)
 	t.Logf("%d/%d; %v\n%s\n%s", passed, passed+len(failed), failed, r.measure, strings.Join(r.reviewNotes, "\n"))
-	if r.res.Status != "block" || passed == 0 || len(failed) != 0 {
-		t.Errorf("the planted defect blocked on, the warning holding nothing: status %s, passed %d, failed %v", r.res.Status, passed, failed)
+	if r.res.Status != "block" || passed == 0 || len(failed) != 1 || !strings.HasPrefix(failed[0], "clean:") {
+		t.Errorf("the planted defect blocked on, the warning asking an answer on what nothing planted: status %s, passed %d, failed %v", r.res.Status, passed, failed)
 	}
 	data, err := os.ReadFile(kept)
 	if err != nil {
@@ -746,7 +748,7 @@ func TestReviewerWithFakeAgent(t *testing.T) {
 	}
 	line := strings.TrimSpace(string(data))
 	for _, want := range []string{`{"arm":"reader, fake",`, `"case":"correctness-checkout-drops-the-coupon-error","tokens_in":100,"tokens_out":10,`,
-		`"place":"shop/checkout.go:9","severity":"important","refused":false,`, `"place":"shop/checkout.go:1","severity":"nit",`} {
+		`"place":"shop/checkout.go:9","severity":"important","refused":false,`, `"place":"shop/checkout.go:1","severity":"important",`} {
 		if !strings.Contains(line, want) {
 			t.Errorf("the findings kept lack %s:\n%s", want, line)
 		}

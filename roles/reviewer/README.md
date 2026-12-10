@@ -121,7 +121,8 @@ open is not posted again ([more](docs/lines.md)). A blocked merge request
 still gets its comments ([more](docs/run.md#on-a-merge-request)).
 
 - **What it asks**: what blocks, a commit that fixes it; what warns,
-  nothing. A nit is on no line, listed last in the summary comment
+  an answer before the merge, never necessarily a fix
+  ([more](docs/lines.md#what-it-asks)). A nit is on no line, listed last in the summary comment
   ([ADR-0051, cut 4](../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-4-no-fix-round-for-nits)).
 - **To hold the merge on important findings**: the forge's own
   "conversations resolved" rule ([how](docs/lines.md#what-it-asks)).

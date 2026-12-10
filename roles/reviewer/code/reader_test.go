@@ -41,7 +41,8 @@ func readerAnswered(t *testing.T, note, why string) (Review, int) {
 
 // Given a run that asked no lens, When the reader answers a BLOCK and a
 // WARN, Then the review blocks on the first, an Important at its place
-// kept in the record, and warns of the second, said and not kept.
+// kept in the record, and warns of the second, an Important that warns,
+// owed an answer, not kept.
 func TestReaderBlocksAndWarns(t *testing.T) {
 	v, code := readerAnswered(t, "BLOCK a.go:3 — the scenario has no test\n    WARN b.go:7 — the doc names the old flag", "answered")
 	at := func(where string) verdict.Finding {
@@ -54,7 +55,7 @@ func TestReaderBlocksAndWarns(t *testing.T) {
 	if b := at("a.go:3"); b.Level != "" || b.Message != "Important: the scenario has no test" || b.Rule != verifierLens {
 		t.Errorf("the block = %+v", b)
 	}
-	if w := at("b.go:7"); w.Level != "warn" || w.Message != "Warning: the doc names the old flag" {
+	if w := at("b.go:7"); w.Level != "warn" || w.Message != "Important: the doc names the old flag" {
 		t.Errorf("the warning = %+v", w)
 	}
 	if code != exitBlock || v.Status != verdict.Block || len(v.Record.Blocks) != 1 || v.Record.Blocks[0].Where != "a.go:3" {

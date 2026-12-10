@@ -56,8 +56,16 @@ flowchart LR
 
 - **What blocks** stands until a commit fixes it
   ([more](verdict.md#a-block-stands-until-a-commit-answers-it)).
-- **What warns asks nothing**: no reply, no fix. The summary comment says
-  so, and asks no answer of a comment on a line.
+- **What warns is owed an answer before the merge, never a fix**
+  (the maintainer, 2026-12-10), as a forge's unresolved conversation is
+  ([the developer's side](../../developer/docs/review-loop.md#a-warning-owed-an-answer)):
+  - the developer's round asks it once: a fix, why no change is needed,
+    or who must decide, listed as left;
+  - the reader is shown that answer at its next run, and drops the
+    warning, keeps it, or holds on it when the answer shows something
+    breaks;
+  - the merge waits while it stands; kept after its answer, it waits
+    for the person who labels, never a dispute round.
 - **A nit is on no line**: no conversation to resolve. The summary comment
   lists the nits last, under **Nits**, "for information: no reply, no fix
   asked". A nit found on the same line as an important finding is named

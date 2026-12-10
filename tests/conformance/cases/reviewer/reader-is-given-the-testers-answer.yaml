@@ -1,5 +1,5 @@
 case: reviewer/reader-is-given-the-testers-answer
-about: "The tester answered on the merge request that no test is needed: the reader is given that answer under its own heading, a role's word and never a person's, so it does not ask again for a test the tester settled; another role's comment stays hidden (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
+about: "The tester answered on the merge request that no test is needed: the reader is given that answer under its own heading, a role's word and never a person's, so it does not ask again for a test the tester settled; the developer's last round is shown after it, its answer to the review (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
@@ -18,5 +18,5 @@ expect:
   agent-calls: 1
   run-files:
     out/shadow/in/task.md:
-      contains: ["## What the line's roles answered", "A role's answer is not a person's", "**None needed**: TestAverage already averages 2 and 4.", "owner (the latest):\n\n> Looks right to me."]
-      not-contains: ["The developer** pushed a round", "<!-- workline:sticky=tester"]
+      contains: ["## What the line's roles answered", "A role's answer is not a person's", "**None needed**: TestAverage already averages 2 and 4.", "owner (the latest):\n\n> Looks right to me.", "**The developer** pushed a round for the review."]
+      not-contains: ["<!-- workline:sticky=tester"]

@@ -87,6 +87,9 @@ type round struct {
 	ToTester   []devmark.Asked `json:"to-tester,omitempty"`
 	TesterOnly bool            `json:"tester-only,omitempty"`
 	Sent       int             `json:"sent,omitempty"` // those the record sent already, not asked again
+	// Answered: the review's warnings a round asked before, not asked
+	// again: a warning is asked once (the maintainer, 2026-12-10).
+	Answered int `json:"answered,omitempty"`
 	// Disputed: those sent that still block, the tester holding no test
 	// needed: its issue blocked for a person.
 	Disputed []devmark.Asked `json:"disputed,omitempty"`
@@ -291,6 +294,9 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		if r.Sent > 0 && newReview {
 			v.Findings = append(v.Findings, testsSent(where, r.Sent))
+		}
+		if r.Answered > 0 && newReview {
+			v.Summary += fmt.Sprintf("; %d warning%s asked in a round before, not asked again", r.Answered, devmark.Plural(r.Answered))
 		}
 		if r.Nits > 0 && newReview {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "nits-not-asked", Level: "info", Where: where,
@@ -499,6 +505,16 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	r.Asked = slices.DeleteFunc(r.Asked, func(x devmark.Asked) bool {
 		if slices.Contains(a.Tester, x.Key) {
 			r.Sent++
+			return true
+		}
+		return false
+	})
+	// A warning is owed one answer, never a fix (the maintainer,
+	// 2026-12-10): one a round asked before is not asked again. The
+	// reviewer read that answer; kept, it waits for the person who labels.
+	r.Asked = slices.DeleteFunc(r.Asked, func(x devmark.Asked) bool {
+		if x.Holds == "warns" && slices.Contains(a.Seen, x.Key) {
+			r.Answered++
 			return true
 		}
 		return false
@@ -724,11 +740,21 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 	t.WriteString("Its diff is your fix: the cause, not the symptom. Then answer a `note` a finding, what you did; " +
 		"a finding you hold wrong: say why in its note, change nothing for it, the reviewer decides a finding is fixed. An objection, if any, as above. " +
 		"Your fix commit's summary, if you write one: one line in `" + SubjectFile + "`; with none, the commit names the round.\n")
+	if slices.ContainsFunc(r.Asked, func(a devmark.Asked) bool { return a.Holds == "warns" }) {
+		t.WriteString(warnsAnswer)
+	}
 	if r.FiveWhys {
 		t.WriteString("\n**The five whys**: a finding is still there at this round. First run the five whys skill below on it; give the analysis as its own `note`, and fix the root cause it names. Its form helps the next reader; your fix is kept whatever its form.\n")
 	}
 	return t.String()
 }
+
+// warnsAnswer is what a round asks of a finding that warns: an answer,
+// never necessarily a fix, asked once (the maintainer, 2026-12-10).
+const warnsAnswer = "\nA finding that warns is owed an answer, never necessarily a fix, and is asked once. " +
+	"Fix it when it is right and in this change's reach; or say in its note why no change is needed; " +
+	"or, when it is not yours to decide, name in its note who must (the product owner, the tester, a person) and list it in `" + LeftFile + "`. " +
+	"The reviewer reads your answer, then drops the warning, keeps it for the person who labels, or holds the merge on it when your answer shows something breaks.\n"
 
 // frozenNote tells a finding on a line of a frozen test whose it is to fix:
 // the tester's, by an objection, never a dead end the developer waits on
