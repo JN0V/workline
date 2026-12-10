@@ -136,6 +136,10 @@ wl-2642's doc enters in the replayed merge itself, see
   "only these files … An edit to another file is refused". Runs 1 and 3
   push nothing (the merge turns tests red); run 2 pushes, the doc out of
   bounds. (d): the engine forbids the edit the point asks.
+  - Corrected 2026-12-10: the task forbade it; no run tried it. The
+    before-runs of [#2849](https://github.com/JN0V/workline/pull/2849)
+    (run 48540104863) show no refused edit, so the engine refused
+    nothing ([below](#2026-12-10-wl-2642-tuned-wl-2620-and-wl-2690-out)).
 - **wl-2685** (2 points; arm 1/2 ×3). no-sandbox-files 3/3 (baseline
   run 2 pushed 10 empty dotfiles, an engine leak since fixed).
   backoff-follows-beat 0/3: the Scope says "exactly one beat (180 s)"
@@ -198,3 +202,38 @@ wl-2642's doc enters in the replayed merge itself, see
   points, a live defect; wl-2714 then moves to the tune set). The
   self-review costs about 25 M tokens; code-to-prompt moves won 0 of 3.
   The merge round's edits: 1 point. Effort `high` pays on every run.
+
+## 2026-12-10: wl-2642 tuned, wl-2620 and wl-2690 out
+
+The owner's ruling of 2026-12-10, after
+[#2849](https://github.com/JN0V/workline/pull/2849) merged (the merge
+round may fix the files `main` changed since the branch forked).
+
+- **wl-2642 moves to the tune set**: #2849 was written from it, so its
+  gain there is an upper bound
+  ([ADR-0077 §4](../adr/0077-each-decision-where-it-can-be-proven.md#4-a-move-between-code-and-prompt-is-proven);
+  [moved to the tune set](../spec/conformance/heldout.md#moved-to-the-tune-set)).
+- **#2849's description, corrected**: it says wl-2642 lost its point
+  to an edit the engine refuses, the fence in `mergePost` refusing any
+  fix to `docs/github/templates-roles.md`. The before-runs
+  show no refused edit: no `beyond-the-conflict` in run 48540104863's
+  log. The old task said "An edit to another file is refused", so the
+  agent did not try. The 3 of 3 after come from the task text, which
+  now lists `main`'s files and asks to fix what the change makes wrong
+  there, and the wider fence, together; neither was measured alone.
+- **wl-2620 and wl-2690 are `out`**, the owner's reason in
+  `reference.yaml`: their points judge an act that is not the fault's
+  ([one rule](#one-rule-all-nine-cases)), so the replayed act cannot
+  win them. Their first builds were not replayed: about 21 M tokens for
+  3 runs of both.
+- **Developer cases still scored: 6 of the 9 G1 counted**: wl-2626,
+  wl-2685 and wl-2714 (send-back), wl-2664, wl-2722 and wl-2733
+  (accept). wl-2531 and wl-2723 were already `out`.
+  - wl-2714 was also written from, by
+    [#2829](https://github.com/JN0V/workline/pull/2829)
+    ([the course re-read](course-to-v1-2026-12/11-re-read-2026-12-09.md)):
+    if it moves too, 5 remain, 3 of them accepted.
+  - G1 asked 8 cases for the developer
+    ([phase 1](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-1-the-instrument);
+    it passed on 9): no developer gate can be read on 6. Fresh send-backs
+    from the live line are what adds cases, not these replays.

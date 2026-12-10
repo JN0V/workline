@@ -336,3 +336,13 @@ provenance:
 output:
   base: 9549647d777e3ff39fb1402fcb55781e1be88365
   head: eb3239ecf420574bfe6b102e6721d90bbab570f1
+# Held out until 2026-12-10; moved to the tune set: the merge round's fix
+# (#2849) was written from it. Verdict then: send-back, the owner's,
+# final (2026-12-06), against two blind judges' accept; the act that
+# first holds the fault, by the rule of 2026-12-09. Its reference whole:
+# tests/evaluation/heldout/reference.yaml at adeeb4a06.
+grade:
+- judge: '[no-doc-left-wrong] Does the change leave no user doc saying that the template''s hourly schedule
+    reads the reconcile gap with `yq` and cancels itself, including `docs/github/templates-roles.md`,
+    section "The reconcile''s gap" (deleted, or rewritten to say the schedule reads no gap and the tick
+    alone keeps it)?'
