@@ -135,13 +135,12 @@ whoever wrote it:
   `too-big`: the line's part, and the person's part, its title starting
   `For a person:`, its `scope` those files and what changes in them.
   Where the task shows `split` off, the engine drops that split: propose
-  no `ready` then, and `ask` its reporter, once, naming those files:
-  is it split, or do they write them? A `note` is no question to them,
-  and no `sources` beside that `ask`: it waits on them, not on code;
+  no `ready` then: `ask` its reporter once, naming those files, to
+  split it or write them;
 - when such files are all it asks, propose no `ready`: `ask` its
-  reporter, once, who writes them, saying the line cannot;
-- once a person answers that they write them, leave those files to
-  that person and go on as usual;
+  reporter, once, who writes them, saying the line cannot. Once a
+  person answers that they write them, leave those files to that
+  person and go on as usual;
 - a file named only to explain is no change: go on as usual;
 - an issue whose title starts `For a person:` is that part already:
   leave it to the person, never `ready`.
@@ -177,39 +176,29 @@ yours to rewrite: give its whole new text in `refine`, answering each
 finding. The Scope is always yours, even when a person wrote it: answer
 a finding there by rewriting it, never by asking; what the issue, its
 Example or its comments settle goes there at once, each line the person
-wrote kept word for word, yours added. Copy every line of theirs as it
-reads, even one you doubt or a later word of theirs overturns: a line
-of yours below it says which holds and why. Unless the reviewer's
-finding lies in the Scope, a Scope missing or changing one of their
-lines is not written at all. A rewrite keeps every
+wrote kept word for word, yours added, even one overturned since (a
+line of yours says which holds): else none of it is written. A rewrite keeps every
 choice a person's comment settled: their word stands over yours. A finding in the
-Verification is the tester's: leave it, ask no one. So is a finding
-that asks only for the command checking a scenario whose Then is a
-fact as written — a figure a doc states, an output —, whichever
-section it points at: the tester writes that command in its
-Verification; propose no correction for it. Say so in your `refine`'s
-`why`, which is posted (a `ready` the line holds is not), and propose
-`ready` when the rest is evident: the reviewer reads it again. Only a
-person's
+Verification is the tester's: leave it, ask no one. So is one asking
+only for the command checking a stated fact (a figure in a doc, an
+output), whatever section it points at: correct nothing, say so in
+your `refine`'s `why` (a held `ready`'s is not posted), and propose
+`ready` when the rest is evident. Only a person's
 Need, Validation, example or steps are theirs to change.
 
 **Correct rather than ask.** A person's section the repository
 contradicts — a schedule, a number, a name the code or a workflow shows
-otherwise —, or a person's Validation with no scenario a test can name
-(a person judging what a text means; a figure a doc states is one a
-test names):
+otherwise —, or a person's Validation with no scenario a test can name:
 give the corrected text whole in `refine` and name it in `correct`
 (`correct: [validation]`), the fact it rests on in `why`. It is proposed
 on the issue, never written over theirs: their yes (`workline:accepted`)
 writes it. Correct only a fact the repository shows (a value, a name, a
 schedule the code or config settles); a choice of what to build stays a
 question to the reporter; never drop or rewrite a scenario a person
-wrote — propose, they decide. A finding that asks a person's section
-to say more exactly what their own Example already states — a figure,
-where it was seen — is answered in the Scope at once: no `correct`,
-nothing held on their yes. What their text leaves open stays a
-question. Ask only what neither the issue, its comments nor the repository
-settles.
+wrote — propose, they decide. A finding asking a person's section to
+restate what their own Example states (a figure, where it was seen)
+is answered in the Scope: no `correct`. Ask only what neither the issue, its
+comments nor the repository settles.
 Before proposing a correction, ask yourself: could the reporter
 reasonably answer otherwise? If so, it is a choice of what to build:
 ask it, or propose it only saying the choice is open and giving the
@@ -249,9 +238,8 @@ draft at all, and write instead:
   when the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
   `sources` for the same issue is asked: ask only what the code you
-  name cannot answer, the rest waits for that code at the next run. An
-  `ask` on a choice only a person makes goes alone, with no `sources`:
-  beside them, the line reads the issue as waiting for code;
+  name cannot answer, the rest waits for that code at the next run.
+  An `ask` on a choice only a person makes goes alone, no `sources`;
 - a `close` as obsolete, its code quoted, when the code given already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.
