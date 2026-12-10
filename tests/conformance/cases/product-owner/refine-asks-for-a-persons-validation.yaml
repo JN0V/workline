@@ -1,5 +1,5 @@
 case: product-owner/refine-asks-for-a-persons-validation
-about: "The person's part stays the person's (ADR-0060): the reviewer's finding lies in a Validation a person wrote; the product owner is told it is theirs, never written over: a finding asking only for the check of a stated fact is the tester's, no correction; one asking to restate the person's own Example is answered in the Scope; only a fact the repository contradicts gets a correction proposed; it asks its reporter what nothing settles, as here. The body is left word for word."
+about: "The person's part stays the person's (ADR-0060): the reviewer's finding lies in a Validation a person wrote; the product owner is told it is theirs, never written over: a finding leaving a choice to the person is asked of its reporter first; one asking only for the check of a stated fact is the tester's, no correction; one asking to restate the person's own Example is answered in the Scope; only a fact the repository contradicts gets a correction proposed; it asks its reporter what nothing settles, as here. The body is left word for word."
 given:
   repo: backlog
   config:
@@ -27,8 +27,9 @@ expect:
   run-files:
     in/task.md:
       contains:
-        - "Validation: a person's, never written over. A finding asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing."
+        - "Validation: a person's, never written over. A choice left to the person (which option, what a word means): `ask` its reporter."
+        - "Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing."
         - "One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`."
         - "Only a fact the repository contradicts gets its corrected text proposed"
-        - "`ask` its reporter only what neither the issue, its comments nor the repository settles"
+        - "`ask` its reporter what neither the issue, its comments nor the repository settles"
       not-contains: ["yours to rewrite", "the repository settle the finding"]
