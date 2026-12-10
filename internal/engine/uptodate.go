@@ -35,7 +35,7 @@ func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest,
 // clean, whatever it changed, with no proof of the tests: the line runs on
 // the new head. Never twice: once the base is in, the request is up to date.
 func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean, blocked bool, due string) (bool, error) {
-	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || isAncestor(o.Repo, baseTip, tip) {
+	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || IsAncestor(o.Repo, baseTip, tip) {
 		return false, nil
 	}
 	tree, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
@@ -68,12 +68,12 @@ func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeReques
 	if !clean && !blocked {
 		return false, nil
 	}
-	commit, err := ownMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
+	commit, err := OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
 	if err != nil {
 		say("merge-refused", "warn", fmt.Sprintf("behind %s, which merges in clean, but its merge could not be made: %v", o.Base, err))
 		return true, nil
 	}
-	if _, err := git(o.Repo, nil, "push", "-q", "origin", commit+":refs/heads/"+mr.Branch); err != nil {
+	if _, err := Git(o.Repo, nil, "push", "-q", "origin", commit+":refs/heads/"+mr.Branch); err != nil {
 		say("merge-refused", "warn", fmt.Sprintf("behind %s, which merges in clean, but the push of that merge was refused: %v", o.Base, err))
 		return true, nil
 	}
@@ -85,13 +85,13 @@ func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeReques
 // ownMergeCommit is the engine's merge of base, at baseTip, into branch,
 // at tip, with tree, git's clean merge of the two: two parents, the
 // branch's head first, signed when the clone signs.
-func ownMergeCommit(repo, tree, tip, baseTip, base, branch string) (string, error) {
+func OwnMergeCommit(repo, tree, tip, baseTip, base, branch string) (string, error) {
 	msg := fmt.Sprintf("Merge branch '%s' into %s\n\n%s: developer\n", base, branch, OwnTrailer)
 	args := []string{"commit-tree", tree, "-p", tip, "-p", baseTip, "-F", "-"}
-	if signed, _ := git(repo, nil, "config", "--bool", "--get", "commit.gpgsign"); strings.TrimSpace(signed) == "true" {
+	if signed, _ := Git(repo, nil, "config", "--bool", "--get", "commit.gpgsign"); strings.TrimSpace(signed) == "true" {
 		args = append(args, "-S")
 	}
-	return git(repo, strings.NewReader(msg), args...)
+	return Git(repo, strings.NewReader(msg), args...)
 }
 
 // redMerged is a request behind its base, merging clean, whose merge
@@ -126,12 +126,12 @@ func redMark(head, base string) string {
 // changedByBoth are the files both tip and baseTip changed since they
 // parted, sorted.
 func changedByBoth(repo, tip, baseTip string) ([]string, error) {
-	from, err := git(repo, nil, "merge-base", tip, baseTip)
+	from, err := Git(repo, nil, "merge-base", tip, baseTip)
 	if err != nil {
 		return nil, err
 	}
 	names := func(to string) ([]string, error) {
-		out, err := git(repo, nil, "diff", "--name-only", "--no-renames", from, to)
+		out, err := Git(repo, nil, "diff", "--name-only", "--no-renames", from, to)
 		return strings.Fields(out), err
 	}
 	ours, err := names(tip)
@@ -187,7 +187,7 @@ func provenUpToDate(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree,
 		say("merge-refused", "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it: %[1]s is to be merged into it first, but %[3]s is checked out in %[4]s; check another branch out there, and the next `workline follow` merges %[1]s in", o.Base, files, mr.Branch, at))
 		return true, nil
 	}
-	commit, err := ownMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
+	commit, err := OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
 	if err != nil {
 		say("merge-refused", "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it, but the merge of %[1]s into it could not be made: %[3]v", o.Base, files, err))
 		return true, nil
@@ -203,7 +203,7 @@ func provenUpToDate(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree,
 		say(rule, "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it: with %[1]s merged in, %[3]s; not merged, its branch left as it is, %[4]s", o.Base, files, p.Said(), then))
 		return true, nil
 	}
-	if _, err := git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
+	if _, err := Git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
 		say("merge-refused", "warn", fmt.Sprintf("behind %[1]s, its tests green with %[1]s merged in, but %[2]s moved meanwhile: %[3]v", o.Base, mr.Branch, err))
 		return true, nil
 	}
@@ -215,7 +215,7 @@ func provenUpToDate(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree,
 // checkedOutAt is the worktree of repo where branch is checked out, ""
 // none: git moves no branch checked out there.
 func checkedOutAt(repo, branch string) (string, error) {
-	out, err := git(repo, nil, "worktree", "list", "--porcelain")
+	out, err := Git(repo, nil, "worktree", "list", "--porcelain")
 	if err != nil {
 		return "", err
 	}
@@ -242,7 +242,7 @@ func sayUpdated(f forge.Forge, mr forge.MergeRequest, base, head, next string, s
 			return
 		}
 	}
-	body := fmt.Sprintf("**Brought up to date**: %s merged into its branch by the engine, a merge commit at %s, nothing rewritten; %s, then the merge policy weighs it again.", base, short(head), next)
+	body := fmt.Sprintf("**Brought up to date**: %s merged into its branch by the engine, a merge commit at %s, nothing rewritten; %s, then the merge policy weighs it again.", base, Short(head), next)
 	if err := f.Sticky(t, body, refusedSticky(0), false); err != nil {
 		say("refusal-unsaid", "warn", "the merge refused before could not be said brought up to date: "+forge.Said(err))
 	}
@@ -257,12 +257,12 @@ func mergedForBlock(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree,
 		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s: %[1]s is to be merged into it, but %[2]s is checked out in %[3]s; check another branch out there, and the next `workline follow` merges %[1]s in", o.Base, mr.Branch, at))
 		return true, nil
 	}
-	commit, err := ownMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
+	commit, err := OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
 	if err != nil {
 		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s, but the merge of %[1]s into it could not be made: %[2]v", o.Base, err))
 		return true, nil
 	}
-	if _, err := git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
+	if _, err := Git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
 		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s, but %[2]s moved meanwhile: %[3]v", o.Base, mr.Branch, err))
 		return true, nil
 	}

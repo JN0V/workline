@@ -139,7 +139,7 @@ func ResumeFrom(listed string, from FromMergeRequest) *Result {
 			}
 		}
 		local := forge.KeepsBranches(f)
-		tip, err := fetchTip(from.Repo, mr.Branch, local)
+		tip, err := FetchTip(from.Repo, mr.Branch, local)
 		if err != nil {
 			return err
 		}
@@ -152,11 +152,11 @@ func ResumeFrom(listed string, from FromMergeRequest) *Result {
 			res.Status = verdict.Pass
 			if from.Head == "" || len(kept) == 0 {
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "moved-on", Level: "warn", Where: mr.Branch,
-					Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: nothing applied; the run of its new head applies its own", from.ID, short(tip), short(from.Head))})
+					Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: nothing applied; the run of its new head applies its own", from.ID, Short(tip), Short(from.Head))})
 				return nil
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "moved-on", Level: "warn", Where: mr.Branch,
-				Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: only the review of that head applied (%s), at that head; the run of its new head applies its own", from.ID, short(tip), short(from.Head), strings.Join(kindsOf(kept), ", "))})
+				Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: only the review of that head applied (%s), at that head; the run of its new head applies its own", from.ID, Short(tip), Short(from.Head), strings.Join(kindsOf(kept), ", "))})
 			intents = kept
 		}
 		st := runState{Role: r.Name, RolesDir: from.RolesDir, Repo: from.Repo, Forge: from.Forge,
@@ -356,33 +356,33 @@ func throughLink(repo, file string) string {
 
 // fetchTip is the commit branch is at, fetched from origin, or, on a forge
 // kept in the clone, its local branch.
-func fetchTip(repo, branch string, local bool) (string, error) {
+func FetchTip(repo, branch string, local bool) (string, error) {
 	if local {
-		return git(repo, nil, "rev-parse", "--verify", "refs/heads/"+branch+"^{commit}")
+		return Git(repo, nil, "rev-parse", "--verify", "refs/heads/"+branch+"^{commit}")
 	}
-	if _, err := git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+branch); err != nil {
+	if _, err := Git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+branch); err != nil {
 		return "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
-	return git(repo, nil, "rev-parse", "FETCH_HEAD^{commit}")
+	return Git(repo, nil, "rev-parse", "FETCH_HEAD^{commit}")
 }
 
 // onHead checks head out in repo, detached, for the patches to apply on
 // the files they were judged on; back puts repo where it was. A working
 // tree holding changes is refused: they would be carried along.
 func onHead(repo, head string) (back func(), err error) {
-	if changed, err := git(repo, nil, "status", "--porcelain", "--untracked-files=no"); err != nil {
+	if changed, err := Git(repo, nil, "status", "--porcelain", "--untracked-files=no"); err != nil {
 		return nil, err
 	} else if changed != "" {
 		return nil, errors.New("the working tree holds changes: applying a merge request's run checks out its head")
 	}
-	orig, err := git(repo, nil, "symbolic-ref", "-q", "--short", "HEAD")
+	orig, err := Git(repo, nil, "symbolic-ref", "-q", "--short", "HEAD")
 	if err != nil {
-		if orig, err = git(repo, nil, "rev-parse", "HEAD"); err != nil {
+		if orig, err = Git(repo, nil, "rev-parse", "HEAD"); err != nil {
 			return nil, err
 		}
 	}
-	if _, err := git(repo, nil, "checkout", "-q", "--detach", head); err != nil {
+	if _, err := Git(repo, nil, "checkout", "-q", "--detach", head); err != nil {
 		return nil, err
 	}
-	return func() { _, _ = git(repo, nil, "checkout", "-q", "-f", orig) }, nil
+	return func() { _, _ = Git(repo, nil, "checkout", "-q", "-f", orig) }, nil
 }

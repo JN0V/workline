@@ -123,7 +123,7 @@ func routineCandidate(o FollowOptions, n *normal, mr forge.MergeRequest) bool {
 // is. On the local forge, which names no committer, roles commit under
 // the clone's own name: the tree alone tells.
 func notOwn(repo, baseTip, tip, committer string, local bool) (string, error) {
-	out, err := git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
+	out, err := Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -144,11 +144,11 @@ func notOwn(repo, baseTip, tip, committer string, local bool) (string, error) {
 // the documentalist's (its `docs` setting), not a doc page, or one that
 // never merges alone (steers); "" when there is none.
 func notAllowed(repo, baseTip, tip string, isDoc func(string) bool, steers func(string) string) (string, error) {
-	from, err := git(repo, nil, "merge-base", baseTip, tip)
+	from, err := Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	files, err := git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
+	files, err := Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}
@@ -171,11 +171,11 @@ func notAllowed(repo, baseTip, tip string, isDoc func(string) bool, steers func(
 // changes derived blocks besides, and regenerated says each reads what its
 // command gives on tip; docs else.
 func routineKind(repo, baseTip, tip string, regenerated func(docs []string) bool) (string, error) {
-	from, err := git(repo, nil, "merge-base", baseTip, tip)
+	from, err := Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	changes, err := git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
+	changes, err := Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}
@@ -197,7 +197,7 @@ func routineKind(repo, baseTip, tip string, regenerated func(docs []string) bool
 		was, ok1 := blob(repo, from, parts[i+1])
 		now, ok2 := blob(repo, tip, parts[i+1])
 		if !ok1 || !ok2 {
-			return "", fmt.Errorf("%s, changed on the branch, could not be read at %s and %s", parts[i+1], short(from), short(tip))
+			return "", fmt.Errorf("%s, changed on the branch, could not be read at %s and %s", parts[i+1], Short(from), Short(tip))
 		}
 		switch {
 		case unrecorded(was) == unrecorded(now):
@@ -274,10 +274,10 @@ func regenerates(o FollowOptions, tip string, docs []string) bool {
 	}
 	defer func() { _ = os.RemoveAll(tmp) }()
 	dir := filepath.Join(tmp, "tree")
-	if _, err := git(o.Repo, nil, "worktree", "add", "-q", "--detach", dir, tip); err != nil {
+	if _, err := Git(o.Repo, nil, "worktree", "add", "-q", "--detach", dir, tip); err != nil {
 		return false
 	}
-	defer func() { _, _ = git(o.Repo, nil, "worktree", "remove", "--force", dir) }()
+	defer func() { _, _ = Git(o.Repo, nil, "worktree", "remove", "--force", dir) }()
 	contents := map[string]string{}
 	for _, d := range docs {
 		text, ok := blob(o.Repo, tip, d)
@@ -402,7 +402,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		w.say("checks-unread", "warn", "its head's checks could not be read, only the line's verdict counts: "+st.ChecksUnread)
 	}
 	if st.Checks == "failure" {
-		w.say("checks-red", "warn", fmt.Sprintf("workline's own %s, but a check failed on its head (%s): auto-merge left as it is", kind, short(tip)))
+		w.say("checks-red", "warn", fmt.Sprintf("workline's own %s, but a check failed on its head (%s): auto-merge left as it is", kind, Short(tip)))
 		return nil, nil
 	}
 	v, err := verdictOf(m, hand, tip)
@@ -415,10 +415,10 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	}
 	switch v.class {
 	case "":
-		w.say("verdict-missing", "", fmt.Sprintf("workline's own %s; no verdict of the line on its head (%s) yet: it waits for it", kind, short(tip)))
+		w.say("verdict-missing", "", fmt.Sprintf("workline's own %s; no verdict of the line on its head (%s) yet: it waits for it", kind, Short(tip)))
 		return e, nil
 	case verdictWaits: // marked ready, the run on ready not done yet
-		w.say("review-to-come", "", fmt.Sprintf("workline's own %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", kind, short(tip), v.why))
+		w.say("review-to-come", "", fmt.Sprintf("workline's own %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", kind, Short(tip), v.why))
 		return e, nil
 	case verdictRed, verdictShort:
 		// Held by the yes not given on this head (the status Accepted;
@@ -458,7 +458,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	}
 	whose := n.whose()
 	body := fmt.Sprintf("%s: the project's merge policy is `%s`, and this is workline's own %s: %s. %s, every commit its own, and the line passed on its head (%s), every agent's review whole.%s %s Reverted, workline's %s merge requests wait for a person's yes again.",
-		head, o.Merge, kind, says, strings.ToUpper(whose[:1])+whose[1:], short(tip), when, hold, kind)
+		head, o.Merge, kind, says, strings.ToUpper(whose[:1])+whose[1:], Short(tip), when, hold, kind)
 	// Its state comment, edited: nobody needs to act (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act). One
 	// said before as a comment of its own stays the record, said once.
 	said := false

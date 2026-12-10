@@ -509,20 +509,20 @@ func writeHeld(repo, runDir, prefix string, f forge.Forge, res *Result) error {
 func branchFiles(repo, branch string, local bool) ([]string, error) {
 	tip := "refs/heads/" + branch
 	if !local {
-		if _, err := git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+branch); err != nil {
+		if _, err := Git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+branch); err != nil {
 			return nil, err
 		}
 		tip = "FETCH_HEAD"
 	}
-	tip, err := git(repo, nil, "rev-parse", "--verify", tip+"^{commit}")
+	tip, err := Git(repo, nil, "rev-parse", "--verify", tip+"^{commit}")
 	if err != nil {
 		return nil, err
 	}
-	from, err := git(repo, nil, "merge-base", "HEAD", tip)
+	from, err := Git(repo, nil, "merge-base", "HEAD", tip)
 	if err != nil {
 		return nil, err
 	}
-	out, err := git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
+	out, err := Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return nil, err
 	}
@@ -1608,7 +1608,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 	// them: nothing written again on a HEAD that may have moved since.
 	pushOnly := false
 	if st.Committed != "" {
-		tip, _ := git(st.Repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branchPrefix(st.Role)+slugify(mergeRequestKey(st, runDir)))
+		tip, _ := Git(st.Repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branchPrefix(st.Role)+slugify(mergeRequestKey(st, runDir)))
 		pushOnly = tip == st.Committed
 	}
 	if st.OpenMergeRequest && st.MergeRequest == 0 && !pushOnly && slices.ContainsFunc(intents, func(in intent.Intention) bool { return in.Kind == "patch" }) {
@@ -1617,7 +1617,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 			_ = os.Remove(tree) // git makes it
 			// HEAD as it is, never a commit its agent put in its place
 			// in the git store its worktree shares (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
-			if _, err = git(st.Repo, nil, "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, "HEAD"); err != nil {
+			if _, err = Git(st.Repo, nil, "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, "HEAD"); err != nil {
 				worktree.RemoveWorktree(st.Repo, tree)
 			}
 		}
@@ -1994,23 +1994,23 @@ func commitOnOwnBranch(f forge.Forge, st runState, message string, merge *baseMe
 	if !strings.HasPrefix(mr.Branch, branchPrefix(st.Role)) || !mr.Here {
 		return fmt.Errorf("merge request %d comes from %s, not a branch of the %s's own: nothing is pushed there", st.Target.ID, mr.Branch, st.Role)
 	}
-	head, err := git(st.Repo, nil, "rev-parse", "HEAD")
+	head, err := Git(st.Repo, nil, "rev-parse", "HEAD")
 	if err != nil {
 		return err
 	}
 	tipRef := mr.Branch // the clone keeps it; else its tip on origin, fetched
 	if !forge.KeepsBranches(f) {
-		if _, err := git(st.Repo, nil, "fetch", "-q", "origin", mr.Branch); err != nil {
+		if _, err := Git(st.Repo, nil, "fetch", "-q", "origin", mr.Branch); err != nil {
 			return fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 		}
 		tipRef = "FETCH_HEAD"
 	}
-	tip, err := git(st.Repo, nil, "rev-parse", tipRef)
+	tip, err := Git(st.Repo, nil, "rev-parse", tipRef)
 	if err != nil {
 		return err
 	}
 	if strings.TrimSpace(tip) != strings.TrimSpace(head) {
-		return fmt.Errorf("the working tree is at %s, not at %s's tip %s: check the branch out first; nothing is committed", short(head), mr.Branch, short(tip))
+		return fmt.Errorf("the working tree is at %s, not at %s's tip %s: check the branch out first; nothing is committed", Short(head), mr.Branch, Short(tip))
 	}
 	if merge != nil {
 		if err := commitMerge(f, st, mr, message, *merge); err != nil {
@@ -2020,13 +2020,13 @@ func commitOnOwnBranch(f forge.Forge, st runState, message string, merge *baseMe
 		return err
 	}
 	if forge.KeepsBranches(f) {
-		if on, _ := git(st.Repo, nil, "symbolic-ref", "-q", "--short", "HEAD"); strings.TrimSpace(on) == mr.Branch {
+		if on, _ := Git(st.Repo, nil, "symbolic-ref", "-q", "--short", "HEAD"); strings.TrimSpace(on) == mr.Branch {
 			return nil
 		}
-		_, err := git(st.Repo, nil, "branch", "-f", mr.Branch, "HEAD")
+		_, err := Git(st.Repo, nil, "branch", "-f", mr.Branch, "HEAD")
 		return err
 	}
-	if _, err := git(st.Repo, nil, "push", "-q", "origin", "HEAD:refs/heads/"+mr.Branch); err != nil {
+	if _, err := Git(st.Repo, nil, "push", "-q", "origin", "HEAD:refs/heads/"+mr.Branch); err != nil {
 		return fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
 	return nil
@@ -2042,27 +2042,27 @@ func commitMerge(f forge.Forge, st runState, mr forge.MergeRequest, message stri
 	}
 	baseRef := "refs/heads/" + mr.Base
 	if !forge.KeepsBranches(f) {
-		if _, err := git(st.Repo, nil, "fetch", "-q", "origin", mr.Base); err != nil {
+		if _, err := Git(st.Repo, nil, "fetch", "-q", "origin", mr.Base); err != nil {
 			return fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 		}
 		baseRef = "FETCH_HEAD"
 	}
-	if !isAncestor(st.Repo, m.Base, baseRef) {
-		return fmt.Errorf("%s is not in %s's history: only the base is merged in", short(m.Base), mr.Base)
+	if !IsAncestor(st.Repo, m.Base, baseRef) {
+		return fmt.Errorf("%s is not in %s's history: only the base is merged in", Short(m.Base), mr.Base)
 	}
 	if !isTree(st.Repo, m.Tree) && m.Bundle != "" {
-		if _, err := git(st.Repo, nil, "bundle", "unbundle", m.Bundle); err != nil {
-			return fmt.Errorf("the merge's tree %s is not in this clone, nor read from the run's bundle: %v", short(m.Tree), err)
+		if _, err := Git(st.Repo, nil, "bundle", "unbundle", m.Bundle); err != nil {
+			return fmt.Errorf("the merge's tree %s is not in this clone, nor read from the run's bundle: %v", Short(m.Tree), err)
 		}
 	}
 	if !isTree(st.Repo, m.Tree) {
-		return fmt.Errorf("the merge's tree %s is not in this clone", short(m.Tree))
+		return fmt.Errorf("the merge's tree %s is not in this clone", Short(m.Tree))
 	}
 	args := []string{"commit-tree", m.Tree, "-p", "HEAD", "-p", m.Base, "-F", "-"}
-	if signed, _ := git(st.Repo, nil, "config", "--bool", "--get", "commit.gpgsign"); strings.TrimSpace(signed) == "true" {
+	if signed, _ := Git(st.Repo, nil, "config", "--bool", "--get", "commit.gpgsign"); strings.TrimSpace(signed) == "true" {
 		args = append(args, "-S") // as `git commit` signs
 	}
-	commit, err := git(st.Repo, strings.NewReader(message+"\n\n"+st.trailers()+"\n"), args...)
+	commit, err := Git(st.Repo, strings.NewReader(message+"\n\n"+st.trailers()+"\n"), args...)
 	if err != nil {
 		return err
 	}
@@ -2073,15 +2073,15 @@ func commitMerge(f forge.Forge, st runState, mr forge.MergeRequest, message stri
 	cfgPath := filepath.Join(st.Repo, cfg)
 	var aside []byte
 	moved := false
-	if tracked, err := git(st.Repo, nil, "ls-files", "--", cfg); err == nil && strings.TrimSpace(tracked) == "" {
-		if _, err := git(st.Repo, nil, "cat-file", "-e", m.Tree+":"+cfg); err == nil {
+	if tracked, err := Git(st.Repo, nil, "ls-files", "--", cfg); err == nil && strings.TrimSpace(tracked) == "" {
+		if _, err := Git(st.Repo, nil, "cat-file", "-e", m.Tree+":"+cfg); err == nil {
 			if b, err := os.ReadFile(cfgPath); err == nil {
 				aside, moved = b, true
 				_ = os.Remove(cfgPath)
 			}
 		}
 	}
-	_, err = git(st.Repo, nil, "merge", "--ff-only", "-q", strings.TrimSpace(commit))
+	_, err = Git(st.Repo, nil, "merge", "--ff-only", "-q", strings.TrimSpace(commit))
 	if err != nil && moved {
 		_ = os.WriteFile(cfgPath, aside, 0o644)
 	}
@@ -2096,7 +2096,7 @@ func fileIs(path string) bool {
 
 // isTree tells whether the clone holds the tree.
 func isTree(repo, tree string) bool {
-	kind, err := git(repo, nil, "cat-file", "-t", tree)
+	kind, err := Git(repo, nil, "cat-file", "-t", tree)
 	return err == nil && strings.TrimSpace(kind) == "tree"
 }
 
@@ -2107,8 +2107,8 @@ func commitWritten(st runState, message string) error {
 		{"commit", "-q", "-m", message, "-m", st.trailers()},
 	}
 	for _, s := range steps {
-		if _, err := git(st.Repo, nil, s...); err != nil {
-			_, _ = git(st.Repo, nil, append([]string{"reset", "-q", "--"}, st.Written...)...)
+		if _, err := Git(st.Repo, nil, s...); err != nil {
+			_, _ = Git(st.Repo, nil, append([]string{"reset", "-q", "--"}, st.Written...)...)
 			return err
 		}
 	}
@@ -2221,7 +2221,7 @@ const Rewriter = "committer"
 
 // madeBy are the roles a commit's Workline-Role trailers say made it, a
 // comma between two: the committer's left out, as a rewrite's.
-func madeBy(roles string) string {
+func MadeBy(roles string) string {
 	var out []string
 	for _, r := range strings.Split(roles, ",") {
 		if r = strings.TrimSpace(r); r != "" && !strings.EqualFold(r, Rewriter) {
@@ -2239,7 +2239,7 @@ func withTrailers(repo, msg, trailers string) (string, error) {
 	for _, t := range strings.Split(trailers, "\n") {
 		args = append(args, "--trailer", t)
 	}
-	return git(repo, strings.NewReader(msg+"\n"), args...)
+	return Git(repo, strings.NewReader(msg+"\n"), args...)
 }
 
 // branchPrefix is where a role's merge requests come from (docs/adr/0006-gardening-opens-one-merge-request-per-task.md).
@@ -2373,21 +2373,21 @@ func ProposeBranchIn(f forge.Forge, repo, tree, roleName, key, title, body strin
 // not "", is a worktree of repo's HEAD, detached, holding the files
 // written: the branch is built there, repo's checkout never moved (#1372).
 func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string, draft bool, trailers string, written []string, p Proposal, committed string) (int, string, error) {
-	base, err := git(repo, nil, "symbolic-ref", "--short", "HEAD")
+	base, err := Git(repo, nil, "symbolic-ref", "--short", "HEAD")
 	if err != nil {
 		return 0, "", errors.New("a merge request is opened from a branch; this run is on a detached HEAD")
 	}
 	// at: where the branch is built; home: the checkout that puts it back.
 	at, home := repo, []string{base}
 	if tree != "" {
-		head, err := git(tree, nil, "rev-parse", "HEAD")
+		head, err := Git(tree, nil, "rev-parse", "HEAD")
 		if err != nil {
 			return 0, "", err
 		}
 		at, home = tree, []string{"--detach", head}
 	}
 	branch := branchPrefix(roleName) + slugify(key)
-	baseTip, was, err := tips(repo, base, branch, forge.KeepsBranches(f))
+	baseTip, was, err := Tips(repo, base, branch, forge.KeepsBranches(f))
 	if err != nil {
 		return 0, "", err
 	}
@@ -2398,13 +2398,13 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 		if p.From != "" {
 			since = append(since, p.From)
 		}
-		if who := personsCommitPast(repo, since, was, roleName, p.From != ""); who != "" {
+		if who := PersonsCommitPast(repo, since, was, roleName, p.From != ""); who != "" {
 			return 0, "", fmt.Errorf("%w: %s", ErrLeftToAPerson, who)
 		}
 	}
 	var steps [][]string
 	tip := ""
-	if now, _ := git(repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branch); committed == "" || now != committed {
+	if now, _ := Git(repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branch); committed == "" || now != committed {
 		start := []string{"checkout", "-q", "-B", branch}
 		if p.From != "" {
 			// The files written carried over onto p.From, merged: the
@@ -2443,7 +2443,7 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 	}
 	for i, s := range steps {
 		if s[0] == "push" && tip == "" {
-			tip, _ = git(repo, nil, "rev-parse", "refs/heads/"+branch)
+			tip, _ = Git(repo, nil, "rev-parse", "refs/heads/"+branch)
 		}
 		if i == 0 && saved != "" {
 			if err := mergeOnto(at, home, s, saved, p.From); err != nil {
@@ -2455,10 +2455,10 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 		if s[0] == "push" {
 			dir = repo // a remote's relative path reads from the clone, never the worktree
 		}
-		if _, err := git(dir, nil, s...); err != nil {
+		if _, err := Git(dir, nil, s...); err != nil {
 			// Back where it was: the patches in the working tree, unstaged.
-			_, _ = git(at, nil, append([]string{"reset", "-q", "--"}, written...)...)
-			_, _ = git(at, nil, append([]string{"checkout", "-q"}, home...)...)
+			_, _ = Git(at, nil, append([]string{"reset", "-q", "--"}, written...)...)
+			_, _ = Git(at, nil, append([]string{"checkout", "-q"}, home...)...)
 			if s[0] == "push" {
 				// Committed, kept on the branch: a resume pushes it.
 				return 0, tip, fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
@@ -2467,7 +2467,7 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 		}
 	}
 	if len(steps) > 0 && steps[0][0] == "checkout" { // else never moved
-		if _, err := git(at, nil, append([]string{"checkout", "-q"}, home...)...); err != nil {
+		if _, err := Git(at, nil, append([]string{"checkout", "-q"}, home...)...); err != nil {
 			return 0, tip, err
 		}
 	}
@@ -2481,12 +2481,12 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 func mergedFrom(repo, from, merged, base string) (string, error) {
 	tree, files, err := worktree.MergeTree(repo, from, merged)
 	if err != nil {
-		return "", fmt.Errorf("%s merged into %s: %w", short(merged), short(from), err)
+		return "", fmt.Errorf("%s merged into %s: %w", Short(merged), Short(from), err)
 	}
 	if len(files) > 0 {
-		return "", fmt.Errorf("%s does not merge into %s: they conflict in %s", short(merged), short(from), strings.Join(files, ", "))
+		return "", fmt.Errorf("%s does not merge into %s: they conflict in %s", Short(merged), Short(from), strings.Join(files, ", "))
 	}
-	return ownMergeCommit(repo, tree, from, merged, base, "the tester's Draft")
+	return OwnMergeCommit(repo, tree, from, merged, base, "the tester's Draft")
 }
 
 // mergeOnto runs start, the checkout that carries the files written onto
@@ -2494,23 +2494,23 @@ func mergedFrom(repo, from, merged, base string) (string, error) {
 // home, the files written as they were (saved, their diff from base's
 // tip), and names the files it conflicts on.
 func mergeOnto(repo string, home, start []string, saved, from string) error {
-	if _, err := git(repo, nil, start...); err != nil {
+	if _, err := Git(repo, nil, start...); err != nil {
 		return err // refused: nothing moved
 	}
-	unmerged, err := git(repo, nil, "diff", "--name-only", "--diff-filter=U")
+	unmerged, err := Git(repo, nil, "diff", "--name-only", "--diff-filter=U")
 	if err != nil || unmerged == "" {
 		return err
 	}
 	back := [][]string{{"reset", "-q"}, append([]string{"checkout", "-q", "-f"}, home...)}
 	for _, s := range back {
-		if _, err := git(repo, nil, s...); err != nil {
-			return fmt.Errorf("the code conflicts with %s on %s, and the working tree is not put back: %w", short(from), strings.ReplaceAll(unmerged, "\n", ", "), err)
+		if _, err := Git(repo, nil, s...); err != nil {
+			return fmt.Errorf("the code conflicts with %s on %s, and the working tree is not put back: %w", Short(from), strings.ReplaceAll(unmerged, "\n", ", "), err)
 		}
 	}
-	if _, err := git(repo, strings.NewReader(saved), "apply", "--binary", "-"); err != nil {
-		return fmt.Errorf("the code conflicts with %s on %s, and its change is not put back in the working tree: %w", short(from), strings.ReplaceAll(unmerged, "\n", ", "), err)
+	if _, err := Git(repo, strings.NewReader(saved), "apply", "--binary", "-"); err != nil {
+		return fmt.Errorf("the code conflicts with %s on %s, and its change is not put back in the working tree: %w", Short(from), strings.ReplaceAll(unmerged, "\n", ", "), err)
 	}
-	return fmt.Errorf("the code, written on %s, conflicts with what the base changed since in %s: nothing committed, the working tree as it was", short(from), strings.ReplaceAll(unmerged, "\n", ", "))
+	return fmt.Errorf("the code, written on %s, conflicts with what the base changed since in %s: nothing committed, the working tree as it was", Short(from), strings.ReplaceAll(unmerged, "\n", ", "))
 }
 
 // slugify keeps a branch name to lowercase letters, digits and dashes.
@@ -2605,7 +2605,7 @@ func patchFiles(repo string, v any) []string {
 		return nil
 	}
 	diff, _ := v.(string)
-	out, err := git(repo, strings.NewReader(intent.NormalizeDiff(diff)), "apply", "--recount", "--unidiff-zero", "--numstat", "-")
+	out, err := Git(repo, strings.NewReader(intent.NormalizeDiff(diff)), "apply", "--recount", "--unidiff-zero", "--numstat", "-")
 	if err != nil {
 		return nil
 	}
@@ -3615,7 +3615,7 @@ func (a *applier) apply(in intent.Intention) error {
 		if err != nil {
 			return err
 		}
-		head, err := git(a.repo, nil, "rev-parse", "--short", "HEAD")
+		head, err := Git(a.repo, nil, "rev-parse", "--short", "HEAD")
 		if err != nil {
 			return err
 		}
@@ -3804,7 +3804,7 @@ func (a *applier) patch(v any) error {
 		return errors.New(why)
 	}
 	// -z: each path whole, as git reads it, a space or a quote in it too.
-	files, err := git(root, strings.NewReader(diff), "apply", "--recount", "--unidiff-zero", "--numstat", "-z", "-")
+	files, err := Git(root, strings.NewReader(diff), "apply", "--recount", "--unidiff-zero", "--numstat", "-z", "-")
 	if err != nil {
 		return fmt.Errorf("unreadable diff: %w", err)
 	}
@@ -3828,7 +3828,7 @@ func (a *applier) patch(v any) error {
 	// --recount: a diff is applied as its lines read. Agents often get the
 	// counts of a hunk header wrong, and git would drop the lines past them.
 	// --unidiff-zero: a role's own diff may hold no context (intent.Merge).
-	if _, err := git(root, strings.NewReader(diff), "apply", "--recount", "--unidiff-zero", "-"); err != nil {
+	if _, err := Git(root, strings.NewReader(diff), "apply", "--recount", "--unidiff-zero", "-"); err != nil {
 		return fmt.Errorf("%w: %w", errNotApplied, err)
 	}
 	a.written = append(a.written, touched...)
@@ -3886,7 +3886,7 @@ func strs(v any) []string {
 	return out
 }
 
-func git(repo string, stdin io.Reader, args ...string) (string, error) {
+func Git(repo string, stdin io.Reader, args ...string) (string, error) {
 	cmd := exec.Command("git", append([]string{"-C", repo, "-c", "core.quotePath=off"}, args...)...)
 	cmd.Stdin = stdin
 	var out, errOut strings.Builder
@@ -4632,7 +4632,7 @@ func recordFailedRound(f forge.Forge, st runState, runDir, rule, message string)
 	if err != nil {
 		return
 	}
-	head, err := git(st.Repo, nil, "rev-parse", "HEAD")
+	head, err := Git(st.Repo, nil, "rev-parse", "HEAD")
 	if err != nil {
 		return
 	}
@@ -4642,7 +4642,7 @@ func recordFailedRound(f forge.Forge, st runState, runDir, rule, message string)
 		refs = refs[1:]
 	}
 	for _, ref := range refs {
-		if tip, err := git(st.Repo, nil, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && strings.TrimSpace(tip) != "" {
+		if tip, err := Git(st.Repo, nil, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && strings.TrimSpace(tip) != "" {
 			base = strings.TrimSpace(tip)
 			break
 		}

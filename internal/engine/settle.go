@@ -74,13 +74,13 @@ var derived = regexp.MustCompile(`(?s)<!-- workline:derive (\S+) -->(.*?)<!-- wo
 // or, for one from a fork, the ref the forge keeps its head under.
 func headTips(repo, base string, mr forge.MergeRequest, local bool) (baseTip, tip string, err error) {
 	if mr.Here {
-		return tips(repo, base, mr.Branch, local)
+		return Tips(repo, base, mr.Branch, local)
 	}
 	fetch := func(ref string) (string, error) {
-		if _, err := git(repo, nil, "fetch", "-q", "origin", ref); err != nil {
+		if _, err := Git(repo, nil, "fetch", "-q", "origin", ref); err != nil {
 			return "", err
 		}
-		return git(repo, nil, "rev-parse", "FETCH_HEAD")
+		return Git(repo, nil, "rev-parse", "FETCH_HEAD")
 	}
 	if baseTip, err = fetch("refs/heads/" + base); err != nil {
 		return "", "", err
@@ -274,7 +274,7 @@ func mergeBlobs(repo, name, old, ours, theirs string) (string, bool, error) {
 		for _, p := range parents {
 			args = append(args, "-p", p)
 		}
-		return git(repo, nil, args...)
+		return Git(repo, nil, args...)
 	}
 	from, err := commit(old)
 	if err != nil {

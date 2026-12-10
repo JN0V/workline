@@ -38,7 +38,7 @@ func (a *applier) announce(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	head, err := git(a.repo, nil, "rev-parse", "--short", "HEAD")
+	head, err := Git(a.repo, nil, "rev-parse", "--short", "HEAD")
 	if err != nil {
 		return err
 	}
@@ -114,7 +114,7 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 	if err != nil {
 		return err
 	}
-	head, err := git(a.repo, nil, "rev-parse", "--short", "HEAD")
+	head, err := Git(a.repo, nil, "rev-parse", "--short", "HEAD")
 	if err != nil {
 		return err
 	}
@@ -434,7 +434,7 @@ func (a *applier) split(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	head, err := git(a.repo, nil, "rev-parse", "--short", "HEAD")
+	head, err := Git(a.repo, nil, "rev-parse", "--short", "HEAD")
 	if err != nil {
 		return err
 	}
