@@ -267,6 +267,14 @@ func evaluate(t *testing.T, pattern string) {
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
 			}
+			printed := "" // before the case plays: an error spends no token
+			if prints != nil {
+				p, err := prints.Case(c.Case)
+				if err != nil {
+					t.Fatal(err)
+				}
+				printed = p.String()
+			}
 			start := time.Now()
 			r, err := play(t, &c, os.Getenv("WORKLINE_EVAL"))
 			if err != nil {
@@ -318,14 +326,7 @@ func evaluate(t *testing.T, pattern string) {
 			if c.Output != nil { // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
-			r.runID = id
-			if prints != nil {
-				p, err := prints.Case(c.Case)
-				if err != nil {
-					t.Fatal(err)
-				}
-				r.fingerprint = p.String()
-			}
+			r.runID, r.fingerprint = id, printed
 			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
 				t.Fatal(err)
 			}
