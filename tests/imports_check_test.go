@@ -174,12 +174,18 @@ var layerRank = map[string]int{
 	"machine":      5,
 }
 
-// layerAllows says whether a file of unit from may import a package of
-// unit to. A role imports base, forge, checks, line/issue and the
-// runner: the whole runner, not only its contract (the maintainer's
-// call, open on the pull request that wrote this table). No core unit
-// imports a role.
-func layerAllows(from, to string) bool {
+// runnerContract lists the runner's packages a role may import: its
+// contract. The maintainer's decision of 2026-12-10: every other
+// role -> runner edge stays in layersPending until a move takes it out.
+var runnerContract = map[string]bool{
+	"internal/contract": true,
+	"internal/role":     true,
+}
+
+// layerAllows says whether a file of unit from may import package pkg,
+// of unit to. A role imports base, forge, checks, line/issue and the
+// runner's contract only. No core unit imports a role.
+func layerAllows(from, to, pkg string) bool {
 	if from == to {
 		return true
 	}
@@ -188,8 +194,10 @@ func layerAllows(from, to string) bool {
 	}
 	if strings.HasPrefix(from, "roles/") {
 		switch to {
-		case "base", "forge", "checks", "runner", "line/issue":
+		case "base", "forge", "checks", "line/issue":
 			return true
+		case "runner":
+			return runnerContract[pkg]
 		}
 		return false
 	}
@@ -268,7 +276,7 @@ func checkLayers(root string) ([]string, error) {
 					add(fmt.Sprintf("%s: no unit in the layer table", to))
 					continue
 				}
-				if !layerAllows(from, unit) {
+				if !layerAllows(from, unit, to) {
 					add(fmt.Sprintf("%s (%s) -> %s (%s)", pkg, from, to, unit))
 				}
 			}
@@ -309,6 +317,29 @@ var layersPending = []string{
 
 	// The line's states and its landing import each other.
 	"internal/line (line/states) -> internal/release (line/landing)",
+
+	// Roles import the runner beyond its contract: its agent, engine,
+	// judge and kits.
+	"internal/sample (roles/auditor) -> internal/agent (runner)",
+	"internal/sample (roles/auditor) -> internal/engine (runner)",
+	"internal/sample (roles/auditor) -> internal/judge (runner)",
+	"internal/sample (roles/auditor) -> internal/kit/judgemark (runner)",
+	"internal/sample (roles/auditor) -> internal/kit/worktree (runner)",
+	"roles/developer/code (roles/developer) -> internal/agent (runner)",
+	"roles/developer/code (roles/developer) -> internal/kit/worktree (runner)",
+	"roles/documentalist/code (roles/documentalist) -> internal/agent (runner)",
+	"roles/documentalist/code (roles/documentalist) -> internal/kit/worktree (runner)",
+	"roles/product-owner/code (roles/product-owner) -> internal/agent (runner)",
+	"roles/product-owner/code (roles/product-owner) -> internal/engine (runner)",
+	"roles/product-owner/code (roles/product-owner) -> internal/kit/codepick (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/agent (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/kit/codepick (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/kit/judgemark (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/kit/worktree (runner)",
+	"roles/tester/code (roles/tester) -> internal/agent (runner)",
+	"roles/tester/code (roles/tester) -> internal/kit/codepick (runner)",
+	"roles/tester/code (roles/tester) -> internal/kit/judgemark (runner)",
+	"roles/tester/code (roles/tester) -> internal/kit/worktree (runner)",
 
 	// Roles read the line's states or its landing.
 	"internal/engine (roles/product-owner) -> internal/routing (line/states)",
