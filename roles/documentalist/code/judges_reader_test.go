@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 const twentyWords = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty."

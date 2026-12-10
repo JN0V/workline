@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/gitrange"
+	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/review"
 )
 

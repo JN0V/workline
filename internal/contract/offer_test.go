@@ -3,8 +3,8 @@ package contract
 import (
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // refused says whether join panics.

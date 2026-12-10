@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // An order carrying an effort becomes two acts, each its own kind; an

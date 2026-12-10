@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/pathglob"
+	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
 // importRule is how a family of files names the files it includes or

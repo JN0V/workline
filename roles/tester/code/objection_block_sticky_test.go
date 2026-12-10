@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // blockedReply runs judgeAnswer on an answer that is refused, and returns

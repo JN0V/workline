@@ -14,9 +14,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // splittable are the budget problems a split answers, strongest first. A

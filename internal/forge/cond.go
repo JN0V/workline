@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
 )
 
 // conditional: the GitHub listings that can are read conditionally. On

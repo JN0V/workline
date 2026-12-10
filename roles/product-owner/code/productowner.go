@@ -26,18 +26,18 @@ import (
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/scale"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/codepick"
 	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/kit/verdict"
-	"github.com/JN0V/workline/internal/pathglob"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/scale"
 	"github.com/JN0V/workline/internal/work"
 )
 

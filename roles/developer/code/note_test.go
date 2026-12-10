@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
 )
 
 // notesKept are the comments bounded kept beyond the claim.

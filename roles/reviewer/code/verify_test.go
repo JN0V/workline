@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // A verifier that cannot be prepared (here the diff: no such commits)

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // Reset loop: given a tester loop reset that closes its pull request (main

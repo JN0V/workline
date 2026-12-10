@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/codenav"
-	"github.com/JN0V/workline/internal/pathglob"
 )
 
 // NearestTests are the test files nearest some code, nearest first (the

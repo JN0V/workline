@@ -11,7 +11,7 @@ sources:
   - internal/engine/engine.go#readerAnswer
   - roles/tester/prompts/second-reader.md
   - internal/backlog/backlog.go#Readied
-  - internal/kit/verdict/outcome.go#machineKinds
+  - internal/base/verdict/outcome.go#machineKinds
 checked: e81df7b34
 verified: agent:claude-code
 ---

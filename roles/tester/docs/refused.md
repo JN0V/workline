@@ -7,7 +7,7 @@ sources:
   - roles/tester/code/write.go#toMend
   - roles/tester/code/notrun.go#notRun
   - roles/tester/code/kept.go#guardsOf
-  - internal/kit/verdict/outcome.go#machineKinds
+  - internal/base/verdict/outcome.go#machineKinds
 checked: d6ed7459e
 verified: agent:claude-code
 ---

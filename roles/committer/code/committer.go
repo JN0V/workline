@@ -15,12 +15,12 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitrange"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/gitrange"
-	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
-	"github.com/JN0V/workline/internal/kit/verdict"
 	"go.yaml.in/yaml/v3"
 )
 

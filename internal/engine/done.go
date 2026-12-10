@@ -14,9 +14,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // settleDone closes the tester's Drafts whose issue is closed, and takes

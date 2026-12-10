@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	wlclock "github.com/JN0V/workline/internal/clock"
+	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"

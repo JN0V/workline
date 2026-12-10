@@ -16,7 +16,7 @@ sources:
   - internal/engine/engine.go#ReadyInput
   - internal/engine/engine.go#AIJudgedAtReady
   - internal/engine/engine.go#warnsOnMergeRequest
-  - internal/kit/verdict/verdict.go#WaitsForReady
+  - internal/base/verdict/verdict.go#WaitsForReady
   - roles/documentalist/role.yaml#events
   - roles/documentalist/role.yaml#merge-request-ai
   - defaults/ci/github/workline.yml#concurrency

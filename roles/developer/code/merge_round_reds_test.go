@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // mergeRoundProof runs the developer's merge round post on a merge of a

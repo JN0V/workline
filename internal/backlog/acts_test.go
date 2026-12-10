@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
 )
 
 func TestSuggestFromActs(t *testing.T) {

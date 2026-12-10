@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
 )
 
 // One line a move. Given an issue moved to ready in three runs on one

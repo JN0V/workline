@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // Retries bounded: Given the tester's tests failing the project's lint on

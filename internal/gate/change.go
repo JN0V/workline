@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/pathglob"
+	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
 // change is what a merge request changes, against its merge base: the

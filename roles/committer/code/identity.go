@@ -9,9 +9,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JN0V/workline/internal/gitrange"
+	"github.com/JN0V/workline/internal/base/gitrange"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // allowedIdentities is the allow list: the project's `allowed-identities`

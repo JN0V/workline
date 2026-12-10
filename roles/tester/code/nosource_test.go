@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // gradleLike runs app/test_*.sh, each a test, to a JUnit report; with

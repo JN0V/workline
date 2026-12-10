@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // Path is where item id lives.

@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
 )
 
 // stateLabelsOf are the labels each naming a state of the line.

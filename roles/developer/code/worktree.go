@@ -20,7 +20,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // openWorktree checks at out in the run's worktree, for its agent: out

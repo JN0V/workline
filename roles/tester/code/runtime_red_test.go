@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/intent"
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // shellSuite runs each test_*.sh of the root, each a test, to a JUnit

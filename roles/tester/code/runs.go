@@ -3,9 +3,9 @@ package tester
 import (
 	"time"
 
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/intent"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // RunsWithin is how long the tester waits, before its agent, for the test

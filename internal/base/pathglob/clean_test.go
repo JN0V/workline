@@ -3,7 +3,7 @@ package pathglob_test
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/pathglob"
+	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
 func TestMatchCleansPattern(t *testing.T) {

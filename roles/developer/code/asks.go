@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // leftTo is the field of a LeftFile item that names who does it.

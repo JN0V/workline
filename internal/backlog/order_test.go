@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/scale"
 )
 
 // priorityLabel is the label the engine writes for a priority level.

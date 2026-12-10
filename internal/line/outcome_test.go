@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // The outcome is the woken role's own run's, the first step: a handoff's

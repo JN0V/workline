@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/scale/scale.go#WeightOf
-  - internal/scale/scale.go#Own
+  - internal/base/scale/scale.go#WeightOf
+  - internal/base/scale/scale.go#Own
   - internal/backlog/board.go#NextMaxLimit
   - roles/product-owner/role.yaml#settings
 checked: cf8d4d9f
