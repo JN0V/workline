@@ -91,8 +91,9 @@ scored against, so no judge reading a case sees it:
   `pending` (the case was rebuilt after the judges read it).
   - `out`: the owner took the case out of its role's score, his reason
     in `by`, such as a fault the case's own issue asked for: it measures
-    the issue, not the role. Neither played nor scored, it stays, grade
-    and all, for a reader.
+    the issue, not the role; or points that judge an act not the
+    fault's (`act-not-fault`, below), which the replayed act cannot win.
+    Neither played nor scored, it stays, grade and all, for a reader.
   - It judges the role's act, not the pull request. For a reviewer
     case, that is the review: a review that rightly blocked a pull
     request the owner sent back is `accept`; one that blocked a pull
@@ -168,6 +169,9 @@ A case a fix was written from leaves the held-out set
 - 2026-12-08: four tester cases, read by the audit of the tester's
   rules to write its fix
   ([the audit](../../research/hard-rules-audit-2026-12/tester.md)).
+- 2026-12-10: developer wl-2642, the case the merge round's fix
+  ([#2849](https://github.com/JN0V/workline/pull/2849)) was written from
+  ([the developer's cases](../../research/developer-act-not-fault-2026-12.md#2026-12-10-wl-2642-tuned-wl-2620-and-wl-2690-out)).
 
 ## The scorer, checked
 
