@@ -2588,11 +2588,12 @@ func specFindings(is forge.Issue, st *backlog.State, comments []string, r *backl
 		// the reporter until the Validation changes again.
 		fmt.Fprintf(&b, "%s: a person's, never rewritten, and a person accepted the issue: leave it, ask no one. ", strings.Join(theirs, ", "))
 	} else if len(theirs) > 0 {
-		// Sorted as the prompt sorts it: a choice is asked first, a check
-		// is the tester's, the person's own Example restated goes in the
-		// Scope, and only a fact the repository contradicts is a
-		// correction.
-		fmt.Fprintf(&b, "%s: a person's, never written over. A choice left to the person (which option, what a word means): `ask` its reporter. Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing. One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`. Only a fact the repository contradicts gets its corrected text proposed — a `refine` giving it whole, with `correct` naming it — for their yes; `ask` its reporter what neither the issue, its comments nor the repository settles. ", strings.Join(theirs, ", "))
+		// Sorted in the prompt's words (instruction.md, "Correct rather
+		// than ask"): a choice is asked or proposed as open first, a
+		// check is the tester's, the person's own Example restated goes
+		// in the Scope, and only a contradicted fact or an untestable
+		// Validation is a correction.
+		fmt.Fprintf(&b, "%s: a person's, never written over. A choice the reporter could reasonably answer otherwise: `ask` it, or propose it only saying the choice is open and giving the alternative. Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing. One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`. Only a fact the repository contradicts, or a Validation with no scenario a test can name, gets its corrected text proposed — a `refine` giving it whole, with `correct` naming it — for their yes; `ask` its reporter what neither the issue, its comments nor the repository settles. ", strings.Join(theirs, ", "))
 	}
 	if len(testers) > 0 {
 		// The tester writes the test plan (ADR-0066): its finding is the
