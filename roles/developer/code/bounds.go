@@ -547,7 +547,7 @@ func why(r devmark.Refusal) string {
 	case "not-text":
 		return "not a text file (a link, a binary, a submodule): the developer writes text files, so refused and reverted; a person must do it"
 	case conflictRule:
-		return "a file not in conflict: a round merging the base in settles its conflicts' markers and changes nothing else (ADR-0067)"
+		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought (ADR-0067)"
 	case "acceptance-test-edit":
 		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it (ADR-0055)"
 	}
