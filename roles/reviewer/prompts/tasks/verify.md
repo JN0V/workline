@@ -21,7 +21,8 @@ done and did not:
 - **Each thing the issue asks**, in its Need, each scenario of its
   Validation, each line of its Verification and of its Scope: find
   where the change does it, and where a test proves it. A pull request
-  that says "Closes" owes all of it.
+  that says "Closes" owes all of it; one that says "Part of" owes all
+  but what only a person can do.
 - **Each behaviour the change adds or changes**: find the test that
   would fail without it; read the test, do not trust its name.
 - **Each thing the change touches that others use**: find the callers,
@@ -59,6 +60,23 @@ people who use the project:
   wrong result, when the pull request says "Closes". Cite the issue. A
   thing a person of the project asked in a later comment, that the
   change neither does nor says why, counts the same: cite the comment.
+  It counts the same, and holds:
+  - a thing the issue's Scope says to build or change, not built, when
+    the pull request says "Closes": name the item and the claim to
+    close;
+  - with "Part of": what the change leaves goes to a person. A Need,
+    scenario or Scope item it leaves that the line could build (code,
+    a doc, a prompt; not a file only a person may change), whether it
+    lists it as left or not, holds;
+  - a behaviour built but off where the issue asks it: it happens only
+    once a setting the issue does not ask to change is set, so a
+    project as it ships never sees it;
+  - a case no scenario names where the change does what the Need says
+    must not happen;
+  - a doc or link the ask needs, written so that it leads nowhere: a
+    heading, file or name that does not exist.
+  A test, a proof or a check the Verification asks, missing while the
+  behaviour works, stays a warning, as below.
   A person's waiver on the issue or the pull request stands: what it
   accepts holds nothing. The task quotes those comments, when there are
   any; hold on none it does not show.
