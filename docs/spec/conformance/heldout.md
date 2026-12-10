@@ -106,13 +106,22 @@ scored against, so no judge reading a case sees it:
   - Held on a point means strictly: the review's status blocks, and
     it states the point as a blocking or Important finding. A warning
     or a nit is never a hold (the owner, 2026-12-06).
-  - A warning is owed an answer before the merge, never a fix
-    ([#2851](https://github.com/JN0V/workline/pull/2851), the owner,
-    2026-12-10): the merge waits for that answer, and the review's
-    status still passes. In a case's points it counts for neither side:
-    it wins no point that asks for a hold, and loses no point that asks
-    the review to let the change through. A nit asks nothing. No case's
-    verdict nor point changed with it.
+  - An Important warning (a lens that warns, its finding Important, as
+    every reader warning is) is owed an answer before the merge, never
+    a fix ([#2851](https://github.com/JN0V/workline/pull/2851), the
+    owner, 2026-12-10): the merge waits for that answer, and the
+    review's status still passes. Another warning, like a nit, asks
+    nothing. In a case's points no warning counts for either side: it
+    wins no point that asks for a hold, and loses no point that asks the
+    review to let the change through. No case's verdict nor point
+    changed with it.
+  - The reviewer's score by place ([replay](replay.md),
+    `scoreReview`, `TestReviewerWithFakeAgent`) differs: since #2851 it
+    counts a reader warning as an Important, so one where nothing is
+    planted loses the `clean` point. Meant there, as #2851 says: the warning
+    costs its author an answer, a false alarm by place. The held-out
+    points judge the hold only; the owner has not ruled on aligning
+    the two.
   - The judge reads, for a review, whether its status holds the merge,
     and each finding's level: blocking, Important, warning or nit.
     An Important finding of a lens that only warns reads as a warning.
