@@ -64,7 +64,7 @@ people who use the project:
   - a thing the issue's Scope says to build or change, not built, when
     the pull request says "Closes": name the item and the claim to
     close;
-  - with "Part of": what the change leaves goes to a person. A whole
+  - with "Part of", only what a person must do may be left. A whole
     Need, scenario or Scope item that the author leaves undone, in
     their words or in silence, though the line could build it (code,
     a doc, a prompt), holds. A file only a person may change, left to
