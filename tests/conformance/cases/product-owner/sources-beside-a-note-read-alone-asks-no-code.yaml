@@ -1,0 +1,18 @@
+case: product-owner/sources-beside-a-note-read-alone-asks-no-code
+about: >
+  #2377, a note on the one issue the run read: the product owner names
+  the code #10 is about, a file of it not given, beside a note that puts
+  the rest to a person and names no issue. The run read #10 alone, so
+  the note is about it: the role decided on the code it had, no
+  needs-code.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 10, title: "Rows lost on the page", body: "## Need\n\nThe page lists every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go and the CI file", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:sources-beside-a-note-read-alone}
+expect:
+  no-findings: [{rule: needs-code, where: "#10"}]
+  forge:
+    issues:
+      - {id: 10, labels: [workline:to-refine]}
