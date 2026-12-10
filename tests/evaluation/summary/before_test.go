@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -157,6 +158,80 @@ func TestBeforeWhole(t *testing.T) {
 	}
 	if strings.Contains(s, "To measure") {
 		t.Errorf("nothing to measure, yet:\n%s", s)
+	}
+}
+
+// modelRows are results.tsv lines with the models and judge that
+// answered: case, run, score, models, judge.
+func modelRows(fp string, rows ...[5]string) string {
+	var b strings.Builder
+	b.WriteString("date\tcase\tscore\tmeasure\trun\tfingerprint\tmodels\tjudge\n")
+	for i, r := range rows {
+		fmt.Fprintf(&b, "2026-12-08T%02d\t%s\t%s\theldout\t%s\t%s\t%s\t%s\n", i, r[0], r[2], r[1], fp, r[3], r[4])
+	}
+	return b.String()
+}
+
+// Rows of one fingerprint pool only when the models that answered are
+// the same releases: a model's name answering with a new version (a
+// release under `claude:opus`) is another agent. The models reused are
+// said. A case's own rows apart: it is measured again; cases apart from
+// each other: no score.
+func TestBeforeModels(t *testing.T) {
+	want := map[string]fingerprint.Parts{"dev/a": parts(t, fpA), "dev/b": parts(t, fpA)}
+	same := modelRows(fpA,
+		[5]string{"dev/a", "1", "1/1", "claude-sonnet-5-5>claude-opus-5-5", "claude-opus-5-5 (model)"},
+		[5]string{"dev/a", "2", "1/1", "claude-sonnet-5-5", "claude-opus-5-5 (context)"}, // no verifier asked: fewer models, the same releases
+		[5]string{"dev/a", "3", "0/1", "claude-sonnet-5-5>claude-opus-5-5", ""},
+		[5]string{"dev/b", "1", "1/1", "claude-opus-5-5", "claude-opus-5-5 (model)"},
+		[5]string{"dev/b", "2", "1/1", "claude-opus-5-5", "claude-opus-5-5 (model)"},
+		[5]string{"dev/b", "3", "1/1", "claude-opus-5-5", "claude-opus-5-5 (model)"})
+	rep, err := reuse(want, strings.NewReader(same))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	printBefore(&out, "dev", rep)
+	for _, w := range []string{"Reused whole:", "Models reused: claude-opus-5-5, claude-sonnet-5-5"} {
+		if !strings.Contains(out.String(), w) {
+			t.Errorf("the report lacks %q:\n%s", w, out.String())
+		}
+	}
+
+	for _, tc := range []struct{ name, rows, want, not string }{
+		{"a case's runs on two releases of its agent", modelRows(fpA,
+			[5]string{"dev/a", "1", "1/1", "claude-opus-5-5", ""},
+			[5]string{"dev/a", "2", "1/1", "claude-opus-5-6", ""},
+			[5]string{"dev/a", "3", "1/1", "claude-opus-5-6", ""},
+			[5]string{"dev/b", "1", "1/1", "claude-opus-5-6", ""},
+			[5]string{"dev/b", "2", "1/1", "claude-opus-5-6", ""},
+			[5]string{"dev/b", "3", "1/1", "claude-opus-5-6", ""}),
+			"dev/a\t0\t-\tmodels differ: claude-opus-5-5, claude-opus-5-6", "Reused whole"},
+		{"a case's runs on two releases of its judge", modelRows(fpA,
+			[5]string{"dev/a", "1", "1/1", "claude-sonnet-5-5", "claude-opus-5-5 (model)"},
+			[5]string{"dev/a", "2", "1/1", "claude-sonnet-5-5", "claude-opus-5-6 (model)"},
+			[5]string{"dev/a", "3", "1/1", "claude-sonnet-5-5", "claude-opus-5-6 (model)"}),
+			"dev/a\t0\t-\tmodels differ: claude-opus-5-5, claude-opus-5-6", "Reused whole"},
+		{"two cases on two releases", modelRows(fpA,
+			[5]string{"dev/a", "1", "1/1", "claude-opus-5-5", ""},
+			[5]string{"dev/a", "2", "1/1", "claude-opus-5-5", ""},
+			[5]string{"dev/a", "3", "1/1", "claude-opus-5-5", ""},
+			[5]string{"dev/b", "1", "1/1", "claude-opus-5-6", ""},
+			[5]string{"dev/b", "2", "1/1", "claude-opus-5-6", ""},
+			[5]string{"dev/b", "3", "1/1", "claude-opus-5-6", ""}),
+			"Not pooled: the cases' models differ (claude-opus-5-5, claude-opus-5-6)", "Reused whole"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rep, err := reuse(want, strings.NewReader(tc.rows))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var out bytes.Buffer
+			printBefore(&out, "dev", rep)
+			if s := out.String(); !strings.Contains(s, tc.want) || strings.Contains(s, tc.not) {
+				t.Errorf("want %q and no %q:\n%s", tc.want, tc.not, s)
+			}
+		})
 	}
 }
 

@@ -15,6 +15,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -130,6 +131,7 @@ type beforeCase struct {
 	want   fingerprint.Parts
 	runs   map[string]float64 // run → score out of 10
 	differ []string           // none recorded: the parts the last row's fingerprint moved, or why none reads
+	models map[string]bool    // the models its rows reused name, the judge's too
 }
 
 type beforeReport struct {
@@ -157,6 +159,7 @@ func reuse(want map[string]fingerprint.Parts, results io.Reader) (beforeReport, 
 	}
 	last := map[string][2]string{} // case → the date and fingerprint of its last row of another fingerprint
 	matched := map[string]bool{}
+	models := map[string]map[string]bool{} // case → the models its matched rows name
 	for _, row := range all[1:] {
 		get := func(name string) string {
 			if i, ok := col[name]; ok && i < len(row) {
@@ -171,6 +174,14 @@ func reuse(want map[string]fingerprint.Parts, results io.Reader) (beforeReport, 
 		}
 		if got, ok := fingerprint.Parse(get("fingerprint")); ok && got == p {
 			rep.rows, matched[kase] = append(rep.rows, row), true
+			if models[kase] == nil {
+				models[kase] = map[string]bool{}
+			}
+			for _, m := range append(strings.Split(get("models"), ">"), strings.Fields(get("judge"))...) {
+				if m = strings.TrimSpace(m); m != "" && !strings.HasPrefix(m, "(") {
+					models[kase][m] = true
+				}
+			}
 			continue
 		}
 		if l, seen := last[kase]; !seen || get("date") >= l[0] {
@@ -185,9 +196,13 @@ func reuse(want map[string]fingerprint.Parts, results io.Reader) (beforeReport, 
 	if err != nil {
 		return rep, err
 	}
+	refused := map[string]bool{}
 	for kase, p := range want {
-		c := beforeCase{kase: kase, want: p, runs: arm[kase]}
-		if len(c.runs) == 0 {
+		c := beforeCase{kase: kase, want: p, runs: arm[kase], models: models[kase]}
+		if d := releases(c.models); len(d) > 0 && len(c.runs) > 0 {
+			c.runs, c.differ, refused[kase] = nil, []string{modelsDiffer + strings.Join(d, ", ")}, true
+		}
+		if len(c.runs) == 0 && c.differ == nil {
 			l, seen := last[kase]
 			got, ok := fingerprint.Parse(l[1])
 			switch {
@@ -204,7 +219,48 @@ func reuse(want map[string]fingerprint.Parts, results io.Reader) (beforeReport, 
 		rep.cases = append(rep.cases, c)
 	}
 	sort.Slice(rep.cases, func(i, j int) bool { return rep.cases[i].kase < rep.cases[j].kase })
+	if len(refused) > 0 { // its rows are no baseline either
+		head := map[string]int{}
+		for i, h := range rep.head {
+			head[h] = i
+		}
+		kept := rep.rows[:0]
+		for _, row := range rep.rows {
+			if i, ok := head["case"]; !ok || i >= len(row) || !refused[strings.TrimSpace(row[i])] {
+				kept = append(kept, row)
+			}
+		}
+		rep.rows = kept
+	}
 	return rep, nil
+}
+
+const modelsDiffer = "models differ: "
+
+// versioned splits a model's name into its family and release:
+// claude-opus-5-5 is claude-opus at 5-5.
+var versioned = regexp.MustCompile(`^(.*?)-([0-9]+(?:[-.][0-9]+)*)$`)
+
+// releases are the models of one family named at two releases or more,
+// sorted: the same alias answering with another model. Runs on both are
+// not one measure; a run that asked fewer models (no verifier) is.
+func releases(models map[string]bool) []string {
+	byFamily := map[string][]string{}
+	for m := range models {
+		family := m
+		if v := versioned.FindStringSubmatch(m); v != nil {
+			family = v[1]
+		}
+		byFamily[family] = append(byFamily[family], m)
+	}
+	var d []string
+	for _, ms := range byFamily {
+		if len(ms) > 1 {
+			d = append(d, ms...)
+		}
+	}
+	sort.Strings(d)
+	return d
 }
 
 func writeRows(w io.Writer, rep beforeReport) error {
@@ -238,7 +294,7 @@ func printBefore(w io.Writer, role string, rep beforeReport) {
 			m = fmt.Sprintf("%.2f", mean(values(c.runs)))
 		} else {
 			why = strings.Join(c.differ, ", ")
-			if d := c.differ[0]; d != neverRecorded && d != noFingerprint && d != unscored {
+			if d := c.differ[0]; d != neverRecorded && d != noFingerprint && d != unscored && !strings.HasPrefix(d, modelsDiffer) {
 				why += " moved"
 			}
 		}
@@ -248,6 +304,23 @@ func printBefore(w io.Writer, role string, rep beforeReport) {
 		} else {
 			short = append(short, fmt.Sprintf("%s:%d", strings.TrimPrefix(c.kase, role+"/"), measureRuns-len(c.runs)))
 		}
+	}
+	all := map[string]bool{}
+	for _, c := range rep.cases {
+		if len(c.runs) > 0 {
+			for m := range c.models {
+				all[m] = true
+			}
+		}
+	}
+	if d := releases(all); len(d) > 0 {
+		_, _ = fmt.Fprintf(w, "Not pooled: the cases' models differ (%s): no case reused.\n", strings.Join(d, ", "))
+		means, short = nil, nil
+		for _, c := range rep.cases {
+			short = append(short, fmt.Sprintf("%s:%d", strings.TrimPrefix(c.kase, role+"/"), measureRuns))
+		}
+	} else if len(all) > 0 {
+		_, _ = fmt.Fprintf(w, "Models reused: %s.\n", strings.Join(sortedKeys(all), ", "))
 	}
 	if len(short) == 0 {
 		_, _ = fmt.Fprintf(w, "Reused whole: %.2f of 10 over %d cases (±1): no measure needed.\n", mean(means), len(means))
@@ -269,4 +342,13 @@ func printBefore(w io.Writer, role string, rep beforeReport) {
 		add = k + " runs each"
 	}
 	_, _ = fmt.Fprintf(w, "To measure: %d cases: TestHeldOut/%s/^(%s)$ (%s)\n", len(short), role, strings.Join(names, "|"), add)
+}
+
+func sortedKeys(m map[string]bool) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
