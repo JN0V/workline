@@ -64,19 +64,19 @@ people who use the project:
   - a thing the issue's Scope says to build or change, not built, when
     the pull request says "Closes": name the item and the claim to
     close;
-  - with "Part of": what the change leaves goes to a person. A Need,
-    scenario or Scope item it leaves that the line could build (code,
-    a doc, a prompt; not a file only a person may change), whether it
-    lists it as left or not, holds;
+  - with "Part of": what the change leaves goes to a person. A whole
+    Need, scenario or Scope item that the author leaves undone, in
+    their words or in silence, though the line could build it (code,
+    a doc, a prompt), holds. A file only a person may change, left to
+    a person, holds nothing;
   - a behaviour built but off where the issue asks it: it happens only
     once a setting the issue does not ask to change is set, so a
     project as it ships never sees it;
-  - a case no scenario names where the change does what the Need says
-    must not happen;
-  - a doc or link the ask needs, written so that it leads nowhere: a
+  - a link the change writes for the ask that leads nowhere: a
     heading, file or name that does not exist.
-  A test, a proof or a check the Verification asks, missing while the
-  behaviour works, stays a warning, as below.
+  An item built with a stray line or file missed, a stale sentence
+  elsewhere, and a test, a proof or a check the Verification asks,
+  missing while the behaviour works, stay warnings, as below.
   A person's waiver on the issue or the pull request stands: what it
   accepts holds nothing. The task quotes those comments, when there are
   any; hold on none it does not show.
