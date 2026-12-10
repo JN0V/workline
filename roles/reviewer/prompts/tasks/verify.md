@@ -74,9 +74,11 @@ people who use the project:
     project as it ships never sees it;
   - a link the change writes for the ask that leads nowhere: a
     heading, file or name that does not exist.
-  An item built with a stray line or file missed, a stale sentence
-  elsewhere, and a test, a proof or a check the Verification asks,
-  missing while the behaviour works, stay warnings, as below.
+  A Scope or "Part of" item holds only when it is not built at all: an
+  item built that misbehaves in a case no scenario names, an item built
+  with a stray line or file missed, a stale sentence elsewhere, and a
+  test, a proof or a check the Verification asks, missing while the
+  behaviour works, stay warnings, as below.
   A person's waiver on the issue or the pull request stands: what it
   accepts holds nothing. The task quotes those comments, when there are
   any; hold on none it does not show.
