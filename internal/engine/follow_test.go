@@ -298,16 +298,16 @@ func TestPersonsCommitPastARewrittenDraft(t *testing.T) {
 	run("commit", "-q", "--amend", "--allow-empty", "-m", "test: one, again", "-m", OwnTrailer+": tester")
 	from := run("rev-parse", "HEAD")
 
-	if who := personsCommitPast(repo, []string{"main", from}, dev, "developer", true); who != "" {
+	if who := PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); who != "" {
 		t.Errorf("the tester's old commit read as a person's: %s", who)
 	}
-	if who := personsCommitPast(repo, []string{"main", from}, dev, "developer", false); who == "" {
+	if who := PersonsCommitPast(repo, []string{"main", from}, dev, "developer", false); who == "" {
 		t.Error("without anyRole, the tester's old commit is not the developer's; want it named")
 	}
 	run("checkout", "-q", "workline/developer/1")
 	run("commit", "-q", "--allow-empty", "-m", "fix: a person's")
 	dev = run("rev-parse", "HEAD")
-	if who := personsCommitPast(repo, []string{"main", from}, dev, "developer", true); !strings.Contains(who, "a person's") {
+	if who := PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); !strings.Contains(who, "a person's") {
 		t.Errorf("a person's commit: %q; want it named", who)
 	}
 }

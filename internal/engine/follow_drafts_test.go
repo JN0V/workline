@@ -91,7 +91,7 @@ func TestFollowSaysTheTesterDraftsDueLater(t *testing.T) {
 	res := Follow(FollowOptions{Repo: repo, Forge: "local", Base: "main", Gardening: true})
 	behind := 0
 	for _, b := range branches {
-		if _, err := git(repo, nil, "merge-base", "--is-ancestor", baseTip, run("rev-parse", b)); err != nil {
+		if _, err := Git(repo, nil, "merge-base", "--is-ancestor", baseTip, run("rev-parse", b)); err != nil {
 			behind++
 		}
 	}

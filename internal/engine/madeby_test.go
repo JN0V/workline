@@ -14,7 +14,7 @@ func TestMadeBy(t *testing.T) {
 		"committer, reviewer":      "reviewer",
 		"":                         "",
 	} {
-		if got := madeBy(in); got != want {
+		if got := MadeBy(in); got != want {
 			t.Errorf("madeBy(%q) = %q, want %q", in, got, want)
 		}
 	}

@@ -59,7 +59,7 @@ func Follow(o FollowOptions) *Result {
 		return queueGroup(f, o, res)
 	}
 	if base == "" {
-		if base, err = git(repo, nil, "symbolic-ref", "-q", "--short", "HEAD"); err != nil {
+		if base, err = Git(repo, nil, "symbolic-ref", "-q", "--short", "HEAD"); err != nil {
 			return fail(errors.New("on no branch: give the branch the merge requests go into with --base"))
 		}
 	}
@@ -204,11 +204,11 @@ func oldestDraftsFirst(repo, base string, open []string, local bool) []string {
 		if !isDraft(b) {
 			continue
 		}
-		_, tip, err := tips(repo, base, b, local)
+		_, tip, err := Tips(repo, base, b, local)
 		if err != nil || tip == "" {
 			continue
 		}
-		if out, err := git(repo, nil, "log", "-1", "--format=%ct", tip); err == nil {
+		if out, err := Git(repo, nil, "log", "-1", "--format=%ct", tip); err == nil {
 			age[b], _ = strconv.ParseInt(strings.TrimSpace(out), 10, 64)
 		}
 	}
@@ -233,19 +233,19 @@ func oldestDraftsFirst(repo, base string, open []string, local bool) []string {
 // left to merge is said `closed`, for Follow to close. It pushes the rebuilt
 // branch only with mayPush: else it says `due-later`, the branch left as it is.
 func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Finding, error) {
-	baseTip, tip, err := tips(repo, base, branch, local)
+	baseTip, tip, err := Tips(repo, base, branch, local)
 	if err != nil || tip == "" {
 		return verdict.Finding{}, err
 	}
-	if _, err := git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err == nil {
+	if _, err := Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err == nil {
 		return verdict.Finding{}, nil // on base's tip already
 	}
 	// The forge lists the branches, not where they go: a branch that did not
 	// leave from base's history goes elsewhere, a maintenance branch, and is
 	// never put on base.
-	if first, _ := git(repo, nil, "rev-list", "--reverse", "--grep=^"+OwnTrailer+": "+regexp.QuoteMeta(role)+"$", baseTip+".."+tip); first != "" {
+	if first, _ := Git(repo, nil, "rev-list", "--reverse", "--grep=^"+OwnTrailer+": "+regexp.QuoteMeta(role)+"$", baseTip+".."+tip); first != "" {
 		first, _, _ = strings.Cut(first, "\n")
-		if _, err := git(repo, nil, "merge-base", "--is-ancestor", first+"^", baseTip); err != nil {
+		if _, err := Git(repo, nil, "merge-base", "--is-ancestor", first+"^", baseTip); err != nil {
 			return verdict.Finding{Rule: "not-rebuilt", Level: "warn", Where: branch,
 				Message: fmt.Sprintf("it did not leave from %s, so its merge request goes into another branch: not rebuilt on %s", base, base)}, nil
 		}
@@ -273,7 +273,7 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 		return verdict.Finding{Rule: "closed", Where: branch,
 			Message: fmt.Sprintf("%s changed the same lines of %s since, so its change no longer applies; the next gardening judges the docs again on %s and proposes what is still needed", base, strings.Join(clashes, ", "), base)}, nil
 	}
-	same, _ := git(repo, nil, "rev-parse", baseTip+"^{tree}")
+	same, _ := Git(repo, nil, "rev-parse", baseTip+"^{tree}")
 	if tree == same {
 		return verdict.Finding{Rule: "closed", Where: branch,
 			Message: fmt.Sprintf("%s holds its change already: nothing is left to merge", base)}, nil
@@ -287,11 +287,11 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 		return verdict.Finding{}, err
 	}
 	if len(docs) > 0 {
-		from, err := git(repo, nil, "merge-base", baseTip, tip)
+		from, err := Git(repo, nil, "merge-base", baseTip, tip)
 		if err != nil {
 			return verdict.Finding{}, err
 		}
-		moved, err := git(repo, nil, append([]string{"diff", "--name-only", from, baseTip, "--"}, docs...)...)
+		moved, err := Git(repo, nil, append([]string{"diff", "--name-only", from, baseTip, "--"}, docs...)...)
 		if err != nil {
 			return verdict.Finding{}, err
 		}
@@ -311,14 +311,14 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 	if local {
 		move = []string{"update-ref", "refs/heads/" + branch, commit, tip}
 	}
-	if _, err := git(repo, nil, move...); err != nil {
+	if _, err := Git(repo, nil, move...); err != nil {
 		if local {
 			return verdict.Finding{}, err
 		}
 		return verdict.Finding{}, fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
 	return verdict.Finding{Rule: "rebuilt", Where: branch,
-		Message: fmt.Sprintf("rebuilt on %s (%s): the same change, its merge request kept", base, short(baseTip))}, nil
+		Message: fmt.Sprintf("rebuilt on %s (%s): the same change, its merge request kept", base, Short(baseTip))}, nil
 }
 
 // conflicts says whether merging tip into baseTip meets a conflict, as the
@@ -345,7 +345,7 @@ var recordKey = regexp.MustCompile(`^(judged|judged-in-parts|verified):`)
 // merging a merge request holding only `judged` would bring; none when it
 // changes anything else.
 func recordOnly(repo, baseTip, tree string) ([]string, error) {
-	changes, err := git(repo, nil, "diff", "--name-status", "--no-renames", "-z", baseTip, tree)
+	changes, err := Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", baseTip, tree)
 	if err != nil {
 		return nil, err
 	}
@@ -407,24 +407,24 @@ func unheaded(doc string, drop func(line string) bool) string {
 
 // tips are base's and branch's commits, from origin, or from the clone for
 // a forge kept there; tip is "" when the branch is gone.
-func tips(repo, base, branch string, local bool) (baseTip, tip string, err error) {
+func Tips(repo, base, branch string, local bool) (baseTip, tip string, err error) {
 	if local {
-		if baseTip, err = git(repo, nil, "rev-parse", "--verify", "refs/heads/"+base); err != nil {
+		if baseTip, err = Git(repo, nil, "rev-parse", "--verify", "refs/heads/"+base); err != nil {
 			return "", "", fmt.Errorf("the base %s is not in this clone", base)
 		}
-		tip, _ = git(repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branch)
+		tip, _ = Git(repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branch)
 		return baseTip, tip, nil
 	}
 	ref := func(b string) (string, error) {
-		if _, err := git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+b); err != nil {
+		if _, err := Git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+b); err != nil {
 			return "", err
 		}
-		return git(repo, nil, "rev-parse", "FETCH_HEAD")
+		return Git(repo, nil, "rev-parse", "FETCH_HEAD")
 	}
 	if baseTip, err = ref(base); err != nil {
 		return "", "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
-	if out, err := git(repo, nil, "ls-remote", "origin", "refs/heads/"+branch); err != nil {
+	if out, err := Git(repo, nil, "ls-remote", "origin", "refs/heads/"+branch); err != nil {
 		return "", "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	} else if out == "" {
 		return baseTip, "", nil
@@ -438,18 +438,18 @@ func tips(repo, base, branch string, local bool) (baseTip, tip string, err error
 // personsCommit names the first commit of the branch, past base, the role
 // did not make: one without its trailer, or a merge. "" when all are its.
 func personsCommit(repo, baseTip, tip, role string) string {
-	return personsCommitPast(repo, []string{baseTip}, tip, role, false)
+	return PersonsCommitPast(repo, []string{baseTip}, tip, role, false)
 }
 
 // personsCommitPast is personsCommit past each of from; with anyRole, a
 // commit any workline role made is not a person's: a branch built on
 // another role's, whose old commits that role has since rewritten.
-func personsCommitPast(repo string, from []string, tip, role string, anyRole bool) string {
+func PersonsCommitPast(repo string, from []string, tip, role string, anyRole bool) string {
 	args := []string{"log", "--format=%h%x1f%p%x1f%s%x1f%(trailers:key=" + OwnTrailer + ",valueonly,separator=%x2c)%x1e", tip}
 	for _, f := range from {
 		args = append(args, "^"+f)
 	}
-	out, err := git(repo, nil, args...)
+	out, err := Git(repo, nil, args...)
 	if err != nil {
 		return "its commits could not be read: " + err.Error()
 	}
@@ -458,7 +458,7 @@ func personsCommitPast(repo string, from []string, tip, role string, anyRole boo
 		if len(fields) < 4 {
 			continue
 		}
-		by := madeBy(fields[3])
+		by := MadeBy(fields[3])
 		if strings.Contains(fields[1], " ") || by != role && (!anyRole || by == "") {
 			return fmt.Sprintf("a person committed to it (%s %q)", fields[0], fields[2])
 		}
@@ -472,11 +472,11 @@ func personsCommitPast(repo string, from []string, tip, role string, anyRole boo
 // `judged` the branch wrote is no conflict; the rest merged as git does.
 // clashes are the files where the change no longer applies.
 func redo(repo, baseTip, tip string) (tree string, clashes []string, err error) {
-	from, err := git(repo, nil, "merge-base", baseTip, tip)
+	from, err := Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", nil, err
 	}
-	changes, err := git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
+	changes, err := Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", nil, err
 	}
@@ -531,7 +531,7 @@ func redo(repo, baseTip, tip string) (tree string, clashes []string, err error) 
 		if err != nil {
 			return "", nil, err
 		}
-		mode, _ := git(repo, nil, "ls-tree", "--format=%(objectmode)", tip, "--", path)
+		mode, _ := Git(repo, nil, "ls-tree", "--format=%(objectmode)", tip, "--", path)
 		if mode == "" {
 			mode = "100644"
 		}
@@ -556,7 +556,7 @@ func blob(repo, commit, path string) (string, bool) {
 }
 
 func gitIn(repo, stdin string, args ...string) (string, error) {
-	return git(repo, strings.NewReader(stdin), args...)
+	return Git(repo, strings.NewReader(stdin), args...)
 }
 
 // frontKey is a front matter line that sets a key on one line.
@@ -709,11 +709,11 @@ func mergeFile(tmp, old, ours, theirs string) (string, bool) {
 // recommit commits tree on parent with the message and author of the
 // branch's tip: the same change, by the same hand, on base's new tip.
 func recommit(repo, tip, tree, parent string) (string, error) {
-	who, err := git(repo, nil, "log", "-1", "--format=%an%x1f%ae%x1f%aI", tip)
+	who, err := Git(repo, nil, "log", "-1", "--format=%an%x1f%ae%x1f%aI", tip)
 	if err != nil {
 		return "", err
 	}
-	msg, err := git(repo, nil, "log", "-1", "--format=%B", tip)
+	msg, err := Git(repo, nil, "log", "-1", "--format=%B", tip)
 	if err != nil {
 		return "", err
 	}
@@ -767,7 +767,7 @@ func signed(sign []string) string {
 	return " (signing, as commit.gpgsign asks)"
 }
 
-func short(commit string) string {
+func Short(commit string) string {
 	if len(commit) > 7 {
 		return commit[:7]
 	}
