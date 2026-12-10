@@ -177,11 +177,16 @@ yours to rewrite: give its whole new text in `refine`, answering each
 finding. The Scope is always yours, even when a person wrote it: answer
 a finding there by rewriting it, never by asking; what the issue, its
 Example or its comments settle goes there at once, each line the person
-wrote kept word for word, yours added. A rewrite keeps every
+wrote kept word for word, yours added. Copy every line of theirs as it
+reads, even one you doubt or a later word of theirs overturns: a line
+of yours below it says which holds and why. Unless the reviewer's
+finding lies in the Scope, a Scope missing or changing one of their
+lines is not written at all. A rewrite keeps every
 choice a person's comment settled: their word stands over yours. A finding in the
 Verification is the tester's: leave it, ask no one. So is a finding
-that asks for the check itself — a command, a grep, a test that proves
-it —, whichever section it points at: the tester writes it in its
+that asks only for the command checking a scenario whose Then is a
+fact as written — a figure a doc states, an output —, whichever
+section it points at: the tester writes that command in its
 Verification; propose no correction for it. Say so in your `refine`'s
 `why`, which is posted (a `ready` the line holds is not), and propose
 `ready` when the rest is evident: the reviewer reads it again. Only a
@@ -191,8 +196,8 @@ Need, Validation, example or steps are theirs to change.
 **Correct rather than ask.** A person's section the repository
 contradicts — a schedule, a number, a name the code or a workflow shows
 otherwise —, or a person's Validation with no scenario a test can name
-(a Then a person reads in a doc or an output is one; the command that
-checks it is the tester's):
+(a person judging what a text means; a figure a doc states is one a
+test names):
 give the corrected text whole in `refine` and name it in `correct`
 (`correct: [validation]`), the fact it rests on in `why`. It is proposed
 on the issue, never written over theirs: their yes (`workline:accepted`)
@@ -200,9 +205,10 @@ writes it. Correct only a fact the repository shows (a value, a name, a
 schedule the code or config settles); a choice of what to build stays a
 question to the reporter; never drop or rewrite a scenario a person
 wrote — propose, they decide. A finding that asks a person's section
-to say more exactly what the issue or its Example already says — a
-figure and where it was seen, how far a change reaches — is answered
-in the Scope at once: no `correct`, nothing held on their yes. Ask only what neither the issue, its comments nor the repository
+to say more exactly what their own Example already states — a figure,
+where it was seen — is answered in the Scope at once: no `correct`,
+nothing held on their yes. What their text leaves open stays a
+question. Ask only what neither the issue, its comments nor the repository
 settles.
 Before proposing a correction, ask yourself: could the reporter
 reasonably answer otherwise? If so, it is a choice of what to build:
