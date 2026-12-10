@@ -68,7 +68,10 @@ waits for a person's yes.
   - its record on the pull request read whole, its rounds not ended by a block;
   - its head's verdict passed, its checks not red;
   - no finding of the reviewer's open that blocks or is Important: a
-    nit holds nothing. Its findings are read from the comment's hidden
+    nit holds nothing. The reader's warnings are Important: one is owed
+    an answer and holds until the reader drops it, the answer read;
+    kept, it waits for a person's yes
+    ([a warning owed an answer](review-loop.md#a-warning-owed-an-answer)). Its findings are read from the comment's hidden
     findings record: a comment with a table and no record, or a record
     that does not parse, holds the pull request for a person's yes.
 ### A fix the reviewer read at its head

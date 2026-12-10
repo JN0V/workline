@@ -51,7 +51,8 @@ step 6).
   the gates' and the inspector's comments, the project's checks at its
   head, and the issue. Nothing else.
 - **What it asks the agent**: the findings that block, and those that
-  warn and are Important; a gate's new finding; a project check red;
+  warn and are Important, each warning once
+  ([below](#a-warning-owed-an-answer)); a gate's new finding; a project check red;
   a person's comment, as a finding; the issue's new body. Nits are
   never asked: a round that runs anyway shows them, optional.
 - **Test findings**: sent to the tester ([tests in a round](review-tests.md)); its agent
@@ -86,6 +87,23 @@ What a round reads beside the reviewer's verdict, a gate or a check
 red, the issue rewritten: [what a round reads](review-inputs.md). A
 finding on a test, or a test the tester rewrote:
 [tests in a round](review-tests.md).
+
+## A warning owed an answer
+
+A reviewer's warning is owed an answer before the merge, never
+necessarily a fix (the maintainer, 2026-12-10).
+
+- **Its agent answers it**: a fix; or why no change is needed, in its
+  note; or who must decide (the product owner, the tester, a person),
+  in its note and listed as left.
+- **Asked once**: a warning a round asked before is not asked again; no
+  round runs for it alone, said.
+- **The reader reads the answer** at its next run: it drops the
+  warning, keeps it, or holds on it when the answer shows something
+  breaks. No push after the answer, no review runs again: the person
+  who labels reads it.
+- **The merge waits** while it stands
+  ([the merge](merge.md#a-fix-every-gate-passed)).
 
 ## A round with no fix pushed
 
