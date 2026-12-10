@@ -861,7 +861,7 @@ func (a *applier) featureMilestone(is forge.Issue) {
 		return
 	}
 	where := fmt.Sprintf("#%d", is.ID)
-	title, err := featureMilestone(a.forge, a.repo, is.ID)
+	title, err := FeatureMilestone(a.forge, a.repo, is.ID)
 	if err != nil {
 		a.findings = append(a.findings, verdict.Finding{Rule: "milestone-not-set", Level: "warn", Where: where,
 			Message: "a feature, at `merge: {autonomy: enterprising}`, but it could not be put in a milestone, its release candidate's: " + forge.Said(err)})
