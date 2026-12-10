@@ -79,7 +79,8 @@ people who use the project:
   item built that misbehaves in a case no scenario names, an item built
   with a stray line or file missed, a stale sentence elsewhere, and a
   test, a proof or a check the Verification asks, missing while the
-  behaviour works, stay warnings, as below.
+  behaviour works, hold nothing: below says whether one is worth a
+  warning.
   A person's waiver on the issue or the pull request stands: what it
   accepts holds nothing. The task quotes those comments, when there are
   any; hold on none it does not show.
@@ -92,6 +93,11 @@ people who use the project:
 
 Name what breaks, for whom, and what in a file you read shows it. When
 you cannot say what a user would see go wrong, it does not hold.
+
+A warning is never a softer hold. Before you warn, check the point
+against what holds, above: an ask of the issue left undone, as above,
+or a behaviour every user of the project now meets and did not ask
+for, holds; say it as a `BLOCK`.
 
 A warning is rare. It is owed an answer before the merge, never
 necessarily a fix: the author must stop and answer it, so it costs a
