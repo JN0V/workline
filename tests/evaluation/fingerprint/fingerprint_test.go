@@ -219,6 +219,31 @@ func TestFingerprintParallel(t *testing.T) {
 	}
 }
 
+// TestFingerprintPlatform: the files of the runner's platform, wherever
+// it is computed; an edit to another platform's file moves nothing.
+func TestFingerprintPlatform(t *testing.T) {
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("no go on PATH")
+	}
+	root := tree(t)
+	write(t, root, "internal/engine/group_unix.go", "//go:build unix\n\npackage engine\n")
+	write(t, root, "internal/engine/group_windows.go", "package engine\n")
+	here := prints(t, root)
+	t.Setenv("GOOS", "windows")
+	t.Setenv("GOARCH", "arm64")
+	if there := prints(t, root); there["dev/wl-1-a"] != here["dev/wl-1-a"] {
+		t.Errorf("computed on another platform: %v, here %v", there["dev/wl-1-a"], here["dev/wl-1-a"])
+	}
+	write(t, root, "internal/engine/group_windows.go", "package engine\n\nconst W = 1\n")
+	if after := prints(t, root); after["dev/wl-1-a"] != here["dev/wl-1-a"] {
+		t.Error("an edit to a windows file moved the linux runner's fingerprint")
+	}
+	write(t, root, "internal/engine/group_unix.go", "//go:build unix\n\npackage engine\n\nconst U = 1\n")
+	if after := prints(t, root); after["dev/wl-1-a"].Engine == here["dev/wl-1-a"].Engine {
+		t.Error("an edit to a unix file left the engine part")
+	}
+}
+
 func TestPlayed(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go on PATH")
