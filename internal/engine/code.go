@@ -16,13 +16,13 @@ import (
 	"github.com/JN0V/workline/internal/role"
 )
 
-// The developer's code at `normal` and `enterprising` (ADR-0054, step 7;
-// ADR-0060): its pull request,
+// The developer's code at `normal` and `enterprising` (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md, step 7;
+// docs/adr/0060-the-person-is-on-the-loop.md): its pull request,
 // workline's own as the forge says it, merges with no person's yes when
 // the issue it closes is a fix, every gate passed, the reviewer's verdict
-// on its head (ADR-0065, change 2), no finding of the reviewer's open and
+// on its head (docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md, change 2), no finding of the reviewer's open and
 // its bug reproduced, the tester's test red on the
-// base (ADR-0060); a feature or a task waits for a person's yes, but at
+// base (docs/adr/0060-the-person-is-on-the-loop.md); a feature or a task waits for a person's yes, but at
 // `enterprising`, where it goes into a milestone whose release candidate
 // a person tries (candidate.go). The kind is the issue's labels', never
 // the agent's say (roles/developer/docs/merge.md).
@@ -83,7 +83,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		return waits("", fmt.Sprintf("%s: whether it is a feature, a label on #%d says (`bug`, `enhancement`, `task`)", d.Says(), d.Issue))
 	case d.WaitsForAYes() && o.Merge != MergeEnterprising && !taskAlone(o, n, d):
 		// Said once on it, where a person reviewing looks, the decision's
-		// record for the auditor (ADR-0046).
+		// record for the auditor (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.\n\n- To accept this one, put the label `%s`.\n- A bug? Change the label on #%d.",
 			d.Says(), o.Merge, backlog.AcceptedLabel(f), d.Issue)
@@ -97,7 +97,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		return waits("", d.Says())
 	case d.WaitsForAYes() && n.demoted[kindFeature] != "":
 		// At `enterprising`, a candidate refused: features and tasks wait
-		// for a person's yes again until a person lifts it (ADR-0060).
+		// for a person's yes again until a person lifts it (docs/adr/0060-the-person-is-on-the-loop.md).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `enterprising`, but a release candidate was refused: features and tasks wait for a person's yes on each pull request until a person closes %s.\n\n- To accept this one, put the label `%s`.",
 			d.Says(), n.demoted[kindFeature], backlog.AcceptedLabel(f))
@@ -160,7 +160,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 	if why := unreviewed(o.Repo, w, d); why != "" {
 		// A team asks its reviewer before it pages a person: with the
 		// reviewer in the merge-request line, a head pushed within the
-		// question's delay waits for it (ADR-0060, decision 1).
+		// question's delay waits for it (docs/adr/0060-the-person-is-on-the-loop.md, decision 1).
 		if o.Reviewer {
 			if at, ok := pushedAt(w.st, w.tip); ok && clock.Since(at) < backlog.DefaultWait.D {
 				w.say("review-to-come", "", fmt.Sprintf("%s, but %s: it waits for the reviewer, which reads each push, until %s; then a person's yes", d.Says(), why, at.Add(backlog.DefaultWait.D).UTC().Format(time.RFC3339)))
@@ -168,7 +168,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			}
 		}
 		// Kept on it, edited at each head, as the other waits are said: a
-		// human team merges no change nobody read (ADR-0065, change 2).
+		// human team merges no change nobody read (docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md, change 2).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		how := "- To have the reviewer read each push: `workline init --review` adds it to the merge-request line."
 		if o.Reviewer {
@@ -213,7 +213,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 	}
 	if d.WaitsForAYes() && d.Milestone == "" && o.Merge == MergeEnterprising {
 		// At `enterprising`, a feature or a task goes into a milestone,
-		// whose release candidate a person tries (ADR-0060): the product
+		// whose release candidate a person tries (docs/adr/0060-the-person-is-on-the-loop.md): the product
 		// owner puts a feature there at ready; one readied before, here.
 		title, err := featureMilestone(f, o.Repo, d.Issue)
 		if err != nil {
@@ -346,7 +346,7 @@ func unreviewed(repo string, w weighed, d devmark.Merge) string {
 }
 
 // reviewedTip is the commit of tip a review must read: tip, or, past the
-// engine's own clean merges of the base into it (OwnMerge, ADR-0067),
+// engine's own clean merges of the base into it (OwnMerge, docs/adr/0067-a-role-request-behind-main-merges-main-in.md),
 // the head they merged into. Such a merge adds no line to read — its
 // tree is git's merge of its parents —, as the line judges it (#1370).
 func reviewedTip(repo, tip, baseTip string) string {

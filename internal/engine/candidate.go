@@ -16,14 +16,14 @@ import (
 	"github.com/JN0V/workline/internal/release"
 )
 
-// A milestone's release candidate (ADR-0060, §4): at `merge: {autonomy:
+// A milestone's release candidate (docs/adr/0060-the-person-is-on-the-loop.md, §4): at `merge: {autonomy:
 // enterprising}`, a feature merges by the policy, in a milestone named by
 // a version; once all its issues are closed, `follow` cuts
 // `release/vX.Y` from the base and asks the release tool for
 // `vX.Y.0-rc.1` there, by a commit `Release-As:` (release-please's word),
 // and opens the candidate's issue in the milestone. The release tool tags
 // the candidate and publishes it as a pre-release; workline tags nothing
-// (ADR-0017).
+// (docs/adr/0017-the-release-manager.md).
 //
 // A person tries it, then says yes with the label `workline:accepted` on
 // that issue: `follow` asks the release tool for `vX.Y.0` on the branch,
@@ -164,7 +164,7 @@ func (r remote) highest(ms []forge.Milestone) minor {
 	return top
 }
 
-// NextMilestone is the milestone a feature goes into (ADR-0060, for the
+// NextMilestone is the milestone a feature goes into (docs/adr/0060-the-person-is-on-the-loop.md, for the
 // maintainer, point 2): the open milestone of the lowest version whose
 // candidate is not cut yet, past the last version released; none, the
 // next minor version past every one

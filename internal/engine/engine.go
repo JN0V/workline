@@ -57,19 +57,19 @@ type Options struct {
 	Target *forge.Target // the issue or merge request comments and labels go on
 	// Branch is the one the targeted merge request comes from, when the job
 	// knows it without the forge (a CI job without the forge's token); else
-	// the forge is asked. Its branch tells a release tool's (ADR-0017).
+	// the forge is asked. Its branch tells a release tool's (docs/adr/0017-the-release-manager.md).
 	Branch string
 	Scope  []string // paths the task is about; a patch outside is refused
 	// NoApply stops after judging: the proposals and what apply needs are kept
 	// in the run folder, for `workline apply` in another job holding the token.
 	NoApply bool
 	// OpenMergeRequest puts what the patches wrote on a branch of the role's,
-	// and opens a merge request for it, or updates the one open (ADR-0006).
+	// and opens a merge request for it, or updates the one open (docs/adr/0006-gardening-opens-one-merge-request-per-task.md).
 	OpenMergeRequest bool
 	// Command names the command run, for the message of a missing forge
 	// (default: the option --open-merge-request).
 	Command string
-	// DryRun: on `release`, the line's dry run (`--dry-run`, ADR-0050):
+	// DryRun: on `release`, the line's dry run (`--dry-run`, docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md):
 	// every step run with no agent, nothing applied, what would hold the
 	// release said, none of it blocking. The line's; a role never sees it.
 	DryRun bool
@@ -87,16 +87,16 @@ type Options struct {
 
 // DraftInput is the input saying a merge request is a draft, `true`, or
 // not, `false`: the templates pass it on every run (#359). A draft gets no
-// agent (ADR-0050): every role runs as with none, told the agent waits
+// agent (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): every role runs as with none, told the agent waits
 // for it to be marked ready (WORKLINE_AI_WAITS=ready), and the run says so
-// (Result.AIWaits). A draft never merges (ADR-0042): what it skips holds
+// (Result.AIWaits). A draft never merges (docs/adr/0042-the-engine-merges-by-the-projects-policy.md): what it skips holds
 // nothing back from the run on ready.
 const DraftInput = "draft"
 
 // Inputs the line gives the product owner it wakes on a blocked issue
-// (ADR-0059, amended): what is new on it, and the state it was blocked
+// (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended): what is new on it, and the state it was blocked
 // from ("" unknown); with SizeInput, the role whose run was too big for
-// it, the product owner asked on the issue's size (ADR-0064, step 3).
+// it, the product owner asked on the issue's size (docs/adr/0064-size-is-a-target-not-a-wall.md, step 3).
 const (
 	RevisitInput     = "revisit"
 	RevisitFromInput = "revisit-from"
@@ -117,19 +117,19 @@ const SizePredicted = "prediction"
 const RevisitUnrefinedInput = "revisit-unrefined"
 
 // SizeTierInput is the input the line gives every run on an issue with
-// a size tier (ADR-0064, §3): large or x-large. Every size target of the
+// a size tier (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): large or x-large. Every size target of the
 // run — its token cap, its context budget, the code and change given at
 // once (role.TieredSettings) — is multiplied by the tier's factor.
 const SizeTierInput = "size-tier"
 
 // FailedInput is the input the line gives a step it runs again after a
 // machine error: what failed, said at the end of the agent's task
-// (ADR-0063, §6).
+// (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6).
 const FailedInput = "failed"
 
 // NeedsInput is the input the line gives a role it runs again at once
 // for the code its agent said it lacked: the paths, comma-separated
-// (ADR-0063, §6).
+// (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6).
 const NeedsInput = "needs"
 
 // withSection ends the task at file, when pre wrote one, with a section.
@@ -151,7 +151,7 @@ const AIWaitsReady = "ready"
 // ReadyInput says whether a merge request's run is the one at ready,
 // `true`, or a push after it, anything else; the templates pass it on every
 // run. A role whose agent judges once, at ready (`merge-request-ai:
-// ready`, the documentalist, ADR-0051), runs as with none on a push after
+// ready`, the documentalist, docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md), runs as with none on a push after
 // it, told so (WORKLINE_AI_WAITS=judged-at-ready). Unsaid, a run is at
 // ready: a person's own run asks the agent.
 const ReadyInput = "ready"
@@ -175,11 +175,11 @@ type Result struct {
 	ToApply    bool              `json:"to-apply,omitempty"` // judged with NoApply: `workline apply` still has work
 	// Pending: the run folders `workline apply` is given, one a round, when
 	// a run judged with NoApply went round, each round a merge request of
-	// its own (ADR-0013's amendment).
+	// its own (docs/adr/0013-what-was-judged-is-not-asked-again.md's amendment).
 	Pending      []string `json:"pending,omitempty"`
 	MergeRequest int      `json:"merge-request,omitempty"` // the merge request the patches went to
 	// Issues and Waiting are a role keeping a backlog's links, for the
-	// job's summary (ADR-0038): the address of the forge's issues, an
+	// job's summary (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md): the address of the forge's issues, an
 	// issue's number after it making its page; the saved filter of what
 	// waits on a person, workline:proposed.
 	Issues  string `json:"issues,omitempty"`
@@ -196,7 +196,7 @@ type Result struct {
 	// its agents, from the first call; 0, no cap. waitSince is that call.
 	maxSeconds int
 	// maxTurns is the role's ai-max-turns, told to each agent; 0, none
-	// (ADR-0056).
+	// (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
 	maxTurns    int
 	waitSince   time.Time
 	timeCapped  bool     // an answer was not waited for, or a call not made, the run having waited maxSeconds
@@ -314,7 +314,7 @@ const maxRounds = 5
 // proposed a merge request for a task no earlier round proposed: the next
 // round is told that task waits, as one open on the forge, and takes up
 // what it deferred — the docs judged in parts after those judged whole
-// (ADR-0013). Each round is a run folder to apply, in Pending.
+// (docs/adr/0013-what-was-judged-is-not-asked-again.md). Each round is a run folder to apply, in Pending.
 func Run(o Options) *Result {
 	res := &Result{Applied: []string{}, Refused: []string{}}
 	deferred := map[string]bool{}
@@ -375,7 +375,7 @@ func Run(o Options) *Result {
 				Message: fmt.Sprintf("%d tokens spent, the run allows %d: the agent was asked nothing more; what is left waits for %s", res.tokensSpent(), res.maxTokens, next)})
 		}
 		if seconds {
-			// A wait has its budget (ADR-0050): the answer that crossed it
+			// A wait has its budget (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): the answer that crossed it
 			// is not waited for, and nothing more is asked.
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "ai-max-seconds", Level: "warn",
 				Message: fmt.Sprintf("the run waited %.0f s on its agents, it allows %d: the answer was not waited for, and nothing more was asked; what is left waits for a person or %s", time.Since(res.waitSince).Seconds(), res.maxSeconds, next)})
@@ -420,7 +420,7 @@ func proposedFrom(runDir string) string {
 // waiting for review, the files its change touches — an open merge
 // request's, from where its branch left this commit to its tip; one an
 // earlier round of this run proposed, the files its patches name. A role holds back
-// what they change (ADR-0013, amended). A branch that cannot be read
+// what they change (docs/adr/0013-what-was-judged-is-not-asked-again.md, amended). A branch that cannot be read
 // leaves its task out, said: the role knows it by name only.
 func writeWaiting(repo, runDir, prefix string, open []string, local bool, res *Result) error {
 	waiting := map[string][]string{}
@@ -472,7 +472,7 @@ func writeWaiting(repo, runDir, prefix string, open []string, local bool, res *R
 // writeHeld lists, for a role opening merge requests, the files each other
 // open merge request of this repository changes (in/held.yaml, by number):
 // the role leaves them to it, so that neither conflicts with the other
-// (ADR-0051). A fork's is not read; one whose change cannot be read is said.
+// (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md). A fork's is not read; one whose change cannot be read is said.
 func writeHeld(repo, runDir, prefix string, f forge.Forge, res *Result) error {
 	mrs, err := f.ListMergeRequests()
 	if err != nil {
@@ -602,7 +602,7 @@ func run(o Options, res *Result) error {
 	defer dropWorktree(o.Repo, runDir)
 	settings := personalSettings(r, r.MergedSettings(cfg), res)
 	if tier := o.Inputs[SizeTierInput]; backlog.TierFactor(tier) > 1 {
-		// Its issue's tier (ADR-0064, §3): every size target multiplied,
+		// Its issue's tier (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): every size target multiplied,
 		// said, never silent.
 		n := backlog.TierFactor(tier)
 		settings, r.Context.Budget = role.Tiered(settings, n), r.Context.Budget*n
@@ -689,9 +689,9 @@ func run(o Options, res *Result) error {
 		}
 	}
 	// Questions only a judge answers, one each (a reviewer's findings,
-	// ADR-0020): each asked apart, at the best independence; pre then
+	// docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md): each asked apart, at the best independence; pre then
 	// settles what follows from the answers. A judge that asked to read
-	// (ADR-0045) is asked again once pre served its reads: every judge
+	// (docs/adr/0045-the-judge-asks-for-the-code-it-needs.md) is asked again once pre served its reads: every judge
 	// answers once before any is asked again.
 	questions, _ := filepath.Glob(filepath.Join(runDir, "in", "judge", "*", "question.yaml"))
 	for round := 1; len(questions) > 0; round++ {
@@ -717,7 +717,7 @@ func run(o Options, res *Result) error {
 		}
 		questions = askedAgain(runDir, answered)
 	}
-	// A run again after a machine error carries what failed (ADR-0063,
+	// A run again after a machine error carries what failed (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md,
 	// §6): the agent reads it, and its input is not the one that failed.
 	if failed := strings.TrimSpace(o.Inputs[FailedInput]); failed != "" {
 		if err := withSection(filepath.Join(runDir, "in", "task.md"), "Your last run on this failed", failed+
@@ -726,7 +726,7 @@ func run(o Options, res *Result) error {
 		}
 	}
 	// Run again for the code its agent said it lacked: told what it is
-	// given now (ADR-0063, §6).
+	// given now (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6).
 	if needs := strings.TrimSpace(o.Inputs[NeedsInput]); needs != "" {
 		if err := withSection(filepath.Join(runDir, "in", "task.md"), "The code you said you lacked", "`"+strings.ReplaceAll(needs, ", ", "`, `")+
 			"`: given in this task, as far as it fits. Answer with it; name a file only if it is still missing."); err != nil {
@@ -789,7 +789,7 @@ func run(o Options, res *Result) error {
 		// same tier, with what the reader said: nothing of it was judged or
 		// applied, and a quote left unescaped is a slip, not a refusal. The
 		// documentalist's post passes with no proposal, and such a doc was
-		// judged again, whole, the next night (DomoticsCore, ADR-0014 step 4).
+		// judged again, whole, the next night (DomoticsCore, docs/adr/0014-checked-is-earned-by-what-was-read.md step 4).
 		// A role that never asks a refused answer again (`promote-after`
 		// 0) still asks an unread one again, whatever post said: its block
 		// comes of nothing read, as the tester's no test written (#761).
@@ -826,7 +826,7 @@ func run(o Options, res *Result) error {
 		}
 	}
 	// The agent is asked no more: the worktree its role gave it goes, its
-	// diff already read by post (ADR-0056).
+	// diff already read by post (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
 	dropWorktree(o.Repo, runDir)
 	// Asked as often as the role allows and still refused: the docs the
 	// refusals name are left out, and the rest judged again, without them.
@@ -848,14 +848,14 @@ func run(o Options, res *Result) error {
 			}
 		}
 	}
-	// On an event whose steps all run (schedule, ADR-0037), a proposal
+	// On an event whose steps all run (schedule, docs/adr/0037-the-schedule-runs-every-step.md), a proposal
 	// still refused once asked again is upkeep left for later: nothing of
 	// it applied, each refusal said as a warning, the next run asks again.
-	// The check did its job: the line is not failed for it (ADR-0037,
+	// The check did its job: the line is not failed for it (docs/adr/0037-the-schedule-runs-every-step.md,
 	// amended). Anything else that does not pass still fails it, a final
 	// block met once asked again too: a person must repair it (#361).
 	// A role whose agent only warns on a merge request (`merge-request-ai:
-	// ready`, ADR-0051): asked once, its refused proposal is said the same
+	// ready`, docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md): asked once, its refused proposal is said the same
 	// way, never holding the merge, and no stronger model is asked.
 	if v.Status == verdict.Block && failures > 0 && !v.Final && (line != nil && !line.StopsAtFirst(o.Event) || warnsOnMergeRequest(r, o)) {
 		warned := make([]verdict.Finding, len(v.Findings))
@@ -876,12 +876,12 @@ func run(o Options, res *Result) error {
 	res.Status, res.Summary = v.Status, v.Summary
 	res.Findings = append(res.Findings, v.Findings...)
 	// A role keeping a backlog reads its report on every run, acts or not:
-	// a closing undone, a box ticked, runs nobody answered (ADR-0025).
+	// a closing undone, a box ticked, runs nobody answered (docs/adr/0025-a-persons-tick-is-done-ignored-runs-pause.md).
 	keeps := slices.ContainsFunc(r.Intentions, func(k string) bool { return slices.Contains(backlog.Kinds, k) })
 	// Blocked, a run applies only what its role names to tell why
 	// (`on-block`): the reviewer's comment, its record in it (#226). The
 	// run still blocks. A proposal pre made itself marked `on-block: true`
-	// tells why too: a refusal written on its issue (ADR-0059, decision 1);
+	// tells why too: a refusal written on its issue (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 1);
 	// so does what post left in out/on-block.yaml, blocking.
 	fallback, _ := intent.Read(filepath.Join(runDir, "in", "fallback.yaml"))
 	tells := func(i intent.Intention) bool {
@@ -942,7 +942,7 @@ func run(o Options, res *Result) error {
 		}
 	}
 	// A covers entry tells post which test covers which scenario: read
-	// there, never applied (ADR-0065).
+	// there, never applied (docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md).
 	intents = slices.DeleteFunc(intents, func(i intent.Intention) bool { return i.Kind == "claim" || i.Kind == "skip" || i.Kind == "covers" })
 	intents = splitEffort(intents)
 	intent.SortForApply(intents)
@@ -973,7 +973,7 @@ func run(o Options, res *Result) error {
 		}
 		// A role keeping a backlog decides its acts now, as the job that
 		// applies them will do them: the summary says what will be done
-		// alone and what proposed (ADR-0038). Reading only.
+		// alone and what proposed (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md). Reading only.
 		if keeps && !onBlock {
 			if err := planAhead(r, settings, st, runDir, intents, res); err != nil {
 				return err
@@ -987,7 +987,7 @@ func run(o Options, res *Result) error {
 }
 
 // renamedIssues are the issues workline keeps whose title changed, by the
-// new title: the documentalist's tracking issue (ADR-0051).
+// new title: the documentalist's tracking issue (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md).
 var renamedIssues = map[string]string{"Docs due later": "Docs due at the next release"}
 
 // prepared reads pre's exit code: stop is true when the run ends there, with
@@ -1457,7 +1457,7 @@ func authors(calls []agent.Call) []string {
 
 // trailers name, in an engine's commit, the role, and the agents and models
 // that wrote what it commits: a later reader of the doc stands apart from
-// them (ADR-0005; the weekly sample, ADR-0014 step 4).
+// them (docs/adr/0005-independence-takes-the-best-level-available.md; the weekly sample, docs/adr/0014-checked-is-earned-by-what-was-read.md step 4).
 func (s *runState) trailers() string {
 	t := OwnTrailer + ": " + s.Role
 	for _, m := range s.Models {
@@ -1571,7 +1571,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		return false, nil
 	}
 	// The role's own branch, asked by the role (the tester's rewrite on an
-	// objection, ADR-0055): its patches first, committed on top and
+	// objection, docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md): its patches first, committed on top and
 	// pushed, never forced; its comments only once the commit landed, so
 	// a record never names what is not on the branch.
 	ownMessage := ownPush(runDir)
@@ -1580,7 +1580,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 	// Its own Draft marked ready, asked by the role (the developer's,
 	// green, #969): after its push, before its comments say it.
 	ready := ownReady(runDir) && onTarget
-	// Patches that go in a comment (ADR-0051) are written in a worktree
+	// Patches that go in a comment (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md) are written in a worktree
 	// of the head apart, never in the checkout, which a person may be
 	// working in (#1328); a resumed run writes them there again.
 	commentRepo := st.Repo
@@ -1616,7 +1616,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		if err == nil {
 			_ = os.Remove(tree) // git makes it
 			// HEAD as it is, never a commit its agent put in its place
-			// in the git store its worktree shares (ADR-0056).
+			// in the git store its worktree shares (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
 			if _, err = git(st.Repo, nil, "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, "HEAD"); err != nil {
 				worktree.RemoveWorktree(st.Repo, tree)
 			}
@@ -1772,8 +1772,8 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 				return err
 			}
 			// The role's record on the merge request it opened, in
-			// workline's own comment (ADR-0051): the tester's tests and
-			// their hashes, which only its own runs move (ADR-0055).
+			// workline's own comment (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md): the tester's tests and
+			// their hashes, which only its own runs move (docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md).
 			if key, body := openedRecord(runDir); key != "" {
 				t := forge.Target{Kind: "merge-request", ID: id}
 				if err := forge.KeepOwn(f, t, backlog.Inert(body), forge.Marker("sticky="+st.Role+"/"+key), true); err != nil {
@@ -1787,7 +1787,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		return nil // its commit is pushed above, never a comment
 	}
 	// On a merge request, what the patches wrote goes in a comment, never
-	// on its branch (ADR-0051).
+	// on its branch (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md).
 	if f != nil && st.Target != nil && st.Target.Kind == "merge-request" && !st.OpenMergeRequest && len(st.Written) > 0 && !st.Pushed {
 		at := st
 		at.Repo = commentRepo // the worktree the patches were written in
@@ -1928,7 +1928,7 @@ func describeOwn(f forge.Forge, st runState, body string) error {
 }
 
 // baseMerge is a merge of the base the role asks committed on its own
-// branch (ADR-0067): the base's commit merged in, and the tree the merge
+// branch (docs/adr/0067-a-role-request-behind-main-merges-main-in.md): the base's commit merged in, and the tree the merge
 // settled, its conflicts' markers gone.
 // Bundle is the run's git bundle of the tree's objects, "" for none: the
 // clone that applies may not be the one that merged (#1704).
@@ -1983,7 +1983,7 @@ func markOwnReady(f forge.Forge, st runState) error {
 // branch, the role's own (workline/<role>/…, in this repository), on top
 // of what others pushed, and pushes it without force: the working tree
 // must be at that branch's tip, else nothing is committed. Another's
-// branch is never written to (ADR-0051). A merge of the base (ADR-0067)
+// branch is never written to (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md). A merge of the base (docs/adr/0067-a-role-request-behind-main-merges-main-in.md)
 // is committed whole, its tree the role's, its parents the tip and the
 // base's commit, never a rewrite; the working tree moved to it.
 func commitOnOwnBranch(f forge.Forge, st runState, message string, merge *baseMerge) error {
@@ -2117,7 +2117,7 @@ func commitWritten(st runState, message string) error {
 
 // pushToMergeRequest puts the diff of what the run's patches wrote in one
 // comment on the merge request it targets, for its author to apply: workline
-// pushes nothing to a merge request's branch (ADR-0051), not even a move of
+// pushes nothing to a merge request's branch (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md), not even a move of
 // `checked`.
 func pushToMergeRequest(f forge.Forge, st runState, runDir string) (verdict.Finding, error) {
 	diff, err := writtenDiff(st)
@@ -2216,7 +2216,7 @@ const OwnTrailer = "Workline-Role"
 const ModelTrailer = "Workline-Model"
 
 // Rewriter is the role whose trailer marks a person's commit whose
-// message it rewrote (ADR-0046): never a commit workline made.
+// message it rewrote (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md): never a commit workline made.
 const Rewriter = "committer"
 
 // madeBy are the roles a commit's Workline-Role trailers say made it, a
@@ -2233,7 +2233,7 @@ func madeBy(roles string) string {
 
 // withTrailers is a rewritten message with the run's own trailers — its
 // role, the agents and models that wrote it — in its trailer block, as
-// git places them; never the words it replaced (ADR-0046).
+// git places them; never the words it replaced (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
 func withTrailers(repo, msg, trailers string) (string, error) {
 	args := []string{"interpret-trailers", "--if-exists", "addIfDifferent"}
 	for _, t := range strings.Split(trailers, "\n") {
@@ -2242,7 +2242,7 @@ func withTrailers(repo, msg, trailers string) (string, error) {
 	return git(repo, strings.NewReader(msg+"\n"), args...)
 }
 
-// branchPrefix is where a role's merge requests come from (ADR-0006).
+// branchPrefix is where a role's merge requests come from (docs/adr/0006-gardening-opens-one-merge-request-per-task.md).
 func branchPrefix(roleName string) string { return "workline/" + roleName + "/" }
 
 // DefaultTitle is a role's merge request's title when it names none, or
@@ -2272,7 +2272,7 @@ func openMergeRequest(f forge.Forge, st runState, runDir, tree string) (int, str
 		}
 	}
 	mr.Key = mergeRequestKey(st, runDir)
-	limit := forge.TitleMax // a squash adds " (#N)" (ADR-0051)
+	limit := forge.TitleMax // a squash adds " (#N)" (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md)
 	if mr.Draft {
 		limit -= len("Draft: ") // GitLab's draft is a title prefix
 	}
@@ -2287,7 +2287,7 @@ func openMergeRequest(f forge.Forge, st runState, runDir, tree string) (int, str
 // commits apart.
 type Proposal struct {
 	// From is the commit the branch starts from, "" the base's tip: the
-	// developer's on the tester's Draft (ADR-0054). Its commits past the
+	// developer's on the tester's Draft (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md). Its commits past the
 	// base are not a person's.
 	From string `yaml:"from,omitempty"`
 	// Merged is a commit of the base merged into From first, which was
@@ -2296,7 +2296,7 @@ type Proposal struct {
 	Merged string `yaml:"merged,omitempty"`
 	// Commits are the files written, each group its own commit, in order;
 	// those no group names go in the last, Message its message (the
-	// developer's code and tests apart, ADR-0054).
+	// developer's code and tests apart, docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md).
 	Commits []Commit `yaml:"commits,omitempty"`
 	// Message is the last commit's message, "" the title: the developer's
 	// subject, as the project's commit check reads it (#736).
@@ -2351,7 +2351,7 @@ func mergeRequestKey(st runState, runDir string) string {
 
 // ErrLeftToAPerson says a role's branch holds a commit a person added:
 // nothing is pushed over it, the branch and its merge request are theirs
-// (ADR-0034, amended).
+// (docs/adr/0034-the-release-fix-follows-its-base.md, amended).
 var ErrLeftToAPerson = errors.New("left to a person")
 
 // ProposeBranchIn commits the files written in tree, a worktree of repo's
@@ -2800,11 +2800,11 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	verdict.Enforce(v, r.Enforcement(cfg))
 	// post may narrow the proposals it passes: a place it refuses taken out,
 	// the rest kept, rather than the whole task asked again for it (the
-	// documentalist, ADR-0014 step 4). What it leaves in out/intentions.yaml
+	// documentalist, docs/adr/0014-checked-is-earned-by-what-was-read.md step 4). What it leaves in out/intentions.yaml
 	// is what is applied, held to the same catalogue and bounds. A release
 	// held for what the run did not settle keeps them as a pass does (#543).
 	// An agent that edited a worktree may answer nothing: its diff is its
-	// proposal, post's to write (ADR-0056). One that proposed nothing may
+	// proposal, post's to write (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md). One that proposed nothing may
 	// leave post moving its issue all the same: the tester's "no test
 	// possible", its label and comment, are applied (#1194).
 	// The verifier asked (verify), post may have changed the proposals
@@ -2821,7 +2821,7 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		}
 	}
 	// Blocked, post may tell why where its target is read, as pre's
-	// on-block proposals do (ADR-0059, decision 1): held to the role's
+	// on-block proposals do (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 1): held to the role's
 	// catalogue and bounds, applied though the run blocks.
 	if v.Status == verdict.Block {
 		said, err := intent.Read(onBlockFile)
@@ -2839,7 +2839,7 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	v.Findings = append(a.findings, v.Findings...)
 	// On an event that fails closed — a gate: commit-msg, pre-push, a merge
 	// request, the release — a task nobody judged never passes: a person
-	// decides. On one whose steps all run (schedule, ADR-0037), it is upkeep
+	// decides. On one whose steps all run (schedule, docs/adr/0037-the-schedule-runs-every-step.md), it is upkeep
 	// left for later: reported, and the line goes on.
 	if a.overBudget && v.Status == verdict.Pass && (line == nil || line.StopsAtFirst(o.Event)) {
 		v.Status = verdict.Human
@@ -3247,7 +3247,7 @@ func judgeAgain(r *role.Role, o Options, runDir string, env []string, cfg *role.
 
 // narrowedByPost reads the proposals post passed, as it left them in
 // out/intentions.yaml: post may take out a place it refuses and keep the
-// rest (the documentalist, ADR-0014 step 4). They are held to the same
+// rest (the documentalist, docs/adr/0014-checked-is-earned-by-what-was-read.md step 4). They are held to the same
 // catalogue and bounds as the agent's.
 func narrowedByPost(r *role.Role, o Options, runDir string, line *routing.Config, settings map[string]any) ([]intent.Intention, error) {
 	narrowed, err := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
@@ -3288,7 +3288,7 @@ func invalid(r *role.Role, in []intent.Intention, line *routing.Config) ([]strin
 	for _, i := range in {
 		switch {
 		case i.Kind == "claim" && (!r.Allows("claim") || !patches):
-			// Beside a patch, a claim cites why it takes words out (ADR-0014).
+			// Beside a patch, a claim cites why it takes words out (docs/adr/0014-checked-is-earned-by-what-was-read.md).
 			bad, why = append(bad, i.Kind), append(why, "a claim answers a part of a question (in/parts), or cites why a patch takes words out, beside it; never the question itself")
 		case !intent.Catalogue[i.Kind] || !r.Allows(i.Kind):
 			bad, why = append(bad, i.Kind), append(why, fmt.Sprintf("%s is not allowed for this role", i.Kind))
@@ -3328,7 +3328,7 @@ type applier struct {
 	model       string            // the model whose answer is applied, as an announcement records it
 	models      []string          // the distinct models the run used, for the act's record
 	own         string            // the run's own trailers: its role, the agents and models that answered
-	scheme      *scale.Scheme     // where the project keeps each axis, detected at the first act writing one (ADR-0040)
+	scheme      *scale.Scheme     // where the project keeps each axis, detected at the first act writing one (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)
 	ensured     map[string]bool   // the labels this run made sure the project has
 }
 
@@ -3421,7 +3421,7 @@ func (a *applier) apply(in intent.Intention) error {
 		target := a.target
 		if n, ok := m["issue"].(int); ok { // a role keeping the backlog comments on the issue it names
 			target = &forge.Target{Kind: "issue", ID: n}
-		} else if n, ok := m["merge-request"].(int); ok { // the developer's objection, on the tester's Draft (ADR-0054)
+		} else if n, ok := m["merge-request"].(int); ok { // the developer's objection, on the tester's Draft (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md)
 			target = &forge.Target{Kind: "merge-request", ID: n}
 		}
 		if target == nil {
@@ -3429,7 +3429,7 @@ func (a *applier) apply(in intent.Intention) error {
 		}
 		if thread, ok := m["thread"].(string); ok && thread != "" {
 			// A reply in a conversation on a line of the merge request:
-			// the tester's answer to an objection (ADR-0055).
+			// the tester's answer to an objection (docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md).
 			th, ok := a.forge.(forge.Threaded)
 			if !ok || target.Kind != "merge-request" {
 				return errors.New("a reply in a thread needs a merge request, on a forge that lists its threads")
@@ -3469,15 +3469,15 @@ func (a *applier) apply(in intent.Intention) error {
 			marker := forge.Marker("sticky=" + a.role + "/" + key)
 			if target.Kind == "merge-request" {
 				// workline's own, the comment its record is read back
-				// from (ADR-0051); on an issue, the role's by its
-				// marker, whatever account wrote it (ADR-0038).
+				// from (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md); on an issue, the role's by its
+				// marker, whatever account wrote it (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
 				return forge.KeepOwn(a.forge, *target, a.recorded(body, in.Kind, *target), marker, !only)
 			}
 			return a.forge.Sticky(*target, a.recorded(body, in.Kind, *target), marker, !only)
 		}
 		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.marker())
 	case "verification":
-		// The tester's test plan, written in the issue it names (ADR-0066):
+		// The tester's test plan, written in the issue it names (docs/adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md):
 		// added, or its own rewritten; another's kept as it reads.
 		m, _ := in.Value.(map[string]any)
 		n, _ := m["issue"].(int)
@@ -3550,7 +3550,7 @@ func (a *applier) apply(in intent.Intention) error {
 			if _, err := a.forge.KeepIssue(title, body+fmt.Sprintf("\n\nKept up to date by the %s role.", a.role), !only); err != nil {
 				return err
 			}
-			// The one issue workline renamed (ADR-0051): kept under its new
+			// The one issue workline renamed (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md): kept under its new
 			// title, the old one, still open, says so and is closed. Only
 			// this title, known here, never one an answer names.
 			if was := renamedIssues[title]; was != "" {
@@ -3576,7 +3576,7 @@ func (a *applier) apply(in intent.Intention) error {
 		case d.Act.Announce:
 			return a.announce(d.Act)
 		case d.Act.Announced != "":
-			// Closed after its announcement (ADR-0024): the label goes, so a
+			// Closed after its announcement (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md): the label goes, so a
 			// reopening reads as the announcement kept open.
 			if err := a.forge.Comment(is, backlog.Inert(backlog.ClosingComment(d.Act, a.role)), a.marker()); err != nil {
 				return err
@@ -3691,7 +3691,7 @@ func (a *applier) apply(in intent.Intention) error {
 		}
 		return rename(a.forge, a.role, d.Act)
 	case "unready":
-		// Back to refine, alone or a person having accepted it (ADR-0059,
+		// Back to refine, alone or a person having accepted it (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md,
 		// amended): its labels moved, a developer's claim with them (one state
 		// at a time); why, and how to undo it, the role's
 		// one comment on the issue says (Persist).
@@ -3702,7 +3702,7 @@ func (a *applier) apply(in intent.Intention) error {
 		t := forge.Target{Kind: "issue", ID: d.Act.Issue}
 		return a.forge.Label(t, []string{backlog.LabelToRefine}, []string{backlog.LabelReady, backlog.LabelNeedsTests, "workline:developing"})
 	case "unblock":
-		// Out of Blocked, alone (ADR-0059, amended): to the state it came
+		// Out of Blocked, alone (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended): to the state it came
 		// from or to refine, every other state's label off; why, and how
 		// to undo it, the role's one comment says.
 		d := a.plan.Decision(a.index)
@@ -3721,7 +3721,7 @@ func (a *applier) apply(in intent.Intention) error {
 	case "blocked":
 		return nil // kept blocked: said in the role's one comment, nothing moved
 	case "assume":
-		// A question unanswered past the delay (ADR-0060): the assumption
+		// A question unanswered past the delay (docs/adr/0060-the-person-is-on-the-loop.md): the assumption
 		// under the issue's Assumptions, said in the role's one comment
 		// (Persist); the person's sections left as they are.
 		d := a.plan.Decision(a.index)
@@ -3973,8 +3973,8 @@ func verify(r *role.Role, o Options, ag agent.Agent, runDir string, env []string
 }
 
 // dropWorktree removes the worktree, or the read tree, a role's pre made
-// in the run for its agent, kept through every attempt (ADR-0056,
-// ADR-0063 §8); none, nothing.
+// in the run for its agent, kept through every attempt (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md,
+// docs/adr/0063-every-open-issue-is-due-waiting-or-done.md §8); none, nothing.
 func dropWorktree(repo, runDir string) {
 	for name, tree := range map[string]string{agent.WorktreeDir: agent.Worktree(runDir), agent.ReadTreeDir: agent.ReadTree(runDir)} {
 		if tree != "" {
@@ -4041,7 +4041,7 @@ func writeInputs(runDir string, inputs map[string]string, settings map[string]an
 }
 
 // releaseRequest tells whether the merge request a run targets is a release
-// tool's, by its branch (ADR-0017). The role is told the branch, which the
+// tool's, by its branch (docs/adr/0017-the-release-manager.md). The role is told the branch, which the
 // reviewer reads to leave the versions the tool bumps (#384). It returns
 // the branch, "" when it is not a release's or cannot be learnt.
 func releaseRequest(o Options) string {
@@ -4072,7 +4072,7 @@ func releaseRequest(o Options) string {
 
 // Self is the engine's binary a role's scripts run (WORKLINE_BIN): this
 // one, or the one a test built when the line runs in its process (the
-// line simulator, ADR-0063).
+// line simulator, docs/adr/0063-every-open-issue-is-due-waiting-or-done.md).
 var Self = func() string { self, _ := os.Executable(); return self }
 
 func scriptEnv(runDir, roleName string, o Options) []string {
@@ -4089,7 +4089,7 @@ func scriptEnv(runDir, roleName string, o Options) []string {
 		"WORKLINE_BIN="+self,
 		"WORKLINE_ROLES_DIR="+o.RolesDir,
 	)
-	if n := backlog.TierFactor(o.Inputs[SizeTierInput]); n > 1 { // its issue's size tier (ADR-0064)
+	if n := backlog.TierFactor(o.Inputs[SizeTierInput]); n > 1 { // its issue's size tier (docs/adr/0064-size-is-a-target-not-a-wall.md)
 		env = append(env, fmt.Sprintf("%s=%d", role.SizeFactorEnv, n))
 	}
 	if o.aiWaits != "" { // the agent set aside, a draft (DraftInput)
@@ -4119,7 +4119,7 @@ func phase(role, step string) {
 // script runs roles/<name>/<step> in the repository and returns its exit code.
 //
 // Each step on its own, the role's built-in code runs first, else its
-// file, else the shared one (ADR-0070, §1): a file beside built-in code is
+// file, else the shared one (docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md, §1): a file beside built-in code is
 // not run.
 func script(r *role.Role, step, repo string, env []string) (int, error) {
 	if s, ok := contract.Builtins().Step(r.Name, step); ok {
@@ -4242,7 +4242,7 @@ func dirDigest(dir string) (string, error) {
 
 // askJudge puts the question a role's judge step could not answer
 // (out/judge.yaml: {question, material}) to a judge, at the best independence
-// available from the agent that answered (ADR-0005): WORKLINE_JUDGE when set,
+// available from the agent that answered (docs/adr/0005-independence-takes-the-best-level-available.md): WORKLINE_JUDGE when set,
 // else another Claude model, else the same agent in a context of its own. A
 // "no" refuses the proposal with the judge's reason, so the agent is asked
 // again; a judge that cannot answer blocks, since nothing unjudged is applied.
@@ -4328,7 +4328,7 @@ func judgeAnswered(runDir string) []string {
 	return answers
 }
 
-// askedAgain are the questions pre asks again (ADR-0045): answered before
+// askedAgain are the questions pre asks again (docs/adr/0045-the-judge-asks-for-the-code-it-needs.md): answered before
 // it ran, it took their answer away, and wrote what the judge read.
 func askedAgain(runDir string, answered []string) []string {
 	var again []string
@@ -4344,10 +4344,10 @@ func askedAgain(runDir string, answered []string) []string {
 
 // askQuestions puts each question pre wrote (in/judge/<key>/question.yaml:
 // {question, material}) to a judge, in a context of its own, at the best
-// independence available from the agents that answered the run (ADR-0005),
+// independence available from the agents that answered the run (docs/adr/0005-independence-takes-the-best-level-available.md),
 // and writes its answer beside it (answer.yaml: {yes, why, model, judge,
 // level}, or {error} when it could not answer). A question saying `reads:
-// true` lets its judge ask to read instead (ADR-0045): its answer then holds
+// true` lets its judge ask to read instead (docs/adr/0045-the-judge-asks-for-the-code-it-needs.md): its answer then holds
 // its `reads`, or `unsure`, and a no its `quote`. Without an agent, or once
 // the run spent its ai-max-tokens, none is asked; the agent unreachable, the
 // rest are not asked either. Unlike a post's question, a no refuses nothing:
@@ -4380,7 +4380,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 		answer := map[string]any{}
 		var q struct {
 			Question, Material, Author string
-			Reads                      bool // its judge may ask to read first (ADR-0045)
+			Reads                      bool // its judge may ask to read first (docs/adr/0045-the-judge-asks-for-the-code-it-needs.md)
 		}
 		data, err := os.ReadFile(file)
 		if err != nil {
@@ -4390,7 +4390,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 			return fmt.Errorf("%s: a question is needed: %v", file, err)
 		}
 		// What an earlier run's agent proposed names its model (author):
-		// the judge stands apart from that one (an announced issue, ADR-0024).
+		// the judge stands apart from that one (an announced issue, docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md).
 		spec, last, authorModels := spec, last, authorModels
 		if q.Author != "" {
 			last, authorModels = q.Author, []string{q.Author}
@@ -4460,7 +4460,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 // postAsking runs post, then the questions it leaves for a judge
 // (out/judge/<key>/question.yaml, as pre's): each asked as pre's are, and
 // post run again with their answers (WORKLINE_JUDGED=answered), until it
-// asks none (the tester's red proof of a broken build, ADR-0065). With
+// asks none (the tester's red proof of a broken build, docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md). With
 // no agent, or past the rounds, a question is answered as not asked.
 // Then the task it leaves for the reviewer's verifier, if any (verify).
 func postAsking(r *role.Role, o Options, ag agent.Agent, runDir string, env []string, res *Result) (int, error) {

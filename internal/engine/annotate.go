@@ -94,7 +94,7 @@ type GatesToShow struct {
 }
 
 // ShowGates shows on a merge request what its own run found the change
-// adds to the gates' tools (ADR-0049, step 3): the annotations of the
+// adds to the gates' tools (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md, step 3): the annotations of the
 // check GatesCheck on the head judged, which open no conversation, then
 // one summary comment, edited on each push. With nothing to say, no check
 // is written, and a comment an earlier push left is edited to say so;

@@ -1,6 +1,6 @@
 package engine
 
-// Every act a role applies carries one shared record (ADR-0070, §3): a
+// Every act a role applies carries one shared record (docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md, §3): a
 // hidden line in the comment the apply step writes, the same for every
 // role, so the weekly sample draws a role's acts with no code written for
 // that role. Only workline's own account's comments are read back.

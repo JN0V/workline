@@ -17,7 +17,7 @@ import (
 // FollowOptions are what `workline follow` is given.
 type FollowOptions struct {
 	Repo, Forge, Base string
-	// Gardening: the roles' gardening merge requests too (ADR-0034, amended).
+	// Gardening: the roles' gardening merge requests too (docs/adr/0034-the-release-fix-follows-its-base.md, amended).
 	Gardening bool
 	// IsDoc says whether a file is one of the docs, whose header workline
 	// writes; nil, none is.
@@ -35,7 +35,7 @@ type FollowOptions struct {
 	RolesDir string
 	// Merge is the project's merge policy, its level (`merge: {autonomy:
 	// cautious}`); "" none: no merge request's auto-merge is touched
-	// (ADR-0042, merge.go).
+	// (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, merge.go).
 	Merge string
 	// Alone are the kinds that wait for a person's yes at `normal` the
 	// project lets merge with none (`merge: {alone: [reader]}`,
@@ -50,7 +50,7 @@ type FollowOptions struct {
 	// Group is a merge queue's group, its branch as GitHub names it
 	// (gh-readonly-queue/<base>/pr-<n>-<head>), GroupHead its commit: the
 	// yes the base requires is set on that commit as the head queued holds
-	// it, and nothing else is followed (ADR-0050, queue.go).
+	// it, and nothing else is followed (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md, queue.go).
 	Group, GroupHead string
 	// States are the labels of the line's states (routing.states): a
 	// closed issue bearing one has it taken off (done.go, #999).
@@ -62,12 +62,12 @@ type FollowOptions struct {
 }
 
 // workKeys are the keys of a doc's header workline writes, recording when
-// it was checked against its sources and how (ADR-0013, ADR-0014): every
+// it was checked against its sources and how (docs/adr/0013-what-was-judged-is-not-asked-again.md, docs/adr/0014-checked-is-earned-by-what-was-read.md): every
 // other key is the person's, `sources` first.
 var workKeys = map[string]bool{"checked": true, "judged": true, "judged-in-parts": true, "verified": true}
 
 // derived is a block regenerated from the code on the default branch
-// (ADR-0027), as the documentalist reads it.
+// (docs/adr/0027-derived-blocks-are-regenerated-on-the-default-branch.md), as the documentalist reads it.
 var derived = regexp.MustCompile(`(?s)<!-- workline:derive (\S+) -->(.*?)<!-- workline:end -->`)
 
 // headTips are base's tip and the merge request's head: its branch here,

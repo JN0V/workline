@@ -17,23 +17,23 @@ import (
 )
 
 // Follow, with gardening, run when gardening runs, tends the roles' merge
-// requests, one a task (ADR-0006): each base moved under is rebuilt on
+// requests, one a task (docs/adr/0006-gardening-opens-one-merge-request-per-task.md): each base moved under is rebuilt on
 // base's new tip, by redoing the branch's change there, and force-pushed —
 // the merge request stays the same —, or closed, one comment saying why,
 // when nothing of it is left to merge — base holds its change already,
 // base changed the lines it changed, or it only records when docs were
 // read. A branch already on base's tip is left as it is; one a person
 // committed to is left to them, and named only when it no longer merges
-// (ADR-0034, amended).
+// (docs/adr/0034-the-release-fix-follows-its-base.md, amended).
 //
 // A person's merge request is never written to: its conflicts with base,
-// a doc's `checked` among them, are its author's (ADR-0051, which removed
-// ADR-0041's merges).
+// a doc's `checked` among them, are its author's (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, which removed
+// docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md's merges).
 //
 // With Merge, the project's merge policy, it turns the forge's auto-merge
 // on for each merge request a person accepted, its head's verdict passed:
 // each merges once its own head is green, none brought up to date first
-// (ADR-0042, ADR-0051; merge.go). Verdict, a head's verdict the line wrote, is kept
+// (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md; merge.go). Verdict, a head's verdict the line wrote, is kept
 // first, in hand for this run and, where the forge keeps it, for the next.
 // The local forge has no auto-merge: its merge is made here, of the head
 // weighed, and settled in the same run (#1322).
@@ -156,7 +156,7 @@ func Follow(o FollowOptions) *Result {
 	}
 	if o.Merge == MergeEnterprising {
 		// The milestones' release candidates first: a refusal's demotion
-		// is read by the merge policy below (candidate.go, ADR-0060).
+		// is read by the merge policy below (candidate.go, docs/adr/0060-the-person-is-on-the-loop.md).
 		sum, err := candidates(f, o, local, res)
 		if err != nil {
 			return fail(err)
@@ -337,7 +337,7 @@ var conflicts = func(repo, baseTip, tip string) (bool, error) {
 }
 
 // recordKey is a header line recording when a doc was read, and by whom:
-// never what the doc says (ADR-0013).
+// never what the doc says (docs/adr/0013-what-was-judged-is-not-asked-again.md).
 var recordKey = regexp.MustCompile(`^(judged|judged-in-parts|verified):`)
 
 // recordOnly gives the docs, when going from baseTip to tree changes
@@ -371,7 +371,7 @@ func recordOnly(repo, baseTip, tree string) ([]string, error) {
 func unrecorded(doc string) string { return unheaded(doc, recordKey.MatchString) }
 
 // unworked is a doc without the lines of its header workline writes
-// (workKeys, ADR-0041): those recording when it was read, and `checked`.
+// (workKeys, docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md): those recording when it was read, and `checked`.
 func unworked(doc string) string {
 	return unheaded(doc, func(line string) bool {
 		k := frontKey.FindStringSubmatch(line)

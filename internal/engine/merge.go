@@ -22,7 +22,7 @@ import (
 	"github.com/JN0V/workline/internal/steer"
 )
 
-// The merge policy (ADR-0042): `workline follow` turns the forge's own
+// The merge policy (docs/adr/0042-the-engine-merges-by-the-projects-policy.md): `workline follow` turns the forge's own
 // auto-merge on for the merge requests a person accepted, their head's
 // verdict passed. The forge merges each once its own head is green,
 // checking its own rules, none waiting for another; of those it holds
@@ -136,7 +136,7 @@ func WriteVerdict(file string, v HeadVerdict) error {
 // shortReview are the findings saying a step that needed an agent's
 // judgement had none, or not whole: no agent, a lens unanswered, the
 // tokens spent. A pass with one is no pass for the merge policy: "an agent
-// really answered where the project sets one" (ADR-0042).
+// really answered where the project sets one" (docs/adr/0042-the-engine-merges-by-the-projects-policy.md).
 var shortReview = []string{"not-reviewed", "lens-failed", "review-not-whole"}
 
 // short says why the review of a head that passed falls short, "" when it
@@ -505,7 +505,7 @@ func rolePage(rest []string) bool {
 // OwnMerge says whether a merge commit is one `follow` makes: its second
 // parent base, or in base's history — the base merged in, never another
 // branch —, merged into its first, workline's own lines settled
-// (ADR-0041), and nothing else: its tree exactly the one that merge gives.
+// (docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md), and nothing else: its tree exactly the one that merge gives.
 func OwnMerge(repo, commit, base string) bool {
 	out, err := git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
 	parts := strings.Fields(out)
@@ -521,7 +521,7 @@ func OwnMerge(repo, commit, base string) bool {
 }
 
 // ownRecord says whether a commit changes, against its one parent, only
-// lines workline writes in the docs (ADR-0041): a header's checked,
+// lines workline writes in the docs (docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md): a header's checked,
 // judged, judged-in-parts or verified, and derived blocks reading what
 // their commands give at the commit (regenerated). A doc's text, another
 // header key, a file added, removed, made executable or no doc's: not.
@@ -559,7 +559,7 @@ func ownRecord(repo, commit string, isDoc func(string) bool, regenerated func(co
 }
 
 // ownRebuild says whether tip is covered rebuilt on the base by `follow`
-// (ADR-0034): one commit on a commit of base's history, its tree exactly
+// (docs/adr/0034-the-release-fix-follows-its-base.md): one commit on a commit of base's history, its tree exactly
 // the change of covered redone on it.
 func ownRebuild(repo, covered, tip, base string) bool {
 	out, err := git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
@@ -744,7 +744,7 @@ func featureOrTask(title string) bool {
 
 // pushedAfterAt says what was pushed to a merge request after the yes given
 // at yes, "" nothing but workline's own: the yes covers the head it was
-// given on, as approvals reset on a push (ADR-0042). The head it was given
+// given on, as approvals reset on a push (docs/adr/0042-the-engine-merges-by-the-projects-policy.md). The head it was given
 // on is the last pushed before it, as the forge says; a forge that does
 // not say leaves the commits' own dates, past base. workline's own is
 // checked by its tree, never taken on its trailer: `follow`'s update
@@ -885,7 +885,7 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *Result, hand m
 		return sum + ": nothing turned on, a push after a yes would not be held", nil
 	}
 	// The labels in the forge's list, for a person to put: the yes, in
-	// bulk, from a saved filter (ADR-0038); the yes of who read it whole,
+	// bulk, from a saved filter (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md); the yes of who read it whole,
 	// one by one (#1107).
 	if b, ok := f.(forge.Backlog); ok {
 		for _, l := range [][3]string{
@@ -1333,7 +1333,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	ours := st.AutoMerge && st.AutoMergeBot && !later(yes.Created, st.AutoMergeAt)
 	switch v.class {
 	case "held":
-		// A verdict kept before ADR-0051, a release held for its docs: the
+		// A verdict kept before docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, a release held for its docs: the
 		// release no longer waits for them, so it reads as a pass, below.
 	case "":
 		say("verdict-missing", "", fmt.Sprintf("accepted by %s; no verdict of the line on its head (%s) yet: it waits for it", by, short(tip)))
@@ -1499,7 +1499,7 @@ func armed(f forge.Forge, m forge.Merger, repo string, mr forge.MergeRequest, ti
 		return stalled(f, m, repo, mr, tip, st, e, say, fmt.Sprintf("accepted by %s, %s", by, passed))
 	}
 	if acted, err := e.upToDate(false, "a person's yes on it"); acted || err != nil {
-		return nil, err // in conflict with the base: a merge round, not a merge (ADR-0067)
+		return nil, err // in conflict with the base: a merge round, not a merge (docs/adr/0067-a-role-request-behind-main-merges-main-in.md)
 	}
 	merged, err := m.AutoMerge(mr, tip, true)
 	switch {
