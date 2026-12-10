@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // lines is a file's content as its lines, its last newline not a line.

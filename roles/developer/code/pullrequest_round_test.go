@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"go.yaml.in/yaml/v3"
 )

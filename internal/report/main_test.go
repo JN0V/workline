@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/gate"
-	"github.com/JN0V/workline/internal/kit/verdict"
 	"github.com/JN0V/workline/internal/line"
 )
 

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	wlclock "github.com/JN0V/workline/internal/clock"
+	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"go.yaml.in/yaml/v3"
 )
 

@@ -84,15 +84,15 @@ func checkImports(root string) ([]string, error) {
 // placed when it is written.
 var layerUnit = map[string]string{
 	"":                        "base",
-	"internal/clock":          "base",
-	"internal/gitrange":       "base",
-	"internal/intent":         "base",
+	"internal/base/clock":     "base",
+	"internal/base/gitrange":  "base",
+	"internal/base/intent":    "base",
+	"internal/base/pathglob":  "base",
+	"internal/base/scale":     "base",
+	"internal/base/verdict":   "base",
+	"internal/base/whys":      "base",
 	"internal/kit/reviewmark": "base",
-	"internal/kit/verdict":    "base",
-	"internal/pathglob":       "base",
-	"internal/scale":          "base",
 	"internal/tools":          "base",
-	"internal/whys":           "base",
 
 	"internal/forge": "forge",
 

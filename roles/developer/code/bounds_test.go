@@ -11,8 +11,8 @@ import (
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testdef"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
 )
 
 // A rename names no file on its +++ line alone: both sides are held to

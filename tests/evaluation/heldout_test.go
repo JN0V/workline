@@ -28,7 +28,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // recordedOutput is the role's real output, as it was judged: its change

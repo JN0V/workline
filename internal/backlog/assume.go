@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/work"
 )

@@ -25,10 +25,10 @@ import (
 	"github.com/JN0V/workline/internal/kit/worktree"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // symptomInput reads the line's input on a bug's parent: its parts

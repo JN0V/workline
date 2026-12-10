@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/scale"
 )
 
 // Undoing (ADR-0026): a person undoing one of the role's acts, of any kind,

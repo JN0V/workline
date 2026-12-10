@@ -9,7 +9,7 @@ const (
 	agentPkg    = "github.com/JN0V/workline/internal/agent"
 	contractPkg = "github.com/JN0V/workline/internal/contract"
 	routingPkg  = "github.com/JN0V/workline/internal/routing"
-	clockPkg    = "github.com/JN0V/workline/internal/clock"
+	clockPkg    = "github.com/JN0V/workline/internal/base/clock"
 )
 
 // Given workline's own tree, When the layer check scans it, Then it
@@ -41,18 +41,18 @@ func TestLayersHoldOnTheRepository(t *testing.T) {
 	}
 }
 
-// Given internal/clock, in base, importing internal/agent, in the
+// Given internal/base/clock, in base, importing internal/agent, in the
 // runner, When the layer check scans it, Then it names the edge and both
 // units.
 func TestLayersBaseImportsTheRunner(t *testing.T) {
 	root := sampleTree(t, map[string]string{
-		"internal/clock/x.go": goFile("clock", agentPkg),
+		"internal/base/clock/x.go": goFile("clock", agentPkg),
 	})
 	found, err := checkLayers(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "internal/clock (base) -> internal/agent (runner)"
+	want := "internal/base/clock (base) -> internal/agent (runner)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}
@@ -146,7 +146,7 @@ func TestLayersAPackageWithNoUnit(t *testing.T) {
 // scans it, Then it passes: the table is about what the build links.
 func TestLayersTestFilesLeftOut(t *testing.T) {
 	root := sampleTree(t, map[string]string{
-		"internal/clock/x_test.go": goFile("clock", agentPkg),
+		"internal/base/clock/x_test.go": goFile("clock", agentPkg),
 	})
 	found, err := checkLayers(root)
 	if err != nil {

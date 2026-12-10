@@ -8,7 +8,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // guardIDs are the two tests of the project already there that guard the

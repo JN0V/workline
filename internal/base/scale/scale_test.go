@@ -237,11 +237,11 @@ func TestLevelsNamedOnlyInTheTable(t *testing.T) {
 			named = append(named, regexp.MustCompile(regexp.QuoteMeta(f.Prefix)))
 		}
 	}
-	root := filepath.Join("..", "..")
+	root := filepath.Join("..", "..", "..")
 	for _, dir := range []string{"internal", "cmd"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") ||
-				filepath.ToSlash(filepath.Dir(path)) == "../../internal/scale" {
+				filepath.ToSlash(filepath.Dir(path)) == "../../../internal/base/scale" {
 				return err
 			}
 			src, err := os.ReadFile(path)

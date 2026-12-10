@@ -11,8 +11,8 @@ import (
 	"path"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/packs"
-	"github.com/JN0V/workline/internal/pathglob"
 )
 
 // The settings the definition is read from, the tester's.

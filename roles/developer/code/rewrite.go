@@ -21,8 +21,8 @@ import (
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
 )
 
 // testerHolds is who asks a rewritten test into a round: the tester.

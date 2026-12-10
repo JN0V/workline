@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // lineReview posts a sticky comment's review, {head, body, comments:

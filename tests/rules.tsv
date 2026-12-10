@@ -449,7 +449,7 @@ header-changed	kit	internal/kit/commitmsg/commitmsg.go
 internal-code	kit	internal/kit/commitmsg/commitmsg.go
 possible-internal-code	kit	internal/kit/commitmsg/commitmsg.go
 subject-length	kit	internal/kit/commitmsg/commitmsg.go
-input-cut	kit	internal/kit/verdict/cut.go
+input-cut	kit	internal/base/verdict/cut.go
 backstop-crossed	engine	internal/line/backstop.go
 backstop-unread	engine	internal/line/backstop.go
 backstop-waits	engine	internal/line/backstop.go

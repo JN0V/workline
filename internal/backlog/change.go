@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/pathglob"
 	"github.com/JN0V/workline/internal/work"
 )
 

@@ -6,9 +6,9 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/JN0V/workline/internal/gitrange"
+	"github.com/JN0V/workline/internal/base/gitrange"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // checkedNotAncestor refuses a `checked` a change sets to a commit its base

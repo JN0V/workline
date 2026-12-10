@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // A red test's failing line is what its report says of it, a runner's

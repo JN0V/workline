@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // refusalForge is a fake forge holding one issue, and its state file.

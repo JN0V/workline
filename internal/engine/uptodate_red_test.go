@@ -4,8 +4,8 @@ import (
 	"os"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // Red fixed on main; No person's token: given a developer pull request

@@ -5,8 +5,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/JN0V/workline/internal/intent"
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // A note names its doc in `doc`, or, given as text, by the doc's path or an

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/pathglob"
+	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
 // reportInTree says why a test-report pattern is refused, "" when it

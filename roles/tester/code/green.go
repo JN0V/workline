@@ -16,7 +16,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/JN0V/workline/internal/kit/verdict"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // greenRuns is how many times the head runs at most: a second run only

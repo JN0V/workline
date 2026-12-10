@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/scale"
+	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/work"
 )
 

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/clock"
+	"github.com/JN0V/workline/internal/base/clock"
 )
 
 // gitlabRef is the commit the system note of issue id says it is

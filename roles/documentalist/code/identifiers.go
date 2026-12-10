@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/gitrange"
+	"github.com/JN0V/workline/internal/base/gitrange"
 )
 
 // identifier is a code span that looks like a name from the code: `Revoke`,

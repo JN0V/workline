@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/pathglob"
+	"github.com/JN0V/workline/internal/base/pathglob"
 	"go.yaml.in/yaml/v3"
 )
 

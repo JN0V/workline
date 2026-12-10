@@ -10,9 +10,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/scale"
 )
 
 // BacklogDue says whether a backlog run is due, and why: an Urgent issue

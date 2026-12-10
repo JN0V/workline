@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	_ "github.com/JN0V/workline/roles" // the compiled-in roles: the tester runs the proof
 	developer "github.com/JN0V/workline/roles/developer/code"

@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // Step is a role's built-in pre or post: it reads and writes the run

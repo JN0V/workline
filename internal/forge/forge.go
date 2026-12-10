@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/pathglob"
+	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
 // Target is what a comment or a label goes on.

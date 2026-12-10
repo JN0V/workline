@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/intent"
+	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // fileDiff is one file of a unified diff.

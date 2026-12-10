@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/verdict"
 )
 
 // Follow, with gardening, run when gardening runs, tends the roles' merge
