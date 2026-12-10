@@ -62,8 +62,12 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
     bug's steps: `backlog.Revisable`), only while it is the role's own: a draft no person accepted, or a text
     whose digest is the one the state's `wrote` holds — recorded by every
     refine for what it wrote, and by a split for its children's four
-    sections. A person's is kept (`section-kept`): the agent asks its
-    reporter — none, once a person accepted the issue
+    sections. A person's is kept (`section-kept`). The task says: a
+    finding asking only to check a stated fact is the tester's; one
+    asking to restate the person's own Example is answered in the
+    Scope; a fact the repository contradicts gets a correction proposed
+    for their yes; the agent asks its reporter the rest — none, once a
+    person accepted the issue
     ([#1356](https://github.com/JN0V/workline/issues/1356)). Issues refined before #128 have no `wrote`: their sections
     read as a person's, but a Need or Validation still marked a draft,
     the role's.
