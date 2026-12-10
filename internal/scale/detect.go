@@ -1,6 +1,6 @@
 package scale
 
-// Where a project keeps each axis (ADR-0040, "Where the values live"):
+// Where a project keeps each axis (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, "Where the values live"):
 // detected each run, with no agent, when the project's settings ask —
 // the setting's field, weight or family of labels; else the forge's own
 // field, or GitLab's weight for the effort; else the project's own
@@ -116,7 +116,7 @@ func ReadSetting(s Scale, v any) (Setting, error) {
 }
 
 // Field is a single-select issue field of the forge an axis may be kept
-// in (ADR-0040): its options as its owner arranged them; Hidden, its
+// in (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md): its options as its owner arranged them; Hidden, its
 // values visible to the organisation's members only on a public
 // repository, or a visibility not read; Blind, why this token reads no
 // hidden value, "" when it does.
@@ -149,7 +149,7 @@ type Source struct {
 	Field      Field
 	OtherField string
 	// Weight: the effort is kept in GitLab's weight (Premium, Ultimate),
-	// read in bands, written 1, 3 or 5, never on a parent (ADR-0040).
+	// read in bands, written 1, 3 or 5, never on a parent (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 	// OtherWeight: the project keeps a weight beside the labels read, a
 	// value there elsewhere.
 	Weight      bool
@@ -189,7 +189,7 @@ type On struct {
 
 // Hidden says whether the axis's values are visible to the organisation's
 // members only, on a public repository: never shown in the role's
-// comment, its state, nor the job's summary (ADR-0040).
+// comment, its state, nor the job's summary (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 func (s Source) Hidden() bool { return s.Field.Hidden }
 
 // Read are the levels an issue carries on the axis: its field's value,
@@ -214,7 +214,7 @@ func (s Source) Read(on On) []int {
 
 // Elsewhere are where an issue carries the axis outside its source — its
 // labels of another family, or a field or a weight beside them —: a
-// value there is never written over, nor mirrored (ADR-0040).
+// value there is never written over, nor mirrored (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 func (s Source) Elsewhere(on On) []string {
 	var out []string
 	for _, f := range s.Others {
@@ -252,7 +252,7 @@ func (f Family) Span() string {
 	return f.Prefix + "*"
 }
 
-// The families a project keeps an axis in, tried in this order (ADR-0040,
+// The families a project keeps an axis in, tried in this order (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md,
 // "Where the values live"). Never size/*: Kubernetes' counts lines.
 var families = map[string][]string{
 	Priority.Axis: {"P", "P-", "priority/", "Priority/", "priority::"},
@@ -296,7 +296,7 @@ func Words(s Scale, scoped bool) Family {
 // ownSaid is where workline's own priority labels are said to be.
 var ownSaid = "labels " + Own.Span() + ", workline's own"
 
-// Detect finds where a project keeps an axis (ADR-0040, "Where the values
+// Detect finds where a project keeps an axis (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, "Where the values
 // live"), with no agent. labels are the project's, open those on its open
 // issues; scoped says the forge's labels are GitLab's; fields, its issue
 // fields; weights, that its issues carry GitLab's weight. Unset, as

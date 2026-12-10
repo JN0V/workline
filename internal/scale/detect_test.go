@@ -159,7 +159,7 @@ func TestDetectSetting(t *testing.T) {
 }
 
 // Next says each issue's cell of the value-vs-effort grid, its four
-// corners named, a value missing said (ADR-0040, "The order").
+// corners named, a value missing said (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, "The order").
 func TestCells(t *testing.T) {
 	for _, c := range []struct {
 		p, e int
@@ -208,7 +208,7 @@ func TestStuck(t *testing.T) {
 // The forge's own field, Priority or Effort, comes before any label, read
 // by its options' names (Effort's High listed first sorts last); a
 // setting names one, a field the project lacks stops the run; a field
-// beside the labels read holds a value elsewhere (ADR-0040, step 4).
+// beside the labels read holds a value elsewhere (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, step 4).
 func TestDetectFields(t *testing.T) {
 	fields := []Field{
 		{ID: 1, Name: "Priority", Options: []string{"High", "Low", "Medium", "Urgent"}, Hidden: true, Blind: "no member"},
@@ -256,7 +256,7 @@ func TestDetectFields(t *testing.T) {
 // GitLab's weight, Premium's and Ultimate's, keeps the effort before any
 // label, read in bands, never the priority; Free keeps none, its labels
 // read; a setting naming it where there is none stops the run; labels
-// read beside a weight hold one elsewhere (ADR-0040, step 5).
+// read beside a weight hold one elsewhere (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, step 5).
 func TestDetectWeight(t *testing.T) {
 	labels := []string{"effort::low", "effort::high"}
 	e, err := Detect(Effort, Setting{In: InAuto}, labels, []string{"effort::low"}, true, nil, true)

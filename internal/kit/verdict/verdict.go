@@ -17,7 +17,7 @@ const (
 )
 
 // WaitsForReady is the rule of the finding a role leaves on a draft where
-// its agent would have judged (ADR-0050): it waits for the merge request
+// its agent would have judged (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): it waits for the merge request
 // to be marked ready. The merge policy reads a head holding it as a
 // review to come, never as one given.
 const WaitsForReady = "ai-waits-for-ready"

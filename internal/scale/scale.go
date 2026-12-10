@@ -1,11 +1,11 @@
 package scale
 
-// An issue's priority and effort are read by name (ADR-0040): a level
+// An issue's priority and effort are read by name (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md): a level
 // counts for what its name says, never for where an option sits in a
 // list, through one table — the one place in the engine that names a
 // level, a label carrying one, or the way the role says one. Where a
 // project keeps each axis is detected when its settings ask (detect.go,
-// ADR-0040's step 2); unset, the engine reads and writes workline's own
+// docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md's step 2); unset, the engine reads and writes workline's own
 // priority labels, and reads no effort.
 
 import (
@@ -31,7 +31,7 @@ type Scale struct {
 	words [][]string
 }
 
-// The two scales (ADR-0040, "Two axes, the forge's levels, read by
+// The two scales (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, "Two axes, the forge's levels, read by
 // name").
 var (
 	Priority = Scale{Axis: "priority", Names: []string{"Urgent", "High", "Medium", "Low"}, None: 5, words: [][]string{
@@ -320,7 +320,7 @@ func weightFamily() Family {
 
 // Own is workline's own priority labels, workline:priority/1, the most
 // pressing, to /4, the most pressing the warmest: the family the role
-// writes until ADR-0040's detection finds a project's.
+// writes until docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md's detection finds a project's.
 var Own = own()
 
 func own() Family {
@@ -338,12 +338,12 @@ type Scheme struct {
 	Priority Source
 	Effort   Source
 	// Detected: the project's settings asked where it keeps them
-	// (ADR-0040): each value is then set once, only where empty, and Next
+	// (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md): each value is then set once, only where empty, and Next
 	// shows each issue's cell of the grid.
 	Detected bool
 }
 
-// Before is the scheme before ADR-0040's detection, a project's setting
+// Before is the scheme before docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md's detection, a project's setting
 // unset: workline's own priority labels; no effort, read nowhere.
 var Before = Scheme{Priority: Source{Family: Own, Said: ownSaid}, Effort: Source{Family: Family{Scale: Effort}}}
 
@@ -364,7 +364,7 @@ func Value(l int) string {
 		return "none"
 	}
 	if Used.Priority.Hidden() {
-		return HiddenSaid // visible to organization members only: never shown (ADR-0040)
+		return HiddenSaid // visible to organization members only: never shown (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)
 	}
 	if f := Used.Priority.Family; f.Prefix != Own.Prefix {
 		if label, ok := f.Label(l); ok {
@@ -375,7 +375,7 @@ func Value(l int) string {
 }
 
 // HiddenSaid says a value visible to an organisation's members only, on a
-// public repository: set, never shown (ADR-0040).
+// public repository: set, never shown (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 const HiddenSaid = "a level hidden here"
 
 // Said is a priority level in a sentence: "priority 2"; "no priority" for
@@ -415,7 +415,7 @@ func EffortAnchor(l int) string {
 	return anchors[l-1]
 }
 
-// cells name four corners of the value-vs-effort grid (ADR-0040, "The
+// cells name four corners of the value-vs-effort grid (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, "The
 // order"), by priority then effort level.
 var cells = map[[2]int]string{{2, 1}: "quick win", {2, 3}: "big bet", {4, 1}: "fill-in", {4, 3}: "time sink"}
 
@@ -444,7 +444,7 @@ func Cell(p, e int) string {
 	return prio + " · " + eff
 }
 
-// Stuck says an axis's estimates stuck on one value (ADR-0040): past 10
+// Stuck says an axis's estimates stuck on one value (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md): past 10
 // values set, one over 60% of them, said "Medium on 8 of the 11"; "" when
 // not.
 func Stuck(s Scale, levels []int) string {
