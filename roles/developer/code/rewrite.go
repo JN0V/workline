@@ -9,6 +9,7 @@ package developer
 // the rest. Its record then starts from the Draft's new head.
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -119,7 +120,8 @@ func testerFiles(f forge.Forge, issue int) (map[string]string, error) {
 const keptHolds = "the tester, kept"
 
 // testerKept are the tester's answers on its open Draft for issue that
-// kept a frozen test, written by workline's own account, each its test;
+// kept a frozen test, written by workline's own account (Kept.Wrote),
+// each its test;
 // none without a Draft, or on a forge with no threads.
 func testerKept(f forge.Forge, issue int) ([]string, error) {
 	th, ok := f.(forge.Threaded)
@@ -144,14 +146,24 @@ func testerKept(f forge.Forge, issue int) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	own, err := forge.OwnAccount(f)
+	// A reply in a thread may name its author by login alone, never the
+	// App that wrote it (GitHub's): the login is learnt from workline's
+	// own comments on the Draft, its record (Kept.Wrote), in any job,
+	// whether it names the App by its slug or by its id alone (#2846).
+	var notes []forge.Note
+	if b, ok := f.(forge.Backlog); ok {
+		if notes, err = b.Notes(forge.Target{Kind: "merge-request", ID: draft}); err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
+			return nil, err
+		}
+	}
+	kept, err := forge.KeptOf(f, notes)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errOwnAccount, err)
 	}
 	var out []string
 	for _, t := range threads {
 		for _, c := range t.Comments {
-			if !own.Wrote(c) || !testmark.IsAnswered(c.Body) {
+			if !kept.Wrote(c) || !testmark.IsAnswered(c.Body) {
 				continue
 			}
 			if ans, ok := testmark.ReadAnswered(c.Body); ok && ans.Act == "kept" && !ans.Missing { // none needed: no test to make pass

@@ -1,0 +1,83 @@
+case: developer/round-reads-the-kept-answer-by-the-app
+about: >
+  The round reads the tester's "Kept" answer in its job's own identity
+  (#2846): on GitHub, the develop workflow's round job knows workline's
+  App by its id alone (WORKLINE_APP_ID), and a reply in a review thread
+  carries no App id, only the App's login. The login is learnt from the
+  App's record on the Draft, as the tester learns it: the kept test is
+  asked again at this head and its agent is called, never "nothing new"
+  while the reconcile lists the round every hour. The hourly reconcile
+  that follows lists it no more: the round ran, the issue went to a
+  person.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && mkdir cases && printf 'mul 2 3: 5\\n' > cases/mul.txt && git add cases && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+    - "sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
+  env: {WORKLINE_APP_ID: "42"}
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: failure, job: 41, log: "--- FAIL: cases/mul.txt wants 5 for mul 2 3, got 6\n"}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments:
+          - author: "workline-app[bot]"
+            bot: true
+            app: "42"
+            body: "The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"
+        threads:
+          - id: "7"
+            path: tests/test_mul_by_zero.sh
+            line: 4
+            body: "workline:objection\n- test: tests/test_mul_by_zero.sh\n- scenario: By zero\n- kind: contradicts\n- why: The test expects 5 where the scenario asks for the product."
+            replies:
+              - author: "workline-app[bot]"
+                bot: true
+                created: "2026-01-06T10:00:00Z"
+                body: |
+                  **Kept**: the scenario names the value 0, which the test checks.
+                  <!-- workline:tester-act {"act":"kept","at":"tests-written","scenario":{"name":"By zero","text":"Given the library, When I multiply 5 by 0, Then I get 0."},"test":"tests/test_mul_by_zero.sh"} -->
+
+                  <!-- workline:tester-answer -->
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - author: "workline-app[bot]"
+            bot: true
+            app: "42"
+            body: "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"review-runs\":1,\"round\":1,\"checks-at\":\"@head@\",\"rounds\":[{\"n\":1,\"asked\":[\"a project check `test`: red\"],\"result\":\"no-code\",\"bounds\":\"objected\"}],\"widen\":{\"at\":\"@head@\",\"scope\":\"x\",\"objected\":true}} -->\n<!-- workline:sticky=developer/code -->"
+          - author: "workline-app[bot]"
+            bot: true
+            app: "42"
+            body: "**workline reviewer** — 0 findings on the change.\n\nNo finding on the commits reviewed.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run:
+  sh: >
+    workline develop --merge-request 2 --forge fake:../forge.json --ai "fake:$FIXTURES/agents/developer-objects-no-fix.yaml" &&
+    workline route reconcile --forge fake:../forge.json --ai "fake:$FIXTURES/agents/developer-objects-no-fix.yaml" --json
+expect:
+  exit: 0
+  stderr: ["round 2, 0 of 5 on a blocking finding, on merge request 2; no fix for the red check test: #3 blocked for a person"]
+  stdout: ['"summary": "reconcile: nothing due']
+  stdout-lacks: ['"rule": "review-round-due"', '"rule": "state-wakes"']
+  not-pushed: [workline/developer/3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["pull request 2 is still red on `test` at this head", "the tester kept `tests/test_mul_by_zero.sh`"]
+    merge-requests:
+      - id: 2
+        comment-contains: ["\"bounds\":\"blocked\""]

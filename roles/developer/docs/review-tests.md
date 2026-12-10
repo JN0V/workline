@@ -25,6 +25,11 @@ tester's: the developer never edits a frozen one
   the finding as its why; [the tester](../../tester/README.md)
   rewrites it, and the next round takes the rewrite. Its Draft closed:
   nothing to object to, the rounds run out to a person.
+- **A test the tester kept** ([#987](https://github.com/JN0V/workline/issues/987)):
+  its answer in the objection's thread on its Draft asks the test
+  again at the same head. Read in any job: a reply that names
+  workline's App by its login alone is known by the App's record on
+  the Draft ([#2846](https://github.com/JN0V/workline/issues/2846)).
 - **A test finding on code is the tester's**
   ([#1265](https://github.com/JN0V/workline/issues/1265)): the tests
   lens finds a behaviour with no test, on a line of code: sent to the
