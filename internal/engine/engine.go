@@ -3518,7 +3518,7 @@ func (a *applier) apply(in intent.Intention) error {
 		if st == nil || !found || st.Body != backlog.BodyDigest(is.Body) {
 			return nil // none, or one that does not read: left as it is
 		}
-		st.Written(body)
+		st.Written(is.Body, body)
 		return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(backlog.Keeper), false)
 	case "label":
 		m, _ := in.Value.(map[string]any)

@@ -65,8 +65,10 @@ assumption, written on the issue, and the issue goes on.
   the ask, or on a line of the body a person wrote or changed since the
   ask: never words there when it asked, nor words the line wrote. Its
   state keeps the body it asked on, `asked-on` (its digest) and
-  `asked-lines` (its lines' digests); each body the line writes since is
-  added to them. Never in the run that asks; on any
+  `asked-lines` (its lines' digests); each write of the line since adds
+  the lines it added there, so a person's line it writes around stays
+  theirs ([#2790](https://github.com/JN0V/workline/issues/2790)). Never
+  in the run that asks; on any
   issue, the agent told its question timed out takes no assumption and
   gives no `ready` on a choice the issue says is undecided or open, nor
   on a threshold it asked. Woken for it once, the

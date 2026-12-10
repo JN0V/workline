@@ -487,12 +487,13 @@ func (a *applier) split(c backlog.Proposal) error {
 		}
 	}
 	t := forge.Target{Kind: "issue", ID: c.Issue}
-	body := ""
+	read, body := "", ""
 	if len(listed) > 0 {
 		is, err := a.forge.Issue(c.Issue)
 		if err != nil {
 			return err
 		}
+		read = is.Body
 		if body = backlog.ListChildren(is.Body, listed); body != is.Body {
 			if err := b.SetBody(c.Issue, body); err != nil {
 				return err
@@ -512,7 +513,7 @@ func (a *applier) split(c backlog.Proposal) error {
 		st.After = after
 	}
 	if body != "" {
-		st.Written(body) // the engine's own change: not read again for it
+		st.Written(read, body) // the engine's own change: not read again for it
 	}
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
@@ -547,7 +548,7 @@ func (a *applier) undepend(c backlog.Proposal) error {
 	if err != nil || !found {
 		return err // no state yet: the body is read as it is at its first
 	}
-	st.Written(body)
+	st.Written(is.Body, body)
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
@@ -590,7 +591,7 @@ func (a *applier) depend(id int, blockers []int, digest bool) error {
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", id, err)
 	}
-	st.Written(body)
+	st.Written(is.Body, body)
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
@@ -626,7 +627,7 @@ func (a *applier) assume(c backlog.Proposal) error {
 	if c.Answered == "" {
 		st.Assumed, st.AssumedAt = max(st.Assumed, c.Round), clock.Now().UTC().Format(time.RFC3339)
 	}
-	st.Written(body)
+	st.Written(is.Body, body)
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
@@ -673,9 +674,10 @@ func (a *applier) refining(c backlog.Proposal) error {
 			if err := b.SetBody(c.Issue, body); err != nil {
 				return err
 			}
+			read := is.Body
 			is.Body = body
 			st.AssumedAt = clock.Now().UTC().Format(time.RFC3339)
-			st.Written(body)
+			st.Written(read, body)
 			if err := f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false); err != nil {
 				return err
 			}
@@ -701,7 +703,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 			if err := b.SetBody(c.Issue, body); err != nil {
 				return err
 			}
-			if err := keepBody(f, role, t, body, nil, nil); err != nil {
+			if err := keepBody(f, role, t, is.Body, body, nil, nil); err != nil {
 				return err
 			}
 		}
@@ -767,7 +769,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 			return err
 		}
 	}
-	return keepBody(f, role, t, body, c.Sources, added)
+	return keepBody(f, role, t, is.Body, body, c.Sources, added)
 }
 
 // recordProof keeps in an issue's state the proof kind a ready picked,
@@ -810,11 +812,11 @@ func (a *applier) recordRetest(t forge.Target, digest string) error {
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
-// keepBody records in an issue's state the body the engine left, so only a
-// person's change has it read again, the files its scope names when it
+// keepBody records in an issue's state the body the engine left over the
+// body read, so only a person's change has it read again, the files its scope names when it
 // had none, and the sections it wrote, so a text there is told from a
 // person's (#128).
-func keepBody(f forge.Forge, role string, t forge.Target, body string, sources, wrote []string) error {
+func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sources, wrote []string) error {
 	b := f.(forge.Backlog)
 	comments, err := b.Comments(t)
 	if err != nil {
@@ -833,7 +835,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, body string, sources, 
 		}
 		st.SetWrote(name, backlog.SectionDigest(body, name))
 	}
-	st.Written(body)
+	st.Written(read, body)
 	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false)
 }
 
