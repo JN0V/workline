@@ -72,13 +72,13 @@ import (
 // help, and misuse, which exits 64).
 func main() {
 	// A review round reads its issue's backstop as the line keeps it
-	// (ADR-0064, §5).
+	// (docs/adr/0064-size-is-a-target-not-a-wall.md, §5).
 	contract.Backstop = line.BackstopSaid
 	os.Exit(dispatch(os.Args[1:]))
 }
 
 // followCmd rebuilds the roles' release merge requests on their base's new
-// tip, run when it moves (ADR-0034); with --gardening, run when gardening
+// tip, run when it moves (docs/adr/0034-the-release-fix-follows-its-base.md); with --gardening, run when gardening
 // runs, their gardening merge requests too, or closes them when nothing is
 // left to merge. It calls no agent.
 func followCmd(args []string) int {
@@ -155,7 +155,7 @@ func followCmd(args []string) int {
 	return exitFor(res.Status)
 }
 
-// sizeCmd measures the normal size of an issue (ADR-0064, step 2), from
+// sizeCmd measures the normal size of an issue (docs/adr/0064-size-is-a-target-not-a-wall.md, step 2), from
 // the line's records on the forge, and keeps it there.
 func sizeCmd(args []string) int {
 	fs := newFlags("size")
@@ -198,7 +198,7 @@ func sizeCmd(args []string) int {
 // followSettings reads what `workline follow` takes of the documentalist's
 // settings: which files are docs; and the release tool's branches, a
 // bot's. gone says the project still sets `update-branches`, whose merges
-// into people's merge requests ADR-0051 removed.
+// into people's merge requests docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md removed.
 func followSettings(o *engine.FollowOptions) (gone bool, err error) {
 	rolesDir, err := resolveRoles(os.Getenv("WORKLINE_ROLES"))
 	if err != nil {
@@ -475,7 +475,7 @@ func commentRefusal(who, spec, repo string, t *forge.Target, r *engine.Result) {
 }
 
 // reviewCmd has the reviewer review a branch on this machine, at the end of
-// development, before it is pushed: base..HEAD, every lens (ADR-0020). The
+// development, before it is pushed: base..HEAD, every lens (docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md). The
 // findings are printed for the person; out/review.json in the run folder,
 // or --json, gives them to the author's agent, to fix before pushing.
 func reviewCmd(args []string) int {
@@ -705,7 +705,7 @@ func hookCmd(args []string) int {
 		}
 	}
 	// A commit over its budget says so, quiet or not; its seconds go with
-	// what the hook says, a rewrite's above all (ADR-0050).
+	// what the hook says, a rewrite's above all (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md).
 	over := res.OverBudget()
 	if quiet {
 		if over != "" {
@@ -743,7 +743,7 @@ func hookCmd(args []string) int {
 			fmt.Fprintf(os.Stderr, "  %s: %s\n", f.Rule, f.Message)
 		}
 	}
-	// On any refusal, a rewrite cut at its cap included (ADR-0050), the
+	// On any refusal, a rewrite cut at its cap included (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md), the
 	// person's words are kept, and the command that takes them up again
 	// is given.
 	fmt.Fprintf(os.Stderr, "commit aborted; your message is kept in %s: to edit it and commit again, git commit -e -F %s\n", args[1], args[1])
@@ -753,18 +753,18 @@ func hookCmd(args []string) int {
 // prePushQuiet are the findings a push does not need to show: the sizes and
 // links of the docs it touched, which the merge request says again. They
 // are counted, and `workline route pre-push` shows them. Passages written
-// twice are not looked for at a push (ADR-0050).
+// twice are not looked for at a push (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md).
 var prePushQuiet = map[string]bool{
 	"doc-too-long": true, "section-too-long": true,
 	"folder-too-long": true, "agent-file-too-long": true, "links-not-checked": true, "nothing-tracked": true,
 	"pending":        true, // due at a later moment, the release, which says so
-	"derived-behind": true, // regenerated on the default branch after the merge (ADR-0027)
+	"derived-behind": true, // regenerated on the default branch after the merge (docs/adr/0027-derived-blocks-are-regenerated-on-the-default-branch.md)
 	"dead-link":      true, "cites-superseded": true,
 }
 
 // prePush runs the project's pre-push line on the commits being pushed, with
-// no agent (ADR-0010), then, if the person asked for it, has them approve
-// the push (ADR-0011: off unless their own config says `approve-push: true`).
+// no agent (docs/adr/0010-docs-judged-on-the-merge-request-and-by-gardening.md), then, if the person asked for it, has them approve
+// the push (docs/adr/0011-the-review-is-on-the-merge-request-not-the-push.md: off unless their own config says `approve-push: true`).
 // The line runs only when the project routes pre-push, since the global hook
 // reaches every repository on the machine. A doc the line patched stops the
 // push, so the person reviews it and pushes again.
@@ -798,10 +798,10 @@ func prePush(remote string) int {
 }
 
 // prePushLine runs the project's pre-push line on each range pushed, with no
-// agent: a push never waits on one (ADR-0007). It counts the docs the
+// agent: a push never waits on one (docs/adr/0007-docs-reviewed-after-the-code-before-the-push.md). It counts the docs the
 // commits made suspect, never lists them: they are judged on the merge
-// request, by gardening or with `workline docs` (ADR-0010). The other docs
-// are not read at a push: the merge request and gardening do (ADR-0050).
+// request, by gardening or with `workline docs` (docs/adr/0010-docs-judged-on-the-merge-request-and-by-gardening.md). The other docs
+// are not read at a push: the merge request and gardening do (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md).
 func prePushLine(root string, refs []hooks.Ref) int {
 	if _, err := os.Stat(filepath.Join(root, ".workline", "off")); err == nil {
 		return 0
@@ -822,7 +822,7 @@ func prePushLine(root string, refs []hooks.Ref) int {
 	}
 	fmt.Fprintf(os.Stderr, "workline: checking the commits pushed (%s), no agent…\n", strings.Join(cfg.Events["pre-push"], ", "))
 	// The push's seconds, every range's steps together, and its budget
-	// (ADR-0050): said before what stops it, never a block.
+	// (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): said before what stops it, never a block.
 	start := time.Now()
 	var runs []*line.Result
 	times := func() {
@@ -858,7 +858,7 @@ func prePushLine(root string, refs []hooks.Ref) int {
 			}
 		}
 		for _, f := range res.Findings {
-			if f.Rule == "suspect" { // counted, never listed: the push only counts (ADR-0010)
+			if f.Rule == "suspect" { // counted, never listed: the push only counts (docs/adr/0010-docs-judged-on-the-merge-request-and-by-gardening.md)
 				if !contains(suspect, f.Where) {
 					suspect = append(suspect, f.Where)
 				}
@@ -907,7 +907,7 @@ func contains(l []string, s string) bool {
 }
 
 // docsCmd has the docs the commits not pushed yet made suspect judged, then
-// each change reviewed on the terminal and those kept committed (ADR-0007).
+// each change reviewed on the terminal and those kept committed (docs/adr/0007-docs-reviewed-after-the-code-before-the-push.md).
 // Without a terminal, the changes stay in the working tree for a person.
 func docsCmd(args []string) int {
 	fs := newFlags("docs")
@@ -1005,8 +1005,8 @@ func docsCmd(args []string) int {
 	return pass()
 }
 
-// sampleCmd draws the week's sample of every role's acts (ADR-0046) and
-// has the docs of it read (ADR-0014, step 4), reading the forge and
+// sampleCmd draws the week's sample of every role's acts (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md) and
+// has the docs of it read (docs/adr/0014-checked-is-earned-by-what-was-read.md, step 4), reading the forge and
 // writing nothing; with --apply, it writes what a sample found to the
 // forge, with no agent.
 func sampleCmd(args []string) int {
@@ -1093,7 +1093,7 @@ func sampleCmd(args []string) int {
 }
 
 // docsJudgedRef is where `workline docs` records the commit the docs were
-// last judged up to (ADR-0010): a repository pushed to main with no merge
+// last judged up to (docs/adr/0010-docs-judged-on-the-merge-request-and-by-gardening.md): a repository pushed to main with no merge
 // request judges from there, pushed or not.
 const docsJudgedRef = "refs/workline/docs-judged"
 
@@ -1260,9 +1260,9 @@ func gitRoot(dir string) (string, error) {
 // they want wherever they work, which no project can change.
 type personal struct {
 	AI          string `yaml:"ai"`           // the agent, when a project does not say
-	ApprovePush *bool  `yaml:"approve-push"` // a person approves every push; off unless true (ADR-0011)
+	ApprovePush *bool  `yaml:"approve-push"` // a person approves every push; off unless true (docs/adr/0011-the-review-is-on-the-merge-request-not-the-push.md)
 	// ApproveVia: where a push may be approved, among terminal, editor and
-	// dialog (ADR-0008); all of them unless said.
+	// dialog (docs/adr/0008-push-approval-asks-where-the-person-is.md); all of them unless said.
 	ApproveVia []string `yaml:"approve-push-via"`
 }
 
@@ -1316,7 +1316,7 @@ func gateCmd(args []string) int {
 	abs, _ := filepath.Abs(*repo)
 	var v *verdict.Verdict
 	if *base != "" {
-		// As on a merge request (ADR-0049): only what the change adds
+		// As on a merge request (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md): only what the change adds
 		// since the merge base counts, the base's findings read as main
 		// kept them or run again there.
 		if *kept != "" {
@@ -1340,7 +1340,7 @@ func gateCmd(args []string) int {
 	return 1
 }
 
-// testCmd runs the tester's checks that need no agent (ADR-0055): check,
+// testCmd runs the tester's checks that need no agent (docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md): check,
 // the red-first proof on the change since --base; measure, the curator's
 // measures of the corpus on HEAD; and the runs with an agent: write,
 // answer, curate (step 7: a few redundant tests removed, proven).
@@ -1504,7 +1504,7 @@ func developCmd(args []string) int {
 	res := engine.Run(engine.Options{Repo: runIn, RolesDir: absRoles, Role: "developer", Event: event, AI: *ai,
 		Forge: *forgeSpec, Target: target, NoApply: *noApply, OpenMergeRequest: event == "issue", Command: "workline develop", Inputs: inputs})
 	if !*noApply && res.Status == verdict.Pass {
-		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // a review round's tokens, on its issue (ADR-0064)
+		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // a review round's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)
 	}
 	if *asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
@@ -1563,7 +1563,7 @@ func roundTree(repo, spec string, id int) (tree string, done func(), why string)
 	return tree, done, ""
 }
 
-// testRun runs the tester on one target (ADR-0055). On an issue, write
+// testRun runs the tester on one target (docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md). On an issue, write
 // (step 2): the agent writes a test a scenario, post proves them red on
 // the base, and the engine commits them on workline/tester/issue-<n>,
 // opened as a Draft. On its Draft, answer (step 3): the first objection
@@ -1625,7 +1625,7 @@ func testRun(repo, roles, ai, forgeSpec, event string, target *forge.Target, noA
 		Forge: forgeSpec, Target: target, NoApply: noApply, OpenMergeRequest: event == "issue" || event == "curate",
 		Command: "workline test " + map[bool]string{true: "write", false: event}[event == "issue"]})
 	if !noApply && res.Status == verdict.Pass {
-		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // an answer's tokens, on its issue (ADR-0064)
+		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // an answer's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)
 	}
 	if asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
@@ -1669,7 +1669,7 @@ func routeCmd(args []string) int {
 	if done {
 		return code
 	}
-	// A release's dry run (ADR-0050) asks no agent, applies and writes
+	// A release's dry run (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md) asks no agent, applies and writes
 	// nothing: it says what would hold the release cut from the branch
 	// checked out.
 	if *dryRun {
@@ -1704,9 +1704,9 @@ func routeCmd(args []string) int {
 	case w == line.WarnOnly && *verdictFile != "":
 		return misuse(fs, "--warn-only gives no verdict: what only warns never holds the head's (--verdict goes with the line's own run)")
 	}
-	// A merge queue's or train's run (ADR-0050) guards the merged result:
+	// A merge queue's or train's run (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md) guards the merged result:
 	// the head's verdict and the person's yes stay the merge request's
-	// (ADR-0042), never the queue's to write.
+	// (docs/adr/0042-the-engine-merges-by-the-projects-policy.md), never the queue's to write.
 	switch q := inputs[line.QueueInput]; {
 	case q != "" && q != "true" && q != "false":
 		return misuse(fs, fmt.Sprintf("--input %s=%s: true or false", line.QueueInput, q))
@@ -1858,7 +1858,7 @@ func localRange(repo, spec string, id int) (rng, branch, why string) {
 }
 
 // writeVerdict writes the line's verdict on the head it judged — the
-// range's end, else HEAD — for the merge policy (ADR-0042).
+// range's end, else HEAD — for the merge policy (docs/adr/0042-the-engine-merges-by-the-projects-policy.md).
 func writeVerdict(repo, file, rng string, res *line.Result) error {
 	v, err := headVerdict(repo, rng, res)
 	if err != nil {
@@ -2251,7 +2251,7 @@ func applyCmd(args []string) int {
 	}
 	// What the line's documentalist found on a merge request, shown beside
 	// its lines on the head judged, a check's annotations (#412); what its
-	// gates found the change adds, so too, with a summary comment (ADR-0049).
+	// gates found the change adds, so too, with a summary comment (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md).
 	var noted []verdict.Finding
 	if *gatesFile != "" {
 		shown, err := showGates(from, *gatesFile)
@@ -2271,7 +2271,7 @@ func applyCmd(args []string) int {
 		named = append(named, dirs...)
 	}
 	// What the line of states writes on the issues it ran a step for
-	// (ADR-0059): after the runs, once they applied.
+	// (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): after the runs, once they applied.
 	var states *line.Result
 	if *lineFile != "" {
 		data, err := os.ReadFile(*lineFile)
@@ -2320,7 +2320,7 @@ func applyCmd(args []string) int {
 	res := resume(dirs[0])
 	failed := res.Findings   // the findings of the run that did not apply
 	stopped := len(dirs) - 1 // the last run applied
-	var ran []string         // the runs applied, their folders: their tokens counted (ADR-0064)
+	var ran []string         // the runs applied, their folders: their tokens counted (docs/adr/0064-size-is-a-target-not-a-wall.md)
 	if res.Status == verdict.Pass {
 		ran = append(ran, res.RunDir)
 	}
@@ -2390,7 +2390,7 @@ func applied(res *engine.Result, summaryFiles []string, asJSON bool) int {
 }
 
 // keepStates writes the line's records on the issues it ran a step for
-// (ADR-0059), on the forge the line read; one not written blocks.
+// (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md), on the forge the line read; one not written blocks.
 func keepStates(res *engine.Result, l *line.Result, repo string) {
 	fail := func(err error) {
 		res.Status = verdict.Block
@@ -2482,7 +2482,7 @@ func countApplyFailure(res *engine.Result, l *line.Result, repo, run string, own
 }
 
 // keepMain keeps what main's run after a merge found in one issue
-// (ADR-0050): opened when there is something to list, edited when what
+// (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): opened when there is something to list, edited when what
 // it lists changes, left as it is when nothing is new or gone. The run's
 // result is data its job wrote: what it says is cut and defused.
 func keepMain(file, repo, forgeSpec string, summaryFiles []string, asJSON bool) int {
@@ -2551,7 +2551,7 @@ func keepMain(file, repo, forgeSpec string, summaryFiles []string, asJSON bool) 
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "main-issue", Message: res.Summary})
 	// Red, each open merge request into it is told, once a red spell: a
-	// check red there for it is the base's (ADR-0051, cut 2).
+	// check red there for it is the base's (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, cut 2).
 	if since := wlreport.RedSince(body); since != "" && id != 0 && r.Main != nil {
 		n, err := noteBaseRed(f, root, r.Main.Head, since, id)
 		if err != nil {
@@ -2609,7 +2609,7 @@ func noteBaseRed(f forge.Forge, repo, head, since string, issue int) (int, error
 	return n, nil
 }
 
-// keepDryRun posts what a release's dry run found (ADR-0050) in a part of
+// keepDryRun posts what a release's dry run found (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md) in a part of
 // the default branch's issue, put in, edited, or taken out when nothing
 // holds. The run's result is data its job wrote: what it says is cut and
 // defused.
@@ -2714,7 +2714,7 @@ func nothingToApply(noted []verdict.Finding, summaryFiles []string, asJSON bool)
 // adds, from the result a run of the gates alone printed in its own CI
 // run: data that run's code could have written, capped and defused. The
 // summary comment lists as many rules as the reviewer's `findings-max`
-// lets it list findings (ADR-0049).
+// lets it list findings (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md).
 func showGates(from engine.FromMergeRequest, file string) ([]verdict.Finding, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -3021,7 +3021,7 @@ func initCmd(args []string) int {
 	switch strings.ToLower(*humanPO) {
 	case "", "no", "n", "false":
 	case "yes", "y", "true":
-		// A person sets the direction: the role proposes it (ADR-0026).
+		// A person sets the direction: the role proposes it (docs/adr/0026-the-product-owners-autonomy-is-a-level.md).
 		level, changed, err := routing.SetAutonomy(root, "cautious")
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
@@ -3095,7 +3095,7 @@ func initCmd(args []string) int {
 
 // initPacks lists, in the project's config, the language packs whose
 // marker files the repository holds outside its test and aside folders
-// (ADR-0065), unless it lists some already, and says what it did.
+// (docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md), unless it lists some already, and says what it did.
 func initPacks(root, rolesDir string) (string, error) {
 	all, err := packs.Available(root)
 	if err != nil {
