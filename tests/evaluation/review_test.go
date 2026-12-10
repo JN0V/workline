@@ -222,7 +222,9 @@ func readReview(runDir string, res result) (*reviewRun, error) {
 		rr.Bodies = append(rr.Bodies, findingBody(f))
 	}
 	// The reader's own (docs/adr/0078 §2), from the verdict: what it blocks on
-	// is an Important the author sees, what it warns of a nit.
+	// is an Important the author sees; what it warns of too, owed an answer
+	// since 2026-12-10 (the maintainer); a `Warning:` of a run kept before,
+	// asking nothing, a nit.
 	for _, f := range res.Findings {
 		if f.Rule != "verifier" {
 			continue

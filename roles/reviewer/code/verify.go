@@ -487,9 +487,12 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	if s.FindingsMax > 0 {
 		room = max(min(room, s.FindingsMax-len(vf.Added)), 0)
 	}
-	for _, a := range vf.Warned[:room] { // said, never held on: not kept in the record
+	// Each an Important that warns: owed an answer before the merge, never
+	// a fix (the maintainer, 2026-12-10), so the developer's round asks it
+	// and the merge policy holds on it, as on any Important warning.
+	for _, a := range vf.Warned[:room] { // never held on: not kept in the record
 		where, reason := addedOf(a)
-		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Warning: " + reason})
+		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Important: " + reason})
 		changed = true
 	}
 	if left := len(vf.Warned) - room; left > 0 {

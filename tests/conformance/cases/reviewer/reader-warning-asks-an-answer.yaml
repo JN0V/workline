@@ -1,0 +1,18 @@
+case: reviewer/reader-warning-asks-an-answer
+about: "The reader's warning is owed an answer before the merge, never a fix (the maintainer, 2026-12-10): it is written as an Important that warns, in the summary comment's findings record too, so the developer's round asks it and the merge policy holds on it until it is answered, as on any Important warning. The review still passes: a warning holds no verdict."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  summary: "the reader: 0 blocking, 1 warnings"
+  findings:
+    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Important: the comment above Average still says it divides by the count"}
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["\"holds\":\"warns\",\"where\":\"calc/calc.go:9\",\"severity\":\"Important\""], comment-lacks: ["| **blocks** |"]}

@@ -9,4 +9,4 @@ expect:
   agent-calls: 1
   summary: "the reader: 0 blocking, 1 warnings"
   findings:
-    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Warning: the comment above Average"}
+    - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Important: the comment above Average"}
