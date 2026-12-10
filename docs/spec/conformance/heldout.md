@@ -90,7 +90,8 @@ scored against, so no judge reading a case sees it:
   Not scored: `split` (the judges disagree; the owner decides) and
   `pending` (the case was rebuilt after the judges read it, or its
   `given` holds a state the engine no longer writes and waits to be
-  rebuilt: the owner, 2026-12-10).
+  rebuilt, or its verdict is the owner's acceptance alone and waits for
+  two blind judges: the owner, 2026-12-10).
   - `out`: the owner took the case out of its role's score, his reason
     in `by`, such as a fault the case's own issue asked for: it measures
     the issue, not the role; or points that judge an act not the
