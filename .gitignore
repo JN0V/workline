@@ -1,3 +1,4 @@
 .workline/runs/
 .gitleaks.toml
 dist/
+/workline

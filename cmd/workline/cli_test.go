@@ -91,6 +91,8 @@ func captureStdout(t *testing.T, f func() int) (string, int) {
 	os.Stdout = w
 	defer func() { os.Stdout = old }()
 	code := f()
-	w.Close()
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
 	return string(<-read), code
 }
