@@ -2588,7 +2588,10 @@ func specFindings(is forge.Issue, st *backlog.State, comments []string, r *backl
 		// the reporter until the Validation changes again.
 		fmt.Fprintf(&b, "%s: a person's, never rewritten, and a person accepted the issue: leave it, ask no one. ", strings.Join(theirs, ", "))
 	} else if len(theirs) > 0 {
-		fmt.Fprintf(&b, "%s: a person's, never written over: when the issue, its comments or the repository settle the finding, propose the corrected text — a `refine` giving it whole, with `correct` naming it — for their yes; `ask` its reporter only what none of them settles. ", strings.Join(theirs, ", "))
+		// Sorted as the prompt sorts it: a check is the tester's, the
+		// person's own Example restated goes in the Scope, and only a
+		// fact the repository contradicts is a correction.
+		fmt.Fprintf(&b, "%s: a person's, never written over. A finding asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing. One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`. Only a fact the repository contradicts gets its corrected text proposed — a `refine` giving it whole, with `correct` naming it — for their yes; `ask` its reporter only what neither the issue, its comments nor the repository settles. ", strings.Join(theirs, ", "))
 	}
 	if len(testers) > 0 {
 		// The tester writes the test plan (ADR-0066): its finding is the
