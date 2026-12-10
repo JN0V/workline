@@ -1,0 +1,31 @@
+case: developer/merge-round-refuses-the-branchs-own-file
+about: >
+  A merge round may fix only the files main changed since the branch
+  forked (ADR-0067), never one only the branch changed: here the branch
+  changed README.md and main did not; the round's agent settles lib.sh
+  and edits README.md, refused and said. Taken from the branch's head
+  instead of the fork point, main's diff would list README.md and let
+  the edit through. lib.sh's settling is kept and pushed.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && echo notes > NOTES.md && git add lib.sh NOTES.md && git commit -qm 'feat: sub'"
+    - "old=$(git rev-parse workline/developer/3) && git checkout -q workline/developer/3 && echo 'mul multiplies.' >> README.md && git commit -qam 'docs: mul' && new=$(git rev-parse HEAD) && git checkout -q main && sed -i \"s/$old/$new/g\" .git/verdict.json .git/workline/merge-requests/2.md"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    printf '#!/bin/sh\necho x >> README.md\nexec sh %s\n' "$FIXTURES/agents/developer-settles-conflict.sh" > ../agent.sh &&
+    workline route reconcile --ai "cmd:sh $PWD/../agent.sh"
+expect:
+  exit: 0
+  stderr:
+    - "beyond-the-conflict README.md: refused at apply"
+    - "proof-green merge request 2"
+  branches:
+    workline/developer/3:
+      lib.sh: "sub() { echo $(($1 - $2)); }\nmul() { echo $(($1 * $2)); }"
