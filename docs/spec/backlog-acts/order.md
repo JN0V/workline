@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/backlog.go, internal/backlog/order.go, internal/backlog/undo.go, internal/scale/scale.go, internal/scale/detect.go, roles/product-owner/code/productowner.go, internal/engine/backlog.go, internal/forge/github_fields.go]
+sources: [internal/backlog/backlog.go, internal/backlog/order.go, internal/backlog/undo.go, internal/base/scale/scale.go, internal/base/scale/detect.go, roles/product-owner/code/productowner.go, internal/engine/backlog.go, internal/forge/github_fields.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code
@@ -50,7 +50,7 @@ Priority 1, Urgent, puts an issue before every milestone in the
 backlog's order; among Urgent issues, the milestone still comes first
 ([The order, and what waits](next.md#the-order-and-what-waits)).
 
-The levels are read by name through one table (`internal/scale`,
+The levels are read by name through one table (`internal/base/scale`,
 [ADR-0040](../../adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)):
 the two scales, Urgent to Low and an effort Low to High, and the names
 each is read under — a field's options whatever their order, a
@@ -59,7 +59,7 @@ project's label family, GitLab's `weight`.
 ### Where the project keeps them
 
 Each axis has a setting of the role, `priority` and `effort`
-(`internal/scale/detect.go`, `backlog.Where`):
+(`internal/base/scale/detect.go`, `backlog.Where`):
 
 - **Unset**, the default: the engine reads and writes workline's own
   labels above, and no effort; nothing of the forge is read for it.

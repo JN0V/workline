@@ -6,10 +6,10 @@ sources:
   - internal/routing/timed.go#TimedJobs
   - internal/gate/gate.go#Check
   - internal/gate/gate.go#RunNew
-  - internal/kit/verdict/verdict.go#Finding
-  - internal/kit/verdict/verdict.go#Finding.Blocks
-  - internal/kit/verdict/verdict.go#Levels
-  - internal/kit/verdict/verdict.go#Enforce
+  - internal/base/verdict/verdict.go#Finding
+  - internal/base/verdict/verdict.go#Finding.Blocks
+  - internal/base/verdict/verdict.go#Levels
+  - internal/base/verdict/verdict.go#Enforce
   - internal/engine/engine.go#RunsDir
   - internal/engine/engine.go#tiers
   - internal/engine/routine.go#underived

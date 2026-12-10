@@ -18,7 +18,7 @@ sources:
   - internal/backlog/assume.go#firstRead
   - internal/backlog/size.go#Config.SplitOff
   - roles/product-owner/code/productowner.go#Settings
-  - internal/kit/verdict/cut.go#CutRule
+  - internal/base/verdict/cut.go#CutRule
 checked: cf8d4d9f
 verified: human:JN0V
 ---

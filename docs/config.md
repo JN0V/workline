@@ -8,7 +8,7 @@ sources:
   - internal/role/role.go#LoadProjectConfig
   - internal/role/role.go#Role.MergedSettings
   - internal/role/role.go#Role.Enforcement
-  - internal/kit/verdict/verdict.go#Levels
+  - internal/base/verdict/verdict.go#Levels
   - internal/role/personal.go#Role.WithPersonal
   - internal/engine/engine.go#run
   - internal/engine/engine.go#callAgent
