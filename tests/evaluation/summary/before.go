@@ -26,8 +26,8 @@ import (
 	"github.com/JN0V/workline/tests/evaluation/fingerprint"
 )
 
-// measureRuns is how many runs measure a role (ADR-0078's amendment of
-// 2026-12-06).
+// measureRuns is how many runs measure or compare a role, the owner's
+// rule of 2026-12-06 (docs/spec/conformance/heldout.md, "Played").
 const measureRuns = 3
 
 // Why a case has no row of its fingerprint, when no part is to name.
