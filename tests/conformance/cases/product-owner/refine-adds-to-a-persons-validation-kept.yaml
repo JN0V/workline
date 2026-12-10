@@ -1,0 +1,20 @@
+case: product-owner/refine-adds-to-a-persons-validation-kept
+about: >
+  #2512's other side: only the Scope is the product owner's to write over
+  a person's, when it keeps each of their lines (ADR-0060 §2). The role
+  adds a line to a person's Scope and one to their Validation, every
+  line of theirs kept: the Scope is written, the Validation is not, a
+  person's words in it never rewritten, even only added to.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Example\n\nThe log says 3 sales, the report 2.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: the writer.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-adds-to-a-persons-validation}
+expect:
+  findings: [{rule: section-kept, where: "#9"}]
+  forge:
+    issues:
+      - id: 9
+        body-contains: "## Scope\n\n- `src/export/csv.go`: the writer.\n- The last row of the Example's day is the one lost: `WriteRows` writes it."
+        body-lacks: "A refund:**"
