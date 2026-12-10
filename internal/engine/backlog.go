@@ -250,7 +250,7 @@ func (a *applier) level(c backlog.Proposal) error {
 	}
 	axis := src.Family.Scale.Axis
 	rule, why := backlog.Placeable(src, *is, l)
-	if now := src.Read(backlog.On(*is)); rule == "" && !(len(now) == 0 && c.Had == 0) && !(len(now) == 1 && now[0] == c.Had) {
+	if now := src.Read(backlog.On(*is)); rule == "" && (len(now) != 0 || c.Had != 0) && (len(now) != 1 || now[0] != c.Had) {
 		rule, why = axis+"-changed", fmt.Sprintf("its %s changed since the run read it: a person's, kept", axis)
 	}
 	if rule != "" {

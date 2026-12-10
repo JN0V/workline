@@ -484,7 +484,7 @@ func redo(repo, baseTip, tip string) (tree string, clashes []string, err error) 
 	if err != nil {
 		return "", nil, err
 	}
-	defer os.RemoveAll(tmp)
+	defer func() { _ = os.RemoveAll(tmp) }()
 	index := filepath.Join(tmp, "index")
 	idx := func(args ...string) (string, error) {
 		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)

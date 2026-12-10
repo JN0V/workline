@@ -326,7 +326,7 @@ func issueFor(role, branch string) int {
 // linkIn names the first link in dir, "" when it holds none.
 func linkIn(dir string) string {
 	found := ""
-	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err == nil && d.Type()&fs.ModeSymlink != 0 {
 			found, _ = filepath.Rel(dir, p)
 			return filepath.SkipAll
@@ -384,5 +384,5 @@ func onHead(repo, head string) (back func(), err error) {
 	if _, err := git(repo, nil, "checkout", "-q", "--detach", head); err != nil {
 		return nil, err
 	}
-	return func() { git(repo, nil, "checkout", "-q", "-f", orig) }, nil
+	return func() { _, _ = git(repo, nil, "checkout", "-q", "-f", orig) }, nil
 }

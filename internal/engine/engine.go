@@ -1046,7 +1046,7 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 		unanswered := func(kind, why string) {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "part-unanswered", Where: name, Level: "warn",
 				Message: "this part of the question got no answer that can be read (" + why + "): what it holds was judged by no one"})
-			os.WriteFile(filepath.Join(filepath.Dir(task), "unanswered"), []byte(kind+": "+why+"\n"), 0o644)
+			_ = os.WriteFile(filepath.Join(filepath.Dir(task), "unanswered"), []byte(kind+": "+why+"\n"), 0o644)
 		}
 		if gone != "" {
 			unanswered(goneKind, "not asked: "+gone)
@@ -1390,8 +1390,8 @@ func callAgentOnce(ag agent.Agent, req agent.Request, task, runDir string, res *
 	res.Calls = append(res.Calls, call)
 	if data, err := json.Marshal(call); err == nil {
 		if f, err := os.OpenFile(filepath.Join(runDir, "out", "calls.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
-			f.Write(append(data, '\n'))
-			f.Close()
+			_, _ = f.Write(append(data, '\n'))
+			_ = f.Close()
 		}
 	}
 	// What the engine mended of the answer before reading it is said:
@@ -2341,7 +2341,7 @@ func (p Proposal) commits(title string, written []string) []Commit {
 func mergeRequestKey(st runState, runDir string) string {
 	var mr struct{ Key string }
 	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
-		yaml.Unmarshal(data, &mr)
+		_ = yaml.Unmarshal(data, &mr)
 	}
 	if mr.Key == "" {
 		return st.Role
@@ -3220,7 +3220,7 @@ func splitDiff(diff string) []fileDiff {
 // judgeAgain runs post on the proposals kept, without asking the agent.
 func judgeAgain(r *role.Role, o Options, runDir string, env []string, cfg *role.ProjectConfig, kept []intent.Intention, res *Result) (*verdict.Verdict, error) {
 	for _, f := range []string{"intentions.yaml", "verdict.yaml", "judge.yaml"} {
-		os.Remove(filepath.Join(runDir, "out", f))
+		_ = os.Remove(filepath.Join(runDir, "out", f))
 	}
 	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), kept); err != nil {
 		return nil, err
@@ -3399,7 +3399,7 @@ func (a *applier) apply(in intent.Intention) error {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		_, err = fmt.Fprintf(f, "%s\n\n", noteText(in.Value))
 		return err
 	case "patch":
@@ -4234,7 +4234,7 @@ func dirDigest(dir string) (string, error) {
 			return "", err
 		}
 		rel, _ := filepath.Rel(dir, f)
-		fmt.Fprintf(h, "%s\x00%d\x00", rel, len(data))
+		_, _ = fmt.Fprintf(h, "%s\x00%d\x00", rel, len(data))
 		h.Write(data)
 	}
 	return hex.EncodeToString(h.Sum(nil)), nil
@@ -4421,8 +4421,8 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 			res.AgentCalls++
 			if data, err := json.Marshal(ans.Call); err == nil { // kept with the run's calls, what it cost
 				if f, err := os.OpenFile(filepath.Join(runDir, "out", "calls.jsonl"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
-					f.Write(append(data, '\n'))
-					f.Close()
+					_, _ = f.Write(append(data, '\n'))
+					_ = f.Close()
 				}
 			}
 			if err != nil {

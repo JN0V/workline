@@ -99,7 +99,7 @@ func settleTree(repo, tip, baseTip string, isDoc func(string) bool) (tree string
 	cmd.Stderr = &errOut
 	out, err := cmd.Output()
 	var ee *exec.ExitError
-	if err != nil && !(errors.As(err, &ee) && ee.ExitCode() == 1) {
+	if err != nil && (!errors.As(err, &ee) || ee.ExitCode() != 1) {
 		return "", nil, nil, fmt.Errorf("git merge-tree: %v: %s", err, strings.TrimSpace(errOut.String()))
 	}
 	parts := strings.Split(string(out), "\x00")
@@ -132,7 +132,7 @@ func settleTree(repo, tip, baseTip string, isDoc func(string) bool) (tree string
 	if err != nil {
 		return "", nil, nil, err
 	}
-	defer os.RemoveAll(tmp)
+	defer func() { _ = os.RemoveAll(tmp) }()
 	idx := func(args ...string) (string, error) {
 		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
 		cmd.Env = append(os.Environ(), "GIT_INDEX_FILE="+filepath.Join(tmp, "index"))

@@ -775,7 +775,7 @@ func pushedAfterAt(f forge.Forge, o FollowOptions, branch, author string, st for
 			return "", "", nil
 		}
 		if _, err := git(repo, nil, "cat-file", "-e", covered+"^{commit}"); err != nil {
-			git(repo, nil, "fetch", "-q", "origin", covered) // gone from the branch, maybe still on the forge
+			_, _ = git(repo, nil, "fetch", "-q", "origin", covered) // gone from the branch, maybe still on the forge
 		}
 		if !isAncestor(repo, covered, tip) {
 			if strings.HasPrefix(branch, "workline/") && ownRebuild(repo, covered, tip, baseTip) {

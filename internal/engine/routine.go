@@ -272,12 +272,12 @@ func regenerates(o FollowOptions, tip string, docs []string) bool {
 	if err != nil {
 		return false
 	}
-	defer os.RemoveAll(tmp)
+	defer func() { _ = os.RemoveAll(tmp) }()
 	dir := filepath.Join(tmp, "tree")
 	if _, err := git(o.Repo, nil, "worktree", "add", "-q", "--detach", dir, tip); err != nil {
 		return false
 	}
-	defer git(o.Repo, nil, "worktree", "remove", "--force", dir)
+	defer func() { _, _ = git(o.Repo, nil, "worktree", "remove", "--force", dir) }()
 	contents := map[string]string{}
 	for _, d := range docs {
 		text, ok := blob(o.Repo, tip, d)
