@@ -215,7 +215,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		// At `enterprising`, a feature or a task goes into a milestone,
 		// whose release candidate a person tries (docs/adr/0060-the-person-is-on-the-loop.md): the product
 		// owner puts a feature there at ready; one readied before, here.
-		title, err := featureMilestone(f, o.Repo, d.Issue)
+		title, err := FeatureMilestone(f, o.Repo, d.Issue)
 		if err != nil {
 			if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 				return nil, err
@@ -437,7 +437,7 @@ func steersAny(repo, baseTip, tip string, steers func(string) string) (string, e
 
 // featureMilestone puts a feature's issue in the next open milestone,
 // opened when there is none (NextMilestone), and says which.
-func featureMilestone(f forge.Forge, repo string, issue int) (string, error) {
+func FeatureMilestone(f forge.Forge, repo string, issue int) (string, error) {
 	b, ok := f.(forge.Backlog)
 	if !ok {
 		return "", errors.New("this forge keeps no milestones")
