@@ -1507,24 +1507,27 @@ func (p *Plan) summary(role string) {
 	// of the engine (ADR-0063, §6), which reads it at the run that
 	// follows. None for an issue this run readied, closed or split.
 	// A Scope written from code the task gave, the sources naming only
-	// that code, settles it too: nothing is left to read (#1089).
+	// that code, settles it too: nothing is left to read (#1089). So does
+	// the role's own decision beside its sources, a ready another rule
+	// holds or a note to a person: it decided on the code it had, its
+	// sources record what the issue is about, it lacks nothing (#2377).
 	named, settled := map[int][]string{}, map[int]bool{}
 	for _, d := range p.Decisions {
 		switch {
+		case d.Act.Do == "ready" || d.Act.Do == "close" || d.Act.Do == "split":
+			settled[d.Act.Issue] = true
 		case d.Mode != Act:
 		case d.Act.Do == "sources" && d.Act.Ticked == "" && p.codeFirst[d.Act.Issue] && p.given(d.Act.Issue, d.Act.Sources):
 			// Only files the task gave: naming them records what the
 			// issue is about, nothing is left to read (#1440).
 		case d.Act.Do == "sources" && d.Act.Ticked == "" && p.codeFirst[d.Act.Issue]:
 			named[d.Act.Issue] = append(named[d.Act.Issue], d.Act.Sources...)
-		case d.Act.Do == "ready" || d.Act.Do == "close" || d.Act.Do == "split":
-			settled[d.Act.Issue] = true
 		case d.Act.Do == "refine" && strings.TrimSpace(d.Act.Scope) != "" && (p.given(d.Act.Issue, p.firstNamed[d.Act.Issue]) || p.readAgain[d.Act.Issue] && p.covered(d.Act.Issue, p.firstNamed[d.Act.Issue])):
 			settled[d.Act.Issue] = true
 		}
 	}
 	for _, id := range sortedKeys(named) {
-		if !settled[id] && len(named[id]) > 0 {
+		if !settled[id] && len(named[id]) > 0 && !noted(id, p.config.Notes, len(p.read)) {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: verdict.NeedsCode, Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: strings.Join(named[id], ", ")})
 		}
@@ -1684,6 +1687,15 @@ func silentWhy(id int, lacks, drops, notes []string, read int) string {
 		why += "; its note: " + note
 	}
 	return why
+}
+
+// noted says whether one of the agent's notes is about an issue: it
+// names it, or the run read that issue alone.
+func noted(id int, notes []string, read int) bool {
+	names := regexp.MustCompile(fmt.Sprintf(`#%d\b`, id))
+	return slices.ContainsFunc(notes, func(n string) bool {
+		return strings.TrimSpace(n) != "" && (read == 1 || names.MatchString(n))
+	})
 }
 
 // aside says whether an issue was set aside by a person — workline:proposed
@@ -2053,7 +2065,11 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 	if c.Do == "ready" && p.config.SpecReview {
 		// The reviewer reads the spec first (#128): held while it has not
 		// read the body as it is, or an important finding is open.
-		if rule, why := SpecHold(p.issues[c.Issue], comments); rule != "" {
+		// A bug's ready `too-big` is the way to the split an over-budget
+		// review waits for: split once its tests are written, each part
+		// read by the reviewer (#2551).
+		if rule, why := SpecHold(p.issues[c.Issue], comments); rule != "" &&
+			(rule != SpecOverBudget || !c.TooBig || p.splitAfterTests(p.issues[c.Issue], *c) != "") {
 			return rule, why
 		}
 	}
@@ -3124,7 +3140,12 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		if ok {
 			name = old.Heading
 		}
-		revised := ok && strings.TrimSpace(old.Text) != "" && work.Has(c.Revise, m) && squeeze(StripDrafts(old.Text)) != squeeze(StripDrafts(text))
+		// The Scope is the role's at every level, even one a person wrote
+		// (docs/adr/0060-the-person-is-on-the-loop.md, §2): written to
+		// answer the reviewer, or to add to it what the issue settles,
+		// each line a person wrote kept word for word (#2512).
+		revise := work.Has(c.Revise, m) || m == work.Scope && keepsLines(old.Text, text)
+		revised := ok && strings.TrimSpace(old.Text) != "" && revise && squeeze(StripDrafts(old.Text)) != squeeze(StripDrafts(text))
 		if ok && strings.TrimSpace(old.Text) != "" && !revised {
 			kept = append(kept, name)
 			continue
@@ -3164,6 +3185,21 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		footer = "" // a break alone after the person's part: the one put above the builder's
 	}
 	return work.WithFooter(withBreak(body), footer), added, kept
+}
+
+// keepsLines says whether text holds each line of old that is not blank,
+// as a line of its own, word for word: what it changes is only added.
+func keepsLines(old, text string) bool {
+	have := map[string]bool{}
+	for _, l := range strings.Split(StripDrafts(text), "\n") {
+		have[squeeze(l)] = true
+	}
+	for _, l := range strings.Split(StripDrafts(old), "\n") {
+		if t := squeeze(l); t != "" && !have[t] {
+			return false
+		}
+	}
+	return true
 }
 
 // isBuilder says whether a section, by its heading, is of the builder's part.

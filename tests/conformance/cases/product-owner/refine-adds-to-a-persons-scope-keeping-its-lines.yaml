@@ -1,0 +1,26 @@
+case: product-owner/refine-adds-to-a-persons-scope-keeping-its-lines
+about: >
+  #2512, held out as wl-2512: the Scope is the product owner's at every
+  level, even one a person wrote (ADR-0060 §2). With no review finding
+  in it, the role writes there what the issue already settles: a Scope
+  that keeps each line the person wrote, word for word, and adds its
+  own is written (#9). One that changes a person's line is not: their
+  words stand, the section kept as it is (#10).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Example\n\nThe log says 3 sales, the report 2.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: the writer.\n- Code only.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Rows lost again", body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: the writer.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-adds-to-a-persons-scope}
+expect:
+  findings:
+    - {rule: nothing-to-refine, where: "#10"}
+  no-findings: [{rule: nothing-to-refine, where: "#9"}, {rule: section-kept, where: "#9"}]
+  forge:
+    issues:
+      - id: 9
+        body-contains: "## Scope\n\n- `src/export/csv.go`: the writer.\n- The last row of the Example's day is the one lost: `WriteRows` writes it.\n- Code only."
+      - id: 10
+        body-contains: "## Scope\n\n- `src/export/csv.go`: the writer."
+        body-lacks: "refunded"

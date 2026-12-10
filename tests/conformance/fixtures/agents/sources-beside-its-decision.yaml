@@ -1,0 +1,8 @@
+# #2377's shape (held out as wl-2377): sources named, a line quoted from
+# the code given, beside the role's own decision on the issue; and
+# sources alone, which ask for the code.
+- sources: {issue: 10, sources: ["src/export/csv.go", "README.md"], quote: {path: "src/export/csv.go", text: "func WriteRows(rows []string, write func(string)) {"}, why: "WriteRows writes the rows; the readme says how."}
+- ready: {issue: 10, why: "Need, Validation and Scope are the reporter's; nothing is left open"}
+- sources: {issue: 11, sources: ["src/export/csv.go", "README.md"], quote: {path: "src/export/csv.go", text: "func WriteRows(rows []string, write func(string)) {"}, why: "WriteRows writes the rows; the readme says how."}
+- note: "#11 is not ready: a person writes the CI part, which the line never edits; split is off in this run."
+- sources: {issue: 12, sources: ["README.md"], why: "The readme is what the issue is about; it was not given."}
