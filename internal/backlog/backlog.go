@@ -2065,7 +2065,11 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 	if c.Do == "ready" && p.config.SpecReview {
 		// The reviewer reads the spec first (#128): held while it has not
 		// read the body as it is, or an important finding is open.
-		if rule, why := SpecHold(p.issues[c.Issue], comments); rule != "" {
+		// A bug's ready `too-big` is the way to the split an over-budget
+		// review waits for: split once its tests are written, each part
+		// read by the reviewer (#2551).
+		if rule, why := SpecHold(p.issues[c.Issue], comments); rule != "" &&
+			(rule != SpecOverBudget || !c.TooBig || p.splitAfterTests(p.issues[c.Issue], *c) != "") {
 			return rule, why
 		}
 	}
