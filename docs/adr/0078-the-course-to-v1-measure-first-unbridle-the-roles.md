@@ -11,7 +11,9 @@
 - **Amended:** 2026-12-06, [three runs to measure, six to
   decide](#amendment-2026-12-06-three-runs-to-measure-six-to-decide);
   2026-12-07, [G1 passes on the scorer's known
-  error](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)
+  error](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error);
+  2026-12-09, [G2 failed; release now; structure
+  now](#amendment-2026-12-09-g2-failed-release-now-structure-now)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -563,6 +565,35 @@ Decided by the maintainer on 2026-12-07, after G1's last draw
   first, restricted only when sure. Role rules are too strict as they
   stand ("castrating").
 
+## Amendment 2026-12-09: G2 failed; release now; structure now
+
+Decided by the maintainer on 2026-12-09, on [the course
+re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
+
+- **Release now**: 0.104.0 is released and DomoticsCore goes back on
+  the line, pinned to it, with a daily label pass
+  ([§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily)).
+  This reverses the 12-06 hold of
+  [§6](#6-the-line-stops-working-on-workline-until-v1): "none before
+  the roles are fixed".
+  - **Why**, in [the re-read's
+    reasoning](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md#conclusions):
+    the live half has the longest lead time, and only the real line
+    gives fresh held-out cases.
+- **Phase 4 starts now, whole**, in parallel with lane A, instead of
+  being cut to its first three steps by [phase
+  2](#phase-2-unbridle-the-roles-silence-the-engine)'s "if it fails"
+  rule.
+  - **Why**: some coded rules are wrong, in the maintainer's view; the
+    moves give a clear per-role inventory of the rules, to find the
+    false good ideas that caused blocks.
+  - **What gates the first moves**: seam tests 1 to 6, which exist on
+    `main`. Seams 7 and 8 and green nightly seeds no longer do.
+  - **Each move** stays move-only, and is reverted alone if it turns a
+    test red.
+- **G2 is re-gated** sooner than 12-16, when the maintainer calls it.
+- **V1 on 12-18 is not credible**, said today.
+
 ## Gate log
 
 One dated line per gate: measure, value, pass or fail.
@@ -572,3 +603,9 @@ One dated line per gate: measure, value, pass or fail.
   amendment](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error):
   cases 9, 15, 17, 16 (developer, product owner, reviewer, tester);
   spread 0.50 to 0.77 of 10; the scorer's known error about ±1 point.
+- **G2**, 2026-12-09: held out, three runs each: developer 4.19,
+  product owner 4.44, reviewer 6.47, tester 7.08 (7 asked for each):
+  fail ([the course
+  re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
+  Applied by [the
+  amendment](#amendment-2026-12-09-g2-failed-release-now-structure-now).
