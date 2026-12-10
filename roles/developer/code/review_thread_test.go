@@ -195,3 +195,22 @@ func TestReadAskedSkipsTheTraceOfAPersonsYes(t *testing.T) {
 		}
 	}
 }
+
+// Given a round that asks a reviewer's warning, When its task is
+// written, Then it asks an answer, never necessarily a fix: a fix, why
+// none is needed, or who must decide, listed as left; a round asking
+// only a block says none of it.
+func TestRoundTaskAsksAWarningAnAnswer(t *testing.T) {
+	warn := devmark.ReviewFinding("warns", "verifier", "lib.sh:2", "Important: no test multiplies by a negative factor")
+	block := devmark.ReviewFinding("blocks", "verifier", "lib.sh:2", "Important: mul adds")
+	is, b, s := forge.Issue{ID: 1, Title: "Multiply"}, Bounds{Issue: 1}, Settings{Rounds: 3, MaxTurns: 40}
+	task := roundTask(round{MR: 2, Asked: []devmark.Asked{warn}}, is, b, s, "", nil)
+	for _, want := range []string{"owed an answer, never necessarily a fix", "why no change is needed", "who must (the product owner, the tester, a person)", LeftFile} {
+		if !strings.Contains(task, want) {
+			t.Errorf("the round's task lacks %q:\n%s", want, task)
+		}
+	}
+	if task := roundTask(round{MR: 2, Asked: []devmark.Asked{block}}, is, b, s, "", nil); strings.Contains(task, "owed an answer") {
+		t.Errorf("a round asking a block alone asks a warning's answer:\n%s", task)
+	}
+}
