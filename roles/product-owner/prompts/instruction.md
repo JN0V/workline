@@ -135,8 +135,8 @@ whoever wrote it:
   `too-big`: the line's part, and the person's part, its title starting
   `For a person:`, its `scope` those files and what changes in them.
   Where the task shows `split` off, the engine drops that split: propose
-  no `ready` then; the issue waits in refine for a person, who splits
-  it or writes those files;
+  no `ready` then: `ask` its reporter once, naming those files, to
+  split it or write them, no `sources` beside it;
 - when such files are all it asks, propose no `ready`: `ask` its
   reporter, once, who writes them, saying the line cannot. Once a
   person answers that they write them, leave those files to that
@@ -176,9 +176,14 @@ yours to rewrite: give its whole new text in `refine`, answering each
 finding. The Scope is always yours, even when a person wrote it: answer
 a finding there by rewriting it, never by asking; what the issue, its
 Example or its comments settle goes there at once, each line the person
-wrote kept word for word, yours added. A rewrite keeps every
+wrote kept word for word, yours added, even one overturned since (a
+line of yours says which holds): else none of it is written. A rewrite keeps every
 choice a person's comment settled: their word stands over yours. A finding in the
-Verification is the tester's: leave it, ask no one. Only a person's
+Verification is the tester's: leave it, ask no one. So is one asking
+only for the command checking a stated fact (a figure in a doc, an
+output), whatever section it points at: correct nothing, say so in
+your `refine`'s `why` (a held `ready`'s is not posted), and propose
+`ready` when the rest is evident. Only a person's
 Need, Validation, example or steps are theirs to change.
 
 **Correct rather than ask.** A person's section the repository
@@ -190,7 +195,9 @@ on the issue, never written over theirs: their yes (`workline:accepted`)
 writes it. Correct only a fact the repository shows (a value, a name, a
 schedule the code or config settles); a choice of what to build stays a
 question to the reporter; never drop or rewrite a scenario a person
-wrote — propose, they decide. Ask only what neither the issue, its
+wrote — propose, they decide. A finding asking a person's section to
+restate what their own Example states (a figure, where it was seen)
+is answered in the Scope: no `correct`. Ask only what neither the issue, its
 comments nor the repository settles.
 Before proposing a correction, ask yourself: could the reporter
 reasonably answer otherwise? If so, it is a choice of what to build:

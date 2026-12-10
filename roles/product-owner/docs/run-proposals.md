@@ -41,8 +41,8 @@ engine checks before it does anything.
 - **A file only a person writes** — the CI's workflows, `.workline/`:
   - with code or docs to change besides: a `split` into the line's part
     and a part titled `For a person:`; where `split` is off, the
-    default, no split is made and the issue is not readied: it waits
-    for a person;
+    default, no split is made and the issue is not readied: one
+    question asks its reporter to split it or write those files;
   - when such files are all an issue asks: one question to its reporter
     on who writes them, never assumed, and no `ready`; once a person
     says they write them, the rest goes on;
