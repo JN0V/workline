@@ -170,7 +170,6 @@ var layerRank = map[string]int{
 	"runner":       2,
 	"line/issue":   3,
 	"line/states":  4,
-	"line/request": 4,
 	"line/landing": 4,
 	"machine":      5,
 }
