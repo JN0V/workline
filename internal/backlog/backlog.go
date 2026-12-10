@@ -1507,24 +1507,27 @@ func (p *Plan) summary(role string) {
 	// of the engine (ADR-0063, §6), which reads it at the run that
 	// follows. None for an issue this run readied, closed or split.
 	// A Scope written from code the task gave, the sources naming only
-	// that code, settles it too: nothing is left to read (#1089).
+	// that code, settles it too: nothing is left to read (#1089). So does
+	// the role's own decision beside its sources, a ready another rule
+	// holds or a note to a person: it decided on the code it had, its
+	// sources record what the issue is about, it lacks nothing (#2377).
 	named, settled := map[int][]string{}, map[int]bool{}
 	for _, d := range p.Decisions {
 		switch {
+		case d.Act.Do == "ready" || d.Act.Do == "close" || d.Act.Do == "split":
+			settled[d.Act.Issue] = true
 		case d.Mode != Act:
 		case d.Act.Do == "sources" && d.Act.Ticked == "" && p.codeFirst[d.Act.Issue] && p.given(d.Act.Issue, d.Act.Sources):
 			// Only files the task gave: naming them records what the
 			// issue is about, nothing is left to read (#1440).
 		case d.Act.Do == "sources" && d.Act.Ticked == "" && p.codeFirst[d.Act.Issue]:
 			named[d.Act.Issue] = append(named[d.Act.Issue], d.Act.Sources...)
-		case d.Act.Do == "ready" || d.Act.Do == "close" || d.Act.Do == "split":
-			settled[d.Act.Issue] = true
 		case d.Act.Do == "refine" && strings.TrimSpace(d.Act.Scope) != "" && (p.given(d.Act.Issue, p.firstNamed[d.Act.Issue]) || p.readAgain[d.Act.Issue] && p.covered(d.Act.Issue, p.firstNamed[d.Act.Issue])):
 			settled[d.Act.Issue] = true
 		}
 	}
 	for _, id := range sortedKeys(named) {
-		if !settled[id] && len(named[id]) > 0 {
+		if !settled[id] && len(named[id]) > 0 && !noted(id, p.config.Notes, len(p.read)) {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: verdict.NeedsCode, Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: strings.Join(named[id], ", ")})
 		}
@@ -1684,6 +1687,15 @@ func silentWhy(id int, lacks, drops, notes []string, read int) string {
 		why += "; its note: " + note
 	}
 	return why
+}
+
+// noted says whether one of the agent's notes is about an issue: it
+// names it, or the run read that issue alone.
+func noted(id int, notes []string, read int) bool {
+	names := regexp.MustCompile(fmt.Sprintf(`#%d\b`, id))
+	return slices.ContainsFunc(notes, func(n string) bool {
+		return strings.TrimSpace(n) != "" && (read == 1 || names.MatchString(n))
+	})
 }
 
 // aside says whether an issue was set aside by a person — workline:proposed
