@@ -328,4 +328,5 @@ owner, 2026-12-10).
     `summary compare`; `-set KEY=VALUE` gives an arm's settings.
 - **Rows written before the column** have no fingerprint and are never
   reused. Rows written before the CLI was pinned (2026-12-11) name no
-  CLI: they match no checkout that pins one.
+  CLI: they match no checkout that pins one; `-cli none` reads them
+  at their own commits.

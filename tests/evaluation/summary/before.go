@@ -60,7 +60,7 @@ func beforeArgs(args []string) (beforeOpts, error) {
 	judge := fs.String("judge", "claude:opus", "WORKLINE_JUDGE, the judge asked")
 	fs.Var(&set, "set", "another setting of the measure, KEY=VALUE")
 	fs.StringVar(&o.rows, "rows", "", "where to write the rows reused")
-	fs.StringVar(&o.cli, "cli", "", "the claude CLI's version; by default eval-replay.yml's pin")
+	fs.StringVar(&o.cli, "cli", "", "the claude CLI's version; by default eval-replay.yml's pin; none: no CLI recorded")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -86,6 +86,9 @@ func runBefore(args []string, w io.Writer) error {
 		if o.cli, err = fingerprint.PinnedCLI(o.dir); err != nil {
 			return fmt.Errorf("the claude CLI a measure plays with: %v; give -cli", err)
 		}
+	}
+	if o.cli == "none" { // rows recorded before the CLI was
+		o.cli = ""
 	}
 	set, err := fingerprint.New(o.dir, o.env, o.cli)
 	if err != nil {
