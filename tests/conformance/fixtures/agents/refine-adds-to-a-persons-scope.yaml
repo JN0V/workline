@@ -1,0 +1,13 @@
+# #2512's shape (held out as wl-2512): the role adds to a person's Scope
+# what the Example settles, each of their lines kept (#9); and changes a
+# person's line (#10).
+- refine:
+    issue: 9
+    scope: "- `src/export/csv.go`: the writer.\n- The last row of the Example's day is the one lost: `WriteRows` writes it.\n- Code only."
+    sources: [src/export/csv.go]
+    why: "The Example settles which row is lost: written into the Scope."
+- refine:
+    issue: 10
+    scope: "- `src/export/csv.go`: the writer, a refunded sale not counted."
+    sources: [src/export/csv.go]
+    why: "Refunds left out."

@@ -3140,7 +3140,12 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		if ok {
 			name = old.Heading
 		}
-		revised := ok && strings.TrimSpace(old.Text) != "" && work.Has(c.Revise, m) && squeeze(StripDrafts(old.Text)) != squeeze(StripDrafts(text))
+		// The Scope is the role's at every level, even one a person wrote
+		// (docs/adr/0060-the-person-is-on-the-loop.md, §2): written to
+		// answer the reviewer, or to add to it what the issue settles,
+		// each line a person wrote kept word for word (#2512).
+		revise := work.Has(c.Revise, m) || m == work.Scope && keepsLines(old.Text, text)
+		revised := ok && strings.TrimSpace(old.Text) != "" && revise && squeeze(StripDrafts(old.Text)) != squeeze(StripDrafts(text))
 		if ok && strings.TrimSpace(old.Text) != "" && !revised {
 			kept = append(kept, name)
 			continue
@@ -3180,6 +3185,21 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		footer = "" // a break alone after the person's part: the one put above the builder's
 	}
 	return work.WithFooter(withBreak(body), footer), added, kept
+}
+
+// keepsLines says whether text holds each line of old that is not blank,
+// as a line of its own, word for word: what it changes is only added.
+func keepsLines(old, text string) bool {
+	have := map[string]bool{}
+	for _, l := range strings.Split(StripDrafts(text), "\n") {
+		have[squeeze(l)] = true
+	}
+	for _, l := range strings.Split(StripDrafts(old), "\n") {
+		if t := squeeze(l); t != "" && !have[t] {
+			return false
+		}
+	}
+	return true
 }
 
 // isBuilder says whether a section, by its heading, is of the builder's part.
