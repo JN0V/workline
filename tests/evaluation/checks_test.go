@@ -18,7 +18,8 @@ import (
 
 // TestResultRowJudgeTokens writes a run's row as results.tsv's header
 // names its columns: the role's tokens in theirs, the judge's apart in
-// `judge tokens`, so a guard on tokens reads both. No agent.
+// `judge tokens`, so a guard on tokens reads both; a held-out case's
+// fingerprint last. No agent.
 func TestResultRowJudgeTokens(t *testing.T) {
 	data, err := os.ReadFile("results.tsv")
 	if err != nil {
@@ -29,13 +30,15 @@ func TestResultRowJudgeTokens(t *testing.T) {
 	for i, h := range strings.Split(header, "\t") {
 		col[h] = i
 	}
-	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940, runID: "4711-2"}
+	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940, runID: "4711-2",
+		fingerprint: "role=aaaaaaaa engine=bbbbbbbb harness=cccccccc case=dddddddd settings=eeeeeeee"}
 	r.res.Calls = []call{{Model: "a-role", TokensIn: 1200, TokensOut: 30}}
 	row := strings.Split(resultRow("abc1234", "claude", "scorer/developer/wl-1-x", "1/1", r, nil, time.Now()), "\t")
 	if len(row) != len(col) {
 		t.Fatalf("a row of %d fields under a header of %d", len(row), len(col))
 	}
-	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940", "run": "4711-2"} {
+	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940", "run": "4711-2",
+		"fingerprint": "role=aaaaaaaa engine=bbbbbbbb harness=cccccccc case=dddddddd settings=eeeeeeee"} {
 		if i, ok := col[name]; !ok || row[i] != want {
 			t.Errorf("column %q: %q, want %q", name, row[min(i, len(row)-1)], want)
 		}
