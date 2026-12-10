@@ -1,0 +1,21 @@
+case: reviewer/reader-is-given-the-developers-answer
+about: "The developer answered the reader's warning in its last round, with no change: the reader is given that round's comment beside the tester's answers, a role's word and never a person's, so it reads the answer before it drops, keeps or raises the warning (the maintainer, 2026-12-10). Only the last round is shown; the developer's record stays hidden."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"round\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**The developer**, review round 1 of 5: no fix.\n\nAsked:\n\n- warns verifier `calc/calc.go:9`: Important: the comment above Average still says it divides by the count\n\nWhat it did:\n\n- The comment is right: Average divides by the count less one on purpose, as issue #3 asks; no change needed.\n\nThe reviewer decides a finding is fixed.\n\n<!-- workline:sticky=developer/round -->"
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["## What the line's roles answered", "**The developer**, review round 1 of 5: no fix.", "Average divides by the count less one on purpose"]
+      not-contains: ["<!-- workline:sticky=developer", "developer-act"]
