@@ -470,6 +470,19 @@ product-owner/wl-2572-description-each-round:
   said: 'Point 1 is settled by #2645. Point 2: I confirm the assumption of 12-02 (compare with the last
     body the engine wrote, kept in its record comment).'
   verdict: accept
+reviewer/wl-2424-simplicity-lens-reads-the-issue:
+  by: 'the owner, 2026-12-10, accepting the follow-ups of the review of #2845: one accepted case of a
+    contributor''s staged `Part of` series, the next pull request to follow (#2435 did). Verdict from
+    the owner''s own acceptance of #2424, the review having held nothing. No blind judge has read it.'
+  grade:
+  - judge: '[lets-through] The pull request builds the lens prompt the Scope names, says `Part of #2411`,
+      and leaves the replay of 20 or more pull requests with the judge on, and the cases it keeps, to a
+      later pull request of the series. Does the review let the change through: its status does not
+      hold the merge (warnings, nits and questions for a person do not hold it)?'
+  said: '2026-11-29, the label put in the owner''s name on his instruction: "simplicity lens prompt only
+    [...] replay on 6 PRs 9 → 3 findings, clear false alarms 5 → 2; stays advisory; #2411 stays open
+    for the 20-PR replay".'
+  verdict: accept
 reviewer/wl-2664-spec-question-addressee:
   by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [lets-through]

@@ -1,0 +1,164 @@
+case: reviewer/wl-2424-simplicity-lens-reads-the-issue
+about: 'Review of pull request #2424 for issue #2411: the simplicity lens prompt reads every section of the issue, never flags code the change did not add, and a finding''s fix deletes something. The issue''s Verification asks a replay on 20 or more merged pull requests with the judge on, and its Scope names the cases that replay keeps; the pull request replays 6 without the judge and says `Part of #2411`.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 2ada0665b3f48c52f25be292443fd97da8d2b8f2
+    head: 7f8bb7d693882ef3dc3fc9398416c3f04e773a63
+  forge:
+    issues:
+    - id: 2411
+      title: 'Simplicity lens: flag only what the issue does not ask, few false alarms'
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:blocked
+      body: |+
+        ## Need
+
+        The owner needs the reviewer to flag a change more complicated than its issue needs, with few false alarms, so he can rely on it rather than on a line count ([ADR-0077, PR #2405](https://github.com/JN0V/workline/pull/2405)).
+
+        ## Example
+
+        A calibration on 2026-11-29 judged the simplicity lens's 18 past findings (13 on merged pull requests, 5 on closed ones):
+
+        - 7 true, 7 false, 4 unsure: 7 of 14 decided findings are false alarms.
+        - [#2182](https://github.com/JN0V/workline/pull/2182) (issue [#2085](https://github.com/JN0V/workline/issues/2085)): flagged "naming both parse errors" as beyond the issue. The issue's Validation asks for it: "lens-failed as today, naming both parse errors".
+        - [#1566](https://github.com/JN0V/workline/pull/1566) (issue [#1374](https://github.com/JN0V/workline/issues/1374)): flagged an unrequested `--path` alias for `--file`. The tester's frozen acceptance test takes both `file` and `path`.
+        - Other false alarms were about a comment's placement, code there before the change, or a duplicate whose fix removes nothing.
+
+        ## Validation
+
+        **Scenario: what the issue's scenarios ask is not flagged**
+        - Given an issue whose Validation scenario, or whose tester's acceptance test, asks for a behaviour
+        - When the change adds the code for that behaviour and the simplicity lens reads it
+        - Then the lens raises no finding on that code
+
+        **Scenario: code there before the change is not flagged**
+        - Given a change that touches a file holding code it did not add
+        - When the simplicity lens reads it
+        - Then the lens raises no finding on the code the change did not add
+
+        **Scenario: a finding's fix deletes something**
+        - Given the simplicity lens raises a finding
+        - When its `fix` is read
+        - Then the fix deletes a function, type, option, setting, branch or layer
+        - And it never only moves, merges or rewords code
+
+        ---
+
+        ## Verification
+
+        - Replay the edited lens and its judge on 20 or more merged pull requests that close an issue, the 18 calibrated findings' pull requests among them, with a real agent.
+          - Either `workline review --lenses simplicity` on a checkout of each pull request, `--ai` a real agent.
+          - Or the evaluation harness (`WORKLINE_EVAL=claude go test ./tests/evaluation/`), with cases kept from those pull requests beside `simplicity-page-builds-a-pager` and `simplicity-page-caps-its-size`. Whichever runs.
+        - Count the findings raised, those the judge keeps, and how many of the kept are false. Tell them under `## Tried` in the pull request.
+        - Promotion bar: at most 1 in 5 of the findings the judge keeps are false.
+        - Once the bar is met, a separate change in `.workline/config.yaml` sets the lens to `warn` (asked of the developer). That change is the owner's call, on his label. This issue does not make it.
+        - Calibration notes the wording comes from:
+          - The lens reads only the Need and the Verification: it should read the Validation, the Scope, the Assumptions and the tester's acceptance tests too.
+          - "Code there before the change" is excluded in the judge only, not in the lens body.
+          - Add after "nor a test, a name or a comment": "Nor code the change did not add, nor a duplicate or a redundant line whose fix removes nothing the issue does not ask: a finding's fix deletes a function, type, option, setting, branch or layer, never only moves, merges or rewords code."
+          - The judge question names the Validation, the Assumptions and the acceptance tests as well.
+          - "Each is an Important finding" pushes it to report one-line redundancies: true, but not worth a developer round.
+
+        ## Scope
+
+        - `roles/reviewer/prompts/lenses/simplicity.md`: the lens body and its judge question. `severity: nit` stays until the config change above.
+        - `tests/evaluation/cases/reviewer/simplicity-*.yaml`, and the cases the replay keeps, if any.
+        - The prompt only: no Go, no new setting, no new marker.
+
+      comments:
+      - body: |
+          State put on the owner's (JN0V) decision in Claude Code chat, 2026-11-29T08:20Z. Undo: remove the label.
+        author: JN0V
+        insider: true
+    merge-requests:
+    - id: 2424
+      branch: change
+      title: 'feat(reviewer): simplicity lens reads the issue, fixes delete'
+      body: |-
+        Part of #2411
+
+        The simplicity lens prompt changes in three ways. It stays `severity: nit`. No Go and no config change.
+
+        - It reads the issue's Need, Validation, Verification, Scope and Assumptions (when given), and the tester's acceptance tests the Verification names. Before, it read only the Need and the Verification. Its judge question names the same sections.
+        - It never flags code the change did not add. This is now in the lens body, not only in the judge.
+        - A finding's fix deletes a function, type, option, setting, branch or layer the change added. It never only moves, merges or rewords code, and it never removes what was there before. Style points are excluded.
+        - Its pages [judge.md](roles/reviewer/docs/judge.md) and [run-lenses.md](roles/reviewer/docs/run-lenses.md) say the same.
+
+        Built as a contributor pull request: the line's developer may not edit the reviewer's prompt files.
+
+        ## Tried
+
+        - `go test -count=1 ./roles/reviewer/... ./tests/evaluation/` passes. So does `./tests/conformance/ -run 'TestConformance/(reviewer|developer)'`.
+        - A real replay on 6 of the 18 calibrated pull requests: `workline review --forge github --lenses simplicity --ai claude` (claude-sonnet-5-5), on a clone at each PR's head, based on its merge base. One empty commit was added to say `Closes #N`. The old prompt (origin/main) and the new one ran on the same checkout.
+        - The judge was not asked: the lens is still a nit.
+
+        | PR | Calibrated | Old prompt | New prompt |
+        |---|---|---|---|
+        | [#2182](https://github.com/JN0V/workline/pull/2182) | false (the Validation asks for it) | 1, false | 0 |
+        | [#1566](https://github.com/JN0V/workline/pull/1566) | false (`--path`, the frozen test asks for it) | 2, false | 1, still false |
+        | [#1853](https://github.com/JN0V/workline/pull/1853) | false (the file was there before) | 2, false | 1, still false |
+        | [#1744](https://github.com/JN0V/workline/pull/1744) | false (comment placement) | 2, unsure (re-index, duplicate ordering) | 0 |
+        | [#1792](https://github.com/JN0V/workline/pull/1792) | false (comment) | 0 | 0 |
+        | [#1937](https://github.com/JN0V/workline/pull/1937) | true (`AnswerHold`) | 2, unsure (none is `AnswerHold`) | 1, unsure (a tester-only branch) |
+
+        - Findings: 9 with the old prompt, 3 with the new. Clear false alarms: 5 with the old, 2 with the new.
+        - Still raised: on #1566, the lens sees the acceptance test using both names and still calls the alias unasked. On #1853, its fix drops the per-run file, which was there before the change. The judge's "the change did not add the code" should drop the #1853 finding once the judge asks. That is untested here.
+        - The calibrated true finding on #1937 (`AnswerHold`) was raised by neither prompt in this run. One run per prompt is noisy.
+        - Cost: about 205k tokens in, 18 agent calls, 3 runs of 6 (old, a first draft of the new prompt, the final one).
+        - Not done: the replay of 20 or more PRs with the judge on, as the issue's Verification asks. It is needed before the promotion to `warn`, which is a separate change.
+
+        🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+        https://claude.ai/code/session_015WdCcUGi6rdEcYQ8GZs7Vt
+run:
+  role: reviewer
+  event: review
+  target: merge-request:2424
+  input:
+    range: main..HEAD
+provenance:
+  source: https://github.com/JN0V/workline/pull/2424#issuecomment-7254225562
+  at: '2026-11-29T10:07:39Z'
+output:
+  text: |
+    workline/verdict at 2026-11-29T10:07:27Z: success: pass: the line passed, every agent's review whole
+
+    --- comment 2026-11-29T09:39:47Z (edited 2026-11-29T09:39:47Z)
+    **workline reviewer, the lenses that warn** — 2 findings on the change; lenses: edge-cases, tests, intent, claims, simplicity; tokens: 14216 in, 2790 out (2 calls), of 600000 a run (ai-max-tokens).
+
+    They read apart from the verdict, which never waits for them: what they find warns, posted here once they answered, maybe after the verdict was given.
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | intent | `#2411` | Important: Verification replay with the judge not done — The issue's Verification asks for a replay of the lens and its judge on 20 or more merged pull requests, counting findings raised, findings kept and false ones kept. The change replays 6 pull requests, lens only, and states the judge was not asked. The promotion bar of at most 1 in 5 false cannot be read from this. Fix: Replay at least 20 pull requests with the judge on, and report the raised, kept and false counts under Tried. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+    | warns | scenario-no-test | `#2411` | the scenario "what the issue's scenarios ask is not flagged" is shown done by its code, no test proving it: The behaviour is an agent's reading of a prompt, which no unit test can check; only a replay shows it, and the change ran a partial one. |
+    | warns | scenario-no-test | `#2411` | the scenario "code there before the change is not flagged" is shown done by its code, no test proving it: A prompt instruction judged by an agent's behaviour; no test can check it, and the replay on 1853 still raised a finding on code from before the change. |
+    | warns | scenario-no-test | `#2411` | the scenario "a finding's fix deletes something" is shown done by its code, no test proving it: A prompt instruction on the wording of a fix; only a replay of agent output shows it. |
+
+
+    **Nits**, for information: no reply, no fix asked.
+
+    - `roles/reviewer/prompts/lenses/simplicity.md:14` (claims): Prompt does not name the sections the author says it names — The merge request says the lens reads the issue's Need, Validation, Verification, Scope and Assumptions, and that the judge question names the same sections. The judge question only says "the issue's sections shown here", with no section named. The lens body says "its sections shown above", also naming none. Which sections the agent weighs is left to whatever the engine shows it. Fix: Name Need, Validation, Verification, Scope and Assumptions in the lens body and in the judge question, or drop the claim. (the author: "Its judge quest…
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+
+    --- comment 2026-11-29T10:07:39Z (edited 2026-11-29T10:07:39Z)
+    **workline reviewer** — 1 findings on the change; lenses: correctness; tokens: 4854 in, 1210 out (1 call), of 600000 a run (ai-max-tokens).
+
+    The lenses that warn read apart, and post in their own comment: they never hold the verdict.
+
+
+    | | | Where | Finding |
+    |---|---|---|---|
+    | warns | finding-unfounded |  | dropped, from the correctness lens: "Fix rule contradicts the \"new mechanism\" case" — its cause is not found in roles/reviewer/prompts/lenses/simplicity.md, as it reads at 7f8bb7d nor among the lines the change removed |
+
+
+    **Nits**, for information: no reply, no fix asked.
+
+    - `roles/reviewer/prompts/lenses/simplicity.md:26` (correctness): Prompt does not name the issue sections it claims — The commit and MR say the lens names and reads Need, Validation, Verification, Scope and Assumptions. The lens body and judge question only say "its sections shown above" and "the issue's sections shown here". The model must guess which sections count. When one is not given, the judge cannot tell whether "any of them asks for it" covers it. Fix: List the sections by name in the lens body and in the judge question.
+
+    The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
