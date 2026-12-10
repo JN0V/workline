@@ -1,6 +1,6 @@
 package verdict
 
-// A run's typed outcome (ADR-0063, §6): beside its finding codes, one
+// A run's typed outcome (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6): beside its finding codes, one
 // kind the line moves an issue by. Only the codes that move a state get
 // a kind, in the table below; the others stay information.
 
@@ -13,7 +13,7 @@ const (
 	NeedsInput = "needs-input"
 	// MachineError: the engine's or the agent's run failed; Of says how.
 	// It never moves an issue: it is retried under a budget, then waits
-	// for a person (ADR-0063, I3).
+	// for a person (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, I3).
 	MachineError = "machine-error"
 )
 
@@ -24,7 +24,7 @@ const (
 	FromEngine = "engine"
 	// FromPerson: a person decides, the run's reason said.
 	FromPerson = "person"
-	// SizeAsk: the run was too big for its role (ADR-0064, step 3): the
+	// SizeAsk: the run was too big for its role (docs/adr/0064-size-is-a-target-not-a-wall.md, step 3): the
 	// product owner is asked on the issue's size first, never a run again
 	// on the same input, which crosses the same.
 	SizeAsk = "product-owner: size"
@@ -50,11 +50,11 @@ func (o Outcome) String() string {
 func (o Outcome) Machine() bool { return o.Kind == MachineError }
 
 // Crossed says whether the run was too big for its role: the product
-// owner is asked on the issue's size (ADR-0064, §2).
+// owner is asked on the issue's size (docs/adr/0064-size-is-a-target-not-a-wall.md, §2).
 func (o Outcome) Crossed() bool { return o.Kind == NeedsInput && o.Of == SizeAsk }
 
 // Size was the machine error of a task too big for the role's context
-// (#1160), as a record from before step 3 of ADR-0064 keeps it: read as
+// (#1160), as a record from before step 3 of docs/adr/0064-size-is-a-target-not-a-wall.md keeps it: read as
 // spent at once, never run again.
 const Size = "size"
 
@@ -62,7 +62,7 @@ const Size = "size"
 // kind: a run that failed, an answer the engine could not read or use,
 // code or tests that do not build. Each moved a state before, as a
 // verdict on the issue (#1048, #1075, #1017, #953): now retried, never a
-// move. A size is none: the product owner's to read (ADR-0064, step 3).
+// move. A size is none: the product owner's to read (docs/adr/0064-size-is-a-target-not-a-wall.md, step 3).
 var machineKinds = map[string]string{
 	"engine-error":         "run",    // the run failed: any shape, a new one too (principle 12)
 	"agent-invalid-output": "answer", // the agent's answer did not read
@@ -89,7 +89,7 @@ const (
 )
 
 // OutcomeOf is the outcome of a run that ended with status and findings
-// (ADR-0063, §6; ADR-0064, §2):
+// (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6; docs/adr/0064-size-is-a-target-not-a-wall.md, §2):
 //   - the product owner asked on its size when its agent was not asked
 //     for its prompt's size, whatever the status says: it judged nothing;
 //     or when it blocked at its token cap;
@@ -98,7 +98,7 @@ const (
 //   - a needs-input of the engine when a finding says the code it needs;
 //   - a progress for a run that passed;
 //   - else, a block on the issue, the person's to settle: a cut of what
-//     its agent read is said, never a size crossing (ADR-0064, §2,
+//     its agent read is said, never a size crossing (docs/adr/0064-size-is-a-target-not-a-wall.md, §2,
 //     amended 2026-11-08), for cuts happen on nearly every call.
 func OutcomeOf(status string, findings []Finding) Outcome {
 	if o, ok := sized(findings, overBudgetRule); ok {

@@ -1,5 +1,5 @@
 // Package clock is the one seam through which the line reads the time
-// (ADR-0063, step 1): the line, the product owner and the backlog read
+// (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, step 1): the line, the product owner and the backlog read
 // Now, never time.Now, so the line simulator runs them on its own clock.
 package clock
 

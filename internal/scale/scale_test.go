@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-// The two scales of ADR-0040, in the order's direction, and where none
+// The two scales of docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md, in the order's direction, and where none
 // sorts: a priority after Low, an effort as Medium.
 func TestScales(t *testing.T) {
 	if !slices.Equal(Priority.Names, []string{"Urgent", "High", "Medium", "Low"}) || !slices.Equal(Effort.Names, []string{"Low", "Medium", "High"}) {
@@ -183,7 +183,7 @@ func TestWeight(t *testing.T) {
 	}
 }
 
-// The engine reads and writes workline's own labels, as before ADR-0040,
+// The engine reads and writes workline's own labels, as before docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md,
 // and reads no effort.
 func TestUsedIsWorklinesOwn(t *testing.T) {
 	f := Used.Priority.Family

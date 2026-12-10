@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// The packages the line simulator runs on its own clock (ADR-0063, step
+// The packages the line simulator runs on its own clock (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, step
 // 1): a time read there that skips Now would run on the machine's time,
 // and a trace would no longer replay.
 var seamed = []string{"../line", "../../roles/product-owner/code", "../backlog"}
