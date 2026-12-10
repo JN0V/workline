@@ -14,17 +14,23 @@ func (s *State) Asked(body string) {
 	s.AskedLines = lineDigests(body)
 }
 
-// Written records a body the engine or a role wrote, as Keep does; with a
-// question open, the mark of the ask moves onto it: its lines are the
-// line's, never a person's answer. A person's edit made before that write
-// is then read as an answer only in a comment of theirs.
-func (s *State) Written(body string) {
+// Written records a body the engine or a role wrote over the body read
+// just before, as Keep does; with a question open, the mark of the ask
+// moves onto it, and the lines the write added are the line's, never a
+// person's answer. Lines already in read stay as they were: a person's
+// edit there stays theirs, read later in a quote (#2790).
+func (s *State) Written(read, body string) {
 	s.Keep(body)
 	if s.AskedOn == "" {
 		return
 	}
 	s.AskedOn = BodyDigest(body)
-	s.AskedLines = append(s.AskedLines, lineDigests(body)...)
+	had := lineDigests(read)
+	for _, d := range lineDigests(body) {
+		if _, ok := slices.BinarySearch(had, d); !ok {
+			s.AskedLines = append(s.AskedLines, d)
+		}
+	}
 	slices.Sort(s.AskedLines)
 	s.AskedLines = slices.Compact(s.AskedLines)
 }

@@ -172,11 +172,10 @@ type State struct {
 	// when it was a `ready` held.
 	AnswerAsked string `yaml:"answer-asked,omitempty"`
 	// AskedOn is the digest of the body the role last asked its reporter
-	// on, moved onto each body the line writes since: a body changed
-	// since is a person's edit.
+	// on, moved onto each body the line writes since: a question is open.
 	AskedOn string `yaml:"asked-on,omitempty"`
-	// AskedLines are the digests of that body's lines, with those of each
-	// body the line wrote since: the words a later `ready` quotes answer
+	// AskedLines are the digests of that body's lines, with those each
+	// write of the line added since: the words a later `ready` quotes answer
 	// the question in the body only on a line outside them, one a person
 	// wrote or changed since the ask (answerQuoted).
 	AskedLines []string `yaml:"asked-lines,omitempty"`
@@ -4287,7 +4286,7 @@ func (p *Plan) answerQuoted(is forge.Issue, st *State, q *Quote) bool {
 	if slices.ContainsFunc(Counted(notes[after+1:], is), func(n forge.Note) bool { return strings.Contains(squeeze(n.Body), want) }) {
 		return true
 	}
-	return st != nil && st.AskedOn != "" && st.AskedOn != BodyDigest(is.Body) && st.writtenSince(is.Body, want)
+	return st != nil && st.AskedOn != "" && st.writtenSince(is.Body, want)
 }
 
 // markAsked reads whether a person of the project asked the split c
