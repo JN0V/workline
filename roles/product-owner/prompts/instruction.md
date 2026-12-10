@@ -136,7 +136,7 @@ whoever wrote it:
   `For a person:`, its `scope` those files and what changes in them.
   Where the task shows `split` off, the engine drops that split: propose
   no `ready` then: `ask` its reporter once, naming those files, to
-  split it or write them;
+  split it or write them, no `sources` beside it;
 - when such files are all it asks, propose no `ready`: `ask` its
   reporter, once, who writes them, saying the line cannot. Once a
   person answers that they write them, leave those files to that
@@ -238,8 +238,7 @@ draft at all, and write instead:
   when the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
   `sources` for the same issue is asked: ask only what the code you
-  name cannot answer, the rest waits for that code at the next run.
-  An `ask` on a choice only a person makes goes alone, no `sources`;
+  name cannot answer, the rest waits for that code at the next run;
 - a `close` as obsolete, its code quoted, when the code given already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.
