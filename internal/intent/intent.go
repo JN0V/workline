@@ -350,7 +350,7 @@ func mergeOverlapping(diff string) string {
 		m := hunkHeader.FindStringSubmatch(lines[i])
 		if m == nil {
 			if cur != nil && (lines[i] == "" || strings.ContainsRune(" -+\\", rune(lines[i][0]))) &&
-				!(strings.HasPrefix(lines[i], "--- ") && i+1 < len(lines) && strings.HasPrefix(lines[i+1], "+++ ")) {
+				(!strings.HasPrefix(lines[i], "--- ") || i+1 >= len(lines) || !strings.HasPrefix(lines[i+1], "+++ ")) {
 				cur.lines = append(cur.lines, lines[i])
 				continue
 			}
@@ -359,15 +359,15 @@ func mergeOverlapping(diff string) string {
 			continue
 		}
 		next := hunk{header: lines[i]}
-		fmt.Sscan(m[1], &next.oldStart)
-		fmt.Sscan(m[2], &next.newStart)
+		_, _ = fmt.Sscan(m[1], &next.oldStart)
+		_, _ = fmt.Sscan(m[2], &next.newStart)
 		if cur != nil {
 			have := oldLines(*cur)
 			overlap := cur.oldStart + len(have) - next.oldStart
 			// The next hunk's own lines, up to the next header.
 			j := i + 1
 			for ; j < len(lines) && !hunkHeader.MatchString(lines[j]) && !strings.HasPrefix(lines[j], "diff --git ") &&
-				!(strings.HasPrefix(lines[j], "--- ") && j+1 < len(lines) && strings.HasPrefix(lines[j+1], "+++ ")); j++ {
+				(!strings.HasPrefix(lines[j], "--- ") || j+1 >= len(lines) || !strings.HasPrefix(lines[j+1], "+++ ")); j++ {
 				next.lines = append(next.lines, lines[j])
 			}
 			if overlap > 0 && overlap <= len(next.lines) && sameContext(have[len(have)-overlap:], next.lines[:overlap]) {
