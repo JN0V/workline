@@ -174,6 +174,9 @@ A case a fix was written from leaves the held-out set
 - 2026-12-10: developer wl-2642, the case the merge round's fix
   ([#2849](https://github.com/JN0V/workline/pull/2849)) was written from
   ([the developer's cases](../../research/developer-act-not-fault-2026-12.md#2026-12-10-wl-2642-tuned-wl-2620-and-wl-2690-out)).
+- 2026-12-10: product owner wl-2444, the case the fix that keeps a
+  person's line theirs after a role's write
+  ([#2857](https://github.com/JN0V/workline/pull/2857)) was written from.
 
 ## The scorer, checked
 
