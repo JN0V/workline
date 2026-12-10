@@ -29,5 +29,5 @@ run: {route: issue, target: {issue: 9}, ai: none, input: {reconcile: list}}
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: state-comment-held, level: info, where: "#9", message: "the product owner's ready was held"}]
+  findings: [{rule: state-comment-held, level: info, where: "#9", message: "the product owner's run was held"}]
   no-findings: [{rule: state-acted}, {rule: state-comment}]

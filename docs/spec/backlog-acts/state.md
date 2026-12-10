@@ -56,7 +56,8 @@ assumed-at: '2026-10-09T08:00:00Z'       # when: a person's comment after it ans
 told: 2                                  # the round the agent was told is unanswered past acts.ask.wait
 size: large                              # the size tier the role granted, once: taken off, a person's (Split on size)
 split-after-tests: true                  # a bug predicted past its size at refine: split once its tests are written (Split on size)
-answer-held: 1                           # the counted comments it held when its ready was held for a person's answer: read once more
+answer-held: 1                           # the counted comments it held when its ready, or a question they answered asked again, was held: read once more
+answer-asked: 'Which rows are lost?'     # that question, when the hold was for it: the next task names it and says not to ask it again
 dropped: 3f9a1c0e2b7d                    # the body whose Scope rewrite was dropped whole: the line wakes the role on it again, once
 ```
 

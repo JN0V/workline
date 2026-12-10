@@ -167,6 +167,10 @@ type State struct {
 	// comment read in that run, nothing written into the spec. Those
 	// comments stay unheard, read once more; its next `ready` is taken.
 	AnswerHeld int `yaml:"answer-held,omitempty"`
+	// AnswerAsked is the question the role asked again on those comments,
+	// refused as asked before (#2781): the case its hold was for. Empty
+	// when it was a `ready` held.
+	AnswerAsked string `yaml:"answer-asked,omitempty"`
 	// AskedOn is the digest of the body the role last asked its reporter
 	// on, moved onto each body the line writes since: a body changed
 	// since is a person's edit.
@@ -263,12 +267,13 @@ func FormatState(s State) string {
 		Size      string            `yaml:"size,omitempty"`
 		SplitTest bool              `yaml:"split-after-tests,omitempty"`
 		Held      int               `yaml:"answer-held,omitempty"`
+		HeldAsk   string            `yaml:"answer-asked,omitempty"`
 		Dropped   string            `yaml:"dropped,omitempty"`
 		AskedOn   string            `yaml:"asked-on,omitempty"`
 		AskedL    []string          `yaml:"asked-lines,flow,omitempty"`
 	}{s.Sources, s.Confirmed, s.Judged, s.Comments, s.Body, s.Priority, s.Effort, s.Title, s.Split, s.After, s.Kept, s.Sections, s.Wrote, s.Answered, s.Revised, s.Plain, s.Deleted,
 		s.Proposed, s.Done, s.Undone, s.Did, s.Closed, s.Label, s.Aside, s.Heard, s.HeardLast, s.Revisions, s.Rules, s.Left, s.Proof, s.NoTest, s.Retest, s.Silent, s.Unread,
-		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.Dropped, s.AskedOn, s.AskedLines})
+		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.AnswerAsked, s.Dropped, s.AskedOn, s.AskedLines})
 	// The record is kept out of sight, in an HTML comment (#548): a forge
 	// mails what a comment shows, and a person reads there only what the
 	// role tells them, never its record.
@@ -818,6 +823,9 @@ type Plan struct {
 	// read in this run, nothing written into the spec (#1331): the
 	// comments the role had heard before it, and those counted now.
 	Held map[int][2]int `yaml:"held,omitempty"`
+	// HeldAsk are those held for a question their reporter answered, asked
+	// again (#2781), each with the question.
+	HeldAsk map[int]string `yaml:"held-ask,omitempty"`
 	// Elsewhere are the open issues a run woken for one issue did not
 	// visit that bear the role's label (#804): counted among those
 	// waiting, from the listing, their records unread.
@@ -2056,6 +2064,15 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 	}
 	if c.Do == "ask" || c.ToReporter {
 		rule, why, left := conversation(role, comments, c)
+		if rule == "asked-before" && p.holdAnswer(p.issues[c.Issue]) {
+			// Its reporter answered it (#2781): their answer held, read
+			// once more at the next run, never a park with no status.
+			why += "; its answer is read once more"
+			if p.HeldAsk == nil {
+				p.HeldAsk = map[int]string{}
+			}
+			p.HeldAsk[c.Issue] = left[0]
+		}
 		if rule != "" {
 			return rule, why
 		}
@@ -3504,7 +3521,7 @@ func conversation(role string, comments []string, c *Proposal) (rule, why string
 	}
 	kept, left := withoutAsked(c.Questions, asked)
 	if len(left) > 0 && c.Do == "ask" && len(questions(kept)) == 0 {
-		return "asked-before", fmt.Sprintf("%q was asked before: a question is never asked twice", left[0]), nil
+		return "asked-before", fmt.Sprintf("%q was asked before: a question is never asked twice", left[0]), left
 	}
 	c.Questions = kept
 	c.Round = e.Rounds + 1

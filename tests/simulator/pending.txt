@@ -50,14 +50,7 @@ trial-36-replay i1-status expected-end
 # is its Need (#2554): complete, it is not left unrefined, never blocked
 # for lacking a Need; then the silent park, as #34.
 trial-37-replay i1-status expected-end
-# #2767: a person answered, the product owner's `ready` writes nothing of
-# it: held, the line runs the product owner again in the same tick.
-workline-1003-po-ignores-answer same-tick-twice
 # #2779: #34's person never answers its drafts; their 24 h timeout was
 # spent in the trial, and the issue parks with no status. A seed that
 # draws a silent person on trial-34 is held as this trace is.
 trial-34-silent i1-status expected-end
-# #2781: a person answered the product owner's question, which it asks
-# again: refused as asked before, the issue left with no status. A seed
-# that plays it stays red.
-trial-19-asks-twice i1-status expected-end

@@ -190,24 +190,40 @@ func (p *Plan) answerUnwritten(is forge.Issue, c *Proposal) (rule, why string) {
 	if p.refining[c.Issue] && !dropped {
 		return "", ""
 	}
-	st, notes := p.ledger.States[c.Issue], p.ledger.Notes[c.Issue]
-	fresh := Unheard(st, notes, is)
-	counted := len(Counted(notes, is))
-	if len(fresh) == 0 || st == nil || st.AnswerHeld == counted || st.Body == "" || st.Body != BodyDigest(is.Body) {
-		// Nothing new, held once already, or its body written since the
-		// role last read it: a person may have written their answer there.
+	st := p.ledger.States[c.Issue]
+	fresh := Unheard(st, p.ledger.Notes[c.Issue], is)
+	if len(fresh) == 0 || st == nil || st.Body == "" || st.Body != BodyDigest(is.Body) || !p.holdAnswer(is) {
+		// Nothing new, its body written since the role last read it — a
+		// person may have written their answer there —, or held once
+		// already.
 		return "", ""
 	}
-	if p.Held == nil {
-		p.Held = map[int][2]int{}
-	}
-	p.Held[c.Issue] = [2]int{counted - len(fresh), counted}
 	who := "a person"
 	if a := fresh[len(fresh)-1].Author; a != "" {
 		who = a
 	}
 	return AnswerUnwrittenRule, fmt.Sprintf("not moved to ready: %s wrote on it, read in this run, and nothing was written into its spec; "+
 		"what their comment settles goes into the %s with a `refine` first; it is read once more, and the next `ready` is taken", who, work.Name(work.Scope))
+}
+
+// holdAnswer keeps the comments of a person who counts the issue, read
+// in this run, unheard again, the hold said in its state (Held): the line
+// wakes the role once more to read them (#1331). Held once on those
+// comments: false when nothing is new, or held on them already.
+func (p *Plan) holdAnswer(is forge.Issue) bool {
+	if p.ledger == nil {
+		return false
+	}
+	st, notes := p.ledger.States[is.ID], p.ledger.Notes[is.ID]
+	fresh, counted := Unheard(st, notes, is), len(Counted(notes, is))
+	if len(fresh) == 0 || st == nil || st.AnswerHeld == counted {
+		return false
+	}
+	if p.Held == nil {
+		p.Held = map[int][2]int{}
+	}
+	p.Held[is.ID] = [2]int{counted - len(fresh), counted}
+	return true
 }
 
 // AnswerUnheard says whether someone who counts — the reporter, a person
@@ -771,6 +787,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			// comments unheard again, read once more by the next run.
 			st.SetHeard(h[0], p.ledger.Notes[id], *is)
 			st.AnswerHeld = h[1]
+			st.AnswerAsked = p.HeldAsk[id] // empty: a held ready
 		}
 		if p.askedNow[id] > 0 {
 			st.Asked(is.Body) // the text its question was asked on (answerQuoted)
