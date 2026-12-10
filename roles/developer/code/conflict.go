@@ -263,6 +263,20 @@ func mergeCommit(repo, tree, head, base, msg string, env ...string) (string, err
 	return strings.TrimSpace(string(out)), nil
 }
 
+// broughtBy are the files base changed since head forked from it, not
+// deleted there: what a merge round may fix beyond its conflicts.
+func broughtBy(repo, head, base string) ([]string, error) {
+	fork, err := gitOut(repo, "merge-base", head, base)
+	if err != nil {
+		return nil, fmt.Errorf("where the branch forked from the base: %w", err)
+	}
+	out, err := gitOut(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", fork, base)
+	if err != nil {
+		return nil, fmt.Errorf("the files the base changed since the branch forked: %w", err)
+	}
+	return strings.FieldsFunc(out, func(r rune) bool { return r == 0 }), nil
+}
+
 // conflictHolds is who asks a merge round: the base, by its conflict.
 const conflictHolds = "the base"
 
@@ -287,7 +301,11 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "no agent: the conflict waits for a run with one, no round counted",
 			Findings: []verdict.Finding{{Rule: "no-agent", Level: "warn", Where: where, Message: "settling a conflict is judgement on code: with no agent, nothing is merged (principle 5); in conflict: " + strings.Join(files, ", ")}}})
 	}
-	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Conflicts: files,
+	brought, err := broughtBy(repo, head, base)
+	if err != nil {
+		return fail(err)
+	}
+	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Conflicts: files, Brought: brought,
 		Asked: []devmark.Asked{{Key: "conflict|" + base, Where: mr.Base, Holds: conflictHolds, Text: "conflicts with " + mr.Base + " in " + strings.Join(files, ", ")}}}
 	if contract.Backstop != nil {
 		said, err := contract.Backstop(f, repo, a.Issue)
@@ -327,9 +345,18 @@ func conflictTask(r round, baseName string, is forge.Issue, b Bounds, s Settings
 		fmt.Fprintf(&t, "- `%s`\n", f)
 	}
 	fmt.Fprintf(&t, "\nIn each, the side after `<<<<<<<` is your branch's (%s), the side before `>>>>>>>` is %s's (%s).\n\n", devmark.ShortSHA(r.At), baseName, devmark.ShortSHA(r.Merge))
+	if len(r.Brought) > 0 {
+		fmt.Fprintf(&t, "The files %s changed since your branch forked from it:\n\n", baseName)
+		for _, f := range r.Brought {
+			fmt.Fprintf(&t, "- `%s`\n", f)
+		}
+		t.WriteString("\n")
+	}
 	t.WriteString("## What to do\n\n" +
 		"- Settle each conflict: keep both intents, yours and " + baseName + "'s, as one code that does both. Read both changes before you choose.\n" +
-		"- Remove every marker. Change nothing else: only these files, and in them only what the conflicts need. An edit to another file is refused.\n" +
+		"- Remove every marker.\n" +
+		"- Then read what " + baseName + " brought: where your change makes one of its files wrong (a doc it added that still states what your change removes, a call to what you renamed), fix that, and only that, in that file. " +
+		"Nothing else: no new work, no file " + baseName + " did not change outside the conflicts. An edit to another file is refused.\n" +
 		"- Never a frozen test: a conflict in one is the tester's; object to it, as below, and leave its markers.\n" +
 		"- No commit, no git command that moves the branch: the engine makes the merge commit, two parents, your branch and " + baseName + ".\n" +
 		"- Run the tests: the engine proves the merge again, the whole test command, and pushes nothing red.\n" +
@@ -378,13 +405,20 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 			continue
 		}
 		files, _ := touched(in.Value)
-		if out := slices.DeleteFunc(slices.Clone(files), func(f string) bool { return slices.Contains(r.Conflicts, f) }); len(out) > 0 {
+		if out := slices.DeleteFunc(slices.Clone(files), func(f string) bool {
+			return slices.Contains(r.Conflicts, f) || slices.Contains(r.Brought, f)
+		}); len(out) > 0 {
 			for _, f := range out {
 				refused = append(refused, devmark.Refusal{File: f, Rule: conflictRule})
 			}
 			continue
 		}
 		patches = append(patches, in)
+		for _, f := range files {
+			if !slices.Contains(r.Conflicts, f) && !slices.Contains(r.Edited, f) {
+				r.Edited = append(r.Edited, f)
+			}
+		}
 	}
 	a := r.Record
 	n := a.Round + 1
@@ -482,6 +516,13 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 	} else {
 		fmt.Fprintf(&b, "**The developer**, round %[1]d: %[2]s not merged in, %[3]s. Nothing pushed; its issue #%[4]d is blocked for a person, who merges %[2]s into `%[5]s` and settles the conflict.\n",
 			x.N, base, failed, r.Record.Issue, r.Branch)
+	}
+	if failed == "" && len(r.Edited) > 0 {
+		what := "a file " + base + " changed"
+		if len(r.Edited) > 1 {
+			what = "files " + base + " changed"
+		}
+		fmt.Fprintf(&b, "\nAlso edited, %s: `%s`.\n", what, strings.Join(r.Edited, "`, `"))
 	}
 	if reds := roundReds(x); reds != "" {
 		b.WriteString("\n" + strings.TrimSuffix(reds, "\n"))

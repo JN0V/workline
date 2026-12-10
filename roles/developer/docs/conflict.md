@@ -60,9 +60,14 @@ force-pushed.
   records nothing; the next run with an agent takes it at the same head.
 - **Its worktree**: the branch's head with `main` merged in, git's
   markers in the files in conflict.
-- **Its task**: settle each conflict, keeping both changes; nothing
-  else. An edit to another file is refused; a frozen test is the
-  tester's, by an objection.
+- **Its task**: settle each conflict, keeping both changes; then fix
+  what its own change makes wrong in a file `main` changed since the
+  branch forked (a doc `main` added that still states what the change
+  removes). Nothing else: an edit to any other file is refused
+  (`beyond-the-conflict`); a frozen test is the tester's, by an
+  objection. The files `main` changed are listed in its task, and those
+  it edited are named in the round's comment for the reviewer
+  ([ADR-0067's amendment of 2026-12-10](../../../docs/adr/0067-a-role-request-behind-main-merges-main-in.md#amendment-2026-12-10-the-round-fixes-what-main-made-wrong)).
 - **Its note**: a line a file, how it settled it, in its answer, never
   a file it writes; said in the round's comment on the request
   ([#1371](https://github.com/JN0V/workline/issues/1371)).

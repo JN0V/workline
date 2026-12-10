@@ -98,6 +98,11 @@ type round struct {
 	// its agent's worktree starts.
 	Merge     string   `json:"merge,omitempty"`
 	Conflicts []string `json:"conflicts,omitempty"`
+	// Brought: the files the base changed since the branch forked, not
+	// deleted there; the round may fix in them what its change makes
+	// wrong. Edited: those it did, said on its comment for the reviewer.
+	Brought []string `json:"brought,omitempty"`
+	Edited  []string `json:"edited,omitempty"`
 	// Description: its pull request's description as the round read it,
 	// a person's edit in it kept apart; Draft, whether it was a Draft
 	// (#2572). Rewrite: the description a ready run writes.

@@ -1,0 +1,36 @@
+case: developer/merge-round-fixes-what-main-brought
+about: >
+  A merge round may fix what main made wrong (ADR-0067): main brought
+  NOTES.md and sub() since the branch forked; lib.sh conflicts. The
+  round's agent settles lib.sh and edits NOTES.md, a file main changed,
+  not in conflict: kept, the merge pushed with it, and the round's
+  comment names it for the reviewer. A file neither main nor the
+  conflict touched stays refused (merge-round-markers-left-stops).
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && echo notes > NOTES.md && git add lib.sh NOTES.md && git commit -qm 'feat: sub'"
+  env: {EDIT: other}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in
+expect:
+  exit: 0
+  stderr:
+    - "proof-green merge request 2"
+  stderr-lacks: ["beyond-the-conflict", "conflict-not-settled"]
+  stdout: ["main-in\n"]
+  branches:
+    workline/developer/3:
+      lib.sh: "sub() { echo $(($1 - $2)); }\nmul() { echo $(($1 * $2)); }"
+      NOTES.md: "notes\nEdited by the merge round."
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["main merged in, its conflicts settled (`lib.sh`)", "Also edited, a file main changed: `NOTES.md`", "\"merge\":\"settled\""]

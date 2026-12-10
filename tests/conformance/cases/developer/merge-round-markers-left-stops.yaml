@@ -1,8 +1,9 @@
 case: developer/merge-round-markers-left-stops
 about: >
-  A merge round's agent edits only the files in conflict, and leaves no
-  marker (ADR-0067): here it edits NOTES.md, main's file not in conflict,
-  refused and said; and leaves lib.sh's markers as git wrote them. The
+  A merge round's agent edits only the files in conflict and those main
+  changed, and leaves no marker (ADR-0067): here it edits README.md,
+  changed by neither main nor the conflict, refused and said; and leaves
+  lib.sh's markers as git wrote them. The
   engine checks the merge's tree before any commit: markers left,
   nothing pushed, #3 blocked for a person. The agent never commits.
 given:
@@ -18,13 +19,13 @@ given:
 run:
   sh: >
     workline follow --base main --verdict .git/verdict.json &&
-    printf '#!/bin/sh\necho x >> NOTES.md\nexec sh %s\n' "$FIXTURES/agents/developer-settles-conflict.sh" > ../agent.sh &&
+    printf '#!/bin/sh\necho x >> README.md\nexec sh %s\n' "$FIXTURES/agents/developer-settles-conflict.sh" > ../agent.sh &&
     workline route reconcile --ai "cmd:sh $PWD/../agent.sh" &&
     git rev-parse --short workline/developer/3
 expect:
   exit: 0
   stderr:
-    - "beyond-the-conflict NOTES.md: refused at apply"
+    - "beyond-the-conflict README.md: refused at apply"
     - "conflict-not-settled merge request 2: conflict markers are left in lib.sh: nothing pushed; #3 blocked for a person"
   stdout: ["9f34177\n"]
   files:

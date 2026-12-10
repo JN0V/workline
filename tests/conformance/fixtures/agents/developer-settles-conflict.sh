@@ -3,7 +3,7 @@
 # branch with main merged in, lib.sh's conflict markers in it. It keeps
 # both sides, main's sub() and its own mul(), the markers gone. EDIT:
 # leaves the markers (markers); or settles lib.sh and edits NOTES.md,
-# main's file not in conflict (other); or keeps its own side only,
+# a file main changed, not in conflict (other); or keeps its own side only,
 # dropping main's sub() (ours). It answers a note.
 set -eu
 cat >/dev/null
