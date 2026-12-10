@@ -290,11 +290,19 @@ owner, 2026-12-10).
     the case, the judge's prompt included;
   - `case`: its file, and its reference's `verdict` and `grade`; not
     `by`, `said` nor `act-not-fault`, which no scorer reads;
-  - `settings`: the measure's `WORKLINE_EVAL*` and `WORKLINE_JUDGE*`,
-    so the agent, the judge and an arm's settings; not where its rows
-    go nor its run's name.
+  - `settings`: every `WORKLINE_*` variable the measure sets, which the
+    harness reads or passes to the engine (the agent, the judge, an
+    arm's settings, an engine setting such as `WORKLINE_AI_WAITS`);
+    not where its rows and kept files go nor its run's name. With a
+    `claude` agent or judge, the version of the `claude` CLI that
+    played it, as `claude --version` says.
+- **The CLI, pinned**: `eval-replay.yml` installs
+  `@anthropic-ai/claude-code` at a fixed version, and `before` reads
+  that pin (`-cli` gives another). A new CLI is a pull request moving
+  the pin; `main`'s next measure follows it.
 - **Not in it**: the model a name answers with (`claude:opus` after a
-  release); the `models` and `judge` columns say it.
+  release); the `models` and `judge` columns say it, and `before`
+  checks them, below.
 - **Kept**: a run's rows reach `results.tsv` by a pull request, the
   `eval-replay-rows` artifact appended, `main`'s and an arm's alike.
   The file is append-only.
@@ -308,10 +316,16 @@ owner, 2026-12-10).
     or the parts that moved since its last row;
   - runs of one fingerprint pool, whatever dispatch made them; in a
     run, a case's last row counts;
+  - the models the reused rows name, the judge's included, are said;
+    one model at two releases (`claude-opus-5-5`, `claude-opus-5-6`)
+    is not pooled: in a case's rows, that case is measured again;
+    across cases, no case is reused. A run that asked fewer models (no
+    verifier) pools;
   - every case at 3 runs or more: the role's score, reused, no
     measure; else the cases to measure, as a `run` pattern for
     `eval-replay.yml`, with the runs each lacks;
   - `-rows base.tsv` writes the rows reused, the baseline for
     `summary compare`; `-set KEY=VALUE` gives an arm's settings.
 - **Rows written before the column** have no fingerprint and are never
-  reused.
+  reused. Rows written before the CLI was pinned (2026-12-11) name no
+  CLI: they match no checkout that pins one.
