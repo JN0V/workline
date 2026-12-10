@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -78,8 +79,9 @@ type scored struct {
 }
 
 // New reads the checkout at root: the binary's files by `go list`, the
-// harness, the references; env is the measure's environment.
-func New(root string, env []string) (*Set, error) {
+// harness, the references; env is the measure's environment, cli the
+// version of the agent's CLI that plays it ("" when none is known).
+func New(root string, env []string, cli string) (*Set, error) {
 	s := &Set{root: root, roles: map[string][2]string{}}
 	cmd := exec.Command("go", "list", "-deps", "-f",
 		`{{if and .Module .Module.Main}}{{.Dir}}{{range .GoFiles}}|{{.}}{{end}}{{range .CgoFiles}}|{{.}}{{end}}{{range .EmbedFiles}}|{{.}}{{end}}{{end}}`, "./cmd/workline")
@@ -138,32 +140,36 @@ func New(root string, env []string) (*Set, error) {
 	if err := yaml.Unmarshal(data, &s.refs); err != nil {
 		return nil, fmt.Errorf("heldout/reference.yaml: %v", err)
 	}
-	s.settings = settings(env)
+	s.settings = settings(env, cli)
 	return s, nil
 }
 
-// Setting says whether a variable is the measure's: WORKLINE_EVAL* or
-// WORKLINE_JUDGE*.
+// Setting says whether a variable can change a measure: every WORKLINE_*
+// the harness reads or passes to the engine, but where rows and kept
+// files go and the run's name.
 func Setting(name string) bool {
-	return strings.HasPrefix(name, "WORKLINE_EVAL") || strings.HasPrefix(name, "WORKLINE_JUDGE")
+	switch name {
+	case "WORKLINE_EVAL_RUN", "WORKLINE_EVAL_RESULTS", "WORKLINE_EVAL_KEEP", "WORKLINE_EVAL_FINDINGS", "WORKLINE_EVAL_ARM", "WORKLINE_FREE_TRANSCRIPTS":
+		return false
+	}
+	return strings.HasPrefix(name, "WORKLINE_")
 }
 
-// settings is the hash of the measure's own settings, sorted; an empty
-// one counts as unset, as a workflow's empty input does.
-func settings(env []string) string {
+// settings is the hash of the measure's settings and its agent's CLI,
+// sorted; an empty setting counts as unset, as a workflow's empty input
+// does.
+func settings(env []string, cli string) string {
 	var kept []string
 	for _, kv := range env {
 		k, v, _ := strings.Cut(kv, "=")
-		if v == "" || !Setting(k) {
-			continue
+		if v != "" && Setting(k) {
+			kept = append(kept, kv)
 		}
-		switch k {
-		case "WORKLINE_EVAL_RUN", "WORKLINE_EVAL_RESULTS", "WORKLINE_EVAL_KEEP", "WORKLINE_EVAL_FINDINGS", "WORKLINE_EVAL_ARM":
-			continue
-		}
-		kept = append(kept, kv)
 	}
 	sort.Strings(kept)
+	if cli != "" {
+		kept = append(kept, "claude-code "+cli)
+	}
 	return short([]byte(strings.Join(kept, "\n")))
 }
 
@@ -272,4 +278,32 @@ func (s *Set) Played(role string) ([]string, error) {
 		}
 	}
 	return cases, nil
+}
+
+// CLIVersion reads `claude --version`'s output: "2.1.341 (Claude Code)".
+func CLIVersion(out []byte) (string, error) {
+	f := strings.Fields(string(out))
+	if len(f) == 0 || !cliVersion.MatchString(f[0]) {
+		return "", fmt.Errorf("claude --version said %q, not a version", strings.TrimSpace(string(out)))
+	}
+	return f[0], nil
+}
+
+var (
+	cliVersion = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
+	cliPin     = regexp.MustCompile(`@anthropic-ai/claude-code(@[^\s"']*)?`)
+)
+
+// PinnedCLI is the CLI version eval-replay.yml installs in the checkout
+// at root: the one a measure dispatched from it plays with.
+func PinnedCLI(root string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(root, ".github", "workflows", "eval-replay.yml"))
+	if err != nil {
+		return "", err
+	}
+	m := cliPin.FindSubmatch(data)
+	if m == nil || !cliVersion.Match(bytes.TrimPrefix(m[1], []byte("@"))) {
+		return "", fmt.Errorf("eval-replay.yml installs no pinned @anthropic-ai/claude-code@<version>")
+	}
+	return string(bytes.TrimPrefix(m[1], []byte("@"))), nil
 }

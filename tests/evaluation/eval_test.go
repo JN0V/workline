@@ -243,7 +243,11 @@ func evaluate(t *testing.T, pattern string) {
 		}
 		// What each case's score depends on, read before any case plays:
 		// its row says it, and a measure recorded with it is reused.
-		if prints, err = fingerprint.New(filepath.Join("..", ".."), os.Environ()); err != nil {
+		cli, err := agentCLI()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if prints, err = fingerprint.New(filepath.Join("..", ".."), os.Environ(), cli); err != nil {
 			t.Fatal(err)
 		}
 		read = func(f string) (caseFile, error) { return readHeldOut(f, refs) }
@@ -332,6 +336,19 @@ func evaluate(t *testing.T, pattern string) {
 			}
 		})
 	}
+}
+
+// agentCLI is the version of the claude CLI a measure plays with, when
+// its agent or judge is claude: part of what its score depends on.
+func agentCLI() (string, error) {
+	if !strings.HasPrefix(os.Getenv("WORKLINE_EVAL"), "claude") && !strings.HasPrefix(os.Getenv("WORKLINE_JUDGE"), "claude") {
+		return "", nil
+	}
+	out, err := exec.Command("claude", "--version").Output()
+	if err != nil {
+		return "", fmt.Errorf("the claude CLI's version, part of the fingerprint: %v", err)
+	}
+	return fingerprint.CLIVersion(out)
 }
 
 // resultRow is a run's line of results.tsv, in its header's order: the

@@ -103,7 +103,10 @@ jobs:
       - name: Claude
         run: |
           [ "$HAS_CLAUDE" = true ] || { echo "::error::no CLAUDE_CODE_OAUTH_TOKEN secret: the agent cannot log in"; exit 1; }
-          npm install -g @anthropic-ai/claude-code
+          # Pinned: a held-out row's fingerprint names the CLI that played
+          # it, and summary before reads this pin (docs/spec/conformance/heldout.md).
+          npm install -g @anthropic-ai/claude-code@2.1.341
+          claude --version
           command -v bwrap >/dev/null && command -v socat >/dev/null ||
             { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends bubblewrap socat; }
       # The cases' toolchains (given.needs): PlatformIO for DomoticsCore,

@@ -33,8 +33,8 @@ const (
 )
 
 type beforeOpts struct {
-	dir, role, results, rows string
-	env                      []string
+	dir, role, results, rows, cli string
+	env                           []string
 }
 
 type settingsFlag []string
@@ -43,7 +43,7 @@ func (s *settingsFlag) String() string { return strings.Join(*s, " ") }
 func (s *settingsFlag) Set(v string) error {
 	k, _, ok := strings.Cut(v, "=")
 	if !ok || !fingerprint.Setting(k) {
-		return fmt.Errorf("%q: a WORKLINE_EVAL* or WORKLINE_JUDGE* setting, as KEY=VALUE", v)
+		return fmt.Errorf("%q: a WORKLINE_* setting of the measure, as KEY=VALUE (not where its rows go)", v)
 	}
 	*s = append(*s, v)
 	return nil
@@ -59,6 +59,7 @@ func beforeArgs(args []string) (beforeOpts, error) {
 	judge := fs.String("judge", "claude:opus", "WORKLINE_JUDGE, the judge asked")
 	fs.Var(&set, "set", "another setting of the measure, KEY=VALUE")
 	fs.StringVar(&o.rows, "rows", "", "where to write the rows reused")
+	fs.StringVar(&o.cli, "cli", "", "the claude CLI's version; by default eval-replay.yml's pin")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -80,7 +81,12 @@ func runBefore(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	set, err := fingerprint.New(o.dir, o.env)
+	if o.cli == "" && (strings.HasPrefix(o.env[0], "WORKLINE_EVAL=claude") || strings.HasPrefix(o.env[1], "WORKLINE_JUDGE=claude")) {
+		if o.cli, err = fingerprint.PinnedCLI(o.dir); err != nil {
+			return fmt.Errorf("the claude CLI a measure plays with: %v; give -cli", err)
+		}
+	}
+	set, err := fingerprint.New(o.dir, o.env, o.cli)
 	if err != nil {
 		return err
 	}

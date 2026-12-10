@@ -59,10 +59,20 @@ func write(t *testing.T, root, name, body string) {
 	}
 }
 
-// prints is each case's fingerprint, the tree as it is.
+// prints is each case's fingerprint, the tree as it is; "cli=<version>"
+// among env names the agent's CLI.
 func prints(t *testing.T, root string, env ...string) map[string]Parts {
 	t.Helper()
-	s, err := New(root, env)
+	cli := ""
+	var vars []string
+	for _, e := range env {
+		if v, ok := strings.CutPrefix(e, "cli="); ok {
+			cli = v
+		} else {
+			vars = append(vars, e)
+		}
+	}
+	s, err := New(root, vars, cli)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,6 +153,12 @@ func TestFingerprint(t *testing.T) {
 			changed: map[string]string{"dev/wl-1-a": "settings", "dev/wl-2-b": "settings", "rev/wl-3-c": "settings"}},
 		{name: "an arm's setting", env: []string{"WORKLINE_EVAL=claude", "WORKLINE_JUDGE=claude:opus", "WORKLINE_EVAL_REVIEWER={lenses-together: false}"},
 			changed: map[string]string{"dev/wl-1-a": "settings", "dev/wl-2-b": "settings", "rev/wl-3-c": "settings"}},
+		{name: "the agent's CLI", env: []string{"WORKLINE_EVAL=claude", "WORKLINE_JUDGE=claude:opus", "cli=2.1.345"},
+			changed: map[string]string{"dev/wl-1-a": "settings", "dev/wl-2-b": "settings", "rev/wl-3-c": "settings"}},
+		{name: "an engine setting the binary reads", env: []string{"WORKLINE_EVAL=claude", "WORKLINE_JUDGE=claude:opus", "WORKLINE_AI_WAITS=ready"},
+			changed: map[string]string{"dev/wl-1-a": "settings", "dev/wl-2-b": "settings", "rev/wl-3-c": "settings"}},
+		{name: "a roles folder the binary is pointed at", env: []string{"WORKLINE_EVAL=claude", "WORKLINE_JUDGE=claude:opus", "WORKLINE_ROLES_DIR=/elsewhere"},
+			changed: map[string]string{"dev/wl-1-a": "settings", "dev/wl-2-b": "settings", "rev/wl-3-c": "settings"}},
 		{name: "where rows go, the run's name, an empty setting and the rest of the environment",
 			env: []string{"WORKLINE_EVAL=claude", "WORKLINE_JUDGE=claude:opus", "WORKLINE_EVAL_RUN=48014633902-2", "WORKLINE_EVAL_RESULTS=/tmp/r.tsv",
 				"WORKLINE_EVAL_KEEP=/tmp/k", "WORKLINE_EVAL_FINDINGS=/tmp/f", "WORKLINE_EVAL_ARM=soft", "WORKLINE_JUDGE_AT_LEAST=", "HOME=/x", "WORKLINE_FREE_TRANSCRIPTS=/t"},
@@ -177,7 +193,7 @@ func TestFingerprintFailsLoud(t *testing.T) {
 		t.Skip("no go on PATH")
 	}
 	root := tree(t)
-	s, err := New(root, nil)
+	s, err := New(root, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,10 +205,10 @@ func TestFingerprintFailsLoud(t *testing.T) {
 		t.Errorf("a case with no reference has no fingerprint: %v", err)
 	}
 	write(t, root, "internal/engine/engine.go", "package engine\n\nimport _ \"example.com/w/internal/missing\"\n")
-	if _, err := New(root, nil); err == nil {
+	if _, err := New(root, nil, ""); err == nil {
 		t.Error("an engine go list cannot read gives no fingerprint")
 	}
-	if _, err := New(t.TempDir(), nil); err == nil {
+	if _, err := New(t.TempDir(), nil, ""); err == nil {
 		t.Error("a folder with no engine gives no fingerprint")
 	}
 }
@@ -203,7 +219,7 @@ func TestFingerprintParallel(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go on PATH")
 	}
-	s, err := New(tree(t), nil)
+	s, err := New(tree(t), nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -251,7 +267,7 @@ func TestPlayed(t *testing.T) {
 	root := tree(t)
 	write(t, root, "tests/evaluation/heldout/dev/wl-4-out.yaml", "about: d\n")
 	write(t, root, "tests/evaluation/heldout/reference.yaml", "dev/wl-1-a: {verdict: send-back}\ndev/wl-2-b: {verdict: pending}\ndev/wl-4-out: {verdict: out}\nrev/wl-3-c: {verdict: accept}\n")
-	s, err := New(root, nil)
+	s, err := New(root, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -333,5 +349,43 @@ func TestMeasuredRolesApart(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// TestSettingsKept: the settings part of a plain measure, agent claude
+// and judge claude:opus with no CLI recorded, is the one the rows
+// recorded before the CLI and the other WORKLINE_* variables were
+// hashed hold: those rows still match what they measured.
+func TestSettingsKept(t *testing.T) {
+	if got := settings([]string{"WORKLINE_JUDGE=claude:opus", "WORKLINE_EVAL=claude", "WORKLINE_EVAL_RUN=1-1"}, ""); got != "a5c8609c" {
+		t.Errorf("settings = %s, want a5c8609c as recorded", got)
+	}
+	if settings([]string{"WORKLINE_EVAL=claude"}, "2.1.341") == settings([]string{"WORKLINE_EVAL=claude"}, "") {
+		t.Error("the CLI moves nothing")
+	}
+}
+
+func TestCLI(t *testing.T) {
+	for out, want := range map[string]string{"2.1.341 (Claude Code)\n": "2.1.341", "2.1.345\n": "2.1.345"} {
+		if got, err := CLIVersion([]byte(out)); err != nil || got != want {
+			t.Errorf("CLIVersion(%q) = %q %v, want %q", out, got, err, want)
+		}
+	}
+	for _, bad := range []string{"", "Claude Code\n", "error: no login\n"} {
+		if got, err := CLIVersion([]byte(bad)); err == nil {
+			t.Errorf("CLIVersion(%q) = %q: read", bad, got)
+		}
+	}
+	root := t.TempDir()
+	if _, err := PinnedCLI(root); err == nil {
+		t.Error("no workflow: a pin read")
+	}
+	write(t, root, ".github/workflows/eval-replay.yml", "    run: |\n      npm install -g @anthropic-ai/claude-code\n")
+	if _, err := PinnedCLI(root); err == nil {
+		t.Error("an install unpinned: a pin read")
+	}
+	write(t, root, ".github/workflows/eval-replay.yml", "    run: |\n      npm install -g @anthropic-ai/claude-code@2.1.341\n")
+	if got, err := PinnedCLI(root); err != nil || got != "2.1.341" {
+		t.Errorf("PinnedCLI = %q %v", got, err)
 	}
 }

@@ -1012,3 +1012,28 @@ func TestWithProofBudgetIsProduction(t *testing.T) {
 		t.Errorf("withProofBudget gives %v, workline's config %v: the evaluation measures off production", got, want)
 	}
 }
+
+// TestAgentCLI: a measure whose agent or judge is claude records the CLI
+// that plays it, read from `claude --version`, and fails when it cannot;
+// another agent asks nothing of it. No agent.
+func TestAgentCLI(t *testing.T) {
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte("#!/bin/sh\necho '2.1.341 (Claude Code)'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	for _, tc := range []struct{ eval, judge, want string }{
+		{"claude", "", "2.1.341"}, {"cmd:./agent.sh", "claude:opus", "2.1.341"}, {"cmd:./agent.sh", "", ""},
+	} {
+		t.Setenv("WORKLINE_EVAL", tc.eval)
+		t.Setenv("WORKLINE_JUDGE", tc.judge)
+		if got, err := agentCLI(); err != nil || got != tc.want {
+			t.Errorf("%s, judge %q: %q %v, want %q", tc.eval, tc.judge, got, err, tc.want)
+		}
+	}
+	t.Setenv("WORKLINE_EVAL", "claude")
+	t.Setenv("PATH", t.TempDir())
+	if _, err := agentCLI(); err == nil {
+		t.Error("no claude on PATH: a version read")
+	}
+}

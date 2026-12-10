@@ -161,18 +161,18 @@ func TestBeforeWhole(t *testing.T) {
 }
 
 func TestBeforeArgs(t *testing.T) {
-	o, err := beforeArgs([]string{"-C", "/x", "-judge", "claude:fable", "-set", "WORKLINE_EVAL_REVIEWER={a: 1}", "-rows", "r.tsv", "developer"})
+	o, err := beforeArgs([]string{"-C", "/x", "-judge", "claude:fable", "-set", "WORKLINE_EVAL_REVIEWER={a: 1}", "-set", "WORKLINE_AI_WAITS=ready", "-rows", "r.tsv", "developer"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if o.dir != "/x" || o.role != "developer" || o.results != "/x/tests/evaluation/results.tsv" || o.rows != "r.tsv" ||
-		strings.Join(o.env, " ") != "WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:fable WORKLINE_EVAL_REVIEWER={a: 1}" {
+		strings.Join(o.env, " ") != "WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:fable WORKLINE_EVAL_REVIEWER={a: 1} WORKLINE_AI_WAITS=ready" {
 		t.Errorf("%+v", o)
 	}
 	if o, err := beforeArgs([]string{"tester", "other.tsv"}); err != nil || o.results != "other.tsv" || o.dir != "." {
 		t.Errorf("%+v %v", o, err)
 	}
-	for _, bad := range [][]string{{}, {"-set", "NOEQUALS", "tester"}, {"-set", "HOME=/x", "tester"}, {"a", "b", "c"}} {
+	for _, bad := range [][]string{{}, {"-set", "NOEQUALS", "tester"}, {"-set", "HOME=/x", "tester"}, {"-set", "WORKLINE_EVAL_RESULTS=/x", "tester"}, {"a", "b", "c"}} {
 		if _, err := beforeArgs(bad); err == nil {
 			t.Errorf("%q read", bad)
 		}
