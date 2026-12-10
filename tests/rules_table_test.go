@@ -305,12 +305,15 @@ func writeRulesTable(found map[ruleSite]bool, data string) string {
 }
 
 // ruleRole seeds a new line's role from its file, as the inventory groups
-// them: roles/<name>/ is the role's, the backlog and work the product
-// owner's, the line and the engine the engine's; any other package is
-// named by its directory under internal/ or by cmd.
+// them: roles/<name>/ is the role's, the backlog, work and the engine's
+// backlog.go the product owner's, the rest of the line and the engine the
+// engine's; any other package is named by its directory under internal/
+// or by cmd.
 func ruleRole(file string) string {
 	parts := strings.Split(file, "/")
 	switch {
+	case file == "internal/engine/backlog.go":
+		return "product-owner"
 	case len(parts) > 2 && parts[0] == "roles":
 		return parts[1]
 	case len(parts) > 2 && parts[0] == "internal":
