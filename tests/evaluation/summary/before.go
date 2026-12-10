@@ -1,16 +1,11 @@
 package main
 
-// Before tells, for a role's held-out cases as this checkout holds
-// them, which have a measure recorded in results.tsv with the same
-// fingerprint (tests/evaluation/fingerprint), and reuses it: a role's
-// change is compared against main's last measure, not a fresh one
-// (docs/spec/conformance/heldout.md, "A measure reused"). Runs of the
-// same fingerprint pool, whatever dispatch made them; a case under 3
-// runs is listed to measure, with a -run pattern for eval-replay.yml.
+// Before finds, for a role's held-out cases, the runs recorded in
+// results.tsv with the fingerprint they have now, pooled, and lists the
+// cases left to measure (docs/spec/conformance/heldout.md, "A measure
+// reused").
 //
-//	go run ./tests/evaluation/summary before [-C dir] [-eval claude] [-judge claude:opus] [-set KEY=VALUE]... [-rows file] <role> [results.tsv]
-//
-// -rows writes the rows reused, a baseline for `compare`.
+//	go run ./tests/evaluation/summary before [-C dir] [-eval spec] [-judge spec] [-set KEY=VALUE]... [-rows file] <role> [results.tsv]
 
 import (
 	"encoding/csv"
