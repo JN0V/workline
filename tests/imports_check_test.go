@@ -129,7 +129,7 @@ var layerUnit = map[string]string{
 	"internal/tick":    "line/states",
 	"internal/wake":    "line/states",
 
-	"internal/release": "line/landing",
+	"internal/line/landing": "line/landing",
 
 	"internal/doctor": "machine",
 	"internal/hooks":  "machine",
@@ -302,7 +302,7 @@ var layersPending = []string{
 	"internal/contract (runner) -> internal/kit/devmark (line/issue)",
 	"internal/contract (runner) -> internal/kit/docmark (line/issue)",
 	"internal/engine (runner) -> internal/backlog (line/issue)",
-	"internal/engine (runner) -> internal/release (line/landing)",
+	"internal/engine (runner) -> internal/line/landing (line/landing)",
 	"internal/engine (runner) -> internal/routing (line/states)",
 	"internal/engine (runner) -> internal/wake (line/states)",
 	"internal/kit/codepick (runner) -> internal/work (line/issue)",
@@ -316,7 +316,7 @@ var layersPending = []string{
 	"internal/kit/commitmsg (checks) -> internal/role (runner)",
 
 	// The line's states and its landing import each other.
-	"internal/line (line/states) -> internal/release (line/landing)",
+	"internal/line (line/states) -> internal/line/landing (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
@@ -346,9 +346,9 @@ var layersPending = []string{
 	"internal/sample (roles/auditor) -> internal/line (line/states)",
 	"roles/developer/code (roles/developer) -> internal/line (line/states)",
 	"roles/developer/code (roles/developer) -> internal/routing (line/states)",
-	"roles/documentalist/code (roles/documentalist) -> internal/release (line/landing)",
+	"roles/documentalist/code (roles/documentalist) -> internal/line/landing (line/landing)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line (line/states)",
 	"roles/product-owner/code (roles/product-owner) -> internal/routing (line/states)",
-	"roles/reviewer/code (roles/reviewer) -> internal/release (line/landing)",
+	"roles/reviewer/code (roles/reviewer) -> internal/line/landing (line/landing)",
 	"roles/tester/code (roles/tester) -> internal/routing (line/states)",
 }

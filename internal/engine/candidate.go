@@ -13,7 +13,7 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // A milestone's release candidate (docs/adr/0060-the-person-is-on-the-loop.md, §4): at `merge: {autonomy:
@@ -473,7 +473,7 @@ func untried(repo, tagged, btip string) (string, error) {
 			return "", err
 		}
 		now := func() (string, error) { return Git(repo, nil, "show", btip+":"+p) }
-		if !release.OnlyBumps(p, diff, now) {
+		if !landing.OnlyBumps(p, diff, now) {
 			more = append(more, "`"+p+"`")
 		}
 	}

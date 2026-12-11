@@ -10,7 +10,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/role"
 )
 
@@ -132,7 +132,7 @@ func releaseHolds(event string, o engine.Options) ([]verdict.Finding, string) {
 		if why := errors.Join(err, mrErr); branch == "" && why != nil && o.Target != nil {
 			return unread("warn", fmt.Sprintf("whether %s is a release tool's is unknown, so what holds a release is not read: %v; give its branch with --branch", o.Target, why))
 		}
-		rs, err := release.Load(o.Repo)
+		rs, err := landing.Load(o.Repo)
 		if err != nil || !rs.IsBranch(branch) {
 			return nil, ""
 		}

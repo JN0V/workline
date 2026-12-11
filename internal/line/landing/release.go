@@ -1,7 +1,7 @@
-// Package release says what a project's releases are, for the roles that
+// Package landing says what a project's releases are, for the roles that
 // hold them (ADR-0017): the branches a release tool opens its pull request
 // from, and the last release, one lookup for every reader.
-package release
+package landing
 
 import (
 	"errors"

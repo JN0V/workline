@@ -31,7 +31,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/docmark"
 	"github.com/JN0V/workline/internal/kit/worktree"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/tools"
 	"go.yaml.in/yaml/v3"
 )
@@ -450,7 +450,7 @@ func toolBump(dir, commit, path string) bool {
 	if err != nil {
 		return false
 	}
-	return release.OnlyBumps(path, diff, func() (string, error) { return git(dir, "show", commit+":"+path) })
+	return landing.OnlyBumps(path, diff, func() (string, error) { return git(dir, "show", commit+":"+path) })
 }
 
 func headersOnly(dir, commit, path string) bool {

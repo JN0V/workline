@@ -1,4 +1,4 @@
-package release
+package landing
 
 import (
 	"path/filepath"

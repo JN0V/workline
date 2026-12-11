@@ -7,7 +7,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // DryRun is a release's dry run (`route release --dry-run`, ADR-0050):
@@ -40,14 +40,14 @@ func dryRunOn(o engine.Options) (engine.Options, *DryRun) {
 	if out, err := exec.Command("git", "-C", o.Repo, "rev-parse", "HEAD").Output(); err == nil {
 		d.Head = strings.TrimSpace(string(out))
 	}
-	rs, err := release.Load(o.Repo)
+	rs, err := landing.Load(o.Repo)
 	if err != nil {
 		return o, d // the line's own config error says it
 	}
-	if at, err := release.AtHead(o.Repo, rs.Tags); err == nil && len(at) > 0 {
+	if at, err := landing.AtHead(o.Repo, rs.Tags); err == nil && len(at) > 0 {
 		d.At = at[0]
 	}
-	d.Since, _ = release.Last(o.Repo, rs.Tags)
+	d.Since, _ = landing.Last(o.Repo, rs.Tags)
 	return o, d
 }
 
