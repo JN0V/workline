@@ -47,8 +47,8 @@ type part struct {
 
 // parts are a body's sections in its order, a heading written twice in two
 // parts; the text above the first heading and the body's footer in none.
-// A "## " or "### " section wins over a bold label of the same meaning in
-// table t: a body holding a person's bold-label draft above the product
+// A "## " or "### " section with text wins over a bold label of the same
+// meaning in table t: a body holding a person's bold-label draft above the product
 // owner's rewrite is read as the rewrite, the draft's labels it has no
 // section for still read.
 func parts(content string, t Table) []part {
@@ -70,7 +70,7 @@ func parts(content string, t Table) []part {
 	}
 	sectioned := map[Meaning]bool{}
 	for _, p := range out {
-		if m := t.Meaning(p.heading); !p.bold && m != "" {
+		if m := t.Meaning(p.heading); !p.bold && m != "" && join("", p.text) != "" {
 			sectioned[m] = true
 		}
 	}

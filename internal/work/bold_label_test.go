@@ -100,3 +100,14 @@ func TestSectionWinsOverBoldLabel(t *testing.T) {
 		t.Errorf("Sections: %q", s)
 	}
 }
+
+// An empty "##" section, or a form's field left empty, wins over no bold
+// label: the label's text is still read.
+func TestEmptySectionKeepsBoldLabel(t *testing.T) {
+	for _, empty := range []string{"## Scope\n\n", "### Scope\n\n" + NoResponse + "\n"} {
+		body := "**Need:** a need.\n\n**Scope**\n- `lib.sh`\n\n" + empty
+		if got := strings.TrimSpace(ByMeaning(body)[Scope].Text); got != "- `lib.sh`" {
+			t.Errorf("%q: Scope %q, want the bold label's", empty, got)
+		}
+	}
+}
