@@ -503,6 +503,14 @@ The plan's 14 open decisions, taken as recommended:
   spent on workline's own past problems.
 - **A full re-cut before the measure**: it moves no role score; the
   moves come after the seam tests, as renames only.
+- **The product owner reading the repository** (one issue a call):
+  0.92 under its baseline at 2.2 times the tokens; the draft
+  [#2759](https://github.com/JN0V/workline/pull/2759) closed on
+  2026-12-11 ([measures](../research/phase2-measures-2026-12.md)).
+- **An adversarial reviewer as the reader** (the BMAD-style lens):
+  4.31 held out, under the soft single reader; the draft
+  [#2795](https://github.com/JN0V/workline/pull/2795) closed on
+  2026-12-11 ([measures](../research/phase2-measures-2026-12.md)).
 
 ## Amendment 2026-12-06: three runs to measure, six to decide
 
