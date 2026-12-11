@@ -22,15 +22,6 @@ import (
 // the project lets it. Each is recorded on it; a revert of one sends its
 // kind back to a person's yes (demote.go).
 
-// MergeNormal is the merge policy's level where workline's own routine
-// merge requests need no person's yes (role.MergeLevels); at
-// MergeEnterprising, the developer's features too, the person's yes moved
-// to the milestone's release candidate (docs/adr/0060-the-person-is-on-the-loop.md, candidate.go).
-const (
-	MergeNormal       = "normal"
-	MergeEnterprising = "enterprising"
-)
-
 // byPolicy says whether a merge level lets workline's own merge requests
 // merge with no person's yes: `normal` and `enterprising`.
 func byPolicy(level string) bool { return level == MergeNormal || level == MergeEnterprising }

@@ -82,18 +82,6 @@ func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeReques
 	return true, nil
 }
 
-// ownMergeCommit is the engine's merge of base, at baseTip, into branch,
-// at tip, with tree, git's clean merge of the two: two parents, the
-// branch's head first, signed when the clone signs.
-func OwnMergeCommit(repo, tree, tip, baseTip, base, branch string) (string, error) {
-	msg := fmt.Sprintf("Merge branch '%s' into %s\n\n%s: developer\n", base, branch, OwnTrailer)
-	args := []string{"commit-tree", tree, "-p", tip, "-p", baseTip, "-F", "-"}
-	if signed, _ := Git(repo, nil, "config", "--bool", "--get", "commit.gpgsign"); strings.TrimSpace(signed) == "true" {
-		args = append(args, "-S")
-	}
-	return Git(repo, strings.NewReader(msg), args...)
-}
-
 // redMerged is a request behind its base, merging clean, whose merge
 // with it turns the tests red (#1370): said on it as its merge refused.
 type redMerged struct {

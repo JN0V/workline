@@ -435,20 +435,6 @@ func steersAny(repo, baseTip, tip string, steers func(string) string) (string, e
 	return "", nil
 }
 
-// featureMilestone puts a feature's issue in the next open milestone,
-// opened when there is none (NextMilestone), and says which.
-func FeatureMilestone(f forge.Forge, repo string, issue int) (string, error) {
-	b, ok := f.(forge.Backlog)
-	if !ok {
-		return "", errors.New("this forge keeps no milestones")
-	}
-	title, _, err := NextMilestone(b, repo)
-	if err != nil {
-		return "", err
-	}
-	return title, b.SetMilestone(issue, title)
-}
-
 // baseFixable says whether a blocked verdict may hold a cause main has
 // fixed since: any red whose head is behind main. The head is a role's
 // output, so a fix of a role on main may change it; the update is once per

@@ -405,65 +405,10 @@ func unheaded(doc string, drop func(line string) bool) string {
 	return doc
 }
 
-// tips are base's and branch's commits, from origin, or from the clone for
-// a forge kept there; tip is "" when the branch is gone.
-func Tips(repo, base, branch string, local bool) (baseTip, tip string, err error) {
-	if local {
-		if baseTip, err = Git(repo, nil, "rev-parse", "--verify", "refs/heads/"+base); err != nil {
-			return "", "", fmt.Errorf("the base %s is not in this clone", base)
-		}
-		tip, _ = Git(repo, nil, "rev-parse", "--verify", "-q", "refs/heads/"+branch)
-		return baseTip, tip, nil
-	}
-	ref := func(b string) (string, error) {
-		if _, err := Git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+b); err != nil {
-			return "", err
-		}
-		return Git(repo, nil, "rev-parse", "FETCH_HEAD")
-	}
-	if baseTip, err = ref(base); err != nil {
-		return "", "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
-	}
-	if out, err := Git(repo, nil, "ls-remote", "origin", "refs/heads/"+branch); err != nil {
-		return "", "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
-	} else if out == "" {
-		return baseTip, "", nil
-	}
-	if tip, err = ref(branch); err != nil {
-		return "", "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
-	}
-	return baseTip, tip, nil
-}
-
 // personsCommit names the first commit of the branch, past base, the role
 // did not make: one without its trailer, or a merge. "" when all are its.
 func personsCommit(repo, baseTip, tip, role string) string {
 	return PersonsCommitPast(repo, []string{baseTip}, tip, role, false)
-}
-
-// personsCommitPast is personsCommit past each of from; with anyRole, a
-// commit any workline role made is not a person's: a branch built on
-// another role's, whose old commits that role has since rewritten.
-func PersonsCommitPast(repo string, from []string, tip, role string, anyRole bool) string {
-	args := []string{"log", "--format=%h%x1f%p%x1f%s%x1f%(trailers:key=" + OwnTrailer + ",valueonly,separator=%x2c)%x1e", tip}
-	for _, f := range from {
-		args = append(args, "^"+f)
-	}
-	out, err := Git(repo, nil, args...)
-	if err != nil {
-		return "its commits could not be read: " + err.Error()
-	}
-	for _, rec := range strings.Split(out, "\x1e") {
-		fields := strings.Split(strings.TrimSpace(rec), "\x1f")
-		if len(fields) < 4 {
-			continue
-		}
-		by := MadeBy(fields[3])
-		if strings.Contains(fields[1], " ") || by != role && (!anyRole || by == "") {
-			return fmt.Sprintf("a person committed to it (%s %q)", fields[0], fields[2])
-		}
-	}
-	return ""
 }
 
 // redo puts the branch's change, since it left base, on base's tip, file by
@@ -765,11 +710,4 @@ func signed(sign []string) string {
 		return ""
 	}
 	return " (signing, as commit.gpgsign asks)"
-}
-
-func Short(commit string) string {
-	if len(commit) > 7 {
-		return commit[:7]
-	}
-	return commit
 }

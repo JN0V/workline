@@ -429,12 +429,6 @@ func plus(at string, d time.Duration) string {
 	return t.Add(d).Format(time.RFC3339Nano)
 }
 
-// isAncestor says whether commit a is in b's history.
-func IsAncestor(repo, a, b string) bool {
-	_, err := Git(repo, nil, "merge-base", "--is-ancestor", a, b)
-	return err == nil
-}
-
 // OwnCommit names the role of a commit workline made, "" when it is none.
 // Its trailer is not taken on trust — anyone can write one: a merge is
 // workline's only when it merges base, or a commit of base's history, and
