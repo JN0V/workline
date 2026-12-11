@@ -609,3 +609,22 @@ One dated line per gate: measure, value, pass or fail.
   re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
   Applied by [the
   amendment](#amendment-2026-12-09-g2-failed-release-now-structure-now).
+- **G2 re-gate**, 2026-12-11: held out, three runs each, judge
+  `claude:opus`, at `c7d31ce63` (branch `measure/g2-2026-12-11`:
+  `main` with the owner's labelled lot of 12-11, less the data-only
+  [#2863](https://github.com/JN0V/workline/pull/2863)): developer 7.64
+  (the 6 cases left scored after the owner's ruling; wl-2714, which
+  [#2829](https://github.com/JN0V/workline/pull/2829) was written
+  from, among them), product owner 7.50, reviewer 7.22, tester 5.32
+  (7.08 on 12-09); 7 asked for each. Runs
+  [48727624372](https://github.com/JN0V/workline/actions/runs/48727624372),
+  [48727600044](https://github.com/JN0V/workline/actions/runs/48727600044),
+  [48727588666](https://github.com/JN0V/workline/actions/runs/48727588666),
+  [48727612330](https://github.com/JN0V/workline/actions/runs/48727612330).
+  The other conditions: reviewer unbridled, yes; product owner
+  unbridled, no ([#2759](https://github.com/JN0V/workline/pull/2759)
+  still open); the five sentences gone, yes
+  ([#2751](https://github.com/JN0V/workline/pull/2751)); 0 blocks
+  after a person's answer on DomoticsCore since 12-03, but nothing
+  judged there and its pin to 0.104.0 only since 12-10. Fail, on the
+  tester.
