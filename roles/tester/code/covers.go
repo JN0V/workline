@@ -69,10 +69,22 @@ func coversOf(intents []intent.Intention) ([]declared, []verdict.Finding) {
 // sameScenario says whether an entry names the scenario: its name as the
 // issue writes it, its case and the bold or colon around it aside.
 func sameScenario(entry, name string) bool {
-	clean := func(s string) string {
-		return strings.TrimSpace(strings.TrimSuffix(strings.Trim(strings.TrimSpace(s), "*`"), ":"))
+	return strings.EqualFold(scenarioName(entry), scenarioName(name))
+}
+
+// scenarioName is a scenario's name without the bold or colon around it.
+func scenarioName(s string) string {
+	return strings.TrimSpace(strings.TrimSuffix(strings.Trim(strings.TrimSpace(s), "*`"), ":"))
+}
+
+// matched is the scenario an entry names: the one it names exactly first,
+// so two scenarios differing only in case each keep their entries; else
+// the first sameScenario finds; -1 for none.
+func matched(entry string, scenarios []work.Scenario) int {
+	if i := slices.IndexFunc(scenarios, func(sc work.Scenario) bool { return scenarioName(sc.Name) == scenarioName(entry) }); i >= 0 {
+		return i
 	}
-	return strings.EqualFold(clean(entry), clean(name))
+	return slices.IndexFunc(scenarios, func(sc work.Scenario) bool { return sameScenario(entry, sc.Name) })
 }
 
 // held holds the entries to the issue's scenarios: tested, the ids each
@@ -82,7 +94,7 @@ func sameScenario(entry, name string) bool {
 func held(covers []declared, scenarios []work.Scenario) (tested map[string][]string, said map[string]string, findings []verdict.Finding) {
 	tested, said = map[string][]string{}, map[string]string{}
 	for _, c := range covers {
-		i := slices.IndexFunc(scenarios, func(sc work.Scenario) bool { return sameScenario(c.Scenario, sc.Name) })
+		i := matched(c.Scenario, scenarios)
 		switch {
 		case i < 0:
 			var names []string

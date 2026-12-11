@@ -143,10 +143,11 @@ type Section struct {
 
 // Read is a body's sections by meaning, as Sections reads them by heading:
 // a meaning under two headings holds the text under both, the first one's
-// first. A heading the table does not hold is in none.
+// first. A heading the table does not hold is in none. A "## " section
+// wins over a bold label of its meaning (parts).
 func (t Table) Read(body string) map[Meaning]Section {
 	out := map[Meaning]Section{}
-	for _, p := range parts(body) {
+	for _, p := range parts(body, t) {
 		m := t.Meaning(p.heading)
 		if m == "" {
 			continue

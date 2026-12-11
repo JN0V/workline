@@ -1,0 +1,103 @@
+case: tester/write-section-wins-over-bold-label
+about: >
+  An issue holds a person's draft written with bold labels (`**Need:**`,
+  `**Validation**`, `**Verification**`, `**Scope**`) above the product
+  owner's rewrite under `## Validation`, `## Verification` and `## Scope`,
+  the draft's Need and Example under bold labels only. The tester's task
+  reads each `##` section and not the draft's label of the same meaning:
+  the rewrite's 4 scenarios, not 8 with twins differing in case, and the
+  rewrite's Scope; the draft's Need is still read.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "A verifier in shadow"
+        labels: ["workline:ready"]
+        body: |
+          **Need:** a project's owner needs to see, on real pull requests, what a second reviewer reading the whole repository would have kept, dropped or added, without slowing or changing any review, to decide whether to switch it on.
+
+          **Example:** on the reviewer's replay set (34 points a reviewer should raise, 6 runs each), Sonnet lenses with an Opus verifier found 23 to 26 points against 16 to 19 for today's reviewer, with no false Important on clean changes; the gain comes mostly from points outside the diff. It costs about 60 % more time per review (45–50 s → 68–80 s).
+
+          **Validation**
+          - **Scenario: the verifier never changes a review**
+            - Given `verifier: shadow` on a project
+            - When a pull request's review passes or blocks
+            - Then its verdict, labels, statuses and comments are the same as with `verifier: off`
+          - **Scenario: nobody waits for it**
+            - Given `verifier: shadow`
+            - When the review's status is posted
+            - Then it is posted before the verifier runs, and the verifier's answer is recorded after
+          - **Scenario: a verifier failure is harmless**
+            - Given the verifier cannot be prepared (checkout fails, diff fails), times out, refuses, or the agent is `none` or a `cmd:` agent
+            - When the review runs
+            - Then the review ends as it would without the verifier, and one summary line says the verifier gave no answer
+          - **Scenario: a person reads what it would have done**
+            - Given a reviewed pull request
+            - Then the run's record and summary show, per finding, kept or dropped with a reason, and the findings it added
+
+          ---
+
+          **Verification**
+          - A conformance case per scenario under `tests/conformance/cases/reviewer/` with a fake agent: shadow changes no verdict, label, status or comment; the status is posted before the verifier runs; preparation error, timeout, refusal, `ai: none` and a `cmd:` agent each leave the review as without it; the record and summary line are written. `go test -count=1 ./tests/conformance/ -run TestConformance/reviewer/` passes.
+          - **Timeout**: the verifier counts as timed out after 10 minutes, the reviewer's task limit already in use, so it never holds anything longer than a review task does. A *refusal* is an answer that cannot be read as the verifier's format, or says it will not verify.
+          - **Record**: a `verifier` field in the run's `out/review.json` (per finding: kept or dropped, with its reason; the findings it added), and one summary line: `verifier (shadow): K kept, D dropped, A added`, or `the verifier gave no answer: <reason>`.
+          - `internal/kit/worktree/worktree.go`: `RunTree` is reused as it is.
+          - Start from the open pull request "feat(reviewer): a verifier in shadow after the lenses and judges" (#2305, branch `feat/reviewer-shadow-verifier`), which already has the design, one setting (`verifier: off|shadow`) and three conformance cases. Its independent review found:
+            - `roles/reviewer/code/reviewer.go` `settle` (around line 2107): `askVerifier` errors from `codeFiles`, `git diff`, `worktree.RunTree`, `taskRoom` (`verify.go:48-77`) abort the whole review; log them and go on.
+            - The pass waits for the verifier (it runs before post); move it after the status is posted.
+            - No cases for timeout, refusal, `cmd:` and `none`.
+            - CI red: `propose` and `workline/verdict` on documentalist docs findings (folder-too-long, sources-too-wide, suspect).
+            - `roles/documentalist/code/cite.go` (+28 −43) is unrelated: move it to its own change.
+          - Bench numbers and method: `docs/research/` pages on diagnosing a role.
+
+          **Scope**
+          - `roles/reviewer/code/` (verify, settle), `roles/reviewer/role.yaml`, the reviewer's docs page on the verifier, `tests/conformance/cases/reviewer/`.
+
+          ## Validation
+
+          - **Never changes a review:** Given `verifier: shadow` on a project, When a pull request's review passes or blocks, Then its verdict, labels, statuses and comments are the same as with `verifier: off`.
+          - **Nobody waits for it:** Given `verifier: shadow`, When the review's status is posted, Then it is posted before the verifier runs, and the verifier's answer is recorded after.
+          - **A failure is harmless:** Given the verifier cannot be prepared (checkout or diff fails), times out, refuses, or the agent is `none` or a `cmd:` agent, When the review runs, Then the review ends as it would without the verifier, and one summary line says the verifier gave no answer.
+          - **A person reads what it would have done:** Given a reviewed pull request, When a person reads the run's record and summary, Then they see, per finding, kept or dropped with a reason, and the findings it added.
+
+          ---
+
+          ## Verification
+
+          - **Never changes a review:** no test can check it: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-never-changes-a-review`
+          - **Nobody waits for it:** no test can check it: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-runs-after-the-status-is-posted`
+          - **A failure is harmless:** `github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer`.
+          - **A person reads what it would have done:** no test can check it: kept as today: guarded by `TestConformance/reviewer/verifier-shadow-records-what-it-would-have-done`
+
+          Each test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/issue-2308`. Written by the tester from its tests.
+
+          ## Scope
+
+          This issue is left to the line only for the timeout case. The CI change is a person's and is split out; see the last paragraph.
+
+          `tests/conformance/cases/reviewer/**`: the verifier cases already there. Read them first, then add one for the timeout.
+          New: `tests/conformance/cases/reviewer/verifier-shadow-timeout-gives-no-answer`
+          The case uses a fake agent that outlasts the verify task's time limit. The review must end as it would without the verifier. One summary line must say `the verifier gave no answer: <reason>`. The `<reason>` must say the call timed out, so a different reason fails the case.
+
+          The 10-minute limit is the reviewer role's limit for its verify task, read in `roles/reviewer/role.yaml`. The engine applies it to the verifier's call in `shadow` in `internal/engine/engine.go`, which asks it once after the status is posted. The case reads that limit. It does not set a new one.
+
+          Change these files only if the case shows the timeout is not handled:
+          - `roles/reviewer/code/verify.go`: `askVerifier` prepares the task. `verified` records the answer or the reason for none.
+          - `internal/engine/engine.go`: `shadow` runs the call.
+          Nothing else in the reviewer's code needs to change.
+
+          Leave `roles/documentalist/code/cite.go` out: it is unrelated.
+
+          Not the line's: the judging job in the CI workflow waits for the verifier, up to 10 minutes, before the status is posted. Fixing that means editing `.github/workflows/**`, which only a person can do. It belongs to a separate issue titled `For a person:`. Once that is done, `roles/reviewer/docs/verifier.md` is updated to say the status no longer waits.
+run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
+expect:
+  run-files:
+    in/task.md:
+      contains: ["a project's owner needs to see", "Never changes a review", "Nobody waits for it", "A failure is harmless", "A person reads what it would have done", "left to the line only for the timeout case"]
+      not-contains: ["nobody waits for it", "a verifier failure is harmless", "counts as timed out after 10 minutes", "`roles/reviewer/code/` (verify, settle)"]
