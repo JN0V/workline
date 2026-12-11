@@ -31,7 +31,7 @@ import (
 
 // resultsHeader is results.tsv's header, for the rows an artifact keeps
 // with none.
-var resultsHeader = strings.Split("date\tworkline\tagent\tmodels\teffort\tcase\tscore\tagent calls\ttokens in\ttokens out\tcost usd\tseconds\tfailed checks\tjudge\tmeasure\tjudge tokens\trun", "\t")
+var resultsHeader = strings.Split("date\tworkline\tagent\tmodels\teffort\tcase\tscore\tagent calls\ttokens in\ttokens out\tcost usd\tseconds\tfailed checks\tjudge\tmeasure\tjudge tokens\trun\tfingerprint", "\t")
 
 // armRows is a side's scores out of 10: by case, then by run.
 type armRows map[string]map[string]float64

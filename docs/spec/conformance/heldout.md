@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/summary/before.go]
 checked: 3283cecc2
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -289,3 +289,63 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   act-not-fault`, its score over the other cases. The marks are read
   from `heldout/reference.yaml` beside the results file, else the
   repository's.
+
+## A measure reused
+
+A role's change is compared against `main`'s last measure; `main` is
+not measured again while nothing its score depends on changed (the
+owner, 2026-12-10).
+
+- **Recorded**: each `TestHeldOut` row of `results.tsv` holds, in
+  `fingerprint`, what its score depends on, five parts of 8 hex:
+  - `role`: the role's files the `workline` binary is built from, its
+    Go and what it embeds (`role.yaml`, prompts, criteria); not its
+    README, docs nor tests, which no run reads;
+  - `engine`: the binary's other files, as `go list` names them, with
+    `go.mod` and `go.sum`; another measured role's files are left out
+    but its `role.yaml`, which the developer's proof reads.
+    `TestMeasuredRolesApart` holds that cut;
+  - `harness`: `tests/evaluation/*.go`, which builds, plays and judges
+    the case, the judge's prompt included;
+  - `case`: its file, and its reference's `verdict` and `grade`; not
+    `by`, `said` nor `act-not-fault`, which no scorer reads;
+  - `settings`: every `WORKLINE_*` variable the measure sets, which the
+    harness reads or passes to the engine (the agent, the judge, an
+    arm's settings, an engine setting such as `WORKLINE_AI_WAITS`);
+    not where its rows and kept files go nor its run's name. With a
+    `claude` agent or judge, the version of the `claude` CLI that
+    played it, as `claude --version` says.
+- **The CLI, pinned**: `eval-replay.yml` installs
+  `@anthropic-ai/claude-code` at a fixed version, and `before` reads
+  that pin (`-cli` gives another). A new CLI is a pull request moving
+  the pin; `main`'s next measure follows it.
+- **Not in it**: the model a name answers with (`claude:opus` after a
+  release); the `models` and `judge` columns say it, and `before`
+  checks them, below.
+- **Kept**: a run's rows reach `results.tsv` by a pull request, the
+  `eval-replay-rows` artifact appended, `main`'s and an arm's alike.
+  The file is append-only.
+- **Before measuring `main`**, on its checkout:
+
+  ```sh
+  go run ./tests/evaluation/summary before developer   # -eval claude -judge claude:opus, by default
+  ```
+
+  - per case: the runs recorded with its fingerprint and their mean,
+    or the parts that moved since its last row;
+  - runs of one fingerprint pool, whatever dispatch made them; in a
+    run, a case's last row counts;
+  - the models the reused rows name, the judge's included, are said;
+    one model at two releases (`claude-opus-5-5`, `claude-opus-5-6`)
+    is not pooled: in a case's rows, that case is measured again;
+    across cases, no case is reused. A run that asked fewer models (no
+    verifier) pools;
+  - every case at 3 runs or more: the role's score, reused, no
+    measure; else the cases to measure, as a `run` pattern for
+    `eval-replay.yml`, with the runs each lacks;
+  - `-rows base.tsv` writes the rows reused, the baseline for
+    `summary compare`; `-set KEY=VALUE` gives an arm's settings.
+- **Rows written before the column** have no fingerprint and are never
+  reused. Rows written before the CLI was pinned (2026-12-11) name no
+  CLI: they match no checkout that pins one; `-cli none` reads them
+  at their own commits.

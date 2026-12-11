@@ -18,7 +18,8 @@ import (
 
 // TestResultRowJudgeTokens writes a run's row as results.tsv's header
 // names its columns: the role's tokens in theirs, the judge's apart in
-// `judge tokens`, so a guard on tokens reads both. No agent.
+// `judge tokens`, so a guard on tokens reads both; a held-out case's
+// fingerprint last. No agent.
 func TestResultRowJudgeTokens(t *testing.T) {
 	data, err := os.ReadFile("results.tsv")
 	if err != nil {
@@ -29,13 +30,15 @@ func TestResultRowJudgeTokens(t *testing.T) {
 	for i, h := range strings.Split(header, "\t") {
 		col[h] = i
 	}
-	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940, runID: "4711-2"}
+	r := &run{judgedBy: "a-judge (provider)", measure: "heldout", judgeTokens: 940, runID: "4711-2",
+		fingerprint: "role=aaaaaaaa engine=bbbbbbbb harness=cccccccc case=dddddddd settings=eeeeeeee"}
 	r.res.Calls = []call{{Model: "a-role", TokensIn: 1200, TokensOut: 30}}
 	row := strings.Split(resultRow("abc1234", "claude", "scorer/developer/wl-1-x", "1/1", r, nil, time.Now()), "\t")
 	if len(row) != len(col) {
 		t.Fatalf("a row of %d fields under a header of %d", len(row), len(col))
 	}
-	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940", "run": "4711-2"} {
+	for name, want := range map[string]string{"case": "scorer/developer/wl-1-x", "tokens in": "1200", "tokens out": "30", "judge": "a-judge (provider)", "measure": "heldout", "judge tokens": "940", "run": "4711-2",
+		"fingerprint": "role=aaaaaaaa engine=bbbbbbbb harness=cccccccc case=dddddddd settings=eeeeeeee"} {
 		if i, ok := col[name]; !ok || row[i] != want {
 			t.Errorf("column %q: %q, want %q", name, row[min(i, len(row)-1)], want)
 		}
@@ -1009,5 +1012,30 @@ func TestWithProofBudgetIsProduction(t *testing.T) {
 	delete(dev, "proof-seconds") // as a case's older config reads
 	if got := withProofBudget(cfg)["roles"].(map[string]any)["developer"].(map[string]any)["settings"].(map[string]any)["proof-seconds"]; got != want {
 		t.Errorf("withProofBudget gives %v, workline's config %v: the evaluation measures off production", got, want)
+	}
+}
+
+// TestAgentCLI: a measure whose agent or judge is claude records the CLI
+// that plays it, read from `claude --version`, and fails when it cannot;
+// another agent asks nothing of it. No agent.
+func TestAgentCLI(t *testing.T) {
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte("#!/bin/sh\necho '2.1.341 (Claude Code)'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	for _, tc := range []struct{ eval, judge, want string }{
+		{"claude", "", "2.1.341"}, {"cmd:./agent.sh", "claude:opus", "2.1.341"}, {"cmd:./agent.sh", "", ""},
+	} {
+		t.Setenv("WORKLINE_EVAL", tc.eval)
+		t.Setenv("WORKLINE_JUDGE", tc.judge)
+		if got, err := agentCLI(); err != nil || got != tc.want {
+			t.Errorf("%s, judge %q: %q %v, want %q", tc.eval, tc.judge, got, err, tc.want)
+		}
+	}
+	t.Setenv("WORKLINE_EVAL", "claude")
+	t.Setenv("PATH", t.TempDir())
+	if _, err := agentCLI(); err == nil {
+		t.Error("no claude on PATH: a version read")
 	}
 }
