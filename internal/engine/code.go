@@ -215,7 +215,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		// At `enterprising`, a feature or a task goes into a milestone,
 		// whose release candidate a person tries (docs/adr/0060-the-person-is-on-the-loop.md): the product
 		// owner puts a feature there at ready; one readied before, here.
-		title, err := featureMilestone(f, o.Repo, d.Issue)
+		title, err := FeatureMilestone(f, o.Repo, d.Issue)
 		if err != nil {
 			if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 				return nil, err
@@ -271,11 +271,11 @@ func behaviourChanged(o FollowOptions, w weighed, d devmark.Merge) (string, erro
 	case !tests.PathsSet:
 		return "the project's test files are the generic guess: the tester's `test-paths`, or a listed pack, say which they are", nil
 	}
-	from, err := git(o.Repo, nil, "merge-base", w.baseTip, w.tip)
+	from, err := Git(o.Repo, nil, "merge-base", w.baseTip, w.tip)
 	if err != nil {
 		return "", err
 	}
-	out, err := git(o.Repo, nil, "diff", "--name-status", "--no-renames", "-z", from, w.tip)
+	out, err := Git(o.Repo, nil, "diff", "--name-status", "--no-renames", "-z", from, w.tip)
 	if err != nil {
 		return "", err
 	}
@@ -354,7 +354,7 @@ func reviewedTip(repo, tip, baseTip string) string {
 		if !OwnMerge(repo, tip, baseTip) {
 			break
 		}
-		parent, err := git(repo, nil, "rev-parse", tip+"^1")
+		parent, err := Git(repo, nil, "rev-parse", tip+"^1")
 		if err != nil {
 			break
 		}
@@ -381,7 +381,7 @@ func unreproduced(repo, baseTip, tip string, d devmark.Merge) (string, error) {
 	if !d.Reproduced {
 		return "its code starts from no tester's Draft: no test red on the base shows the bug", nil
 	}
-	out, err := git(repo, nil, "log", "--format=%H", baseTip+".."+tip)
+	out, err := Git(repo, nil, "log", "--format=%H", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -399,7 +399,7 @@ func unreproduced(repo, baseTip, tip string, d devmark.Merge) (string, error) {
 // when every one is. On the local forge, which names no committer, the
 // trailer alone tells, every commit in the clone the person's.
 func notCoded(repo, baseTip, tip, committer string, local bool) (string, error) {
-	out, err := git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
+	out, err := Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -419,11 +419,11 @@ func notCoded(repo, baseTip, tip, committer string, local bool) (string, error) 
 // steersAny names the first file the branch changes since it left base
 // that never merges by the policy alone, and why; "" when there is none.
 func steersAny(repo, baseTip, tip string, steers func(string) string) (string, error) {
-	from, err := git(repo, nil, "merge-base", baseTip, tip)
+	from, err := Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	files, err := git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
+	files, err := Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}
@@ -437,7 +437,7 @@ func steersAny(repo, baseTip, tip string, steers func(string) string) (string, e
 
 // featureMilestone puts a feature's issue in the next open milestone,
 // opened when there is none (NextMilestone), and says which.
-func featureMilestone(f forge.Forge, repo string, issue int) (string, error) {
+func FeatureMilestone(f forge.Forge, repo string, issue int) (string, error) {
 	b, ok := f.(forge.Backlog)
 	if !ok {
 		return "", errors.New("this forge keeps no milestones")

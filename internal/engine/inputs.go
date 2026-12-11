@@ -89,7 +89,7 @@ func readInputs(r *role.Role, env []string) (string, []string, error) {
 		if rng == "" {
 			return "", nil, errors.New("input commits not read: the run has no range")
 		}
-		msgs, err := git(repo, nil, "log", "--reverse", "--format=commit %h%n%B", logRng)
+		msgs, err := Git(repo, nil, "log", "--reverse", "--format=commit %h%n%B", logRng)
 		if err != nil {
 			return "", nil, fmt.Errorf("input commits not read: %w", err)
 		}
@@ -253,7 +253,7 @@ func readSample(f forge.Forge) (string, error) {
 // branch), else the local branch.
 func mergeRequestBranch(repo, branch string) string {
 	for _, ref := range []string{"origin/" + branch, branch} {
-		if _, err := git(repo, nil, "rev-parse", "--verify", "--quiet", ref+"^{commit}"); err == nil {
+		if _, err := Git(repo, nil, "rev-parse", "--verify", "--quiet", ref+"^{commit}"); err == nil {
 			return ref
 		}
 	}

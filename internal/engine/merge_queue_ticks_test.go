@@ -114,7 +114,7 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 			case mr.Checks == "pending":
 				mr.Checks = "success"
 			}
-			_, err := git(repo, nil, "merge-base", "--is-ancestor", "main", tip)
+			_, err := Git(repo, nil, "merge-base", "--is-ancestor", "main", tip)
 			if !merged && err == nil && mr.Checks == "success" && mr.AutoMerge {
 				run("push", "-q", "origin", tip+":refs/heads/main")
 				run("reset", "-q", "--hard", "origin/main")
@@ -123,7 +123,7 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 		}
 		for i := range state.MergeRequests {
 			mr := &state.MergeRequests[i]
-			_, err := git(repo, nil, "merge-base", "--is-ancestor", "main", run("rev-parse", mr.Branch))
+			_, err := Git(repo, nil, "merge-base", "--is-ancestor", "main", run("rev-parse", mr.Branch))
 			mr.Behind = !mr.Merged && err != nil
 		}
 	}

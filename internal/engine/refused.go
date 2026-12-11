@@ -68,7 +68,7 @@ func ReadRefusal(comments []string, mr int) (Refusal, bool) {
 // due (due says why), was refused at tip: err, the forge's refusal. A
 // comment not written is said as a finding: the run goes on.
 func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error, say func(rule, level, msg string)) {
-	said, ref, at := forge.Said(err), forge.MergeRef(f, mr.ID), short(tip)
+	said, ref, at := forge.Said(err), forge.MergeRef(f, mr.ID), Short(tip)
 	c := forge.Conflicting(err)
 	body := fmt.Sprintf("**Not merged**: its merge was due, %s, but the forge refused it at its head %s: %s.", due, at, said)
 	issue := fmt.Sprintf("**Its pull request %s is not merged**: its merge was due, %s, but the forge refused it at its head %s: %s.", ref, due, at, said)
@@ -157,7 +157,7 @@ func sayUnrefused(f forge.Forge, mr forge.MergeRequest, tip string, merged bool,
 			return
 		}
 	}
-	ref, at := forge.MergeRef(f, mr.ID), short(tip)
+	ref, at := forge.MergeRef(f, mr.ID), Short(tip)
 	body := fmt.Sprintf("**Merged**: at its head %s, the merge refused before went through.", at)
 	issue := fmt.Sprintf("**Its pull request %s is merged**: at its head %s, the merge refused before went through.", ref, at)
 	if !merged {

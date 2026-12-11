@@ -54,20 +54,20 @@ func queueGroup(f forge.Forge, o FollowOptions, res *Result) *Result {
 	}
 	yes, why, err := g.AcceptedOn(st.Head)
 	if err != nil {
-		return fail(fmt.Errorf("#%d's head %s, queued: its yes could not be read: %w", n, short(st.Head), err))
+		return fail(fmt.Errorf("#%d's head %s, queued: its yes could not be read: %w", n, Short(st.Head), err))
 	}
-	said, rule := fmt.Sprintf("#%d's head %s, queued, holds the yes", n, short(st.Head)), "queue-accepted"
+	said, rule := fmt.Sprintf("#%d's head %s, queued, holds the yes", n, Short(st.Head)), "queue-accepted"
 	if !yes {
-		said, rule = fmt.Sprintf("#%d's head %s, queued, holds no yes", n, short(st.Head)), "queue-not-accepted"
+		said, rule = fmt.Sprintf("#%d's head %s, queued, holds no yes", n, Short(st.Head)), "queue-not-accepted"
 		if why != "" {
 			said += " (" + why + ")"
 		}
 	}
 	if err := m.Accept(o.GroupHead, yes, said); err != nil {
-		return fail(fmt.Errorf("the merge queue's group %s: %w", short(o.GroupHead), err))
+		return fail(fmt.Errorf("the merge queue's group %s: %w", Short(o.GroupHead), err))
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Where: fmt.Sprintf("#%d", n),
-		Message: fmt.Sprintf("%s: set on the group's commit, %s", said, short(o.GroupHead))})
+		Message: fmt.Sprintf("%s: set on the group's commit, %s", said, Short(o.GroupHead))})
 	res.Summary = "a merge queue's group: " + said + ", set on its commit"
 	return res
 }

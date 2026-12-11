@@ -67,10 +67,10 @@ func TestWeighTakesMainInForATesterBlock(t *testing.T) {
 	if tip == head {
 		t.Fatalf("the branch stayed at %s: main, which moved, was not merged in; findings %+v", head, res.Findings)
 	}
-	if _, err := git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err != nil {
+	if _, err := Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err != nil {
 		t.Errorf("main (%s) is not in the new head %s: %v", baseTip, tip, err)
 	}
-	if _, err := git(repo, nil, "merge-base", "--is-ancestor", head, tip); err != nil {
+	if _, err := Git(repo, nil, "merge-base", "--is-ancestor", head, tip); err != nil {
 		t.Errorf("the old head %s is not kept in the new one: nothing is to be rewritten", head)
 	}
 	if ownTrailer(repo, tip) == "" {
