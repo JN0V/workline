@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -27,27 +28,36 @@ var stateLine = regexp.MustCompile(`(?m)^state: .*$`)
 // ("_No response_") is empty. A heading written twice holds the text under
 // both, the first one's first. A thematic break ending a section — the
 // line between the person's part of an issue and the builder's — is not
-// its text.
+// its text. A bold label is dropped where a heading of its meaning is
+// written (parts).
 func Sections(content string) map[string]string {
 	out := map[string]string{}
-	for _, p := range parts(content) {
+	for _, p := range parts(content, Headings) {
 		out[p.heading] = join(out[p.heading], p.text)
 	}
 	return out
 }
 
 // part is a section of a body as written: its heading and the text under
-// it, up to the next heading.
-type part struct{ heading, text string }
+// it, up to the next heading; bold when its heading is a bold label.
+type part struct {
+	heading, text string
+	bold          bool
+}
 
 // parts are a body's sections in its order, a heading written twice in two
 // parts; the text above the first heading and the body's footer in none.
-func parts(content string) []part {
+// A "## " or "### " section wins over a bold label of the same meaning in
+// table t: a body holding a person's bold-label draft above the product
+// owner's rewrite is read as the rewrite, the draft's labels it has no
+// section for still read.
+func parts(content string, t Table) []part {
 	var out []part
 	content, _ = Footer(content)
 	for _, l := range strings.Split(content, "\n") {
 		if h, rest, ok := Label(l); ok {
-			p := part{heading: h}
+			_, _, bold := BoldLabel(l)
+			p := part{heading: h, bold: bold}
 			if rest != "" {
 				p.text = rest + "\n"
 			}
@@ -58,7 +68,13 @@ func parts(content string) []part {
 			out[n-1].text += l + "\n"
 		}
 	}
-	return out
+	sectioned := map[Meaning]bool{}
+	for _, p := range out {
+		if m := t.Meaning(p.heading); !p.bold && m != "" {
+			sectioned[m] = true
+		}
+	}
+	return slices.DeleteFunc(out, func(p part) bool { return p.bold && sectioned[t.Meaning(p.heading)] })
 }
 
 // join is a section's text with the text under one more of its headings
