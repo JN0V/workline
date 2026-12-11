@@ -345,9 +345,13 @@ one, re-gated as work goes.
 - **Per role**: at the bar, merge and delete. Worse: the current path
   and its picker stay, one variant is tried (a stronger model), then
   stop and write it here.
-- **G2**: every role at 7 of 10 or more held out; the reviewer and the
-  product owner unbridled; the five sentences gone; 0 "blocked after a
-  person's answer" on DomoticsCore for 5 days.
+- **G2**: every role at 7 of 10 or more held out; the reviewer
+  unbridled; the five sentences gone; 0 "blocked after a person's
+  answer" on DomoticsCore for 5 days.
+  - Amended on 2026-12-11: "the product owner unbridled" is dropped.
+    The measure refused its only arm, see "Not chosen" below and
+    [the 12-09 re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
+    The product owner still needs 7 of 10 held out.
 - **If it fails**: a role under 7, V1 on time is not credible for it,
   said that day; lane A goes whole to that role's largest held-out miss
   class, and phase 4 is cut to its first three steps. No role at 7:
@@ -506,9 +510,11 @@ The plan's 14 open decisions, taken as recommended:
 - **The product owner reading the repository** (one issue a call):
   0.92 under its baseline at 2.2 times the tokens; the draft
   [#2759](https://github.com/JN0V/workline/pull/2759) closed on
-  2026-12-11 ([measures](../research/phase2-measures-2026-12.md)).
-- **An adversarial reviewer as the reader** (the BMAD-style lens):
-  4.31 held out, under the soft single reader; the draft
+  2026-12-11 ([measures](../research/phase2-measures-2026-12.md),
+  [re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
+- **An adversarial reviewer as the reader** (the BMAD-style reader):
+  4.31 held out, under the soft reader's 6.27, at 1.54 times the strict
+  reader's fresh tokens; the draft
   [#2795](https://github.com/JN0V/workline/pull/2795) closed on
   2026-12-11 ([measures](../research/phase2-measures-2026-12.md)).
 
