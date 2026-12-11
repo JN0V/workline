@@ -118,7 +118,9 @@ nothing. Until V1, sessions build workline, not the line.**
   template fact or judgement; the judgement count only goes down.
 - **One role at a time, each arm against the baseline**: reviewer
   (`free2` against lenses plus verifier), product owner (one issue a
-  call), tester (its objection answer reads; its second reader
+  call; refused, see
+  [the amendment of 2026-12-11](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled)),
+  tester (its objection answer reads; its second reader
   measured on the model it ships on), developer (asks it
   cannot do go to who can,
   [#2573](https://github.com/JN0V/workline/issues/2573); `Closes` or
@@ -345,13 +347,11 @@ one, re-gated as work goes.
 - **Per role**: at the bar, merge and delete. Worse: the current path
   and its picker stay, one variant is tried (a stronger model), then
   stop and write it here.
-- **G2**: every role at 7 of 10 or more held out; the reviewer
-  unbridled; the five sentences gone; 0 "blocked after a person's
-  answer" on DomoticsCore for 5 days.
-  - Amended on 2026-12-11: "the product owner unbridled" is dropped.
-    The measure refused its only arm, see "Not chosen" below and
-    [the 12-09 re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
-    The product owner still needs 7 of 10 held out.
+- **G2**: every role at 7 of 10 or more held out; the reviewer and the
+  product owner unbridled; the five sentences gone; 0 "blocked after a
+  person's answer" on DomoticsCore for 5 days. "The product owner
+  unbridled" is dropped by
+  [the amendment of 2026-12-11](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled).
 - **If it fails**: a role under 7, V1 on time is not credible for it,
   said that day; lane A goes whole to that role's largest held-out miss
   class, and phase 4 is cut to its first three steps. No role at 7:
@@ -607,6 +607,24 @@ re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
     test red.
 - **G2 is re-gated** sooner than 12-16, when the maintainer calls it.
 - **V1 on 12-18 is not credible**, said today.
+
+## Amendment 2026-12-11: G2 drops "the product owner unbridled"
+
+Decided by the maintainer on 2026-12-11.
+
+- **G2 no longer asks for the product owner unbridled.** The other
+  conditions stand; the product owner still needs 7 of 10 held out.
+- **Why**: the measure refused §2's product owner arm, the one that
+  reads the repository ([#2759](https://github.com/JN0V/workline/pull/2759),
+  see "Not chosen"). The product owner's other tries
+  ([#2791](https://github.com/JN0V/workline/pull/2791),
+  [#2804](https://github.com/JN0V/workline/pull/2804),
+  [#2827](https://github.com/JN0V/workline/pull/2827)) are merged, but
+  none is that arm. As
+  [the 12-09 re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
+  proposed.
+- **§2** keeps its text as the plan of 12-05: for the product owner,
+  "every role call reads the repository" is not chosen.
 
 ## Gate log
 
