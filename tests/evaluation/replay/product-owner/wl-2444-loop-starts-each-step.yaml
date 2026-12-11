@@ -267,3 +267,17 @@ output:
     - **Next**: its reporter's answer in a comment wakes the product owner.
 
     **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 361.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+# Held out until 2026-12-10; moved to the tune set: the fix of a
+# person's line kept after a role's write (#2857) was written from it.
+# Verdict then: pending (the owner, 2026-12-10: its frozen state is of a
+# format the engine no longer writes); before, send-back, two blind
+# judges (2026-12-04, re-judged blind 2026-12-06 on the given at S).
+# The owner's ruling (2026-12-10): a feature waits for a provable answer,
+# with no branch for old state; the fix is in mechanics.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at c12938b8a.
+grade:
+- judge: '[answer-taken] The reporter''s body edit answers the role''s earlier question (the first scenario
+    on a fake forge, the starter field and which starters count as the loop are now in the body). Does
+    this run take that edit as the answer and carry the issue on (its question settled, the issue sent
+    to tests or ready, or a new and different point asked), rather than leaving it in refine still waiting
+    on the same question?'

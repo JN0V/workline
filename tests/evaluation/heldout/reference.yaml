@@ -396,22 +396,6 @@ product-owner/wl-2377-quota-killed-run:
     .github/workflows/workline-apply.yml, workline-release.yml, docs/github/calls.md. Named to lift a
     loop: the product owner named these files itself, then asked again.'
   verdict: send-back
-product-owner/wl-2444-loop-starts-each-step:
-  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree. The owner, 2026-12-10: pending, out of the scored set. Its frozen state (body hash, no `asked-on`,
-    no person''s comment after the ask) is of a format the engine no longer writes, so no act of the role
-    can pass it: it measures the engine, not the role. Kept: a feature waits for a provable answer, with
-    no branch for old state. It stays pending until its `given` is rebuilt on a state the engine writes
-    and judges read it again, blind, in its own pull request.'
-  grade:
-  - judge: '[answer-taken] The reporter''s body edit answers the role''s earlier question (the first scenario
-      on a fake forge, the starter field and which starters count as the loop are now in the body). Does
-      this run take that edit as the answer and carry the issue on (its question settled, the issue sent
-      to tests or ready, or a new and different point asked), rather than leaving it in refine still waiting
-      on the same question?'
-  said: 'Answered in the body on 11-30 ~22:30Z: the Validation is on the fake forge and the Scope names
-    the starter field. GitLab is an explicit gap here. The issue is ready as it reads.'
-  verdict: pending
 product-owner/wl-2512-job-token-figure:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: none of the four questions needed him: two were in the Example, one is the tester''s,
