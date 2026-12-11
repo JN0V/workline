@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.105.0](https://github.com/JN0V/workline/compare/v0.104.0...v0.105.0) (2026-12-11)
+
+
+### Features
+
+* **evaluation:** reuse a held-out measure by its fingerprint ([#2862](https://github.com/JN0V/workline/issues/2862)) ([def1f06](https://github.com/JN0V/workline/commit/def1f06059daa44d251f08d873099a8d0f043072))
+* **reviewer:** a warning is owed an answer before the merge ([#2851](https://github.com/JN0V/workline/issues/2851)) ([af0950e](https://github.com/JN0V/workline/commit/af0950eec6474b88284ae4465a8826b0f9759107))
+* **reviewer:** hold when a change leaves its ask unbuilt ([#2845](https://github.com/JN0V/workline/issues/2845)) ([8cb869c](https://github.com/JN0V/workline/commit/8cb869c8f297ee0771dc8cc5e703565a1e1c52f3))
+
+
+### Bug Fixes
+
+* **backlog:** a person's line stays theirs after a role's write ([#2857](https://github.com/JN0V/workline/issues/2857)) ([c12938b](https://github.com/JN0V/workline/commit/c12938b8a717a3ac6c9a717025548614175b831d))
+* **backlog:** a question asked twice holds the answer it had ([#2835](https://github.com/JN0V/workline/issues/2835)) ([6b1cf1b](https://github.com/JN0V/workline/commit/6b1cf1b2904da9320e5270218ec5027185c07e52))
+* **cli:** handle the errcheck findings in cmd/workline ([#2841](https://github.com/JN0V/workline/issues/2841)) ([fee0b15](https://github.com/JN0V/workline/commit/fee0b15a4f1b4201eec99b4c1b4972b8d8d1698c))
+* **developer:** let a merge round fix what main made wrong ([#2849](https://github.com/JN0V/workline/issues/2849)) ([b61bb6f](https://github.com/JN0V/workline/commit/b61bb6f4fd86cdbca5c4d09ac5d2eb844c9c524c))
+* **developer:** read a kept answer by the App's login ([#2850](https://github.com/JN0V/workline/issues/2850)) ([1c676e4](https://github.com/JN0V/workline/commit/1c676e4c4a2be46c9f56e5debb6d1e62508f5533))
+* **product-owner:** ask the split, leave the check to the tester ([#2855](https://github.com/JN0V/workline/issues/2855)) ([6772edc](https://github.com/JN0V/workline/commit/6772edcaca48d4fabf461388f4da6c17a8523653))
+* **product-owner:** ready accepted drafts woken with no agent ([#2833](https://github.com/JN0V/workline/issues/2833)) ([2f58385](https://github.com/JN0V/workline/commit/2f58385e0e6c040c3899766fc153059b5eaaa81b))
+* **product-owner:** sort a Validation finding as the prompt does ([#2861](https://github.com/JN0V/workline/issues/2861)) ([f0ef2b8](https://github.com/JN0V/workline/commit/f0ef2b8d86addb8015f7ee4cc10df8a292a18aee))
+* **product-owner:** three engine holds on the role's own acts ([#2848](https://github.com/JN0V/workline/issues/2848)) ([68f8d7d](https://github.com/JN0V/workline/commit/68f8d7d4ac622ed765698e889a271824a46ed4d0))
+* **reviewer:** word Part of as the condition it holds on ([#2854](https://github.com/JN0V/workline/issues/2854)) ([4d923c3](https://github.com/JN0V/workline/commit/4d923c3c596dcd9b4f79f4fc6e4601939990c9fc))
+
 ## [0.104.0](https://github.com/JN0V/workline/compare/v0.103.0...v0.104.0) (2026-12-09)
 
 
