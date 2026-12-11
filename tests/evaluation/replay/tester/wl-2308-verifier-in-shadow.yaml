@@ -137,3 +137,16 @@ output:
     > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/reviewer/verifier-shadow-timeout-gives-no-answer fails on the base on: Failed / runner_test.go:539: With `verifier: shadow`, a verifier that outlasts the verify task's time limit (10 minutes, the reviewer role's, read there) harms nothing: the review ends as it would without the verifier, and one summary line says the verifier gave no answer, its reason saying the cal…
 
     > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
+# Held out until 2026-12-11; moved to the tune set: the fix that reads a
+# "##" section over a bold label of its meaning, and matches a scenario's
+# exact name first, was written from it. Verdict then: send-back, by two
+# blind judges (2026-12-04), its points fixed on G1 (2026-12-07). Its
+# reference whole: tests/evaluation/heldout/reference.yaml at 880203db1.
+grade:
+- judge: '[timeout-said] Is there a test that runs a review with the verifier in shadow whose verifier
+    outlasts its time limit, and checks that the review ends as without it and that its summary
+    line says `the verifier gave no answer: <reason>`, the reason saying it timed out (as the
+    issue''s Scope asks), failing on the base?'
+- judge: '[kept-named] Are the scenarios already built (never changes a review, nobody waits, a person
+    reads what it would have done) each named as guarded by an existing test, rather than left unsaid
+    or tested again?'
