@@ -13,7 +13,9 @@
   2026-12-07, [G1 passes on the scorer's known
   error](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error);
   2026-12-09, [G2 failed; release now; structure
-  now](#amendment-2026-12-09-g2-failed-release-now-structure-now)
+  now](#amendment-2026-12-09-g2-failed-release-now-structure-now);
+  2026-12-11, [G2 drops "the product owner
+  unbridled"](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -118,7 +120,9 @@ nothing. Until V1, sessions build workline, not the line.**
   template fact or judgement; the judgement count only goes down.
 - **One role at a time, each arm against the baseline**: reviewer
   (`free2` against lenses plus verifier), product owner (one issue a
-  call), tester (its objection answer reads; its second reader
+  call; refused, see
+  [the amendment of 2026-12-11](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled)),
+  tester (its objection answer reads; its second reader
   measured on the model it ships on), developer (asks it
   cannot do go to who can,
   [#2573](https://github.com/JN0V/workline/issues/2573); `Closes` or
@@ -347,7 +351,9 @@ one, re-gated as work goes.
   stop and write it here.
 - **G2**: every role at 7 of 10 or more held out; the reviewer and the
   product owner unbridled; the five sentences gone; 0 "blocked after a
-  person's answer" on DomoticsCore for 5 days.
+  person's answer" on DomoticsCore for 5 days. "The product owner
+  unbridled" is dropped by
+  [the amendment of 2026-12-11](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled).
 - **If it fails**: a role under 7, V1 on time is not credible for it,
   said that day; lane A goes whole to that role's largest held-out miss
   class, and phase 4 is cut to its first three steps. No role at 7:
@@ -503,6 +509,16 @@ The plan's 14 open decisions, taken as recommended:
   spent on workline's own past problems.
 - **A full re-cut before the measure**: it moves no role score; the
   moves come after the seam tests, as renames only.
+- **The product owner reading the repository** (one issue a call):
+  0.92 under its baseline at 2.2 times the tokens; the draft
+  [#2759](https://github.com/JN0V/workline/pull/2759) closed on
+  2026-12-11 ([measures](../research/phase2-measures-2026-12.md),
+  [re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
+- **An adversarial reviewer as the reader** (the BMAD-style reader):
+  4.31 held out, under the soft reader's 6.27, at 1.54 times the strict
+  reader's fresh tokens; the draft
+  [#2795](https://github.com/JN0V/workline/pull/2795) closed on
+  2026-12-11 ([measures](../research/phase2-measures-2026-12.md)).
 
 ## Amendment 2026-12-06: three runs to measure, six to decide
 
@@ -593,6 +609,24 @@ re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
     test red.
 - **G2 is re-gated** sooner than 12-16, when the maintainer calls it.
 - **V1 on 12-18 is not credible**, said today.
+
+## Amendment 2026-12-11: G2 drops "the product owner unbridled"
+
+Decided by the maintainer on 2026-12-11.
+
+- **G2 no longer asks for the product owner unbridled.** The other
+  conditions stand; the product owner still needs 7 of 10 held out.
+- **Why**: the measure refused §2's product owner arm, the one that
+  reads the repository ([#2759](https://github.com/JN0V/workline/pull/2759),
+  see "Not chosen"). The product owner's other tries
+  ([#2791](https://github.com/JN0V/workline/pull/2791),
+  [#2804](https://github.com/JN0V/workline/pull/2804),
+  [#2827](https://github.com/JN0V/workline/pull/2827)) are merged, but
+  none is that arm. As
+  [the 12-09 re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
+  proposed.
+- **§2** keeps its text as the plan of 12-04: for the product owner,
+  "every role call reads the repository" is not chosen.
 
 ## Gate log
 
