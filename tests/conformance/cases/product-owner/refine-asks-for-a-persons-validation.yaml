@@ -1,5 +1,5 @@
 case: product-owner/refine-asks-for-a-persons-validation
-about: "The person's part stays the person's (ADR-0060): the reviewer's finding lies in a Validation a person wrote; the product owner is told it is theirs, never written over: it proposes a correction the repository settles, and asks its reporter what nothing settles, as here. The body is left word for word."
+about: "The person's part stays the person's (ADR-0060): the reviewer's finding lies in a Validation a person wrote; the product owner is told it is theirs, never written over: a choice the reporter could answer otherwise is asked of them first, or proposed saying it is open; one asking only for the check of a stated fact is the tester's, no correction; one asking to restate the person's own Example is answered in the Scope; only a fact the repository contradicts, or a Validation no test can name a scenario of, gets a correction proposed; it asks its reporter what nothing settles, as here. The body is left word for word."
 given:
   repo: backlog
   config:
@@ -25,4 +25,11 @@ expect:
         comment-contains: ["@ann, to refine this issue: How many sales does the known day hold", "answered: efbae4cec0e6"]
         comment-lacks: "revised:"
   run-files:
-    in/task.md: {contains: ["Validation: a person's, never written over: when the issue, its comments or the repository settle the finding, propose the corrected text", "`ask` its reporter only what none of them settles"], not-contains: "yours to rewrite"}
+    in/task.md:
+      contains:
+        - "Validation: a person's, never written over. A choice the reporter could reasonably answer otherwise: `ask` it, or propose it only saying the choice is open and giving the alternative."
+        - "Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing."
+        - "One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`."
+        - "Only a fact the repository contradicts, or a Validation with no scenario a test can name, gets its corrected text proposed"
+        - "`ask` its reporter what neither the issue, its comments nor the repository settles"
+      not-contains: ["yours to rewrite", "the repository settle the finding", "what a word means"]
