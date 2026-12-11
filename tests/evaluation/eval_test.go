@@ -46,6 +46,7 @@ import (
 	"github.com/JN0V/workline/internal/kit/judgemark"
 	"github.com/JN0V/workline/internal/role"
 	documentalist "github.com/JN0V/workline/roles/documentalist/code"
+	"github.com/JN0V/workline/tests/evaluation/fingerprint"
 )
 
 type caseFile struct {
@@ -174,6 +175,7 @@ type run struct {
 	output      string
 	judgeTokens int    // what the judge's calls used, input and output
 	runID       string // the run its row belongs to (evalRun)
+	fingerprint string // a held-out case's: what its score depends on (fingerprint.Set)
 	// The branches of the case's origin (../origin.git) before the run,
 	// each at its commit: what the role pushed is what moved.
 	branchesBefore map[string]string
@@ -233,9 +235,19 @@ func evaluate(t *testing.T, pattern string) {
 	id := runID(pass(pattern))
 	read := readCase
 	out := func(*caseFile) string { return "" }
+	var prints *fingerprint.Set
 	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
 		refs, err := readReferences()
 		if err != nil {
+			t.Fatal(err)
+		}
+		// What each case's score depends on, read before any case plays:
+		// its row says it, and a measure recorded with it is reused.
+		cli, err := agentCLI()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if prints, err = fingerprint.New(filepath.Join("..", ".."), os.Environ(), cli); err != nil {
 			t.Fatal(err)
 		}
 		read = func(f string) (caseFile, error) { return readHeldOut(f, refs) }
@@ -258,6 +270,14 @@ func evaluate(t *testing.T, pattern string) {
 			}
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
+			}
+			printed := "" // before the case plays: an error spends no token
+			if prints != nil {
+				p, err := prints.Case(c.Case)
+				if err != nil {
+					t.Fatal(err)
+				}
+				printed = p.String()
 			}
 			start := time.Now()
 			r, err := play(t, &c, os.Getenv("WORKLINE_EVAL"))
@@ -310,12 +330,25 @@ func evaluate(t *testing.T, pattern string) {
 			if c.Output != nil { // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
 			}
-			r.runID = id
+			r.runID, r.fingerprint = id, printed
 			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
 				t.Fatal(err)
 			}
 		})
 	}
+}
+
+// agentCLI is the version of the claude CLI a measure plays with, when
+// its agent or judge is claude: part of what its score depends on.
+func agentCLI() (string, error) {
+	if !strings.HasPrefix(os.Getenv("WORKLINE_EVAL"), "claude") && !strings.HasPrefix(os.Getenv("WORKLINE_JUDGE"), "claude") {
+		return "", nil
+	}
+	out, err := exec.Command("claude", "--version").Output()
+	if err != nil {
+		return "", fmt.Errorf("the claude CLI's version, part of the fingerprint: %v", err)
+	}
+	return fingerprint.CLIVersion(out)
 }
 
 // resultRow is a run's line of results.tsv, in its header's order: the
@@ -329,7 +362,7 @@ func resultRow(version, agentSpec, kase, score string, r *run, failed []string, 
 	}
 	return strings.Join([]string{time.Now().UTC().Format(time.RFC3339), version, agentSpec, models, efforts,
 		kase, score, fmt.Sprint(r.res.AgentCalls), tokensIn, tokensOut, cost, fmt.Sprintf("%.0f", time.Since(start).Seconds()),
-		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens, r.runID}, "\t")
+		strings.Join(failed, "; "), r.judgedBy, r.measure, judgeTokens, r.runID, r.fingerprint}, "\t")
 }
 
 // evalRun is this process's run id: WORKLINE_EVAL_RUN when set (the CI

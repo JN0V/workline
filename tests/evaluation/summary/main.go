@@ -10,10 +10,12 @@
 // also summed by set: how many cases earned every point in each of their
 // runs, and how many runs did. The held-out set's rows give each role's
 // score out of 10, each case weighing 1 (heldout.go). `compare` reads an
-// arm against a baseline, case by case (compare.go).
+// arm against a baseline, case by case (compare.go); `before` finds a
+// role's measure recorded with its fingerprint, to reuse (before.go).
 //
 //	go run ./tests/evaluation/summary [results.tsv]
 //	go run ./tests/evaluation/summary compare arm.tsv baseline.tsv
+//	go run ./tests/evaluation/summary before <role>
 package main
 
 import (
@@ -46,8 +48,12 @@ type group struct {
 }
 
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "compare" {
-		if err := runCompare(os.Args[2:], os.Stdout); err != nil {
+	if len(os.Args) > 1 && (os.Args[1] == "compare" || os.Args[1] == "before") {
+		run := runCompare
+		if os.Args[1] == "before" {
+			run = runBefore
+		}
+		if err := run(os.Args[2:], os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
