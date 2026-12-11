@@ -53,7 +53,7 @@ var plainModel = regexp.MustCompile(`^[A-Za-z0-9._:@/+-]+$`)
 // merge request's line may do is applied: by a role of this engine's that
 // runs on a merge request, proposals of its own kinds, to that merge
 // request — its branch, its comments —, never another merge request
-// opened but the release's own fix (ADR-0017). Once the merge request's
+// opened but the release's own fix (docs/adr/0017-the-release-manager.md). Once the merge request's
 // branch moved on from the head judged, only what its role names to say
 // what that head held is applied (`on-moved-on`: the reviewer's review,
 // #375), nothing else.
@@ -122,7 +122,7 @@ func ResumeFrom(listed string, from FromMergeRequest) *Result {
 			return nil
 		}
 		// A role runs on a merge request's event, or on a review of its
-		// own branch (the developer's round, ADR-0054).
+		// own branch (the developer's round, docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md).
 		ownRound := r.Accepts("review") && strings.HasPrefix(mr.Branch, branchPrefix(r.Name))
 		if !r.Accepts("merge-request") && !ownRound {
 			refuse(fmt.Sprintf("the %s does not run on a merge request", r.Name))
@@ -326,7 +326,7 @@ func issueFor(role, branch string) int {
 // linkIn names the first link in dir, "" when it holds none.
 func linkIn(dir string) string {
 	found := ""
-	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err == nil && d.Type()&fs.ModeSymlink != 0 {
 			found, _ = filepath.Rel(dir, p)
 			return filepath.SkipAll
@@ -384,5 +384,5 @@ func onHead(repo, head string) (back func(), err error) {
 	if _, err := git(repo, nil, "checkout", "-q", "--detach", head); err != nil {
 		return nil, err
 	}
-	return func() { git(repo, nil, "checkout", "-q", "-f", orig) }, nil
+	return func() { _, _ = git(repo, nil, "checkout", "-q", "-f", orig) }, nil
 }
