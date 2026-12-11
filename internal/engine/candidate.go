@@ -92,7 +92,7 @@ type remote struct {
 // remoteReleases lists origin's version tags and candidates' branches.
 func remoteReleases(repo string) (remote, error) {
 	r := remote{tags: map[string]string{}, branches: map[string]string{}}
-	out, err := git(repo, nil, "ls-remote", "origin", "refs/tags/v*", "refs/heads/release/v*")
+	out, err := Git(repo, nil, "ls-remote", "origin", "refs/tags/v*", "refs/heads/release/v*")
 	if err != nil {
 		return r, fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
@@ -200,12 +200,12 @@ func NextMilestone(b forge.Backlog, repo string) (string, bool, error) {
 // the release tool for version: release-please's `Release-As:` footer.
 func releaseAs(repo, parent, version string) (string, error) {
 	msg := fmt.Sprintf("chore: release %s\n\nRelease-As: %s\n", version, version)
-	return git(repo, strings.NewReader(msg), "commit-tree", parent+"^{tree}", "-p", parent)
+	return Git(repo, strings.NewReader(msg), "commit-tree", parent+"^{tree}", "-p", parent)
 }
 
 // push sets origin's branch to commit, a fast-forward.
 func push(repo, commit, branch string) error {
-	if _, err := git(repo, nil, "push", "-q", "origin", commit+":refs/heads/"+branch); err != nil {
+	if _, err := Git(repo, nil, "push", "-q", "origin", commit+":refs/heads/"+branch); err != nil {
 		return fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
 	return nil
@@ -331,7 +331,7 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		c.say("candidate-cut", "", title, fmt.Sprintf("its %d issues closed: %s cut from %s (%s), the release tool asked for v%s; tried on #%d", len(others), branch, c.o.Base, short(c.tip), v.rc(1), id))
+		c.say("candidate-cut", "", title, fmt.Sprintf("its %d issues closed: %s cut from %s (%s), the release tool asked for v%s; tried on #%d", len(others), branch, c.o.Base, Short(c.tip), v.rc(1), id))
 		return fmt.Sprintf("%s cut, v%s asked for", branch, v.rc(1)), nil
 	}
 	btip, err := fetchBranch(c.o.Repo, branch)
@@ -377,16 +377,16 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 
 // fetchBranch fetches origin's branch and returns its tip.
 func fetchBranch(repo, branch string) (string, error) {
-	if _, err := git(repo, nil, "fetch", "-q", "--tags", "origin", "refs/heads/"+branch); err != nil {
+	if _, err := Git(repo, nil, "fetch", "-q", "--tags", "origin", "refs/heads/"+branch); err != nil {
 		return "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
-	return git(repo, nil, "rev-parse", "FETCH_HEAD")
+	return Git(repo, nil, "rev-parse", "FETCH_HEAD")
 }
 
 // askedRC is the last `-rc.N` the branch asks the release tool for past
 // the base, 1 when it names none.
 func askedRC(repo, baseTip, btip string) int {
-	out, _ := git(repo, nil, "log", "--format=%B", baseTip+".."+btip)
+	out, _ := Git(repo, nil, "log", "--format=%B", baseTip+".."+btip)
 	n := 1
 	for _, m := range releaseAsRC.FindAllStringSubmatch(out, -1) {
 		if k, _ := strconv.Atoi(m[1]); k > n {
@@ -430,16 +430,16 @@ func (c *candidateRun) copy(v minor, issues []forge.Issue, btip string) ([]strin
 	if !ok {
 		return nil, btip, nil
 	}
-	from, err := git(c.o.Repo, nil, "merge-base", c.tip, btip)
+	from, err := Git(c.o.Repo, nil, "merge-base", c.tip, btip)
 	if err != nil {
 		return nil, btip, err
 	}
-	cut, err := git(c.o.Repo, nil, "rev-list", "--reverse", "--first-parent", from+".."+btip)
+	cut, err := Git(c.o.Repo, nil, "rev-list", "--reverse", "--first-parent", from+".."+btip)
 	if err != nil || cut == "" {
 		return nil, btip, err
 	}
 	first, _, _ := strings.Cut(cut, "\n")
-	at, err := git(c.o.Repo, nil, "log", "-1", "--format=%cI", first)
+	at, err := Git(c.o.Repo, nil, "log", "-1", "--format=%cI", first)
 	if err != nil {
 		return nil, btip, err
 	}
@@ -470,12 +470,12 @@ func (c *candidateRun) copy(v minor, issues []forge.Issue, btip string) ([]strin
 		return nil, btip, err
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].MergedAt < all[j].MergedAt })
-	logged, _ := git(c.o.Repo, nil, "log", "--format=%B", from+".."+btip)
+	logged, _ := Git(c.o.Repo, nil, "log", "--format=%B", from+".."+btip)
 	head, branch := btip, v.branch()
 	var copied []string
 	for _, mr := range all {
 		issue, ok := closers[mr.ID]
-		if !ok || mr.Base != c.o.Base || mr.MergedAs == "" || isAncestor(c.o.Repo, mr.MergedAs, btip) ||
+		if !ok || mr.Base != c.o.Base || mr.MergedAs == "" || IsAncestor(c.o.Repo, mr.MergedAs, btip) ||
 			strings.Contains(logged, "(cherry picked from commit "+mr.MergedAs) {
 			continue
 		}
@@ -508,17 +508,17 @@ func parseTime(at string) (time.Time, error) { return time.Parse(time.RFC3339, a
 // cherryPick applies commit's change on head, as `git cherry-pick -x`,
 // with no working tree: the new commit, or why it does not apply.
 func cherryPick(repo, head, commit string) (string, error) {
-	tree, err := git(repo, nil, "merge-tree", "--write-tree", "--merge-base="+commit+"^", head, commit)
+	tree, err := Git(repo, nil, "merge-tree", "--write-tree", "--merge-base="+commit+"^", head, commit)
 	if err != nil {
 		return "", errors.New("its change clashes with the branch")
 	}
 	tree, _, _ = strings.Cut(tree, "\n")
-	msg, err := git(repo, nil, "log", "-1", "--format=%B", commit)
+	msg, err := Git(repo, nil, "log", "-1", "--format=%B", commit)
 	if err != nil {
 		return "", err
 	}
 	msg += "\n\n(cherry picked from commit " + commit + ")\n"
-	return git(repo, strings.NewReader(msg), "commit-tree", tree, "-p", head)
+	return Git(repo, strings.NewReader(msg), "commit-tree", tree, "-p", head)
 }
 
 // yes reads a person's yes on the open candidate, and ships the version
@@ -554,11 +554,11 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 		c.say("candidate-waits", "", where, fmt.Sprintf("%s's yes, but the release tool has tagged no v%s-rc yet: it waits for the tag", by, v.version()))
 		return "", nil
 	}
-	tagged, err := git(c.o.Repo, nil, "rev-parse", tag+"^{commit}")
+	tagged, err := Git(c.o.Repo, nil, "rev-parse", tag+"^{commit}")
 	if err != nil {
 		return "", err
 	}
-	at, _ := git(c.o.Repo, nil, "log", "-1", "--format=%cI", tagged)
+	at, _ := Git(c.o.Repo, nil, "log", "-1", "--format=%cI", tagged)
 	// What ships is what was tried: nothing past the candidate but the
 	// versions the tool bumps and its changelog; the yes given since.
 	untried, err := untried(c.o.Repo, tagged, btip)
@@ -578,7 +578,7 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 		}
 		body := fmt.Sprintf("**workline took `%s` off**: %s. Try the newest candidate once tagged, then put the label again.", c.accepted, again)
 		// A call, naming whose yes it was: only they give it again (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
-		if err := forge.Call(c.f, t, person(c.f, yes.Author), body, forge.Marker("candidate-again="+short(btip)), ""); err != nil {
+		if err := forge.Call(c.f, t, person(c.f, yes.Author), body, forge.Marker("candidate-again="+Short(btip)), ""); err != nil {
 			return "", err
 		}
 		c.say("candidate-yes-reset", "warn", where, again+": the yes taken off, said on it")
@@ -610,7 +610,7 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 // untried names the files the branch changes past the candidate tried
 // that are more than the release tool's bumps and changelog; "" when none.
 func untried(repo, tagged, btip string) (string, error) {
-	files, err := git(repo, nil, "diff", "--name-only", "--no-renames", tagged, btip)
+	files, err := Git(repo, nil, "diff", "--name-only", "--no-renames", tagged, btip)
 	if err != nil || files == "" {
 		return "", err
 	}
@@ -619,11 +619,11 @@ func untried(repo, tagged, btip string) (string, error) {
 		if strings.HasPrefix(strings.ToUpper(p[strings.LastIndex(p, "/")+1:]), "CHANGELOG") {
 			continue
 		}
-		diff, err := git(repo, nil, "diff", "--no-renames", tagged, btip, "--", p)
+		diff, err := Git(repo, nil, "diff", "--no-renames", tagged, btip, "--", p)
 		if err != nil {
 			return "", err
 		}
-		now := func() (string, error) { return git(repo, nil, "show", btip+":"+p) }
+		now := func() (string, error) { return Git(repo, nil, "show", btip+":"+p) }
 		if !release.OnlyBumps(p, diff, now) {
 			more = append(more, "`"+p+"`")
 		}

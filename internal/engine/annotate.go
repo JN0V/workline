@@ -39,7 +39,7 @@ func Annotate(from FromMergeRequest, build func(read func(path string) ([]byte, 
 	if !ok {
 		return nil
 	}
-	if _, err := git(from.Repo, nil, "cat-file", "-e", from.Head+"^{commit}"); err != nil {
+	if _, err := Git(from.Repo, nil, "cat-file", "-e", from.Head+"^{commit}"); err != nil {
 		mr, err := f.MergeRequest(from.ID)
 		if err != nil {
 			return not(forge.Said(err))
@@ -47,7 +47,7 @@ func Annotate(from FromMergeRequest, build func(read func(path string) ([]byte, 
 		if !mr.Here {
 			return not(fmt.Sprintf("merge request #%d comes from a fork, whose head is not fetched here", from.ID))
 		}
-		if _, err := fetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f)); err != nil {
+		if _, err := FetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f)); err != nil {
 			return not(forge.Said(err))
 		}
 	}
@@ -73,7 +73,7 @@ func Annotate(from FromMergeRequest, build func(read func(path string) ([]byte, 
 		}
 		return not(why)
 	}
-	where := "on " + short(from.Head)
+	where := "on " + Short(from.Head)
 	if url != "" {
 		where = url
 	}
@@ -124,13 +124,13 @@ func ShowGates(from FromMergeRequest, g GatesToShow) []verdict.Finding {
 	if !mr.Here {
 		return []verdict.Finding{not(fmt.Sprintf("merge request #%d comes from a fork, whose head is not fetched here", from.ID))}
 	}
-	tip, err := fetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f))
+	tip, err := FetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f))
 	if err != nil {
 		return []verdict.Finding{not(forge.Said(err))}
 	}
 	if tip != from.Head {
 		return []verdict.Finding{{Rule: "moved-on", Level: "warn", Where: forge.GatesCheck,
-			Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: the gates' findings are not shown; the run of its new head shows its own", from.ID, short(tip), short(from.Head))}}
+			Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: the gates' findings are not shown; the run of its new head shows its own", from.ID, Short(tip), Short(from.Head))}}
 	}
 	var said []verdict.Finding
 	url := ""
@@ -153,7 +153,7 @@ func ShowGates(from FromMergeRequest, g GatesToShow) []verdict.Finding {
 	if !g.Worth {
 		return said
 	}
-	where := "beside their lines on " + short(from.Head)
+	where := "beside their lines on " + Short(from.Head)
 	if url != "" {
 		where = "beside their lines, " + url
 	}
