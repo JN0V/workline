@@ -1,0 +1,4 @@
+# #2377's shape, the run reading one issue alone: sources named, a line
+# quoted from the code given, beside a note that names no issue.
+- sources: {issue: 10, sources: ["src/export/csv.go", "README.md"], quote: {path: "src/export/csv.go", text: "func WriteRows(rows []string, write func(string)) {"}, why: "WriteRows writes the rows; the readme says how."}
+- note: "Not ready: a person writes the CI part, which the line never edits; split is off in this run."

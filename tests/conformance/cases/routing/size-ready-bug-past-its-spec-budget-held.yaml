@@ -1,0 +1,31 @@
+case: routing/size-ready-bug-past-its-spec-budget-held
+about: >
+  #2551's other side: a bug whose spec the reviewer could not read, its
+  prompt over the reviewer's budget (spec-over-budget). The product
+  owner readies it without `too-big`: no split will follow, so its
+  parts would never be read. The hold stands, the bug stays in refine,
+  and the unread spec never goes on.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, reviewer, tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiplying and dividing give wrong totals"
+        labels: ["workline:to-refine", bug]
+        author: ann
+        insider: true
+        body: "## Need\n\nI multiply and divide, and the totals are wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Verification\n\nA shell test a scenario.\n\n## Scope\n\n- `lib.sh`: `mul` and `div` beside `add`.\n"
+        comments:
+          - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope over=cb96918842b5 -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/ready-bug.sh 3"}
+expect:
+  agent-calls: 1
+  findings: [{rule: spec-over-budget, where: "#3"}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:to-refine", bug], comment-lacks: ["split-after-tests: true"]}

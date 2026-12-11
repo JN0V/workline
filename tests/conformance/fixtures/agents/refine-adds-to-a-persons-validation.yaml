@@ -1,0 +1,8 @@
+# #2512's other side: the role adds a line to a person's Validation and
+# to their Scope, each of their lines kept (#9).
+- refine:
+    issue: 9
+    validation: "- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n- **A refund:** Given a refunded sale, When Ann opens its day, Then it is not counted."
+    scope: "- `src/export/csv.go`: the writer.\n- The last row of the Example's day is the one lost: `WriteRows` writes it."
+    sources: [src/export/csv.go]
+    why: "The Example settles which row is lost; a refund is a case to check."
