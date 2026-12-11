@@ -13,7 +13,9 @@
   2026-12-07, [G1 passes on the scorer's known
   error](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error);
   2026-12-09, [G2 failed; release now; structure
-  now](#amendment-2026-12-09-g2-failed-release-now-structure-now)
+  now](#amendment-2026-12-09-g2-failed-release-now-structure-now);
+  2026-12-11, [G2 drops "the product owner
+  unbridled"](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -623,7 +625,7 @@ Decided by the maintainer on 2026-12-11.
   none is that arm. As
   [the 12-09 re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
   proposed.
-- **§2** keeps its text as the plan of 12-05: for the product owner,
+- **§2** keeps its text as the plan of 12-04: for the product owner,
   "every role call reads the repository" is not chosen.
 
 ## Gate log
