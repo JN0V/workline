@@ -26,7 +26,7 @@ sources:
   - cmd/workline/main.go#docsJudgedFrom
   - cmd/workline/main.go#judgeDocs
   - internal/review/review.go#Docs
-  - internal/release/release.go#Last
+  - internal/line/landing/release.go#Last
   - cmd/workline/main.go#sampleCmd
   - cmd/workline/main.go#exitFor
   - internal/sample/sample.go#OneIn
