@@ -15,7 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/role"
 )
 
-// The merge policy's `normal` level (ADR-0042, amended): workline's own
+// The merge policy's `normal` level (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, amended): workline's own
 // routine merge requests — as the forge says it: opened and pushed by the
 // App, its commits and pages workline's — merge with no person's yes, the
 // line passed on the head; a kind of role.MergeAlone (`reader`) only once
@@ -25,7 +25,7 @@ import (
 // MergeNormal is the merge policy's level where workline's own routine
 // merge requests need no person's yes (role.MergeLevels); at
 // MergeEnterprising, the developer's features too, the person's yes moved
-// to the milestone's release candidate (ADR-0060, candidate.go).
+// to the milestone's release candidate (docs/adr/0060-the-person-is-on-the-loop.md, candidate.go).
 const (
 	MergeNormal       = "normal"
 	MergeEnterprising = "enterprising"
@@ -272,12 +272,12 @@ func regenerates(o FollowOptions, tip string, docs []string) bool {
 	if err != nil {
 		return false
 	}
-	defer os.RemoveAll(tmp)
+	defer func() { _ = os.RemoveAll(tmp) }()
 	dir := filepath.Join(tmp, "tree")
 	if _, err := git(o.Repo, nil, "worktree", "add", "-q", "--detach", dir, tip); err != nil {
 		return false
 	}
-	defer git(o.Repo, nil, "worktree", "remove", "--force", dir)
+	defer func() { _, _ = git(o.Repo, nil, "worktree", "remove", "--force", dir) }()
 	contents := map[string]string{}
 	for _, d := range docs {
 		text, ok := blob(o.Repo, tip, d)
@@ -439,7 +439,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		return stalled(f, m, o.Repo, mr, tip, st, e, w.say, "with no person's yes, "+why)
 	}
 	if acted, err := e.upToDate(false, "with no person's yes, the project's merge policy `"+o.Merge+"`"); acted || err != nil {
-		return nil, err // in conflict with the base: a merge round, not a merge (ADR-0067)
+		return nil, err // in conflict with the base: a merge round, not a merge (docs/adr/0067-a-role-request-behind-main-merges-main-in.md)
 	}
 	// The record, where a person sees it and the engine finds it again
 	// when a revert names this merge request.

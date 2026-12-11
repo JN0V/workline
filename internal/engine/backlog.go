@@ -1,6 +1,6 @@
 package engine
 
-// How the engine applies a role's acts on the backlog (ADR-0018 and after):
+// How the engine applies a role's acts on the backlog (docs/adr/0018-the-product-owner.md and after):
 // an issue announced obsolete or kept open, an issue opened through the one
 // way, an order, a rename, a split, a link set or taken off, a refine; the
 // run's plan of those acts, and what it leaves on each issue.
@@ -28,7 +28,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// announce tells an issue it looks obsolete (ADR-0024): the label first —
+// announce tells an issue it looks obsolete (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md): the label first —
 // a comment without it reads as kept open, never the other way round —,
 // then the comment to its reporter, with the block read back at the next
 // runs.
@@ -106,7 +106,7 @@ func (a *applier) openings() (*backlog.Openings, error) {
 }
 
 // openIssue opens an issue a role found outside its task, once, through
-// the one way every role opens one (ADR-0018). Its subject is keyed by the
+// the one way every role opens one (docs/adr/0018-the-product-owner.md). Its subject is keyed by the
 // engine, never by the agent: the line of code it quotes (`at`), found
 // again here, or else its title.
 func (a *applier) openIssue(title, body string, m map[string]any) error {
@@ -154,7 +154,7 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 }
 
 // where is where the project keeps each axis, detected once, at the first
-// act that writes one, as the plan was decided (ADR-0040).
+// act that writes one, as the plan was decided (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 func (a *applier) where() (scale.Scheme, error) {
 	if a.scheme != nil {
 		return *a.scheme, nil
@@ -179,7 +179,7 @@ func (a *applier) where() (scale.Scheme, error) {
 }
 
 // splitEffort splits an order carrying an effort in two acts, each with
-// its own mode, cap and undo (ADR-0040): the order, if it sets a priority,
+// its own mode, cap and undo (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md): the order, if it sets a priority,
 // and an effort. The agent proposes one intention, `order: {issue,
 // priority, effort, why}`; an effort said by name reads as its level.
 func splitEffort(in []intent.Intention) []intent.Intention {
@@ -232,7 +232,7 @@ func splitEffort(in []intent.Intention) []intent.Intention {
 // workline's own label created when missing, the forge's words all at
 // once and ranked, a project's labels used as they are. Read again
 // first: a value changed since the plan, or no longer placeable, gets
-// nothing written, said (ADR-0040).
+// nothing written, said (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 func (a *applier) level(c backlog.Proposal) error {
 	where, err := a.where()
 	if err != nil {
@@ -250,7 +250,7 @@ func (a *applier) level(c backlog.Proposal) error {
 	}
 	axis := src.Family.Scale.Axis
 	rule, why := backlog.Placeable(src, *is, l)
-	if now := src.Read(backlog.On(*is)); rule == "" && !(len(now) == 0 && c.Had == 0) && !(len(now) == 1 && now[0] == c.Had) {
+	if now := src.Read(backlog.On(*is)); rule == "" && (len(now) != 0 || c.Had != 0) && (len(now) != 1 || now[0] != c.Had) {
 		rule, why = axis+"-changed", fmt.Sprintf("its %s changed since the run read it: a person's, kept", axis)
 	}
 	if rule != "" {
@@ -262,12 +262,12 @@ func (a *applier) level(c backlog.Proposal) error {
 	t := forge.Target{Kind: "issue", ID: c.Issue}
 	switch {
 	case src.Weight:
-		// GitLab's weight: 1, 3 or 5, read back (ADR-0040).
+		// GitLab's weight: 1, 3 or 5, read back (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 		if err := forge.SetWeight(f, c.Issue, scale.WeightOf(l)); err != nil {
 			return err
 		}
 	case src.InField():
-		// The forge's own field, by the option's name (ADR-0040).
+		// The forge's own field, by the option's name (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 		if err := forge.SetField(f, c.Issue, forge.Field{ID: src.Field.ID, Name: src.Field.Name}, label.Name); err != nil {
 			return err
 		}
@@ -311,7 +311,7 @@ func (a *applier) level(c backlog.Proposal) error {
 	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
-// kind sets an issue's kind label and records it in its state (ADR-0039
+// kind sets an issue's kind label and records it in its state (docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md
 // (c)): read again first, a kind label put or taken off since is a
 // person's, kept, said; only the role's own label is swapped, once.
 func (a *applier) kind(c backlog.Proposal) error {
@@ -370,7 +370,7 @@ func (a *applier) fullRead(id int) error {
 }
 
 // size grants an issue a size tier and records it in its state
-// (ADR-0064, §3): read again first, a tier put since is a person's,
+// (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): read again first, a tier put since is a person's,
 // kept, said; the label created where the project has none.
 func (a *applier) size(c backlog.Proposal) error {
 	f := a.forge
@@ -404,7 +404,7 @@ func (a *applier) size(c backlog.Proposal) error {
 }
 
 // rename sets an issue's title and records it in its state: a title other
-// than the one recorded is a person's (ADR-0022).
+// than the one recorded is a person's (docs/adr/0022-a-split-keeps-the-need-a-rename-keeps-a-persons-title.md).
 func rename(f forge.Forge, role string, c backlog.Proposal) error {
 	b := f.(forge.Backlog)
 	title := strings.TrimSpace(c.Title)
@@ -427,7 +427,7 @@ func rename(f forge.Forge, role string, c backlog.Proposal) error {
 // split opens a need's children through the one way, each with its four
 // sections, links them to it — a sub-issue where the forge has them, a task
 // list in its body elsewhere — and records them in its state, last: a run
-// stopped half-way, resumed, finds the children it opened (ADR-0022).
+// stopped half-way, resumed, finds the children it opened (docs/adr/0022-a-split-keeps-the-need-a-rename-keeps-a-persons-title.md).
 func (a *applier) split(c backlog.Proposal) error {
 	b := a.forge.(forge.Backlog)
 	o, err := a.openings()
@@ -470,7 +470,7 @@ func (a *applier) split(c backlog.Proposal) error {
 			listed = append(listed, id)
 		}
 	}
-	// What a child waits on among its siblings (ADR-0028): opened, never
+	// What a child waits on among its siblings (docs/adr/0028-an-issue-names-what-it-waits-on.md): opened, never
 	// read yet, so its state's digest is left; the parent's state keeps
 	// them, the role's own links.
 	after := map[int][]int{}
@@ -518,7 +518,7 @@ func (a *applier) split(c backlog.Proposal) error {
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
-// undepend takes off links the role set (ADR-0028): those the check found
+// undepend takes off links the role set (docs/adr/0028-an-issue-names-what-it-waits-on.md): those the check found
 // in the forge's own relation, and the rest from the engine's line in the
 // body, whose new digest the issue's state gets.
 func (a *applier) undepend(c backlog.Proposal) error {
@@ -552,7 +552,7 @@ func (a *applier) undepend(c backlog.Proposal) error {
 	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
 }
 
-// depend records what an issue waits on (ADR-0028): the forge's own
+// depend records what an issue waits on (docs/adr/0028-an-issue-names-what-it-waits-on.md): the forge's own
 // relation where it has one, else the engine's line in its body, rewritten
 // with them; with digest, the issue's state gets the body's digest, so the
 // engine's own change is not read as a person's.
@@ -596,7 +596,7 @@ func (a *applier) depend(id int, blockers []int, digest bool) error {
 }
 
 // assume writes an assumption under the issue's Assumptions, or marks
-// those a person answered after (ADR-0060); the issue's state keeps the
+// those a person answered after (docs/adr/0060-the-person-is-on-the-loop.md); the issue's state keeps the
 // question it was taken on, and the body the engine left.
 func (a *applier) assume(c backlog.Proposal) error {
 	b := a.forge.(forge.Backlog)
@@ -664,7 +664,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 			return err
 		}
 		st, _, _ := backlog.ReadState(comments, role) // its drafts told from a person's edit
-		assumed := len(c.Assumed) > 0 && !accepted    // its drafts taken as assumptions past the delay (ADR-0060)
+		assumed := len(c.Assumed) > 0 && !accepted    // its drafts taken as assumptions past the delay (docs/adr/0060-the-person-is-on-the-loop.md)
 		if missing := backlog.NotReady(*is, st, accepted || assumed); len(missing) > 0 {
 			return nil // changed since the plan: it stays to refine
 		}
@@ -710,7 +710,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 		if c.Proof != nil {
 			// A kind picked where the tester found no test possible: kept
 			// in its state for the developer, while the tester's word is
-			// the one it answers (ADR-0059, decision 4).
+			// the one it answers (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 4).
 			if err := a.recordProof(t, c.Proof); err != nil {
 				return err
 			}
@@ -733,7 +733,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 		add, remove := []string{backlog.LabelReady}, backlog.ReadyRemoves(*is)
 		// Where the project routes the tester, an issue with named
 		// scenarios goes to its tests first: the tester's result makes it
-		// ready (ADR-0059, decision 3); with a kind picked, to ready.
+		// ready (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 3); with a kind picked, to ready.
 		if c.Proof == nil && testsFirst(a.repo, *is) {
 			add = []string{backlog.LabelNeedsTests}
 			remove = append(remove, backlog.LabelReady)
@@ -840,7 +840,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 }
 
 // testsFirst says whether the product owner's ready sends an issue to
-// its tests (ADR-0059): the project routes the tester, and its
+// its tests (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): the project routes the tester, and its
 // Validation names scenarios, each one a test.
 func testsFirst(repo string, is forge.Issue) bool {
 	line, err := routing.Load(repo)
@@ -849,7 +849,7 @@ func testsFirst(repo string, is forge.Issue) bool {
 }
 
 // featureMilestone puts a feature made ready in the next open milestone
-// when the project's merge is `enterprising` (ADR-0060): its release
+// when the project's merge is `enterprising` (docs/adr/0060-the-person-is-on-the-loop.md): its release
 // candidate is what a person tries. One in a milestone already stays
 // there; a milestone that cannot be set is said, the ready kept.
 func (a *applier) featureMilestone(is forge.Issue) {
@@ -890,7 +890,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		m, _ := in.Value.(map[string]any)
 		c.Own = m["own"] == true
 		if !c.Own {
-			c.Parent = false // the engine's alone, never an agent's (ADR-0029)
+			c.Parent = false // the engine's alone, never an agent's (docs/adr/0029-a-parent-is-accepted-by-a-person-from-what-its-parts-delivered.md)
 			c.Symptom = ""
 			c.IfRefined = false
 		}
@@ -926,7 +926,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		}
 	}
 	// The second judge's answers on the issues announced obsolete, as the
-	// engine wrote them beside pre's questions (ADR-0024).
+	// engine wrote them beside pre's questions (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md).
 	judged := map[int]backlog.Judged{}
 	answers, _ := filepath.Glob(filepath.Join(runDir, "in", "judge", backlog.JudgeKeyPrefix+"*", "answer.yaml"))
 	for _, file := range answers {
@@ -976,7 +976,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		}
 	}
 	// What the run read — the commit, each issue's body — and the agents
-	// and models it asked, kept with each act (ADR-0046).
+	// and models it asked, kept with each act (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.ReadFile)); err == nil {
 		if err := yaml.Unmarshal(data, &cfg.Read); err != nil {
 			return nil, fmt.Errorf("in/%s: %v", backlog.ReadFile, err)
@@ -984,7 +984,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	}
 	cfg.Read.Model = strings.Join(st.Models, ", ")
 	// The issues whose code pre gave the agent: an effort is estimated on
-	// them only (ADR-0040).
+	// them only (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.CodeReadFile)); err == nil && !st.Unasked {
 		for _, f := range strings.Fields(string(data)) {
 			if n, err := strconv.Atoi(f); err == nil {
@@ -1005,13 +1005,13 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		}
 	}
 	// The agent's notes: the reason said on an issue it left with nothing
-	// (ADR-0059, decision 1).
+	// (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 1).
 	for _, in := range intents {
 		if in.Kind == "note" {
 			cfg.Notes = append(cfg.Notes, noteText(in.Value))
 		}
 	}
-	// The issues an event woke the run for (ADR-0059): their records
+	// The issues an event woke the run for (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): their records
 	// alone read and written (#804).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.ScopeFile)); err == nil {
 		for _, f := range strings.Fields(string(data)) {
@@ -1021,25 +1021,25 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		}
 	}
 	// A blocked issue the line woke the role on: the state it came from,
-	// where an unblock may send it besides refine (ADR-0059, amended).
+	// where an unblock may send it besides refine (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", RevisitFromInput)); err == nil {
 		cfg.RevisitFrom = strings.TrimSpace(string(data))
 	}
 	// The issue the event names, and whether the line asked on its size:
-	// where a split may say it too big (ADR-0064, §2).
+	// where a split may say it too big (docs/adr/0064-size-is-a-target-not-a-wall.md, §2).
 	if st.Target != nil && st.Target.Kind == "issue" {
 		cfg.Sized = st.Target.ID
 	}
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", SizeInput)); err == nil {
 		cfg.SizeAsked = strings.TrimSpace(string(data)) != ""
 	}
-	// A run again for the code its agent said it lacked (ADR-0063, §6):
+	// A run again for the code its agent said it lacked (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6):
 	// the files it named given this time (#1146).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", NeedsInput)); err == nil {
 		cfg.RunAgain = strings.TrimSpace(string(data)) != ""
 	}
 	// What open issues were built on that changed, and those read again
-	// for it (ADR-0032).
+	// for it (docs/adr/0032-a-changed-need-flags-the-issues-built-on-it.md).
 	var changes []backlog.Change
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "changes.yaml")); err == nil {
 		if err := yaml.Unmarshal(data, &changes); err != nil {
@@ -1047,7 +1047,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		}
 	}
 	// A person's comments pre read as "revise", on the issues waiting on
-	// them (ADR-0038).
+	// them (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
 	revise := map[int]*backlog.Answer{}
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "answers.yaml")); err == nil && !st.Unasked {
 		if err := yaml.Unmarshal(data, &revise); err != nil {
@@ -1085,7 +1085,7 @@ func planAhead(r *role.Role, settings map[string]any, st runState, runDir string
 }
 
 // onIssues says what a backlog role's run leaves for people on the issues,
-// counted by issue as the summary groups them (ADR-0038): done alone,
+// counted by issue as the summary groups them (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md): done alone,
 // done as a person accepted, proposed, set aside — never the writes it
 // takes, its state comments among them. A run whose agent was not asked
 // says so first, never "nothing to do" (#427).
@@ -1132,7 +1132,7 @@ func onIssues(fs []verdict.Finding, ahead, unasked bool) string {
 }
 
 // links gives the job's summary the forge's addresses: each issue's page,
-// the saved filter of what waits on a person (ADR-0038).
+// the saved filter of what waits on a person (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
 func links(f forge.Forge, res *Result) {
 	if f == nil || res.Issues != "" {
 		return
@@ -1143,7 +1143,7 @@ func links(f forge.Forge, res *Result) {
 
 // report writes back what the run leaves on each issue: its state, its
 // label workline:proposed, a person's comments read; and closes an old
-// report issue whose record moved to the issues (ADR-0038).
+// report issue whose record moved to the issues (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
 func report(f forge.Forge, role string, p *backlog.Plan) error {
 	return p.Persist(f, role)
 }

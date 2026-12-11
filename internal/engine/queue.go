@@ -11,11 +11,11 @@ import (
 )
 
 // queueGroup gives a merge queue's group commit the yes its base requires
-// with the merge policy (ADR-0050, section 4): GitHub tests the group's
+// with the merge policy (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md, section 4): GitHub tests the group's
 // commit against the base's required checks, workline/accepted from the
 // App among them, which no other run sets there; the queue would wait
 // until its timeout. The yes is the one `follow` keeps on the head of the
-// pull request the group ends with, a person's (ADR-0042): the queue's run
+// pull request the group ends with, a person's (docs/adr/0042-the-engine-merges-by-the-projects-policy.md): the queue's run
 // never gives one. The pull requests ahead of it have groups of their own.
 func queueGroup(f forge.Forge, o FollowOptions, res *Result) *Result {
 	fail := func(err error) *Result {

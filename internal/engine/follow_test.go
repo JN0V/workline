@@ -117,7 +117,7 @@ func TestMergeDocFrontMatterByKey(t *testing.T) {
 	}
 }
 
-// On a person's branch (ADR-0041), a doc is settled only where every
+// On a person's branch (docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md), a doc is settled only where every
 // conflict is in a line workline writes: a header key of its own both
 // changed takes base's, another is a clash; a derived block is base's; the
 // rest is git's own merge, a conflict there the person's.

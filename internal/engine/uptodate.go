@@ -1,6 +1,6 @@
 package engine
 
-// A developer's request behind its base (ADR-0067, #1353): the policy
+// A developer's request behind its base (docs/adr/0067-a-role-request-behind-main-merges-main-in.md, #1353): the policy
 // would merge it, the forge does not. Lazy: acted on only then, never at
 // each push to the base. git's merge of the base, in memory, says which:
 // clean, the engine merges the base in alone, no agent, a merge commit

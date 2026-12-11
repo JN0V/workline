@@ -12,7 +12,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// A revert demotes (ADR-0042, `normal`; ADR-0026): a revert on the base of
+// A revert demotes (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, `normal`; docs/adr/0026-the-product-owners-autonomy-is-a-level.md): a revert on the base of
 // a merge request workline merged with no person's yes sends its kind back
 // to a person's yes; one it cannot tie to a merge request, every kind. What
 // holds a demotion is an open issue workline's App opened; it is lifted
