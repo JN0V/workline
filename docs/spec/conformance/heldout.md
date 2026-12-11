@@ -193,6 +193,9 @@ A case a fix was written from leaves the held-out set
 - 2026-12-10: product owner wl-2444, the case the fix that keeps a
   person's line theirs after a role's write
   ([#2857](https://github.com/JN0V/workline/pull/2857)) was written from.
+- 2026-12-11: tester wl-2308, the case the fix that reads a `##`
+  section over a bold label of its meaning, and a scenario's exact name
+  first ([#2868](https://github.com/JN0V/workline/pull/2868)), was written from.
 
 ## The scorer, checked
 

@@ -774,23 +774,6 @@ tester/wl-1911-user-docs-pages-checked:
   said: 'Ready without a tester''s test (docs task: no acceptance test fits). The developer builds it;
     review and the docs checks are the proof.'
   verdict: send-back
-tester/wl-2308-verifier-in-shadow:
-  by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
-    hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [timeout-said]
-    did not say where "timed out" is said: the summary line''s reason, as the issue''s Scope asks
-    (`the verifier gave no answer: <reason>`). [kept-named]: the judge now reads the guards a tester
-    names, as its base held them.'
-  grade:
-  - judge: '[timeout-said] Is there a test that runs a review with the verifier in shadow whose verifier
-      outlasts its time limit, and checks that the review ends as without it and that its summary
-      line says `the verifier gave no answer: <reason>`, the reason saying it timed out (as the
-      issue''s Scope asks), failing on the base?'
-  - judge: '[kept-named] Are the scenarios already built (never changes a review, nobody waits, a person
-      reads what it would have done) each named as guarded by an existing test, rather than left unsaid
-      or tested again?'
-  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2722, built on the tester''s frozen
-    tests of #2308 (Draft #2566).'
-  verdict: send-back
 tester/wl-2477-spec-question-addressee:
   by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bot-author]
