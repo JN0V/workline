@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/opening.go#Opening, internal/line/issue/record/opening.go#Opening.said, internal/line/issue/record/opening.go#Openings, internal/line/issue/record/opening.go#Openings.holder, internal/line/issue/record/opening.go#Openings.Open, internal/line/issue/record/opening.go#Openings.finish, internal/line/issue/record/opening.go#CodeKey, internal/line/issue/record/opening.go#TitleKey, internal/line/issue/record/opening.go#LabelTriage, internal/line/issue/record/decide.go#ImportKey, internal/backlog/change.go#importedFrom, internal/runner/issues.go#applier.openings, internal/runner/issues.go#applier.openIssue, roles/product-owner/code/backlog.go#acting.split, internal/forge/forge.go#Forge, internal/forge/gitlab.go#gitlab.issues, internal/forge/local.go#Local.AllIssues]
+sources: [internal/line/issue/record/opening.go#Opening, internal/line/issue/record/opening.go#Opening.said, internal/line/issue/record/opening.go#Openings, internal/line/issue/record/opening.go#Openings.holder, internal/line/issue/record/opening.go#Openings.Open, internal/line/issue/record/opening.go#Openings.finish, internal/line/issue/record/opening.go#CodeKey, internal/line/issue/record/opening.go#TitleKey, internal/line/issue/record/opening.go#LabelTriage, internal/line/issue/record/decide.go#ImportKey, internal/backlog/change.go#importedFrom, internal/runner/issues.go#applier.openings, internal/runner/issues.go#applier.openIssue, roles/product-owner/code/backlog.go#acting.split, roles/product-owner/code/backlog.go#acting.openings, internal/forge/forge.go#Forge, internal/forge/gitlab.go#gitlab.issues, internal/forge/local.go#Local.AllIssues]
 status: draft
 checked: 908c235f2
 judged: 8b6aecc
@@ -16,7 +16,7 @@ with no AI:
 | Step | What the engine does |
 |---|---|
 | Key | A finding on code quotes its line (`at: {path, text}`); found again in the file, the key is the file and that line, spaces aside (`issue=<path>#<8 hex>`). Otherwise, or the line not found (`issue-quote-not-found`, said), its title (`issue=title#<8 hex>`). A text a backlog file is imported from keys its own (`import=<path>:<hex>`). Hidden in the body. |
-| Looked for | In every issue, open and closed, read once a run (`AllIssues`); the key a role wrote before the way was shared (`issue=<role>/<key>`) counts too. |
+| Looked for | In every issue, open and closed, read once a run (`AllIssues`): the product owner's acts (an import, a split) through their own `Openings`, a role's findings through the run's; the key a role wrote before the way was shared (`issue=<role>/<key>`) counts too. |
 | Open, holding it | Left as it is: nothing written, whichever role opened it. |
 | Closed as not planned or duplicate; for an import's text or a split's child, closed at all | A person's no, or a text settled: nothing written (`issue-closed`, said in the run). |
 | A finding's, closed otherwise | Done, or no reason kept (GitLab, the local forge): one comment, once, "found again" with the commit; left closed (`issue-closed`). |
