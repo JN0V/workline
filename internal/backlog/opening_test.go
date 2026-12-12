@@ -109,3 +109,45 @@ func TestOpenSaysWhereItWasFound(t *testing.T) {
 		t.Errorf("body %q", is.Body)
 	}
 }
+
+// A role's finding is told from a person's issue and an import, and the day
+// it was opened is read from its keeper's state (#2632).
+func TestFindingAndFoundSince(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "forge.json")
+	if err := os.WriteFile(path, []byte(`{"issues": [], "merge-requests": []}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f := &forge.Fake{Path: path}
+	o, err := NewOpenings(f, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, found, err := o.Open(Opening{Role: "reviewer", Key: TitleKey("Found"), Title: "Found", Body: "Rows go missing.", Commit: "0000000", Triage: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, imported, err := o.Open(Opening{Role: "product-owner", Key: TitleKey("Imported"), Title: "Imported", Body: "A person's words.", Commit: "0000000"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[int]bool{found: true, imported: false} {
+		is, err := f.Issue(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := Finding(*is); got != want {
+			t.Errorf("#%d %q: Finding = %v, want %v", id, is.Title, got, want)
+		}
+	}
+	if Finding(forge.Issue{Body: "I want it, as <!-- workline:opened-by=reviewer --> says.", Author: "reporter"}) {
+		t.Error("a person's issue quoting the marker read as a role's finding")
+	}
+	notes := []forge.Note{{Body: "a person's word", Created: "2026-11-01T00:00:00Z"},
+		{Body: FormatState(State{}) + "\n" + StateMarker(Keeper), Created: "2026-11-18T10:00:00Z"}}
+	if at, ok := FoundSince(notes); !ok || at.Format("2006-01-02") != "2026-11-18" {
+		t.Errorf("FoundSince = %v, %v; want 2026-11-18", at, ok)
+	}
+	if _, ok := FoundSince(notes[:1]); ok {
+		t.Error("FoundSince said a day with no keeper's state")
+	}
+}
