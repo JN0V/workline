@@ -636,13 +636,14 @@ Decided by the maintainer on 2026-12-11.
 Decided by the maintainer on 2026-12-12.
 
 - **The rest of the course, in four steps, in order:**
-  1. **The moves.** Structure v2's move-only steps left in [the move
+  1. **The moves.** Structure v2's steps left in [the move
      plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order):
-     M5, M6c, M7a, M7b, M8, and M9's deletions. M6b is open as
-     [#2875](https://github.com/JN0V/workline/pull/2875).
-     - One local run, one commit per step, each proven move-only: the
-       same sorted declarations, the same binary symbols, every removed
-       line back.
+     M5, M6c, M7a, M7b, M8, and the M9 deletions ready by then. M6b is
+     open as [#2875](https://github.com/JN0V/workline/pull/2875).
+     - Done locally, one commit per step. Each move is proven
+       move-only as [the plan's
+       proof](../research/structure-v2-rules-2026-12/moves.md#the-proof-of-a-move-for-every-pull-request-below)
+       says, on its commit; each deletion on its measure.
      - Sent as one or two pull requests.
      - M6d and M7c (the contract between the runner and the product
        owner's acts) come after the pure moves. A real change, checked
@@ -665,41 +666,62 @@ Decided by the maintainer on 2026-12-12.
        12-08](../research/hard-rules-audit-2026-12/README.md) and [the
        130 rules of 12-09](../research/structure-v2-rules-2026-12/inventory.md).
   4. **Simplify, measure, decide.**
-     - Held out, once before the simplification, once after. No measure
-       right after the moves: they are proven identical.
-     - Then a check on DomoticsCore, and the V1 decision if the marks
-       are there.
-- **A freeze during step 1**: the maintainer labels no line pull
-  request on workline, so the local moves meet no conflict. The open
-  ones are updated after. DomoticsCore keeps its daily label pass
+     - Held out (3 runs, per [the 2026-12-06
+       amendment](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)),
+       once before the simplification, once after; the V1 decision
+       itself on 6 runs. No measure right after the moves: they are
+       proven identical.
+     - Then a check on DomoticsCore, and the V1 decision if the bars
+       are met.
+- **A freeze during step 1**: the maintainer labels no pull request on
+  workline that changes code, but the moves', so the local moves meet
+  no conflict. Documentation-only pull requests may still be labelled.
+  DomoticsCore keeps its daily label pass
   ([§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily)).
+- **Gates**: G3 and G4 keep their criteria; G4 now comes before G3; G2
+  is re-gated when the maintainer calls it; no role fix (lane A) before
+  step 4.
 - **Why**:
   - The maintainer cannot read today which code belongs to which role,
     nor why its locks exist. An outsider arriving on the repository
     must see at once what is where.
-  - An inventory made on code that still moves goes stale: the 12-08
-    audit's references were wrong the next day.
+  - An inventory made on code that still moves goes stale as the files
+    move.
   - A simulated chain costs almost no tokens. It shows the blocks that
     are pure code defects.
 - **What does not change**:
-  - No role is signed off under 8 of 10.
-  - V1 asks what this record asks: the four roles at 8 of 10 held out,
-    by [§1](#1-measure-first-on-held-out-cases), and the guards intact
-    ([phase 5](#phase-5-proof-and-the-v1-decision)); 0 blocks after a
-    person's answer for 7 days ([measures](#measures)); 15 or more
-    DomoticsCore chains judged as the target.
+  - V1's bars: "8 of 10" as
+    [§1](#1-measure-first-on-held-out-cases) defines it (held out and
+    the live rate, both), and [the V1
+    decision](#phase-5-proof-and-the-v1-decision) as written.
   - "Never around the line" stays as
     [§6](#6-the-line-stops-working-on-workline-until-v1) says.
 - **Superseded where they conflict**, their text left as written:
-  - [Phases](#phases): the order phase 3, then phase 4, and "lane B
-    (tests and structure: phases 3, 4)". The moves come first, the
-    simulated chain second.
+  - [Phases](#phases): the order phase 3, then phase 4; "lane B
+    (tests and structure: phases 3, 4)"; and "Every unit is one
+    contributor pull request". The moves come first, the simulated
+    chain second.
   - [§3](#3-seam-tests-and-a-wider-simulator-before-any-move), its
     title's "before any move": the seam and simulator work left is
     step 2, after the moves.
   - [§4](#4-structure-v2-as-move-only-steps), "Each move is one pull
     request with renames only": the moves go as one or two pull
-    requests, each commit proven as in step 1.
+    requests, each commit proven as step 1 says; the rest of §4's
+    checks stand.
+  - [Phase 4](#phase-4-structure-v2-and-deletions), G4's "If it fails",
+    "revert that pull request": a move that turns a test red is
+    reverted alone, as its commit.
+  - [The decisions taken](#the-decisions-taken), 14, "behaviour cuts
+    after", and [§4](#4-structure-v2-as-move-only-steps), "One
+    behaviour cut": the runner–product owner contract (M6d, M7c) and
+    step 4's simplification come before V1.
+  - [Phase 5](#phase-5-proof-and-the-v1-decision), "the whole held-out
+    set, 3 runs, on each daily release": held out is measured once
+    before the simplification and once after (step 4).
+  - [§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily),
+    the daily label pass "on the session pull requests": on workline,
+    during step 1, only the moves' and documentation-only pull
+    requests are labelled.
   - [Consequences](#consequences), "Moves collide with role work … a
     move merges the day it opens": the freeze replaces it.
   - [The amendment of
