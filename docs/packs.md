@@ -1,24 +1,24 @@
 ---
 sources:
-  - internal/packs/packs.go#Pack
-  - internal/packs/packs.go#Code
-  - internal/packs/packs.go#Code.check
-  - internal/packs/packs.go#CodeRows
-  - internal/packs/packs.go#parse
-  - internal/packs/packs.go#Available
-  - internal/packs/packs.go#Listed
-  - internal/packs/packs.go#TesterDefaults
-  - internal/packs/packs.go#Detected
-  - internal/packs/packs.go#Unknown
-  - internal/packs/packs.go#Knowing
-  - internal/packs/builtin/generic.yaml#test-paths
-  - internal/packs/builtin/go.yaml#about
-  - internal/packs/builtin/go.yaml#detect
-  - internal/packs/builtin/kotlin-gradle.yaml#about
-  - internal/packs/builtin/java-maven.yaml#about
-  - internal/packs/builtin/python-pytest.yaml#about
-  - internal/packs/builtin/js-jest.yaml#about
-  - internal/codenav/codenav.go#Of
+  - internal/checks/packs/packs.go#Pack
+  - internal/checks/packs/packs.go#Code
+  - internal/checks/packs/packs.go#Code.check
+  - internal/checks/packs/packs.go#CodeRows
+  - internal/checks/packs/packs.go#parse
+  - internal/checks/packs/packs.go#Available
+  - internal/checks/packs/packs.go#Listed
+  - internal/checks/packs/packs.go#TesterDefaults
+  - internal/checks/packs/packs.go#Detected
+  - internal/checks/packs/packs.go#Unknown
+  - internal/checks/packs/packs.go#Knowing
+  - internal/checks/packs/builtin/generic.yaml#test-paths
+  - internal/checks/packs/builtin/go.yaml#about
+  - internal/checks/packs/builtin/go.yaml#detect
+  - internal/checks/packs/builtin/kotlin-gradle.yaml#about
+  - internal/checks/packs/builtin/java-maven.yaml#about
+  - internal/checks/packs/builtin/python-pytest.yaml#about
+  - internal/checks/packs/builtin/js-jest.yaml#about
+  - internal/checks/codenav/codenav.go#Of
   - internal/routing/adopt.go#SetPacks
   - internal/machine/doctor/packs.go#languagePacks
 checked: 3bab32400

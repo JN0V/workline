@@ -1,11 +1,11 @@
 ---
 sources:
-  - internal/gate/kept.go#keptPath
-  - internal/gate/kept.go#readKept
-  - internal/gate/kept.go#keptBase
-  - internal/gate/kept.go#clean
-  - internal/gate/gate.go#RunWith
-  - internal/gate/gate.go#runner.check
+  - internal/checks/gate/kept.go#keptPath
+  - internal/checks/gate/kept.go#readKept
+  - internal/checks/gate/kept.go#keptBase
+  - internal/checks/gate/kept.go#clean
+  - internal/checks/gate/gate.go#RunWith
+  - internal/checks/gate/gate.go#runner.check
 checked: c46a93d6c
 verified: agent:claude-code
 ---

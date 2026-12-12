@@ -8,7 +8,7 @@ sources:
   - cmd/workline/main.go#report
   - roles/committer/code/committer.go#Post
   - roles/committer/code/committer.go#rewriting
-  - internal/kit/commitmsg/commitmsg.go#Check
+  - internal/checks/commitmsg/commitmsg.go#Check
   - internal/line/seconds.go#Result.Times
   - internal/line/seconds.go#Step.timed
   - roles/committer/role.yaml#settings

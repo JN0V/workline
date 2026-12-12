@@ -6,7 +6,7 @@ sources:
   - roles/committer/code/committer.go#Trailers
   - roles/committer/code/committer.go#ownLine
   - roles/committer/code/committer.go#ownLines
-  - internal/kit/commitmsg/commitmsg.go#KeepsHeader
+  - internal/checks/commitmsg/commitmsg.go#KeepsHeader
   - cmd/workline/main.go#hookCmd
   - internal/runner/engine.go#withTrailers
   - internal/runner/engine.go#runState.trailers

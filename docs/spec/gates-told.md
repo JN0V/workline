@@ -1,14 +1,14 @@
 ---
 sources:
-  - internal/gate/gate.go#RunWith
-  - internal/gate/gate.go#runner.check
-  - internal/gate/gate.go#execute
-  - internal/gate/gate.go#rerun
-  - internal/gate/gate.go#change.suppressions
-  - internal/gate/change.go#changeSince
-  - internal/gate/change.go#change.readPatch
-  - internal/linters/check.go#suppressions
-  - internal/linters/check.go#Suppressed
+  - internal/checks/gate/gate.go#RunWith
+  - internal/checks/gate/gate.go#runner.check
+  - internal/checks/gate/gate.go#execute
+  - internal/checks/gate/gate.go#rerun
+  - internal/checks/gate/gate.go#change.suppressions
+  - internal/checks/gate/change.go#changeSince
+  - internal/checks/gate/change.go#change.readPatch
+  - internal/checks/linters/check.go#suppressions
+  - internal/checks/linters/check.go#Suppressed
   - cmd/workline/main.go#gateCmd
 checked: e2e165c2d
 verified: agent:claude-code

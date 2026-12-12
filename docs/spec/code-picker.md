@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/kit/codepick, internal/codenav, roles/product-owner/code/productowner.go]
+sources: [internal/kit/codepick, internal/checks/codenav, roles/product-owner/code/productowner.go]
 status: draft
 checked: d6ed7459e
 verified: agent:claude-code

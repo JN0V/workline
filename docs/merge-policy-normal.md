@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/steer/codeowners.go#CodeownersPlaces
-  - internal/steer/steer.go#Agent
+  - internal/checks/steer/codeowners.go#CodeownersPlaces
+  - internal/checks/steer/steer.go#Agent
   - internal/line/landing/code.go#steersAny
   - internal/machine/doctor/guard.go#guardedList
   - internal/line/landing/merge.go#mergePolicy

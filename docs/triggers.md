@@ -3,7 +3,7 @@ sources:
   - cmd/workline/main.go#hooksCmd
   - cmd/workline/main.go#prePushLine
   - roles/committer/role.yaml
-  - internal/kit/commitmsg/commitmsg.go#Settings
+  - internal/checks/commitmsg/commitmsg.go#Settings
   - cmd/workline/main.go#docsCmd
   - cmd/workline/main.go#reviewCmd
   - cmd/workline/main.go#routeCmd

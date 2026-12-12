@@ -10,7 +10,7 @@ sources:
   - roles/committer/code/secrets.go#commonList
   - internal/forge/mask.go
   - roles/tester/code/tester.go#shell
-  - internal/gate/gate.go#maskLog
+  - internal/checks/gate/gate.go#maskLog
   - internal/agent/claude.go#lastLine
   - roles/documentalist/code/examples.go#outputSaid
 checked: e81df7b34

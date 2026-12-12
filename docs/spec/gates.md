@@ -1,21 +1,21 @@
 ---
 sources:
-  - internal/gate/gate.go#Check
-  - internal/gate/gate.go#Gate
-  - internal/gate/gate.go#defaultTimeout
-  - internal/gate/gate.go#Load
-  - internal/gate/gate.go#Gate.Validate
-  - internal/gate/gate.go#RunWith
-  - internal/gate/gate.go#enforce
-  - internal/gate/gate.go#Run
-  - internal/gate/gate.go#fixWith
-  - internal/gate/gate.go#execute
-  - internal/gate/gate.go#maskLog
-  - internal/gate/gate.go#rerun
-  - internal/gate/gate.go#overThreshold
-  - internal/gate/gate.go#first
-  - internal/gate/gate.go#outDir
-  - internal/gate/sarif.go#parse
+  - internal/checks/gate/gate.go#Check
+  - internal/checks/gate/gate.go#Gate
+  - internal/checks/gate/gate.go#defaultTimeout
+  - internal/checks/gate/gate.go#Load
+  - internal/checks/gate/gate.go#Gate.Validate
+  - internal/checks/gate/gate.go#RunWith
+  - internal/checks/gate/gate.go#enforce
+  - internal/checks/gate/gate.go#Run
+  - internal/checks/gate/gate.go#fixWith
+  - internal/checks/gate/gate.go#execute
+  - internal/checks/gate/gate.go#maskLog
+  - internal/checks/gate/gate.go#rerun
+  - internal/checks/gate/gate.go#overThreshold
+  - internal/checks/gate/gate.go#first
+  - internal/checks/gate/gate.go#outDir
+  - internal/checks/gate/sarif.go#parse
   - internal/line/line.go#runGate
   - cmd/workline/main.go#gateCmd
   - roles/developer/code/bounds.go#ciFiles

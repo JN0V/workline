@@ -4,8 +4,8 @@ sources:
   - cmd/workline/cli.go#init
   - cmd/workline/main.go#exitFor
   - internal/routing/timed.go#TimedJobs
-  - internal/gate/gate.go#Check
-  - internal/gate/gate.go#RunNew
+  - internal/checks/gate/gate.go#Check
+  - internal/checks/gate/gate.go#RunNew
   - internal/base/verdict/verdict.go#Finding
   - internal/base/verdict/verdict.go#Finding.Blocks
   - internal/base/verdict/verdict.go#Levels

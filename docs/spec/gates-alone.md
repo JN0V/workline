@@ -1,9 +1,9 @@
 ---
 sources:
-  - internal/gate/added.go#Added
-  - internal/gate/added.go#CheckCount
-  - internal/gate/added.go#Finding
-  - internal/gate/added.go#stamp
+  - internal/checks/gate/added.go#Added
+  - internal/checks/gate/added.go#CheckCount
+  - internal/checks/gate/added.go#Finding
+  - internal/checks/gate/added.go#stamp
   - internal/line/line.go#runGate
   - internal/line/line.go#Gates
   - internal/line/line.go#Gates.step

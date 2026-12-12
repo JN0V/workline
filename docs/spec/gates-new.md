@@ -1,23 +1,23 @@
 ---
 sources:
   - internal/line/line.go#runGate
-  - internal/gate/gate.go#runner.check
-  - internal/gate/gate.go#rerun
-  - internal/gate/gate.go#Check.configNames
-  - internal/gate/change.go#changeSince
-  - internal/gate/change.go#change.checkout
-  - internal/gate/change.go#configFor
-  - internal/gate/kept.go#keptPath
-  - internal/gate/kept.go#commandOf
-  - internal/gate/kept.go#binaries
-  - internal/gate/kept.go#keptBase
-  - internal/gate/sarif.go#parse
-  - internal/gate/sarif.go#fingerprint
-  - internal/gate/sarif.go#lines.at
-  - internal/gate/sarif.go#result.rest
-  - internal/gate/sarif.go#identity
-  - internal/gate/sarif.go#compareWith
-  - internal/gate/sarif.go#writeCompared
+  - internal/checks/gate/gate.go#runner.check
+  - internal/checks/gate/gate.go#rerun
+  - internal/checks/gate/gate.go#Check.configNames
+  - internal/checks/gate/change.go#changeSince
+  - internal/checks/gate/change.go#change.checkout
+  - internal/checks/gate/change.go#configFor
+  - internal/checks/gate/kept.go#keptPath
+  - internal/checks/gate/kept.go#commandOf
+  - internal/checks/gate/kept.go#binaries
+  - internal/checks/gate/kept.go#keptBase
+  - internal/checks/gate/sarif.go#parse
+  - internal/checks/gate/sarif.go#fingerprint
+  - internal/checks/gate/sarif.go#lines.at
+  - internal/checks/gate/sarif.go#result.rest
+  - internal/checks/gate/sarif.go#identity
+  - internal/checks/gate/sarif.go#compareWith
+  - internal/checks/gate/sarif.go#writeCompared
 checked: e2e165c2d
 verified: agent:claude-code
 ---

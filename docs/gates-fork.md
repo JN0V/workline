@@ -3,8 +3,8 @@ sources:
   - defaults/ci/github/workline-fork.yml
   - defaults/ci/github/workline-apply.yml#jobs.apply.if
   - defaults/ci/github/workline.yml#jobs.gates
-  - internal/gate/gate.go#overThreshold
-  - internal/gate/gate.go#first
+  - internal/checks/gate/gate.go#overThreshold
+  - internal/checks/gate/gate.go#first
 checked: e2e165c2d
 verified: agent:claude-code
 ---

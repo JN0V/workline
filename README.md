@@ -16,10 +16,10 @@ sources:
   - roles/product-owner/role.yaml#events
   - defaults/ci/github/workline.yml#on
   - defaults/ci/github/workline-gardening.yml#on
-  - internal/gate/gate.go#Check
-  - internal/gate/gate.go#Gate.Validate
-  - internal/gate/gate.go#execute
-  - internal/gate/sarif.go#readSARIF
+  - internal/checks/gate/gate.go#Check
+  - internal/checks/gate/gate.go#Gate.Validate
+  - internal/checks/gate/gate.go#execute
+  - internal/checks/gate/sarif.go#readSARIF
 checked: e81df7b34
 verified: agent:claude-code
 reader: e375241655b6

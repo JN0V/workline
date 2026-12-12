@@ -7,8 +7,8 @@ sources:
   - internal/forge/gitlab_guard.go#Guard
   - internal/forge/gitlab_guard.go#gitlab.PipelineGuard
   - internal/forge/gitlab_guard.go#tier
-  - internal/steer/codeowners.go#ParseCodeowners
-  - internal/steer/codeowners.go#Codeowners.owns
+  - internal/checks/steer/codeowners.go#ParseCodeowners
+  - internal/checks/steer/codeowners.go#Codeowners.owns
   - roles/developer/code/prbounds.go#BoundsKey
 checked: e81df7b34
 judged: eb16524

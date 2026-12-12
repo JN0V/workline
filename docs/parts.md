@@ -2,7 +2,7 @@
 sources:
   - cmd/workline/main.go#runRole
   - cmd/workline/main.go#gateCmd
-  - internal/gate/gate.go#Check
+  - internal/checks/gate/gate.go#Check
   - internal/machine/hooks/hooks.go#dispatcher
   - internal/agent/prompt.go#facetDirs
   - internal/agent/agent.go#Parse

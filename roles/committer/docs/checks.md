@@ -1,13 +1,13 @@
 ---
 sources:
-  - internal/kit/commitmsg/commitmsg.go#Check
-  - internal/kit/commitmsg/commitmsg.go#letThrough
-  - internal/kit/commitmsg/commitmsg.go#possibleCodes
-  - internal/kit/commitmsg/commitmsg.go#split
-  - internal/kit/commitmsg/commitmsg.go#skipped
-  - internal/kit/commitmsg/commitmsg.go#InternalCodes
-  - internal/kit/commitmsg/commitmsg.go#internalCodes
-  - internal/kit/commitmsg/commitmsg.go#secondLine
+  - internal/checks/commitmsg/commitmsg.go#Check
+  - internal/checks/commitmsg/commitmsg.go#letThrough
+  - internal/checks/commitmsg/commitmsg.go#possibleCodes
+  - internal/checks/commitmsg/commitmsg.go#split
+  - internal/checks/commitmsg/commitmsg.go#skipped
+  - internal/checks/commitmsg/commitmsg.go#InternalCodes
+  - internal/checks/commitmsg/commitmsg.go#internalCodes
+  - internal/checks/commitmsg/commitmsg.go#secondLine
   - roles/committer/code/committer.go#Pre
   - roles/committer/code/committer.go#checkRange
   - roles/committer/role.yaml
