@@ -11,7 +11,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -214,7 +213,7 @@ func outOfLine(r *role.Role, in intent.Intention, own int, moves *roundMoves) st
 	switch {
 	case !slices.Contains(r.Intentions, in.Kind):
 		return fmt.Sprintf("it proposes %s, which the %s never does", in.Kind, r.Name)
-	case slices.Contains(backlog.Kinds, in.Kind):
+	case isBacklogAct(in.Kind):
 		return fmt.Sprintf("it proposes %s, an act on the backlog, which no merge request's run does", in.Kind)
 	}
 	m, ok := in.Value.(map[string]any)

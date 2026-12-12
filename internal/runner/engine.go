@@ -565,7 +565,7 @@ func run(o Options, res *Result) error {
 	if o.Forge == "" {
 		o.Forge = cfg.Forge
 	}
-	if slices.ContainsFunc(r.Intentions, func(k string) bool { return slices.Contains(backlog.Kinds, k) }) {
+	if keepsBacklog(r) {
 		if f, err := forge.Open(o.Forge, o.Repo); err == nil {
 			links(f, res) // its summary names issues: each linked to its page
 		}
@@ -824,7 +824,7 @@ func run(o Options, res *Result) error {
 	res.Findings = append(res.Findings, v.Findings...)
 	// A role keeping a backlog reads its report on every run, acts or not:
 	// a closing undone, a box ticked, runs nobody answered (docs/adr/0025-a-persons-tick-is-done-ignored-runs-pause.md).
-	keeps := slices.ContainsFunc(r.Intentions, func(k string) bool { return slices.Contains(backlog.Kinds, k) })
+	keeps := keepsBacklog(r)
 	// Blocked, a run applies only what its role names to tell why
 	// (`on-block`): the reviewer's comment, its record in it (#226). The
 	// run still blocks. A proposal pre made itself marked `on-block: true`
@@ -1478,7 +1478,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 	// applyOne applies intention i; stopped when the forge is out of reach.
 	applyOne := func(i int) (stopped bool, err error) {
 		in := intents[i]
-		acted := !slices.Contains(backlog.Kinds, in.Kind) || plan.Acts(i)
+		acted := !isBacklogAct(in.Kind) || plan.Acts(i)
 		if done[i] {
 			if acted {
 				res.Applied = append(res.Applied, in.Kind)

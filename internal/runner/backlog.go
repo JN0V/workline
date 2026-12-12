@@ -873,6 +873,13 @@ func (a *applier) featureMilestone(is forge.Issue) {
 		Message: fmt.Sprintf("a feature, put in milestone %s: its release candidate is tried before the version ships", title)})
 }
 
+// isBacklogAct says whether an intention of kind is an act on the
+// backlog, which the run's plan decides (planActs).
+func isBacklogAct(kind string) bool { return slices.Contains(backlog.Kinds, kind) }
+
+// keepsBacklog says whether role r keeps a backlog: it proposes acts on it.
+func keepsBacklog(r *role.Role) bool { return slices.ContainsFunc(r.Intentions, isBacklogAct) }
+
 // planActs decides what becomes of the run's acts on the backlog, once: a
 // resumed run reads the plan the first attempt wrote, as the forge it reads
 // has changed since. Nil when the run proposes none.
@@ -880,7 +887,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	role := r.Name
 	closes := map[int]record.Proposal{}
 	for i, in := range intents {
-		if !slices.Contains(backlog.Kinds, in.Kind) {
+		if !isBacklogAct(in.Kind) {
 			continue
 		}
 		var c record.Proposal
@@ -900,7 +907,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	}
 	// A role keeping a backlog reads its record on every run, acts or not:
 	// a closing a person undid is found at the next run, whatever it does.
-	if len(closes) == 0 && !slices.ContainsFunc(r.Intentions, func(k string) bool { return slices.Contains(backlog.Kinds, k) }) {
+	if len(closes) == 0 && !keepsBacklog(r) {
 		return nil, nil
 	}
 	if len(closes) == 0 && f == nil {
