@@ -3,7 +3,6 @@ package backlog
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -23,24 +22,6 @@ var undoable = []string{"rename", "order", "effort", "milestone", "ready", "unre
 
 // doneMax bounds the acts the record keeps to find undone: the newest.
 const doneMax = 200
-
-// Done is one act of the role's a person may undo: its issue, its kind, the
-// value it had and the value the role set.
-type Done struct {
-	Issue int    `yaml:"issue,omitempty"` // left out in the issue's own state
-	Act   string `yaml:"act"`
-	Was   string `yaml:"was,omitempty"`
-	Set   string `yaml:"set,omitempty"`
-	Level string `yaml:"level,omitempty"` // the autonomy level it was done at
-}
-
-// Undo is an act a person undid, and what shows it.
-type Undo struct {
-	Issue    int    `yaml:"issue,omitempty"` // left out in the issue's own state
-	Act      string `yaml:"act"`
-	Evidence string `yaml:"evidence"`
-	Day      string `yaml:"day,omitempty"` // when a run found it, YYYY-MM-DD: the weekly sample counts it against one act
-}
 
 // recordDone keeps an act of the role's to find it undone at a later run:
 // the newest of each issue and kind. A move the engine made on its own (a
@@ -319,29 +300,6 @@ func closedParents(open map[int]forge.Issue, done []Done) []int {
 	slices.Sort(out)
 	return slices.Compact(out)
 }
-
-// PartOf is the parent a split's part names, 0 for none (partOf).
-func PartOf(body string) int { return ParentOfPart(body) }
-
-// partOf is the parent a split's part names: the marker it was opened
-// with (SplitKey), else the line the engine writes first (ChildBody); 0
-// for none.
-func ParentOfPart(body string) int {
-	m := splitMarker.FindStringSubmatch(body)
-	if m == nil {
-		m = partOfLine.FindStringSubmatch(body)
-	}
-	if m == nil {
-		return 0
-	}
-	id, _ := strconv.Atoi(m[1])
-	return id
-}
-
-var (
-	splitMarker = regexp.MustCompile(`<!-- workline:split=(\d+)/`)
-	partOfLine  = regexp.MustCompile(`^\s*Part of #(\d+)\.`)
-)
 
 // splitState is a split parent's state as its comment holds it: empty
 // when it has none; nil when it does not read — never taken for none.

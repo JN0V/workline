@@ -149,14 +149,6 @@ func oneLine(t string) bool {
 	return t != "" && utf8.RuneCountInString(t) <= 120 && !strings.Contains(t, "\n")
 }
 
-func IssueList(ids []int) string {
-	var out []string
-	for _, id := range ids {
-		out = append(out, fmt.Sprintf("#%d", id))
-	}
-	return strings.Join(out, ", ")
-}
-
 // SplitKey is the marker key of a split's child: its parent and its
 // title, so a split run again finds the children it opened.
 func SplitKey(parent int, title string) string {

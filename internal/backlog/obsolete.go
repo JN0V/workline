@@ -20,17 +20,6 @@ import (
 // the issue open.
 const LabelObsolete = "workline:obsolete"
 
-// ObsoleteDays is how long an announcement waits, in days, when the
-// role's settings do not say.
-const ObsoleteDays = 7
-
-// DefaultExempt are the labels that keep an issue from being announced
-// obsolete, when the role's settings do not say.
-var DefaultExempt = []string{"pinned", "security"}
-
-// dateLayout is how an announcement's date is written.
-const DateLayout = "2006-01-02"
-
 // Announcement is what the engine wrote when it announced an issue
 // obsolete, read back from its comment's block.
 type Announcement struct {
@@ -61,22 +50,6 @@ func AnnounceMarker(role string) string { return forge.Marker(role + "/obsolete"
 
 // KeptMarker marks the comment saying why an announced issue stays open.
 func KeptMarker(role string) string { return forge.Marker(role + "/obsolete-kept") }
-
-// Delay reads close-obsolete's delay; ObsoleteDays when it is not set.
-func (s Setting) Delay() int {
-	if s.Days == nil {
-		return ObsoleteDays
-	}
-	return max(*s.Days, 0)
-}
-
-// exempt reads close-obsolete's exempt labels; DefaultExempt when not set.
-func (s Setting) ExemptLabels() []string {
-	if s.Exempt == nil {
-		return DefaultExempt
-	}
-	return s.Exempt
-}
 
 // ExemptLabel is the first of an issue's labels that keeps it from being
 // announced or closed as obsolete, or "".

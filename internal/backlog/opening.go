@@ -21,10 +21,6 @@ const LabelTriage = "needs-triage"
 // product owner reads it from its next run, as any other issue.
 const Keeper = "product-owner"
 
-// TesterRole is the role that writes an issue's Verification, from its
-// acceptance tests, as a human tester writes the test plan (ADR-0066).
-const TesterRole = "tester"
-
 // Outcomes of an opening.
 const (
 	Opened     = "opened"      // a new issue
@@ -196,34 +192,6 @@ func (o *Openings) finish(t forge.Target, op Opening, body string) error {
 	return o.f.Sticky(t, FormatState(st), StateMarker(Keeper), true)
 }
 
-// ByPerson says whether a person opened an issue: not through Openings
-// (no key of a finding or an import on a line of its own in its body, as
-// Openings writes it — one quoted or inside a sentence is a person's text)
-// and not by a bot — a GitHub app's `[bot]` login, a GitLab project or
-// group bot. A person's new issue is read before an import's catch-up
-// (ADR-0018, amended).
-func ByPerson(is forge.Issue) bool {
-	return !openedKey.MatchString(is.Body) && !Bot(is.Author)
-}
-
-// Outsider says whether an issue is its reporter's, someone without
-// write access (ADR-0018): neither a person of the project's nor a bot's
-// — the project's, nobody there to ask (#429), a split's children and a
-// role's findings the line's own App opened among them. A role's marker
-// counts only with a bot as its author, as a person's description reads
-// (plain.go): anyone may type it in an issue. GitHub Actions' own bot
-// counts only with that marker, a role's finding opened through the one
-// way (ADR-0018): a workflow may open an issue holding an outsider's text.
-func Outsider(is forge.Issue) bool {
-	if is.Insider || !Bot(is.Author) {
-		return !is.Insider
-	}
-	return is.Author == actionsBot && OpenedBy(is.Body) == ""
-}
-
-// actionsBot is the bot a GitHub workflow's own token writes as.
-const actionsBot = "github-actions[bot]"
-
 // Bot says whether an author is a bot: a GitHub app's `[bot]` login, a
 // GitLab project or group bot. Nobody there answers a question (#429).
 func Bot(author string) bool { return forge.Bot(author) }
@@ -263,8 +231,6 @@ func Tracking(is forge.Issue, role string) bool {
 		mergeDemoted.MatchString(is.Body) || mainFindings.MatchString(is.Body) || releaseDryRun.MatchString(is.Body)
 }
 
-var openedKey = regexp.MustCompile(`(?m)^<!-- workline:(import|issue|opened-by)=[^\n]*-->[ \t\r]*$`)
-
 // OpenedBy is the role that opened an issue on a finding of its own
 // through Openings, or "".
 func OpenedBy(body string) string {
@@ -282,11 +248,4 @@ func OpenedBy(body string) string {
 func CodeKey(path, line string) string {
 	sum := sha256.Sum256([]byte(path + "\n" + Squeeze(line)))
 	return "issue=" + path + "#" + hex.EncodeToString(sum[:])[:8]
-}
-
-// TitleKey is the subject of a finding that names no code: its title,
-// spaces and case aside.
-func TitleKey(title string) string {
-	sum := sha256.Sum256([]byte(strings.ToLower(Squeeze(title))))
-	return "issue=title#" + hex.EncodeToString(sum[:])[:8]
 }

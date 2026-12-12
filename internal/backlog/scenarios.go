@@ -37,12 +37,6 @@ func ScenariosUnread(is forge.Issue, st *State) (unread, own bool) {
 	return true, len(Revisable(is, st, &SpecReview{In: []string{v.Heading}})) > 0
 }
 
-// scenariosUnreadWhy is the reason said on an issue held for its unread
-// scenarios.
-func scenariosUnreadWhy(own bool) string {
-	return ScenariosNoneSilent + map[bool]string{true: RewritesOwn}[own]
-}
-
 // scenariosUnreadSaid is what the issue's state tells a person of it: why
 // it waits in refine, and who rewrites its Validation, how.
 func scenariosUnreadSaid(silent string) string {
@@ -53,25 +47,6 @@ func scenariosUnreadSaid(silent string) string {
 			"; or a person does; it then goes to its tests"
 	}
 	return Said("The product owner", "leaves this issue in refine: no test would be written first", strings.TrimSuffix(silent, RewritesOwn), next)
-}
-
-// ScenariosUnreadTask tells the agent, on an issue whose Validation no
-// test can name, what holds it from ready and how it answers: a `refine`
-// rewriting the Validation when it is its own; an `ask` otherwise.
-func ScenariosUnreadTask(own bool) string {
-	s := "I" + ScenariosNoneSilent[1:] + ", so no test can name one: it stays out of ready until it does. The form: each scenario a bullet " + worktext.ScenarioForm + ". "
-	if own {
-		return s + "It is yours to rewrite: answer with a `refine` giving its whole new " + worktext.Name(worktext.Validation) + " in that form, its meaning unchanged.\n"
-	}
-	return s + "It is a person's, never written over: propose its scenarios — a `refine` giving its whole " + worktext.Name(worktext.Validation) +
-		" in that form, from their words, with `correct: [validation]`. It is proposed for their yes, theirs kept until then.\n"
-}
-
-// unreadStill says whether an issue held for its unread scenarios still
-// is: in refine, its Validation as unread.
-func unreadStill(is forge.Issue, st *State) bool {
-	unread, _ := ScenariosUnread(is, st)
-	return unread && !Readied(is)
 }
 
 // markedDraft opens a section its writer marked unfinished: `Draft:`, bold

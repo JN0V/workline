@@ -8,11 +8,6 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// NotPlanned is the reason of a closing the role proposes as not worth
-// doing: always proposed, a person's yes closing it, never
-// done by the role whatever the project sets.
-const NotPlanned = "not-planned"
-
 var closeReasons = []string{"duplicate", "obsolete", NotPlanned}
 
 // obsoleteOn reads where an issue's announcement as obsolete stands, from
