@@ -95,7 +95,7 @@ func applyCmd(args []string) int {
 	}
 	// What the line of states writes on the issues it ran a step for
 	// (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): after the runs, once they applied.
-	var states *line.Result
+	var lineStates *line.Result
 	if *lineFile != "" {
 		data, err := os.ReadFile(*lineFile)
 		var l line.Result
@@ -119,14 +119,14 @@ func applyCmd(args []string) int {
 		}
 		dirs = append(dirs, l.Pending...)
 		if len(l.States) > 0 && *fromMR == 0 {
-			states = &l
+			lineStates = &l
 		}
-		if len(dirs) == 0 && states == nil {
+		if len(dirs) == 0 && lineStates == nil {
 			return nothingToApply(noted, summaryFiles, *asJSON)
 		}
 		if len(dirs) == 0 {
 			res := &runner.Result{Status: verdict.Pass, Summary: "the line's records written on their issues", Applied: []string{}, Refused: []string{}, Findings: noted}
-			keepStates(res, states, *repo)
+			keepStates(res, lineStates, *repo)
 			return applied(res, summaryFiles, *asJSON)
 		}
 	}
@@ -176,10 +176,10 @@ func applyCmd(args []string) int {
 	if *fromMR == 0 || counter != nil {
 		res.Findings = append(res.Findings, line.CountRuns(counter, *fromMR, ran)...)
 	}
-	if states != nil && res.Status == verdict.Pass {
-		keepStates(res, states, *repo)
-	} else if states != nil {
-		countApplyFailure(res, states, *repo, dirs[stopped], failed)
+	if lineStates != nil && res.Status == verdict.Pass {
+		keepStates(res, lineStates, *repo)
+	} else if lineStates != nil {
+		countApplyFailure(res, lineStates, *repo, dirs[stopped], failed)
 	}
 	// The runs after the one that stopped are not applied: said, with the
 	// command that resumes them all, never left out of the job's page.
