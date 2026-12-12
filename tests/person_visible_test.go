@@ -14,7 +14,7 @@ const inventoryFile = "person-visible.tsv"
 // found, Then each is classed in the inventory file, and the judgements
 // number what the file records.
 func TestPersonVisibleInventory(t *testing.T) {
-	found, err := personVisible("..")
+	found, err := personVisible("..", visibleSeeds)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ const inventorySampleFile = "# judgements: 0\n" +
 // When the sentences are found, Then those are listed, and neither an
 // error's text nor a function no writer calls.
 func TestPersonVisibleFoundThroughTheCode(t *testing.T) {
-	found, err := personVisible(inventorySample(t, ""))
+	found, err := personVisible(inventorySample(t, ""), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,10 +97,28 @@ func TestPersonVisibleFoundThroughTheCode(t *testing.T) {
 	}
 }
 
+// Given a seed whose file is gone (moved or renamed) and one whose
+// function is gone, When the sentences are found, Then each fails, naming
+// the seed to fix, rather than dropping its sentences silently.
+func TestPersonVisibleSeedGoneFails(t *testing.T) {
+	root := inventorySample(t, "")
+	for seed, want := range map[visibleSeed]string{
+		{"internal/backlog/did.go", "wrote"}: "the seed {internal/backlog/did.go, wrote} names a file that is gone (moved or renamed?); fix the seed",
+		{"internal/backlog/say.go", "Gone"}:  "internal/backlog/say.go has no Gone; fix the seed",
+	} {
+		if _, err := personVisible(root, []visibleSeed{seed}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("seed %v: error %v, want %q", seed, err, want)
+		}
+	}
+	if _, err := personVisible(root, []visibleSeed{{"internal/backlog/say.go", "Said"}}); err != nil {
+		t.Errorf("a seed present: %v", err)
+	}
+}
+
 // Given a sentence added to a writer, When the inventory is checked, Then
 // it fails, naming the sentence not classed.
 func TestPersonVisibleNewSentenceNotClassed(t *testing.T) {
-	found, err := personVisible(inventorySample(t, ` + ": the roles do not agree"`))
+	found, err := personVisible(inventorySample(t, ` + ": the roles do not agree"`), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +135,7 @@ func TestPersonVisibleNewSentenceNotClassed(t *testing.T) {
 // inventory is checked, Then it fails: the count only goes down; and a
 // count left above what is classed fails too, to be lowered.
 func TestPersonVisibleJudgementCountOnlyGoesDown(t *testing.T) {
-	found, err := personVisible(inventorySample(t, ""))
+	found, err := personVisible(inventorySample(t, ""), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,7 +188,7 @@ func TestPersonVisibleBaseSkippedFailsInCI(t *testing.T) {
 // Given a line for a sentence the code no longer writes, or a class
 // unknown, When the inventory is checked, Then each is a defect.
 func TestPersonVisibleStaleLineAndUnknownClass(t *testing.T) {
-	found, err := personVisible(inventorySample(t, ""))
+	found, err := personVisible(inventorySample(t, ""), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

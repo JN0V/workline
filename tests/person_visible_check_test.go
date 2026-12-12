@@ -59,8 +59,11 @@ var visibleSkipCalls = map[string]bool{
 // package as well adds some 60 functions that merely share a name
 // (Comment, Guarded, Body…), and telling them apart needs the types. So
 // the few reached that way before the issue's record left backlog
-// (#1211, M7b) are named here; a seed renamed or gone fails the test.
-var visibleSeeds = []struct{ file, name string }{
+// (#1211, M7b) are named here; a seed renamed, moved or gone fails the
+// test. The repository's check passes them; a sample tree passes none.
+type visibleSeed struct{ file, name string }
+
+var visibleSeeds = []visibleSeed{
 	// The message of the "proposed" finding (backlog's ledger.go), a
 	// method on record.State called from package backlog.
 	{"internal/line/issue/record/ledger.go", "WaitsOn"},
@@ -95,8 +98,8 @@ type visibleDecl struct {
 }
 
 // personVisible lists every template under root's cmd, internal and
-// roles, sorted.
-func personVisible(root string) ([]visibleEntry, error) {
+// roles, sorted, following seeds as writers too.
+func personVisible(root string, seeds []visibleSeed) ([]visibleEntry, error) {
 	decls := map[string][]*visibleDecl{} // by folder, then name
 	byName := func(dir, name string) []*visibleDecl {
 		var out []*visibleDecl
@@ -182,7 +185,7 @@ func personVisible(root string) ([]visibleEntry, error) {
 			}
 		}
 	}
-	for _, s := range visibleSeeds {
+	for _, s := range seeds {
 		found := false
 		for _, d := range byName(filepath.Dir(s.file), s.name) {
 			if d.file == s.file {
@@ -190,9 +193,13 @@ func personVisible(root string) ([]visibleEntry, error) {
 				found = true
 			}
 		}
-		if !found && slices.ContainsFunc(decls[filepath.Dir(s.file)], func(d *visibleDecl) bool { return d.file == s.file }) {
-			return nil, fmt.Errorf("visibleSeeds: %s has no %s; follow it or drop the seed", s.file, s.name)
+		if found {
+			continue
 		}
+		if !slices.ContainsFunc(decls[filepath.Dir(s.file)], func(d *visibleDecl) bool { return d.file == s.file }) {
+			return nil, fmt.Errorf("visibleSeeds: the seed {%s, %s} names a file that is gone (moved or renamed?); fix the seed to where %s now lives, or drop it", s.file, s.name, s.name)
+		}
+		return nil, fmt.Errorf("visibleSeeds: %s has no %s; fix the seed to follow it, or drop it", s.file, s.name)
 	}
 	for len(queue) > 0 {
 		d := queue[0]
