@@ -353,6 +353,38 @@ func TestMeasuredRolesApart(t *testing.T) {
 	}
 }
 
+// TestTesterRunsTheActs: Given this repository, When the tester's
+// fingerprint is cut, Then the product owner's code is in its engine
+// part, for its run applies the tester's verification; and no other
+// measured role's part holds it.
+func TestTesterRunsTheActs(t *testing.T) {
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("no go on PATH")
+	}
+	s, err := New(filepath.Join("..", "..", ".."), nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var acts []string
+	for _, f := range s.binary {
+		if strings.HasPrefix(f, runsCode["tester"]) {
+			acts = append(acts, f)
+		}
+	}
+	if len(acts) == 0 {
+		t.Fatalf("the binary holds no file under %s", runsCode["tester"])
+	}
+	for _, m := range s.measured {
+		own, engine := s.split(m)
+		for _, f := range acts {
+			in := contains(own, f) || contains(engine, f)
+			if want := m == "tester" || m == "product-owner"; in != want {
+				t.Errorf("%s's fingerprint holds %s: %v, want %v", m, f, in, want)
+			}
+		}
+	}
+}
+
 // TestSettingsKept: the settings part of a plain measure, agent claude
 // and judge claude:opus with no CLI recorded, is the one the rows
 // recorded before the CLI and the other WORKLINE_* variables were
