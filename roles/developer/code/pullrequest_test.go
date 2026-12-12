@@ -7,6 +7,11 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
+// body is its pull request's body at its opening (describe at no round).
+func body(a devmark.Act, ready bool, left ...string) string {
+	return describe(a, ready, Subjects{}, atHead{Draft: !ready}, left)
+}
+
 // In CI, the notice names the job's rights, not a person's account,
 // and claims nothing of its token (ADR-0058); outside it, the person's.
 // The pull request's line says it in the third person.

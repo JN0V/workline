@@ -11,6 +11,12 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
+// mergeRequest is out/merge-request.yaml at its opening (openedAt at no
+// round).
+func mergeRequest(a devmark.Act, title string, sub Subjects, left ...string) map[string]any {
+	return openedAt(a, title, sub, atHead{}, left, nil)
+}
+
 // gitRepo is a repository holding files, committed on main.
 func gitRepo(t *testing.T, files map[string]string) string {
 	t.Helper()
