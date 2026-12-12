@@ -81,11 +81,6 @@ func monday(t time.Time) time.Time {
 // dayOf is the day t falls in, at 00:00 UTC.
 func dayOf(t time.Time) time.Time { return t.UTC().Truncate(24 * time.Hour) }
 
-// weekly is tally by week.
-func weekly(changes []change, ready []readied, since, until time.Time) []row {
-	return tally(changes, ready, since, until, monday)
-}
-
 // tally counts, per role and period (by: its first instant), the items in [since, until) a person
 // judged and those they sent back: a developer's or tester's closed
 // change, the reviewer's verdict on a change sent back, an issue the line
