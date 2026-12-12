@@ -108,14 +108,14 @@ func (c command) Propose(req Request) (Call, error) {
 		if req.MaxTurns > 0 {
 			cmd.Env = append(cmd.Env, fmt.Sprintf("WORKLINE_MAX_TURNS=%d", req.MaxTurns))
 		}
-		inGroup(cmd)
+		InGroup(cmd)
 	}
 	cmd.Stdin = strings.NewReader(system + "\n\n" + user)
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	runErr := settled(ctx, cmd.Run())
 	if tree != "" {
-		_ = killGroup(cmd)
+		KillGroup(cmd)
 	}
 	if data, err := os.ReadFile(report.Name()); err == nil {
 		var said struct {

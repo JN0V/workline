@@ -142,12 +142,12 @@ func (c claude) Propose(req Request) (Call, error) {
 	cmd.Stdin = strings.NewReader(user)
 	// In a group of its own, worktree or not: the commands its tools
 	// start are killed with it, at its time and once it answered.
-	inGroup(cmd)
+	InGroup(cmd)
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	before := rootNames(tree)
 	runErr := settled(ctx, cmd.Run())
-	_ = killGroup(cmd)
+	KillGroup(cmd)
 	removeStubs(tree, before)
 	stdout := out.Bytes()
 	if tree != "" || reads != "" {
