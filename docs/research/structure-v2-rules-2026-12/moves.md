@@ -121,7 +121,7 @@ Two steps, each in small commits, each move proven by its line multiset:
    - What every role's run does with issues stays in the runner, `runner/issues.go`: the `issue` kind's openings, the order's effort split off, the summary's words on the issues, the feature's milestone. `TitleKey` went to `record`, beside `CodeKey`.
    - With no role offering the acts (a test's fixture roles), no intention is an act.
 
-- **`layersPending`: 42 lines before, 41 after.** `internal/runner (roles/product-owner) -> internal/line/states/routing` is gone; `layerFileUnit`, left empty, went with it.
+- **`layersPending`: 43 lines before, 41 after.** Two edges are gone: `internal/runner (runner) -> internal/backlog (line/issue)`, in M6d-a; `internal/runner (roles/product-owner) -> internal/line/states/routing`, in M6d-b, and `layerFileUnit`, left empty, with it.
 - **M7c is one package move**, but for two tests of `internal/line/states` that build a question with `backlog.Ask`: they would import `roles/`.
 
 ## What can start today, side by side
