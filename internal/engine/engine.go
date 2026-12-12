@@ -35,7 +35,7 @@ import (
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/judge"
-	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/rolefs"
 	"github.com/JN0V/workline/internal/routing"
@@ -4048,7 +4048,7 @@ func releaseRequest(o Options) string {
 	if o.Event != "merge-request" {
 		return ""
 	}
-	rs, err := landing.Load(o.Repo)
+	rs, err := release.Load(o.Repo)
 	if err != nil {
 		return ""
 	}

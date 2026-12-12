@@ -129,7 +129,8 @@ var layerUnit = map[string]string{
 	"internal/tick":    "line/states",
 	"internal/wake":    "line/states",
 
-	"internal/line/landing": "line/landing",
+	"internal/line/landing":         "line/landing",
+	"internal/line/landing/release": "line/landing",
 
 	"internal/doctor": "machine",
 	"internal/hooks":  "machine",
@@ -302,7 +303,7 @@ var layersPending = []string{
 	"internal/contract (runner) -> internal/kit/devmark (line/issue)",
 	"internal/contract (runner) -> internal/kit/docmark (line/issue)",
 	"internal/engine (runner) -> internal/backlog (line/issue)",
-	"internal/engine (runner) -> internal/line/landing (line/landing)",
+	"internal/engine (runner) -> internal/line/landing/release (line/landing)",
 	"internal/engine (runner) -> internal/routing (line/states)",
 	"internal/engine (runner) -> internal/wake (line/states)",
 	"internal/kit/codepick (runner) -> internal/work (line/issue)",
@@ -316,7 +317,7 @@ var layersPending = []string{
 	"internal/kit/commitmsg (checks) -> internal/role (runner)",
 
 	// The line's states and its landing import each other.
-	"internal/line (line/states) -> internal/line/landing (line/landing)",
+	"internal/line (line/states) -> internal/line/landing/release (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.

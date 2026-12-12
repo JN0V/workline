@@ -9,7 +9,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/landing/release"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
@@ -117,7 +117,7 @@ func followSettings(o *engine.FollowOptions) (gone bool, err error) {
 	if err != nil {
 		return false, fmt.Errorf(".workline/config.yaml: the documentalist's settings: %w", err)
 	}
-	rs, err := landing.Load(o.Repo)
+	rs, err := release.Load(o.Repo)
 	if err != nil {
 		return false, err
 	}
