@@ -101,14 +101,9 @@ engine and their triggers
   from [one action](../../.github/actions/tests/action.yml), in test.yml
   and in each job where a role runs the tests: the developer's and the
   tester's proofs, the curator's measures;
-- deadcode fails a pull request that leaves a function no main package
-  of the module reaches, with every `workline_*` build tag on, on each
-  system that builds its file (linux, darwin, windows), but the test
-  hooks kept in `tests/deadcode-kept.tsv`
-  ([ADR-0078 §5](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement)).
-  It is built pinned in test.yml's `rest` job only, not in that action:
-  jobs holding tokens take the action. Elsewhere its test is skipped,
-  said;
+- test.yml's `rest` job fails on code no main package reaches, but
+  the hooks in `tests/deadcode-kept.tsv`
+  ([ADR-0078 §5](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement));
 - test.yml runs the tests alone, the line simulator in a job beside the
   rest; its `test` job, the check `main` requires, waits for both.
   main's whole-repository checks are
