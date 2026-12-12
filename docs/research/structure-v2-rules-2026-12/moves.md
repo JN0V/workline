@@ -175,12 +175,23 @@ The gate asks for 119k lines of non-test Go at most; the tree has 129.4k. About 
 |---|---|---|
 | The curator (`origin/chore/remove-curator`) | about 3,300 with tests, 85 files | A branch exists |
 | The reviewer's lens residue (draft [#2795](https://github.com/JN0V/workline/pull/2795)) | 628 in `reviewer.go`; 8,250 with tests | A draft exists |
-| `forge/command.go` | 615 | To check with `deadcode` |
+| `deadcode`'s findings (M9a) | 38 out of 131,320 | Done, 2026-12-12 ([below](#m9a-as-done-2026-12-12)) |
+| `forge/command.go`, the `cmd:` forge | 615; 333 with tests | Reachable: a feature to delete ([ADR-0078 §10](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed)), not dead code |
 | `kit/codepick` | 2,367 | Only once every role reads the repository |
 | The rules marked delete in [the inventory](inventory.md) | Not summed | Each on its proof |
 | `sample`, `inspector`, `wake` | 4,271, 895, 1,196 | V1 decisions |
 
-`deadcode` is not in CI yet: adding it is the first deletion pull request. Without the V1 decisions the 119k is not reachable by my count; this is an estimate.
+Without the V1 decisions the 119k is not reachable by my count; this is an estimate.
+
+### M9a as done, 2026-12-12
+
+- **`deadcode` fails CI.** `tests/deadcode_test.go` runs it (golang.org/x/tools v0.54.0, pinned in test.yml's `rest` job) from every main package of the module, the shipped `cmd/workline` and the unshipped tools (`internal/checks/linters/gen`, `tests/evaluation/{liverate,meaning,summary}`), with every `workline_*` build tag on, once each for linux, darwin and windows. A function is dead when every system that builds its file reports it: one in a `_windows.go` file is judged on windows alone. A function it reports is deleted, moved into its package's tests, or kept with why in `tests/deadcode-kept.tsv`; a kept line no longer reported fails too.
+- **What it does not hold:** a function live only in an unshipped main package or in a tagged engine (`worktext.Table.With`, `workline_alias`) counts as live, though the release binary never reaches it. The safe side: nothing live is deleted.
+- **G4's "`deadcode` reports 0"** ([ADR-0078, phase 4](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-4-structure-v2-and-deletions)) means 0 outside the kept table: §5 keeps the test hooks, and the 7 kept are hooks other packages' tests call.
+- **The roots are the main packages, not the tests.** A function only tests reach is dead in the binary. With `-test`, deadcode reported nothing at `5a4337198`.
+- **It reported 15** at `5a4337198`: 13 on every system, and the 2 Windows stubs on windows alone. 5 were moved into the tests that alone called them (`forge.ReadConditionally`, the developer's `body` and `mergeRequest`, the tester's `readIDs`, liverate's `weekly`). The 2 Windows stubs (`proc.inGroup`, `proc.killGroup`) were deleted. 7 test hooks are kept, each called from another package's tests. `worktext.Table.With` is live in the `workline_alias` engine.
+- **Lines**, every tracked `.go` file but `_test.go`, all build tags: 131,320 in 445 files at `5a4337198`, 131,282 after (−38). Tests: 84,906 to 85,190 (+284, the check, its case and the moved helpers). Counted so at `6855d082f`, the tree gives 129,519 in 382 files, not the 129,432 in 376 above. The 87 lines apart are not explained.
+- **What `deadcode` cannot catch** is still reached from the binary, by a command or a setting: the `cmd:` forge, `sample`, `inspector`, `wake`, the curator, the lenses. Those are the deletions left; each deletes a feature, with its conformance cases.
 
 ## Where each role's rules become one place
 
