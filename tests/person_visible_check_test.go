@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -50,6 +51,27 @@ var visibleSinkCalls = map[string]bool{
 var visibleSkipCalls = map[string]bool{
 	"errors.New": true, "fmt.Errorf": true, "regexp.MustCompile": true, "regexp.Compile": true,
 	"fs.String": true, "fs.Bool": true, "fs.Int": true, "fs.Var": true, "exec.Command": true,
+}
+
+// visibleSeeds are writers the call graph does not reach, each with how
+// its text reaches a person. The graph follows a method by its name in
+// the caller's folder only: following one by name into every imported
+// package as well adds some 60 functions that merely share a name
+// (Comment, Guarded, Body…), and telling them apart needs the types. So
+// the few reached that way before the issue's record left backlog
+// (#1211, M7b) are named here; a seed renamed or gone fails the test.
+var visibleSeeds = []struct{ file, name string }{
+	// The message of the "proposed" finding (backlog's ledger.go), a
+	// method on record.State called from package backlog.
+	{"internal/line/issue/record/ledger.go", "WaitsOn"},
+	// The why of a closing refused (backlog's decide.go), a method on
+	// record.Symptom called from package backlog.
+	{"internal/line/issue/record/symptom.go", "Proves"},
+	// The line of an act kept in record.Did, which the role's comment
+	// lists (linkComments links its Below). It was reached through
+	// record.State's method wrote, of the same name, then in backlog;
+	// the graph follows calls, not a text kept in a field.
+	{"internal/backlog/did.go", "wrote"},
 }
 
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)
@@ -158,6 +180,18 @@ func personVisible(root string) ([]visibleEntry, error) {
 			if d.sink {
 				add(d)
 			}
+		}
+	}
+	for _, s := range visibleSeeds {
+		found := false
+		for _, d := range byName(filepath.Dir(s.file), s.name) {
+			if d.file == s.file {
+				add(d)
+				found = true
+			}
+		}
+		if !found && slices.ContainsFunc(decls[filepath.Dir(s.file)], func(d *visibleDecl) bool { return d.file == s.file }) {
+			return nil, fmt.Errorf("visibleSeeds: %s has no %s; follow it or drop the seed", s.file, s.name)
 		}
 	}
 	for len(queue) > 0 {
