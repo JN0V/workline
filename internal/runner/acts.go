@@ -125,7 +125,7 @@ func modelsUsed(calls []agent.Call) []string {
 }
 
 // record is the hidden line of the act of kind, applied on target now.
-func (a *applier) record(kind string, target forge.Target) string {
+func (a *applier) Record(kind string, target forge.Target) string {
 	commit, _ := Git(a.repo, nil, "rev-parse", "HEAD")
 	act := Act{Role: a.role, Kind: kind, Run: a.runID, Day: clock.Now().UTC().Format("2006-01-02"),
 		Commit: commit, Models: a.models, Items: []ActItem{}}
@@ -177,7 +177,7 @@ func (a *applier) readItems(t forge.Target) []ActItem {
 
 // recorded is body followed by the act's record.
 func (a *applier) recorded(body, kind string, target forge.Target) string {
-	return strings.TrimRight(record.Inert(body), "\n") + "\n\n" + a.record(kind, target)
+	return strings.TrimRight(record.Inert(body), "\n") + "\n\n" + a.Record(kind, target)
 }
 
 // callsOf are the calls the run made: those it holds, else, applied apart

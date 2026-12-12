@@ -16,6 +16,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
@@ -135,11 +136,11 @@ func splitEffort(in []intent.Intention) []intent.Intention {
 	return out
 }
 
-// featureMilestone puts a feature made ready in the next open milestone
+// FeatureMilestone puts a feature made ready in the next open milestone
 // when the project's merge is `enterprising` (docs/adr/0060-the-person-is-on-the-loop.md): its release
 // candidate is what a person tries. One in a milestone already stays
 // there; a milestone that cannot be set is said, the ready kept.
-func (a *applier) featureMilestone(is forge.Issue) {
+func (a *applier) FeatureMilestone(is forge.Issue) {
 	if kind, _ := record.KindOf(is.Labels); kind != record.KindFeature || is.Milestone != "" {
 		return
 	}
@@ -156,6 +157,21 @@ func (a *applier) featureMilestone(is forge.Issue) {
 	}
 	a.findings = append(a.findings, verdict.Finding{Rule: "milestone-set", Where: where,
 		Message: fmt.Sprintf("a feature, put in milestone %s: its release candidate is tried before the version ships", title)})
+}
+
+// planActs decides what becomes of the run's acts on the backlog, in the
+// plan of the role that keeps it (planFrom). Nil when the run proposes
+// none.
+func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState, runDir string, intents []intent.Intention) (contract.ActsPlan, error) {
+	// The agent's notes, as a person reads them.
+	var notes []string
+	for _, in := range intents {
+		if in.Kind == "note" {
+			notes = append(notes, noteText(in.Value))
+		}
+	}
+	return planFrom(contract.PlanFrom{Forge: f, Role: r.Name, Keeps: keepsBacklog(r), Settings: settings, Repo: st.Repo, RunDir: runDir,
+		Target: st.Target, Intents: intents, Notes: notes, Models: st.Models, Unasked: st.Unasked})
 }
 
 // planAhead decides a run's acts on the backlog when it is judged and not
@@ -176,7 +192,7 @@ func planAhead(r *role.Role, settings map[string]any, st runState, runDir string
 	if err != nil || plan == nil {
 		return err
 	}
-	res.Findings = append(res.Findings, plan.findings()...)
+	res.Findings = append(res.Findings, plan.Findings()...)
 	return nil
 }
 

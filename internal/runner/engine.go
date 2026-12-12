@@ -29,7 +29,6 @@ import (
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
-	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -1652,8 +1651,8 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		links(f, res)
 		// Written back first: what it labels is named in the summary
 		// (#428).
-		err := plan.writeBack(&ap, f, r.Name)
-		res.Findings = append(res.Findings, plan.findings()...)
+		err := plan.WriteBack(&ap)
+		res.Findings = append(res.Findings, plan.Findings()...)
 		if res.Status == verdict.Pass {
 			res.Summary = onIssues(res.Findings, false, st.Unasked)
 		}
@@ -3250,22 +3249,6 @@ func invalid(r *role.Role, in []intent.Intention, line *routing.Config) ([]strin
 	return bad, strings.Join(why, "; ")
 }
 
-// actsPlan is what the runner reads of a run's plan of its acts on the
-// backlog, which the product owner's acts decide once (planActs, in
-// backlog.go): whether intention i is done, each act applied as decided,
-// then what the run leaves on the issues written back.
-type actsPlan interface {
-	// Acts says whether intention i is done: neither proposed nor dropped.
-	Acts(i int) bool
-	// apply applies the act of kind, intention a.index, as decided.
-	apply(a *applier, kind string) error
-	// writeBack records on each issue the acts a applied, then writes
-	// back, on the forge f, what the run of role leaves there.
-	writeBack(a *applier, f forge.Forge, role string) error
-	// findings is what the plan says, its write back's included.
-	findings() []verdict.Finding
-}
-
 // applier carries out intentions. This version knows the local ones.
 type applier struct {
 	repo, runDir string
@@ -3280,8 +3263,8 @@ type applier struct {
 	forge       forge.Forge // nil when the project has no forge
 	target      *forge.Target
 	runID, role string
-	index       int      // position of the intention being applied, for its marker
-	plan        actsPlan // what becomes of the acts on the backlog, nil without any
+	index       int               // position of the intention being applied, for its marker
+	plan        contract.ActsPlan // what becomes of the acts on the backlog, nil without any
 	settings    map[string]any
 	opens       *record.Openings  // the run's issues opened, made on the first
 	capped      int               // findings not opened as issues, past issues-max
@@ -3289,11 +3272,21 @@ type applier struct {
 	model       string            // the model whose answer is applied, as an announcement records it
 	models      []string          // the distinct models the run used, for the act's record
 	own         string            // the run's own trailers: its role, the agents and models that answered
-	scheme      *scale.Scheme     // where the project keeps each axis, detected at the first act writing one (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)
-	ensured     map[string]bool   // the labels this run made sure the project has
 }
 
-func (a *applier) marker() string { return forge.Marker(fmt.Sprintf("run=%s/%d", a.runID, a.index)) }
+func (a *applier) Marker() string { return forge.Marker(fmt.Sprintf("run=%s/%d", a.runID, a.index)) }
+
+// What an act on the backlog reads of the run that applies it
+// (contract.Applying).
+func (a *applier) Forge() forge.Forge       { return a.forge }
+func (a *applier) Repo() string             { return a.repo }
+func (a *applier) RunDir() string           { return a.runDir }
+func (a *applier) Role() string             { return a.role }
+func (a *applier) Settings() map[string]any { return a.settings }
+func (a *applier) Index() int               { return a.index }
+func (a *applier) Model() string            { return a.model }
+func (a *applier) Head() (string, error)    { return Git(a.repo, nil, "rev-parse", "--short", "HEAD") }
+func (a *applier) Find(f verdict.Finding)   { a.findings = append(a.findings, f) }
 
 // noteText is a note as a person reads it: its text, after the docs it
 // names when it names some — `{doc, text}`, a documentalist's note on what
@@ -3436,9 +3429,9 @@ func (a *applier) apply(in intent.Intention) error {
 			}
 			return a.forge.Sticky(*target, a.recorded(body, in.Kind, *target), marker, !only)
 		}
-		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.marker())
+		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.Marker())
 	case "verification":
-		return a.verification(in)
+		return verification(a, in)
 	case "label":
 		m, _ := in.Value.(map[string]any)
 		if err := a.needForge("label"); err != nil {
@@ -3493,7 +3486,7 @@ func (a *applier) apply(in intent.Intention) error {
 			if a.plan == nil {
 				return nil // no plan: no act decided
 			}
-			return a.plan.apply(a, in.Kind)
+			return a.plan.Apply(a, in.Kind)
 		}
 	}
 	return fmt.Errorf("not implemented yet in this engine")
