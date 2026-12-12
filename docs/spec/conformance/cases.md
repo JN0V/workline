@@ -121,7 +121,7 @@ saying so.
 - `scope` — the run's scope, as a ready work item would give it;
 - `no-apply: true` — judge, and stop before applying;
 - `forge` — a forge spec given as `--forge` instead of the simulated forge
-  (`local`, `none`, `cmd:<command>`, `gitlab`), the sample's `then: apply`
+  (`local`, `none`, `gitlab`), the sample's `then: apply`
   included;
 - `then: resume` — after the run, resume it with `workline apply`: the run, or
   every run a line judged and did not apply, after the edits to the forge

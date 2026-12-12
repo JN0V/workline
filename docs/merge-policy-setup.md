@@ -37,10 +37,6 @@ Part of [the merge policy](merge-policy.md): what each forge needs before
   (Premium): without them a merge request's pipeline tests its branch
   alone. A label starts no pipeline there: it
   waits for that merge request's own next pipeline.
-- **Another forge** (`cmd:`): the operations `merge-state`, `auto-merge`,
-  `guarded`, `accept`, `keep-verdict` and `verdict`
-  ([forge command](spec/forge-command.md)); at `normal`, more
-  ([set up](merge-policy-reverts.md#set-up)).
 - **The local forge** (`forge: local`): nothing to set up. It has no
   auto-merge, so `workline follow` merges itself what the policy says
   yes to, in the clone, nothing pushed

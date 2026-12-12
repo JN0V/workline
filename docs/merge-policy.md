@@ -169,7 +169,6 @@ the candidate's issue, ships the version:
   ruleset requiring the checks and `workline/accepted`.
 - **GitLab**: the template's `workline:merge` and `workline:follow`
   jobs, the project bot's token, merged results pipelines.
-- **Another forge** (`cmd:`): a few forge command operations.
 - **The local forge**: nothing to set up.
 - **Each step, per forge**: [set up the merge policy](merge-policy-setup.md).
 

@@ -55,8 +55,8 @@ a forge mails whoever follows the issue for a new comment, never for an
 edit (ADR-0038, amended). So one mail when it is created, one per
 proposal, none for an update; a comment created in the same run is not
 posted again. The new one is posted first; a note GitLab lets only its
-author delete is left, and the last is read. A `cmd:` forge and the
-local one edit in place. A comment with nothing to say is the state
+author delete is left, and the last is read. The local forge edits in
+place. A comment with nothing to say is the state
 alone, as before.
 
 **The label.** `workline:proposed` (on a forge with scoped labels,

@@ -134,8 +134,6 @@ Each in detail: [the commands](commands.md),
   [config](config.md#environment).
 - `local` keeps issues and merge requests in the clone, never pushed
   (`workline issues` reads them).
-- `cmd:<command>`: another forge, plugged by a command
-  ([forge command](spec/forge-command.md)).
 - `none`: what needs a forge is refused, and says so.
 - Default: the project's `forge` ([config](config.md)).
 

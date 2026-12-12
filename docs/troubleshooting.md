@@ -102,7 +102,7 @@ findings about caps and the agent: in
 
 ## Forge writes refused
 
-`forge: none`, `forge: cmd:`, `forge: local` in CI, GitLab tokens,
+`forge: none`, `forge: cmd:` (removed), `forge: local` in CI, GitLab tokens,
 `findings-not-annotated`, `gates-not-shown`: in
 [forge writes refused](troubleshooting-forge.md).
 

@@ -53,7 +53,7 @@ says what the jobs are; each forge has its page:
 - **GitHub**: [ci-github.md](ci-github.md).
 - **GitLab**, gitlab.com or self-managed: [ci-gitlab.md](ci-gitlab.md);
   pipelines a tool starts: [gitlab-trigger.md](gitlab-trigger.md).
-- **Another forge** (Gitea, Forgejo, Codeberg…) **or none**:
+- **Another forge** (Gitea, Forgejo, Codeberg…), not spoken, **or none**:
   [ci-other-forges.md](ci-other-forges.md).
 - The bare command of each job, for any other trigger:
   [triggers.md](triggers.md); each template's header says the same.

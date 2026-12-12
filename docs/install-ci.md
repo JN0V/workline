@@ -48,7 +48,7 @@ What the jobs are: [ci.md](ci.md); every detail on your forge's page. In short:
   then add pipeline schedules, gardening and the sample, and what the
   line of states needs ([ci-gitlab.md](ci-gitlab.md#gitlabcom); a [self-managed
   instance](ci-gitlab-self-managed.md)).
-- **Another forge** (Gitea, Forgejo…) or [none](no-forge.md): [ci-other-forges.md](ci-other-forges.md).
+- **Another forge** (Gitea, Forgejo…), not spoken, or [none](no-forge.md): [ci-other-forges.md](ci-other-forges.md).
 
 What the templates need:
 

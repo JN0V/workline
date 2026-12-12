@@ -12,9 +12,11 @@ Part of [troubleshooting](troubleshooting.md).
 
 - `forge: none` (the default) refuses every write that needs a forge, the
   issue a role opens included, and says so.
-- `forge: cmd:<command>`: `workline doctor` runs it once, writing
-  nothing, and warns when it is not found, fails or does not answer
-  ([what the doctor checks](spec/forge-command.md#what-the-doctor-checks)).
+- `forge: cmd:<command>`: the forge plugged by a command is removed
+  ([ADR-0078 §10](adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed));
+  every command and `workline doctor` refuse it, naming what to set
+  instead: `github`, `gitlab`, or `local` to keep the issues and merge
+  requests in the clone.
 - `forge: local` refuses its writes in CI (`CI`, `GITHUB_ACTIONS` or
   `GITLAB_CI` set): pass `--forge github` or `--forge gitlab` to jobs that
   write.

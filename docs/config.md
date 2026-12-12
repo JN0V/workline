@@ -80,7 +80,7 @@ The keys of `.workline/config.yaml`, in two tables.
 |---|---|
 | `autonomy` | each role's level unless it sets its own; not the merge's ([autonomy](autonomy.md)) |
 | `ai` | the project's agent: `none`, `claude`, `claude:<model>@<effort>`, `cmd:<command>` |
-| `forge` | `github`, `gitlab`, `local`, `cmd:<command>`, `none` (default) |
+| `forge` | `github`, `gitlab`, `local`, `none` (default) |
 | `roles.<role>.settings` | the role's settings, merged into its defaults |
 | `roles.<role>.enforce` | `<rule>: block \| warn \| off`, per rule |
 | `routing.events` | `<event>: [role, gate:<name>, …]`, replacing the shipped line event by event |

@@ -345,10 +345,6 @@ Parked, none seen in the V1 rounds:
 - **A Draft a person closed** is not remembered as refused: a later
   scheduled run may take its issue again
   (parked, [#1388](https://github.com/JN0V/workline/issues/1388)).
-- **Objections on a forge command** (`cmd:`): it lists no thread, and
-  `no-threads` blocks; the local forge lists them since
-  [#1367](https://github.com/JN0V/workline/pull/1367)
-  (parked, [#1388](https://github.com/JN0V/workline/issues/1388)).
 - **Job 3**, a test adapted after a change, with the reason
   (parked, [#1388](https://github.com/JN0V/workline/issues/1388)).
 - **A test's flakiness over time on pull requests**: each push to the

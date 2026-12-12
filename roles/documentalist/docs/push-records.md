@@ -40,7 +40,7 @@ took a commit on their branch, 41 of 42 in two weeks
 - **In the comment's diff too**, where the documentalist's comment
   cannot keep the record:
   - a forge that does not say which commit a merge request became
-    (`local`, `cmd:`);
+    (`local`);
   - a comment the job cannot read, said (`record-unread`): on GitLab, give
     the proposing job `GITLAB_TOKEN`
     ([ci-gitlab.md](../../../docs/ci-gitlab.md#what-the-template-does));

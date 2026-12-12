@@ -19,7 +19,7 @@ Part of [the configuration](config.md#worklineconfigyaml).
 ```yaml
 ai: claude                  # the project's agent, one choice: none (default), claude, cmd:<command>…
 autonomy: normal            # each role's level unless it sets its own: cautious | normal (default) | enterprising
-forge: github               # github | gitlab | local | cmd:<command> | none (default)
+forge: github               # github | gitlab | local | none (default)
 roles:
   committer:
     settings: {subject-max: 60, rewrite: false}  # a role's settings, see its role.yaml; rewrite: an agent rewrites a refused message, 30 s at most (on)
