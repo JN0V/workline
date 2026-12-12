@@ -1,7 +1,7 @@
 ---
 sources:
   - cmd/workline/main.go
-  - internal/backlog/backlog.go
+  - internal/line/issue/record/backlog.go
   - internal/runner/backlog.go
   - internal/line/landing/uptodate.go
   - internal/line/states/claimwait.go

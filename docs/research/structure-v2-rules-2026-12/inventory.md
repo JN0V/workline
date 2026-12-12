@@ -3,17 +3,17 @@ sources:
   - internal/runner/agent/claude.go
   - internal/runner/agent/closing.go
   - internal/backlog/assume.go
-  - internal/backlog/backlog.go
+  - internal/line/issue/record/backlog.go
   - internal/backlog/blocked.go
   - internal/backlog/coverage.go
   - internal/backlog/depend.go
   - internal/backlog/kind.go
   - internal/backlog/ledger.go
-  - internal/backlog/proof.go
+  - internal/line/issue/record/proof.go
   - internal/backlog/repeat.go
-  - internal/backlog/scenarios.go
-  - internal/backlog/size.go
-  - internal/backlog/spec.go
+  - internal/line/issue/record/scenarios.go
+  - internal/line/issue/record/size.go
+  - internal/line/issue/record/spec.go
   - internal/backlog/write.go
   - internal/runner/backlog.go
   - internal/line/landing/code.go
