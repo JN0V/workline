@@ -85,7 +85,7 @@ type candidateRun struct {
 	o        FollowOptions
 	app      string
 	tip      string // the base's tip on origin
-	r        remote
+	r        Releases
 	res      *Result
 	accepted string // the label of a person's yes
 }
@@ -116,7 +116,7 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *Result) (string
 	if c.tip, err = remoteTip(o.Repo, o.Base); err != nil {
 		return "", err
 	}
-	if c.r, err = remoteReleases(o.Repo); err != nil {
+	if c.r, err = RemoteReleases(o.Repo); err != nil {
 		return "", err
 	}
 	ms, err := b.Milestones()
@@ -125,7 +125,7 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *Result) (string
 	}
 	var said []string
 	for _, m := range ms {
-		v, ok := milestoneVersion(m.Title)
+		v, ok := MilestoneVersion(m.Title)
 		if !ok {
 			continue // a person's milestone, named by no version: no candidate
 		}
@@ -145,7 +145,7 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *Result) (string
 
 // milestone tends one milestone's candidate, and says what it did, "" for
 // nothing.
-func (c *candidateRun) milestone(title string, v minor) (string, error) {
+func (c *candidateRun) milestone(title string, v MinorVersion) (string, error) {
 	issues, err := c.mi.MilestoneIssues(title)
 	if err != nil {
 		return "", err
@@ -158,18 +158,18 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 			others = append(others, is)
 		}
 	}
-	branch := v.branch()
-	if _, cut := c.r.branches[branch]; !cut {
+	branch := v.Branch()
+	if _, cut := c.r.Branches[branch]; !cut {
 		if len(others) == 0 || slices.ContainsFunc(others, func(is forge.Issue) bool { return !is.Closed }) {
 			return "", nil
 		}
-		if last := c.r.released(); !last.less(v) {
+		if last := c.r.Released(); !last.Less(v) {
 			// An old milestone left open: its version, or a later one, is
 			// out already; a candidate of it would ship main as it is now.
-			c.say("candidate-version-past", "warn", title, fmt.Sprintf("its issues are closed, but v%d.%d.0 is released already: no candidate cut; close the milestone", last.major, last.minor))
+			c.say("candidate-version-past", "warn", title, fmt.Sprintf("its issues are closed, but v%d.%d.0 is released already: no candidate cut; close the milestone", last.Major, last.Minor))
 			return "", nil
 		}
-		head, err := releaseAs(c.o.Repo, c.tip, v.rc(1))
+		head, err := releaseAs(c.o.Repo, c.tip, v.RC(1))
 		if err != nil {
 			return "", err
 		}
@@ -180,8 +180,8 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		c.say("candidate-cut", "", title, fmt.Sprintf("its %d issues closed: %s cut from %s (%s), the release tool asked for v%s; tried on #%d", len(others), branch, c.o.Base, Short(c.tip), v.rc(1), id))
-		return fmt.Sprintf("%s cut, v%s asked for", branch, v.rc(1)), nil
+		c.say("candidate-cut", "", title, fmt.Sprintf("its %d issues closed: %s cut from %s (%s), the release tool asked for v%s; tried on #%d", len(others), branch, c.o.Base, Short(c.tip), v.RC(1), id))
+		return fmt.Sprintf("%s cut, v%s asked for", branch, v.RC(1)), nil
 	}
 	btip, err := fetchBranch(c.o.Repo, branch)
 	if err != nil {
@@ -204,7 +204,7 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 	case open != nil:
 		if len(copied) > 0 {
 			t := forge.Target{Kind: "issue", ID: open.ID}
-			body := fmt.Sprintf("**v%s asked for**: %s copied onto `%s`. Try it once the release tool has tagged it; a yes given before it covers what it replaces only.", v.rc(asked), strings.Join(copied, ", "), branch)
+			body := fmt.Sprintf("**v%s asked for**: %s copied onto `%s`. Try it once the release tool has tagged it; a yes given before it covers what it replaces only.", v.RC(asked), strings.Join(copied, ", "), branch)
 			// A call: a person tries the candidate, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 			if err := forge.Call(c.f, t, forge.Whom(c.f, c.o.Repo, open.ID), body, forge.Marker(fmt.Sprintf("candidate-rc=%d", asked)), ""); err != nil {
 				return "", err
@@ -220,8 +220,8 @@ func (c *candidateRun) milestone(title string, v minor) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	c.say("candidate-cut", "", title, fmt.Sprintf("v%s asked for on %s; tried on #%d", v.rc(asked), branch, id))
-	return fmt.Sprintf("v%s on %s, tried on #%d", v.rc(asked), branch, id), nil
+	c.say("candidate-cut", "", title, fmt.Sprintf("v%s asked for on %s; tried on #%d", v.RC(asked), branch, id))
+	return fmt.Sprintf("v%s on %s, tried on #%d", v.RC(asked), branch, id), nil
 }
 
 // fetchBranch fetches origin's branch and returns its tip.
@@ -237,7 +237,7 @@ func fetchBranch(repo, branch string) (string, error) {
 func askedRC(repo, baseTip, btip string) int {
 	out, _ := Git(repo, nil, "log", "--format=%B", baseTip+".."+btip)
 	n := 1
-	for _, m := range releaseAsRC.FindAllStringSubmatch(out, -1) {
+	for _, m := range ReleaseAsRC.FindAllStringSubmatch(out, -1) {
 		if k, _ := strconv.Atoi(m[1]); k > n {
 			n = k
 		}
@@ -246,20 +246,20 @@ func askedRC(repo, baseTip, btip string) int {
 }
 
 // open opens the candidate's issue for `-rc.n`, in its milestone.
-func (c *candidateRun) open(title string, v minor, n int) (int, error) {
+func (c *candidateRun) open(title string, v MinorVersion, n int) (int, error) {
 	if err := c.b.EnsureLabel(CandidateLabel, "fbca04", candidateSays); err != nil {
 		return 0, err
 	}
 	if err := c.b.EnsureLabel(c.accepted, "0e8a16", backlog.AcceptedSays); err != nil {
 		return 0, err
 	}
-	branch := v.branch()
+	branch := v.Branch()
 	body := fmt.Sprintf("**A release candidate of milestone %s**: its issues are merged. workline cut `%s` from `%s` and asked the release tool for `v%s` there; the tool tags it and publishes it as a pre-release.\n\n"+
 		"- **Try it**: the pre-release `v%s`, once tagged.\n"+
 		"- **Ship it**: put the label `%s` on this issue. workline asks the release tool for `v%s` from `%s`, the candidate as you tried it.\n"+
 		"- **Refuse it**: close this issue. Features then wait for a person's yes on each pull request again, until you close the issue that says it. Put what is wrong in issues of milestone %s: once merged, workline copies them onto `%s` and asks for the next candidate.",
-		title, branch, c.o.Base, v.rc(n), v.rc(n), c.accepted, v.version(), branch, title, branch)
-	id, err := c.f.OpenIssue(fmt.Sprintf("Release candidate v%s: try it, then say yes", v.rc(n)), body, candidateMark(v.rc(n)))
+		title, branch, c.o.Base, v.RC(n), v.RC(n), c.accepted, v.Version(), branch, title, branch)
+	id, err := c.f.OpenIssue(fmt.Sprintf("Release candidate v%s: try it, then say yes", v.RC(n)), body, candidateMark(v.RC(n)))
 	if err != nil {
 		return 0, err
 	}
@@ -274,7 +274,7 @@ func (c *candidateRun) open(title string, v minor, n int) (int, error) {
 // base since the cut, as `git cherry-pick -x` does, in the order merged,
 // then asks the release tool for the next candidate. It says the merge
 // requests copied, and the branch's tip.
-func (c *candidateRun) copy(v minor, issues []forge.Issue, btip string) ([]string, string, error) {
+func (c *candidateRun) copy(v MinorVersion, issues []forge.Issue, btip string) ([]string, string, error) {
 	merged, ok := c.f.(forge.Merged)
 	if !ok {
 		return nil, btip, nil
@@ -320,7 +320,7 @@ func (c *candidateRun) copy(v minor, issues []forge.Issue, btip string) ([]strin
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].MergedAt < all[j].MergedAt })
 	logged, _ := Git(c.o.Repo, nil, "log", "--format=%B", from+".."+btip)
-	head, branch := btip, v.branch()
+	head, branch := btip, v.Branch()
 	var copied []string
 	for _, mr := range all {
 		issue, ok := closers[mr.ID]
@@ -330,7 +330,7 @@ func (c *candidateRun) copy(v minor, issues []forge.Issue, btip string) ([]strin
 		}
 		next, err := cherryPick(c.o.Repo, head, mr.MergedAs)
 		if err != nil {
-			c.say("candidate-copy-failed", "warn", forge.MergeRef(c.f, mr.ID), fmt.Sprintf("it closed #%d, of milestone %s, but could not be copied onto %s: %v; a person copies it there", issue, v.title(), branch, err))
+			c.say("candidate-copy-failed", "warn", forge.MergeRef(c.f, mr.ID), fmt.Sprintf("it closed #%d, of milestone %s, but could not be copied onto %s: %v; a person copies it there", issue, v.Title(), branch, err))
 			break
 		}
 		head = next
@@ -339,15 +339,15 @@ func (c *candidateRun) copy(v minor, issues []forge.Issue, btip string) ([]strin
 	if len(copied) == 0 {
 		return nil, btip, nil
 	}
-	n, _ := c.r.lastRC(v)
+	n, _ := c.r.LastRC(v)
 	n = max(n, askedRC(c.o.Repo, c.tip, btip)) + 1
-	if head, err = releaseAs(c.o.Repo, head, v.rc(n)); err != nil {
+	if head, err = releaseAs(c.o.Repo, head, v.RC(n)); err != nil {
 		return nil, btip, err
 	}
 	if err := push(c.o.Repo, head, branch); err != nil {
 		return nil, btip, err
 	}
-	c.say("candidate-copied", "", branch, fmt.Sprintf("%s copied from %s, the release tool asked for v%s", strings.Join(copied, ", "), c.o.Base, v.rc(n)))
+	c.say("candidate-copied", "", branch, fmt.Sprintf("%s copied from %s, the release tool asked for v%s", strings.Join(copied, ", "), c.o.Base, v.RC(n)))
 	return copied, head, nil
 }
 
@@ -373,11 +373,11 @@ func cherryPick(repo, head, commit string) (string, error) {
 // yes reads a person's yes on the open candidate, and ships the version
 // on it: the release tool asked for vX.Y.0 on the branch, the issue and
 // the milestone closed.
-func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (string, error) {
+func (c *candidateRun) yes(title string, v MinorVersion, is forge.Issue, btip string) (string, error) {
 	where := fmt.Sprintf("#%d", is.ID)
 	t := forge.Target{Kind: "issue", ID: is.ID}
 	if !slices.Contains(is.Labels, c.accepted) {
-		return fmt.Sprintf("v%s waits for a person's yes on #%d", v.version(), is.ID), nil
+		return fmt.Sprintf("v%s waits for a person's yes on #%d", v.Version(), is.ID), nil
 	}
 	events, err := c.b.LabelEvents(is.ID)
 	if err != nil {
@@ -398,9 +398,9 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 		return "", nil
 	}
 	by := "" + yes.Author
-	n, tag := c.r.lastRC(v)
+	n, tag := c.r.LastRC(v)
 	if n == 0 {
-		c.say("candidate-waits", "", where, fmt.Sprintf("%s's yes, but the release tool has tagged no v%s-rc yet: it waits for the tag", by, v.version()))
+		c.say("candidate-waits", "", where, fmt.Sprintf("%s's yes, but the release tool has tagged no v%s-rc yet: it waits for the tag", by, v.Version()))
 		return "", nil
 	}
 	tagged, err := Git(c.o.Repo, nil, "rev-parse", tag+"^{commit}")
@@ -419,7 +419,7 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 	case later(at, yes.Created):
 		again = fmt.Sprintf("%s was tagged after %s's yes", tag, by)
 	case untried != "":
-		again = fmt.Sprintf("`%s` holds %s past %s, not tried yet: the next candidate carries it", v.branch(), untried, tag)
+		again = fmt.Sprintf("`%s` holds %s past %s, not tried yet: the next candidate carries it", v.Branch(), untried, tag)
 	}
 	if again != "" {
 		if err := c.f.Label(t, nil, []string{c.accepted}); err != nil {
@@ -433,15 +433,15 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 		c.say("candidate-yes-reset", "warn", where, again+": the yes taken off, said on it")
 		return "", nil
 	}
-	head, err := releaseAs(c.o.Repo, btip, v.version())
+	head, err := releaseAs(c.o.Repo, btip, v.Version())
 	if err != nil {
 		return "", err
 	}
-	if err := push(c.o.Repo, head, v.branch()); err != nil {
+	if err := push(c.o.Repo, head, v.Branch()); err != nil {
 		return "", err
 	}
-	body := fmt.Sprintf("**Shipping v%s**: %s's yes to `%s`. workline asked the release tool for `v%s` on `%s`, that candidate as tried and its versions; the tool tags it and publishes it.", v.version(), by, tag, v.version(), v.branch())
-	if err := c.f.Sticky(t, body, forge.Marker("candidate-shipped=v"+v.version()), true); err != nil { // its state comment, edited (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act)
+	body := fmt.Sprintf("**Shipping v%s**: %s's yes to `%s`. workline asked the release tool for `v%s` on `%s`, that candidate as tried and its versions; the tool tags it and publishes it.", v.Version(), by, tag, v.Version(), v.Branch())
+	if err := c.f.Sticky(t, body, forge.Marker("candidate-shipped=v"+v.Version()), true); err != nil { // its state comment, edited (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act)
 		return "", err
 	}
 	// The milestone first: a run that stops between the two finds the
@@ -452,8 +452,8 @@ func (c *candidateRun) yes(title string, v minor, is forge.Issue, btip string) (
 	if err := c.b.Close(is.ID, 0); err != nil {
 		return "", err
 	}
-	c.say("candidate-shipped", "", where, fmt.Sprintf("%s's yes to %s: the release tool asked for v%s on %s; #%d and milestone %s closed", by, tag, v.version(), v.branch(), is.ID, title))
-	return fmt.Sprintf("v%s shipped on %s's yes", v.version(), by), nil
+	c.say("candidate-shipped", "", where, fmt.Sprintf("%s's yes to %s: the release tool asked for v%s on %s; #%d and milestone %s closed", by, tag, v.Version(), v.Branch(), is.ID, title))
+	return fmt.Sprintf("v%s shipped on %s's yes", v.Version(), by), nil
 }
 
 // untried names the files the branch changes past the candidate tried
@@ -483,7 +483,7 @@ func untried(repo, tagged, btip string) (string, error) {
 // refused reads a candidate's issue closed by someone else than workline:
 // a person who may push and merge refuses it, once, and features wait for
 // a person's yes again, in a demotion's issue (demote.go).
-func (c *candidateRun) refused(v minor, is forge.Issue) (string, error) {
+func (c *candidateRun) refused(v MinorVersion, is forge.Issue) (string, error) {
 	where := fmt.Sprintf("#%d", is.ID)
 	notes, err := c.b.Notes(forge.Target{Kind: "issue", ID: is.ID})
 	if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
@@ -510,14 +510,14 @@ func (c *candidateRun) refused(v minor, is forge.Issue) (string, error) {
 		c.say("candidate-refusal-ignored", "warn", where, fmt.Sprintf("closed by %s, who may not push nor merge here: not taken for a refusal; reopen it, and a person who may push and merge closes it", by))
 		return "", nil
 	}
-	rc := v.rc(rcOf(is))
+	rc := v.RC(rcOf(is))
 	title := "workline: its " + kindFeature + " merge requests wait for a person's yes again (candidate v" + rc + " refused)"
 	body := fmt.Sprintf("**%s refused the release candidate `v%s`** (#%d). The merge policy is `enterprising`: features merged with no person's yes, the candidate their check. Until this issue is closed, each feature's pull request waits for a person's yes again, the label `%s`, as at `normal`.\n\n"+
 		"**To let features merge alone again, close this issue** — a person who may push and merge; a bot's close never lifts it.", who.Author, rc, is.ID, c.accepted)
 	if _, err := c.f.OpenIssue(title, body, forge.Marker("merge-demoted=candidate-v"+rc)); err != nil {
 		return "", err
 	}
-	note := fmt.Sprintf("**Refused by %s**: features wait for a person's yes on each pull request again, said in an issue of its own. Put what is wrong in issues of milestone %s: once merged, workline copies them onto `%s` and asks for the next candidate.", who.Author, v.title(), v.branch())
+	note := fmt.Sprintf("**Refused by %s**: features wait for a person's yes on each pull request again, said in an issue of its own. Put what is wrong in issues of milestone %s: once merged, workline copies them onto `%s` and asks for the next candidate.", who.Author, v.Title(), v.Branch())
 	if err := c.f.Sticky(forge.Target{Kind: "issue", ID: is.ID}, note, forge.Marker("candidate-refused=v"+rc), true); err != nil { // its state comment, edited (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act)
 		return "", err
 	}

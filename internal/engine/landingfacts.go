@@ -13,53 +13,53 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// minor is a milestone's version, its major and minor: the candidate's
+// MinorVersion is a milestone's version, its major and minor: the candidate's
 // branch and versions are told from it.
-type minor struct{ major, minor int }
+type MinorVersion struct{ Major, Minor int }
 
-func (v minor) title() string   { return fmt.Sprintf("v%d.%d", v.major, v.minor) }
-func (v minor) branch() string  { return fmt.Sprintf("release/v%d.%d", v.major, v.minor) }
-func (v minor) version() string { return fmt.Sprintf("%d.%d.0", v.major, v.minor) }
-func (v minor) rc(n int) string { return fmt.Sprintf("%s-rc.%d", v.version(), n) }
-func (v minor) less(w minor) bool {
-	return v.major < w.major || v.major == w.major && v.minor < w.minor
+func (v MinorVersion) Title() string   { return fmt.Sprintf("v%d.%d", v.Major, v.Minor) }
+func (v MinorVersion) Branch() string  { return fmt.Sprintf("release/v%d.%d", v.Major, v.Minor) }
+func (v MinorVersion) Version() string { return fmt.Sprintf("%d.%d.0", v.Major, v.Minor) }
+func (v MinorVersion) RC(n int) string { return fmt.Sprintf("%s-rc.%d", v.Version(), n) }
+func (v MinorVersion) Less(w MinorVersion) bool {
+	return v.Major < w.Major || v.Major == w.Major && v.Minor < w.Minor
 }
 
 var (
 	versionTitle = regexp.MustCompile(`^v?(\d+)\.(\d+)(?:\.0)?$`)
 	versionTag   = regexp.MustCompile(`^v(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$`)
 	branchName   = regexp.MustCompile(`^release/v(\d+)\.(\d+)$`)
-	releaseAsRC  = regexp.MustCompile(`(?m)^Release-As: \d+\.\d+\.\d+-rc\.(\d+)\s*$`)
+	ReleaseAsRC  = regexp.MustCompile(`(?m)^Release-As: \d+\.\d+\.\d+-rc\.(\d+)\s*$`)
 )
 
 // minorOf reads a version's major and minor from a regexp's first two
 // groups.
-func minorOf(m []string) minor {
+func minorOf(m []string) MinorVersion {
 	a, _ := strconv.Atoi(m[1])
 	b, _ := strconv.Atoi(m[2])
-	return minor{a, b}
+	return MinorVersion{a, b}
 }
 
-// milestoneVersion reads a milestone's title as a version, `v1.4`, `1.4`
+// MilestoneVersion reads a milestone's title as a version, `v1.4`, `1.4`
 // or `v1.4.0`; ok false for a title that names none.
-func milestoneVersion(title string) (minor, bool) {
+func MilestoneVersion(title string) (MinorVersion, bool) {
 	m := versionTitle.FindStringSubmatch(strings.TrimSpace(title))
 	if m == nil {
-		return minor{}, false
+		return MinorVersion{}, false
 	}
 	return minorOf(m), true
 }
 
-// remote is what origin holds of the releases: each version tag and each
+// Releases is what origin holds of the releases: each version tag and each
 // candidate's branch, with its commit.
-type remote struct {
+type Releases struct {
 	tags     map[string]string
-	branches map[string]string
+	Branches map[string]string
 }
 
-// remoteReleases lists origin's version tags and candidates' branches.
-func remoteReleases(repo string) (remote, error) {
-	r := remote{tags: map[string]string{}, branches: map[string]string{}}
+// RemoteReleases lists origin's version tags and candidates' branches.
+func RemoteReleases(repo string) (Releases, error) {
+	r := Releases{tags: map[string]string{}, Branches: map[string]string{}}
 	out, err := Git(repo, nil, "ls-remote", "origin", "refs/tags/v*", "refs/heads/release/v*")
 	if err != nil {
 		return r, fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
@@ -77,14 +77,14 @@ func remoteReleases(repo string) (remote, error) {
 			}
 			continue
 		}
-		r.branches[strings.TrimPrefix(ref, "refs/heads/")] = sha
+		r.Branches[strings.TrimPrefix(ref, "refs/heads/")] = sha
 	}
 	return r, nil
 }
 
-// lastRC is the highest `-rc.N` tagged for a version, and its tag; 0
+// LastRC is the highest `-rc.N` tagged for a version, and its tag; 0
 // when none is.
-func (r remote) lastRC(v minor) (int, string) {
+func (r Releases) LastRC(v MinorVersion) (int, string) {
 	n, tag := 0, ""
 	for t := range r.tags {
 		m := versionTag.FindStringSubmatch(t)
@@ -98,12 +98,12 @@ func (r remote) lastRC(v minor) (int, string) {
 	return n, tag
 }
 
-// released is the highest version origin's tags name, prereleases left
+// Released is the highest version origin's tags name, prereleases left
 // out: a milestone at or below it is out already.
-func (r remote) released() minor {
-	var top minor
+func (r Releases) Released() MinorVersion {
+	var top MinorVersion
 	for t := range r.tags {
-		if m := versionTag.FindStringSubmatch(t); m != nil && m[4] == "" && top.less(minorOf(m)) {
+		if m := versionTag.FindStringSubmatch(t); m != nil && m[4] == "" && top.Less(minorOf(m)) {
 			top = minorOf(m)
 		}
 	}
@@ -112,20 +112,20 @@ func (r remote) released() minor {
 
 // highest is the highest version origin's tags, its candidates' branches
 // and the open milestones name.
-func (r remote) highest(ms []forge.Milestone) minor {
-	var top minor
+func (r Releases) highest(ms []forge.Milestone) MinorVersion {
+	var top MinorVersion
 	for t := range r.tags {
-		if m := versionTag.FindStringSubmatch(t); m != nil && top.less(minorOf(m)) {
+		if m := versionTag.FindStringSubmatch(t); m != nil && top.Less(minorOf(m)) {
 			top = minorOf(m)
 		}
 	}
-	for b := range r.branches {
-		if m := branchName.FindStringSubmatch(b); m != nil && top.less(minorOf(m)) {
+	for b := range r.Branches {
+		if m := branchName.FindStringSubmatch(b); m != nil && top.Less(minorOf(m)) {
 			top = minorOf(m)
 		}
 	}
 	for _, m := range ms {
-		if v, ok := milestoneVersion(m.Title); ok && top.less(v) {
+		if v, ok := MilestoneVersion(m.Title); ok && top.Less(v) {
 			top = v
 		}
 	}
@@ -143,17 +143,17 @@ func NextMilestone(b forge.Backlog, repo string) (string, bool, error) {
 	if err != nil {
 		return "", false, err
 	}
-	r, err := remoteReleases(repo)
+	r, err := RemoteReleases(repo)
 	if err != nil {
 		return "", false, err
 	}
-	best, title, released := minor{}, "", r.released()
+	best, title, released := MinorVersion{}, "", r.Released()
 	for _, m := range ms {
-		v, ok := milestoneVersion(m.Title)
-		if _, cut := r.branches[v.branch()]; !ok || cut || !released.less(v) {
+		v, ok := MilestoneVersion(m.Title)
+		if _, cut := r.Branches[v.Branch()]; !ok || cut || !released.Less(v) {
 			continue // cut already, or out: an old milestone left open
 		}
-		if title == "" || v.less(best) {
+		if title == "" || v.Less(best) {
 			best, title = v, m.Title
 		}
 	}
@@ -161,7 +161,7 @@ func NextMilestone(b forge.Backlog, repo string) (string, bool, error) {
 		return title, false, nil
 	}
 	top := r.highest(ms)
-	return minor{top.major, top.minor + 1}.title(), true, nil
+	return MinorVersion{top.Major, top.Minor + 1}.Title(), true, nil
 }
 
 // featureMilestone puts a feature's issue in the next open milestone,
