@@ -92,7 +92,8 @@ func (r *Registry) Acts() (*Acts, string) {
 
 // BuiltinActs is what the compiled-in role that keeps the backlog
 // offers; nil when none joined offers it, a test's registry of fixture
-// roles: no intention is then an act on the backlog.
+// roles: the runner then refuses a verification or an act on the
+// backlog, saying so.
 func BuiltinActs() *Acts {
 	a, _ := builtins.Acts()
 	return a

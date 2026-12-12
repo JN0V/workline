@@ -3431,9 +3431,11 @@ func (a *applier) apply(in intent.Intention) error {
 		}
 		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.Marker())
 	case "verification":
-		if acts := contract.BuiltinActs(); acts != nil {
-			return acts.Verification(a, in)
+		acts := contract.BuiltinActs()
+		if acts == nil {
+			return errNoActs
 		}
+		return acts.Verification(a, in)
 	case "label":
 		m, _ := in.Value.(map[string]any)
 		if err := a.needForge("label"); err != nil {
@@ -3490,9 +3492,17 @@ func (a *applier) apply(in intent.Intention) error {
 			}
 			return a.plan.Apply(a, in.Kind)
 		}
+		if contract.BuiltinActs() == nil {
+			return fmt.Errorf("not implemented yet in this engine, or an act on the backlog: %w", errNoActs)
+		}
 	}
 	return fmt.Errorf("not implemented yet in this engine")
 }
+
+// errNoActs: no role that keeps the backlog joined (contract.Acts), a
+// test's fixture roles; a verification or an act on the backlog is then
+// refused.
+var errNoActs = errors.New("no role that keeps the backlog joined the engine")
 
 // allowed reports whether a repository path is within the role's duties.writes.
 func (a *applier) allowed(path string) bool {
