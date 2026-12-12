@@ -280,13 +280,13 @@ func OpenedBy(body string) string {
 // line as it reads, spaces aside. Two roles finding the same line get the
 // same key; the line changed, it is another subject.
 func CodeKey(path, line string) string {
-	sum := sha256.Sum256([]byte(path + "\n" + squeeze(line)))
+	sum := sha256.Sum256([]byte(path + "\n" + Squeeze(line)))
 	return "issue=" + path + "#" + hex.EncodeToString(sum[:])[:8]
 }
 
 // TitleKey is the subject of a finding that names no code: its title,
 // spaces and case aside.
 func TitleKey(title string) string {
-	sum := sha256.Sum256([]byte(strings.ToLower(squeeze(title))))
+	sum := sha256.Sum256([]byte(strings.ToLower(Squeeze(title))))
 	return "issue=title#" + hex.EncodeToString(sum[:])[:8]
 }

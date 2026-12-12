@@ -38,7 +38,7 @@ func Readied(is forge.Issue) bool {
 // Accepted says whether a person accepted an issue's drafts, by its label
 // — read on the issue, never taken from a proposal.
 func Accepted(is forge.Issue) bool {
-	return slices.ContainsFunc(acceptedLabels, func(l string) bool { return slices.Contains(is.Labels, l) })
+	return slices.ContainsFunc(AcceptedLabels, func(l string) bool { return slices.Contains(is.Labels, l) })
 }
 
 // ReadyRemoves are the labels an issue moved to ready loses: those of its
@@ -46,7 +46,7 @@ func Accepted(is forge.Issue) bool {
 // proposal label (ADR-0038).
 func ReadyRemoves(is forge.Issue) []string {
 	out := []string{LabelToRefine, LabelDraft, LabelAccepted}
-	for _, l := range []string{scopedAccepted, LabelProposed, scopedProposed} {
+	for _, l := range []string{ScopedAccepted, LabelProposed, ScopedProposed} {
 		if slices.Contains(is.Labels, l) {
 			out = append(out, l)
 		}

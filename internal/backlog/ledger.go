@@ -30,15 +30,15 @@ import (
 // a person; and a person's yes, read in either spelling.
 const (
 	LabelProposed  = "workline:proposed"
-	scopedProposed = "workline::proposed"
-	scopedAccepted = "workline::accepted"
+	ScopedProposed = "workline::proposed"
+	ScopedAccepted = "workline::accepted"
 )
 
 // ProposedLabel is the label the role puts on an issue waiting on a person,
 // as the forge names it: scoped on GitLab.
 func ProposedLabel(f any) string {
 	if forge.ScopedLabels(f) {
-		return scopedProposed
+		return ScopedProposed
 	}
 	return LabelProposed
 }
@@ -48,17 +48,17 @@ func ProposedLabel(f any) string {
 // the plan has scoped labels exclusive. Either spelling is a yes.
 func AcceptedLabel(f any) string {
 	if forge.ScopedLabels(f) {
-		return scopedAccepted
+		return ScopedAccepted
 	}
 	return LabelAccepted
 }
 
 // acceptedLabels are a person's yes, in both spellings.
-var acceptedLabels = []string{LabelAccepted, scopedAccepted}
+var AcceptedLabels = []string{LabelAccepted, ScopedAccepted}
 
 // Proposed says whether an issue bears the role's label, either spelling.
 func Proposed(is forge.Issue) bool {
-	return slices.Contains(is.Labels, LabelProposed) || slices.Contains(is.Labels, scopedProposed)
+	return slices.Contains(is.Labels, LabelProposed) || slices.Contains(is.Labels, ScopedProposed)
 }
 
 // UndoneMax is how many acts of a kind done alone a person undoes, across
@@ -282,7 +282,7 @@ func BroughtBack(b forge.Backlog, is forge.Issue, st *State, notes []forge.Note)
 	}
 	when := ""
 	for i := len(events) - 1; i >= 0; i-- {
-		if e := events[i]; !e.Added && (e.Label == LabelProposed || e.Label == scopedProposed) {
+		if e := events[i]; !e.Added && (e.Label == LabelProposed || e.Label == ScopedProposed) {
 			when = e.Created
 			break
 		}
@@ -327,10 +327,10 @@ func LeftBehind(is forge.Issue, st *State, comments []string, role string) bool 
 // person taking the role's label off: what they said with it is part of
 // their "not now". A time that does not read counts as before.
 func heardAt(notes []forge.Note, is forge.Issue, when string) int {
-	at, ok := readTime(when)
+	at, ok := ReadTime(when)
 	n := 0
 	for _, c := range Counted(notes, is) {
-		if t, known := readTime(c.Created); !ok || !known || !t.After(at) {
+		if t, known := ReadTime(c.Created); !ok || !known || !t.After(at) {
 			n++
 		}
 	}
@@ -338,8 +338,8 @@ func heardAt(notes []forge.Note, is forge.Issue, when string) int {
 }
 
 // readTime reads a forge's time: RFC 3339, or a day.
-func readTime(s string) (time.Time, bool) {
-	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, dateLayout} {
+func ReadTime(s string) (time.Time, bool) {
+	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, DateLayout} {
 		if t, err := time.Parse(layout, s); err == nil {
 			return t, true
 		}
@@ -625,7 +625,7 @@ func (l *Ledger) readReport(f forge.Backlog, role string, open map[int]forge.Iss
 		if !strings.Contains(notes[i].Body, RecordMarker(role)) {
 			continue
 		}
-		text, ok := yamlBlock(notes[i].Body)
+		text, ok := YAMLBlock(notes[i].Body)
 		if !ok {
 			l.Broken = fmt.Errorf("no YAML block")
 		} else if err := yaml.Unmarshal([]byte(text), &old); err != nil {
@@ -716,7 +716,7 @@ func (p *Plan) stateOf(id int, st *State) {
 	}
 }
 
-func today() string { return clock.Now().UTC().Format(dateLayout) }
+func today() string { return clock.Now().UTC().Format(DateLayout) }
 
 // Persist writes what the run leaves on each issue (ADR-0038): its record
 // in its state comment, edited in place; the label workline:proposed on an
@@ -804,7 +804,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			// Left for a person after "no test possible", or held for
 			// scenarios no test can name: said until it is answered
 			// (#815, #855).
-			len(missingSections(*is, st)) == 0 && !waits {
+			len(MissingSections(*is, st)) == 0 && !waits {
 			// Acted on, answered, or complete since: nothing left unsaid.
 			st.Silent = ""
 		}
@@ -829,7 +829,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			st.SetHeard(n, p.ledger.Notes[id], *is)
 		case Accepted(*is) && p.Unaccepted[id] == "":
 			// Their yes, on every plan: the role takes its label off itself.
-			for _, l := range []string{st.Label, LabelProposed, scopedProposed} {
+			for _, l := range []string{st.Label, LabelProposed, ScopedProposed} {
 				if l != "" && slices.Contains(is.Labels, l) && !slices.Contains(w.remove, l) {
 					w.remove = append(w.remove, l)
 				}
@@ -839,7 +839,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			// A yes dropped on a parent (#1208, #1213): taken off, and what
 			// the issue holds proposed labelled as with no yes, a closing
 			// proposed in this run among it.
-			for _, l := range acceptedLabels {
+			for _, l := range AcceptedLabels {
 				if slices.Contains(is.Labels, l) && !slices.Contains(w.remove, l) {
 					w.remove = append(w.remove, l)
 				}
@@ -1019,7 +1019,7 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		if !slices.ContainsFunc(p.Findings, func(x verdict.Finding) bool {
 			return x.Where == where && (x.Rule == "proposed" || x.Rule == "done" || x.Rule == "done-as-accepted")
 		}) {
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposed", Level: "info", Where: where, Message: w.st.waitsOn()})
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposed", Level: "info", Where: where, Message: w.st.WaitsOn()})
 		}
 	}
 	return nil
@@ -1027,11 +1027,11 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 
 // waitsOn says what an issue newly labelled waits on a person for, in the
 // summary: what it proposes, or the drafts in it.
-func (s State) waitsOn() string {
+func (s State) WaitsOn() string {
 	var says []string
 	for _, q := range ForPerson(s.Proposed) {
 		if q.Proposal != nil {
-			says = append(says, strings.TrimSuffix(strings.TrimSpace(offer(*q.Proposal)), "."))
+			says = append(says, strings.TrimSuffix(strings.TrimSpace(Offer(*q.Proposal)), "."))
 		} else if q.Line != "" {
 			says = append(says, strings.TrimSuffix(q.Line, "."))
 		}
@@ -1065,7 +1065,7 @@ func linkComments(b forge.Backlog, f forge.Forge, role string, id int, st *State
 			read = true
 		}
 		for k := len(notes) - 1; k >= 0; k-- {
-			if !strings.Contains(notes[k].Body, d.to.marker(role)) {
+			if !strings.Contains(notes[k].Body, d.to.Marker(role)) {
 				continue
 			}
 			if url := forge.CommentLink(f, id, notes[k].ID); url != "" {
@@ -1135,15 +1135,15 @@ func (p *Plan) reply(id int, a *Answer) string {
 		switch {
 		case d.Mode == Act && d.Act.Do == "refine" && !d.Act.ToReporter:
 			names := slices.DeleteFunc(slices.Clone(d.Act.Added), func(n string) bool { return n == DescriptionName })
-			line := "rewrote " + and(names) + " in place"
+			line := "rewrote " + And(names) + " in place"
 			if len(names) < len(d.Act.Added) {
 				line += ", its text on top taken into the " + worktext.Name(worktext.Need)
 			}
 			did = append(did, line)
 		case d.Mode == Act:
-			did = append(did, strings.TrimSuffix(describe(d.Act, "Closed"), "."))
+			did = append(did, strings.TrimSuffix(Describe(d.Act, "Closed"), "."))
 		case d.Mode == Propose:
-			did = append(did, "proposes: "+strings.TrimSuffix(offer(d.Act), "."))
+			did = append(did, "proposes: "+strings.TrimSuffix(Offer(d.Act), "."))
 		}
 	}
 	who := ""

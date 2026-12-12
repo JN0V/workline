@@ -128,7 +128,7 @@ func (p *Plan) scopeKeptOf(f forge.Backlog, is forge.Issue, c *Proposal) ([]stri
 	if len(added) > 0 {
 		said := fmt.Sprintf("its %s names `%s` now: new test files the developer kept beside it", worktext.Name(worktext.Scope), strings.Join(added, "`, `"))
 		c.Why = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(c.Why), ".") + "; " + said + ".")
-		p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-kept", Level: "info", Where: c.where(), Message: said})
+		p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-kept", Level: "info", Where: c.Where(), Message: said})
 	}
 	return kept, nil
 }

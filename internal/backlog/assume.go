@@ -137,7 +137,7 @@ func Unanswered(notes []forge.Note, role string, is forge.Issue) (Silence, bool)
 			round++
 			open = strings.HasPrefix(last, "<!-- workline:"+role+"/ask")
 			s = Silence{Round: round}
-			s.Since, s.Dated = readTime(n.Created)
+			s.Since, s.Dated = ReadTime(n.Created)
 		case !engine && !strings.Contains(n.Body, "<!-- workline:") && countsAnswer(n, is):
 			open = false
 		}
@@ -166,7 +166,7 @@ func OnlyDrafts(is forge.Issue, st *State) bool {
 // no time for the label — drafts whose marks came in the body, never
 // labelled (#1021) —, from the product owner's first comment on it.
 func DraftsSince(labeled string, notes []forge.Note, is forge.Issue) (time.Time, bool) {
-	at, ok := readTime(labeled)
+	at, ok := ReadTime(labeled)
 	if !ok {
 		at, ok = firstRead(notes)
 	}
@@ -174,7 +174,7 @@ func DraftsSince(labeled string, notes []forge.Note, is forge.Issue) (time.Time,
 		return time.Time{}, false
 	}
 	for _, n := range Counted(notes, is) {
-		if t, known := readTime(n.Created); known && t.After(at) {
+		if t, known := ReadTime(n.Created); known && t.After(at) {
 			at = t
 		}
 	}
@@ -187,7 +187,7 @@ func DraftsSince(labeled string, notes []forge.Note, is forge.Issue) (time.Time,
 func firstRead(notes []forge.Note) (time.Time, bool) {
 	for _, n := range notes {
 		if Round(n.Body, Keeper) || strings.Contains(n.Body, "<!-- workline:sticky="+Keeper+"/") {
-			if t, ok := readTime(n.Created); ok {
+			if t, ok := ReadTime(n.Created); ok {
 				return t, true
 			}
 		}
@@ -249,7 +249,7 @@ const answeredMark = " Answered by "
 
 // bare is a login as a record writes it: its name, never a mention that
 // would notify the person.
-func bare(who string) string {
+func Bare(who string) string {
 	return strings.ReplaceAll(who, "@", "")
 }
 
@@ -260,7 +260,7 @@ func WithAnswered(body, who, day string) string {
 	changed := false
 	for i, l := range lines {
 		if strings.HasPrefix(l, "- "+AssumedLead) && !strings.Contains(l, answeredMark) {
-			lines[i] = l + fmt.Sprintf("%s%s on %s: their answer stands over it.", answeredMark, bare(who), day)
+			lines[i] = l + fmt.Sprintf("%s%s on %s: their answer stands over it.", answeredMark, Bare(who), day)
 			changed = true
 		}
 	}
@@ -278,13 +278,13 @@ func AnsweredAfter(is forge.Issue, st *State, notes []forge.Note) string {
 	if st == nil || st.AssumedAt == "" || !hasOpenAssumption(is.Body) {
 		return ""
 	}
-	at, ok := readTime(st.AssumedAt)
+	at, ok := ReadTime(st.AssumedAt)
 	if !ok {
 		return ""
 	}
 	who := ""
 	for _, n := range Counted(notes, is) {
-		if t, known := readTime(n.Created); known && t.After(at) {
+		if t, known := ReadTime(n.Created); known && t.After(at) {
 			who = n.Author
 		}
 	}
@@ -350,7 +350,7 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *Proposal) (rule, why
 		return "assume-early", fmt.Sprintf("asked on %s: an assumption is taken from %s (acts.ask.wait %s)",
 			s.Since.UTC().Format("2006-01-02 15:04 UTC"), s.Since.Add(w.D).UTC().Format("2006-01-02 15:04 UTC"), w.Say())
 	}
-	c.Round, c.Asked = s.Round, s.Since.UTC().Format(dateLayout)
+	c.Round, c.Asked = s.Round, s.Since.UTC().Format(DateLayout)
 	c.Written = AssumptionLine(today(), fmt.Sprintf("the question of %s unanswered after %s", c.Asked, w.Say()), c.Assumption)
 	return "", ""
 }
@@ -382,7 +382,7 @@ func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *State) (names []st
 	if len(names) > 1 {
 		drafts = "drafts"
 	}
-	how := fmt.Sprintf("the %s %s, the role going on at once (acts.ask.wait 0)", and(names), drafts)
+	how := fmt.Sprintf("the %s %s, the role going on at once (acts.ask.wait 0)", And(names), drafts)
 	if w.D > 0 {
 		trail, err := f.Trail(is.ID, LabelDraft)
 		if err != nil {
@@ -396,7 +396,7 @@ func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *State) (names []st
 			return nil, "", fmt.Sprintf("; its drafts are taken as assumptions from %s, with no answer (acts.ask.wait %s)",
 				since.Add(w.D).UTC().Format("2006-01-02 15:04 UTC"), w.Say())
 		}
-		how = fmt.Sprintf("the %s %s unanswered after %s", and(names), drafts, w.Say())
+		how = fmt.Sprintf("the %s %s unanswered after %s", And(names), drafts, w.Say())
 	}
 	return names, AssumptionLine(today(), how, "written as the role drafted it, for a person to correct"), ""
 }

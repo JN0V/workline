@@ -39,26 +39,26 @@ type Did struct {
 	// to, this run's only: the comment it wrote to the reporter, a question
 	// or a proposal, found by its marker once posted, its line then linking
 	// to it (Persist) — the question written once, there.
-	to *comment
+	to *ReporterComment
 }
 
 // comment is a comment to an issue's reporter: an ask, or a proposal to
 // an outsider, and its round.
-type comment struct {
-	proposal bool
-	round    int
+type ReporterComment struct {
+	Proposes bool
+	AtRound  int
 }
 
 // marker is what the comment carries, for the role.
-func (c comment) marker(role string) string {
-	if c.proposal {
+func (c ReporterComment) Marker(role string) string {
+	if c.Proposes {
 		return ProposalMarker(role, c.Round())
 	}
 	return AskMarker(role, c.Round())
 }
 
 // Round is the comment's round, the first when it was not said.
-func (c comment) Round() int { return max(c.round, 1) }
+func (c ReporterComment) Round() int { return max(c.AtRound, 1) }
 
 // Below is where a line of the role's comment says the comment it wrote
 // to the reporter is, until it links to it.
@@ -78,28 +78,28 @@ func (p *Plan) recordDid(c Proposal) {
 		return
 	}
 	now := clock.Now().UTC()
-	line := describe(c, "Closed")
-	var to *comment
+	line := Describe(c, "Closed")
+	var to *ReporterComment
 	switch {
 	case c.Do == "refine" && !c.ToReporter:
 		line = refined(c)
 	case c.Do == "ask" || c.Do == "refine":
 		// What it asked or proposed is in that comment, which notifies
 		// them: said here, never written twice.
-		line, to = wrote(c), &comment{proposal: c.Do == "refine", round: c.Round}
+		line, to = wrote(c), &ReporterComment{Proposes: c.Do == "refine", AtRound: c.Round}
 	}
 	if utf8.RuneCountInString(line) > didLine {
 		line = string([]rune(line)[:didLine-1]) + "…"
 	}
-	oldest := now.AddDate(0, 0, -DidDays).Format(dateLayout)
+	oldest := now.AddDate(0, 0, -DidDays).Format(DateLayout)
 	p.Record.Did = slices.DeleteFunc(p.Record.Did, func(d Did) bool { return d.Day < oldest })
-	d := Did{Issue: c.Issue, Act: c.Kind(), Level: p.config.Level, Day: now.Format(dateLayout), Line: line, Yes: c.Ticked, to: to,
+	d := Did{Issue: c.Issue, Act: c.Kind(), Level: p.config.Level, Day: now.Format(DateLayout), Line: line, Yes: c.Ticked, to: to,
 		At: p.config.Read.At, Body: p.config.Read.Bodies[c.Issue]}
 	if c.Ticked == "" {
 		d.Model = p.config.Read.Model
 	}
 	if d.Act == "ready" && slices.ContainsFunc(p.Record.Did, func(e Did) bool {
-		return e.Issue == d.Issue && e.Act == d.Act && e.Day == d.Day && e.Line == d.Line && bare(e.Yes) == bare(d.Yes)
+		return e.Issue == d.Issue && e.Act == d.Act && e.Day == d.Day && e.Line == d.Line && Bare(e.Yes) == Bare(d.Yes)
 	}) {
 		return // a ready said again that day, the same, on an issue already ready: no new line
 	}
@@ -238,6 +238,6 @@ func (p *Plan) unaccept(c Proposal, why, then string) {
 	p.Unaccepted[c.Issue] = why
 	now := clock.Now().UTC()
 	line := fmt.Sprintf("Took `%s` off #%d, put by %s: %s; %s.", LabelAccepted, c.Issue, c.Ticked, strings.TrimSuffix(why, "."), then)
-	p.Record.Did = append(p.Record.Did, Did{Issue: c.Issue, Act: "unaccept", Level: p.config.Level, Day: now.Format(dateLayout), Line: line,
+	p.Record.Did = append(p.Record.Did, Did{Issue: c.Issue, Act: "unaccept", Level: p.config.Level, Day: now.Format(DateLayout), Line: line,
 		At: p.config.Read.At, Body: p.config.Read.Bodies[c.Issue]})
 }

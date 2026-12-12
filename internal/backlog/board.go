@@ -47,23 +47,23 @@ type Wait struct {
 // Day reads a forge's time — RFC 3339 or YYYY-MM-DD — as its day in UTC;
 // "" when it does not read.
 func Day(s string) string {
-	if t, ok := moment(s); ok {
-		return t.UTC().Format(dateLayout)
+	if t, ok := ReadMoment(s); ok {
+		return t.UTC().Format(DateLayout)
 	}
 	return ""
 }
 
 // Moment reads a forge's time, RFC 3339 or YYYY-MM-DD; false when it is
 // neither.
-func Moment(s string) (time.Time, bool) { return moment(s) }
+func Moment(s string) (time.Time, bool) { return ReadMoment(s) }
 
 // moment reads a forge's time, RFC 3339 or YYYY-MM-DD.
-func moment(s string) (time.Time, bool) {
+func ReadMoment(s string) (time.Time, bool) {
 	s = strings.TrimSpace(s)
 	if t, err := time.Parse(time.RFC3339, s); err == nil {
 		return t, true
 	}
-	if t, err := time.Parse(dateLayout, s); err == nil {
+	if t, err := time.Parse(DateLayout, s); err == nil {
 		return t, true
 	}
 	return time.Time{}, false
@@ -71,11 +71,11 @@ func moment(s string) (time.Time, bool) {
 
 // Days is how many days lie between a day and now's, in UTC.
 func Days(day string, now time.Time) int {
-	t, err := time.Parse(dateLayout, day)
+	t, err := time.Parse(DateLayout, day)
 	if err != nil {
 		return 0
 	}
-	today, _ := time.Parse(dateLayout, now.UTC().Format(dateLayout))
+	today, _ := time.Parse(DateLayout, now.UTC().Format(DateLayout))
 	return int(today.Sub(t).Hours() / 24)
 }
 
@@ -83,12 +83,12 @@ func Days(day string, now time.Time) int {
 // got the label, when no pull or merge request nor commit named it since;
 // known false when the forge does not say that day.
 func ReadyWait(id int, t forge.Trail) (w *Wait, known bool) {
-	labeled, ok := moment(t.Labeled)
+	labeled, ok := ReadMoment(t.Labeled)
 	if !ok {
 		return nil, false
 	}
 	for _, l := range t.Links {
-		if at, ok := moment(l.At); ok && !at.Before(labeled) {
+		if at, ok := ReadMoment(l.At); ok && !at.Before(labeled) {
 			return nil, true // something started since
 		}
 	}
@@ -208,7 +208,7 @@ func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending,
 // StuckLine says what a stuck issue waits on, since when, and what to do,
 // as the job's summary says it (ADR-0031; ADR-0038).
 func (b Board) StuckLine(w Wait) string {
-	since := fmt.Sprintf("%s (%s)", w.Since, plural(Days(w.Since, b.now), "day"))
+	since := fmt.Sprintf("%s (%s)", w.Since, Plural(Days(w.Since, b.now), "day"))
 	switch w.Waits {
 	case WaitsReady:
 		return fmt.Sprintf("ready since %s; no pull request nor commit names it since: take it, or take `%s` off", since, LabelReady)
@@ -226,7 +226,7 @@ func (b Board) StuckLine(w Wait) string {
 }
 
 // plural says a count of a thing: "1 day", "14 days".
-func plural(n int, thing string) string {
+func Plural(n int, thing string) string {
 	if n == 1 {
 		return "1 " + thing
 	}

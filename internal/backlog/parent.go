@@ -79,7 +79,7 @@ func VerificationItems(body string) []string {
 		}
 	}
 	if len(items) == 0 {
-		return []string{squeeze(text)}
+		return []string{Squeeze(text)}
 	}
 	return items
 }
@@ -93,7 +93,7 @@ func plain(s string) string {
 		}
 		return r
 	}, strings.ToLower(s))
-	return strings.TrimRight(squeeze(s), " .;:,!")
+	return strings.TrimRight(Squeeze(s), " .;:,!")
 }
 
 // Part is one child as the parent's report reads it: the issue, open or
@@ -277,7 +277,7 @@ func ReadEvidence(parent forge.Issue, parts []Part, role string, tests TestFinde
 		fmt.Fprintf(&b, "\n**All %d parts are closed: for a person to accept.** Close this issue as completed, or label it `%s`, to accept the need; or keep it open — reopen a part, or open one for what is missing.", ev.Parts, LabelAccepted)
 		var missing []string
 		if len(ev.Undone) > 0 {
-			missing = append(missing, "the part of "+issueList(ev.Undone)+" not delivered")
+			missing = append(missing, "the part of "+IssueList(ev.Undone)+" not delivered")
 		}
 		if n := len(ev.Unproved); n > 0 {
 			missing = append(missing, fmt.Sprintf("%d item(s) of its %s not proved", n, worktext.Name(worktext.Verification)))
@@ -579,5 +579,5 @@ func closerName(c forge.Closer) string {
 
 // cell is a text fit for a table's cell: one line, no column mark.
 func cell(s string) string {
-	return strings.ReplaceAll(squeeze(s), "|", `\|`)
+	return strings.ReplaceAll(Squeeze(s), "|", `\|`)
 }

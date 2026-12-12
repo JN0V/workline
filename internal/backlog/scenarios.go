@@ -21,7 +21,7 @@ func HeldForScenarios(silent string) bool {
 
 // rewritesOwn closes that word when the Validation is the role's own text,
 // its to rewrite (Revisable); a person's otherwise.
-const rewritesOwn = "; the text is the product owner's own"
+const RewritesOwn = "; the text is the product owner's own"
 
 // ScenariosUnread says whether an issue's Validation names no scenario the
 // tester reads — prose (#1019); Given / When / Then with no name is read,
@@ -31,7 +31,7 @@ const rewritesOwn = "; the text is the product owner's own"
 // it is missing (NotReady).
 func ScenariosUnread(is forge.Issue, st *State) (unread, own bool) {
 	v := worktext.ByMeaning(is.Body)[worktext.Validation]
-	if strings.TrimSpace(markup.ReplaceAllString(v.Text, "")) == "" || len(worktext.Scenarios(v.Text)) > 0 {
+	if strings.TrimSpace(Markup.ReplaceAllString(v.Text, "")) == "" || len(worktext.Scenarios(v.Text)) > 0 {
 		return false, false
 	}
 	return true, len(Revisable(is, st, &SpecReview{In: []string{v.Heading}})) > 0
@@ -40,7 +40,7 @@ func ScenariosUnread(is forge.Issue, st *State) (unread, own bool) {
 // scenariosUnreadWhy is the reason said on an issue held for its unread
 // scenarios.
 func scenariosUnreadWhy(own bool) string {
-	return ScenariosNoneSilent + map[bool]string{true: rewritesOwn}[own]
+	return ScenariosNoneSilent + map[bool]string{true: RewritesOwn}[own]
 }
 
 // scenariosUnreadSaid is what the issue's state tells a person of it: why
@@ -48,11 +48,11 @@ func scenariosUnreadWhy(own bool) string {
 func scenariosUnreadSaid(silent string) string {
 	next := "a person accepts named scenarios the product owner proposes from its words, when it proposes them (" + LabelAccepted + "), or rewrites each scenario of its " +
 		worktext.Name(worktext.Validation) + " as " + worktext.ScenarioForm + ", or as a `Scenario: <name>` line with its Given / When / Then below; it then goes to its tests"
-	if strings.HasSuffix(silent, rewritesOwn) {
+	if strings.HasSuffix(silent, RewritesOwn) {
 		next = "the product owner rewrites its " + worktext.Name(worktext.Validation) + ", each scenario " + worktext.ScenarioForm +
 			"; or a person does; it then goes to its tests"
 	}
-	return Said("The product owner", "leaves this issue in refine: no test would be written first", strings.TrimSuffix(silent, rewritesOwn), next)
+	return Said("The product owner", "leaves this issue in refine: no test would be written first", strings.TrimSuffix(silent, RewritesOwn), next)
 }
 
 // ScenariosUnreadTask tells the agent, on an issue whose Validation no
@@ -83,6 +83,6 @@ var markedDraft = regexp.MustCompile(`(?i)^(?:\*\*|__)?draft\s*:`)
 // final. It is not ready until it is rewritten — the role may, Rewritable
 // — or a person accepts it (workline:accepted); never taken as written.
 func MarkedDraft(body string, m worktext.Meaning) bool {
-	text := strings.TrimSpace(markup.ReplaceAllString(worktext.ByMeaning(body)[m].Text, ""))
-	return drafted(m) && markedDraft.MatchString(text)
+	text := strings.TrimSpace(Markup.ReplaceAllString(worktext.ByMeaning(body)[m].Text, ""))
+	return DraftedMeaning(m) && markedDraft.MatchString(text)
 }

@@ -98,7 +98,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 					c.Scope = rest
 					c.ScopeDropped = bad
 					for _, b := range bad {
-						p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-line-dropped", Level: "info", Where: c.where(),
+						p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-line-dropped", Level: "info", Where: c.Where(),
 							Message: fmt.Sprintf("its %s line naming `%s` was left out: not in the repository; the other lines are written", worktext.Name(worktext.Scope), b)})
 					}
 					bad = nil
@@ -106,10 +106,10 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			}
 			switch {
 			case len(c.Sources) == 0 && len(bad) == 0 && !worktext.MarksNew(c.Scope):
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.where(),
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.Where(),
 					Message: fmt.Sprintf("could not tell which files #%d is about, so its %[2]s was left out: add a %[2]s naming them, or leave it", c.Issue, worktext.Name(worktext.Scope))})
 			case len(bad) > 0:
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.where(),
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.Where(),
 					Message: fmt.Sprintf("its %[1]s named %[2]s, which the repository does not hold, so it was left out: name a path it holds, a glob matching one, or a new file on a line `New:`", worktext.Name(worktext.Scope), strings.Join(bad, ", "))})
 			}
 			if len(c.Sources) == 0 && !worktext.MarksNew(c.Scope) || len(bad) > 0 {
@@ -253,7 +253,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			return "scope-unread", fmt.Sprintf("nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written from that code at the next run", c.Issue, worktext.Name(worktext.Scope))
 		}
 		if unread != "" {
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-unread", Level: "info", Where: c.where(), Message: unread})
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-unread", Level: "info", Where: c.Where(), Message: unread})
 		}
 		if len(added) == 0 && len(c.Correct) == 0 {
 			if len(c.Repeated) > 0 {
@@ -262,7 +262,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			return "nothing-to-refine", "nothing written: the sections it drafted are in the issue already, never rewritten"
 		}
 		if len(kept) > 0 {
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "section-kept", Where: c.where(),
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "section-kept", Where: c.Where(),
 				Message: "already in the body, left as it is: " + strings.Join(kept, ", ")})
 		}
 	case "ready":
@@ -319,7 +319,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		if c.TooBig {
 			if why := p.splitAfterTests(is, *c); why != "" {
 				c.TooBig = false // readied all the same, no split asked after its tests
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "too-big-ready-dropped", Level: "info", Where: c.where(),
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "too-big-ready-dropped", Level: "info", Where: c.Where(),
 					Message: "`too-big` left out of its `ready`: " + why})
 			}
 		}
@@ -334,19 +334,19 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 // layout is the order the role writes an issue's sections in, the table's
 // (worktext.Headings): the person's part above a thematic break, the builder's
 // below it. The example and the steps are never required.
-func layout() []worktext.Meaning { return worktext.Headings.Meanings() }
+func Layout() []worktext.Meaning { return worktext.Headings.Meanings() }
 
 // builder says whether a section is of the builder's part, below the break.
-func builder(m worktext.Meaning) bool { return worktext.Headings.Builder(m) }
+func Builder(m worktext.Meaning) bool { return worktext.Headings.Builder(m) }
 
 // drafted says whether the role writes a section as a draft, a person's to
 // state: the person's part.
-func drafted(m worktext.Meaning) bool { return m != "" && !builder(m) }
+func DraftedMeaning(m worktext.Meaning) bool { return m != "" && !Builder(m) }
 
 // Drafted says whether the role writes a section, by its heading, as a
 // draft, a person's to make theirs: the need and how it is accepted, an
 // example, the steps to reproduce. Not marked a draft, it is a person's.
-func Drafted(name string) bool { return drafted(worktext.MeaningOf(name)) }
+func Drafted(name string) bool { return DraftedMeaning(worktext.MeaningOf(name)) }
 
 // Text is the text a refine gives a section, by its meaning: the fields of
 // a refine are named by meaning.
@@ -369,7 +369,7 @@ func (c Proposal) Text(m worktext.Meaning) string {
 }
 
 // named is the heading names give meaning m, or the one it is written under.
-func named(names []string, m worktext.Meaning) string {
+func Named(names []string, m worktext.Meaning) string {
 	if n, ok := worktext.Headings.In(names, m); ok {
 		return n
 	}
@@ -388,7 +388,7 @@ func DraftLine(role string) string { return DraftMarker }
 // before the role kept its digest is told by its marker alone.
 func IsDraft(body string, m worktext.Meaning, st *State) bool {
 	text := worktext.ByMeaning(body)[m].Text
-	if !drafted(m) || !strings.Contains(text, DraftMarker) {
+	if !DraftedMeaning(m) || !strings.Contains(text, DraftMarker) {
 		return false
 	}
 	_, wrote := st.wrote(m)
@@ -397,7 +397,7 @@ func IsDraft(body string, m worktext.Meaning, st *State) bool {
 
 // HasDraft says whether an issue's body holds a draft of the role's still.
 func HasDraft(body string, st *State) bool {
-	return slices.ContainsFunc(layout(), func(m worktext.Meaning) bool { return IsDraft(body, m, st) })
+	return slices.ContainsFunc(Layout(), func(m worktext.Meaning) bool { return IsDraft(body, m, st) })
 }
 
 // Refine is an issue's body with the sections it lacks written: one there
@@ -420,14 +420,14 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 	}
 	var writes []write
 	var kept []string
-	for _, m := range layout() {
+	for _, m := range Layout() {
 		text := Inert(strings.TrimSpace(c.Text(m))) // no quick action run on GitLab when the body is written
 		if text == "" || worktext.Has(c.Refused, m) || worktext.Testers(m) && role != TesterRole {
 			// The Verification is the tester's to write (ADR-0066): one
 			// another role gives is left out.
 			continue
 		}
-		if drafted(m) {
+		if DraftedMeaning(m) {
 			text = DraftLine(role) + "\n\n" + text
 		}
 		// A section there is written under its heading in the body; one
@@ -442,7 +442,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		// answer the reviewer, or to add to it what the issue settles,
 		// each line a person wrote kept word for word (#2512).
 		revise := worktext.Has(c.Revise, m) || m == worktext.Scope && keepsLines(old.Text, text)
-		revised := ok && strings.TrimSpace(old.Text) != "" && revise && squeeze(StripDrafts(old.Text)) != squeeze(StripDrafts(text))
+		revised := ok && strings.TrimSpace(old.Text) != "" && revise && Squeeze(StripDrafts(old.Text)) != Squeeze(StripDrafts(text))
 		if ok && strings.TrimSpace(old.Text) != "" && !revised {
 			kept = append(kept, name)
 			continue
@@ -451,7 +451,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 	}
 	below := -1 // the last builder's section written: what the top folded goes there
 	for i, w := range writes {
-		if builder(w.m) {
+		if Builder(w.m) {
 			below = i
 		}
 	}
@@ -489,10 +489,10 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 func keepsLines(old, text string) bool {
 	have := map[string]bool{}
 	for _, l := range strings.Split(StripDrafts(text), "\n") {
-		have[squeeze(l)] = true
+		have[Squeeze(l)] = true
 	}
 	for _, l := range strings.Split(StripDrafts(old), "\n") {
-		if t := squeeze(l); t != "" && !have[t] {
+		if t := Squeeze(l); t != "" && !have[t] {
 			return false
 		}
 	}
@@ -500,7 +500,7 @@ func keepsLines(old, text string) bool {
 }
 
 // isBuilder says whether a section, by its heading, is of the builder's part.
-func isBuilder(name string) bool { return builder(worktext.MeaningOf(name)) }
+func isBuilder(name string) bool { return Builder(worktext.MeaningOf(name)) }
 
 // insert adds a section where the layout puts it: after the nearest one
 // before it in the body — above the break when it is the person's —, else
@@ -521,7 +521,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 		}
 		return lines[i][:strings.Index(lines[i], " ")+1] + name + "\n\n" + text
 	}
-	order := layout()
+	order := Layout()
 	k := slices.Index(order, m)
 	for _, before := range slices.Backward(order[:k]) {
 		i, ok := at[before]
@@ -535,7 +535,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 			}
 			next++
 		}
-		if b := breakAbove(lines, next); b >= 0 && !builder(m) {
+		if b := breakAbove(lines, next); b >= 0 && !Builder(m) {
 			next = b
 		}
 		return splice(lines, next, section(i))
@@ -546,7 +546,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 			continue
 		}
 		to := i
-		if b := breakAbove(lines, i); b >= 0 && !builder(m) {
+		if b := breakAbove(lines, i); b >= 0 && !Builder(m) {
 			to = b
 		}
 		return splice(lines, to, section(i))
@@ -679,7 +679,7 @@ func refined(c Proposal) string {
 	if len(added) > 0 || len(changed) > 0 || len(said) == 0 {
 		said = append([]string{fmt.Sprintf("Added: %s. Changed: %s.", list(added), list(changed))}, said...)
 	}
-	said = append(said, notWritten(c)...)
+	said = append(said, NotWritten(c)...)
 	for _, d := range c.ScopeDropped {
 		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", worktext.Name(worktext.Scope), d))
 	}
@@ -691,7 +691,7 @@ func refined(c Proposal) string {
 
 // notWritten says each draft a refine left out for saying again what is
 // above it, in a sentence of its own (ADR-0039, amended).
-func notWritten(c Proposal) []string {
+func NotWritten(c Proposal) []string {
 	var out []string
 	for _, n := range c.Repeated {
 		out = append(out, fmt.Sprintf("Not written: the %s, which said again what is above it.", n))

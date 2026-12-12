@@ -15,7 +15,7 @@ import (
 
 // offer says, in plain words, what accepting a proposal does to the issue
 // it sits on, and why; describe's line where there is nothing plainer.
-func offer(c Proposal) string {
+func Offer(c Proposal) string {
 	why := strings.TrimSpace(c.Why)
 	say := func(what string) string {
 		if why == "" {
@@ -46,7 +46,7 @@ func offer(c Proposal) string {
 		return say(fmt.Sprintf("Split it into %d issues, each linked to it: %s.", len(c.Into), strings.Join(titles, ", ")))
 	case "refine":
 		if c.ToReporter {
-			return say(fmt.Sprintf("Propose to its reporter (an outsider), in a comment, the sections %s: nothing is written in the issue until they or a maintainer agree.", and(c.Added)))
+			return say(fmt.Sprintf("Propose to its reporter (an outsider), in a comment, the sections %s: nothing is written in the issue until they or a maintainer agree.", And(c.Added)))
 		}
 		if len(c.Correct) > 0 {
 			var lines []string
@@ -54,9 +54,9 @@ func offer(c Proposal) string {
 				lines = append(lines, addSections(rest))
 			}
 			lines = append(lines, corrected(c))
-			return say(strings.Join(append(lines, notWritten(c)...), " "))
+			return say(strings.Join(append(lines, NotWritten(c)...), " "))
 		}
-		return say(strings.Join(append([]string{addSections(c.Added)}, notWritten(c)...), " "))
+		return say(strings.Join(append([]string{addSections(c.Added)}, NotWritten(c)...), " "))
 	case "ready":
 		return say(fmt.Sprintf("Label it `%s`: offered to whoever builds next.", LabelReady))
 	case "unready":
@@ -66,9 +66,9 @@ func offer(c Proposal) string {
 	case "blocked":
 		return say("Keep it blocked, its reason said again.")
 	case "depend":
-		return say(fmt.Sprintf("Mark it as waiting on %s: ordered after, never offered first.", issueList(c.BlockedBy)))
+		return say(fmt.Sprintf("Mark it as waiting on %s: ordered after, never offered first.", IssueList(c.BlockedBy)))
 	case "undepend":
-		return say(fmt.Sprintf("Take off the link the role set to %s.", issueList(c.BlockedBy)))
+		return say(fmt.Sprintf("Take off the link the role set to %s.", IssueList(c.BlockedBy)))
 	case "ask":
 		again := ""
 		if c.Round > 1 {
@@ -79,7 +79,7 @@ func offer(c Proposal) string {
 		if c.Quote == nil {
 			return fmt.Sprintf("Name the code it is about: %s. %s", strings.Join(c.Sources, ", "), why)
 		}
-		return fmt.Sprintf("Name the code it is about: %s. %s %s", strings.Join(c.Sources, ", "), cite(*c.Quote), why)
+		return fmt.Sprintf("Name the code it is about: %s. %s %s", strings.Join(c.Sources, ", "), Cite(*c.Quote), why)
 	case "close":
 		if c.Parent {
 			return say(fmt.Sprintf("Close it as completed: its parts are closed (`%s` closes it).", LabelAccepted))
@@ -92,7 +92,7 @@ func offer(c Proposal) string {
 			if c.Reason == "duplicate" {
 				what = fmt.Sprintf("it looks like a duplicate of #%d", c.DuplicateOf)
 			}
-			line := fmt.Sprintf("Close it yourself if you agree: %s. %s %s The role does not close it (`close-%s` is off).", what, cite(*c.Quote), why, c.Reason)
+			line := fmt.Sprintf("Close it yourself if you agree: %s. %s %s The role does not close it (`close-%s` is off).", what, Cite(*c.Quote), why, c.Reason)
 			switch {
 			case c.Back:
 				// Not ready while it looks done (#2479).
@@ -103,11 +103,11 @@ func offer(c Proposal) string {
 			return line
 		}
 		if c.Announce {
-			return fmt.Sprintf("Announce it obsolete, on the issue: closed at a later run if nobody writes on it and a second judge agrees. %s %s", cite(*c.Quote), why)
+			return fmt.Sprintf("Announce it obsolete, on the issue: closed at a later run if nobody writes on it and a second judge agrees. %s %s", Cite(*c.Quote), why)
 		}
-		return strings.Replace(describe(c, "Close"), fmt.Sprintf("Close #%d", c.Issue), "Close it", 1)
+		return strings.Replace(Describe(c, "Close"), fmt.Sprintf("Close #%d", c.Issue), "Close it", 1)
 	}
-	return describe(c, "Close")
+	return Describe(c, "Close")
 }
 
 // addSections says what a refine adds: the sections, the drafts among
@@ -130,9 +130,9 @@ func addSections(added []string) string {
 		what = append(what, fmt.Sprintf("Take its text on top into the %s, rewritten in plain words as a draft for you to correct", worktext.Name(worktext.Need)))
 	}
 	if len(sections) > 0 || !rewrite {
-		add := fmt.Sprintf("add %s to it", and(sections))
+		add := fmt.Sprintf("add %s to it", And(sections))
 		if len(drafts) > 0 {
-			add += fmt.Sprintf(" (%s as drafts for you to correct)", and(drafts))
+			add += fmt.Sprintf(" (%s as drafts for you to correct)", And(drafts))
 		}
 		what = append(what, add)
 	}
@@ -142,7 +142,7 @@ func addSections(added []string) string {
 
 // and joins names as a sentence says them: "Need", "Need and Scope",
 // "Need, Scope and Validation".
-func and(names []string) string {
+func And(names []string) string {
 	if len(names) < 2 {
 		return strings.Join(names, "")
 	}
@@ -167,7 +167,7 @@ func Proposes(comments []string, role string) []string {
 	for _, q := range ForPerson(st.Proposed) {
 		line := q.Line
 		if q.Proposal != nil {
-			line = offer(*q.Proposal)
+			line = Offer(*q.Proposal)
 		}
 		if line = strings.TrimSpace(line); line != "" {
 			out = append(out, line)

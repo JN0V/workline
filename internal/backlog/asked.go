@@ -38,20 +38,20 @@ func (s *State) Written(read, body string) {
 // writtenSince says whether the words want (squeezed) lie on lines of body
 // absent from the body asked on and from every body the line wrote since:
 // lines a person wrote or changed, read in runs of consecutive lines.
-func (s *State) writtenSince(body, want string) bool {
+func (s *State) WrittenSince(body, want string) bool {
 	if len(s.AskedLines) == 0 || want == "" {
 		return false
 	}
 	var run []string
 	found := false
 	flush := func() {
-		if len(run) > 0 && strings.Contains(squeeze(strings.Join(run, " ")), want) {
+		if len(run) > 0 && strings.Contains(Squeeze(strings.Join(run, " ")), want) {
 			found = true
 		}
 		run = run[:0]
 	}
 	for _, l := range strings.Split(body, "\n") {
-		t := squeeze(l)
+		t := Squeeze(l)
 		if t == "" {
 			continue
 		}
@@ -69,7 +69,7 @@ func (s *State) writtenSince(body, want string) bool {
 func lineDigests(body string) []string {
 	var out []string
 	for _, l := range strings.Split(body, "\n") {
-		if t := squeeze(l); t != "" {
+		if t := Squeeze(l); t != "" {
 			out = append(out, lineDigest(t))
 		}
 	}

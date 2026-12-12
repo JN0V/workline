@@ -232,7 +232,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 						Message: fmt.Sprintf("judged done, but the words quoted to say so are not found in %s: the item is not covered", q.Path)})
 					continue
 				}
-				m.State, m.Why = ItemDone, clip(squeeze(q.Text), 120)
+				m.State, m.Why = ItemDone, clip(Squeeze(q.Text), 120)
 				if q.Path != file {
 					m.Why = q.Path + ": " + m.Why
 				}
@@ -254,7 +254,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 						Message: "not an item, but why is not said: the lines are not covered"})
 					continue
 				}
-				m.State, m.Why = ItemNotItem, clip(squeeze(k.Why), 120)
+				m.State, m.Why = ItemNotItem, clip(Squeeze(k.Why), 120)
 			default:
 				findings = append(findings, verdict.Finding{Rule: "skip-unread", Where: where,
 					Message: fmt.Sprintf("a skip's reason is done, held or not-item, not %q", k.Reason)})
@@ -339,7 +339,7 @@ func parseLines(s string, n int) (from, to int, ok bool) {
 
 // firstWords are the words an item starts with, for a person to find it.
 func firstWords(line string) string {
-	return clip(squeeze(line), 60)
+	return clip(Squeeze(line), 60)
 }
 
 func clip(s string, n int) string {

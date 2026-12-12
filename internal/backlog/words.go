@@ -89,7 +89,7 @@ const (
 // (ADR-0042). GitHub keeps 100 characters.
 const AcceptedSays = "A person's yes: to what the product owner proposes; on a pull request, to merge it"
 
-var engineMarker = regexp.MustCompile(`<!-- workline:[^>]*-->`)
+var EngineMarkerPattern = regexp.MustCompile(`<!-- workline:[^>]*-->`)
 
 // EngineMarker says whether the engine wrote a comment, and its marker:
 // the engine ends each of its comments with one; a person quoting one
@@ -99,7 +99,7 @@ func EngineMarker(comment string) (string, bool) {
 	if i := strings.LastIndex(last, "\n"); i >= 0 {
 		last = strings.TrimSpace(last[i+1:])
 	}
-	return last, engineMarker.FindString(last) == last
+	return last, EngineMarkerPattern.FindString(last) == last
 }
 
 // AgreeWord is the reply that agrees to a text proposed to a reporter: its

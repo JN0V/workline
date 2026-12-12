@@ -76,7 +76,7 @@ func TestDraftingFollowsTheTable(t *testing.T) {
 	}
 	// What a refine proposes is said under the names it writes.
 	c := Proposal{Need: "A.", Validation: "B.", Added: []string{"Need", "Accepted when"}}
-	if d := drafts(c); !strings.Contains(d, "**Need**\n\nA.") || !strings.Contains(d, "**Accepted when**\n\nB.") {
+	if d := Drafts(c); !strings.Contains(d, "**Need**\n\nA.") || !strings.Contains(d, "**Accepted when**\n\nB.") {
 		t.Errorf("drafts = %q", d)
 	}
 	if !Drafted("Accepted when") || !Drafted("Validation") || Drafted("Verification") {

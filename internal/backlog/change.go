@@ -56,7 +56,7 @@ func Basis(body string) map[string]string {
 // recorded is the heading a section of meaning m is recorded under in one
 // of the state's lists, keyed by heading, and what it holds there; "" when
 // none.
-func recorded(kept map[string]string, m worktext.Meaning) (string, string) {
+func RecordedUnder(kept map[string]string, m worktext.Meaning) (string, string) {
 	for _, h := range worktext.Headings.Of(m) {
 		if v := kept[h]; v != "" {
 			return h, v
@@ -71,7 +71,7 @@ func (s *State) wrote(m worktext.Meaning) (string, string) {
 	if s == nil {
 		return "", ""
 	}
-	return recorded(s.Wrote, m)
+	return RecordedUnder(s.Wrote, m)
 }
 
 // SetWrote records that the role wrote a section under a heading, by its
@@ -95,14 +95,14 @@ func (s *State) KeptText(name string) string {
 	if s == nil {
 		return ""
 	}
-	_, text := recorded(s.Sections, worktext.MeaningOf(name))
+	_, text := RecordedUnder(s.Sections, worktext.MeaningOf(name))
 	return text
 }
 
 // BasisText is the text Basis keeps of a body's watched section, by its
 // meaning: "" when the body has none.
 func BasisText(body, name string) string {
-	_, text := recorded(Basis(body), worktext.MeaningOf(name))
+	_, text := RecordedUnder(Basis(body), worktext.MeaningOf(name))
 	return text
 }
 
@@ -124,7 +124,7 @@ func DeletedSections(s *State, body string) []string {
 	}
 	out := slices.Clone(s.Deleted)
 	have := worktext.ByMeaning(body)
-	for _, m := range layout() {
+	for _, m := range Layout() {
 		if name, wrote := s.wrote(m); wrote != "" && strings.TrimSpace(have[m].Text) == "" && !worktext.Has(out, m) {
 			out = append(out, name)
 		}
@@ -142,9 +142,9 @@ func Rewritten(st *State, body string) []string {
 	now := Basis(body)
 	var out []string
 	for _, m := range Watched {
-		kept, old := recorded(st.Sections, m)
-		name, text := recorded(now, m)
-		if old == "" || squeeze(old) == squeeze(text) {
+		kept, old := RecordedUnder(st.Sections, m)
+		name, text := RecordedUnder(now, m)
+		if old == "" || Squeeze(old) == Squeeze(text) {
 			continue
 		}
 		if name == "" {

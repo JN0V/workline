@@ -24,7 +24,7 @@ const DescriptionName = "Description"
 // engineLine is a line of the engine's in a description: a hidden marker,
 // or the line saying where the issue comes from ("Opened from … by the
 // … role.", "Found by the … role …").
-var engineLine = regexp.MustCompile(`^(<!-- workline:[^\n]*-->|Opened( from .+)? by the [\w -]+ role\.|Found by the [\w -]+ role\b.*\.)$`)
+var EngineLine = regexp.MustCompile(`^(<!-- workline:[^\n]*-->|Opened( from .+)? by the [\w -]+ role\.|Found by the [\w -]+ role\b.*\.)$`)
 
 // opener is the line of a body that says a role opened it: an import's
 // key, or a finding's role.
@@ -35,12 +35,12 @@ var importDigest = regexp.MustCompile(`(?m)^<!-- workline:import=[^\n]*:([0-9a-f
 
 // splitTop splits a body at its first section heading, outside fenced
 // code: the text above, the rest from the heading.
-func splitTop(body string) (top, rest string) {
+func SplitTop(body string) (top, rest string) {
 	lines := strings.Split(body, "\n")
 	fence := ""
 	for i, l := range lines {
 		var code bool
-		if fence, code = inFence(l, fence); code {
+		if fence, code = InFence(l, fence); code {
 			continue
 		}
 		if _, ok := worktext.Heading(l); ok {
@@ -54,7 +54,7 @@ func splitTop(body string) (top, rest string) {
 // code's — its opening line, its text, its closing line — and the fence
 // left open after it: one of three backticks or tildes or more, closed by
 // a line of the same character at least as long and nothing else.
-func inFence(l, open string) (next string, code bool) {
+func InFence(l, open string) (next string, code bool) {
 	t := strings.TrimSpace(l)
 	run := func(c byte) int {
 		n := 0
@@ -80,10 +80,10 @@ func inFence(l, open string) (next string, code bool) {
 // DescriptionOf is an issue's description as a person reads it: the text
 // above its sections, the engine's lines left out.
 func DescriptionOf(body string) string {
-	top, _ := splitTop(body)
+	top, _ := SplitTop(body)
 	var kept []string
 	for _, l := range strings.Split(top, "\n") {
-		if !engineLine.MatchString(strings.TrimSpace(l)) {
+		if !EngineLine.MatchString(strings.TrimSpace(l)) {
 			kept = append(kept, l)
 		}
 	}
@@ -93,14 +93,14 @@ func DescriptionOf(body string) string {
 // DescriptionDigest is what the state keeps of a description, spaces
 // aside: the digest an import's key holds of the text it opened.
 func DescriptionDigest(body string) string {
-	return BodyDigest(squeeze(DescriptionOf(body)))
+	return BodyDigest(Squeeze(DescriptionOf(body)))
 }
 
 // withoutTop is a body with its description taken out, the engine's lines
 // there kept, in their order, above its sections; with fold, the blocks a
 // role folded there kept too, whole: none dropped (#841).
 func withoutTop(body string, fold bool) string {
-	top, rest := splitTop(body)
+	top, rest := SplitTop(body)
 	lines := strings.Split(top, "\n")
 	var kept []string
 	next := 0
@@ -122,7 +122,7 @@ func withoutTop(body string, fold bool) string {
 func engineLines(lines []string) []string {
 	var kept []string
 	for _, l := range lines {
-		if t := strings.TrimSpace(l); engineLine.MatchString(t) {
+		if t := strings.TrimSpace(l); EngineLine.MatchString(t) {
 			kept = append(kept, t)
 		}
 	}
@@ -134,7 +134,7 @@ func engineLines(lines []string) []string {
 // code and its fix. It is the builder's: as the top is taken into the
 // Need, it moves below the line, never dropped (#841).
 func Folded(body string) string {
-	top, _ := splitTop(body)
+	top, _ := SplitTop(body)
 	lines := strings.Split(top, "\n")
 	var blocks []string
 	for _, b := range foldedBlocks(top) {
@@ -151,7 +151,7 @@ func foldedBlocks(text string) [][2]int {
 	fence, depth, start := "", 0, 0
 	for i, l := range strings.Split(text, "\n") {
 		var code bool
-		if fence, code = inFence(l, fence); code {
+		if fence, code = InFence(l, fence); code {
 			continue
 		}
 		t := strings.TrimSpace(l)

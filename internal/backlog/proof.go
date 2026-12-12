@@ -74,7 +74,7 @@ var TestName = regexp.MustCompile(`^[A-Za-z0-9_./:-]{1,200}$`)
 const ProofMark = "tester-proof "
 
 // testerSticky marks the tester's one comment on an issue.
-const testerSticky = "<!-- workline:sticky=tester/issue -->"
+const TesterSticky = "<!-- workline:sticky=tester/issue -->"
 
 // namedLine is a line of a flaky-n-of-n note naming its test or its
 // runs: `test: <name>`, `runs: <N>`.
@@ -176,7 +176,7 @@ func (p *Plan) checkNoTest(f forge.Backlog, role string, is forge.Issue, c *Prop
 	if !NoTestStands(is, comments, role) {
 		return "", ""
 	}
-	rec, _ := testerRecord(comments)
+	rec, _ := TesterRecord(comments)
 	if p.rewrites(is, c.Issue, role, rec.Body) {
 		return "", ""
 	}
@@ -199,7 +199,7 @@ func (p *Plan) rewrites(is forge.Issue, issue int, role, read string) bool {
 // RetestSpent says whether the tester's "no test possible" on an issue
 // came after a retest (#1053): no second one is sent.
 func RetestSpent(comments []string) bool {
-	rec, ok := testerRecord(comments)
+	rec, ok := TesterRecord(comments)
 	return ok && rec.Kind == KindNone && rec.Retried
 }
 
@@ -208,7 +208,7 @@ func RetestSpent(comments []string) bool {
 // possible" on the body as it stands, never a second time on the tester's
 // word after a retest (Proof.Retried). It records the word it answers.
 func (p *Plan) checkRetest(is forge.Issue, comments []string, role string, c *Proposal) (rule, why string) {
-	rec, ok := testerRecord(comments)
+	rec, ok := TesterRecord(comments)
 	key, _ := RetestKey(comments)
 	switch {
 	case c.Proof != nil:
@@ -238,7 +238,7 @@ func (p *Proof) Same(o Proof) bool {
 // after the tester's comment, `proof: <kind> — why`, the last one: the
 // pick with no agent (ADR-0059, decision 4). False with none.
 func PersonsPick(notes []forge.Note) (Proof, bool) {
-	at := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, testerSticky) })
+	at := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, TesterSticky) })
 	if at < 0 {
 		return Proof{}, false
 	}
@@ -256,9 +256,9 @@ func PersonsPick(notes []forge.Note) (Proof, bool) {
 
 // testerRecord is the tester's record on an issue, from its comment; false
 // when it holds none, or its comment now says something else.
-func testerRecord(comments []string) (Proof, bool) {
+func TesterRecord(comments []string) (Proof, bool) {
 	for _, c := range slices.Backward(comments) {
-		if !strings.Contains(c, testerSticky) {
+		if !strings.Contains(c, TesterSticky) {
 			continue
 		}
 		_, after, ok := strings.Cut(c, "<!-- workline:"+ProofMark)
@@ -280,14 +280,14 @@ func testerRecord(comments []string) (Proof, bool) {
 // kind none, taking no body, as the one sent back to the product owner
 // does (#815). False when the tester's last word is another.
 func HandedOver(comments []string) (Proof, bool) {
-	p, ok := testerRecord(comments)
+	p, ok := TesterRecord(comments)
 	if !ok || p.Kind != KindNone || p.Body != "" || p.Reason == "" {
 		return Proof{}, false
 	}
 	// Marked by the comment's own words, not by a missing body: a record
 	// from before #815 has no body either, and is no hand-over.
 	for _, c := range slices.Backward(comments) {
-		if strings.Contains(c, testerSticky) {
+		if strings.Contains(c, TesterSticky) {
 			return p, strings.Contains(c, HandedOverSaid)
 		}
 	}
@@ -308,7 +308,7 @@ const AlreadyTrue = "Already true today? The tester says: "
 // what a product owner's pick answers. False when the tester's last word
 // on it is another.
 func NoTest(comments []string) (reason, digest string, ok bool) {
-	p, ok := testerRecord(comments)
+	p, ok := TesterRecord(comments)
 	if !ok || p.Kind != KindNone {
 		return "", "", false
 	}
@@ -325,7 +325,7 @@ func NoTest(comments []string) (reason, digest string, ok bool) {
 // same reason on another body is another word: a stale retest never
 // answers it. False when the tester's last word is another.
 func RetestKey(comments []string) (string, bool) {
-	rec, _ := testerRecord(comments)
+	rec, _ := TesterRecord(comments)
 	_, digest, ok := NoTest(comments)
 	if !ok {
 		return "", false
@@ -355,7 +355,7 @@ func Retested(comments []string, role string) bool {
 // #815, stands for none: it could never be lifted by a rewrite, and the
 // tester's next word records the body.
 func NoTestStands(is forge.Issue, comments []string, role string) bool {
-	p, ok := testerRecord(comments)
+	p, ok := TesterRecord(comments)
 	if !ok || p.Kind != KindNone || p.Body == "" {
 		return false
 	}
@@ -373,7 +373,7 @@ const NoTestSilent = "the tester found no test possible, and no proof was picked
 // its tests again, its body the one the tester read, no kind picked
 // (#815): its record; false otherwise (NoTestStands).
 func SentBackUnchanged(is forge.Issue, comments []string, role string) (Proof, bool) {
-	p, ok := testerRecord(comments)
+	p, ok := TesterRecord(comments)
 	if !ok || !NoTestStands(is, comments, role) {
 		return Proof{}, false
 	}
@@ -385,7 +385,7 @@ func SentBackUnchanged(is forge.Issue, comments []string, role string) (Proof, b
 // the product owner picked for that finding (its state, `role`'s). False
 // when none is recorded.
 func ReadProof(comments []string, role string) (Proof, bool) {
-	p, ok := testerRecord(comments)
+	p, ok := TesterRecord(comments)
 	if !ok {
 		return Proof{}, false
 	}

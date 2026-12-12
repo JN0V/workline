@@ -34,13 +34,13 @@ var commonWords = func() map[string]bool {
 
 // markup is what a reader does not read as words: a hidden comment, an
 // HTML tag around a fold.
-var markup = regexp.MustCompile(`(?s)<!--.*?-->|</?(?:details|summary)[^>]*>`)
+var Markup = regexp.MustCompile(`(?s)<!--.*?-->|</?(?:details|summary)[^>]*>`)
 
 // contentWords are the words a text says something with: lowercased runs
 // of letters and digits, common words out; code is words too.
 func contentWords(text string) map[string]bool {
 	out := map[string]bool{}
-	for _, w := range strings.FieldsFunc(strings.ToLower(markup.ReplaceAllString(text, " ")), func(r rune) bool {
+	for _, w := range strings.FieldsFunc(strings.ToLower(Markup.ReplaceAllString(text, " ")), func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
 	}) {
 		if !commonWords[w] {

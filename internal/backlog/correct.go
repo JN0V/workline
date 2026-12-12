@@ -34,7 +34,7 @@ func corrections(body string, c Proposal) []string {
 		}
 		old, ok := have[m]
 		text := strings.TrimSpace(c.Text(m))
-		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || squeeze(StripDrafts(old.Text)) == squeeze(text) {
+		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || Squeeze(StripDrafts(old.Text)) == Squeeze(text) {
 			continue
 		}
 		out = append(out, old.Heading)
@@ -50,8 +50,8 @@ func splitCorrection(body string, c Proposal, role string) (facts, corr Proposal
 	corr = Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
 	for _, h := range c.Correct {
 		m := worktext.MeaningOf(h)
-		corr.setText(m, c.Text(m))
-		facts.setText(m, "")
+		corr.SetText(m, c.Text(m))
+		facts.SetText(m, "")
 	}
 	facts.Correct = nil
 	_, facts.Added, _ = Refine(body, facts, role)
@@ -59,7 +59,7 @@ func splitCorrection(body string, c Proposal, role string) (facts, corr Proposal
 }
 
 // setText sets the text c gives the section of meaning m.
-func (c *Proposal) setText(m worktext.Meaning, text string) {
+func (c *Proposal) SetText(m worktext.Meaning, text string) {
 	switch m {
 	case worktext.Need:
 		c.Need = text
@@ -75,5 +75,5 @@ func (c *Proposal) setText(m worktext.Meaning, text string) {
 // corrected says what accepting a correction does: the sections replaced,
 // a person's text kept until then.
 func corrected(c Proposal) string {
-	return "Replace its " + and(c.Correct) + " with the corrected text below; what is there stays until a person says yes."
+	return "Replace its " + And(c.Correct) + " with the corrected text below; what is there stays until a person says yes."
 }

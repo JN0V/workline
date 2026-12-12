@@ -152,7 +152,7 @@ func readBlock(comments []string, marker string, v any) (found bool, err error) 
 		if !strings.Contains(c, marker) {
 			continue
 		}
-		text, ok := yamlBlock(c)
+		text, ok := YAMLBlock(c)
 		if !ok {
 			return true, fmt.Errorf("no YAML block")
 		}
@@ -229,7 +229,7 @@ func FormatState(s State) string {
 	// mails what a comment shows, and a person reads there only what the
 	// role tells them, never its record.
 	block := hidden(recordTitle, string(data))
-	say := s.say()
+	say := s.Say()
 	if say == "" {
 		return "What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.\n\n" + block
 	}
@@ -272,7 +272,7 @@ func FenceFor(text string) string {
 
 // yamlBlock is the text of the first YAML code block in a comment: its
 // fence three backticks or more, closed by the same at a line's start.
-func yamlBlock(c string) (string, bool) {
+func YAMLBlock(c string) (string, bool) {
 	m := openYAML.FindStringSubmatchIndex(c)
 	if m == nil {
 		return "", false
@@ -304,7 +304,7 @@ var openYAML = regexp.MustCompile("(`{3,})yaml\n")
 // say is what the role's one comment on an issue tells a person, above its
 // state (ADR-0038): what it did there last, what it proposes, what it
 // wants from them — a few lines; "" when it has nothing to say.
-func (s State) say() string {
+func (s State) Say() string {
 	var lines []string
 	if n := len(s.Did); n > 0 {
 		day := s.Did[n-1].Day
@@ -313,7 +313,7 @@ func (s State) say() string {
 		for _, d := range s.Did {
 			if d.Day == day && d.Line != "" {
 				if d.Yes != "" {
-					d.Line += " Accepted by " + bare(d.Yes) + "."
+					d.Line += " Accepted by " + Bare(d.Yes) + "."
 				}
 				// a move said again on the same day, the same, is one move
 				if bullet := "- " + d.Line; !shown[bullet] {
@@ -330,13 +330,13 @@ func (s State) say() string {
 	for _, q := range proposed {
 		line := q.Line
 		if q.Proposal != nil {
-			line = offer(*q.Proposal)
+			line = Offer(*q.Proposal)
 		}
 		lines = append(lines, "- **Proposes**: "+line)
 	}
 	for _, q := range proposed {
 		if c := q.Proposal; c != nil && c.Do == "refine" && !c.ToReporter {
-			lines = append(lines, fold("The sections it proposes", drafts(*c)))
+			lines = append(lines, fold("The sections it proposes", Drafts(*c)))
 		}
 	}
 	switch {
@@ -345,14 +345,14 @@ func (s State) say() string {
 	case s.Label != "":
 		if len(proposed) == 0 && len(s.Did) == 0 {
 			var names []string
-			for _, m := range layout() {
-				if name, wrote := s.wrote(m); wrote != "" && drafted(m) {
+			for _, m := range Layout() {
+				if name, wrote := s.wrote(m); wrote != "" && DraftedMeaning(m) {
 					names = append(names, name)
 				}
 			}
 			what := "sections of this issue"
 			if len(names) > 0 {
-				what = "the " + and(names) + " of this issue"
+				what = "the " + And(names) + " of this issue"
 			}
 			lines = append(lines, "**The product owner** drafted "+what+" from its own words: they wait on your answer.")
 		}
@@ -393,8 +393,8 @@ func (s State) answers() string {
 // drafts says whether the role drafted on the issue, or proposes to: a
 // draft is there for a person to edit.
 func (s State) drafts() bool {
-	for _, m := range layout() {
-		if _, wrote := s.wrote(m); wrote != "" && drafted(m) {
+	for _, m := range Layout() {
+		if _, wrote := s.wrote(m); wrote != "" && DraftedMeaning(m) {
 			return true
 		}
 	}
@@ -402,16 +402,16 @@ func (s State) drafts() bool {
 }
 
 // drafts says the sections a refine would write, each under its name.
-func drafts(c Proposal) string {
+func Drafts(c Proposal) string {
 	var b strings.Builder
 	write := func(name, text string) {
 		if text = strings.TrimSpace(text); text != "" {
 			fmt.Fprintf(&b, "**%s**\n\n%s\n\n", name, strings.ReplaceAll(text, "```", "'''"))
 		}
 	}
-	for _, m := range layout() {
+	for _, m := range Layout() {
 		if len(c.Added) == 0 || worktext.Has(c.Added, m) {
-			write(named(c.Added, m), c.Text(m))
+			write(Named(c.Added, m), c.Text(m))
 		}
 	}
 	return strings.TrimSpace(b.String())
@@ -684,7 +684,7 @@ func (c Proposal) Kind() string {
 
 // where names the act's issue in a finding: its number, or the title of
 // one to open.
-func (c Proposal) where() string {
+func (c Proposal) Where() string {
 	if c.Do == "open" {
 		return c.Title
 	}
@@ -693,7 +693,7 @@ func (c Proposal) where() string {
 
 // key tells one proposal from another in the report: its issue and kind,
 // or for an issue to open, the text it would be opened from.
-func (c Proposal) key() string {
+func (c Proposal) Key() string {
 	if c.Do == "open" && c.Quote != nil {
 		return ImportKey(*c.Quote)
 	}
@@ -877,9 +877,9 @@ func (p *Plan) markAsked(f forge.Backlog, c Proposal) error {
 	if err != nil {
 		return err
 	}
-	want := squeeze(c.Quote.Text)
+	want := Squeeze(c.Quote.Text)
 	p.asked[c.Issue] = slices.ContainsFunc(notes, func(n forge.Note) bool {
-		return n.Insider && !n.Bot && !Bot(n.Author) && strings.Contains(squeeze(n.Body), want)
+		return n.Insider && !n.Bot && !Bot(n.Author) && strings.Contains(Squeeze(n.Body), want)
 	})
 	return nil
 }

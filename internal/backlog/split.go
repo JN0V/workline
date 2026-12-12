@@ -25,7 +25,7 @@ func (p *Plan) splitAfterTests(is forge.Issue, c Proposal) string {
 	if p.config.SplitOff() {
 		return "this project allows no splits"
 	}
-	if partOf(is.Body) > 0 {
+	if ParentOfPart(is.Body) > 0 {
 		return "a part of a split is never split again"
 	}
 	tested, err := p.config.Tested(c.Issue)
@@ -76,7 +76,7 @@ func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
 		// (ADR-0064, §3, the panel of 2026-11-08).
 		return "split-off", fmt.Sprintf("this project set `split` off itself: no split, even past its size; grant #%d `size` `%s`, or leave it to a person", c.Issue, TierLarge)
 	}
-	if parent := partOf(is.Body); c.TooBig && parent > 0 {
+	if parent := ParentOfPart(is.Body); c.TooBig && parent > 0 {
 		// Split depth 1 (ADR-0064, §4): a part may be granted a size,
 		// never split again for it.
 		return "split-depth", fmt.Sprintf("it is a part of #%d already: a part is never split for its size; grant it `size` `%s`, or leave it to a person", parent, TierLarge)
@@ -149,7 +149,7 @@ func oneLine(t string) bool {
 	return t != "" && utf8.RuneCountInString(t) <= 120 && !strings.Contains(t, "\n")
 }
 
-func issueList(ids []int) string {
+func IssueList(ids []int) string {
 	var out []string
 	for _, id := range ids {
 		out = append(out, fmt.Sprintf("#%d", id))

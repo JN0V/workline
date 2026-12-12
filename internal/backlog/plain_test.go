@@ -31,7 +31,7 @@ func TestDescriptionReadsFences(t *testing.T) {
 		{"a tilde fence closed by a longer one", "Old.\n\n~~~\n## in the code\n~~~~\n\nAfter.\n\n## Need\n\nA need.", "After.\n"},
 		{"inline code, no fence", "Old: ```go``` here.\n\n## Need\n\nA need.", "here.\n"},
 	} {
-		top, rest := splitTop(c.body)
+		top, rest := SplitTop(c.body)
 		if rest != "## Need\n\nA need." || !strings.HasSuffix(top, c.top) {
 			t.Errorf("%s: top = %q, rest = %q", c.name, top, rest)
 		}

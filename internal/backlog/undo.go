@@ -308,7 +308,7 @@ func closedSplit(f forge.Backlog, role string, open map[int]forge.Issue, parent 
 func closedParents(open map[int]forge.Issue, done []Done) []int {
 	var out []int
 	for _, is := range open {
-		id := partOf(is.Body)
+		id := ParentOfPart(is.Body)
 		if _, isOpen := open[id]; id == 0 || isOpen || len(Blockers(is)) == 0 {
 			continue
 		}
@@ -321,12 +321,12 @@ func closedParents(open map[int]forge.Issue, done []Done) []int {
 }
 
 // PartOf is the parent a split's part names, 0 for none (partOf).
-func PartOf(body string) int { return partOf(body) }
+func PartOf(body string) int { return ParentOfPart(body) }
 
 // partOf is the parent a split's part names: the marker it was opened
 // with (SplitKey), else the line the engine writes first (ChildBody); 0
 // for none.
-func partOf(body string) int {
+func ParentOfPart(body string) int {
 	m := splitMarker.FindStringSubmatch(body)
 	if m == nil {
 		m = partOfLine.FindStringSubmatch(body)

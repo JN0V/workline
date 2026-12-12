@@ -29,7 +29,7 @@ const ObsoleteDays = 7
 var DefaultExempt = []string{"pinned", "security"}
 
 // dateLayout is how an announcement's date is written.
-const dateLayout = "2006-01-02"
+const DateLayout = "2006-01-02"
 
 // Announcement is what the engine wrote when it announced an issue
 // obsolete, read back from its comment's block.
@@ -48,7 +48,7 @@ func (a Announcement) Key() string { return ObsoleteKey(a.Quote) }
 // ObsoleteKey names a quote's evidence: its file or issue, and a digest of
 // its text, spaces aside.
 func ObsoleteKey(q Quote) string {
-	sum := sha256.Sum256([]byte(squeeze(q.Text)))
+	sum := sha256.Sum256([]byte(Squeeze(q.Text)))
 	where := q.Path
 	if q.Issue > 0 {
 		where = fmt.Sprintf("#%d", q.Issue)
@@ -71,7 +71,7 @@ func (s Setting) Delay() int {
 }
 
 // exempt reads close-obsolete's exempt labels; DefaultExempt when not set.
-func (s Setting) exempt() []string {
+func (s Setting) ExemptLabels() []string {
 	if s.Exempt == nil {
 		return DefaultExempt
 	}
@@ -82,7 +82,7 @@ func (s Setting) exempt() []string {
 // announced or closed as obsolete, or "".
 func ExemptLabel(is forge.Issue, s Setting) string {
 	for _, l := range is.Labels {
-		if slices.Contains(s.exempt(), l) {
+		if slices.Contains(s.ExemptLabels(), l) {
 			return l
 		}
 	}
@@ -97,12 +97,12 @@ func AnnouncementComment(author string, c Proposal, role string, a Announcement,
 	if author != "" {
 		who = "@" + author + ", "
 	}
-	when, _ := time.Parse(dateLayout, a.Announced)
-	from := when.AddDate(0, 0, days).Format(dateLayout)
+	when, _ := time.Parse(DateLayout, a.Announced)
+	from := when.AddDate(0, 0, days).Format(DateLayout)
 	why := strings.ReplaceAll(strings.TrimSpace(c.Why), "```", "'''")
 	var b strings.Builder
 	fmt.Fprintf(&b, "%sthis issue looks obsolete: the code it is about changed (commit %s).\n\n", who, a.Commit)
-	fmt.Fprintf(&b, "%s %s\n\n", cite(a.Quote), why)
+	fmt.Fprintf(&b, "%s %s\n\n", Cite(a.Quote), why)
 	fmt.Fprintf(&b, "The %s will close it at a run from %s, if a second judge agrees, unless someone writes here or takes the label `%s` off. "+
 		"If it is not solved, say so, or take the label off: it stays open, and is not announced again for this code. Closed, it can be reopened.\n\n",
 		strings.ReplaceAll(role, "-", " "), from, LabelObsolete)
@@ -124,7 +124,7 @@ func LastAnnouncement(notes []forge.Note, role string) (*Announcement, []forge.N
 		if at < 0 {
 			return nil, nil
 		}
-		text, ok := yamlBlock(notes[i].Body[at:])
+		text, ok := YAMLBlock(notes[i].Body[at:])
 		if !ok {
 			return nil, nil
 		}
@@ -156,12 +156,12 @@ func ReadObsolete(repo string, is forge.Issue, notes []forge.Note, st *State, ro
 		return Obsolete{}
 	}
 	o := Obsolete{Announcement: a}
-	when, err := time.Parse(dateLayout, a.Announced)
+	when, err := time.Parse(DateLayout, a.Announced)
 	if err != nil {
 		o.Keep, o.Say = "its announcement has no date that reads", true
 		return o
 	}
-	o.From = when.AddDate(0, 0, s.Delay()).Format(dateLayout)
+	o.From = when.AddDate(0, 0, s.Delay()).Format(DateLayout)
 	for _, n := range after {
 		if _, engine := EngineMarker(n.Body); engine || n.Bot {
 			continue
@@ -180,7 +180,7 @@ func ReadObsolete(repo string, is forge.Issue, notes []forge.Note, st *State, ro
 		o.Keep = "it bears the label " + ExemptLabel(is, s) + ", exempt"
 	case !quoteInRepo(repo, a.Quote):
 		o.Keep, o.Say = "the code quoted is no longer there: the evidence changed", true
-	case now.Format(dateLayout) >= o.From:
+	case now.Format(DateLayout) >= o.From:
 		o.Due = true
 	}
 	return o
@@ -232,7 +232,7 @@ const JudgeQuestion = "Is this issue solved, or made moot, by the code as it is 
 func JudgeMaterial(repo string, is forge.Issue, a Announcement, code string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## The issue: #%d %s\n\n%s\n\n", is.ID, is.Title, strings.TrimSpace(is.Body))
-	fmt.Fprintf(&b, "## Why it was announced obsolete\n\n%s %s\n\nAnnounced on %s, at commit %s.\n\n", cite(a.Quote), a.Why, a.Announced, a.Commit)
+	fmt.Fprintf(&b, "## Why it was announced obsolete\n\n%s %s\n\nAnnounced on %s, at commit %s.\n\n", Cite(a.Quote), a.Why, a.Announced, a.Commit)
 	if code != "" {
 		fmt.Fprintf(&b, "## %s, as it is now\n\n```\n%s\n```\n", a.Quote.Path, code)
 	}
@@ -249,5 +249,5 @@ func KeptComment(why string) string {
 // its announcement.
 func ClosingComment(c Proposal, role string) string {
 	return fmt.Sprintf("Obsolete: the code it is about changed.\n\n%s %s\n\nAnnounced on %s; nobody wrote since, and a second judge agreed — %s.\n\nClosed by the %s role. Reopen it to undo: a closing undone puts this kind of act back to a person.",
-		cite(*c.Quote), strings.TrimSpace(c.Why), c.Announced, c.Judge, role)
+		Cite(*c.Quote), strings.TrimSpace(c.Why), c.Announced, c.Judge, role)
 }

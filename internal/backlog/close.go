@@ -50,7 +50,7 @@ func (p *Plan) checkObsolete(f forge.Backlog, repo, role string, st *State, c *P
 		case slices.Contains(st.Kept, ObsoleteKey(*c.Quote)):
 			return "obsolete-kept", "kept open after an announcement resting on this code: not announced again for it"
 		}
-		c.Announce, c.Until = true, clock.Now().AddDate(0, 0, s.Delay()).Format(dateLayout)
+		c.Announce, c.Until = true, clock.Now().AddDate(0, 0, s.Delay()).Format(DateLayout)
 		return "", ""
 	}
 	a := o.Announcement

@@ -82,7 +82,7 @@ func WithBlockers(body string, add []int) string {
 func blockedByLine(ids []int) string {
 	ids = slices.Clone(ids)
 	slices.Sort(ids)
-	return "Blocked by " + issueList(ids) + ". " + BlockedByMarker
+	return "Blocked by " + IssueList(ids) + ". " + BlockedByMarker
 }
 
 // Waiting are the open issues one waits on: a blocker closed, or not an
@@ -211,7 +211,7 @@ func (p *Plan) checkDepend(c *Proposal) (rule, why string) {
 		}
 	}
 	if len(add) == 0 {
-		return "depend-same", fmt.Sprintf("it waits on %s already", issueList(c.BlockedBy))
+		return "depend-same", fmt.Sprintf("it waits on %s already", IssueList(c.BlockedBy))
 	}
 	c.BlockedBy = add
 	edges := map[int][]int{}
@@ -378,7 +378,7 @@ func (p *Plan) checkUndepend(c *Proposal) (rule, why string) {
 		}
 	}
 	if len(left) == 0 {
-		return "undepend-gone", fmt.Sprintf("#%d no longer waits on %s", c.Issue, issueList(c.BlockedBy))
+		return "undepend-gone", fmt.Sprintf("#%d no longer waits on %s", c.Issue, IssueList(c.BlockedBy))
 	}
 	c.BlockedBy, c.Native = left, nil
 	for _, b := range left {

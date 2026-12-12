@@ -130,7 +130,7 @@ func (s Symptom) Proves(parts []int) string {
 		}
 	}
 	if len(late) > 0 {
-		return fmt.Sprintf("its reproduction test ran before %s closed: not on the code that closed it", issueList(late))
+		return fmt.Sprintf("its reproduction test ran before %s closed: not on the code that closed it", IssueList(late))
 	}
 	return ""
 }

@@ -78,7 +78,7 @@ const needsLead = "**What it still needs:** "
 // askedIn is the questions an engine comment asked, its lead and marker
 // left out: in a proposal, only what it still needs.
 func askedIn(comment string) string {
-	c := strings.TrimSpace(engineMarker.ReplaceAllString(comment, ""))
+	c := strings.TrimSpace(EngineMarkerPattern.ReplaceAllString(comment, ""))
 	if _, rest, ok := strings.Cut(c, needsLead); ok {
 		line, _, _ := strings.Cut(rest, "\n\n")
 		return line
@@ -130,7 +130,7 @@ func withoutAsked(text string, asked []string) (kept string, left []string) {
 			continue
 		}
 		b.WriteString(part[:start])
-		left = append(left, bullet.ReplaceAllString(squeeze(part[start:]), ""))
+		left = append(left, bullet.ReplaceAllString(Squeeze(part[start:]), ""))
 	}
 	if len(left) == 0 {
 		return text, nil
@@ -151,7 +151,7 @@ func leftOut(left []string) string {
 	if len(left) == 1 {
 		return fmt.Sprintf("The question %s was asked before, so it was left out; the rest was kept.", quoted[0])
 	}
-	return fmt.Sprintf("The questions %s were asked before, so they were left out; the rest was kept.", and(quoted))
+	return fmt.Sprintf("The questions %s were asked before, so they were left out; the rest was kept.", And(quoted))
 }
 
 // sentenceEnd is where a sentence ends before a question, spaces as
@@ -193,7 +193,7 @@ func question(part string) (start int, q string) {
 	if m := sentenceEnd.FindAllStringIndex(part[start:], -1); len(m) > 0 {
 		start += m[len(m)-1][0] + 1
 	}
-	text := bullet.ReplaceAllString(squeeze(part[start:]), "") // a list's bullet or number aside
+	text := bullet.ReplaceAllString(Squeeze(part[start:]), "") // a list's bullet or number aside
 	if q = strings.ToLower(strings.Trim(text, " *")); len(q) > 3 {
 		return start, q
 	}
@@ -233,13 +233,13 @@ func ProposalComment(author string, c Proposal, role string) string {
 	if w := strings.TrimSpace(c.Why); w != "" {
 		fmt.Fprintf(&b, "**What it understood:** %s\n\n", w)
 	}
-	for _, m := range layout() {
+	for _, m := range Layout() {
 		name, ok := worktext.Headings.In(c.Added, m)
 		if !ok {
 			continue
 		}
 		draft := ""
-		if drafted(m) {
+		if DraftedMeaning(m) {
 			draft = " (yours to state: a draft from your words)"
 		}
 		fmt.Fprintf(&b, "**%s**%s\n\n%s\n\n", name, draft, strings.TrimSpace(c.Text(m)))
@@ -318,7 +318,7 @@ func lastProposal(comments []string, role string) (*Proposal, error) {
 		if at < 0 {
 			return nil, fmt.Errorf("no %q block in it", "As the engine reads it")
 		}
-		text, ok := yamlBlock(comments[i][at:])
+		text, ok := YAMLBlock(comments[i][at:])
 		if !ok {
 			return nil, fmt.Errorf("no YAML in its %q block", "As the engine reads it")
 		}

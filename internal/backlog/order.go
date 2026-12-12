@@ -136,7 +136,7 @@ func Placeable(src scale.Source, is forge.Issue, l int) (rule, why string) {
 		return axis + "-blind", fmt.Sprintf("%s: its values are never read as empty, and nothing is written in %s", src.Field.Blind, where)
 	}
 	if parts := Parts(is); src.Weight && len(parts) > 0 {
-		return axis + "-parent", fmt.Sprintf("a parent of %s: GitLab sums its parts' weights into its own, never written", issueList(parts))
+		return axis + "-parent", fmt.Sprintf("a parent of %s: GitLab sums its parts' weights into its own, never written", IssueList(parts))
 	}
 	if there := src.Elsewhere(On(is)); len(there) > 0 {
 		var here []string

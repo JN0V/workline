@@ -137,7 +137,7 @@ func TestStateKeepsAFence(t *testing.T) {
 // A label's description fits GitHub's limit, 100 characters, in either
 // spelling.
 func TestProposedSaysFits(t *testing.T) {
-	for _, l := range acceptedLabels {
+	for _, l := range AcceptedLabels {
 		if n := len([]rune(proposedSays(l))); n > 100 {
 			t.Errorf("%s: %d characters", l, n)
 		}
@@ -152,7 +152,7 @@ func TestStateSays(t *testing.T) {
 	if !strings.HasPrefix(plain, "What workline knows of this issue is kept in this comment, out of sight") {
 		t.Errorf("plain state: %q", plain)
 	}
-	s := State{Confirmed: "abc", Label: scopedProposed, Did: []Did{{Act: "refine", Day: "2026-10-08", Line: "Refined #9: Need (draft)."}},
+	s := State{Confirmed: "abc", Label: ScopedProposed, Did: []Did{{Act: "refine", Day: "2026-10-08", Line: "Refined #9: Need (draft)."}},
 		Proposed: []Pending{{Act: "rename", Line: "Rename #9.", Proposal: &Proposal{Do: "rename", Issue: 9, Title: "A title", Why: "```x```"}}}}
 	got := FormatState(s)
 	for _, want := range []string{"**The product owner**, on 2026-10-08:\n\n- Refined #9: Need (draft).", "**Proposes**: Rename it to \"A title\". Why: '''x'''",

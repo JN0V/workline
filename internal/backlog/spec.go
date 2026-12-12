@@ -156,7 +156,7 @@ func SpecHold(is forge.Issue, comments []string) (rule, why string) {
 		// the tester answers them as it writes its tests, in needs-tests.
 		return "", ""
 	case r.Open > 0:
-		return "spec-findings-open", fmt.Sprintf("%s of the reviewer open on its spec (round %d, in %s): the product owner answers at its next refine", plural(r.Open, "important finding"), r.Round, strings.Join(r.In, ", "))
+		return "spec-findings-open", fmt.Sprintf("%s of the reviewer open on its spec (round %d, in %s): the product owner answers at its next refine", Plural(r.Open, "important finding"), r.Round, strings.Join(r.In, ", "))
 	}
 	return "", ""
 }
@@ -296,7 +296,7 @@ func SectionDigest(body, name string) string {
 func Own(is forge.Issue, st *State) []string {
 	have := worktext.ByMeaning(is.Body)
 	var out []string
-	for _, m := range layout() {
+	for _, m := range Layout() {
 		if s, ok := have[m]; ok && strings.TrimSpace(s.Text) != "" && Rewritable(is, st, m) {
 			out = append(out, s.Heading)
 		}
@@ -317,7 +317,7 @@ func Rewritable(is forge.Issue, st *State, m worktext.Meaning) bool {
 	if worktext.Testers(m) {
 		return false
 	}
-	return builder(m) || (IsDraft(is.Body, m, st) || MarkedDraft(is.Body, m)) && !Accepted(is) || mine(st, m, worktext.ByMeaning(is.Body)[m].Text)
+	return Builder(m) || (IsDraft(is.Body, m, st) || MarkedDraft(is.Body, m)) && !Accepted(is) || mine(st, m, worktext.ByMeaning(is.Body)[m].Text)
 }
 
 // mine says whether text is as the role wrote a section of meaning m (the
