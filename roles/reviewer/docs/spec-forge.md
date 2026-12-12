@@ -9,8 +9,8 @@ sources:
   - roles/reviewer/code/specforge.go#settleSpecs
   - roles/reviewer/code/specforge.go#waitingQuestions
   - roles/reviewer/code/spec.go#prepareSpecs
-  - internal/backlog/backlog.go#Readied
-  - internal/backlog/backlog.go#NotReady
+  - internal/backlog/ready.go#Readied
+  - internal/backlog/ready.go#NotReady
   - internal/base/worktext/headings.go#Required
   - internal/backlog/spec.go#SpecHold
   - internal/backlog/spec.go#UnreadRecord

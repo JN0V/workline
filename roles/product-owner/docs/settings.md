@@ -8,7 +8,7 @@ sources:
   - internal/backlog/ledger.go#ProposalsMaxLimit
   - internal/backlog/ledger.go#Plan.labelWithin
   - internal/backlog/ledger.go#RevisionsMax
-  - internal/backlog/backlog.go#RoundsMax
+  - internal/backlog/ask.go#RoundsMax
   - internal/backlog/board.go#NextMaxLimit
   - internal/backlog/board.go#StuckDaysLimit
   - internal/backlog/repeat.go#RepeatedPercentMax

@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/opening.go#Opening, internal/backlog/opening.go#Opening.said, internal/backlog/opening.go#Openings, internal/backlog/opening.go#Openings.holder, internal/backlog/opening.go#Openings.Open, internal/backlog/opening.go#Openings.finish, internal/backlog/opening.go#CodeKey, internal/backlog/opening.go#TitleKey, internal/backlog/opening.go#LabelTriage, internal/backlog/backlog.go#ImportKey, internal/backlog/change.go#importedFrom, internal/runner/backlog.go#applier.openings, internal/runner/backlog.go#applier.openIssue, internal/runner/backlog.go#applier.split, internal/forge/forge.go#Forge, internal/forge/gitlab.go#gitlab.issues, internal/forge/local.go#Local.AllIssues]
+sources: [internal/backlog/opening.go#Opening, internal/backlog/opening.go#Opening.said, internal/backlog/opening.go#Openings, internal/backlog/opening.go#Openings.holder, internal/backlog/opening.go#Openings.Open, internal/backlog/opening.go#Openings.finish, internal/backlog/opening.go#CodeKey, internal/backlog/opening.go#TitleKey, internal/backlog/opening.go#LabelTriage, internal/backlog/decide.go#ImportKey, internal/backlog/change.go#importedFrom, internal/runner/backlog.go#applier.openings, internal/runner/backlog.go#applier.openIssue, internal/runner/backlog.go#applier.split, internal/forge/forge.go#Forge, internal/forge/gitlab.go#gitlab.issues, internal/forge/local.go#Local.AllIssues]
 status: draft
 checked: 908c235f2
 judged: 8b6aecc
