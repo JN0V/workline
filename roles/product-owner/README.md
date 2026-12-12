@@ -1,5 +1,5 @@
 ---
-sources: [roles/product-owner/role.yaml, roles/product-owner/code, internal/backlog, internal/sample/acts.go, defaults/routing.yaml]
+sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, internal/sample/acts.go, defaults/routing.yaml]
 checked: e81df7b34
 verified: agent:claude-code
 ---

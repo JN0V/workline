@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/backlog.go, internal/backlog/obsolete.go, roles/product-owner/code/productowner.go, roles/product-owner/code/backlog.go]
+sources: [internal/line/issue/record/backlog.go, roles/product-owner/code/acts/obsolete.go, roles/product-owner/code/productowner.go, roles/product-owner/code/backlog.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code

@@ -220,8 +220,8 @@ var groups = []group{
 var plain = []string{"proposals-waiting", "demoted", "setting-gone", "plan-unread", "report-closed", "values-where", "level-unknown", "next-unestimated", "estimates-stuck", "values-hidden"}
 
 // heldBack are the reasons the engine did not do, or only proposed, an act
-// the product owner's agent wrote (internal/backlog): said in plain words,
-// one line an issue, no rule's name.
+// the product owner's agent wrote (roles/product-owner/code/acts): said in
+// plain words, one line an issue, no rule's name.
 var heldBack = []string{"no-quote", "nothing-to-refine", "section-kept", "not-ready", "ask-empty", "already-asked",
 	"already-proposed", "asked-before", "question-left-out", "sources-unquoted", "not-agreed", "not-accepted", "close-reason", "already-open", "once-a-run", "act-cap",
 	"moved-cap", "drafts-proposed", "undone-here", "outsider-evidence", "reporter-outside",

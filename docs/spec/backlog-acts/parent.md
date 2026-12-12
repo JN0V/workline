@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/parent.go, internal/line/issue/record/symptom.go, roles/product-owner/code/productowner.go, internal/line/states/parent.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/gitlab.go]
+sources: [roles/product-owner/code/acts/parent.go, internal/line/issue/record/symptom.go, roles/product-owner/code/productowner.go, internal/line/states/parent.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/gitlab.go]
 status: draft
 checked: 7506b1e2c
 verified: agent:claude-code
@@ -14,9 +14,9 @@ A parent is accepted by a person, from what its parts delivered
 GitHub's sub-issues of the same repository, listed for the parents its
 listing counts; GitLab's tasks, one GraphQL query), the task list under
 `## Sub-issues` in its body (`- [ ] #13`, a person's included) — one rule
-for the comment, the summary and the order (`backlog.Parts`); a part a
+for the comment, the summary and the order (`record.Parts`); a part a
 person unlinked is no longer one. An issue whose state lists a split
-(`backlog.SplitInto`) is still never closed by the role.
+(`record.SplitInto`) is still never closed by the role.
 
 - **Ready** means what it means on any issue; a parent is refined as any.
   It is never the first ready issue offered (`next-ready`): its parts are
@@ -56,10 +56,10 @@ person unlinked is no longer one. An issue whose state lists a split
   [ADR-0065](../../adr/0065-code-only-what-converges-language-knowledge-in-packs.md#3-one-definition-of-a-test-file)),
   one test in it as `path::name`, or any name right after the words
   "test", "test case" or "conformance case" — never "case" alone, prose's
-  "in that case" (`backlog.TestNames`) — is proved only when the code
+  "in that case" (`acts.TestNames`) — is proved only when the code
   at the run's commit holds it too: the file there, a file and never a
   folder, its path taken literally; the name a word in a test file
-  (`backlog.CodeTests`, `git grep` at `HEAD`) — found, not proved
+  (`acts.CodeTests`, `git grep` at `HEAD`) — found, not proved
   declared as a test there; the comment says where. A test the code does not hold leaves the item not proved, its
   quote said, and a finding `proof-test-missing` (warn) names it: a name
   is no proof until it is there. A git that failed is never read as a
@@ -67,7 +67,7 @@ person unlinked is no longer one. An issue whose state lists a split
   `proof-test-unread` (warn) says why. Whether the test passes is CI's,
   not read here.
 - **A name alone in a code span** (`` `TestWriteRows` passes``), by no
-  language's rule (`backlog.BareNames`): looked up as a word in the test
+  language's rule (`acts.BareNames`): looked up as a word in the test
   files, said where it is found, or "not found in a test file"; never a
   missing test, never a block
   ([ADR-0065, Rule A](../../adr/0065-code-only-what-converges-language-knowledge-in-packs.md#rule-a-a-guess-may-only-pass)).

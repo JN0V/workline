@@ -306,8 +306,10 @@ owner, 2026-12-10).
     README, docs nor tests, which no run reads;
   - `engine`: the binary's other files, as `go list` names them, with
     `go.mod` and `go.sum`; another measured role's files are left out
-    but its `role.yaml`, which the developer's proof reads.
-    `TestMeasuredRolesApart` holds that cut;
+    but its `role.yaml`, which the developer's proof reads, and, for
+    the tester, the product owner's code, which applies its
+    `verification`. `TestMeasuredRolesApart` and
+    `TestTesterRunsTheActs` hold that cut;
   - `harness`: `tests/evaluation/*.go`, which builds, plays and judges
     the case, the judge's prompt included;
   - `case`: its file, and its reference's `verdict` and `grade`; not

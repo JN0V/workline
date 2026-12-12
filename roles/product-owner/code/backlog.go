@@ -17,7 +17,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
@@ -28,6 +27,7 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/roles/product-owner/code/acts"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -46,16 +46,16 @@ func (a *acting) announce(c record.Proposal) error {
 		return err
 	}
 	t := forge.Target{Kind: "issue", ID: c.Issue}
-	if err := b.EnsureLabel(backlog.LabelObsolete, "cfd3d7", "Announced obsolete: closed after a delay unless someone writes or takes this label off"); err != nil {
+	if err := b.EnsureLabel(acts.LabelObsolete, "cfd3d7", "Announced obsolete: closed after a delay unless someone writes or takes this label off"); err != nil {
 		return err
 	}
-	if err := a.forge.Label(t, []string{backlog.LabelObsolete}, nil); err != nil {
+	if err := a.forge.Label(t, []string{acts.LabelObsolete}, nil); err != nil {
 		return err
 	}
-	days := backlog.Settings(a.settings)["close-obsolete"].Delay()
-	ann := backlog.Announcement{Quote: *c.Quote, Why: c.Why, Commit: head,
+	days := acts.Settings(a.settings)["close-obsolete"].Delay()
+	ann := acts.Announcement{Quote: *c.Quote, Why: c.Why, Commit: head,
 		Announced: clock.Now().Format("2006-01-02"), By: a.model}
-	return a.forge.Comment(t, record.Inert(backlog.AnnouncementComment(is.Author, c, a.role, ann, days)), backlog.AnnounceMarker(a.role))
+	return a.forge.Comment(t, record.Inert(acts.AnnouncementComment(is.Author, c, a.role, ann, days)), acts.AnnounceMarker(a.role))
 }
 
 // keepOpen settles an issue's announcement as obsolete: kept open, its
@@ -72,11 +72,11 @@ func keepOpen(f forge.Forge, role string, c record.Proposal) error {
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
-	key := backlog.ObsoleteKey(*c.Quote)
+	key := acts.ObsoleteKey(*c.Quote)
 	if !slices.Contains(st.Kept, key) {
 		st.Kept = append(st.Kept, key)
 	}
-	if err := f.Label(t, nil, []string{backlog.LabelObsolete}); err != nil {
+	if err := f.Label(t, nil, []string{acts.LabelObsolete}); err != nil {
 		return err
 	}
 	if err := f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false); err != nil {
@@ -85,7 +85,7 @@ func keepOpen(f forge.Forge, role string, c record.Proposal) error {
 	if !c.Say {
 		return nil
 	}
-	return f.Comment(t, record.Inert(backlog.KeptComment(c.Why)), backlog.KeptMarker(role))
+	return f.Comment(t, record.Inert(acts.KeptComment(c.Why)), acts.KeptMarker(role))
 }
 
 // where is where the project keeps each axis, detected once, at the first
@@ -94,7 +94,7 @@ func (a *acting) where() (scale.Scheme, error) {
 	if a.scheme != nil {
 		return *a.scheme, nil
 	}
-	cfg, err := backlog.ReadConfig(a.settings)
+	cfg, err := acts.ReadConfig(a.settings)
 	if err != nil {
 		return scale.Before, err
 	}
@@ -136,7 +136,7 @@ func (a *acting) level(c record.Proposal) error {
 		return err
 	}
 	axis := src.Family.Scale.Axis
-	rule, why := backlog.Placeable(src, *is, l)
+	rule, why := acts.Placeable(src, *is, l)
 	if now := src.Read(record.On(*is)); rule == "" && (len(now) != 0 || c.Had != 0) && (len(now) != 1 || now[0] != c.Had) {
 		rule, why = axis+"-changed", fmt.Sprintf("its %s changed since the run read it: a person's, kept", axis)
 	}
@@ -188,7 +188,7 @@ func (a *acting) level(c record.Proposal) error {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	if src.Hidden() {
-		l = backlog.HiddenLevel // set by the role, its value never shown on a public issue
+		l = acts.HiddenLevel // set by the role, its value never shown on a public issue
 	}
 	if c.Do == "effort" {
 		st.Effort = l
@@ -331,8 +331,8 @@ func (a *acting) split(c record.Proposal) error {
 	var ids, listed []int
 	closed := map[int]bool{} // children closed already: left as they are
 	for _, ch := range c.Into {
-		body, wrote := backlog.ChildBody(c.Issue, ch, a.role)
-		outcome, id, err := o.Open(record.Opening{Role: a.role, Key: backlog.SplitKey(c.Issue, ch.Title), Title: strings.TrimSpace(ch.Title),
+		body, wrote := acts.ChildBody(c.Issue, ch, a.role)
+		outcome, id, err := o.Open(record.Opening{Role: a.role, Key: acts.SplitKey(c.Issue, ch.Title), Title: strings.TrimSpace(ch.Title),
 			Body: body, From: fmt.Sprintf(" from #%d", c.Issue), Sources: ch.Sources, Commit: head, Wrote: wrote})
 		if err != nil {
 			return err
@@ -381,7 +381,7 @@ func (a *acting) split(c record.Proposal) error {
 			return err
 		}
 		read = is.Body
-		if body = backlog.ListChildren(is.Body, listed); body != is.Body {
+		if body = acts.ListChildren(is.Body, listed); body != is.Body {
 			if err := b.SetBody(c.Issue, body); err != nil {
 				return err
 			}
@@ -419,7 +419,7 @@ func (a *acting) undepend(c record.Proposal) error {
 	if err != nil {
 		return err
 	}
-	body := backlog.WithoutBlockers(is.Body, c.BlockedBy)
+	body := acts.WithoutBlockers(is.Body, c.BlockedBy)
 	if body == is.Body {
 		return nil
 	}
@@ -462,7 +462,7 @@ func (a *acting) depend(id int, blockers []int, digest bool) error {
 	if err != nil {
 		return err
 	}
-	body := backlog.WithBlockers(is.Body, inBody)
+	body := acts.WithBlockers(is.Body, inBody)
 	if body == is.Body {
 		return nil
 	}
@@ -493,9 +493,9 @@ func (a *acting) assume(c record.Proposal) error {
 	}
 	body := is.Body
 	if c.Answered != "" {
-		body = backlog.WithAnswered(body, c.Answered, clock.Now().UTC().Format("2006-01-02"))
+		body = acts.WithAnswered(body, c.Answered, clock.Now().UTC().Format("2006-01-02"))
 	} else if c.Written != "" {
-		body = backlog.WithAssumption(body, c.Written)
+		body = acts.WithAssumption(body, c.Written)
 	}
 	if body != is.Body {
 		if err := b.SetBody(c.Issue, body); err != nil {
@@ -530,7 +530,7 @@ func (a *acting) refining(c record.Proposal) error {
 	t := forge.Target{Kind: "issue", ID: c.Issue}
 	switch c.Do {
 	case "ask":
-		return f.Comment(t, record.Inert(backlog.Ask(is.Author, c.Questions, c.Round)), record.AskMarker(role, c.Round))
+		return f.Comment(t, record.Inert(acts.Ask(is.Author, c.Questions, c.Round)), record.AskMarker(role, c.Round))
 	case "refine":
 		if !c.ToReporter {
 			break
@@ -543,7 +543,7 @@ func (a *acting) refining(c record.Proposal) error {
 		if err := f.Label(t, []string{record.LabelToRefine}, nil); err != nil {
 			return err
 		}
-		return f.Comment(t, record.Inert(backlog.ProposalComment(is.Author, c, role)), record.ProposalMarker(role, c.Round))
+		return f.Comment(t, record.Inert(acts.ProposalComment(is.Author, c, role)), record.ProposalMarker(role, c.Round))
 	case "ready":
 		accepted := record.Accepted(*is)
 		comments, err := b.Comments(t)
@@ -557,7 +557,7 @@ func (a *acting) refining(c record.Proposal) error {
 		}
 		a.run.FeatureMilestone(*is)
 		if assumed {
-			body := backlog.WithAssumption(backlog.StripDrafts(is.Body), c.Written)
+			body := acts.WithAssumption(acts.StripDrafts(is.Body), c.Written)
 			if err := b.SetBody(c.Issue, body); err != nil {
 				return err
 			}
@@ -586,7 +586,7 @@ func (a *acting) refining(c record.Proposal) error {
 		}
 		if strings.Contains(is.Body, record.DraftMarker) {
 			// The drafts are the person's, accepted or edited: their marks go.
-			body := backlog.StripDrafts(is.Body)
+			body := acts.StripDrafts(is.Body)
 			if err := b.SetBody(c.Issue, body); err != nil {
 				return err
 			}
@@ -617,7 +617,7 @@ func (a *acting) refining(c record.Proposal) error {
 				return err
 			}
 		}
-		add, remove := []string{record.LabelReady}, backlog.ReadyRemoves(*is)
+		add, remove := []string{record.LabelReady}, acts.ReadyRemoves(*is)
 		// Where the project routes the tester, an issue with named
 		// scenarios goes to its tests first: the tester's result makes it
 		// ready (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 3); with a kind picked, to ready.
@@ -627,7 +627,7 @@ func (a *acting) refining(c record.Proposal) error {
 		}
 		return f.Label(t, add, remove)
 	}
-	body, added, _ := backlog.Refine(is.Body, c, role)
+	body, added, _ := acts.Refine(is.Body, c, role)
 	if len(added) > 0 {
 		if err := b.SetBody(c.Issue, body); err != nil {
 			return err
@@ -739,7 +739,7 @@ func toTestsFirst(repo string, is forge.Issue) bool {
 // reads it (contract.ActsPlan), and what the run keeps from one act to
 // the next.
 type planned struct {
-	p       *backlog.Plan
+	p       *acts.Plan
 	opens   *record.Openings // the run's issues opened, made on the first
 	scheme  *scale.Scheme    // where the project keeps each axis, detected at the first act writing one (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)
 	ensured map[string]bool  // the labels this run made sure the project has
@@ -792,7 +792,7 @@ func (a *acting) openings() (*record.Openings, error) {
 // applied from the backlog's plan, which Persist writes in the state the
 // role keeps there, its one comment: a comment of its own for each act
 // would crowd the issue.
-func (a *acting) recordBacklogActs(p *backlog.Plan) {
+func (a *acting) recordBacklogActs(p *acts.Plan) {
 	if a.forge == nil || p == nil {
 		return
 	}
@@ -814,7 +814,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	f, role, runDir := from.Forge, from.Role, from.RunDir
 	closes := map[int]record.Proposal{}
 	for i, in := range from.Intents {
-		if !slices.Contains(backlog.Kinds, in.Kind) {
+		if !slices.Contains(acts.Kinds, in.Kind) {
 			continue
 		}
 		var c record.Proposal
@@ -842,7 +842,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	}
 	file := filepath.Join(runDir, "out", "acts.yaml")
 	if data, err := os.ReadFile(file); err == nil {
-		var p backlog.Plan
+		var p acts.Plan
 		return &planned{p: &p}, yaml.Unmarshal(data, &p)
 	}
 	if f == nil {
@@ -863,19 +863,19 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	}
 	// The second judge's answers on the issues announced obsolete, as the
 	// engine wrote them beside pre's questions (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md).
-	judged := map[int]backlog.Judged{}
-	answers, _ := filepath.Glob(filepath.Join(runDir, "in", "judge", backlog.JudgeKeyPrefix+"*", "answer.yaml"))
+	judged := map[int]acts.Judged{}
+	answers, _ := filepath.Glob(filepath.Join(runDir, "in", "judge", acts.JudgeKeyPrefix+"*", "answer.yaml"))
 	for _, file := range answers {
-		id, err := strconv.Atoi(strings.TrimPrefix(filepath.Base(filepath.Dir(file)), backlog.JudgeKeyPrefix))
+		id, err := strconv.Atoi(strings.TrimPrefix(filepath.Base(filepath.Dir(file)), acts.JudgeKeyPrefix))
 		if err != nil {
 			continue
 		}
-		var j backlog.Judged
+		var j acts.Judged
 		if data, err := os.ReadFile(file); err == nil && yaml.Unmarshal(data, &j) == nil {
 			judged[id] = j
 		}
 	}
-	cfg, err := backlog.ReadConfig(from.Settings)
+	cfg, err := acts.ReadConfig(from.Settings)
 	if err != nil {
 		return nil, err
 	}
@@ -908,20 +908,20 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 		after, _ := os.ReadFile(filepath.Join(runDir, "in", "input", record.SymptomAfterInput))
 		cfg.Symptom = func(issue int) (record.Symptom, bool, error) {
 			s, found, err := record.ReadSymptom(f, issue)
-			return s.Since(strings.TrimSpace(string(after))), found, err
+			return acts.SymptomSince(s, strings.TrimSpace(string(after))), found, err
 		}
 	}
 	// What the run read — the commit, each issue's body — and the agents
 	// and models it asked, kept with each act (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.ReadFile)); err == nil {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", acts.ReadFile)); err == nil {
 		if err := yaml.Unmarshal(data, &cfg.Read); err != nil {
-			return nil, fmt.Errorf("in/%s: %v", backlog.ReadFile, err)
+			return nil, fmt.Errorf("in/%s: %v", acts.ReadFile, err)
 		}
 	}
 	cfg.Read.Model = strings.Join(from.Models, ", ")
 	// The issues whose code pre gave the agent: an effort is estimated on
 	// them only (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.CodeReadFile)); err == nil && !from.Unasked {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", acts.CodeReadFile)); err == nil && !from.Unasked {
 		for _, f := range strings.Fields(string(data)) {
 			if n, err := strconv.Atoi(f); err == nil {
 				cfg.CodeRead = append(cfg.CodeRead, n)
@@ -930,7 +930,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	}
 	// The files whose code it gave, by issue: sources naming only those
 	// leave nothing to read again (#1089).
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.CodeGivenFile)); err == nil && !from.Unasked {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", acts.CodeGivenFile)); err == nil && !from.Unasked {
 		cfg.CodeGiven = map[int][]string{}
 		for _, line := range strings.Split(string(data), "\n") {
 			if f := strings.Fields(line); len(f) > 1 {
@@ -945,7 +945,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	cfg.Notes = from.Notes
 	// The issues an event woke the run for (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): their records
 	// alone read and written (#804).
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", backlog.ScopeFile)); err == nil {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", acts.ScopeFile)); err == nil {
 		for _, f := range strings.Fields(string(data)) {
 			if n, err := strconv.Atoi(f); err == nil {
 				cfg.Scope = append(cfg.Scope, n)
@@ -972,7 +972,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	}
 	// What open issues were built on that changed, and those read again
 	// for it (docs/adr/0032-a-changed-need-flags-the-issues-built-on-it.md).
-	var changes []backlog.Change
+	var changes []acts.Change
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "changes.yaml")); err == nil {
 		if err := yaml.Unmarshal(data, &changes); err != nil {
 			return nil, fmt.Errorf("in/changes.yaml: %v", err)
@@ -980,13 +980,13 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	}
 	// A person's comments pre read as "revise", on the issues waiting on
 	// them (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
-	revise := map[int]*backlog.Answer{}
+	revise := map[int]*acts.Answer{}
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "answers.yaml")); err == nil && !from.Unasked {
 		if err := yaml.Unmarshal(data, &revise); err != nil {
 			return nil, fmt.Errorf("in/answers.yaml: %v", err)
 		}
 	}
-	p, err := backlog.Decide(b, from.Repo, role, cfg, closes, read, judged, changes, revise)
+	p, err := acts.Decide(b, from.Repo, role, cfg, closes, read, judged, changes, revise)
 	if err != nil {
 		return nil, err
 	}
@@ -997,7 +997,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 // report writes back what the run leaves on each issue: its state, its
 // label workline:proposed, a person's comments read; and closes an old
 // report issue whose record moved to the issues (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
-func report(f forge.Forge, role string, p *backlog.Plan) error {
+func report(f forge.Forge, role string, p *acts.Plan) error {
 	return p.Persist(f, role)
 }
 
@@ -1033,7 +1033,7 @@ func verification(run contract.Applying, in intent.Intention) error {
 	if err != nil {
 		st = nil // one that does not read tells no Verification of its own
 	}
-	body, changed := backlog.WithVerification(is.Body, text, st)
+	body, changed := acts.WithVerification(is.Body, text, st)
 	if !changed {
 		return nil
 	}
@@ -1052,7 +1052,7 @@ func verification(run contract.Applying, in intent.Intention) error {
 
 // act applies an act on the backlog of kind, intention a.index, as the
 // run's plan decided it: d, nil when the plan holds none.
-func (a *acting) act(kind string, d *backlog.Decision) error {
+func (a *acting) act(kind string, d *acts.Decision) error {
 	switch kind {
 	case "close":
 		if d == nil || d.Mode != record.Act {
@@ -1065,15 +1065,15 @@ func (a *acting) act(kind string, d *backlog.Decision) error {
 		case d.Act.Announced != "":
 			// Closed after its announcement (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md): the label goes, so a
 			// reopening reads as the announcement kept open.
-			if err := a.forge.Comment(is, record.Inert(backlog.ClosingComment(d.Act, a.role)), a.run.Marker()); err != nil {
+			if err := a.forge.Comment(is, record.Inert(acts.ClosingComment(d.Act, a.role)), a.run.Marker()); err != nil {
 				return err
 			}
 			if err := a.forge.(forge.Backlog).Close(d.Act.Issue, 0); err != nil {
 				return err
 			}
-			return a.forge.Label(is, nil, []string{backlog.LabelObsolete})
+			return a.forge.Label(is, nil, []string{acts.LabelObsolete})
 		}
-		if err := a.forge.Comment(is, record.Inert(backlog.Comment(d.Act, a.role)), a.run.Marker()); err != nil {
+		if err := a.forge.Comment(is, record.Inert(acts.Comment(d.Act, a.role)), a.run.Marker()); err != nil {
 			return err
 		}
 		if d.Act.Reason == record.NotPlanned {
@@ -1115,7 +1115,7 @@ func (a *acting) act(kind string, d *backlog.Decision) error {
 		}
 		// The import's map reads which issue holds it from here: a forge's
 		// list may not show an issue opened a moment ago.
-		return backlog.RecordOpening(a.runDir, a.index, outcome, id)
+		return acts.RecordOpening(a.runDir, a.index, outcome, id)
 	case "milestone":
 		if d == nil || d.Mode != record.Act {
 			return nil

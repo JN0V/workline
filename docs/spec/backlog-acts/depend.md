@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/depend.go, internal/line/issue/record/backlog.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
+sources: [roles/product-owner/code/acts/depend.go, internal/line/issue/record/backlog.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code
@@ -28,7 +28,7 @@ An issue that cannot start before another is done names it (ADR-0028):
   are blocked, GitLab one GraphQL query — an instance that answers it with
   errors has none), and every line of a body starting with "Blocked by"
   (case aside, a colon allowed) followed by issue references, a person's
-  own line included (`backlog.Blockers`).
+  own line included (`record.Blockers`).
 - **Checked**: the issue open (`no-state`); each blocker open, not an old
   report, not the issue itself, 1 to 5 (`depend-issue`); only the blockers not there
   already are written, none left drops it (`depend-same`); one that would

@@ -5,7 +5,7 @@ sources:
   - internal/runner/role/role.go#MergeLevels
   - internal/runner/role/role.go#LevelFrom
   - internal/machine/doctor/levels.go#levels
-  - internal/backlog/autonomy_acts.go#ReadConfig
+  - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
   - internal/line/states/routing/adopt.go#SetAutonomy
   - internal/line/states/routing/adopt.go#SetProjectAutonomy
   - roles/product-owner/role.yaml#levels

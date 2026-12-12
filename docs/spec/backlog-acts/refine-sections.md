@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/backlog.go, internal/base/worktext/headings.go, internal/base/worktext/scope.go, internal/backlog/ledger.go, roles/product-owner/code/productowner.go#commented]
+sources: [internal/line/issue/record/backlog.go, internal/base/worktext/headings.go, internal/base/worktext/scope.go, roles/product-owner/code/acts/ledger.go, roles/product-owner/code/productowner.go#commented]
 status: draft
 checked: 2264e21a
 verified: agent:claude-code
@@ -42,18 +42,18 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   `workline:accepted`** — on the issue, or on many at once from the list of
   issues; the engine creates that label with the first draft, so it is
   there to pick; only who may triage sets a label, so it is a person of the
-  project's. Its description (`backlog.AcceptedSays`) names its other use:
+  project's. Its description (`record.AcceptedSays`) names its other use:
   on a pull request, a yes to merge it, by the
   [merge policy](../../merge-policy.md), which creates it too. The engine then takes the draft marks out and moves the issue
   to ready, with no agent. **Editing a draft makes it a person's too**:
   its text no longer the one the role wrote (the state's `wrote`, a
-  digest per section), the mark left in it or not (`backlog.IsDraft`). A
+  digest per section), the mark left in it or not (`record.IsDraft`). A
   draft an earlier engine wrote — a visible line, "*Draft by the product
   owner: …*", around the marker — with no digest kept is told by its
   marker alone; the role now writes the marker alone. Scope names every file the change edits; up to 5 of them are its `sources` (1 to 5, in
   the commit, as for naming its sources), which the issue's state gets when
   it has none; given none, the engine takes the paths the Scope's text
-  names that the commit holds (`backlog.PathsIn`). A Scope naming none, or
+  names that the commit holds (`acts.PathsIn`). A Scope naming none, or
   a path the commit does not hold, is left out, the rest of the refine
   written (`scope-without-files`, said in the summary with what a person
   may do). Each path the Scope writes in backticks is the developer's

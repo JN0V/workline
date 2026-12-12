@@ -17,7 +17,7 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   missing); a mark left in a section a person edited is taken out.
   A person's text on top is the Need whatever it opens on, a role's
   never; the run's word on an issue it drafted nothing on, and the line's
-  word on one left unrefined, waiting on its reporter, read it the same (`backlog.Missing`,
+  word on one left unrefined, waiting on its reporter, read it the same (`record.Missing`,
   [#2554](https://github.com/JN0V/workline/issues/2554)).
   A Need or Validation whose writer opened it with `Draft:` is not
   final either: held the same way, never taken as an assumption, and the

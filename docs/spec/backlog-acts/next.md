@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/depend.go, internal/line/issue/record/order.go, internal/backlog/board.go, roles/product-owner/code/productowner.go, internal/forge/forge.go]
+sources: [roles/product-owner/code/acts/depend.go, internal/line/issue/record/order.go, roles/product-owner/code/acts/board.go, roles/product-owner/code/productowner.go, internal/forge/forge.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code
@@ -20,13 +20,13 @@ before `v1.10.0`; an issue in none after every one in one), then the
 priority (an issue with none after 4), then the effort, the lightest
 first, one with none read as Medium — never a score, so a noisy effort
 never carries an issue across priorities (ADR-0040's value-vs-effort
-grid) —, then the lowest number (`backlog.Less`) — and an issue that
+grid) —, then the lowest number (`record.Less`) — and an issue that
 waits on an open issue after
 it, whatever its labels ([What an issue waits on](depend.md);
-`backlog.Order`). The task lists the issues not read in that order, those
+`record.Order`). The task lists the issues not read in that order, those
 given by title marked with the open issues they wait on.
 
-`backlog.Order` is Kahn's: the next issue is the first,
+`record.Order` is Kahn's: the next issue is the first,
 by `Less`, whose blockers among those ordered are all placed; a blocker
 closed, or not an open issue, holds nothing back, so a blocker closed
 puts the issue back where its labels say. When none can be placed, those
@@ -38,7 +38,7 @@ first ready issue offered** is the first in the order bearing
 (nor, where the product owner's `untestable-label` is set, carrying it: held like a parked one, and never moved to ready)
 ([ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md)),
 that waits on no open issue and has no parts
-(`backlog.Offered`, `backlog.Next`) — to whoever builds next, person
+(`record.Offered`, `acts.Next`) — to whoever builds next, person
 or developer role (#117); the job's summary lists the first `next-max`
 of them ("What is next, what is stuck", below).
 
@@ -54,7 +54,7 @@ run, with or without an agent, from the forge as it is — nothing of them
 stored:
 
 - **Next** (`next-ready`): the first `next-max` (5) issues of the order
-  (`backlog.Order`): bearing `workline:ready`, not blocked nor parked (nor carrying the `untestable-label`), waiting on no open issue,
+  (`record.Order`): bearing `workline:ready`, not blocked nor parked (nor carrying the `untestable-label`), waiting on no open issue,
   no parts; each with its milestone and priority. At 0, none. With the
   role's `priority` or `effort` set, each with its cell of the grid
   instead — "High · Effort Low → quick win", a value missing said, its

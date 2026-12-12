@@ -15,7 +15,7 @@ its Need and Validation are a person's (ADR-0018). Its `## Verification`
 is not one: the tester writes it from its tests, in `needs-tests`, before ready
 ([ADR-0066](../../adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md),
 [the tester's Verification](refine-tests.md#the-testers-verification)). A person's text on top,
-with no Need section holding text, is its Need (`backlog.NeedOnTop`,
+with no Need section holding text, is its Need (`record.NeedOnTop`,
 ADR-0039, amended). The product owner writes
 what it can and asks for the rest:
 

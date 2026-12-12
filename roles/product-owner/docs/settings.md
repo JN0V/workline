@@ -2,21 +2,21 @@
 sources:
   - roles/product-owner/role.yaml#settings
   - roles/product-owner/role.yaml#levels
-  - internal/backlog/autonomy_acts.go#GoneSettings
-  - internal/backlog/autonomy_acts.go#ReadConfig
-  - internal/backlog/ledger.go#UndoneMaxLimit
-  - internal/backlog/ledger.go#ProposalsMaxLimit
-  - internal/backlog/ledger.go#Plan.labelWithin
-  - internal/backlog/ledger.go#RevisionsMax
-  - internal/backlog/ask.go#RoundsMax
-  - internal/backlog/board.go#NextMaxLimit
-  - internal/backlog/board.go#StuckDaysLimit
-  - internal/backlog/repeat.go#RepeatedPercentMax
+  - roles/product-owner/code/acts/autonomy_acts.go#GoneSettings
+  - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
+  - roles/product-owner/code/acts/ledger.go#UndoneMaxLimit
+  - roles/product-owner/code/acts/ledger.go#ProposalsMaxLimit
+  - roles/product-owner/code/acts/ledger.go#Plan.labelWithin
+  - roles/product-owner/code/acts/ledger.go#RevisionsMax
+  - roles/product-owner/code/acts/ask.go#RoundsMax
+  - roles/product-owner/code/acts/board.go#NextMaxLimit
+  - roles/product-owner/code/acts/board.go#StuckDaysLimit
+  - roles/product-owner/code/acts/repeat.go#RepeatedPercentMax
   - internal/line/issue/record/assume.go#ReadWait
   - internal/line/issue/record/assume.go#Unanswered
   - internal/line/issue/record/assume.go#DraftsSince
   - internal/line/issue/record/assume.go#firstRead
-  - internal/line/issue/record/size.go#Config.SplitOff
+  - roles/product-owner/code/acts/size_acts.go#SplitOff
   - roles/product-owner/code/productowner.go#Settings
   - internal/base/verdict/cut.go#CutRule
 checked: cf8d4d9f

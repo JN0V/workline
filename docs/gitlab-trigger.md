@@ -14,8 +14,8 @@ sources:
   - internal/forge/local.go#Local
   - internal/forge/gitlab.go#gitlab.AddBlocker
   - internal/line/issue/record/depend.go#Blockers
-  - internal/backlog/depend.go#WithBlockers
-  - internal/backlog/depend.go#blockedByLine
+  - roles/product-owner/code/acts/depend.go#WithBlockers
+  - roles/product-owner/code/acts/depend.go#blockedByLine
 checked: 3f432ab14
 judged: 9a88170
 verified: agent:documentalist

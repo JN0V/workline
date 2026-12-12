@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/backlog.go, internal/backlog/ledger.go, internal/line/issue/record/say.go, internal/runner/report/summary.go, roles/product-owner/code/backlog.go, internal/runner/issues.go]
+sources: [internal/line/issue/record/backlog.go, roles/product-owner/code/acts/ledger.go, internal/line/issue/record/say.go, internal/runner/report/summary.go, roles/product-owner/code/backlog.go, internal/runner/issues.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code
@@ -11,13 +11,13 @@ Part of [Acts on the backlog](../backlog-acts.md): what the role shows on each i
 
 No report issue (ADR-0038). Each issue holds what the role holds of it,
 in its state ([The issue's state](state.md)), and shows it in the same comment, the
-state under it in an HTML comment, so no mail holds it (`backlog.FormatState`,
+state under it in an HTML comment, so no mail holds it (`record.FormatState`,
 [#548](https://github.com/JN0V/workline/issues/548)):
 
 - what the role did there on the last day it acted, a line an act — "Accepted by @x"
   when it was a person's yes; a refine says what it wrote in one line,
   "Added: Scope. Changed: —. See the issue's edit history."
-  (`backlog.refined`), then "Rewrote: the text on top as the Need, in
+  (`acts.refined`), then "Rewrote: the text on top as the Need, in
   plain words." when it took a role's text there into the Need, and
   "Not written: the Example, which said again what is above it." for
   each draft it left out (ADR-0039, amended), "Dropped: the Scope line
@@ -31,7 +31,7 @@ state under it in an HTML comment, so no mail holds it (`backlog.FormatState`,
   below" on a forge with no address for it or when its comments do not
   read (an unreachable forge stops the run): written once, in the comment
   that names the reporter and so notifies them;
-- each act it proposes there, in plain words (`backlog.offer`), and a
+- each act it proposes there, in plain words (`record.Offer`), and a
   refine's drafts, folded;
 - while the issue waits on a person: how to answer, a short list, one
   gesture a line (`State.answers`) — `workline:accepted` (yes), a draft
@@ -70,14 +70,14 @@ label events say, is put back.
 
 **Its labels follow its state**, at every run that writes the issues'
 states (`Plan.Persist`), with no agent: an open
-issue left with no draft of the role's (`backlog.HasDraft`) loses
+issue left with no draft of the role's (`record.HasDraft`) loses
 `workline:draft`; one set aside — this run or an earlier one — and left
 with no draft, its body a person's, loses `workline:to-refine` too. One
 still holding a draft keeps them.
 
 **No quick action.** Every line of text the engine writes on a forge
 that starts with `/`, outside fenced code — in a comment, a note's edit,
-a section written in a body — is escaped (`backlog.Inert`): GitLab runs a
+a section written in a body — is escaped (`record.Inert`): GitLab runs a
 quick action at a line's start when a comment or a description is
 written and when it is edited.
 
@@ -109,7 +109,7 @@ asked, though it had a task, says so first — "the agent was not asked:
 no issue read" —, never "nothing to do" (#427).
 
 **Judged, not applied** (`--no-apply`, CI's first job): the engine
-decides the plan (`backlog.Decide`, reading the forge only), keeps it in
+decides the plan (`acts.Decide`, reading the forge only), keeps it in
 the run folder (`out/acts.yaml`) and says it, headed "to do alone, once
 applied", "to propose, once applied"; `workline apply` does that plan,
 not another. A forge that cannot be read then is said (`plan-unread`,

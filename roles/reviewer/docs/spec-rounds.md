@@ -14,7 +14,7 @@ sources:
   - internal/line/issue/record/spec.go#SpecReview.String
   - internal/line/issue/record/spec.go#SpecHold
   - internal/line/issue/record/spec.go#SpecCleared
-  - internal/backlog/spec_acts.go#LeftOpen
+  - roles/product-owner/code/acts/spec_acts.go#LeftOpen
 checked: cf8d4d9f
 verified: human:JN0V
 ---

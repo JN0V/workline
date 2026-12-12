@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
@@ -21,6 +20,7 @@ import (
 	"github.com/JN0V/workline/internal/runner"
 	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/roles/product-owner/code/acts"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -256,7 +256,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		out = os.Stderr // the text goes aside, the result alone on stdout
 	}
 	total := &runner.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
-	var coverage *backlog.Coverage // the map: each item of the file to its issue, or why none
+	var coverage *acts.Coverage // the map: each item of the file to its issue, or why none
 	finish := func(code int) int {
 		total.ToApply = len(total.Pending) > 0
 		s := wlreport.RoleSummary("issues import", "product-owner", total)
@@ -270,7 +270,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		if asJSON {
 			data, _ := json.MarshalIndent(struct {
 				*runner.Result
-				Coverage *backlog.Coverage `json:"coverage,omitempty"`
+				Coverage *acts.Coverage `json:"coverage,omitempty"`
 			}{total, coverage}, "", "  ")
 			fmt.Println(string(data))
 		} else {
@@ -324,7 +324,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		return 3
 	}
 	opened, proposed := 0, 0
-	var shares []backlog.ImportShare
+	var shares []acts.ImportShare
 	for from := 1; from <= n; {
 		to := min(from+share-1, n)
 		res := runner.Run(runner.Options{Repo: root, RolesDir: absRoles, Role: "product-owner", Event: "import",
@@ -372,15 +372,15 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		}
 	}
 	var findings []verdict.Finding
-	coverage, findings = backlog.Cover(root, file, strings.Split(string(data), "\n"), shares, before, after, apply)
+	coverage, findings = acts.Cover(root, file, strings.Split(string(data), "\n"), shares, before, after, apply)
 	total.Findings = append(total.Findings, findings...)
 	_, _ = fmt.Fprint(out, coverage.Text())
 	opened, proposed = 0, 0
 	for _, m := range coverage.Items {
 		switch m.State {
-		case backlog.ItemOpened:
+		case acts.ItemOpened:
 			opened++
-		case backlog.ItemWouldOpen:
+		case acts.ItemWouldOpen:
 			proposed++
 		}
 	}
@@ -402,17 +402,17 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 // importAnswer reads what the agent answered on one share of an import —
 // the items to open, as the engine decided them, and the items skipped —
 // from the share's run folder.
-func importAnswer(runDir string) backlog.ImportShare {
-	var sh backlog.ImportShare
+func importAnswer(runDir string) acts.ImportShare {
+	var sh acts.ImportShare
 	if runDir == "" {
 		return sh
 	}
-	var plan backlog.Plan
+	var plan acts.Plan
 	planned := false
 	if data, err := os.ReadFile(filepath.Join(runDir, "out", "acts.yaml")); err == nil {
 		planned = yaml.Unmarshal(data, &plan) == nil
 	}
-	recorded := backlog.RecordedOpenings(runDir)
+	recorded := acts.RecordedOpenings(runDir)
 	ins, _ := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
 	for i, in := range ins {
 		if in.Kind != "open" {
@@ -422,7 +422,7 @@ func importAnswer(runDir string) backlog.ImportShare {
 		if data, err := yaml.Marshal(in.Value); err != nil || yaml.Unmarshal(data, &c) != nil || c.Quote == nil {
 			continue
 		}
-		o := backlog.ImportOpen{Title: c.Title, Quote: *c.Quote}
+		o := acts.ImportOpen{Title: c.Title, Quote: *c.Quote}
 		if planned {
 			d := plan.Decision(i)
 			o.Dropped = d == nil || d.Mode == record.Off
@@ -435,7 +435,7 @@ func importAnswer(runDir string) backlog.ImportShare {
 	}
 	skips, _ := intent.Read(filepath.Join(runDir, "out", "skips.yaml"))
 	for _, in := range skips {
-		var s backlog.Skip
+		var s acts.Skip
 		if data, err := yaml.Marshal(in.Value); err == nil && yaml.Unmarshal(data, &s) == nil {
 			sh.Skips = append(sh.Skips, s)
 		}

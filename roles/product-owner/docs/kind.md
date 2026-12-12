@@ -1,5 +1,5 @@
 ---
-sources: [internal/backlog/kind.go, roles/product-owner/code/backlog.go, roles/product-owner/code/kinds.go, roles/product-owner/role.yaml]
+sources: [roles/product-owner/code/acts/kind.go, roles/product-owner/code/backlog.go, roles/product-owner/code/kinds.go, roles/product-owner/role.yaml]
 checked: cf8d4d9f
 verified: human:JN0V
 ---

@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -14,7 +13,7 @@ import (
 // asked is the product owner's question to the reporter ann, written at at.
 func askedAt(at time.Time) forge.Note {
 	return forge.Note{
-		Body:    backlog.Ask("ann", "What did you expect?", 1) + "\n\n" + record.AskMarker(record.Keeper, 1),
+		Body:    "@ann, to refine this issue: What did you expect?\n\n" + record.AskMarker(record.Keeper, 1),
 		Created: at.Format(time.RFC3339),
 	}
 }

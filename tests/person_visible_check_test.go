@@ -64,17 +64,14 @@ var visibleSkipCalls = map[string]bool{
 type visibleSeed struct{ file, name string }
 
 var visibleSeeds = []visibleSeed{
-	// The message of the "proposed" finding (backlog's ledger.go), a
-	// method on record.State called from package backlog.
-	{"internal/line/issue/record/ledger.go", "WaitsOn"},
-	// The why of a closing refused (backlog's decide.go), a method on
-	// record.Symptom called from package backlog.
-	{"internal/line/issue/record/symptom.go", "Proves"},
 	// The line of an act kept in record.Did, which the role's comment
 	// lists (linkComments links its Below). It was reached through
 	// record.State's method wrote, of the same name, then in backlog;
 	// the graph follows calls, not a text kept in a field.
-	{"internal/backlog/did.go", "wrote"},
+	{"roles/product-owner/code/acts/did.go", "wrote"},
+	// The why of an older proof, kept in record.Symptom: the product
+	// owner sets it through cfg.Symptom, a function in a field.
+	{"roles/product-owner/code/acts/symptom.go", "SymptomSince"},
 }
 
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)

@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, internal/backlog/spec_acts.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#Unrevised, internal/backlog/did.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, internal/backlog/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, internal/backlog/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, internal/backlog/split.go#ChildBody]
+sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/spec_acts.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/did.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
 status: draft
 checked: 8538d558
 verified: agent:claude-code
@@ -13,7 +13,7 @@ When the project's line runs the reviewer after the product owner on
 any event (`schedule: [documentalist, product-owner, reviewer]`, or
 `issue: [product-owner, reviewer, …]`; `routing.Follows`), the reviewer
 reads refined issues and keeps what it found in one comment on each, `<!-- workline:sticky=reviewer/spec -->`, hiding a record
-(`backlog.SpecReview`, #128, ADR-0020):
+(`record.SpecReview`, #128, ADR-0020):
 
 ```
 <!-- workline:spec-review body=3f9a1c0e2b7d round=2 open=1 in=Verification -->
@@ -32,7 +32,7 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
 - **A record that does not read** (#302): the issue passed over, ready
   held, said (`spec-record-unread`) until a person deletes the comment or
   accepts the issue.
-- **`ready` is held** by the engine's check (`backlog.SpecHold`), after
+- **`ready` is held** by the engine's check (`record.SpecHold`), after
   the Need, Validation and Scope, whoever proposed it — the agent, or the engine
   itself — and at every level, a check, not a mode
   ([ADR-0020](../../adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md#amendment-2026-10-07-128-a-spec-on-the-forge)): `spec-not-reviewed` (no record, or
@@ -51,15 +51,15 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   is read again, the comment given to the agent (3000 characters at
   most) with the sections it may rewrite.
 - **Answered**: a `refine` may rewrite a section with text when a finding
-  open lies in it and the one rule says it may (`backlog.Rewritable`,
+  open lies in it and the one rule says it may (`record.Rewritable`,
   [ADR-0060](../../adr/0060-the-person-is-on-the-loop.md)):
   - the builder's part, the Scope, always — even a text a person
     wrote, at every level; "Changed: Scope" says it, the text before in
     the forge's edit history;
   - never the Verification, the tester's: a finding there is given to
-    the tester when it writes the tests (`backlog.SpecForTester`);
+    the tester when it writes the tests (`record.SpecForTester`);
   - the person's part, its Need and Validation (never an example nor a
-    bug's steps: `backlog.Revisable`), only while it is the role's own: a draft no person accepted, or a text
+    bug's steps: `record.Revisable`), only while it is the role's own: a draft no person accepted, or a text
     whose digest is the one the state's `wrote` holds — recorded by every
     refine for what it wrote, and by a split for its children's four
     sections. A person's is kept (`section-kept`). The task says: a
@@ -76,7 +76,7 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
 - **Answered under the rule before**: the state's `revised` keeps the
   sections the role was given with a review (`answered`). A review it
   answered by asking a person for a section it may rewrite now
-  (`backlog.Unrevised`) is read again once; the line counts refine's
+  (`record.Unrevised`) is read again once; the line counts refine's
   step due again for it, once a review (its record's `revise`,
   [routing](../routing.md#once-a-state-the-record)).
 - **Released**: once the record holds the body as it is, nothing open,
@@ -84,7 +84,7 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   (`own`), with no agent, under `acts.ready`'s mode and cap.
   Never on an issue the product owner left open itself
   ([#1395](https://github.com/JN0V/workline/issues/1395);
-  `backlog.LeftOpen`, said `ready-left-open`): its question to a person
+  `acts.LeftOpen`, said `ready-left-open`): its question to a person
   unanswered, no assumption taken for it
   ([ADR-0060](../../adr/0060-the-person-is-on-the-loop.md));
   or moved back to refine on the body as it is (its state's last `did`

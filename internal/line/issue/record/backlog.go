@@ -1,7 +1,7 @@
 // Package record is an issue's record as workline keeps it: the state
 // written on the issue, its labels and markers, the ledger of acts, and the
 // proposals and settings that the line, the roles and the product owner's
-// acts (package backlog) read and write.
+// acts (package acts, roles/product-owner/code/acts) read and write.
 package record
 
 import (

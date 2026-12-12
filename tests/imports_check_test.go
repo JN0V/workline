@@ -119,7 +119,6 @@ var layerUnit = map[string]string{
 	"internal/runner/rolefs":    "runner",
 	"internal/runner":           "runner",
 
-	"internal/backlog":                "line/issue",
 	"internal/line/issue/devmark":     "line/issue",
 	"internal/line/issue/docmark":     "line/issue",
 	"internal/line/issue/inspectmark": "line/issue",

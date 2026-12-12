@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/backlog.go#State, internal/backlog/words_acts.go#HiddenLevel, internal/line/issue/record/backlog.go#ReadState, internal/line/issue/record/backlog.go#readBlock, internal/line/issue/record/backlog.go#hidden, internal/line/issue/record/backlog.go#hide, internal/line/issue/record/backlog.go#FenceFor, internal/line/issue/record/backlog.go#YAMLBlock, internal/line/issue/record/backlog.go#openYAML, internal/line/issue/record/backlog.go#Pending, internal/line/issue/record/acts.go#Did, internal/line/issue/record/undo.go#Done, internal/line/issue/record/undo.go#Undo, internal/line/issue/record/autonomy.go#Read, internal/backlog/autonomy_acts.go#ReadFile, internal/line/issue/record/plain.go#DescriptionName, internal/line/issue/record/plain.go#RolesTop, internal/line/issue/record/opening.go#Openings.finish, tests/conformance/cases/product-owner/no-state-no-act.yaml, tests/conformance/cases/product-owner/broken-state-writes-nothing.yaml]
+sources: [internal/line/issue/record/backlog.go#State, roles/product-owner/code/acts/words_acts.go#HiddenLevel, internal/line/issue/record/backlog.go#ReadState, internal/line/issue/record/backlog.go#readBlock, internal/line/issue/record/backlog.go#hidden, internal/line/issue/record/backlog.go#hide, internal/line/issue/record/backlog.go#FenceFor, internal/line/issue/record/backlog.go#YAMLBlock, internal/line/issue/record/backlog.go#openYAML, internal/line/issue/record/backlog.go#Pending, internal/line/issue/record/acts.go#Did, internal/line/issue/record/undo.go#Done, internal/line/issue/record/undo.go#Undo, internal/line/issue/record/autonomy.go#Read, roles/product-owner/code/acts/autonomy_acts.go#ReadFile, internal/line/issue/record/plain.go#DescriptionName, internal/line/issue/record/plain.go#RolesTop, internal/line/issue/record/opening.go#Openings.finish, tests/conformance/cases/product-owner/no-state-no-act.yaml, tests/conformance/cases/product-owner/broken-state-writes-nothing.yaml]
 status: draft
 checked: 8538d558
 verified: agent:claude-code
@@ -44,7 +44,7 @@ aside: 3f9a1c0e2b7d                      # set aside by a person, at this body: 
 heard: 2                                 # the comments that count the role read: one more is a person's word since
 heard-last: '2894531207'                 # the id of the last of them: one deleted and another written is still unread
 revisions: 1                             # its drafts revised for a person's comments
-rules: 2                                 # the way of reading it was last read under (backlog.Reading)
+rules: 2                                 # the way of reading it was last read under (acts.Reading)
 left: bob                                # left to a person past its revisions, after bob wrote: said above while it waits
 proof: {kind: docs-checks, reason: "…", answers: af1c2ed6ea0a}   # the proof kind it picked where the tester found no test possible, the tester's word it answers (No test possible)
 no-test: af1c2ed6ea0a                    # the tester's "no test possible" last given to the agent

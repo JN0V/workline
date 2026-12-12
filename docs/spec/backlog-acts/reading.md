@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [roles/product-owner/code/productowner.go, internal/backlog/ledger.go, internal/line/issue/record/opening.go]
+sources: [roles/product-owner/code/productowner.go, roles/product-owner/code/acts/ledger.go, internal/line/issue/record/opening.go]
 status: draft
 checked: 7506b1e2c
 verified: agent:claude-code
@@ -22,7 +22,7 @@ read first at the next run. One issue alone over it goes to the engine,
 which does not ask the agent (`prompt-over-budget`): then no issue is
 taken as read (`unasked` in the run's state) — no "read and left", no
 person's comment answered, the summary saying the agent was not asked
-(#427). An issue workline keeps for its own work (`backlog.Tracking`:
+(#427). An issue workline keeps for its own work (`record.Tracking`:
 the old report, the weekly sample's issue under its titles, the line's
 "workline: the normal size of an issue" (`workline size`), a role's
 issue kept in place — its body's last line "Kept up to date by the …
@@ -39,7 +39,7 @@ unanswered past `acts.ask.wait`, read once for its assumption
 ([A question nobody answers](refine-questions.md#a-question-nobody-answers)); one read again for a change to
 what it was built on ([A changed need](changed-need.md)); one an act was proposed on only because a run's cap was
 reached — the act decided again, the proposal settled once its issue is
-read —; a person's issue never read, newest first (`backlog.ByPerson`: no
+read —; a person's issue never read, newest first (`acts.ByPerson`: no
 import or finding key on a line of its own, no bot author), one opened
 since the role's last run read in the run that first sees it, its first
 state written before any act; then those with something new since they
@@ -48,8 +48,8 @@ were read — a commit touched their sources, a person changed its body
 reviewer's spec findings, a review answered by asking a person for the
 Scope the role now rewrites, its own Validation naming no
 scenario the tester reads, the tester's "no test possible" (`no-test`) —; then one left with nothing under an older
-way of reading (`backlog.LeftBehind`: its `rules` below
-`backlog.Reading`, a section lacking, no code named, no act ever done,
+way of reading (`acts.LeftBehind`: its `rules` below
+`acts.Reading`, a section lacking, no code named, no act ever done,
 nothing waiting on anyone), read again once, newest first — one past
 `issues-per-run` at a later run —, so a fix of the engine reaches the
 issues it failed on; last, the catch-up of an
@@ -65,10 +65,10 @@ issues read before that no kind label tells, in one light call apart
 ([The kind](../../../roles/product-owner/docs/kind.md)). One
 set aside by a person is not read until its body changes or a person who
 counts comments — or, once, when such a comment brought it back under an
-older way of reading and it stayed aside (`backlog.BroughtBack`: a
+older way of reading and it stayed aside (`acts.BroughtBack`: a
 counted comment written after the label came off, by the forge's label
 events, heard since; read with those left with nothing). An issue with nothing new is not read again, however old
-(ADR-0018). `backlog.Reading` is raised by a change that may give such an
+(ADR-0018). `acts.Reading` is raised by a change that may give such an
 issue an act: a fix of what the engine dropped, of what the task tells
 the agent. An issue on the same code as one read is given with
 its body beside it, up to six, as the original a duplicate would be closed

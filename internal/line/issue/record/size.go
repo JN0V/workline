@@ -73,11 +73,3 @@ func EnsureTierLabel(f forge.Backlog, tier string) error {
 func TierSays(tier string) string {
 	return fmt.Sprintf("Every size target of the runs on this issue ×%d (ADR-0064); take it off to undo", TierFactor(tier))
 }
-
-// SplitOff says whether the project turned `split` off itself, writing
-// its mode, not by the role's default: no split then, even past an
-// issue's size (ADR-0064, §3). A `split: {max: 3}` alone writes no mode.
-func (c Config) SplitOff() bool {
-	s, ok := c.Acts["split"]
-	return ok && s.Mode == Off && slices.Contains(c.ModeSet, "split")
-}

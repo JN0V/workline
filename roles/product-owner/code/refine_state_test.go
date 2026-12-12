@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/roles/product-owner/code/acts"
 )
 
 // stateLabelsOf are the labels each naming a state of the line.
@@ -110,7 +110,7 @@ func TestNeverTwoStates(t *testing.T) {
 				return a.refining(record.Proposal{Do: "ask", Issue: 1, Questions: "Which export: CSV or JSON?", Round: 1})
 			},
 			"unready": func(a *acting) error {
-				p := &planned{p: &backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}}
+				p := &planned{p: &acts.Plan{Decisions: []acts.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}}
 				return p.Apply(a.run, "unready")
 			},
 		}

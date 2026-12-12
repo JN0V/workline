@@ -178,23 +178,6 @@ func (q Pending) Doable() bool {
 	return c != nil && c.Do != "open" && !c.Spent && !c.Advice && (c.Do != "milestone" || c.Milestone != "")
 }
 
-// WaitsOn says what an issue newly labelled waits on a person for, in the
-// summary: what it proposes, or the drafts in it.
-func (s State) WaitsOn() string {
-	var says []string
-	for _, q := range ForPerson(s.Proposed) {
-		if q.Proposal != nil {
-			says = append(says, strings.TrimSuffix(strings.TrimSpace(Offer(*q.Proposal)), "."))
-		} else if q.Line != "" {
-			says = append(says, strings.TrimSuffix(q.Line, "."))
-		}
-	}
-	if len(says) == 0 {
-		return "its drafts wait on your answer."
-	}
-	return "waits on your answer: " + strings.Join(says, "; ") + "."
-}
-
 // slashLine is a line a GitLab quick action would run: a `/word` at its
 // start.
 var slashLine = regexp.MustCompile(`(?m)^(\s*)/`)

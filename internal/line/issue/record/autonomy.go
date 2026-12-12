@@ -1,12 +1,7 @@
 package record
 
 import (
-	"fmt"
-	"slices"
-	"strings"
-
 	"github.com/JN0V/workline/internal/base/scale"
-	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // How far the role goes (ADR-0026): one setting, `autonomy`, a preset of
@@ -140,58 +135,6 @@ type Read struct {
 	Model  string         `yaml:"-"`
 }
 
-// KindMode is one kind of act's mode in a run, and where it comes from.
-type KindMode struct {
-	Kind   string
-	Mode   string
-	Max    int
-	Drafts string // refine: Need and Validation proposed when "propose"
-	Origin string
-}
-
-// Modes lists each kind of act's mode, the kinds demoted proposed whatever
-// the level or the setting.
-func (c Config) Modes(demoted []string) []KindMode {
-	var out []KindMode
-	for _, kind := range ActKinds {
-		if kind == "effort" && !c.Effort.Set() {
-			continue // read nowhere, said nowhere (ADR-0040)
-		}
-		s, ok := c.Acts[kind]
-		if !ok {
-			s = Setting{Mode: Propose}
-		}
-		m := KindMode{Kind: kind, Mode: s.Mode, Max: s.Max, Drafts: s.Drafts, Origin: c.Origins[kind]}
-		if m.Origin == "" {
-			m.Origin = FromSetting // not in the role's settings: the project removed it
-		}
-		if slices.Contains(demoted, kind) && m.Mode == Act {
-			m.Mode, m.Origin = Propose, FromDemoted
-		}
-		out = append(out, m)
-	}
-	return out
-}
-
 // ActKinds are the kinds of act as the settings name them, in the order the
 // task and the report list them.
 var ActKinds = []string{"sources", "close-duplicate", "close-obsolete", "milestone", "order", "effort", "kind", "size", "refine", "ready", "ask", "split", "depend", "rename", "open"}
-
-// Say says one kind's mode in a few words: "act, 5 a run (level)".
-func (m KindMode) Say() string {
-	what := m.Mode
-	if m.Mode == Act && m.Max > 0 {
-		what = fmt.Sprintf("act, %d a run", m.Max)
-	}
-	if m.Kind == "refine" && m.Mode == Act && m.Drafts == Propose {
-		what += fmt.Sprintf(", %s and %s drafts proposed", worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
-	}
-	what += " (" + m.Origin + ")"
-	if strings.HasPrefix(m.Kind, "close-") && m.Mode == Off {
-		what += "; write one all the same when the evidence settles it: said on the issue for a person to close, never closed by the role"
-	}
-	if m.Kind == "split" && m.Mode == Off {
-		what += "; on, `too-big: true`, for an issue the task says is past its size"
-	}
-	return what
-}

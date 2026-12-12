@@ -205,22 +205,34 @@ func (s *Set) Case(kase string) (Parts, error) {
 	return Parts{Role: re[0], Engine: re[1], Harness: s.harness, Case: short(append(append(data, 0), refData...)), Settings: s.settings}, nil
 }
 
-// role splits the binary's files into the role's and the engine's.
-func (s *Set) role(role string) ([2]string, error) {
-	var own, engine []string
+// runsCode names, for a measured role, the folder of another measured
+// role's code its run executes: kept in its engine part. The tester's
+// `verification` is applied by the product owner's acts, which the
+// runner reaches through contract.Acts, not by an import.
+var runsCode = map[string]string{"tester": "roles/product-owner/code/"}
+
+// split sorts the binary's files into the role's and the engine's.
+func (s *Set) split(role string) (own, engine []string) {
 	for _, f := range s.binary {
 		owner := ""
 		if rest, ok := strings.CutPrefix(f, "roles/"); ok {
 			owner, _, _ = strings.Cut(rest, "/")
 		}
+		runs, ok := runsCode[role]
 		switch {
 		case owner == role:
 			own = append(own, f)
-		case owner != "" && contains(s.measured, owner) && f != "roles/"+owner+"/role.yaml":
+		case owner != "" && contains(s.measured, owner) && f != "roles/"+owner+"/role.yaml" && (!ok || !strings.HasPrefix(f, runs)):
 		default:
 			engine = append(engine, f)
 		}
 	}
+	return own, engine
+}
+
+// role hashes the role's files and the engine's.
+func (s *Set) role(role string) ([2]string, error) {
+	own, engine := s.split(role)
 	if len(own) == 0 {
 		return [2]string{}, fmt.Errorf("role %s: the binary holds none of its files", role)
 	}

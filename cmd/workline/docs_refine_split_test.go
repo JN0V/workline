@@ -19,9 +19,11 @@ const refineDir = "docs/spec/backlog-acts"
 
 var (
 	refineLinkTarget = regexp.MustCompile(`\]\([^)]*\)`)
-	refineHeading    = regexp.MustCompile(`^#{1,6}\s+(.+?)\s*$`)
-	refineAnyLink    = regexp.MustCompile(`((?:[\w.-]+/)*refine(?:-[\w-]+)?\.md)#([\w-]+)`)
-	refineIndexLink  = regexp.MustCompile(`\]\((?:\./)?(refine-[^)#\s]*\.md)`)
+	// A Go name's package, which a move of its code changes.
+	refineQualifier = regexp.MustCompile("`(backlog|acts|record)\\.([A-Z])")
+	refineHeading   = regexp.MustCompile(`^#{1,6}\s+(.+?)\s*$`)
+	refineAnyLink   = regexp.MustCompile(`((?:[\w.-]+/)*refine(?:-[\w-]+)?\.md)#([\w-]+)`)
+	refineIndexLink = regexp.MustCompile(`\]\((?:\./)?(refine-[^)#\s]*\.md)`)
 )
 
 // refineOldHeadings are the section headings of refine.md before it was split.
@@ -237,7 +239,7 @@ func TestRefineSplitKeepsEveryHeading(t *testing.T) {
 // every side of a merge followed, that still holds all its sections: a
 // sentence removed on the main line before the split is not in it. A link's
 // target is not compared: a section moved to another page changes the target
-// of a link to it.
+// of a link to it; nor a Go name's package, which a move of its code changes.
 func TestRefineSplitKeepsEveryBodyLine(t *testing.T) {
 	pages := refineSplitPages(t)
 	if len(pages) < 3 {
@@ -281,6 +283,7 @@ func TestRefineSplitKeepsEveryBodyLine(t *testing.T) {
 		_, old, _ = strings.Cut(old[4:], "\n---\n")
 	}
 	norm := func(l string) string {
+		l = refineQualifier.ReplaceAllString(l, "`.$2")
 		return strings.TrimRight(refineLinkTarget.ReplaceAllString(l, "]()"), " \t\r")
 	}
 	kept := map[string]bool{}

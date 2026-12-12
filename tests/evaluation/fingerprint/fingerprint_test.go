@@ -299,9 +299,10 @@ func TestParse(t *testing.T) {
 
 // TestMeasuredRolesApart holds the cut the engine part makes on this
 // repository: a measured role's run reads no other measured role's code
-// nor prompts, so they are left out of its fingerprint. Its code imports
-// no other role's code, and loads no other measured role by name but
-// the developer the tester, for its settings (role.yaml, kept).
+// nor prompts, so they are left out of its fingerprint. Its code, with
+// its own packages below roles/<role>/code, imports no other role's
+// code, and loads no other measured role by name but the developer the
+// tester, for its settings (role.yaml, kept).
 func TestMeasuredRolesApart(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go on PATH")
@@ -330,7 +331,7 @@ func TestMeasuredRolesApart(t *testing.T) {
 			t.Fatalf("%s: go list: %v", m, err)
 		}
 		for _, p := range strings.Fields(string(out)) {
-			if rest, ok := strings.CutPrefix(p, "github.com/JN0V/workline/roles/"); ok && rest != m+"/code" {
+			if rest, ok := strings.CutPrefix(p, "github.com/JN0V/workline/roles/"); ok && rest != m+"/code" && !strings.HasPrefix(rest, m+"/code/") {
 				t.Errorf("%s's code imports %s: its fingerprint would miss it", m, p)
 			}
 		}
@@ -347,6 +348,38 @@ func TestMeasuredRolesApart(t *testing.T) {
 				if other := x[1]; other != m && contains(measured, other) && !allowed[m+"→"+other] {
 					t.Errorf("%s loads the %s role (%s): its fingerprint would miss that role's prompts", m, other, filepath.Base(f))
 				}
+			}
+		}
+	}
+}
+
+// TestTesterRunsTheActs: Given this repository, When the tester's
+// fingerprint is cut, Then the product owner's code is in its engine
+// part, for its run applies the tester's verification; and no other
+// measured role's part holds it.
+func TestTesterRunsTheActs(t *testing.T) {
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("no go on PATH")
+	}
+	s, err := New(filepath.Join("..", "..", ".."), nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var acts []string
+	for _, f := range s.binary {
+		if strings.HasPrefix(f, runsCode["tester"]) {
+			acts = append(acts, f)
+		}
+	}
+	if len(acts) == 0 {
+		t.Fatalf("the binary holds no file under %s", runsCode["tester"])
+	}
+	for _, m := range s.measured {
+		own, engine := s.split(m)
+		for _, f := range acts {
+			in := contains(own, f) || contains(engine, f)
+			if want := m == "tester" || m == "product-owner"; in != want {
+				t.Errorf("%s's fingerprint holds %s: %v, want %v", m, f, in, want)
 			}
 		}
 	}
