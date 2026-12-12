@@ -1,4 +1,5 @@
-package engine
+// Package inputname names the inputs the line gives a role's run.
+package inputname
 
 // DraftInput is the input saying a merge request is a draft, `true`, or
 // not, `false`: the templates pass it on every run (#359). A draft gets no

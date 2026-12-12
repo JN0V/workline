@@ -15,6 +15,7 @@ import (
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/gitrange"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
@@ -781,8 +782,8 @@ func runRole(res *Result, cfg *routing.Config, o engine.Options, depth int) (str
 		next := o
 		next.Role, next.Event, next.AI = to, "handoff", o.AI
 		next.Inputs = map[string]string{"handoff-from": o.Role, "handoff-reason": reason}
-		if d, ok := o.Inputs[engine.DraftInput]; ok { // a draft's handoff gets no agent either (ADR-0050)
-			next.Inputs[engine.DraftInput] = d
+		if d, ok := o.Inputs[inputname.DraftInput]; ok { // a draft's handoff gets no agent either (ADR-0050)
+			next.Inputs[inputname.DraftInput] = d
 		}
 		next.Targets = nil
 		if step, status := runRole(res, cfg, next, depth+1); status != verdict.Pass {

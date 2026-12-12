@@ -28,6 +28,7 @@ import (
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/scale"
@@ -530,9 +531,9 @@ func run(o Options, res *Result) error {
 	if o.AI == "" {
 		o.AI = o.DefaultAI
 	}
-	if o.Inputs[DraftInput] == "true" && o.AI != "" && o.AI != "none" {
+	if o.Inputs[inputname.DraftInput] == "true" && o.AI != "" && o.AI != "none" {
 		o.AI, o.aiWaits, res.AIWaits = "none", AIWaitsReady, AIWaitsReady
-	} else if v, said := o.Inputs[ReadyInput]; said && v != "true" && o.Event == "merge-request" && r.MergeRequestAI == "ready" && o.AI != "" && o.AI != "none" {
+	} else if v, said := o.Inputs[inputname.ReadyInput]; said && v != "true" && o.Event == "merge-request" && r.MergeRequestAI == "ready" && o.AI != "" && o.AI != "none" {
 		o.AI, o.aiWaits = "none", AIJudgedAtReady
 	}
 	ag, err := agent.Parse(o.AI)
@@ -546,7 +547,7 @@ func run(o Options, res *Result) error {
 	res.RunDir = runDir
 	defer dropWorktree(o.Repo, runDir)
 	settings := personalSettings(r, r.MergedSettings(cfg), res)
-	if tier := o.Inputs[SizeTierInput]; backlog.TierFactor(tier) > 1 {
+	if tier := o.Inputs[inputname.SizeTierInput]; backlog.TierFactor(tier) > 1 {
 		// Its issue's tier (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): every size target multiplied,
 		// said, never silent.
 		n := backlog.TierFactor(tier)
@@ -664,7 +665,7 @@ func run(o Options, res *Result) error {
 	}
 	// A run again after a machine error carries what failed (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md,
 	// §6): the agent reads it, and its input is not the one that failed.
-	if failed := strings.TrimSpace(o.Inputs[FailedInput]); failed != "" {
+	if failed := strings.TrimSpace(o.Inputs[inputname.FailedInput]); failed != "" {
 		if err := withSection(filepath.Join(runDir, "in", "task.md"), "Your last run on this failed", failed+
 			"\n\nThe engine could not use that run: answer again, whole, with this fixed."); err != nil {
 			return err
@@ -672,7 +673,7 @@ func run(o Options, res *Result) error {
 	}
 	// Run again for the code its agent said it lacked: told what it is
 	// given now (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6).
-	if needs := strings.TrimSpace(o.Inputs[NeedsInput]); needs != "" {
+	if needs := strings.TrimSpace(o.Inputs[inputname.NeedsInput]); needs != "" {
 		if err := withSection(filepath.Join(runDir, "in", "task.md"), "The code you said you lacked", "`"+strings.ReplaceAll(needs, ", ", "`, `")+
 			"`: given in this task, as far as it fits. Answer with it; name a file only if it is still missing."); err != nil {
 			return err
@@ -4034,7 +4035,7 @@ func scriptEnv(runDir, roleName string, o Options) []string {
 		"WORKLINE_BIN="+self,
 		"WORKLINE_ROLES_DIR="+o.RolesDir,
 	)
-	if n := backlog.TierFactor(o.Inputs[SizeTierInput]); n > 1 { // its issue's size tier (docs/adr/0064-size-is-a-target-not-a-wall.md)
+	if n := backlog.TierFactor(o.Inputs[inputname.SizeTierInput]); n > 1 { // its issue's size tier (docs/adr/0064-size-is-a-target-not-a-wall.md)
 		env = append(env, fmt.Sprintf("%s=%d", role.SizeFactorEnv, n))
 	}
 	if o.aiWaits != "" { // the agent set aside, a draft (DraftInput)

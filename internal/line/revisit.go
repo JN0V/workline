@@ -23,8 +23,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/work"
@@ -149,7 +149,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 				Message: fmt.Sprintf("blocked, read again by the %s: %s", backlog.Keeper, said)})
 			seen.Revisited = seen.Since
 			return &stateStep{role: backlog.Keeper, write: StateWrite{Issue: is.ID, Record: seen}, tier: backlog.SizeTier(is.Labels),
-				inputs: map[string]string{engine.RevisitInput: said, engine.RevisitFromInput: seen.From}}, nil, nil
+				inputs: map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: seen.From}}, nil, nil
 		}
 		said := fmt.Sprintf("blocked: the %s reads it again when someone comments, its body changes, an issue it waits on closes, or in %d days",
 			backlog.Keeper, days)
@@ -209,9 +209,9 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		Message: fmt.Sprintf("blocked, read again by the %s: %s", backlog.Keeper, said)})
 	next := rec
 	next.Body, next.Talk, next.Closed, next.Revisited = bodyHash(is.Body), talkHash(comments), closed, now.Format(time.RFC3339)
-	inputs := map[string]string{engine.RevisitInput: said, engine.RevisitFromInput: rec.From}
+	inputs := map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: rec.From}
 	if unrefinedBlock(rec) {
-		inputs[engine.RevisitUnrefinedInput] = "true" // its text rewritten, back to refine (#1206)
+		inputs[inputname.RevisitUnrefinedInput] = "true" // its text rewritten, back to refine (#1206)
 	}
 	return &stateStep{role: backlog.Keeper, write: StateWrite{Issue: is.ID, Record: next}, tier: backlog.SizeTier(is.Labels),
 		inputs: inputs}, nil, nil

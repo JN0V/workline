@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
@@ -282,7 +283,7 @@ func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o engine.Opti
 			if in == nil {
 				in = map[string]string{}
 			}
-			in[engine.NeedsInput] = said
+			in[inputname.NeedsInput] = said
 			ao.Inputs = in
 			ran = len(res.Steps)
 			_, status = runRole(res, cfg, ao, 0)

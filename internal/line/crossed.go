@@ -20,8 +20,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
 )
@@ -71,7 +71,7 @@ func sizeAsked(res *Result, rec Record, issue int) *stateStep {
 		return nil
 	}
 	said := fmt.Sprintf("the %s's run on it crossed its size", roleSaid(rec.SizeOf))
-	if rec.SizeOf == engine.SizePredicted {
+	if rec.SizeOf == inputname.SizePredicted {
 		said = "its size, predicted past its normal at refine, is asked now that its tests are written"
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-revisit", Level: "info", Where: fmt.Sprintf("#%d", issue),
@@ -81,7 +81,7 @@ func sizeAsked(res *Result, rec Record, issue int) *stateStep {
 	// rec: the record read, so a machine error of its run counts against
 	// the budget (runStateStep), the question kept for the run again.
 	return &stateStep{role: backlog.Keeper, write: StateWrite{Issue: issue, Record: next}, rec: rec,
-		inputs: map[string]string{engine.RevisitInput: said, engine.RevisitFromInput: rec.From, engine.SizeInput: rec.SizeOf}}
+		inputs: map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: rec.From, inputname.SizeInput: rec.SizeOf}}
 }
 
 // sizeRetry is what the machine errors of the product owner's runs on a
@@ -111,7 +111,7 @@ func sizeRetry(res *Result, rec Record, issue int) (inputs map[string]string, sp
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-retry", Level: "info", Where: where,
 		Message: fmt.Sprintf("the %s's last run on it failed (%s): run again, try %d of %d", backlog.Keeper, errs.Kind, errs.By[errs.Kind], ErrorBudget)})
-	return map[string]string{engine.FailedInput: errs.Said}, nil, false
+	return map[string]string{inputname.FailedInput: errs.Said}, nil, false
 }
 
 // roleSaid is a role's name as a person reads it.
@@ -172,6 +172,6 @@ func splitAfterTests(res *Result, cfg *routing.Config, s routing.State, is forge
 		Message: why + "; the product owner reads it at once: moved to " + BlockedState})
 	r := blocking(now, s.Name, why, comments)
 	r.Sized = append(slices.Clone(r.Sized), s.Name)
-	r.SizeOf = engine.SizePredicted
+	r.SizeOf = inputname.SizePredicted
 	return &StateWrite{Issue: is.ID, Record: r, Blocked: why}
 }

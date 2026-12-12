@@ -27,12 +27,12 @@ import (
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/codepick"
 	"github.com/JN0V/workline/internal/kit/testdef"
@@ -2112,7 +2112,7 @@ func issueEvent() int {
 // said it lacked (the input `needs`, comma-separated): none on a first
 // run.
 func needed(runDir string) []string {
-	data, err := os.ReadFile(filepath.Join(runDir, "in", "input", engine.NeedsInput))
+	data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.NeedsInput))
 	if err != nil {
 		return nil
 	}
@@ -2152,9 +2152,9 @@ func readyOpen(is forge.Issue, st *backlog.State, cfg backlog.Config) bool {
 // saying it blocks it (backlog.Said's way); "" when none says.
 // unrefinedRead says whether the line woke the product owner on a
 // blocked issue it had blocked from refine on that role's own read, left
-// lacking (engine.RevisitUnrefinedInput).
+// lacking (inputname.RevisitUnrefinedInput).
 func unrefinedRead(runDir string) bool {
-	data, _ := os.ReadFile(filepath.Join(runDir, "in", "input", engine.RevisitUnrefinedInput))
+	data, _ := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.RevisitUnrefinedInput))
 	return strings.TrimSpace(string(data)) == "true"
 }
 
@@ -2181,17 +2181,17 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 			break
 		}
 	}
-	news := input(engine.RevisitInput)
+	news := input(inputname.RevisitInput)
 	if news == "" {
 		news = "the line woke you on it"
 	}
-	from := input(engine.RevisitFromInput)
+	from := input(inputname.RevisitFromInput)
 	to := backlog.UnblockTo(from)
 	where := "`to: refine`"
 	if len(to) > 1 {
 		where = fmt.Sprintf("`to: %s`, the state it was blocked from, or `to: refine` when its need must be read again", to[1])
 	}
-	if role := input(engine.SizeInput); role != "" {
+	if role := input(inputname.SizeInput); role != "" {
 		if asked := backstopSaid(is, comments, splitOff, why, news, spent); asked != "" {
 			return asked // at its backstop: split, or a person's (#2383)
 		}
@@ -2203,11 +2203,11 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		// against its normal (#1193, round 6's RC3).
 		grant := fmt.Sprintf("; or, its need atomic — no smaller %s nor part of it passes its own scenarios apart — `size` with `tier: %s` — every size target of its runs ×%d — then `unblock` it the same way (where the modes below say `size: propose`, it is only proposed: then `blocked`, `person: true`)",
 			work.Name(work.Scope), backlog.TierLarge, backlog.TierFactor(backlog.TierLarge))
-		tier := input(engine.SizeTierInput)
+		tier := input(inputname.SizeTierInput)
 		if tier != "" {
 			grant = fmt.Sprintf(" (its size tier is %s already, `%s`: a tier only goes up, and past %s it is a person's, so no `size`)", tier, backlog.TierLabel(tier), backlog.TierLarge)
 		}
-		if role == engine.SizePredicted {
+		if role == inputname.SizePredicted {
 			// Predicted past its normal at refine, a bug readied for its
 			// tests first (#1212): written now, its split is asked.
 			split := "split it" + strings.TrimPrefix(splitSaid(is, splitOff), "; or split it")

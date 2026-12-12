@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
@@ -189,9 +190,9 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 		now.Errors, now.Lost = errs, ""
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-retry", Level: "info", Where: where,
 			Message: fmt.Sprintf("the %s's last run on it failed (%s): run again, try %d of %d", name, errs.Kind, errs.By[errs.Kind], ErrorBudget)})
-		in := map[string]string{engine.FailedInput: errs.Said}
+		in := map[string]string{inputname.FailedInput: errs.Said}
 		if rec.Needs != nil {
-			in[engine.NeedsInput] = rec.Needs.Said // the code its failed run was given (#1875)
+			in[inputname.NeedsInput] = rec.Needs.Said // the code its failed run was given (#1875)
 		}
 		return true, now, in, nil, false
 	}
@@ -202,7 +203,7 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 		// Not given in its step (it did not end, or read): given now.
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-given", Level: "info", Where: where,
 			Message: fmt.Sprintf("the %s said it lacks code: run again, given %s", name, n.Said)})
-		return true, rec, map[string]string{engine.NeedsInput: n.Said}, nil, false
+		return true, rec, map[string]string{inputname.NeedsInput: n.Said}, nil, false
 	}
 	return false, rec, nil, nil, false
 }

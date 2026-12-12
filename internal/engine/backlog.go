@@ -18,6 +18,7 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -1022,7 +1023,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	}
 	// A blocked issue the line woke the role on: the state it came from,
 	// where an unblock may send it besides refine (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended).
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", RevisitFromInput)); err == nil {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.RevisitFromInput)); err == nil {
 		cfg.RevisitFrom = strings.TrimSpace(string(data))
 	}
 	// The issue the event names, and whether the line asked on its size:
@@ -1030,12 +1031,12 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	if st.Target != nil && st.Target.Kind == "issue" {
 		cfg.Sized = st.Target.ID
 	}
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", SizeInput)); err == nil {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.SizeInput)); err == nil {
 		cfg.SizeAsked = strings.TrimSpace(string(data)) != ""
 	}
 	// A run again for the code its agent said it lacked (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6):
 	// the files it named given this time (#1146).
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", NeedsInput)); err == nil {
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.NeedsInput)); err == nil {
 		cfg.RunAgain = strings.TrimSpace(string(data)) != ""
 	}
 	// What open issues were built on that changed, and those read again
