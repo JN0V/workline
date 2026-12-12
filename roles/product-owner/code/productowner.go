@@ -25,7 +25,6 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
@@ -41,13 +40,14 @@ import (
 	"github.com/JN0V/workline/internal/runner/codepick"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/roles/product-owner/code/acts"
 )
 
 // The role joins the engine by name (internal/runner/contract), with its
 // acts on the backlog.
 func init() {
 	contract.Join("product-owner", contract.Role{Pre: Pre, Post: Post,
-		Acts: &contract.Acts{Kinds: backlog.Kinds, Plan: planFrom, Verification: verification}})
+		Acts: &contract.Acts{Kinds: acts.Kinds, Plan: planFrom, Verification: verification}})
 }
 
 const (
@@ -83,9 +83,9 @@ func (s Settings) obsolete() record.Setting {
 }
 
 // rounds is how many times an issue's reporter is written to, as the
-// engine counts them (backlog.RoundsMax).
+// engine counts them (acts.RoundsMax).
 func (s Settings) rounds() int {
-	return backlog.RoundsMax(map[string]record.Setting{"ask": {Rounds: s.Acts.Ask.Rounds}})
+	return acts.RoundsMax(map[string]record.Setting{"ask": {Rounds: s.Acts.Ask.Rounds}})
 }
 
 // Pre lists the open issues in in/task.md. An issue without a state comment
@@ -129,7 +129,7 @@ func Pre(runDir, repo string) int {
 	var scope []int
 	if n := issueEvent(); n > 0 {
 		scope = []int{n}
-		if err := os.WriteFile(filepath.Join(runDir, "in", backlog.ScopeFile), []byte(strconv.Itoa(n)), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(runDir, "in", acts.ScopeFile), []byte(strconv.Itoa(n)), 0o644); err != nil {
 			return fail(err)
 		}
 	}
@@ -142,7 +142,7 @@ func Pre(runDir, repo string) int {
 	}
 	if data, err := yaml.Marshal(thisRun); err != nil {
 		return fail(err)
-	} else if err := os.WriteFile(filepath.Join(runDir, "in", backlog.ReadFile), data, 0o644); err != nil {
+	} else if err := os.WriteFile(filepath.Join(runDir, "in", acts.ReadFile), data, 0o644); err != nil {
 		return fail(err)
 	}
 	s := Settings{IssuesPerRun: 8, CodeLinesMax: 1500, CodeBytesMax: 16000}
@@ -155,7 +155,7 @@ func Pre(runDir, repo string) int {
 	}
 	// How far the role goes (ADR-0026): a level or a number out of range
 	// stops the run, never read as a default.
-	cfg, err := backlog.ReadConfig(raw)
+	cfg, err := acts.ReadConfig(raw)
 	if err != nil {
 		return fail(fmt.Errorf("settings: %v", err))
 	}
@@ -171,7 +171,7 @@ func Pre(runDir, repo string) int {
 	var findings []verdict.Finding
 	for _, name := range cfg.Gone {
 		findings = append(findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
-			Message: name + " is no longer read: " + backlog.GoneSettings[name] + "; take it off the project's settings"})
+			Message: name + " is no longer read: " + acts.GoneSettings[name] + "; take it off the project's settings"})
 	}
 	// Where the project keeps each axis, when its settings ask (ADR-0040):
 	// read there for the whole run, and said once. A family the setting
@@ -189,7 +189,7 @@ func Pre(runDir, repo string) int {
 	findings = append(findings, where...)
 	judged := 0
 	tracked := trackedFiles(repo)
-	var readIDs []string // the issues read, for the plan (backlog.Decide)
+	var readIDs []string // the issues read, for the plan (acts.Decide)
 	// answered: a person's comment on an issue, read first — waiting on
 	// them, set aside or neither; again: an act proposed only for the cap;
 	// then the issues never read, a person's newest first, an import's or a
@@ -200,7 +200,7 @@ func Pre(runDir, repo string) int {
 	// What the role holds, read from each open issue's state (ADR-0038):
 	// its proposals, its acts a person may undo, the old report's record
 	// the first time.
-	ledger, err := backlog.ReadLedger(b, role, open, scope)
+	ledger, err := acts.ReadLedger(b, role, open, scope)
 	if errors.Is(err, forge.ErrUnreachable) {
 		fmt.Fprintln(os.Stderr, err)
 		return exitExternal
@@ -208,8 +208,8 @@ func Pre(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	answers := map[int]*backlog.Answer{} // a person's comments read as "revise", for the plan
-	revisions := backlog.RevisionsMax(cfg.Acts)
+	answers := map[int]*acts.Answer{} // a person's comments read as "revise", for the plan
+	revisions := acts.RevisionsMax(cfg.Acts)
 	milestones, err := b.Milestones()
 	if errors.Is(err, forge.ErrUnreachable) {
 		fmt.Fprintln(os.Stderr, err)
@@ -218,8 +218,8 @@ func Pre(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	next := backlog.NextMilestone(repo, milestones) // where an issue that slipped goes
-	var capped []int                                // an act proposed only for the cap, or recorded without its act: read again
+	next := acts.NextMilestone(repo, milestones) // where an issue that slipped goes
+	var capped []int                             // an act proposed only for the cap, or recorded without its act: read again
 	for _, q := range ledger.Record.Proposed {
 		if (q.Capped || q.Undrafted()) && q.Issue > 0 {
 			capped = append(capped, q.Issue)
@@ -268,7 +268,7 @@ func Pre(runDir, repo string) int {
 	notesOf := map[int][]forge.Note{}                        // each issue's comments, for what waits on a person
 	timedOut := map[int]record.Silence{}                     // a question unanswered past acts.ask.wait, for the role's assumption (ADR-0060)
 	readied := map[int]bool{}                                // moved to ready by the engine, with no agent: drafts accepted, or past acts.ask.wait
-	var waits []backlog.Wait                                 // the issues waiting on a person, for the summary (ADR-0031)
+	var waits []acts.Wait                                    // the issues waiting on a person, for the summary (ADR-0031)
 	var kindless []forge.Issue                               // read before, no kind label: their kind read alone (#878)
 	for _, is := range open {
 		if record.Tracking(is, role) || !inScope(is) || record.Parked(is) {
@@ -285,7 +285,7 @@ func Pre(runDir, repo string) int {
 		if _, picked := record.ReadProof(comments, role); found && err == nil && noTest && !picked {
 			// A pick already done for an earlier "no test possible" is
 			// not taken again for the tester's new word.
-			if pp, ok := backlog.PersonsPick(notes); ok && !st.Proof.Same(pp) {
+			if pp, ok := acts.PersonsPick(notes); ok && !st.Proof.Same(pp) {
 				// The tester found no test possible, and a person of the
 				// project named the kind in a comment: their pick, done
 				// with no agent (ADR-0059, decision 4).
@@ -297,18 +297,18 @@ func Pre(runDir, repo string) int {
 		// Only the text as last proposed, not answered since — an answer
 		// may change it, the agent reads it first — and only while the body
 		// still lacks what it adds.
-		p := backlog.LastProposal(comments, role)
+		p := acts.LastProposal(comments, role)
 		agreed := ""
 		unheard := false // an answer to it the agent reads first (#390)
 		if p != nil {
-			_, adds, _ := backlog.Refine(is.Body, *p, role)
+			_, adds, _ := acts.Refine(is.Body, *p, role)
 			if len(adds) > 0 {
-				agreed = backlog.Agreement(notes, is, role)
+				agreed = acts.Agreement(notes, is, role)
 			}
 			// An answer may change it, unless it is the agreement itself:
 			// the reporter's or the project's, not read yet — a bot's or a
 			// stranger's leaves it as it stands.
-			unheard = len(adds) > 0 && agreed == "" && backlog.AnswerUnheard(st, notes, is, role)
+			unheard = len(adds) > 0 && agreed == "" && acts.AnswerUnheard(st, notes, is, role)
 			if len(adds) == 0 || unheard {
 				p = nil
 			}
@@ -327,7 +327,7 @@ func Pre(runDir, repo string) int {
 			if agreed != is.Author {
 				whose = "a person of the project"
 			}
-			lp := backlog.LastProposal(comments, role)
+			lp := acts.LastProposal(comments, role)
 			fallback = append(fallback, intent.Intention{Kind: "refine", Value: map[string]any{
 				"issue": is.ID, "need": lp.Need, "example": lp.Example, "steps": lp.Steps, "verification": lp.Verification, "validation": lp.Validation,
 				"scope": lp.Scope, "sources": lp.Sources, "own": true, "agreed": agreed,
@@ -399,7 +399,7 @@ func Pre(runDir, repo string) int {
 			// The reviewer read its spec as it is and found no important
 			// finding open: the hold lifts, and the engine moves it to
 			// ready, with no agent (#128).
-			if why := backlog.LeftOpen(st, notes, is, role); why != "" {
+			if why := acts.LeftOpen(st, notes, is, role); why != "" {
 				findings = append(findings, verdict.Finding{Rule: "ready-left-open", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
 					Message: "not moved to ready on the reviewer's clean read: " + why})
 			} else {
@@ -411,7 +411,7 @@ func Pre(runDir, repo string) int {
 		case !found:
 			fallback = append(fallback, intent.Intention{Kind: "comment", Value: map[string]any{
 				"issue": is.ID, "sticky": "state", "body": record.FormatState(record.State{Confirmed: commit})}})
-			if backlog.ByPerson(is) && (len(ledger.States) > 0 || is.ID == issueEvent()) {
+			if acts.ByPerson(is) && (len(ledger.States) > 0 || is.ID == issueEvent()) {
 				// A person's issue opened since the role's last run: read in
 				// this one, its first state written before any act on it
 				// (ADR-0018, amended). On a backlog the role never ran on,
@@ -432,7 +432,7 @@ func Pre(runDir, repo string) int {
 				Message: "its state comment does not read (" + err.Error() + "): the issue is held — not judged, nothing written on it — until a person mends that comment, or deletes it for a state anew"})
 			continue
 		}
-		if perr := backlog.ProposalUnread(comments, role); perr != nil && len(record.NotReady(is, nil, true)) > 0 {
+		if perr := acts.ProposalUnread(comments, role); perr != nil && len(record.NotReady(is, nil, true)) > 0 {
 			// The text last proposed to its reporter does not read (#302):
 			// an agreement to it writes nothing; said while the body still
 			// lacks a section, a person's to complete.
@@ -451,7 +451,7 @@ func Pre(runDir, repo string) int {
 				return fail(err)
 			}
 			fallback = append(fallback, intent.Intention{Kind: "comment", Value: map[string]any{
-				"issue": is.ID, "sticky": backlog.EvidenceKey, "body": ev.Body}})
+				"issue": is.ID, "sticky": acts.EvidenceKey, "body": ev.Body}})
 			for _, p := range ev.Unread {
 				findings = append(findings, verdict.Finding{Rule: "closers-unread", Level: "warn", Where: fmt.Sprintf("#%d", is.ID),
 					Message: fmt.Sprintf("the forge did not say what closed #%d (%v): said on the parent as not read, never taken for closed by hand", p.ID, p.Unread)})
@@ -493,8 +493,8 @@ func Pre(runDir, repo string) int {
 		// An issue announced obsolete (ADR-0024): kept open when someone
 		// wrote or took the label off, closed once due if a second judge
 		// agrees — with no agent of the role's.
-		o := backlog.ReadObsolete(repo, is, notes, st, role, s.obsolete(), now)
-		if w := backlog.ObsoleteWait(is.ID, o); w != nil && s.obsolete().Mode != record.Off {
+		o := acts.ReadObsolete(repo, is, notes, st, role, s.obsolete(), now)
+		if w := acts.ObsoleteWait(is.ID, o); w != nil && s.obsolete().Mode != record.Off {
 			waits = append(waits, *w) // due, a judge's: said stuck until closed or kept
 		}
 		switch {
@@ -531,7 +531,7 @@ func Pre(runDir, repo string) int {
 			}
 			asked = true
 		}
-		if backlog.Released(repo, is.Milestone) {
+		if acts.Released(repo, is.Milestone) {
 			// Its milestone's release is tagged: it slipped, and the engine
 			// moves it to the next, with no agent (or proposes, with none).
 			fallback = append(fallback, intent.Intention{Kind: "milestone", Value: map[string]any{
@@ -543,10 +543,10 @@ func Pre(runDir, repo string) int {
 		// has not read yet.
 		counted := record.Counted(notes, is)
 		fresh := record.Unheard(st, notes, is)
-		aside := ledger.Aside[is.ID] || backlog.StillAside(st, is, notes)
+		aside := ledger.Aside[is.ID] || acts.StillAside(st, is, notes)
 		var back []forge.Note // the comments that brought it back, read under an older way of reading
 		if aside && !ledger.Aside[is.ID] {
-			back, err = backlog.BroughtBack(b, is, st, notes)
+			back, err = acts.BroughtBack(b, is, st, notes)
 			if errors.Is(err, forge.ErrUnreachable) {
 				fmt.Fprintln(os.Stderr, err)
 				return exitExternal
@@ -571,7 +571,7 @@ func Pre(runDir, repo string) int {
 		}
 		answeredBy := ""
 		if len(fresh) > 0 && !aside {
-			answeredBy = backlog.AnsweredAfter(is, st, notes)
+			answeredBy = acts.AnsweredAfter(is, st, notes)
 		}
 		if answeredBy != "" {
 			fallback = append(fallback, intent.Intention{Kind: "assume", Value: map[string]any{
@@ -628,7 +628,7 @@ func Pre(runDir, repo string) int {
 			for _, n := range fresh {
 				ids = append(ids, n.ID)
 			}
-			answers[is.ID] = &backlog.Answer{Notes: ids, Who: fresh[len(fresh)-1].Author, Revision: st.Revisions + 1}
+			answers[is.ID] = &acts.Answer{Notes: ids, Who: fresh[len(fresh)-1].Author, Revision: st.Revisions + 1}
 			answered = append(answered, d)
 		case len(fresh) > 0:
 			// A person's comment on an issue with no proposal waiting on
@@ -643,7 +643,7 @@ func Pre(runDir, repo string) int {
 			answered = append(answered, d)
 		case slices.Contains(capped, is.ID):
 			again = append(again, d)
-		case st.Judged == "" && backlog.ByPerson(is):
+		case st.Judged == "" && acts.ByPerson(is):
 			never = append(never, d)
 		case st.Judged == "":
 			catchUp = append(catchUp, d)
@@ -668,7 +668,7 @@ func Pre(runDir, repo string) int {
 			st.Body != "" && record.BodyDigest(is.Body) != st.Body, // a person changed its body
 			st.Closed != "": // a person reopened what the role closed
 			changed = append(changed, d)
-		case backlog.LeftBehind(is, st, comments, role):
+		case acts.LeftBehind(is, st, comments, role):
 			// Read and left with nothing under an older way of reading:
 			// read again once, so a fix of the engine reaches it.
 			behind = append(behind, d)
@@ -687,17 +687,17 @@ func Pre(runDir, repo string) int {
 	}
 	// An issue carrying the untestable label is held like a parked one.
 	held := record.Hold(open, cfg.Untestable)
-	bl := backlog.ReadBacklog(held, report)
+	bl := acts.ReadBacklog(held, report)
 	for _, c := range bl.Cycles {
 		findings = append(findings, verdict.Finding{Rule: "dependency-cycle", Level: "warn", Where: fmt.Sprintf("#%d", c[0]),
-			Message: backlog.CycleText(c) + ": a cycle, reported and never followed; none of them is offered first until a person takes a link off"})
+			Message: acts.CycleText(c) + ": a cycle, reported and never followed; none of them is offered first until a person takes a link off"})
 	}
 	for _, id := range bl.Blocked {
 		findings = append(findings, verdict.Finding{Rule: "waiting", Level: "info", Where: fmt.Sprintf("#%d", id),
 			Message: fmt.Sprintf("waits on %s, open: ordered after it, never offered first", issueRefs(bl.Waiting[id]))})
 	}
 	first := map[int]bool{}
-	for _, is := range backlog.Next(held, report, cfg.NextMax) {
+	for _, is := range acts.Next(held, report, cfg.NextMax) {
 		first[is.ID] = true
 		findings = append(findings, verdict.Finding{Rule: "next-ready", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
 			Message: is.Title + placed(is)})
@@ -725,7 +725,7 @@ func Pre(runDir, repo string) int {
 			continue // out of an event's scope: when it got ready, unread (#804)
 		}
 		if notes, ok := notesOf[is.ID]; ok {
-			switch w, known := backlog.AskedWait(is.ID, notes, role); {
+			switch w, known := acts.AskedWait(is.ID, notes, role); {
 			case !known:
 				unknown(is.ID, "when its reporter was last written to")
 			case w != nil:
@@ -745,7 +745,7 @@ func Pre(runDir, repo string) int {
 				Message: "when it got " + record.LabelReady + " and what names it could not be read (" + err.Error() + "): not said stuck"})
 			continue
 		}
-		switch w, known := backlog.ReadyWait(is.ID, t); {
+		switch w, known := acts.ReadyWait(is.ID, t); {
 		case !known:
 			unknown(is.ID, "when it got "+record.LabelReady)
 		case w != nil:
@@ -754,7 +754,7 @@ func Pre(runDir, repo string) int {
 	}
 	// What is stuck, for the job's summary (ADR-0031, ADR-0038): each
 	// issue waiting on a person past stuck-days, an announcement due.
-	board := backlog.MakeBoard(held, report, waits, ledger.Record.Proposed, cfg, now)
+	board := acts.MakeBoard(held, report, waits, ledger.Record.Proposed, cfg, now)
 	for _, w := range board.Stuck {
 		findings = append(findings, verdict.Finding{Rule: "stuck", Level: "info", Where: fmt.Sprintf("#%d", w.Issue), Message: board.StuckLine(w)})
 	}
@@ -763,7 +763,7 @@ func Pre(runDir, repo string) int {
 	// rewrite of an issue's Need or Scope, the lines of a file an issue
 	// was imported from. The parts of the issue changed, and the issue
 	// imported, are read first, with the change.
-	var found []backlog.Change
+	var found []acts.Change
 	var rebase []due
 	front := map[int]string{}
 	if cfg.ChangedNeeds {
@@ -919,20 +919,20 @@ func Pre(runDir, repo string) int {
 			}
 			if reason, _, ok := record.NoTest(d.comments); ok {
 				if _, picked := record.ReadProof(d.comments, role); !picked {
-					review += noTestSaid(reason, backlog.RetestSpent(d.comments))
+					review += noTestSaid(reason, acts.RetestSpent(d.comments))
 				}
 			}
 			if unread, own := record.ScenariosUnread(d.is, d.st); unread && cfg.Tester && !record.Readied(d.is) {
-				review += backlog.ScenariosUnreadTask(own)
+				review += acts.ScenariosUnreadTask(own)
 			}
 			review += markedSaid(d.is)
 			if d.is.ID == issueEvent() && slices.Contains(d.is.Labels, record.LabelToRefine) {
 				// The line's refine step on it: its size predicted at
 				// ready (ADR-0064, §2), no call of its own.
-				review += predictSaid(b, open, d.is, d.st, backlog.SplitOff(cfg), testsFirst(b, d.is, cfg.Tester))
+				review += predictSaid(b, open, d.is, d.st, acts.SplitOff(cfg), testsFirst(b, d.is, cfg.Tester))
 			}
 			if slices.Contains(d.is.Labels, record.LabelBlocked) && d.is.ID == issueEvent() {
-				review += blockedSaid(runDir, d.is, d.comments, backlog.SplitOff(cfg), func() string { return spentSaid(b, open, d.is, d.comments) })
+				review += blockedSaid(runDir, d.is, d.comments, acts.SplitOff(cfg), func() string { return spentSaid(b, open, d.is, d.comments) })
 				if unrefinedRead(runDir) {
 					// Blocked on its own read in refine, its text rewritten
 					// and nothing decided on it: back to refine in the same
@@ -963,7 +963,7 @@ func Pre(runDir, repo string) int {
 			if sl, ok := timedOut[d.is.ID]; ok {
 				review += timedOutSaid(sl, cfg.Wait)
 			}
-			if who := backlog.AnsweredAfter(d.is, d.st, d.notes); who != "" && answers[d.is.ID] != nil {
+			if who := acts.AnsweredAfter(d.is, d.st, d.notes); who != "" && answers[d.is.ID] != nil {
 				review += fmt.Sprintf("@%s wrote after the assumptions you took on it (its %s section, below): their word stands over them. Rewrite what you built on an assumption they answered: your own sections, with `refine`; `unready` if it is ready and no longer holds. Never their %s.\n",
 					who, record.AssumptionsName, worktext.Name(worktext.Need))
 			}
@@ -974,7 +974,7 @@ func Pre(runDir, repo string) int {
 			}
 			// The issues it cites, open or closed: a closed one is history,
 			// never work to come.
-			if ids := backlog.CitedIssues(d.is.Body+"\n"+strings.Join(forge.Bodies(record.Counted(d.notes, d.is)), "\n"), issuePages); len(ids) > 0 {
+			if ids := acts.CitedIssues(d.is.Body+"\n"+strings.Join(forge.Bodies(record.Counted(d.notes, d.is)), "\n"), issuePages); len(ids) > 0 {
 				if all == nil && slices.ContainsFunc(ids, func(n int) bool { return !isOpen[n] }) {
 					var err error
 					if all, err = b.AllIssues(); err != nil {
@@ -987,7 +987,7 @@ func Pre(runDir, repo string) int {
 						closed[is.ID] = is.Reason
 					}
 				}
-				if cites := backlog.IssueStates(ids, isOpen, closed); cites != "" {
+				if cites := acts.IssueStates(ids, isOpen, closed); cites != "" {
 					review = "Cites: " + cites + " — a closed issue is done or dropped: never a part to wait for nor work to come.\n" + review
 				}
 			}
@@ -999,7 +999,7 @@ func Pre(runDir, repo string) int {
 			}
 			read := *d.st
 			counted := len(record.Counted(d.notes, d.is))
-			read.Judged, read.Comments, read.Rules = commit, 0, backlog.Reading
+			read.Judged, read.Comments, read.Rules = commit, 0, acts.Reading
 			read.SetHeard(counted, d.notes, d.is)
 			if answers[d.is.ID] != nil {
 				read.Revisions++
@@ -1138,7 +1138,7 @@ func Pre(runDir, repo string) int {
 	given := false
 	for i := range found {
 		for k, t := range found[i].Touch {
-			if (t.How == backlog.TouchPart || t.How == backlog.TouchImport) && wasRead[t.Issue] {
+			if (t.How == acts.TouchPart || t.How == acts.TouchImport) && wasRead[t.Issue] {
 				found[i].Touch[k].Read, given = true, true
 			}
 		}
@@ -1166,10 +1166,10 @@ func Pre(runDir, repo string) int {
 	if err := os.WriteFile(filepath.Join(runDir, "in", "issues-read"), []byte(strings.Join(readIDs, "\n")), 0o644); err != nil {
 		return fail(err)
 	}
-	if err := os.WriteFile(filepath.Join(runDir, "in", backlog.CodeReadFile), []byte(strings.Join(t.codeRead, "\n")), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(runDir, "in", acts.CodeReadFile), []byte(strings.Join(t.codeRead, "\n")), 0o644); err != nil {
 		return fail(err)
 	}
-	if err := os.WriteFile(filepath.Join(runDir, "in", backlog.CodeGivenFile), []byte(strings.Join(t.codeGiven, "\n")), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(runDir, "in", acts.CodeGivenFile), []byte(strings.Join(t.codeGiven, "\n")), 0o644); err != nil {
 		return fail(err)
 	}
 	if len(fallback) > 0 {
@@ -1218,7 +1218,7 @@ type taskBuilt struct {
 	// is estimated on them only (ADR-0040).
 	codeRead []string
 	// codeGiven are the files given, a line an issue read: its number,
-	// then the paths (backlog.CodeGivenFile).
+	// then the paths (acts.CodeGivenFile).
 	codeGiven []string
 	// cuts are what code-lines-max left out of the code each issue names,
 	// said to the person (#1159).
@@ -1277,8 +1277,8 @@ func acceptedBy(b forge.Backlog, is forge.Issue) (string, error) {
 // an issue (ADR-0038): which comments, the revision it is, and how it
 // answers — its own drafts and the builder's part rewritten whole, a
 // person's Need and Validation kept (ADR-0060).
-func revise(is forge.Issue, st *record.State, a *backlog.Answer, max int) string {
-	mine := backlog.Own(is, st)
+func revise(is forge.Issue, st *record.State, a *acts.Answer, max int) string {
+	mine := acts.Own(is, st)
 	if lift(is, st) || slices.Contains(mine, worktext.ByMeaning(is.Body)[worktext.Need].Heading) {
 		if ok, _ := record.RolesTop(is, st); ok {
 			mine = append(mine, "its text on top, a role's: taken from the top into the `need` you give")
@@ -1394,17 +1394,17 @@ const quoteMax = 600
 // evidence reads a parent's parts — every issue listed once a run, into
 // all — and what closed each part delivered, and writes its report
 // (ADR-0029).
-func evidence(b forge.Backlog, repo string, parent forge.Issue, ids []int, role string, all *[]forge.Issue) (backlog.Evidence, error) {
+func evidence(b forge.Backlog, repo string, parent forge.Issue, ids []int, role string, all *[]forge.Issue) (acts.Evidence, error) {
 	if *all == nil {
 		list, err := b.AllIssues()
 		if err != nil {
-			return backlog.Evidence{}, err
+			return acts.Evidence{}, err
 		}
 		*all = append([]forge.Issue{}, list...)
 	}
-	var parts []backlog.Part
+	var parts []acts.Part
 	for _, id := range ids {
-		p := backlog.Part{ID: id, Gone: true}
+		p := acts.Part{ID: id, Gone: true}
 		for _, is := range *all {
 			if is.ID == id {
 				p.Issue, p.Gone = is, false
@@ -1416,14 +1416,14 @@ func evidence(b forge.Backlog, repo string, parent forge.Issue, ids []int, role 
 			// read — never "by hand"; one that does not answer stops it.
 			closers, err := b.Closers(id)
 			if errors.Is(err, forge.ErrUnreachable) {
-				return backlog.Evidence{}, err
+				return acts.Evidence{}, err
 			}
 			p.Closers, p.Unread = closers, err
 		}
 		parts = append(parts, p)
 	}
 	tests := testsOf(repo)
-	return backlog.ReadEvidence(parent, parts, role, backlog.CodeTests(repo, tests), tests), nil
+	return acts.ReadEvidence(parent, parts, role, acts.CodeTests(repo, tests), tests), nil
 }
 
 // issueRefs says issue numbers as references: "#12, #13".
@@ -1439,8 +1439,8 @@ func issueRefs(ids []int) string {
 // announced obsolete and due (ADR-0024): the issue, the evidence, the code
 // quoted as it is now, around the quote; the model that proposed it named,
 // for the judge to stand apart from it.
-func askJudge(runDir, repo string, is forge.Issue, a backlog.Announcement) error {
-	dir := filepath.Join(runDir, "in", "judge", fmt.Sprintf("%s%d", backlog.JudgeKeyPrefix, is.ID))
+func askJudge(runDir, repo string, is forge.Issue, a acts.Announcement) error {
+	dir := filepath.Join(runDir, "in", "judge", fmt.Sprintf("%s%d", acts.JudgeKeyPrefix, is.ID))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
@@ -1458,8 +1458,8 @@ func askJudge(runDir, repo string, is forge.Issue, a backlog.Announcement) error
 			code = strings.Join(lines[from-1:to], "\n")
 		}
 	}
-	data, _ := json.Marshal(map[string]string{"question": backlog.JudgeQuestion, "author": a.By,
-		"material": backlog.JudgeMaterial(repo, is, a, code)}) // JSON, which YAML reads: code may start a line with a tab
+	data, _ := json.Marshal(map[string]string{"question": acts.JudgeQuestion, "author": a.By,
+		"material": acts.JudgeMaterial(repo, is, a, code)}) // JSON, which YAML reads: code may start a line with a tab
 	return os.WriteFile(filepath.Join(dir, "question.yaml"), data, 0o644)
 }
 
@@ -1468,9 +1468,9 @@ const judgeContext = 60
 
 // readJudged reads the judge's answer on an announced issue, as the engine
 // wrote it; false when there is none.
-func readJudged(runDir string, id int) (backlog.Judged, bool) {
-	var j backlog.Judged
-	data, err := os.ReadFile(filepath.Join(runDir, "in", "judge", fmt.Sprintf("%s%d", backlog.JudgeKeyPrefix, id), "answer.yaml"))
+func readJudged(runDir string, id int) (acts.Judged, bool) {
+	var j acts.Judged
+	data, err := os.ReadFile(filepath.Join(runDir, "in", "judge", fmt.Sprintf("%s%d", acts.JudgeKeyPrefix, id), "answer.yaml"))
 	if err != nil || yaml.Unmarshal(data, &j) != nil {
 		return j, false
 	}
@@ -1494,14 +1494,14 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	}
 	if set := record.PriorityLabels(is); len(set) > 0 {
 		whose := ""
-		if st.Priority != backlog.HiddenLevel && (len(set) != 1 || set[0] != st.Priority) {
+		if st.Priority != acts.HiddenLevel && (len(set) != 1 || set[0] != st.Priority) {
 			whose = " (a person's: kept)"
 		}
 		fmt.Fprintf(b, "Priority: %s%s\n", scale.Value(record.Priority(is)), whose)
 	}
 	if set := record.EffortLabels(is); len(set) > 0 {
 		whose := ""
-		if st.Effort != backlog.HiddenLevel && (len(set) != 1 || set[0] != st.Effort) {
+		if st.Effort != acts.HiddenLevel && (len(set) != 1 || set[0] != st.Effort) {
 			whose = " (a person's: kept)"
 		}
 		value := scale.EffortValue(record.Effort(is))
@@ -1549,7 +1549,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		}
 		fmt.Fprintf(b, "Split into: %s — not split again, never closed by the role: a person accepts it once its parts are closed\n", strings.Join(ids, ", "))
 	}
-	if a, _ := backlog.LastAnnouncement(notes, role); a != nil && !slices.Contains(st.Kept, a.Key()) {
+	if a, _ := acts.LastAnnouncement(notes, role); a != nil && !slices.Contains(st.Kept, a.Key()) {
 		fmt.Fprintf(b, "Announced obsolete on %s (%s): closed by the engine once its delay passed, if nobody wrote and a second judge agrees — do not propose closing it again\n", a.Announced, a.Quote.Path)
 	}
 	if len(st.Kept) > 0 {
@@ -1581,7 +1581,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	if len(files) > 0 {
 		fmt.Fprintf(b, "Code it names, given below: %s.\n", strings.Join(files, ", "))
 	}
-	if e := backlog.ReadExchange(comments, role); e.Rounds > 0 {
+	if e := acts.ReadExchange(comments, role); e.Rounds > 0 {
 		// The conversation with its reporter so far: what was asked or
 		// proposed is shown below, among the comments (ADR-0021).
 		answer := "not answered since: nothing more is written to them before an answer"
@@ -1590,7 +1590,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		}
 		fmt.Fprintf(b, "Written to its reporter: %d of %d times; %s.\n", e.Rounds, rounds, answer)
 	}
-	if backlog.Outsider(is) && !record.Accepted(is) {
+	if acts.Outsider(is) && !record.Accepted(is) {
 		fmt.Fprintf(b, "Its reporter is outside the project: a `refine` is proposed to them in a comment, not written in the body; `why` says what you understood of the issue; a `split`, a `rename` or `ready` is proposed to the project on the issue.\n")
 	}
 	if change != "" {
@@ -1983,7 +1983,7 @@ func writeFolders(b *strings.Builder, tracked map[string]bool) {
 // imported from that name its item (writtenAt: aboutIt), never that file
 // itself, which is where it was written, not its code (#548, #1063).
 func askOf(picker *codepick.Picker, tests testdef.Def, is forge.Issue, st *record.State, notes []forge.Note, wrote func(forge.Note) bool, aboutIt string, budget int) codepick.Ask {
-	from, _, _, _ := backlog.Imported(is.Body)
+	from, _, _, _ := acts.Imported(is.Body)
 	body := marker.ReplaceAllString(provenance.ReplaceAllString(is.Body, ""), "")
 	for _, n := range notes {
 		// A person's: an answer may name the code. The engine's own is
@@ -2045,7 +2045,7 @@ func modes(cfg record.Config, demoted []string) string {
 		level += " (" + cfg.LevelFrom + ")" // ADR-0060, §3: the role's own, the project's default, the role's
 	}
 	fmt.Fprintf(&b, "# What you may do in this run\n\nAutonomy: %s — %s. Each kind of act, its mode and where it comes from (level; setting: the project's; demoted: a person undid one of its acts):\n\n", level, levelSays[cfg.Level])
-	for _, m := range backlog.Modes(cfg, demoted) {
+	for _, m := range acts.Modes(cfg, demoted) {
 		fmt.Fprintf(&b, "- %s: %s\n", m.Kind, m.Say())
 	}
 	b.WriteString("\n`act`: done by the engine once checked. `propose`: proposed on the issue for a person to accept, never done by the role — propose only what you would do. `off`: dropped — do not write it.\n\n")
@@ -2192,7 +2192,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		news = "the line woke you on it"
 	}
 	from := input(inputname.RevisitFromInput)
-	to := backlog.UnblockTo(from)
+	to := acts.UnblockTo(from)
 	where := "`to: refine`"
 	if len(to) > 1 {
 		where = fmt.Sprintf("`to: %s`, the state it was blocked from, or `to: refine` when its need must be read again", to[1])
@@ -2251,7 +2251,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 // issue's Scope (ADR-0063, §9) that its Scope does not name yet.
 func keptMissing(is forge.Issue, comments []string) []string {
 	scope := worktext.ByMeaning(is.Body)[worktext.Scope].Text
-	return slices.DeleteFunc(backlog.ScopeKept(comments), func(f string) bool { return strings.Contains(scope, "`"+f+"`") })
+	return slices.DeleteFunc(acts.ScopeKept(comments), func(f string) bool { return strings.Contains(scope, "`"+f+"`") })
 }
 
 // toTests says whether the agent is told a ready issue from before the
@@ -2409,7 +2409,7 @@ func preImport(runDir, repo, role string, b forge.Backlog, open []forge.Issue) i
 	if err != nil {
 		return fail(err)
 	}
-	closed := backlog.ClosedImports(all, file, lines, from, to)
+	closed := acts.ClosedImports(all, file, lines, from, to)
 	var t strings.Builder
 	fmt.Fprintf(&t, "Import: lines %d to %d of `%s`, of %d. Each item still to do becomes an issue.\n\n", from, to, file, len(lines))
 	var titles []string
@@ -2530,7 +2530,7 @@ const (
 // hold, or the project archived, gives nothing; nor do lines gone since.
 // aboutIt is the lines elsewhere that name the item's id.
 func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string]bool, archived []string) (text, aboutIt string) {
-	path, from, to, ok := backlog.Imported(is.Body)
+	path, from, to, ok := acts.Imported(is.Body)
 	if !ok || !tracked[path] || pathglob.Any(archived, path) {
 		return "", ""
 	}
@@ -2539,7 +2539,7 @@ func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string
 		return "", ""
 	}
 	if st.Confirmed != "" { // the lines it was opened from, followed to this commit
-		_, now, nfrom, nto, changed, err := backlog.LinesChange(repo, path, from, to, st.Confirmed, st.Confirmed, "HEAD")
+		_, now, nfrom, nto, changed, err := acts.LinesChange(repo, path, from, to, st.Confirmed, st.Confirmed, "HEAD")
 		if err != nil || changed && now == "" {
 			return "", ""
 		}

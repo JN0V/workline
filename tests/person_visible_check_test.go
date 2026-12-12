@@ -68,7 +68,7 @@ var visibleSeeds = []visibleSeed{
 	// lists (linkComments links its Below). It was reached through
 	// record.State's method wrote, of the same name, then in backlog;
 	// the graph follows calls, not a text kept in a field.
-	{"internal/backlog/did.go", "wrote"},
+	{"roles/product-owner/code/acts/did.go", "wrote"},
 }
 
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)
