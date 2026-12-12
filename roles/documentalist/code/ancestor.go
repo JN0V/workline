@@ -8,7 +8,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
 // checkedNotAncestor refuses a `checked` a change sets to a commit its base

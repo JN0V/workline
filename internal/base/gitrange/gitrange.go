@@ -1,6 +1,6 @@
 // Package gitrange reads the range of commits a run is given: `base..head`,
 // a single commit, or `head ^base…` when the commits stand on several
-// commits already pushed — a branch that merged main (internal/hooks).
+// commits already pushed — a branch that merged main (internal/machine/hooks).
 package gitrange
 
 import "strings"

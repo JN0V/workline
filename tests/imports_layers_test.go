@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	agentPkg    = "github.com/JN0V/workline/internal/agent"
-	contractPkg = "github.com/JN0V/workline/internal/contract"
-	routingPkg  = "github.com/JN0V/workline/internal/routing"
+	agentPkg    = "github.com/JN0V/workline/internal/runner/agent"
+	contractPkg = "github.com/JN0V/workline/internal/runner/contract"
+	routingPkg  = "github.com/JN0V/workline/internal/line/states/routing"
 	clockPkg    = "github.com/JN0V/workline/internal/base/clock"
 )
 
@@ -41,7 +41,7 @@ func TestLayersHoldOnTheRepository(t *testing.T) {
 	}
 }
 
-// Given internal/base/clock, in base, importing internal/agent, in the
+// Given internal/base/clock, in base, importing internal/runner/agent, in the
 // runner, When the layer check scans it, Then it names the edge and both
 // units.
 func TestLayersBaseImportsTheRunner(t *testing.T) {
@@ -52,13 +52,13 @@ func TestLayersBaseImportsTheRunner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "internal/base/clock (base) -> internal/agent (runner)"
+	want := "internal/base/clock (base) -> internal/runner/agent (runner)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}
 }
 
-// Given a role's code importing internal/contract, the runner's
+// Given a role's code importing internal/runner/contract, the runner's
 // contract, When the layer check scans it, Then it passes.
 func TestLayersARoleMayImportTheContract(t *testing.T) {
 	root := sampleTree(t, map[string]string{
@@ -73,7 +73,7 @@ func TestLayersARoleMayImportTheContract(t *testing.T) {
 	}
 }
 
-// Given a role's code importing internal/agent, in the runner but not
+// Given a role's code importing internal/runner/agent, in the runner but not
 // its contract, When the layer check scans it, Then it fails.
 func TestLayersARoleImportsTheRunnerBeyondItsContract(t *testing.T) {
 	root := sampleTree(t, map[string]string{
@@ -83,7 +83,7 @@ func TestLayersARoleImportsTheRunnerBeyondItsContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "roles/developer/code (roles/developer) -> internal/agent (runner)"
+	want := "roles/developer/code (roles/developer) -> internal/runner/agent (runner)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}
@@ -99,28 +99,28 @@ func TestLayersARoleImportsTheStates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "roles/tester/code (roles/tester) -> internal/routing (line/states)"
+	want := "roles/tester/code (roles/tester) -> internal/line/states/routing (line/states)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}
 }
 
-// Given internal/engine/backlog.go, bound for roles/product-owner,
-// importing internal/routing, and internal/engine/x.go, in the runner,
+// Given internal/runner/backlog.go, bound for roles/product-owner,
+// importing internal/routing, and internal/runner/x.go, in the runner,
 // importing it too, When the layer check scans them, Then each file is
 // judged by its own unit.
 func TestLayersAFileBoundElsewhere(t *testing.T) {
 	root := sampleTree(t, map[string]string{
-		"internal/engine/backlog.go": goFile("engine", routingPkg),
-		"internal/engine/x.go":       goFile("engine", routingPkg),
+		"internal/runner/backlog.go": goFile("runner", routingPkg),
+		"internal/runner/x.go":       goFile("runner", routingPkg),
 	})
 	found, err := checkLayers(root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		"internal/engine (roles/product-owner) -> internal/routing (line/states)",
-		"internal/engine (runner) -> internal/routing (line/states)",
+		"internal/runner (roles/product-owner) -> internal/line/states/routing (line/states)",
+		"internal/runner (runner) -> internal/line/states/routing (line/states)",
 	}
 	if strings.Join(found, "\n") != strings.Join(want, "\n") {
 		t.Errorf("want %q, got %q", want, found)

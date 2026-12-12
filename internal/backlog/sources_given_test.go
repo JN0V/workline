@@ -9,6 +9,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Sources already given: Given a product owner's answer naming in
@@ -29,7 +30,7 @@ func TestSourcesAlreadyGivenLeaveNothingToRead(t *testing.T) {
 	}
 	state := forge.FakeState{Issues: []forge.FakeItem{{
 		ID: 7, Author: "ann", Insider: true, Title: "Export loses rows", Body: "Rows are lost on export.",
-		Labels: []string{LabelToRefine},
+		Labels: []string{record.LabelToRefine},
 	}}}
 	path := filepath.Join(t.TempDir(), "forge.json")
 	data, _ := json.Marshal(state)
@@ -37,22 +38,22 @@ func TestSourcesAlreadyGivenLeaveNothingToRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := &forge.Fake{Path: path}
-	cfg := Config{
-		Level:        Enterprising,
-		Wait:         DefaultWait,
+	cfg := record.Config{
+		Level:        record.Enterprising,
+		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts:         map[string]Setting{"sources": {Mode: Act}},
+		Acts:         map[string]record.Setting{"sources": {Mode: record.Act}},
 		Scope:        []int{7},
 		CodeGiven:    map[int][]string{7: {"export.go"}},
 	}
-	named := Proposal{Do: "sources", Issue: 7, Sources: []string{"export.go"}, Why: "the code the issue is about"}
-	plan, err := Decide(f, repo, role, cfg, map[int]Proposal{0: named}, []int{7}, nil, nil, nil)
+	named := record.Proposal{Do: "sources", Issue: 7, Sources: []string{"export.go"}, Why: "the code the issue is about"}
+	plan, err := Decide(f, repo, role, cfg, map[int]record.Proposal{0: named}, []int{7}, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	acted := false
 	for _, d := range plan.Decisions {
-		if d.Act.Do == "sources" && d.Mode == Act {
+		if d.Act.Do == "sources" && d.Mode == record.Act {
 			acted = true
 		}
 	}

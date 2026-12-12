@@ -9,7 +9,7 @@ sources:
   - internal/forge/forge.go#Squash
   - internal/forge/forge.go#TitleMax
   - roles/documentalist/code/documentalist.go#mergeRequest
-  - internal/engine/engine.go#openMergeRequest
+  - internal/runner/engine.go#openMergeRequest
   - roles/documentalist/code/title_test.go#TestMergeRequestTitlesPassTheSquashRule
   - internal/sample/title_test.go#TestEngineTitlesPassTheSquashRule
 checked: e81df7b34

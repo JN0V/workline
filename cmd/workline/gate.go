@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/gate"
+	"github.com/JN0V/workline/internal/checks/gate"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 func gateCmd(args []string) int {
@@ -41,7 +41,7 @@ func gateCmd(args []string) int {
 	} else {
 		v = gate.Run(abs, name)
 	}
-	res := &engine.Result{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Applied: []string{}, Refused: []string{}}
+	res := &runner.Result{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Applied: []string{}, Refused: []string{}}
 	if *asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
 		fmt.Println(string(out))

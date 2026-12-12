@@ -5,7 +5,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // RunsWithin is how long the tester waits, before its agent, for the test

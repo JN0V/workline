@@ -3,15 +3,15 @@ sources:
   - roles/inspector/role.yaml
   - roles/inspector/prompts/instruction.md
   - roles/inspector/prompts/policy.md
-  - internal/kit/inspectmark/inspectmark.go#Found
+  - internal/line/issue/inspectmark/inspectmark.go#Found
   - roles/inspector/code/inspector.go#prepare
   - roles/inspector/code/inspector.go#noAgent
   - roles/inspector/code/inspector.go#settled
   - roles/inspector/code/inspector.go#Post
   - roles/inspector/code/inspector.go#settings
-  - internal/line/line.go#GatesInput
-  - internal/line/line.go#Run
-  - internal/engine/engine.go#Result.overBudget
+  - internal/line/states/line.go#GatesInput
+  - internal/line/states/line.go#Run
+  - internal/runner/engine.go#Result.overBudget
 checked: cf8d4d9f
 verified: human:JN0V
 ---

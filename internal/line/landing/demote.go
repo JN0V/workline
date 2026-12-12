@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A revert demotes (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, `normal`; docs/adr/0026-the-product-owners-autonomy-is-a-level.md): a revert on the base of
@@ -96,7 +96,7 @@ func commits(repo, tip, from string, n int) ([]logged, error) {
 	} else {
 		args = append(args, "-n", strconv.Itoa(n), tip)
 	}
-	out, err := engine.Git(repo, nil, args...)
+	out, err := runner.Git(repo, nil, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +128,7 @@ func revertOf(repo string, r logged, older func() []logged) (int, bool) {
 		}
 	}
 	if m := revertsCommit.FindStringSubmatch(r.msg); m != nil {
-		if was, err := engine.Git(repo, nil, "log", "-1", "--format=%B", m[1]); err == nil {
+		if was, err := runner.Git(repo, nil, "log", "-1", "--format=%B", m[1]); err == nil {
 			if n, _ := requestOf(was); n > 0 {
 				return n, true
 			}
@@ -163,7 +163,7 @@ func revertOf(repo string, r logged, older func() []logged) (int, bool) {
 // patchID is the id git gives the change from a to b, whatever its
 // context lines; "" when it cannot be told.
 func patchID(repo, a, b string) string {
-	diff, err := engine.Git(repo, nil, "diff", a, b)
+	diff, err := runner.Git(repo, nil, "diff", a, b)
 	if err != nil || diff == "" {
 		return ""
 	}
@@ -203,10 +203,10 @@ func requestOf(msg string) (int, string) {
 
 // remoteTip is base's tip on origin, fetched with its history.
 func remoteTip(repo, base string) (string, error) {
-	if _, err := engine.Git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+base); err != nil {
+	if _, err := runner.Git(repo, nil, "fetch", "-q", "origin", "refs/heads/"+base); err != nil {
 		return "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
-	return engine.Git(repo, nil, "rev-parse", "FETCH_HEAD")
+	return runner.Git(repo, nil, "rev-parse", "FETCH_HEAD")
 }
 
 // demotedTitle is the issue that says a revert sent a kind — every kind,
@@ -214,15 +214,15 @@ func remoteTip(repo, base string) (string, error) {
 // before.
 func demotedTitle(kind, revert string) string {
 	if kind == kindAll {
-		return "workline: its merge requests wait for a person's yes again (revert " + engine.Short(revert) + ")"
+		return "workline: its merge requests wait for a person's yes again (revert " + runner.Short(revert) + ")"
 	}
-	return "workline: its " + kind + " merge requests wait for a person's yes again (revert " + engine.Short(revert) + ")"
+	return "workline: its " + kind + " merge requests wait for a person's yes again (revert " + runner.Short(revert) + ")"
 }
 
 // lostTitle is the issue that says which reverts were read is not known
 // from a base commit on.
 func lostTitle(tip string) string {
-	return "workline: its merge requests wait for a person's yes again (no record of reverts read before " + engine.Short(tip) + ")"
+	return "workline: its merge requests wait for a person's yes again (no record of reverts read before " + runner.Short(tip) + ")"
 }
 
 // demotions reads the reverts on the base past the App's mark, opens an
@@ -230,7 +230,7 @@ func lostTitle(tip string) string {
 // kind) with the issue holding it. What holds: each open demotion issue the
 // App opened, and one closed by anyone but a person who may push and
 // merge. Then it marks the base's tip as read, with the issues held.
-func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, res *engine.Result) (map[string]string, error) {
+func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, res *runner.Result) (map[string]string, error) {
 	b, ok := f.(forge.Backlog)
 	switch {
 	case !ok:
@@ -238,7 +238,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 	case app == "": // no App: no issue nor mark is ever taken for its own
 		return map[string]string{kindAll: "no App"}, nil
 	}
-	chain, err := engine.Git(o.Repo, nil, "rev-list", "--first-parent", "-n", strconv.Itoa(revertWindow), baseTip)
+	chain, err := runner.Git(o.Repo, nil, "rev-list", "--first-parent", "-n", strconv.Itoa(revertWindow), baseTip)
 	if err != nil {
 		return nil, err
 	}
@@ -271,7 +271,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 		} else {
 			// A first install: no revert can undo a merge of its own.
 			from = baseTip
-			res.Findings = append(res.Findings, verdict.Finding{Rule: "merge-read-first", Where: engine.Short(baseTip),
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "merge-read-first", Where: runner.Short(baseTip),
 				Message: fmt.Sprintf("no mark of workline's App on the base's last %d commits, and no merge workline made with no person's yes on its last %d: a first install, the base marked read from here", revertWindow, mergeWindow)})
 		}
 	}
@@ -318,7 +318,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 			}
 		}
 		if kind == kindAll {
-			res.Findings = append(res.Findings, verdict.Finding{Rule: "revert-unread", Level: "warn", Where: engine.Short(r.sha),
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "revert-unread", Level: "warn", Where: runner.Short(r.sha),
 				Message: fmt.Sprintf("`%s` reverts something workline cannot tie to a merge request: every kind of its own merge requests waits for a person's yes, until a person says", firstSentence(r.msg))})
 		}
 		fresh = append(fresh, demotion{kind: kind, revert: r.sha, request: n})
@@ -378,7 +378,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 				return nil, err
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "merge-unmarked", Level: "warn",
-				Message: fmt.Sprintf("the base's tip, %s, could not be marked as read (%s): the next run reads again from the last mark: %s", engine.Short(baseTip), forge.ReadStatus, forge.Said(err))})
+				Message: fmt.Sprintf("the base's tip, %s, could not be marked as read (%s): the next run reads again from the last mark: %s", runner.Short(baseTip), forge.ReadStatus, forge.Said(err))})
 		}
 	}
 	return demoted, nil
@@ -424,7 +424,7 @@ func mergedAlone(b forge.Backlog, repo, baseTip, app string, local bool) (bool, 
 // App opened, open; or closed by anyone but a person who may push and merge
 // — a bot, someone with no write access, a hand the forge does not name —,
 // said. Closed by such a person, it is lifted, said.
-func holds(f forge.Forge, id int, app string, local bool, res *engine.Result) (string, bool, error) {
+func holds(f forge.Forge, id int, app string, local bool, res *runner.Result) (string, bool, error) {
 	where := fmt.Sprintf("#%d", id)
 	is, err := f.Issue(id)
 	if err != nil {
@@ -470,8 +470,8 @@ func holds(f forge.Forge, id int, app string, local bool, res *engine.Result) (s
 // demote opens a demotion's issue as workline's own — one of that title by
 // anyone else is never taken for it, and the demotion stays unrecorded —,
 // and tells the merge request reverted.
-func demote(f forge.Forge, d *demotion, app string, local bool, res *engine.Result) error {
-	where := engine.Short(d.revert)
+func demote(f forge.Forge, d *demotion, app string, local bool, res *runner.Result) error {
+	where := runner.Short(d.revert)
 	if d.request > 0 {
 		where = forge.MergeRef(f, d.request)
 	}
@@ -480,13 +480,13 @@ func demote(f forge.Forge, d *demotion, app string, local bool, res *engine.Resu
 		which = "every kind of its own merge requests"
 	}
 	title := demotedTitle(d.kind, d.revert)
-	body := fmt.Sprintf("**A revert, %s, sends %s back to a person's yes**: the label `workline:accepted` on each, as at `cautious`. The revert names no merge request workline can find, so it may have undone one merged with no person's yes.", engine.Short(d.revert), which)
+	body := fmt.Sprintf("**A revert, %s, sends %s back to a person's yes**: the label `workline:accepted` on each, as at `cautious`. The revert names no merge request workline can find, so it may have undone one merged with no person's yes.", runner.Short(d.revert), which)
 	switch {
 	case d.lost:
 		title = lostTitle(d.revert)
-		body = fmt.Sprintf("**Workline cannot tell which reverts it read before %s**: no mark of its App's (the status `%s`) on the base's last %d commits, and a merge it made with no person's yes in its history — a mark lost, or `follow` not run for long. A revert there may have undone such a merge request, so every kind of its own merge requests waits for a person's yes, the label `workline:accepted`, as at `cautious`.", engine.Short(d.revert), forge.ReadStatus, revertWindow)
+		body = fmt.Sprintf("**Workline cannot tell which reverts it read before %s**: no mark of its App's (the status `%s`) on the base's last %d commits, and a merge it made with no person's yes in its history — a mark lost, or `follow` not run for long. A revert there may have undone such a merge request, so every kind of its own merge requests waits for a person's yes, the label `workline:accepted`, as at `cautious`.", runner.Short(d.revert), forge.ReadStatus, revertWindow)
 	case d.request > 0:
-		body = fmt.Sprintf("**%s merged with no person's yes, and was reverted** by %s. %s — %s — now wait for a person's yes, the label `workline:accepted`, on each, as at `cautious`.", where, engine.Short(d.revert), strings.ToUpper(which[:1])+which[1:], kindSays[d.kind])
+		body = fmt.Sprintf("**%s merged with no person's yes, and was reverted** by %s. %s — %s — now wait for a person's yes, the label `workline:accepted`, on each, as at `cautious`.", where, runner.Short(d.revert), strings.ToUpper(which[:1])+which[1:], kindSays[d.kind])
 	}
 	body += "\n\n**To let workline merge them alone again, close this issue** — a person who may push and merge; a bot's close never lifts it. Leave it open while you are not sure."
 	id, err := f.OpenIssue(title, body, forge.Marker("merge-demoted="+d.revert))
@@ -494,7 +494,7 @@ func demote(f forge.Forge, d *demotion, app string, local bool, res *engine.Resu
 		var is *forge.Issue
 		if is, err = f.Issue(id); err == nil && !byApp(is.Author, app, local) {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "demotion-unrecorded", Level: "warn", Where: where,
-				Message: fmt.Sprintf("%s: %s wait for a person's yes, but #%d, of that title, is %s's, not workline's: it is not taken for it, and this is read again next run", engine.Short(d.revert), which, id, is.Author)})
+				Message: fmt.Sprintf("%s: %s wait for a person's yes, but #%d, of that title, is %s's, not workline's: it is not taken for it, and this is read again next run", runner.Short(d.revert), which, id, is.Author)})
 			return nil
 		}
 	}
@@ -503,18 +503,18 @@ func demote(f forge.Forge, d *demotion, app string, local bool, res *engine.Resu
 			return err
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "demotion-unrecorded", Level: "warn", Where: where,
-			Message: fmt.Sprintf("%s: %s wait for a person's yes, but the issue that says it could not be opened, read again next run: %s", engine.Short(d.revert), which, forge.Said(err))})
+			Message: fmt.Sprintf("%s: %s wait for a person's yes, but the issue that says it could not be opened, read again next run: %s", runner.Short(d.revert), which, forge.Said(err))})
 		return nil
 	}
 	d.issue = id
 	if d.request > 0 {
 		// Its state comment, edited: the issue it opens is the call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
-		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: d.request}, fmt.Sprintf("**Reverted** by %s: workline's %s merge requests wait for a person's yes again, until a person closes #%d.", engine.Short(d.revert), d.kind, id),
+		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: d.request}, fmt.Sprintf("**Reverted** by %s: workline's %s merge requests wait for a person's yes again, until a person closes #%d.", runner.Short(d.revert), d.kind, id),
 			forge.Marker("merge-demoted="+d.revert), true); err != nil {
 			return err
 		}
 	}
-	rule, said := "merge-demoted", fmt.Sprintf("reverted by %s: %s wait for a person's yes again, until a person who may push and merge closes #%d", engine.Short(d.revert), which, id)
+	rule, said := "merge-demoted", fmt.Sprintf("reverted by %s: %s wait for a person's yes again, until a person who may push and merge closes #%d", runner.Short(d.revert), which, id)
 	if d.lost {
 		rule, said = "merge-record-lost", fmt.Sprintf("no mark of workline's App on the base's last %d commits: which reverts were read is not known, so %s wait for a person's yes, until a person who may push and merge closes #%d", revertWindow, which, id)
 	}

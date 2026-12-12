@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/kit/judgemark"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/judgemark"
 )
 
 // The tester's tests run beside a fixture reviewer (docs/spec/layout.md,

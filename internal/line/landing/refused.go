@@ -14,10 +14,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // refusedMark is the data line the comment on an issue carries while its
@@ -69,7 +69,7 @@ func ReadRefusal(comments []string, mr int) (Refusal, bool) {
 // due (due says why), was refused at tip: err, the forge's refusal. A
 // comment not written is said as a finding: the run goes on.
 func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error, say func(rule, level, msg string)) {
-	said, ref, at := forge.Said(err), forge.MergeRef(f, mr.ID), engine.Short(tip)
+	said, ref, at := forge.Said(err), forge.MergeRef(f, mr.ID), runner.Short(tip)
 	c := forge.Conflicting(err)
 	body := fmt.Sprintf("**Not merged**: its merge was due, %s, but the forge refused it at its head %s: %s.", due, at, said)
 	issue := fmt.Sprintf("**Its pull request %s is not merged**: its merge was due, %s, but the forge refused it at its head %s: %s.", ref, due, at, said)
@@ -101,7 +101,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	unsaid := func(err error) {
 		say("refusal-unsaid", "warn", "its refused merge could not be said on it or its issue: "+forge.Said(err))
 	}
-	body = backlog.Inert(body)
+	body = record.Inert(body)
 	if c != nil && c.Commit != "" && !c.Failed {
 		body += "\n\n" + devmark.ConflictMark(tip, c.Commit) // the merge round's record
 	}
@@ -120,7 +120,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 		if _, can, ok := strings.Cut(body, "**What a person can do**: "); ok {
 			call += " What you can do: " + strings.SplitN(can, "\n", 2)[0]
 		}
-		if err := forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, who, backlog.Inert(call), forge.CallMarker("merge-refused "+tip), refusedSticky(0)); err != nil {
+		if err := forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, who, record.Inert(call), forge.CallMarker("merge-refused "+tip), refusedSticky(0)); err != nil {
 			unsaid(err)
 			return
 		}
@@ -132,7 +132,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	data, _ := json.Marshal(r)
 	issue += "\n\n<!-- workline:" + refusedMark + string(data) + " -->"
 	for _, id := range forge.For("", mr.Title, mr.Body) {
-		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, backlog.Inert(issue), refusedSticky(mr.ID), true); err != nil {
+		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, record.Inert(issue), refusedSticky(mr.ID), true); err != nil {
 			unsaid(err)
 			return
 		}
@@ -158,7 +158,7 @@ func sayUnrefused(f forge.Forge, mr forge.MergeRequest, tip string, merged bool,
 			return
 		}
 	}
-	ref, at := forge.MergeRef(f, mr.ID), engine.Short(tip)
+	ref, at := forge.MergeRef(f, mr.ID), runner.Short(tip)
 	body := fmt.Sprintf("**Merged**: at its head %s, the merge refused before went through.", at)
 	issue := fmt.Sprintf("**Its pull request %s is merged**: at its head %s, the merge refused before went through.", ref, at)
 	if !merged {

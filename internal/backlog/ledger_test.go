@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A line of the role's own text that GitLab would run as a quick action
@@ -13,7 +14,7 @@ import (
 func TestInert(t *testing.T) {
 	in := "/close\nText with /label inside.\n  /label ~bug\n```\n/assign @me\n```\n/unlabel ~x"
 	want := "\\/close\nText with /label inside.\n  \\/label ~bug\n```\n/assign @me\n```\n\\/unlabel ~x"
-	if got := Inert(in); got != want {
+	if got := record.Inert(in); got != want {
 		t.Errorf("Inert:\n%q\nwant\n%q", got, want)
 	}
 	for _, c := range []struct{ in, want string }{
@@ -44,7 +45,7 @@ func TestInert(t *testing.T) {
 		{"````\n```\n/close\n````\n/close", "````\n```\n/close\n````\n\\/close"},
 		{"```\n    ```\n/close\n```\n/close", "```\n    ```\n/close\n```\n\\/close"},
 	} {
-		if got := Inert(c.in); got != c.want {
+		if got := record.Inert(c.in); got != c.want {
 			t.Errorf("Inert(%q) = %q, want %q", c.in, got, c.want)
 		}
 	}
@@ -68,7 +69,7 @@ func TestCounted(t *testing.T) {
 		{Body: "Here, in the clone.", Insider: true},
 	}
 	var got []string
-	for _, n := range Counted(notes, is) {
+	for _, n := range record.Counted(notes, is) {
 		got = append(got, n.Body)
 	}
 	if !slices.Equal(got, []string{"Mine.", "Ours.", "Here, in the clone."}) {
@@ -81,16 +82,16 @@ func TestCounted(t *testing.T) {
 func TestHeard(t *testing.T) {
 	two := 2
 	for _, c := range []struct {
-		st      *State
+		st      *record.State
 		counted int
 		want    int
 	}{
 		{nil, 3, 3},
-		{&State{Comments: 5}, 3, 3},
-		{&State{Comments: 1}, 3, 1},
-		{&State{Heard: &two, Comments: 9}, 3, 2},
+		{&record.State{Comments: 5}, 3, 3},
+		{&record.State{Comments: 1}, 3, 1},
+		{&record.State{Heard: &two, Comments: 9}, 3, 2},
 	} {
-		if got := Heard(c.st, c.counted); got != c.want {
+		if got := record.Heard(c.st, c.counted); got != c.want {
 			t.Errorf("Heard(%+v, %d) = %d, want %d", c.st, c.counted, got, c.want)
 		}
 	}
@@ -99,7 +100,7 @@ func TestHeard(t *testing.T) {
 // A kind undone max times across the issues is proposed everywhere; a
 // closing reopened counts as one of its kind.
 func TestDemoted(t *testing.T) {
-	undone := []Undo{{Issue: 1, Act: "ready"}, {Issue: 2, Act: "ready"}, {Issue: 3, Act: "rename"}}
+	undone := []record.Undo{{Issue: 1, Act: "ready"}, {Issue: 2, Act: "ready"}, {Issue: 3, Act: "rename"}}
 	wrong := []Closing{{Issue: 4, Act: "ready"}, {Issue: 5, Act: "close-duplicate"}}
 	if got := demoted(undone, wrong, 3); !slices.Equal(got, []string{"ready"}) {
 		t.Errorf("demoted at 3: %v", got)
@@ -116,20 +117,20 @@ func TestStateKeepsAFence(t *testing.T) {
 	// What would end the HTML comment the record sits in, and its escape,
 	// read back as written.
 	v := "Run:\n\n```sh\ngo test ./...\n```\n\n````md\nfour\n````\n/close\nA --> B --!> C, R&D, --&gt; &amp;"
-	s := State{Confirmed: "abc", Label: LabelProposed, Proposed: []Pending{{Act: "refine", Line: "Refine.", Proposal: &Proposal{Do: "refine", Issue: 9, Verification: v}}}}
-	got := FormatState(s)
-	st, found, err := ReadState([]string{got + "\n\n" + StateMarker("product-owner")}, "product-owner")
+	s := record.State{Confirmed: "abc", Label: record.LabelProposed, Proposed: []record.Pending{{Act: "refine", Line: "Refine.", Proposal: &record.Proposal{Do: "refine", Issue: 9, Verification: v}}}}
+	got := record.FormatState(s)
+	st, found, err := record.ReadState([]string{got + "\n\n" + record.StateMarker("product-owner")}, "product-owner")
 	if !found || err != nil || st.Proposed[0].Proposal.Verification != v {
 		t.Fatalf("read back: %v %v %+v\n%s", found, err, st, got)
 	}
 	// Escaped again as a comment written by the engine: the block, fenced,
 	// is left as it is.
-	if st, _, err := ReadState([]string{Inert(got) + "\n\n" + StateMarker("product-owner")}, "product-owner"); err != nil || st.Proposed[0].Proposal.Verification != v {
-		t.Errorf("a line inside the block escaped: %v\n%s", err, Inert(got))
+	if st, _, err := record.ReadState([]string{record.Inert(got) + "\n\n" + record.StateMarker("product-owner")}, "product-owner"); err != nil || st.Proposed[0].Proposal.Verification != v {
+		t.Errorf("a line inside the block escaped: %v\n%s", err, record.Inert(got))
 	}
 	// An older engine's block, three backticks, still reads.
-	old := "What workline knows.\n\n```yaml\nsources: []\nconfirmed: abc\n```\n\n" + StateMarker("product-owner")
-	if st, found, err := ReadState([]string{old}, "product-owner"); !found || err != nil || st.Confirmed != "abc" {
+	old := "What workline knows.\n\n```yaml\nsources: []\nconfirmed: abc\n```\n\n" + record.StateMarker("product-owner")
+	if st, found, err := record.ReadState([]string{old}, "product-owner"); !found || err != nil || st.Confirmed != "abc" {
 		t.Errorf("an older block: %v %v %+v", found, err, st)
 	}
 }
@@ -137,7 +138,7 @@ func TestStateKeepsAFence(t *testing.T) {
 // A label's description fits GitHub's limit, 100 characters, in either
 // spelling.
 func TestProposedSaysFits(t *testing.T) {
-	for _, l := range acceptedLabels {
+	for _, l := range record.AcceptedLabels {
 		if n := len([]rune(proposedSays(l))); n > 100 {
 			t.Errorf("%s: %d characters", l, n)
 		}
@@ -148,13 +149,13 @@ func TestProposedSaysFits(t *testing.T) {
 // then it says it above its state, folded, and what it wants from a
 // person while its label is on.
 func TestStateSays(t *testing.T) {
-	plain := FormatState(State{Confirmed: "abc"})
+	plain := record.FormatState(record.State{Confirmed: "abc"})
 	if !strings.HasPrefix(plain, "What workline knows of this issue is kept in this comment, out of sight") {
 		t.Errorf("plain state: %q", plain)
 	}
-	s := State{Confirmed: "abc", Label: scopedProposed, Did: []Did{{Act: "refine", Day: "2026-10-08", Line: "Refined #9: Need (draft)."}},
-		Proposed: []Pending{{Act: "rename", Line: "Rename #9.", Proposal: &Proposal{Do: "rename", Issue: 9, Title: "A title", Why: "```x```"}}}}
-	got := FormatState(s)
+	s := record.State{Confirmed: "abc", Label: record.ScopedProposed, Did: []record.Did{{Act: "refine", Day: "2026-10-08", Line: "Refined #9: Need (draft)."}},
+		Proposed: []record.Pending{{Act: "rename", Line: "Rename #9.", Proposal: &record.Proposal{Do: "rename", Issue: 9, Title: "A title", Why: "```x```"}}}}
+	got := record.FormatState(s)
 	for _, want := range []string{"**The product owner**, on 2026-10-08:\n\n- Refined #9: Need (draft).", "**Proposes**: Rename it to \"A title\". Why: '''x'''",
 		"label `workline::accepted`: yes", "take `workline::proposed` off: not now", "<!-- What workline knows of this issue, edited by the engine, not by hand.\n````yaml\n"} {
 		if !strings.Contains(got, want) {
@@ -166,7 +167,7 @@ func TestStateSays(t *testing.T) {
 	if at := strings.Index(got, "<!--"); at < 0 || !strings.HasSuffix(got, "\n-->") || strings.Contains(got[at+4:len(got)-3], "-->") {
 		t.Errorf("record not one HTML comment, last: %q", got)
 	}
-	if st, found, err := ReadState([]string{got + "\n\n" + StateMarker("product-owner")}, "product-owner"); !found || err != nil || st.Proposed[0].Proposal.Title != "A title" {
+	if st, found, err := record.ReadState([]string{got + "\n\n" + record.StateMarker("product-owner")}, "product-owner"); !found || err != nil || st.Proposed[0].Proposal.Title != "A title" {
 		t.Errorf("read back: %+v %v %v", st, found, err)
 	}
 }
@@ -176,11 +177,11 @@ func TestStateSays(t *testing.T) {
 // round and not read yet; never a bot's nor a stranger's (#390).
 func TestAnswerUnheard(t *testing.T) {
 	is := forge.Issue{ID: 9, Author: "zed"}
-	round := forge.Note{Body: "Proposed.\n\n" + ProposalMarker(role, 1)}
-	heard := func(n int) *State { return &State{Heard: &n} }
+	round := forge.Note{Body: "Proposed.\n\n" + record.ProposalMarker(role, 1)}
+	heard := func(n int) *record.State { return &record.State{Heard: &n} }
 	for _, c := range []struct {
 		name  string
-		st    *State
+		st    *record.State
 		notes []forge.Note
 		want  bool
 	}{

@@ -2,10 +2,10 @@
 sources:
   - cmd/workline/main.go#runRole
   - cmd/workline/main.go#gateCmd
-  - internal/gate/gate.go#Check
-  - internal/hooks/hooks.go#dispatcher
-  - internal/agent/prompt.go#facetDirs
-  - internal/agent/agent.go#Parse
+  - internal/checks/gate/gate.go#Check
+  - internal/machine/hooks/hooks.go#dispatcher
+  - internal/runner/agent/prompt.go#facetDirs
+  - internal/runner/agent/agent.go#Parse
   - internal/forge/github.go#github.api
   - internal/forge/gitlab.go#gitlab.api
   - roles/committer/code/committer.go#Pre

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // Changed reads merge requests' changed files with git in repo, each

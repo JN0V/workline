@@ -14,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // personAnswer is the person's answer to a question.
@@ -161,11 +161,11 @@ func (w *world) putToAPerson(t *testing.T, f *forge.Fake, id int) (asked, drafts
 	if slices.Contains(is.Labels, "workline:blocked") {
 		return false, false
 	}
-	if _, open := backlog.Unanswered(notes, backlog.Keeper, *is); open {
+	if _, open := record.Unanswered(notes, record.Keeper, *is); open {
 		return true, false
 	}
-	st, _, _ := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
-	return false, !backlog.Readied(*is) && backlog.OnlyDrafts(*is, st)
+	st, _, _ := record.ReadState(forge.Bodies(notes), record.Keeper)
+	return false, !record.Readied(*is) && record.OnlyDrafts(*is, st)
 }
 
 func isAccepted(l string) bool { return slices.Contains(forge.AcceptedLabels, l) }
@@ -203,9 +203,9 @@ func (w *world) follow(t *testing.T, at time.Time) []string {
 			continue
 		}
 		base, head := w.rev(t, "origin/main"), w.rev(t, "origin/"+mr.Branch)
-		res := line.RunWith("merge-request", engine.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim", Forge: "fake:" + w.forge,
+		res := states.RunWith("merge-request", runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim", Forge: "fake:" + w.forge,
 			Target: &forge.Target{Kind: "merge-request", ID: mr.ID}, Branch: mr.Branch,
-			Inputs: map[string]string{"range": base + ".." + head}}, &line.Gates{})
+			Inputs: map[string]string{"range": base + ".." + head}}, &states.Gates{})
 		file := filepath.Join(w.agent.work, fmt.Sprintf("verdict-%d.json", mr.ID))
 		if err := landing.WriteVerdict(file, res.HeadVerdict(head)); err != nil {
 			t.Fatal(err)

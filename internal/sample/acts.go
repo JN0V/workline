@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The product owner's acts in the weekly sample of every role's (ADR-0046,
@@ -47,10 +47,10 @@ func autonomyLines(au *Autonomy) string {
 	switch {
 	case au.Suggest != "":
 		fmt.Fprintf(&b, "**Suggested**: `autonomy: %s` — %s. Set it in the project's settings if you agree; the sample never changes it.\n", au.Suggest, au.Why)
-	case au.Level == backlog.Cautious:
+	case au.Level == record.Cautious:
 		b.WriteString("At cautious, the role does alone only what checks facts: nothing to suggest a level from.\n")
-	case au.Counted < backlog.SuggestAfter:
-		fmt.Fprintf(&b, "Too few acts done alone at %s to suggest a level: %d, at least %d.\n", au.Level, au.Counted, backlog.SuggestAfter)
+	case au.Counted < record.SuggestAfter:
+		fmt.Fprintf(&b, "Too few acts done alone at %s to suggest a level: %d, at least %d.\n", au.Level, au.Counted, record.SuggestAfter)
 	default:
 		b.WriteString("No other level suggested.\n")
 	}
@@ -123,7 +123,7 @@ func recordedActs(f forge.Forge, b forge.Backlog, first, end string) ([]Act, []s
 			unread = append(unread, fmt.Sprintf("the acts recorded on %s: the issue could not be read: %v", ref, err))
 			continue
 		}
-		for i, r := range engine.ReadActs(kept, forge.Target{Kind: "issue", ID: is.ID}) {
+		for i, r := range runner.ReadActs(kept, forge.Target{Kind: "issue", ID: is.ID}) {
 			if r.Role == "" || r.Kind == "" || slices.Contains(ownDraw, r.Role) {
 				continue
 			}

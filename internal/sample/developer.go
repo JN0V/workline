@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // The developer's code in the weekly sample (ADR-0046, the developer's

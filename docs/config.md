@@ -1,44 +1,44 @@
 ---
 sources:
-  - internal/role/config.go#config
-  - internal/role/config.go#CheckConfig
-  - internal/role/config.go#Retired
-  - internal/role/config.go#asWritten
-  - internal/role/role.go#ProjectConfig
-  - internal/role/role.go#LoadProjectConfig
-  - internal/role/role.go#Role.MergedSettings
-  - internal/role/role.go#Role.Enforcement
+  - internal/runner/role/config.go#config
+  - internal/runner/role/config.go#CheckConfig
+  - internal/runner/role/config.go#Retired
+  - internal/runner/role/config.go#asWritten
+  - internal/runner/role/role.go#ProjectConfig
+  - internal/runner/role/role.go#LoadProjectConfig
+  - internal/runner/role/role.go#Role.MergedSettings
+  - internal/runner/role/role.go#Role.Enforcement
   - internal/base/verdict/verdict.go#Levels
-  - internal/role/personal.go#Role.WithPersonal
-  - internal/engine/engine.go#run
-  - internal/engine/engine.go#callAgent
-  - internal/engine/engine.go#personalSettings
-  - internal/engine/engine.go#keepRuns
-  - internal/engine/engine.go#newRunDir
-  - internal/engine/tally.go#TallyFile
+  - internal/runner/role/personal.go#Role.WithPersonal
+  - internal/runner/engine.go#run
+  - internal/runner/engine.go#callAgent
+  - internal/runner/engine.go#personalSettings
+  - internal/runner/engine.go#keepRuns
+  - internal/runner/engine.go#newRunDir
+  - internal/runner/tally.go#TallyFile
   - cmd/workline/main.go#personal
   - cmd/workline/main.go#hookCmd
-  - internal/hooks/approve.go#Push.channels
-  - internal/agent/prompt.go#facetDirs
-  - internal/agent/seen.go#Seen
+  - internal/machine/hooks/approve.go#Push.channels
+  - internal/runner/agent/prompt.go#facetDirs
+  - internal/runner/agent/seen.go#Seen
   - internal/forge/forge.go#Open
   - internal/forge/local.go#Local
   - internal/forge/local.go#Local.StateOf
   - internal/forge/local.go#InCI
   - internal/forge/local.go#Local.writable
-  - internal/work/work.go#Path
+  - internal/line/issue/work/work.go#Path
   - internal/line/landing/release/release.go#Branches
   - internal/line/landing/release/release.go#Tags
-  - internal/routing/routing.go#Load
-  - internal/routing/routing.go#Config.StopsAtFirst
+  - internal/line/states/routing/routing.go#Load
+  - internal/line/states/routing/routing.go#Config.StopsAtFirst
   - defaults/routing.yaml#fail-fast
   - defaults/routing.yaml#max-handoffs
   - defaults/routing.yaml#wip
   - defaults/routing.yaml#stale
   - defaults/routing.yaml#revisit
   - defaults/routing.yaml#budgets
-  - internal/stall/stall.go#DefaultHours
-  - internal/routing/timed.go#checkTimed
+  - internal/line/states/stall/stall.go#DefaultHours
+  - internal/line/states/routing/timed.go#checkTimed
   - roles/committer/role.yaml#settings.subject-max
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#personal

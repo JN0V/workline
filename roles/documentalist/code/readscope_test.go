@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
 // A doc not given every source whole says what was read and what was not,

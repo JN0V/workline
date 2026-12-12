@@ -1,13 +1,13 @@
 ---
 sources:
-  - internal/role/role.go#Role.MergedSettings
-  - internal/role/role.go#LoadProjectConfig
-  - internal/role/role.go#MergeLevels
-  - internal/role/role.go#LevelFrom
-  - internal/doctor/levels.go#levels
-  - internal/backlog/autonomy.go#ReadConfig
-  - internal/routing/adopt.go#SetAutonomy
-  - internal/routing/adopt.go#SetProjectAutonomy
+  - internal/runner/role/role.go#Role.MergedSettings
+  - internal/runner/role/role.go#LoadProjectConfig
+  - internal/runner/role/role.go#MergeLevels
+  - internal/runner/role/role.go#LevelFrom
+  - internal/machine/doctor/levels.go#levels
+  - internal/backlog/autonomy_acts.go#ReadConfig
+  - internal/line/states/routing/adopt.go#SetAutonomy
+  - internal/line/states/routing/adopt.go#SetProjectAutonomy
   - roles/product-owner/role.yaml#levels
   - roles/product-owner/role.yaml#settings.acts
   - roles/product-owner/role.yaml#settings.undone-max
@@ -15,7 +15,7 @@ sources:
   - roles/developer/role.yaml#settings.review-rounds
   - roles/developer/role.yaml#settings.autonomy
   - roles/reviewer/role.yaml#settings.ai-findings
-  - internal/engine/landingfacts.go#MergeNormal
+  - internal/runner/landingfacts.go#MergeNormal
   - internal/line/landing/routine.go#kindCode
   - internal/line/landing/routine.go#mergeKinds
   - roles/developer/docs/merge.md#at-enterprising

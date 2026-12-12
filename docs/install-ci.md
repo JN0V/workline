@@ -11,7 +11,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:claude
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:sample
-  - internal/doctor/workflows.go#ciTemplates
+  - internal/machine/doctor/workflows.go#ciTemplates
 checked: e81df7b34
 verified: agent:claude-code
 ---

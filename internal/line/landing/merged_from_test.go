@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The developer's branch starts from main merged into the tester's Draft,
@@ -49,7 +49,7 @@ func TestMergedFromIsTheEnginesMerge(t *testing.T) {
 	g("commit", "-q", "-m", "refactor: move")
 	main := g("rev-parse", "HEAD")
 
-	from, err := engine.MergedFrom(repo, draft, main, "main")
+	from, err := runner.MergedFrom(repo, draft, main, "main")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestMergedFromIsTheEnginesMerge(t *testing.T) {
 	}
 
 	put("tests/proof_test.go", "package other\n", "test: another")
-	if _, err := engine.MergedFrom(repo, draft, g("rev-parse", "HEAD"), "main"); err == nil || !strings.Contains(err.Error(), "tests/proof_test.go") {
+	if _, err := runner.MergedFrom(repo, draft, g("rev-parse", "HEAD"), "main"); err == nil || !strings.Contains(err.Error(), "tests/proof_test.go") {
 		t.Errorf("a conflict: got %v, want it named", err)
 	}
 }

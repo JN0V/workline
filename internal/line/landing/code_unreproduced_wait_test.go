@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // unreproducedWaitAfter weighs a developer's fix pull request at `normal`
@@ -32,7 +32,7 @@ func unreproducedWaitAfter(t *testing.T, reds ...bool) []string {
 	run("checkout", "-q", "-b", "workline/developer/1")
 	write("b.txt", "b from the branch\n")
 	run("add", "b.txt")
-	run("commit", "-q", "-m", "fix: b", "-m", engine.OwnTrailer+": developer")
+	run("commit", "-q", "-m", "fix: b", "-m", runner.OwnTrailer+": developer")
 	head := run("rev-parse", "HEAD")
 	run("checkout", "-q", "main")
 
@@ -58,14 +58,14 @@ func unreproducedWaitAfter(t *testing.T, reds ...bool) []string {
 		t.Fatal(err)
 	}
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	var waits []string
 	for _, red := range reds {
 		hand := map[string]kept{}
 		if red {
 			hand[head] = kept{class: verdictRed, why: "the line's verdict on its head is block (tester): tester-test-wrong", rules: []string{"tester-test-wrong"}}
 		}
-		if _, err := weigh(l, l, o, true, mr, &engine.Result{}, hand, n); err != nil {
+		if _, err := weigh(l, l, o, true, mr, &runner.Result{}, hand, n); err != nil {
 			t.Fatal(err)
 		}
 		comments, err := l.Comments(target)

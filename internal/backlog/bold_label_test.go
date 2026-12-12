@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // boldIssue is a person's issue written with bold labels (workline #2317).
@@ -17,13 +18,13 @@ const boldIssue = "**Need:** a project's owner needs the documentalist to find t
 // refines it, Then nothing is said missing and no section is written twice.
 func TestBoldLabelsNotWrittenTwice(t *testing.T) {
 	is := forge.Issue{ID: 1, Body: boldIssue, Author: "ann", Insider: true}
-	if m := Missing(is, nil); len(m) > 0 {
+	if m := record.Missing(is, nil); len(m) > 0 {
 		t.Fatalf("said missing: %v", m)
 	}
-	if left := NotReady(is, nil, true); len(left) > 0 {
+	if left := record.NotReady(is, nil, true); len(left) > 0 {
 		t.Fatalf("not ready: %v", left)
 	}
-	body, added, kept := Refine(boldIssue, Proposal{Do: "refine", Issue: 1, Validation: "- **Again:** Given a, When b, Then c.", Scope: "`x.go`"}, Keeper)
+	body, added, kept := Refine(boldIssue, record.Proposal{Do: "refine", Issue: 1, Validation: "- **Again:** Given a, When b, Then c.", Scope: "`x.go`"}, record.Keeper)
 	if len(added) > 0 || len(kept) != 2 {
 		t.Fatalf("added %v, kept %v", added, kept)
 	}

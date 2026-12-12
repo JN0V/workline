@@ -72,7 +72,7 @@ func TestDoubtWaiting(t *testing.T) {
 
 // The record on the Draft says red unproven, for the developer to read.
 func TestRecordSaysRedUnproven(t *testing.T) {
-	r := record{Issue: 3, Files: map[string]string{"T.kt": "abc1234"}, RedUnproven: "the judge cannot tell"}
+	r := draftRecord{Issue: 3, Files: map[string]string{"T.kt": "abc1234"}, RedUnproven: "the judge cannot tell"}
 	if b := r.body(); !strings.Contains(b, "**Red unproven**: the judge cannot tell") || !strings.Contains(b, `"red-unproven":"the judge cannot tell"`) {
 		t.Errorf("record: %s", b)
 	}
@@ -134,7 +134,7 @@ func TestAskReadsOnlyWhenLeft(t *testing.T) {
 // A rewrite red unproven says so, on the record and in the reply; one
 // proven keeps what the earlier proof said of the other tests.
 func TestRewrittenSaysRedUnproven(t *testing.T) {
-	r := record{Issue: 3, Files: map[string]string{"A.kt": "a1", "B.kt": "b1"}}
+	r := draftRecord{Issue: 3, Files: map[string]string{"A.kt": "a1", "B.kt": "b1"}}
 	unproven := verdict.Verdict{Status: verdict.Pass, Findings: []verdict.Finding{{Rule: RedUnproven, Message: "the judge cannot tell"}}}
 	got := r.rewritten("A.kt", "a2", unproven)
 	if got.RedUnproven != "the judge cannot tell" || got.Files["A.kt"] != "a2" || got.Files["B.kt"] != "b1" || r.Files["A.kt"] != "a1" {

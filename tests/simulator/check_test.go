@@ -17,8 +17,8 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
 // failure is the first property a run broke.
@@ -57,7 +57,7 @@ var target = regexp.MustCompile(`#\d+|\broom\b|\d{4}-\d\d-\d\d|^waits on (?:its 
 
 // status is an open issue's status after a tick, "" for none, and what
 // was said: the wait's message for a Waiting, the rules seen for none.
-func status(res *line.Result, id int) (string, string) {
+func status(res *states.Result, id int) (string, string) {
 	where := fmt.Sprintf("#%d", id)
 	if res.Woke[id] != "" {
 		return "due", res.Woke[id]
@@ -84,7 +84,7 @@ func status(res *line.Result, id int) (string, string) {
 // woken says whether a run really woke a role on issue id: its step, or
 // the developer's review round on its open pull request, started — not
 // a finding that only says one is due (#1271).
-func woken(res *line.Result, s forge.FakeState, id int) bool {
+func woken(res *states.Result, s forge.FakeState, id int) bool {
 	if res.Woke[id] != "" {
 		return true
 	}
@@ -94,7 +94,7 @@ func woken(res *line.Result, s forge.FakeState, id int) bool {
 		}
 		where := fmt.Sprintf("merge request %d", mr.ID)
 		if slices.ContainsFunc(res.Findings, func(f verdict.Finding) bool { return f.Rule == "review-round-due" && f.Where == where }) ||
-			slices.ContainsFunc(res.Reviews, func(r line.Review) bool { return r.ID == mr.ID }) {
+			slices.ContainsFunc(res.Reviews, func(r states.Review) bool { return r.ID == mr.ID }) {
 			return true
 		}
 	}
@@ -103,9 +103,9 @@ func woken(res *line.Result, s forge.FakeState, id int) bool {
 
 var recordRe = regexp.MustCompile(`workline:line-record (\{[^\n]*\}) -->`)
 
-// record is an issue's line record: its state and hops; had, whether it
+// lineRecord is an issue's line record: its state and hops; had, whether it
 // has one.
-func record(is forge.FakeItem) (state string, hops int, had bool) {
+func lineRecord(is forge.FakeItem) (state string, hops int, had bool) {
 	for _, c := range is.Comments {
 		if m := recordRe.FindStringSubmatch(c.Body); m != nil {
 			var r struct {
@@ -138,7 +138,7 @@ func atBackstop(is forge.FakeItem) bool {
 }
 
 func trail(is forge.FakeItem) string {
-	st, hops, _ := record(is)
+	st, hops, _ := lineRecord(is)
 	return fmt.Sprintf("labels %v, state %s, hops %d", slices.Sorted(slices.Values(is.Labels)), st, hops)
 }
 
@@ -221,16 +221,16 @@ func (c checks) on(p string) bool {
 }
 
 // tickChecks are the properties checked after each tick, in order.
-func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, again *line.Result, calls []call) *failure {
+func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, again *states.Result, calls []call) *failure {
 	fail := func(p, format string, args ...any) *failure {
 		return &failure{Property: p, Tick: k, Detail: fmt.Sprintf(format, args...)}
 	}
-	states := map[string]bool{}
+	stateLabels := map[string]bool{}
 	for _, s := range w.cfg.States {
-		states[s.Label] = true
+		stateLabels[s.Label] = true
 	}
 	onLine := func(is forge.FakeItem) bool {
-		return slices.ContainsFunc(is.Labels, func(l string) bool { return states[l] })
+		return slices.ContainsFunc(is.Labels, func(l string) bool { return stateLabels[l] })
 	}
 	// Every call read back to its run's issue, else the checks below
 	// would hold the wrong issue to account.
@@ -243,7 +243,7 @@ func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, 
 	for _, is := range after.Issues {
 		var on []string
 		for _, l := range is.Labels {
-			if states[l] {
+			if stateLabels[l] {
 				on = append(on, l)
 			}
 		}
@@ -329,7 +329,7 @@ func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, 
 			continue // a file beyond the Scope is applied, asked of no one (ADR-0065, change 2); no acceptance test applies: the tester hands over to the developer (#1941)
 		}
 		st, said := status(again, cl.Issue)
-		_, next, _ := w.cfg.Wakes(a.Labels, line.IssueEvent)
+		_, next, _ := w.cfg.Wakes(a.Labels, states.IssueEvent)
 		ok := false
 		switch cl.Kind {
 		case needsEngine:
@@ -374,7 +374,7 @@ func (w *world) tickChecks(c checks, k int, before, after forge.FakeState, res, 
 			}
 			return fail(pTwice, "the second run started the %s on #%d again, in its state %s still; its inputs this tick %v", role, id, was.Name, inputs)
 		}
-		if now, wakes, _ := w.cfg.Wakes(a.Labels, line.IssueEvent); role != wakes {
+		if now, wakes, _ := w.cfg.Wakes(a.Labels, states.IssueEvent); role != wakes {
 			return fail(pTwice, "the second run started the %s on #%d, in its state %s, which wakes %q", role, id, now.Name, wakes)
 		}
 	}
@@ -410,8 +410,8 @@ func claimed(before, after []string) bool {
 // "Amendment (2026-11-04): progress starts the hop count again"; done by
 // due in internal/line/record.go).
 func machineMoved(cfg *routing.Config, role string, b, a forge.FakeItem) bool {
-	bs, bh, had := record(b)
-	as, ah, has := record(a)
+	bs, bh, had := lineRecord(b)
+	as, ah, has := lineRecord(a)
 	// The claim's labels say no one state while #1081 stands: its
 	// record is held to its hops only.
 	claim := role == "developer" && claimed(b.Labels, a.Labels)
@@ -517,7 +517,7 @@ func (m *measure) step(cfg *routing.Config, s forge.FakeState) {
 
 // weeklyRevisit says whether a tick's run read a blocked issue again
 // for its week gone by, no news (ADR-0059): a wake the clock makes.
-func weeklyRevisit(res *line.Result) bool {
+func weeklyRevisit(res *states.Result) bool {
 	return slices.ContainsFunc(res.Findings, func(f verdict.Finding) bool {
 		return f.Rule == "state-revisit" && strings.Contains(f.Message, "(routing.revisit)")
 	})
@@ -833,7 +833,7 @@ func checkReplay(t *testing.T, tr trace, m measure) {
 // still. A rule renamed or gone would turn a status into none, or hide
 // one, without a word.
 func TestOracleRulesExist(t *testing.T) {
-	files, _ := filepath.Glob(filepath.Join("..", "..", "internal", "line", "*.go"))
+	files, _ := filepath.Glob(filepath.Join("..", "..", "internal", "line", "states", "*.go"))
 	var src strings.Builder
 	for _, f := range files {
 		if !strings.HasSuffix(f, "_test.go") {

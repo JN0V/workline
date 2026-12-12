@@ -1,0 +1,82 @@
+package record
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/JN0V/workline/internal/base/worktext"
+)
+
+// Layout is the order the role writes an issue's sections in, the table's
+// (worktext.Headings): the person's part above a thematic break, the builder's
+// below it. The example and the steps are never required.
+func Layout() []worktext.Meaning { return worktext.Headings.Meanings() }
+
+// Builder says whether a section is of the builder's part, below the break.
+func Builder(m worktext.Meaning) bool { return worktext.Headings.Builder(m) }
+
+// DraftedMeaning says whether the role writes a section as a draft, a person's to
+// state: the person's part.
+func DraftedMeaning(m worktext.Meaning) bool { return m != "" && !Builder(m) }
+
+// Drafted says whether the role writes a section, by its heading, as a
+// draft, a person's to make theirs: the need and how it is accepted, an
+// example, the steps to reproduce. Not marked a draft, it is a person's.
+func Drafted(name string) bool { return DraftedMeaning(worktext.MeaningOf(name)) }
+
+// Text is the text a refine gives a section, by its meaning: the fields of
+// a refine are named by meaning.
+func (c Proposal) Text(m worktext.Meaning) string {
+	switch m {
+	case worktext.Need:
+		return c.Need
+	case worktext.Example:
+		return c.Example
+	case worktext.Steps:
+		return c.Steps
+	case worktext.Validation:
+		return c.Validation
+	case worktext.Verification:
+		return c.Verification
+	case worktext.Scope:
+		return c.Scope
+	}
+	return ""
+}
+
+// Named is the heading names give meaning m, or the one it is written under.
+func Named(names []string, m worktext.Meaning) string {
+	if n, ok := worktext.Headings.In(names, m); ok {
+		return n
+	}
+	return worktext.Name(m)
+}
+
+// IsDraft says whether an issue's section is still the role's draft: its
+// text marked so, and as the role wrote it (the state's `wrote`) — one a
+// person edited is theirs, the marker left in it or not. A draft written
+// before the role kept its digest is told by its marker alone.
+func IsDraft(body string, m worktext.Meaning, st *State) bool {
+	text := worktext.ByMeaning(body)[m].Text
+	if !DraftedMeaning(m) || !strings.Contains(text, DraftMarker) {
+		return false
+	}
+	_, wrote := st.wrote(m)
+	return wrote == "" || wrote == BodyDigest(text)
+}
+
+// HasDraft says whether an issue's body holds a draft of the role's still.
+func HasDraft(body string, st *State) bool {
+	return slices.ContainsFunc(Layout(), func(m worktext.Meaning) bool { return IsDraft(body, m, st) })
+}
+
+// NotWritten says each draft a refine left out for saying again what is
+// above it, in a sentence of its own (ADR-0039, amended).
+func NotWritten(c Proposal) []string {
+	var out []string
+	for _, n := range c.Repeated {
+		out = append(out, fmt.Sprintf("Not written: the %s, which said again what is above it.", n))
+	}
+	return out
+}

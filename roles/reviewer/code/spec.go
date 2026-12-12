@@ -18,11 +18,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/codepick"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner/codepick"
 )
 
 // specEvent is the event a spec is reviewed on: its input names the spec,
@@ -41,7 +41,7 @@ type Spec struct {
 	Round  int    `json:"round,omitempty"`
 	// Prior is the record the last review left, carried as it was when
 	// this one is not whole.
-	Prior *backlog.SpecReview `json:"prior,omitempty"`
+	Prior *record.SpecReview `json:"prior,omitempty"`
 	// Mine are the issue's sections the product owner may rewrite to
 	// answer a finding, the Scope always; the Verification is the
 	// tester's (ADR-0066), the others a person's (ADR-0060).

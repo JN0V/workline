@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // closesAfterListing is a simulated forge on which a person closes the
@@ -70,7 +70,7 @@ func TestFollowPostsNoHeldCommentOnAPullRequestClosedMidRun(t *testing.T) {
 	fake := &forge.Fake{Path: path, Repo: repo}
 	f := closesAfterListing{Fake: fake, closed: state(`, "closed": true`)}
 
-	res := &engine.Result{}
+	res := &runner.Result{}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: "cautious"}
 	if _, err := mergePolicy(f, o, false, res, map[string]kept{}); err != nil {
 		t.Fatal(err)

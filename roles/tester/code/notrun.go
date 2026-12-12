@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // runnerFilters are the files a project's test runner reads which tests

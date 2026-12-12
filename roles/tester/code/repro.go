@@ -16,9 +16,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // notShown says whether a refused proof is a bug not reproduced: the
@@ -26,7 +26,7 @@ import (
 // and so is each of its added new tests. One test red on the base shows
 // the bug: a green one beside it is refused as any (test-green-on-base).
 func notShown(t task, proof verdict.Verdict, added int) bool {
-	if kind, _ := backlog.KindOf(t.Labels); kind != backlog.KindBug {
+	if kind, _ := record.KindOf(t.Labels); kind != record.KindBug {
 		return false
 	}
 	green := 0
@@ -53,16 +53,16 @@ func unreproduced(runDir string, t task, intents []intent.Intention, proof verdi
 		}
 	}
 	who := "its reporter"
-	if t.Author != "" && !backlog.Bot(t.Author) {
+	if t.Author != "" && !record.Bot(t.Author) {
 		who = "@" + t.Author
 	}
 	why := fmt.Sprintf("each test written from its scenarios passes on the base, %s (%s): the bug does not show there, and a fix with no test that failed first proves nothing",
 		short(t.Base), strings.Join(green, ", "))
 	next := who + ", how do you reproduce it? The steps, the version and what you see, in a comment or in its steps. " +
-		"With no answer within the product owner's delay (acts.ask.wait), the line blocks it as " + backlog.NotReproduced + "; it is never turned into a feature"
-	body := backlog.Said("The tester", "could not reproduce this bug", why, next)
-	label := map[string]any{"issue": t.Issue, "add": []string{backlog.LabelNeedsRepro}}
-	if slices.Contains(t.Labels, backlog.LabelNeedsRepro) {
+		"With no answer within the product owner's delay (acts.ask.wait), the line blocks it as " + record.NotReproduced + "; it is never turned into a feature"
+	body := record.Said("The tester", "could not reproduce this bug", why, next)
+	label := map[string]any{"issue": t.Issue, "add": []string{record.LabelNeedsRepro}}
+	if slices.Contains(t.Labels, record.LabelNeedsRepro) {
 		label = nil // asked already: the mark's date, the delay's start, kept
 	}
 	intents = slices.DeleteFunc(intents, func(i intent.Intention) bool { return i.Kind == "note" || i.Kind == "patch" })
@@ -80,8 +80,8 @@ func unreproduced(runDir string, t task, intents []intent.Intention, proof verdi
 // bugProof says why a proof kind does not fit a bug: only new tests, red
 // on the base, show it (ADR-0060); "" when the issue is no bug, or the
 // kind is none (no acceptance test applies: handed over to the developer, #1941).
-func bugProof(t task, p backlog.Proof) string {
-	if kind, _ := backlog.KindOf(t.Labels); kind != backlog.KindBug || p.Kind == backlog.KindNone || p.Kind == backlog.KindNewTests {
+func bugProof(t task, p record.Proof) string {
+	if kind, _ := record.KindOf(t.Labels); kind != record.KindBug || p.Kind == record.KindNone || p.Kind == record.KindNewTests {
 		return ""
 	}
 	return fmt.Sprintf("#%d is a bug: only a test that fails on the base shows it, never %s; write that test, or say none is possible", t.Issue, p.Kind)
@@ -89,8 +89,8 @@ func bugProof(t task, p backlog.Proof) string {
 
 // isBug says whether the issue is a bug.
 func isBug(t task) bool {
-	kind, _ := backlog.KindOf(t.Labels)
-	return kind == backlog.KindBug
+	kind, _ := record.KindOf(t.Labels)
+	return kind == record.KindBug
 }
 
 // toldOf says whether the agent was told in this run of a finding of
@@ -155,5 +155,5 @@ func saysHeld(notes []string) bool {
 // tests that pass on the base, a fact.
 func heldReason(notes []string, intents []intent.Intention, green []string) string {
 	said := strings.Join(append(heldNotes(notes), reasons(intents)...), " ")
-	return backlog.AlreadyTrue + said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
+	return record.AlreadyTrue + said + " Its tests pass on the base already, so no Draft opens: " + codes(green) + "."
 }

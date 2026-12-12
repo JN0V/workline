@@ -527,23 +527,52 @@ func writeRulesTable(found map[ruleSite]bool, data string) string {
 }
 
 // ruleRole seeds a new line's role from its file, as the inventory groups
-// them: roles/<name>/ is the role's, the backlog, work and the engine's
-// backlog.go the product owner's, the rest of the line and the engine the
-// engine's; any other package is named by its directory under internal/
-// or by cmd.
+// them: roles/<name>/ is the role's; the backlog, the issue's record and
+// work, and the runner's backlog.go the product owner's; the runner's
+// report the report's; the rest of the line and the runner the engine's;
+// the machine's packages the doctor's; base and the checks born in the
+// kit (commitmsg, testdef) the kit's; any other check is named by its
+// directory under internal/checks, any other package by its directory
+// under internal/, or by cmd.
 func ruleRole(file string) string {
 	parts := strings.Split(file, "/")
+	sub := func(i int) string { // the folder at depth i, or "" for a file
+		if len(parts) > i+1 {
+			return parts[i]
+		}
+		return ""
+	}
 	switch {
-	case file == "internal/engine/backlog.go":
+	case file == "internal/runner/backlog.go":
 		return "product-owner"
 	case len(parts) > 2 && parts[0] == "roles":
 		return parts[1]
 	case len(parts) > 2 && parts[0] == "internal":
 		switch parts[1] {
-		case "backlog", "work":
+		case "backlog":
 			return "product-owner"
-		case "line", "engine":
+		case "line":
+			if sub(2) == "issue" && (sub(3) == "record" || sub(3) == "work") {
+				return "product-owner"
+			}
 			return "engine"
+		case "runner":
+			if sub(2) == "report" {
+				return "report"
+			}
+			return "engine"
+		case "machine":
+			return "doctor"
+		case "base":
+			return "kit"
+		case "checks":
+			switch sub(2) {
+			case "commitmsg", "testdef":
+				return "kit"
+			case "":
+				return "checks"
+			}
+			return parts[2]
 		}
 		return parts[1]
 	}

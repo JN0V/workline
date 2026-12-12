@@ -12,8 +12,8 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:curator:apply
   - internal/line/landing/follow.go#recommit
   - internal/line/landing/follow.go#signing
-  - internal/engine/landingfacts.go#OwnMergeCommit
-  - internal/engine/engine.go#commitWritten
+  - internal/runner/landingfacts.go#OwnMergeCommit
+  - internal/runner/engine.go#commitWritten
   - internal/line/landing/candidate.go#releaseAs
   - internal/line/landing/candidate.go#cherryPick
   - Dockerfile

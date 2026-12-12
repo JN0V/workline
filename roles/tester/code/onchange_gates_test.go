@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 const (

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/line"
-	wlreport "github.com/JN0V/workline/internal/report"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
+	wlreport "github.com/JN0V/workline/internal/runner/report"
 )
 
 // sizeCmd measures the normal size of an issue (docs/adr/0064-size-is-a-target-not-a-wall.md, step 2), from
@@ -33,15 +33,15 @@ func sizeCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 64
 	}
-	res, sizes := line.Size(line.SizeOptions{Repo: root, RolesDir: rolesDir, Forge: *forgeSpec, NoApply: *noApply})
+	res, sizes := states.Size(states.SizeOptions{Repo: root, RolesDir: rolesDir, Forge: *forgeSpec, NoApply: *noApply})
 	if err := wlreport.AppendSummary(summaryFiles, wlreport.RoleSummary("size", "", res)); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
 	}
 	if *asJSON {
 		out, _ := json.MarshalIndent(struct {
-			*engine.Result
-			Sizes *line.Sizes `json:"sizes,omitempty"`
+			*runner.Result
+			Sizes *states.Sizes `json:"sizes,omitempty"`
 		}{res, sizes}, "", "  ")
 		fmt.Println(string(out))
 	} else {

@@ -1,7 +1,7 @@
 ---
 sources:
   - internal/forge/local.go#InCI
-  - internal/doctor/variables.go#tokensScoped
+  - internal/machine/doctor/variables.go#tokensScoped
   - defaults/ci/github/workline-apply.yml#jobs.apply.permissions
 checked: e81df7b34
 verified: agent:claude-code

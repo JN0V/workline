@@ -5,19 +5,20 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A day is counted in UTC, whatever the zone a forge writes it in; a link
 // made the moment the label was set counts as started.
 func TestWaitDays(t *testing.T) {
 	now := time.Date(2026, 10, 5, 23, 30, 0, 0, time.UTC)
-	if d := Day("2026-10-01T01:00:00+02:00"); d != "2026-09-30" {
+	if d := record.Day("2026-10-01T01:00:00+02:00"); d != "2026-09-30" {
 		t.Errorf("day = %q", d)
 	}
 	if n := Days("2026-09-30", now); n != 5 {
 		t.Errorf("days = %d", n)
 	}
-	if Day("yesterday") != "" {
+	if record.Day("yesterday") != "" {
 		t.Error("a time that does not read gave a day")
 	}
 	at := "2026-09-01T10:00:00Z"
@@ -55,7 +56,7 @@ func TestBoardStuck(t *testing.T) {
 		{Issue: 3, Waits: WaitsObsolete, Since: "2026-10-04"},
 		{Issue: 9, Waits: WaitsAsked, Since: "2026-01-01"},
 	}
-	b := MakeBoard(open, 0, waits, nil, Config{NextMax: 5, StuckDays: 14}, now)
+	b := MakeBoard(open, 0, waits, nil, record.Config{NextMax: 5, StuckDays: 14}, now)
 	var got []int
 	for _, w := range b.Stuck {
 		got = append(got, w.Issue)
@@ -69,12 +70,12 @@ func TestBoardStuck(t *testing.T) {
 // offered to whoever builds next, while the same issue not parked is.
 func TestOfferedLeavesAParkedIssue(t *testing.T) {
 	open := map[int]bool{1: true}
-	plain := forge.Issue{ID: 1, Labels: []string{LabelReady}}
-	if !Offered(plain, open) {
+	plain := forge.Issue{ID: 1, Labels: []string{record.LabelReady}}
+	if !record.Offered(plain, open) {
 		t.Fatal("a ready issue is not offered: the fixture is wrong")
 	}
-	parked := forge.Issue{ID: 1, Labels: []string{LabelReady, "workline:parked"}}
-	if Offered(parked, open) {
+	parked := forge.Issue{ID: 1, Labels: []string{record.LabelReady, "workline:parked"}}
+	if record.Offered(parked, open) {
 		t.Error("an open issue labelled workline:ready and workline:parked is offered")
 	}
 }

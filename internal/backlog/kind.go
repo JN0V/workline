@@ -14,49 +14,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
-
-// The kinds of an issue.
-const (
-	KindBug     = "bug"
-	KindFeature = "feature"
-	KindTask    = "task"
-)
-
-// IssueKinds are the kinds, in the order the act names them.
-var IssueKinds = []string{KindBug, KindFeature, KindTask}
-
-// LabelNeedsRepro marks a bug the tester could not reproduce: its test
-// passed on the base. Set and cleared by the engine (ADR-0039); past the
-// product owner's delay with no answer, the issue is Blocked as "not
-// reproduced" (ADR-0060).
-const LabelNeedsRepro = "workline:needs-repro"
-
-// NotReproduced opens the reason the line blocks such a bug with.
-const NotReproduced = "not reproduced"
-
-// KindLabels are the labels that tell each kind, matched whole, case
-// aside; the first of each is the one the product owner sets when the
-// project has none of them (`kinds` names the project's own).
-var KindLabels = map[string][]string{
-	KindBug:     {"bug", "fix", "type::bug", "kind/bug"},
-	KindFeature: {"enhancement", "feature", "type::feature", "kind/feature"},
-	KindTask:    {"task", "chore", "type::maintenance", "kind/task"},
-}
-
-// KindOf is the kind an issue's labels give it, and the label that told
-// it: a feature over a bug over a task, on the safe side; "" when none
-// says it.
-func KindOf(labels []string) (kind, label string) {
-	for _, k := range []string{KindFeature, KindBug, KindTask} {
-		for _, l := range labels {
-			if slices.ContainsFunc(KindLabels[k], func(w string) bool { return strings.EqualFold(w, strings.TrimSpace(l)) }) {
-				return k, l
-			}
-		}
-	}
-	return "", ""
-}
 
 // KindLabel is the label the act sets for kind: the first of the
 // project's names for it (`kinds`, else KindLabels) the project has, else
@@ -64,7 +23,7 @@ func KindOf(labels []string) (kind, label string) {
 func KindLabel(kind string, names map[string][]string, have []string) string {
 	list := names[kind]
 	if len(list) == 0 {
-		list = KindLabels[kind]
+		list = record.KindLabels[kind]
 	}
 	for _, n := range list {
 		if slices.ContainsFunc(have, func(h string) bool { return strings.EqualFold(h, n) }) {
@@ -81,9 +40,9 @@ func KindLabel(kind string, names map[string][]string, have []string) string {
 // a kind it knows, and the label it sets; once read, that no kind label
 // tells it but the role's own `task` guess, corrected once by another
 // kind: a person's label, change or removal stands.
-func (p *Plan) checkKind(f forge.Backlog, c *Proposal, st *State) (rule, why string) {
+func (p *Plan) checkKind(f forge.Backlog, c *record.Proposal, st *record.State) (rule, why string) {
 	is, ok := p.issues[c.Issue]
-	k, label := KindOf(is.Labels)
+	k, label := record.KindOf(is.Labels)
 	own := ""
 	if s := cmp.Or(st, p.ledger.States[c.Issue]); s != nil {
 		own = s.Kind // the label the role set: its ledger's, then fresh once read
@@ -91,7 +50,7 @@ func (p *Plan) checkKind(f forge.Backlog, c *Proposal, st *State) (rule, why str
 	switch {
 	case !ok || c.Issue == p.Report:
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
-	case label != "" && (!strings.EqualFold(label, own) || k != KindTask):
+	case label != "" && (!strings.EqualFold(label, own) || k != record.KindTask):
 		return "kind-kept", fmt.Sprintf("its label `%s` says its kind already, a person's, corrected once or no `task` guess: never swapped", label)
 	case label == "" && own != "":
 		return "kind-once", fmt.Sprintf("the role set its kind once already (`%s`): a person's removal stands", own)
@@ -101,8 +60,8 @@ func (p *Plan) checkKind(f forge.Backlog, c *Proposal, st *State) (rule, why str
 		return "", ""
 	}
 	c.IssueKind = strings.ToLower(strings.TrimSpace(c.IssueKind))
-	if !slices.Contains(IssueKinds, c.IssueKind) {
-		return "kind-unknown", fmt.Sprintf("`%s` is no kind: %s", c.IssueKind, strings.Join(IssueKinds, ", "))
+	if !slices.Contains(record.IssueKinds, c.IssueKind) {
+		return "kind-unknown", fmt.Sprintf("`%s` is no kind: %s", c.IssueKind, strings.Join(record.IssueKinds, ", "))
 	}
 	if p.labels == nil {
 		var open []forge.Issue
@@ -129,7 +88,7 @@ func (p *Plan) checkKind(f forge.Backlog, c *Proposal, st *State) (rule, why str
 func KindNames(settings map[string]any) map[string][]string {
 	out := map[string][]string{}
 	m, _ := settings["kinds"].(map[string]any)
-	for _, k := range IssueKinds {
+	for _, k := range record.IssueKinds {
 		l, _ := m[k].([]any)
 		for _, v := range l {
 			if s, ok := v.(string); ok && strings.TrimSpace(s) != "" {

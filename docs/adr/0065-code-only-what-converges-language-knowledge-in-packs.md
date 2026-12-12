@@ -95,7 +95,7 @@ flowchart LR
     pattern no pack names (`.xml` for the JUnit reader) needs none.
   - **A baseline** lists today's offenders, a file, a token and how
     many literals hold it
-    ([rule-b-baseline.txt](../../internal/packs/testdata/rule-b-baseline.txt)),
+    ([rule-b-baseline.txt](../../internal/checks/packs/testdata/rule-b-baseline.txt)),
     and may only shrink. Cheap: one AST walk, no tool.
 
 ### Language packs

@@ -209,7 +209,7 @@ func missingRun(runs []frozenRun, head []string) (frozenRun, bool) {
 // the head holds each run of lines the tester wrote, whole and in order,
 // whatever was added beside them; else the run it changed. read is false
 // when the recorded file cannot be read: nothing is then taken as kept.
-func keptBeside(repo string, r record, file string) (missing frozenRun, kept, read bool) {
+func keptBeside(repo string, r draftRecord, file string) (missing frozenRun, kept, read bool) {
 	recorded, err := git(repo, "cat-file", "blob", r.Files[file])
 	if err != nil {
 		return frozenRun{}, false, false

@@ -10,7 +10,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose
   - internal/forge/gitlab.go#gitlab.connect
   - internal/forge/gitlab_merge.go#gitlab.AutoMerge
-  - internal/agent/claude.go#shellTools
+  - internal/runner/agent/claude.go#shellTools
   - Dockerfile
 checked: 3f432ab14
 judged: c9d96e2

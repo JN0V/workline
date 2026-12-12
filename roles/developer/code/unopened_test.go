@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Its pull request not opening gives the claim back the first time, the
@@ -20,7 +20,7 @@ func TestUnopenedGivesBackThenBlocks(t *testing.T) {
 	label, _ := first[0]["label"].(map[string]any)
 	comment, _ := first[1]["comment"].(map[string]any)
 	body, _ := comment["body"].(string)
-	if !slices.Equal(label["remove"].([]string), []string{s.ClaimLabel}) || !slices.Equal(label["add"].([]string), []string{backlog.LabelReady}) {
+	if !slices.Equal(label["remove"].([]string), []string{s.ClaimLabel}) || !slices.Equal(label["add"].([]string), []string{record.LabelReady}) {
 		t.Errorf("first: label %v", label)
 	}
 	if comment["sticky"] != "claim" || !strings.Contains(body, "gives this issue back") || !strings.Contains(body, intent.WhyMark) {
@@ -33,7 +33,7 @@ func TestUnopenedGivesBackThenBlocks(t *testing.T) {
 	label, _ = second[0]["label"].(map[string]any)
 	comment, _ = second[1]["comment"].(map[string]any)
 	body, _ = comment["body"].(string)
-	if !slices.Contains(label["add"].([]string), backlog.LabelBlocked) || !slices.Contains(label["remove"].([]string), s.ClaimLabel) || !slices.Contains(label["remove"].([]string), backlog.LabelReady) {
+	if !slices.Contains(label["add"].([]string), record.LabelBlocked) || !slices.Contains(label["remove"].([]string), s.ClaimLabel) || !slices.Contains(label["remove"].([]string), record.LabelReady) {
 		t.Errorf("second: label %v", label)
 	}
 	if a, ok := devmark.ReadAct(body); !ok || a.Unopened != 2 || !strings.Contains(body, "blocks this issue") {

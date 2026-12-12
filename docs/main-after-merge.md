@@ -1,13 +1,13 @@
 ---
 sources:
-  - internal/line/line.go#mainRun
-  - internal/line/line.go#runGate
-  - internal/line/line.go#nothingCounted
-  - internal/line/line.go#stepsOf
+  - internal/line/states/line.go#mainRun
+  - internal/line/states/line.go#runGate
+  - internal/line/states/line.go#nothingCounted
+  - internal/line/states/line.go#stepsOf
   - roles/documentalist/code/documentalist.go#newPreRun
   - roles/documentalist/code/documentalist.go#preRun.checkHygiene
   - roles/documentalist/code/hygiene.go#Hygiene
-  - internal/report/main.go#MainTitle
+  - internal/runner/report/main.go#MainTitle
   - cmd/workline/main.go#noteBaseRed
   - defaults/ci/github/workline.yml#on
   - defaults/ci/github/workline.yml#jobs.gates

@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Every week's verdicts are kept on the tracking issue and counted
@@ -310,7 +310,7 @@ func countComment(ws []week) string {
 func openedCount(all []forge.Issue) string {
 	var open, done, no []string
 	for _, is := range all {
-		if backlog.OpenedBy(is.Body) != "auditor" {
+		if record.OpenedBy(is.Body) != "auditor" {
 			continue
 		}
 		ref := fmt.Sprintf("#%d", is.ID)
@@ -351,7 +351,7 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 	if len(open) == 0 {
 		return nil
 	}
-	o, err := backlog.NewOpenings(f, defectsMax)
+	o, err := record.NewOpenings(f, defectsMax)
 	if err != nil {
 		return err
 	}
@@ -365,18 +365,18 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 		if d == nil || d.Issue != 0 {
 			continue
 		}
-		_, _, original, found := backlog.Locate(repo, d.Path, d.Quote)
+		_, _, original, found := record.Locate(repo, d.Path, d.Quote)
 		if !found {
 			d.Said = fmt.Sprintf("its cause is no longer in %s: not opened", d.Path)
 			continue
 		}
 		line, _, _ := strings.Cut(original, "\n")
-		fence := backlog.FenceFor(original)
+		fence := record.FenceFor(original)
 		body := fmt.Sprintf("The reviewer's %s lens found this on %s, and its judge dropped it; re-checked by the weekly sample (%s), it is true, and its cause is still here.\n\nAt `%s`:\n\n%s\n%s\n%s\n", d.Lens, a.Ref, res.Week, d.Path, fence, original, fence)
 		for _, p := range a.Proofs {
 			body += "\n- " + p.String()
 		}
-		op := backlog.Opening{Role: "auditor", Key: backlog.CodeKey(d.Path, line), Title: d.Title, Body: body, Sources: []string{d.Path}, Commit: head, Triage: true,
+		op := record.Opening{Role: "auditor", Key: record.CodeKey(d.Path, line), Title: d.Title, Body: body, Sources: []string{d.Path}, Commit: head, Triage: true,
 			Found: fmt.Sprintf("re-checking a finding the reviewer's judge dropped, in the weekly sample %s", res.Week)}
 		outcome, id, err := o.Open(op)
 		if err != nil {
@@ -384,11 +384,11 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 		}
 		d.Issue = id
 		switch outcome {
-		case backlog.Opened:
+		case record.Opened:
 			d.Said = fmt.Sprintf("opened as #%d", id)
-		case backlog.StillOpen:
+		case record.StillOpen:
 			d.Said = fmt.Sprintf("held by #%d, open", id)
-		case backlog.Capped:
+		case record.Capped:
 			d.Said = fmt.Sprintf("not opened: at most %d a week", defectsMax)
 		default:
 			d.Said = fmt.Sprintf("held by #%d, closed", id)

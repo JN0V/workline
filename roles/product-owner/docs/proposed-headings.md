@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/work/headings.go#Required
+  - internal/base/worktext/headings.go#Required
   - internal/backlog/kind.go
   - roles/product-owner/role.yaml#settings
 checked: cf8d4d9f

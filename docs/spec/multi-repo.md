@@ -1,7 +1,7 @@
 ---
 sources:
   - roles/documentalist/code/documentalist.go#splitSource
-  - internal/kit/docmark/docmark.go#ParseDoc
+  - internal/line/issue/docmark/docmark.go#ParseDoc
   - roles/documentalist/code/documentalist.go#projectRepos
   - roles/documentalist/code/documentalist.go#external
   - roles/documentalist/code/documentalist.go#places

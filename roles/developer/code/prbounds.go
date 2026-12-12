@@ -24,9 +24,9 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // prBoundsFile keeps, between pre and post, the verdict pre reached.
@@ -60,7 +60,7 @@ func (r prBounds) body() string {
 			fmt.Fprintf(&b, "\n%d guarded file%s a person wrote, not held by the bounds: it merges on the person's `workline:accepted` only: `%s`.\n", len(r.Person), devmark.Plural(len(r.Person)), strings.Join(r.Person, "`, `"))
 		}
 		if len(r.Beyond) > 0 {
-			fmt.Fprintf(&b, "\n%d beyond its %s, a hint, judged by the reviewer's intent lens: `%s`.\n", len(r.Beyond), work.Name(work.Scope), strings.Join(r.Beyond, "`, `"))
+			fmt.Fprintf(&b, "\n%d beyond its %s, a hint, judged by the reviewer's intent lens: `%s`.\n", len(r.Beyond), worktext.Name(worktext.Scope), strings.Join(r.Beyond, "`, `"))
 		}
 	} else {
 		fmt.Fprintf(&b, "%d refused: its next round or a person reverts them ([the bounds](https://github.com/JN0V/workline/blob/main/roles/developer/docs/bounds.md)).\n\n| File | Rule |\n|---|---|\n", len(r.Refused))
@@ -91,7 +91,7 @@ func boundsPre(runDir, repo string, id int) int {
 	bl, ok := f.(forge.Backlog)
 	if !ok {
 		return final(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the forge lists no comments: the bounds were not checked",
-			Findings: []verdict.Finding{{Rule: "no-backlog", Where: where, Message: "the issue's " + work.Name(work.Scope) + " and the tester's record are read on the forge, which this one does not give"}}})
+			Findings: []verdict.Finding{{Rule: "no-backlog", Where: where, Message: "the issue's " + worktext.Name(worktext.Scope) + " and the tester's record are read on the forge, which this one does not give"}}})
 	}
 	mr, err := f.MergeRequest(id)
 	if err != nil {
@@ -168,7 +168,7 @@ func boundsPre(runDir, repo string, id int) int {
 	}
 	for _, f := range beyond {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "beyond-scope", Level: "info", Where: f,
-			Message: "changed beyond the issue's " + work.Name(work.Scope) + ", a hint: never refused, the reviewer's intent lens judges it (ADR-0065, change 2)"})
+			Message: "changed beyond the issue's " + worktext.Name(worktext.Scope) + ", a hint: never refused, the reviewer's intent lens judges it (ADR-0065, change 2)"})
 	}
 	if b.HomesIgnored != "" { // never silent (principle 12): every role ignores them alike
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "test-homes-ignored", Level: "warn", Where: ".workline/config.yaml",

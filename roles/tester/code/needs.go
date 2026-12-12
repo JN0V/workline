@@ -13,9 +13,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // needsWord opens the note naming the files the agent lacks.
@@ -68,7 +68,7 @@ func needed(runDir, repo string, t task, intents []intent.Intention, paths []str
 	if why != "" {
 		said += ": " + why
 	}
-	body := backlog.Said("The tester", "wrote no tests for this issue yet: it lacks code", said,
+	body := record.Said("The tester", "wrote no tests for this issue yet: it lacks code", said,
 		"the line runs it again at once, given these files; said lacking again, the issue moves to Blocked for a person to name its files")
 	intents = append(slices.DeleteFunc(intents, func(i intent.Intention) bool { return i.Kind == "note" }),
 		intent.Intention{Kind: "comment", Value: map[string]any{"issue": t.Issue, "sticky": "issue", "body": body}})

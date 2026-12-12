@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/runner/worktree"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // A run folder under .git has its agent's tree out of it, its path in a

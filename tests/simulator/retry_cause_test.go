@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // unreadTester is an agent whose tester never gives an answer that reads:
@@ -64,8 +64,8 @@ func TestRetryMessageHoldsEveryRefusalFirstFirst(t *testing.T) {
 		at := start.Add(time.Duration(k) * period)
 		t.Setenv(clock.Fixed, at.Format(time.RFC3339))
 		before, err := w.read()
-		line.RunWith(line.ReconcileEvent, engine.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:unread",
-			Forge: "fake:" + w.forge, OpenMergeRequest: true}, &line.Gates{})
+		states.RunWith(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:unread",
+			Forge: "fake:" + w.forge, OpenMergeRequest: true}, &states.Gates{})
 		if err == nil {
 			w.dateLabels(before, at)
 		}

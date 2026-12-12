@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"go.yaml.in/yaml/v3"
 )
 

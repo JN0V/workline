@@ -41,10 +41,10 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	wjudge "github.com/JN0V/workline/internal/judge"
-	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
+	wjudge "github.com/JN0V/workline/internal/runner/judge"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 	documentalist "github.com/JN0V/workline/roles/documentalist/code"
 	"github.com/JN0V/workline/tests/evaluation/fingerprint"
 )

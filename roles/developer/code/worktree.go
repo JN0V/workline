@@ -12,15 +12,15 @@ package developer
 import (
 	"bytes"
 	"fmt"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/runner/worktree"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // openWorktree checks at out in the run's worktree, for its agent: out

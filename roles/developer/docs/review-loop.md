@@ -10,7 +10,7 @@ sources:
   - roles/developer/role.yaml
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
-  - internal/kit/devmark
+  - internal/line/issue/devmark
 checked: 7c650fc50
 verified: agent:claude-code
 ---

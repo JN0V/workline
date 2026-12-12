@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // The issues workline keeps for its own work are told apart from the
@@ -27,11 +28,11 @@ func TestTracking(t *testing.T) {
 		{forge.Issue{Title: "Roadmap item", Body: "Item.\n\n<!-- workline:import=docs/ROADMAP.md:3 -->"}, false},
 		{forge.Issue{Title: "Mentions it", Body: "The line \"Kept up to date by the documentalist role.\" is odd."}, false},
 	} {
-		if got := Tracking(c.is, "product-owner"); got != c.want {
+		if got := record.Tracking(c.is, "product-owner"); got != c.want {
 			t.Errorf("Tracking(%q) = %v, want %v", c.is.Title, got, c.want)
 		}
 	}
-	if !Bot("workline-jn0v[bot]") || !Bot("project_12_bot_ab12") || Bot("ann") {
+	if !record.Bot("workline-jn0v[bot]") || !record.Bot("project_12_bot_ab12") || record.Bot("ann") {
 		t.Error("Bot: a [bot] login and a GitLab project bot are bots, a person is not")
 	}
 }

@@ -3,7 +3,7 @@ sources:
   - cmd/workline/main.go#prePushLine
   - cmd/workline/main.go#docsJudgedRef
   - cmd/workline/main.go#docsCmd
-  - internal/review/review.go#Docs
+  - internal/machine/review/review.go#Docs
   - roles/documentalist/code/documentalist.go#preRun.findSuspects
   - roles/documentalist/code/documentalist.go#rangeFiles
   - roles/documentalist/code/documentalist.go#preRun.checkHygiene

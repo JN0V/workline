@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // keptPrefix opens the reason of a scenario kept as it is today. Beside

@@ -14,30 +14,30 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
 // proofOf reads the kind a note names, and its reason; false when no note
 // names one.
-func proofOf(notes []string) (backlog.Proof, bool) {
+func proofOf(notes []string) (record.Proof, bool) {
 	for _, n := range notes {
-		if p, ok := backlog.ProofNote(n); ok {
+		if p, ok := record.ProofNote(n); ok {
 			return p, true
 		}
 	}
-	return backlog.Proof{}, false
+	return record.Proof{}, false
 }
 
 // proved ends a run whose agent wrote no test and named a kind instead:
 // recorded on the issue, and the issue moved on — to the state after its
 // own, for none too: no acceptance test applies, the developer goes on.
-func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.Proof) int {
+func proved(runDir, repo string, t task, intents []intent.Intention, p record.Proof) int {
 	return recorded(runDir, repo, t, intents, p, false)
 }
 
@@ -49,31 +49,31 @@ func proved(runDir, repo string, t task, intents []intent.Intention, p backlog.P
 // they would open a merge request that is no Draft.
 func askOwner(runDir, repo string, t task, intents []intent.Intention, reason string) int {
 	intents = slices.DeleteFunc(slices.Clone(intents), func(i intent.Intention) bool { return i.Kind == "patch" })
-	return recorded(runDir, repo, t, intents, backlog.Proof{Kind: backlog.KindNone, Reason: reason}, true)
+	return recorded(runDir, repo, t, intents, record.Proof{Kind: record.KindNone, Reason: reason}, true)
 }
 
 // recorded records p on the issue and moves it: on, or, owner, back to
 // the product owner's state.
-func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog.Proof, owner bool) int {
+func recorded(runDir, repo string, t task, intents []intent.Intention, p record.Proof, owner bool) int {
 	where := fmt.Sprintf("#%d", t.Issue)
 	if p.Reason == "" {
 		return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "a proof kind with no reason",
 			Findings: []verdict.Finding{{Rule: "proof-reason-missing", Where: where, Message: "the note names the kind `" + p.Kind + "` and no reason: each kind says why no new test fits"}}})
 	}
-	if p.Kind != backlog.KindNone && backlog.ProofKinds[p.Kind] == "" {
-		kinds := fmt.Sprintf("%s, %s, %s or %s", backlog.KindFlaky, backlog.KindSuite, backlog.KindDocs, backlog.KindNone)
+	if p.Kind != record.KindNone && record.ProofKinds[p.Kind] == "" {
+		kinds := fmt.Sprintf("%s, %s, %s or %s", record.KindFlaky, record.KindSuite, record.KindDocs, record.KindNone)
 		if !toldOf(runDir, "proof-kind-unknown") {
 			// Asked again once, the kinds listed: a slip of a kind's name
 			// (flaky-n-of-n) never loses its runs unsaid.
 			return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "an unknown proof kind", Again: true,
 				Findings: []verdict.Finding{{Rule: "proof-kind-unknown", Where: where,
-					Message: fmt.Sprintf("`%s` is none of the engine's proof kinds: %s; name one, or say it again in your words: it is then recorded as %s, your words kept whole", p.Kind, kinds, backlog.KindNone)}}})
+					Message: fmt.Sprintf("`%s` is none of the engine's proof kinds: %s; name one, or say it again in your words: it is then recorded as %s, your words kept whole", p.Kind, kinds, record.KindNone)}}})
 		}
 		// Said again: the tester's to name, recorded as none, its words
 		// kept whole, its kind's name with them.
-		p = backlog.Proof{Kind: backlog.KindNone, Reason: p.Kind + ": " + p.Reason}
+		p = record.Proof{Kind: record.KindNone, Reason: p.Kind + ": " + p.Reason}
 	}
-	if p.Kind == backlog.KindFlaky && !backlog.TestName.MatchString(p.Test) {
+	if p.Kind == record.KindFlaky && !record.TestName.MatchString(p.Test) {
 		msg := "the note names no test (`test: <name>`): the developer's proof runs it N times"
 		if p.Test != "" {
 			msg = "the test `" + p.Test + "` is no name a test command takes: letters, digits and `_ . / : -`"
@@ -94,11 +94,11 @@ func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog
 	s, ok := line.StateOf(t.Labels)
 	ours := ok && s.Role == "tester" && s.Next != ""
 	to, did, rule := s.Next, "records the proof of this issue: "+p.Kind+", no new test", "proof-recorded"
-	next := "it is " + s.Next + ": whoever builds it proves it so, " + backlog.ProofKinds[p.Kind]
+	next := "it is " + s.Next + ": whoever builds it proves it so, " + record.ProofKinds[p.Kind]
 	if !ours {
-		to, next = "", "whoever builds it proves it so, "+backlog.ProofKinds[p.Kind]+"; its state kept, not the tester's"
+		to, next = "", "whoever builds it proves it so, "+record.ProofKinds[p.Kind]+"; its state kept, not the tester's"
 	}
-	if p.Kind == backlog.KindNone && owner {
+	if p.Kind == record.KindNone && owner {
 		p.Body = t.Body       // the body it read: sent again unchanged, Blocked (#815)
 		p.Retried = t.Retried // after a retest: no second one (#1053)
 		to, did, rule = "", "asks the product owner whether this issue is already true today", "already-true-asked"
@@ -113,7 +113,7 @@ func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog
 					Message: "the routing's states name none the product owner's: the issue keeps its state; add one, or have a person settle it"}}})
 		}
 		next = "back to the product owner (" + to + "): it picks a proof kind, such as existing-suite, or rewrites the scenarios so a test fails today; a person of the project may name one in a comment, `proof: <kind> — why`"
-	} else if p.Kind == backlog.KindNone {
+	} else if p.Kind == record.KindNone {
 		// No acceptance test applies: handed over to the developer, who
 		// builds it with no frozen test (#1941). The record takes no body:
 		// it is no word sent back to the product owner.
@@ -138,7 +138,7 @@ func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog
 	}
 	// The record, none too: the developer reads it.
 	data, _ := json.Marshal(p)
-	body := backlog.Said("The tester", did, p.Reason, next) + "\n<!-- workline:" + backlog.ProofMark + string(data) + " -->"
+	body := record.Said("The tester", did, p.Reason, next) + "\n<!-- workline:" + record.ProofMark + string(data) + " -->"
 	intents = append(append(slices.DeleteFunc(intents, func(i intent.Intention) bool { return i.Kind == "note" }), move...),
 		intent.Intention{Kind: "comment", Value: map[string]any{"issue": t.Issue, "sticky": "issue", "body": body}})
 	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), intents); err != nil {
@@ -158,7 +158,7 @@ func recorded(runDir, repo string, t task, intents []intent.Intention, p backlog
 // again unchanged. It goes to Blocked once, said on it, the record kept;
 // false when the issue is not so.
 func sentBack(runDir, repo string, is forge.Issue, comments []string) (int, bool) {
-	p, ok := backlog.SentBackUnchanged(is, comments, "product-owner")
+	p, ok := record.SentBackUnchanged(is, comments, "product-owner")
 	if !ok {
 		return 0, false
 	}
@@ -166,7 +166,7 @@ func sentBack(runDir, repo string, is forge.Issue, comments []string) (int, bool
 	if err != nil {
 		return fail(err), true
 	}
-	add, remove := []string{backlog.LabelBlocked}, []string{backlog.LabelReady, backlog.LabelNeedsTests, backlog.LabelToRefine}
+	add, remove := []string{record.LabelBlocked}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelToRefine}
 	if ad, rm, err := line.Move(BlockedState); err == nil {
 		add, remove = ad, rm
 	}
@@ -174,10 +174,10 @@ func sentBack(runDir, repo string, is forge.Issue, comments []string) (int, bool
 	why := "it came back to its tests as it stood when the tester found no test possible, and no proof was picked; " +
 		"written again, the tests would send it back to refine, and refine to its tests. The tester said: " + p.Reason
 	data, _ := json.Marshal(p)
-	body := backlog.Said("The tester", "leaves this issue blocked", why,
-		"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+work.Name(work.Validation)+
-			" so a test checks it, then takes "+backlog.LabelBlocked+" off") +
-		"\n<!-- workline:" + backlog.ProofMark + string(data) + " -->"
+	body := record.Said("The tester", "leaves this issue blocked", why,
+		"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+worktext.Name(worktext.Validation)+
+			" so a test checks it, then takes "+record.LabelBlocked+" off") +
+		"\n<!-- workline:" + record.ProofMark + string(data) + " -->"
 	intents := []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": is.ID, "add": add, "remove": remove}},
 		{Kind: "comment", Value: map[string]any{"issue": is.ID, "sticky": "issue", "body": body}},

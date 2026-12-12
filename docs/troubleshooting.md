@@ -1,12 +1,12 @@
 ---
 sources:
-  - internal/doctor/doctor.go#Run
-  - internal/doctor/doctor.go#machine
-  - internal/doctor/doctor.go#repository
-  - internal/doctor/doctor.go#hooksPath
-  - internal/doctor/conversations.go#findingsOnMergeRequests
-  - internal/doctor/variables.go#tokensScoped
-  - internal/hooks/hooks.go#HandsOver
+  - internal/machine/doctor/doctor.go#Run
+  - internal/machine/doctor/doctor.go#machine
+  - internal/machine/doctor/doctor.go#repository
+  - internal/machine/doctor/doctor.go#hooksPath
+  - internal/machine/doctor/conversations.go#findingsOnMergeRequests
+  - internal/machine/doctor/variables.go#tokensScoped
+  - internal/machine/hooks/hooks.go#HandsOver
   - internal/forge/local.go#InCI
   - internal/forge/local.go#Local.writable
   - cmd/workline/main.go#doctorCmd

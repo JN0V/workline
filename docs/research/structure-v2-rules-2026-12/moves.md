@@ -1,12 +1,12 @@
 ---
 sources:
   - cmd/workline/main.go
-  - internal/backlog/backlog.go
-  - internal/engine/backlog.go
-  - internal/engine/engine.go
+  - internal/line/issue/record/backlog.go
+  - internal/runner/backlog.go
+  - internal/runner/engine.go
   - internal/line/landing/follow.go
   - internal/line/landing/settle.go
-  - internal/line/states.go
+  - internal/line/states/states.go
   - roles/product-owner/code/productowner.go
   - tests/conformance/pending.txt
   - tests/imports_check_test.go
@@ -55,14 +55,14 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 | **M2** | `cmd/workline/main.go` cut into one file per command, same package (19 commands) | 1 file of 3,395 lines and 79 functions into about 20; 37 test files untouched | Nothing | No rename shows. Proof: the sorted list of top-level declarations (`go doc -all -u` or a short `go/ast` script) is the same before and after; the binary builds to the same symbols | M1, M3 |
 | **M3** | The rules table: `tests/rules.tsv` (rule code, role, file, class) and a test that fails when the code and the table differ. Seeded by the script behind [the inventory](inventory.md), committed with it. | 1 table of about 1,000 lines, 1 test | Nothing in code. A fix that adds or cuts a rule code adds a line: a trivial rebase | The test is the proof | M1, M2 |
 | **M4** | Seven leaf packages to `internal/base/`: `clock`, `pathglob`, `gitrange`, `scale`, `intent`, `kit/verdict`, `whys` | 10 files, 1,894 lines; import lines in 249 files | Import lines of both fixes' files: a rebase with no hand work. Best merged on a quiet hour | Renames plus import lines only | After M1 |
-| **M5** | The words every layer shares, to `base`: labels, kinds and state words out of `backlog.go`, the input names out of `engine`, `work`'s headings, scenarios and scope (567 lines), `agent/group_*.go` (52 lines) | About 1,200 lines (estimate); importers in the hundreds | **`backlog.go` and `productowner.go`: after both fixes** | Two pull requests: export in place, then move | After M4 |
+| **M5** | The words every layer shares, to `base`: labels, kinds and state words out of `backlog.go` (dropped by the maintainer, 2026-12-12: nothing of them goes to `base`; M7b split `words.go`, its 16 shared words to `record`, the acts' 9 left with the acts), the input names out of `engine`, `work`'s headings, scenarios and scope (567 lines), `agent/group_*.go` (52 lines) | About 1,200 lines (estimate); importers in the hundreds | **`backlog.go` and `productowner.go`: after both fixes** | Two pull requests: export in place, then move | After M4 |
 | **M6a** | Engine, in place: export the 8 names that cross the landing cut (`git`, 103 uses; `short`, 16; `madeBy`, `fetchTip`, `tips`, `isAncestor`, `ownMergeCommit`, `personsCommitPast`) | About 140 lines in `internal/engine` only | Nothing | Renames of identifiers only; `gofmt -r` reproduces the diff | M4, M7a |
 | **M6b** | The landing files to `internal/line/landing`: `merge`, `follow`, `queue`, `candidate`, `demote`, `routine`, `refused`, `done`, `settle`, `code`, `uptodate`, `lostchecks`, `annotate`; with `line/lostchecks.go`, `line/hold.go` and `internal/release` | 13 files, 6,201 lines, about 22 test files, plus 4 files, 549 lines | Open drafts on the merge policy, if any | Renames, package clause, qualifiers | After M6a |
 | **M6c** | `internal/engine` becomes `internal/runner` | The 7 files left of 20, 7,146 lines; 54 importing files, 232 uses | `productowner.go` imports `engine`: **after [#2833](https://github.com/JN0V/workline/pull/2833)** | Renames and qualifiers | After M6b |
 | **M6d** | `engine/backlog.go` (1,147 lines) out of the runner. **Not a move.** It needs a contract between the runner and the applier of acts. | A spike first | **After both fixes** | The product owner's 417 conformance cases and the simulator, unchanged | After M6c |
 | **M7a** | `internal/backlog/backlog.go` (4,263 lines) cut in place by act family: `decide`, `refine`, `ready`, `ask`, `split`, `close`, `words` | 1 file into about 8; 35 test files untouched | **[#2781](https://github.com/JN0V/workline/issues/2781)'s fix: after it** | The same declarations before and after, as M2 | M6a, M6b |
-| **M7b** | The shared half of backlog (state, labels, ledger, marks, what every role reads) to `internal/line/issue` | 106 importing files | After M7a | Two pull requests: export 35 names (92 uses) in place, then move | After M7a |
-| **M7c** | The product owner's acts (the other half) to `roles/product-owner/code/acts`, behind the contract of M6d | Set by the cut of M7a (not measured) | After M6d and M7b | Renames, once the contract exists | After M6d |
+| **M7b** | **Done, 2026-12-12** (below). The shared half of backlog (state, labels, ledger, marks, what every role reads) to `internal/line/issue/record` | 33 files, 332 declarations; 75 importing files | After M7a | Export in place, cut in place, then move; each proven | After M7a |
+| **M7c** | The product owner's acts: what is left of `internal/backlog`, moved whole to `roles/product-owner/code/acts`, behind the contract of M6d | 32 files, 376 declarations, 8,173 lines | After M6d and M7b | One package move, once the contract exists | After M6d |
 | **M8** | The rest by layer: `checks` (`gate`, `linters`, `hooks`, `kit/commitmsg`); `runner` (`agent`, `role`, `contract`, `rolefs`, `tools`, `report`, `kit/worktree`, `kit/codepick`); `line/states` (`routing`, `tick`, `stall`, `wake`, the line's own files); `machine` (`doctor`, `setup`, `packs`); the marks | About 25,000 lines in about 12 pull requests, one per unit (estimate) | Little: import lines | Renames and import lines; each one shrinks the pending list of M1 | With each other, one unit each |
 | **M9** | Deletions | See below | The drafts they come from | Not moves: each on its measure | After M8, or beside it |
 | **M10** | `stepOf` (`internal/line/states.go:156`, 375 lines, 40 rule codes) cut into "gather the facts" and `decide(facts)`. **Last, and droppable.** | 1 file of 1,267 lines | Every fix on the line | Not a move: the 324 routing cases and the simulator | Alone |
@@ -71,6 +71,44 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 
 - `internal/release` went to `internal/line/landing/release`, a package of its own. The 13 landing files of `engine` then joined `internal/line/landing` with no cycle: `engine` imports only `landing/release`, and the landing files import `engine`.
 - **`line/hold.go` and `line/lostchecks.go` are deferred.** They share unexported names with the rest of `internal/line`, both ways: `line.go` calls `holdRules`, `releaseHolds` and `waitHolds`; `states.go` calls `checksBack`; `lostchecks.go` uses `clock`, `ReconcileInput` and `Result`. Moving them needs those names exported first, and gives a `line` ↔ `landing` cycle, since `line` imports `landing`.
+
+## M5 to M8 as done, 2026-12-12
+
+One branch, one commit per step or unit, each proven move-only: the same sorted top-level declarations and the same binary symbols (`go tool nm`) once paths are mapped, and every removed line back modulo qualifiers and paths. A docs commit follows each move and points `sources` at the new paths.
+
+- **M5, in part.**
+  - `agent/group_*.go` to `internal/base/proc`. The agent first calls `InGroup` and `KillGroup` instead of their unexported twins. Edge out: `gate → agent`.
+  - The engine's input names (`DraftInput`, `ReadyInput`, `RevisitInput`, `SizeInput`, `SizePredicted` and the rest) to `internal/base/inputname`. Edge out: `product-owner → engine`.
+  - `work`'s headings, scenarios and scope to `internal/base/worktext`, with the section parser of `work.go` they stand on (`Sections`, `Footer`, `Fenced`, `Heading`, `Label`). `work` keeps `Path`, `Ready` and `ReadyOnForge`. Edges out: `agent → work`, `codepick → work`.
+  - **Not to `base`: backlog's labels, kinds and state words** (the maintainer's decision, 2026-12-12). M7a put them in `backlog/words.go`. The markers there call `forge.Marker`, which `base` may not import, and `axisOf` reads `Proposal`. The labels alone could go, but they take no edge out. M7b split the file instead: the 16 words the line and the roles read are in `record/words.go`, the acts' 9 in `backlog/words_acts.go`.
+- **M6c**: `internal/engine` is `internal/runner`, package `runner`.
+- **M7a**: `backlog.go` cut into `words`, `decide`, `refine`, `ready`, `ask`, `split` and `close`. `backlog.go` keeps the record's types (`State`, `Proposal`, `Plan`, `Pending`, `Setting`).
+- **M8**, one commit per unit, packages kept whole, names kept but `line`:
+  - `machine`: `doctor`, `hooks`, `review`, `setup`;
+  - `base`: `tools`, `kit/reviewmark`;
+  - `checks`: `gate`, `linters`, `kit/commitmsg`, `kit/testdef`, `codenav`, `packs`, `steer`;
+  - `runner`: `agent`, `contract`, `judge`, `report`, `role`, `rolefs`, `kit/codepick`, `kit/judgemark`, `kit/worktree`;
+  - `line/issue`: the four marks and what is left of `work`;
+  - `line/states`: the `line` package, now package `states`, with `routing`, `stall`, `tick` and `wake` below it. `CODEOWNERS` follows `wake`.
+  - Each package went to the unit the layer table gives it. Where the M8 row above differs, the table won: `hooks` is in `machine`, `packs` in `checks`, `tools` in `base`.
+- **`layersPending`: 46 lines before, 42 after.** M8 renames edges and takes none out.
+
+### Not done
+
+- `internal/sample` stays where it is, until the V1 decision.
+- M6d, M7c, M9 and M10, as planned.
+
+## M7b as done, 2026-12-12
+
+The maintainer chose to cut by declaration, not by file, before M6d. Three steps, each proven:
+
+1. **Export in place.** The 44 names of the shared set that the acts and `backlog`'s tests read (8 needed a new name: `comment` is `ReporterComment`, `yamlBlock` is `YAMLBlock`…); then `Did.To`, kept out of the yaml record.
+2. **Cut in place.** The 30 files that held both halves were split: the shared half in `X_record.go`, or the acts in `X_acts.go`. `FromLevel` went with the shared half, to keep its enum whole: 332 declarations.
+3. **Move.** The 33 shared files to `internal/line/issue/record`, package `record`. Four local names that would shadow it were renamed first. `internal/backlog` keeps the product owner's acts, 32 files; only the runner, `runner/backlog.go`, `cmd/workline/issues.go` and the product owner's code import it.
+
+- **`layersPending`: one line more, 43.** `internal/runner (runner) -> internal/line/issue/record (line/issue)`, accepted by the maintainer: the runner already read the record through `internal/backlog`. M7b only names it.
+- **M7c is now one package move**: `internal/backlog` whole to `roles/product-owner/code/acts`, after M6d.
+- **Left for M7c**: 25 methods that only the product owner and the runner call still sit on the record's types (`State.Keep`, `Config.SplitOff`…).
 
 ## What can start today, side by side
 

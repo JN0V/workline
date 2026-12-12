@@ -6,6 +6,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // priorityLabel is the label the engine writes for a priority level.
@@ -27,7 +28,7 @@ func TestOrder(t *testing.T) {
 		{ID: 6, Milestone: "v1.9.0"},
 		{ID: 7, Milestone: "v1.9.0", Labels: []string{priorityLabel(2)}},
 	}
-	Order(issues)
+	record.Order(issues)
 	var got []int
 	for _, is := range issues {
 		got = append(got, is.ID)
@@ -49,7 +50,7 @@ func TestOrderByDueDate(t *testing.T) {
 		{ID: 5, Milestone: "v1.8.0", MilestoneDue: "2026-11-30"},
 		{ID: 6},
 	}
-	Order(issues)
+	record.Order(issues)
 	if got, want := ids(issues), "[4 3 5 1 2 6]"; got != want {
 		t.Fatalf("order = %s, want %s", got, want)
 	}
@@ -75,7 +76,7 @@ func TestOrderBlocked(t *testing.T) {
 		{ID: 2, Labels: []string{priorityLabel(2)}, Body: "Blocked by #9."},
 		{ID: 3, Labels: []string{priorityLabel(4)}},
 	}
-	if cycles := Order(issues); len(cycles) > 0 || ids(issues) != "[2 3 1]" {
+	if cycles := record.Order(issues); len(cycles) > 0 || ids(issues) != "[2 3 1]" {
 		t.Fatalf("order = %s, cycles %v; want [2 3 1], none", ids(issues), cycles)
 	}
 }
@@ -88,7 +89,7 @@ func TestOrderCycle(t *testing.T) {
 		{ID: 2, BlockedBy: []int{1}},
 		{ID: 3, Body: "Blocked by #1"},
 	}
-	cycles := Order(issues)
+	cycles := record.Order(issues)
 	if fmt.Sprint(cycles) != "[[1 2 1]]" || ids(issues) != "[1 2 3]" {
 		t.Fatalf("order = %s, cycles %v", ids(issues), cycles)
 	}
@@ -97,7 +98,7 @@ func TestOrderCycle(t *testing.T) {
 	}
 	// An issue that only waits on a cycle is never placed to break it.
 	issues = []forge.Issue{{ID: 1, BlockedBy: []int{2}}, {ID: 2, BlockedBy: []int{3}}, {ID: 3, BlockedBy: []int{2}}}
-	if cycles := Order(issues); fmt.Sprint(cycles) != "[[2 3 2]]" || ids(issues) != "[2 1 3]" {
+	if cycles := record.Order(issues); fmt.Sprint(cycles) != "[[2 3 2]]" || ids(issues) != "[2 1 3]" {
 		t.Fatalf("order = %s, cycles %v", ids(issues), cycles)
 	}
 }
@@ -106,11 +107,11 @@ func TestOrderCycle(t *testing.T) {
 func TestWithBlockers(t *testing.T) {
 	body := WithBlockers("Text.\n\nblocked by: #4", []int{7})
 	body = WithBlockers(body, []int{5, 7})
-	want := "Text.\n\nblocked by: #4\n\nBlocked by #5, #7. " + BlockedByMarker
+	want := "Text.\n\nblocked by: #4\n\nBlocked by #5, #7. " + record.BlockedByMarker
 	if body != want {
 		t.Fatalf("body = %q, want %q", body, want)
 	}
-	if got := fmt.Sprint(Blockers(forge.Issue{ID: 9, Body: body, BlockedBy: []int{6}})); got != "[4 5 6 7]" {
+	if got := fmt.Sprint(record.Blockers(forge.Issue{ID: 9, Body: body, BlockedBy: []int{6}})); got != "[4 5 6 7]" {
 		t.Fatal(got)
 	}
 }

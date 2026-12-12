@@ -11,10 +11,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // IssueTitle is the tracking issue's: one, kept open, a comment a week,
@@ -175,9 +175,9 @@ func proposePutBack(f forge.Forge, repo string, res *Result, standing []Read) (i
 		}
 		written = append(written, r.Doc)
 	}
-	return engine.ProposeBranchIn(f, repo, tree, "documentalist", "sample-"+res.Week,
+	return runner.ProposeBranchIn(f, repo, tree, "documentalist", "sample-"+res.Week,
 		ResetTitle, resetBody(res, standing), false,
-		engine.OwnTrailer+": documentalist", written)
+		runner.OwnTrailer+": documentalist", written)
 }
 
 func failed(res *Result, err error) *Result {

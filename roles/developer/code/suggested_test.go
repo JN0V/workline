@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // refusedDiff is a change to a person's file as an agent may write it:
@@ -53,7 +53,7 @@ func TestSuggestedChangePostedOnce(t *testing.T) {
 
 // A whole file refused, a CODEOWNERS whose lines open on `/`, and a diff
 // holding a run of backticks: fenced by a longer run, the engine's own
-// guard (backlog.Inert) leaves every line as written, so a person copies
+// guard (record.Inert) leaves every line as written, so a person copies
 // it whole.
 func TestSuggestedChangeKeptWholeByInert(t *testing.T) {
 	r := []devmark.Refusal{
@@ -62,7 +62,7 @@ func TestSuggestedChangeKeptWholeByInert(t *testing.T) {
 	}
 	out, _ := suggested(3, r, nil)
 	body, _ := out[0].Value.(map[string]any)["body"].(string)
-	if got := backlog.Inert(body); got != body {
+	if got := record.Inert(body); got != body {
 		t.Errorf("the engine's guard changes the comment:\n got %q\nwant %q", got, body)
 	}
 	if !strings.Contains(body, "````diff\n@@ -1 +1 @@\n ```\n+/merge\n````\n") {

@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
-	"github.com/JN0V/workline/internal/report"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/report"
 	developer "github.com/JN0V/workline/roles/developer/code"
 )
 
@@ -47,7 +47,7 @@ func developerRequest(t *testing.T, config string, base, change func(w *world)) 
 // whether it is due. It gives the block's words and the round's answer.
 func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, head, rule string) (block string, due bool) {
 	t.Helper()
-	res := line.Run("merge-request", engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none",
+	res := states.Run("merge-request", runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none",
 		Inputs: map[string]string{"range": "main..HEAD"}, NoApply: true})
 	for _, x := range landing.Blocking(res.Findings) {
 		if x.Rule == rule {
@@ -57,7 +57,7 @@ func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, hea
 	if block == "" {
 		t.Fatalf("the documentalist did not block on %s: %s (%s), %+v", rule, res.Status, res.Summary, res.Findings)
 	}
-	shown := landing.Annotate(engine.FromMergeRequest{Repo: w.repo, RolesDir: rolesDir, Forge: spec, ID: 1, Head: head},
+	shown := landing.Annotate(runner.FromMergeRequest{Repo: w.repo, RolesDir: rolesDir, Forge: spec, ID: 1, Head: head},
 		func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
 			return report.Annotations(read, documentalist(report.FromLine(res)))
 		})

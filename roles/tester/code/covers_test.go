@@ -7,15 +7,15 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // Each scenario takes the tests its entry declares, or its reason; one
 // test may cover two; a scenario with no entry, an entry naming none, or
 // one with neither tests nor reason, is a finding (ADR-0065, change 4).
 func TestHeldEntries(t *testing.T) {
-	sc := []work.Scenario{{Name: "Disabled console"}, {Name: "Enabled console"}, {Name: "Restart"}, {Name: "Look"}}
+	sc := []worktext.Scenario{{Name: "Disabled console"}, {Name: "Enabled console"}, {Name: "Restart"}, {Name: "Look"}}
 	intents := []intent.Intention{
 		{Kind: "patch", Value: "x"},
 		{Kind: "covers", Value: map[string]any{"scenario": "Disabled console", "tests": "test_disabled"}},
@@ -127,11 +127,11 @@ func TestCoveredBy(t *testing.T) {
 // for any scenario of the record; one that drops them with no entry is
 // refused.
 func TestRecovered(t *testing.T) {
-	r := record{Tests: []string{"tests.test_b"}, Covers: map[string][]string{"By zero": {"tests.test_a"}, "Two": {"tests.test_b"}}}
+	r := draftRecord{Tests: []string{"tests.test_b"}, Covers: map[string][]string{"By zero": {"tests.test_a"}, "Two": {"tests.test_b"}}}
 	if why := r.recovered(nil, []string{"tests.test_c"}, "tests/test_a.sh"); why == "" {
 		t.Error("a rewrite dropping its scenario's test is kept")
 	}
-	r = record{Tests: []string{"tests.test_b", "tests.test_c"}, Covers: map[string][]string{"By zero": {"tests.test_a"}, "Two": {"tests.test_b"}}}
+	r = draftRecord{Tests: []string{"tests.test_b", "tests.test_c"}, Covers: map[string][]string{"By zero": {"tests.test_a"}, "Two": {"tests.test_b"}}}
 	entry := []intent.Intention{{Kind: "covers", Value: map[string]any{"scenario": "By zero", "tests": "test_c"}}}
 	if why := r.recovered(entry, []string{"tests.test_c"}, "tests/test_a.sh"); why != "" {
 		t.Fatal(why)
@@ -139,12 +139,12 @@ func TestRecovered(t *testing.T) {
 	if got := r.Covers["By zero"]; !slices.Equal(got, []string{"tests.test_c"}) {
 		t.Errorf("By zero now %v", got)
 	}
-	old := record{Tests: []string{"tests.test_c"}}
+	old := draftRecord{Tests: []string{"tests.test_c"}}
 	if why := old.recovered(nil, []string{"tests.test_c"}, "tests/test_a.sh"); why != "" || old.Covers != nil {
 		t.Errorf("a record with no covers: %q %v", why, old.Covers)
 	}
 	// One test, two scenarios, renamed: each scenario's entry names it.
-	both := record{Tests: []string{"tests.test_new"}, Scenarios: []work.Scenario{{Name: "Enabled console"}, {Name: "Restart"}},
+	both := draftRecord{Tests: []string{"tests.test_new"}, Scenarios: []worktext.Scenario{{Name: "Enabled console"}, {Name: "Restart"}},
 		Covers: map[string][]string{"Enabled console": {"tests.test_old"}, "Restart": {"tests.test_old"}}}
 	entries := []intent.Intention{
 		{Kind: "covers", Value: map[string]any{"scenario": "Enabled console", "tests": "test_new"}},
@@ -199,7 +199,7 @@ func TestUnbuiltTestsFileAlone(t *testing.T) {
 // A rewrite whose covers entry names a test for an unproven scenario
 // takes it off the unproven ones; the others stay.
 func TestRecoveredPrunesUnproven(t *testing.T) {
-	r := record{Tests: []string{"tests.test_b", "tests.test_c"}, Scenarios: []work.Scenario{{Name: "Two"}, {Name: "By zero"}, {Name: "Empty"}},
+	r := draftRecord{Tests: []string{"tests.test_b", "tests.test_c"}, Scenarios: []worktext.Scenario{{Name: "Two"}, {Name: "By zero"}, {Name: "Empty"}},
 		Covers:   map[string][]string{"Two": {"tests.test_b"}},
 		Unproven: []testmark.Unproven{{Scenario: "By zero", Why: "by eye"}, {Scenario: "Empty", Why: "by eye"}}}
 	entry := []intent.Intention{{Kind: "covers", Value: map[string]any{"scenario": "By zero", "tests": "test_c"}}}

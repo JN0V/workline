@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // RulesOn runs the reviewer's rules, no agent, on what head adds to base

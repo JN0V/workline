@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 const (
@@ -72,7 +72,7 @@ func symptomWorld(t *testing.T, main string) (repo, origin string, f *forge.Fake
 	git(repo, "remote", "add", "origin", origin)
 	git(repo, "push", "-q", "origin", "main", symptomDraftBranch)
 
-	rec := record{Issue: 3, Base: base, Files: map[string]string{"app/test_mul.sh": blob}, Tests: []string{"app.test_mul"}}
+	rec := draftRecord{Issue: 3, Base: base, Files: map[string]string{"app/test_mul.sh": blob}, Tests: []string{"app.test_mul"}}
 	data, err := json.Marshal(forge.FakeState{
 		Issues: []forge.FakeItem{{ID: 3, Title: "Multiply", Body: "x", Labels: []string{"bug"}, Author: "ann", Insider: true}},
 		MergeRequests: []forge.FakeItem{{ID: symptomDraftID, Branch: symptomDraftBranch, Base: "main", Draft: true, Labels: []string{},

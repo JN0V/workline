@@ -9,8 +9,8 @@ sources:
   - defaults/ci/github/workline-develop.yml#on.workflow_run
   - defaults/ci/github/workline-develop.yml#on.schedule
   - defaults/ci/github/workline-develop.yml#jobs.reconcile
-  - internal/engine/fromrun.go#onHead
-  - internal/engine/fromrun.go#ResumeFrom
+  - internal/runner/fromrun.go#onHead
+  - internal/runner/fromrun.go#ResumeFrom
 checked: e81df7b34
 verified: agent:claude-code
 judged-in-parts: 786d304

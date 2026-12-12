@@ -4,9 +4,9 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // redRequest is the developer's pull request of a project kept on the
@@ -18,7 +18,7 @@ func redRequest(t *testing.T) (w *world, l *forge.Local, head string) {
 	w.git("checkout", "-q", "-b", branch)
 	w.write("docs/tech/auth.md", "---\nsources: [src/auth/token.go]\nchecked: "+w.git("rev-parse", "--short", "HEAD")+"\n---\n# Authentication\n")
 	w.git("add", ".")
-	w.git("commit", "-q", "-m", "fix: the token's lifetime", "-m", engine.OwnTrailer+": developer")
+	w.git("commit", "-q", "-m", "fix: the token's lifetime", "-m", runner.OwnTrailer+": developer")
 	head = w.git("rev-parse", "HEAD")
 	w.git("checkout", "-q", "main")
 	w.mainMoves("a.txt")
@@ -59,7 +59,7 @@ func blocks(t *testing.T, l *forge.Local, head, role string, found ...verdict.Fi
 // gives the branch's tip after it.
 func follows(t *testing.T, w *world) string {
 	t.Helper()
-	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "local", Base: "main", RolesDir: rolesDir, Merge: engine.MergeNormal})
+	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "local", Base: "main", RolesDir: rolesDir, Merge: runner.MergeNormal})
 	if res.Status != verdict.Pass {
 		t.Fatalf("follow: %s (%s), %+v", res.Status, res.Summary, res.Findings)
 	}

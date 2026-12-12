@@ -6,7 +6,7 @@ sources:
   - roles/tester/code/missing.go
   - roles/tester/code/fresh.go
   - roles/developer/role.yaml
-  - internal/kit/devmark
+  - internal/line/issue/devmark
 checked: b85f39148
 verified: agent:claude-code
 ---

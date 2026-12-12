@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A quote is found at the lines that hold it, not from an earlier line that
@@ -25,7 +26,7 @@ func TestLocate(t *testing.T) {
 			t.Fatal(string(out))
 		}
 	}
-	from, to, got, ok := Locate(repo, "BACKLOG.md", "- **Install.** Done: releases. Left: a reusable action.")
+	from, to, got, ok := record.Locate(repo, "BACKLOG.md", "- **Install.** Done: releases. Left: a reusable action.")
 	if !ok || from != 3 || to != 4 || got != "- **Install.** Done: releases.\n  Left: a reusable action." {
 		t.Fatalf("Locate = %d, %d, %q, %v", from, to, got, ok)
 	}
@@ -62,12 +63,12 @@ func TestSplitKey(t *testing.T) {
 // whatever fences the agent's words hold; what the comment shows holds no
 // fence of the agent's either.
 func TestProposalReadBack(t *testing.T) {
-	c := Proposal{Do: "refine", Added: []string{"Need", "Scope"}, Sources: []string{"src/a.go"},
+	c := record.Proposal{Do: "refine", Added: []string{"Need", "Scope"}, Sources: []string{"src/a.go"},
 		Why:       "It says:\n```yaml\nneed: not this\n```",
 		Need:      "Rows kept.\n```\nstray\n```",
 		Scope:     "src/a.go",
 		Questions: "Which one? ```yaml\nscope: nor this\n```"}
-	body := ProposalComment("zed", c, "product-owner") + "\n\n" + ProposalMarker("product-owner", 1)
+	body := ProposalComment("zed", c, "product-owner") + "\n\n" + record.ProposalMarker("product-owner", 1)
 	p := LastProposal([]string{body}, "product-owner")
 	if p == nil || p.Scope != "src/a.go" || !strings.HasPrefix(p.Need, "Rows kept.") || strings.Contains(p.Need, "```") {
 		t.Fatalf("read back %+v from:\n%s", p, body)
@@ -81,7 +82,7 @@ func TestProposalReadBack(t *testing.T) {
 // sections after them too (#391): the engine's block is fenced longer than
 // any fence in it, and only its own fence, at a line's start, ends it.
 func TestProposalReadBackFencedSteps(t *testing.T) {
-	c := Proposal{Do: "refine", Added: []string{"Need", "Example", "Steps to reproduce", "Verification", "Validation", "Scope"},
+	c := record.Proposal{Do: "refine", Added: []string{"Need", "Example", "Steps to reproduce", "Verification", "Validation", "Scope"},
 		Sources:      []string{"src/export/csv.go"},
 		Need:         "Exports keep every row.",
 		Example:      "On 2026-10-08:\n\n````text\nday,rows\n```\n2026-10-08,2\n````\n",
@@ -89,7 +90,7 @@ func TestProposalReadBackFencedSteps(t *testing.T) {
 		Verification: "A test writes three rows and reads three back.",
 		Validation:   "Zed exports a known day.",
 		Scope:        "WriteRows in src/export/csv.go."}
-	body := ProposalComment("zed", c, "product-owner") + "\n\n" + ProposalMarker("product-owner", 1)
+	body := ProposalComment("zed", c, "product-owner") + "\n\n" + record.ProposalMarker("product-owner", 1)
 	p := LastProposal([]string{body}, "product-owner")
 	if err := ProposalUnread([]string{body}, "product-owner"); err != nil || p == nil {
 		t.Fatalf("does not read (%v) from:\n%s", err, body)
@@ -103,7 +104,7 @@ func TestProposalReadBackFencedSteps(t *testing.T) {
 	}
 	// A proposal written before, its block fenced with three backticks, its
 	// steps' fences indented in it: read back whole too.
-	old := "@zed, the product owner read this issue.\n\n" + engineBlock + "\n\n```yaml\nneed: Exports keep every row.\nsteps: |-\n    1. Run:\n\n    ```sh\n    shop export --day 2026-10-08\n    ```\n\n    2. Count the rows: 2, not 3.\nscope: WriteRows in src/export/csv.go.\n```\n</details>\n\n" + ProposalMarker("product-owner", 1)
+	old := "@zed, the product owner read this issue.\n\n" + engineBlock + "\n\n```yaml\nneed: Exports keep every row.\nsteps: |-\n    1. Run:\n\n    ```sh\n    shop export --day 2026-10-08\n    ```\n\n    2. Count the rows: 2, not 3.\nscope: WriteRows in src/export/csv.go.\n```\n</details>\n\n" + record.ProposalMarker("product-owner", 1)
 	if p := LastProposal([]string{old}, "product-owner"); p == nil || p.Steps != c.Steps || p.Scope != c.Scope {
 		t.Errorf("an earlier proposal read back %+v", p)
 	}
@@ -153,7 +154,7 @@ func TestQuestions(t *testing.T) {
 // the reporter named, the sentence before it, spaces and case aside.
 func TestAskedBefore(t *testing.T) {
 	comments := []string{
-		"@ann, to refine this issue: Which rows are lost: the last one, or any? Since when? Does a.go fail? Is it v1.3? Which file?\n\n" + AskMarker("product-owner", 1),
+		"@ann, to refine this issue: Which rows are lost: the last one, or any? Since when? Does a.go fail? Is it v1.3? Which file?\n\n" + record.AskMarker("product-owner", 1),
 		"Not sure.",
 	}
 	for q, want := range map[string]string{
@@ -179,7 +180,7 @@ func TestAskedBefore(t *testing.T) {
 		"- Do X\n- Since when?":                         "asked-before", // a list's item before it, on its own line
 		"Which file:\n- a.go or\n- which file?":         "",             // options of one question, not items: not cut
 	} {
-		c := Proposal{Do: "ask", Questions: q}
+		c := record.Proposal{Do: "ask", Questions: q}
 		if rule, _, _ := conversation("product-owner", comments, &c); rule != want {
 			t.Errorf("%q: rule %q, want %q", q, rule, want)
 		}
@@ -194,7 +195,7 @@ func TestAskedBefore(t *testing.T) {
 		{"refine", "Since when? Does a.go fail?", "", ""},
 		{"refine", "Which export?", "Which export?", ""},
 	} {
-		c := Proposal{Do: tc.do, ToReporter: tc.do == "refine", Questions: tc.q}
+		c := record.Proposal{Do: tc.do, ToReporter: tc.do == "refine", Questions: tc.q}
 		rule, _, left := conversation("product-owner", comments, &c)
 		if rule != tc.rule {
 			t.Errorf("%s %q: rule %q, want %q", tc.do, tc.q, rule, tc.rule)
@@ -203,7 +204,7 @@ func TestAskedBefore(t *testing.T) {
 			t.Errorf("%s %q: kept %q (left out %q), want %q", tc.do, tc.q, c.Questions, left, tc.kept)
 		}
 	}
-	if e := ReadExchange(append(comments, "@ann, still: Which export?\n\n"+AskMarker("product-owner", 2)), "product-owner"); e.Rounds != 2 || e.Answered {
+	if e := ReadExchange(append(comments, "@ann, still: Which export?\n\n"+record.AskMarker("product-owner", 2)), "product-owner"); e.Rounds != 2 || e.Answered {
 		t.Errorf("exchange = %+v, want two rounds, the last not answered", e)
 	}
 	// A person quoting the engine's comment, its marker inside, answers it;
@@ -221,14 +222,14 @@ func TestScopeKeptOnARunAgainOnly(t *testing.T) {
 	named := []string{"DomoticsCore-NTP/include/DomoticsCore/NTP.h", "DomoticsCore-NTP/include/DomoticsCore/NTP_HAL.h"}
 	plan := func(runAgain bool) *Plan {
 		return &Plan{
-			config:     Config{Scope: []int{54}, CodeGiven: map[int][]string{54: named}, RunAgain: runAgain},
+			config:     record.Config{Scope: []int{54}, CodeGiven: map[int][]string{54: named}, RunAgain: runAgain},
 			codeFirst:  map[int]bool{54: true},
 			firstNamed: map[int][]string{54: named},
 			issues:     map[int]forge.Issue{54: {ID: 54, Title: "NTP: \"Sync now\" reports success when no server answers", Body: "Call `syncNow()`."}},
-			ledger:     &Ledger{States: map[int]*State{}},
+			ledger:     &Ledger{States: map[int]*record.State{}},
 		}
 	}
-	c := Proposal{Do: "refine", Issue: 54, Scope: "- `DomoticsCore-NTP/include/DomoticsCore/NTP_HAL.h`"}
+	c := record.Proposal{Do: "refine", Issue: 54, Scope: "- `DomoticsCore-NTP/include/DomoticsCore/NTP_HAL.h`"}
 	repo := t.TempDir()
 	if why := plan(false).scopeUnread(repo, c); why == "" {
 		t.Error("a first run, every named file given: its Scope was kept; want it left out (scope-unread)")
@@ -265,11 +266,11 @@ func TestScopeReadChecksEveryFile(t *testing.T) {
 			t.Fatalf("git %v: %v\n%s", c, err, out)
 		}
 	}
-	p := &Plan{config: Config{Scope: []int{7}, CodeGiven: map[int][]string{7: given}, RunAgain: true}}
-	if p.scopeRead(repo, Proposal{Do: "refine", Issue: 7, Scope: scope}) {
+	p := &Plan{config: record.Config{Scope: []int{7}, CodeGiven: map[int][]string{7: given}, RunAgain: true}}
+	if p.scopeRead(repo, record.Proposal{Do: "refine", Issue: 7, Scope: scope}) {
 		t.Error("a Scope naming a sixth file not given stands on the code given; want it not to")
 	}
-	if !p.scopeRead(repo, Proposal{Do: "refine", Issue: 7, Scope: "Guessed: `core/m/F6.kt` was not given.\n\n" + scope}) {
+	if !p.scopeRead(repo, record.Proposal{Do: "refine", Issue: 7, Scope: "Guessed: `core/m/F6.kt` was not given.\n\n" + scope}) {
 		t.Error("the same Scope, its guess said on a line Guessed:, does not stand; want it to")
 	}
 }

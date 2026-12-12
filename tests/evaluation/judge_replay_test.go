@@ -27,10 +27,10 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/agent"
-	wjudge "github.com/JN0V/workline/internal/judge"
-	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/agent"
+	wjudge "github.com/JN0V/workline/internal/runner/judge"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 	reviewer "github.com/JN0V/workline/roles/reviewer/code"
 )
 

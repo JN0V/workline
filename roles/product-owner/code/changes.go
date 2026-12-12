@@ -8,14 +8,15 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // due is an open issue pre may read, with what it knows of it.
 type due struct {
 	is       forge.Issue
-	st       *backlog.State
+	st       *record.State
 	comments []string
 	notes    []forge.Note // the comments with their authors
 }
@@ -52,7 +53,7 @@ func changesFound(repo string, open []forge.Issue, report int, all []due, archiv
 				was = append(was, "## "+name+"\n\n"+d.st.KeptText(name))
 				is = append(is, "## "+name+"\n\n"+backlog.BasisText(d.is.Body, name))
 			}
-			c := backlog.Change{Issue: d.is.ID, What: what, Touch: backlog.Touched(d.is.ID, others, sources, work.Has(what, work.Scope)),
+			c := backlog.Change{Issue: d.is.ID, What: what, Touch: backlog.Touched(d.is.ID, others, sources, worktext.Has(what, worktext.Scope)),
 				Was: strings.Join(was, "\n\n"), Now: strings.Join(is, "\n\n")}
 			if len(c.Touch) == 0 {
 				break // nothing built on it: its sections kept, nothing flagged
@@ -63,7 +64,7 @@ func changesFound(repo string, open []forge.Issue, report int, all []due, archiv
 					front[t.Issue] += changeBlock(fmt.Sprintf("#%d, which it is a part of, had its %s rewritten by a person", d.is.ID, strings.Join(what, " and ")), c)
 				}
 			}
-		case d.st.Sections == nil && backlog.Basis(d.is.Body) != nil:
+		case d.st.Sections == nil && record.Basis(d.is.Body) != nil:
 			rebase = append(rebase, d) // its sections kept from now on, once
 		}
 		path, from, to, ok := backlog.Imported(d.is.Body)

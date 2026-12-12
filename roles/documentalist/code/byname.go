@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/kit/testdef"
+	"github.com/JN0V/workline/internal/checks/testdef"
 )
 
 // Sources by name: adopting a repository with no agent, a doc's sources

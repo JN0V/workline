@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 func developCmd(args []string) int {
@@ -65,10 +65,10 @@ func developCmd(args []string) int {
 			runIn = tree
 		}
 	}
-	res := engine.Run(engine.Options{Repo: runIn, RolesDir: absRoles, Role: "developer", Event: event, AI: *ai,
+	res := runner.Run(runner.Options{Repo: runIn, RolesDir: absRoles, Role: "developer", Event: event, AI: *ai,
 		Forge: *forgeSpec, Target: target, NoApply: *noApply, OpenMergeRequest: event == "issue", Command: "workline develop", Inputs: inputs})
 	if !*noApply && res.Status == verdict.Pass {
-		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // a review round's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)
+		res.Findings = append(res.Findings, states.CountRuns(nil, 0, []string{res.RunDir})...) // a review round's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)
 	}
 	if *asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
@@ -110,17 +110,17 @@ func roundTree(repo, spec string, id int) (tree string, done func(), why string)
 		}
 		return "", nil, ""
 	}
-	tip := line.TipOf(repo, mr.Branch)
+	tip := states.TipOf(repo, mr.Branch)
 	if tip == "" {
 		return "", nil, ""
 	}
 	if on, _ := exec.Command("git", "-C", repo, "symbolic-ref", "-q", "--short", "HEAD").Output(); strings.TrimSpace(string(on)) == mr.Branch {
 		return "", nil, ""
 	}
-	if at := line.CheckedOut(repo, mr.Branch); at != "" {
+	if at := states.CheckedOut(repo, mr.Branch); at != "" {
 		return "", nil, fmt.Sprintf("its branch %s is checked out in %s: run it there", mr.Branch, at)
 	}
-	tree, done, err = line.HeadTree(repo, tip)
+	tree, done, err = states.HeadTree(repo, tip)
 	if err != nil {
 		return "", nil, err.Error()
 	}

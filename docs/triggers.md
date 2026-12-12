@@ -3,7 +3,7 @@ sources:
   - cmd/workline/main.go#hooksCmd
   - cmd/workline/main.go#prePushLine
   - roles/committer/role.yaml
-  - internal/kit/commitmsg/commitmsg.go#Settings
+  - internal/checks/commitmsg/commitmsg.go#Settings
   - cmd/workline/main.go#docsCmd
   - cmd/workline/main.go#reviewCmd
   - cmd/workline/main.go#routeCmd
@@ -17,11 +17,11 @@ sources:
   - cmd/workline/main.go#sizeCmd
   - cmd/workline/main.go#gateCmd
   - cmd/workline/tick.go#tickCmd
-  - internal/tick/tick.go#Due
+  - internal/line/states/tick/tick.go#Due
   - internal/forge/gitlab.go#gitlab.connect
-  - internal/engine/engine.go#Result
-  - internal/line/line.go#Result
-  - internal/report/report.go#FromLine
+  - internal/runner/engine.go#Result
+  - internal/line/states/line.go#Result
+  - internal/runner/report/report.go#FromLine
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:ready
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply

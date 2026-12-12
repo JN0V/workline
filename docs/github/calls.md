@@ -16,8 +16,8 @@ sources:
   - internal/forge/budget.go#Budget.Low
   - internal/forge/budget.go#Budgeted
   - internal/forge/budget.go#github.Budget
-  - internal/line/budget.go#BudgetWaitMax
-  - internal/line/budget.go#waitBudget
+  - internal/line/states/budget.go#BudgetWaitMax
+  - internal/line/states/budget.go#waitBudget
 checked: c46a93d6c
 verified: agent:claude-code
 judged-in-parts: eb16524

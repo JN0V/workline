@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // specRound is one read of issue 1's spec as the line does it: the spec the
@@ -28,7 +28,7 @@ func specRound(t *testing.T, repo string, s Settings, found []Finding) (state, R
 		t.Fatal(err)
 	}
 	for _, in := range fallback {
-		if m, isMap := in.Value.(map[string]any); isMap && in.Kind == "comment" && m["sticky"] == backlog.SpecKey {
+		if m, isMap := in.Value.(map[string]any); isMap && in.Kind == "comment" && m["sticky"] == record.SpecKey {
 			body, _ := m["body"].(string)
 			return st, v, body
 		}
@@ -79,7 +79,7 @@ func TestAnswerWrittenIntoTheScopeSettlesTheFinding(t *testing.T) {
 	if open := specRecord(st1, v1).Open; open != 1 {
 		t.Fatalf("the first review leaves %d important findings open, want 1", open)
 	}
-	if err := l.Sticky(forge.Target{Kind: "issue", ID: 1}, first, backlog.SpecMarker, true); err != nil {
+	if err := l.Sticky(forge.Target{Kind: "issue", ID: 1}, first, record.SpecMarker, true); err != nil {
 		t.Fatal(err)
 	}
 
@@ -100,7 +100,7 @@ func TestAnswerWrittenIntoTheScopeSettlesTheFinding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rule, why := backlog.SpecHold(*is, []string{second + "\n\n" + backlog.SpecMarker}); rule != "" {
+	if rule, why := record.SpecHold(*is, []string{second + "\n\n" + record.SpecMarker}); rule != "" {
 		t.Errorf("the spec still holds the issue: %s: %s", rule, why)
 	}
 }
@@ -128,8 +128,8 @@ func TestSpecStopAsksBeforeItRecordsTheStop(t *testing.T) {
 	if id, err := l.Open("Mean", body, nil); err != nil || id != 1 {
 		t.Fatalf("open issue: %d, %v", id, err)
 	}
-	rec := backlog.SpecReview{Body: "aaaaaaaaaaaa", Round: 3, Open: 1, In: []string{"Validation"}}
-	if err := l.Sticky(forge.Target{Kind: "issue", ID: 1}, "**workline reviewer**, its spec\n\n"+rec.String(), backlog.SpecMarker, true); err != nil {
+	rec := record.SpecReview{Body: "aaaaaaaaaaaa", Round: 3, Open: 1, In: []string{"Validation"}}
+	if err := l.Sticky(forge.Target{Kind: "issue", ID: 1}, "**workline reviewer**, its spec\n\n"+rec.String(), record.SpecMarker, true); err != nil {
 		t.Fatal(err)
 	}
 	runDir := t.TempDir()
@@ -145,7 +145,7 @@ func TestSpecStopAsksBeforeItRecordsTheStop(t *testing.T) {
 	if _, sticky := first["sticky"]; sticky {
 		t.Errorf("the edit marking the spec stopped comes first: a failed question after it is never asked again")
 	}
-	if second["sticky"] != backlog.SpecKey {
+	if second["sticky"] != record.SpecKey {
 		t.Errorf("the second proposal is not the edit of the spec comment: %v", second)
 	}
 }
@@ -158,7 +158,7 @@ func TestSpecStopAsksBeforeItRecordsTheStop(t *testing.T) {
 // on a bare "@" nor a bot.
 func TestSpecQuestionWithoutAuthorSaysAPerson(t *testing.T) {
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
-	r := backlog.SpecReview{Round: 5, Open: 2}
+	r := record.SpecReview{Round: 5, Open: 2}
 	l := &forge.Local{Repo: t.TempDir()}
 	if got := askComment(l, l, "", waiting{issue: forge.Issue{ID: 1}}, r); !strings.HasPrefix(got, "A person, **Question for a person**") {
 		t.Errorf("without an author, the question opens:\n%s", got)

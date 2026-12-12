@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A pending head whose update's time cannot be read (its tip not in the
@@ -24,7 +24,7 @@ func TestOwnQueueKeepsAPendingHeadWhoseTimeIsUnread(t *testing.T) {
 		}
 	}
 	q := []*inLine{entry("1", "pending", strings.Repeat("d", 40)), entry("2", "success", "")}
-	sum, err := ownQueue(nil, FollowOptions{Repo: repo, Base: "main"}, &engine.Result{}, q, "")
+	sum, err := ownQueue(nil, FollowOptions{Repo: repo, Base: "main"}, &runner.Result{}, q, "")
 	if err != nil {
 		t.Fatal(err)
 	}

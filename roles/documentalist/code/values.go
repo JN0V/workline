@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
 // A replaced value left (ADR-0014, step 2): a version a fix replaces, still

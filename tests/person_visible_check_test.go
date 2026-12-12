@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,7 +21,7 @@ import (
 //
 // A function writes to the forge when its body builds an intention, a
 // finding or a verdict, calls one of the forge's writing methods or
-// backlog.Said, or builds a map with a "body". Every function it calls
+// record.Said, or builds a map with a "body". Every function it calls
 // that returns text is a writer too, and so on; a package's constant or
 // variable a writer names is its text as well. Each string of at least
 // visibleWords words in a writer is one template, but an error's text, a
@@ -52,6 +53,30 @@ var visibleSkipCalls = map[string]bool{
 	"fs.String": true, "fs.Bool": true, "fs.Int": true, "fs.Var": true, "exec.Command": true,
 }
 
+// visibleSeeds are writers the call graph does not reach, each with how
+// its text reaches a person. The graph follows a method by its name in
+// the caller's folder only: following one by name into every imported
+// package as well adds some 60 functions that merely share a name
+// (Comment, Guarded, Body…), and telling them apart needs the types. So
+// the few reached that way before the issue's record left backlog
+// (#1211, M7b) are named here; a seed renamed, moved or gone fails the
+// test. The repository's check passes them; a sample tree passes none.
+type visibleSeed struct{ file, name string }
+
+var visibleSeeds = []visibleSeed{
+	// The message of the "proposed" finding (backlog's ledger.go), a
+	// method on record.State called from package backlog.
+	{"internal/line/issue/record/ledger.go", "WaitsOn"},
+	// The why of a closing refused (backlog's decide.go), a method on
+	// record.Symptom called from package backlog.
+	{"internal/line/issue/record/symptom.go", "Proves"},
+	// The line of an act kept in record.Did, which the role's comment
+	// lists (linkComments links its Below). It was reached through
+	// record.State's method wrote, of the same name, then in backlog;
+	// the graph follows calls, not a text kept in a field.
+	{"internal/backlog/did.go", "wrote"},
+}
+
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)
 
 // visibleEntry is one template: where it is written, and its text.
@@ -73,8 +98,8 @@ type visibleDecl struct {
 }
 
 // personVisible lists every template under root's cmd, internal and
-// roles, sorted.
-func personVisible(root string) ([]visibleEntry, error) {
+// roles, sorted, following seeds as writers too.
+func personVisible(root string, seeds []visibleSeed) ([]visibleEntry, error) {
 	decls := map[string][]*visibleDecl{} // by folder, then name
 	byName := func(dir, name string) []*visibleDecl {
 		var out []*visibleDecl
@@ -159,6 +184,22 @@ func personVisible(root string) ([]visibleEntry, error) {
 				add(d)
 			}
 		}
+	}
+	for _, s := range seeds {
+		found := false
+		for _, d := range byName(filepath.Dir(s.file), s.name) {
+			if d.file == s.file {
+				add(d)
+				found = true
+			}
+		}
+		if found {
+			continue
+		}
+		if !slices.ContainsFunc(decls[filepath.Dir(s.file)], func(d *visibleDecl) bool { return d.file == s.file }) {
+			return nil, fmt.Errorf("visibleSeeds: the seed {%s, %s} names a file that is gone (moved or renamed?); fix the seed to where %s now lives, or drop it", s.file, s.name, s.name)
+		}
+		return nil, fmt.Errorf("visibleSeeds: %s has no %s; fix the seed to follow it, or drop it", s.file, s.name)
 	}
 	for len(queue) > 0 {
 		d := queue[0]
@@ -257,7 +298,7 @@ func writesToForge(body *ast.BlockStmt) bool {
 }
 
 // lastName is the last name of a type or a called function: Said of
-// backlog.Said, Intention of []intent.Intention.
+// record.Said, Intention of []intent.Intention.
 func lastName(e ast.Expr) string {
 	switch x := e.(type) {
 	case *ast.Ident:

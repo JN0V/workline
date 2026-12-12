@@ -1,17 +1,17 @@
 ---
 sources:
   - cmd/workline/main.go#hookCmd
-  - internal/agent/seen.go#Seen
+  - internal/runner/agent/seen.go#Seen
   - internal/sample/sample.go#Options
-  - internal/engine/engine.go#askJudge
+  - internal/runner/engine.go#askJudge
   - roles/reviewer/code/reviewer.go#askJudges
   - tests/evaluation/eval_test.go#judge
   - internal/forge/retry.go#RunsDirEnv
   - roles/committer/code/secrets.go#commonList
   - internal/forge/mask.go
   - roles/tester/code/tester.go#shell
-  - internal/gate/gate.go#maskLog
-  - internal/agent/claude.go#lastLine
+  - internal/checks/gate/gate.go#maskLog
+  - internal/runner/agent/claude.go#lastLine
   - roles/documentalist/code/examples.go#outputSaid
 checked: e81df7b34
 verified: agent:claude-code

@@ -6,13 +6,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/stall"
-	"github.com/JN0V/workline/internal/wake"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/line/states/stall"
+	"github.com/JN0V/workline/internal/line/states/wake"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // wakeCmd prints where the line may be drifting after a merge to the
@@ -121,7 +121,7 @@ func wakeCmd(args []string) int {
 	case !changed:
 		fmt.Fprintln(os.Stderr, "workline: no trigger met: no issue opened")
 	default:
-		n, err := f.KeepIssue(wake.Title, backlog.Inert(body), any)
+		n, err := f.KeepIssue(wake.Title, record.Inert(body), any)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline: the wake's issue not kept:", forge.Said(err))
 			// On GitHub Actions, a warning on the run too: a log line

@@ -10,10 +10,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/packs"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/checks/packs"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // initCmd adopts a repository: pre-push is routed to the committer and the
@@ -107,10 +107,10 @@ func initCmd(args []string) int {
 		return 1
 	}
 	config += "; " + listed
-	res := engine.Run(engine.Options{Repo: root, RolesDir: rolesDir, Role: "documentalist", Event: "init", AI: *ai, DefaultAI: userDefaultAI()})
+	res := runner.Run(runner.Options{Repo: root, RolesDir: rolesDir, Role: "documentalist", Event: "init", AI: *ai, DefaultAI: userDefaultAI()})
 	if *asJSON {
 		out, _ := json.MarshalIndent(struct {
-			*engine.Result
+			*runner.Result
 			Config string `json:"config"`
 		}{res, config}, "", "  ")
 		fmt.Println(string(out))

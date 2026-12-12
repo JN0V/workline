@@ -1,11 +1,11 @@
 ---
 sources:
-  - internal/report/main.go
-  - internal/report/dryrun.go#WithDryRun
-  - internal/report/dryrun.go#keptDryRun
+  - internal/runner/report/main.go
+  - internal/runner/report/dryrun.go#WithDryRun
+  - internal/runner/report/dryrun.go#keptDryRun
   - cmd/workline/main.go#keepMain
   - cmd/workline/main.go#noteBaseRed
-  - internal/backlog/opening.go#Tracking
+  - internal/line/issue/record/opening.go#Tracking
 checked: c46a93d6c
 verified: agent:claude-code
 ---

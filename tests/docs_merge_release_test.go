@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -145,10 +145,10 @@ func TestMergeReleasePagesNotSuspect(t *testing.T) {
 
 // Scenario: Narrow sources, related change
 // Given docs/merge-queue.md checked at a commit, When the next commit changes
-// internal/line/seconds.go#Measure, Then the page is listed as suspect.
+// internal/line/states/seconds.go#Measure, Then the page is listed as suspect.
 func TestNarrowSourcesRelatedChange(t *testing.T) {
 	_, dir, base, git, docs := mergeReleaseWorkspace(t, true)
-	file := filepath.Join(dir, "internal", "line", "seconds.go")
+	file := filepath.Join(dir, "internal", "line", "states", "seconds.go")
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

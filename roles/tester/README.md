@@ -2,7 +2,7 @@
 sources:
   - roles/tester/role.yaml
   - roles/tester/code
-  - internal/kit/testmark
+  - internal/line/issue/testmark
   - defaults/ci/github/workline-objection.yml
   - defaults/ci/github/workline-answer.yml
   - defaults/ci/github/workline-gardening.yml

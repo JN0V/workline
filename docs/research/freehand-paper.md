@@ -58,7 +58,7 @@ Ce papier (Microsoft Research, prépublication du 1er décembre, non relue par d
 
 1. **Try each failed "unbridled" arm on Opus before closing it.** Measure.
    - [P] Fewer presets help frontier models and hurt the tier below, in the Claude family too.
-   - Fact: [`internal/agent/claude.go`](../../internal/agent/claude.go) maps `standard` to Sonnet; product owner, tester and reviewer are `tier: standard`, only the developer is `frontier`.
+   - Fact: [`internal/agent/claude.go`](../../internal/runner/agent/claude.go) maps `standard` to Sonnet; product owner, tester and reviewer are `tier: standard`, only the developer is `frontier`.
    - Fact: the product owner's read-the-repository arm ([#2759](https://github.com/JN0V/workline/pull/2759)) scored 3.56 against 4.48 at 2.2 times the tokens, on Sonnet ([phase 2 measures](phase2-measures-2026-12.md#product-owner)).
    - [I] That loss may be the tier, not the structure. [ADR-0078 phase 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-2-unbridle-the-roles-silence-the-engine) already allows "one variant (a stronger model)": run #2759 and the tester's read arm on `claude:opus`, 3 runs, same points. Bar unchanged (score, clean changes, 2 times fresh tokens).
    - [I] Contradicts nothing decided; it changes the order: model first, then rules.

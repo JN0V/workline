@@ -7,8 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Report matches apply: Given a run holding a refine and a ready on the same
@@ -18,16 +19,16 @@ import (
 // draft no person accepted and no assumption takes, so the plan never says
 // the issue is moved to ready.
 func TestReportMatchesApply(t *testing.T) {
-	need, verif, scope := work.Name(work.Need), work.Name(work.Verification), work.Name(work.Scope)
-	valid := work.Name(work.Validation)
-	body := "## " + need + "\n\nRows are lost on export.\n\n---\n\n## " + valid + "\n\n" + DraftMarker +
+	need, verif, scope := worktext.Name(worktext.Need), worktext.Name(worktext.Verification), worktext.Name(worktext.Scope)
+	valid := worktext.Name(worktext.Validation)
+	body := "## " + need + "\n\nRows are lost on export.\n\n---\n\n## " + valid + "\n\n" + record.DraftMarker +
 		"\n\nIt must export every row.\n\n## " + verif + "\n\nRun the export.\n\n## " + scope + "\n\nexport.go"
-	st := State{Confirmed: "abc1234"}
-	st.SetWrote(valid, SectionDigest(body, valid))
+	st := record.State{Confirmed: "abc1234"}
+	st.SetWrote(valid, record.SectionDigest(body, valid))
 	state := forge.FakeState{Issues: []forge.FakeItem{{
 		ID: 7, Author: "ann", Insider: true, Title: "Export loses rows", Body: body,
-		Labels:   []string{LabelToRefine},
-		Comments: []forge.FakeComment{{Body: FormatState(st) + "\n\n" + StateMarker(role)}},
+		Labels:   []string{record.LabelToRefine},
+		Comments: []forge.FakeComment{{Body: record.FormatState(st) + "\n\n" + record.StateMarker(role)}},
 	}}}
 	path := filepath.Join(t.TempDir(), "forge.json")
 	data, _ := json.Marshal(state)
@@ -36,26 +37,26 @@ func TestReportMatchesApply(t *testing.T) {
 	}
 	f := &forge.Fake{Path: path}
 
-	cfg := Config{
-		Level:        Enterprising,
+	cfg := record.Config{
+		Level:        record.Enterprising,
 		Tester:       true,
-		Wait:         DefaultWait,
+		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts: map[string]Setting{
-			"refine": {Mode: Act, Drafts: Act},
-			"ready":  {Mode: Act},
+		Acts: map[string]record.Setting{
+			"refine": {Mode: record.Act, Drafts: record.Act},
+			"ready":  {Mode: record.Act},
 		},
 	}
-	refine := Proposal{Do: "refine", Issue: 7, Why: "scenarios in the form the tester reads",
+	refine := record.Proposal{Do: "refine", Issue: 7, Why: "scenarios in the form the tester reads",
 		Validation: "- **Export every row:** Given a table, When it is exported, Then every row is written."}
-	ready := Proposal{Do: "ready", Issue: 7, Why: "the spec is complete"}
-	plan, err := Decide(f, "", role, cfg, map[int]Proposal{0: refine, 1: ready}, []int{7}, nil, nil, nil)
+	ready := record.Proposal{Do: "ready", Issue: 7, Why: "the spec is complete"}
+	plan, err := Decide(f, "", role, cfg, map[int]record.Proposal{0: refine, 1: ready}, []int{7}, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	refined := false
 	for _, d := range plan.Decisions {
-		if d.Act.Do == "refine" && d.Mode == Act {
+		if d.Act.Do == "refine" && d.Mode == record.Act {
 			refined = true
 		}
 	}
@@ -63,7 +64,7 @@ func TestReportMatchesApply(t *testing.T) {
 		t.Fatalf("setup: the refine was not planned as done: %+v %+v", plan.Decisions, plan.Findings)
 	}
 	for _, d := range plan.Decisions {
-		if d.Act.Do == "ready" && d.Mode == Act && len(d.Act.Assumed) == 0 {
+		if d.Act.Do == "ready" && d.Mode == record.Act && len(d.Act.Assumed) == 0 {
 			t.Errorf("the plan moves #7 to ready, but apply refuses it: the refined Validation is a draft no person accepted: %+v", d)
 		}
 	}

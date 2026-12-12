@@ -1,21 +1,21 @@
 ---
 sources:
-  - internal/line/line.go#Result
-  - internal/engine/engine.go#Result
-  - internal/agent/agent.go#Call
-  - internal/engine/engine.go#callAgent
-  - internal/report/report.go#Write
+  - internal/line/states/line.go#Result
+  - internal/runner/engine.go#Result
+  - internal/runner/agent/agent.go#Call
+  - internal/runner/engine.go#callAgent
+  - internal/runner/report/report.go#Write
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.artifacts
-  - internal/report/summary.go#AppendSummary
-  - internal/report/summary.go#Summary
-  - internal/engine/engine.go#RunsDir
+  - internal/runner/report/summary.go#AppendSummary
+  - internal/runner/report/summary.go#Summary
+  - internal/runner/engine.go#RunsDir
   - internal/forge/forge.go#Forge
   - internal/forge/review.go#LineReviewer
-  - internal/engine/engine.go#pushToMergeRequest
-  - internal/engine/engine.go#branchPrefix
-  - internal/backlog/ledger.go#LabelProposed
+  - internal/runner/engine.go#pushToMergeRequest
+  - internal/runner/engine.go#branchPrefix
+  - internal/line/issue/record/ledger.go#LabelProposed
   - internal/sample/apply.go#IssueTitle
-  - internal/backlog/opening.go#LabelTriage
+  - internal/line/issue/record/opening.go#LabelTriage
 checked: e81df7b34
 verified: agent:claude-code
 ---

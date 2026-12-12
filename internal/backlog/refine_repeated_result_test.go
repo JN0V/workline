@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Only draft repeats the text: Given an issue whose only draft section is an
@@ -26,7 +27,7 @@ func TestOnlyDraftRepeatsTheText(t *testing.T) {
 	}
 	f := &forge.Fake{Path: path}
 	p := &Plan{issues: map[int]forge.Issue{9: {ID: 9, Author: "zed", Insider: true, Body: top}}}
-	c := Proposal{Do: "refine", Issue: 9, Example: "Exports lose their last row when the day has three sales: the file ends one row short."}
+	c := record.Proposal{Do: "refine", Issue: 9, Example: "Exports lose their last row when the day has three sales: the file ends one row short."}
 	rule, why := p.checkRefining(f, t.TempDir(), "product-owner", &c)
 	if rule != "nothing-to-refine" {
 		t.Fatalf("rule = %q (%s), want nothing-to-refine", rule, why)

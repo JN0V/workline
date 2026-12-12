@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The tester's acts in the weekly sample (ADR-0046, the tester's row), on
@@ -201,7 +201,7 @@ func (rd *reader) testerMaterial(a *Act, m *material) string {
 			return fmt.Sprintf("#%d cannot be read: %v", t.record.Issue, err)
 		}
 		if len(scen) == 0 {
-			scen, about = work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text), "The scenarios as the issue reads now (its record, older, keeps none)"
+			scen, about = worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text), "The scenarios as the issue reads now (its record, older, keeps none)"
 		}
 		m.items = append(m.items, scenariosItem(scen))
 		files := slices.Sorted(maps.Keys(t.record.Files))
@@ -212,17 +212,17 @@ func (rd *reader) testerMaterial(a *Act, m *material) string {
 			}
 			m.items = append(m.items, item{name: file, text: content, full: content, code: true})
 		}
-		paths := scopeAt(repo, t.record.Base, work.ByMeaning(is.Body)[work.Scope].Text)
+		paths := scopeAt(repo, t.record.Base, worktext.ByMeaning(is.Body)[worktext.Scope].Text)
 		code := codeAt(repo, t.record.Base, paths, codeLines)
 		for i := range code {
 			code[i].name += " (base)"
 		}
 		m.items = append(m.items, code...)
 		m.act = fmt.Sprintf("The tests the tester wrote for #%d's scenarios, in commit %.7s, proven red on the base %.7s before any code was written.", t.record.Issue, a.Commit, t.record.Base)
-		m.about = about + "; each test file at the tester's commit; the code the issue's " + work.Name(work.Scope) + " names, at the base (`(base)`)."
+		m.about = about + "; each test file at the tester's commit; the code the issue's " + worktext.Name(worktext.Scope) + " names, at the base (`(base)`)."
 	case "kept", "rewritten", "whys":
 		ans := t.answered
-		m.items = append(m.items, scenariosItem([]work.Scenario{ans.Scenario}), item{name: "objection", text: threadText(t.thread), full: threadText(t.thread)})
+		m.items = append(m.items, scenariosItem([]worktext.Scenario{ans.Scenario}), item{name: "objection", text: threadText(t.thread), full: threadText(t.thread)})
 		before, err := git(repo, "show", ans.At+":"+ans.Test)
 		if err != nil {
 			return fmt.Sprintf("%s is not at %.7s, where the answer read it", ans.Test, ans.At)
@@ -261,14 +261,14 @@ func (rd *reader) testerMaterial(a *Act, m *material) string {
 }
 
 // scopeAt are the paths a Scope names, each a file at commit when one is
-// named: `parts.go:943` the one file of that name there (work.InRepo); a
+// named: `parts.go:943` the one file of that name there (worktext.InRepo); a
 // folder, or another repository's path, left as written.
 func scopeAt(repo, commit, scope string) []string {
 	listed, _ := git(repo, "ls-tree", "-r", "-z", "--name-only", commit)
 	files := strings.Split(strings.TrimSuffix(listed, "\x00"), "\x00")
 	var paths []string
-	for _, w := range work.ScopeWords(scope) {
-		if f := work.InRepo(w, files); f != "" {
+	for _, w := range worktext.ScopeWords(scope) {
+		if f := worktext.InRepo(w, files); f != "" {
 			w = f
 		}
 		if !slices.Contains(paths, w) {
@@ -279,7 +279,7 @@ func scopeAt(repo, commit, scope string) []string {
 }
 
 // scenariosItem names each scenario with its Given / When / Then.
-func scenariosItem(scen []work.Scenario) item {
+func scenariosItem(scen []worktext.Scenario) item {
 	var b strings.Builder
 	for _, s := range scen {
 		fmt.Fprintf(&b, "- **%s:** %s\n", s.Name, s.Text)

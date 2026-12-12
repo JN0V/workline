@@ -96,7 +96,7 @@ func TestBackstopStopsRounds(t *testing.T) {
 			if !strings.Contains(out, "at its backstop") {
 				t.Fatalf("`workline develop --merge-request %d` ran a round past the backstop:\n%s\n%s", mr.ID, out, log.String())
 			}
-			_, hops, _ := record(*is)
+			_, hops, _ := lineRecord(*is)
 			t.Logf("stopped at round %d, #35 blocked, %d hops\n%s", n, hops, log.String())
 			return
 		}

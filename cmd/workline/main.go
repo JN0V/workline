@@ -31,12 +31,12 @@ import (
 	"sync"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/rolefs"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/rolefs"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -45,7 +45,7 @@ import (
 func main() {
 	// A review round reads its issue's backstop as the line keeps it
 	// (docs/adr/0064-size-is-a-target-not-a-wall.md, §5).
-	contract.Backstop = line.BackstopSaid
+	contract.Backstop = states.BackstopSaid
 	os.Exit(dispatch(os.Args[1:]))
 }
 
@@ -76,7 +76,7 @@ func (p pairs) Set(s string) error {
 	return nil
 }
 
-func report(r *engine.Result) {
+func report(r *runner.Result) {
 	fmt.Fprintf(os.Stderr, "%s", r.Status)
 	if r.Summary != "" {
 		fmt.Fprintf(os.Stderr, " — %s", r.Summary)
@@ -103,7 +103,7 @@ func report(r *engine.Result) {
 // sayReasons prints, on stderr, why a run that did not pass did not: its
 // summary and each `rule: message`. With --json stdout keeps the result
 // alone, so the log says the reason here (#1669).
-func sayReasons(r *engine.Result) {
+func sayReasons(r *runner.Result) {
 	if r == nil || r.Status == verdict.Pass {
 		return
 	}

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // start is the simulator's first tick, on its own clock: the evening the
@@ -268,7 +268,7 @@ func TestMain(m *testing.M) {
 	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/workline").CombinedOutput(); err != nil {
 		panic(fmt.Sprintf("the engine: %v\n%s", err, out))
 	}
-	engine.Self = func() string { return bin }
+	runner.Self = func() string { return bin }
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)
@@ -392,15 +392,15 @@ func (w *world) state(t *testing.T) forge.FakeState {
 }
 
 // run is one reconcile, on the simulator's clock.
-func (w *world) run(at time.Time) *line.Result {
+func (w *world) run(at time.Time) *states.Result {
 	// The clock, for the engine and the role scripts it runs alike.
 	_ = os.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	defer func() { _ = os.Unsetenv(clock.Fixed) }()
 	defer agent.Hook("sim", w.agent)()
 	before, err := w.read()
 	n := len(w.agent.calls)
-	res := line.RunWith(line.ReconcileEvent, engine.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
-		Forge: "fake:" + w.forge, OpenMergeRequest: true}, &line.Gates{})
+	res := states.RunWith(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
+		Forge: "fake:" + w.forge, OpenMergeRequest: true}, &states.Gates{})
 	w.agent.attribute(n, res.Woke)
 	if err == nil {
 		w.dateLabels(before, at)

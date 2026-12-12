@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Every role's acts in the weekly sample (ADR-0046): one in ten of the
@@ -140,7 +140,7 @@ func drawEach(week string, acts []Act) ([]Act, []Count) {
 // level of its last, up to end (until, the last day counted). A person's
 // yes makes an act theirs, never drawn.
 func productOwnerActs(b forge.Backlog, first, end, until string) ([]Act, *Autonomy, error) {
-	acts, err := backlog.ReadActs(b, productOwner)
+	acts, err := record.ReadActs(b, productOwner)
 	if err != nil || acts == nil {
 		return nil, nil, err
 	}
@@ -164,7 +164,7 @@ func productOwnerActs(b forge.Backlog, first, end, until string) ([]Act, *Autono
 			Commit: d.At, Acted: d.Model, Body: d.Body, Undone: undone,
 			key: fmt.Sprintf("%d\x00%s\x00%s", d.Issue, d.Act, d.Day)})
 	}
-	au.Suggest, au.Why = backlog.SuggestFromActs(au.Level, au.Counted, au.Undone)
+	au.Suggest, au.Why = record.SuggestFromActs(au.Level, au.Counted, au.Undone)
 	return out, au, nil
 }
 

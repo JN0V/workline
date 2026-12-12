@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
 // uncoveredMessage commits a doc whose one line is docLine, with

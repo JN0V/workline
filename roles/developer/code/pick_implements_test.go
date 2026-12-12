@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // An open pull request saying `Implements #4` on GitHub: GitHub closes
@@ -20,7 +20,7 @@ func TestPickIgnoresImplementsOnGitHub(t *testing.T) {
 	bin := t.TempDir()
 	script := "#!/bin/sh\n" + `case "$*" in
 *"/pulls?state=open"*) echo '{"id":9,"branch":"feat/four","base":"main","here":true,"author":"dev","bot":false,"title":"feat: four","body":"Implements #4","labels":[],"draft":false,"auto":false}' ;;
-*"/issues?state=open"*) echo '{"id":4,"title":"Four","body":"","labels":["` + backlog.LabelReady + `"],"milestone":"","author":"maintainer","association":"OWNER","closed":false,"reason":"","assignees":[],"blocked":0,"subs":0,"repo":"","fields":{}}' ;;
+*"/issues?state=open"*) echo '{"id":4,"title":"Four","body":"","labels":["` + record.LabelReady + `"],"milestone":"","author":"maintainer","association":"OWNER","closed":false,"reason":"","assignees":[],"blocked":0,"subs":0,"repo":"","fields":{}}' ;;
 esac
 `
 	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {

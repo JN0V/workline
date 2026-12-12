@@ -10,7 +10,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // guardBase is a repository whose base holds a library with `add` and
@@ -62,7 +62,7 @@ func TestGuardTestGreenOnTheBaseIsKept(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(runDir, "in", "settings.json"), settings, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	issue := task{Issue: 7, Title: "Multiply", Base: base, Text: "Add a multiplication; addition stays as it is.", Scenarios: []work.Scenario{
+	issue := task{Issue: 7, Title: "Multiply", Base: base, Text: "Add a multiplication; addition stays as it is.", Scenarios: []worktext.Scenario{
 		{Name: "Multiply two numbers", Text: "Given 2 and 3, When mul is called, Then it gives 6."},
 		{Name: "Addition kept", Text: "Given 2 and 3, When add is called, Then it gives 5, as today."},
 	}}

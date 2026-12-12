@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // fixture is the C++ project the traces run on: the trial's Scope paths,
@@ -56,7 +56,7 @@ func simEnv(extra ...string) []string {
 
 // engineCmd is the engine's binary run in dir with args, on simEnv.
 func engineCmd(dir string, extra []string, args ...string) *exec.Cmd {
-	cmd := exec.Command(engine.Self(), args...)
+	cmd := exec.Command(runner.Self(), args...)
 	cmd.Dir, cmd.Env = dir, simEnv(extra...)
 	return cmd
 }

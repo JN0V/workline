@@ -1,0 +1,34 @@
+# Rule B's baseline (ADR-0065, "Rule B: no ecosystem pattern in the
+# engine"): today's Go files of internal/ whose string literals hold a
+# language pack's marker, extension or path pattern, read by
+# TestRuleBNoEcosystemPatternInTheEngine in ../ruleb_test.go.
+#
+# One line a file and a token: `<file> <token> <literals holding it>`.
+# It only shrinks: a literal more fails the test, as does a line counting
+# more than the code holds. Move the pattern to a pack, then lower or
+# remove its line; never add one: put a new pattern in a pack, or a
+# `// converges: <reason>` comment on its line.
+internal/runner/agent/prompt.go .go 9
+internal/runner/codepick/imports.go .cjs 1
+internal/runner/codepick/imports.go .go 1
+internal/runner/codepick/imports.go .java 1
+internal/runner/codepick/imports.go .js 3
+internal/runner/codepick/imports.go .jsx 2
+internal/runner/codepick/imports.go .kt 1
+internal/runner/codepick/imports.go .kts 1
+internal/runner/codepick/imports.go .mjs 2
+internal/runner/codepick/imports.go .py 6
+internal/runner/codepick/imports.go .ts 4
+internal/runner/codepick/imports.go .tsx 3
+internal/runner/codepick/imports.go go.mod 1
+internal/machine/doctor/tests.go src/main 1
+internal/machine/doctor/tests.go src/test 1
+internal/checks/linters/check.go .cjs 1
+internal/checks/linters/check.go .go 1
+internal/checks/linters/check.go .js 1
+internal/checks/linters/check.go .jsx 1
+internal/checks/linters/check.go .mjs 1
+internal/checks/linters/check.go .py 1
+internal/checks/linters/check.go .ts 1
+internal/checks/linters/check.go .tsx 1
+internal/checks/linters/seen.go package.json 2

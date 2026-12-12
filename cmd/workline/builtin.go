@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 func builtin(args []string) int {

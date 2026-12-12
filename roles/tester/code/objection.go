@@ -30,20 +30,20 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
+	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/commitmsg"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
-	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // The kinds an objection names, as the ADR words them.
@@ -177,21 +177,21 @@ func kindNames() string {
 
 // answer is what the answer run's pre leaves for post, in in/answer.json.
 type answer struct {
-	Mode      string        `json:"mode"`
-	Why       string        `json:"why,omitempty"` // a malformed objection's reason
-	MR        int           `json:"merge-request"`
-	Issue     int           `json:"issue"`
-	Thread    string        `json:"thread"`
-	URL       string        `json:"url"`
-	File      string        `json:"file"`
-	Kind      string        `json:"kind,omitempty"`
-	Scenario  work.Scenario `json:"scenario"`
-	Answers   int           `json:"answers"`   // the tester's answers in the thread already
-	FiveWhys  bool          `json:"five-whys"` // this answer is the one the five whys are due on
-	Decided   string        `json:"decided"`   // a person's decision, past the bound
-	Record    record        `json:"record"`
-	Waiting   int           `json:"waiting"` // the objections left for the next runs
-	Objection objection     `json:"objection"`
+	Mode      string            `json:"mode"`
+	Why       string            `json:"why,omitempty"` // a malformed objection's reason
+	MR        int               `json:"merge-request"`
+	Issue     int               `json:"issue"`
+	Thread    string            `json:"thread"`
+	URL       string            `json:"url"`
+	File      string            `json:"file"`
+	Kind      string            `json:"kind,omitempty"`
+	Scenario  worktext.Scenario `json:"scenario"`
+	Answers   int               `json:"answers"`   // the tester's answers in the thread already
+	FiveWhys  bool              `json:"five-whys"` // this answer is the one the five whys are due on
+	Decided   string            `json:"decided"`   // a person's decision, past the bound
+	Record    draftRecord       `json:"record"`
+	Waiting   int               `json:"waiting"` // the objections left for the next runs
+	Objection objection         `json:"objection"`
 	// Line: the routing's states, as pre read them: where the issue goes
 	// to settle or to block (ADR-0059).
 	Line []routing.State `json:"line,omitempty"`
@@ -205,8 +205,8 @@ type answer struct {
 	// Scenarios, a test missing's: the issue's, the test may be any's;
 	// From, the pull request whose review found it, where the answer is
 	// said too (#1265).
-	Scenarios []work.Scenario `json:"scenarios,omitempty"`
-	From      int             `json:"from,omitempty"`
+	Scenarios []worktext.Scenario `json:"scenarios,omitempty"`
+	From      int                 `json:"from,omitempty"`
 	// Found: the line the review found it on, as its why names it: the
 	// developer reads the answer by it. Title: the finding's, after it,
 	// which the reviewer reads the answer by, its line moved or not.
@@ -406,7 +406,7 @@ func answerPre(runDir, repo string, s Settings) int {
 		}
 	}
 	a.Text, a.Author = is.Title+"\n"+is.Body, is.Author
-	scenarios := Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)
+	scenarios := Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)
 	for _, sc := range scenarios {
 		if o.Scenario != "" && norm(sc.Name) == norm(o.Scenario) {
 			a.Scenario = sc
@@ -415,7 +415,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	switch {
 	case a.Decided != "":
 		a.Mode = modeAgent
-	case settled && again && slices.Contains(is.Labels, backlog.LabelToRefine):
+	case settled && again && slices.Contains(is.Labels, record.LabelToRefine):
 		// The product owner has not settled it yet: a reply meanwhile is
 		// no objection past it.
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the product owner settles the objection: #%d waits in refine", issue),
@@ -443,7 +443,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	if a.Kind == "missing" {
 		a.From, a.Found, a.Title = reviewedOn(o.Why)
 		if a.From > 0 && a.Found != "" {
-			a.Code, a.CodeUnread = foundCode(f, repo, a.From, work.LineOff(a.Found), s)
+			a.Code, a.CodeUnread = foundCode(f, repo, a.From, worktext.LineOff(a.Found), s)
 		}
 	}
 	if line, err := routing.Load(repo); err == nil {
@@ -530,7 +530,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	fmt.Fprintf(&b, "## The test, `%s`, as it stands\n\n````\n%s\n````\n", a.File, strings.TrimRight(string(data), "\n"))
 	if a.Kind == "missing" {
 		fmt.Fprintf(&b, "Your other tests of #%d: %s.\n", a.Issue, strings.Join(otherFiles(a.Record, a.File), ", "))
-		switch file := work.LineOff(a.Found); {
+		switch file := worktext.LineOff(a.Found); {
 		case a.Code != "":
 			fmt.Fprintf(&b, "\n## The code the finding is on, `%s`, as pull request %d has it\n\n````\n%s\n````\n", file, a.From, a.Code)
 		case a.CodeUnread != "":
@@ -591,7 +591,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
 			var code strings.Builder
-			cuts = writeCode(&code, repo, is.Title+"\n"+is.Body, work.ByMeaning(is.Body)[work.Scope].Text, nil, nil, s)
+			cuts = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
 			return head + code.String() + tail
 		})
 		if err := sayCuts(runDir, s, lines, cuts); err != nil {
@@ -606,7 +606,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 
 // declaredAt lists each scenario of the record and the tests it is
 // declared covered by, a line each; "" for a record with none.
-func declaredAt(r record) string {
+func declaredAt(r draftRecord) string {
 	var b strings.Builder
 	for _, sc := range slices.Sorted(maps.Keys(r.Covers)) {
 		if len(r.Covers[sc]) > 0 {
@@ -690,7 +690,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 	case modeSettle:
 		quoted := strings.ReplaceAll(a.Objection.Why, "\n", "\n> ")
 		return append([]intent.Intention{
-				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": backlog.Said("The tester",
+				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": record.Said("The tester",
 					fmt.Sprintf("asks the product owner to settle an objection to its test, %s, merge request %d ([the thread](%s))", a.about(), a.MR, a.URL),
 					fmt.Sprintf("%d answers, and the builder still objects: \"%s\"", a.Answers, quoted),
 					"the product owner amends the scenario, or keeps it and says why; the tester then keeps or adapts its test. Objected to again after that, the issue is blocked")}},
@@ -700,11 +700,11 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 				Findings: []verdict.Finding{{Rule: "objection-to-the-product-owner", Level: "warn", Where: a.URL,
 					Message: fmt.Sprintf("%d answers did not settle it: #%d back to the product owner", a.Answers, a.Issue)}}}
 	case modeBlocked:
-		who, said := "A person", backlog.Said("The tester",
+		who, said := "A person", record.Said("The tester",
 			fmt.Sprintf("blocks this issue: an objection to its test, %s, merge request %d ([the thread](%s)), still stands", a.about(), a.MR, a.URL),
 			"the builder objects again after the product owner settled it",
 			"a person on the loop reads the thread, decides in it, and moves the issue back by its label")
-		if a.Author != "" && !backlog.Bot(a.Author) {
+		if a.Author != "" && !record.Bot(a.Author) {
 			who = "@" + a.Author
 		}
 		return append([]intent.Intention{ // its section edited, a call posted: a person decides, and only a new comment mails them
@@ -1109,7 +1109,7 @@ func (a answer) toReview(text string) []intent.Intention {
 }
 
 // otherFiles are the record's tests but file, sorted, each in code.
-func otherFiles(r record, file string) []string {
+func otherFiles(r draftRecord, file string) []string {
 	var out []string
 	for _, f := range r.files() {
 		if f != file {
@@ -1125,7 +1125,7 @@ func otherFiles(r record, file string) []string {
 // rewritten is the record once file is rewritten to blob, proven by
 // proof: a rewrite red unproven says why (ADR-0065); one proven keeps
 // what an earlier proof said, the other tests' proof not run again.
-func (r record) rewritten(file, blob string, proof verdict.Verdict) record {
+func (r draftRecord) rewritten(file, blob string, proof verdict.Verdict) draftRecord {
 	files := map[string]string{}
 	for f, b := range r.Files {
 		files[f] = b
@@ -1143,7 +1143,7 @@ func (r record) rewritten(file, blob string, proof verdict.Verdict) record {
 // run of the base with the file as frozen (HEAD's) reports. That run
 // failing, the record keeps no test ids, said by the green proof: never
 // a test required that the rewrite renamed.
-func (r record) retested(repo string, files, added, errored []string, s Settings) record {
+func (r draftRecord) retested(repo string, files, added, errored []string, s Settings) draftRecord {
 	if len(r.Tests) == 0 {
 		return r
 	}
@@ -1166,7 +1166,7 @@ func (r record) retested(repo string, files, added, errored []string, s Settings
 // withTests is r, file's old tests (those old reports, or named file:name)
 // replaced by added, errored those of added the red run wrote with no
 // class, failed.
-func (r record) withTests(file string, old map[string]result, added, errored []string) record {
+func (r draftRecord) withTests(file string, old map[string]result, added, errored []string) draftRecord {
 	var tests []string
 	for _, t := range r.Tests {
 		if _, ok := old[t]; !ok && !strings.HasPrefix(t, file+":") {
@@ -1229,9 +1229,9 @@ func (a answer) refineState() string {
 // other states' labels off (the routing's table); the shipped labels when
 // the table is not read.
 func (a answer) move(to string) []intent.Intention {
-	add, remove := []string{backlog.LabelToRefine}, []string{backlog.LabelReady, backlog.LabelNeedsTests, backlog.LabelBlocked}
+	add, remove := []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelBlocked}
 	if to == BlockedState {
-		add, remove = []string{backlog.LabelBlocked}, []string{backlog.LabelReady, backlog.LabelNeedsTests, backlog.LabelToRefine, "workline:developing"}
+		add, remove = []string{record.LabelBlocked}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelToRefine, "workline:developing"}
 	}
 	if ad, rm, err := (&routing.Config{States: a.Line}).Move(to); err == nil {
 		add, remove = ad, rm
@@ -1249,7 +1249,7 @@ func lacked(body string) bool {
 // sorted: each in the fixture's folder or above it, its source text
 // naming the fixture by its path from the test's folder or its base name
 // (#2484). Only the frozen tests are searched.
-func fixtureReaders(repo string, r record, fixture string, tests testdef.Def) []string {
+func fixtureReaders(repo string, r draftRecord, fixture string, tests testdef.Def) []string {
 	fixture = path.Clean(fixture)
 	var out []string
 	for _, f := range r.files() {
@@ -1277,7 +1277,7 @@ func fixtureReaders(repo string, r record, fixture string, tests testdef.Def) []
 
 // frozenText is a frozen file's text as the record holds it: its blob,
 // else the checkout's file.
-func frozenText(repo string, r record, file string) (string, error) {
+func frozenText(repo string, r draftRecord, file string) (string, error) {
 	if blob := r.Files[file]; blob != "" {
 		if out, err := git(repo, "cat-file", "blob", blob); err == nil {
 			return out, nil
@@ -1290,7 +1290,7 @@ func frozenText(repo string, r record, file string) (string, error) {
 // withReaders are the fixture's patches with each of its readers laid
 // whole, as frozen, after them: the fixture's patch first, the cause a
 // judge reads.
-func withReaders(repo string, r record, patches []intent.Intention, readers []string) ([]intent.Intention, error) {
+func withReaders(repo string, r draftRecord, patches []intent.Intention, readers []string) ([]intent.Intention, error) {
 	out := slices.Clone(patches)
 	for _, f := range readers {
 		text, err := frozenText(repo, r, f)
@@ -1304,7 +1304,7 @@ func withReaders(repo string, r record, patches []intent.Intention, readers []st
 
 // inTestFolder says whether file sits in a folder holding one of the
 // record's tests.
-func inTestFolder(r record, file string) bool {
+func inTestFolder(r draftRecord, file string) bool {
 	dir := path.Dir(file)
 	for f := range r.Files {
 		if path.Dir(f) == dir {

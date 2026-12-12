@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Reset loop: given a tester loop reset that closes its pull request (main
@@ -39,7 +39,7 @@ func TestFollowLeavesNoTesterBranchWithoutAPullRequest(t *testing.T) {
 		run("checkout", "-q", "-b", branch, "main")
 		write(file, "a test\n")
 		run("add", file)
-		run("commit", "-q", "-m", "test: "+file, "-m", engine.OwnTrailer+": tester")
+		run("commit", "-q", "-m", "test: "+file, "-m", runner.OwnTrailer+": tester")
 		run("checkout", "-q", "main")
 		if _, err := l.OpenMergeRequest(branch, "main", "test: "+file, "Its tests.", true); err != nil {
 			t.Fatal(err)

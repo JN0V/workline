@@ -1,16 +1,16 @@
 ---
 sources:
-  - internal/hooks/hooks.go#dispatcher
-  - internal/hooks/hooks.go#InstallGlobal
-  - internal/hooks/hooks.go#UninstallGlobal
+  - internal/machine/hooks/hooks.go#dispatcher
+  - internal/machine/hooks/hooks.go#InstallGlobal
+  - internal/machine/hooks/hooks.go#UninstallGlobal
   - cmd/workline/main.go#hooksCmd
   - cmd/workline/main.go#hookCmd
   - cmd/workline/main.go#report
   - roles/committer/code/committer.go#Post
   - roles/committer/code/committer.go#rewriting
-  - internal/kit/commitmsg/commitmsg.go#Check
-  - internal/line/seconds.go#Result.Times
-  - internal/line/seconds.go#Step.timed
+  - internal/checks/commitmsg/commitmsg.go#Check
+  - internal/line/states/seconds.go#Result.Times
+  - internal/line/states/seconds.go#Step.timed
   - roles/committer/role.yaml#settings
   - roles/committer/role.yaml#personal
 checked: dd77bf922

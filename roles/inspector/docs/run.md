@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/line/line.go#GatesInput
-  - internal/line/line.go#foundFor.read
+  - internal/line/states/line.go#GatesInput
+  - internal/line/states/line.go#foundFor.read
   - roles/inspector/code/record.go#loadRecord
   - roles/inspector/code/record.go#localRecord
   - internal/forge/own.go#Kept.Last
@@ -14,10 +14,10 @@ sources:
   - roles/inspector/role.yaml#on-moved-on
   - defaults/ci/github/workline-warn.yml#jobs.warn.concurrency
   - defaults/ci/github/workline-apply.yml#jobs.apply.concurrency
-  - internal/engine/review.go#applier.mergedRecord
+  - internal/runner/review.go#applier.mergedRecord
   - internal/forge/at.go#At
   - roles/inspector/code/inspector.go#Post
-  - internal/report/report.go#ForCodeScanning
+  - internal/runner/report/report.go#ForCodeScanning
 checked: e81df7b34
 verified: agent:claude-code
 ---

@@ -8,13 +8,13 @@ sources:
   - roles/reviewer/code/specforge.go#specOnForge
   - roles/reviewer/code/specforge.go#stopComment
   - roles/reviewer/code/specforge.go#askComment
-  - internal/engine/engine.go#applier.apply
+  - internal/runner/engine.go#applier.apply
   - roles/reviewer/code/spec.go#answeredInSpec
   - roles/reviewer/code/spec.go#answersScenario
-  - internal/backlog/spec.go#SpecReview.String
-  - internal/backlog/spec.go#SpecHold
-  - internal/backlog/spec.go#SpecCleared
-  - internal/backlog/spec.go#LeftOpen
+  - internal/line/issue/record/spec.go#SpecReview.String
+  - internal/line/issue/record/spec.go#SpecHold
+  - internal/line/issue/record/spec.go#SpecCleared
+  - internal/backlog/spec_acts.go#LeftOpen
 checked: cf8d4d9f
 verified: human:JN0V
 ---

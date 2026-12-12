@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 
 	// The compiled-in roles, the list the binary imports.
 	_ "github.com/JN0V/workline/roles"

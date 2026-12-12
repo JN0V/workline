@@ -7,7 +7,7 @@ sources:
   - cmd/workline/main.go#sampleCmd
   - internal/sample/sample.go#draw
   - cmd/workline/main.go#doctorPrint
-  - internal/doctor/doctor.go#Run
+  - internal/machine/doctor/doctor.go#Run
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply
   - defaults/ci/github/workline-apply.yml#jobs.follow.if

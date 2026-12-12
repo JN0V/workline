@@ -1,16 +1,16 @@
 ---
 sources:
-  - internal/gate/added.go#Added
-  - internal/gate/added.go#CheckCount
-  - internal/gate/added.go#Finding
-  - internal/gate/added.go#stamp
-  - internal/line/line.go#runGate
-  - internal/line/line.go#Gates
-  - internal/line/line.go#Gates.step
-  - internal/line/line.go#Gates.sameCommits
-  - internal/line/line.go#GatesInput
-  - internal/line/line.go#foundFor.read
-  - internal/report/report.go#FromLine
+  - internal/checks/gate/added.go#Added
+  - internal/checks/gate/added.go#CheckCount
+  - internal/checks/gate/added.go#Finding
+  - internal/checks/gate/added.go#stamp
+  - internal/line/states/line.go#runGate
+  - internal/line/states/line.go#Gates
+  - internal/line/states/line.go#Gates.step
+  - internal/line/states/line.go#Gates.sameCommits
+  - internal/line/states/line.go#GatesInput
+  - internal/line/states/line.go#foundFor.read
+  - internal/runner/report/report.go#FromLine
 checked: e2e165c2d
 verified: agent:claude-code
 ---

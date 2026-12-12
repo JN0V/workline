@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Merge wait said
@@ -49,12 +49,12 @@ func TestWeighSaysTheWaitOfACommitNotWorklines(t *testing.T) {
 	}
 
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	mr, err := l.MergeRequest(id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	line, err := weigh(l, l, o, true, mr, &engine.Result{}, map[string]kept{}, n)
+	line, err := weigh(l, l, o, true, mr, &runner.Result{}, map[string]kept{}, n)
 	if err != nil {
 		t.Fatal(err)
 	}

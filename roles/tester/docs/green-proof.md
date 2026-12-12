@@ -1,5 +1,5 @@
 ---
-sources: [roles/tester/code/green.go, internal/engine/done.go, roles/tester/code/runcache.go, roles/tester/code/symptom.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/tester.go]
+sources: [roles/tester/code/green.go, internal/line/landing/done.go, roles/tester/code/runcache.go, roles/tester/code/symptom.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/tester.go]
 checked: e81df7b34
 verified: agent:claude-code
 ---

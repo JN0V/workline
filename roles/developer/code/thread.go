@@ -13,8 +13,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 const (
@@ -45,14 +45,14 @@ func thread(notes []forge.Note, is forge.Issue, unknown bool, own *forge.Own) st
 		if strings.TrimSpace(n.Body) == "" {
 			continue
 		}
-		if record(n, own) {
+		if engineRecord(n, own) {
 			records++
 			continue
 		}
 		// A marker it quotes is defused: it reads as text, never as
 		// workline's record, there or wherever the agent copies it.
 		n.Body = strings.ReplaceAll(n.Body, markerOpen, markerQuoted)
-		c := aComment{n, n.Insider && len(backlog.Counted([]forge.Note{n}, is)) == 1}
+		c := aComment{n, n.Insider && len(record.Counted([]forge.Note{n}, is)) == 1}
 		if !c.person {
 			others++
 		}
@@ -146,13 +146,13 @@ const (
 	markerQuoted = "<!-- (quoted) workline:"
 )
 
-// record says whether n is workline's own record: its last line is
+// engineRecord says whether n is workline's own record: its last line is
 // workline's marker, as the product owner reads a comment the engine
 // wrote, and workline's account wrote it, or a bot did, when the forge
 // cannot say which account is workline's or names another bot. A
 // person's comment quoting a marker, or ending on one, is never one.
-func record(n forge.Note, own *forge.Own) bool {
-	if _, engine := backlog.EngineMarker(n.Body); !engine {
+func engineRecord(n forge.Note, own *forge.Own) bool {
+	if _, engine := record.EngineMarker(n.Body); !engine {
 		return false
 	}
 	return n.Bot || (own != nil && own.Wrote(n))

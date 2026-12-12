@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // A test dropped is taken out only on the issue's Draft's record read,

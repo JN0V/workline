@@ -25,7 +25,7 @@ func TestUncached(t *testing.T) {
 }
 
 func TestFrozenIn(t *testing.T) {
-	r := record{Files: map[string]string{"calc/mul_test.go": "a1", "tests/test_x.py": "b1"}}
+	r := draftRecord{Files: map[string]string{"calc/mul_test.go": "a1", "tests/test_x.py": "b1"}}
 	ids := map[string]bool{
 		"calc.TestMul": true, "calc.TestMulBig": true, "calc.TestMul/zero": true,
 		"tests.test_x.test_y[1]": true, "tests.test_x.test_y_more": true, "rust::mod::test_z": true, "other.TestNew": true,
@@ -51,7 +51,7 @@ func TestFrozenIn(t *testing.T) {
 // A test frozen by its file alone (#1293) is met by each test of that
 // file, never by another file's.
 func TestFrozenInFileAlone(t *testing.T) {
-	r := record{Files: map[string]string{"tests/test_mul.c": "a1", "tests/test-div.sh": "b1"}}
+	r := draftRecord{Files: map[string]string{"tests/test_mul.c": "a1", "tests/test-div.sh": "b1"}}
 	ids := map[string]bool{
 		"test_mul.main": true, "tests.test_mul.big": true, "test_mul_more.main": true, "other.test_mul.x": true,
 		"tests.test-div": true, "tests.test-div-big": true, "tests.test-div.big.case": true, "test_add.main": true,
@@ -104,7 +104,7 @@ func TestQualifiedBy(t *testing.T) {
 }
 
 func TestWithTests(t *testing.T) {
-	r := record{Tests: []string{"a.A.one", "b.B.two", "B.kt:three"}}
+	r := draftRecord{Tests: []string{"a.A.one", "b.B.two", "B.kt:three"}}
 	got := r.withTests("B.kt", map[string]result{"b.B.two": failed, "base.old": passed}, []string{"b.B.twice"}, nil)
 	if want := []string{"a.A.one", "b.B.twice"}; !slices.Equal(got.Tests, want) {
 		t.Errorf("withTests = %q, want %q", got.Tests, want)

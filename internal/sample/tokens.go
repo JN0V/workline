@@ -3,7 +3,7 @@ package sample
 // The week's tokens, by kind of work: what the line's own runs spent on
 // product work and on upkeep, ADR-0052's third criterion to 1.0 (upkeep
 // under 10% of tokens, four weeks in a row), measured as #610 asks.
-// Counted by the engine from the runs folder (engine.Tallies), no agent.
+// Counted by the engine from the runs folder (runner.Tallies), no agent.
 
 import (
 	"fmt"
@@ -13,11 +13,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Tokens are the fresh tokens (agent.Call.Fresh) of the runs started in
@@ -52,11 +52,11 @@ func (t *Tokens) Words() string {
 	}
 	share := func(n int) string {
 		if t.Total() == 0 { // calls that failed, or an agent that says no tokens
-			return line.Tokens(n)
+			return states.Tokens(n)
 		}
-		return fmt.Sprintf("%s (%d%%)", line.Tokens(n), n*100/t.Total())
+		return fmt.Sprintf("%s (%d%%)", states.Tokens(n), n*100/t.Total())
 	}
-	s := fmt.Sprintf("%s fresh tokens over %s: upkeep %s, product %s", line.Tokens(t.Total()), plural(t.Runs, "run"), share(t.Upkeep), share(t.Product))
+	s := fmt.Sprintf("%s fresh tokens over %s: upkeep %s, product %s", states.Tokens(t.Total()), plural(t.Runs, "run"), share(t.Upkeep), share(t.Product))
 	if t.Release > 0 {
 		s += ", releases " + share(t.Release)
 	}
@@ -73,7 +73,7 @@ func (t *Tokens) Words() string {
 // work of each run's issue or merge request.
 func tokensOf(runsDir string, f forge.Forge, from, to time.Time) *Tokens {
 	t := &Tokens{}
-	runs, err := engine.Tallies(runsDir)
+	runs, err := runner.Tallies(runsDir)
 	if err != nil {
 		t.Unread = err.Error()
 	}
@@ -105,7 +105,7 @@ func tokensOf(runsDir string, f forge.Forge, from, to time.Time) *Tokens {
 		}
 	}
 	for _, key := range slices.Sorted(maps.Keys(unknown)) {
-		t.Unknowns = append(t.Unknowns, fmt.Sprintf("%s (%s, %s)", key, plural(count[key], "run"), line.Tokens(unknown[key])))
+		t.Unknowns = append(t.Unknowns, fmt.Sprintf("%s (%s, %s)", key, plural(count[key], "run"), states.Tokens(unknown[key])))
 	}
 	return t
 }
@@ -141,7 +141,7 @@ func (w *works) of(t *forge.Target) workKind {
 }
 
 // issue: a feature or a bug is product, a task upkeep, by its labels
-// (backlog.KindOf).
+// (record.KindOf).
 func (w *works) issue(id int) workKind {
 	if k, ok := w.issues[id]; ok {
 		return k
@@ -151,10 +151,10 @@ func (w *works) issue(id int) workKind {
 	case err != nil:
 		k.why = "its issue unread"
 	default:
-		switch kind, _ := backlog.KindOf(is.Labels); kind {
-		case backlog.KindFeature, backlog.KindBug:
+		switch kind, _ := record.KindOf(is.Labels); kind {
+		case record.KindFeature, record.KindBug:
 			k.kind = product
-		case backlog.KindTask:
+		case record.KindTask:
 			k.kind = upkeep
 		default:
 			k.why = "its issue has no kind"

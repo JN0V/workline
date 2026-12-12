@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/size.go, roles/product-owner/code/size.go]
+sources: [internal/line/issue/record/size.go, roles/product-owner/code/size.go]
 status: draft
 checked: 2264e21a
 verified: agent:claude-code

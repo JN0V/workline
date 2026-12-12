@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A claim let go puts the ready label back on, which the claim took off
@@ -14,7 +14,7 @@ import (
 func TestReleasedPutsReadyBack(t *testing.T) {
 	s := SettingsFrom(nil)
 	v := released(forge.Issue{ID: 4, Labels: []string{s.ClaimLabel, "bug"}}, s)
-	if !slices.Equal(v["add"].([]string), []string{backlog.LabelReady}) || !slices.Equal(v["remove"].([]string), []string{s.ClaimLabel}) {
+	if !slices.Equal(v["add"].([]string), []string{record.LabelReady}) || !slices.Equal(v["remove"].([]string), []string{s.ClaimLabel}) {
 		t.Errorf("released: %v", v)
 	}
 }
@@ -24,7 +24,7 @@ func TestReleasedPutsReadyBack(t *testing.T) {
 func TestClaimTakesReadyOff(t *testing.T) {
 	s := SettingsFrom(nil)
 	v, _ := claimLabel(devmark.Act{Issue: 2}, s).Value.(map[string]any)
-	if !slices.Equal(v["add"].([]string), []string{s.ClaimLabel}) || !slices.Equal(v["remove"].([]string), []string{backlog.LabelReady}) {
+	if !slices.Equal(v["add"].([]string), []string{s.ClaimLabel}) || !slices.Equal(v["remove"].([]string), []string{record.LabelReady}) {
 		t.Errorf("claim: %v", v)
 	}
 }

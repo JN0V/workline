@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // manyDrafts is a clone, on the local forge, with n tester drafts open
@@ -41,7 +41,7 @@ func manyDrafts(t *testing.T, n int) (repo string, branches []string, baseTip st
 		file := fmt.Sprintf("test_%d.txt", id)
 		write(file, "a test\n")
 		run("add", file)
-		run("commit", "-q", "-m", fmt.Sprintf("test: issue %d", id), "-m", engine.OwnTrailer+": tester")
+		run("commit", "-q", "-m", fmt.Sprintf("test: issue %d", id), "-m", runner.OwnTrailer+": tester")
 		run("checkout", "-q", "main")
 		if _, err := l.OpenMergeRequest(branch, "main", fmt.Sprintf("test: issue %d", id), fmt.Sprintf("Tests of #%d", id), true); err != nil {
 			t.Fatal(err)
@@ -92,7 +92,7 @@ func TestFollowSaysTheTesterDraftsDueLater(t *testing.T) {
 	res := Follow(FollowOptions{Repo: repo, Forge: "local", Base: "main", Gardening: true})
 	behind := 0
 	for _, b := range branches {
-		if _, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, run("rev-parse", b)); err != nil {
+		if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, run("rev-parse", b)); err != nil {
 			behind++
 		}
 	}

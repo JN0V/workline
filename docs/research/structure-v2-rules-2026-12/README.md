@@ -1,12 +1,12 @@
 ---
 sources:
   - cmd/workline/main.go
-  - internal/backlog/backlog.go
-  - internal/engine/backlog.go
+  - internal/line/issue/record/backlog.go
+  - internal/runner/backlog.go
   - internal/line/landing/uptodate.go
-  - internal/line/claimwait.go
-  - internal/line/states.go
-  - internal/line/unrefined.go
+  - internal/line/states/claimwait.go
+  - internal/line/states/states.go
+  - internal/line/states/unrefined.go
   - roles/developer/code/testfindings.go
   - roles/product-owner/code/productowner.go
   - roles/reviewer/code/verify.go

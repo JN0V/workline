@@ -246,7 +246,7 @@ the headings; `listed` is the name and size alone.
   and homes, a suggested test command, code navigation rows.
 - **Rule B's baseline**: 61 lines over 16 Go files, each an extension
   or a marker file in a literal
-  ([rule-b-baseline.txt](../../internal/packs/testdata/rule-b-baseline.txt)).
+  ([rule-b-baseline.txt](../../internal/checks/packs/testdata/rule-b-baseline.txt)).
   The other tables are regexes and settings names ([#1319]).
 - **No language know-how in a prompt**: the developer's and the
   tester's instructions and policies name no language.

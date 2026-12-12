@@ -1,48 +1,48 @@
 ---
 sources:
-  - internal/agent/claude.go
-  - internal/agent/closing.go
+  - internal/runner/agent/claude.go
+  - internal/runner/agent/closing.go
   - internal/backlog/assume.go
-  - internal/backlog/backlog.go
+  - internal/line/issue/record/backlog.go
   - internal/backlog/blocked.go
   - internal/backlog/coverage.go
   - internal/backlog/depend.go
   - internal/backlog/kind.go
   - internal/backlog/ledger.go
-  - internal/backlog/proof.go
+  - internal/line/issue/record/proof.go
   - internal/backlog/repeat.go
-  - internal/backlog/scenarios.go
-  - internal/backlog/size.go
-  - internal/backlog/spec.go
+  - internal/line/issue/record/scenarios.go
+  - internal/line/issue/record/size.go
+  - internal/line/issue/record/spec.go
   - internal/backlog/write.go
-  - internal/engine/backlog.go
+  - internal/runner/backlog.go
   - internal/line/landing/code.go
-  - internal/engine/engine.go
+  - internal/runner/engine.go
   - internal/line/landing/follow.go
-  - internal/engine/fromrun.go
+  - internal/runner/fromrun.go
   - internal/line/landing/lostchecks.go
   - internal/line/landing/merge.go
   - internal/line/landing/routine.go
   - internal/line/landing/uptodate.go
-  - internal/kit/devmark/inert.go
-  - internal/kit/devmark/review.go
-  - internal/line/backstop.go
-  - internal/line/claimwait.go
-  - internal/line/crossed.go
-  - internal/line/hold.go
-  - internal/line/localreview.go
-  - internal/line/lostchecks.go
-  - internal/line/outcome.go
-  - internal/line/repro.go
-  - internal/line/revisit.go
-  - internal/line/room.go
-  - internal/line/stale.go
-  - internal/line/states.go
-  - internal/line/timeout.go
-  - internal/line/unrefined.go
-  - internal/line/wip.go
-  - internal/work/scenarios.go
-  - internal/work/work.go
+  - internal/line/issue/devmark/inert.go
+  - internal/line/issue/devmark/review.go
+  - internal/line/states/backstop.go
+  - internal/line/states/claimwait.go
+  - internal/line/states/crossed.go
+  - internal/line/states/hold.go
+  - internal/line/states/localreview.go
+  - internal/line/states/lostchecks.go
+  - internal/line/states/outcome.go
+  - internal/line/states/repro.go
+  - internal/line/states/revisit.go
+  - internal/line/states/room.go
+  - internal/line/states/stale.go
+  - internal/line/states/states.go
+  - internal/line/states/timeout.go
+  - internal/line/states/unrefined.go
+  - internal/line/states/wip.go
+  - internal/base/worktext/scenarios.go
+  - internal/line/issue/work/work.go
   - roles/developer/code/asks.go
   - roles/developer/code/bounds.go
   - roles/developer/code/conflict.go

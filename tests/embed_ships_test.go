@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/rolefs"
+	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/rolefs"
 )
 
 // The binary ships what each role's run reads, named one by one

@@ -5,9 +5,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/kit/commitmsg"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The titles the engine gives the merge requests it opens, the weekly
@@ -33,7 +33,7 @@ func TestEngineTitlesPassTheSquashRule(t *testing.T) {
 	}
 	for _, d := range roles {
 		if d.IsDir() {
-			titles = append(titles, engine.DefaultTitle(d.Name()))
+			titles = append(titles, runner.DefaultTitle(d.Name()))
 		}
 	}
 	for _, title := range titles {

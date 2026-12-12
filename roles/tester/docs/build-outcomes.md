@@ -4,8 +4,8 @@ sources:
   - roles/tester/code/write.go#draftBody
   - roles/tester/code/write.go#unprovenOf
   - roles/tester/code/judged.go#doubt.unproven
-  - roles/tester/code/frozen.go#record
-  - roles/tester/code/objection.go#record.rewritten
+  - roles/tester/code/frozen.go#draftRecord
+  - roles/tester/code/objection.go#draftRecord.rewritten
   - roles/tester/code/objection.go#unprovenSaid
   - roles/developer/code/pullrequest.go#body
 checked: e81df7b34

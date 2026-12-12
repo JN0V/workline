@@ -1,20 +1,20 @@
 ---
 sources:
   - cmd/workline/main.go#runRole
-  - internal/engine/engine.go#maxRounds
+  - internal/runner/engine.go#maxRounds
   - cmd/workline/main.go#routeCmd
-  - internal/line/line.go#Run
-  - internal/line/line.go#MainEvent
-  - internal/line/line.go#SkipInput
-  - internal/line/line.go#stepsOf
-  - internal/line/states.go#IssueEvent
-  - internal/line/states.go#ReconcileEvent
-  - internal/role/role.go#Role.ApartOn
+  - internal/line/states/line.go#Run
+  - internal/line/states/line.go#MainEvent
+  - internal/line/states/line.go#SkipInput
+  - internal/line/states/line.go#stepsOf
+  - internal/line/states/states.go#IssueEvent
+  - internal/line/states/states.go#ReconcileEvent
+  - internal/runner/role/role.go#Role.ApartOn
   - roles/reviewer/role.yaml#apart
   - roles/inspector/role.yaml#apart
   - cmd/workline/main.go#applyCmd
-  - internal/engine/engine.go#Resume
-  - internal/engine/fromrun.go#RunName
+  - internal/runner/engine.go#Resume
+  - internal/runner/fromrun.go#RunName
   - cmd/workline/main.go#keepMain
   - cmd/workline/main.go#keepDryRun
   - internal/forge/annotate.go#FindingsCheck
@@ -25,7 +25,7 @@ sources:
   - cmd/workline/main.go#docsJudgedRef
   - cmd/workline/main.go#docsJudgedFrom
   - cmd/workline/main.go#judgeDocs
-  - internal/review/review.go#Docs
+  - internal/machine/review/review.go#Docs
   - internal/line/landing/release/release.go#Last
   - cmd/workline/main.go#sampleCmd
   - cmd/workline/main.go#exitFor
@@ -33,12 +33,12 @@ sources:
   - internal/sample/apply.go#StepZeroLabel
   - internal/sample/apply.go#issueIntro
   - cmd/workline/main.go#sizeCmd
-  - internal/line/size.go#SizeTitle
-  - internal/line/size.go#issueSeed
-  - internal/line/size.go#sizeIntro
-  - internal/line/size.go#Size
-  - internal/line/size.go#doneRecords
-  - internal/line/size.go#doneByMR
+  - internal/line/states/size.go#SizeTitle
+  - internal/line/states/size.go#issueSeed
+  - internal/line/states/size.go#sizeIntro
+  - internal/line/states/size.go#Size
+  - internal/line/states/size.go#doneRecords
+  - internal/line/states/size.go#doneByMR
 checked: e81df7b34
 verified: agent:claude-code
 ---

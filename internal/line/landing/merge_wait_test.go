@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The wait is said; A blocking finding still holds: given a developer's
@@ -33,7 +33,7 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	run("checkout", "-q", "-b", "workline/developer/1")
 	write("b.txt", "b\n")
 	run("add", "b.txt")
-	run("commit", "-q", "-m", "fix: b", "-m", engine.OwnTrailer+": developer")
+	run("commit", "-q", "-m", "fix: b", "-m", runner.OwnTrailer+": developer")
 	run("checkout", "-q", "main")
 
 	l := &forge.Local{Repo: repo}
@@ -45,8 +45,8 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 		t.Fatal(err)
 	}
 	target := forge.Target{Kind: "merge-request", ID: id}
-	record := "**The developer's record**\n\n" + devmark.Act{Act: "code", Issue: 1}.Line()
-	if err := l.Comment(target, record, forge.Marker("sticky=developer/"+devmark.RecordKey)); err != nil {
+	devRecord := "**The developer's record**\n\n" + devmark.Act{Act: "code", Issue: 1}.Line()
+	if err := l.Comment(target, devRecord, forge.Marker("sticky=developer/"+devmark.RecordKey)); err != nil {
 		t.Fatal(err)
 	}
 	summary := "**workline reviewer** — verdict pass.\n\n" +
@@ -56,15 +56,15 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	}
 
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	hand := map[string]kept{}
-	weighOnce := func() *engine.Result {
+	weighOnce := func() *runner.Result {
 		t.Helper()
 		mr, err := l.MergeRequest(id)
 		if err != nil {
 			t.Fatal(err)
 		}
-		res := &engine.Result{}
+		res := &runner.Result{}
 		line, err := weigh(l, l, o, true, mr, res, hand, n)
 		if err != nil {
 			t.Fatal(err)
@@ -108,8 +108,8 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	if !strings.Contains(first[0], "Wrong result on empty input") {
 		t.Errorf("the comment does not say why (the blocking finding): %q", first[0])
 	}
-	if !strings.Contains(first[0], backlog.AcceptedLabel(l)) {
-		t.Errorf("the comment does not say what the person does (put the label %s): %q", backlog.AcceptedLabel(l), first[0])
+	if !strings.Contains(first[0], record.AcceptedLabel(l)) {
+		t.Errorf("the comment does not say what the person does (put the label %s): %q", record.AcceptedLabel(l), first[0])
 	}
 
 	weighOnce()

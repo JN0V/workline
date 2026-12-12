@@ -3,7 +3,7 @@ package committer
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/commitmsg"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
 )
 
 // A forge identity is an address written whole: a pattern is refused, so

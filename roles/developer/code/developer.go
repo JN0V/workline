@@ -19,25 +19,25 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
-// The role joins the engine by name (internal/contract).
+// The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("developer", contract.Role{Pre: Pre, Post: Post, Code: &contract.Code{
 		ProveMerge: ProveMerge, Guarded: Guarded,
@@ -130,34 +130,34 @@ func number(v any) int {
 }
 
 // scopePaths are the paths a Scope names: in backticks, a word with a
-// slash or a dot, its line off (work.ScopeWords); in plain words, a path
+// slash or a dot, its line off (worktext.ScopeWords); in plain words, a path
 // the repository holds (#901). files are the repository's, nil unread:
 // the words in backticks taken as written then. Else a word with a slash
-// is kept when work.NewPath says so, or a pattern or a file it names is, or
+// is kept when worktext.NewPath says so, or a pattern or a file it names is, or
 // its first folder is the repository's: `dorny/paths-filter` is not.
 func scopePaths(body string, files []string) []string {
-	text := work.ByMeaning(body)[work.Scope].Text
+	text := worktext.ByMeaning(body)[worktext.Scope].Text
 	var out []string
 	add := func(p string) {
 		if !slices.Contains(out, p) {
 			out = append(out, p)
 		}
 	}
-	for _, w := range work.ScopeWords(text) {
+	for _, w := range worktext.ScopeWords(text) {
 		p, ok := scopeEntry(w)
 		if !ok || !strings.ContainsAny(w, "/.") {
 			continue
 		}
-		if files == nil || !strings.Contains(p, "/") || work.NewPath(w) ||
-			len(work.Files(p, files)) > 0 || holds(files, strings.SplitN(p, "/", 2)[0]) {
+		if files == nil || !strings.Contains(p, "/") || worktext.NewPath(w) ||
+			len(worktext.Files(p, files)) > 0 || holds(files, strings.SplitN(p, "/", 2)[0]) {
 			add(p)
 		}
 	}
 	if files == nil {
 		return out
 	}
-	for _, m := range backlog.PathLike.FindAllString(work.Plain(text), -1) {
-		if p, ok := scopeEntry(work.LineOff(backlog.RepoPath(m))); ok && holds(files, p) {
+	for _, m := range record.PathLike.FindAllString(worktext.Plain(text), -1) {
+		if p, ok := scopeEntry(worktext.LineOff(record.RepoPath(m))); ok && holds(files, p) {
 			add(p)
 		}
 	}
@@ -245,7 +245,7 @@ func Held(issues []forge.Issue, mrs []forge.MergeRequest, claimLabel string, let
 // the Scope says no code was given when it was written, as Scopes said
 // before the `Guessed:` mark (#998): such paths were never read.
 func scopeHeld(body string, files []string) []string {
-	if work.CodeUnread(work.ByMeaning(body)[work.Scope].Text) {
+	if worktext.CodeUnread(worktext.ByMeaning(body)[worktext.Scope].Text) {
 		return nil
 	}
 	return inRepo(scopePaths(body, files), files)
@@ -272,10 +272,10 @@ func beyondListed(body string) []string {
 
 // Overlapping is the first issue of held, by number, whose files (Held)
 // overlap is's Scope's paths, and the path; 0 when none, or is itself. A Scope
-// its writer marked as a guess (work.Guessed) waits on nothing: its paths
+// its writer marked as a guess (worktext.Guessed) waits on nothing: its paths
 // were named before their code was read (#970).
 func Overlapping(is forge.Issue, held map[int][]string, files []string) (int, string) {
-	if work.Guessed(work.ByMeaning(is.Body)[work.Scope].Text) {
+	if worktext.Guessed(worktext.ByMeaning(is.Body)[worktext.Scope].Text) {
 		return 0, ""
 	}
 	mine := scopeHeld(is.Body, files)
@@ -316,7 +316,7 @@ func RepoFiles(repo string) []string { return repoFiles(repo) }
 // changed reads the files held merge requests change (Held).
 // rank orders priorities: 1 first, none last.
 func rank(is forge.Issue) int {
-	if p := backlog.Priority(is); p != 0 {
+	if p := record.Priority(is); p != 0 {
 		return p
 	}
 	return math.MaxInt
@@ -342,7 +342,7 @@ func outranked(is forge.Issue, issues []forge.Issue, held map[int][]string) map[
 
 // letGo are the claims this run lets go: held no more, taken at a next
 // run. passed are the issues offered it passed over, why each.
-func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]backlog.Proof, files []string, changed contract.Diffs, freed map[int]bool) (id int, passed []devmark.Passed) {
+func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]record.Proof, files []string, changed contract.Diffs, freed map[int]bool) (id int, passed []devmark.Passed) {
 	open := map[int]bool{}
 	for _, is := range issues {
 		open[is.ID] = true
@@ -359,9 +359,9 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 		}
 	}
 	held := Held(issues, slices.DeleteFunc(slices.Clone(mrs), func(m forge.MergeRequest) bool { return freed[m.ID] }), s.ClaimLabel, letGo, files, changed)
-	backlog.Order(issues)
+	record.Order(issues)
 	for _, is := range issues {
-		if only != 0 && is.ID != only || !backlog.Offered(is, open) {
+		if only != 0 && is.ID != only || !record.Offered(is, open) {
 			continue
 		}
 		why, next := "", ""
@@ -374,7 +374,7 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 			why = "taken already, labelled " + s.ClaimLabel
 		case closer[is.ID] != 0:
 			why = fmt.Sprintf("the open merge request %d is for it", closer[is.ID])
-		case testsFirst && !tested[is.ID] && proofs[is.ID].Kind == "" && len(work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)) > 0:
+		case testsFirst && !tested[is.ID] && proofs[is.ID].Kind == "" && len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0:
 			why = "its acceptance tests are not written yet: it waits for the tester's Draft"
 			next = "the tester writes them, as a Draft of its own; the developer takes this issue at a run after that Draft is open"
 		default:
@@ -480,7 +480,7 @@ func Pre(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	issues = backlog.Hold(issues, untestable)
+	issues = record.Hold(issues, untestable)
 	// A pull request waiting for nothing but a person's yes holds none of
 	// its files: the issues beside it are built meanwhile (#2589).
 	freed := map[int]bool{}
@@ -501,7 +501,7 @@ func Pre(runDir, repo string) int {
 			summary = fmt.Sprintf("#%d is not one the developer may take", only)
 			if len(passed) == 0 {
 				findings = append(findings, verdict.Finding{Rule: "issue-not-offered", Level: "info", Where: fmt.Sprintf("#%d", only),
-					Message: "not open and " + backlog.LabelReady + ", or it waits on an open issue, or it has parts"})
+					Message: "not open and " + record.LabelReady + ", or it waits on an open issue, or it has parts"})
 			}
 		}
 		return say(runDir, verdict.Verdict{Status: verdict.Pass, Summary: summary, Findings: findings}, said)
@@ -560,7 +560,7 @@ func Pre(runDir, repo string) int {
 		on = from // its code starts from the tester's Draft, the base in it
 	}
 	ts, tsErr := testerSettings(repo) // none set, or unread, is said in the question; the proof says it again
-	return ask(runDir, repo, on, bounds, taskText(is, bounds, ts.Command, tsErr, s)+"Done is the issue's "+work.Name(work.Validation)+" done, each scenario true of your code: tests green are not enough.\n")
+	return ask(runDir, repo, on, bounds, taskText(is, bounds, ts.Command, tsErr, s)+"Done is the issue's "+worktext.Name(worktext.Validation)+" done, each scenario true of your code: tests green are not enough.\n")
 }
 
 // ask leaves its agent the question, a worktree of the commit on where it
@@ -623,7 +623,7 @@ func claimOf(a devmark.Act, s Settings) []intent.Intention {
 // label off in the same call, one state at a time (ADR-0059, §2;
 // #1081).
 func claimLabel(a devmark.Act, s Settings) intent.Intention {
-	return intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": []string{s.ClaimLabel}, "remove": []string{backlog.LabelReady}}}
+	return intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": []string{s.ClaimLabel}, "remove": []string{record.LabelReady}}}
 }
 
 // taskText is the question: the issue, what bounds the code and the run,
@@ -670,7 +670,7 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 	t.WriteString("\nRead any file you need, and change any file the change needs: the " + scopeName + " is a hint, not a fence. " +
 		"For each file you change beyond it, give one line of why in the file `" + BeyondFile + "` of your worktree, YAML, `path/to/file: why the change needs it`; " +
 		"the engine reads it and takes it out of your diff, and the pull request lists those files for the reviewer, who judges each. " +
-		"What your change leaves that keeps the issue open (a " + work.Name(work.Validation) + " scenario not met, a part only a person can do, a try the issue asks that you could not run and no linked issue holds), " +
+		"What your change leaves that keeps the issue open (a " + worktext.Name(worktext.Validation) + " scenario not met, a part only a person can do, a try the issue asks that you could not run and no linked issue holds), " +
 		"list in the file `" + LeftFile + "` of your worktree, YAML, one item each, `- what is left: why`; the engine reads it and takes it out of your diff. " +
 		"With an item the pull request says `Part of` the issue and lists them for a person; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
 		leftToTask +
@@ -698,16 +698,16 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 		t.WriteString("\nOne that does not fit: object to it in the file `" + ObjectionsFile + "` of your worktree, " +
 			"YAML only, one item an objection:\n\n" +
 			"```yaml\n- test: <file>\n  line: <n>\n  scenario: " + scenarioHint(b.Scenarios) + "\n  kind: <interface | over-specified | contradicts | untestable | need>\n  why: <one or two sentences>\n```\n\n" +
-			"The scenario is the issue's, as its " + work.Name(work.Validation) + " names it, or the id of a test the tester declared for it; never a test's function name. " +
+			"The scenario is the issue's, as its " + worktext.Name(worktext.Validation) + " names it, or the id of a test the tester declared for it; never a test's function name. " +
 			"The engine reads that file and takes it out of your diff; the tester keeps or rewrites each objection.\n\n" +
 			"A test that cannot pass within your bounds (it calls a command against its documented rule, for instance without a flag its no-terminal rule requires) is such an objection, of kind `contradicts`: object to it in that file, never in a text note, which reaches no tester.\n")
 	}
-	if b.Proof != nil && b.Proof.Kind == backlog.KindNone {
+	if b.Proof != nil && b.Proof.Kind == record.KindNone {
 		fmt.Fprintf(&t, "\n## No acceptance test applies\n\nThe tester found that no acceptance test applies to this issue, and handed it over: %s. There is no frozen test; build the issue from its text, and its project's own tests prove the rest.\n",
 			strings.TrimSuffix(b.Proof.Reason, "."))
 	} else if b.Proof != nil {
 		fmt.Fprintf(&t, "\n## Its proof: %s, no new test\n\nThe tester recorded it in place of acceptance tests: %s. Its proof: %s.\n",
-			b.Proof.Kind, strings.TrimSuffix(b.Proof.Reason, "."), backlog.ProofKinds[b.Proof.Kind])
+			b.Proof.Kind, strings.TrimSuffix(b.Proof.Reason, "."), record.ProofKinds[b.Proof.Kind])
 	}
 	t.WriteString("\n## The tests\n\n")
 	switch {
@@ -740,7 +740,7 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 // issue's, by name (#913), each whole: a name may hold a comma.
 func scenarioHint(scenarios []string) string {
 	if len(scenarios) == 0 {
-		return "<its name in the issue's " + work.Name(work.Validation) + ">"
+		return "<its name in the issue's " + worktext.Name(worktext.Validation) + ">"
 	}
 	return "<one of: " + strings.Join(scenarios, " | ") + ">"
 }
@@ -762,7 +762,7 @@ func claimBody(a devmark.Act, s Settings) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**The developer** takes this issue: the first ready one nobody took, in the backlog's order. "+
 		"`%s` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `%s`: "+
-		"the label taken off alone leaves the issue in no state, off the line.\n", s.ClaimLabel, backlog.LabelReady)
+		"the label taken off alone leaves the issue in no state, off the line.\n", s.ClaimLabel, record.LabelReady)
 	if len(a.Passed) > 0 {
 		b.WriteString("\nPassed over before it:\n\n")
 		for _, p := range a.Passed {
@@ -782,7 +782,7 @@ func claimBody(a devmark.Act, s Settings) string {
 		fmt.Fprintf(&b, "\n- **Why no pull request**: its agent wrote no code.\n"+
 			"- **Next**: %d hours after it was taken, its body unchanged, the line blocks it for a person, never running the developer on the same input again; "+
 			"a change to its body before lets the claim go at once, and the developer may take it again. "+
-			"Meanwhile it holds no paths: an issue whose %s shares a path with this one's may be taken.\n", s.ClaimHours, work.Name(work.Scope))
+			"Meanwhile it holds no paths: an issue whose %s shares a path with this one's may be taken.\n", s.ClaimHours, worktext.Name(worktext.Scope))
 	}
 	if len(a.Unread) > 0 && a.Proof == nil {
 		// No pull request to post them on: here, never lost (#746).
@@ -793,7 +793,7 @@ func claimBody(a devmark.Act, s Settings) string {
 	}
 	if len(a.Beside) > 0 {
 		fmt.Fprintf(&b, "\nNew test files beside its %s: `%s`; the product owner adds them to the %[1]s at its next run.\n\n%[3]s\n",
-			work.Name(work.Scope), strings.Join(a.Beside, "`, `"), backlog.ScopeKeptMark(a.Beside))
+			worktext.Name(worktext.Scope), strings.Join(a.Beside, "`, `"), record.ScopeKeptMark(a.Beside))
 	}
 	fmt.Fprintf(&b, "\n%s\n", a.Line())
 	return b.String()
@@ -957,7 +957,7 @@ func Post(runDir, repo string) int {
 			return 1 // blocked: the exit its verdict says (role contract)
 		}
 		a.Proof, a.Caps = &p, caps
-		a.NoTest = b.Proof != nil && b.Proof.Kind == backlog.KindNone
+		a.NoTest = b.Proof != nil && b.Proof.Kind == record.KindNone
 		a.Unproven = unprovenLines(b.Unproven)
 		a.Turns, a.Tokens, a.Cached, a.Tools, a.AgentFailed = u.Turns, u.Tokens, u.Cached, u.Tools, u.failed
 		v.Findings = append(v.Findings, found...)
@@ -1204,8 +1204,8 @@ func fail(err error) int {
 // Draft open. Read only where the project routes the tester; with only,
 // the issue a run was started for, its own alone: each ready issue's
 // comments would spend the token's API budget at every step (#804).
-func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, testsFirst bool, only int) (map[int]backlog.Proof, error) {
-	out := map[int]backlog.Proof{}
+func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, testsFirst bool, only int) (map[int]record.Proof, error) {
+	out := map[int]record.Proof{}
 	if !testsFirst {
 		return out, nil
 	}
@@ -1214,7 +1214,7 @@ func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, t
 		tested[testmark.BranchIssue(m.Branch)] = true
 	}
 	for _, is := range issues {
-		if only != 0 && is.ID != only || !slices.Contains(is.Labels, backlog.LabelReady) || tested[is.ID] || len(work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)) == 0 {
+		if only != 0 && is.ID != only || !slices.Contains(is.Labels, record.LabelReady) || tested[is.ID] || len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) == 0 {
 			continue
 		}
 		comments, err := b.Comments(forge.Target{Kind: "issue", ID: is.ID})
@@ -1223,10 +1223,10 @@ func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, t
 		}
 		if p, ok := testmark.ReadProof(comments); ok {
 			out[is.ID] = p
-		} else if line.PersonReady(comments) {
+		} else if states.PersonReady(comments) {
 			// A person put it back in ready after the tester refused it:
 			// their decision, no test of the tester's to wait for.
-			out[is.ID] = backlog.Proof{Kind: backlog.KindNone, Reason: "a person decided it is ready without a tester's test"}
+			out[is.ID] = record.Proof{Kind: record.KindNone, Reason: "a person decided it is ready without a tester's test"}
 		}
 	}
 	return out, nil
@@ -1259,7 +1259,7 @@ func refusedWhy(refused []devmark.Refusal) string {
 // same run, why said on it (#1418), then what goes with it: the refused
 // changes, the items to who can do them.
 func writeBlockedAtOnce(runDir, repo string, a devmark.Act, s Settings, told []intent.Intention, reason string, with []intent.Intention, v verdict.Verdict) int {
-	add, remove := []string{backlog.LabelBlocked}, []string{backlog.LabelReady}
+	add, remove := []string{record.LabelBlocked}, []string{record.LabelReady}
 	if line, err := routing.Load(repo); err == nil {
 		if ad, rm, err := line.Move("blocked"); err == nil {
 			add, remove = ad, rm
@@ -1268,7 +1268,7 @@ func writeBlockedAtOnce(runDir, repo string, a devmark.Act, s Settings, told []i
 	if !slices.Contains(remove, s.ClaimLabel) {
 		remove = append(remove, s.ClaimLabel)
 	}
-	say := backlog.Said(who, "blocks this issue", reason,
+	say := record.Said(who, "blocks this issue", reason,
 		"a person makes the change, or decides it, then moves the issue back by its label")
 	out := slices.Concat(claimOf(a, s), told, []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},

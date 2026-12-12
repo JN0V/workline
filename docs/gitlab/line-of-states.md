@@ -4,12 +4,12 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:start
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:develop
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:reconcile
-  - internal/line/room.go#RoomInput
-  - internal/line/payload.go#payload
-  - internal/line/payload.go#readPayload
-  - internal/line/payload.go#readNote
-  - internal/line/payload.go#onLine
-  - internal/doctor/hook.go#issueHook
+  - internal/line/states/room.go#RoomInput
+  - internal/line/states/payload.go#payload
+  - internal/line/states/payload.go#readPayload
+  - internal/line/states/payload.go#readNote
+  - internal/line/states/payload.go#onLine
+  - internal/machine/doctor/hook.go#issueHook
 checked: e2e165c2d
 verified: agent:claude-code
 ---

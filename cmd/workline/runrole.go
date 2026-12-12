@@ -10,10 +10,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	wlreport "github.com/JN0V/workline/internal/report"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
+	wlreport "github.com/JN0V/workline/internal/runner/report"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 func runRole(args []string) int {
@@ -65,7 +65,7 @@ func runRole(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 64
 	}
-	res := engine.Run(engine.Options{
+	res := runner.Run(runner.Options{
 		Repo: absRepo, RolesDir: absRoles, Role: name, Event: *event, AI: *ai,
 		Inputs: inputs, Targets: targets, TamperBeforeApply: *tamper,
 		Forge: *forgeSpec, Target: t, Branch: *branch, Scope: scope, NoApply: *noApply, OpenMergeRequest: *openMR,
@@ -106,7 +106,7 @@ func refusalMarker(role string) string {
 
 // commentRefusal says on the issue or merge request a run concerns why it
 // was refused or blocked: one sticky comment a role, updated in place.
-func commentRefusal(who, spec, repo string, t *forge.Target, r *engine.Result) {
+func commentRefusal(who, spec, repo string, t *forge.Target, r *runner.Result) {
 	if t == nil || r == nil || (r.Status != verdict.Block && r.Status != verdict.BlockedExternal) {
 		return
 	}

@@ -8,9 +8,9 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // applyFailureForge is the local forge of a new git repository, kept apart
@@ -31,11 +31,11 @@ func applyFailureForge(t *testing.T) (*forge.Local, string) {
 // applyFailed counts the failure of the apply of run, which the line ran
 // for issue id, its own findings being own; others are the states the same
 // result writes on other issues.
-func applyFailed(t *testing.T, repo string, id int, run string, own []verdict.Finding, others ...line.StateWrite) *engine.Result {
+func applyFailed(t *testing.T, repo string, id int, run string, own []verdict.Finding, others ...states.StateWrite) *runner.Result {
 	t.Helper()
-	res := &engine.Result{Status: verdict.Block, Findings: own}
-	l := &line.Result{Forge: "local", Woke: map[int]string{id: "developer"}}
-	l.States = append(l.States, line.StateWrite{Issue: id, Runs: []string{run}, Record: line.Record{State: "ready", Body: "abc123"}})
+	res := &runner.Result{Status: verdict.Block, Findings: own}
+	l := &states.Result{Forge: "local", Woke: map[int]string{id: "developer"}}
+	l.States = append(l.States, states.StateWrite{Issue: id, Runs: []string{run}, Record: states.Record{State: "ready", Body: "abc123"}})
 	for _, o := range others {
 		l.States = append(l.States, o)
 		l.Woke[o.Issue] = "tester"
@@ -137,8 +137,8 @@ func TestApplyFailureKeepsABlockOfAnotherIssue(t *testing.T) {
 		t.Fatal(err)
 	}
 	why := "its hops passed the cap"
-	block := line.StateWrite{Issue: other, Blocked: why,
-		Record: line.Record{State: line.BlockedState, From: "ready", Body: "def456"}}
+	block := states.StateWrite{Issue: other, Blocked: why,
+		Record: states.Record{State: states.BlockedState, From: "ready", Body: "def456"}}
 	printed := "remote: push refused by the hook: no pushes today"
 	own := []verdict.Finding{{Rule: "push-refused", Level: "error", Message: printed}}
 	applyFailed(t, repo, id, filepath.Join(repo, "runs", "developer-1"), own, block)

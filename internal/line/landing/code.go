@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The developer's code at `normal` and `enterprising` (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md, step 7;
@@ -82,17 +82,17 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			return nil, err
 		}
 		return waits("", fmt.Sprintf("%s: whether it is a feature, a label on #%d says (`bug`, `enhancement`, `task`)", d.Says(), d.Issue))
-	case d.WaitsForAYes() && o.Merge != engine.MergeEnterprising && !taskAlone(o, n, d):
+	case d.WaitsForAYes() && o.Merge != runner.MergeEnterprising && !taskAlone(o, n, d):
 		// Said once on it, where a person reviewing looks, the decision's
 		// record for the auditor (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.\n\n- To accept this one, put the label `%s`.\n- A bug? Change the label on #%d.",
-			d.Says(), o.Merge, backlog.AcceptedLabel(f), d.Issue)
+			d.Says(), o.Merge, record.AcceptedLabel(f), d.Issue)
 		body += freed(f, w, d) + headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 			return nil, err
 		}
-		if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this pull request waits for your yes: it is %s. To accept it, put the label `%s`.", d.Says(), backlog.AcceptedLabel(f))); err != nil {
+		if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this pull request waits for your yes: it is %s. To accept it, put the label `%s`.", d.Says(), record.AcceptedLabel(f))); err != nil {
 			return nil, err
 		}
 		return waits("", d.Says())
@@ -101,12 +101,12 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		// for a person's yes again until a person lifts it (docs/adr/0060-the-person-is-on-the-loop.md).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `enterprising`, but a release candidate was refused: features and tasks wait for a person's yes on each pull request until a person closes %s.\n\n- To accept this one, put the label `%s`.",
-			d.Says(), n.demoted[kindFeature], backlog.AcceptedLabel(f))
+			d.Says(), n.demoted[kindFeature], record.AcceptedLabel(f))
 		body += freed(f, w, d) + headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 			return nil, err
 		}
-		if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this pull request waits for your yes: it is %s, and features and tasks wait for one since a release candidate was refused. To accept it, put the label `%s`.", d.Says(), backlog.AcceptedLabel(f))); err != nil {
+		if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this pull request waits for your yes: it is %s, and features and tasks wait for one since a release candidate was refused. To accept it, put the label `%s`.", d.Says(), record.AcceptedLabel(f))); err != nil {
 			return nil, err
 		}
 		return waits("warn", fmt.Sprintf("%s, but features and tasks wait for a person's yes since a release candidate was refused (%s)", d.Says(), n.demoted[kindFeature]))
@@ -114,7 +114,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		// Said once on it, edited in place, as the waits above are.
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: %s, but the reviewer's findings are open:\n\n- %s\n\n- To accept this one anyway, put the label `%s`.\n- Or fix the findings: the next push is read again.",
-			d.Says(), strings.Join(d.Open, "\n- "), backlog.AcceptedLabel(f))
+			d.Says(), strings.Join(d.Open, "\n- "), record.AcceptedLabel(f))
 		body += headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits=findings"), true); err != nil {
 			return nil, err
@@ -122,7 +122,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		// Other findings are another thing asked: the call's wait holds
 		// them, never the head they were read on.
 		sum := sha256.Sum256([]byte(strings.Join(d.Open, "\n")))
-		if err := callWaitAsking(f, o, w, d.Issue, "findings", fmt.Sprintf("findings/%x", sum[:6]), fmt.Sprintf("this pull request waits for your yes: the reviewer's findings are open:\n\n- %s\n\nTo accept it anyway, put the label `%s`; or have them fixed, the next push read again.", strings.Join(d.Open, "\n- "), backlog.AcceptedLabel(f))); err != nil {
+		if err := callWaitAsking(f, o, w, d.Issue, "findings", fmt.Sprintf("findings/%x", sum[:6]), fmt.Sprintf("this pull request waits for your yes: the reviewer's findings are open:\n\n- %s\n\nTo accept it anyway, put the label `%s`; or have them fixed, the next push read again.", strings.Join(d.Open, "\n- "), record.AcceptedLabel(f))); err != nil {
 			return nil, err
 		}
 		return waits("warn", fmt.Sprintf("%s, but the reviewer's findings are open: %s", d.Says(), strings.Join(d.Open, "; ")))
@@ -163,8 +163,8 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		// reviewer in the merge-request line, a head pushed within the
 		// question's delay waits for it (docs/adr/0060-the-person-is-on-the-loop.md, decision 1).
 		if o.Reviewer {
-			if at, ok := pushedAt(w.st, w.tip); ok && clock.Since(at) < backlog.DefaultWait.D {
-				w.say("review-to-come", "", fmt.Sprintf("%s, but %s: it waits for the reviewer, which reads each push, until %s; then a person's yes", d.Says(), why, at.Add(backlog.DefaultWait.D).UTC().Format(time.RFC3339)))
+			if at, ok := pushedAt(w.st, w.tip); ok && clock.Since(at) < record.DefaultWait.D {
+				w.say("review-to-come", "", fmt.Sprintf("%s, but %s: it waits for the reviewer, which reads each push, until %s; then a person's yes", d.Says(), why, at.Add(record.DefaultWait.D).UTC().Format(time.RFC3339)))
 				return nil, nil
 			}
 		}
@@ -177,21 +177,21 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			// head was pushed: the local forge keeps no push (#1327).
 			how = "- The reviewer, in the merge-request line, gave no verdict on this head yet: the line run on it asks it (a new push, its job run again, or `workline route merge-request` on a local forge)."
 			if _, ok := pushedAt(w.st, w.tip); ok {
-				how = fmt.Sprintf("- The reviewer, in the merge-request line, gave no verdict on this head within %s of its push: a new push, or its job run again, asks it.", backlog.DefaultWait.Say())
+				how = fmt.Sprintf("- The reviewer, in the merge-request line, gave no verdict on this head within %s of its push: a new push, or its job run again, asks it.", record.DefaultWait.Say())
 			}
 		}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s, but %s. The project's merge policy is `%s`: the developer's code merges with no person's yes only once the reviewer's verdict is on its head, no finding open that blocks or is Important.\n\n- To accept this one, put the label `%s`.\n%s",
-			d.Says(), why, o.Merge, backlog.AcceptedLabel(f), how)
+			d.Says(), why, o.Merge, record.AcceptedLabel(f), how)
 		body += headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+devmark.Unreviewed), true); err != nil {
 			return nil, err
 		}
-		if err := callWait(f, o, w, d.Issue, devmark.Unreviewed, fmt.Sprintf("this pull request waits for the reviewer's verdict on its head, or your yes: %s. To accept it, put the label `%s`; or ask the reviewer: %s", why, backlog.AcceptedLabel(f), strings.TrimPrefix(how, "- "))); err != nil {
+		if err := callWait(f, o, w, d.Issue, devmark.Unreviewed, fmt.Sprintf("this pull request waits for the reviewer's verdict on its head, or your yes: %s. To accept it, put the label `%s`; or ask the reviewer: %s", why, record.AcceptedLabel(f), strings.TrimPrefix(how, "- "))); err != nil {
 			return nil, err
 		}
 		return waits("", d.Says()+", but "+why)
 	}
-	if d.Kind == devmark.KindTask && o.Merge != engine.MergeEnterprising {
+	if d.Kind == devmark.KindTask && o.Merge != runner.MergeEnterprising {
 		// A task merges alone only on its proof of no behaviour changed
 		// (behaviourChanged): else it waits, as any task does.
 		why, err := behaviourChanged(o, w, d)
@@ -201,22 +201,22 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if why != "" {
 			t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 			body := fmt.Sprintf("**Waiting for a person's yes**: this is %s, but %s. The project's merge policy is `%s`, `merge.alone` listing `task`: a task merges with no person's yes only when it changes no behaviour, its tests as they were and the judge's yes on its head.\n\n- To accept this one, put the label `%s`.",
-				d.Says(), why, o.Merge, backlog.AcceptedLabel(f))
+				d.Says(), why, o.Merge, record.AcceptedLabel(f))
 			body += freed(f, w, d) + headTrouble(o, m, hand, w)
 			if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 				return nil, err
 			}
-			if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this task waits for your yes: %s. To accept it, put the label `%s`.", why, backlog.AcceptedLabel(f))); err != nil {
+			if err := callWait(f, o, w, d.Issue, d.Kind, fmt.Sprintf("this task waits for your yes: %s. To accept it, put the label `%s`.", why, record.AcceptedLabel(f))); err != nil {
 				return nil, err
 			}
 			return waits("", d.Says()+", but "+why)
 		}
 	}
-	if d.WaitsForAYes() && d.Milestone == "" && o.Merge == engine.MergeEnterprising {
+	if d.WaitsForAYes() && d.Milestone == "" && o.Merge == runner.MergeEnterprising {
 		// At `enterprising`, a feature or a task goes into a milestone,
 		// whose release candidate a person tries (docs/adr/0060-the-person-is-on-the-loop.md): the product
 		// owner puts a feature there at ready; one readied before, here.
-		title, err := engine.FeatureMilestone(f, o.Repo, d.Issue)
+		title, err := runner.FeatureMilestone(f, o.Repo, d.Issue)
 		if err != nil {
 			if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 				return nil, err
@@ -238,12 +238,12 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			// head is told what it needs now (#2123).
 			t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
 			body := fmt.Sprintf("**Waiting for a person's yes**: this is %s, but %s. The project's merge policy is `%s`: a bug's fix merges once a test that failed on the base proves the bug and every gate passes.\n\n- To accept this one, put the label `%s`.\n- Not a bug? Change the label on #%d.",
-				d.Says(), why, o.Merge, backlog.AcceptedLabel(f), d.Issue)
+				d.Says(), why, o.Merge, record.AcceptedLabel(f), d.Issue)
 			body += headTrouble(o, m, hand, w)
 			if err := f.Sticky(t, body, forge.Marker("merge-waits="+devmark.Unreproduced), true); err != nil {
 				return nil, err
 			}
-			if err := callWait(f, o, w, d.Issue, devmark.Unreproduced, fmt.Sprintf("this fix waits for your yes: %s. To accept it, put the label `%s`; not a bug, change the label on #%d.", why, backlog.AcceptedLabel(f), d.Issue)); err != nil {
+			if err := callWait(f, o, w, d.Issue, devmark.Unreproduced, fmt.Sprintf("this fix waits for your yes: %s. To accept it, put the label `%s`; not a bug, change the label on #%d.", why, record.AcceptedLabel(f), d.Issue)); err != nil {
 				return nil, err
 			}
 			return waits("", d.Says()+", but "+why)
@@ -256,7 +256,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 // `normal`, `merge.alone` listing `task` (docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md); its proof is weighed
 // after the review (behaviourChanged).
 func taskAlone(o FollowOptions, n *normal, d devmark.Merge) bool {
-	return d.Kind == devmark.KindTask && o.Merge == engine.MergeNormal && !n.asked(devmark.KindTask)
+	return d.Kind == devmark.KindTask && o.Merge == runner.MergeNormal && !n.asked(devmark.KindTask)
 }
 
 // behaviourChanged says why a task does not show it keeps the behaviour,
@@ -272,11 +272,11 @@ func behaviourChanged(o FollowOptions, w weighed, d devmark.Merge) (string, erro
 	case !tests.PathsSet:
 		return "the project's test files are the generic guess: the tester's `test-paths`, or a listed pack, say which they are", nil
 	}
-	from, err := engine.Git(o.Repo, nil, "merge-base", w.baseTip, w.tip)
+	from, err := runner.Git(o.Repo, nil, "merge-base", w.baseTip, w.tip)
 	if err != nil {
 		return "", err
 	}
-	out, err := engine.Git(o.Repo, nil, "diff", "--name-status", "--no-renames", "-z", from, w.tip)
+	out, err := runner.Git(o.Repo, nil, "diff", "--name-status", "--no-renames", "-z", from, w.tip)
 	if err != nil {
 		return "", err
 	}
@@ -355,7 +355,7 @@ func reviewedTip(repo, tip, baseTip string) string {
 		if !OwnMerge(repo, tip, baseTip) {
 			break
 		}
-		parent, err := engine.Git(repo, nil, "rev-parse", tip+"^1")
+		parent, err := runner.Git(repo, nil, "rev-parse", tip+"^1")
 		if err != nil {
 			break
 		}
@@ -382,7 +382,7 @@ func unreproduced(repo, baseTip, tip string, d devmark.Merge) (string, error) {
 	if !d.Reproduced {
 		return "its code starts from no tester's Draft: no test red on the base shows the bug", nil
 	}
-	out, err := engine.Git(repo, nil, "log", "--format=%H", baseTip+".."+tip)
+	out, err := runner.Git(repo, nil, "log", "--format=%H", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -400,7 +400,7 @@ func unreproduced(repo, baseTip, tip string, d devmark.Merge) (string, error) {
 // when every one is. On the local forge, which names no committer, the
 // trailer alone tells, every commit in the clone the person's.
 func notCoded(repo, baseTip, tip, committer string, local bool) (string, error) {
-	out, err := engine.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
+	out, err := runner.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -420,11 +420,11 @@ func notCoded(repo, baseTip, tip, committer string, local bool) (string, error) 
 // steersAny names the first file the branch changes since it left base
 // that never merges by the policy alone, and why; "" when there is none.
 func steersAny(repo, baseTip, tip string, steers func(string) string) (string, error) {
-	from, err := engine.Git(repo, nil, "merge-base", baseTip, tip)
+	from, err := runner.Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	files, err := engine.Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
+	files, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}

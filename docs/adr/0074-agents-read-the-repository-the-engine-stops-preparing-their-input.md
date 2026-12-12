@@ -20,7 +20,7 @@
   three repositories, reviewer 5, product owner 5, documentalist 4.
 - **Their first cause is one: they do not see the repository.** Each
   gets a task that Go code cut for it, and `claude` with no tools
-  ([claude.go](../../internal/agent/claude.go)).
+  ([claude.go](../../internal/runner/agent/claude.go)).
   - **Reviewer**: about 12 of the maintainer's 28 later points were
     never raised; 33 of 63 pull requests were read by hunks.
   - **Documentalist**: three pull requests stamped 5 docs and changed

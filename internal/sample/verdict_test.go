@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // The judge is never a model that acted: of Claude, the first of its
@@ -88,10 +88,10 @@ func TestTextRead(t *testing.T) {
 		edited   bool
 		why      string
 	}{
-		{backlog.BodyDigest(now), nil, now, false, ""},
-		{backlog.BodyDigest(old), history, old, true, ""},
-		{backlog.BodyDigest(old), nil, "", false, "not the issue's body now, and this forge keeps no edit history"},
-		{backlog.BodyDigest(old), failing, "", false, "not the issue's body now, and its edit history could not be read: HTTP 502"},
+		{record.BodyDigest(now), nil, now, false, ""},
+		{record.BodyDigest(old), history, old, true, ""},
+		{record.BodyDigest(old), nil, "", false, "not the issue's body now, and this forge keeps no edit history"},
+		{record.BodyDigest(old), failing, "", false, "not the issue's body now, and its edit history could not be read: HTTP 502"},
 		{"0123456789ab", history, "", false, "neither the issue's body now nor a version its edit history keeps"},
 	} {
 		text, edited, why := textRead(now, c.digest, c.versions)

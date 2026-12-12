@@ -11,30 +11,31 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // correctable are the meanings of the person's part a correction may be
 // proposed on: the Scope is the role's own to rewrite, the Verification
 // the tester's.
-var correctable = []work.Meaning{work.Need, work.Example, work.Steps, work.Validation}
+var correctable = []worktext.Meaning{worktext.Need, worktext.Example, worktext.Steps, worktext.Validation}
 
 // corrections are the sections c names in Correct, by meaning or heading,
 // that body holds with text and c gives another text for: what it
 // proposes to correct, by heading.
-func corrections(body string, c Proposal) []string {
-	have := work.ByMeaning(body)
+func corrections(body string, c record.Proposal) []string {
+	have := worktext.ByMeaning(body)
 	var out []string
 	for _, m := range correctable {
 		if !slices.ContainsFunc(c.Correct, func(n string) bool {
 			n = strings.TrimSpace(n)
-			return work.Meaning(strings.ToLower(n)) == m || work.MeaningOf(n) == m
+			return worktext.Meaning(strings.ToLower(n)) == m || worktext.MeaningOf(n) == m
 		}) {
 			continue
 		}
 		old, ok := have[m]
 		text := strings.TrimSpace(c.Text(m))
-		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || squeeze(StripDrafts(old.Text)) == squeeze(text) {
+		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || record.Squeeze(StripDrafts(old.Text)) == record.Squeeze(text) {
 			continue
 		}
 		out = append(out, old.Heading)
@@ -45,35 +46,15 @@ func corrections(body string, c Proposal) []string {
 // splitCorrection splits a refine into what it writes now, facts, and the
 // correction it proposes, corr: the sections c.Correct names, their text
 // alone.
-func splitCorrection(body string, c Proposal, role string) (facts, corr Proposal) {
+func splitCorrection(body string, c record.Proposal, role string) (facts, corr record.Proposal) {
 	facts = c
-	corr = Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
+	corr = record.Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
 	for _, h := range c.Correct {
-		m := work.MeaningOf(h)
-		corr.setText(m, c.Text(m))
-		facts.setText(m, "")
+		m := worktext.MeaningOf(h)
+		corr.SetText(m, c.Text(m))
+		facts.SetText(m, "")
 	}
 	facts.Correct = nil
 	_, facts.Added, _ = Refine(body, facts, role)
 	return facts, corr
-}
-
-// setText sets the text c gives the section of meaning m.
-func (c *Proposal) setText(m work.Meaning, text string) {
-	switch m {
-	case work.Need:
-		c.Need = text
-	case work.Example:
-		c.Example = text
-	case work.Steps:
-		c.Steps = text
-	case work.Validation:
-		c.Validation = text
-	}
-}
-
-// corrected says what accepting a correction does: the sections replaced,
-// a person's text kept until then.
-func corrected(c Proposal) string {
-	return "Replace its " + and(c.Correct) + " with the corrected text below; what is there stays until a person says yes."
 }

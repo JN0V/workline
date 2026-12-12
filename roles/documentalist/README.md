@@ -8,7 +8,7 @@ sources:
   - roles/documentalist/role.yaml#settings
   - roles/documentalist/code/freshness.go#wholeCharsMax
   - roles/documentalist/code/freshness.go#checkWholeChars
-  - internal/kit/docmark/docmark.go#SampleSettings
+  - internal/line/issue/docmark/docmark.go#SampleSettings
   - roles/documentalist/code/documentalist.go#preRun.sayShallow
   - cmd/workline/main.go#prePushLine
   - defaults/ci/github/workline-gardening.yml#on

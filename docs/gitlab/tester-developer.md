@@ -9,7 +9,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:review
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:garden:propose
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
-  - internal/agent/claude.go#shellTools
+  - internal/runner/agent/claude.go#shellTools
   - roles/tester/role.yaml#events
   - roles/developer/role.yaml#events
   - Dockerfile

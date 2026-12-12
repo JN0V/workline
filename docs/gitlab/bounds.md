@@ -1,14 +1,14 @@
 ---
 sources:
   - defaults/ci/gitlab/workline-bounds.gitlab-ci.yml
-  - internal/doctor/guard.go#boundsGuard
-  - internal/doctor/guard.go#ciFiles
-  - internal/doctor/guard.go#ownerless
+  - internal/machine/doctor/guard.go#boundsGuard
+  - internal/machine/doctor/guard.go#ciFiles
+  - internal/machine/doctor/guard.go#ownerless
   - internal/forge/gitlab_guard.go#Guard
   - internal/forge/gitlab_guard.go#gitlab.PipelineGuard
   - internal/forge/gitlab_guard.go#tier
-  - internal/steer/codeowners.go#ParseCodeowners
-  - internal/steer/codeowners.go#Codeowners.owns
+  - internal/checks/steer/codeowners.go#ParseCodeowners
+  - internal/checks/steer/codeowners.go#Codeowners.owns
   - roles/developer/code/prbounds.go#BoundsKey
 checked: e81df7b34
 judged: eb16524

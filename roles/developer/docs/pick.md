@@ -2,8 +2,8 @@
 sources:
   - roles/developer/code/developer.go
   - roles/tester/code/proof.go
-  - internal/kit/testmark
-  - internal/kit/devmark
+  - internal/line/issue/testmark
+  - internal/line/issue/devmark
 checked: b85f39148
 verified: agent:claude-code
 ---

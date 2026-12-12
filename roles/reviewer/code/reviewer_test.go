@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/commitmsg"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
 )
 
 // The issue a finding outside the change becomes opens with what a person

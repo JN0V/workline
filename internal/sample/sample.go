@@ -22,15 +22,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -132,7 +132,7 @@ func Draw(o Options) *Result {
 	err := draw(o, res)
 	// What its judge spent is kept as a run of the sample, for the next
 	// week's tokens: its folder is gone on return (#1413).
-	if kerr := engine.KeepCalls(engine.RunsDir(o.Repo), "sample", res.Calls); kerr != nil && err == nil {
+	if kerr := runner.KeepCalls(runner.RunsDir(o.Repo), "sample", res.Calls); kerr != nil && err == nil {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "sample-calls-kept", Level: "warn", Message: "the sample's own calls could not be kept in the runs folder's tally: " + kerr.Error()})
 	}
 	if err != nil {
@@ -281,7 +281,7 @@ func draw(o Options, res *Result) error {
 			tokensTo = time.Now()
 		}
 	}
-	res.Tokens = tokensOf(engine.RunsDir(o.Repo), o.Forge, tokensFrom, tokensTo)
+	res.Tokens = tokensOf(runner.RunsDir(o.Repo), o.Forge, tokensFrom, tokensTo)
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "sample-tokens", Level: "warn", Message: "tokens: " + res.Tokens.Words()})
 	for _, why := range res.NotDrawn {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "sample-not-drawn", Level: "warn", Message: "not drawn: " + why})

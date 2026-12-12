@@ -1,55 +1,55 @@
 ---
 sources:
   - cmd/workline/main.go#hooksCmd
-  - internal/hooks/hooks.go#InstallGlobal
-  - internal/hooks/hooks.go#UninstallGlobal
-  - internal/hooks/hooks.go#InstallRepo
-  - internal/hooks/hooks.go#dispatcher
+  - internal/machine/hooks/hooks.go#InstallGlobal
+  - internal/machine/hooks/hooks.go#UninstallGlobal
+  - internal/machine/hooks/hooks.go#InstallRepo
+  - internal/machine/hooks/hooks.go#dispatcher
   - cmd/workline/main.go#setupCmd
-  - internal/setup/setup.go#Run
-  - internal/setup/setup.go#contains
-  - internal/doctor/hook.go#issueHookOf
-  - internal/doctor/hook.go#issueNotes
+  - internal/machine/setup/setup.go#Run
+  - internal/machine/setup/setup.go#contains
+  - internal/machine/doctor/hook.go#issueHookOf
+  - internal/machine/doctor/hook.go#issueNotes
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
   - cmd/workline/main.go#initCmd
   - cmd/workline/main.go#initPacks
-  - internal/routing/adopt.go#RoutePrePush
+  - internal/line/states/routing/adopt.go#RoutePrePush
   - cmd/workline/main.go#doctorCmd
-  - internal/doctor/doctor.go#machine
-  - internal/doctor/doctor.go#agent
-  - internal/doctor/doctor.go#repository
-  - internal/doctor/doctor.go#docs
+  - internal/machine/doctor/doctor.go#machine
+  - internal/machine/doctor/doctor.go#agent
+  - internal/machine/doctor/doctor.go#repository
+  - internal/machine/doctor/doctor.go#docs
   - roles/documentalist/code/documentalist.go#Coverage
   - roles/documentalist/code/unread.go#UnreadDocs
-  - internal/doctor/doctor.go#hooksPath
-  - internal/doctor/doctor.go#forgeCommand
-  - internal/doctor/workflows.go#ciTemplates
-  - internal/doctor/levels.go#levels
-  - internal/doctor/packs.go#languagePacks
-  - internal/doctor/tests.go#testCommand
-  - internal/doctor/tests.go#testCommandRuns
-  - internal/doctor/languages.go#languages
-  - internal/doctor/conversations.go#findingsOnMergeRequests
-  - internal/doctor/guard.go#bypassGuard
-  - internal/doctor/event_policy.go#blockedEvent
-  - internal/doctor/guard.go#guardedList
-  - internal/doctor/variables.go#tokensScoped
-  - internal/doctor/variables.go#onGitLab
-  - internal/doctor/hook.go#issueHook
+  - internal/machine/doctor/doctor.go#hooksPath
+  - internal/machine/doctor/doctor.go#forgeCommand
+  - internal/machine/doctor/workflows.go#ciTemplates
+  - internal/machine/doctor/levels.go#levels
+  - internal/machine/doctor/packs.go#languagePacks
+  - internal/machine/doctor/tests.go#testCommand
+  - internal/machine/doctor/tests.go#testCommandRuns
+  - internal/machine/doctor/languages.go#languages
+  - internal/machine/doctor/conversations.go#findingsOnMergeRequests
+  - internal/machine/doctor/guard.go#bypassGuard
+  - internal/machine/doctor/event_policy.go#blockedEvent
+  - internal/machine/doctor/guard.go#guardedList
+  - internal/machine/doctor/variables.go#tokensScoped
+  - internal/machine/doctor/variables.go#onGitLab
+  - internal/machine/doctor/hook.go#issueHook
   - cmd/workline/cli.go#versionCmd
   - cmd/workline/main.go#engineVersion
   - cmd/workline/main.go#personal
   - cmd/workline/main.go#prePush
   - cmd/workline/main.go#prePushLine
   - cmd/workline/main.go#prePushQuiet
-  - internal/hooks/approve.go#Push.channels
-  - internal/hooks/approve.go#Approve
-  - internal/hooks/approve.go#ask
-  - internal/hooks/approve.go#askOnce
-  - internal/hooks/approve.go#answerTimeout
-  - internal/hooks/editor.go#editorSocket
-  - internal/line/seconds.go#Result.Times
-  - internal/line/seconds.go#Result.OverBudget
+  - internal/machine/hooks/approve.go#Push.channels
+  - internal/machine/hooks/approve.go#Approve
+  - internal/machine/hooks/approve.go#ask
+  - internal/machine/hooks/approve.go#askOnce
+  - internal/machine/hooks/approve.go#answerTimeout
+  - internal/machine/hooks/editor.go#editorSocket
+  - internal/line/states/seconds.go#Result.Times
+  - internal/line/states/seconds.go#Result.OverBudget
   - defaults/routing.yaml#budgets
 checked: 3f432ab14
 verified: agent:claude-code

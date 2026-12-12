@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/commitmsg"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
 )
 
 // commentStyles are the line-comment openers of a file, by its extension;

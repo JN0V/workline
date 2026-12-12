@@ -9,142 +9,31 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
-
-// A changed need flags the open issues it touches (ADR-0032), as a
-// requirements tool marks a link suspect when the item upstream changes:
-// a person's change to an issue's Need or Scope, or to the lines of a file
-// an issue was imported from, has the issues built on it read again or
-// listed for a person; every act on them is proposed, never done alone.
-
-// Watched are the sections whose change touches the issues built on an
-// issue: what it needs, and the part of the code it holds.
-var Watched = []work.Meaning{work.Need, work.Scope}
-
-// Basis is what an issue's state keeps of its watched sections, to tell a
-// person's change from the engine's: their text, the engine's own lines
-// (a draft line, a blocked-by line) left out, each under its heading in
-// the body.
-func Basis(body string) map[string]string {
-	have := work.ByMeaning(body)
-	out := map[string]string{}
-	for _, m := range Watched {
-		var kept []string
-		for _, l := range strings.Split(have[m].Text, "\n") {
-			if !strings.Contains(l, "<!-- workline:") {
-				kept = append(kept, l)
-			}
-		}
-		if t := strings.TrimSpace(strings.Join(kept, "\n")); t != "" {
-			out[have[m].Heading] = t
-		}
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-// An issue's state records each section under the heading it had in the
-// body, and is read by meaning (ADR-0039): a section the role wrote, or a
-// person deleted, under a heading is the same section under any other
-// heading of its meaning — one deleted under an old name is never written
-// under a new one.
-
-// recorded is the heading a section of meaning m is recorded under in one
-// of the state's lists, keyed by heading, and what it holds there; "" when
-// none.
-func recorded(kept map[string]string, m work.Meaning) (string, string) {
-	for _, h := range work.Headings.Of(m) {
-		if v := kept[h]; v != "" {
-			return h, v
-		}
-	}
-	return "", ""
-}
-
-// wrote is the heading the role recorded writing a section of meaning m
-// under, and the digest of what it wrote; "" when it wrote none.
-func (s *State) wrote(m work.Meaning) (string, string) {
-	if s == nil {
-		return "", ""
-	}
-	return recorded(s.Wrote, m)
-}
-
-// SetWrote records that the role wrote a section under a heading, by its
-// digest: in place of what it recorded under another heading of the same
-// meaning.
-func (s *State) SetWrote(name, digest string) {
-	if s.Wrote == nil {
-		s.Wrote = map[string]string{}
-	}
-	if m := work.MeaningOf(name); m != "" {
-		for _, h := range work.Headings.Of(m) {
-			delete(s.Wrote, h)
-		}
-	}
-	s.Wrote[name] = digest
-}
-
-// KeptText is the text the state kept of a watched section, by its
-// meaning, under whichever heading it was kept: "" when none.
-func (s *State) KeptText(name string) string {
-	if s == nil {
-		return ""
-	}
-	_, text := recorded(s.Sections, work.MeaningOf(name))
-	return text
-}
 
 // BasisText is the text Basis keeps of a body's watched section, by its
 // meaning: "" when the body has none.
 func BasisText(body, name string) string {
-	_, text := recorded(Basis(body), work.MeaningOf(name))
+	_, text := record.RecordedUnder(record.Basis(body), worktext.MeaningOf(name))
 	return text
-}
-
-// Keep records in the state the body the engine read or left: its digest,
-// and its watched sections.
-func (s *State) Keep(body string) {
-	s.Body = BodyDigest(body)
-	s.Sections = Basis(body)
-	s.Deleted = DeletedSections(s, body)
-}
-
-// DeletedSections are the sections the role wrote (State.Wrote) that a
-// person took out of the body since — the heading gone, or its text —,
-// with those the state holds already: each a "no" for that section, never
-// written again (ADR-0038).
-func DeletedSections(s *State, body string) []string {
-	if s == nil {
-		return nil
-	}
-	out := slices.Clone(s.Deleted)
-	have := work.ByMeaning(body)
-	for _, m := range layout() {
-		if name, wrote := s.wrote(m); wrote != "" && strings.TrimSpace(have[m].Text) == "" && !work.Has(out, m) {
-			out = append(out, name)
-		}
-	}
-	return out
 }
 
 // Rewritten are the watched sections a person rewrote since the state was
 // kept, spaces aside: a section written where there was none is not a
 // change to what others were built on, nor is a state that kept none yet.
-func Rewritten(st *State, body string) []string {
+func Rewritten(st *record.State, body string) []string {
 	if st == nil || st.Sections == nil {
 		return nil
 	}
-	now := Basis(body)
+	now := record.Basis(body)
 	var out []string
-	for _, m := range Watched {
-		kept, old := recorded(st.Sections, m)
-		name, text := recorded(now, m)
-		if old == "" || squeeze(old) == squeeze(text) {
+	for _, m := range record.Watched {
+		kept, old := record.RecordedUnder(st.Sections, m)
+		name, text := record.RecordedUnder(now, m)
+		if old == "" || record.Squeeze(old) == record.Squeeze(text) {
 			continue
 		}
 		if name == "" {
@@ -214,14 +103,14 @@ func Touched(id int, open []forge.Issue, sources map[int][]string, scope bool) [
 	for _, is := range open {
 		byID[is.ID] = is
 	}
-	for _, n := range Parts(byID[id]) {
+	for _, n := range record.Parts(byID[id]) {
 		if _, ok := byID[n]; ok && !seen[n] {
 			seen[n] = true
 			out = append(out, Touch{Issue: n, How: TouchPart})
 		}
 	}
 	for _, is := range open {
-		if !seen[is.ID] && slices.Contains(Blockers(is), id) {
+		if !seen[is.ID] && slices.Contains(record.Blockers(is), id) {
 			seen[is.ID] = true
 			out = append(out, Touch{Issue: is.ID, How: TouchWaits})
 		}

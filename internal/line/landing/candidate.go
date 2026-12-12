@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A milestone's release candidate (docs/adr/0060-the-person-is-on-the-loop.md, §4): at `merge: {autonomy:
@@ -49,12 +49,12 @@ const kindFeature = "feature"
 // the release tool for version: release-please's `Release-As:` footer.
 func releaseAs(repo, parent, version string) (string, error) {
 	msg := fmt.Sprintf("chore: release %s\n\nRelease-As: %s\n", version, version)
-	return engine.Git(repo, strings.NewReader(msg), "commit-tree", parent+"^{tree}", "-p", parent)
+	return runner.Git(repo, strings.NewReader(msg), "commit-tree", parent+"^{tree}", "-p", parent)
 }
 
 // push sets origin's branch to commit, a fast-forward.
 func push(repo, commit, branch string) error {
-	if _, err := engine.Git(repo, nil, "push", "-q", "origin", commit+":refs/heads/"+branch); err != nil {
+	if _, err := runner.Git(repo, nil, "push", "-q", "origin", commit+":refs/heads/"+branch); err != nil {
 		return fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
 	return nil
@@ -85,8 +85,8 @@ type candidateRun struct {
 	o        FollowOptions
 	app      string
 	tip      string // the base's tip on origin
-	r        engine.Releases
-	res      *engine.Result
+	r        runner.Releases
+	res      *runner.Result
 	accepted string // the label of a person's yes
 }
 
@@ -97,7 +97,7 @@ func (c *candidateRun) say(rule, level, where, msg string) {
 // candidates tends the milestones' release candidates at `enterprising`,
 // before the merge policy weighs anything: a refusal's demotion is then
 // read by it. It sums up what it did.
-func candidates(f forge.Forge, o FollowOptions, local bool, res *engine.Result) (string, error) {
+func candidates(f forge.Forge, o FollowOptions, local bool, res *runner.Result) (string, error) {
 	b, ok := f.(forge.Backlog)
 	mi, ok2 := f.(forge.Milestoned)
 	if !ok || !ok2 || local {
@@ -112,11 +112,11 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *engine.Result) 
 	if app == "" {
 		return "candidates: none, the token is no App's", nil
 	}
-	c := &candidateRun{f: f, b: b, mi: mi, o: o, app: app, res: res, accepted: backlog.AcceptedLabel(f)}
+	c := &candidateRun{f: f, b: b, mi: mi, o: o, app: app, res: res, accepted: record.AcceptedLabel(f)}
 	if c.tip, err = remoteTip(o.Repo, o.Base); err != nil {
 		return "", err
 	}
-	if c.r, err = engine.RemoteReleases(o.Repo); err != nil {
+	if c.r, err = runner.RemoteReleases(o.Repo); err != nil {
 		return "", err
 	}
 	ms, err := b.Milestones()
@@ -125,7 +125,7 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *engine.Result) 
 	}
 	var said []string
 	for _, m := range ms {
-		v, ok := engine.MilestoneVersion(m.Title)
+		v, ok := runner.MilestoneVersion(m.Title)
 		if !ok {
 			continue // a person's milestone, named by no version: no candidate
 		}
@@ -145,7 +145,7 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *engine.Result) 
 
 // milestone tends one milestone's candidate, and says what it did, "" for
 // nothing.
-func (c *candidateRun) milestone(title string, v engine.MinorVersion) (string, error) {
+func (c *candidateRun) milestone(title string, v runner.MinorVersion) (string, error) {
 	issues, err := c.mi.MilestoneIssues(title)
 	if err != nil {
 		return "", err
@@ -180,7 +180,7 @@ func (c *candidateRun) milestone(title string, v engine.MinorVersion) (string, e
 		if err != nil {
 			return "", err
 		}
-		c.say("candidate-cut", "", title, fmt.Sprintf("its %d issues closed: %s cut from %s (%s), the release tool asked for v%s; tried on #%d", len(others), branch, c.o.Base, engine.Short(c.tip), v.RC(1), id))
+		c.say("candidate-cut", "", title, fmt.Sprintf("its %d issues closed: %s cut from %s (%s), the release tool asked for v%s; tried on #%d", len(others), branch, c.o.Base, runner.Short(c.tip), v.RC(1), id))
 		return fmt.Sprintf("%s cut, v%s asked for", branch, v.RC(1)), nil
 	}
 	btip, err := fetchBranch(c.o.Repo, branch)
@@ -226,18 +226,18 @@ func (c *candidateRun) milestone(title string, v engine.MinorVersion) (string, e
 
 // fetchBranch fetches origin's branch and returns its tip.
 func fetchBranch(repo, branch string) (string, error) {
-	if _, err := engine.Git(repo, nil, "fetch", "-q", "--tags", "origin", "refs/heads/"+branch); err != nil {
+	if _, err := runner.Git(repo, nil, "fetch", "-q", "--tags", "origin", "refs/heads/"+branch); err != nil {
 		return "", fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
-	return engine.Git(repo, nil, "rev-parse", "FETCH_HEAD")
+	return runner.Git(repo, nil, "rev-parse", "FETCH_HEAD")
 }
 
 // askedRC is the last `-rc.N` the branch asks the release tool for past
 // the base, 1 when it names none.
 func askedRC(repo, baseTip, btip string) int {
-	out, _ := engine.Git(repo, nil, "log", "--format=%B", baseTip+".."+btip)
+	out, _ := runner.Git(repo, nil, "log", "--format=%B", baseTip+".."+btip)
 	n := 1
-	for _, m := range engine.ReleaseAsRC.FindAllStringSubmatch(out, -1) {
+	for _, m := range runner.ReleaseAsRC.FindAllStringSubmatch(out, -1) {
 		if k, _ := strconv.Atoi(m[1]); k > n {
 			n = k
 		}
@@ -246,11 +246,11 @@ func askedRC(repo, baseTip, btip string) int {
 }
 
 // open opens the candidate's issue for `-rc.n`, in its milestone.
-func (c *candidateRun) open(title string, v engine.MinorVersion, n int) (int, error) {
+func (c *candidateRun) open(title string, v runner.MinorVersion, n int) (int, error) {
 	if err := c.b.EnsureLabel(CandidateLabel, "fbca04", candidateSays); err != nil {
 		return 0, err
 	}
-	if err := c.b.EnsureLabel(c.accepted, "0e8a16", backlog.AcceptedSays); err != nil {
+	if err := c.b.EnsureLabel(c.accepted, "0e8a16", record.AcceptedSays); err != nil {
 		return 0, err
 	}
 	branch := v.Branch()
@@ -274,21 +274,21 @@ func (c *candidateRun) open(title string, v engine.MinorVersion, n int) (int, er
 // base since the cut, as `git cherry-pick -x` does, in the order merged,
 // then asks the release tool for the next candidate. It says the merge
 // requests copied, and the branch's tip.
-func (c *candidateRun) copy(v engine.MinorVersion, issues []forge.Issue, btip string) ([]string, string, error) {
+func (c *candidateRun) copy(v runner.MinorVersion, issues []forge.Issue, btip string) ([]string, string, error) {
 	merged, ok := c.f.(forge.Merged)
 	if !ok {
 		return nil, btip, nil
 	}
-	from, err := engine.Git(c.o.Repo, nil, "merge-base", c.tip, btip)
+	from, err := runner.Git(c.o.Repo, nil, "merge-base", c.tip, btip)
 	if err != nil {
 		return nil, btip, err
 	}
-	cut, err := engine.Git(c.o.Repo, nil, "rev-list", "--reverse", "--first-parent", from+".."+btip)
+	cut, err := runner.Git(c.o.Repo, nil, "rev-list", "--reverse", "--first-parent", from+".."+btip)
 	if err != nil || cut == "" {
 		return nil, btip, err
 	}
 	first, _, _ := strings.Cut(cut, "\n")
-	at, err := engine.Git(c.o.Repo, nil, "log", "-1", "--format=%cI", first)
+	at, err := runner.Git(c.o.Repo, nil, "log", "-1", "--format=%cI", first)
 	if err != nil {
 		return nil, btip, err
 	}
@@ -319,12 +319,12 @@ func (c *candidateRun) copy(v engine.MinorVersion, issues []forge.Issue, btip st
 		return nil, btip, err
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].MergedAt < all[j].MergedAt })
-	logged, _ := engine.Git(c.o.Repo, nil, "log", "--format=%B", from+".."+btip)
+	logged, _ := runner.Git(c.o.Repo, nil, "log", "--format=%B", from+".."+btip)
 	head, branch := btip, v.Branch()
 	var copied []string
 	for _, mr := range all {
 		issue, ok := closers[mr.ID]
-		if !ok || mr.Base != c.o.Base || mr.MergedAs == "" || engine.IsAncestor(c.o.Repo, mr.MergedAs, btip) ||
+		if !ok || mr.Base != c.o.Base || mr.MergedAs == "" || runner.IsAncestor(c.o.Repo, mr.MergedAs, btip) ||
 			strings.Contains(logged, "(cherry picked from commit "+mr.MergedAs) {
 			continue
 		}
@@ -357,23 +357,23 @@ func parseTime(at string) (time.Time, error) { return time.Parse(time.RFC3339, a
 // cherryPick applies commit's change on head, as `git cherry-pick -x`,
 // with no working tree: the new commit, or why it does not apply.
 func cherryPick(repo, head, commit string) (string, error) {
-	tree, err := engine.Git(repo, nil, "merge-tree", "--write-tree", "--merge-base="+commit+"^", head, commit)
+	tree, err := runner.Git(repo, nil, "merge-tree", "--write-tree", "--merge-base="+commit+"^", head, commit)
 	if err != nil {
 		return "", errors.New("its change clashes with the branch")
 	}
 	tree, _, _ = strings.Cut(tree, "\n")
-	msg, err := engine.Git(repo, nil, "log", "-1", "--format=%B", commit)
+	msg, err := runner.Git(repo, nil, "log", "-1", "--format=%B", commit)
 	if err != nil {
 		return "", err
 	}
 	msg += "\n\n(cherry picked from commit " + commit + ")\n"
-	return engine.Git(repo, strings.NewReader(msg), "commit-tree", tree, "-p", head)
+	return runner.Git(repo, strings.NewReader(msg), "commit-tree", tree, "-p", head)
 }
 
 // yes reads a person's yes on the open candidate, and ships the version
 // on it: the release tool asked for vX.Y.0 on the branch, the issue and
 // the milestone closed.
-func (c *candidateRun) yes(title string, v engine.MinorVersion, is forge.Issue, btip string) (string, error) {
+func (c *candidateRun) yes(title string, v runner.MinorVersion, is forge.Issue, btip string) (string, error) {
 	where := fmt.Sprintf("#%d", is.ID)
 	t := forge.Target{Kind: "issue", ID: is.ID}
 	if !slices.Contains(is.Labels, c.accepted) {
@@ -403,11 +403,11 @@ func (c *candidateRun) yes(title string, v engine.MinorVersion, is forge.Issue, 
 		c.say("candidate-waits", "", where, fmt.Sprintf("%s's yes, but the release tool has tagged no v%s-rc yet: it waits for the tag", by, v.Version()))
 		return "", nil
 	}
-	tagged, err := engine.Git(c.o.Repo, nil, "rev-parse", tag+"^{commit}")
+	tagged, err := runner.Git(c.o.Repo, nil, "rev-parse", tag+"^{commit}")
 	if err != nil {
 		return "", err
 	}
-	at, _ := engine.Git(c.o.Repo, nil, "log", "-1", "--format=%cI", tagged)
+	at, _ := runner.Git(c.o.Repo, nil, "log", "-1", "--format=%cI", tagged)
 	// What ships is what was tried: nothing past the candidate but the
 	// versions the tool bumps and its changelog; the yes given since.
 	untried, err := untried(c.o.Repo, tagged, btip)
@@ -427,7 +427,7 @@ func (c *candidateRun) yes(title string, v engine.MinorVersion, is forge.Issue, 
 		}
 		body := fmt.Sprintf("**workline took `%s` off**: %s. Try the newest candidate once tagged, then put the label again.", c.accepted, again)
 		// A call, naming whose yes it was: only they give it again (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
-		if err := forge.Call(c.f, t, person(c.f, yes.Author), body, forge.Marker("candidate-again="+engine.Short(btip)), ""); err != nil {
+		if err := forge.Call(c.f, t, person(c.f, yes.Author), body, forge.Marker("candidate-again="+runner.Short(btip)), ""); err != nil {
 			return "", err
 		}
 		c.say("candidate-yes-reset", "warn", where, again+": the yes taken off, said on it")
@@ -459,7 +459,7 @@ func (c *candidateRun) yes(title string, v engine.MinorVersion, is forge.Issue, 
 // untried names the files the branch changes past the candidate tried
 // that are more than the release tool's bumps and changelog; "" when none.
 func untried(repo, tagged, btip string) (string, error) {
-	files, err := engine.Git(repo, nil, "diff", "--name-only", "--no-renames", tagged, btip)
+	files, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", tagged, btip)
 	if err != nil || files == "" {
 		return "", err
 	}
@@ -468,11 +468,11 @@ func untried(repo, tagged, btip string) (string, error) {
 		if strings.HasPrefix(strings.ToUpper(p[strings.LastIndex(p, "/")+1:]), "CHANGELOG") {
 			continue
 		}
-		diff, err := engine.Git(repo, nil, "diff", "--no-renames", tagged, btip, "--", p)
+		diff, err := runner.Git(repo, nil, "diff", "--no-renames", tagged, btip, "--", p)
 		if err != nil {
 			return "", err
 		}
-		now := func() (string, error) { return engine.Git(repo, nil, "show", btip+":"+p) }
+		now := func() (string, error) { return runner.Git(repo, nil, "show", btip+":"+p) }
 		if !OnlyBumps(p, diff, now) {
 			more = append(more, "`"+p+"`")
 		}
@@ -483,7 +483,7 @@ func untried(repo, tagged, btip string) (string, error) {
 // refused reads a candidate's issue closed by someone else than workline:
 // a person who may push and merge refuses it, once, and features wait for
 // a person's yes again, in a demotion's issue (demote.go).
-func (c *candidateRun) refused(v engine.MinorVersion, is forge.Issue) (string, error) {
+func (c *candidateRun) refused(v runner.MinorVersion, is forge.Issue) (string, error) {
 	where := fmt.Sprintf("#%d", is.ID)
 	notes, err := c.b.Notes(forge.Target{Kind: "issue", ID: is.ID})
 	if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {

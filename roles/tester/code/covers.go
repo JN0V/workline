@@ -14,8 +14,8 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // CoversKind is the intention the tester's agent declares a scenario's
@@ -80,18 +80,18 @@ func scenarioName(s string) string {
 // matched is the scenario an entry names: the one it names exactly first,
 // so two scenarios differing only in case each keep their entries; else
 // the first sameScenario finds; -1 for none.
-func matched(entry string, scenarios []work.Scenario) int {
-	if i := slices.IndexFunc(scenarios, func(sc work.Scenario) bool { return scenarioName(sc.Name) == scenarioName(entry) }); i >= 0 {
+func matched(entry string, scenarios []worktext.Scenario) int {
+	if i := slices.IndexFunc(scenarios, func(sc worktext.Scenario) bool { return scenarioName(sc.Name) == scenarioName(entry) }); i >= 0 {
 		return i
 	}
-	return slices.IndexFunc(scenarios, func(sc work.Scenario) bool { return sameScenario(entry, sc.Name) })
+	return slices.IndexFunc(scenarios, func(sc worktext.Scenario) bool { return sameScenario(entry, sc.Name) })
 }
 
 // held holds the entries to the issue's scenarios: tested, the ids each
 // declares; said, the reason of each no test can check; the findings of
 // a scenario with no entry, an entry naming none, or one with neither
 // tests nor reason, each the answer's to mend.
-func held(covers []declared, scenarios []work.Scenario) (tested map[string][]string, said map[string]string, findings []verdict.Finding) {
+func held(covers []declared, scenarios []worktext.Scenario) (tested map[string][]string, said map[string]string, findings []verdict.Finding) {
 	tested, said = map[string][]string{}, map[string]string{}
 	for _, c := range covers {
 		i := matched(c.Scenario, scenarios)
@@ -210,7 +210,7 @@ func fileNamed(t string, written []string) (file, name string, ok bool) {
 // found holds each scenario's declared ids to the new tests: matched, the
 // tests each scenario is proven by; the findings of an id found nowhere,
 // or the tail of several tests, the answer's to mend, asked again.
-func found(tested map[string][]string, scenarios []work.Scenario, newTests, written []string) (matched map[string][]string, findings []verdict.Finding) {
+func found(tested map[string][]string, scenarios []worktext.Scenario, newTests, written []string) (matched map[string][]string, findings []verdict.Finding) {
 	matched = map[string][]string{}
 	for _, sc := range scenarios {
 		for _, id := range tested[sc.Name] {
@@ -247,7 +247,7 @@ var answerMends = map[string]bool{"scenario-without-test": true, "covers-unreada
 // is refused, "" when it is not: an id declared and not found, or a
 // scenario left with none of its tests. A record with no covers, written
 // before, has none to keep; one whose test ids its run lost keeps them.
-func (r *record) recovered(intents []intent.Intention, newTests []string, files ...string) string {
+func (r *draftRecord) recovered(intents []intent.Intention, newTests []string, files ...string) string {
 	var names []string
 	for _, sc := range r.Scenarios {
 		names = append(names, sc.Name)

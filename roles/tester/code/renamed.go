@@ -54,7 +54,7 @@ const (
 // renameFacts is what the judge reads, raw: the frozen ids not found,
 // their files as the head holds them, the head's new tests, and the
 // change beside the frozen files, masked and clipped.
-func renameFacts(repo, mb string, rec record, d *renamed) string {
+func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 	var b strings.Builder
 	b.WriteString("## The tester's tests not found under their names\n\n" +
 		"Each as `file:name`, the name read from its file when its build broke on the base; as its file alone, its ecosystem naming no test, " +
@@ -99,7 +99,7 @@ func renameFacts(repo, mb string, rec record, d *renamed) string {
 }
 
 // excludes are pathspecs leaving the record's files out of a diff.
-func excludes(rec record) []string {
+func excludes(rec draftRecord) []string {
 	var out []string
 	for _, f := range rec.files() {
 		out = append(out, ":(exclude,literal)"+f)

@@ -9,22 +9,23 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testdef"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 func TestParts(t *testing.T) {
 	is := forge.Issue{ID: 9, Children: []int{12, 12, 9}, Body: "Text.\n\n- [ ] #30 not a part\n\n## Sub-issues\n\n- [x] #11\n- [ ] #12\n* [ ] #9"}
-	if got := Parts(is); !slices.Equal(got, []int{11, 12}) {
+	if got := record.Parts(is); !slices.Equal(got, []int{11, 12}) {
 		t.Errorf("Parts = %v, want [11 12]: the relation and the Sub-issues list; itself and other lists left out", got)
 	}
-	if got := SplitInto(is, &State{Split: []int{13, 11}}); !slices.Equal(got, []int{11, 12, 13}) {
+	if got := record.SplitInto(is, &record.State{Split: []int{13, 11}}); !slices.Equal(got, []int{11, 12, 13}) {
 		t.Errorf("SplitInto = %v, want [11 12 13]: the parts and the state's split", got)
 	}
-	if got := Parts(forge.Issue{ID: 5, Children: []int{7, 7}}); !slices.Equal(got, []int{7}) {
+	if got := record.Parts(forge.Issue{ID: 5, Children: []int{7, 7}}); !slices.Equal(got, []int{7}) {
 		t.Errorf("Parts = %v, want [7]: a child the forge lists twice is one part", got)
 	}
-	if got := Parts(forge.Issue{ID: 4, Body: "No parts."}); len(got) != 0 {
+	if got := record.Parts(forge.Issue{ID: 4, Body: "No parts."}); len(got) != 0 {
 		t.Errorf("Parts = %v, want none", got)
 	}
 }

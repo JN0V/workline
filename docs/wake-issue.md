@@ -1,15 +1,15 @@
 ---
 sources:
-  - internal/wake/issue.go#Title
-  - internal/wake/issue.go#Kept
-  - internal/wake/issue.go#Issue
-  - internal/wake/issue.go#limit
-  - internal/wake/issue.go#render
-  - internal/wake/wake.go#Read
-  - internal/wake/wake.go#From
-  - internal/wake/wake.go#readForge
-  - internal/wake/counts.go#readCounts
-  - internal/wake/counts.go#table
+  - internal/line/states/wake/issue.go#Title
+  - internal/line/states/wake/issue.go#Kept
+  - internal/line/states/wake/issue.go#Issue
+  - internal/line/states/wake/issue.go#limit
+  - internal/line/states/wake/issue.go#render
+  - internal/line/states/wake/wake.go#Read
+  - internal/line/states/wake/wake.go#From
+  - internal/line/states/wake/wake.go#readForge
+  - internal/line/states/wake/counts.go#readCounts
+  - internal/line/states/wake/counts.go#table
   - cmd/workline/wake.go#wakeCmd
 checked: e2e165c2d
 verified: agent:claude-code

@@ -3,7 +3,7 @@ sources:
   - roles/developer/code/review.go
   - roles/developer/code/widen.go
   - roles/developer/code/rewrite.go
-  - internal/kit/devmark
+  - internal/line/issue/devmark
 checked: 7c650fc50
 verified: agent:claude-code
 ---

@@ -1,27 +1,27 @@
 ---
 sources:
-  - internal/wake/wake.go#readTree
-  - internal/wake/wake.go#readRole
-  - internal/wake/wake.go#readForge
-  - internal/wake/wake.go#isBug
-  - internal/wake/wake.go#adrPath
-  - internal/wake/wake.go#isADR
-  - internal/wake/wake.go#roleFile
-  - internal/wake/wake.go#isPrompt
-  - internal/wake/wake.go#Window
-  - internal/wake/wake.go#AreaFixes
-  - internal/wake/wake.go#Label
-  - internal/wake/wake.go#engineSource
-  - internal/wake/wake.go#engineTests
-  - internal/wake/wake.go#engineGlob
-  - internal/wake/wake.go#commandGlob
-  - internal/wake/wake.go#ruleCode
-  - internal/wake/wake.go#command
-  - internal/wake/wake.go#level
-  - internal/wake/wake.go#Options
-  - internal/wake/wake.go#git.mergePolicy
-  - internal/stall/stall.go#Read
-  - internal/stall/stall.go#DefaultHours
+  - internal/line/states/wake/wake.go#readTree
+  - internal/line/states/wake/wake.go#readRole
+  - internal/line/states/wake/wake.go#readForge
+  - internal/line/states/wake/wake.go#isBug
+  - internal/line/states/wake/wake.go#adrPath
+  - internal/line/states/wake/wake.go#isADR
+  - internal/line/states/wake/wake.go#roleFile
+  - internal/line/states/wake/wake.go#isPrompt
+  - internal/line/states/wake/wake.go#Window
+  - internal/line/states/wake/wake.go#AreaFixes
+  - internal/line/states/wake/wake.go#Label
+  - internal/line/states/wake/wake.go#engineSource
+  - internal/line/states/wake/wake.go#engineTests
+  - internal/line/states/wake/wake.go#engineGlob
+  - internal/line/states/wake/wake.go#commandGlob
+  - internal/line/states/wake/wake.go#ruleCode
+  - internal/line/states/wake/wake.go#command
+  - internal/line/states/wake/wake.go#level
+  - internal/line/states/wake/wake.go#Options
+  - internal/line/states/wake/wake.go#git.mergePolicy
+  - internal/line/states/stall/stall.go#Read
+  - internal/line/states/stall/stall.go#DefaultHours
   - internal/forge/wake.go#github.Labelled
   - cmd/workline/wake.go#wakeCmd
 checked: e2e165c2d

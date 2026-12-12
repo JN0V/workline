@@ -19,14 +19,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 var conflictRecord = regexp.MustCompile(`<!-- workline:conflict head=([0-9a-f]{40,64}) base=([0-9a-f]{40,64}) -->`)
@@ -229,7 +229,7 @@ func draftOnBase(repo, head, base string) (from string, conflicts []string, err 
 // files in conflict said on it. Nothing claimed.
 func draftBehind(runDir, repo string, id int, head, base string, files []string, said []intent.Intention) int {
 	where := fmt.Sprintf("#%d", id)
-	add, remove := []string{backlog.LabelBlocked}, []string{backlog.LabelReady}
+	add, remove := []string{record.LabelBlocked}, []string{record.LabelReady}
 	if line, err := routing.Load(repo); err == nil {
 		if ad, rm, err := line.Move("blocked"); err == nil {
 			add, remove = ad, rm
@@ -237,7 +237,7 @@ func draftBehind(runDir, repo string, id int, head, base string, files []string,
 	}
 	why := fmt.Sprintf("the tester's Draft at %s does not merge with the base at %s: they conflict in %s; code written on the Draft as it is would not apply on the base",
 		devmark.ShortSHA(head), devmark.ShortSHA(base), "`"+strings.Join(files, "`, `")+"`")
-	body := backlog.Said(who, "blocks this issue", why,
+	body := record.Said(who, "blocks this issue", why,
 		"the tester's Draft is brought up to date with the base, by the tester or a person, then the issue moved back by its label")
 	v := verdict.Verdict{Status: verdict.Pass, Summary: where + ": the tester's Draft conflicts with the base; blocked for a person",
 		Findings: []verdict.Finding{{Rule: "draft-behind", Level: "warn", Where: where, Message: why}}}

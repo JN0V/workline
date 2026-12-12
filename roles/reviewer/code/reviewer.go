@@ -19,23 +19,23 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/commitmsg"
-	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
-	"github.com/JN0V/workline/internal/kit/testdef"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
-// The role joins the engine by name (internal/contract).
+// The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("reviewer", contract.Role{Pre: Pre, Post: Post, Record: &contract.Record{Merge: MergeSummary, Into: MergeInto},
 		Review: &contract.Review{ReviewedAll: ReviewedAll, RulesOn: RulesOn, ServeReads: ServeReads},
@@ -1506,7 +1506,7 @@ func namedAfter(test, stem string) bool {
 // for app/), or the same folders under a test root instead of the
 // code's (src/test/kotlin/x for src/main/kotlin/x, tests/ for src/). A
 // sibling package is no test root: internal/forge/ never mirrors
-// internal/doctor/.
+// internal/machine/doctor/.
 func mirrors(code, test string) bool {
 	cs, ts := folders(code), folders(test)
 	for len(cs) > 0 && len(ts) > 0 && cs[0] == ts[0] {
@@ -1828,7 +1828,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if sp := st.Spec; sp != nil && sp.Issue > 0 && s.ForgeWrites {
 		// On the forge (#128): one comment on the issue, its record read
 		// back by the product owner's ready.
-		fallback = append(fallback, intent.Intention{Kind: "comment", Value: map[string]any{"issue": sp.Issue, "sticky": backlog.SpecKey,
+		fallback = append(fallback, intent.Intention{Kind: "comment", Value: map[string]any{"issue": sp.Issue, "sticky": record.SpecKey,
 			"body": specComment(v, overRecord(specRecord(st, v), st, c.OverBudget), s.SpecRounds, sp.Mine)}})
 	}
 	return v, fallback, nil
@@ -2057,7 +2057,7 @@ func oneLine(t string, max int) string {
 func issueBody(f Finding) string {
 	top := strings.TrimSpace(f.Seen)
 	quote := strings.TrimSpace(f.Cause.Quote)
-	fence := backlog.FenceFor(quote) // a fence in the quote does not end the block
+	fence := record.FenceFor(quote) // a fence in the quote does not end the block
 	cause := fmt.Sprintf("At `%s`:\n\n%s\n%s\n%s", f.Where, fence, quote, fence)
 	if top == "" {
 		top = f.Why

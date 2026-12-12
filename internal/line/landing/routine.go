@@ -9,11 +9,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The merge policy's `normal` level (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, amended): workline's own
@@ -26,7 +26,7 @@ import (
 // byPolicy says whether a merge level lets workline's own merge requests
 // merge with no person's yes: `normal` and `enterprising`.
 func byPolicy(level string) bool {
-	return level == engine.MergeNormal || level == engine.MergeEnterprising
+	return level == runner.MergeNormal || level == runner.MergeEnterprising
 }
 
 // The kinds of workline's routine merge requests, told by what their change
@@ -66,7 +66,7 @@ type normal struct {
 	// committer: a role's branch is workline's (#1322).
 	local bool
 	// steers says why a path never merges by the policy alone, "" when
-	// it may (internal/steer).
+	// it may (internal/checks/steer).
 	steers  func(path string) string
 	alone   []string
 	demoted map[string]string
@@ -117,7 +117,7 @@ func routineCandidate(o FollowOptions, n *normal, mr forge.MergeRequest) bool {
 // is. On the local forge, which names no committer, roles commit under
 // the clone's own name: the tree alone tells.
 func notOwn(repo, baseTip, tip, committer string, local bool) (string, error) {
-	out, err := engine.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
+	out, err := runner.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -138,11 +138,11 @@ func notOwn(repo, baseTip, tip, committer string, local bool) (string, error) {
 // the documentalist's (its `docs` setting), not a doc page, or one that
 // never merges alone (steers); "" when there is none.
 func notAllowed(repo, baseTip, tip string, isDoc func(string) bool, steers func(string) string) (string, error) {
-	from, err := engine.Git(repo, nil, "merge-base", baseTip, tip)
+	from, err := runner.Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	files, err := engine.Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
+	files, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}
@@ -165,11 +165,11 @@ func notAllowed(repo, baseTip, tip string, isDoc func(string) bool, steers func(
 // changes derived blocks besides, and regenerated says each reads what its
 // command gives on tip; docs else.
 func routineKind(repo, baseTip, tip string, regenerated func(docs []string) bool) (string, error) {
-	from, err := engine.Git(repo, nil, "merge-base", baseTip, tip)
+	from, err := runner.Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	changes, err := engine.Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
+	changes, err := runner.Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}
@@ -191,7 +191,7 @@ func routineKind(repo, baseTip, tip string, regenerated func(docs []string) bool
 		was, ok1 := blob(repo, from, parts[i+1])
 		now, ok2 := blob(repo, tip, parts[i+1])
 		if !ok1 || !ok2 {
-			return "", fmt.Errorf("%s, changed on the branch, could not be read at %s and %s", parts[i+1], engine.Short(from), engine.Short(tip))
+			return "", fmt.Errorf("%s, changed on the branch, could not be read at %s and %s", parts[i+1], runner.Short(from), runner.Short(tip))
 		}
 		switch {
 		case unrecorded(was) == unrecorded(now):
@@ -268,10 +268,10 @@ func regenerates(o FollowOptions, tip string, docs []string) bool {
 	}
 	defer func() { _ = os.RemoveAll(tmp) }()
 	dir := filepath.Join(tmp, "tree")
-	if _, err := engine.Git(o.Repo, nil, "worktree", "add", "-q", "--detach", dir, tip); err != nil {
+	if _, err := runner.Git(o.Repo, nil, "worktree", "add", "-q", "--detach", dir, tip); err != nil {
 		return false
 	}
-	defer func() { _, _ = engine.Git(o.Repo, nil, "worktree", "remove", "--force", dir) }()
+	defer func() { _, _ = runner.Git(o.Repo, nil, "worktree", "remove", "--force", dir) }()
 	contents := map[string]string{}
 	for _, d := range docs {
 		text, ok := blob(o.Repo, tip, d)
@@ -360,7 +360,7 @@ func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *
 		// it, and how to let its kind merge alone.
 		t := forge.Target{Kind: "merge-request", ID: mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is workline's own %s merge request — %s. The project's merge policy is `%s`, but this kind merges with no person's yes only once the project lets it.\n\n- To accept this one, put the label `%s`.\n- To let workline's %s merge requests merge alone, add the kind to the policy in `.workline/config.yaml`: `merge: {autonomy: %s, alone: [%s]}`.",
-			kind, kindSays[kind], o.Merge, backlog.AcceptedLabel(f), kind, o.Merge, kind)
+			kind, kindSays[kind], o.Merge, record.AcceptedLabel(f), kind, o.Merge, kind)
 		// A call, naming the project's settings' owner: a person gives the yes, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := forge.Call(f, t, forge.Whom(f, o.Repo, 0), body, forge.Marker("merge-waits="+kind), ""); err != nil {
 			return nil, err
@@ -396,7 +396,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		w.say("checks-unread", "warn", "its head's checks could not be read, only the line's verdict counts: "+st.ChecksUnread)
 	}
 	if st.Checks == "failure" {
-		w.say("checks-red", "warn", fmt.Sprintf("workline's own %s, but a check failed on its head (%s): auto-merge left as it is", kind, engine.Short(tip)))
+		w.say("checks-red", "warn", fmt.Sprintf("workline's own %s, but a check failed on its head (%s): auto-merge left as it is", kind, runner.Short(tip)))
 		return nil, nil
 	}
 	v, err := verdictOf(m, hand, tip)
@@ -409,10 +409,10 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	}
 	switch v.class {
 	case "":
-		w.say("verdict-missing", "", fmt.Sprintf("workline's own %s; no verdict of the line on its head (%s) yet: it waits for it", kind, engine.Short(tip)))
+		w.say("verdict-missing", "", fmt.Sprintf("workline's own %s; no verdict of the line on its head (%s) yet: it waits for it", kind, runner.Short(tip)))
 		return e, nil
 	case verdictWaits: // marked ready, the run on ready not done yet
-		w.say("review-to-come", "", fmt.Sprintf("workline's own %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", kind, engine.Short(tip), v.why))
+		w.say("review-to-come", "", fmt.Sprintf("workline's own %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", kind, runner.Short(tip), v.why))
 		return e, nil
 	case verdictRed, verdictShort:
 		// Held by the yes not given on this head (the status Accepted;
@@ -452,7 +452,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	}
 	whose := n.whose()
 	body := fmt.Sprintf("%s: the project's merge policy is `%s`, and this is workline's own %s: %s. %s, every commit its own, and the line passed on its head (%s), every agent's review whole.%s %s Reverted, workline's %s merge requests wait for a person's yes again.",
-		head, o.Merge, kind, says, strings.ToUpper(whose[:1])+whose[1:], engine.Short(tip), when, hold, kind)
+		head, o.Merge, kind, says, strings.ToUpper(whose[:1])+whose[1:], runner.Short(tip), when, hold, kind)
 	// Its state comment, edited: nobody needs to act (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act). One
 	// said before as a comment of its own stays the record, said once.
 	said := false
@@ -495,7 +495,7 @@ func ownNote(notes []forge.Note, key, app string, local bool) (string, bool) {
 		keys = append(keys, aloneKey) // its state comment now, the comment of its own it was
 	}
 	for _, n := range notes {
-		last, engine := backlog.EngineMarker(n.Body)
+		last, engine := record.EngineMarker(n.Body)
 		if !engine || !byApp(n.Author, app, local) {
 			continue
 		}

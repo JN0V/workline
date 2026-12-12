@@ -6,11 +6,11 @@ sources:
   - roles/tester/code/write.go#lintFound
   - roles/tester/code/said.go#refuseIssue
   - roles/tester/code/said.go#refusePost
-  - internal/engine/engine.go#unmoved
-  - internal/engine/engine.go#secondRead
-  - internal/engine/engine.go#readerAnswer
+  - internal/runner/engine.go#unmoved
+  - internal/runner/engine.go#secondRead
+  - internal/runner/engine.go#readerAnswer
   - roles/tester/prompts/second-reader.md
-  - internal/backlog/backlog.go#Readied
+  - internal/line/issue/record/ready.go#Readied
   - internal/base/verdict/outcome.go#machineKinds
 checked: e81df7b34
 verified: agent:claude-code

@@ -163,7 +163,7 @@ what follows comes after 1.0.
   (`.workline/config.yaml`, `.workline/roles/`, the docs' front
   matter, the artifacts warn and judge hand to apply), a release reads
   what itself and the previous one write. The config reader
-  ([config.go](../../internal/role/config.go)) refuses an unknown key.
+  ([config.go](../../internal/runner/role/config.go)) refuses an unknown key.
 - **A check holds the rule**: a conformance case or gate runs the
   pinned release on the head's `.workline/` and docs, and on the
   head's artifacts, and fails when they do not parse.

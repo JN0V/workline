@@ -13,18 +13,18 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // settleDone closes the tester's Drafts whose issue is closed, and takes
 // the states' labels off the closed issues bearing one; open, the
 // branches of the roles' open merge requests. A forge that could not be
 // read is said, a warning: the next run tends what this one could not.
-func settleDone(f forge.Forge, open, states []string, res *engine.Result) string {
+func settleDone(f forge.Forge, open, states []string, res *runner.Result) string {
 	drafts, cleared := 0, 0
 	warn := func(where string, err error) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "done-not-tended", Level: "warn", Where: where,
@@ -93,7 +93,7 @@ func closedBy(f forge.Forge, is forge.Issue) string {
 			}
 		}
 	}
-	if s, found, err := backlog.ReadSymptom(f, is.ID); err == nil && found && s.Kept > 0 {
+	if s, found, err := record.ReadSymptom(f, is.ID); err == nil && found && s.Kept > 0 {
 		return why + fmt.Sprintf(": its tests are carried by merge request !%d", s.Kept)
 	}
 	return why + ": no merge request carried its tests, which stay on this branch"
@@ -136,7 +136,7 @@ func closedBearing(f forge.Forge, labels []string) ([]forge.Issue, error) {
 // forge say they close, as a forge does on a merge (#1282): the local
 // forge's, merged with git. Before settleDone, which takes their states
 // off.
-func settleMerges(s forge.Settler, res *engine.Result) string {
+func settleMerges(s forge.Settler, res *runner.Result) string {
 	settled, err := s.SettleMerges()
 	if err != nil {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "done-not-tended", Level: "warn", Where: "the merged merge requests",

@@ -6,10 +6,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
-	wlreport "github.com/JN0V/workline/internal/report"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
+	wlreport "github.com/JN0V/workline/internal/runner/report"
+	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/internal/sample"
 )
 
@@ -42,7 +42,7 @@ func sampleCmd(args []string) int {
 		if *apply != "" || *out != "" || *week != "" || *since != "" {
 			return misuse(fs, "--tally writes the runs' tally alone: no --apply, --out, --week nor --since with it")
 		}
-		n, err := engine.WriteTally(engine.RunsDir(root), *tally)
+		n, err := runner.WriteTally(runner.RunsDir(root), *tally)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
@@ -95,7 +95,7 @@ func sampleCmd(args []string) int {
 		data, _ := json.MarshalIndent(res, "", "  ")
 		fmt.Println(string(data))
 	} else {
-		report(&engine.Result{Status: res.Status, Summary: res.Summary, Findings: res.Findings, AgentCalls: res.AgentCalls, Calls: res.Calls, Applied: res.Applied})
+		report(&runner.Result{Status: res.Status, Summary: res.Summary, Findings: res.Findings, AgentCalls: res.AgentCalls, Calls: res.Calls, Applied: res.Applied})
 	}
 	return exitFor(res.Status)
 }

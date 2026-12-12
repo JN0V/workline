@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // askedSplitFixture is a repository holding export.go and a fake forge with
@@ -44,8 +45,8 @@ func askedSplitFixture(t *testing.T, comment string) (*forge.Fake, string) {
 
 // askedSplitProposal is the product owner's split of #7 into two parts,
 // not past its size, quoting the person's comment that asks it.
-func askedSplitProposal() Proposal {
-	return Proposal{Do: "split", Issue: 7, Why: "the person asked for it", Quote: &Quote{Issue: 7, Text: "one issue for the CSV export, one for the JSON export"}, Into: []Child{
+func askedSplitProposal() record.Proposal {
+	return record.Proposal{Do: "split", Issue: 7, Why: "the person asked for it", Quote: &record.Quote{Issue: 7, Text: "one issue for the CSV export, one for the JSON export"}, Into: []record.Child{
 		{Title: "Export CSV", Need: "Orders are exported as CSV.", Validation: "- **CSV:** Given orders, When exported, Then a CSV is written.", Scope: "`export.go`", Sources: []string{"export.go"}},
 		{Title: "Export JSON", Need: "Orders are exported as JSON.", Validation: "- **JSON:** Given orders, When exported, Then a JSON is written.", Scope: "`export.go`", Sources: []string{"export.go"}},
 	}}
@@ -58,19 +59,19 @@ func askedSplitProposal() Proposal {
 // role's to read, that a person of the project wrote them the engine's.
 func TestSplitAskedByAPersonIsProposed(t *testing.T) {
 	f, repo := askedSplitFixture(t, "Découpe-la en deux: one issue for the CSV export, one for the JSON export")
-	cfg := Config{
-		Level:        Normal,
-		Wait:         DefaultWait,
+	cfg := record.Config{
+		Level:        record.Normal,
+		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts:         map[string]Setting{"split": {Mode: Off, Max: 2}}, // the role's default
+		Acts:         map[string]record.Setting{"split": {Mode: record.Off, Max: 2}}, // the role's default
 		Scope:        []int{7},
 	}
-	plan, err := Decide(f, repo, role, cfg, map[int]Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
+	plan, err := Decide(f, repo, role, cfg, map[int]record.Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, d := range plan.Decisions {
-		if d.Act.Do == "split" && d.Mode == Propose {
+		if d.Act.Do == "split" && d.Mode == record.Propose {
 			return
 		}
 	}
@@ -83,14 +84,14 @@ func TestSplitAskedByAPersonIsProposed(t *testing.T) {
 func TestSplitQuotingNoPersonStaysOff(t *testing.T) {
 	for _, comment := range []string{"", "please keep it whole"} {
 		f, repo := askedSplitFixture(t, comment)
-		cfg := Config{Level: Normal, Wait: DefaultWait, MovedPercent: 100,
-			Acts: map[string]Setting{"split": {Mode: Off, Max: 2}}, Scope: []int{7}}
-		plan, err := Decide(f, repo, role, cfg, map[int]Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
+		cfg := record.Config{Level: record.Normal, Wait: record.DefaultWait, MovedPercent: 100,
+			Acts: map[string]record.Setting{"split": {Mode: record.Off, Max: 2}}, Scope: []int{7}}
+		plan, err := Decide(f, repo, role, cfg, map[int]record.Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, d := range plan.Decisions {
-			if d.Act.Do == "split" && d.Mode != Off {
+			if d.Act.Do == "split" && d.Mode != record.Off {
 				t.Errorf("comment %q: a split no person asked is planned as %s", comment, d.Mode)
 			}
 		}
@@ -102,20 +103,20 @@ func TestSplitQuotingNoPersonStaysOff(t *testing.T) {
 // project allows no split, and leaves the text as it is.
 func TestSplitAskedWhereTheProjectSetSplitOff(t *testing.T) {
 	f, repo := askedSplitFixture(t, "split: one issue for the CSV export, one for the JSON export")
-	cfg := Config{
-		Level:        Normal,
-		Wait:         DefaultWait,
+	cfg := record.Config{
+		Level:        record.Normal,
+		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts:         map[string]Setting{"split": {Mode: Off, Max: 2}},
+		Acts:         map[string]record.Setting{"split": {Mode: record.Off, Max: 2}},
 		ModeSet:      []string{"split"}, // the project wrote the mode itself
 		Scope:        []int{7},
 	}
-	plan, err := Decide(f, repo, role, cfg, map[int]Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
+	plan, err := Decide(f, repo, role, cfg, map[int]record.Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, d := range plan.Decisions {
-		if d.Mode == Act || d.Mode == Propose {
+		if d.Mode == record.Act || d.Mode == record.Propose {
 			t.Errorf("the project set split off, yet %s is planned as %s: %+v", d.Act.Do, d.Mode, d)
 		}
 	}

@@ -111,7 +111,7 @@ func userPageRead(t *testing.T, page string) (sources []string, hasSources bool,
 
 // userPageDocsRun runs `workline docs --ai none` on a clone of this
 // repository's commit, over the whole history, and returns what it said.
-// With edit, a commit that changes only internal/doctor/doctor.go (the
+// With edit, a commit that changes only internal/machine/doctor/doctor.go (the
 // body of its `docs` function) is added to the clone first.
 func userPageDocsRun(t *testing.T, edit bool) string {
 	t.Helper()
@@ -142,14 +142,14 @@ func userPageDocsRun(t *testing.T, edit bool) string {
 	roots := strings.Fields(run(clone, "git", "rev-list", "--max-parents=0", "HEAD"))
 	root := roots[len(roots)-1]
 	if edit {
-		file := filepath.Join(clone, "internal", "doctor", "doctor.go")
+		file := filepath.Join(clone, "internal", "machine", "doctor", "doctor.go")
 		data, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)
 		}
 		sig := "func docs(r *Report, o Options, cfg *role.ProjectConfig) {\n"
 		if !strings.Contains(string(data), sig) {
-			t.Fatalf("internal/doctor/doctor.go has no %q to edit", sig)
+			t.Fatalf("internal/machine/doctor/doctor.go has no %q to edit", sig)
 		}
 		edited := strings.Replace(string(data), sig, sig+"\t_ = o.Repo\n", 1)
 		if err := os.WriteFile(file, []byte(edited), 0o644); err != nil {
@@ -206,7 +206,7 @@ func TestUserPagesSourcesAreNarrow(t *testing.T) {
 
 // Outside commit
 //
-// Given a commit that edits only `internal/doctor/doctor.go`, which no page
+// Given a commit that edits only `internal/machine/doctor/doctor.go`, which no page
 // names in its `sources`,
 // When `workline docs --ai none` runs on it,
 // Then none of the seventeen pages is listed as suspect.
@@ -215,7 +215,7 @@ func TestUserPagesNoneSuspectAfterAnOutsideCommit(t *testing.T) {
 	out := userPageDocsRun(t, true)
 	for _, m := range userSuspect.FindAllStringSubmatch(out, -1) {
 		if slices.Contains(userPages, m[1]) {
-			t.Errorf("%s is listed as suspect after a commit that edits only internal/doctor/doctor.go:\n%s", m[1], m[0])
+			t.Errorf("%s is listed as suspect after a commit that edits only internal/machine/doctor/doctor.go:\n%s", m[1], m[0])
 		}
 	}
 }

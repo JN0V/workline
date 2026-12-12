@@ -2,13 +2,13 @@
 sources:
   - cmd/workline/main.go#parseTarget
   - defaults/routing.yaml#states
-  - internal/routing/states.go#Config.Wakes
+  - internal/line/states/routing/states.go#Config.Wakes
   - roles/tester/code/write.go#testsDone
-  - internal/kit/devmark/devmark.go#Branch
-  - internal/engine/engine.go#proposeBranch
+  - internal/line/issue/devmark/devmark.go#Branch
+  - internal/runner/engine.go#proposeBranch
   - cmd/workline/main.go#localRange
   - cmd/workline/main.go#roundTree
-  - internal/engine/engine.go#applier.patch
+  - internal/runner/engine.go#applier.patch
 checked: e81df7b34
 verified: agent:claude-code
 judged: 06fe2e1

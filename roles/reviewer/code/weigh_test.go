@@ -3,7 +3,7 @@ package reviewer
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/reviewmark"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 )
 
 // The tester's answer reads back as it is written, its reason without

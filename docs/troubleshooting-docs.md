@@ -12,8 +12,8 @@ sources:
   - roles/documentalist/code/kept.go#readKept
   - roles/documentalist/code/kept.go#readKeptInput
   - roles/documentalist/code/kept.go#recordsMerged
-  - internal/engine/engine.go#writeWaiting
-  - internal/engine/engine.go#writeHeld
+  - internal/runner/engine.go#writeWaiting
+  - internal/runner/engine.go#writeHeld
   - roles/documentalist/role.yaml#settings.max-open-merge-requests
 checked: e81df7b34
 verified: agent:claude-code

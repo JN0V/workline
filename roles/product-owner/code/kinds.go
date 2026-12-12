@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 const (
@@ -26,20 +26,20 @@ const (
 // unkinded says whether an issue is one a light read may label: no kind
 // label tells it, and the role never set one — a person's change or
 // removal stands (ADR-0039 (c)).
-func unkinded(is forge.Issue, st *backlog.State) bool {
-	k, _ := backlog.KindOf(is.Labels)
+func unkinded(is forge.Issue, st *record.State) bool {
+	k, _ := record.KindOf(is.Labels)
 	return k == "" && (st == nil || st.Kind == "")
 }
 
 // kindMode is the kind act's mode and cap in this run, the kinds a person
 // undid proposed.
-func kindMode(cfg backlog.Config, demoted []string) (mode string, max int) {
+func kindMode(cfg record.Config, demoted []string) (mode string, max int) {
 	for _, m := range cfg.Modes(demoted) {
 		if m.Kind == kindTask {
 			return m.Mode, m.Max
 		}
 	}
-	return backlog.Off, 0
+	return record.Off, 0
 }
 
 // lightKinds are the issues read for their kind alone, those nearest a
@@ -47,7 +47,7 @@ func kindMode(cfg backlog.Config, demoted []string) (mode string, max int) {
 // with no kind are counted; none when the act is off, or proposes while
 // the issues waiting on a person are at proposals-max.
 func lightKinds(candidates []forge.Issue, full []due, mode string, max int, waiting bool) []forge.Issue {
-	if mode == backlog.Off || mode == backlog.Propose && waiting {
+	if mode == record.Off || mode == record.Propose && waiting {
 		return nil
 	}
 	read := map[int]bool{}
@@ -61,7 +61,7 @@ func lightKinds(candidates []forge.Issue, full []due, mode string, max int, wait
 	if max <= 0 || len(list) == 0 {
 		return nil
 	}
-	backlog.Order(list)
+	record.Order(list)
 	// A merge waits on the kind (ADR-0060, decision 4): the issues a
 	// developer is on first, then those ready, then the rest.
 	slices.SortStableFunc(list, func(a, b forge.Issue) int { return nearMerge(b) - nearMerge(a) })
@@ -78,7 +78,7 @@ func nearMerge(is forge.Issue) int {
 	switch {
 	case slices.Contains(is.Labels, claimLabel):
 		return 2
-	case slices.Contains(is.Labels, backlog.LabelReady), slices.Contains(is.Labels, backlog.LabelNeedsTests):
+	case slices.Contains(is.Labels, record.LabelReady), slices.Contains(is.Labels, record.LabelNeedsTests):
 		return 1
 	}
 	return 0
@@ -88,11 +88,11 @@ func nearMerge(is forge.Issue) int {
 // naming it: an answer may otherwise give it none (#895); or one whose
 // label is still the role's own `task` guess, to correct. None while the
 // kind act is off.
-func kindAsked(is forge.Issue, st *backlog.State, mode string) string {
-	if k, l := backlog.KindOf(is.Labels); mode != backlog.Off && l != "" && k == backlog.KindTask && st != nil && strings.EqualFold(l, st.Kind) {
+func kindAsked(is forge.Issue, st *record.State, mode string) string {
+	if k, l := record.KindOf(is.Labels); mode != record.Off && l != "" && k == record.KindTask && st != nil && strings.EqualFold(l, st.Kind) {
 		return fmt.Sprintf("Kind: `%s`, the role's own guess — propose `kind` on #%d only if the whole issue shows another.\n", k, is.ID)
 	}
-	if mode == backlog.Off || !unkinded(is, st) {
+	if mode == record.Off || !unkinded(is, st) {
 		return ""
 	}
 	return fmt.Sprintf("Kind: none yet — propose `kind` on #%d: bug, feature or task, and why.\n", is.ID)

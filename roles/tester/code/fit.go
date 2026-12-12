@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // askedAgainChars is the room kept in the prompt for an answer asked
@@ -55,7 +55,7 @@ func sayCuts(runDir string, s Settings, lines int, cuts []string) error {
 	}
 	raise := "raise " + verdict.Setting("tester", "code-lines-max")
 	if lines < set {
-		raise = fmt.Sprintf("code-lines-max (%d) was lowered to %d lines to fit the tester's context budget: raise context.budget in its role.yaml, or narrow the issue's %s", set, lines, work.Name(work.Scope))
+		raise = fmt.Sprintf("code-lines-max (%d) was lowered to %d lines to fit the tester's context budget: raise context.budget in its role.yaml, or narrow the issue's %s", set, lines, worktext.Name(worktext.Scope))
 	}
 	return verdict.SayCut(runDir, fmt.Sprintf("the code given to the tester's agent is cut past code-lines-max (%d lines): %s; %s", lines, strings.Join(cuts, "; "), raise))
 }

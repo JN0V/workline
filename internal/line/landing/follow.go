@@ -13,8 +13,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Follow, with gardening, run when gardening runs, tends the roles' merge
@@ -38,10 +38,10 @@ import (
 // first, in hand for this run and, where the forge keeps it, for the next.
 // The local forge has no auto-merge: its merge is made here, of the head
 // weighed, and settled in the same run (#1322).
-func Follow(o FollowOptions) *engine.Result {
+func Follow(o FollowOptions) *runner.Result {
 	repo, forgeSpec, base, gardening := o.Repo, o.Forge, o.Base, o.Gardening
-	res := &engine.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
-	fail := func(err error) *engine.Result {
+	res := &runner.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
+	fail := func(err error) *runner.Result {
 		res.Status = verdict.Block
 		if errors.Is(err, forge.ErrUnreachable) {
 			res.Status = verdict.BlockedExternal
@@ -60,7 +60,7 @@ func Follow(o FollowOptions) *engine.Result {
 		return queueGroup(f, o, res)
 	}
 	if base == "" {
-		if base, err = engine.Git(repo, nil, "symbolic-ref", "-q", "--short", "HEAD"); err != nil {
+		if base, err = runner.Git(repo, nil, "symbolic-ref", "-q", "--short", "HEAD"); err != nil {
 			return fail(errors.New("on no branch: give the branch the merge requests go into with --base"))
 		}
 	}
@@ -148,14 +148,14 @@ func Follow(o FollowOptions) *engine.Result {
 	}
 	res.Summary += "; " + settleDone(f, open, o.States, res) // done.go
 	o.Base = base
-	if local && o.Merge == engine.MergeEnterprising {
+	if local && o.Merge == runner.MergeEnterprising {
 		// No release candidate is cut here for a person to try: a feature
 		// would merge with nobody's yes at all.
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "candidate-unsupported", Level: "warn",
 			Message: "at `enterprising`, the local forge cuts no release candidate for a person to try: features and tasks wait for a person's yes, as at `normal`"})
-		o.Merge = engine.MergeNormal
+		o.Merge = runner.MergeNormal
 	}
-	if o.Merge == engine.MergeEnterprising {
+	if o.Merge == runner.MergeEnterprising {
 		// The milestones' release candidates first: a refusal's demotion
 		// is read by the merge policy below (candidate.go, docs/adr/0060-the-person-is-on-the-loop.md).
 		sum, err := candidates(f, o, local, res)
@@ -205,11 +205,11 @@ func oldestDraftsFirst(repo, base string, open []string, local bool) []string {
 		if !isDraft(b) {
 			continue
 		}
-		_, tip, err := engine.Tips(repo, base, b, local)
+		_, tip, err := runner.Tips(repo, base, b, local)
 		if err != nil || tip == "" {
 			continue
 		}
-		if out, err := engine.Git(repo, nil, "log", "-1", "--format=%ct", tip); err == nil {
+		if out, err := runner.Git(repo, nil, "log", "-1", "--format=%ct", tip); err == nil {
 			age[b], _ = strconv.ParseInt(strings.TrimSpace(out), 10, 64)
 		}
 	}
@@ -234,19 +234,19 @@ func oldestDraftsFirst(repo, base string, open []string, local bool) []string {
 // left to merge is said `closed`, for Follow to close. It pushes the rebuilt
 // branch only with mayPush: else it says `due-later`, the branch left as it is.
 func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Finding, error) {
-	baseTip, tip, err := engine.Tips(repo, base, branch, local)
+	baseTip, tip, err := runner.Tips(repo, base, branch, local)
 	if err != nil || tip == "" {
 		return verdict.Finding{}, err
 	}
-	if _, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err == nil {
+	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err == nil {
 		return verdict.Finding{}, nil // on base's tip already
 	}
 	// The forge lists the branches, not where they go: a branch that did not
 	// leave from base's history goes elsewhere, a maintenance branch, and is
 	// never put on base.
-	if first, _ := engine.Git(repo, nil, "rev-list", "--reverse", "--grep=^"+engine.OwnTrailer+": "+regexp.QuoteMeta(role)+"$", baseTip+".."+tip); first != "" {
+	if first, _ := runner.Git(repo, nil, "rev-list", "--reverse", "--grep=^"+runner.OwnTrailer+": "+regexp.QuoteMeta(role)+"$", baseTip+".."+tip); first != "" {
 		first, _, _ = strings.Cut(first, "\n")
-		if _, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", first+"^", baseTip); err != nil {
+		if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", first+"^", baseTip); err != nil {
 			return verdict.Finding{Rule: "not-rebuilt", Level: "warn", Where: branch,
 				Message: fmt.Sprintf("it did not leave from %s, so its merge request goes into another branch: not rebuilt on %s", base, base)}, nil
 		}
@@ -274,7 +274,7 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 		return verdict.Finding{Rule: "closed", Where: branch,
 			Message: fmt.Sprintf("%s changed the same lines of %s since, so its change no longer applies; the next gardening judges the docs again on %s and proposes what is still needed", base, strings.Join(clashes, ", "), base)}, nil
 	}
-	same, _ := engine.Git(repo, nil, "rev-parse", baseTip+"^{tree}")
+	same, _ := runner.Git(repo, nil, "rev-parse", baseTip+"^{tree}")
 	if tree == same {
 		return verdict.Finding{Rule: "closed", Where: branch,
 			Message: fmt.Sprintf("%s holds its change already: nothing is left to merge", base)}, nil
@@ -288,11 +288,11 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 		return verdict.Finding{}, err
 	}
 	if len(docs) > 0 {
-		from, err := engine.Git(repo, nil, "merge-base", baseTip, tip)
+		from, err := runner.Git(repo, nil, "merge-base", baseTip, tip)
 		if err != nil {
 			return verdict.Finding{}, err
 		}
-		moved, err := engine.Git(repo, nil, append([]string{"diff", "--name-only", from, baseTip, "--"}, docs...)...)
+		moved, err := runner.Git(repo, nil, append([]string{"diff", "--name-only", from, baseTip, "--"}, docs...)...)
 		if err != nil {
 			return verdict.Finding{}, err
 		}
@@ -312,14 +312,14 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 	if local {
 		move = []string{"update-ref", "refs/heads/" + branch, commit, tip}
 	}
-	if _, err := engine.Git(repo, nil, move...); err != nil {
+	if _, err := runner.Git(repo, nil, move...); err != nil {
 		if local {
 			return verdict.Finding{}, err
 		}
 		return verdict.Finding{}, fmt.Errorf("%w: %v", forge.ErrUnreachable, err)
 	}
 	return verdict.Finding{Rule: "rebuilt", Where: branch,
-		Message: fmt.Sprintf("rebuilt on %s (%s): the same change, its merge request kept", base, engine.Short(baseTip))}, nil
+		Message: fmt.Sprintf("rebuilt on %s (%s): the same change, its merge request kept", base, runner.Short(baseTip))}, nil
 }
 
 // conflicts says whether merging tip into baseTip meets a conflict, as the
@@ -346,7 +346,7 @@ var recordKey = regexp.MustCompile(`^(judged|judged-in-parts|verified):`)
 // merging a merge request holding only `judged` would bring; none when it
 // changes anything else.
 func recordOnly(repo, baseTip, tree string) ([]string, error) {
-	changes, err := engine.Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", baseTip, tree)
+	changes, err := runner.Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", baseTip, tree)
 	if err != nil {
 		return nil, err
 	}
@@ -409,7 +409,7 @@ func unheaded(doc string, drop func(line string) bool) string {
 // personsCommit names the first commit of the branch, past base, the role
 // did not make: one without its trailer, or a merge. "" when all are its.
 func personsCommit(repo, baseTip, tip, role string) string {
-	return engine.PersonsCommitPast(repo, []string{baseTip}, tip, role, false)
+	return runner.PersonsCommitPast(repo, []string{baseTip}, tip, role, false)
 }
 
 // redo puts the branch's change, since it left base, on base's tip, file by
@@ -418,11 +418,11 @@ func personsCommit(repo, baseTip, tip, role string) string {
 // `judged` the branch wrote is no conflict; the rest merged as git does.
 // clashes are the files where the change no longer applies.
 func redo(repo, baseTip, tip string) (tree string, clashes []string, err error) {
-	from, err := engine.Git(repo, nil, "merge-base", baseTip, tip)
+	from, err := runner.Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", nil, err
 	}
-	changes, err := engine.Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
+	changes, err := runner.Git(repo, nil, "diff", "--name-status", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", nil, err
 	}
@@ -477,7 +477,7 @@ func redo(repo, baseTip, tip string) (tree string, clashes []string, err error) 
 		if err != nil {
 			return "", nil, err
 		}
-		mode, _ := engine.Git(repo, nil, "ls-tree", "--format=%(objectmode)", tip, "--", path)
+		mode, _ := runner.Git(repo, nil, "ls-tree", "--format=%(objectmode)", tip, "--", path)
 		if mode == "" {
 			mode = "100644"
 		}
@@ -502,7 +502,7 @@ func blob(repo, commit, path string) (string, bool) {
 }
 
 func gitIn(repo, stdin string, args ...string) (string, error) {
-	return engine.Git(repo, strings.NewReader(stdin), args...)
+	return runner.Git(repo, strings.NewReader(stdin), args...)
 }
 
 // frontKey is a front matter line that sets a key on one line.
@@ -655,11 +655,11 @@ func mergeFile(tmp, old, ours, theirs string) (string, bool) {
 // recommit commits tree on parent with the message and author of the
 // branch's tip: the same change, by the same hand, on base's new tip.
 func recommit(repo, tip, tree, parent string) (string, error) {
-	who, err := engine.Git(repo, nil, "log", "-1", "--format=%an%x1f%ae%x1f%aI", tip)
+	who, err := runner.Git(repo, nil, "log", "-1", "--format=%an%x1f%ae%x1f%aI", tip)
 	if err != nil {
 		return "", err
 	}
-	msg, err := engine.Git(repo, nil, "log", "-1", "--format=%B", tip)
+	msg, err := runner.Git(repo, nil, "log", "-1", "--format=%B", tip)
 	if err != nil {
 		return "", err
 	}

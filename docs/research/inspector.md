@@ -74,7 +74,7 @@ code read on 2026-10-18; "inferred" marks what no page states.
 | Semgrep | `fingerprints.matchBasedId/v1`: path, rule, pattern with its metavariables, hashed, an index appended | [Sarif_output.ml](https://github.com/semgrep/semgrep/blob/c712f3f57613dce1ea85403c1d39f53501b57646/src/osemgrep/reporting/Sarif_output.ml), [duplicates](https://docs.semgrep.dev/semgrep-code/remove-duplicates) |
 | gitleaks | `partialFingerprints`: commit, email, author, date, message | [sarif.go](https://github.com/gitleaks/gitleaks/blob/83e99bacf166f92c562c8da0ca8ef12a5eccd49e/report/sarif.go) |
 | golangci-lint, Ruff | none | [sarif.go](https://github.com/golangci/golangci-lint/blob/f8514979dbc8f9e5192530f88f9a24351eec4614/pkg/printers/sarif.go), [sarif.rs](https://github.com/astral-sh/ruff/blob/aad0e909ef1390f4b2a3ba8aa0a67fb8ea5cbacd/crates/ruff_linter/src/message/sarif.rs) |
-| workline | `partialFingerprints.workline/v1`: the rule and `where`, which may hold `:<line>` | [report.go](../../internal/report/report.go) |
+| workline | `partialFingerprints.workline/v1`: the rule and `where`, which may hold `:<line>` | [report.go](../../internal/runner/report/report.go) |
 
 Comparers that write the states: the SARIF SDK's `match-results-forward`
 ("New, Absent, and Unchanged"; matchers by full fingerprint, identical

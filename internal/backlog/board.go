@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // What is next and what is stuck (ADR-0031), said in the job's summary
@@ -44,38 +45,13 @@ type Wait struct {
 	Line  string `yaml:"line,omitempty"` // proposed with no issue (an issue to open): its line
 }
 
-// Day reads a forge's time — RFC 3339 or YYYY-MM-DD — as its day in UTC;
-// "" when it does not read.
-func Day(s string) string {
-	if t, ok := moment(s); ok {
-		return t.UTC().Format(dateLayout)
-	}
-	return ""
-}
-
-// Moment reads a forge's time, RFC 3339 or YYYY-MM-DD; false when it is
-// neither.
-func Moment(s string) (time.Time, bool) { return moment(s) }
-
-// moment reads a forge's time, RFC 3339 or YYYY-MM-DD.
-func moment(s string) (time.Time, bool) {
-	s = strings.TrimSpace(s)
-	if t, err := time.Parse(time.RFC3339, s); err == nil {
-		return t, true
-	}
-	if t, err := time.Parse(dateLayout, s); err == nil {
-		return t, true
-	}
-	return time.Time{}, false
-}
-
 // Days is how many days lie between a day and now's, in UTC.
 func Days(day string, now time.Time) int {
-	t, err := time.Parse(dateLayout, day)
+	t, err := time.Parse(record.DateLayout, day)
 	if err != nil {
 		return 0
 	}
-	today, _ := time.Parse(dateLayout, now.UTC().Format(dateLayout))
+	today, _ := time.Parse(record.DateLayout, now.UTC().Format(record.DateLayout))
 	return int(today.Sub(t).Hours() / 24)
 }
 
@@ -83,16 +59,16 @@ func Days(day string, now time.Time) int {
 // got the label, when no pull or merge request nor commit named it since;
 // known false when the forge does not say that day.
 func ReadyWait(id int, t forge.Trail) (w *Wait, known bool) {
-	labeled, ok := moment(t.Labeled)
+	labeled, ok := record.ReadMoment(t.Labeled)
 	if !ok {
 		return nil, false
 	}
 	for _, l := range t.Links {
-		if at, ok := moment(l.At); ok && !at.Before(labeled) {
+		if at, ok := record.ReadMoment(l.At); ok && !at.Before(labeled) {
 			return nil, true // something started since
 		}
 	}
-	return &Wait{Issue: id, Waits: WaitsReady, Since: Day(t.Labeled)}, true
+	return &Wait{Issue: id, Waits: WaitsReady, Since: record.Day(t.Labeled)}, true
 }
 
 // AskedWait is an issue's wait on its reporter: since the last round
@@ -103,8 +79,8 @@ func AskedWait(id int, notes []forge.Note, role string) (w *Wait, known bool) {
 		return nil, true
 	}
 	for i := len(notes) - 1; i >= 0; i-- {
-		if Round(notes[i].Body, role) {
-			if day := Day(notes[i].Created); day != "" {
+		if record.Round(notes[i].Body, role) {
+			if day := record.Day(notes[i].Created); day != "" {
 				return &Wait{Issue: id, Waits: WaitsAsked, Since: day}, true
 			}
 			return nil, false
@@ -134,24 +110,17 @@ func Next(open []forge.Issue, report, n int) []forge.Issue {
 			isOpen[is.ID] = true
 		}
 	}
-	Order(list)
+	record.Order(list)
 	var out []forge.Issue
 	for _, is := range list {
 		if len(out) >= n {
 			break
 		}
-		if Offered(is, isOpen) {
+		if record.Offered(is, isOpen) {
 			out = append(out, is)
 		}
 	}
 	return out
-}
-
-// Offered says whether an issue may be offered to whoever builds next:
-// ready, not blocked (ADR-0059), waiting on no open issue, no parent
-// (ADR-0028, ADR-0029).
-func Offered(is forge.Issue, open map[int]bool) bool {
-	return slices.Contains(is.Labels, LabelReady) && !slices.Contains(is.Labels, LabelBlocked) && !Parked(is) && len(Waiting(is, open)) == 0 && len(Parts(is)) == 0
 }
 
 // Board is what is next and what is stuck, for the job's summary.
@@ -166,7 +135,7 @@ type Board struct {
 // the waits pre found on the forge; the proposals the report holds. An
 // issue appears once, in its first list; a wait not past stuck-days, an
 // announcement aside, is not stuck.
-func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending, cfg Config, now time.Time) Board {
+func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []record.Pending, cfg record.Config, now time.Time) Board {
 	b := Board{titles: map[int]string{}, now: now}
 	isOpen := map[int]bool{}
 	for _, is := range open {
@@ -178,7 +147,7 @@ func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending,
 		seen[is.ID] = true
 	}
 	all := slices.Clone(waits)
-	for _, q := range ForPerson(proposed) {
+	for _, q := range record.ForPerson(proposed) {
 		if q.Since != "" && (q.Issue == 0 || isOpen[q.Issue]) {
 			w := Wait{Issue: q.Issue, Waits: WaitsProposed, Since: q.Since, Act: q.Act}
 			if q.Issue == 0 {
@@ -208,10 +177,10 @@ func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending,
 // StuckLine says what a stuck issue waits on, since when, and what to do,
 // as the job's summary says it (ADR-0031; ADR-0038).
 func (b Board) StuckLine(w Wait) string {
-	since := fmt.Sprintf("%s (%s)", w.Since, plural(Days(w.Since, b.now), "day"))
+	since := fmt.Sprintf("%s (%s)", w.Since, record.Plural(Days(w.Since, b.now), "day"))
 	switch w.Waits {
 	case WaitsReady:
-		return fmt.Sprintf("ready since %s; no pull request nor commit names it since: take it, or take `%s` off", since, LabelReady)
+		return fmt.Sprintf("ready since %s; no pull request nor commit names it since: take it, or take `%s` off", since, record.LabelReady)
 	case WaitsAsked:
 		return fmt.Sprintf("its reporter written to on %s; no answer since", since)
 	case WaitsProposed:
@@ -223,12 +192,4 @@ func (b Board) StuckLine(w Wait) string {
 		return fmt.Sprintf("announced obsolete, its delay past since %s; no second judge closed or kept it: close it, or take `%s` off", since, LabelObsolete)
 	}
 	return "waits on a person since " + since
-}
-
-// plural says a count of a thing: "1 day", "14 days".
-func plural(n int, thing string) string {
-	if n == 1 {
-		return "1 " + thing
-	}
-	return fmt.Sprintf("%d %ss", n, thing)
 }
