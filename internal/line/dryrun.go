@@ -7,7 +7,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing/release"
 )
 
 // DryRun is a release's dry run (`route release --dry-run`, ADR-0050):

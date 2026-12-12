@@ -4,7 +4,7 @@ sources:
   - internal/forge/local.go#InCI
   - internal/forge/local.go#Local.writable
   - internal/forge/local.go#Local.SettleMerges
-  - internal/engine/done.go#settleMerges
+  - internal/line/landing/done.go#settleMerges
   - internal/forge/forge.go#Open
   - internal/forge/forge.go#Missing
   - cmd/workline/main.go#localRange

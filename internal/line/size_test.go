@@ -8,6 +8,7 @@ import (
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // The closed issues are read the last updated first until 100 the line
@@ -46,10 +47,10 @@ func TestWithRecordSaysTheNewTotal(t *testing.T) {
 	if !strings.Contains(got, " 6.6k fresh tokens spent on it so far.") || !strings.Contains(got, `"reviewer":[1600]`) || strings.Count(got, "line-record") != 1 {
 		t.Errorf("withRecord = %q", got)
 	}
-	if n := engine.ClosedIssues(forge.MergeRequest{Branch: "workline/tester/issue-7"}); len(n) != 1 || n[0] != 7 {
+	if n := landing.ClosedIssues(forge.MergeRequest{Branch: "workline/tester/issue-7"}); len(n) != 1 || n[0] != 7 {
 		t.Errorf("closedIssue of the tester's branch = %v, want 7", n)
 	}
-	if n := engine.ClosedIssues(forge.MergeRequest{Branch: "workline/developer/3", Body: "Fixes #4"}); len(n) != 1 || n[0] != 4 {
+	if n := landing.ClosedIssues(forge.MergeRequest{Branch: "workline/developer/3", Body: "Fixes #4"}); len(n) != 1 || n[0] != 4 {
 		t.Errorf("closedIssue = %v, want 4, what its text closes", n)
 	}
 }

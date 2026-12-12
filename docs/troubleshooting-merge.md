@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/engine/merge.go#mergePolicy
-  - internal/engine/merge.go#heldByConversations
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/merge.go#heldByConversations
   - internal/line/states.go#roundsDue
 checked: e81df7b34
 verified: agent:claude-code

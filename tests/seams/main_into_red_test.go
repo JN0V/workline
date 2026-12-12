@@ -6,6 +6,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // redRequest is the developer's pull request of a project kept on the
@@ -48,8 +49,8 @@ func (w *world) mainMoves(file string) {
 // blocks, with the findings its run gave.
 func blocks(t *testing.T, l *forge.Local, head, role string, found ...verdict.Finding) {
 	t.Helper()
-	if _, err := engine.KeepVerdict(l, engine.HeadVerdict{Head: head, Status: verdict.Block, Findings: found,
-		Steps: []engine.StepStatus{{Name: role, Status: verdict.Block, Findings: found}}}); err != nil {
+	if _, err := landing.KeepVerdict(l, landing.HeadVerdict{Head: head, Status: verdict.Block, Findings: found,
+		Steps: []landing.StepStatus{{Name: role, Status: verdict.Block, Findings: found}}}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -58,7 +59,7 @@ func blocks(t *testing.T, l *forge.Local, head, role string, found ...verdict.Fi
 // gives the branch's tip after it.
 func follows(t *testing.T, w *world) string {
 	t.Helper()
-	res := engine.Follow(engine.FollowOptions{Repo: w.repo, Forge: "local", Base: "main", RolesDir: rolesDir, Merge: engine.MergeNormal})
+	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "local", Base: "main", RolesDir: rolesDir, Merge: engine.MergeNormal})
 	if res.Status != verdict.Pass {
 		t.Fatalf("follow: %s (%s), %+v", res.Status, res.Summary, res.Findings)
 	}

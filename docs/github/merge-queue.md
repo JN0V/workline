@@ -3,7 +3,7 @@ sources:
   - defaults/ci/github/workline.yml#on
   - defaults/ci/github/workline.yml#jobs.propose.steps
   - defaults/ci/github/workline-apply.yml#jobs.queue
-  - internal/engine/queue.go#queueGroup
+  - internal/line/landing/queue.go#queueGroup
   - .github/workflows/workline.yml#on
 checked: 3f28f2e5b
 verified: agent:claude-code

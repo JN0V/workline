@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/engine/merge.go#mergePolicy
-  - internal/engine/queue.go#queueGroup
-  - internal/engine/uptodate.go#upToDateAs
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/queue.go#queueGroup
+  - internal/line/landing/uptodate.go#upToDateAs
   - internal/forge/github_merge.go#github.AutoMerge
   - internal/forge/gitlab_merge.go#gitlab.AutoMerge
 checked: e81df7b34

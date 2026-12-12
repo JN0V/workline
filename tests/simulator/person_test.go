@@ -21,6 +21,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/role"
 )
 
@@ -206,14 +207,14 @@ func (w *world) follow(t *testing.T, at time.Time) []string {
 			Target: &forge.Target{Kind: "merge-request", ID: mr.ID}, Branch: mr.Branch,
 			Inputs: map[string]string{"range": base + ".." + head}}, &line.Gates{})
 		file := filepath.Join(w.agent.work, fmt.Sprintf("verdict-%d.json", mr.ID))
-		if err := engine.WriteVerdict(file, res.HeadVerdict(head)); err != nil {
+		if err := landing.WriteVerdict(file, res.HeadVerdict(head)); err != nil {
 			t.Fatal(err)
 		}
 		var states []string
 		for _, st := range w.cfg.States {
 			states = append(states, st.Label)
 		}
-		f := engine.Follow(engine.FollowOptions{Repo: w.repo, Forge: "fake:" + w.forge, Base: "main", RolesDir: w.roles,
+		f := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "fake:" + w.forge, Base: "main", RolesDir: w.roles,
 			Merge: pc.Merge.Autonomy, Alone: pc.Merge.Alone, Verdict: file, States: states,
 			Reviewer: slices.Contains(w.cfg.Events["merge-request"], "reviewer")})
 		if f.Status != verdict.Pass {

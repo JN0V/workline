@@ -35,7 +35,7 @@ import (
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/judge"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/rolefs"
 	"github.com/JN0V/workline/internal/routing"
@@ -2415,7 +2415,7 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 			// with p.Merged, onto the base merged into p.From first.
 			from := p.From
 			if p.Merged != "" {
-				if from, err = mergedFrom(repo, p.From, p.Merged, base); err != nil {
+				if from, err = MergedFrom(repo, p.From, p.Merged, base); err != nil {
 					return 0, "", err
 				}
 			}
@@ -2475,10 +2475,10 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 	return id, tip, err
 }
 
-// mergedFrom is the commit a role's branch starts from when the commit
+// MergedFrom is the commit a role's branch starts from when the commit
 // it names, from, is behind the base: base's commit merged into it, git's
 // clean merge, committed as the engine's own merges are (#1941).
-func mergedFrom(repo, from, merged, base string) (string, error) {
+func MergedFrom(repo, from, merged, base string) (string, error) {
 	tree, files, err := worktree.MergeTree(repo, from, merged)
 	if err != nil {
 		return "", fmt.Errorf("%s merged into %s: %w", Short(merged), Short(from), err)

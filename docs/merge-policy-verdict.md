@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/engine/merge.go#mergePolicy
+  - internal/line/landing/merge.go#mergePolicy
   - defaults/ci/github/workline-apply.yml#jobs.verdict
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:merge
 checked: 3f432ab14

@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/engine/demote.go#demotions
-  - internal/engine/demote.go#revertWindow
-  - internal/engine/demote.go#mergeWindow
+  - internal/line/landing/demote.go#demotions
+  - internal/line/landing/demote.go#revertWindow
+  - internal/line/landing/demote.go#mergeWindow
 checked: 3f432ab14
 verified: agent:claude-code
 ---

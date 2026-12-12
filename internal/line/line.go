@@ -19,6 +19,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/gate"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 )
@@ -825,7 +826,7 @@ func beforeOwn(repo, rng string) (role, before string) {
 			break
 		}
 		parents, by, _ := strings.Cut(strings.TrimSpace(string(out)), "\x1f")
-		if by = strings.TrimSpace(by); by == "" || engine.OwnCommit(repo, cur, base) == "" {
+		if by = strings.TrimSpace(by); by == "" || landing.OwnCommit(repo, cur, base) == "" {
 			break
 		}
 		if role == "" {

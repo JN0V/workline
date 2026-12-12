@@ -1,9 +1,9 @@
 ---
 sources:
   - roles/developer/code/conflict.go
-  - internal/engine/uptodate.go
+  - internal/line/landing/uptodate.go
   - internal/engine/engine.go
-  - internal/engine/code.go
+  - internal/line/landing/code.go
   - roles/developer/code/review.go
 checked: 7c650fc50
 verified: agent:claude-code

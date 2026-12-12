@@ -13,7 +13,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
-	"github.com/JN0V/workline/internal/release"
+	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/review"
 )
 
@@ -124,7 +124,7 @@ const docsJudgedRef = "refs/workline/docs-judged"
 // docsJudgedFrom is the commit `workline docs` judges after, and how to say
 // it: the one asked for; else where the docs were last judged — the point
 // HEAD shares with it, after a rebase or on another branch; else the last
-// release (internal/release); else none, every commit.
+// release (internal/line/landing/release); else none, every commit.
 func docsJudgedFrom(root, since string) (string, string) {
 	if since != "" {
 		return since, since

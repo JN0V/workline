@@ -105,21 +105,21 @@ func TestLayersARoleImportsTheStates(t *testing.T) {
 	}
 }
 
-// Given internal/engine/merge.go, bound for line/landing, importing
-// internal/routing, and internal/engine/x.go, in the runner, importing
-// it too, When the layer check scans them, Then each file is judged by
-// its own unit.
+// Given internal/engine/backlog.go, bound for roles/product-owner,
+// importing internal/routing, and internal/engine/x.go, in the runner,
+// importing it too, When the layer check scans them, Then each file is
+// judged by its own unit.
 func TestLayersAFileBoundElsewhere(t *testing.T) {
 	root := sampleTree(t, map[string]string{
-		"internal/engine/merge.go": goFile("engine", routingPkg),
-		"internal/engine/x.go":     goFile("engine", routingPkg),
+		"internal/engine/backlog.go": goFile("engine", routingPkg),
+		"internal/engine/x.go":       goFile("engine", routingPkg),
 	})
 	found, err := checkLayers(root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		"internal/engine (line/landing) -> internal/routing (line/states)",
+		"internal/engine (roles/product-owner) -> internal/routing (line/states)",
 		"internal/engine (runner) -> internal/routing (line/states)",
 	}
 	if strings.Join(found, "\n") != strings.Join(want, "\n") {

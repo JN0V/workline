@@ -13,6 +13,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/landing"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
 )
@@ -233,7 +234,7 @@ func writeVerdict(repo, file, rng string, res *line.Result) error {
 	if err != nil {
 		return fmt.Errorf("--verdict: %w", err)
 	}
-	return engine.WriteVerdict(file, v)
+	return landing.WriteVerdict(file, v)
 }
 
 // keepLocalVerdict keeps the line's verdict on the head of a merge
@@ -262,11 +263,11 @@ func keepLocalVerdict(repo, spec, rng string, id int, res *line.Result) (string,
 	if err != nil {
 		return "", err
 	}
-	kept, err := engine.KeepVerdict(m, v)
+	kept, err := landing.KeepVerdict(m, v)
 	if err != nil {
 		return "", err
 	}
-	if err := engine.SayVerdict(f, id, v); err != nil {
+	if err := landing.SayVerdict(f, id, v); err != nil {
 		// Kept all the same: only the comment failed.
 		return kept.Message + "; not said on the merge request: " + err.Error(), nil
 	}
@@ -274,7 +275,7 @@ func keepLocalVerdict(repo, spec, rng string, id int, res *line.Result) (string,
 }
 
 // headVerdict is the line's verdict on the head it judged.
-func headVerdict(repo, rng string, res *line.Result) (engine.HeadVerdict, error) {
+func headVerdict(repo, rng string, res *line.Result) (landing.HeadVerdict, error) {
 	head := "HEAD"
 	if rng != "" {
 		head = gitrange.Head(rng)
@@ -284,7 +285,7 @@ func headVerdict(repo, rng string, res *line.Result) (engine.HeadVerdict, error)
 	case err == nil:
 		head = strings.TrimSpace(string(out))
 	case len(head) != 40 || strings.Trim(head, "0123456789abcdef") != "":
-		return engine.HeadVerdict{}, fmt.Errorf("the head judged, %s, is no commit here", head)
+		return landing.HeadVerdict{}, fmt.Errorf("the head judged, %s, is no commit here", head)
 	} // a full id not fetched here: the source head of a merge result
 	return res.HeadVerdict(head), nil
 }

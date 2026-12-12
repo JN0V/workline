@@ -4,8 +4,8 @@ sources:
   - internal/forge/local_merge.go#Local.AutoMerge
   - internal/forge/local.go#Local.StateOf
   - internal/forge/local.go#Local.SettleMerges
-  - internal/engine/uptodate.go#provenUpToDate
-  - internal/engine/refused.go#sayRefused
+  - internal/line/landing/uptodate.go#provenUpToDate
+  - internal/line/landing/refused.go#sayRefused
 checked: c46a93d6c
 verified: agent:claude-code
 ---

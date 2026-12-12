@@ -129,7 +129,8 @@ var layerUnit = map[string]string{
 	"internal/tick":    "line/states",
 	"internal/wake":    "line/states",
 
-	"internal/release": "line/landing",
+	"internal/line/landing":         "line/landing",
+	"internal/line/landing/release": "line/landing",
 
 	"internal/doctor": "machine",
 	"internal/hooks":  "machine",
@@ -140,23 +141,8 @@ var layerUnit = map[string]string{
 }
 
 // layerFileUnit places the files bound for another unit than their
-// package's: the engine's landing files and its half of the product
-// owner's acts.
+// package's: the engine's half of the product owner's acts.
 var layerFileUnit = map[string]string{
-	"internal/engine/annotate.go":   "line/landing",
-	"internal/engine/candidate.go":  "line/landing",
-	"internal/engine/code.go":       "line/landing",
-	"internal/engine/demote.go":     "line/landing",
-	"internal/engine/done.go":       "line/landing",
-	"internal/engine/follow.go":     "line/landing",
-	"internal/engine/lostchecks.go": "line/landing",
-	"internal/engine/merge.go":      "line/landing",
-	"internal/engine/queue.go":      "line/landing",
-	"internal/engine/refused.go":    "line/landing",
-	"internal/engine/routine.go":    "line/landing",
-	"internal/engine/settle.go":     "line/landing",
-	"internal/engine/uptodate.go":   "line/landing",
-
 	"internal/engine/backlog.go": "roles/product-owner",
 }
 
@@ -302,7 +288,7 @@ var layersPending = []string{
 	"internal/contract (runner) -> internal/kit/devmark (line/issue)",
 	"internal/contract (runner) -> internal/kit/docmark (line/issue)",
 	"internal/engine (runner) -> internal/backlog (line/issue)",
-	"internal/engine (runner) -> internal/release (line/landing)",
+	"internal/engine (runner) -> internal/line/landing/release (line/landing)",
 	"internal/engine (runner) -> internal/routing (line/states)",
 	"internal/engine (runner) -> internal/wake (line/states)",
 	"internal/kit/codepick (runner) -> internal/work (line/issue)",
@@ -316,7 +302,8 @@ var layersPending = []string{
 	"internal/kit/commitmsg (checks) -> internal/role (runner)",
 
 	// The line's states and its landing import each other.
-	"internal/line (line/states) -> internal/release (line/landing)",
+	"internal/line (line/states) -> internal/line/landing (line/landing)",
+	"internal/line (line/states) -> internal/line/landing/release (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
@@ -344,11 +331,12 @@ var layersPending = []string{
 	// Roles read the line's states or its landing.
 	"internal/engine (roles/product-owner) -> internal/routing (line/states)",
 	"internal/sample (roles/auditor) -> internal/line (line/states)",
+	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line (line/states)",
 	"roles/developer/code (roles/developer) -> internal/routing (line/states)",
-	"roles/documentalist/code (roles/documentalist) -> internal/release (line/landing)",
+	"roles/documentalist/code (roles/documentalist) -> internal/line/landing (line/landing)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line (line/states)",
 	"roles/product-owner/code (roles/product-owner) -> internal/routing (line/states)",
-	"roles/reviewer/code (roles/reviewer) -> internal/release (line/landing)",
+	"roles/reviewer/code (roles/reviewer) -> internal/line/landing (line/landing)",
 	"roles/tester/code (roles/tester) -> internal/routing (line/states)",
 }

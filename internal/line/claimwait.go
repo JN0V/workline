@@ -17,9 +17,9 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 )
@@ -95,15 +95,15 @@ func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is 
 // branch is at another head in repo since: the claim then reads as
 // waiting on its review, its checks and its merge. A ready mr only: a
 // Draft's comments are not read.
-func refusedOn(b forge.Backlog, repo string, id int, mr forge.MergeRequest) (engine.Refusal, bool) {
+func refusedOn(b forge.Backlog, repo string, id int, mr forge.MergeRequest) (landing.Refusal, bool) {
 	if mr.Draft {
-		return engine.Refusal{}, false
+		return landing.Refusal{}, false
 	}
 	comments, err := b.Comments(forge.Target{Kind: "issue", ID: id})
 	if err != nil {
-		return engine.Refusal{}, false
+		return landing.Refusal{}, false
 	}
-	r, ok := engine.ReadRefusal(comments, mr.ID)
+	r, ok := landing.ReadRefusal(comments, mr.ID)
 	if !ok {
 		return r, false
 	}

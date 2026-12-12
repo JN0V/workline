@@ -1,10 +1,10 @@
 ---
 sources:
-  - internal/engine/routine.go#weighRoutine
-  - internal/engine/routine.go#routineKind
-  - internal/engine/routine.go#notAllowed
-  - internal/engine/routine.go#RoutineKinds
-  - internal/engine/merge.go#OwnCommit
+  - internal/line/landing/routine.go#weighRoutine
+  - internal/line/landing/routine.go#routineKind
+  - internal/line/landing/routine.go#notAllowed
+  - internal/line/landing/routine.go#RoutineKinds
+  - internal/line/landing/merge.go#OwnCommit
   - internal/forge/local_merge.go#LocalApp
 checked: 3f432ab14
 verified: agent:claude-code

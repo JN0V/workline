@@ -25,6 +25,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // CountRuns adds the fresh tokens of each run in runDirs that targeted a
@@ -85,7 +86,7 @@ func countRun(f forge.Forge, mrID int, dir string) error {
 	if err != nil {
 		return err
 	}
-	ids := engine.ClosedIssues(mr)
+	ids := landing.ClosedIssues(mr)
 	if len(ids) == 0 {
 		return nil
 	}
