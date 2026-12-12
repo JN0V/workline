@@ -1,6 +1,7 @@
 package productowner
 
-// How the engine applies a role's acts on the backlog (docs/adr/0018-the-product-owner.md and after):
+// How the role applies its acts on the backlog, through the run that
+// applies them (contract.Applying; docs/adr/0018-the-product-owner.md and after):
 // an issue announced obsolete or kept open, an issue opened through the one
 // way, an order, a rename, a split, a link set or taken off, a refine; the
 // run's plan of those acts, and what it leaves on each issue.
