@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/parent.go, internal/line/issue/record/symptom.go, roles/product-owner/code/productowner.go, internal/line/states/parent.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/gitlab.go]
+sources: [roles/product-owner/code/acts/parent.go, internal/line/issue/record/symptom.go, roles/product-owner/code/productowner.go, internal/line/states/parent.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/gitlab.go]
 status: draft
 checked: 7506b1e2c
 verified: agent:claude-code

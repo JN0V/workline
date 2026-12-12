@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/assume.go, internal/line/issue/record/backlog.go, roles/product-owner/code/productowner.go#Pre, roles/product-owner/code/productowner.go#waitSays, roles/product-owner/code/productowner.go#timedOutSaid]
+sources: [roles/product-owner/code/acts/assume.go, internal/line/issue/record/backlog.go, roles/product-owner/code/productowner.go#Pre, roles/product-owner/code/productowner.go#waitSays, roles/product-owner/code/productowner.go#timedOutSaid]
 status: draft
 checked: 85cd9244
 verified: agent:claude-code

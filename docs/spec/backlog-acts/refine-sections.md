@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/backlog.go, internal/base/worktext/headings.go, internal/base/worktext/scope.go, internal/backlog/ledger.go, roles/product-owner/code/productowner.go#commented]
+sources: [internal/line/issue/record/backlog.go, internal/base/worktext/headings.go, internal/base/worktext/scope.go, roles/product-owner/code/acts/ledger.go, roles/product-owner/code/productowner.go#commented]
 status: draft
 checked: 2264e21a
 verified: agent:claude-code

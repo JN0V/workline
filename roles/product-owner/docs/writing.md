@@ -1,5 +1,5 @@
 ---
-sources: [roles/product-owner/prompts/instruction.md, internal/line/issue/record/backlog.go, internal/backlog/repeat.go, internal/line/issue/work/work.go, internal/line/issue/record/plain.go, internal/backlog/assume.go]
+sources: [roles/product-owner/prompts/instruction.md, internal/line/issue/record/backlog.go, roles/product-owner/code/acts/repeat.go, internal/line/issue/work/work.go, internal/line/issue/record/plain.go, roles/product-owner/code/acts/assume.go]
 checked: cf8d4d9f
 verified: human:JN0V
 ---

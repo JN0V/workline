@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/change.go, roles/product-owner/code/changes.go, roles/product-owner/code/productowner.go, internal/line/issue/record/autonomy.go, internal/backlog/parent.go, internal/backlog/depend.go]
+sources: [roles/product-owner/code/acts/change.go, roles/product-owner/code/changes.go, roles/product-owner/code/productowner.go, internal/line/issue/record/autonomy.go, roles/product-owner/code/acts/parent.go, roles/product-owner/code/acts/depend.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code

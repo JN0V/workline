@@ -1,7 +1,7 @@
 ---
 sources:
   - internal/base/worktext/headings.go#Required
-  - internal/backlog/kind.go
+  - roles/product-owner/code/acts/kind.go
   - roles/product-owner/role.yaml#settings
 checked: cf8d4d9f
 verified: human:JN0V

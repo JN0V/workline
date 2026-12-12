@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/depend.go, internal/line/issue/record/backlog.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
+sources: [roles/product-owner/code/acts/depend.go, internal/line/issue/record/backlog.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code

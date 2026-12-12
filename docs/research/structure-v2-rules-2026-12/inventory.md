@@ -2,19 +2,19 @@
 sources:
   - internal/runner/agent/claude.go
   - internal/runner/agent/closing.go
-  - internal/backlog/assume.go
+  - roles/product-owner/code/acts/assume.go
   - internal/line/issue/record/backlog.go
-  - internal/backlog/blocked.go
-  - internal/backlog/coverage.go
-  - internal/backlog/depend.go
-  - internal/backlog/kind.go
-  - internal/backlog/ledger.go
+  - roles/product-owner/code/acts/blocked.go
+  - roles/product-owner/code/acts/coverage.go
+  - roles/product-owner/code/acts/depend.go
+  - roles/product-owner/code/acts/kind.go
+  - roles/product-owner/code/acts/ledger.go
   - internal/line/issue/record/proof.go
-  - internal/backlog/repeat.go
+  - roles/product-owner/code/acts/repeat.go
   - internal/line/issue/record/scenarios.go
   - internal/line/issue/record/size.go
   - internal/line/issue/record/spec.go
-  - internal/backlog/write.go
+  - roles/product-owner/code/acts/write.go
   - roles/product-owner/code/backlog.go
   - internal/line/landing/code.go
   - internal/runner/engine.go

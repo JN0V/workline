@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [roles/product-owner/code/productowner.go, internal/backlog/ledger.go, internal/line/issue/record/opening.go]
+sources: [roles/product-owner/code/productowner.go, roles/product-owner/code/acts/ledger.go, internal/line/issue/record/opening.go]
 status: draft
 checked: 7506b1e2c
 verified: agent:claude-code
