@@ -17,7 +17,7 @@ sources:
   - internal/forge/annotate.go#GatesMarker
   - internal/forge/forge.go#Marker
   - internal/forge/annotate.go#annotationsPerCall
-  - internal/engine/annotate.go#ShowGates
+  - internal/line/landing/annotate.go#ShowGates
   - cmd/workline/main.go#showGates
   - cmd/workline/main.go#fromMergeRequest
   - defaults/ci/github/workline-apply.yml#jobs.apply

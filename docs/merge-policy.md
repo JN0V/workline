@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/engine/merge.go#mergePolicy
-  - internal/engine/merge.go#theYes
-  - internal/engine/merge.go#accepted
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/merge.go#theYes
+  - internal/line/landing/merge.go#accepted
   - defaults/ci/github/workline-merge.yml#on
   - defaults/ci/github/workline-apply.yml#jobs.verdict
   - defaults/ci/github/workline-apply.yml#jobs.queue

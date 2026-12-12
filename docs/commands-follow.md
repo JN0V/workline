@@ -1,10 +1,10 @@
 ---
 sources:
   - cmd/workline/main.go#followCmd
-  - internal/engine/follow.go#Follow
-  - internal/engine/follow.go#followMay
-  - internal/engine/follow.go#maxDraftRebuilds
-  - internal/engine/done.go#settleDone
+  - internal/line/landing/follow.go#Follow
+  - internal/line/landing/follow.go#followMay
+  - internal/line/landing/follow.go#maxDraftRebuilds
+  - internal/line/landing/done.go#settleDone
   - internal/forge/local.go#Local.SettleMerges
 checked: 3f432ab14
 verified: agent:claude-code

@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/engine/merge.go#mergePolicy
-  - internal/engine/merge.go#forkGuarded
-  - internal/engine/merge.go#releaseRebuild
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/merge.go#forkGuarded
+  - internal/line/landing/merge.go#releaseRebuild
 checked: e81df7b34
 verified: agent:claude-code
 ---

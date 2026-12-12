@@ -6,7 +6,7 @@ sources:
   - internal/line/localreview.go#HeadTree
   - internal/line/localreview.go#sameConfig
   - internal/line/states.go#roundsDue
-  - internal/engine/merge.go#SayVerdict
+  - internal/line/landing/merge.go#SayVerdict
   - internal/forge/local.go#Local.Notes
   - roles/tester/code/objection.go#kinds
 checked: e81df7b34

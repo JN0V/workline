@@ -8,7 +8,7 @@ sources:
   - internal/report/gates.go#GatesShown.Comment
   - internal/report/report.go#maxAnnotations
   - roles/reviewer/role.yaml#settings.findings-max
-  - internal/engine/annotate.go#ShowGates
+  - internal/line/landing/annotate.go#ShowGates
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:gates
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:base
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:main

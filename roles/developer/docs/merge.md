@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/engine/code.go
-  - internal/engine/candidate.go
+  - internal/line/landing/code.go
+  - internal/line/landing/candidate.go
   - internal/sample/developer.go
   - internal/kit/devmark
 checked: 3c78663d3

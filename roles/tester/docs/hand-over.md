@@ -13,7 +13,7 @@ sources:
   - roles/developer/code/bounds.go#checker.rule
   - roles/tester/code/green.go#greenRuns
   - roles/tester/code/green.go#judge
-  - internal/engine/done.go
+  - internal/line/landing/done.go
 checked: d6ed7459e
 verified: agent:claude-code
 ---

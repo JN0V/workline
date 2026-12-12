@@ -4,7 +4,7 @@ sources:
   - internal/forge/github.go#github
   - internal/forge/github_merge.go#github.me
   - internal/forge/merge.go#github.mergeToken
-  - internal/engine/merge.go#mergePolicy
+  - internal/line/landing/merge.go#mergePolicy
   - internal/forge/own.go#github.own
   - internal/forge/own.go#gitlab.own
   - internal/forge/gitlab.go#gitlab.editors

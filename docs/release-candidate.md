@@ -1,12 +1,12 @@
 ---
 sources:
-  - internal/engine/candidate.go#CandidateLabel
-  - internal/engine/candidate.go#NextMilestone
-  - internal/engine/candidate.go#releaseAs
-  - internal/engine/candidate.go#candidateRun.milestone
-  - internal/engine/candidate.go#candidateRun.copy
-  - internal/engine/candidate.go#candidateRun.yes
-  - internal/engine/candidate.go#candidateRun.refused
+  - internal/line/landing/candidate.go#CandidateLabel
+  - internal/engine/landingfacts.go#NextMilestone
+  - internal/line/landing/candidate.go#releaseAs
+  - internal/line/landing/candidate.go#candidateRun.milestone
+  - internal/line/landing/candidate.go#candidateRun.copy
+  - internal/line/landing/candidate.go#candidateRun.yes
+  - internal/line/landing/candidate.go#candidateRun.refused
   - defaults/ci/github/release-candidate.yml#jobs.candidate
   - defaults/ci/github/workline-merge.yml#jobs.follow.if
 checked: 3f432ab14

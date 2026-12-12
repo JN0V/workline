@@ -1,9 +1,9 @@
 ---
 sources:
-  - internal/engine/merge.go#mergePolicy
-  - internal/engine/merge.go#heldByConversations
-  - internal/engine/merge.go#resolveAccepted
-  - internal/engine/merge.go#personsCommentOpen
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/merge.go#heldByConversations
+  - internal/line/landing/merge.go#resolveAccepted
+  - internal/line/landing/merge.go#personsCommentOpen
 checked: e81df7b34
 verified: agent:claude-code
 ---

@@ -15,9 +15,9 @@ sources:
   - roles/developer/role.yaml#settings.review-rounds
   - roles/developer/role.yaml#settings.autonomy
   - roles/reviewer/role.yaml#settings.ai-findings
-  - internal/engine/routine.go#MergeNormal
-  - internal/engine/routine.go#kindCode
-  - internal/engine/routine.go#mergeKinds
+  - internal/engine/landingfacts.go#MergeNormal
+  - internal/line/landing/routine.go#kindCode
+  - internal/line/landing/routine.go#mergeKinds
   - roles/developer/docs/merge.md#at-enterprising
 checked: e2e165c2d
 verified: agent:claude-code

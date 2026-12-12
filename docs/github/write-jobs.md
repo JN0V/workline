@@ -11,7 +11,7 @@ sources:
   - defaults/ci/github/workline-bounds.yml#jobs.bounds-apply.environment
   - internal/forge/annotate.go#FindingsCheck
   - internal/forge/annotate.go#GatesCheck
-  - internal/engine/annotate.go#Annotate
+  - internal/line/landing/annotate.go#Annotate
   - internal/forge/merge.go#github.mergeToken
 checked: e81df7b34
 verified: agent:claude-code

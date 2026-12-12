@@ -10,12 +10,12 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:develop:apply
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:review:apply
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:curator:apply
-  - internal/engine/follow.go#recommit
-  - internal/engine/follow.go#signing
-  - internal/engine/uptodate.go#ownMergeCommit
+  - internal/line/landing/follow.go#recommit
+  - internal/line/landing/follow.go#signing
+  - internal/engine/landingfacts.go#OwnMergeCommit
   - internal/engine/engine.go#commitWritten
-  - internal/engine/candidate.go#releaseAs
-  - internal/engine/candidate.go#cherryPick
+  - internal/line/landing/candidate.go#releaseAs
+  - internal/line/landing/candidate.go#cherryPick
   - Dockerfile
 checked: e81df7b34
 verified: agent:claude-code

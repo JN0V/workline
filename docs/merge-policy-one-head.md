@@ -1,9 +1,9 @@
 ---
 sources:
-  - internal/engine/merge.go#theYes
-  - internal/engine/merge.go#releaseRebuild
-  - internal/engine/merge.go#mergePolicy
-  - internal/engine/queue.go#queueGroup
+  - internal/line/landing/merge.go#theYes
+  - internal/line/landing/merge.go#releaseRebuild
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/queue.go#queueGroup
 checked: 3f432ab14
 verified: agent:claude-code
 ---

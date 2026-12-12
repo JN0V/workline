@@ -16,14 +16,14 @@ sources:
   - internal/backlog/spec.go
   - internal/backlog/write.go
   - internal/engine/backlog.go
-  - internal/engine/code.go
+  - internal/line/landing/code.go
   - internal/engine/engine.go
-  - internal/engine/follow.go
+  - internal/line/landing/follow.go
   - internal/engine/fromrun.go
-  - internal/engine/lostchecks.go
-  - internal/engine/merge.go
-  - internal/engine/routine.go
-  - internal/engine/uptodate.go
+  - internal/line/landing/lostchecks.go
+  - internal/line/landing/merge.go
+  - internal/line/landing/routine.go
+  - internal/line/landing/uptodate.go
   - internal/kit/devmark/inert.go
   - internal/kit/devmark/review.go
   - internal/line/backstop.go

@@ -2,9 +2,9 @@
 sources:
   - internal/steer/codeowners.go#CodeownersPlaces
   - internal/steer/steer.go#Agent
-  - internal/engine/code.go#steersAny
+  - internal/line/landing/code.go#steersAny
   - internal/doctor/guard.go#guardedList
-  - internal/engine/merge.go#mergePolicy
+  - internal/line/landing/merge.go#mergePolicy
 checked: 3f432ab14
 verified: agent:claude-code
 reader: efab3a2a0b35
