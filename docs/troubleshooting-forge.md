@@ -16,7 +16,8 @@ Part of [troubleshooting](troubleshooting.md).
   ([ADR-0078 §10](adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed));
   every command and `workline doctor` refuse it, naming what to set
   instead: `github`, `gitlab`, or `local` to keep the issues and merge
-  requests in the clone.
+  requests in the clone. A `--forge` given on the command line wins over
+  the config: that run does not read it, nor say it.
 - `forge: local` refuses its writes in CI (`CI`, `GITHUB_ACTIONS` or
   `GITLAB_CI` set): pass `--forge github` or `--forge gitlab` to jobs that
   write.
