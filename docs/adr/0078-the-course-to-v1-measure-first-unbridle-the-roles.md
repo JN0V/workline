@@ -15,7 +15,10 @@
   2026-12-09, [G2 failed; release now; structure
   now](#amendment-2026-12-09-g2-failed-release-now-structure-now);
   2026-12-11, [G2 drops "the product owner
-  unbridled"](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled)
+  unbridled"](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled);
+  2026-12-12, [structure first, then the chain simulated, then the
+  rules role by
+  role](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -627,6 +630,84 @@ Decided by the maintainer on 2026-12-11.
   proposed.
 - **§2** keeps its text as the plan of 12-04: for the product owner,
   "every role call reads the repository" is not chosen.
+
+## Amendment 2026-12-12: structure first, then the chain simulated, then the rules role by role
+
+Decided by the maintainer on 2026-12-12.
+
+- **The rest of the course, in four steps, in order:**
+  1. **The moves.** Structure v2's move-only steps left in [the move
+     plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order):
+     M5, M6c, M7a, M7b, M8, and M9's deletions. M6b is open as
+     [#2875](https://github.com/JN0V/workline/pull/2875).
+     - One local run, one commit per step, each proven move-only: the
+       same sorted declarations, the same binary symbols, every removed
+       line back.
+     - Sent as one or two pull requests.
+     - M6d and M7c (the contract between the runner and the product
+       owner's acts) come after the pure moves. A real change, checked
+       by its conformance cases.
+     - M10 (the `stepOf` split) is optional.
+  2. **The chain simulated.** Tests run the roles through the real
+     engine, the agents replaced by scripted answers.
+     - First pairs of roles, then larger groups, then the whole chain.
+     - Nominal answers first. Then a few imperfect answers taken from
+       real DomoticsCore traces: nominal answers do not trip the rules
+       that react to an answer slightly off.
+     - Built on the seam tests ([`tests/seams/`](../../tests/seams/))
+       and the simulator ([`tests/simulator/`](../../tests/simulator/)).
+     - The aim: find the code that blocks the chain even when the
+       agents answer well.
+  3. **The rules, role by role.** Per role, an inventory of every
+     feature and every hard-coded rule (lock), reviewed with the
+     maintainer, to find the false good ideas that degrade the role.
+     - Inputs, re-read on the new paths: [the hard-rules audit of
+       12-08](../research/hard-rules-audit-2026-12/README.md) and [the
+       130 rules of 12-09](../research/structure-v2-rules-2026-12/inventory.md).
+  4. **Simplify, measure, decide.**
+     - Held out, once before the simplification, once after. No measure
+       right after the moves: they are proven identical.
+     - Then a check on DomoticsCore, and the V1 decision if the marks
+       are there.
+- **A freeze during step 1**: the maintainer labels no line pull
+  request on workline, so the local moves meet no conflict. The open
+  ones are updated after. DomoticsCore keeps its daily label pass
+  ([§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily)).
+- **Why**:
+  - The maintainer cannot read today which code belongs to which role,
+    nor why its locks exist. An outsider arriving on the repository
+    must see at once what is where.
+  - An inventory made on code that still moves goes stale: the 12-08
+    audit's references were wrong the next day.
+  - A simulated chain costs almost no tokens. It shows the blocks that
+    are pure code defects.
+- **What does not change**:
+  - No role is signed off under 8 of 10.
+  - V1 asks what this record asks: the four roles at 8 of 10 held out,
+    by [§1](#1-measure-first-on-held-out-cases), and the guards intact
+    ([phase 5](#phase-5-proof-and-the-v1-decision)); 0 blocks after a
+    person's answer for 7 days ([measures](#measures)); 15 or more
+    DomoticsCore chains judged as the target.
+  - "Never around the line" stays as
+    [§6](#6-the-line-stops-working-on-workline-until-v1) says.
+- **Superseded where they conflict**, their text left as written:
+  - [Phases](#phases): the order phase 3, then phase 4, and "lane B
+    (tests and structure: phases 3, 4)". The moves come first, the
+    simulated chain second.
+  - [§3](#3-seam-tests-and-a-wider-simulator-before-any-move), its
+    title's "before any move": the seam and simulator work left is
+    step 2, after the moves.
+  - [§4](#4-structure-v2-as-move-only-steps), "Each move is one pull
+    request with renames only": the moves go as one or two pull
+    requests, each commit proven as in step 1.
+  - [Consequences](#consequences), "Moves collide with role work … a
+    move merges the day it opens": the freeze replaces it.
+  - [The amendment of
+    2026-12-09](#amendment-2026-12-09-g2-failed-release-now-structure-now),
+    "Phase 4 starts now, whole, in parallel with lane A": the four
+    steps run one after the other.
+- **Estimate**: the pure moves, 1 to 2 days of work; the contract
+  change, 1 to 2 days. No V1 date is given.
 
 ## Gate log
 
