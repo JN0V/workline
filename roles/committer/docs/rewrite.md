@@ -11,7 +11,7 @@ sources:
   - internal/runner/engine.go#withTrailers
   - internal/runner/engine.go#runState.trailers
   - internal/runner/engine.go#Rewriter
-  - internal/runner/engine.go#madeBy
+  - internal/runner/engine.go#MadeBy
   - roles/committer/role.yaml
 checked: dd77bf922
 verified: agent:claude-code
