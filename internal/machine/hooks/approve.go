@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/gitrange"
-	"github.com/JN0V/workline/internal/review"
+	"github.com/JN0V/workline/internal/machine/review"
 )
 
 // Ref is one ref a push updates, as git gives it to a pre-push hook.

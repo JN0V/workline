@@ -60,7 +60,7 @@ func TestBypassGuardOneUnreadable(t *testing.T) {
 // Emergency command: Given a person locked out of main, When they read the
 // emergency, Then step 1 gives a gh command to put them on the bypass list.
 func TestEmergencyStepOneGivesGhCommand(t *testing.T) {
-	data, err := os.ReadFile("../../docs/merge-policy-no-bypass.md")
+	data, err := os.ReadFile("../../../docs/merge-policy-no-bypass.md")
 	if err != nil {
 		t.Fatal(err)
 	}

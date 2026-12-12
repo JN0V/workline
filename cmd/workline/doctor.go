@@ -7,7 +7,7 @@ import (
 	"os"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/doctor"
+	"github.com/JN0V/workline/internal/machine/doctor"
 )
 
 // doctorCmd says what is set up on this machine and in the repository, and

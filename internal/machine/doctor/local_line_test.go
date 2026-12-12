@@ -13,7 +13,7 @@ import (
 // block keeps the `packs:` line, and does not tell the reader to replace
 // the file init wrote.
 func TestLocalLineStepTwoKeepsThePacksLine(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "docs", "local-line.md"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "docs", "local-line.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

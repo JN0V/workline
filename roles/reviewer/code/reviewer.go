@@ -1506,7 +1506,7 @@ func namedAfter(test, stem string) bool {
 // for app/), or the same folders under a test root instead of the
 // code's (src/test/kotlin/x for src/main/kotlin/x, tests/ for src/). A
 // sibling package is no test root: internal/forge/ never mirrors
-// internal/doctor/.
+// internal/machine/doctor/.
 func mirrors(code, test string) bool {
 	cs, ts := folders(code), folders(test)
 	for len(cs) > 0 && len(ts) > 0 && cs[0] == ts[0] {

@@ -11,7 +11,7 @@ import (
 // readADR returns the text of the decision record in docs/adr whose file name starts with prefix.
 func readADR(t *testing.T, prefix string) string {
 	t.Helper()
-	dir := filepath.Join("..", "..", "docs", "adr")
+	dir := filepath.Join("..", "..", "..", "docs", "adr")
 	names, err := filepath.Glob(filepath.Join(dir, prefix+"-*.md"))
 	if err != nil || len(names) != 1 {
 		t.Fatalf("want one decision record %s in %s, got %v (%v)", prefix, dir, names, err)
@@ -32,7 +32,7 @@ func replacementLink(t *testing.T, text string) {
 		t.Errorf("no link to the replacing record's file in:\n%s", text)
 		return
 	}
-	if _, err := os.Stat(filepath.Join("..", "..", "docs", "adr", m[1])); err != nil {
+	if _, err := os.Stat(filepath.Join("..", "..", "..", "docs", "adr", m[1])); err != nil {
 		t.Errorf("the link to the replacing record does not resolve: %v", err)
 	}
 }

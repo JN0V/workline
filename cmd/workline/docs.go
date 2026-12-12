@@ -13,7 +13,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/landing/release"
-	"github.com/JN0V/workline/internal/review"
+	"github.com/JN0V/workline/internal/machine/review"
 	"github.com/JN0V/workline/internal/runner"
 )
 

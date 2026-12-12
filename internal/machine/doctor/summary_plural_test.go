@@ -9,7 +9,7 @@ import (
 )
 
 // rolesDir is the project's roles folder, seen from this package.
-const rolesDir = "../../roles"
+const rolesDir = "../../../roles"
 
 // isolate points git and the home at nothing of the person's.
 func isolate(t *testing.T) {

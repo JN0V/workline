@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/hooks"
+	"github.com/JN0V/workline/internal/machine/hooks"
 )
 
 // machine is a machine of its own: its git config, its config folder, and a

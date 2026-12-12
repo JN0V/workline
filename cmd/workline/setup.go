@@ -8,11 +8,11 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/doctor"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/hooks"
+	"github.com/JN0V/workline/internal/machine/doctor"
+	"github.com/JN0V/workline/internal/machine/hooks"
+	"github.com/JN0V/workline/internal/machine/setup"
 	"github.com/JN0V/workline/internal/runner"
-	"github.com/JN0V/workline/internal/setup"
 )
 
 // setupCmd sets workline up on this machine, asking what to enable, then

@@ -143,7 +143,7 @@ func TestDetectedAndUnknown(t *testing.T) {
 // read, never a verdict), and the doctor and init read them; no package
 // that judges imports this one.
 func TestNoVerdictReadsAPack(t *testing.T) {
-	allowed := []string{"internal/kit/testdef", "internal/codenav", "internal/role", "internal/doctor", "cmd/workline"}
+	allowed := []string{"internal/kit/testdef", "internal/codenav", "internal/role", "internal/machine/doctor", "cmd/workline"}
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

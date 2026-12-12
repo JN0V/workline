@@ -13,7 +13,7 @@ import (
 // as docs that it does not read.
 func TestDocsSaysWhatTheDocsRoleAnswers(t *testing.T) {
 	_, here, _, _ := runtime.Caller(0)
-	o := Options{Repo: t.TempDir(), RolesDir: filepath.Join(filepath.Dir(here), "..", "..", "roles")}
+	o := Options{Repo: t.TempDir(), RolesDir: filepath.Join(filepath.Dir(here), "..", "..", "..", "roles")}
 	fixtureDocs.tracked, fixtureDocs.none, fixtureDocs.untracked = []string{"a.md"}, []string{"b.md"}, []string{"c.md"}
 	fixtureDocs.unread = "1 file read as a doc that the documentalist does not read"
 	defer func() {

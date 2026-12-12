@@ -21,8 +21,8 @@ internal/kit/codepick/imports.go .py 6
 internal/kit/codepick/imports.go .ts 4
 internal/kit/codepick/imports.go .tsx 3
 internal/kit/codepick/imports.go go.mod 1
-internal/doctor/tests.go src/main 1
-internal/doctor/tests.go src/test 1
+internal/machine/doctor/tests.go src/main 1
+internal/machine/doctor/tests.go src/test 1
 internal/linters/check.go .cjs 1
 internal/linters/check.go .go 1
 internal/linters/check.go .js 1

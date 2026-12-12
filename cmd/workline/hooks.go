@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/hooks"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/machine/hooks"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/runner"
 )

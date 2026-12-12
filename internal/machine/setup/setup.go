@@ -17,7 +17,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/hooks"
+	"github.com/JN0V/workline/internal/machine/hooks"
 	"github.com/JN0V/workline/internal/tools"
 	"go.yaml.in/yaml/v3"
 )
