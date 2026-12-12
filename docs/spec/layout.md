@@ -135,13 +135,12 @@ cuts every import of a role before the role moves:
 - **`internal/runner/contract/`**: the role interfaces (pre, post, draw,
   doctor checks, what the line asks a role), the types the line and a
   role share, and the registry each role joins in `init()`.
-- **`internal/kit/`**: helpers role code may use: `testdef`,
-  `codepick`, `commitmsg` (the committer's message checks), `verdict`
-  (the verdict reading others share), `worktree`; and what a role
-  leaves on the forge that the line and other roles read: `testmark`
-  (the tester's), `devmark` (the developer's), `inspectmark` (the
-  inspector's triage), `reviewmark` (the reviewer's words), `judgemark`
-  (the judge's answers).
+- **The kit**: helpers role code may use, and what a role leaves on the
+  forge that the line and other roles read, now in `internal/base/`
+  (`verdict`, `reviewmark`), `internal/checks/` (`testdef`,
+  `commitmsg`), `internal/runner/` (`codepick`, `worktree`,
+  `judgemark`) and `internal/line/issue/` (`testmark`, `devmark`,
+  `inspectmark`).
 - **No cycle**: `contract` and `kit` never import `engine`, `line` or
   `sample`. A role may: the product owner imports `engine` and `line`.
 - **`roles/builtin.go`** lists the compiled-in roles as blank imports;

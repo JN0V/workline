@@ -303,7 +303,7 @@ nothing says which one is hers.
 
 ## Scope
 
-`internal/gate`: the runs on the base and the head.
+`internal/checks/gate`: the runs on the base and the head.
 <details><summary>Tools a project may declare</summary>golangci-lint,
 govulncheck, Semgrep, CodeQL, osv-scanner, Trivy, ESLint, Ruff</details>
 ```
