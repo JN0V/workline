@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/checks/linters"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/linters"
 	"github.com/JN0V/workline/internal/role"
 	"go.yaml.in/yaml/v3"
 )

@@ -139,12 +139,12 @@ func TestDetectedAndUnknown(t *testing.T) {
 
 // A pack never decides a verdict: its fields reach a role only as the
 // defaults of its settings (internal/role) and the test-file definition
-// (internal/kit/testdef), the code navigation rows (internal/codenav: what is
+// (internal/checks/testdef), the code navigation rows (internal/checks/codenav: what is
 // read, never a verdict), and the doctor and init read them; no package
 // that judges imports this one.
 func TestNoVerdictReadsAPack(t *testing.T) {
-	allowed := []string{"internal/kit/testdef", "internal/codenav", "internal/role", "internal/machine/doctor", "cmd/workline"}
-	root := filepath.Join("..", "..")
+	allowed := []string{"internal/checks/testdef", "internal/checks/codenav", "internal/role", "internal/machine/doctor", "cmd/workline"}
+	root := filepath.Join("..", "..", "..")
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -163,8 +163,8 @@ func TestNoVerdictReadsAPack(t *testing.T) {
 		rel = filepath.ToSlash(rel)
 		for _, im := range f.Imports {
 			path, _ := strconv.Unquote(im.Path.Value)
-			if path == "github.com/JN0V/workline/internal/packs" && !slices.Contains(allowed, rel) {
-				t.Errorf("%s imports internal/packs: a pack's fields reach a role through its settings, never a verdict's code", p)
+			if path == "github.com/JN0V/workline/internal/checks/packs" && !slices.Contains(allowed, rel) {
+				t.Errorf("%s imports internal/checks/packs: a pack's fields reach a role through its settings, never a verdict's code", p)
 			}
 		}
 		return nil

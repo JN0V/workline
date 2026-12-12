@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/kit/commitmsg"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
 )
 
 // Given a project with subject-max: 50, when the tester commits an

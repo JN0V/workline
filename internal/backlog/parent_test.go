@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testdef"
 )
 
 func TestParts(t *testing.T) {

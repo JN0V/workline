@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/worktext"
-	"github.com/JN0V/workline/internal/codenav"
+	"github.com/JN0V/workline/internal/checks/codenav"
 )
 
 // PathWord is a word that may name a file: letters, digits and `._-/`,

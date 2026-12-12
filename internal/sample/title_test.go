@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/commitmsg"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/runner"
 )

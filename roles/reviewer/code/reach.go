@@ -16,7 +16,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
-	"github.com/JN0V/workline/internal/codenav"
+	"github.com/JN0V/workline/internal/checks/codenav"
 	"github.com/JN0V/workline/internal/kit/codepick"
 )
 

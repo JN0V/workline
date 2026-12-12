@@ -66,7 +66,7 @@ type normal struct {
 	// committer: a role's branch is workline's (#1322).
 	local bool
 	// steers says why a path never merges by the policy alone, "" when
-	// it may (internal/steer).
+	// it may (internal/checks/steer).
 	steers  func(path string) string
 	alone   []string
 	demoted map[string]string

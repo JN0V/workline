@@ -3,7 +3,7 @@ package testdef
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/packs"
+	"github.com/JN0V/workline/internal/checks/packs"
 )
 
 // The generic definition: test folders and test names, never a setting

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/codenav"
+	"github.com/JN0V/workline/internal/checks/codenav"
 )
 
 // declare gives a file as its declarations, its pieces given shown

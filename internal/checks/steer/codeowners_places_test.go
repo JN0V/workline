@@ -29,7 +29,7 @@ func TestFilesReadsGithubCodeownersBeforeRoot(t *testing.T) {
 // request changes the wake's forge test, then it waits for the person's
 // label, as the wake's code does.
 func TestWorklineCodeownersGuardsWakeTest(t *testing.T) {
-	data, err := os.ReadFile("../../CODEOWNERS")
+	data, err := os.ReadFile("../../../CODEOWNERS")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -127,7 +127,7 @@ settings:
   # definition of a test file every role reads (ADR-0065): unset, the
   # test-paths of the language packs the project lists (packs: in
   # .workline/config.yaml, docs/packs.md) with the built-in generic
-  # pack's, else the generic pack's alone (internal/packs/builtin/generic.yaml: test/, tests/, Tests/,
+  # pack's, else the generic pack's alone (internal/checks/packs/builtin/generic.yaml: test/, tests/, Tests/,
   # __tests__/ folders, test_*, *_test.*, *_spec.*, *.test.*, *.spec.*),
   # which `workline doctor` says. A test they miss is code to the developer: beyond its Scope, listed.
   # E.g. ["**/src/test/**", "**/src/androidTest/**"], ["spec/**"].

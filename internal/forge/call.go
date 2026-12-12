@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JN0V/workline/internal/steer"
+	"github.com/JN0V/workline/internal/checks/steer"
 )
 
 // gitlabBot is a GitLab project or group bot's username.

@@ -1,7 +1,7 @@
 // Package codenav finds the functions of a file with no build
 // (docs/research/code-navigation.md): Go by its own parser; other
 // languages by a definition pattern for their extension, a language
-// pack's row (internal/packs), and braces,
+// pack's row (internal/checks/packs), and braces,
 // indentation or an `end` for a function's bounds. The reviewer's judge
 // reads a finding's functions by it (#127), the tester the functions a
 // Scope names in a file too long to give whole (#908).
@@ -17,7 +17,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/JN0V/workline/internal/packs"
+	"github.com/JN0V/workline/internal/checks/packs"
 )
 
 // Language is how functions are found in a family of files, and how its

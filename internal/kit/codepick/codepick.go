@@ -16,8 +16,8 @@ import (
 
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/worktext"
-	"github.com/JN0V/workline/internal/codenav"
-	"github.com/JN0V/workline/internal/kit/testdef"
+	"github.com/JN0V/workline/internal/checks/codenav"
+	"github.com/JN0V/workline/internal/checks/testdef"
 )
 
 const (

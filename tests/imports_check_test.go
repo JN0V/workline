@@ -99,14 +99,14 @@ var layerUnit = map[string]string{
 
 	"internal/forge": "forge",
 
-	"internal/codenav":       "checks",
-	"internal/gate":          "checks",
-	"internal/kit/commitmsg": "checks",
-	"internal/kit/testdef":   "checks",
-	"internal/linters":       "checks",
-	"internal/linters/gen":   "checks",
-	"internal/packs":         "checks",
-	"internal/steer":         "checks",
+	"internal/checks/codenav":     "checks",
+	"internal/checks/gate":        "checks",
+	"internal/checks/commitmsg":   "checks",
+	"internal/checks/testdef":     "checks",
+	"internal/checks/linters":     "checks",
+	"internal/checks/linters/gen": "checks",
+	"internal/checks/packs":       "checks",
+	"internal/checks/steer":       "checks",
 
 	"internal/agent":         "runner",
 	"internal/contract":      "runner",
@@ -297,9 +297,9 @@ var layersPending = []string{
 	"internal/report (runner) -> internal/sample (roles/auditor)",
 
 	// Checks import the runner; forge imports checks.
-	"internal/forge (forge) -> internal/steer (checks)",
-	"internal/gate (checks) -> internal/role (runner)",
-	"internal/kit/commitmsg (checks) -> internal/role (runner)",
+	"internal/forge (forge) -> internal/checks/steer (checks)",
+	"internal/checks/gate (checks) -> internal/role (runner)",
+	"internal/checks/commitmsg (checks) -> internal/role (runner)",
 
 	// The line's states and its landing import each other.
 	"internal/line (line/states) -> internal/line/landing (line/landing)",

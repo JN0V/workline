@@ -77,9 +77,9 @@ func forwards(t *testing.T, root string) []string {
 // kept are the aliases that stay, each with why: not a move's leftover,
 // a boundary the code holds on purpose.
 var kept = map[string]string{
-	// A role never imports internal/packs (packs_test, "no verdict reads
+	// A role never imports internal/checks/packs (packs_test, "no verdict reads
 	// a pack"): the kit's type is what the tester and the developer name.
-	"internal/kit/testdef/testdef.go: type Home": "the kit's own name of a pack's test home",
+	"internal/checks/testdef/testdef.go: type Home": "the kit's own name of a pack's test home",
 }
 
 // Given the repository, When it is scanned, Then no Go file of internal/

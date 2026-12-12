@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/checks/steer"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/steer"
 )
 
 // boundsDoc is where a person reads how to guard the bounds' job.

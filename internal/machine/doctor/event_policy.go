@@ -13,7 +13,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/steer"
+	"github.com/JN0V/workline/internal/checks/steer"
 )
 
 // eventPolicyDoc is where a person reads how to allow pull_request_target.

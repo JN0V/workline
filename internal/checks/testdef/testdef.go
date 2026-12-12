@@ -1,7 +1,7 @@
 // Package testdef is the one definition of a test file every role reads
 // (ADR-0065, change 3): the project's test-paths and test-homes, the
 // tester's settings, else its listed packs', else the built-in generic
-// pack's (internal/packs), data, never engine code.
+// pack's (internal/checks/packs), data, never engine code.
 package testdef
 
 import (
@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
-	"github.com/JN0V/workline/internal/packs"
+	"github.com/JN0V/workline/internal/checks/packs"
 )
 
 // The settings the definition is read from, the tester's.

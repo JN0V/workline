@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/packs"
+	"github.com/JN0V/workline/internal/checks/packs"
 )
 
 // A C++ function defined out of its class, `Class::name`, a template's

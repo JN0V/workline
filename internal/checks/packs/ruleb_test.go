@@ -311,7 +311,7 @@ func ruleBWalk(root, prefix string, tokens []patternToken) ([]ruleBHit, error) {
 			return err
 		}
 		if d.IsDir() {
-			if d.Name() == "testdata" || p == filepath.Join(root, "packs") {
+			if d.Name() == "testdata" || p == filepath.Join(root, "checks", "packs") {
 				return filepath.SkipDir
 			}
 			return nil
@@ -348,7 +348,7 @@ func ruleBCompare(hits []ruleBHit, base map[ruleBKey]int) []string {
 			continue
 		}
 		for _, h := range hs {
-			fails = append(fails, fmt.Sprintf("%s:%d: %s holds %q: a language pack's pattern: put it in a pack (internal/packs/builtin/), or say why it converges with a `// converges: <reason>` comment on its line (ADR-0065, Rule B); baseline allows %d in this file", h.file, h.line, truncate(h.lit), h.token, base[k]))
+			fails = append(fails, fmt.Sprintf("%s:%d: %s holds %q: a language pack's pattern: put it in a pack (internal/checks/packs/builtin/), or say why it converges with a `// converges: <reason>` comment on its line (ADR-0065, Rule B); baseline allows %d in this file", h.file, h.line, truncate(h.lit), h.token, base[k]))
 		}
 	}
 	for k, n := range base {
@@ -363,7 +363,7 @@ func ruleBCompare(hits []ruleBHit, base map[ruleBKey]int) []string {
 // No Go file of internal/ holds a pack's marker, extension or path
 // pattern beyond the baseline: a new language's fix lands in a pack.
 func TestRuleBNoEcosystemPatternInTheEngine(t *testing.T) {
-	hits, err := ruleBWalk("..", "internal", ruleBTokens(Builtin()))
+	hits, err := ruleBWalk(filepath.Join("..", ".."), "internal", ruleBTokens(Builtin()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -474,7 +474,7 @@ func TestRuleBScan(t *testing.T) {
 func TestRuleBWalk(t *testing.T) {
 	root := t.TempDir()
 	src := []byte("package x\n\nvar a = \"pom.xml\"\n")
-	for _, f := range []string{"a/x.go", "a/x_test.go", "a/testdata/y.go", "packs/z.go", "a/packs/w.go"} {
+	for _, f := range []string{"a/x.go", "a/x_test.go", "a/testdata/y.go", "checks/packs/z.go", "a/packs/w.go"} {
 		p := filepath.Join(root, filepath.FromSlash(f))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)

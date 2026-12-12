@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/checks/packs"
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/packs"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 )

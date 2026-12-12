@@ -1,5 +1,5 @@
 // Command gen writes trunk.json, the extract of trunk-io/plugins (MIT)
-// internal/linters reads, regenerated, never edited (docs/languages.md):
+// internal/checks/linters reads, regenerated, never edited (docs/languages.md):
 //
 //	go run ./gen -commit <sha> [-from <a checkout of that commit>]
 //
@@ -25,7 +25,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// The table as written; internal/linters reads the same shape.
+// The table as written; internal/checks/linters reads the same shape.
 type table struct {
 	Source  string  `json:"source"`
 	Licence string  `json:"licence"`

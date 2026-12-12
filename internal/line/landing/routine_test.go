@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/checks/steer"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner"
-	"github.com/JN0V/workline/internal/steer"
 )
 
 // gitRepo is a repository for a test, and a way to run git in it.

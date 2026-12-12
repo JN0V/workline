@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/codenav"
+	"github.com/JN0V/workline/internal/checks/codenav"
 )
 
 func gitRepo(t *testing.T, files map[string]string) string {

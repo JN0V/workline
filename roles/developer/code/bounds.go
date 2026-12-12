@@ -29,10 +29,10 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/checks/steer"
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/steer"
 )
 
 const boundsFile = "bounds.json"
@@ -323,7 +323,7 @@ type checker struct {
 	gates []string
 	repo  string
 	// steer says whether a path never merges alone: CODEOWNERS's list,
-	// else the files that steer agents (internal/steer).
+	// else the files that steer agents (internal/checks/steer).
 	steer func(string) bool
 	// unread is why the gates or the steering files could not be read:
 	// every file is refused then, rather than one let past.

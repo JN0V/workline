@@ -48,10 +48,10 @@ func copyRepo(t *testing.T, src, dst string) {
 
 // Worktrees ignored: given a copy of the repository with a
 // .claude/worktrees/x holding a Go file that imports a pack, when
-// `go test ./internal/packs/` runs, then it passes.
+// `go test ./internal/checks/packs/` runs, then it passes.
 func TestWorktreesAreNotRead(t *testing.T) {
 	copyDir := t.TempDir()
-	copyRepo(t, filepath.Join("..", ".."), copyDir)
+	copyRepo(t, filepath.Join("..", "..", ".."), copyDir)
 	wt := filepath.Join(copyDir, ".claude", "worktrees", "x")
 	if err := os.MkdirAll(wt, 0o755); err != nil {
 		t.Fatal(err)
@@ -60,10 +60,10 @@ func TestWorktreesAreNotRead(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(wt, "x.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("go", "test", "./internal/packs/", "-run", "TestNoVerdictReadsAPack", "-count=1")
+	cmd := exec.Command("go", "test", "./internal/checks/packs/", "-run", "TestNoVerdictReadsAPack", "-count=1")
 	cmd.Dir = copyDir
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		t.Fatalf("go test ./internal/packs/ in a copy with a worktree: %v\n%s", err, out)
+		t.Fatalf("go test ./internal/checks/packs/ in a copy with a worktree: %v\n%s", err, out)
 	}
 }

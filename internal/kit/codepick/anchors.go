@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/codenav"
+	"github.com/JN0V/workline/internal/checks/codenav"
 )
 
 // The files an issue is about by its words, not only by a name defined

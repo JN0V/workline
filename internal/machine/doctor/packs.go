@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/packs"
+	"github.com/JN0V/workline/internal/checks/packs"
 	"github.com/JN0V/workline/internal/role"
 )
 

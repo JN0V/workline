@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JN0V/workline/internal/linters"
+	"github.com/JN0V/workline/internal/checks/linters"
 )
 
 // languages says, for each language the repository holds, which tools

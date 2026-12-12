@@ -10,8 +10,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testdef"
 )
 
 // A parent and its parts (ADR-0029): a need split into children stays

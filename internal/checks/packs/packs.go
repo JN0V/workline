@@ -77,7 +77,7 @@ type Pack struct {
 	// code never holds it.
 	BuiltinNames []string `yaml:"builtin-names"`
 	// Code are its languages' code navigation rows, read by
-	// internal/codenav: how a file's functions and declarations are found
+	// internal/checks/codenav: how a file's functions and declarations are found
 	// with no build.
 	Code []Code `yaml:"code-navigation"`
 }

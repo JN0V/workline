@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/linters"
+	"github.com/JN0V/workline/internal/checks/linters"
 )
 
 // The findings of main's gates, kept by commit (ADR-0050): main's run

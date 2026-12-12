@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/gate"
 	"github.com/JN0V/workline/internal/line"
 )
 
