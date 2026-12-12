@@ -1,0 +1,16 @@
+# function	why
+# The functions deadcode reports unreachable from workline's main
+# packages and kept (docs/adr/0078, §5: test hooks kept): each is called
+# by the tests of another package, so it cannot move into a _test.go file.
+# A function reachable only by its own package's tests moves into them.
+# tests/deadcode_test.go runs deadcode and fails when the two differ: a
+# function reported and not listed is new dead code, a line whose function
+# is no longer reported is stale. One line a function, tab-separated; the
+# function as deadcode names it, its package path under the module.
+internal/runner/agent.Hook	the simulator's tests hook their agent under hook:<name>
+internal/runner/contract.Registry.Names	tests/ and the runner's tests check the roles joined
+internal/runner/contract.UseForTest	the engine's, the line's and the roles' tests run on fixture roles
+internal/runner/judge.AskVerdict	the evaluation asks its judge as a run does
+roles/documentalist/code.DropReleaseBumps	cmd/workline's docs tests apply the documentalist's suspect rule
+roles/reviewer/code.JudgeReading	the evaluation's judge replay asks as the reviewer does
+tests/evaluation/fingerprint.CLIVersion	the evaluation reads the agent's version for its fingerprint

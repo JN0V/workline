@@ -35,8 +35,22 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version-file: go.mod}
       - uses: ./.github/actions/tests   # the tools the tests need: the proofs' jobs take the same
+      # deadcode, for tests/deadcode_test.go (docs/adr/0078, §5): pinned,
+      # its module's checksum written here. Built from source, it has no
+      # release to download; here only, a job holding no token but a
+      # read: not in ./.github/actions/tests, which jobs holding tokens
+      # take. A new version gets a pull request of its own (ADR-0049).
+      - name: deadcode
+        env: {VERSION: v0.54.0, SUM: "h1:tT+OZzQ57B3lzu8qJEP7Wuw9EENlPGHJp/r5wQk2JYY="}
+        run: |
+          bin="$RUNNER_TEMP/bin"; mkdir -p "$bin"
+          sum=$(go mod download -json "golang.org/x/tools@$VERSION" | sed -n 's/^[[:space:]]*"Sum": "\(.*\)",$/\1/p')
+          [ "$sum" = "$SUM" ] || { echo "::error::golang.org/x/tools@$VERSION: checksum $sum, want $SUM"; exit 1; }
+          GOBIN="$bin" go install "golang.org/x/tools/cmd/deadcode@$VERSION"
+          echo "$bin" >> "$GITHUB_PATH"
       - run: go vet ./...
       - run: go test -count=1 -timeout 20m $(go list ./... | grep -v '/tests/simulator$')
+        env: {WORKLINE_DEADCODE: required}   # tests/deadcode_test.go fails, not skips, without it
   simulator:
     name: test (simulator)
     if: inputs.job != 'seeds'
