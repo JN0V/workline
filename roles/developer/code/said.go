@@ -17,7 +17,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
 // saidFile holds the verdict of a run that only says, on the issues,

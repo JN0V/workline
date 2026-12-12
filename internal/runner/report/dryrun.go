@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 )
 
 // dryRunStart and dryRunEnd bound the dry run's part of the default
@@ -33,7 +33,7 @@ type dryRunState struct {
 // dryRunKeys are what a dry run lists, by key: short, and holding
 // nothing a run wrote; the numbers of a message left out, so that a count
 // moving alone is no change.
-func dryRunKeys(d *line.DryRun) []string {
+func dryRunKeys(d *states.DryRun) []string {
 	var keys []string
 	for _, h := range d.Holds {
 		k := h.Step + "\x00" + h.Rule + "\x00" + h.Where + "\x00" + digits.ReplaceAllString(firstLine(strings.TrimSpace(h.Message)), "#")
@@ -47,7 +47,7 @@ func dryRunKeys(d *line.DryRun) []string {
 // dryRunText says what a release's dry run found, for a person: what
 // would hold the release, each on a line, or that nothing would. What a
 // run wrote is data: cut and defused.
-func dryRunText(d *line.DryRun) string {
+func dryRunText(d *states.DryRun) string {
 	var b strings.Builder
 	from := "from " + span(short7(d.Head))
 	if d.Since != "" {
@@ -80,7 +80,7 @@ func dryRunText(d *line.DryRun) string {
 // WithDryRun is the default branch's issue body with the dry run's part:
 // put in, replaced, or taken out when nothing holds (d nil: taken out).
 // Changed: the body differs, by what the part lists.
-func WithDryRun(now string, d *line.DryRun) (body string, changed bool) {
+func WithDryRun(now string, d *states.DryRun) (body string, changed bool) {
 	rest, part := cutDryRun(now)
 	prev, had := readDryRunState(part)
 	var keys []string

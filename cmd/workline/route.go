@@ -11,8 +11,8 @@ import (
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -68,32 +68,32 @@ func routeCmd(args []string) int {
 	if *gatesOnly && *gatesFrom != "" {
 		return misuse(fs, "--gates-only runs the gates, --gates-from reads them: one or the other")
 	}
-	flagged := map[bool]string{true: line.WarnApart, false: line.WarnOnly}[*warnApart]
-	switch given, told := inputs[line.WarnInput]; {
+	flagged := map[bool]string{true: states.WarnApart, false: states.WarnOnly}[*warnApart]
+	switch given, told := inputs[states.WarnInput]; {
 	case *warnApart && *warnOnly:
 		return misuse(fs, "--warn-apart leaves what only warns, --warn-only runs it alone: one or the other")
 	case (*warnApart || *warnOnly) && told && given != flagged:
-		return misuse(fs, fmt.Sprintf("--warn-%s and --input %s=%s say two runs: one or the other", flagged, line.WarnInput, given))
+		return misuse(fs, fmt.Sprintf("--warn-%s and --input %s=%s say two runs: one or the other", flagged, states.WarnInput, given))
 	case *warnApart || *warnOnly:
-		inputs[line.WarnInput] = flagged
+		inputs[states.WarnInput] = flagged
 	}
-	switch w := inputs[line.WarnInput]; {
-	case w != "" && w != line.WarnApart && w != line.WarnOnly:
-		return misuse(fs, fmt.Sprintf("--input %s=%s: %s or %s", line.WarnInput, w, line.WarnApart, line.WarnOnly))
-	case w == line.WarnOnly && *gatesOnly:
+	switch w := inputs[states.WarnInput]; {
+	case w != "" && w != states.WarnApart && w != states.WarnOnly:
+		return misuse(fs, fmt.Sprintf("--input %s=%s: %s or %s", states.WarnInput, w, states.WarnApart, states.WarnOnly))
+	case w == states.WarnOnly && *gatesOnly:
 		return misuse(fs, "--warn-only runs no gate: no --gates-only (--gates-from gives the gates' findings to what triages them)")
-	case w == line.WarnOnly && *verdictFile != "":
+	case w == states.WarnOnly && *verdictFile != "":
 		return misuse(fs, "--warn-only gives no verdict: what only warns never holds the head's (--verdict goes with the line's own run)")
 	}
 	// A merge queue's or train's run (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md) guards the merged result:
 	// the head's verdict and the person's yes stay the merge request's
 	// (docs/adr/0042-the-engine-merges-by-the-projects-policy.md), never the queue's to write.
-	switch q := inputs[line.QueueInput]; {
+	switch q := inputs[states.QueueInput]; {
 	case q != "" && q != "true" && q != "false":
-		return misuse(fs, fmt.Sprintf("--input %s=%s: true or false", line.QueueInput, q))
+		return misuse(fs, fmt.Sprintf("--input %s=%s: true or false", states.QueueInput, q))
 	case q == "true" && *verdictFile != "":
 		return misuse(fs, "a queue's run (--input queue=true) gives no verdict on the head: the head's stays its merge request's (--verdict goes with that line's run)")
-	case q == "true" && inputs[line.WarnInput] == line.WarnOnly:
+	case q == "true" && inputs[states.WarnInput] == states.WarnOnly:
 		return misuse(fs, "--warn-only reads what only warns, a queue's run (--input queue=true) only the gates: one or the other")
 	}
 	abs, _ := filepath.Abs(*repo)
@@ -117,7 +117,7 @@ func routeCmd(args []string) int {
 	// The issue's line hands each role's work over in a merge request, the
 	// tester's Draft, the developer's, as CI runs it: on a machine too,
 	// unless the person says otherwise (#1280).
-	if (event == line.IssueEvent || event == line.ReconcileEvent) && spec != "" && spec != "none" && !isSet(fs, "open-merge-request") {
+	if (event == states.IssueEvent || event == states.ReconcileEvent) && spec != "" && spec != "none" && !isSet(fs, "open-merge-request") {
 		*openMR = true
 	}
 	// A merge request's line judges a range: one not given is read from a
@@ -132,10 +132,10 @@ func routeCmd(args []string) int {
 			*branch = from
 		}
 	}
-	res := line.RunWith(event, runner.Options{Repo: abs, RolesDir: rolesDir, AI: *ai, DefaultAI: userDefaultAI(), Inputs: inputs,
+	res := states.RunWith(event, runner.Options{Repo: abs, RolesDir: rolesDir, AI: *ai, DefaultAI: userDefaultAI(), Inputs: inputs,
 		Forge: *forgeSpec, Target: t, Branch: *branch, Scope: scope, NoApply: *noApply, OpenMergeRequest: *openMR,
 		DryRun: *dryRun, ReleaseWait: *releaseWait},
-		&line.Gates{Only: *gatesOnly, From: *gatesFrom, Kept: *gatesKept})
+		&states.Gates{Only: *gatesOnly, From: *gatesFrom, Kept: *gatesKept})
 	if err := wlreport.Write(abs, event, wlreport.FromLine(res), *sarifFile, *cqFile); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
@@ -153,7 +153,7 @@ func routeCmd(args []string) int {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
 		}
-	} else if event == "merge-request" && t != nil && t.Kind == "merge-request" && !*dryRun && !*gatesOnly && inputs[line.WarnInput] != line.WarnOnly {
+	} else if event == "merge-request" && t != nil && t.Kind == "merge-request" && !*dryRun && !*gatesOnly && inputs[states.WarnInput] != states.WarnOnly {
 		// Keeping it is a side act: a failure is said, the run's status
 		// stays the line's.
 		said, err := keepLocalVerdict(abs, spec, inputs["range"], t.ID, res)
@@ -229,7 +229,7 @@ func localRange(repo, spec string, id int) (rng, branch, why string) {
 
 // writeVerdict writes the line's verdict on the head it judged — the
 // range's end, else HEAD — for the merge policy (docs/adr/0042-the-engine-merges-by-the-projects-policy.md).
-func writeVerdict(repo, file, rng string, res *line.Result) error {
+func writeVerdict(repo, file, rng string, res *states.Result) error {
 	v, err := headVerdict(repo, rng, res)
 	if err != nil {
 		return fmt.Errorf("--verdict: %w", err)
@@ -244,7 +244,7 @@ func writeVerdict(repo, file, rng string, res *line.Result) error {
 // away — keeps nothing, and the route goes on as before.
 // The verdict is said on the merge request too: no job's check shows it
 // there (#1327).
-func keepLocalVerdict(repo, spec, rng string, id int, res *line.Result) (string, error) {
+func keepLocalVerdict(repo, spec, rng string, id int, res *states.Result) (string, error) {
 	if spec != "local" || forge.InCI() != "" {
 		return "", nil
 	}
@@ -275,7 +275,7 @@ func keepLocalVerdict(repo, spec, rng string, id int, res *line.Result) (string,
 }
 
 // headVerdict is the line's verdict on the head it judged.
-func headVerdict(repo, rng string, res *line.Result) (landing.HeadVerdict, error) {
+func headVerdict(repo, rng string, res *states.Result) (landing.HeadVerdict, error) {
 	head := "HEAD"
 	if rng != "" {
 		head = gitrange.Head(rng)

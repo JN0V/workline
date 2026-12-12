@@ -8,7 +8,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -16,16 +16,16 @@ import (
 // it, read back from the issue's own marker; once gone, it leaves the
 // issue. A doc's finding counted otherwise is the same finding.
 func TestMainIssueKeepsWhatMainHolds(t *testing.T) {
-	gateStep := func(present []string, found ...gate.Finding) line.Step {
-		return line.Step{Name: "gate:merge", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass},
+	gateStep := func(present []string, found ...gate.Finding) states.Step {
+		return states.Step{Name: "gate:merge", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass},
 			New: &gate.Added{Findings: found, Present: present}}
 	}
-	docs := func(n string) line.Step {
-		return line.Step{Name: "documentalist", Status: verdict.Pass, Result: &runner.Result{
+	docs := func(n string) states.Step {
+		return states.Step{Name: "documentalist", Status: verdict.Pass, Result: &runner.Result{
 			Findings: []verdict.Finding{{Rule: "doc-too-long", Where: "docs/a.md", Message: n + " lines; the budget is 200"}}}}
 	}
-	first := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Before: "aaaaaaa1", Head: "bbbbbbb2"},
-		Steps: []line.Step{gateStep([]string{"fp1", "old"}, gate.Finding{Check: "lint", Rule: "godot", Path: "x.go", Line: 3, Fingerprint: "fp1"}), docs("250")}}
+	first := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Before: "aaaaaaa1", Head: "bbbbbbb2"},
+		Steps: []states.Step{gateStep([]string{"fp1", "old"}, gate.Finding{Check: "lint", Rule: "godot", Path: "x.go", Line: 3, Fingerprint: "fp1"}), docs("250")}}
 	body, changed, any := MainIssue(first, "")
 	if !changed || !any || !strings.Contains(body, "`x.go:3` `lint/godot`") || !strings.Contains(body, "(since `bbbbbbb`)") {
 		t.Fatalf("first run: changed %v, any %v:\n%s", changed, any, body)
@@ -36,15 +36,15 @@ func TestMainIssueKeepsWhatMainHolds(t *testing.T) {
 		t.Errorf("not the count by kind, then the lists folded:\n%s", body)
 	}
 	// The next merge adds nothing; the doc grew. Nothing new nor gone.
-	next := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Before: "bbbbbbb2", Head: "ccccccc3"},
-		Steps: []line.Step{gateStep([]string{"fp1", "old"}), docs("260")}}
+	next := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Before: "bbbbbbb2", Head: "ccccccc3"},
+		Steps: []states.Step{gateStep([]string{"fp1", "old"}), docs("260")}}
 	again, changed, _ := MainIssue(next, body)
 	if changed || !strings.Contains(again, "`x.go:3` `lint/godot`") || !strings.Contains(again, "(since `bbbbbbb`)") {
 		t.Errorf("nothing new: changed %v:\n%s", changed, again)
 	}
 	// Fixed on main: gone from what it lists.
-	fixed := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Before: "ccccccc3", Head: "ddddddd4"},
-		Steps: []line.Step{gateStep([]string{"old"}), docs("260")}}
+	fixed := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Before: "ccccccc3", Head: "ddddddd4"},
+		Steps: []states.Step{gateStep([]string{"old"}), docs("260")}}
 	gone, changed, any := MainIssue(fixed, again)
 	if !changed || !any || strings.Contains(gone, "godot") {
 		t.Errorf("fixed: changed %v, any %v:\n%s", changed, any, gone)
@@ -69,7 +69,7 @@ func TestMainIssueCountsByKindAndCaps(t *testing.T) {
 	for i := range mainShown + 5 {
 		findings = append(findings, verdict.Finding{Rule: "doc-too-long", Where: fmt.Sprintf("docs/d%d.md", i), Message: "too long"})
 	}
-	r := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Head: "h"}, Steps: []line.Step{{Name: "documentalist", Status: verdict.Pass,
+	r := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Head: "h"}, Steps: []states.Step{{Name: "documentalist", Status: verdict.Pass,
 		Result: &runner.Result{Findings: findings}}}}
 	body, _, _ := MainIssue(r, "")
 	if n := strings.Count(body, "\n- `docs/d"); n != mainShown || !strings.Contains(body, "- and 5 more, not listed here") ||
@@ -80,7 +80,7 @@ func TestMainIssueCountsByKindAndCaps(t *testing.T) {
 
 // What a run wrote cannot close the marker it is read back from.
 func TestMainIssueMarkerHoldsNoCommentEnd(t *testing.T) {
-	r := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Head: "h"}, Steps: []line.Step{{Name: "gate:merge",
+	r := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Head: "h"}, Steps: []states.Step{{Name: "gate:merge",
 		Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass},
 		New: &gate.Added{Findings: []gate.Finding{{Check: "lint", Message: "a --> b <!-- c", Fingerprint: "f"}}, Present: []string{"f"}}}}}
 	body, _, _ := MainIssue(r, "")
@@ -97,12 +97,12 @@ func TestMainIssueCountsRedMainsAWeek(t *testing.T) {
 	defer func(was func() time.Time) { today = was }(today)
 	day := time.Date(2026, 10, 21, 9, 0, 0, 0, time.UTC)
 	today = func() time.Time { return day }
-	run := func(head string, red bool) *line.Result {
-		s := line.Step{Name: "gate:merge", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass}, New: &gate.Added{}}
+	run := func(head string, red bool) *states.Result {
+		s := states.Step{Name: "gate:merge", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass}, New: &gate.Added{}}
 		if red {
 			s.Status, s.Gate = verdict.Block, &verdict.Verdict{Status: verdict.Block, Findings: []verdict.Finding{{Rule: "over-threshold", Where: "lint", Message: "1 new error finding"}}}
 		}
-		return &line.Result{Event: line.MainEvent, Main: &line.MainRun{Before: "before", Head: head}, Steps: []line.Step{s}}
+		return &states.Result{Event: states.MainEvent, Main: &states.MainRun{Before: "before", Head: head}, Steps: []states.Step{s}}
 	}
 	body, _, _ := MainIssue(run("aaaaaaa1", true), "")
 	if RedSince(body) != "aaaaaaa1" || !strings.Contains(body, "**Red 1 time in the 7 days to 2026-10-21**") {

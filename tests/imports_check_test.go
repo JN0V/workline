@@ -126,11 +126,11 @@ var layerUnit = map[string]string{
 	"internal/line/issue/testmark":    "line/issue",
 	"internal/work":                   "line/issue",
 
-	"internal/line":    "line/states",
-	"internal/routing": "line/states",
-	"internal/stall":   "line/states",
-	"internal/tick":    "line/states",
-	"internal/wake":    "line/states",
+	"internal/line/states":         "line/states",
+	"internal/line/states/routing": "line/states",
+	"internal/line/states/stall":   "line/states",
+	"internal/line/states/tick":    "line/states",
+	"internal/line/states/wake":    "line/states",
 
 	"internal/line/landing":         "line/landing",
 	"internal/line/landing/release": "line/landing",
@@ -291,9 +291,9 @@ var layersPending = []string{
 	"internal/runner/contract (runner) -> internal/line/issue/docmark (line/issue)",
 	"internal/runner (runner) -> internal/backlog (line/issue)",
 	"internal/runner (runner) -> internal/line/landing/release (line/landing)",
-	"internal/runner (runner) -> internal/routing (line/states)",
-	"internal/runner (runner) -> internal/wake (line/states)",
-	"internal/runner/report (runner) -> internal/line (line/states)",
+	"internal/runner (runner) -> internal/line/states/routing (line/states)",
+	"internal/runner (runner) -> internal/line/states/wake (line/states)",
+	"internal/runner/report (runner) -> internal/line/states (line/states)",
 	"internal/runner/report (runner) -> internal/sample (roles/auditor)",
 
 	// Checks import the runner; forge imports checks.
@@ -302,8 +302,8 @@ var layersPending = []string{
 	"internal/checks/commitmsg (checks) -> internal/runner/role (runner)",
 
 	// The line's states and its landing import each other.
-	"internal/line (line/states) -> internal/line/landing (line/landing)",
-	"internal/line (line/states) -> internal/line/landing/release (line/landing)",
+	"internal/line/states (line/states) -> internal/line/landing (line/landing)",
+	"internal/line/states (line/states) -> internal/line/landing/release (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
@@ -328,14 +328,14 @@ var layersPending = []string{
 	"roles/tester/code (roles/tester) -> internal/runner/worktree (runner)",
 
 	// Roles read the line's states or its landing.
-	"internal/runner (roles/product-owner) -> internal/routing (line/states)",
-	"internal/sample (roles/auditor) -> internal/line (line/states)",
+	"internal/runner (roles/product-owner) -> internal/line/states/routing (line/states)",
+	"internal/sample (roles/auditor) -> internal/line/states (line/states)",
 	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
-	"roles/developer/code (roles/developer) -> internal/line (line/states)",
-	"roles/developer/code (roles/developer) -> internal/routing (line/states)",
+	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
+	"roles/developer/code (roles/developer) -> internal/line/states/routing (line/states)",
 	"roles/documentalist/code (roles/documentalist) -> internal/line/landing (line/landing)",
-	"roles/product-owner/code (roles/product-owner) -> internal/line (line/states)",
-	"roles/product-owner/code (roles/product-owner) -> internal/routing (line/states)",
+	"roles/product-owner/code (roles/product-owner) -> internal/line/states (line/states)",
+	"roles/product-owner/code (roles/product-owner) -> internal/line/states/routing (line/states)",
 	"roles/reviewer/code (roles/reviewer) -> internal/line/landing (line/landing)",
-	"roles/tester/code (roles/tester) -> internal/routing (line/states)",
+	"roles/tester/code (roles/tester) -> internal/line/states/routing (line/states)",
 }

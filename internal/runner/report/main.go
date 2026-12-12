@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 )
 
 // MainTitle is the one issue main's run after a merge keeps its findings
@@ -68,7 +68,7 @@ func RedSince(body string) string { return readMainState(body).RedSince }
 // the whole repository's. Changed: what it lists differs, by key, from
 // what the issue lists; else it is left as it is. Any: something to list.
 // What a run wrote is data: cut and defused.
-func MainIssue(r *line.Result, now string) (body string, changed, any bool) {
+func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 	prev := readMainState(now)
 	head, before := "", ""
 	var commits []string

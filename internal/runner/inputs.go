@@ -12,8 +12,8 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/states/wake"
 	"github.com/JN0V/workline/internal/runner/role"
-	"github.com/JN0V/workline/internal/wake"
 )
 
 // The caps of what the shared pre reads for a role's agent, in bytes: a

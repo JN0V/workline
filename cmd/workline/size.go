@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	wlreport "github.com/JN0V/workline/internal/runner/report"
 )
@@ -33,7 +33,7 @@ func sizeCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 64
 	}
-	res, sizes := line.Size(line.SizeOptions{Repo: root, RolesDir: rolesDir, Forge: *forgeSpec, NoApply: *noApply})
+	res, sizes := states.Size(states.SizeOptions{Repo: root, RolesDir: rolesDir, Forge: *forgeSpec, NoApply: *noApply})
 	if err := wlreport.AppendSummary(summaryFiles, wlreport.RoleSummary("size", "", res)); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
@@ -41,7 +41,7 @@ func sizeCmd(args []string) int {
 	if *asJSON {
 		out, _ := json.MarshalIndent(struct {
 			*runner.Result
-			Sizes *line.Sizes `json:"sizes,omitempty"`
+			Sizes *states.Sizes `json:"sizes,omitempty"`
 		}{res, sizes}, "", "  ")
 		fmt.Println(string(out))
 	} else {

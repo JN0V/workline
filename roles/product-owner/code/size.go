@@ -15,7 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 )
 
 // noSplit says why is is offered no split for its size, "" when it is:
@@ -68,7 +68,7 @@ func splitSaid(is forge.Issue, off bool) string {
 // issues, each with its own backstop, or leave it to a person. "" for
 // any other size question.
 func backstopSaid(is forge.Issue, comments []string, off bool, why, news string, spent func() string) string {
-	if !line.BackstopAsked(comments) {
+	if !states.BackstopAsked(comments) {
 		return ""
 	}
 	person := fmt.Sprintf("`blocked`, `person: true`, why no part of it passes its own scenarios apart: a person gives it `%s` or splits it by hand", backlog.LabelSizeXLarge)
@@ -87,7 +87,7 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 	if len(backlog.SplitInto(is, st)) > 0 {
 		return ""
 	}
-	n, measured := line.IssueNormal(b, open, is)
+	n, measured := states.IssueNormal(b, open, is)
 	from := "the seed, until about 10 issues of its kind are done here"
 	if measured {
 		from = "this project's own, its 85th percentile"
@@ -115,11 +115,11 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 		said += " (no `split`: " + why + ")"
 	}
 	return fmt.Sprintf("Its size, before `ready`: predict what the line's runs on it will spend, from its %s's files, its scenarios and its effort, against its normal here: %s fresh tokens an issue of its kind (%s). Well past it: %s. Within it, nothing more.\n",
-		worktext.Name(worktext.Scope), line.Tokens(n), from, said)
+		worktext.Name(worktext.Scope), states.Tokens(n), from, said)
 }
 
 // spentSaid is what is spent so far against its normal and its backstop,
 // told the product owner asked on its size (line.SpentSaid).
 func spentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []string) string {
-	return line.SpentSaid(b, open, is, comments)
+	return states.SpentSaid(b, open, is, comments)
 }

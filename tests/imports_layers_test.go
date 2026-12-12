@@ -8,7 +8,7 @@ import (
 const (
 	agentPkg    = "github.com/JN0V/workline/internal/runner/agent"
 	contractPkg = "github.com/JN0V/workline/internal/runner/contract"
-	routingPkg  = "github.com/JN0V/workline/internal/routing"
+	routingPkg  = "github.com/JN0V/workline/internal/line/states/routing"
 	clockPkg    = "github.com/JN0V/workline/internal/base/clock"
 )
 
@@ -99,7 +99,7 @@ func TestLayersARoleImportsTheStates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "roles/tester/code (roles/tester) -> internal/routing (line/states)"
+	want := "roles/tester/code (roles/tester) -> internal/line/states/routing (line/states)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}
@@ -119,8 +119,8 @@ func TestLayersAFileBoundElsewhere(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"internal/runner (roles/product-owner) -> internal/routing (line/states)",
-		"internal/runner (runner) -> internal/routing (line/states)",
+		"internal/runner (roles/product-owner) -> internal/line/states/routing (line/states)",
+		"internal/runner (runner) -> internal/line/states/routing (line/states)",
 	}
 	if strings.Join(found, "\n") != strings.Join(want, "\n") {
 		t.Errorf("want %q, got %q", want, found)

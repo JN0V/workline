@@ -7,8 +7,8 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -68,8 +68,8 @@ func readyWorld(t *testing.T, free, waiting int) (w *world, f *forge.Fake, spec 
 func readyCounts(t *testing.T, free, waiting int, room bool) {
 	t.Helper()
 	w, f, spec := readyWorld(t, free, waiting)
-	res := line.Run(line.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
-		Inputs: map[string]string{line.ReconcileInput: "list"}})
+	res := states.Run(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
+		Inputs: map[string]string{states.ReconcileInput: "list"}})
 	gate := slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Rule == "state-wakes" && x.Where == "#200" })
 	if gate != room {
 		t.Fatalf("the gate: #200's step into Ready starts = %v, want %v: %s (%s)", gate, room, res.Status, res.Summary)
@@ -82,7 +82,7 @@ func readyCounts(t *testing.T, free, waiting int, room bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	due, why, unread := line.BacklogDue(cfg, w.repo, f, open, "none")
+	due, why, unread := states.BacklogDue(cfg, w.repo, f, open, "none")
 	if unread != nil {
 		t.Fatal(unread)
 	}

@@ -10,7 +10,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/sample"
@@ -56,7 +56,7 @@ type stepCall struct {
 
 // LineSummary is the summary of a line's run: each step with its findings,
 // then the line's own (a routing that could not run).
-func LineSummary(title string, r *line.Result) Summary {
+func LineSummary(title string, r *states.Result) Summary {
 	s := Summary{Title: title, Status: r.Status, Text: r.Summary, Pending: len(r.Pending), Times: r.Times(), Over: r.OverBudget()}
 	n := 0
 	for _, st := range r.Steps {

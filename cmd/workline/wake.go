@@ -9,10 +9,10 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/line/states/stall"
+	"github.com/JN0V/workline/internal/line/states/wake"
 	"github.com/JN0V/workline/internal/runner/role"
-	"github.com/JN0V/workline/internal/stall"
-	"github.com/JN0V/workline/internal/wake"
 )
 
 // wakeCmd prints where the line may be drifting after a merge to the

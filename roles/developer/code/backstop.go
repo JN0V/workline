@@ -12,7 +12,7 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
 // stopped is what a round its issue's backstop stops writes: the issue

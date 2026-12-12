@@ -11,7 +11,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
@@ -79,10 +79,10 @@ func TestOwnWriteThenAccepted(t *testing.T) {
 		Target: &forge.Target{Kind: "issue", ID: 7}}
 	ask := base
 	ask.AI = "none"
-	ask.Inputs = map[string]string{line.ReconcileInput: "list"}
+	ask.Inputs = map[string]string{states.ReconcileInput: "list"}
 	why := ""
 	due := func() bool {
-		r := line.RunWith(line.IssueEvent, ask, &line.Gates{})
+		r := states.RunWith(states.IssueEvent, ask, &states.Gates{})
 		why = r.Summary
 		for _, f := range r.Findings {
 			why += "\n" + f.Rule + ": " + f.Message
@@ -95,7 +95,7 @@ func TestOwnWriteThenAccepted(t *testing.T) {
 	}
 	run := base
 	run.AI = "hook:refiner"
-	res := line.RunWith(line.IssueEvent, run, &line.Gates{})
+	res := states.RunWith(states.IssueEvent, run, &states.Gates{})
 	read()
 	if po.calls != 1 || state.Issues[0].Body == "" || !slices.Contains(state.Issues[0].Labels, "workline:to-refine") {
 		t.Fatalf("the product owner's run did not refine #7 in refine (%d calls): %s", po.calls, res.Summary)

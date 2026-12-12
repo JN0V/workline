@@ -15,8 +15,8 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -52,11 +52,11 @@ func (t *Tokens) Words() string {
 	}
 	share := func(n int) string {
 		if t.Total() == 0 { // calls that failed, or an agent that says no tokens
-			return line.Tokens(n)
+			return states.Tokens(n)
 		}
-		return fmt.Sprintf("%s (%d%%)", line.Tokens(n), n*100/t.Total())
+		return fmt.Sprintf("%s (%d%%)", states.Tokens(n), n*100/t.Total())
 	}
-	s := fmt.Sprintf("%s fresh tokens over %s: upkeep %s, product %s", line.Tokens(t.Total()), plural(t.Runs, "run"), share(t.Upkeep), share(t.Product))
+	s := fmt.Sprintf("%s fresh tokens over %s: upkeep %s, product %s", states.Tokens(t.Total()), plural(t.Runs, "run"), share(t.Upkeep), share(t.Product))
 	if t.Release > 0 {
 		s += ", releases " + share(t.Release)
 	}
@@ -105,7 +105,7 @@ func tokensOf(runsDir string, f forge.Forge, from, to time.Time) *Tokens {
 		}
 	}
 	for _, key := range slices.Sorted(maps.Keys(unknown)) {
-		t.Unknowns = append(t.Unknowns, fmt.Sprintf("%s (%s, %s)", key, plural(count[key], "run"), line.Tokens(unknown[key])))
+		t.Unknowns = append(t.Unknowns, fmt.Sprintf("%s (%s, %s)", key, plural(count[key], "run"), states.Tokens(unknown[key])))
 	}
 	return t
 }

@@ -12,8 +12,8 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -95,10 +95,10 @@ func applyCmd(args []string) int {
 	}
 	// What the line of states writes on the issues it ran a step for
 	// (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): after the runs, once they applied.
-	var lineStates *line.Result
+	var lineStates *states.Result
 	if *lineFile != "" {
 		data, err := os.ReadFile(*lineFile)
-		var l line.Result
+		var l states.Result
 		if err == nil {
 			err = json.Unmarshal(data, &l)
 		}
@@ -174,7 +174,7 @@ func applyCmd(args []string) int {
 		counter, _ = forge.Open(from.Forge, from.Repo)
 	}
 	if *fromMR == 0 || counter != nil {
-		res.Findings = append(res.Findings, line.CountRuns(counter, *fromMR, ran)...)
+		res.Findings = append(res.Findings, states.CountRuns(counter, *fromMR, ran)...)
 	}
 	if lineStates != nil && res.Status == verdict.Pass {
 		keepStates(res, lineStates, *repo)
@@ -214,7 +214,7 @@ func applied(res *runner.Result, summaryFiles []string, asJSON bool) int {
 
 // keepStates writes the line's records on the issues it ran a step for
 // (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md), on the forge the line read; one not written blocks.
-func keepStates(res *runner.Result, l *line.Result, repo string) {
+func keepStates(res *runner.Result, l *states.Result, repo string) {
 	fail := func(err error) {
 		res.Status = verdict.Block
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Message: err.Error()})
@@ -238,7 +238,7 @@ func keepStates(res *runner.Result, l *line.Result, repo string) {
 		fail(err)
 		return
 	}
-	if err := line.WriteStates(f, root, l); err != nil {
+	if err := states.WriteStates(f, root, l); err != nil {
 		fail(err)
 		return
 	}
@@ -253,7 +253,7 @@ func keepStates(res *runner.Result, l *line.Result, repo string) {
 // end in a block a person is told of. An engine error keeps its kind; any
 // other failure, a branch not pushed or an intention refused, is said by
 // the first error of the failed run, else its summary.
-func countApplyFailure(res *runner.Result, l *line.Result, repo, run string, own []verdict.Finding) {
+func countApplyFailure(res *runner.Result, l *states.Result, repo, run string, own []verdict.Finding) {
 	said, engineError := "", false
 	for _, f := range own {
 		if f.Rule == "engine-error" {
@@ -299,7 +299,7 @@ func countApplyFailure(res *runner.Result, l *line.Result, repo, run string, own
 		fail(err)
 		return
 	}
-	if err := line.CountApplyFailure(f, root, l, said, run, engineError); err != nil {
+	if err := states.CountApplyFailure(f, root, l, said, run, engineError); err != nil {
 		fail(err)
 	}
 }
@@ -317,11 +317,11 @@ func keepMain(file, repo, forgeSpec string, summaryFiles []string, asJSON bool) 
 	if err != nil {
 		return fail(err)
 	}
-	var r line.Result
+	var r states.Result
 	if err := json.Unmarshal(data, &r); err != nil {
 		return fail(fmt.Errorf("--main %s: %v", file, err))
 	}
-	if r.Event != line.MainEvent {
+	if r.Event != states.MainEvent {
 		return fail(fmt.Errorf("--main %s: not the result of `workline route main`", file))
 	}
 	root, err := gitRoot(repo)
@@ -445,7 +445,7 @@ func keepDryRun(file, repo, forgeSpec string, summaryFiles []string, asJSON bool
 	if err != nil {
 		return fail(err)
 	}
-	var r line.Result
+	var r states.Result
 	if err := json.Unmarshal(data, &r); err != nil {
 		return fail(fmt.Errorf("--release-dry-run %s: %v", file, err))
 	}
@@ -543,7 +543,7 @@ func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, er
 	if err != nil {
 		return nil, err
 	}
-	var r line.Result
+	var r states.Result
 	if err := json.Unmarshal(data, &r); err != nil {
 		return nil, fmt.Errorf("--gates %s: %v", file, err)
 	}

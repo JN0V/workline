@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
 // A repository set up at v0.33.0, checked by a v0.71.0 engine: the pin is

@@ -9,7 +9,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -149,13 +149,13 @@ func answerStateCmd(repo, spec string, id int, tried string, asJSON bool) int {
 	}
 	var said string
 	if tried != "" {
-		if err := line.MarkAnswerTried(f, id, tried); err != nil {
+		if err := states.MarkAnswerTried(f, id, tried); err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 3
 		}
 		said = "tried " + tried
 	} else {
-		state, waiting, done, err := line.AnswerState(abs, f, id)
+		state, waiting, done, err := states.AnswerState(abs, f, id)
 		switch {
 		case err != nil:
 			fmt.Fprintln(os.Stderr, "workline:", err)
@@ -189,7 +189,7 @@ func testRun(repo, roles, ai, forgeSpec, event string, target *forge.Target, noA
 		Forge: forgeSpec, Target: target, NoApply: noApply, OpenMergeRequest: event == "issue" || event == "curate",
 		Command: "workline test " + map[bool]string{true: "write", false: event}[event == "issue"]})
 	if !noApply && res.Status == verdict.Pass {
-		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // an answer's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)
+		res.Findings = append(res.Findings, states.CountRuns(nil, 0, []string{res.RunDir})...) // an answer's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)
 	}
 	if asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")

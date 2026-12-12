@@ -8,9 +8,9 @@ import (
 
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/line/states/tick"
 	"github.com/JN0V/workline/internal/runner/role"
-	"github.com/JN0V/workline/internal/tick"
 )
 
 // tickCmd prints the line's jobs due now, each with why and the name its

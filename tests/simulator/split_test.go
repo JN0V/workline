@@ -13,7 +13,7 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
@@ -109,8 +109,8 @@ func TestTrial56Split(t *testing.T) {
 			// The apply job's next step: the line asked, with no agent.
 			ask := base
 			ask.AI = "none"
-			ask.Inputs = map[string]string{line.ReconcileInput: "list"}
-			res := line.RunWith(line.IssueEvent, ask, &line.Gates{})
+			ask.Inputs = map[string]string{states.ReconcileInput: "list"}
+			res := states.RunWith(states.IssueEvent, ask, &states.Gates{})
 			due := slices.Contains(res.Due, 56)
 			if due != c.due {
 				t.Fatalf("at %s, #56 due: %v, want %v: %s", m.At, due, c.due, res.Summary)
@@ -121,7 +121,7 @@ func TestTrial56Split(t *testing.T) {
 			// The propose job it starts: nothing applied.
 			propose := base
 			propose.AI, propose.NoApply = "hook:split", true
-			res = line.RunWith(line.IssueEvent, propose, &line.Gates{})
+			res = states.RunWith(states.IssueEvent, propose, &states.Gates{})
 			if !slices.Equal(uniq(rec.roles), c.calls) {
 				t.Fatalf("at %s, the propose job asked %v, want %v: %s", m.At, rec.roles, c.calls, res.Summary)
 			}
@@ -136,7 +136,7 @@ func TestTrial56Split(t *testing.T) {
 				t.Fatalf("the apply: %v\n%s", err, out)
 			}
 			// Its next step asked: the drafts wait on a person, no call.
-			res = line.RunWith(line.IssueEvent, ask, &line.Gates{})
+			res = states.RunWith(states.IssueEvent, ask, &states.Gates{})
 			waits := slices.ContainsFunc(res.Findings, func(f verdict.Finding) bool { return f.Rule == "state-waits" })
 			if slices.Contains(res.Due, 56) || !waits {
 				t.Errorf("after the review's apply, #56 does not wait on a person: %s", res.Summary)

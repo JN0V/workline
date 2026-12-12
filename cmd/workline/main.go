@@ -32,7 +32,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -45,7 +45,7 @@ import (
 func main() {
 	// A review round reads its issue's backstop as the line keeps it
 	// (docs/adr/0064-size-is-a-target-not-a-wall.md, §5).
-	contract.Backstop = line.BackstopSaid
+	contract.Backstop = states.BackstopSaid
 	os.Exit(dispatch(os.Args[1:]))
 }
 

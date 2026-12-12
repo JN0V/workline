@@ -31,8 +31,8 @@ import (
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -1223,7 +1223,7 @@ func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, t
 		}
 		if p, ok := testmark.ReadProof(comments); ok {
 			out[is.ID] = p
-		} else if line.PersonReady(comments) {
+		} else if states.PersonReady(comments) {
 			// A person put it back in ready after the tester refused it:
 			// their decision, no test of the tester's to wait for.
 			out[is.ID] = backlog.Proof{Kind: backlog.KindNone, Reason: "a person decided it is ready without a tester's test"}

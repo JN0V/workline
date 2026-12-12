@@ -7,11 +7,11 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 )
 
-func gatesRun(checks []gate.CheckCount, found []gate.Finding, own ...verdict.Finding) *line.Result {
-	return &line.Result{Steps: []line.Step{{Name: "gate:lint", Status: verdict.Block,
+func gatesRun(checks []gate.CheckCount, found []gate.Finding, own ...verdict.Finding) *states.Result {
+	return &states.Result{Steps: []states.Step{{Name: "gate:lint", Status: verdict.Block,
 		Gate: &verdict.Verdict{Status: verdict.Block, Findings: own},
 		New:  &gate.Added{Base: "2b1f39f0123", Checks: checks, Findings: found}}}}
 }

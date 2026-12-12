@@ -8,7 +8,7 @@ import (
 
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 )
 
 // GatesShown is what the gates found a merge request adds, as GitHub shows
@@ -44,7 +44,7 @@ const placesShown = 3
 // a line run with the gates alone printed (line.Gates.Only). A check that
 // says how to fix what it finds, a formatter's, gets its command said
 // rather than an annotation a line.
-func Gates(r *line.Result, head string) *GatesShown {
+func Gates(r *states.Result, head string) *GatesShown {
 	g := &GatesShown{Head: head}
 	groups := map[string]*entry{}
 	var order []*entry // as first found

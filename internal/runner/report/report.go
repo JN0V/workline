@@ -24,7 +24,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -49,7 +49,7 @@ func FromRole(role string, r *runner.Result) []Item {
 // FromLine lists the findings of every step of a line, and those its
 // gates count on a change, each the tool's. A gate whose verdict was read
 // from the job that ran it is that job's to report.
-func FromLine(r *line.Result) []Item {
+func FromLine(r *states.Result) []Item {
 	var out []Item
 	for _, s := range r.Steps {
 		if s.Result != nil {
@@ -70,7 +70,7 @@ func FromLine(r *line.Result) []Item {
 }
 
 // gateItem is a tool's finding a gate counts, named by its check and rule.
-func gateItem(s line.Step, f gate.Finding) Item {
+func gateItem(s states.Step, f gate.Finding) Item {
 	where := f.Path
 	if f.Line > 0 {
 		where = fmt.Sprintf("%s:%d", f.Path, f.Line)

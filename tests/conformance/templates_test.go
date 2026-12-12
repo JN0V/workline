@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"go.yaml.in/yaml/v3"
 )
@@ -1668,8 +1668,8 @@ func TestGitHubJudgeTellsTheDocumentalistFound(t *testing.T) {
 		t.Skip("jq is not installed: the propose job's filter is not run here")
 	}
 	found := regexp.MustCompile(`echo "found=\$\(jq '([^']+)' line\.json\)"`)
-	step := func(name string, findings ...verdict.Finding) line.Step {
-		return line.Step{Name: name, Status: verdict.Pass, Result: &runner.Result{Status: verdict.Pass, Findings: findings}}
+	step := func(name string, findings ...verdict.Finding) states.Step {
+		return states.Step{Name: name, Status: verdict.Pass, Result: &runner.Result{Status: verdict.Pass, Findings: findings}}
 	}
 	doc := verdict.Finding{Rule: "count-off", Where: "docs/a.md", Message: "`a.go` has 7 lines, not ~40"}
 	for _, f := range []string{"../../defaults/ci/github/workline.yml", "../../.github/workflows/workline.yml"} {
@@ -1683,15 +1683,15 @@ func TestGitHubJudgeTellsTheDocumentalistFound(t *testing.T) {
 		}
 		for _, c := range []struct {
 			name  string
-			steps []line.Step
+			steps []states.Step
 			want  string
 		}{
-			{"the documentalist's", []line.Step{step("committer"), step("documentalist", doc)}, "true"},
-			{"handed off", []line.Step{step("documentalist (handoff)", doc)}, "true"},
-			{"another role's", []line.Step{step("committer", verdict.Finding{Rule: "leak", Where: "config.ini:2"}), step("documentalist")}, "false"},
-			{"a gate's step", []line.Step{{Name: "gate:secrets", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass}}}, "false"},
+			{"the documentalist's", []states.Step{step("committer"), step("documentalist", doc)}, "true"},
+			{"handed off", []states.Step{step("documentalist (handoff)", doc)}, "true"},
+			{"another role's", []states.Step{step("committer", verdict.Finding{Rule: "leak", Where: "config.ini:2"}), step("documentalist")}, "false"},
+			{"a gate's step", []states.Step{{Name: "gate:secrets", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass}}}, "false"},
 		} {
-			res, _ := json.Marshal(line.Result{Status: verdict.Pass, Steps: c.steps})
+			res, _ := json.Marshal(states.Result{Status: verdict.Pass, Steps: c.steps})
 			cmd := exec.Command("jq", string(m[1]))
 			cmd.Stdin = bytes.NewReader(res)
 			out, err := cmd.Output()

@@ -18,8 +18,8 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -203,9 +203,9 @@ func (w *world) follow(t *testing.T, at time.Time) []string {
 			continue
 		}
 		base, head := w.rev(t, "origin/main"), w.rev(t, "origin/"+mr.Branch)
-		res := line.RunWith("merge-request", runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim", Forge: "fake:" + w.forge,
+		res := states.RunWith("merge-request", runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim", Forge: "fake:" + w.forge,
 			Target: &forge.Target{Kind: "merge-request", ID: mr.ID}, Branch: mr.Branch,
-			Inputs: map[string]string{"range": base + ".." + head}}, &line.Gates{})
+			Inputs: map[string]string{"range": base + ".." + head}}, &states.Gates{})
 		file := filepath.Join(w.agent.work, fmt.Sprintf("verdict-%d.json", mr.ID))
 		if err := landing.WriteVerdict(file, res.HeadVerdict(head)); err != nil {
 			t.Fatal(err)

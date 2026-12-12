@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/machine/hooks"
-	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -96,7 +96,7 @@ func hookCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
 	}
-	res := line.Run("commit-msg", runner.Options{
+	res := states.Run("commit-msg", runner.Options{
 		Repo: root, RolesDir: rolesDir, AI: os.Getenv("WORKLINE_AI"), DefaultAI: userDefaultAI(),
 		Inputs: map[string]string{"message": string(data)}, Targets: map[string]string{"message": msgFile},
 	})
@@ -226,14 +226,14 @@ func prePushLine(root string, refs []hooks.Ref) int {
 	// The push's seconds, every range's steps together, and its budget
 	// (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): said before what stops it, never a block.
 	start := time.Now()
-	var runs []*line.Result
+	var runs []*states.Result
 	times := func() {
 		if len(runs) == 0 {
 			return
 		}
-		all := line.Join(runs)
-		all.Seconds = line.Since(start)
-		line.Measure(all, cfg, "push")
+		all := states.Join(runs)
+		all.Seconds = states.Since(start)
+		states.Measure(all, cfg, "push")
 		fmt.Fprintln(os.Stderr, "workline: "+all.Times())
 		if over := all.OverBudget(); over != "" {
 			fmt.Fprintln(os.Stderr, "workline: over its budget: "+over)
@@ -245,7 +245,7 @@ func prePushLine(root string, refs []hooks.Ref) int {
 		if rng == "" {
 			continue
 		}
-		res := line.Run("pre-push", runner.Options{
+		res := states.Run("pre-push", runner.Options{
 			Repo: root, RolesDir: rolesDir, AI: "none",
 			Inputs: map[string]string{"range": rng},
 		})

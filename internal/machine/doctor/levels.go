@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
