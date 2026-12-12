@@ -153,7 +153,7 @@ func oneLine(t string) bool {
 // SplitKey is the marker key of a split's child: its parent and its
 // title, so a split run again finds the children it opened.
 func SplitKey(parent int, title string) string {
-	return fmt.Sprintf("split=%d/%s", parent, strings.TrimPrefix(TitleKey(title), "issue=title#"))
+	return fmt.Sprintf("split=%d/%s", parent, strings.TrimPrefix(record.TitleKey(title), "issue=title#"))
 }
 
 // ChildBody is a split's child's body: a line naming its parent, then its

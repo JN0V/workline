@@ -1,10 +1,7 @@
 package backlog
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"regexp"
-	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -43,10 +40,3 @@ func Outsider(is forge.Issue) bool {
 const actionsBot = "github-actions[bot]"
 
 var openedKey = regexp.MustCompile(`(?m)^<!-- workline:(import|issue|opened-by)=[^\n]*-->[ \t\r]*$`)
-
-// TitleKey is the subject of a finding that names no code: its title,
-// spaces and case aside.
-func TitleKey(title string) string {
-	sum := sha256.Sum256([]byte(strings.ToLower(record.Squeeze(title))))
-	return "issue=title#" + hex.EncodeToString(sum[:])[:8]
-}
