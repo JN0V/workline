@@ -123,6 +123,12 @@ Two steps, each in small commits, each move proven by its line multiset:
 
 - **`layersPending`: 43 lines before, 41 after.** Two edges are gone: `internal/runner (runner) -> internal/backlog (line/issue)`, in M6d-a; `internal/runner (roles/product-owner) -> internal/line/states/routing`, in M6d-b, and `layerFileUnit`, left empty, with it.
 - **M7c is one package move**, but for two tests of `internal/line/states` that build a question with `backlog.Ask`: they would import `roles/`.
+- **Left for M7c, or after: what the runner still knows of the product owner.** None is a regression; each was in the runner before.
+  - `splitEffort` (`runner/issues.go`): the shape of the `order` and `effort` intentions, run on every role's.
+  - `onIssues`: the summary counts the product owner's rule codes (`done`, `done-as-accepted`, `proposed`, `set-aside`); `plan-unread`'s words too.
+  - `FeatureMilestone`, on the applier and in `contract.Applying`, for the product owner's `ready` alone.
+  - `contract.Acts.Verification`: the tester's `verification` needs the product owner compiled in, while `WithVerification` is the acts'.
+  - A way out: the plan offers its summary (`ActsPlan.Summary`) and its intentions' preparation (`Acts.Prepare`).
 
 ## What can start today, side by side
 
