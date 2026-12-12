@@ -96,7 +96,7 @@ left, issue work keeps what is left until the quota resets
   merges what a person already accepted ([#2534](https://github.com/JN0V/workline/issues/2534)).
   Each held is said on stderr, with the calls left and when the quota
   resets, or that the forge said no reset time:
-  `sample: due (…), held: the job token has 250 of its 1000 core calls
+  `sample: due (…), held: the job token has 1250 of its 5000 core calls
   left (25%), under 30%; the quota resets at 2026-11-30 09:00 UTC`.
   The quota back, they are listed again, one a beat.
 - **Fewer issue steps a run**: the reconcile, the loop's or with
