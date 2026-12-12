@@ -10,12 +10,12 @@ sources:
   - internal/role/role.go#Role.Enforcement
   - internal/base/verdict/verdict.go#Levels
   - internal/role/personal.go#Role.WithPersonal
-  - internal/engine/engine.go#run
-  - internal/engine/engine.go#callAgent
-  - internal/engine/engine.go#personalSettings
-  - internal/engine/engine.go#keepRuns
-  - internal/engine/engine.go#newRunDir
-  - internal/engine/tally.go#TallyFile
+  - internal/runner/engine.go#run
+  - internal/runner/engine.go#callAgent
+  - internal/runner/engine.go#personalSettings
+  - internal/runner/engine.go#keepRuns
+  - internal/runner/engine.go#newRunDir
+  - internal/runner/tally.go#TallyFile
   - cmd/workline/main.go#personal
   - cmd/workline/main.go#hookCmd
   - internal/hooks/approve.go#Push.channels

@@ -2,8 +2,8 @@
 sources:
   - cmd/workline/main.go
   - internal/backlog/backlog.go
-  - internal/engine/backlog.go
-  - internal/engine/engine.go
+  - internal/runner/backlog.go
+  - internal/runner/engine.go
   - internal/line/landing/follow.go
   - internal/line/landing/settle.go
   - internal/line/states.go

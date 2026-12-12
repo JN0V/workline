@@ -13,7 +13,7 @@ sources:
   - roles/reviewer/code/resolve.go#resolvedLine
   - roles/reviewer/code/resolve.go#fixedRows
   - roles/reviewer/code/resolve.go#fixedWarn
-  - internal/engine/review.go#applier.resolveThreads
+  - internal/runner/review.go#applier.resolveThreads
 checked: cf8d4d9f
 verified: human:JN0V
 ---

@@ -10,7 +10,7 @@ sources:
   - internal/doctor/tests.go#testCommand
   - internal/doctor/tests.go#testCommandRuns
   - internal/doctor/tests.go#testsFix
-  - internal/engine/engine.go#RunsDir
+  - internal/runner/engine.go#RunsDir
 checked: 3bab32400
 verified: agent:claude-code
 ---

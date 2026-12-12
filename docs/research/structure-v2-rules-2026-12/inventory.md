@@ -15,11 +15,11 @@ sources:
   - internal/backlog/size.go
   - internal/backlog/spec.go
   - internal/backlog/write.go
-  - internal/engine/backlog.go
+  - internal/runner/backlog.go
   - internal/line/landing/code.go
-  - internal/engine/engine.go
+  - internal/runner/engine.go
   - internal/line/landing/follow.go
-  - internal/engine/fromrun.go
+  - internal/runner/fromrun.go
   - internal/line/landing/lostchecks.go
   - internal/line/landing/merge.go
   - internal/line/landing/routine.go

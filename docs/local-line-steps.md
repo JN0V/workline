@@ -5,10 +5,10 @@ sources:
   - internal/routing/states.go#Config.Wakes
   - roles/tester/code/write.go#testsDone
   - internal/kit/devmark/devmark.go#Branch
-  - internal/engine/engine.go#proposeBranch
+  - internal/runner/engine.go#proposeBranch
   - cmd/workline/main.go#localRange
   - cmd/workline/main.go#roundTree
-  - internal/engine/engine.go#applier.patch
+  - internal/runner/engine.go#applier.patch
 checked: e81df7b34
 verified: agent:claude-code
 judged: 06fe2e1

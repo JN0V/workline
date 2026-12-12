@@ -1,7 +1,7 @@
 ---
 sources:
   - internal/line/landing/candidate.go#CandidateLabel
-  - internal/engine/landingfacts.go#NextMilestone
+  - internal/runner/landingfacts.go#NextMilestone
   - internal/line/landing/candidate.go#releaseAs
   - internal/line/landing/candidate.go#candidateRun.milestone
   - internal/line/landing/candidate.go#candidateRun.copy

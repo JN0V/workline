@@ -12,7 +12,7 @@ sources:
   - internal/forge/own.go#Kept.Last
   - internal/forge/own.go#github.own
   - internal/forge/own.go#gitlab.own
-  - internal/engine/engine.go#pushToMergeRequest
+  - internal/runner/engine.go#pushToMergeRequest
 checked: e81df7b34
 verified: agent:claude-code
 ---

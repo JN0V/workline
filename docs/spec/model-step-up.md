@@ -1,5 +1,5 @@
 ---
-sources: [internal/engine/engine.go#run, internal/engine/engine.go#askAgain]
+sources: [internal/runner/engine.go#run, internal/runner/engine.go#askAgain]
 checked: 0d5d6913f
 verified: agent:claude-code
 ---

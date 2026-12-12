@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/engine, internal/base/intent, internal/role, internal/agent, internal/base/whys, skills]
+sources: [internal/runner, internal/base/intent, internal/role, internal/agent, internal/base/whys, skills]
 verified: agent:claude-code
 checked: 04d2af892
 status: draft

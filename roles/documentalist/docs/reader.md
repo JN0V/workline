@@ -1,5 +1,5 @@
 ---
-sources: [roles/documentalist/code/readertask.go, roles/documentalist/code/reader.go, roles/documentalist/code/documentalist.go, roles/documentalist/role.yaml, internal/engine/routine.go]
+sources: [roles/documentalist/code/readertask.go, roles/documentalist/code/reader.go, roles/documentalist/code/documentalist.go, roles/documentalist/role.yaml, internal/runner/routine.go]
 checked: 9323f678b
 verified: agent:claude-code
 ---

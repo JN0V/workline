@@ -8,7 +8,7 @@ sources:
   - internal/forge/at.go#Newer
   - roles/reviewer/code/reviewer.go#summaryValue
   - roles/inspector/code/record.go#comment
-  - internal/engine/review.go#applier.mergedRecord
+  - internal/runner/review.go#applier.mergedRecord
 checked: e81df7b34
 verified: agent:claude-code
 judged: e8a46f7

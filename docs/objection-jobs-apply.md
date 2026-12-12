@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/engine/fromrun.go#ResumeFrom
-  - internal/engine/fromrun.go#outOfLine
-  - internal/engine/fromrun.go#issueFor
+  - internal/runner/fromrun.go#ResumeFrom
+  - internal/runner/fromrun.go#outOfLine
+  - internal/runner/fromrun.go#issueFor
   - roles/tester/role.yaml
 checked: c46a93d6c
 verified: agent:claude-code

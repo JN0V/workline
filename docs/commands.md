@@ -1,7 +1,7 @@
 ---
 sources:
   - cmd/workline/main.go#runRole
-  - internal/engine/engine.go#maxRounds
+  - internal/runner/engine.go#maxRounds
   - cmd/workline/main.go#routeCmd
   - internal/line/line.go#Run
   - internal/line/line.go#MainEvent
@@ -13,8 +13,8 @@ sources:
   - roles/reviewer/role.yaml#apart
   - roles/inspector/role.yaml#apart
   - cmd/workline/main.go#applyCmd
-  - internal/engine/engine.go#Resume
-  - internal/engine/fromrun.go#RunName
+  - internal/runner/engine.go#Resume
+  - internal/runner/fromrun.go#RunName
   - cmd/workline/main.go#keepMain
   - cmd/workline/main.go#keepDryRun
   - internal/forge/annotate.go#FindingsCheck

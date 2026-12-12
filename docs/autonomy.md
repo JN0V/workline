@@ -15,7 +15,7 @@ sources:
   - roles/developer/role.yaml#settings.review-rounds
   - roles/developer/role.yaml#settings.autonomy
   - roles/reviewer/role.yaml#settings.ai-findings
-  - internal/engine/landingfacts.go#MergeNormal
+  - internal/runner/landingfacts.go#MergeNormal
   - internal/line/landing/routine.go#kindCode
   - internal/line/landing/routine.go#mergeKinds
   - roles/developer/docs/merge.md#at-enterprising

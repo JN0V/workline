@@ -11,7 +11,7 @@ sources:
   - internal/forge/gitlab_review.go#gitlab.Review
   - internal/forge/gitlab_review.go#gitlab.shownLines
   - internal/forge/gitlab_review.go#gitlab.postLines
-  - internal/engine/review.go#applier.lineReview
+  - internal/runner/review.go#applier.lineReview
   - roles/reviewer/code/lines.go#reviewOf
   - roles/reviewer/code/lines.go#shortMessage
   - internal/report/report.go#ForCodeScanning

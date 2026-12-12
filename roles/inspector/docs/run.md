@@ -14,7 +14,7 @@ sources:
   - roles/inspector/role.yaml#on-moved-on
   - defaults/ci/github/workline-warn.yml#jobs.warn.concurrency
   - defaults/ci/github/workline-apply.yml#jobs.apply.concurrency
-  - internal/engine/review.go#applier.mergedRecord
+  - internal/runner/review.go#applier.mergedRecord
   - internal/forge/at.go#At
   - roles/inspector/code/inspector.go#Post
   - internal/report/report.go#ForCodeScanning

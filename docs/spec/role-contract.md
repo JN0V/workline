@@ -1,5 +1,5 @@
 ---
-sources: [internal/engine, internal/base/intent, internal/role, internal/agent, tests/roles_test.go]
+sources: [internal/runner, internal/base/intent, internal/role, internal/agent, tests/roles_test.go]
 checked: d0cf43adc
 verified: agent:claude-code
 judged: b530b72

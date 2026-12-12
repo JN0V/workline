@@ -3,7 +3,7 @@ sources:
   - roles/developer/code/pullrequest.go
   - roles/developer/code/subject.go
   - roles/developer/code/developer.go
-  - internal/engine/engine.go
+  - internal/runner/engine.go
   - internal/agent/claude.go
   - roles/reviewer/code/once.go
   - internal/kit/devmark

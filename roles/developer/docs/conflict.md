@@ -2,7 +2,7 @@
 sources:
   - roles/developer/code/conflict.go
   - internal/line/landing/uptodate.go
-  - internal/engine/engine.go
+  - internal/runner/engine.go
   - internal/line/landing/code.go
   - roles/developer/code/review.go
 checked: 7c650fc50

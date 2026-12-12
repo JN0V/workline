@@ -1,5 +1,5 @@
 ---
-sources: [roles/tester/code/write.go, internal/backlog/verification.go, internal/backlog/spec.go, internal/engine/engine.go]
+sources: [roles/tester/code/write.go, internal/backlog/verification.go, internal/backlog/spec.go, internal/runner/engine.go]
 checked: b85f39148
 verified: agent:claude-code
 ---

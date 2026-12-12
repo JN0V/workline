@@ -2,7 +2,7 @@
 sources:
   - internal/forge/local.go#Local
   - internal/forge/local.go#InCI
-  - internal/engine/engine.go#keepRuns
+  - internal/runner/engine.go#keepRuns
   - internal/agent/seen.go#Seen
 checked: e81df7b34
 verified: agent:claude-code

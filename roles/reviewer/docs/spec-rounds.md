@@ -8,7 +8,7 @@ sources:
   - roles/reviewer/code/specforge.go#specOnForge
   - roles/reviewer/code/specforge.go#stopComment
   - roles/reviewer/code/specforge.go#askComment
-  - internal/engine/engine.go#applier.apply
+  - internal/runner/engine.go#applier.apply
   - roles/reviewer/code/spec.go#answeredInSpec
   - roles/reviewer/code/spec.go#answersScenario
   - internal/backlog/spec.go#SpecReview.String

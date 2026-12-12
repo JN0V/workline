@@ -10,8 +10,8 @@ sources:
   - internal/base/verdict/verdict.go#Finding.Blocks
   - internal/base/verdict/verdict.go#Levels
   - internal/base/verdict/verdict.go#Enforce
-  - internal/engine/engine.go#RunsDir
-  - internal/engine/engine.go#tiers
+  - internal/runner/engine.go#RunsDir
+  - internal/runner/engine.go#tiers
   - internal/line/landing/routine.go#underived
   - internal/forge/forge.go#Open
   - internal/agent/agent.go#Parse

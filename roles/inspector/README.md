@@ -11,7 +11,7 @@ sources:
   - roles/inspector/code/inspector.go#settings
   - internal/line/line.go#GatesInput
   - internal/line/line.go#Run
-  - internal/engine/engine.go#Result.overBudget
+  - internal/runner/engine.go#Result.overBudget
 checked: cf8d4d9f
 verified: human:JN0V
 ---
