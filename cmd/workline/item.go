@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/work"
 )
 
@@ -46,7 +46,7 @@ func itemCmd(args []string) int {
 	} else {
 		v = work.Ready(abs, item)
 	}
-	res := &engine.Result{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Applied: []string{}, Refused: []string{}}
+	res := &runner.Result{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Applied: []string{}, Refused: []string{}}
 	if *asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
 		fmt.Println(string(out))

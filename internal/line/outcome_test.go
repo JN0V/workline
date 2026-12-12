@@ -5,13 +5,13 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The outcome is the woken role's own run's, the first step: a handoff's
 // error after it is not its own (ADR-0063, §6).
 func TestOutcomeOfTheRolesOwnRun(t *testing.T) {
-	failed := &engine.Result{Status: verdict.Block, NoVerdict: true,
+	failed := &runner.Result{Status: verdict.Block, NoVerdict: true,
 		Findings: []verdict.Finding{{Rule: "engine-error", Message: "post wrote no readable verdict: gone"}}}
 	cases := []struct {
 		name   string
@@ -20,7 +20,7 @@ func TestOutcomeOfTheRolesOwnRun(t *testing.T) {
 		want   string
 	}{
 		{"its run failed", []Step{{Name: "developer", Result: failed}}, verdict.Block, "machine-error(run)"},
-		{"a handoff's", []Step{{Name: "developer", Result: &engine.Result{Status: verdict.Pass}}, {Name: "x (handoff)", Result: failed}}, verdict.Pass, "progress"},
+		{"a handoff's", []Step{{Name: "developer", Result: &runner.Result{Status: verdict.Pass}}, {Name: "x (handoff)", Result: failed}}, verdict.Pass, "progress"},
 		{"no step", nil, verdict.Block, "progress"},
 	}
 	for _, c := range cases {

@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/steer"
 )
 
@@ -233,7 +233,7 @@ func TestNotCodedCommitter(t *testing.T) {
 	run("commit", "-q", "-m", "base")
 	base := run("rev-parse", "HEAD")
 	write("a", "b\n")
-	run("commit", "-q", "-am", "fix: b\n\n"+engine.OwnTrailer+": developer")
+	run("commit", "-q", "-am", "fix: b\n\n"+runner.OwnTrailer+": developer")
 	tip := run("rev-parse", "HEAD")
 	if who, err := notCoded(repo, base, tip, "", true); err != nil || who != "" {
 		t.Errorf("local: %q, %v; want every commit the developer's", who, err)
@@ -295,7 +295,7 @@ func TestMarkAndIssuesHoldDemotions(t *testing.T) {
 	// The App's mark 92 commits down, someone else's on the tip: the revert
 	// past the App's is read, the tip's ignored.
 	f := forgeWith(own + ", " + forged)
-	res := &engine.Result{}
+	res := &runner.Result{}
 	demoted, err := demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, res)
 	if err != nil || demoted[kindRecords] != "#1" || demoted[kindAll] != "" {
 		t.Fatalf("past the App's mark: %v, %v, %+v; want records held by #1", demoted, err, res.Findings)
@@ -305,20 +305,20 @@ func TestMarkAndIssuesHoldDemotions(t *testing.T) {
 	}
 	// Read again: nothing past the mark; #1, open and the App's, holds —
 	// whatever a mark says, as one the App set on a later tip leaving it out.
-	res = &engine.Result{}
+	res = &runner.Result{}
 	if demoted, err = demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, res); err != nil || demoted[kindRecords] != "#1" || len(res.Findings) != 0 {
 		t.Errorf("read again: %v, %v, %+v; want #1 still held, nothing said, no second issue", demoted, err, res.Findings)
 	}
 	if err := forge.Mark(f, tip, "reverts read; held:"); err != nil {
 		t.Fatal(err)
 	}
-	if demoted, err = demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, &engine.Result{}); err != nil || demoted[kindRecords] != "#1" {
+	if demoted, err = demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, &runner.Result{}); err != nil || demoted[kindRecords] != "#1" {
 		t.Errorf("a mark leaving #1 out: %v, %v; want #1 held, open and the App's", demoted, err)
 	}
 
 	// No mark of the App's on the last 100: every kind waits, an issue says it.
 	f = forgeWith(forged)
-	res = &engine.Result{}
+	res = &runner.Result{}
 	demoted, err = demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, res)
 	if err != nil || demoted[kindAll] != "#1" || !slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Rule == "merge-record-lost" }) {
 		t.Errorf("no mark of the App's: %v, %v, %+v; want every kind held by #1, said", demoted, err, res.Findings)
@@ -331,7 +331,7 @@ func TestMarkAndIssuesHoldDemotions(t *testing.T) {
 		t.Fatal(err)
 	}
 	f = &forge.Fake{Path: state, Repo: repo}
-	res = &engine.Result{}
+	res = &runner.Result{}
 	demoted, err = demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, res)
 	if err != nil || len(demoted) != 0 || !slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Rule == "merge-read-first" }) {
 		t.Errorf("a first install: %v, %v, %+v; want nothing held, said", demoted, err, res.Findings)
@@ -348,7 +348,7 @@ func TestMarkAndIssuesHoldDemotions(t *testing.T) {
 	if err := os.WriteFile(state, []byte(`{"statuses": [`+forged+`], "issues": [], "notes-refused": [9], "merge-requests": [{"id": 9, "branch": "workline/documentalist/suspect", "base": "main", "closed": true, "labels": [], "comments": []}]}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	res = &engine.Result{}
+	res = &runner.Result{}
 	if demoted, err = demotions(f, FollowOptions{Repo: repo}, tip, "workline-bot", false, res); err != nil || demoted[kindAll] != "#1" {
 		t.Errorf("a merge request unread: %v, %v, %+v; want every kind held by #1", demoted, err, res.Findings)
 	}

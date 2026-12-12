@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 
 	// The real roles join the engine's registry in their init(), as the
 	// binary links them (roles/builtin.go).
@@ -52,7 +52,7 @@ func TestMain(m *testing.M) {
 	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/workline").CombinedOutput(); err != nil {
 		panic(fmt.Sprintf("the engine: %v\n%s", err, out))
 	}
-	engine.Self = func() string { return bin }
+	runner.Self = func() string { return bin }
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)

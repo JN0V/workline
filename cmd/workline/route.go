@@ -10,12 +10,12 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 func routeCmd(args []string) int {
@@ -132,7 +132,7 @@ func routeCmd(args []string) int {
 			*branch = from
 		}
 	}
-	res := line.RunWith(event, engine.Options{Repo: abs, RolesDir: rolesDir, AI: *ai, DefaultAI: userDefaultAI(), Inputs: inputs,
+	res := line.RunWith(event, runner.Options{Repo: abs, RolesDir: rolesDir, AI: *ai, DefaultAI: userDefaultAI(), Inputs: inputs,
 		Forge: *forgeSpec, Target: t, Branch: *branch, Scope: scope, NoApply: *noApply, OpenMergeRequest: *openMR,
 		DryRun: *dryRun, ReleaseWait: *releaseWait},
 		&line.Gates{Only: *gatesOnly, From: *gatesFrom, Kept: *gatesKept})
@@ -168,7 +168,7 @@ func routeCmd(args []string) int {
 	if *asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
 		fmt.Println(string(out))
-		sayReasons(&engine.Result{Status: res.Status, Summary: res.Summary, Findings: res.Findings})
+		sayReasons(&runner.Result{Status: res.Status, Summary: res.Summary, Findings: res.Findings})
 	} else {
 		fmt.Fprintf(os.Stderr, "%s — %s\n", res.Status, res.Summary)
 		for _, s := range res.Steps {

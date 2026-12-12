@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The closed issues are read the last updated first until 100 the line
@@ -60,10 +60,10 @@ func TestWithRecordSaysTheNewTotal(t *testing.T) {
 func TestSpendCountsFreshTokensByRole(t *testing.T) {
 	was := map[string][]int{"tester": {7000}}
 	steps := []Step{
-		{Name: "product-owner", Result: &engine.Result{Calls: []agent.Call{{TokensIn: 3000, TokensCached: 1000, TokensOut: 500}, {TokensIn: 100}}}},
-		{Name: "reviewer", Result: &engine.Result{}},
-		{Name: "tester", Result: &engine.Result{Calls: []agent.Call{{Failed: "unreachable"}}}},
-		{Name: "tester", Result: &engine.Result{Calls: []agent.Call{{TokensIn: 2000}}}},
+		{Name: "product-owner", Result: &runner.Result{Calls: []agent.Call{{TokensIn: 3000, TokensCached: 1000, TokensOut: 500}, {TokensIn: 100}}}},
+		{Name: "reviewer", Result: &runner.Result{}},
+		{Name: "tester", Result: &runner.Result{Calls: []agent.Call{{Failed: "unreachable"}}}},
+		{Name: "tester", Result: &runner.Result{Calls: []agent.Call{{TokensIn: 2000}}}},
 	}
 	got := spend(was, steps)
 	want := map[string][]int{"product-owner": {2600}, "tester": {7000, 2000}}

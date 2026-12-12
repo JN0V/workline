@@ -11,10 +11,10 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The developer's code at `normal` and `enterprising` (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md, step 7;
@@ -82,7 +82,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			return nil, err
 		}
 		return waits("", fmt.Sprintf("%s: whether it is a feature, a label on #%d says (`bug`, `enhancement`, `task`)", d.Says(), d.Issue))
-	case d.WaitsForAYes() && o.Merge != engine.MergeEnterprising && !taskAlone(o, n, d):
+	case d.WaitsForAYes() && o.Merge != runner.MergeEnterprising && !taskAlone(o, n, d):
 		// Said once on it, where a person reviewing looks, the decision's
 		// record for the auditor (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
@@ -191,7 +191,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		}
 		return waits("", d.Says()+", but "+why)
 	}
-	if d.Kind == devmark.KindTask && o.Merge != engine.MergeEnterprising {
+	if d.Kind == devmark.KindTask && o.Merge != runner.MergeEnterprising {
 		// A task merges alone only on its proof of no behaviour changed
 		// (behaviourChanged): else it waits, as any task does.
 		why, err := behaviourChanged(o, w, d)
@@ -212,11 +212,11 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			return waits("", d.Says()+", but "+why)
 		}
 	}
-	if d.WaitsForAYes() && d.Milestone == "" && o.Merge == engine.MergeEnterprising {
+	if d.WaitsForAYes() && d.Milestone == "" && o.Merge == runner.MergeEnterprising {
 		// At `enterprising`, a feature or a task goes into a milestone,
 		// whose release candidate a person tries (docs/adr/0060-the-person-is-on-the-loop.md): the product
 		// owner puts a feature there at ready; one readied before, here.
-		title, err := engine.FeatureMilestone(f, o.Repo, d.Issue)
+		title, err := runner.FeatureMilestone(f, o.Repo, d.Issue)
 		if err != nil {
 			if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 				return nil, err
@@ -256,7 +256,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 // `normal`, `merge.alone` listing `task` (docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md); its proof is weighed
 // after the review (behaviourChanged).
 func taskAlone(o FollowOptions, n *normal, d devmark.Merge) bool {
-	return d.Kind == devmark.KindTask && o.Merge == engine.MergeNormal && !n.asked(devmark.KindTask)
+	return d.Kind == devmark.KindTask && o.Merge == runner.MergeNormal && !n.asked(devmark.KindTask)
 }
 
 // behaviourChanged says why a task does not show it keeps the behaviour,
@@ -272,11 +272,11 @@ func behaviourChanged(o FollowOptions, w weighed, d devmark.Merge) (string, erro
 	case !tests.PathsSet:
 		return "the project's test files are the generic guess: the tester's `test-paths`, or a listed pack, say which they are", nil
 	}
-	from, err := engine.Git(o.Repo, nil, "merge-base", w.baseTip, w.tip)
+	from, err := runner.Git(o.Repo, nil, "merge-base", w.baseTip, w.tip)
 	if err != nil {
 		return "", err
 	}
-	out, err := engine.Git(o.Repo, nil, "diff", "--name-status", "--no-renames", "-z", from, w.tip)
+	out, err := runner.Git(o.Repo, nil, "diff", "--name-status", "--no-renames", "-z", from, w.tip)
 	if err != nil {
 		return "", err
 	}
@@ -355,7 +355,7 @@ func reviewedTip(repo, tip, baseTip string) string {
 		if !OwnMerge(repo, tip, baseTip) {
 			break
 		}
-		parent, err := engine.Git(repo, nil, "rev-parse", tip+"^1")
+		parent, err := runner.Git(repo, nil, "rev-parse", tip+"^1")
 		if err != nil {
 			break
 		}
@@ -382,7 +382,7 @@ func unreproduced(repo, baseTip, tip string, d devmark.Merge) (string, error) {
 	if !d.Reproduced {
 		return "its code starts from no tester's Draft: no test red on the base shows the bug", nil
 	}
-	out, err := engine.Git(repo, nil, "log", "--format=%H", baseTip+".."+tip)
+	out, err := runner.Git(repo, nil, "log", "--format=%H", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -400,7 +400,7 @@ func unreproduced(repo, baseTip, tip string, d devmark.Merge) (string, error) {
 // when every one is. On the local forge, which names no committer, the
 // trailer alone tells, every commit in the clone the person's.
 func notCoded(repo, baseTip, tip, committer string, local bool) (string, error) {
-	out, err := engine.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
+	out, err := runner.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cn", baseTip+".."+tip)
 	if err != nil {
 		return "", err
 	}
@@ -420,11 +420,11 @@ func notCoded(repo, baseTip, tip, committer string, local bool) (string, error) 
 // steersAny names the first file the branch changes since it left base
 // that never merges by the policy alone, and why; "" when there is none.
 func steersAny(repo, baseTip, tip string, steers func(string) string) (string, error) {
-	from, err := engine.Git(repo, nil, "merge-base", baseTip, tip)
+	from, err := runner.Git(repo, nil, "merge-base", baseTip, tip)
 	if err != nil {
 		return "", err
 	}
-	files, err := engine.Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
+	files, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", "-z", from, tip)
 	if err != nil {
 		return "", err
 	}

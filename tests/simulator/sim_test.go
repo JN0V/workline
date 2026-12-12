@@ -16,10 +16,10 @@ import (
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // start is the simulator's first tick, on its own clock: the evening the
@@ -268,7 +268,7 @@ func TestMain(m *testing.M) {
 	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/workline").CombinedOutput(); err != nil {
 		panic(fmt.Sprintf("the engine: %v\n%s", err, out))
 	}
-	engine.Self = func() string { return bin }
+	runner.Self = func() string { return bin }
 	code := m.Run()
 	_ = os.RemoveAll(dir)
 	os.Exit(code)
@@ -399,7 +399,7 @@ func (w *world) run(at time.Time) *line.Result {
 	defer agent.Hook("sim", w.agent)()
 	before, err := w.read()
 	n := len(w.agent.calls)
-	res := line.RunWith(line.ReconcileEvent, engine.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
+	res := line.RunWith(line.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
 		Forge: "fake:" + w.forge, OpenMergeRequest: true}, &line.Gates{})
 	w.agent.attribute(n, res.Woke)
 	if err == nil {

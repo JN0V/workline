@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // One update per merge (#2363): three accepted developer pull requests
@@ -46,7 +46,7 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 		run("checkout", "-qb", branch, "main")
 		write(fmt.Sprintf("PART%d.md", i), fmt.Sprintf("Part %d.\n", i))
 		run("add", ".")
-		run("commit", "-qm", fmt.Sprintf("docs: part %d", i), "-m", engine.OwnTrailer+": developer")
+		run("commit", "-qm", fmt.Sprintf("docs: part %d", i), "-m", runner.OwnTrailer+": developer")
 		run("push", "-q", "origin", branch)
 		run("checkout", "-q", "main")
 		state.Statuses = append(state.Statuses, forge.FakeStatus{Commit: branch, Name: "workline/verdict", State: "success", Description: "pass: the line passed, every agent's review whole", By: "workline-bot"})
@@ -115,7 +115,7 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 			case mr.Checks == "pending":
 				mr.Checks = "success"
 			}
-			_, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", "main", tip)
+			_, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", "main", tip)
 			if !merged && err == nil && mr.Checks == "success" && mr.AutoMerge {
 				run("push", "-q", "origin", tip+":refs/heads/main")
 				run("reset", "-q", "--hard", "origin/main")
@@ -124,7 +124,7 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 		}
 		for i := range state.MergeRequests {
 			mr := &state.MergeRequests[i]
-			_, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", "main", run("rev-parse", mr.Branch))
+			_, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", "main", run("rev-parse", mr.Branch))
 			mr.Behind = !mr.Merged && err != nil
 		}
 	}

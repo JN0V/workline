@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 func TestLineSummaryPutsFindingsUnderTheirStep(t *testing.T) {
@@ -18,7 +18,7 @@ func TestLineSummaryPutsFindingsUnderTheirStep(t *testing.T) {
 	r := &line.Result{Status: verdict.Block, Summary: "the line could not run", Seconds: 2.4,
 		Steps: []line.Step{
 			{Name: "gate:secrets", Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass, Findings: []verdict.Finding{gate}}, Seconds: 0.4},
-			{Name: "documentalist", Status: verdict.Pass, Result: &engine.Result{Status: verdict.Pass, Summary: "1 doc suspect", Findings: []verdict.Finding{doc}}, Seconds: 1.9},
+			{Name: "documentalist", Status: verdict.Pass, Result: &runner.Result{Status: verdict.Pass, Summary: "1 doc suspect", Findings: []verdict.Finding{doc}}, Seconds: 1.9},
 		},
 		Findings: []verdict.Finding{gate, doc, route},
 		Moment:   &line.Moment{Name: "push", Budget: 1, Seconds: 2.4, Over: true, Step: "documentalist"}}

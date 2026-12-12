@@ -8,11 +8,11 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 	tester "github.com/JN0V/workline/roles/tester/code"
 )
 
@@ -96,7 +96,7 @@ func testCmd(args []string) int {
 	}
 	if sub == "measure" {
 		m := tester.Measure(abs, *history, s)
-		res := &engine.Result{Status: m.Status, Summary: m.Summary, Findings: m.Findings, Applied: []string{}, Refused: []string{}}
+		res := &runner.Result{Status: m.Status, Summary: m.Summary, Findings: m.Findings, Applied: []string{}, Refused: []string{}}
 		sum := wlreport.RoleSummary("test measure", "", res)
 		sum.Lines = m.Lines
 		if err := wlreport.AppendSummary(summaryFiles, sum); err != nil {
@@ -116,7 +116,7 @@ func testCmd(args []string) int {
 		return exitFor(m.Status)
 	}
 	v := tester.Check(abs, *base, s)
-	res := &engine.Result{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Applied: []string{}, Refused: []string{}}
+	res := &runner.Result{Status: v.Status, Summary: v.Summary, Findings: v.Findings, Applied: []string{}, Refused: []string{}}
 	if *asJSON {
 		out, _ := json.MarshalIndent(res, "", "  ")
 		fmt.Println(string(out))
@@ -169,7 +169,7 @@ func answerStateCmd(repo, spec string, id int, tried string, asJSON bool) int {
 		}
 	}
 	if asJSON {
-		out, _ := json.MarshalIndent(&engine.Result{Status: verdict.Pass, Summary: said, Applied: []string{}, Refused: []string{}}, "", "  ")
+		out, _ := json.MarshalIndent(&runner.Result{Status: verdict.Pass, Summary: said, Applied: []string{}, Refused: []string{}}, "", "  ")
 		fmt.Println(string(out))
 	} else {
 		fmt.Println(said)
@@ -185,7 +185,7 @@ func testRun(repo, roles, ai, forgeSpec, event string, target *forge.Target, noA
 		return 1
 	}
 	absRoles, _ := filepath.Abs(rolesDir)
-	res := engine.Run(engine.Options{Repo: abs, RolesDir: absRoles, Role: "tester", Event: event, AI: ai,
+	res := runner.Run(runner.Options{Repo: abs, RolesDir: absRoles, Role: "tester", Event: event, AI: ai,
 		Forge: forgeSpec, Target: target, NoApply: noApply, OpenMergeRequest: event == "issue" || event == "curate",
 		Command: "workline test " + map[bool]string{true: "write", false: event}[event == "issue"]})
 	if !noApply && res.Status == verdict.Pass {

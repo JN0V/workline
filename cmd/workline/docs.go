@@ -12,9 +12,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/review"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // docsCmd has the docs the commits not pushed yet made suspect judged, then
@@ -32,7 +32,7 @@ func docsCmd(args []string) int {
 	}
 	fail := func(code int, rule, msg string) int {
 		if *asJSON {
-			data, _ := json.MarshalIndent(&engine.Result{Status: verdict.Block, Summary: msg, Applied: []string{}, Refused: []string{},
+			data, _ := json.MarshalIndent(&runner.Result{Status: verdict.Block, Summary: msg, Applied: []string{}, Refused: []string{},
 				Findings: []verdict.Finding{{Rule: rule, Message: msg}}}, "", "  ")
 			fmt.Println(string(data))
 		}
@@ -40,7 +40,7 @@ func docsCmd(args []string) int {
 	}
 	pass := func() int {
 		if *asJSON {
-			data, _ := json.MarshalIndent(&engine.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}, "", "  ")
+			data, _ := json.MarshalIndent(&runner.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}, "", "  ")
 			fmt.Println(string(data))
 		}
 		return 0
@@ -181,7 +181,7 @@ func judgeDocs(root, rng, ai string, in *bufio.Reader, out io.Writer) (bool, err
 		return false, nil
 	}
 	_, _ = fmt.Fprintln(out, "workline: the documentalist judges the docs these commits made suspect…")
-	res := engine.Run(engine.Options{Repo: root, RolesDir: rolesDir, Role: "documentalist", Event: "pre-push",
+	res := runner.Run(runner.Options{Repo: root, RolesDir: rolesDir, Role: "documentalist", Event: "pre-push",
 		AI: ai, DefaultAI: userDefaultAI(), Inputs: map[string]string{"range": rng}})
 	for _, f := range res.Findings {
 		if f.Rule == "config-invalid" {

@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/line/landing/release"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // DryRun is a release's dry run (`route release --dry-run`, ADR-0050):
@@ -34,7 +34,7 @@ type Hold struct {
 // dryRunOn starts a release's dry run on the branch's tip, no agent,
 // nothing applied. A tip that is a release already leaves nothing to cut
 // (At).
-func dryRunOn(o engine.Options) (engine.Options, *DryRun) {
+func dryRunOn(o runner.Options) (runner.Options, *DryRun) {
 	o.AI, o.NoApply = "none", true
 	d := &DryRun{Holds: []Hold{}}
 	if out, err := exec.Command("git", "-C", o.Repo, "rev-parse", "HEAD").Output(); err == nil {

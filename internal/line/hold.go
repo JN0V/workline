@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // What holds a release on the forge (ADR-0051, cut 1), each a finding's
@@ -31,7 +31,7 @@ var holdRules = []string{RuleHeld, RuleBaseRed, RuleBasePending, RuleBaseNone, R
 // o.ReleaseWait ends (#640): the release's check runs on, pending on the
 // forge, and ends green or red with them rather than red while they run.
 // It says whether it read again; checks still not done then stay a block.
-func waitHolds(event string, o engine.Options, found []verdict.Finding) ([]verdict.Finding, string, bool) {
+func waitHolds(event string, o runner.Options, found []verdict.Finding) ([]verdict.Finding, string, bool) {
 	if o.ReleaseWait <= 0 || !onlyPending(found) {
 		return found, "", false
 	}
@@ -95,7 +95,7 @@ func onlyPending(found []verdict.Finding) bool {
 // check there is green, read, never run again. What could not be read
 // holds it too; with no forge, it is said. It returns the findings, and
 // what holds in a few words; none when the run is no release's.
-func releaseHolds(event string, o engine.Options) ([]verdict.Finding, string) {
+func releaseHolds(event string, o runner.Options) ([]verdict.Finding, string) {
 	if event != "release" && event != "merge-request" {
 		return nil, ""
 	}

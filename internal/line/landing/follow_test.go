@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A gardening branch a person committed to, main moved under it: named
@@ -35,7 +35,7 @@ func TestFollowAPersonsBranch(t *testing.T) {
 	run("commit", "-q", "-m", "docs: one hour")
 	run("checkout", "-q", "-b", "workline/documentalist/suspect")
 	write("doc.md", "---\nchecked: 111\n---\nTwo hours.\n")
-	run("commit", "-q", "-am", "docs: two hours", "-m", engine.OwnTrailer+": documentalist")
+	run("commit", "-q", "-am", "docs: two hours", "-m", runner.OwnTrailer+": documentalist")
 	write("note.md", "A person's note.\n")
 	run("add", "note.md")
 	run("commit", "-q", "-m", "docs: a person's note")
@@ -292,24 +292,24 @@ func TestPersonsCommitPastARewrittenDraft(t *testing.T) {
 	run("init", "-q", "-b", "main")
 	run("commit", "-q", "--allow-empty", "-m", "chore: start")
 	run("checkout", "-q", "-b", "workline/tester/1")
-	run("commit", "-q", "--allow-empty", "-m", "test: one", "-m", engine.OwnTrailer+": tester")
+	run("commit", "-q", "--allow-empty", "-m", "test: one", "-m", runner.OwnTrailer+": tester")
 	run("checkout", "-q", "-b", "workline/developer/1")
-	run("commit", "-q", "--allow-empty", "-m", "feat: one", "-m", engine.OwnTrailer+": developer")
+	run("commit", "-q", "--allow-empty", "-m", "feat: one", "-m", runner.OwnTrailer+": developer")
 	dev := run("rev-parse", "HEAD")
 	run("checkout", "-q", "workline/tester/1")
-	run("commit", "-q", "--amend", "--allow-empty", "-m", "test: one, again", "-m", engine.OwnTrailer+": tester")
+	run("commit", "-q", "--amend", "--allow-empty", "-m", "test: one, again", "-m", runner.OwnTrailer+": tester")
 	from := run("rev-parse", "HEAD")
 
-	if who := engine.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); who != "" {
+	if who := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); who != "" {
 		t.Errorf("the tester's old commit read as a person's: %s", who)
 	}
-	if who := engine.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", false); who == "" {
+	if who := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", false); who == "" {
 		t.Error("without anyRole, the tester's old commit is not the developer's; want it named")
 	}
 	run("checkout", "-q", "workline/developer/1")
 	run("commit", "-q", "--allow-empty", "-m", "fix: a person's")
 	dev = run("rev-parse", "HEAD")
-	if who := engine.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); !strings.Contains(who, "a person's") {
+	if who := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); !strings.Contains(who, "a person's") {
 		t.Errorf("a person's commit: %q; want it named", who)
 	}
 }

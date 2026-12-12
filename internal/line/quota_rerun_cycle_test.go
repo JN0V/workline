@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // rerunsOf reads the runs the simulated forge ran again.
@@ -138,11 +138,11 @@ func TestQuotaRerunOnAListOnlyWhenAsked(t *testing.T) {
 	repo := quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
 
-	reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list"}})
+	reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list"}})
 	if got := rerunsOf(t, path); len(got) != 0 {
 		t.Fatalf("a list ran %v again, want none", got)
 	}
-	res := reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "fake:" + path,
+	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "fake:" + path,
 		Inputs: map[string]string{ReconcileInput: "list", RerunInput: "true"}})
 	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
 		t.Errorf("a list with rerun=true ran %v again, want [101]", got)
@@ -195,7 +195,7 @@ func TestQuotaRerunOnly(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "forge.json")
 	repo := quotaForge(t, path, 900, 3000, quotaSaid(101), failedRun(101, "workline-apply.yml", 90*time.Minute))
 	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
-	o := engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
+	o := runner.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
 
 	res := reconcile(&Result{}, cfg, o)
 	if got := rerunsOf(t, path); !slices.Equal(got, []int64{101}) {
@@ -278,7 +278,7 @@ func TestQuotaRerunOfARunWithNoTarget(t *testing.T) {
 	setRuns(t, path, nil, forge.Run{ID: 7, Name: "workline-develop.yml", Workflow: "workline-develop.yml",
 		Status: "completed", Started: at, Updated: at, Branch: "main", Head: "abc123"})
 	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
-	o := engine.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
+	o := runner.Options{Repo: repo, Forge: "fake:" + path, Inputs: map[string]string{ReconcileInput: "list", RerunInput: "only"}}
 
 	res := reconcile(&Result{}, cfg, o)
 	if got := rerunsOf(t, path); !slices.Equal(got, []int64{7}) {

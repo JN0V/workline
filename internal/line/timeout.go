@@ -14,14 +14,14 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // newTallyFor is a run's tally, the roles and the project it reads the
 // product owner's delay from.
-func newTallyFor(o engine.Options) *tally {
+func newTallyFor(o runner.Options) *tally {
 	t := newTally()
 	t.rolesDir, t.repo = o.RolesDir, o.Repo
 	return t

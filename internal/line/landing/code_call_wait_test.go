@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // waitCalls sets up a developer's fix pull request on the local forge,
@@ -38,7 +38,7 @@ func waitCalls(t *testing.T) (push func() string, review func(head string, owed 
 		pushes++
 		write("b.txt", fmt.Sprintf("b, push %d\n", pushes))
 		run("add", "b.txt")
-		run("commit", "-q", "-m", "fix: b", "-m", engine.OwnTrailer+": developer")
+		run("commit", "-q", "-m", "fix: b", "-m", runner.OwnTrailer+": developer")
 		head := run("rev-parse", "HEAD")
 		run("checkout", "-q", "main")
 		return head
@@ -69,14 +69,14 @@ func waitCalls(t *testing.T) (push func() string, review func(head string, owed 
 		}
 	}
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	weighOnce = func() {
 		t.Helper()
 		mr, err := l.MergeRequest(id)
 		if err != nil {
 			t.Fatal(err)
 		}
-		line, err := weigh(l, l, o, true, mr, &engine.Result{}, map[string]kept{}, n)
+		line, err := weigh(l, l, o, true, mr, &runner.Result{}, map[string]kept{}, n)
 		if err != nil {
 			t.Fatal(err)
 		}

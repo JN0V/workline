@@ -112,7 +112,7 @@ func TestJudgedSameBuildNewTesterRun(t *testing.T) {
 // again.
 func TestJudgedSameBuildNextTick(t *testing.T) {
 	repo, base, s, patches := brokenBuild(t)
-	// The engine's runs folder, the clone's git folder's (engine.RunsDir).
+	// The engine's runs folder, the clone's git folder's (runner.RunsDir).
 	runs := filepath.Join(repo, ".git", "workline", "runs")
 	first, next := filepath.Join(runs, "20260101T000000-tester"), filepath.Join(runs, "20260102T000000-tester")
 	judgedOnce(t, first, repo, base, s, patches)

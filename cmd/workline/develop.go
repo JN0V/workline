@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 func developCmd(args []string) int {
@@ -65,7 +65,7 @@ func developCmd(args []string) int {
 			runIn = tree
 		}
 	}
-	res := engine.Run(engine.Options{Repo: runIn, RolesDir: absRoles, Role: "developer", Event: event, AI: *ai,
+	res := runner.Run(runner.Options{Repo: runIn, RolesDir: absRoles, Role: "developer", Event: event, AI: *ai,
 		Forge: *forgeSpec, Target: target, NoApply: *noApply, OpenMergeRequest: event == "issue", Command: "workline develop", Inputs: inputs})
 	if !*noApply && res.Status == verdict.Pass {
 		res.Findings = append(res.Findings, line.CountRuns(nil, 0, []string{res.RunDir})...) // a review round's tokens, on its issue (docs/adr/0064-size-is-a-target-not-a-wall.md)

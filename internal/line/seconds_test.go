@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A time is said compactly: tenths under 10 s, whole seconds under a
@@ -26,7 +26,7 @@ func TestTimesAndTheBudget(t *testing.T) {
 	r := &Result{Seconds: 200.3, Steps: []Step{
 		{Name: "committer", Seconds: 0.5},
 		{Name: "gate:lint", Seconds: 12, From: "gates.json"},
-		{Name: "reviewer", Seconds: 187.4, Result: &engine.Result{Calls: []agent.Call{
+		{Name: "reviewer", Seconds: 187.4, Result: &runner.Result{Calls: []agent.Call{
 			{Task: "part", Seconds: 120}, {Task: "judge", Seconds: 30}, {Task: "judge", Seconds: 25.5}}}},
 	}}
 	if got, want := r.Times(), "3 min 20 s in all — committer 0.5 s, gate:lint 12 s (its job), reviewer 3 min 7 s (lenses 2 min, judges 56 s)"; got != want {
@@ -69,7 +69,7 @@ func TestJoin(t *testing.T) {
 
 // The committer's agent is its rewrite.
 func TestCommitterCallIsItsRewrite(t *testing.T) {
-	s := Step{Name: "committer", Seconds: 14.6, Result: &engine.Result{Calls: []agent.Call{{Seconds: 14.1}}}}
+	s := Step{Name: "committer", Seconds: 14.6, Result: &runner.Result{Calls: []agent.Call{{Seconds: 14.1}}}}
 	if got, want := s.timed(), "committer 15 s (rewrite 14 s)"; got != want {
 		t.Errorf("timed() = %q, want %q", got, want)
 	}

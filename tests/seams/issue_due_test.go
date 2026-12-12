@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The backlog run the tick last saw: started and ended on 2026-12-03,
@@ -49,7 +49,7 @@ func dueBy(t *testing.T, is forge.FakeItem, last string) (woken, backlog bool, s
 	t.Helper()
 	w := newWorld(t, "routing: {events: {schedule: [product-owner], issue: [product-owner, tester, developer]}}\n")
 	f, spec := w.fake(forge.FakeState{Issues: []forge.FakeItem{is}})
-	res := line.Run("issue", engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
+	res := line.Run("issue", runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
 		Target: &forge.Target{Kind: "issue", ID: is.ID}, Inputs: map[string]string{line.ReconcileInput: "list"}})
 	cfg, err := routing.Load(w.repo)
 	if err != nil {

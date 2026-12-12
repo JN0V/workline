@@ -20,9 +20,9 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // ErrorBudget is how many times the line runs a step again after a
@@ -215,7 +215,7 @@ func errorsOf(r Record) *Errors {
 	if r.Errors != nil || r.Lost == "" {
 		return r.Errors
 	}
-	return &Errors{By: map[string]int{"run": 1}, Last: r.Lost, Kind: "run", Said: engine.ErrNoVerdict.Error()}
+	return &Errors{By: map[string]int{"run": 1}, Last: r.Lost, Kind: "run", Said: runner.ErrNoVerdict.Error()}
 }
 
 // with is e and one more error, o, at now.

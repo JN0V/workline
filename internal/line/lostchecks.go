@@ -12,10 +12,10 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // ChecksLostAfter is how long a head may go with no check from the
@@ -24,7 +24,7 @@ const ChecksLostAfter = 15 * time.Minute
 
 // checksBack walks the developer's open pull requests and brings back the
 // checks of each whose head has none; it returns how many it pushed.
-func checksBack(res *Result, f forge.Forge, o engine.Options) int {
+func checksBack(res *Result, f forge.Forge, o runner.Options) int {
 	m, okM := f.(forge.Merger)
 	pc, okC := f.(forge.ProjectChecked)
 	if !okM || !okC || forge.KeepsBranches(f) || o.NoApply || o.DryRun {

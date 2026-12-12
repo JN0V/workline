@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // No false message
@@ -37,7 +37,7 @@ func TestDraftClosedNamesTheMergeRequestOrNone(t *testing.T) {
 			t.Fatal(err)
 		}
 		f := &forge.Fake{Path: path}
-		res := &engine.Result{}
+		res := &runner.Result{}
 		settleDone(f, []string{"workline/tester/issue-5"}, nil, res)
 		notes, err := f.Comments(forge.Target{Kind: "merge-request", ID: 9})
 		if err != nil || len(notes) != 1 {

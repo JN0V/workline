@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // codeWaitComment weighs a developer's fix pull request at `normal`, main
@@ -32,7 +32,7 @@ func codeWaitComment(t *testing.T, conflict, red bool, review, key string) strin
 	run("checkout", "-q", "-b", "workline/developer/1")
 	write("b.txt", "b from the branch\n")
 	run("add", "b.txt")
-	run("commit", "-q", "-m", "fix: b", "-m", engine.OwnTrailer+": developer")
+	run("commit", "-q", "-m", "fix: b", "-m", runner.OwnTrailer+": developer")
 	head := run("rev-parse", "HEAD")
 	run("checkout", "-q", "main")
 	if conflict {
@@ -79,8 +79,8 @@ func codeWaitComment(t *testing.T, conflict, red bool, review, key string) strin
 		hand[head] = kept{class: verdictRed, why: "the line's verdict on its head is block (tester): tester-test-wrong", rules: []string{"tester-test-wrong"}}
 	}
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
-	if _, err := weigh(l, l, o, true, mr, &engine.Result{}, hand, n); err != nil {
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
+	if _, err := weigh(l, l, o, true, mr, &runner.Result{}, hand, n); err != nil {
 		t.Fatal(err)
 	}
 	comments, err := l.Comments(target)

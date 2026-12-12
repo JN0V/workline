@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A yes taken off is a call (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act; #2350): Given a head pushed
@@ -52,7 +52,7 @@ func TestFollowCallsWhoseYesItTookOff(t *testing.T) {
 	}
 	fake := &forge.Fake{Path: path, Repo: repo}
 
-	res := &engine.Result{}
+	res := &runner.Result{}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: "cautious"}
 	if _, err := mergePolicy(fake, o, false, res, map[string]kept{}); err != nil {
 		t.Fatal(err)

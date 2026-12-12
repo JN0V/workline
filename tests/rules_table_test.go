@@ -534,7 +534,7 @@ func writeRulesTable(found map[ruleSite]bool, data string) string {
 func ruleRole(file string) string {
 	parts := strings.Split(file, "/")
 	switch {
-	case file == "internal/engine/backlog.go":
+	case file == "internal/runner/backlog.go":
 		return "product-owner"
 	case len(parts) > 2 && parts[0] == "roles":
 		return parts[1]
@@ -542,7 +542,7 @@ func ruleRole(file string) string {
 		switch parts[1] {
 		case "backlog", "work":
 			return "product-owner"
-		case "line", "engine":
+		case "line", "runner":
 			return "engine"
 		}
 		return parts[1]

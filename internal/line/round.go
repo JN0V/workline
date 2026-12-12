@@ -16,10 +16,10 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // roundOn is the developer's open merge request for issue id, from its
@@ -87,7 +87,7 @@ func roundSaid(res *Result, mr forge.MergeRequest) {
 // with its command, or said not due. No agent. A round due on an issue
 // at its backstop is not: the issue is blocked, the pull request kept
 // open (ADR-0064, §5).
-func byRound(res *Result, cfg *routing.Config, f forge.Forge, spec string, o engine.Options, event string, id int, mr forge.MergeRequest) {
+func byRound(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, event string, id int, mr forge.MergeRequest) {
 	where := fmt.Sprintf("#%d's step is the review round on merge request %d", id, mr.ID)
 	if !roundDue(res, f, o.Repo, mr) {
 		res.Summary = fmt.Sprintf("%s: %s, not due: nothing to start", event, where)

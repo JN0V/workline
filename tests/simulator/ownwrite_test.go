@@ -11,9 +11,9 @@ import (
 
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // refiner answers the product owner with a refine that writes the
@@ -75,7 +75,7 @@ func TestOwnWriteThenAccepted(t *testing.T) {
 	t.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	po := &refiner{}
 	defer agent.Hook("refiner", po)()
-	base := engine.Options{Repo: repo, RolesDir: roles, Forge: "fake:" + f, OpenMergeRequest: true,
+	base := runner.Options{Repo: repo, RolesDir: roles, Forge: "fake:" + f, OpenMergeRequest: true,
 		Target: &forge.Target{Kind: "issue", ID: 7}}
 	ask := base
 	ask.AI = "none"

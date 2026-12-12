@@ -14,8 +14,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -1669,7 +1669,7 @@ func TestGitHubJudgeTellsTheDocumentalistFound(t *testing.T) {
 	}
 	found := regexp.MustCompile(`echo "found=\$\(jq '([^']+)' line\.json\)"`)
 	step := func(name string, findings ...verdict.Finding) line.Step {
-		return line.Step{Name: name, Status: verdict.Pass, Result: &engine.Result{Status: verdict.Pass, Findings: findings}}
+		return line.Step{Name: name, Status: verdict.Pass, Result: &runner.Result{Status: verdict.Pass, Findings: findings}}
 	}
 	doc := verdict.Finding{Rule: "count-off", Where: "docs/a.md", Message: "`a.go` has 7 lines, not ~40"}
 	for _, f := range []string{"../../defaults/ci/github/workline.yml", "../../.github/workflows/workline.yml"} {

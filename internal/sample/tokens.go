@@ -3,7 +3,7 @@ package sample
 // The week's tokens, by kind of work: what the line's own runs spent on
 // product work and on upkeep, ADR-0052's third criterion to 1.0 (upkeep
 // under 10% of tokens, four weeks in a row), measured as #610 asks.
-// Counted by the engine from the runs folder (engine.Tallies), no agent.
+// Counted by the engine from the runs folder (runner.Tallies), no agent.
 
 import (
 	"fmt"
@@ -14,10 +14,10 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Tokens are the fresh tokens (agent.Call.Fresh) of the runs started in
@@ -73,7 +73,7 @@ func (t *Tokens) Words() string {
 // work of each run's issue or merge request.
 func tokensOf(runsDir string, f forge.Forge, from, to time.Time) *Tokens {
 	t := &Tokens{}
-	runs, err := engine.Tallies(runsDir)
+	runs, err := runner.Tallies(runsDir)
 	if err != nil {
 		t.Unread = err.Error()
 	}

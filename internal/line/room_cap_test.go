@@ -8,8 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The room read caps the steps that would start at reconcile-max, not the
@@ -43,7 +43,7 @@ func TestRoomReadCapsOnlyTheStepsThatStart(t *testing.T) {
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	res := reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "cmd:" + bin,
+	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "cmd:" + bin,
 		Inputs: map[string]string{ReconcileInput: "list", RoomInput: "true"}})
 	if !slices.Contains(res.Due, 3) {
 		t.Errorf("#3, its next state Doing with room, not woken: due %v, %q", res.Due, res.Summary)

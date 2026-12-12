@@ -19,9 +19,9 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // RoomInput, `true` with `--input reconcile=list` on an event naming an
@@ -52,7 +52,7 @@ func (d dueStep) since() time.Time {
 // next state filled up with a step started before it in this run waits:
 // said, its wait written when it is run here; in CI (list) left to the
 // next event or run, no run started only to say it.
-func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o engine.Options, b forge.Backlog, issues []forge.Issue, dues []dueStep, t *tally, started *int, list bool) {
+func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, b forge.Backlog, issues []forge.Issue, dues []dueStep, t *tally, started *int, list bool) {
 	slices.SortStableFunc(dues, func(x, y dueStep) int { return x.since().Compare(y.since()) })
 	first := slices.DeleteFunc(slices.Clone(dues), func(d dueStep) bool { return backlog.Priority(issues[d.at]) != 1 })
 	dues = append(first, slices.DeleteFunc(dues, func(d dueStep) bool { return backlog.Priority(issues[d.at]) == 1 })...)
@@ -110,7 +110,7 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o en
 // reconciler, which reads them all and starts the one waiting longest
 // first. What it could not read is said, the reconciler starting them
 // within the hour.
-func roomDue(res *Result, cfg *routing.Config, o engine.Options) []int {
+func roomDue(res *Result, cfg *routing.Config, o runner.Options) []int {
 	unread := func(err error) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "room-unread", Level: "warn", Where: "issues",
 			Message: "the issues waiting for room not read; the reconciler starts them: " + forge.Said(err)})

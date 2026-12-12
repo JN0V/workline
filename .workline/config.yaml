@@ -54,7 +54,7 @@ roles:
       # Facts the docs quote, regenerated from the code rather than typed.
       derive:
         conformance-cases: "n=$(ls tests/conformance/cases/*/*.yaml | wc -l); p=$(grep -cvE '^(#|$)' tests/conformance/pending.txt || true); echo $((n - p))"
-        runs-kept: "sed -n 's/^const keepRuns = \\([0-9]*\\)$/\\1/p' internal/engine/engine.go"
+        runs-kept: "sed -n 's/^const keepRuns = \\([0-9]*\\)$/\\1/p' internal/runner/engine.go"
   product-owner:
     settings:
       # Its level, pinned here where a person reads it (ADR-0068 §4): a

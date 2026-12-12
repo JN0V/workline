@@ -23,9 +23,9 @@ import (
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // CountRuns adds the fresh tokens of each run in runDirs that targeted a
@@ -74,7 +74,7 @@ func countRun(f forge.Forge, mrID int, dir string) error {
 		return nil
 	}
 	if f == nil {
-		if f, _, err = openForge(engine.Options{Repo: run.Repo, Forge: run.Forge}); err != nil {
+		if f, _, err = openForge(runner.Options{Repo: run.Repo, Forge: run.Forge}); err != nil {
 			return nil // no forge to count on
 		}
 	}

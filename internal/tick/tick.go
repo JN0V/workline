@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Item is one job due: Job, its name; Role, the role it runs, when one;
@@ -423,7 +423,7 @@ func (r *Result) add(o Options, it Item) {
 		r.Items = append(r.Items, it)
 		return
 	}
-	res := line.Run(line.ReconcileEvent, engine.Options{Repo: o.Repo, Forge: o.ForgeSpec, AI: "none", NoApply: true,
+	res := line.Run(line.ReconcileEvent, runner.Options{Repo: o.Repo, Forge: o.ForgeSpec, AI: "none", NoApply: true,
 		Inputs: map[string]string{line.ReconcileInput: "list"}})
 	for _, f := range res.Findings {
 		switch {

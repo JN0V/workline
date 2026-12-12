@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // annotationsSummary is what the check says above its annotations.
@@ -27,7 +27,7 @@ const annotateFix = "give the applying job's token `checks: write` (defaults/ci/
 // places and words are shown, nothing is applied. What became of them is a
 // finding, never an error: on a forge that takes no check (GitLab, whose
 // Code Quality report shows them), nothing.
-func Annotate(from engine.FromMergeRequest, build func(read func(path string) ([]byte, error)) ([]forge.Annotation, int)) []verdict.Finding {
+func Annotate(from runner.FromMergeRequest, build func(read func(path string) ([]byte, error)) ([]forge.Annotation, int)) []verdict.Finding {
 	not := func(why string) []verdict.Finding {
 		return []verdict.Finding{{Rule: "findings-not-annotated", Where: forge.FindingsCheck, Level: "warn",
 			Message: why + "; the findings stay in the judge's job summary"}}
@@ -40,7 +40,7 @@ func Annotate(from engine.FromMergeRequest, build func(read func(path string) ([
 	if !ok {
 		return nil
 	}
-	if _, err := engine.Git(from.Repo, nil, "cat-file", "-e", from.Head+"^{commit}"); err != nil {
+	if _, err := runner.Git(from.Repo, nil, "cat-file", "-e", from.Head+"^{commit}"); err != nil {
 		mr, err := f.MergeRequest(from.ID)
 		if err != nil {
 			return not(forge.Said(err))
@@ -48,7 +48,7 @@ func Annotate(from engine.FromMergeRequest, build func(read func(path string) ([
 		if !mr.Here {
 			return not(fmt.Sprintf("merge request #%d comes from a fork, whose head is not fetched here", from.ID))
 		}
-		if _, err := engine.FetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f)); err != nil {
+		if _, err := runner.FetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f)); err != nil {
 			return not(forge.Said(err))
 		}
 	}
@@ -74,7 +74,7 @@ func Annotate(from engine.FromMergeRequest, build func(read func(path string) ([
 		}
 		return not(why)
 	}
-	where := "on " + engine.Short(from.Head)
+	where := "on " + runner.Short(from.Head)
 	if url != "" {
 		where = url
 	}
@@ -102,7 +102,7 @@ type GatesToShow struct {
 // none is posted. What became of them is a finding, never an error; a
 // forge that takes no check (GitLab, whose Code Quality report shows
 // them) is shown nothing here.
-func ShowGates(from engine.FromMergeRequest, g GatesToShow) []verdict.Finding {
+func ShowGates(from runner.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	not := func(why string) verdict.Finding {
 		return verdict.Finding{Rule: "gates-not-shown", Where: forge.GatesCheck, Level: "warn",
 			Message: why + "; the gates' findings stay in their job's summary"}
@@ -125,13 +125,13 @@ func ShowGates(from engine.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	if !mr.Here {
 		return []verdict.Finding{not(fmt.Sprintf("merge request #%d comes from a fork, whose head is not fetched here", from.ID))}
 	}
-	tip, err := engine.FetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f))
+	tip, err := runner.FetchTip(from.Repo, mr.Branch, forge.KeepsBranches(f))
 	if err != nil {
 		return []verdict.Finding{not(forge.Said(err))}
 	}
 	if tip != from.Head {
 		return []verdict.Finding{{Rule: "moved-on", Level: "warn", Where: forge.GatesCheck,
-			Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: the gates' findings are not shown; the run of its new head shows its own", from.ID, engine.Short(tip), engine.Short(from.Head))}}
+			Message: fmt.Sprintf("merge request #%d's branch is at %s, not at %s, the head its run judged: the gates' findings are not shown; the run of its new head shows its own", from.ID, runner.Short(tip), runner.Short(from.Head))}}
 	}
 	var said []verdict.Finding
 	url := ""
@@ -154,7 +154,7 @@ func ShowGates(from engine.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	if !g.Worth {
 		return said
 	}
-	where := "beside their lines on " + engine.Short(from.Head)
+	where := "beside their lines on " + runner.Short(from.Head)
 	if url != "" {
 		where = "beside their lines, " + url
 	}

@@ -6,10 +6,10 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // readyWorld is a project whose Ready holds free issues the developer can
@@ -68,7 +68,7 @@ func readyWorld(t *testing.T, free, waiting int) (w *world, f *forge.Fake, spec 
 func readyCounts(t *testing.T, free, waiting int, room bool) {
 	t.Helper()
 	w, f, spec := readyWorld(t, free, waiting)
-	res := line.Run(line.ReconcileEvent, engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
+	res := line.Run(line.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none", Forge: spec,
 		Inputs: map[string]string{line.ReconcileInput: "list"}})
 	gate := slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Rule == "state-wakes" && x.Where == "#200" })
 	if gate != room {

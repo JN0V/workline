@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Red fixed on main; No person's token: given a developer pull request
@@ -31,7 +31,7 @@ func TestWeighTakesMainInForATesterBlock(t *testing.T) {
 	run("checkout", "-q", "-b", "workline/developer/1")
 	write("b.txt", "b\n")
 	run("add", "b.txt")
-	run("commit", "-q", "-m", "fix: b", "-m", engine.OwnTrailer+": developer")
+	run("commit", "-q", "-m", "fix: b", "-m", runner.OwnTrailer+": developer")
 	head := run("rev-parse", "HEAD")
 	run("checkout", "-q", "main")
 	write("c.txt", "the tester's fix\n")
@@ -58,8 +58,8 @@ func TestWeighTakesMainInForATesterBlock(t *testing.T) {
 	}
 	hand := map[string]kept{head: {class: verdictRed, why: "the line's verdict on its head is block (tester): tester-test-wrong", rules: []string{"tester-test-wrong"}}}
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
-	res := &engine.Result{}
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
+	res := &runner.Result{}
 	if _, err := weigh(l, l, o, true, mr, res, hand, n); err != nil {
 		t.Fatal(err)
 	}
@@ -68,10 +68,10 @@ func TestWeighTakesMainInForATesterBlock(t *testing.T) {
 	if tip == head {
 		t.Fatalf("the branch stayed at %s: main, which moved, was not merged in; findings %+v", head, res.Findings)
 	}
-	if _, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err != nil {
+	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err != nil {
 		t.Errorf("main (%s) is not in the new head %s: %v", baseTip, tip, err)
 	}
-	if _, err := engine.Git(repo, nil, "merge-base", "--is-ancestor", head, tip); err != nil {
+	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", head, tip); err != nil {
 		t.Errorf("the old head %s is not kept in the new one: nothing is to be rewritten", head)
 	}
 	if ownTrailer(repo, tip) == "" {

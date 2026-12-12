@@ -17,19 +17,19 @@ import (
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/gate"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Step is one role or gate that ran.
 type Step struct {
 	Name   string           `json:"name"`
 	Status string           `json:"status"`
-	Result *engine.Result   `json:"result,omitempty"`
+	Result *runner.Result   `json:"result,omitempty"`
 	Gate   *verdict.Verdict `json:"gate,omitempty"`
 	// New: what a gate found the change adds, for what shows it on the
 	// merge request; on an event given a range, the gate run here.
@@ -153,10 +153,10 @@ type MainRun struct {
 // verdict (ADR-0037). With NoApply, each step judges the tree as it is — no
 // step sees what an earlier one proposed — and handoffs wait, since nothing
 // is applied yet.
-func Run(event string, base engine.Options) *Result { return RunWith(event, base, &Gates{}) }
+func Run(event string, base runner.Options) *Result { return RunWith(event, base, &Gates{}) }
 
 // RunWith is Run, its gate steps taken as gates says.
-func RunWith(event string, base engine.Options, gates *Gates) *Result {
+func RunWith(event string, base runner.Options, gates *Gates) *Result {
 	start := clock()
 	res := &Result{Status: verdict.Pass, Steps: []Step{}, Event: event}
 	// A release's dry run (ADR-0050): every step, no agent, nothing
@@ -409,7 +409,7 @@ func RunWith(event string, base engine.Options, gates *Gates) *Result {
 	waits := func(why string) bool {
 		return slices.ContainsFunc(res.Steps, func(s Step) bool { return s.Result != nil && s.Result.AIWaits == why })
 	}
-	if waits(engine.AIWaitsReady) {
+	if waits(runner.AIWaitsReady) {
 		res.Summary += "; a draft: no agent asked, the AI review waits for it to be marked ready"
 	}
 	if len(res.Pending) > 0 {
@@ -751,9 +751,9 @@ func worst(a, b string) string {
 // runRole runs one role, then the handoffs it asked for. It returns the
 // step that did not pass and its verdict, or the role and pass; a handoff
 // past max-handoffs is a block.
-func runRole(res *Result, cfg *routing.Config, o engine.Options, depth int) (string, string) {
+func runRole(res *Result, cfg *routing.Config, o runner.Options, depth int) (string, string) {
 	start := clock()
-	r := engine.Run(o)
+	r := runner.Run(o)
 	label := o.Role
 	if o.Event == "handoff" {
 		label += " (handoff)"
@@ -822,7 +822,7 @@ func beforeOwn(repo, rng string) (role, before string) {
 	head, base := gitrange.Head(rng), gitrange.Base(rng)
 	cur := head
 	for range 1000 {
-		out, err := exec.Command("git", "-C", repo, "log", "-1", "--format=%P%x1f%(trailers:key="+engine.OwnTrailer+",valueonly,separator=%x2c)", cur).Output()
+		out, err := exec.Command("git", "-C", repo, "log", "-1", "--format=%P%x1f%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", cur).Output()
 		if err != nil {
 			break
 		}

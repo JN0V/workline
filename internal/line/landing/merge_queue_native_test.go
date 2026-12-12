@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // unreadQueue is a forge whose read of the base's own merge queue or train
@@ -50,7 +50,7 @@ func TestOwnQueueUpdatesNothingWhenTheForgesQueueIsUnread(t *testing.T) {
 		run("checkout", "-qb", branch, "main")
 		write(fmt.Sprintf("PART%d.md", i), fmt.Sprintf("Part %d.\n", i))
 		run("add", ".")
-		run("commit", "-qm", fmt.Sprintf("docs: part %d", i), "-m", engine.OwnTrailer+": developer")
+		run("commit", "-qm", fmt.Sprintf("docs: part %d", i), "-m", runner.OwnTrailer+": developer")
 		run("push", "-q", "origin", branch)
 		run("checkout", "-q", "main")
 		state.Statuses = append(state.Statuses, forge.FakeStatus{Commit: branch, Name: "workline/verdict", State: "success", Description: "pass: the line passed, every agent's review whole", By: "workline-bot"})
@@ -79,7 +79,7 @@ func TestOwnQueueUpdatesNothingWhenTheForgesQueueIsUnread(t *testing.T) {
 	}
 	before := run("ls-remote", "origin")
 	f := unreadQueue{&forge.Fake{Path: file, Repo: repo}}
-	res := &engine.Result{}
+	res := &runner.Result{}
 	sum, err := mergePolicy(f, FollowOptions{Repo: repo, Base: "main", Merge: "cautious"}, forge.KeepsBranches(f), res, map[string]kept{})
 	if err != nil {
 		t.Fatal(err)

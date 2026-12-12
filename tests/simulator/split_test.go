@@ -13,9 +13,9 @@ import (
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // splitConfig is the trial copy's line in round 5: the reviewer reads the
@@ -103,7 +103,7 @@ func TestTrial56Split(t *testing.T) {
 			t.Setenv(clock.Fixed, at.Format(time.RFC3339))
 			rec := &recorder{}
 			defer agent.Hook("split", rec)()
-			base := engine.Options{Repo: repo, RolesDir: roles, Forge: "fake:" + f, OpenMergeRequest: true,
+			base := runner.Options{Repo: repo, RolesDir: roles, Forge: "fake:" + f, OpenMergeRequest: true,
 				Target: &forge.Target{Kind: "issue", ID: 56}}
 
 			// The apply job's next step: the line asked, with no agent.

@@ -9,10 +9,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // BringChecksBack pushes mr's branch merged with its base, so that its
@@ -25,21 +25,21 @@ func BringChecksBack(repo string, mr forge.MergeRequest) (pushed bool, said stri
 	if !mr.Here || base == "" || !strings.HasPrefix(mr.Branch, devmark.Branch) {
 		return false, "", nil
 	}
-	baseTip, tip, err := engine.Tips(repo, base, mr.Branch, false)
+	baseTip, tip, err := runner.Tips(repo, base, mr.Branch, false)
 	if err != nil {
 		return false, "", err
 	}
 	if tip == "" {
 		return false, "", nil
 	}
-	if engine.IsAncestor(repo, baseTip, tip) {
+	if runner.IsAncestor(repo, baseTip, tip) {
 		return false, fmt.Sprintf("its head has no check of the project's, but its branch holds %s already: no push brings them back; re-run its checks by hand", base), nil
 	}
 	// Its own merge already pushed, and still no check: the project's CI
 	// does not run on it (no workflow, a filter, a token's push). A second
 	// merge would be noise, pushed again and again.
-	if msg, err := engine.Git(repo, nil, "log", "-1", "--format=%B", tip); err == nil &&
-		strings.Contains(msg, engine.OwnTrailer) && strings.HasPrefix(msg, fmt.Sprintf("Merge branch '%s' into", base)) {
+	if msg, err := runner.Git(repo, nil, "log", "-1", "--format=%B", tip); err == nil &&
+		strings.Contains(msg, runner.OwnTrailer) && strings.HasPrefix(msg, fmt.Sprintf("Merge branch '%s' into", base)) {
 		return false, "its head has no check of the project's, though the line merged " + base + " into it already: no second push; the project's CI may not run on it", nil
 	}
 	tree, files, err := worktree.MergeTree(repo, tip, baseTip)
@@ -49,11 +49,11 @@ func BringChecksBack(repo string, mr forge.MergeRequest) (pushed bool, said stri
 	if len(files) > 0 {
 		return false, fmt.Sprintf("its head has no check of the project's, and it conflicts with %s in %s: the developer's merge round settles it", base, strings.Join(files, ", ")), nil
 	}
-	commit, err := engine.OwnMergeCommit(repo, tree, tip, baseTip, base, mr.Branch)
+	commit, err := runner.OwnMergeCommit(repo, tree, tip, baseTip, base, mr.Branch)
 	if err != nil {
 		return false, "", fmt.Errorf("the merge of %s into it could not be made: %v", base, err)
 	}
-	if _, err := engine.Git(repo, nil, "push", "-q", "origin", commit+":refs/heads/"+mr.Branch); err != nil {
+	if _, err := runner.Git(repo, nil, "push", "-q", "origin", commit+":refs/heads/"+mr.Branch); err != nil {
 		return false, "", fmt.Errorf("the push of that merge was refused: %v", err)
 	}
 	return true, fmt.Sprintf("its head has no check of the project's: %s merged into %s, a merge commit pushed, nothing rewritten; its checks run on the new head", base, mr.Branch), nil

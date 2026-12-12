@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/gate"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A finding the gates found main gained stays listed while main holds
@@ -21,7 +21,7 @@ func TestMainIssueKeepsWhatMainHolds(t *testing.T) {
 			New: &gate.Added{Findings: found, Present: present}}
 	}
 	docs := func(n string) line.Step {
-		return line.Step{Name: "documentalist", Status: verdict.Pass, Result: &engine.Result{
+		return line.Step{Name: "documentalist", Status: verdict.Pass, Result: &runner.Result{
 			Findings: []verdict.Finding{{Rule: "doc-too-long", Where: "docs/a.md", Message: n + " lines; the budget is 200"}}}}
 	}
 	first := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Before: "aaaaaaa1", Head: "bbbbbbb2"},
@@ -70,7 +70,7 @@ func TestMainIssueCountsByKindAndCaps(t *testing.T) {
 		findings = append(findings, verdict.Finding{Rule: "doc-too-long", Where: fmt.Sprintf("docs/d%d.md", i), Message: "too long"})
 	}
 	r := &line.Result{Event: line.MainEvent, Main: &line.MainRun{Head: "h"}, Steps: []line.Step{{Name: "documentalist", Status: verdict.Pass,
-		Result: &engine.Result{Findings: findings}}}}
+		Result: &runner.Result{Findings: findings}}}}
 	body, _, _ := MainIssue(r, "")
 	if n := strings.Count(body, "\n- `docs/d"); n != mainShown || !strings.Contains(body, "- and 5 more, not listed here") ||
 		!strings.HasPrefix(body, fmt.Sprintf("**%d findings on the default branch**: %d `doc-too-long`.", mainShown+5, mainShown+5)) {

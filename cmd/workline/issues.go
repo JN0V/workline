@@ -16,10 +16,10 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -254,7 +254,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 	if asJSON {
 		out = os.Stderr // the text goes aside, the result alone on stdout
 	}
-	total := &engine.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
+	total := &runner.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
 	var coverage *backlog.Coverage // the map: each item of the file to its issue, or why none
 	finish := func(code int) int {
 		total.ToApply = len(total.Pending) > 0
@@ -268,7 +268,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		}
 		if asJSON {
 			data, _ := json.MarshalIndent(struct {
-				*engine.Result
+				*runner.Result
 				Coverage *backlog.Coverage `json:"coverage,omitempty"`
 			}{total, coverage}, "", "  ")
 			fmt.Println(string(data))
@@ -326,7 +326,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 	var shares []backlog.ImportShare
 	for from := 1; from <= n; {
 		to := min(from+share-1, n)
-		res := engine.Run(engine.Options{Repo: root, RolesDir: absRoles, Role: "product-owner", Event: "import",
+		res := runner.Run(runner.Options{Repo: root, RolesDir: absRoles, Role: "product-owner", Event: "import",
 			AI: ai, DefaultAI: userDefaultAI(), Forge: forgeSpec, NoApply: !apply,
 			Inputs: map[string]string{"file": file, "from": fmt.Sprint(from), "to": fmt.Sprint(to)}})
 		total.AgentCalls += res.AgentCalls

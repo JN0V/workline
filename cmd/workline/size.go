@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/line"
 	wlreport "github.com/JN0V/workline/internal/report"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // sizeCmd measures the normal size of an issue (docs/adr/0064-size-is-a-target-not-a-wall.md, step 2), from
@@ -40,7 +40,7 @@ func sizeCmd(args []string) int {
 	}
 	if *asJSON {
 		out, _ := json.MarshalIndent(struct {
-			*engine.Result
+			*runner.Result
 			Sizes *line.Sizes `json:"sizes,omitempty"`
 		}{res, sizes}, "", "  ")
 		fmt.Println(string(out))

@@ -10,7 +10,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // tallyStep is a step of a workflow that writes or uploads the job's
@@ -124,7 +124,7 @@ func TestSampleGathersTheSundaysLateRun(t *testing.T) {
 	if want := []string{"1", "2", "3"}; fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Errorf("the tallies downloaded are artifacts %v, want %v", got, want)
 	}
-	rows, err := engine.Tallies(runs)
+	rows, err := runner.Tallies(runs)
 	if err != nil {
 		t.Fatal(err)
 	}

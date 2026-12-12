@@ -23,13 +23,13 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // HeadVerdict is the line's verdict on head, as the merge policy reads it
@@ -54,7 +54,7 @@ func (r *Result) HeadVerdict(head string) landing.HeadVerdict {
 // runsHere says the reconciler runs the merge requests' events itself:
 // a forge kept in this clone, on a person's machine, not listing, its
 // acts applied (a run that applies nothing starts none).
-func runsHere(f forge.Forge, o engine.Options) bool {
+func runsHere(f forge.Forge, o runner.Options) bool {
 	return forge.KeepsBranches(f) && forge.InCI() == "" && o.Inputs[ReconcileInput] != "list" && !o.NoApply && !o.DryRun
 }
 
@@ -95,7 +95,7 @@ func CheckedOut(repo, branch string) string {
 // up to reconcile-max (started), and keeps its verdict there. A draft
 // waits to be marked ready: the merge policy merges none. It returns how
 // many it ran.
-func localLines(res *Result, cfg *routing.Config, f forge.Forge, o engine.Options, started *int) int {
+func localLines(res *Result, cfg *routing.Config, f forge.Forge, o runner.Options, started *int) int {
 	m, ok := f.(forge.Merger)
 	if !ok || len(cfg.Events["merge-request"]) == 0 || !runsHere(f, o) {
 		return 0
@@ -165,7 +165,7 @@ func localLines(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 // localRound runs the review round due on mr, the developer's, in a
 // worktree of its head: its commit lands on its branch, never in the
 // person's checkout.
-func localRound(res *Result, cfg *routing.Config, o engine.Options, mr forge.MergeRequest) {
+func localRound(res *Result, cfg *routing.Config, o runner.Options, mr forge.MergeRequest) {
 	where := fmt.Sprintf("!%d", mr.ID)
 	head := TipOf(o.Repo, mr.Branch)
 	if head == "" {
@@ -200,7 +200,7 @@ func localRound(res *Result, cfg *routing.Config, o engine.Options, mr forge.Mer
 // sent there, or the developer's own objection. A forge's job runs it on
 // the comment (ADR-0055); in this clone none does, so the reconciler
 // does, in a worktree of the Draft's head, counted in reconcile-max.
-func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o engine.Options, started *int) int {
+func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o runner.Options, started *int) int {
 	th, ok := f.(forge.Threaded)
 	if !ok || !cfg.Runs("tester") || !runsHere(f, o) {
 		return 0
@@ -334,7 +334,7 @@ func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o engine.Opti
 // Drafts an objection waits on (#1701): an answer run answers one, and a
 // reply or a run that stopped first wakes none, so the CI job starts each
 // one's answer. One said tried and answering none waits for a comment.
-func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o engine.Options) []Review {
+func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o runner.Options) []Review {
 	th, ok := f.(forge.Threaded)
 	if !ok || !cfg.Runs("tester") || o.Inputs[ReconcileInput] != "list" {
 		return nil
@@ -400,7 +400,7 @@ func answersDue(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 // this silence's, never posted again; one before it, a later stall's, is
 // posted anew. Its labels are left as they are. Says whether one such
 // thread is asked about, now or before.
-func askSilent(res *Result, f forge.Forge, o engine.Options, mr forge.MergeRequest, threads []forge.Thread, ran bool) bool {
+func askSilent(res *Result, f forge.Forge, o runner.Options, mr forge.MergeRequest, threads []forge.Thread, ran bool) bool {
 	issue := testmark.BranchIssue(mr.Branch)
 	b, ok := f.(forge.Backlog)
 	if issue == 0 || !ok {
@@ -534,8 +534,8 @@ func TipOf(repo, branch string) string {
 
 // inTreeOptions is o for a run in tree: its roles' folder, given relative to
 // where the command runs, made absolute.
-func inTreeOptions(o engine.Options, tree string) engine.Options {
-	a := engine.Options{Repo: tree, RolesDir: o.RolesDir, AI: o.AI, DefaultAI: o.DefaultAI, Forge: o.Forge}
+func inTreeOptions(o runner.Options, tree string) runner.Options {
+	a := runner.Options{Repo: tree, RolesDir: o.RolesDir, AI: o.AI, DefaultAI: o.DefaultAI, Forge: o.Forge}
 	if a.RolesDir != "" {
 		if abs, err := filepath.Abs(a.RolesDir); err == nil {
 			a.RolesDir = abs

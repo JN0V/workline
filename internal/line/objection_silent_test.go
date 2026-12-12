@@ -9,10 +9,10 @@ import (
 	"time"
 
 	wlclock "github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // silentDraft is a forge whose issue 3, by author, has the tester's
@@ -70,7 +70,7 @@ func askOn(t *testing.T, f *forge.Fake, repo string) bool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return askSilent(&Result{}, f, engine.Options{Repo: repo}, mrs[0], threads, true)
+	return askSilent(&Result{}, f, runner.Options{Repo: repo}, mrs[0], threads, true)
 }
 
 // Silence asks a person: past 24 h with no word on either side, the
@@ -218,7 +218,7 @@ func dueOn(t *testing.T, f *forge.Fake, repo string) *Result {
 	t.Helper()
 	res := &Result{}
 	cfg := &routing.Config{Events: map[string][]string{"issue": {"tester", "developer"}}}
-	answersDue(res, cfg, f, engine.Options{Repo: repo, Inputs: map[string]string{ReconcileInput: "list"}})
+	answersDue(res, cfg, f, runner.Options{Repo: repo, Inputs: map[string]string{ReconcileInput: "list"}})
 	return res
 }
 
@@ -290,7 +290,7 @@ func TestSecondStallOnAForgeThatEditsSaysNoneMailed(t *testing.T) {
 	mrs, _ := f.ListMergeRequests()
 	threads, _ := f.Threads(1)
 	res := &Result{}
-	if !askSilent(res, fakeEdits{f, f}, engine.Options{Repo: repo}, mrs[0], threads, false) {
+	if !askSilent(res, fakeEdits{f, f}, runner.Options{Repo: repo}, mrs[0], threads, false) {
 		t.Fatal("a second stall: not said asked before")
 	}
 	calls := silentCalls(t, f)

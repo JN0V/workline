@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/JN0V/workline/internal/engine"
 	wlreport "github.com/JN0V/workline/internal/report"
+	"github.com/JN0V/workline/internal/runner"
 	reviewer "github.com/JN0V/workline/roles/reviewer/code"
 )
 
@@ -69,7 +69,7 @@ func reviewCmd(args []string) int {
 			inputs["spec"] = rel
 		}
 	}
-	res := engine.Run(engine.Options{Repo: root, RolesDir: absRoles, Role: "reviewer", Event: event, AI: *ai, DefaultAI: userDefaultAI(),
+	res := runner.Run(runner.Options{Repo: root, RolesDir: absRoles, Role: "reviewer", Event: event, AI: *ai, DefaultAI: userDefaultAI(),
 		Inputs: inputs, Forge: *forgeSpec})
 	if err := wlreport.Write(root, event, wlreport.FromRole("reviewer", res), *sarifFile, *cqFile); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)

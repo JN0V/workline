@@ -281,7 +281,7 @@ func inputKey(d *doubt) string {
 // judgedFiles are the files an answer is kept in for the run at runDir:
 // its own out folder, and, when runDir is one of the project's runs, the
 // runs' folder, so a later run, in the step or the next tick, finds what
-// an earlier one got. The runs' folder is the engine's (engine.RunsDir):
+// an earlier one got. The runs' folder is the engine's (runner.RunsDir):
 // WORKLINE_RUNS_DIR in CI, whatever its name, else a folder named runs
 // in the clone's git folder (#1875).
 func judgedFiles(runDir string) []string {

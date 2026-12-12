@@ -7,8 +7,8 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The product owner's acts in the weekly sample of every role's (ADR-0046,
@@ -123,7 +123,7 @@ func recordedActs(f forge.Forge, b forge.Backlog, first, end string) ([]Act, []s
 			unread = append(unread, fmt.Sprintf("the acts recorded on %s: the issue could not be read: %v", ref, err))
 			continue
 		}
-		for i, r := range engine.ReadActs(kept, forge.Target{Kind: "issue", ID: is.ID}) {
+		for i, r := range runner.ReadActs(kept, forge.Target{Kind: "issue", ID: is.ID}) {
 			if r.Role == "" || r.Kind == "" || slices.Contains(ownDraw, r.Role) {
 				continue
 			}

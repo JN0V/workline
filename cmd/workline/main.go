@@ -32,11 +32,11 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/rolefs"
+	"github.com/JN0V/workline/internal/runner"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -76,7 +76,7 @@ func (p pairs) Set(s string) error {
 	return nil
 }
 
-func report(r *engine.Result) {
+func report(r *runner.Result) {
 	fmt.Fprintf(os.Stderr, "%s", r.Status)
 	if r.Summary != "" {
 		fmt.Fprintf(os.Stderr, " — %s", r.Summary)
@@ -103,7 +103,7 @@ func report(r *engine.Result) {
 // sayReasons prints, on stderr, why a run that did not pass did not: its
 // summary and each `rule: message`. With --json stdout keeps the result
 // alone, so the log says the reason here (#1669).
-func sayReasons(r *engine.Result) {
+func sayReasons(r *runner.Result) {
 	if r == nil || r.Status == verdict.Pass {
 		return
 	}

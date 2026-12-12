@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // The wait is said; A blocking finding still holds: given a developer's
@@ -33,7 +33,7 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	run("checkout", "-q", "-b", "workline/developer/1")
 	write("b.txt", "b\n")
 	run("add", "b.txt")
-	run("commit", "-q", "-m", "fix: b", "-m", engine.OwnTrailer+": developer")
+	run("commit", "-q", "-m", "fix: b", "-m", runner.OwnTrailer+": developer")
 	run("checkout", "-q", "main")
 
 	l := &forge.Local{Repo: repo}
@@ -56,15 +56,15 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	}
 
 	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
-	o := FollowOptions{Repo: repo, Base: "main", Merge: engine.MergeNormal}
+	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	hand := map[string]kept{}
-	weighOnce := func() *engine.Result {
+	weighOnce := func() *runner.Result {
 		t.Helper()
 		mr, err := l.MergeRequest(id)
 		if err != nil {
 			t.Fatal(err)
 		}
-		res := &engine.Result{}
+		res := &runner.Result{}
 		line, err := weigh(l, l, o, true, mr, res, hand, n)
 		if err != nil {
 			t.Fatal(err)

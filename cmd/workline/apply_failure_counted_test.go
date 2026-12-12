@@ -8,9 +8,9 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // applyFailureForge is the local forge of a new git repository, kept apart
@@ -31,9 +31,9 @@ func applyFailureForge(t *testing.T) (*forge.Local, string) {
 // applyFailed counts the failure of the apply of run, which the line ran
 // for issue id, its own findings being own; others are the states the same
 // result writes on other issues.
-func applyFailed(t *testing.T, repo string, id int, run string, own []verdict.Finding, others ...line.StateWrite) *engine.Result {
+func applyFailed(t *testing.T, repo string, id int, run string, own []verdict.Finding, others ...line.StateWrite) *runner.Result {
 	t.Helper()
-	res := &engine.Result{Status: verdict.Block, Findings: own}
+	res := &runner.Result{Status: verdict.Block, Findings: own}
 	l := &line.Result{Forge: "local", Woke: map[int]string{id: "developer"}}
 	l.States = append(l.States, line.StateWrite{Issue: id, Runs: []string{run}, Record: line.Record{State: "ready", Body: "abc123"}})
 	for _, o := range others {

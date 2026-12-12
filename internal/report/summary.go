@@ -11,8 +11,8 @@ import (
 	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/sample"
 )
 
@@ -35,7 +35,7 @@ type Summary struct {
 	Pending        int // runs judged and not applied yet
 	NothingToApply bool
 	// Issues and Waiting link the issues a backlog's findings name, and the
-	// saved filter of what waits on a person (engine.Result's).
+	// saved filter of what waits on a person (runner.Result's).
 	Issues, Waiting string
 	// Times: a line's seconds, each step's after the total; Over, what it
 	// says when its moment went over its budget (ADR-0050). Empty, nothing.
@@ -87,7 +87,7 @@ func LineSummary(title string, r *line.Result) Summary {
 }
 
 // RoleSummary is the summary of one role's run, or of runs applied.
-func RoleSummary(title, role string, r *engine.Result) Summary {
+func RoleSummary(title, role string, r *runner.Result) Summary {
 	s := Summary{Title: title, Status: r.Status, Text: r.Summary, Findings: r.Findings, Applied: r.Applied, Refused: r.Refused,
 		Issues: r.Issues, Waiting: r.Waiting}
 	for _, c := range r.Calls {

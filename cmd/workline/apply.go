@@ -11,12 +11,12 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // applyCmd applies judged runs, in the order given — a line's pending runs
@@ -59,15 +59,15 @@ func applyCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline: --gates goes with --from-merge-request: its findings are shown on that merge request")
 		return 64
 	}
-	resume := engine.Resume
-	var from engine.FromMergeRequest
+	resume := runner.Resume
+	var from runner.FromMergeRequest
 	if *fromMR != 0 {
 		var err error
 		if from, err = fromMergeRequest(*fromMR, *head, *repo, *forgeSpec); err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 64
 		}
-		resume = func(listed string) *engine.Result { return engine.ResumeFrom(listed, from) }
+		resume = func(listed string) *runner.Result { return runner.ResumeFrom(listed, from) }
 	} else if *head != "" {
 		fmt.Fprintln(os.Stderr, "workline: --head goes with --from-merge-request")
 		return 64
@@ -125,7 +125,7 @@ func applyCmd(args []string) int {
 			return nothingToApply(noted, summaryFiles, *asJSON)
 		}
 		if len(dirs) == 0 {
-			res := &engine.Result{Status: verdict.Pass, Summary: "the line's records written on their issues", Applied: []string{}, Refused: []string{}, Findings: noted}
+			res := &runner.Result{Status: verdict.Pass, Summary: "the line's records written on their issues", Applied: []string{}, Refused: []string{}, Findings: noted}
 			keepStates(res, states, *repo)
 			return applied(res, summaryFiles, *asJSON)
 		}
@@ -135,7 +135,7 @@ func applyCmd(args []string) int {
 		return 64
 	}
 	for _, d := range named {
-		if !engine.RunName(filepath.Base(d)) {
+		if !runner.RunName(filepath.Base(d)) {
 			fmt.Fprintf(os.Stderr, "workline: %q names no run's folder (<date>T<time>.<ns>-<role>): nothing applied\n", d)
 			return 64
 		}
@@ -197,7 +197,7 @@ func applyCmd(args []string) int {
 
 // applied says what apply did: in the job's summary, then as JSON or
 // for a person.
-func applied(res *engine.Result, summaryFiles []string, asJSON bool) int {
+func applied(res *runner.Result, summaryFiles []string, asJSON bool) int {
 	if err := wlreport.AppendSummary(summaryFiles, wlreport.RoleSummary("apply", "", res)); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
@@ -214,7 +214,7 @@ func applied(res *engine.Result, summaryFiles []string, asJSON bool) int {
 
 // keepStates writes the line's records on the issues it ran a step for
 // (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md), on the forge the line read; one not written blocks.
-func keepStates(res *engine.Result, l *line.Result, repo string) {
+func keepStates(res *runner.Result, l *line.Result, repo string) {
 	fail := func(err error) {
 		res.Status = verdict.Block
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unwritten", Message: err.Error()})
@@ -253,7 +253,7 @@ func keepStates(res *engine.Result, l *line.Result, repo string) {
 // end in a block a person is told of. An engine error keeps its kind; any
 // other failure, a branch not pushed or an intention refused, is said by
 // the first error of the failed run, else its summary.
-func countApplyFailure(res *engine.Result, l *line.Result, repo, run string, own []verdict.Finding) {
+func countApplyFailure(res *runner.Result, l *line.Result, repo, run string, own []verdict.Finding) {
 	said, engineError := "", false
 	for _, f := range own {
 		if f.Rule == "engine-error" {
@@ -357,7 +357,7 @@ func keepMain(file, repo, forgeSpec string, summaryFiles []string, asJSON bool) 
 		}
 	}
 	body, changed, found := wlreport.MainIssue(&r, now)
-	res := &engine.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
+	res := &runner.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
 	switch {
 	case !changed && id != 0:
 		res.Summary = fmt.Sprintf("nothing new nor gone on the default branch: issue #%d left as it is", id)
@@ -474,7 +474,7 @@ func keepDryRun(file, repo, forgeSpec string, summaryFiles []string, asJSON bool
 		fmt.Fprintln(os.Stderr, "workline: --release-dry-run needs a forge (--forge github, gitlab…) to post what it found")
 		return 64
 	}
-	res := &engine.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
+	res := &runner.Result{Status: verdict.Pass, Applied: []string{}, Refused: []string{}}
 	open, err := b.Issues()
 	if err != nil {
 		return fail(err)
@@ -517,7 +517,7 @@ func keepDryRun(file, repo, forgeSpec string, summaryFiles []string, asJSON bool
 // nothingToApply ends an apply the line proposed nothing to, its findings
 // said.
 func nothingToApply(noted []verdict.Finding, summaryFiles []string, asJSON bool) int {
-	res := &engine.Result{Status: verdict.Pass, Summary: "nothing to apply: the line proposed nothing",
+	res := &runner.Result{Status: verdict.Pass, Summary: "nothing to apply: the line proposed nothing",
 		Applied: []string{}, Refused: []string{}, Findings: noted}
 	if err := wlreport.AppendSummary(summaryFiles, wlreport.Summary{Title: "apply", Status: verdict.Pass, NothingToApply: true, Findings: noted}); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
@@ -538,7 +538,7 @@ func nothingToApply(noted []verdict.Finding, summaryFiles []string, asJSON bool)
 // run: data that run's code could have written, capped and defused. The
 // summary comment lists as many rules as the reviewer's `findings-max`
 // lets it list findings (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md).
-func showGates(from engine.FromMergeRequest, file string) ([]verdict.Finding, error) {
+func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
@@ -573,24 +573,24 @@ func showGates(from engine.FromMergeRequest, file string) ([]verdict.Finding, er
 
 // fromMergeRequest is what `apply --from-merge-request` takes from this
 // job: its checkout of the base, its engine's roles, its forge.
-func fromMergeRequest(id int, head, repo, forgeSpec string) (engine.FromMergeRequest, error) {
+func fromMergeRequest(id int, head, repo, forgeSpec string) (runner.FromMergeRequest, error) {
 	if head == "" {
-		return engine.FromMergeRequest{}, errors.New("--from-merge-request needs --head, the commit its run judged")
+		return runner.FromMergeRequest{}, errors.New("--from-merge-request needs --head, the commit its run judged")
 	}
 	root, err := gitRoot(repo)
 	if err != nil {
-		return engine.FromMergeRequest{}, errors.New("not in a git repository")
+		return runner.FromMergeRequest{}, errors.New("not in a git repository")
 	}
 	if forgeSpec == "" {
 		cfg, err := role.LoadProjectConfig(root)
 		if err != nil {
-			return engine.FromMergeRequest{}, err
+			return runner.FromMergeRequest{}, err
 		}
 		forgeSpec = cfg.Forge
 	}
 	roles, err := resolveRoles(os.Getenv("WORKLINE_ROLES"))
 	if err != nil {
-		return engine.FromMergeRequest{}, err
+		return runner.FromMergeRequest{}, err
 	}
-	return engine.FromMergeRequest{Repo: root, RolesDir: roles, Forge: forgeSpec, ID: id, Head: head}, nil
+	return runner.FromMergeRequest{Repo: root, RolesDir: roles, Forge: forgeSpec, ID: id, Head: head}, nil
 }

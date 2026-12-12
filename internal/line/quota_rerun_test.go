@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // quotaText is what GitHub's refusal reads in the failed jobs'
@@ -73,7 +73,7 @@ func quotaComments(t *testing.T, path, text string) int {
 func reconcileQuota(t *testing.T, repo, path string) {
 	t.Helper()
 	cfg := lineConfig(t, "routing: {events: {issue: [tester, developer]}}\n")
-	reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "fake:" + path})
+	reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "fake:" + path})
 }
 
 // Run again once, after the reset:

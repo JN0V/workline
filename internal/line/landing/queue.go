@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // queueGroup gives a merge queue's group commit the yes its base requires
@@ -18,8 +18,8 @@ import (
 // until its timeout. The yes is the one `follow` keeps on the head of the
 // pull request the group ends with, a person's (docs/adr/0042-the-engine-merges-by-the-projects-policy.md): the queue's run
 // never gives one. The pull requests ahead of it have groups of their own.
-func queueGroup(f forge.Forge, o FollowOptions, res *engine.Result) *engine.Result {
-	fail := func(err error) *engine.Result {
+func queueGroup(f forge.Forge, o FollowOptions, res *runner.Result) *runner.Result {
+	fail := func(err error) *runner.Result {
 		res.Status = verdict.Block
 		if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 			res.Status = verdict.BlockedExternal
@@ -55,20 +55,20 @@ func queueGroup(f forge.Forge, o FollowOptions, res *engine.Result) *engine.Resu
 	}
 	yes, why, err := g.AcceptedOn(st.Head)
 	if err != nil {
-		return fail(fmt.Errorf("#%d's head %s, queued: its yes could not be read: %w", n, engine.Short(st.Head), err))
+		return fail(fmt.Errorf("#%d's head %s, queued: its yes could not be read: %w", n, runner.Short(st.Head), err))
 	}
-	said, rule := fmt.Sprintf("#%d's head %s, queued, holds the yes", n, engine.Short(st.Head)), "queue-accepted"
+	said, rule := fmt.Sprintf("#%d's head %s, queued, holds the yes", n, runner.Short(st.Head)), "queue-accepted"
 	if !yes {
-		said, rule = fmt.Sprintf("#%d's head %s, queued, holds no yes", n, engine.Short(st.Head)), "queue-not-accepted"
+		said, rule = fmt.Sprintf("#%d's head %s, queued, holds no yes", n, runner.Short(st.Head)), "queue-not-accepted"
 		if why != "" {
 			said += " (" + why + ")"
 		}
 	}
 	if err := m.Accept(o.GroupHead, yes, said); err != nil {
-		return fail(fmt.Errorf("the merge queue's group %s: %w", engine.Short(o.GroupHead), err))
+		return fail(fmt.Errorf("the merge queue's group %s: %w", runner.Short(o.GroupHead), err))
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Where: fmt.Sprintf("#%d", n),
-		Message: fmt.Sprintf("%s: set on the group's commit, %s", said, engine.Short(o.GroupHead))})
+		Message: fmt.Sprintf("%s: set on the group's commit, %s", said, runner.Short(o.GroupHead))})
 	res.Summary = "a merge queue's group: " + said + ", set on its commit"
 	return res
 }

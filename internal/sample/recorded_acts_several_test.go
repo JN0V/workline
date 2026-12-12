@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Several records in one comment
@@ -19,8 +19,8 @@ func TestRecordedActsSeveralInOneComment(t *testing.T) {
 	kinds := []string{"plan", "split", "close"}
 	body := "**The architect's record**\n"
 	for _, k := range kinds {
-		a := engine.Act{Role: "architect", Kind: k, Run: "run-1", Day: "2026-03-02",
-			Commit: "c0ffee-" + k, Models: []string{"m1"}, Items: []engine.ActItem{}}
+		a := runner.Act{Role: "architect", Kind: k, Run: "run-1", Day: "2026-03-02",
+			Commit: "c0ffee-" + k, Models: []string{"m1"}, Items: []runner.ActItem{}}
 		body += "\n" + a.Line()
 	}
 	state := forge.FakeState{Issues: []forge.FakeItem{{

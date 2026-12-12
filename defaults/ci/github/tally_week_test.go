@@ -14,7 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // sampleWeekArtifact is one artifact of the repository's list, and the
@@ -227,7 +227,7 @@ func TestSampleDownloadsOnlyTheSampledWeek(t *testing.T) {
 // tally was downloaded.
 func TestSampleWeeksTokensAreUnchanged(t *testing.T) {
 	_, runs := gatherSampleWeekTallies(t, "2026-W48", "2026-11-30 08:07:00 UTC", sampleWeekArtifacts())
-	rows, err := engine.Tallies(runs)
+	rows, err := runner.Tallies(runs)
 	if err != nil {
 		t.Fatal(err)
 	}

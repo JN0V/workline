@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Retries bounded: Given the tester's tests failing the project's lint on
@@ -17,7 +17,7 @@ import (
 // finding said.
 func TestLintSlipRetriesAreBounded(t *testing.T) {
 	const finding = "the gate lint, tests/test_mul_by_zero.sh:4: Exit status of `rm` is not checked (errcheck)"
-	steps := []Step{{Name: "tester", Result: &engine.Result{Status: verdict.Block,
+	steps := []Step{{Name: "tester", Result: &runner.Result{Status: verdict.Block,
 		Findings: []verdict.Finding{{Rule: "tests-lint", Where: "tests/test_mul_by_zero.sh:4", Message: finding}}}}}
 	o := outcomeOf(steps, verdict.Block)
 	if !o.Machine() {

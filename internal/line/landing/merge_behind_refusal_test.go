@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // A refusal says why: given an accepted pull request behind its base, its
@@ -60,7 +60,7 @@ func TestFollowSaysWhyABehindPullRequestIsNotUpdated(t *testing.T) {
 	}
 	f := &forge.Fake{Path: path, Repo: repo}
 
-	res := &engine.Result{}
+	res := &runner.Result{}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: "cautious"}
 	if _, err := mergePolicy(f, o, false, res, map[string]kept{}); err != nil {
 		t.Fatal(err)

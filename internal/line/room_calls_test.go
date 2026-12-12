@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Same work, fewer calls:
@@ -48,7 +48,7 @@ func TestRoomReadSendsAThirdOfTheCalls(t *testing.T) {
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	res := reconcile(&Result{}, cfg, engine.Options{Repo: repo, Forge: "cmd:" + bin,
+	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "cmd:" + bin,
 		Inputs: map[string]string{ReconcileInput: "list", RoomInput: "true"}})
 	logged, _ := os.ReadFile(ops)
 	sent := strings.Fields(string(logged))

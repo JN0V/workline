@@ -22,10 +22,10 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/gate"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Item is a finding with the role that made it and how its run ended.
@@ -38,7 +38,7 @@ type Item struct {
 }
 
 // FromRole lists the findings of one role's run.
-func FromRole(role string, r *engine.Result) []Item {
+func FromRole(role string, r *runner.Result) []Item {
 	var out []Item
 	for _, f := range r.Findings {
 		out = append(out, Item{Role: role, Status: r.Status, Finding: f})

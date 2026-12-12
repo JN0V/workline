@@ -9,9 +9,9 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/doctor"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/hooks"
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/setup"
 )
 
@@ -62,7 +62,7 @@ func setupCmd(args []string) int {
 	})
 	if err != nil {
 		if *asJSON {
-			out, _ := json.MarshalIndent(&engine.Result{Status: verdict.Block, Summary: err.Error(), Applied: []string{}, Refused: []string{},
+			out, _ := json.MarshalIndent(&runner.Result{Status: verdict.Block, Summary: err.Error(), Applied: []string{}, Refused: []string{},
 				Findings: []verdict.Finding{{Rule: "setup-stopped", Message: err.Error()}}}, "", "  ")
 			fmt.Println(string(out))
 		} else {

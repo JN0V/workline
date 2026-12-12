@@ -20,10 +20,10 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // SizeTitle is the issue the normals are kept on: one, open, its comment
@@ -164,9 +164,9 @@ type sized struct {
 // issues done, says the open issues past theirs, and keeps both in one
 // comment on the issue SizeTitle names, unless NoApply. A project with no
 // line of states, or no record read, gets nothing written.
-func Size(o SizeOptions) (*engine.Result, *Sizes) {
-	res := &engine.Result{Status: verdict.Pass}
-	fail := func(err error) (*engine.Result, *Sizes) {
+func Size(o SizeOptions) (*runner.Result, *Sizes) {
+	res := &runner.Result{Status: verdict.Pass}
+	fail := func(err error) (*runner.Result, *Sizes) {
 		res.Status, res.Summary = verdict.Block, err.Error()
 		if errors.Is(err, forge.ErrUnreachable) {
 			res.Status = verdict.BlockedExternal
@@ -182,7 +182,7 @@ func Size(o SizeOptions) (*engine.Result, *Sizes) {
 		res.Summary = "no line of states here (routing.states): no record to measure, nothing written"
 		return res, nil
 	}
-	f, _, err := openForge(engine.Options{Repo: o.Repo, Forge: o.Forge})
+	f, _, err := openForge(runner.Options{Repo: o.Repo, Forge: o.Forge})
 	if err != nil {
 		return fail(err)
 	}

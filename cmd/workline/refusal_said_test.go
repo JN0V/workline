@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // refusalForge is a fake forge holding one issue, and its state file.
@@ -52,7 +52,7 @@ func issueComments(t *testing.T, state string) []string {
 // refused and why.
 func TestEveryRefusalIsSaidOnItsItem(t *testing.T) {
 	state := refusalForge(t)
-	res := &engine.Result{Status: verdict.Block, Summary: "the round is refused",
+	res := &runner.Result{Status: verdict.Block, Summary: "the round is refused",
 		Findings: []verdict.Finding{{Rule: "acceptance-test-edit", Message: "a frozen test is edited"}}}
 	commentRefusal("developer", "fake:"+state, t.TempDir(), &forge.Target{Kind: "issue", ID: 1}, res)
 	got := issueComments(t, state)
@@ -71,9 +71,9 @@ func TestEveryRefusalIsSaidOnItsItem(t *testing.T) {
 func TestARefusedRoleKeepsOneComment(t *testing.T) {
 	state := refusalForge(t)
 	target := &forge.Target{Kind: "issue", ID: 1}
-	first := &engine.Result{Status: verdict.Block, Summary: "refused",
+	first := &runner.Result{Status: verdict.Block, Summary: "refused",
 		Findings: []verdict.Finding{{Rule: "acceptance-test-edit", Message: "a frozen test is edited"}}}
-	second := &engine.Result{Status: verdict.Block, Summary: "refused again",
+	second := &runner.Result{Status: verdict.Block, Summary: "refused again",
 		Findings: []verdict.Finding{{Rule: "steering-file", Message: "a steering file is touched"}}}
 	commentRefusal("developer", "fake:"+state, t.TempDir(), target, first)
 	commentRefusal("developer", "fake:"+state, t.TempDir(), target, second)

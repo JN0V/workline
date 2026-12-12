@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/hooks"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 func hooksCmd(args []string) int {
@@ -96,7 +96,7 @@ func hookCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
 	}
-	res := line.Run("commit-msg", engine.Options{
+	res := line.Run("commit-msg", runner.Options{
 		Repo: root, RolesDir: rolesDir, AI: os.Getenv("WORKLINE_AI"), DefaultAI: userDefaultAI(),
 		Inputs: map[string]string{"message": string(data)}, Targets: map[string]string{"message": msgFile},
 	})
@@ -245,7 +245,7 @@ func prePushLine(root string, refs []hooks.Ref) int {
 		if rng == "" {
 			continue
 		}
-		res := line.Run("pre-push", engine.Options{
+		res := line.Run("pre-push", runner.Options{
 			Repo: root, RolesDir: rolesDir, AI: "none",
 			Inputs: map[string]string{"range": rng},
 		})

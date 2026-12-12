@@ -16,10 +16,10 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/steer"
 )
 
@@ -77,10 +77,10 @@ func SayVerdict(f forge.Forge, id int, v HeadVerdict) error {
 	t := forge.Target{Kind: "merge-request", ID: id}
 	marker := forge.Marker(verdictMarker)
 	if v.Status == verdict.Pass {
-		return f.Sticky(t, fmt.Sprintf("**The line passed** on its head (`%s`): no step blocks it.", engine.Short(v.Head)), marker, false)
+		return f.Sticky(t, fmt.Sprintf("**The line passed** on its head (`%s`): no step blocks it.", runner.Short(v.Head)), marker, false)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "**The line blocks this head** (`%s`): it does not merge, a person's yes neither, until the line passes on a new head.\n", engine.Short(v.Head))
+	fmt.Fprintf(&b, "**The line blocks this head** (`%s`): it does not merge, a person's yes neither, until the line passes on a new head.\n", runner.Short(v.Head))
 	// Each step that did not pass, its findings: a passing step's
 	// findings with no level (a doc suspect) block nothing.
 	said := false
@@ -312,8 +312,8 @@ func keepHead(m forge.Merger, v HeadVerdict, hand map[string]kept) (verdict.Find
 		return verdict.Finding{}, err
 	}
 	hand[v.Head] = kept{class, why, rules}
-	return verdict.Finding{Rule: "verdict-kept", Where: engine.Short(v.Head),
-		Message: fmt.Sprintf("the line's verdict on %s: %s, %s", engine.Short(v.Head), class, why)}, nil
+	return verdict.Finding{Rule: "verdict-kept", Where: runner.Short(v.Head),
+		Message: fmt.Sprintf("the line's verdict on %s: %s, %s", runner.Short(v.Head), class, why)}, nil
 }
 
 // verdictOf is the verdict on head: in hand, else as the forge keeps it;
@@ -437,12 +437,12 @@ func plus(at string, d time.Duration) string {
 // (OwnMerge); another commit, only when it changes doc pages alone
 // (docPage). Else it is judged as a person's.
 func OwnCommit(repo, commit, base string) string {
-	out, err := engine.Git(repo, nil, "log", "-1", "--format=%P%x1f%(trailers:key="+engine.OwnTrailer+",valueonly,separator=%x2c)", commit)
+	out, err := runner.Git(repo, nil, "log", "-1", "--format=%P%x1f%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", commit)
 	if err != nil {
 		return ""
 	}
 	parents, role, _ := strings.Cut(out, "\x1f")
-	if role = engine.MadeBy(role); role == "" {
+	if role = runner.MadeBy(role); role == "" {
 		return ""
 	}
 	switch len(strings.Fields(parents)) {
@@ -451,7 +451,7 @@ func OwnCommit(repo, commit, base string) string {
 			return ""
 		}
 	case 1:
-		files, err := engine.Git(repo, nil, "diff-tree", "--no-commit-id", "--name-only", "-r", commit)
+		files, err := runner.Git(repo, nil, "diff-tree", "--no-commit-id", "--name-only", "-r", commit)
 		if err != nil || files == "" {
 			return ""
 		}
@@ -502,16 +502,16 @@ func rolePage(rest []string) bool {
 // branch —, merged into its first, workline's own lines settled
 // (docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md), and nothing else: its tree exactly the one that merge gives.
 func OwnMerge(repo, commit, base string) bool {
-	out, err := engine.Git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
+	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
 	parts := strings.Fields(out)
-	if err != nil || len(parts) != 3 || base == "" || !engine.IsAncestor(repo, parts[2], base) {
+	if err != nil || len(parts) != 3 || base == "" || !runner.IsAncestor(repo, parts[2], base) {
 		return false
 	}
 	tree, _, theirs, err := settleTree(repo, parts[1], parts[2], func(string) bool { return true })
 	if err != nil || len(theirs) > 0 {
 		return false
 	}
-	own, err := engine.Git(repo, nil, "rev-parse", commit+"^{tree}")
+	own, err := runner.Git(repo, nil, "rev-parse", commit+"^{tree}")
 	return err == nil && own == tree
 }
 
@@ -521,13 +521,13 @@ func OwnMerge(repo, commit, base string) bool {
 // their commands give at the commit (regenerated). A doc's text, another
 // header key, a file added, removed, made executable or no doc's: not.
 func ownRecord(repo, commit string, isDoc func(string) bool, regenerated func(commit string, docs []string) bool) bool {
-	out, err := engine.Git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
+	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
 	parent := strings.Fields(out)
 	if err != nil || len(parent) != 2 || isDoc == nil {
 		return false
 	}
 	// Each change, `:mode mode id id status` then its path.
-	raw, err := engine.Git(repo, nil, "diff", "--raw", "--no-renames", "--no-abbrev", "-z", parent[1], commit)
+	raw, err := runner.Git(repo, nil, "diff", "--raw", "--no-renames", "--no-abbrev", "-z", parent[1], commit)
 	parts := strings.Split(strings.TrimSuffix(raw, "\x00"), "\x00")
 	if err != nil || raw == "" || len(parts)%2 != 0 {
 		return false
@@ -557,16 +557,16 @@ func ownRecord(repo, commit string, isDoc func(string) bool, regenerated func(co
 // (docs/adr/0034-the-release-fix-follows-its-base.md): one commit on a commit of base's history, its tree exactly
 // the change of covered redone on it.
 func ownRebuild(repo, covered, tip, base string) bool {
-	out, err := engine.Git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
+	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
 	parts := strings.Fields(out)
-	if err != nil || len(parts) != 2 || !engine.IsAncestor(repo, parts[1], base) {
+	if err != nil || len(parts) != 2 || !runner.IsAncestor(repo, parts[1], base) {
 		return false
 	}
 	tree, clashes, err := redo(repo, parts[1], covered)
 	if err != nil || len(clashes) > 0 {
 		return false
 	}
-	own, err := engine.Git(repo, nil, "rev-parse", tip+"^{tree}")
+	own, err := runner.Git(repo, nil, "rev-parse", tip+"^{tree}")
 	return err == nil && own == tree
 }
 
@@ -579,18 +579,18 @@ func ownRebuild(repo, covered, tip, base string) bool {
 // needs a yes.
 func releaseRebuild(f forge.Forge, o FollowOptions, covered, tip, baseTip string) string {
 	repo := o.Repo
-	out, err := engine.Git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
+	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
 	parts := strings.Fields(out)
-	if err != nil || len(parts) != 2 || !engine.IsAncestor(repo, parts[1], baseTip) {
+	if err != nil || len(parts) != 2 || !runner.IsAncestor(repo, parts[1], baseTip) {
 		return "it is not one commit on the base"
 	}
 	parent := parts[1]
-	from, err := engine.Git(repo, nil, "merge-base", parent, covered)
+	from, err := runner.Git(repo, nil, "merge-base", parent, covered)
 	if err != nil {
 		return "its base could not be read"
 	}
 	own := map[string]bool{}
-	names, err := engine.Git(repo, nil, "diff", "--name-only", "-z", from, covered)
+	names, err := runner.Git(repo, nil, "diff", "--name-only", "-z", from, covered)
 	if err != nil {
 		return "the release tool's files could not be read"
 	}
@@ -606,7 +606,7 @@ func releaseRebuild(f forge.Forge, o FollowOptions, covered, tip, baseTip string
 	case len(clashes) > 0:
 		return "`" + clashes[0] + "` no longer applies on its base"
 	}
-	diff, err := engine.Git(repo, nil, "diff-tree", "-r", "--name-only", "--no-renames", "-z", tree, tip+"^{tree}")
+	diff, err := runner.Git(repo, nil, "diff-tree", "-r", "--name-only", "--no-renames", "-z", tree, tip+"^{tree}")
 	if err != nil {
 		return "its tree could not be compared"
 	}
@@ -615,7 +615,7 @@ func releaseRebuild(f forge.Forge, o FollowOptions, covered, tip, baseTip string
 			return "it changed `" + n + "`, no file of the release tool's own"
 		}
 	}
-	added, err := engine.Git(repo, nil, "rev-list", "--reverse", from+".."+parent)
+	added, err := runner.Git(repo, nil, "rev-list", "--reverse", from+".."+parent)
 	if err != nil {
 		return "what it added could not be read"
 	}
@@ -626,7 +626,7 @@ func releaseRebuild(f forge.Forge, o FollowOptions, covered, tip, baseTip string
 	var all []forge.MergeRequest
 	if merged, ok := f.(forge.Merged); ok {
 		since := time.Now().AddDate(-1, 0, 0)
-		if at, err := engine.Git(repo, nil, "log", "-1", "--format=%cI", from); err == nil {
+		if at, err := runner.Git(repo, nil, "log", "-1", "--format=%cI", from); err == nil {
 			if t, err := parseTime(at); err == nil {
 				since = t.AddDate(0, 0, -1)
 			}
@@ -641,8 +641,8 @@ func releaseRebuild(f forge.Forge, o FollowOptions, covered, tip, baseTip string
 			continue
 		}
 		by[m.MergedAs] = m
-		if ps, err := engine.Git(repo, nil, "rev-list", "--parents", "-n", "1", m.MergedAs); err == nil && len(strings.Fields(ps)) == 3 {
-			if inner, err := engine.Git(repo, nil, "rev-list", m.MergedAs+"^1.."+m.MergedAs); err == nil {
+		if ps, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", m.MergedAs); err == nil && len(strings.Fields(ps)) == 3 {
+			if inner, err := runner.Git(repo, nil, "rev-list", m.MergedAs+"^1.."+m.MergedAs); err == nil {
 				for _, c := range strings.Fields(inner) {
 					if _, ok := by[c]; !ok {
 						by[c] = m
@@ -769,14 +769,14 @@ func pushedAfterAt(f forge.Forge, o FollowOptions, branch, author string, st for
 		if covered == tip {
 			return "", "", nil
 		}
-		if _, err := engine.Git(repo, nil, "cat-file", "-e", covered+"^{commit}"); err != nil {
-			_, _ = engine.Git(repo, nil, "fetch", "-q", "origin", covered) // gone from the branch, maybe still on the forge
+		if _, err := runner.Git(repo, nil, "cat-file", "-e", covered+"^{commit}"); err != nil {
+			_, _ = runner.Git(repo, nil, "fetch", "-q", "origin", covered) // gone from the branch, maybe still on the forge
 		}
-		if !engine.IsAncestor(repo, covered, tip) {
+		if !runner.IsAncestor(repo, covered, tip) {
 			if strings.HasPrefix(branch, "workline/") && ownRebuild(repo, covered, tip, baseTip) {
 				return "", "", nil
 			}
-			said := fmt.Sprintf("its branch was rewritten (%s, over %s)", engine.Short(tip), engine.Short(covered))
+			said := fmt.Sprintf("its branch was rewritten (%s, over %s)", runner.Short(tip), runner.Short(covered))
 			if o.Release != nil && o.Release(branch) {
 				why := releasePushers(st, yes, author)
 				if why == "" {
@@ -790,7 +790,7 @@ func pushedAfterAt(f forge.Forge, o FollowOptions, branch, author string, st for
 			return said, "", nil
 		}
 		// The base's commits a merge of it brings are no push to judge.
-		out, err := engine.Git(repo, nil, "rev-list", "--reverse", covered+".."+tip, "^"+baseTip)
+		out, err := runner.Git(repo, nil, "rev-list", "--reverse", covered+".."+tip, "^"+baseTip)
 		if err != nil {
 			return "", "", err
 		}
@@ -801,7 +801,7 @@ func pushedAfterAt(f forge.Forge, o FollowOptions, branch, author string, st for
 		}
 		return "", "", nil
 	}
-	out, err := engine.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cI", baseTip+".."+tip)
+	out, err := runner.Git(repo, nil, "log", "--reverse", "--format=%H%x1f%cI", baseTip+".."+tip)
 	if err != nil {
 		return "", "", err
 	}
@@ -816,14 +816,14 @@ func pushedAfterAt(f forge.Forge, o FollowOptions, branch, author string, st for
 
 // ownTrailer is the role a commit's trailer names, "".
 func ownTrailer(repo, c string) string {
-	by, _ := engine.Git(repo, nil, "log", "-1", "--format=%(trailers:key="+engine.OwnTrailer+",valueonly,separator=%x2c)", c)
-	return engine.MadeBy(by)
+	by, _ := runner.Git(repo, nil, "log", "-1", "--format=%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", c)
+	return runner.MadeBy(by)
 }
 
 // commitSaid names a commit by its short id and subject.
 func commitSaid(repo, c string) string {
-	subject, _ := engine.Git(repo, nil, "log", "-1", "--format=%s", c)
-	return fmt.Sprintf("%s (%q)", engine.Short(c), subject)
+	subject, _ := runner.Git(repo, nil, "log", "-1", "--format=%s", c)
+	return fmt.Sprintf("%s (%q)", runner.Short(c), subject)
 }
 
 // inLine is a merge request accepted into the base: it merges once its
@@ -851,7 +851,7 @@ func (e *inLine) upToDate(clean bool, due string) (bool, error) {
 
 // mergePolicy runs the project's merge policy on the merge requests into
 // o.Base, says what it did of each, and sums it up for the run's summary.
-func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *engine.Result, hand map[string]kept) (string, error) {
+func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result, hand map[string]kept) (string, error) {
 	sum := "merge policy (" + o.Merge + ")"
 	m, ok := f.(forge.Merger)
 	if !ok {
@@ -907,7 +907,7 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *engine.Result,
 	if byPolicy(o.Merge) {
 		tip, err := remoteTip(o.Repo, o.Base)
 		if local {
-			tip, err = engine.Git(o.Repo, nil, "rev-parse", "--verify", "refs/heads/"+o.Base)
+			tip, err = runner.Git(o.Repo, nil, "rev-parse", "--verify", "refs/heads/"+o.Base)
 		}
 		if err != nil {
 			return "", err
@@ -1009,7 +1009,7 @@ func queueUpdated(o FollowOptions, e *inLine) bool {
 	if e.st.Behind || e.st.Checks != "pending" || e.st.Head == "" || !e.mr.Here || !strings.HasPrefix(e.mr.Branch, devmark.Branch) {
 		return false
 	}
-	out, err := engine.Git(o.Repo, nil, "log", "-1", "--format=%P%n%s", e.st.Head)
+	out, err := runner.Git(o.Repo, nil, "log", "-1", "--format=%P%n%s", e.st.Head)
 	parents, subject, _ := strings.Cut(out, "\n")
 	if err != nil || len(strings.Fields(parents)) != 2 || subject != fmt.Sprintf("Merge branch '%s' into %s", o.Base, e.mr.Branch) {
 		return false
@@ -1020,7 +1020,7 @@ func queueUpdated(o FollowOptions, e *inLine) bool {
 
 // ownQueue is workline's merge queue where the forge has none (mergePolicy reads it), those held behind by priority then auto-merge
 // time: only its head, held by nothing, is merged up to date, or kept 30 min while pending; sum, said of each.
-func ownQueue(f forge.Forge, o FollowOptions, res *engine.Result, q []*inLine, sum string) (_ string, err error) {
+func ownQueue(f forge.Forge, o FollowOptions, res *runner.Result, q []*inLine, sum string) (_ string, err error) {
 	rank, said, head, pos := map[*inLine]int{}, map[string]string{"merge-conflict": "a conflict with " + o.Base, "held-by-conversations": "an open conversation", "persons-comment-open": "a person's comment unanswered", "checks-red": "a red check"}, false, 1
 	for _, e := range q {
 		for _, id := range ClosedIssues(e.mr) {
@@ -1044,7 +1044,7 @@ func ownQueue(f forge.Forge, o FollowOptions, res *engine.Result, q []*inLine, s
 		case head:
 			pos, why = pos+1, fmt.Sprintf("queued, position %d", pos+1)
 		case e.st.Checks == "pending": // kept 30 min from its update, its tip made; kept while that time is unread
-			at, unread := engine.Git(o.Repo, nil, "log", "-1", "--format=%cI", e.st.Head)
+			at, unread := runner.Git(o.Repo, nil, "log", "-1", "--format=%cI", e.st.Head)
 			head = unread != nil || later(plus(at, 30*time.Minute), clock.Now().Format(time.RFC3339))
 			why = map[bool]string{true: "head of the queue, its checks pending since " + cmp.Or(at, "a time unread"), false: "passed over: checks pending past 30 min"}[head]
 		default:
@@ -1062,7 +1062,7 @@ func ownQueue(f forge.Forge, o FollowOptions, res *engine.Result, q []*inLine, s
 // on, does what the policy says of it — auto-merge on or off, the yes held
 // on its head (Accept) or taken back — and says it; it returns it when it
 // is accepted.
-func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.MergeRequest, res *engine.Result, hand map[string]kept, n *normal) (out *inLine, err error) {
+func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.MergeRequest, res *runner.Result, hand map[string]kept, n *normal) (out *inLine, err error) {
 	where := forge.MergeRef(f, mr.ID)
 	say := func(rule, level, msg string) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: level, Where: where, Message: msg})
@@ -1241,7 +1241,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			return nil, err
 		}
 		body := fmt.Sprintf("**workline took `%s` off**: %s after %s put it, on %s. A yes covers the head it was given on. `%s`, put by %s since, covers the head as it is now (%s).",
-			old.Label, pushed, old.Author, old.Created, fresh.Label, fresh.Author, engine.Short(tip))
+			old.Label, pushed, old.Author, old.Created, fresh.Label, fresh.Author, runner.Short(tip))
 		if err := forge.Call(f, t, person(f, old.Author), body, forge.Marker("merge-reset="+tip+"/"+old.Label), ""); err != nil {
 			return nil, err
 		}
@@ -1267,7 +1267,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			took, again = "auto-merge", "Turn auto-merge on again"
 		}
 		body := fmt.Sprintf("**workline took %s off**: %s after %s accepted this merge request, on %s. A yes covers the head it was given on, so its auto-merge is off. %s to accept the head as it is now (%s).",
-			took, pushed, by, yes.Created, again, engine.Short(tip))
+			took, pushed, by, yes.Created, again, runner.Short(tip))
 		body += settlementDiff(o.Repo, pushedC)
 		// A call, naming the person whose yes it was: only they give it again (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := forge.Call(f, t, person(f, yes.Author), body, forge.Marker("merge-reset="+tip), ""); err != nil {
@@ -1287,7 +1287,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		say("checks-unread", "warn", "its head's checks could not be read, only the line's verdict counts: "+st.ChecksUnread)
 	}
 	if st.Checks == "failure" {
-		say("checks-red", "warn", fmt.Sprintf("accepted by %s, but a check failed on its head (%s): auto-merge left as it is", by, engine.Short(tip)))
+		say("checks-red", "warn", fmt.Sprintf("accepted by %s, but a check failed on its head (%s): auto-merge left as it is", by, runner.Short(tip)))
 		return nil, nil
 	}
 	if !mr.Here {
@@ -1311,7 +1311,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			return nil, nil
 		}
 		if st.Checks != "success" {
-			say("fork-checks-pending", "", fmt.Sprintf("accepted by %s; from a fork, it waits for every check on its head (%s) to pass: no verdict of a fork's run is kept", by, engine.Short(tip)))
+			say("fork-checks-pending", "", fmt.Sprintf("accepted by %s; from a fork, it waits for every check on its head (%s) to pass: no verdict of a fork's run is kept", by, runner.Short(tip)))
 			return e, nil
 		}
 		say("fork-yes", "", fmt.Sprintf("from a fork: the line kept no verdict of its run and read no review of it; %s's yes on its head carries it, its checks all green", by))
@@ -1331,10 +1331,10 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		// A verdict kept before docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, a release held for its docs: the
 		// release no longer waits for them, so it reads as a pass, below.
 	case "":
-		say("verdict-missing", "", fmt.Sprintf("accepted by %s; no verdict of the line on its head (%s) yet: it waits for it", by, engine.Short(tip)))
+		say("verdict-missing", "", fmt.Sprintf("accepted by %s; no verdict of the line on its head (%s) yet: it waits for it", by, runner.Short(tip)))
 		return e, nil
 	case verdictWaits: // marked ready, the run on ready not done yet
-		say("review-to-come", "", fmt.Sprintf("accepted by %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", by, engine.Short(tip), v.why))
+		say("review-to-come", "", fmt.Sprintf("accepted by %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", by, runner.Short(tip), v.why))
 		return e, nil
 	case verdictRed, verdictShort:
 		notRead := v.class == verdictShort && slices.Equal(v.rules, []string{notWhole})
@@ -1424,7 +1424,7 @@ func resolveAccepted(f forge.Forge, mr forge.MergeRequest, tip string, st forge.
 	if err != nil {
 		return unread(err)
 	}
-	marker := forge.Marker("accepted-open=" + engine.Short(tip))
+	marker := forge.Marker("accepted-open=" + runner.Short(tip))
 	var ids []string
 	for _, t := range open {
 		if !kept.Wrote(t.Comments[0]) {
@@ -1437,7 +1437,7 @@ func resolveAccepted(f forge.Forge, mr forge.MergeRequest, tip string, st forge.
 			continue // a person's word in it the yes does not cover: theirs
 		}
 		if !slices.ContainsFunc(t.Comments, func(n forge.Note) bool { return strings.Contains(n.Body, marker) }) {
-			body := fmt.Sprintf("**Resolved on %s's yes**: %s accepted this pull request on its head %s, the line's verdict passed, with this warning open. Their yes takes it.", by, by, engine.Short(tip))
+			body := fmt.Sprintf("**Resolved on %s's yes**: %s accepted this pull request on its head %s, the line's verdict passed, with this warning open. Their yes takes it.", by, by, runner.Short(tip))
 			if err := th.Reply(mr.ID, t.ID, body+"\n\n"+marker); err != nil {
 				return unread(err)
 			}
@@ -1467,7 +1467,7 @@ func resolveAccepted(f forge.Forge, mr forge.MergeRequest, tip string, st forge.
 // agents —, the rules read at base, at most three then a count; "" none.
 // A change that cannot be read names itself.
 func forkGuarded(repo, base, tip string) string {
-	out, err := engine.Git(repo, nil, "diff", "--name-only", "--no-renames", base+"..."+tip)
+	out, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", base+"..."+tip)
 	if err != nil {
 		return "its change could not be read"
 	}
@@ -1653,7 +1653,7 @@ func settlementDiff(repo, commit string) string {
 	if commit == "" {
 		return ""
 	}
-	out, err := engine.Git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
+	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", commit)
 	parts := strings.Fields(out)
 	if err != nil || len(parts) != 3 {
 		return ""
@@ -1669,7 +1669,7 @@ func settlementDiff(repo, commit string) string {
 	if tree == "" {
 		return ""
 	}
-	diff, err := engine.Git(repo, nil, "diff", "-U0", "--no-color", "--no-renames", "--no-ext-diff", tree, commit)
+	diff, err := runner.Git(repo, nil, "diff", "-U0", "--no-color", "--no-renames", "--no-ext-diff", tree, commit)
 	if err != nil || diff == "" {
 		return ""
 	}

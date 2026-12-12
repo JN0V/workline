@@ -20,11 +20,11 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/stall"
 )
 
@@ -57,7 +57,7 @@ const ReconcileLate = 2 * time.Hour
 
 // openForge opens the forge a line reads issues from: the one given, else
 // the project's; nil with none.
-func openForge(o engine.Options) (forge.Forge, string, error) {
+func openForge(o runner.Options) (forge.Forge, string, error) {
 	spec := o.Forge
 	if spec == "" {
 		if cfg, err := role.LoadProjectConfig(o.Repo); err == nil {
@@ -583,7 +583,7 @@ func readFailed(res *Result, event, where string, err error) {
 // byState runs the step an event naming an issue wakes (ADR-0059): the
 // role its state wakes, when the project routes it on issue and the
 // record does not say it ran already; none, said.
-func byState(res *Result, cfg *routing.Config, o engine.Options, event string, steps []string) *Result {
+func byState(res *Result, cfg *routing.Config, o runner.Options, event string, steps []string) *Result {
 	where := fmt.Sprintf("#%d", o.Target.ID)
 	f, spec, err := openForge(o)
 	var b forge.Backlog
@@ -706,7 +706,7 @@ func byState(res *Result, cfg *routing.Config, o engine.Options, event string, s
 // runStateStep runs one issue's step, then keeps its record: never for a
 // step an outside failure stopped, which the next event or reconciler
 // runs again.
-func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, o engine.Options, st stateStep) {
+func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, st stateStep) {
 	o.Role, o.Event = st.role, IssueEvent
 	o.Target = &forge.Target{Kind: "issue", ID: st.write.Issue}
 	if st.ai != "" {
@@ -930,7 +930,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 
 // keepState writes w at once, or leaves it to `workline apply --line`
 // when the line judges with no write token.
-func keepState(res *Result, cfg *routing.Config, f forge.Forge, spec string, o engine.Options, w StateWrite, role string) {
+func keepState(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, w StateWrite, role string) {
 	if res.Woke == nil {
 		res.Woke = map[int]string{}
 	}
@@ -950,7 +950,7 @@ func keepState(res *Result, cfg *routing.Config, f forge.Forge, spec string, o e
 // the steps due, up to reconcile-max a run, the one waiting longest
 // first (room.go): a safety net for an event lost, never the driver. With `--input reconcile=list`, it says them
 // and starts none (Result.Due), for a CI job starting each one's run.
-func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
+func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 	f, spec, err := openForge(o)
 	b, ok := f.(forge.Backlog)
 	if err == nil && !ok {
@@ -1155,7 +1155,7 @@ func reconcile(res *Result, cfg *routing.Config, o engine.Options) *Result {
 // moved for routing.stalled-hours, their verdict not a pass: its age and
 // the verdict's step (ADR-0068, section 8). Read with no agent. What the
 // forge did not give is said "not read", never dropped.
-func stalledSaid(f forge.Forge, o engine.Options, cfg *routing.Config) string {
+func stalledSaid(f forge.Forge, o runner.Options, cfg *routing.Config) string {
 	prs, notRead, err := stall.Read(o.Repo, f, devmark.Branch, cfg.Stalled())
 	if err != nil {
 		return "the stalled pull requests not read: " + forge.Said(err)
@@ -1183,7 +1183,7 @@ func stalledSaid(f forge.Forge, o engine.Options, cfg *routing.Config) string {
 // round's own run; on a forge kept in this clone, each is run here, in a
 // worktree of its head (localRound); on another machine, each is said
 // with its command: a round works on its branch, checked out.
-func roundsDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o engine.Options, started *int) []Review {
+func roundsDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, started *int) []Review {
 	if !cfg.Runs("developer") {
 		return nil
 	}
