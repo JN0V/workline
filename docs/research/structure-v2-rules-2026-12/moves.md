@@ -72,6 +72,33 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 - `internal/release` went to `internal/line/landing/release`, a package of its own. The 13 landing files of `engine` then joined `internal/line/landing` with no cycle: `engine` imports only `landing/release`, and the landing files import `engine`.
 - **`line/hold.go` and `line/lostchecks.go` are deferred.** They share unexported names with the rest of `internal/line`, both ways: `line.go` calls `holdRules`, `releaseHolds` and `waitHolds`; `states.go` calls `checksBack`; `lostchecks.go` uses `clock`, `ReconcileInput` and `Result`. Moving them needs those names exported first, and gives a `line` ↔ `landing` cycle, since `line` imports `landing`.
 
+## M5 to M8 as done, 2026-12-12
+
+One branch, one commit per step or unit, each proven move-only: the same sorted top-level declarations and the same binary symbols (`go tool nm`) once paths are mapped, and every removed line back modulo qualifiers and paths. A docs commit follows each move and points `sources` at the new paths.
+
+- **M5, in part.**
+  - `agent/group_*.go` to `internal/base/proc`. The agent first calls `InGroup` and `KillGroup` instead of their unexported twins. Edge out: `gate → agent`.
+  - The engine's input names (`DraftInput`, `ReadyInput`, `RevisitInput`, `SizeInput`, `SizePredicted` and the rest) to `internal/base/inputname`. Edge out: `product-owner → engine`.
+  - `work`'s headings, scenarios and scope to `internal/base/worktext`, with the section parser of `work.go` they stand on (`Sections`, `Footer`, `Fenced`, `Heading`, `Label`). `work` keeps `Path`, `Ready` and `ReadyOnForge`. Edges out: `agent → work`, `codepick → work`.
+  - **Deferred: backlog's labels, kinds and state words.** M7a put them in `backlog/words.go`. The markers there call `forge.Marker`, which `base` may not import, and `axisOf` reads `Proposal`. The labels alone could go, but they take no edge out.
+- **M6c**: `internal/engine` is `internal/runner`, package `runner`.
+- **M7a**: `backlog.go` cut into `words`, `decide`, `refine`, `ready`, `ask`, `split` and `close`. `backlog.go` keeps the record's types (`State`, `Proposal`, `Plan`, `Pending`, `Setting`).
+- **M8**, one commit per unit, packages kept whole, names kept but `line`:
+  - `machine`: `doctor`, `hooks`, `review`, `setup`;
+  - `base`: `tools`, `kit/reviewmark`;
+  - `checks`: `gate`, `linters`, `kit/commitmsg`, `kit/testdef`, `codenav`, `packs`, `steer`;
+  - `runner`: `agent`, `contract`, `judge`, `report`, `role`, `rolefs`, `kit/codepick`, `kit/judgemark`, `kit/worktree`;
+  - `line/issue`: the four marks and what is left of `work`;
+  - `line/states`: the `line` package, now package `states`, with `routing`, `stall`, `tick` and `wake` below it. `CODEOWNERS` follows `wake`.
+  - Each package went to the unit the layer table gives it. Where the M8 row above differs, the table won: `hooks` is in `machine`, `packs` in `checks`, `tools` in `base`.
+- **`layersPending`: 46 lines before, 42 after.** M8 renames edges and takes none out.
+
+### Not done
+
+- **M7b.** What the core and the other roles read of `backlog` reaches 331 of its 842 declarations, in 33 of its 35 files: methods stay with their types (`Proposal`, `State`). No set of files is the shared half, so a move cannot make the cut. The choice goes to the maintainer.
+- `internal/backlog` and `internal/sample` stay where they are, until M7b and the V1 decision.
+- M6d, M7c, M9 and M10, as planned.
+
 ## What can start today, side by side
 
 M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes behaviour, each is one pull request.
