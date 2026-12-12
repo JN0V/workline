@@ -1,0 +1,29 @@
+case: product-owner/two-deleted-two-new-both-read
+about: >
+  Two comments deleted, then two written: the product owner's state
+  holds `heard` 3 and the id of the third comment, the last one read.
+  The person deletes the second and the third and writes two new
+  comments. The last one read is gone, so every comment after the last
+  surviving one read is unread: the product owner reads both new
+  comments, a 👀 on each.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\n*Draft by the product owner: edit it, then delete this line to make it yours.* <!-- workline:draft -->\n\nThe monthly report counts every sale.\n\n## Verification\n\nMine: a test writes three rows.\n\n## Validation\n\n*Draft by the product owner: edit it, then delete this line to make it yours.* <!-- workline:draft -->\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\nheard: 3\nheard-last: \"103\"\nwrote: {Verification: aaaaaaaaaaaa}\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {id: "101", body: "The first answer, kept.", author: bob, insider: true}
+          - {id: "104", body: "The Validation should name the CSV of a known day.", author: bob, insider: true}
+          - {id: "105", body: "And it should say how its rows are counted.", author: bob, insider: true}
+run: {role: product-owner, event: schedule, ai: fake:revise-nine}
+expect:
+  agent-calls: 1
+  forge:
+    issues:
+      - {id: 9, reactions: {"104": [eyes], "105": [eyes]}}
