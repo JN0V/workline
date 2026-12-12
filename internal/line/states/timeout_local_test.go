@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -33,7 +32,7 @@ func TestLocalQuestionTimesOut(t *testing.T) {
 	written := time.Now().UTC()
 	defer func(c func() time.Time) { wlclock.Now = c }(wlclock.Now)
 	wlclock.Now = func() time.Time { return written }
-	question := backlog.Ask("alice", "What did you expect?", 1)
+	question := "@alice, to refine this issue: What did you expect?" // the product owner's first question
 	if err := l.Comment(forge.Target{Kind: "issue", ID: id}, question, record.AskMarker(record.Keeper, 1)); err != nil {
 		t.Fatal(err)
 	}
