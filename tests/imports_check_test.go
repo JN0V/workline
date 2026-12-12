@@ -83,19 +83,19 @@ func checkImports(root string) ([]string, error) {
 // A package missing from the table fails the check: a new package is
 // placed when it is written.
 var layerUnit = map[string]string{
-	"":                        "base",
-	"internal/base/clock":     "base",
-	"internal/base/gitrange":  "base",
-	"internal/base/inputname": "base",
-	"internal/base/intent":    "base",
-	"internal/base/pathglob":  "base",
-	"internal/base/proc":      "base",
-	"internal/base/scale":     "base",
-	"internal/base/verdict":   "base",
-	"internal/base/whys":      "base",
-	"internal/base/worktext":  "base",
-	"internal/kit/reviewmark": "base",
-	"internal/tools":          "base",
+	"":                         "base",
+	"internal/base/clock":      "base",
+	"internal/base/gitrange":   "base",
+	"internal/base/inputname":  "base",
+	"internal/base/intent":     "base",
+	"internal/base/pathglob":   "base",
+	"internal/base/proc":       "base",
+	"internal/base/scale":      "base",
+	"internal/base/verdict":    "base",
+	"internal/base/whys":       "base",
+	"internal/base/worktext":   "base",
+	"internal/base/reviewmark": "base",
+	"internal/base/tools":      "base",
 
 	"internal/forge": "forge",
 

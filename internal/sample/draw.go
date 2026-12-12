@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
 )
 
 // Every role's acts in the weekly sample (ADR-0046): one in ten of the

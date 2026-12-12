@@ -11,12 +11,12 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/tools"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/machine/hooks"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/tools"
 )
 
 // The levels of a check, from fine to broken.

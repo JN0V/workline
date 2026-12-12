@@ -16,9 +16,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/tools"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/machine/hooks"
-	"github.com/JN0V/workline/internal/tools"
 	"go.yaml.in/yaml/v3"
 )
 

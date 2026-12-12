@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/reviewmark"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 )
 
 // gitSteps runs git in repo, and commits a file there, each returning what

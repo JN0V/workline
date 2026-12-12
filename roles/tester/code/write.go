@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/kit/reviewmark"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/kit/worktree"
 
 	"go.yaml.in/yaml/v3"

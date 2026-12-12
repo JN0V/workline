@@ -13,8 +13,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
 )
 
 // Record is what the reviewer remembers between runs (ADR-0013's way): the

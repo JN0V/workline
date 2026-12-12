@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
+	"github.com/JN0V/workline/internal/base/reviewmark"
 )
 
 const keptKey = "kept"

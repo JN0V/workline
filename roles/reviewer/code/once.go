@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/kit/reviewmark"
 )
 
 // After the run on ready, AI reads only what is new (ADR-0050, step 6):
