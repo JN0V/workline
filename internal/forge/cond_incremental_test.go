@@ -10,6 +10,11 @@ import (
 	"testing"
 )
 
+// readConditionally turns conditional reads on or off for a test (#1762);
+// the engine turns them on with the incremental reads (ReadIncrementally)
+// or in CI.
+func readConditionally(on bool) { conditional = on }
+
 // incrementalGH is a gh answering the open issues' listing from the file
 // issues in dir, an issue's comments, and the timelines asked (one or
 // several, each under its alias i<n>, or alone).
@@ -49,7 +54,7 @@ func TestGitHubReadsOnlyTheIssuesThatMoved(t *testing.T) {
 	ReadIncrementally(true)
 	t.Cleanup(func() {
 		ReadIncrementally(false)
-		ReadConditionally(false)
+		readConditionally(false)
 		answers.m, answers.repo, answers.path = nil, "", ""
 	})
 	// beat runs one command: the issues listed (twice, read once), then
@@ -112,8 +117,8 @@ func TestGitHubCommentsReadEachTimeWhenNotIncremental(t *testing.T) {
 		t.Fatal(err)
 	}
 	calls := fakeGH(t, incrementalGH)
-	ReadConditionally(true)
-	t.Cleanup(func() { ReadConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
+	readConditionally(true)
+	t.Cleanup(func() { readConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
 	answers.m, answers.repo, answers.path = nil, "", ""
 	g := &github{repo: repo}
 	if _, err := g.Issues(); err != nil {
@@ -161,7 +166,7 @@ func TestGitHubReadsBlockersAndSubIssuesOnlyWhenMoved(t *testing.T) {
 	ReadIncrementally(true)
 	t.Cleanup(func() {
 		ReadIncrementally(false)
-		ReadConditionally(false)
+		readConditionally(false)
 		answers.m, answers.repo, answers.path = nil, "", ""
 	})
 	beat := func() []string {

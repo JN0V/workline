@@ -7,7 +7,7 @@ sources:
   - roles/tester/code/frozen.go#draftRecord
   - roles/tester/code/objection.go#draftRecord.rewritten
   - roles/tester/code/objection.go#unprovenSaid
-  - roles/developer/code/pullrequest.go#body
+  - roles/developer/code/pullrequest.go#describe
 checked: e81df7b34
 verified: agent:claude-code
 ---

@@ -65,8 +65,8 @@ func TestGitHubListingsReadConditionally(t *testing.T) {
    echo '{"name":"workline merge","workflow":"workline-merge.yml","status":"in_progress","started":"2026-11-16T02:00:00Z"}' ;;
 esac
 `)
-	ReadConditionally(true)
-	t.Cleanup(func() { ReadConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
+	readConditionally(true)
+	t.Cleanup(func() { readConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
 	answers.m, answers.repo, answers.path = nil, "", ""
 	sent0, free0 := Calls()
 	g := &github{repo: repo}
@@ -111,8 +111,8 @@ func TestGitHubListingANewAnswerReplacesTheOneKept(t *testing.T) {
    echo '{"name":"workline merge","workflow":"workline-merge.yml","status":"in_progress","started":"2026-11-16T02:00:00Z"}' ;;
 esac
 `)
-	ReadConditionally(true)
-	t.Cleanup(func() { ReadConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
+	readConditionally(true)
+	t.Cleanup(func() { readConditionally(false); answers.m, answers.repo, answers.path = nil, "", "" })
 	answers.m, answers.repo, answers.path = nil, "", ""
 	g := &github{repo: repo}
 	names := func() string {

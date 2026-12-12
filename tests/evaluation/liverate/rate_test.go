@@ -9,6 +9,11 @@ import (
 	"time"
 )
 
+// weekly is tally by week.
+func weekly(changes []change, ready []readied, since, until time.Time) []row {
+	return tally(changes, ready, since, until, monday)
+}
+
 func at(s string) time.Time {
 	t, err := time.Parse(time.RFC3339, s)
 	if err != nil {

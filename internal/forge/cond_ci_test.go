@@ -9,7 +9,7 @@ import (
 
 // Conditional reads in a CI line run:
 // Given a line run on GitHub Actions (GITHUB_ACTIONS=true), no `workline
-// tick` and no call to ReadConditionally,
+// tick` and no call to readConditionally,
 // When the open issues are listed, and listed again, then once more by a
 // later run (the answers read back from the clone),
 // Then the first read sends no ETag, and the next two send the ETag

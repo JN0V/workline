@@ -1,6 +1,6 @@
 <!-- workline
 sources:
-  - internal/forge/cond.go#ReadConditionally
+  - internal/forge/cond.go#ReadIncrementally
   - internal/forge/cond.go#github.movedAt
   - internal/forge/cond.go#keptFor
   - internal/forge/runs.go#github.RunsGoing

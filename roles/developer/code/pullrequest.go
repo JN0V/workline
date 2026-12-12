@@ -86,16 +86,11 @@ func subjects(issue int, own, title, kind string, scope, code []string, s commit
 	return sub
 }
 
-// mergeRequest is out/merge-request.yaml: the branch's key, the issue's
-// title, its body; ready only when green with no cap reached; the branch
-// from the tester's Draft, the tests in a commit apart; the record kept
-// on it; left, what its agent lists as left, beside its refusals.
-func mergeRequest(a devmark.Act, title string, sub Subjects, left ...string) map[string]any {
-	return openedAt(a, title, sub, atHead{}, left, nil)
-}
-
-// openedAt is mergeRequest at its opening's head h: left, what its agent
-// lists as left (LeftFile), kept in its record for the next rounds
+// openedAt is out/merge-request.yaml at its opening's head h: the
+// branch's key, the issue's title, its body; ready only when green with
+// no cap reached; the branch from the tester's Draft, the tests in a
+// commit apart; the record kept on it. left, what its agent lists as left
+// (LeftFile), beside its refusals, kept in its record for the next rounds
 // (#2572); said, its agent's notes, shown and nothing more.
 func openedAt(a devmark.Act, title string, sub Subjects, h atHead, left, said []string) map[string]any {
 	ready := isReady(a)
@@ -139,11 +134,6 @@ type atHead struct {
 	Tries  []string
 	Words  bool
 	Checks string
-}
-
-// body is its pull request's body at its opening.
-func body(a devmark.Act, ready bool, left ...string) string {
-	return describe(a, ready, Subjects{}, atHead{Draft: !ready}, left)
 }
 
 // describe is its pull request's body at head h: the issue it closes, or
