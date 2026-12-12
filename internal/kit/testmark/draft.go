@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"regexp"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // DraftRecordKey is the sticky key of the record the tester keeps on its
@@ -25,7 +25,7 @@ type Draft struct {
 	Issue       int                 `json:"issue"`
 	Base        string              `json:"base"`
 	Files       map[string]string   `json:"files"`
-	Scenarios   []work.Scenario     `json:"scenarios,omitempty"`
+	Scenarios   []worktext.Scenario `json:"scenarios,omitempty"`
 	Covers      map[string][]string `json:"covers,omitempty"`
 	RedUnproven string              `json:"red-unproven,omitempty"`
 	// Unproven: the scenarios no test proves, each with the tester's

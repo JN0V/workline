@@ -22,11 +22,11 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // developerSaid is the developer's one comment on an issue: its claim,
@@ -83,7 +83,7 @@ func freed(cfg *routing.Config, b forge.Backlog, tl *tally, s routing.State, is 
 	}
 	if n, _ := contract.BuiltinCode().Overlapping(is, claims, tl.files); overlapped && n == 0 {
 		rec.Unheld = said
-		return rec, fmt.Sprintf("the developer passed it over for an overlap, but its %s overlaps no issue held now (a %[1]s its own words call a guess holds nothing): free to take again", work.Name(work.Scope)), nil
+		return rec, fmt.Sprintf("the developer passed it over for an overlap, but its %s overlaps no issue held now (a %[1]s its own words call a guess holds nothing): free to take again", worktext.Name(worktext.Scope)), nil
 	}
 	return rec, "", nil
 }

@@ -16,8 +16,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The proof kinds: new tests, the tester's Draft; the others in place of
@@ -181,7 +181,7 @@ func (p *Plan) checkNoTest(f forge.Backlog, role string, is forge.Issue, c *Prop
 		return "", ""
 	}
 	return "no-test-unanswered", "not moved to ready: the tester found no test possible for it as it stands, and no proof is picked; " +
-		"a ready alone sends it back to its tests unchanged: pick its proof, or rewrite its " + work.Name(work.Validation) + " so a test checks it"
+		"a ready alone sends it back to its tests unchanged: pick its proof, or rewrite its " + worktext.Name(worktext.Validation) + " so a test checks it"
 }
 
 // rewrites says whether a refine of this run, done and not proposed to
@@ -222,7 +222,7 @@ func (p *Plan) checkRetest(is forge.Issue, comments []string, role string, c *Pr
 		return "", ""
 	case RetestSpent(comments):
 		return "retest-spent", "not moved to ready: it was sent back to its tests unchanged once, and the tester found no test possible again; " +
-			"pick its proof, or rewrite its " + work.Name(work.Validation) + " so a test checks it"
+			"pick its proof, or rewrite its " + worktext.Name(worktext.Validation) + " so a test checks it"
 	}
 	c.Retested = key
 	return "", ""

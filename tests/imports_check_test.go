@@ -93,6 +93,7 @@ var layerUnit = map[string]string{
 	"internal/base/scale":     "base",
 	"internal/base/verdict":   "base",
 	"internal/base/whys":      "base",
+	"internal/base/worktext":  "base",
 	"internal/kit/reviewmark": "base",
 	"internal/tools":          "base",
 
@@ -286,14 +287,12 @@ func checkLayers(root string) ([]string, error) {
 // edge. A move takes its lines out; nothing is added.
 var layersPending = []string{
 	// The runner reads the issue's record and the line's states.
-	"internal/agent (runner) -> internal/work (line/issue)",
 	"internal/contract (runner) -> internal/kit/devmark (line/issue)",
 	"internal/contract (runner) -> internal/kit/docmark (line/issue)",
 	"internal/engine (runner) -> internal/backlog (line/issue)",
 	"internal/engine (runner) -> internal/line/landing/release (line/landing)",
 	"internal/engine (runner) -> internal/routing (line/states)",
 	"internal/engine (runner) -> internal/wake (line/states)",
-	"internal/kit/codepick (runner) -> internal/work (line/issue)",
 	"internal/report (runner) -> internal/line (line/states)",
 	"internal/report (runner) -> internal/sample (roles/auditor)",
 

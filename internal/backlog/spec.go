@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // SpecReviewer is the role whose comment on an issue holds its spec's
@@ -170,7 +170,7 @@ const SpecOverBudget = "spec-over-budget"
 // SpecOverBudgetWhy is what is said of such an issue: why it waits, and
 // what unblocks it.
 var SpecOverBudgetWhy = "its spec review could not be asked, over budget: the reviewer's prompt for it is over the reviewer's context budget, and it is not asked again on the same text; " +
-	"ready waits until a smaller issue (fewer or shorter files in its " + work.Name(work.Scope) + "), a split into several issues, or a larger budget for the reviewer, " +
+	"ready waits until a smaller issue (fewer or shorter files in its " + worktext.Name(worktext.Scope) + "), a split into several issues, or a larger budget for the reviewer, " +
 	"then an edit of the issue or the reviewer's comment on it deleted, or a person accepts it (" + LabelAccepted + ")"
 
 // SpecCleared says whether the reviewer read the issue's body as it is and
@@ -233,7 +233,7 @@ func SpecOpen(is forge.Issue, comments []string) *SpecReview {
 // the tester's, the Verification (ADR-0066): none the product owner
 // answers, nor a person.
 func (r SpecReview) Testers() bool {
-	return len(r.In) > 0 && !slices.ContainsFunc(r.In, func(h string) bool { return !work.Testers(work.MeaningOf(h)) })
+	return len(r.In) > 0 && !slices.ContainsFunc(r.In, func(h string) bool { return !worktext.Testers(worktext.MeaningOf(h)) })
 }
 
 // SpecForTester is the reviewer's last comment on an issue's spec when it
@@ -248,7 +248,7 @@ func SpecForTester(comments []string) (string, []string) {
 	}
 	var in []string
 	for _, h := range r.In {
-		if work.Testers(work.MeaningOf(h)) {
+		if worktext.Testers(worktext.MeaningOf(h)) {
 			in = append(in, h)
 		}
 	}
@@ -267,14 +267,14 @@ func SpecForTester(comments []string) (string, []string) {
 // `### `) heading above it; "" above the first, or in the body's footer.
 func SectionAt(body string, line int) string {
 	name := ""
-	if main, _ := work.Footer(body); line > strings.Count(main, "\n")+1 {
+	if main, _ := worktext.Footer(body); line > strings.Count(main, "\n")+1 {
 		return ""
 	}
 	for i, l := range strings.Split(body, "\n") {
 		if i+1 > line {
 			break
 		}
-		if h, ok := work.Heading(l); ok {
+		if h, ok := worktext.Heading(l); ok {
 			name = h
 		}
 	}
@@ -287,14 +287,14 @@ func SectionDigest(body, name string) string {
 	if name == DescriptionName {
 		return DescriptionDigest(body)
 	}
-	return BodyDigest(work.ByMeaning(body)[work.MeaningOf(name)].Text)
+	return BodyDigest(worktext.ByMeaning(body)[worktext.MeaningOf(name)].Text)
 }
 
 // Own are the sections of a body the role rewrites to answer a person's
 // comment on its proposal (ADR-0038): those with text it may rewrite
 // (Rewritable).
 func Own(is forge.Issue, st *State) []string {
-	have := work.ByMeaning(is.Body)
+	have := worktext.ByMeaning(is.Body)
 	var out []string
 	for _, m := range layout() {
 		if s, ok := have[m]; ok && strings.TrimSpace(s.Text) != "" && Rewritable(is, st, m) {
@@ -313,16 +313,16 @@ func Own(is forge.Issue, st *State) []string {
 // marked `Draft:` (MarkedDraft, #1019) —, or a text as the role wrote it
 // (the state's `wrote`). A person's text there is theirs: never
 // rewritten, asked of them.
-func Rewritable(is forge.Issue, st *State, m work.Meaning) bool {
-	if work.Testers(m) {
+func Rewritable(is forge.Issue, st *State, m worktext.Meaning) bool {
+	if worktext.Testers(m) {
 		return false
 	}
-	return builder(m) || (IsDraft(is.Body, m, st) || MarkedDraft(is.Body, m)) && !Accepted(is) || mine(st, m, work.ByMeaning(is.Body)[m].Text)
+	return builder(m) || (IsDraft(is.Body, m, st) || MarkedDraft(is.Body, m)) && !Accepted(is) || mine(st, m, worktext.ByMeaning(is.Body)[m].Text)
 }
 
 // mine says whether text is as the role wrote a section of meaning m (the
 // state's `wrote`).
-func mine(st *State, m work.Meaning, text string) bool {
+func mine(st *State, m worktext.Meaning, text string) bool {
 	_, wrote := st.wrote(m)
 	return wrote != "" && wrote == BodyDigest(text)
 }
@@ -335,11 +335,11 @@ func Revisable(is forge.Issue, st *State, r *SpecReview) []string {
 	if r == nil {
 		return nil
 	}
-	have := work.ByMeaning(is.Body)
+	have := worktext.ByMeaning(is.Body)
 	var out []string
 	for _, name := range r.In {
-		m := work.MeaningOf(name)
-		if _, ok := have[m]; ok && (slices.Contains(work.Required, m) || work.Testers(m)) && !work.Has(out, m) && Rewritable(is, st, m) {
+		m := worktext.MeaningOf(name)
+		if _, ok := have[m]; ok && (slices.Contains(worktext.Required, m) || worktext.Testers(m)) && !worktext.Has(out, m) && Rewritable(is, st, m) {
 			out = append(out, name)
 		}
 	}
@@ -356,5 +356,5 @@ func Unrevised(is forge.Issue, st *State, comments []string) []string {
 	if r == nil || st == nil || r.Body != st.Answered {
 		return nil // not answered yet: read for that, not for this
 	}
-	return slices.DeleteFunc(Revisable(is, st, r), func(n string) bool { return work.Has(st.Revised, work.MeaningOf(n)) })
+	return slices.DeleteFunc(Revisable(is, st, r), func(n string) bool { return worktext.Has(st.Revised, worktext.MeaningOf(n)) })
 }

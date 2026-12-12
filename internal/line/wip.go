@@ -24,9 +24,9 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 const (
@@ -163,7 +163,7 @@ func testsFirst(cfg *routing.Config, s routing.State) bool {
 // its Validation names scenarios, and neither a tester's open Draft nor
 // a proof kind stands for them. comments: the issue's, when read already.
 func untested(cfg *routing.Config, b forge.Backlog, t *tally, s routing.State, is forge.Issue, comments []string) (bool, error) {
-	if !testsFirst(cfg, s) || t.moved[is.ID] || len(work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)) == 0 {
+	if !testsFirst(cfg, s) || t.moved[is.ID] || len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) == 0 {
 		return false, nil
 	}
 	if ok, err := t.drafted(b, is.ID); err != nil || ok {
@@ -305,7 +305,7 @@ func retest(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s routi
 	}
 	where := fmt.Sprintf("#%d", is.ID)
 	why := fmt.Sprintf("its %s names scenarios, and no tester's Draft nor proof kind stands for them: the %s does not take it before its tests",
-		work.Name(work.Validation), s.Role)
+		worktext.Name(worktext.Validation), s.Role)
 	if had && rec.Retest == s.Name {
 		if rec.RetestKept == labeled {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-untested-left", Level: "info", Where: where,

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/scale"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // How far the role goes (ADR-0026): one setting, `autonomy`, a preset of
@@ -345,7 +345,7 @@ func (m KindMode) Say() string {
 		what = fmt.Sprintf("act, %d a run", m.Max)
 	}
 	if m.Kind == "refine" && m.Mode == Act && m.Drafts == Propose {
-		what += fmt.Sprintf(", %s and %s drafts proposed", work.Name(work.Need), work.Name(work.Validation))
+		what += fmt.Sprintf(", %s and %s drafts proposed", worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
 	}
 	what += " (" + m.Origin + ")"
 	if strings.HasPrefix(m.Kind, "close-") && m.Mode == Off {

@@ -3,8 +3,8 @@ package backlog
 import (
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The tester writes an issue's Verification from its acceptance tests, as
@@ -20,8 +20,8 @@ var TesterMarker = forge.Marker("verification=tester")
 // wrote before ADR-0066, as it wrote it (its state po's `wrote`). A
 // person's, or one a person edited, is kept.
 func TestersToWrite(body string, po *State) bool {
-	t := work.ByMeaning(body)[work.Verification].Text
-	return strings.TrimSpace(t) == "" || strings.Contains(t, TesterMarker) || mine(po, work.Verification, t)
+	t := worktext.ByMeaning(body)[worktext.Verification].Text
+	return strings.TrimSpace(t) == "" || strings.Contains(t, TesterMarker) || mine(po, worktext.Verification, t)
 }
 
 // WithVerification is a body with text as its Verification, the tester's:
@@ -32,7 +32,7 @@ func WithVerification(body, text string, po *State) (out string, changed bool) {
 	if !TestersToWrite(body, po) {
 		return body, false
 	}
-	old := work.ByMeaning(body)[work.Verification]
+	old := worktext.ByMeaning(body)[worktext.Verification]
 	c := Proposal{Verification: TesterMarker + "\n\n" + strings.TrimSpace(text)}
 	if strings.TrimSpace(old.Text) != "" {
 		c.Revise = []string{old.Heading}

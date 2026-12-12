@@ -14,8 +14,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // BlockedElsewhere opens the line's reason for a block it did not make:
@@ -121,12 +121,12 @@ func (p *Plan) scopeKeptOf(f forge.Backlog, is forge.Issue, c *Proposal) ([]stri
 	var added []string
 	for _, k := range kept {
 		if !strings.Contains(c.Scope, "`"+k+"`") {
-			c.Scope = strings.TrimSpace(c.Scope + "\n- `" + k + "`: a new test file the developer kept beside the " + work.Name(work.Scope) + ".")
+			c.Scope = strings.TrimSpace(c.Scope + "\n- `" + k + "`: a new test file the developer kept beside the " + worktext.Name(worktext.Scope) + ".")
 			added = append(added, k)
 		}
 	}
 	if len(added) > 0 {
-		said := fmt.Sprintf("its %s names `%s` now: new test files the developer kept beside it", work.Name(work.Scope), strings.Join(added, "`, `"))
+		said := fmt.Sprintf("its %s names `%s` now: new test files the developer kept beside it", worktext.Name(worktext.Scope), strings.Join(added, "`, `"))
 		c.Why = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(c.Why), ".") + "; " + said + ".")
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-kept", Level: "info", Where: c.where(), Message: said})
 	}
@@ -164,9 +164,9 @@ func (p *Plan) checkBlocked(c *Proposal) (rule, why string) {
 	case c.Do == "ready" && blocked:
 		return "blocked-first", fmt.Sprintf("#%d is %s: `unblock` it, to the state it came from or to refine, rather than ready", c.Issue, LabelBlocked)
 	case c.Do == "unblock" && p.narrowDropped[c.Issue]:
-		return "scope-not-narrowed", fmt.Sprintf("not moved out of Blocked: its run crossed its size, and the narrowing of its %s beside this was not written: back on the same %[1]s, the run would cross the same", work.Name(work.Scope))
+		return "scope-not-narrowed", fmt.Sprintf("not moved out of Blocked: its run crossed its size, and the narrowing of its %s beside this was not written: back on the same %[1]s, the run would cross the same", worktext.Name(worktext.Scope))
 	case c.Do == "unblock" && len(p.widenDropped[c.Issue]) > 0:
-		return "scope-not-widened", fmt.Sprintf("not moved out of Blocked: the developer asked to widen its %s with %s, and its %[1]s did not change", work.Name(work.Scope), strings.Join(p.widenDropped[c.Issue], ", "))
+		return "scope-not-widened", fmt.Sprintf("not moved out of Blocked: the developer asked to widen its %s with %s, and its %[1]s did not change", worktext.Name(worktext.Scope), strings.Join(p.widenDropped[c.Issue], ", "))
 	}
 	if c.Do == "unblock" || c.Do == "blocked" {
 		if p.revisited == nil {

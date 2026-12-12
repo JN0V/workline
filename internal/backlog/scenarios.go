@@ -4,14 +4,14 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // ScenariosNoneSilent opens the product owner's word on an issue it holds
 // in refine, its Validation prose, no scenario the tester reads (#1019):
 // ready, it would skip its tests without a word.
-var ScenariosNoneSilent = "its " + work.Name(work.Validation) + " names no scenario the tester reads"
+var ScenariosNoneSilent = "its " + worktext.Name(worktext.Validation) + " names no scenario the tester reads"
 
 // HeldForScenarios says whether the product owner's word on an issue is
 // that it holds it for its Validation's scenarios.
@@ -30,8 +30,8 @@ const rewritesOwn = "; the text is the product owner's own"
 // `Draft:`, never a person's (Revisable). An empty Validation is not:
 // it is missing (NotReady).
 func ScenariosUnread(is forge.Issue, st *State) (unread, own bool) {
-	v := work.ByMeaning(is.Body)[work.Validation]
-	if strings.TrimSpace(markup.ReplaceAllString(v.Text, "")) == "" || len(work.Scenarios(v.Text)) > 0 {
+	v := worktext.ByMeaning(is.Body)[worktext.Validation]
+	if strings.TrimSpace(markup.ReplaceAllString(v.Text, "")) == "" || len(worktext.Scenarios(v.Text)) > 0 {
 		return false, false
 	}
 	return true, len(Revisable(is, st, &SpecReview{In: []string{v.Heading}})) > 0
@@ -47,9 +47,9 @@ func scenariosUnreadWhy(own bool) string {
 // it waits in refine, and who rewrites its Validation, how.
 func scenariosUnreadSaid(silent string) string {
 	next := "a person accepts named scenarios the product owner proposes from its words, when it proposes them (" + LabelAccepted + "), or rewrites each scenario of its " +
-		work.Name(work.Validation) + " as " + work.ScenarioForm + ", or as a `Scenario: <name>` line with its Given / When / Then below; it then goes to its tests"
+		worktext.Name(worktext.Validation) + " as " + worktext.ScenarioForm + ", or as a `Scenario: <name>` line with its Given / When / Then below; it then goes to its tests"
 	if strings.HasSuffix(silent, rewritesOwn) {
-		next = "the product owner rewrites its " + work.Name(work.Validation) + ", each scenario " + work.ScenarioForm +
+		next = "the product owner rewrites its " + worktext.Name(worktext.Validation) + ", each scenario " + worktext.ScenarioForm +
 			"; or a person does; it then goes to its tests"
 	}
 	return Said("The product owner", "leaves this issue in refine: no test would be written first", strings.TrimSuffix(silent, rewritesOwn), next)
@@ -59,11 +59,11 @@ func scenariosUnreadSaid(silent string) string {
 // test can name, what holds it from ready and how it answers: a `refine`
 // rewriting the Validation when it is its own; an `ask` otherwise.
 func ScenariosUnreadTask(own bool) string {
-	s := "I" + ScenariosNoneSilent[1:] + ", so no test can name one: it stays out of ready until it does. The form: each scenario a bullet " + work.ScenarioForm + ". "
+	s := "I" + ScenariosNoneSilent[1:] + ", so no test can name one: it stays out of ready until it does. The form: each scenario a bullet " + worktext.ScenarioForm + ". "
 	if own {
-		return s + "It is yours to rewrite: answer with a `refine` giving its whole new " + work.Name(work.Validation) + " in that form, its meaning unchanged.\n"
+		return s + "It is yours to rewrite: answer with a `refine` giving its whole new " + worktext.Name(worktext.Validation) + " in that form, its meaning unchanged.\n"
 	}
-	return s + "It is a person's, never written over: propose its scenarios — a `refine` giving its whole " + work.Name(work.Validation) +
+	return s + "It is a person's, never written over: propose its scenarios — a `refine` giving its whole " + worktext.Name(worktext.Validation) +
 		" in that form, from their words, with `correct: [validation]`. It is proposed for their yes, theirs kept until then.\n"
 }
 
@@ -82,7 +82,7 @@ var markedDraft = regexp.MustCompile(`(?i)^(?:\*\*|__)?draft\s*:`)
 // `Draft:` (#1019): its writer, a person or an import, said it is not
 // final. It is not ready until it is rewritten — the role may, Rewritable
 // — or a person accepts it (workline:accepted); never taken as written.
-func MarkedDraft(body string, m work.Meaning) bool {
-	text := strings.TrimSpace(markup.ReplaceAllString(work.ByMeaning(body)[m].Text, ""))
+func MarkedDraft(body string, m worktext.Meaning) bool {
+	text := strings.TrimSpace(markup.ReplaceAllString(worktext.ByMeaning(body)[m].Text, ""))
 	return drafted(m) && markedDraft.MatchString(text)
 }

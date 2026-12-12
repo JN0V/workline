@@ -35,6 +35,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
 	"github.com/JN0V/workline/internal/kit/reviewmark"
@@ -43,7 +44,6 @@ import (
 	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The kinds an objection names, as the ADR words them.
@@ -177,21 +177,21 @@ func kindNames() string {
 
 // answer is what the answer run's pre leaves for post, in in/answer.json.
 type answer struct {
-	Mode      string        `json:"mode"`
-	Why       string        `json:"why,omitempty"` // a malformed objection's reason
-	MR        int           `json:"merge-request"`
-	Issue     int           `json:"issue"`
-	Thread    string        `json:"thread"`
-	URL       string        `json:"url"`
-	File      string        `json:"file"`
-	Kind      string        `json:"kind,omitempty"`
-	Scenario  work.Scenario `json:"scenario"`
-	Answers   int           `json:"answers"`   // the tester's answers in the thread already
-	FiveWhys  bool          `json:"five-whys"` // this answer is the one the five whys are due on
-	Decided   string        `json:"decided"`   // a person's decision, past the bound
-	Record    record        `json:"record"`
-	Waiting   int           `json:"waiting"` // the objections left for the next runs
-	Objection objection     `json:"objection"`
+	Mode      string            `json:"mode"`
+	Why       string            `json:"why,omitempty"` // a malformed objection's reason
+	MR        int               `json:"merge-request"`
+	Issue     int               `json:"issue"`
+	Thread    string            `json:"thread"`
+	URL       string            `json:"url"`
+	File      string            `json:"file"`
+	Kind      string            `json:"kind,omitempty"`
+	Scenario  worktext.Scenario `json:"scenario"`
+	Answers   int               `json:"answers"`   // the tester's answers in the thread already
+	FiveWhys  bool              `json:"five-whys"` // this answer is the one the five whys are due on
+	Decided   string            `json:"decided"`   // a person's decision, past the bound
+	Record    record            `json:"record"`
+	Waiting   int               `json:"waiting"` // the objections left for the next runs
+	Objection objection         `json:"objection"`
 	// Line: the routing's states, as pre read them: where the issue goes
 	// to settle or to block (ADR-0059).
 	Line []routing.State `json:"line,omitempty"`
@@ -205,8 +205,8 @@ type answer struct {
 	// Scenarios, a test missing's: the issue's, the test may be any's;
 	// From, the pull request whose review found it, where the answer is
 	// said too (#1265).
-	Scenarios []work.Scenario `json:"scenarios,omitempty"`
-	From      int             `json:"from,omitempty"`
+	Scenarios []worktext.Scenario `json:"scenarios,omitempty"`
+	From      int                 `json:"from,omitempty"`
 	// Found: the line the review found it on, as its why names it: the
 	// developer reads the answer by it. Title: the finding's, after it,
 	// which the reviewer reads the answer by, its line moved or not.
@@ -406,7 +406,7 @@ func answerPre(runDir, repo string, s Settings) int {
 		}
 	}
 	a.Text, a.Author = is.Title+"\n"+is.Body, is.Author
-	scenarios := Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)
+	scenarios := Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)
 	for _, sc := range scenarios {
 		if o.Scenario != "" && norm(sc.Name) == norm(o.Scenario) {
 			a.Scenario = sc
@@ -443,7 +443,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	if a.Kind == "missing" {
 		a.From, a.Found, a.Title = reviewedOn(o.Why)
 		if a.From > 0 && a.Found != "" {
-			a.Code, a.CodeUnread = foundCode(f, repo, a.From, work.LineOff(a.Found), s)
+			a.Code, a.CodeUnread = foundCode(f, repo, a.From, worktext.LineOff(a.Found), s)
 		}
 	}
 	if line, err := routing.Load(repo); err == nil {
@@ -530,7 +530,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	fmt.Fprintf(&b, "## The test, `%s`, as it stands\n\n````\n%s\n````\n", a.File, strings.TrimRight(string(data), "\n"))
 	if a.Kind == "missing" {
 		fmt.Fprintf(&b, "Your other tests of #%d: %s.\n", a.Issue, strings.Join(otherFiles(a.Record, a.File), ", "))
-		switch file := work.LineOff(a.Found); {
+		switch file := worktext.LineOff(a.Found); {
 		case a.Code != "":
 			fmt.Fprintf(&b, "\n## The code the finding is on, `%s`, as pull request %d has it\n\n````\n%s\n````\n", file, a.From, a.Code)
 		case a.CodeUnread != "":
@@ -591,7 +591,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
 			var code strings.Builder
-			cuts = writeCode(&code, repo, is.Title+"\n"+is.Body, work.ByMeaning(is.Body)[work.Scope].Text, nil, nil, s)
+			cuts = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
 			return head + code.String() + tail
 		})
 		if err := sayCuts(runDir, s, lines, cuts); err != nil {

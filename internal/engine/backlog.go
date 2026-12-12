@@ -22,10 +22,10 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -846,7 +846,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 func testsFirst(repo string, is forge.Issue) bool {
 	line, err := routing.Load(repo)
 	return err == nil && line.Runs("tester") &&
-		len(work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)) > 0
+		len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0
 }
 
 // featureMilestone puts a feature made ready in the next open milestone

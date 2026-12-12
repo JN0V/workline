@@ -1,6 +1,6 @@
 //go:build workline_alias
 
-package work
+package worktext
 
 // An engine built for the conformance cases that prove the table is the
 // one place a heading is read (ADR-0039, `engine-tags: [workline_alias]`):

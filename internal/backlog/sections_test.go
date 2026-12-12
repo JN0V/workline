@@ -5,17 +5,17 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // newNames gives two meanings a new name in front, the old one still read,
 // as ADR-0039 does: every read and write of a section must follow, and
 // nothing else than the table changes.
 func newNames(t *testing.T) {
-	was := work.Headings
-	t.Cleanup(func() { work.Headings = was })
-	work.Headings = work.Headings.With(work.Need, "Problem").With(work.Validation, "Accepted when")
+	was := worktext.Headings
+	t.Cleanup(func() { worktext.Headings = was })
+	worktext.Headings = worktext.Headings.With(worktext.Need, "Problem").With(worktext.Validation, "Accepted when")
 }
 
 const (
@@ -40,7 +40,7 @@ func TestReadyFollowsTheTable(t *testing.T) {
 	st := &State{Wrote: map[string]string{"Validation": BodyDigest(draft)}}
 	for _, h := range []string{"## Validation", "## Accepted when"} {
 		body := "## Need\n\nA.\n\n" + h + draft + "\n\n## Verification\n\nC.\n\n## Scope\n\nD."
-		if !IsDraft(body, work.Validation, st) || NotReady(forge.Issue{Body: body}, st, false) == nil || NotReady(forge.Issue{Body: body}, st, true) != nil {
+		if !IsDraft(body, worktext.Validation, st) || NotReady(forge.Issue{Body: body}, st, false) == nil || NotReady(forge.Issue{Body: body}, st, true) != nil {
 			t.Errorf("%s: a draft of the role's not accepted holds ready back, accepted it does not", h)
 		}
 		if own := Own(forge.Issue{Body: body}, st); !slices.Equal(own, []string{strings.TrimPrefix(h, "## "), "Scope"}) {

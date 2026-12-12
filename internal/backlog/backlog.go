@@ -19,8 +19,8 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // HiddenLevel is the level an issue's state records for a value the role
@@ -412,7 +412,7 @@ func (s State) say() string {
 		}
 	case strings.HasPrefix(s.Silent, NoTestSilent):
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "leaves this issue in refine, for a person", s.Silent,
-			"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+work.Name(work.Validation)+
+			"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+worktext.Name(worktext.Validation)+
 				" so a test checks it; it does not go to its tests again as it stands")))
 	case HeldForScenarios(s.Silent):
 		lines = append(lines, strings.TrimSpace(scenariosUnreadSaid(s.Silent)))
@@ -458,7 +458,7 @@ func drafts(c Proposal) string {
 		}
 	}
 	for _, m := range layout() {
-		if len(c.Added) == 0 || work.Has(c.Added, m) {
+		if len(c.Added) == 0 || worktext.Has(c.Added, m) {
 			write(named(c.Added, m), c.Text(m))
 		}
 	}
@@ -1180,7 +1180,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			p.narrowDropped[c.Issue] = true
 		}
 		narrowed := func(c Proposal) {
-			if narrowing && !c.ToReporter && work.Has(c.Added, work.Scope) {
+			if narrowing && !c.ToReporter && worktext.Has(c.Added, worktext.Scope) {
 				p.narrowDropped[c.Issue] = false
 			}
 		}
@@ -1403,7 +1403,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 					}
 					d.Act = c
 					p.Findings = append(p.Findings, verdict.Finding{Rule: "drafts-proposed", Level: "info", Where: c.where(),
-						Message: fmt.Sprintf("its %s and %s are proposed on the issue, not written in it: the role is set to propose them (autonomy cautious, or acts.refine.drafts)", work.Name(work.Need), work.Name(work.Validation))})
+						Message: fmt.Sprintf("its %s and %s are proposed on the issue, not written in it: the role is set to propose them (autonomy cautious, or acts.refine.drafts)", worktext.Name(worktext.Need), worktext.Name(worktext.Validation))})
 				}
 			}
 			if correction != nil {
@@ -1413,7 +1413,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 					// One proposal a refine an issue: the drafts and the
 					// correction, one yes.
 					for _, h := range correction.Act.Correct {
-						m := work.MeaningOf(h)
+						m := worktext.MeaningOf(h)
 						extra.Act.setText(m, correction.Act.Text(m))
 					}
 					extra.Act.Correct = correction.Act.Correct
@@ -1651,10 +1651,10 @@ func Missing(is forge.Issue, st *State) []string { return missingSections(is, st
 // has empty; a person's text on top is its Need (NeedOnTop).
 func missingSections(is forge.Issue, st *State) []string {
 	var lacks []string
-	have := work.ByMeaning(is.Body)
-	for _, m := range work.Required {
-		if strings.TrimSpace(have[m].Text) == "" && (m != work.Need || !NeedOnTop(is, st)) {
-			lacks = append(lacks, work.Name(m))
+	have := worktext.ByMeaning(is.Body)
+	for _, m := range worktext.Required {
+		if strings.TrimSpace(have[m].Text) == "" && (m != worktext.Need || !NeedOnTop(is, st)) {
+			lacks = append(lacks, worktext.Name(m))
 		}
 	}
 	return lacks
@@ -2277,7 +2277,7 @@ func (p *Plan) scopeRead(repo string, c Proposal) bool {
 	if !p.config.RunAgain || !slices.Contains(p.config.Scope, c.Issue) || len(files) == 0 {
 		return false
 	}
-	if work.Guessed(c.Scope) {
+	if worktext.Guessed(c.Scope) {
 		return true
 	}
 	read := 0
@@ -2341,7 +2341,7 @@ func (p *Plan) scopeUnread(repo string, c Proposal) string {
 	}
 	given := slices.Contains(p.config.CodeRead, c.Issue) || !p.noCodeGiven(repo, c.Issue) || again
 	if !given || p.codeFirst[c.Issue] && !p.given(c.Issue, p.firstNamed[c.Issue]) && !again {
-		return fmt.Sprintf("its %[1]s was left out: no code of #%[2]d was given in this run, so its paths would be a guess. The code they name is read at the next run, and its %[1]s is written from that code", work.Name(work.Scope), c.Issue)
+		return fmt.Sprintf("its %[1]s was left out: no code of #%[2]d was given in this run, so its paths would be a guess. The code they name is read at the next run, and its %[1]s is written from that code", worktext.Name(worktext.Scope), c.Issue)
 	}
 	return ""
 }
@@ -2423,7 +2423,7 @@ func (p *Plan) checkKeep(f forge.Backlog, repo, role string, st *State, c *Propo
 // maxSources files the commit holds, the line quoted from one of them.
 func checkSources(repo string, c Proposal) (rule, why string) {
 	if len(c.Sources) == 0 || len(c.Sources) > maxSources {
-		return "sources-unknown", fmt.Sprintf("could not tell which code #%d is about (1 to %d files named): nothing changed; add a %s naming them, or leave it", c.Issue, maxSources, work.Name(work.Scope))
+		return "sources-unknown", fmt.Sprintf("could not tell which code #%d is about (1 to %d files named): nothing changed; add a %s naming them, or leave it", c.Issue, maxSources, worktext.Name(worktext.Scope))
 	}
 	for _, s := range c.Sources {
 		path, _, _ := strings.Cut(s, "#")
@@ -2494,7 +2494,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			// one, or a new file on a line `New:`.
 			// A path the repository ignores is one a build writes, a value
 			// in the Scope, never a file to change (#1411).
-			unfound := work.Unfound(c.Scope, append(Tracked(repo), onBranch...))
+			unfound := worktext.Unfound(c.Scope, append(Tracked(repo), onBranch...))
 			ignored := Ignored(repo, unfound)
 			for _, u := range unfound {
 				if !slices.Contains(ignored, u) && !slices.Contains(bad, u) {
@@ -2521,25 +2521,25 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 				// A bad path the lines kept still name (glued to a name
 				// character, or normalised) leaves the Scope whole to drop.
 				stillNamed := slices.ContainsFunc(bad, func(b string) bool { return namesPath(rest, b) || strings.Contains(rest, b) })
-				if rest != "" && widened && !stillNamed && (len(c.Sources) > 0 || work.MarksNew(rest)) {
+				if rest != "" && widened && !stillNamed && (len(c.Sources) > 0 || worktext.MarksNew(rest)) {
 					c.Scope = rest
 					c.ScopeDropped = bad
 					for _, b := range bad {
 						p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-line-dropped", Level: "info", Where: c.where(),
-							Message: fmt.Sprintf("its %s line naming `%s` was left out: not in the repository; the other lines are written", work.Name(work.Scope), b)})
+							Message: fmt.Sprintf("its %s line naming `%s` was left out: not in the repository; the other lines are written", worktext.Name(worktext.Scope), b)})
 					}
 					bad = nil
 				}
 			}
 			switch {
-			case len(c.Sources) == 0 && len(bad) == 0 && !work.MarksNew(c.Scope):
+			case len(c.Sources) == 0 && len(bad) == 0 && !worktext.MarksNew(c.Scope):
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.where(),
-					Message: fmt.Sprintf("could not tell which files #%d is about, so its %[2]s was left out: add a %[2]s naming them, or leave it", c.Issue, work.Name(work.Scope))})
+					Message: fmt.Sprintf("could not tell which files #%d is about, so its %[2]s was left out: add a %[2]s naming them, or leave it", c.Issue, worktext.Name(worktext.Scope))})
 			case len(bad) > 0:
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.where(),
-					Message: fmt.Sprintf("its %[1]s named %[2]s, which the repository does not hold, so it was left out: name a path it holds, a glob matching one, or a new file on a line `New:`", work.Name(work.Scope), strings.Join(bad, ", "))})
+					Message: fmt.Sprintf("its %[1]s named %[2]s, which the repository does not hold, so it was left out: name a path it holds, a glob matching one, or a new file on a line `New:`", worktext.Name(worktext.Scope), strings.Join(bad, ", "))})
 			}
-			if len(c.Sources) == 0 && !work.MarksNew(c.Scope) || len(bad) > 0 {
+			if len(c.Sources) == 0 && !worktext.MarksNew(c.Scope) || len(bad) > 0 {
 				c.Scope, c.Sources = "", nil
 				if p.scopeLost == nil {
 					p.scopeLost = map[int]bool{}
@@ -2588,14 +2588,14 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			if p.config.SpecReview && !c.ToReporter {
 				c.Revise = Revisable(is, st, SpecOpen(is, comments))
 			}
-			for _, m := range []work.Meaning{work.Need, work.Validation} {
+			for _, m := range []worktext.Meaning{worktext.Need, worktext.Validation} {
 				// A section its writer marked `Draft:` (#1019): the role's
 				// to rewrite, unless a person accepted it.
-				if h := work.ByMeaning(is.Body)[m].Heading; MarkedDraft(is.Body, m) && !Accepted(is) && !c.ToReporter && !slices.Contains(c.Revise, h) {
+				if h := worktext.ByMeaning(is.Body)[m].Heading; MarkedDraft(is.Body, m) && !Accepted(is) && !c.ToReporter && !slices.Contains(c.Revise, h) {
 					c.Revise = append(c.Revise, h)
 				}
 			}
-			if s := work.ByMeaning(is.Body)[work.Scope]; work.Guessed(s.Text) && !c.ToReporter && !slices.Contains(c.Revise, s.Heading) {
+			if s := worktext.ByMeaning(is.Body)[worktext.Scope]; worktext.Guessed(s.Text) && !c.ToReporter && !slices.Contains(c.Revise, s.Heading) {
 				// A Scope its writer marked a guess (#970), the role's at
 				// every level (ADR-0060): rewritten once its code is read
 				// (#1126), never held back as drafted already.
@@ -2604,7 +2604,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			if unread, own := ScenariosUnread(is, st); unread && own && p.config.Tester && !c.ToReporter {
 				// Its own Validation, no test could name a scenario of:
 				// rewritten in the form the tester reads (#855).
-				if v := work.ByMeaning(is.Body)[work.Validation].Heading; !slices.Contains(c.Revise, v) {
+				if v := worktext.ByMeaning(is.Body)[worktext.Validation].Heading; !slices.Contains(c.Revise, v) {
 					c.Revise = append(c.Revise, v)
 				}
 			}
@@ -2613,8 +2613,8 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 				// the sections a test is written from, those the role may
 				// rewrite, rewritten so one can be — never held back as
 				// drafted already. A person's Validation is asked of them.
-				for _, m := range []work.Meaning{work.Verification, work.Validation, work.Scope} {
-					if h := work.ByMeaning(is.Body)[m].Heading; h != "" && Rewritable(is, st, m) && !slices.Contains(c.Revise, h) {
+				for _, m := range []worktext.Meaning{worktext.Verification, worktext.Validation, worktext.Scope} {
+					if h := worktext.ByMeaning(is.Body)[m].Heading; h != "" && Rewritable(is, st, m) && !slices.Contains(c.Revise, h) {
 						c.Revise = append(c.Revise, h)
 					}
 				}
@@ -2634,7 +2634,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 				// goes into the Scope, the role's at every level
 				// (ADR-0060): the tester and the developer build from the
 				// body, never from its comments.
-				if s := work.ByMeaning(is.Body)[work.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
+				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
 					c.Revise = append(c.Revise, s)
 				}
 			}
@@ -2643,14 +2643,14 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 				// ask for files outside its Scope (#921, ADR-0063 §9): the
 				// Scope, the role's at every level (ADR-0060), rewritten
 				// to widen it.
-				if s := work.ByMeaning(is.Body)[work.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
+				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
 					c.Revise = append(c.Revise, s)
 				}
 			}
 			if p.sizeAsked(c.Issue) && !c.ToReporter {
 				// Asked on its size (ADR-0064, step 3): the Scope, the
 				// role's at every level, rewritten to narrow it (#1193).
-				if s := work.ByMeaning(is.Body)[work.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
+				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
 					c.Revise = append(c.Revise, s)
 				}
 			}
@@ -2677,7 +2677,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		if len(added) == 0 && len(c.Correct) == 0 && unread != "" {
 			// Its Scope alone, left out: nothing keeps its paths. The
 			// agent names them with a sources, no line quoted.
-			return "scope-unread", fmt.Sprintf("nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written from that code at the next run", c.Issue, work.Name(work.Scope))
+			return "scope-unread", fmt.Sprintf("nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written from that code at the next run", c.Issue, worktext.Name(worktext.Scope))
 		}
 		if unread != "" {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-unread", Level: "info", Where: c.where(), Message: unread})
@@ -2735,7 +2735,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 				p.unread = map[int]string{}
 			}
 			p.unread[c.Issue] = scenariosUnreadWhy(own)
-			return "scenarios-unread", fmt.Sprintf("not moved to ready: %s (%s)", ScenariosNoneSilent, work.ScenarioForm)
+			return "scenarios-unread", fmt.Sprintf("not moved to ready: %s (%s)", ScenariosNoneSilent, worktext.ScenarioForm)
 		}
 		if c.Proof != nil && !c.Retest {
 			return p.checkProof(f, c)
@@ -2768,7 +2768,7 @@ func (p *Plan) plain(is forge.Issue, st *State, c *Proposal) {
 	if strings.TrimSpace(c.Description) != "" {
 		c.Description = ""
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "description-kept", Level: "info", Where: c.where(),
-			Message: fmt.Sprintf("its description is left as it is: a role's text on top is taken into the %s it drafts, never rewritten apart", work.Name(work.Need))})
+			Message: fmt.Sprintf("its description is left as it is: a role's text on top is taken into the %s it drafts, never rewritten apart", worktext.Name(worktext.Need))})
 	}
 	said := c.Lift
 	c.Lift = false
@@ -2798,22 +2798,22 @@ func (p *Plan) repeats(is forge.Issue, st *State, c *Proposal) {
 	if limit <= 0 {
 		limit = RepeatedPercentMax
 	}
-	have := work.ByMeaning(is.Body)
-	written := func(m work.Meaning) bool { // a draft this refine writes in the body
-		return strings.TrimSpace(c.Text(m)) != "" && !work.Has(c.Refused, m) &&
-			(strings.TrimSpace(have[m].Text) == "" || work.Has(c.Revise, m))
+	have := worktext.ByMeaning(is.Body)
+	written := func(m worktext.Meaning) bool { // a draft this refine writes in the body
+		return strings.TrimSpace(c.Text(m)) != "" && !worktext.Has(c.Refused, m) &&
+			(strings.TrimSpace(have[m].Text) == "" || worktext.Has(c.Revise, m))
 	}
-	drop := func(m work.Meaning, n int) {
+	drop := func(m worktext.Meaning, n int) {
 		name := named(nil, m)
 		if s, ok := have[m]; ok {
 			name = s.Heading
 		}
 		switch m {
-		case work.Need:
+		case worktext.Need:
 			c.Need = ""
-		case work.Example:
+		case worktext.Example:
 			c.Example = ""
-		case work.Steps:
+		case worktext.Steps:
 			c.Steps = ""
 		}
 		c.Repeated = append(c.Repeated, name)
@@ -2822,20 +2822,20 @@ func (p *Plan) repeats(is forge.Issue, st *State, c *Proposal) {
 	}
 	c.Repeated = nil
 	top := DescriptionOf(is.Body)
-	if written(work.Need) && NeedOnTop(is, st) {
+	if written(worktext.Need) && NeedOnTop(is, st) {
 		if n := Repeated(c.Need, top); n > limit {
-			drop(work.Need, n)
+			drop(worktext.Need, n)
 		}
 	}
-	need := have[work.Need].Text
-	if written(work.Need) {
+	need := have[worktext.Need].Text
+	if written(worktext.Need) {
 		need = c.Need
 	}
 	above := StripDrafts(need)
-	if !c.Lift || !written(work.Need) {
+	if !c.Lift || !written(worktext.Need) {
 		above = top + "\n\n" + above
 	}
-	for _, m := range []work.Meaning{work.Example, work.Steps} {
+	for _, m := range []worktext.Meaning{worktext.Example, worktext.Steps} {
 		if !written(m) {
 			continue
 		}
@@ -2948,15 +2948,15 @@ func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
 			keys[key] = true
 		}
 		for _, sec := range []struct {
-			field work.Meaning
+			field worktext.Meaning
 			text  string
-		}{{work.Need, ch.Need}, {work.Validation, ch.Validation}, {work.Scope, ch.Scope}} {
+		}{{worktext.Need, ch.Need}, {worktext.Validation, ch.Validation}, {worktext.Scope, ch.Scope}} {
 			if strings.TrimSpace(sec.text) == "" {
-				return "split-sections", fmt.Sprintf("%q has no %s: each child has its %s, %s and %s", ch.Title, sec.field, work.Name(work.Need), work.Name(work.Validation), work.Name(work.Scope))
+				return "split-sections", fmt.Sprintf("%q has no %s: each child has its %s, %s and %s", ch.Title, sec.field, worktext.Name(worktext.Need), worktext.Name(worktext.Validation), worktext.Name(worktext.Scope))
 			}
 		}
 		if len(ch.Sources) == 0 || len(ch.Sources) > maxSources {
-			return "sources-unknown", fmt.Sprintf("not split: the part %q names no file of the repository (1 to %d) for its %s", ch.Title, maxSources, work.Name(work.Scope))
+			return "sources-unknown", fmt.Sprintf("not split: the part %q names no file of the repository (1 to %d) for its %s", ch.Title, maxSources, worktext.Name(worktext.Scope))
 		}
 		for _, k := range ch.After {
 			if k < 1 || k > len(c.Into) || k == i+1 {
@@ -3023,56 +3023,56 @@ func ListChildren(body string, ids []int) string {
 		list = append(list, fmt.Sprintf("- [ ] #%d", id))
 	}
 	text := strings.Join(list, "\n")
-	body, footer := work.Footer(body)
-	if _, ok := work.Sections(body)["Sub-issues"]; ok {
-		return work.WithFooter(fill(body, "Sub-issues", text), footer)
+	body, footer := worktext.Footer(body)
+	if _, ok := worktext.Sections(body)["Sub-issues"]; ok {
+		return worktext.WithFooter(fill(body, "Sub-issues", text), footer)
 	}
-	return work.WithFooter(strings.TrimRight(body, " \r\n")+"\n\n"+SubIssuesHeading+"\n\n"+text, footer)
+	return worktext.WithFooter(strings.TrimRight(body, " \r\n")+"\n\n"+SubIssuesHeading+"\n\n"+text, footer)
 }
 
 // layout is the order the role writes an issue's sections in, the table's
-// (work.Headings): the person's part above a thematic break, the builder's
+// (worktext.Headings): the person's part above a thematic break, the builder's
 // below it. The example and the steps are never required.
-func layout() []work.Meaning { return work.Headings.Meanings() }
+func layout() []worktext.Meaning { return worktext.Headings.Meanings() }
 
 // builder says whether a section is of the builder's part, below the break.
-func builder(m work.Meaning) bool { return work.Headings.Builder(m) }
+func builder(m worktext.Meaning) bool { return worktext.Headings.Builder(m) }
 
 // drafted says whether the role writes a section as a draft, a person's to
 // state: the person's part.
-func drafted(m work.Meaning) bool { return m != "" && !builder(m) }
+func drafted(m worktext.Meaning) bool { return m != "" && !builder(m) }
 
 // Drafted says whether the role writes a section, by its heading, as a
 // draft, a person's to make theirs: the need and how it is accepted, an
 // example, the steps to reproduce. Not marked a draft, it is a person's.
-func Drafted(name string) bool { return drafted(work.MeaningOf(name)) }
+func Drafted(name string) bool { return drafted(worktext.MeaningOf(name)) }
 
 // Text is the text a refine gives a section, by its meaning: the fields of
 // a refine are named by meaning.
-func (c Proposal) Text(m work.Meaning) string {
+func (c Proposal) Text(m worktext.Meaning) string {
 	switch m {
-	case work.Need:
+	case worktext.Need:
 		return c.Need
-	case work.Example:
+	case worktext.Example:
 		return c.Example
-	case work.Steps:
+	case worktext.Steps:
 		return c.Steps
-	case work.Validation:
+	case worktext.Validation:
 		return c.Validation
-	case work.Verification:
+	case worktext.Verification:
 		return c.Verification
-	case work.Scope:
+	case worktext.Scope:
 		return c.Scope
 	}
 	return ""
 }
 
 // named is the heading names give meaning m, or the one it is written under.
-func named(names []string, m work.Meaning) string {
-	if n, ok := work.Headings.In(names, m); ok {
+func named(names []string, m worktext.Meaning) string {
+	if n, ok := worktext.Headings.In(names, m); ok {
 		return n
 	}
-	return work.Name(m)
+	return worktext.Name(m)
 }
 
 // DraftMarker marks a section the role drafted and no person made theirs.
@@ -3088,8 +3088,8 @@ func DraftLine(role string) string { return DraftMarker }
 // text marked so, and as the role wrote it (the state's `wrote`) — one a
 // person edited is theirs, the marker left in it or not. A draft written
 // before the role kept its digest is told by its marker alone.
-func IsDraft(body string, m work.Meaning, st *State) bool {
-	text := work.ByMeaning(body)[m].Text
+func IsDraft(body string, m worktext.Meaning, st *State) bool {
+	text := worktext.ByMeaning(body)[m].Text
 	if !drafted(m) || !strings.Contains(text, DraftMarker) {
 		return false
 	}
@@ -3099,7 +3099,7 @@ func IsDraft(body string, m work.Meaning, st *State) bool {
 
 // HasDraft says whether an issue's body holds a draft of the role's still.
 func HasDraft(body string, st *State) bool {
-	return slices.ContainsFunc(layout(), func(m work.Meaning) bool { return IsDraft(body, m, st) })
+	return slices.ContainsFunc(layout(), func(m worktext.Meaning) bool { return IsDraft(body, m, st) })
 }
 
 // Refine is an issue's body with the sections it lacks written: one there
@@ -3112,11 +3112,11 @@ func HasDraft(body string, st *State) bool {
 // folded there — a cause, its fix — goes to the end of the last builder's
 // section written, kept on top when none is (#841).
 func Refine(body string, c Proposal, role string) (string, []string, []string) {
-	have := work.ByMeaning(body)
-	body, footer := work.Footer(body) // a section added goes above the body's footer
+	have := worktext.ByMeaning(body)
+	body, footer := worktext.Footer(body) // a section added goes above the body's footer
 	body = strings.TrimRight(body, " \r\n")
 	type write struct {
-		m           work.Meaning
+		m           worktext.Meaning
 		name, text  string
 		ok, revised bool
 	}
@@ -3124,7 +3124,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 	var kept []string
 	for _, m := range layout() {
 		text := Inert(strings.TrimSpace(c.Text(m))) // no quick action run on GitLab when the body is written
-		if text == "" || work.Has(c.Refused, m) || work.Testers(m) && role != TesterRole {
+		if text == "" || worktext.Has(c.Refused, m) || worktext.Testers(m) && role != TesterRole {
 			// The Verification is the tester's to write (ADR-0066): one
 			// another role gives is left out.
 			continue
@@ -3135,7 +3135,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		// A section there is written under its heading in the body; one
 		// missing, under the heading the table writes.
 		old, ok := have[m]
-		name := work.Name(m)
+		name := worktext.Name(m)
 		if ok {
 			name = old.Heading
 		}
@@ -3143,7 +3143,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		// (docs/adr/0060-the-person-is-on-the-loop.md, §2): written to
 		// answer the reviewer, or to add to it what the issue settles,
 		// each line a person wrote kept word for word (#2512).
-		revise := work.Has(c.Revise, m) || m == work.Scope && keepsLines(old.Text, text)
+		revise := worktext.Has(c.Revise, m) || m == worktext.Scope && keepsLines(old.Text, text)
 		revised := ok && strings.TrimSpace(old.Text) != "" && revise && squeeze(StripDrafts(old.Text)) != squeeze(StripDrafts(text))
 		if ok && strings.TrimSpace(old.Text) != "" && !revised {
 			kept = append(kept, name)
@@ -3159,7 +3159,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 	}
 	var added []string
 	for i, w := range writes {
-		if w.m == work.Need && c.Lift && DescriptionOf(body) != "" {
+		if w.m == worktext.Need && c.Lift && DescriptionOf(body) != "" {
 			// Its text on top, a role's, is this draft now: said once.
 			if folded := Folded(body); folded != "" && below >= 0 {
 				writes[below].text += "\n\n" + folded
@@ -3178,12 +3178,12 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		added = append(added, w.name)
 	}
 	if len(added) == 0 {
-		return work.WithFooter(body, footer), added, kept
+		return worktext.WithFooter(body, footer), added, kept
 	}
-	if f := strings.TrimSpace(footer); work.Break(f) && slices.ContainsFunc(added, isBuilder) {
+	if f := strings.TrimSpace(footer); worktext.Break(f) && slices.ContainsFunc(added, isBuilder) {
 		footer = "" // a break alone after the person's part: the one put above the builder's
 	}
-	return work.WithFooter(withBreak(body), footer), added, kept
+	return worktext.WithFooter(withBreak(body), footer), added, kept
 }
 
 // keepsLines says whether text holds each line of old that is not blank,
@@ -3202,21 +3202,21 @@ func keepsLines(old, text string) bool {
 }
 
 // isBuilder says whether a section, by its heading, is of the builder's part.
-func isBuilder(name string) bool { return builder(work.MeaningOf(name)) }
+func isBuilder(name string) bool { return builder(worktext.MeaningOf(name)) }
 
 // insert adds a section where the layout puts it: after the nearest one
 // before it in the body — above the break when it is the person's —, else
 // before the nearest one after it, else after the body's text; at the
 // level of the heading it goes by.
-func insert(body string, m work.Meaning, text string) string {
+func insert(body string, m worktext.Meaning, text string) string {
 	lines := strings.Split(body, "\n")
-	at := map[work.Meaning]int{} // the line of each section of the layout, the last when written twice
+	at := map[worktext.Meaning]int{} // the line of each section of the layout, the last when written twice
 	for i, l := range lines {
-		if h, ok := work.Heading(l); ok && work.MeaningOf(h) != "" {
-			at[work.MeaningOf(h)] = i
+		if h, ok := worktext.Heading(l); ok && worktext.MeaningOf(h) != "" {
+			at[worktext.MeaningOf(h)] = i
 		}
 	}
-	name := work.Name(m)
+	name := worktext.Name(m)
 	section := func(i int) string { // at the level of heading i; "## " beside a bold label
 		if !strings.HasPrefix(lines[i], "#") {
 			return "## " + name + "\n\n" + text
@@ -3232,7 +3232,7 @@ func insert(body string, m work.Meaning, text string) string {
 		}
 		next := i + 1
 		for next < len(lines) {
-			if _, ok := work.Heading(lines[next]); ok || strings.HasPrefix(lines[next], "# ") {
+			if _, ok := worktext.Heading(lines[next]); ok || strings.HasPrefix(lines[next], "# ") {
 				break
 			}
 			next++
@@ -3263,7 +3263,7 @@ func breakAbove(lines []string, i int) int {
 		switch {
 		case strings.TrimSpace(lines[j]) == "":
 			continue
-		case work.Break(lines[j]) && j > 0 && strings.TrimSpace(lines[j-1]) == "":
+		case worktext.Break(lines[j]) && j > 0 && strings.TrimSpace(lines[j-1]) == "":
 			return j
 		}
 		return -1
@@ -3288,9 +3288,9 @@ func withBreak(body string) string {
 	lines := strings.Split(body, "\n")
 	person, builders := -1, -1
 	for i, l := range lines {
-		h, ok := work.Heading(l)
+		h, ok := worktext.Heading(l)
 		switch {
-		case !ok || work.MeaningOf(h) == "":
+		case !ok || worktext.MeaningOf(h) == "":
 		case isBuilder(h) && builders < 0:
 			builders = i
 		case !isBuilder(h) && builders >= 0:
@@ -3309,12 +3309,12 @@ func withBreak(body string) string {
 func fill(body, name, text string) string {
 	lines := strings.Split(body, "\n")
 	for i, l := range lines {
-		if h, ok := work.Heading(l); !ok || h != name {
+		if h, ok := worktext.Heading(l); !ok || h != name {
 			continue
 		}
 		end := i + 1
 		for end < len(lines) {
-			if _, ok := work.Heading(lines[end]); ok || strings.HasPrefix(lines[end], "# ") {
+			if _, ok := worktext.Heading(lines[end]); ok || strings.HasPrefix(lines[end], "# ") {
 				break
 			}
 			end++
@@ -3419,14 +3419,14 @@ func StripDrafts(body string) string {
 // person's text on top, with no Need section, is its Need (NeedOnTop).
 func NotReady(is forge.Issue, st *State, accepted bool) []string {
 	body := is.Body
-	have := work.ByMeaning(body)
+	have := worktext.ByMeaning(body)
 	var out []string
-	for _, m := range work.Required {
+	for _, m := range worktext.Required {
 		text := strings.TrimSpace(have[m].Text)
 		switch {
-		case m == work.Need && text == "" && NeedOnTop(is, st):
+		case m == worktext.Need && text == "" && NeedOnTop(is, st):
 		case text == "":
-			out = append(out, work.Name(m)+" is missing")
+			out = append(out, worktext.Name(m)+" is missing")
 		case !accepted && IsDraft(body, m, st):
 			out = append(out, have[m].Heading+" is still a draft: accept it ("+LabelAccepted+") or edit it")
 		case !Accepted(is) && MarkedDraft(body, m):
@@ -3680,7 +3680,7 @@ func ProposalComment(author string, c Proposal, role string) string {
 		fmt.Fprintf(&b, "**What it understood:** %s\n\n", w)
 	}
 	for _, m := range layout() {
-		name, ok := work.Headings.In(c.Added, m)
+		name, ok := worktext.Headings.In(c.Added, m)
 		if !ok {
 			continue
 		}
@@ -3704,18 +3704,18 @@ func ProposalComment(author string, c Proposal, role string) string {
 		Sources      []string `yaml:"sources,flow,omitempty"`
 	}{}
 	for _, name := range c.Added {
-		switch work.MeaningOf(name) {
-		case work.Need:
+		switch worktext.MeaningOf(name) {
+		case worktext.Need:
 			kept.Need = c.Need
-		case work.Example:
+		case worktext.Example:
 			kept.Example = c.Example
-		case work.Steps:
+		case worktext.Steps:
 			kept.Steps = c.Steps
-		case work.Verification:
+		case worktext.Verification:
 			kept.Verification = c.Verification
-		case work.Validation:
+		case worktext.Validation:
 			kept.Validation = c.Validation
-		case work.Scope:
+		case worktext.Scope:
 			kept.Scope, kept.Sources = c.Scope, c.Sources
 		}
 	}
@@ -3954,7 +3954,7 @@ func describe(c Proposal, verb string) string {
 			switch {
 			case n == DescriptionName:
 				continue
-			case lifted && work.MeaningOf(n) == work.Need:
+			case lifted && worktext.MeaningOf(n) == worktext.Need:
 				n += " (draft, from the text on top)"
 			case Drafted(n):
 				n += " (draft)"
@@ -4070,13 +4070,13 @@ func refined(c Proposal) string {
 	for _, n := range c.Added {
 		name := n
 		if n == DescriptionName {
-			said = append(said, fmt.Sprintf("Rewrote: the text on top as the %s, in plain words.", work.Name(work.Need)))
+			said = append(said, fmt.Sprintf("Rewrote: the text on top as the %s, in plain words.", worktext.Name(worktext.Need)))
 			continue
 		}
 		if Drafted(n) {
 			name += " (draft)"
 		}
-		if work.Has(c.Revise, work.MeaningOf(n)) {
+		if worktext.Has(c.Revise, worktext.MeaningOf(n)) {
 			changed = append(changed, name)
 		} else {
 			added = append(added, name)
@@ -4093,7 +4093,7 @@ func refined(c Proposal) string {
 	}
 	said = append(said, notWritten(c)...)
 	for _, d := range c.ScopeDropped {
-		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", work.Name(work.Scope), d))
+		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", worktext.Name(worktext.Scope), d))
 	}
 	if c.CloseDropped {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
@@ -4222,14 +4222,14 @@ func (p *Plan) recordDrafted(c Proposal) {
 		p.ledger.States = map[int]*State{}
 	}
 	is := p.issues[c.Issue]
-	have := work.ByMeaning(is.Body)
+	have := worktext.ByMeaning(is.Body)
 	st := State{}
 	if old := p.ledger.States[c.Issue]; old != nil {
 		st = *old
 		st.Wrote = maps.Clone(old.Wrote)
 	}
 	for _, m := range layout() {
-		if !drafted(m) || work.Has(c.Refused, m) || strings.TrimSpace(c.Text(m)) == "" {
+		if !drafted(m) || worktext.Has(c.Refused, m) || strings.TrimSpace(c.Text(m)) == "" {
 			continue
 		}
 		if sec, ok := have[m]; ok {

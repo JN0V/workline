@@ -28,11 +28,11 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/steer"
-	"github.com/JN0V/workline/internal/work"
 )
 
 const boundsFile = "bounds.json"
@@ -140,7 +140,7 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	// The Scope's paths and globs, nothing guessed from a name (ADR-0065,
 	// change 2): a hint, a file beyond it listed on the pull request.
 	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Blobs: map[string]string{}}
-	for _, sc := range work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text) {
+	for _, sc := range worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text) {
 		b.Scenarios = append(b.Scenarios, sc.Name)
 	}
 	// The project's one definition, as every role reads it (ADR-0065).
@@ -274,12 +274,12 @@ func scopeEntry(p string) (string, bool) {
 }
 
 // inRepo is scope, each path a file of files names in its place: `parts.go`
-// the one file of that name (work.InRepo); a folder, or a name several
+// the one file of that name (worktext.InRepo); a folder, or a name several
 // files have, left as written.
 func inRepo(scope, files []string) []string {
 	out := slices.Clone(scope)
 	for i, p := range out {
-		if f := work.InRepo(p, files); f != "" {
+		if f := worktext.InRepo(p, files); f != "" {
 			out[i] = f
 		}
 	}
@@ -287,11 +287,11 @@ func inRepo(scope, files []string) []string {
 }
 
 // under says whether p is one of roots or in one of them, or matches one
-// that is a pattern, as the tester reads a Scope (work.Files, #801).
+// that is a pattern, as the tester reads a Scope (worktext.Files, #801).
 func under(p string, roots []string) bool {
 	return slices.ContainsFunc(roots, func(r string) bool {
 		r = path.Clean(r)
-		if work.Pattern(r) && pathglob.Match(r, p) {
+		if worktext.Pattern(r) && pathglob.Match(r, p) {
 			return true
 		}
 		return r != "." && (p == r || strings.HasPrefix(p, r+"/"))
@@ -434,7 +434,7 @@ func beyondKept(repo string, b Bounds, patches []intent.Intention, why map[strin
 // BeyondHeading heads the list of files beyond the Scope, on the pull
 // request and in a round's commit: the reviewer's `intent` lens reads
 // it there.
-var BeyondHeading = "Beyond the " + work.Name(work.Scope)
+var BeyondHeading = "Beyond the " + worktext.Name(worktext.Scope)
 
 // unionBeyond is a with each file of b it lacks, a later reason kept
 // where the earlier gave none.
@@ -473,7 +473,7 @@ func (c checker) newTestBeside(p string) bool {
 func testBeside(home string, scope []string, isDir func(string) bool) bool {
 	for _, s := range scope {
 		s = path.Clean(s)
-		if work.Pattern(s) {
+		if worktext.Pattern(s) {
 			continue
 		}
 		dir := s

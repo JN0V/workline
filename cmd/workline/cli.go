@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // command is one command of the dispatcher: what `workline --help` lists,
@@ -55,8 +55,8 @@ func init() {
 // says them: "A, B, C and D".
 func required() string {
 	var names []string
-	for _, m := range work.Required {
-		names = append(names, work.Name(m))
+	for _, m := range worktext.Required {
+		names = append(names, worktext.Name(m))
 	}
 	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
 }

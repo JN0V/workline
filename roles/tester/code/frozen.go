@@ -23,9 +23,9 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // record is what the tester keeps on its Draft: the issue, the base its
@@ -48,7 +48,7 @@ type record struct {
 	Errored []string `json:"errored,omitempty"`
 	// Scenarios: the issue's, as the run that wrote the tests read them,
 	// for the auditor (ADR-0046); none in a record written before.
-	Scenarios []work.Scenario `json:"scenarios,omitempty"`
+	Scenarios []worktext.Scenario `json:"scenarios,omitempty"`
 	// Covers: each scenario's tests, as the agent declared them and the
 	// red proof found them (ADR-0065, change 4): the developer's
 	// objection names a scenario by them. None in a record written before,

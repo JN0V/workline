@@ -15,11 +15,11 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/work"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -496,7 +496,7 @@ func replaceSection(body, name string, text string) (string, bool) {
 	fence, start, level := "", -1, 0
 	for i, l := range lines {
 		was := fence
-		fence = work.Fenced(strings.TrimRight(l, "\n"), fence)
+		fence = worktext.Fenced(strings.TrimRight(l, "\n"), fence)
 		if fence != "" || was != "" {
 			continue
 		}

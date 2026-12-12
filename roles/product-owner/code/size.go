@@ -13,9 +13,9 @@ import (
 	"strconv"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // noSplit says why is is offered no split for its size, "" when it is:
@@ -77,7 +77,7 @@ func backstopSaid(is forge.Issue, comments []string, off bool, why, news string,
 		decide = person + " (no `split`: " + no + ")"
 	}
 	return fmt.Sprintf("Blocked (%s), at its backstop: %s. Read again because %s. Spent on it so far: %s. Its runs in all reached its backstop: no role runs on it again as it is, and neither a narrower %s nor a size tier you grant lifts it. Decide one, its `why` one plain line: %s. Never `ready`, `unblock`, `refine` nor `size` on it.\n",
-		backlog.LabelBlocked, why, news, spent(), work.Name(work.Scope), decide)
+		backlog.LabelBlocked, why, news, spent(), worktext.Name(worktext.Scope), decide)
 }
 
 // predictSaid asks for is's size at ready, against its normal (§2): split
@@ -115,7 +115,7 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 		said += " (no `split`: " + why + ")"
 	}
 	return fmt.Sprintf("Its size, before `ready`: predict what the line's runs on it will spend, from its %s's files, its scenarios and its effort, against its normal here: %s fresh tokens an issue of its kind (%s). Well past it: %s. Within it, nothing more.\n",
-		work.Name(work.Scope), line.Tokens(n), from, said)
+		worktext.Name(worktext.Scope), line.Tokens(n), from, said)
 }
 
 // spentSaid is what is spent so far against its normal and its backstop,

@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // An issue a role opened — an import's item, a finding — starts with a
@@ -43,7 +43,7 @@ func splitTop(body string) (top, rest string) {
 		if fence, code = inFence(l, fence); code {
 			continue
 		}
-		if _, ok := work.Heading(l); ok {
+		if _, ok := worktext.Heading(l); ok {
 			return strings.Join(lines[:i], "\n"), strings.Join(lines[i:], "\n")
 		}
 	}
@@ -209,7 +209,7 @@ func RolesTop(is forge.Issue, st *State) (bool, string) {
 // engine reads it so, with no agent and nothing recorded; a person's own
 // Need section, or a draft of one, is read instead.
 func NeedOnTop(is forge.Issue, st *State) bool {
-	if strings.TrimSpace(work.ByMeaning(is.Body)[work.Need].Text) != "" || DescriptionOf(is.Body) == "" {
+	if strings.TrimSpace(worktext.ByMeaning(is.Body)[worktext.Need].Text) != "" || DescriptionOf(is.Body) == "" {
 		return false
 	}
 	if st == nil && opener.MatchString(is.Body) {

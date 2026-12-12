@@ -17,10 +17,10 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/commitmsg"
 	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // written are the files its patches touch, its code and its tests apart,
@@ -190,7 +190,7 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, 
 		fmt.Fprintf(&b, "- Tests, in a commit apart: %s.\n", files(a.Tests))
 	}
 	if len(a.Beside) > 0 {
-		fmt.Fprintf(&b, "- New test files beside the issue's %s: %s; the product owner adds them to the %[1]s at its next run.\n", work.Name(work.Scope), files(a.Beside))
+		fmt.Fprintf(&b, "- New test files beside the issue's %s: %s; the product owner adds them to the %[1]s at its next run.\n", worktext.Name(worktext.Scope), files(a.Beside))
 	}
 	if a.NoTest {
 		b.WriteString("- The tester found that no acceptance test applied to this issue: no test is frozen for it.\n")
@@ -203,7 +203,7 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, 
 	}
 	if len(a.Beyond) > 0 {
 		fmt.Fprintf(&b, "\n## %s\n\nFiles changed beyond the issue's %s, the product owner's hint, each with its agent's reason: the reviewer's intent lens judges each.\n\n%s",
-			BeyondHeading, work.Name(work.Scope), devmark.BeyondLines(a.Beyond))
+			BeyondHeading, worktext.Name(worktext.Scope), devmark.BeyondLines(a.Beyond))
 	}
 	if len(a.Unproven) > 0 {
 		fmt.Fprintf(&b, "\n## %s\n\n%s\n\n%s\n", UnprovenHeading, unprovenLead, strings.Join(a.Unproven, "\n"))
@@ -220,7 +220,7 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, 
 			b.WriteString(u + "\n")
 		}
 	}
-	fmt.Fprintf(&b, "\n## %s\n\n", work.Name(work.Verification))
+	fmt.Fprintf(&b, "\n## %s\n\n", worktext.Name(worktext.Verification))
 	fmt.Fprintf(&b, "- %s\n", rightsLine())
 	if a.AgentFailed != "" {
 		fmt.Fprintf(&b, "- Its agent failed: %s. What it edited was proven all the same.\n", a.AgentFailed)

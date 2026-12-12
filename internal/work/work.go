@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -68,12 +69,12 @@ func ReadyOnForge(f forge.Forge, id int) *verdict.Verdict {
 }
 
 func check(content string) []verdict.Finding {
-	sections := ByMeaning(content)
+	sections := worktext.ByMeaning(content)
 	var missing []verdict.Finding
-	for _, m := range Required {
+	for _, m := range worktext.Required {
 		if strings.TrimSpace(sections[m].Text) == "" {
-			missing = append(missing, verdict.Finding{Rule: "not-ready", Where: Name(m),
-				Message: fmt.Sprintf("## %s is missing or empty", Name(m))})
+			missing = append(missing, verdict.Finding{Rule: "not-ready", Where: worktext.Name(m),
+				Message: fmt.Sprintf("## %s is missing or empty", worktext.Name(m))})
 		}
 	}
 	return missing

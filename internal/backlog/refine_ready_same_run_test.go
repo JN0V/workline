@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // Report matches apply: Given a run holding a refine and a ready on the same
@@ -18,8 +18,8 @@ import (
 // draft no person accepted and no assumption takes, so the plan never says
 // the issue is moved to ready.
 func TestReportMatchesApply(t *testing.T) {
-	need, verif, scope := work.Name(work.Need), work.Name(work.Verification), work.Name(work.Scope)
-	valid := work.Name(work.Validation)
+	need, verif, scope := worktext.Name(worktext.Need), worktext.Name(worktext.Verification), worktext.Name(worktext.Scope)
+	valid := worktext.Name(worktext.Validation)
 	body := "## " + need + "\n\nRows are lost on export.\n\n---\n\n## " + valid + "\n\n" + DraftMarker +
 		"\n\nIt must export every row.\n\n## " + verif + "\n\nRun the export.\n\n## " + scope + "\n\nexport.go"
 	st := State{Confirmed: "abc1234"}

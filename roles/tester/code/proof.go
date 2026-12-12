@@ -17,10 +17,10 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // proofOf reads the kind a note names, and its reason; false when no note
@@ -175,7 +175,7 @@ func sentBack(runDir, repo string, is forge.Issue, comments []string) (int, bool
 		"written again, the tests would send it back to refine, and refine to its tests. The tester said: " + p.Reason
 	data, _ := json.Marshal(p)
 	body := backlog.Said("The tester", "leaves this issue blocked", why,
-		"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+work.Name(work.Validation)+
+		"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+worktext.Name(worktext.Validation)+
 			" so a test checks it, then takes "+backlog.LabelBlocked+" off") +
 		"\n<!-- workline:" + backlog.ProofMark + string(data) + " -->"
 	intents := []intent.Intention{

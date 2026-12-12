@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The tester's branches: an issue's tests, one an issue
@@ -274,7 +274,7 @@ func Untested(is forge.Issue, comments, drafts []string) bool {
 	if _, ok := ReadProof(comments); ok {
 		return false
 	}
-	return len(work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)) > 0
+	return len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0
 }
 
 // TesterAnswerKey starts the sticky key of the tester's answer to a

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The issues a change closes, as GitHub and GitLab read the keywords; a
@@ -70,7 +70,7 @@ func TestBeyondListed(t *testing.T) {
 // too; words every scenario shares, or another's, are not on it.
 func TestFoundOnAScenario(t *testing.T) {
 	body := "## Need\n\nA mean.\n\n## Validation\n\n- **Empty list:** Given no values,\n  When the mean is asked,\n  Then it is 0.\n- **Zeros skipped:** Given [0, 2, 4],\n  When the mean is asked,\n  Then it is 3.\n\n## Scope\n\ncalc/\n"
-	is := ClosedIssue{ID: 4, Text: issueText(&forge.Issue{ID: 4, Title: "Mean", Body: body}), Scenarios: work.Scenarios("- **Empty list:** Given no values,\n  When the mean is asked,\n  Then it is 0.\n- **Zeros skipped:** Given [0, 2, 4],\n  When the mean is asked,\n  Then it is 3.\n")}
+	is := ClosedIssue{ID: 4, Text: issueText(&forge.Issue{ID: 4, Title: "Mean", Body: body}), Scenarios: worktext.Scenarios("- **Empty list:** Given no values,\n  When the mean is asked,\n  Then it is 0.\n- **Zeros skipped:** Given [0, 2, 4],\n  When the mean is asked,\n  Then it is 3.\n")}
 	on := func(quote string) bool {
 		c := candidates{Related: []Finding{{Lens: "intent", Where: "#4", Cause: Quote{Path: "#4", Quote: quote}}}}
 		return c.foundOn(is, 1)

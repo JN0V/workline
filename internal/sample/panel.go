@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/judge"
 	"github.com/JN0V/workline/internal/kit/judgemark"
 	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // A false verdict is two models disagreeing: the role's and the auditor's.
@@ -157,7 +157,7 @@ func (rd *reader) settleByPanel(key, kind string, actSaysSo bool, proofs []Proof
 	}
 	said := statements[kind]
 	if kind == "ready" {
-		said = fmt.Sprintf("the issue was ready: one need, a %s whose scenarios prove it, a %s, nothing left open in its comments, and any choice of what the product does was a person's (a detail is no such choice)", work.Name(work.Validation), work.Name(work.Scope))
+		said = fmt.Sprintf("the issue was ready: one need, a %s whose scenarios prove it, a %s, nothing left open in its comments, and any choice of what the product does was a person's (a detail is no such choice)", worktext.Name(worktext.Validation), worktext.Name(worktext.Scope))
 	}
 	so := "Yes: " + said + "."
 	not := "No: it is not so that " + said

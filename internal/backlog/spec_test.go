@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 func TestSpecReviewReadsBack(t *testing.T) {
@@ -46,7 +46,7 @@ func TestSpecReviewUnreadSaid(t *testing.T) {
 // record written before, its headings of letters only, reads the same and
 // is written the same.
 func TestSpecReviewHoldsAnyHeading(t *testing.T) {
-	in := []string{work.Name(work.Steps), "Acceptance criteria", "What happened?", "Notes, ideas", "Critères", "a --> b", "C++ at 100%"}
+	in := []string{worktext.Name(worktext.Steps), "Acceptance criteria", "What happened?", "Notes, ideas", "Critères", "a --> b", "C++ at 100%"}
 	r := SpecReview{Body: "3f9a1c0e2b7d", Round: 3, Open: 2, In: in}
 	got, err := ReadSpecReview([]string{r.String() + "\n\n" + SpecMarker})
 	if err != nil || got == nil || got.Round != 3 || got.Open != 2 || !slices.Equal(got.In, in) {
@@ -123,7 +123,7 @@ func TestRevisableBuildersPartAlwaysPersonsPartWhenOwn(t *testing.T) {
 			t.Errorf("a person's issue, state %v: own %v, want Scope", st, got)
 		}
 	}
-	for m, want := range map[work.Meaning]bool{work.Need: false, work.Example: false, work.Validation: false, work.Verification: false, work.Scope: true} {
+	for m, want := range map[worktext.Meaning]bool{worktext.Need: false, worktext.Example: false, worktext.Validation: false, worktext.Verification: false, worktext.Scope: true} {
 		if got := Rewritable(person, nil, m); got != want {
 			t.Errorf("a person's %s rewritable: %v, want %v", m, got, want)
 		}

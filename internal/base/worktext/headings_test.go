@@ -1,4 +1,4 @@
-package work
+package worktext
 
 import (
 	"go/ast"
@@ -74,11 +74,11 @@ func TestHeadingsNamedOnlyInTheTable(t *testing.T) {
 		}
 	}
 	heading := regexp.MustCompile(`\b(` + strings.Join(words, "|") + `)\b`)
-	root := filepath.Join("..", "..")
+	root := filepath.Join("..", "..", "..")
 	for _, dir := range []string{"internal", "cmd"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") ||
-				filepath.ToSlash(path) == "../../internal/work/headings.go" {
+				filepath.ToSlash(path) == "../../../internal/base/worktext/headings.go" {
 				return err
 			}
 			src, err := os.ReadFile(path)
@@ -100,7 +100,7 @@ func TestHeadingsNamedOnlyInTheTable(t *testing.T) {
 					text = lit.Value
 				}
 				if h := heading.FindString(text); h != "" {
-					t.Errorf("%s: names the heading %q: read it from the table (work.Name)", fset.Position(lit.Pos()), h)
+					t.Errorf("%s: names the heading %q: read it from the table (worktext.Name)", fset.Position(lit.Pos()), h)
 				}
 				return true
 			})

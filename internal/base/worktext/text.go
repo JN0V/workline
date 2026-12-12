@@ -1,4 +1,6 @@
-package work
+// Package worktext reads the text of a work item: its sections and
+// headings, its scenarios and its scope.
+package worktext
 
 import (
 	"regexp"

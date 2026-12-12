@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // A parent and its parts (ADR-0029): a need split into children stays
@@ -47,7 +47,7 @@ func SplitInto(is forge.Issue, st *State) []int {
 	for _, n := range is.Children {
 		add(n)
 	}
-	for _, m := range taskRef.FindAllStringSubmatch(work.Sections(is.Body)["Sub-issues"], -1) {
+	for _, m := range taskRef.FindAllStringSubmatch(worktext.Sections(is.Body)["Sub-issues"], -1) {
 		if n, err := strconv.Atoi(m[1]); err == nil {
 			add(n)
 		}
@@ -68,7 +68,7 @@ var verificationItem = regexp.MustCompile(`^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\
 // VerificationItems are the items of a body's Verification section: each
 // list item, or, with no list, the section whole.
 func VerificationItems(body string) []string {
-	text := strings.TrimSpace(work.ByMeaning(body)[work.Verification].Text)
+	text := strings.TrimSpace(worktext.ByMeaning(body)[worktext.Verification].Text)
 	if text == "" {
 		return nil
 	}
@@ -181,11 +181,11 @@ func ReadEvidence(parent forge.Issue, parts []Part, role string, tests TestFinde
 	ev.AllClosed = ev.Parts > 0 && ev.Closed == ev.Parts
 	notYet := map[bool]string{true: "**Not proved**", false: "**Not proved yet**"}[ev.AllClosed]
 	items := VerificationItems(parent.Body)
-	proofs := work.Name(work.Verification)
+	proofs := worktext.Name(worktext.Verification)
 	if len(items) == 0 {
 		fmt.Fprintf(&b, "\nThis issue has no %s of its own: nothing to prove its parts against; a person judges from the parts alone.\n", proofs)
 	} else {
-		fmt.Fprintf(&b, "\n**Its %[1]s**, each item against the parts delivered — proved when a part's %[1]s, the scenario of its %[2]s that delivers it, or what closed it, quotes it, and a test it names, or that part's %[1]s declares for that scenario, is in the code:\n\n", proofs, work.Name(work.Validation))
+		fmt.Fprintf(&b, "\n**Its %[1]s**, each item against the parts delivered — proved when a part's %[1]s, the scenario of its %[2]s that delivers it, or what closed it, quotes it, and a test it names, or that part's %[1]s declares for that scenario, is in the code:\n\n", proofs, worktext.Name(worktext.Validation))
 		for _, item := range items {
 			q := proof(item, parts)
 			where := q.where
@@ -280,7 +280,7 @@ func ReadEvidence(parent forge.Issue, parts []Part, role string, tests TestFinde
 			missing = append(missing, "the part of "+issueList(ev.Undone)+" not delivered")
 		}
 		if n := len(ev.Unproved); n > 0 {
-			missing = append(missing, fmt.Sprintf("%d item(s) of its %s not proved", n, work.Name(work.Verification)))
+			missing = append(missing, fmt.Sprintf("%d item(s) of its %s not proved", n, worktext.Name(worktext.Verification)))
 		}
 		if len(missing) > 0 {
 			b.WriteString(" Before accepting: " + strings.Join(missing, "; ") + ".")
@@ -317,12 +317,12 @@ func proof(item string, parts []Part) quoted {
 		if len(p.Closers) > 0 {
 			closed = ", closed by " + closerName(p.Closers[0])
 		}
-		sections := work.ByMeaning(p.Issue.Body)
-		if s := sections[work.Verification]; strings.Contains(plain(s.Text), want) {
+		sections := worktext.ByMeaning(p.Issue.Body)
+		if s := sections[worktext.Verification]; strings.Contains(plain(s.Text), want) {
 			return quoted{where: fmt.Sprintf("quoted in #%d's %s%s", p.ID, s.Heading, closed)}
 		}
-		if s := sections[work.Validation]; strings.Contains(plain(s.Text), want) {
-			q := scenarioProof(want, s.Text, sections[work.Verification])
+		if s := sections[worktext.Validation]; strings.Contains(plain(s.Text), want) {
+			q := scenarioProof(want, s.Text, sections[worktext.Verification])
 			q.where = fmt.Sprintf("quoted in #%d's %s%s%s", p.ID, s.Heading, q.where, closed)
 			if q.short == "" {
 				return q
@@ -356,9 +356,9 @@ const (
 // sales", proved by `tests.test_x` in its Verification". Short says why
 // none proves it: the quote in no scenario, no line for it, no test named,
 // or no test can check it.
-func scenarioProof(want, validation string, verification work.Section) quoted {
+func scenarioProof(want, validation string, verification worktext.Section) quoted {
 	name := ""
-	for _, sc := range work.Scenarios(validation) {
+	for _, sc := range worktext.Scenarios(validation) {
 		if strings.Contains(plain(sc.Name+" "+sc.Text), want) {
 			name = sc.Name
 			break
@@ -370,7 +370,7 @@ func scenarioProof(want, validation string, verification work.Section) quoted {
 	q := quoted{where: fmt.Sprintf(", its scenario \"%s\"", name)}
 	heading := verification.Heading
 	if heading == "" {
-		heading = work.Name(work.Verification)
+		heading = worktext.Name(worktext.Verification)
 	}
 	for _, line := range declared(verification.Text) {
 		label, text, _ := strings.Cut(line, "\x00")

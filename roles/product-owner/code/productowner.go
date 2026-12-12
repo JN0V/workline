@@ -32,13 +32,13 @@ import (
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/codepick"
 	"github.com/JN0V/workline/internal/kit/testdef"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The role joins the engine by name (internal/contract).
@@ -452,11 +452,11 @@ func Pre(runDir, repo string) int {
 			}
 			if len(ev.TestUnread) > 0 {
 				findings = append(findings, verdict.Finding{Rule: "proof-test-unread", Level: "warn", Where: fmt.Sprintf("#%d", is.ID),
-					Message: fmt.Sprintf("its %s names %s as proof, and the code could not be read for it: the item is said not proved, never the test missing", work.Name(work.Verification), strings.Join(ev.TestUnread, ", "))})
+					Message: fmt.Sprintf("its %s names %s as proof, and the code could not be read for it: the item is said not proved, never the test missing", worktext.Name(worktext.Verification), strings.Join(ev.TestUnread, ", "))})
 			}
 			if len(ev.NoTest) > 0 {
 				findings = append(findings, verdict.Finding{Rule: "proof-test-missing", Level: "warn", Where: fmt.Sprintf("#%d", is.ID),
-					Message: fmt.Sprintf("its %s rests on %s as proof, and the code at this commit holds no such test: the item is said not proved", work.Name(work.Verification), strings.Join(ev.NoTest, ", "))})
+					Message: fmt.Sprintf("its %s rests on %s as proof, and the code at this commit holds no such test: the item is said not proved", worktext.Name(worktext.Verification), strings.Join(ev.NoTest, ", "))})
 			}
 			if ev.AllClosed {
 				alone := "the role never closes it alone"
@@ -465,7 +465,7 @@ func Pre(runDir, repo string) int {
 				}
 				msg := fmt.Sprintf("its %d parts are closed: for a person to accept, by closing it or with %s — %s", ev.Parts, backlog.AcceptedLabel(b), alone)
 				if len(ev.Undone) > 0 || len(ev.Unproved) > 0 {
-					msg += fmt.Sprintf("; not delivered: %d part(s), not proved: %d %s item(s)", len(ev.Undone), len(ev.Unproved), work.Name(work.Verification))
+					msg += fmt.Sprintf("; not delivered: %d part(s), not proved: %d %s item(s)", len(ev.Undone), len(ev.Unproved), worktext.Name(worktext.Verification))
 				}
 				findings = append(findings, verdict.Finding{Rule: "parent-to-accept", Level: "info", Where: fmt.Sprintf("#%d", is.ID), Message: msg})
 				// Proposed to a person, its yes one label (ADR-0029,
@@ -940,17 +940,17 @@ func Pre(runDir, repo string) int {
 				// The developer's first step sent it back to ask for files
 				// outside the Scope (ADR-0063, §9): widened, or ready as it is.
 				review += fmt.Sprintf("Sent back to refine by the developer: its code needs `%s`, outside the issue's %s; its comment says why. Decide one, its `why` one plain line: to widen it, `refine` with `scope`, the %[2]s rewritten whole with these files in it, and `sources`, then `ready`; or `ready` as it is, why the %[2]s must not take them in the `why`: the developer asked the same files again, a person decides.\n",
-					strings.Join(files, "`, `"), work.Name(work.Scope))
+					strings.Join(files, "`, `"), worktext.Name(worktext.Scope))
 			}
 			if kept := keptMissing(d.is, d.comments); len(kept) > 0 {
 				// New test files the developer kept beside the Scope
 				// (ADR-0063, §9): folded into it at this run.
 				review += fmt.Sprintf("The developer kept new test files beside its %s: `%s`. Add them to the %[1]s with a `refine`, the %[1]s whole and its `sources`; the engine adds any you leave out of a %[1]s you write.\n",
-					work.Name(work.Scope), strings.Join(kept, "`, `"))
+					worktext.Name(worktext.Scope), strings.Join(kept, "`, `"))
 			}
 			if readyOpen(d.is, d.st, cfg) {
 				review += fmt.Sprintf("Ready: its %s, %s and %s are there, %s and %s a person's — propose `ready` when it is evident: one need, scenarios that prove it, nothing left open in its comments; the engine checks it. The %s is the tester's, written from its tests.\n",
-					work.Name(work.Need), work.Name(work.Validation), work.Name(work.Scope), work.Name(work.Need), work.Name(work.Validation), work.Name(work.Verification))
+					worktext.Name(worktext.Need), worktext.Name(worktext.Validation), worktext.Name(worktext.Scope), worktext.Name(worktext.Need), worktext.Name(worktext.Validation), worktext.Name(worktext.Verification))
 			} else if drafts != nil && toTests(d.is, d.comments, cfg, drafts) {
 				review += "Its tests: ready from before the line of states, no Draft of its tests — propose `ready` to send it to its tests (" + backlog.LabelNeedsTests + ") when it is still current and one run's work; `unready` with its reason when not.\n"
 			}
@@ -959,7 +959,7 @@ func Pre(runDir, repo string) int {
 			}
 			if who := backlog.AnsweredAfter(d.is, d.st, d.notes); who != "" && answers[d.is.ID] != nil {
 				review += fmt.Sprintf("@%s wrote after the assumptions you took on it (its %s section, below): their word stands over them. Rewrite what you built on an assumption they answered: your own sections, with `refine`; `unready` if it is ready and no longer holds. Never their %s.\n",
-					who, backlog.AssumptionsName, work.Name(work.Need))
+					who, backlog.AssumptionsName, worktext.Name(worktext.Need))
 			}
 			if a := answers[d.is.ID]; a != nil {
 				review += revise(d.is, d.st, a, revisions)
@@ -1273,7 +1273,7 @@ func acceptedBy(b forge.Backlog, is forge.Issue) (string, error) {
 // person's Need and Validation kept (ADR-0060).
 func revise(is forge.Issue, st *backlog.State, a *backlog.Answer, max int) string {
 	mine := backlog.Own(is, st)
-	if lift(is, st) || slices.Contains(mine, work.ByMeaning(is.Body)[work.Need].Heading) {
+	if lift(is, st) || slices.Contains(mine, worktext.ByMeaning(is.Body)[worktext.Need].Heading) {
 		if ok, _ := backlog.RolesTop(is, st); ok {
 			mine = append(mine, "its text on top, a role's: taken from the top into the `need` you give")
 		}
@@ -1284,7 +1284,7 @@ func revise(is forge.Issue, st *backlog.State, a *backlog.Answer, max int) strin
 		fmt.Fprintf(&b, "give a `refine` with the whole new text of the sections that are still yours (%s), answering them; ", strings.Join(mine, ", "))
 	}
 	fmt.Fprintf(&b, "propose again what still stands, changed as they ask, and nothing they turned down. A %s, %s, %s or %s a person wrote is theirs: never written over — a correction they ask for is proposed, with `correct` naming it, for their yes; a section they deleted is never written. When they ask for nothing you can change, say why in a `note`.\n",
-		work.Name(work.Need), work.Name(work.Validation), work.Name(work.Example), work.Name(work.Steps))
+		worktext.Name(worktext.Need), worktext.Name(worktext.Validation), worktext.Name(worktext.Example), worktext.Name(worktext.Steps))
 	return b.String()
 }
 
@@ -1313,7 +1313,7 @@ func commented(n forge.Note, is forge.Issue, st *backlog.State, notes []forge.No
 		var b strings.Builder
 		fmt.Fprintf(&b, "A person commented since you last read it%s: read their word first — what it says decides. "+
 			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text: the tester and the developer build from the body, never from its comments. Not read before:\n",
-			by, work.Name(work.Scope))
+			by, worktext.Name(worktext.Scope))
 		for i, f := range fresh {
 			if len(fresh) > 1 && i == len(fresh)-1 {
 				b.WriteString("Their latest:\n")
@@ -1332,7 +1332,7 @@ func commented(n forge.Note, is forge.Issue, st *backlog.State, notes []forge.No
 				b.WriteString("Your `ready` on it was held last run: you read these comments and wrote nothing of them. ")
 			}
 			fmt.Fprintf(&b, "Check each against the spec, line by line: "+
-				"what one settles that the spec leaves out or says otherwise goes into the %s with a `refine`. Propose `ready` again only if the spec already says all of it: it is taken this time.\n", work.Name(work.Scope))
+				"what one settles that the spec leaves out or says otherwise goes into the %s with a `refine`. Propose `ready` again only if the spec already says all of it: it is taken this time.\n", worktext.Name(worktext.Scope))
 		}
 		return b.String()
 	}
@@ -1511,7 +1511,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	if by := backlog.OpenedBy(is.Body); by != "" {
 		// A role's finding, opened through the one way (ADR-0018): the
 		// product owner takes it from here, as any other issue.
-		fmt.Fprintf(b, "Opened by: the %s role, on a finding of its own — a draft to refine: its %s and %s are not a person's yet\n", by, work.Name(work.Need), work.Name(work.Validation))
+		fmt.Fprintf(b, "Opened by: the %s role, on a finding of its own — a draft to refine: its %s and %s are not a person's yet\n", by, worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
 	} else if is.Author != "" {
 		whose := ", of the project"
 		switch {
@@ -1525,7 +1525,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	if lift(is, st) {
 		// A role's text no person edited, and no Need yet (ADR-0039,
 		// amended): the engine tells so, from what it recorded.
-		fmt.Fprintf(b, "Description: the text above its sections is a role's, and no person edited it — give it as the `need` draft, rewritten in plain words: the engine takes it from the top, its %s said once\n", work.Name(work.Need))
+		fmt.Fprintf(b, "Description: the text above its sections is a role's, and no person edited it — give it as the `need` draft, rewritten in plain words: the engine takes it from the top, its %s said once\n", worktext.Name(worktext.Need))
 	}
 	if st.Title != "" && st.Title != is.Title {
 		b.WriteString("Title: a person's, set after the role's (kept)\n")
@@ -1691,7 +1691,7 @@ func noTestSaid(reason string, spent bool) string {
 			"Or rewrite what keeps a test from being written — its %s, yours to rewrite; its %s where it is your draft, so a test checks it — with a `refine` giving each section whole, or ask its reporter: a `ready` with no proof sends it back to its tests beside that rewrite. %s"+
 			"A `ready` alone is refused, and the line blocks the issue for a person.\n",
 		backlog.KindSuite, backlog.ProofKinds[backlog.KindSuite], backlog.KindDocs, backlog.ProofKinds[backlog.KindDocs],
-		backlog.KindFlaky, backlog.ProofKinds[backlog.KindFlaky], work.Name(work.Scope), work.Name(work.Validation), retest)
+		backlog.KindFlaky, backlog.ProofKinds[backlog.KindFlaky], worktext.Name(worktext.Scope), worktext.Name(worktext.Validation), retest)
 }
 
 // rewriteUnread says whether the agent is told to rewrite an issue's
@@ -1711,9 +1711,9 @@ func markedSaid(is forge.Issue) string {
 		return ""
 	}
 	var names []string
-	for _, m := range []work.Meaning{work.Need, work.Validation} {
+	for _, m := range []worktext.Meaning{worktext.Need, worktext.Validation} {
 		if backlog.MarkedDraft(is.Body, m) {
-			names = append(names, work.ByMeaning(is.Body)[m].Heading)
+			names = append(names, worktext.ByMeaning(is.Body)[m].Heading)
 		}
 	}
 	if len(names) == 0 {
@@ -1887,17 +1887,17 @@ func estimates(cfg backlog.Config) string {
 // which are drafts no person made theirs yet.
 func sections(is forge.Issue, st *backlog.State) string {
 	body := is.Body
-	have := work.ByMeaning(body)
+	have := worktext.ByMeaning(body)
 	var there, missing []string
-	for _, m := range append(slices.Clone(work.Required), work.Example, work.Steps) {
+	for _, m := range append(slices.Clone(worktext.Required), worktext.Example, worktext.Steps) {
 		text, name := strings.TrimSpace(have[m].Text), have[m].Heading
 		switch {
-		case m == work.Need && text == "" && backlog.NeedOnTop(is, st):
+		case m == worktext.Need && text == "" && backlog.NeedOnTop(is, st):
 			// A person's text on top is its Need (ADR-0039, amended).
-			there = append(there, work.Name(m)+" (the text on top, a person's)")
-		case text == "" && !slices.Contains(work.Required, m):
+			there = append(there, worktext.Name(m)+" (the text on top, a person's)")
+		case text == "" && !slices.Contains(worktext.Required, m):
 		case text == "":
-			missing = append(missing, work.Name(m))
+			missing = append(missing, worktext.Name(m))
 		case backlog.IsDraft(body, m, st):
 			there = append(there, name+" (draft)")
 		case backlog.MarkedDraft(body, m) && !backlog.Accepted(is):
@@ -1969,7 +1969,7 @@ func writeFolders(b *strings.Builder, tracked map[string]bool) {
 		list = list[:foldersMax]
 	}
 	slices.Sort(list)
-	fmt.Fprintf(b, "# The repository's folders\n\nAn issue above names no file: name the files or folders its %s touches from these, in `sources` (a folder named is given with its files at the next run); no line is quoted from a folder.\n\n- %s\n%s\n", work.Name(work.Scope), strings.Join(list, "\n- "), more)
+	fmt.Fprintf(b, "# The repository's folders\n\nAn issue above names no file: name the files or folders its %s touches from these, in `sources` (a folder named is given with its files at the next run); no line is quoted from a folder.\n\n- %s\n%s\n", worktext.Name(worktext.Scope), strings.Join(list, "\n- "), more)
 }
 
 // askOf is what the picker is asked for an issue: its title, its body
@@ -2065,7 +2065,7 @@ func waitSays(w backlog.Delay) string {
 // take the best assumption and go on, never on a product choice.
 func timedOutSaid(s backlog.Silence, w backlog.Delay) string {
 	return fmt.Sprintf("Unanswered: your question of %s got no answer in %s (acts.ask.wait). Give an `assume` with your best answer to it — one plain sentence, from what the issue, its comments and the code show, written on the issue under %s for the person to correct — then go on as if it were the answer: `refine` what it lacks, `ready` when evident. A product choice the issue says is undecided or open, or a threshold you asked, is never assumed: give no `assume` and no `ready` on it, it waits for the person. Ask nothing more: the question stands. The person's %s and %s are never rewritten.\n",
-		s.Since.UTC().Format("2006-01-02 15:04 UTC"), w.Say(), backlog.AssumptionsName, work.Name(work.Need), work.Name(work.Validation))
+		s.Since.UTC().Format("2006-01-02 15:04 UTC"), w.Say(), backlog.AssumptionsName, worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
 }
 
 // draftsDue says whether an issue's drafts no person accepted got no
@@ -2130,7 +2130,7 @@ func needed(runDir string) []string {
 // is in bytes too (code-bytes-max). 0: none of the repository.
 func neededBytes(picker *codepick.Picker, w string) int {
 	n := 0
-	if f := work.InRepo(strings.TrimSpace(work.LineOff(w)), picker.Files()); f != "" {
+	if f := worktext.InRepo(strings.TrimSpace(worktext.LineOff(w)), picker.Files()); f != "" {
 		for _, l := range picker.Lines(f) {
 			n += len(l) + 1
 		}
@@ -2202,7 +2202,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		// crossed, with the run's numbers, and what the issue spent so far
 		// against its normal (#1193, round 6's RC3).
 		grant := fmt.Sprintf("; or, its need atomic — no smaller %s nor part of it passes its own scenarios apart — `size` with `tier: %s` — every size target of its runs ×%d — then `unblock` it the same way (where the modes below say `size: propose`, it is only proposed: then `blocked`, `person: true`)",
-			work.Name(work.Scope), backlog.TierLarge, backlog.TierFactor(backlog.TierLarge))
+			worktext.Name(worktext.Scope), backlog.TierLarge, backlog.TierFactor(backlog.TierLarge))
 		tier := input(inputname.SizeTierInput)
 		if tier != "" {
 			grant = fmt.Sprintf(" (its size tier is %s already, `%s`: a tier only goes up, and past %s it is a person's, so no `size`)", tier, backlog.TierLabel(tier), backlog.TierLarge)
@@ -2221,10 +2221,10 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		if tier == "" && noSplit(is, splitOff, "") == "" {
 			// Both offered: which one, said once (ADR-0064, §3).
 			rule = fmt.Sprintf(" Split or grant: split when its parts each pass their own scenarios apart; when none can — one cause, a change no half of proves — grant it, never split it. Its %s or %s saying its parts fail apart is evidence to weigh, not the test.",
-				work.Name(work.Need), work.Name(work.Scope))
+				worktext.Name(worktext.Need), worktext.Name(worktext.Scope))
 		}
 		return fmt.Sprintf("Blocked (%s), on its size. What crossed: %s. Read again because %s. Spent on it so far: %s. A crossing measures one run of the %s, not the need: a run again on the same input crosses the same, and sent back as it is, the issue waits for a person. Decide one, its `why` one plain line: narrow its %s — `refine` with `scope`, the %[6]s rewritten whole to the fewer files its need needs, and `sources` — then `unblock` it, %[7]s%[8]s%[10]s; or `blocked`, why its need cannot be narrowed, `person: true`: a person splits it, grants it `%[9]s`, or raises the setting the line names.%[11]s Never `ready` on it.\n",
-			backlog.LabelBlocked, why, news, spent(), strings.ReplaceAll(role, "-", " "), work.Name(work.Scope), where, grant, backlog.LabelSizeXLarge, splitSaid(is, splitOff), rule)
+			backlog.LabelBlocked, why, news, spent(), strings.ReplaceAll(role, "-", " "), worktext.Name(worktext.Scope), where, grant, backlog.LabelSizeXLarge, splitSaid(is, splitOff), rule)
 	}
 	alone := ""
 	if unrefinedRead(runDir) {
@@ -2235,7 +2235,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		// The developer asks for files outside the Scope (#921): its
 		// Scope is the product owner's to widen, or to keep as it is.
 		return fmt.Sprintf("Blocked (%s): %s. Read again because %s. The developer's pull request needs `%s`, outside the issue's %s; its comment says why. Decide one, its `why` one plain line: to widen it, `refine` with `scope`, the %[5]s rewritten whole with these files in it, and `sources`, then `unblock` it `to: ready`: the developer resumes on its pull request with the new bounds; or `blocked`, why the %[5]s must not take them — another issue's need, a file no developer changes — `person: true` when only a person can decide. Never `ready` on it.\n",
-			backlog.LabelBlocked, why, news, strings.Join(files, "`, `"), work.Name(work.Scope))
+			backlog.LabelBlocked, why, news, strings.Join(files, "`, `"), worktext.Name(worktext.Scope))
 	}
 	return fmt.Sprintf("Blocked (%s): %s. Read again because %s. Decide one, its `why` one plain line: `unblock` it, %s, when what blocked it is gone; `blocked`, the reason it stays as things are now, `person: true` when only a person can lift it — a decision, an access, a fix outside this repository; or a `close` by the rules above.%s Never `ready` on it.\n",
 		backlog.LabelBlocked, why, news, where, alone)
@@ -2244,7 +2244,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 // keptMissing are the new test files the developer kept beside the
 // issue's Scope (ADR-0063, §9) that its Scope does not name yet.
 func keptMissing(is forge.Issue, comments []string) []string {
-	scope := work.ByMeaning(is.Body)[work.Scope].Text
+	scope := worktext.ByMeaning(is.Body)[worktext.Scope].Text
 	return slices.DeleteFunc(backlog.ScopeKept(comments), func(f string) bool { return strings.Contains(scope, "`"+f+"`") })
 }
 
@@ -2263,7 +2263,7 @@ func toTests(is forge.Issue, comments []string, cfg backlog.Config, drafts []str
 // no Need yet (ADR-0039, amended).
 func lift(is forge.Issue, st *backlog.State) bool {
 	ok, _ := backlog.RolesTop(is, st)
-	return ok && strings.TrimSpace(work.ByMeaning(is.Body)[work.Need].Text) == ""
+	return ok && strings.TrimSpace(worktext.ByMeaning(is.Body)[worktext.Need].Text) == ""
 }
 
 // releases says where the project stands: its last release, and the
@@ -2580,9 +2580,9 @@ func specFindings(is forge.Issue, st *backlog.State, comments []string, r *backl
 	if len(mine) > 0 {
 		fmt.Fprintf(&b, "Answer them with a `refine` giving the whole new text of the sections they lie in that are yours to rewrite: %s. ", strings.Join(mine, ", "))
 	}
-	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool { return work.Has(mine, work.MeaningOf(n)) })
-	testers := slices.DeleteFunc(slices.Clone(theirs), func(n string) bool { return !work.Testers(work.MeaningOf(n)) })
-	theirs = slices.DeleteFunc(theirs, func(n string) bool { return work.Testers(work.MeaningOf(n)) })
+	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool { return worktext.Has(mine, worktext.MeaningOf(n)) })
+	testers := slices.DeleteFunc(slices.Clone(theirs), func(n string) bool { return !worktext.Testers(worktext.MeaningOf(n)) })
+	theirs = slices.DeleteFunc(theirs, func(n string) bool { return worktext.Testers(worktext.MeaningOf(n)) })
 	if len(theirs) > 0 && backlog.Accepted(is) {
 		// A person's yes is their word on the hold: nothing more to ask
 		// the reporter until the Validation changes again.

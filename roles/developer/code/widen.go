@@ -16,14 +16,14 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // scopeName is the Scope's heading, as the table names it.
-var scopeName = work.Name(work.Scope)
+var scopeName = worktext.Name(worktext.Scope)
 
 // scopeKey is the bounds' Scope, hashed: the product owner widened it
 // when it changed.

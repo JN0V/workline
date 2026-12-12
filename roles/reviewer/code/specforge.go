@@ -22,9 +22,9 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // gardening is the event the reviewer reads the refined specs on: the
@@ -72,7 +72,7 @@ type waiting struct {
 // read, it wrote nothing the reviewer can tell: drafts by their marker.
 func revisable(is forge.Issue, st *backlog.State) []string {
 	var all []string
-	for _, s := range work.ByMeaning(is.Body) {
+	for _, s := range worktext.ByMeaning(is.Body) {
 		all = append(all, s.Heading)
 	}
 	slices.Sort(all)
@@ -139,7 +139,7 @@ func waitingSpecs(repo string, f forge.Backlog) (ws []waiting, unread []verdict.
 		// top may be its Need, which only its state tells; so one lacking
 		// its Need alone, text on top, is read for that state first.
 		lacks := backlog.NotReady(is, nil, true)
-		needOnTop := len(lacks) == 1 && lacks[0] == work.Name(work.Need)+" is missing" && backlog.DescriptionOf(is.Body) != ""
+		needOnTop := len(lacks) == 1 && lacks[0] == worktext.Name(worktext.Need)+" is missing" && backlog.DescriptionOf(is.Body) != ""
 		if backlog.Readied(is) || len(lacks) > 0 && !needOnTop {
 			continue
 		}
@@ -476,7 +476,7 @@ func specComment(v Review, r backlog.SpecReview, rounds int, mine []string) stri
 	switch {
 	case r.Body == "" && r.Over != "":
 		b.WriteString("**Spec review not asked, over budget**: the reviewer's prompt for this spec is over its context budget, so its spec review could not be asked; it is not asked again on the same text, and ready waits. " +
-			"What unblocks it: a smaller issue (fewer or shorter files in its " + work.Name(work.Scope) + "), a split into several issues, or a larger budget for the reviewer (its model's context); " +
+			"What unblocks it: a smaller issue (fewer or shorter files in its " + worktext.Name(worktext.Scope) + "), a split into several issues, or a larger budget for the reviewer (its model's context); " +
 			"then edit the issue, or delete this comment, and the reviewer reads it again. A person may also accept it as it reads with `" + backlog.LabelAccepted + "`.\n\n")
 	case r.Body == "":
 		b.WriteString("Not read whole: the reviewer reads it again at the next run; ready waits.\n\n")
@@ -515,9 +515,9 @@ func whoAnswers(in, mine []string) string {
 	var own, theirs, testers []string
 	for _, n := range in {
 		switch {
-		case work.Testers(work.MeaningOf(n)):
+		case worktext.Testers(worktext.MeaningOf(n)):
 			testers = append(testers, n)
-		case slices.ContainsFunc(mine, func(m string) bool { return work.MeaningOf(m) == work.MeaningOf(n) }):
+		case slices.ContainsFunc(mine, func(m string) bool { return worktext.MeaningOf(m) == worktext.MeaningOf(n) }):
 			own = append(own, n)
 		default:
 			theirs = append(theirs, n)

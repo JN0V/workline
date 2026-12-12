@@ -10,17 +10,17 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // ClosedIssue is an issue the change says it closes, as the lenses read it.
 type ClosedIssue struct {
-	ID        int             `json:"id"`
-	Text      string          `json:"text"`                // its title and the sections of intentSections, as given
-	Scenarios []work.Scenario `json:"scenarios,omitempty"` // its Validation's scenarios, each the intent lens answers
-	Kind      string          `json:"kind,omitempty"`      // its kind, by its labels (backlog.KindOf)
+	ID        int                 `json:"id"`
+	Text      string              `json:"text"`                // its title and the sections of intentSections, as given
+	Scenarios []worktext.Scenario `json:"scenarios,omitempty"` // its Validation's scenarios, each the intent lens answers
+	Kind      string              `json:"kind,omitempty"`      // its kind, by its labels (backlog.KindOf)
 }
 
 // Ref is how a finding names the issue as its cause's path: `#4`.
@@ -49,7 +49,7 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 		b.WriteString(is.Text + "\n")
 	}
 	if beyond != "" {
-		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence (ADR-0065): each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, work.Name(work.Scope), beyond)
+		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence (ADR-0065): each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, worktext.Name(worktext.Scope), beyond)
 	}
 	return b.String()
 }
@@ -57,7 +57,7 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 // beyondHeading heads the developer's list of the files it changed
 // beyond the issue's Scope, on its pull request and in a round's commit
 // (roles/developer/code, BeyondHeading).
-var beyondHeading = "Beyond the " + work.Name(work.Scope)
+var beyondHeading = "Beyond the " + worktext.Name(worktext.Scope)
 
 // beyondListed are the bullets listed under a heading or a line
 // "Beyond the Scope" in the texts given, the merge request's body and its
@@ -91,7 +91,7 @@ func beyondListed(texts ...string) string {
 // intentSections are what of an issue a change is compared with: what it
 // asks, its example and a bug's steps, the scenarios that accept it, how
 // it is proven, and what it leaves out (#126).
-var intentSections = []work.Meaning{work.Need, work.Example, work.Steps, work.Validation, work.Verification, work.Scope}
+var intentSections = []worktext.Meaning{worktext.Need, worktext.Example, worktext.Steps, worktext.Validation, worktext.Verification, worktext.Scope}
 
 // issueText is what the lenses read of an issue: its title, then each of
 // intentSections it holds, under its heading; its whole body when it has
@@ -99,7 +99,7 @@ var intentSections = []work.Meaning{work.Need, work.Example, work.Steps, work.Va
 func issueText(is *forge.Issue) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "### Issue #%d: %s\n", is.ID, is.Title)
-	sections := work.ByMeaning(is.Body)
+	sections := worktext.ByMeaning(is.Body)
 	any := false
 	for _, m := range intentSections {
 		if body := strings.TrimSpace(sections[m].Text); body != "" {
@@ -145,7 +145,7 @@ func readIssues(repo string, ids []int, limit int) ([]ClosedIssue, []verdict.Fin
 			continue
 		}
 		text := issueText(is)
-		scenarios := work.Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)
+		scenarios := worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)
 		n := strings.Count(text, "\n")
 		if limit > 0 && n > left {
 			if left < 8 { // too little left to say what it asks
@@ -160,14 +160,14 @@ func readIssues(repo string, ids []int, limit int) ([]ClosedIssue, []verdict.Fin
 		// A scenario the cut left out is not asked of the lens; nor one
 		// named by a step's keyword (`- **Given** …`), nor two sharing a
 		// name, which no answer tells apart: each said.
-		var kept []work.Scenario
+		var kept []worktext.Scenario
 		for _, sc := range scenarios {
 			switch {
 			case len(locate(strings.Split(text, "\n"), sc.Name)) == 0:
 			case stepName.MatchString(sc.Name):
 				said = append(said, verdict.Finding{Rule: "scenario-unasked", Where: fmt.Sprintf("#%d", id), Level: "info",
 					Message: fmt.Sprintf("a scenario of #%d is named by its step's keyword (%q): no scenario of its own to answer, not asked one by one", id, sc.Name)})
-			case slices.ContainsFunc(scenarios, func(o work.Scenario) bool { return o.Text != sc.Text && sameName(o.Name, sc.Name) }):
+			case slices.ContainsFunc(scenarios, func(o worktext.Scenario) bool { return o.Text != sc.Text && sameName(o.Name, sc.Name) }):
 				said = append(said, verdict.Finding{Rule: "scenario-unasked", Where: fmt.Sprintf("#%d", id), Level: "info",
 					Message: fmt.Sprintf("scenarios of #%d share the name %q: no answer tells them apart, not asked one by one", id, sc.Name)})
 			default:
@@ -537,7 +537,7 @@ func scenarioSpan(is ClosedIssue, i int) (from, to int) {
 	lines := strings.Split(is.Text, "\n")
 	val := 0
 	for n, l := range lines {
-		if strings.HasPrefix(l, "#### ") && strings.Contains(l, work.Name(work.Validation)) {
+		if strings.HasPrefix(l, "#### ") && strings.Contains(l, worktext.Name(worktext.Validation)) {
 			val = n + 1
 			break
 		}

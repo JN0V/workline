@@ -1,4 +1,4 @@
-package work
+package worktext
 
 // An issue's sections are read by meaning (ADR-0039): a heading counts for
 // what it says, through one table — the one place in the engine that names

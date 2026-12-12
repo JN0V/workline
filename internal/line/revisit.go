@@ -25,9 +25,9 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // engineMark is in every comment the engine writes: a role's, the line's.
@@ -144,7 +144,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		if files := backlog.ScopeAsked(comments); len(files) > 0 {
 			// The developer blocked it to ask for files outside its
 			// Scope (#921): the product owner answers now, not on news.
-			said := fmt.Sprintf("the developer asks to widen its %s with `%s`", work.Name(work.Scope), strings.Join(files, "`, `"))
+			said := fmt.Sprintf("the developer asks to widen its %s with `%s`", worktext.Name(worktext.Scope), strings.Join(files, "`, `"))
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-revisit", Level: "info", Where: where,
 				Message: fmt.Sprintf("blocked, read again by the %s: %s", backlog.Keeper, said)})
 			seen.Revisited = seen.Since
@@ -271,7 +271,7 @@ func blockedSaid(cfg *routing.Config, r Record) (why, next string) {
 	if r.SizeOf != "" {
 		// Asked on its size (crossed.go): read at once, not on news.
 		next = fmt.Sprintf("the line asks the %s on its size at once: it narrows the issue's %s or grants it `workline:size/large`, and sends it back, or leaves it blocked for a person, who may split it, give it `workline:size/x-large` or raise the setting named; a person may move it back by its label at any time",
-			roleSaid(backlog.Keeper), work.Name(work.Scope))
+			roleSaid(backlog.Keeper), worktext.Name(worktext.Scope))
 	}
 	if r.Backstop > 0 {
 		// At its backstop (backstop.go): a person's, never read again.

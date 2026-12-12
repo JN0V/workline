@@ -30,13 +30,13 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/gate"
 	"github.com/JN0V/workline/internal/kit/codepick"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // The role joins the engine by name (internal/contract).
@@ -59,10 +59,10 @@ const (
 
 // task is what pre leaves for post, in in/tests-task.json.
 type task struct {
-	Issue     int             `json:"issue"`
-	Title     string          `json:"title"`
-	Base      string          `json:"base"`
-	Scenarios []work.Scenario `json:"scenarios"`
+	Issue     int                 `json:"issue"`
+	Title     string              `json:"title"`
+	Base      string              `json:"base"`
+	Scenarios []worktext.Scenario `json:"scenarios"`
 	// Labels: the issue's, as pre read them; its state, which the tests'
 	// result moves on (ADR-0059).
 	Labels []string `json:"labels,omitempty"`
@@ -91,9 +91,9 @@ type task struct {
 const taskFile = "tests-task.json"
 
 // Scenarios reads the named scenarios of a Validation section, in the
-// forms people write them (work.Scenarios): the one parser the product
+// forms people write them (worktext.Scenarios): the one parser the product
 // owner, the tester and the developer read them with.
-func Scenarios(validation string) []work.Scenario { return work.Scenarios(validation) }
+func Scenarios(validation string) []worktext.Scenario { return worktext.Scenarios(validation) }
 
 // Pre prepares the task: the issue the run targets, ready, its named
 // scenarios, the Scope's code and the tests beside it.
@@ -154,14 +154,14 @@ func Pre(runDir, repo string) int {
 				Message: "the tester takes an issue waiting for its tests only, labelled " + backlog.LabelNeedsTests + " (or " + backlog.LabelReady + "): its scenarios are a person's, accepted"}}},
 			"the product owner, or a person, readies it; the tester writes its tests at a run after that")
 	}
-	sections := work.ByMeaning(is.Body)
-	scenarios := Scenarios(sections[work.Validation].Text)
+	sections := worktext.ByMeaning(is.Body)
+	scenarios := Scenarios(sections[worktext.Validation].Text)
 	if len(scenarios) == 0 {
 		return refuseIssue(runDir, id, verdict.Verdict{Status: verdict.Block, Summary: "no scenario to test",
 			Findings: []verdict.Finding{{Rule: "no-named-scenario", Where: where,
-				Message: "its " + work.Name(work.Validation) + " holds no named scenario (`- **Name:** Given …, When …, Then …`): each test names the one it checks; " +
+				Message: "its " + worktext.Name(worktext.Validation) + " holds no named scenario (`- **Name:** Given …, When …, Then …`): each test names the one it checks; " +
 					"the product owner names them, the tester invents none"}}},
-			"the product owner, or a person, names its scenarios in its "+work.Name(work.Validation)+"; the tester writes a test for each at a run after that")
+			"the product owner, or a person, names its scenarios in its "+worktext.Name(worktext.Validation)+"; the tester writes a test for each at a run after that")
 	}
 	// The issue's comments: the record of a "no test possible", and the
 	// code the product owner named for it, its sources (#1047).
@@ -207,7 +207,7 @@ func Pre(runDir, repo string) int {
 	t := task{Issue: id, Title: is.Title, Base: strings.TrimSpace(head), Scenarios: scenarios, Labels: is.Labels, Body: backlog.BodyDigest(is.Body), Author: is.Author,
 		Text: is.Title + "\n" + is.Body, Retried: backlog.Retested(comments, "product-owner")}
 	t.PriorRefusal, t.PriorTimes = lastRefusal(comments)
-	if v := strings.TrimSpace(sections[work.Verification].Text); v != "" && !backlog.TestersToWrite(is.Body, po) {
+	if v := strings.TrimSpace(sections[worktext.Verification].Text); v != "" && !backlog.TestersToWrite(is.Body, po) {
 		t.Verification = v
 	}
 	if data, err := json.Marshal(t); err != nil {
@@ -217,23 +217,23 @@ func Pre(runDir, repo string) int {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Issue #%d: %s\n\n", id, is.Title)
-	if need := sections[work.Need].Text; need != "" {
-		fmt.Fprintf(&b, "## %s\n\n%s\n\n", work.Name(work.Need), strings.TrimSpace(need))
+	if need := sections[worktext.Need].Text; need != "" {
+		fmt.Fprintf(&b, "## %s\n\n%s\n\n", worktext.Name(worktext.Need), strings.TrimSpace(need))
 	}
 	b.WriteString("## The scenarios, one test each\n\n")
 	for _, sc := range scenarios {
 		fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
 	}
-	for _, m := range []work.Meaning{work.Verification, work.Scope} {
-		if text := strings.TrimSpace(sections[m].Text); text != "" && (m != work.Verification || t.Verification != "") {
-			fmt.Fprintf(&b, "\n## %s\n\n%s\n", work.Name(m), text)
+	for _, m := range []worktext.Meaning{worktext.Verification, worktext.Scope} {
+		if text := strings.TrimSpace(sections[m].Text); text != "" && (m != worktext.Verification || t.Verification != "") {
+			fmt.Fprintf(&b, "\n## %s\n\n%s\n", worktext.Name(m), text)
 		}
 	}
 	if review, in := backlog.SpecForTester(comments); review != "" {
 		// The reviewer's findings on the Verification are the tester's to
 		// answer, in its tests (ADR-0066).
 		fmt.Fprintf(&b, "\n## The reviewer's findings on its %s\n\nThey lie in %s, yours: answer them in your tests, so each scenario is proved; the engine writes the issue's %[1]s from your tests, a person's kept.\n\n> %[3]s\n",
-			work.Name(work.Verification), strings.Join(in, ", "), strings.ReplaceAll(strings.TrimSpace(hidden.ReplaceAllString(review, "")), "\n", "\n> "))
+			worktext.Name(worktext.Verification), strings.Join(in, ", "), strings.ReplaceAll(strings.TrimSpace(hidden.ReplaceAllString(review, "")), "\n", "\n> "))
 	}
 	fmt.Fprintf(&b, "\n## The project's tests\n\n- Run by: `%s`\n- Test files are those matching: %s\n",
 		s.Command, strings.Join(s.Paths, ", "))
@@ -255,7 +255,7 @@ func Pre(runDir, repo string) int {
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
 			var b strings.Builder
 			b.WriteString(intro)
-			cuts = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[work.Scope].Text, sources, needs, s)
+			cuts = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[worktext.Scope].Text, sources, needs, s)
 			return b.String()
 		})
 		if err := sayCuts(runDir, s, lines, cuts); err != nil {
@@ -298,22 +298,22 @@ func writeReading(b *strings.Builder, at string, s Settings) {
 func writeCode(b *strings.Builder, repo, text, scope string, sources, needs []string, s Settings) (cuts []string) {
 	pk, err := codepick.New(repo, "")
 	if err != nil {
-		fmt.Fprintf(b, "\n## The code the %s names\n\nNot read: %v.\n", work.Name(work.Scope), err)
+		fmt.Fprintf(b, "\n## The code the %s names\n\nNot read: %v.\n", worktext.Name(worktext.Scope), err)
 		return nil
 	}
 	files := pk.Files()
-	paths, owners := work.ScopeWords(scope), []string(nil)
+	paths, owners := worktext.ScopeWords(scope), []string(nil)
 	scoped := map[string]bool{}
 	for _, w := range paths {
-		for _, f := range work.Files(w, files) {
+		for _, f := range worktext.Files(w, files) {
 			scoped[f] = true
 		}
 	}
 	for _, src := range sources {
-		src = work.LineOff(strings.TrimSpace(src))
+		src = worktext.LineOff(strings.TrimSpace(src))
 		if !slices.Contains(paths, src) {
 			paths = append(paths, src)
-			if f := work.InRepo(src, files); f != "" && !scoped[f] {
+			if f := worktext.InRepo(src, files); f != "" && !scoped[f] {
 				owners = append(owners, f)
 			}
 		}
@@ -324,9 +324,9 @@ func writeCode(b *strings.Builder, repo, text, scope string, sources, needs []st
 	}
 	pick := pk.Pick(codepick.Ask{Text: text + "\n" + scope, Paths: paths, Needs: needs, Tests: s.Tests(), TestRoom: true, Depth: closureDepth, Budget: budget, BudgetName: "code-lines-max"})
 	if len(pick.Named()) > 0 {
-		fmt.Fprintf(b, "\n## The code the %s names\n", work.Name(work.Scope))
+		fmt.Fprintf(b, "\n## The code the %s names\n", worktext.Name(worktext.Scope))
 		if len(owners) > 0 {
-			fmt.Fprintf(b, "\nNamed by the product owner for this issue, not in the %s: `%s`.\n", work.Name(work.Scope), strings.Join(owners, "`, `"))
+			fmt.Fprintf(b, "\nNamed by the product owner for this issue, not in the %s: `%s`.\n", worktext.Name(worktext.Scope), strings.Join(owners, "`, `"))
 		}
 		if len(needs) > 0 {
 			fmt.Fprintf(b, "\nAsked for at your last run, given first: `%s`.\n", strings.Join(needs, "`, `"))
@@ -468,7 +468,7 @@ func Post(runDir, repo string) int {
 			// size, never run again on the same input (#1160).
 			rule = "prompt-over-budget"
 			msg = "the agent was not asked, its prompt over the tester's context budget (prompt-over-budget: " + why +
-				"): raise context.budget in the tester's role.yaml, or narrow the issue's " + work.Name(work.Scope)
+				"): raise context.budget in the tester's role.yaml, or narrow the issue's " + worktext.Name(worktext.Scope)
 		} else if why := os.Getenv("WORKLINE_AGENT_UNREAD"); why != "" {
 			msg = "the agent's answer could not be read, asked again once with the error: " + why
 		} else if why := os.Getenv("WORKLINE_AGENT_REFUSED"); why != "" {
@@ -1044,7 +1044,7 @@ func testPlan(t task, tested map[string][]string, said map[string]string, alone 
 // names not every test, that the tests prove it another way (ADR-0066).
 func planSaid(t task, tested map[string][]string) string {
 	if t.Verification == "" {
-		return "the tester wrote its " + work.Name(work.Verification) + " from them: which test proves which scenario"
+		return "the tester wrote its " + worktext.Name(worktext.Verification) + " from them: which test proves which scenario"
 	}
 	var other []string
 	for _, sc := range t.Scenarios {
@@ -1055,9 +1055,9 @@ func planSaid(t task, tested map[string][]string) string {
 		}
 	}
 	if len(other) == 0 {
-		return "its " + work.Name(work.Verification) + ", a person's, names each test: kept as written"
+		return "its " + worktext.Name(worktext.Verification) + ", a person's, names each test: kept as written"
 	}
-	return "its " + work.Name(work.Verification) + ", a person's, is kept as written; the tests prove it another way: " + strings.Join(other, ", ")
+	return "its " + worktext.Name(worktext.Verification) + ", a person's, is kept as written; the tests prove it another way: " + strings.Join(other, ", ")
 }
 
 // draftBody is the Draft's description: the issue it refers to, each

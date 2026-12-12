@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/codenav"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // PathWord is a word that may name a file: letters, digits and `._-/`,
@@ -87,7 +87,7 @@ func markdownCode(text string) (prose string, spans, blocks []string) {
 	fence := ""
 	for _, l := range strings.Split(text, "\n") {
 		was := fence
-		fence = work.Fenced(l, fence)
+		fence = worktext.Fenced(l, fence)
 		switch {
 		case was == "" && fence == "":
 			if strings.TrimSpace(l) == "" {

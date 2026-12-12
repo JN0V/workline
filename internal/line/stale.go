@@ -23,10 +23,10 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // clock is the line's time, read through the one seam (ADR-0063).
@@ -80,7 +80,7 @@ func scopeKind(w string) string {
 // Markdown holds as a word (docs and decision records keep old names).
 func (x *scopeIndex) gone(body string) ([]string, error) {
 	var out []string
-	for _, w := range scopeWordsHeld(work.ByMeaning(body)[work.Scope].Text) {
+	for _, w := range scopeWordsHeld(worktext.ByMeaning(body)[worktext.Scope].Text) {
 		kind := scopeKind(w)
 		if kind == "" || slices.Contains(out, w) {
 			continue
@@ -88,7 +88,7 @@ func (x *scopeIndex) gone(body string) ([]string, error) {
 		if err := x.load(); err != nil {
 			return nil, err
 		}
-		if work.InRepo(w, x.files) != "" {
+		if worktext.InRepo(w, x.files) != "" {
 			continue
 		}
 		switch kind {
@@ -118,8 +118,8 @@ func (x *scopeIndex) gone(body string) ([]string, error) {
 func scopeWordsHeld(scope string) []string {
 	var out []string
 	for _, line := range strings.Split(scope, "\n") {
-		isNew := work.MarksNew(line)
-		for _, w := range work.ScopeWords(line) {
+		isNew := worktext.MarksNew(line)
+		for _, w := range worktext.ScopeWords(line) {
 			if isNew && scopeKind(w) == "path" {
 				continue
 			}
@@ -216,7 +216,7 @@ func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is 
 	at, known := labeledAt(t.Labeled)
 	if !known {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "stale-unknown", Level: "info", Where: where,
-			Message: fmt.Sprintf("its %s names %s, no longer in the code, but the forge does not say when it got %s: not said stale", work.Name(work.Scope), said(gone), s.Label)})
+			Message: fmt.Sprintf("its %s names %s, no longer in the code, but the forge does not say when it got %s: not said stale", worktext.Name(worktext.Scope), said(gone), s.Label)})
 		return nil, nil
 	}
 	if clock().Sub(at) < time.Duration(days)*24*time.Hour {
@@ -227,7 +227,7 @@ func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is 
 		return nil, err
 	}
 	why := fmt.Sprintf("in %s since %s, past its limit of %d days (routing.stale), and its %s names %s, no longer in the code",
-		s.Name, at.UTC().Format("2006-01-02"), days, work.Name(work.Scope), said(gone))
+		s.Name, at.UTC().Format("2006-01-02"), days, worktext.Name(worktext.Scope), said(gone))
 	if had && rec.Stale == s.Name {
 		// Moved out as stale once, and a person put it back: the move
 		// undone is theirs to make again (ADR-0059, amended).
@@ -273,7 +273,7 @@ func staleBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite)
 	left, _ := cfg.State(w.Record.Stale)
 	if w.Kept != "" {
 		return backlog.Said("workline's line", "finds this issue stale, and leaves it", w.Kept,
-			"a person decides: moves it to refine by its label, or brings its "+work.Name(work.Scope)+" up to date") + "\n\n" + recordMarker(w.Record), nil
+			"a person decides: moves it to refine by its label, or brings its "+worktext.Name(worktext.Scope)+" up to date") + "\n\n" + recordMarker(w.Record), nil
 	}
 	add, remove, err := cfg.Move(refineState)
 	if err != nil {

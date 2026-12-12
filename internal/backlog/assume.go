@@ -21,8 +21,8 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // Delay is how long a question to a person waits for an answer before the
@@ -197,9 +197,9 @@ func firstRead(notes []forge.Note) (time.Time, bool) {
 
 // DraftNames are the headings of an issue's drafts no person accepted.
 func DraftNames(is forge.Issue, st *State) []string {
-	have := work.ByMeaning(is.Body)
+	have := worktext.ByMeaning(is.Body)
 	var out []string
-	for _, m := range []work.Meaning{work.Need, work.Validation} {
+	for _, m := range []worktext.Meaning{worktext.Need, worktext.Validation} {
 		if strings.TrimSpace(have[m].Text) != "" && IsDraft(is.Body, m, st) {
 			out = append(out, have[m].Heading)
 		}
@@ -219,18 +219,18 @@ const AssumedLead = "Assumption taken"
 // section, the section added at the end — above a footer — when it has
 // none. The issue's other sections are left as they are.
 func WithAssumption(body, line string) string {
-	body, footer := work.Footer(body)
-	if text, ok := work.Sections(body)[AssumptionsName]; ok {
-		return work.WithFooter(fill(body, AssumptionsName, strings.TrimRight(strings.TrimSpace(text)+"\n"+line, "\n")), footer)
+	body, footer := worktext.Footer(body)
+	if text, ok := worktext.Sections(body)[AssumptionsName]; ok {
+		return worktext.WithFooter(fill(body, AssumptionsName, strings.TrimRight(strings.TrimSpace(text)+"\n"+line, "\n")), footer)
 	}
-	return work.WithFooter(strings.TrimRight(body, " \r\n")+"\n\n## "+AssumptionsName+"\n\n"+line, footer)
+	return worktext.WithFooter(strings.TrimRight(body, " \r\n")+"\n\n## "+AssumptionsName+"\n\n"+line, footer)
 }
 
 // Assumptions are the lines of an issue's Assumptions section.
 func Assumptions(body string) []string {
-	body, _ = work.Footer(body)
+	body, _ = worktext.Footer(body)
 	var out []string
-	for _, l := range strings.Split(work.Sections(body)[AssumptionsName], "\n") {
+	for _, l := range strings.Split(worktext.Sections(body)[AssumptionsName], "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			out = append(out, l)
 		}
@@ -267,8 +267,8 @@ func WithAnswered(body, who, day string) string {
 	if !changed {
 		return body
 	}
-	main, footer := work.Footer(body)
-	return work.WithFooter(fill(main, AssumptionsName, strings.Join(lines, "\n")), footer)
+	main, footer := worktext.Footer(body)
+	return worktext.WithFooter(fill(main, AssumptionsName, strings.Join(lines, "\n")), footer)
 }
 
 // AnsweredAfter says who answered an issue's assumptions: a counted

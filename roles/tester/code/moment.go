@@ -14,8 +14,8 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // taskKey is the task of the Draft holding issue n's tests, its branch
@@ -42,7 +42,7 @@ func pick(f forge.Backlog, waiting []string) (int, error) {
 		if !backlog.Readied(is) || slices.Contains(is.Labels, backlog.LabelBlocked) || backlog.Parked(is) || len(backlog.Waiting(is, open)) > 0 || len(backlog.Parts(is)) > 0 || slices.Contains(waiting, taskKey(is.ID)) {
 			continue
 		}
-		if len(Scenarios(work.ByMeaning(is.Body)[work.Validation].Text)) > 0 {
+		if len(Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0 {
 			return is.ID, nil
 		}
 	}

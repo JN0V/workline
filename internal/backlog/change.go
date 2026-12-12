@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // A changed need flags the open issues it touches (ADR-0032), as a
@@ -21,14 +21,14 @@ import (
 
 // Watched are the sections whose change touches the issues built on an
 // issue: what it needs, and the part of the code it holds.
-var Watched = []work.Meaning{work.Need, work.Scope}
+var Watched = []worktext.Meaning{worktext.Need, worktext.Scope}
 
 // Basis is what an issue's state keeps of its watched sections, to tell a
 // person's change from the engine's: their text, the engine's own lines
 // (a draft line, a blocked-by line) left out, each under its heading in
 // the body.
 func Basis(body string) map[string]string {
-	have := work.ByMeaning(body)
+	have := worktext.ByMeaning(body)
 	out := map[string]string{}
 	for _, m := range Watched {
 		var kept []string
@@ -56,8 +56,8 @@ func Basis(body string) map[string]string {
 // recorded is the heading a section of meaning m is recorded under in one
 // of the state's lists, keyed by heading, and what it holds there; "" when
 // none.
-func recorded(kept map[string]string, m work.Meaning) (string, string) {
-	for _, h := range work.Headings.Of(m) {
+func recorded(kept map[string]string, m worktext.Meaning) (string, string) {
+	for _, h := range worktext.Headings.Of(m) {
 		if v := kept[h]; v != "" {
 			return h, v
 		}
@@ -67,7 +67,7 @@ func recorded(kept map[string]string, m work.Meaning) (string, string) {
 
 // wrote is the heading the role recorded writing a section of meaning m
 // under, and the digest of what it wrote; "" when it wrote none.
-func (s *State) wrote(m work.Meaning) (string, string) {
+func (s *State) wrote(m worktext.Meaning) (string, string) {
 	if s == nil {
 		return "", ""
 	}
@@ -81,8 +81,8 @@ func (s *State) SetWrote(name, digest string) {
 	if s.Wrote == nil {
 		s.Wrote = map[string]string{}
 	}
-	if m := work.MeaningOf(name); m != "" {
-		for _, h := range work.Headings.Of(m) {
+	if m := worktext.MeaningOf(name); m != "" {
+		for _, h := range worktext.Headings.Of(m) {
 			delete(s.Wrote, h)
 		}
 	}
@@ -95,14 +95,14 @@ func (s *State) KeptText(name string) string {
 	if s == nil {
 		return ""
 	}
-	_, text := recorded(s.Sections, work.MeaningOf(name))
+	_, text := recorded(s.Sections, worktext.MeaningOf(name))
 	return text
 }
 
 // BasisText is the text Basis keeps of a body's watched section, by its
 // meaning: "" when the body has none.
 func BasisText(body, name string) string {
-	_, text := recorded(Basis(body), work.MeaningOf(name))
+	_, text := recorded(Basis(body), worktext.MeaningOf(name))
 	return text
 }
 
@@ -123,9 +123,9 @@ func DeletedSections(s *State, body string) []string {
 		return nil
 	}
 	out := slices.Clone(s.Deleted)
-	have := work.ByMeaning(body)
+	have := worktext.ByMeaning(body)
 	for _, m := range layout() {
-		if name, wrote := s.wrote(m); wrote != "" && strings.TrimSpace(have[m].Text) == "" && !work.Has(out, m) {
+		if name, wrote := s.wrote(m); wrote != "" && strings.TrimSpace(have[m].Text) == "" && !worktext.Has(out, m) {
 			out = append(out, name)
 		}
 	}

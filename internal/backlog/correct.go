@@ -11,24 +11,24 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // correctable are the meanings of the person's part a correction may be
 // proposed on: the Scope is the role's own to rewrite, the Verification
 // the tester's.
-var correctable = []work.Meaning{work.Need, work.Example, work.Steps, work.Validation}
+var correctable = []worktext.Meaning{worktext.Need, worktext.Example, worktext.Steps, worktext.Validation}
 
 // corrections are the sections c names in Correct, by meaning or heading,
 // that body holds with text and c gives another text for: what it
 // proposes to correct, by heading.
 func corrections(body string, c Proposal) []string {
-	have := work.ByMeaning(body)
+	have := worktext.ByMeaning(body)
 	var out []string
 	for _, m := range correctable {
 		if !slices.ContainsFunc(c.Correct, func(n string) bool {
 			n = strings.TrimSpace(n)
-			return work.Meaning(strings.ToLower(n)) == m || work.MeaningOf(n) == m
+			return worktext.Meaning(strings.ToLower(n)) == m || worktext.MeaningOf(n) == m
 		}) {
 			continue
 		}
@@ -49,7 +49,7 @@ func splitCorrection(body string, c Proposal, role string) (facts, corr Proposal
 	facts = c
 	corr = Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
 	for _, h := range c.Correct {
-		m := work.MeaningOf(h)
+		m := worktext.MeaningOf(h)
 		corr.setText(m, c.Text(m))
 		facts.setText(m, "")
 	}
@@ -59,15 +59,15 @@ func splitCorrection(body string, c Proposal, role string) (facts, corr Proposal
 }
 
 // setText sets the text c gives the section of meaning m.
-func (c *Proposal) setText(m work.Meaning, text string) {
+func (c *Proposal) setText(m worktext.Meaning, text string) {
 	switch m {
-	case work.Need:
+	case worktext.Need:
 		c.Need = text
-	case work.Example:
+	case worktext.Example:
 		c.Example = text
-	case work.Steps:
+	case worktext.Steps:
 		c.Steps = text
-	case work.Validation:
+	case worktext.Validation:
 		c.Validation = text
 	}
 }

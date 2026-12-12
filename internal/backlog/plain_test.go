@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 func TestTopTakenTheEngineLinesKept(t *testing.T) {
@@ -69,7 +69,7 @@ func TestRolesTopToldFromAPersons(t *testing.T) {
 // a role's text, a person's Need section, or a role's issue whose record
 // was not read, is not.
 func TestNeedOnTop(t *testing.T) {
-	need := work.Name(work.Need)
+	need := worktext.Name(worktext.Need)
 	imported := "Exports lose a row.\n\nOpened from `docs/BACKLOG.md`, lines 3 to 3 by the product-owner role.\n\n<!-- workline:import=docs/BACKLOG.md:000000000000 -->"
 	for _, c := range []struct {
 		name string

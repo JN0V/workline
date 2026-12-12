@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/scale"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // What the role says on an issue, in its one comment there (ADR-0038):
@@ -118,7 +118,7 @@ func addSections(added []string) string {
 	rewrite := slices.Contains(added, DescriptionName)
 	for _, n := range added {
 		switch {
-		case n == DescriptionName, rewrite && work.MeaningOf(n) == work.Need:
+		case n == DescriptionName, rewrite && worktext.MeaningOf(n) == worktext.Need:
 			continue
 		case Drafted(n):
 			drafts = append(drafts, n)
@@ -127,7 +127,7 @@ func addSections(added []string) string {
 	}
 	var what []string
 	if rewrite {
-		what = append(what, fmt.Sprintf("Take its text on top into the %s, rewritten in plain words as a draft for you to correct", work.Name(work.Need)))
+		what = append(what, fmt.Sprintf("Take its text on top into the %s, rewritten in plain words as a draft for you to correct", worktext.Name(worktext.Need)))
 	}
 	if len(sections) > 0 || !rewrite {
 		add := fmt.Sprintf("add %s to it", and(sections))

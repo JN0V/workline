@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // guardPost runs the tester's post on the scenarios of an issue adding
@@ -29,7 +29,7 @@ func guardPost(t *testing.T, intents []intent.Intention, labels ...string) (code
 	if err := os.WriteFile(filepath.Join(runDir, "in", "settings.json"), settings, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	issue := task{Issue: 7, Title: "Multiply", Base: base, Labels: labels, Text: "Add a multiplication; addition stays as it is.", Scenarios: []work.Scenario{
+	issue := task{Issue: 7, Title: "Multiply", Base: base, Labels: labels, Text: "Add a multiplication; addition stays as it is.", Scenarios: []worktext.Scenario{
 		{Name: "Multiply two numbers", Text: "Given 2 and 3, When mul is called, Then it gives 6."},
 		{Name: "Addition kept", Text: "Given 2 and 3, When add is called, Then it gives 5, as today."},
 	}}

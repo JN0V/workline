@@ -29,10 +29,10 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/work"
 )
 
 const roundFile = "round.json"
@@ -732,8 +732,8 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 	t.WriteString("\n" + question(is, b, test, testErr, s))
 	t.WriteString("What the change still leaves after this round, that keeps the issue open: list it in `" + LeftFile + "`, YAML, one item each, `- what is left: why`; an empty list, `[]`, says nothing is left any more; no file, your last list stands. " +
 		leftToTask +
-		"A fix that lies in a file beyond the issue's " + work.Name(work.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
-		"Never a fix of the symptom within the " + work.Name(work.Scope) + " in its place.\n\n")
+		"A fix that lies in a file beyond the issue's " + worktext.Name(worktext.Scope) + ": make it there, and say why in `" + BeyondFile + "`, as above. " +
+		"Never a fix of the symptom within the " + worktext.Name(worktext.Scope) + " in its place.\n\n")
 	t.WriteString("A finding whose fix would turn a frozen test red: never undo the code a frozen test needs for it. " +
 		"Object to the test, as above; say so in the finding's note. " +
 		"On a green head, a fix the proof finds red on a frozen test is not pushed.\n\n")

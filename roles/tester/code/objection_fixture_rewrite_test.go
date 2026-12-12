@@ -9,7 +9,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/work"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 const (
@@ -68,7 +68,7 @@ func fixtureAnswer(t *testing.T, frozenTest, file string) (string, answer, Setti
 		rec.Tests = []string{"calc.TestRead"}
 	}
 	a := answer{Mode: modeAgent, Issue: 3, Thread: "t1", URL: "https://example.invalid/mr/1", File: file, Kind: "over-specified",
-		Scenario: work.Scenario{Name: "Read", Text: "Given a calculation, When read, Then it is six."}, Record: rec}
+		Scenario: worktext.Scenario{Name: "Read", Text: "Given a calculation, When read, Then it is six."}, Record: rec}
 	return repo, a, s
 }
 

@@ -13,8 +13,8 @@ import (
 
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/work"
 )
 
 // What the role holds is kept on each issue, never in a report (ADR-0038):
@@ -203,7 +203,7 @@ func (p *Plan) answerUnwritten(is forge.Issue, c *Proposal) (rule, why string) {
 		who = a
 	}
 	return AnswerUnwrittenRule, fmt.Sprintf("not moved to ready: %s wrote on it, read in this run, and nothing was written into its spec; "+
-		"what their comment settles goes into the %s with a `refine` first; it is read once more, and the next `ready` is taken", who, work.Name(work.Scope))
+		"what their comment settles goes into the %s with a `refine` first; it is read once more, and the next `ready` is taken", who, worktext.Name(worktext.Scope))
 }
 
 // holdAnswer keeps the comments of a person who counts the issue, read
@@ -297,9 +297,9 @@ func BroughtBack(b forge.Backlog, is forge.Issue, st *State, notes []forge.Note)
 // person deleted is theirs, not lacking, and a person's text on top is
 // its Need (NeedOnTop).
 func lacking(is forge.Issue, st *State) bool {
-	have := work.ByMeaning(is.Body)
-	for _, m := range work.Required {
-		if strings.TrimSpace(have[m].Text) == "" && !work.Has(st.Deleted, m) && (m != work.Need || !NeedOnTop(is, st)) {
+	have := worktext.ByMeaning(is.Body)
+	for _, m := range worktext.Required {
+		if strings.TrimSpace(have[m].Text) == "" && !worktext.Has(st.Deleted, m) && (m != worktext.Need || !NeedOnTop(is, st)) {
 			return true
 		}
 	}
@@ -1137,7 +1137,7 @@ func (p *Plan) reply(id int, a *Answer) string {
 			names := slices.DeleteFunc(slices.Clone(d.Act.Added), func(n string) bool { return n == DescriptionName })
 			line := "rewrote " + and(names) + " in place"
 			if len(names) < len(d.Act.Added) {
-				line += ", its text on top taken into the " + work.Name(work.Need)
+				line += ", its text on top taken into the " + worktext.Name(worktext.Need)
 			}
 			did = append(did, line)
 		case d.Mode == Act:

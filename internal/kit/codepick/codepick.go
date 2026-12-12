@@ -15,9 +15,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/codenav"
 	"github.com/JN0V/workline/internal/kit/testdef"
-	"github.com/JN0V/workline/internal/work"
 )
 
 const (
@@ -346,14 +346,14 @@ func (p *Picker) namedFiles(a Ask) []string {
 	// first not taking it whole.
 	var each [][]string
 	for _, w := range a.Paths {
-		each = append(each, p.wordFiles(strings.TrimSpace(work.LineOff(w)), a.Tests.Patterns()))
+		each = append(each, p.wordFiles(strings.TrimSpace(worktext.LineOff(w)), a.Tests.Patterns()))
 	}
 	for _, f := range inTurn(each) {
 		add(f)
 	}
 	for _, m := range pathLike.FindAllString(a.Text, -1) {
 		w := strings.TrimRight(strings.TrimPrefix(strings.Trim(m, "`'\""), "./"), ".,;:/")
-		if f := work.InRepo(w, p.files); f != "" && (strings.Contains(w, "/") || path.Ext(w) != "") {
+		if f := worktext.InRepo(w, p.files); f != "" && (strings.Contains(w, "/") || path.Ext(w) != "") {
 			add(f)
 		}
 	}
@@ -470,7 +470,7 @@ func (p *Picker) Pick(a Ask) Pick {
 	spans := map[string][][2]int{}
 	for _, re := range []*regexp.Regexp{lineRef, linesAfter} {
 		for _, m := range re.FindAllStringSubmatch(a.Text, -1) {
-			f := work.InRepo(m[1], p.files)
+			f := worktext.InRepo(m[1], p.files)
 			if f == "" || skip(f) {
 				continue
 			}
@@ -658,8 +658,8 @@ func (p *Picker) Pick(a Ask) Pick {
 	var each [][]string
 	inFolder, askedByName := map[string]bool{}, map[string]bool{}
 	for _, w := range a.Needs {
-		w = strings.TrimSpace(work.LineOff(w))
-		if f := work.InRepo(w, p.files); f != "" {
+		w = strings.TrimSpace(worktext.LineOff(w))
+		if f := worktext.InRepo(w, p.files); f != "" {
 			each, askedByName[f] = append(each, []string{f}), true
 			continue
 		}
@@ -910,7 +910,7 @@ func (p *Picker) Pick(a Ask) Pick {
 		upgrade(asked)
 		roots := slices.Clone(asked)
 		for _, w := range a.Paths {
-			roots = append(roots, p.wordFiles(strings.TrimSpace(work.LineOff(w)), a.Tests.Patterns())...)
+			roots = append(roots, p.wordFiles(strings.TrimSpace(worktext.LineOff(w)), a.Tests.Patterns())...)
 		}
 		left = p.closure(a, test, roots, order, byPath, file, left, bytesLeft)
 		for _, f := range askedTests {
@@ -1143,7 +1143,7 @@ func (p *Picker) wordFiles(w string, tests []string) []string {
 		}
 		return fs
 	}
-	if fs := work.Files(w, p.files); len(fs) > 0 {
+	if fs := worktext.Files(w, p.files); len(fs) > 0 {
 		return notTest(fs)
 	}
 	dir := path.Clean(strings.TrimSuffix(strings.ReplaceAll(w, `\`, "/"), "/"))
