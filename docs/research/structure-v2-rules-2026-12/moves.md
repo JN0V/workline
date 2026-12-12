@@ -6,6 +6,7 @@ sources:
   - internal/runner/engine.go
   - internal/line/landing/follow.go
   - internal/line/landing/settle.go
+  - internal/line/states/decide.go
   - internal/line/states/states.go
   - roles/product-owner/code/productowner.go
   - tests/conformance/pending.txt
@@ -65,7 +66,7 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 | **M7c** | **Done, 2026-12-12** (below). The product owner's acts: what is left of `internal/backlog`, moved whole to `roles/product-owner/code/acts`, behind the contract of M6d | 33 files, 382 declarations, 8,322 lines; 35 test files | After M6d and M7b | One package move, once the contract exists | After M6d |
 | **M8** | The rest by layer: `checks` (`gate`, `linters`, `hooks`, `kit/commitmsg`); `runner` (`agent`, `role`, `contract`, `rolefs`, `tools`, `report`, `kit/worktree`, `kit/codepick`); `line/states` (`routing`, `tick`, `stall`, `wake`, the line's own files); `machine` (`doctor`, `setup`, `packs`); the marks | About 25,000 lines in about 12 pull requests, one per unit (estimate) | Little: import lines | Renames and import lines; each one shrinks the pending list of M1 | With each other, one unit each |
 | **M9** | Deletions | See below | The drafts they come from | Not moves: each on its measure ([ADR-0078 §5](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement), [§10](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed)), not to a line count | After M8, or beside it |
-| **M10** | `stepOf` (`internal/line/states.go:156`, 375 lines, 40 rule codes) cut into "gather the facts" and `decide(facts)`. **Last, and droppable.** | 1 file of 1,267 lines | Every fix on the line | Not a move: the 324 routing cases and the simulator | Alone |
+| **M10** | **Done, 2026-12-12** (below). `stepOf` (`internal/line/states.go:156`, 375 lines, 40 rule codes) cut into "gather the facts" and `decide(facts)`. **Last, and droppable.** | 1 file of 1,267 lines | Every fix on the line | Not a move: the 324 routing cases and the simulator | Alone |
 
 ## M6b as done
 
@@ -96,7 +97,7 @@ One branch, one commit per step or unit, each proven move-only: the same sorted 
 ### Not done
 
 - `internal/sample` stays where it is, until the V1 decision.
-- M6d, M7c, M9 and M10, as planned (M6d and M7c done since, below).
+- M6d, M7c, M9 and M10, as planned (M6d, M7c and M10 done since, below).
 
 ## M7b as done, 2026-12-12
 
@@ -148,6 +149,19 @@ Small real changes first, each its own commit; then one move, proven by its line
 - **`CODEOWNERS`**: no line named `internal/backlog`; nothing to follow.
 - **Left, as M6d listed it**: what the runner still knows of the product owner (`splitEffort`, the summary's rule codes, `FeatureMilestone`, `contract.Acts.Verification`).
 - **Left**: the layers check passes a `layerUnit` key whose package is gone; it could fail on one.
+
+## M10 as done, 2026-12-12
+
+`stepOf` gathers; `decide` (`internal/line/states/decide.go`) decides, from `stepFacts` alone. Not a move: the same steps, rule codes and messages, proven below.
+
+- **What `stepOf` keeps**: the steps that end before the line's record is read, each with its own forge reads, in their order: workline's own issue, `stale`, `parentStep`, `revisit`, `claimStep`, `state-wakes-none`; then the reads (the record, the label's trail), `retest` and `repro`. Moving `state-wakes-none` into `decide` would read the record of an issue no role is woken on: a forge call more.
+- **`stepFacts`**: the routing, the issue, its state and the role woken, the record (`had`, the review's hash, the tester's refusal), the comments, the label's trail, a person's ready, `at` (the clock, read once), and `later`.
+- **`later` is an interface, not a value.** Six facts cost a forge call and were read on some branches alone: `timedOut`, `freed`, `parent`, `round`, `room` (`waits`), `woken`. Gathered first, they would be calls more on every other branch. `decide` asks them through `stepAsks`, on the same branches and in the same order; `forgeAsks` answers from the forge, a test with values. `decide` holds no forge, git or clock of its own; what it asks is the interface's.
+- **The clock**: `blocking`, `ranWithin`, `typedDue` and `splitAfterTests` take the moment instead of reading the clock. Their other callers pass `clock()`. `decide` passes `at`.
+- **Commits**: the moment passed; the facts named, the six asks behind `stepAsks`; the cut, the body moved byte for byte (332 lines the same), `rules.tsv` (18 codes to `decide.go`, `needs-spent` and `state-given` in both) and `person-visible.tsv` (15 sentences) with it; decide's tests; the docs' `sources`.
+- **Decide's tests** (`decide_test.go`), on facts alone, each checking the asks made: `state-round`, `hops-capped`, `tests-refused`, `state-same-input`, `state-given`, `needs-spent` (conformance cases only before, or none for `state-round`), with `state-wakes`, `state-acted` and `state-freed`.
+- **Proof**: what `stepOf` gave (findings, step, record written, inputs) was traced before and after the cut, times blanked, and compared. In eight conformance folders (1,778 cases), 456 steps: 454 the same, 2 apart by the hash of a review the case writes as it runs, a hash `origin/main` alone gives differently from run to run. In the simulator, 4,196 steps, all the same. Every rule code `decide` says was seen.
+- **Left**: the eight steps before the record is read stay `stepOf`'s, each a function of its own with its forge reads; `stateOf`'s backstop is outside `stepOf`, and unchanged.
 
 ## What can start today, side by side
 
