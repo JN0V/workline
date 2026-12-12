@@ -233,7 +233,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			}
 			continue
 		}
-		if c.Ticked == "" && p.aside(c.Issue) && c.Do != "keep" && !(c.Do == "undepend" && p.allClosed(c.BlockedBy)) && !(c.Do == "milestone" && c.From != "") {
+		if c.Ticked == "" && p.aside(c.Issue) && c.Do != "keep" && (c.Do != "undepend" || !p.allClosed(c.BlockedBy)) && (c.Do != "milestone" || c.From == "") {
 			// A person took workline:proposed off, without a yes: not now,
 			// on that issue, until it changes (ADR-0038).
 			dropped(c, "set-aside", "a person took "+p.ledger.States[c.Issue].labelOr()+" off this issue: nothing is proposed nor done on it until it changes")
@@ -1121,7 +1121,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 			// night its issues did not (ADR-0040); a person's change or
 			// clearing since stands.
 			return "priority-once", fmt.Sprintf("the role set its priority once already (%s): never estimated again; a person's change or clearing stands", onceSaid(st.Priority, scale.Said))
-		case !(len(set) == 0 && st.Priority == 0) && !(len(set) == 1 && set[0] == st.Priority):
+		case (len(set) != 0 || st.Priority != 0) && (len(set) != 1 || set[0] != st.Priority):
 			return "priority-kept", "its priority was set by a person (a value the role did not set, or took off): it is kept"
 		case len(set) == 1 && set[0] == c.Priority:
 			return "priority-same", fmt.Sprintf("it has %s already", scale.Said(c.Priority))
