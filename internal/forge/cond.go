@@ -30,10 +30,6 @@ import (
 // answers being one that can be forged.
 var conditional = InCI() != ""
 
-// ReadConditionally turns conditional reads on or off (#1762): `workline
-// tick` turns them on; a line run in CI has them on from its start.
-func ReadConditionally(on bool) { conditional = on }
-
 // incremental: a read-only command run again and again, the tick, reads
 // only what moved since its last run (#2443). Each listing is read once
 // a process; an open issue's comments and timeline, its blockers and

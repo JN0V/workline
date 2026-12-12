@@ -99,7 +99,7 @@ func gitlabIncremental(t *testing.T, ids ...int) (set func(id int, at, comment s
 	t.Cleanup(func() {
 		clock.Now = was
 		ReadIncrementally(false)
-		ReadConditionally(false)
+		readConditionally(false)
 		answers.m, answers.repo, answers.path = nil, "", ""
 	})
 
@@ -208,7 +208,7 @@ func TestGitLabIncrementalReadsListTheSameAsFromScratch(t *testing.T) {
 	set(2, "2026-11-28T11:00:00Z", "a second word on #2")
 	_, incremental := beat()
 	ReadIncrementally(false)
-	ReadConditionally(false)
+	readConditionally(false)
 	_, scratch := beat()
 	if incremental != scratch {
 		t.Errorf("read incrementally:\n%s\nread from scratch:\n%s", incremental, scratch)
