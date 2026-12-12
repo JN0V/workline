@@ -25,7 +25,9 @@ import (
 
 // byPolicy says whether a merge level lets workline's own merge requests
 // merge with no person's yes: `normal` and `enterprising`.
-func byPolicy(level string) bool { return level == engine.MergeNormal || level == engine.MergeEnterprising }
+func byPolicy(level string) bool {
+	return level == engine.MergeNormal || level == engine.MergeEnterprising
+}
 
 // The kinds of workline's routine merge requests, told by what their change
 // is, never by their branch's name nor a trailer: the higher wins.
