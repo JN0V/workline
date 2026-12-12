@@ -763,7 +763,7 @@ fact	internal/runner/engine.go	Resume	"the prepared input changed since the run;
 fact	internal/runner/engine.go	Run	"%d tokens spent, the run allows %d: the agent was asked nothing more; what is left waits for %s"
 fact	internal/runner/engine.go	Run	"judged, not applied: %d rounds, a merge request each; apply with: workline apply %s"
 fact	internal/runner/engine.go	Run	"the run waited %.0f s on its agents, it allows %d: the answer was not waited for, and nothing more was asked; what is left waits for a person or %s"
-fact	internal/runner/engine.go	apply	"%q: #%d, closed, holds this text; not opened again"
+fact	internal/runner/backlog.go	act	"%q: #%d, closed, holds this text; not opened again"
 fact	internal/runner/engine.go	apply	"Renamed: the %s role keeps this list in the issue %q now."
 fact	internal/runner/engine.go	apply	"\n\nKept up to date by the %s role."
 fact	internal/runner/engine.go	applyAll	"%d more issues not opened (issues-max %d): found again, they are opened at a later run"

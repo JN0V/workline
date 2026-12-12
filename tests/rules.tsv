@@ -335,7 +335,6 @@ forge-unreachable	engine	internal/runner/engine.go
 handoff-deferred	engine	internal/runner/engine.go
 input-changed	engine	internal/runner/engine.go
 intention-refused	engine	internal/runner/engine.go
-issue-closed	engine	internal/runner/engine.go
 issues-capped	engine	internal/runner/engine.go
 judge-unavailable	engine	internal/runner/engine.go
 judged	engine	internal/runner/engine.go
