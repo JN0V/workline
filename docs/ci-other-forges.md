@@ -2,9 +2,7 @@
 sources:
   - internal/forge/local.go#Local
   - internal/forge/forge.go#Open
-checked: ef41790cb
-judged: cd97f28
-verified: agent:claude-code
+checked: df9dc1461
 ---
 # workline on another forge, or none
 
