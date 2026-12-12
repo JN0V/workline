@@ -11,7 +11,7 @@ sources:
   - roles/reviewer/code/spec.go#prepareSpecs
   - internal/backlog/backlog.go#Readied
   - internal/backlog/backlog.go#NotReady
-  - internal/work/headings.go#Required
+  - internal/base/worktext/headings.go#Required
   - internal/backlog/spec.go#SpecHold
   - internal/backlog/spec.go#UnreadRecord
   - internal/backlog/spec.go#SpecUnread

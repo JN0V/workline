@@ -1,7 +1,7 @@
 ---
 sources:
   - roles/developer/code/bounds.go
-  - internal/work/scope.go
+  - internal/base/worktext/scope.go
   - roles/developer/code/developer.go
   - roles/developer/code/worktree.go
   - roles/developer/code/words.go

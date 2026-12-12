@@ -13,7 +13,7 @@ sources:
   - roles/documentalist/code/documentalist.go#checklist
   - roles/documentalist/code/documentalist.go#preRun.leaveForNextRound
   - internal/engine/engine.go#AIWaitsReady
-  - internal/engine/engine.go#ReadyInput
+  - internal/base/inputname/inputname.go#ReadyInput
   - internal/engine/engine.go#AIJudgedAtReady
   - internal/engine/engine.go#warnsOnMergeRequest
   - internal/base/verdict/verdict.go#WaitsForReady

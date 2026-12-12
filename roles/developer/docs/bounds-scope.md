@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/work/scope.go
+  - internal/base/worktext/scope.go
   - roles/developer/code/bounds.go
   - roles/developer/code/developer.go
 checked: 7c650fc50

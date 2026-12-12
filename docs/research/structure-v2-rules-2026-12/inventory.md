@@ -41,7 +41,7 @@ sources:
   - internal/line/timeout.go
   - internal/line/unrefined.go
   - internal/line/wip.go
-  - internal/work/scenarios.go
+  - internal/base/worktext/scenarios.go
   - internal/work/work.go
   - roles/developer/code/asks.go
   - roles/developer/code/bounds.go

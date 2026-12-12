@@ -2,7 +2,7 @@
 sources:
   - internal/engine/engine.go#scriptEnv
   - internal/engine/engine.go#AIWaitsReady
-  - internal/engine/engine.go#DraftInput
+  - internal/base/inputname/inputname.go#DraftInput
   - internal/forge/retry.go#LineEnv
   - internal/forge/retry.go#ProjectEnv
   - internal/forge/retry.go#RateWaitEnv
