@@ -98,20 +98,6 @@ func keepIDs(repo, rev, command, report string, r ran) {
 	pruneIDs(dir)
 }
 
-// readIDs is the ids kept for rev run by command, and when they were
-// found; ok false when none is kept.
-func readIDs(repo, rev, command, report string) (ids map[string]bool, at time.Time, ok bool) {
-	k, ok := readKept(repo, rev, command, report)
-	if !ok {
-		return nil, time.Time{}, false
-	}
-	ids = map[string]bool{}
-	for _, id := range k.IDs {
-		ids[id] = true
-	}
-	return ids, k.At, true
-}
-
 // readSkips is the ids kept for rev run by command, each true when that
 // run skipped it, and when they were found; ok false when none is kept.
 func readSkips(repo, rev, command, report string) (skips map[string]bool, at time.Time, ok bool) {
