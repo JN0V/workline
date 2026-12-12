@@ -64,9 +64,6 @@ var visibleSkipCalls = map[string]bool{
 type visibleSeed struct{ file, name string }
 
 var visibleSeeds = []visibleSeed{
-	// The message of the "proposed" finding (backlog's ledger.go), a
-	// method on record.State called from package backlog.
-	{"internal/line/issue/record/ledger.go", "WaitsOn"},
 	// The why of a closing refused (backlog's decide.go), a method on
 	// record.Symptom called from package backlog.
 	{"internal/line/issue/record/symptom.go", "Proves"},

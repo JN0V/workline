@@ -850,7 +850,7 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		if !slices.ContainsFunc(p.Findings, func(x verdict.Finding) bool {
 			return x.Where == where && (x.Rule == "proposed" || x.Rule == "done" || x.Rule == "done-as-accepted")
 		}) {
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposed", Level: "info", Where: where, Message: w.st.WaitsOn()})
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposed", Level: "info", Where: where, Message: waitsOn(*w.st)})
 		}
 	}
 	return nil
@@ -1003,4 +1003,21 @@ func recordLines(f forge.Forge, t forge.Target, role string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// waitsOn says what an issue newly labelled waits on a person for, in the
+// summary: what it proposes, or the drafts in it.
+func waitsOn(s record.State) string {
+	var says []string
+	for _, q := range record.ForPerson(s.Proposed) {
+		if q.Proposal != nil {
+			says = append(says, strings.TrimSuffix(strings.TrimSpace(record.Offer(*q.Proposal)), "."))
+		} else if q.Line != "" {
+			says = append(says, strings.TrimSuffix(q.Line, "."))
+		}
+	}
+	if len(says) == 0 {
+		return "its drafts wait on your answer."
+	}
+	return "waits on your answer: " + strings.Join(says, "; ") + "."
 }
