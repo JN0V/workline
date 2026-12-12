@@ -14,8 +14,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // unrefinedWhy opens the reason the line gave an issue it blocked for
@@ -36,20 +36,20 @@ func unrefinedBlock(rec Record) bool {
 // a question, drafts, a proposal, a split, a person's comment, set aside.
 // sources: the code its state names now, the next read's.
 func unrefined(is forge.Issue, notes []forge.Note) (lacks string, sources []string) {
-	st, found, err := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
-	if !found || err != nil || st.Body == "" || st.Body != backlog.BodyDigest(is.Body) {
+	st, found, err := record.ReadState(forge.Bodies(notes), record.Keeper)
+	if !found || err != nil || st.Body == "" || st.Body != record.BodyDigest(is.Body) {
 		return "", nil // not read on this body: its first read is due, or a person's change
 	}
-	if st.Label != "" || st.Left != "" || st.Aside != "" || len(st.Split) > 0 || backlog.Readied(is) || backlog.HasDraft(is.Body, st) {
+	if st.Label != "" || st.Left != "" || st.Aside != "" || len(st.Split) > 0 || record.Readied(is) || record.HasDraft(is.Body, st) {
 		return "", nil
 	}
-	if len(backlog.Unheard(st, notes, is)) > 0 {
+	if len(record.Unheard(st, notes, is)) > 0 {
 		return "", nil // a person wrote since its read: theirs is read next
 	}
-	if _, asked := backlog.Unanswered(notes, backlog.Keeper, is); asked {
+	if _, asked := record.Unanswered(notes, record.Keeper, is); asked {
 		return "", nil // its question waits on its reporter: the delay wakes it (ADR-0060)
 	}
-	missing := backlog.Missing(is, st)
+	missing := record.Missing(is, st)
 	if len(missing) == 0 {
 		return "", nil
 	}
@@ -62,7 +62,7 @@ func unrefined(is forge.Issue, notes []forge.Note) (lacks string, sources []stri
 // catch-up (#1036) —: not acted. A state that does not read is the
 // role's to say (state-broken).
 func unreadBody(notes []forge.Note) bool {
-	st, found, err := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
+	st, found, err := record.ReadState(forge.Bodies(notes), record.Keeper)
 	if err != nil {
 		return false
 	}
@@ -82,27 +82,27 @@ func commentsUnheard(is forge.Issue, notes []forge.Note) (int, bool) {
 // come from before the comments were counted by which (#1346): neither
 // holds a `heard`. Their comments were read; no wake for them.
 func oldRecord(comments []string, rec Record) bool {
-	st, found, err := backlog.ReadState(comments, backlog.Keeper)
+	st, found, err := record.ReadState(comments, record.Keeper)
 	return found && err == nil && st.Heard == nil && st.Comments > 0 && rec.Heard == 0
 }
 
 // commentsLast is the id of the last comment that counts.
 func commentsLast(is forge.Issue, notes []forge.Note) string {
-	c := backlog.Counted(notes, is)
-	return backlog.LastID(c, len(c))
+	c := record.Counted(notes, is)
+	return record.LastID(c, len(c))
 }
 
 // commentsHeld is commentsUnheard, and whether the product owner's last
 // run held its `ready` for those comments, nothing of them written into
 // the spec (#1331): they are read once more.
 func commentsHeld(is forge.Issue, notes []forge.Note) (counted int, unheard, held bool) {
-	all := backlog.Counted(notes, is)
+	all := record.Counted(notes, is)
 	counted = len(all)
-	st, found, err := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
+	st, found, err := record.ReadState(forge.Bodies(notes), record.Keeper)
 	if !found || err != nil {
 		return counted, false, false
 	}
-	unheard = backlog.HeardIn(st, all) < counted
+	unheard = record.HeardIn(st, all) < counted
 	return counted, unheard, unheard && st.AnswerHeld == counted
 }
 
@@ -111,11 +111,11 @@ func commentsHeld(is forge.Issue, notes []forge.Note) (counted int, unheard, hel
 // on it says so, and that "no test possible" still stands on its text,
 // no proof picked. The tester's reason, one line.
 func noTestUnsettled(is forge.Issue, comments []string) (string, bool) {
-	st, found, err := backlog.ReadState(comments, backlog.Keeper)
-	if !found || err != nil || !strings.HasPrefix(st.Silent, backlog.NoTestSilent) || !backlog.NoTestStands(is, comments, backlog.Keeper) {
+	st, found, err := record.ReadState(comments, record.Keeper)
+	if !found || err != nil || !strings.HasPrefix(st.Silent, record.NoTestSilent) || !record.NoTestStands(is, comments, record.Keeper) {
 		return "", false
 	}
-	reason, _, _ := backlog.NoTest(comments)
+	reason, _, _ := record.NoTest(comments)
 	return strings.Join(strings.Fields(reason), " "), true
 }
 
@@ -133,7 +133,7 @@ func givenKey(sources []string) string {
 // givenNow is the code the product owner's state names on an issue, as
 // Record.Given keeps it: "" when its state does not read.
 func givenNow(comments []string) string {
-	st, found, err := backlog.ReadState(comments, backlog.Keeper)
+	st, found, err := record.ReadState(comments, record.Keeper)
 	if err != nil {
 		return ""
 	}
@@ -158,11 +158,11 @@ func unrefinedWaits(is forge.Issue, notes []forge.Note) string {
 // named, and why: the product owner's note on it, or what it lacks; why
 // is "" when it lacks none.
 func waitsOn(is forge.Issue, notes []forge.Note) (who, why string) {
-	st, found, err := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
+	st, found, err := record.ReadState(forge.Bodies(notes), record.Keeper)
 	if err != nil || !found {
 		st = nil
 	}
-	lacks := strings.Join(backlog.Missing(is, st), ", ")
+	lacks := strings.Join(record.Missing(is, st), ", ")
 	if lacks == "" {
 		return "", ""
 	}
@@ -177,7 +177,7 @@ func waitsOn(is forge.Issue, notes []forge.Note) (who, why string) {
 // waitsWho names whom an issue waits on: its reporter, or a person of the
 // project for a role's or a bot's issue (#429); named, never called.
 func waitsWho(is forge.Issue) string {
-	if a := strings.TrimPrefix(is.Author, "@"); a != "" && !backlog.Bot(a) {
+	if a := strings.TrimPrefix(is.Author, "@"); a != "" && !record.Bot(a) {
 		return "its reporter (" + a + ")"
 	}
 	return "a person of the project"
@@ -205,7 +205,7 @@ func unrefinedSaid(is forge.Issue, notes []forge.Note, rec Record) string {
 	if why == "" {
 		return ""
 	}
-	return backlog.Said("workline's line", "waits on "+who+" on this issue", why,
+	return record.Said("workline's line", "waits on "+who+" on this issue", why,
 		"a person completes it, or answers in a comment: the product owner reads it again then")
 }
 

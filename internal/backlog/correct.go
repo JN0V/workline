@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // correctable are the meanings of the person's part a correction may be
@@ -22,7 +23,7 @@ var correctable = []worktext.Meaning{worktext.Need, worktext.Example, worktext.S
 // corrections are the sections c names in Correct, by meaning or heading,
 // that body holds with text and c gives another text for: what it
 // proposes to correct, by heading.
-func corrections(body string, c Proposal) []string {
+func corrections(body string, c record.Proposal) []string {
 	have := worktext.ByMeaning(body)
 	var out []string
 	for _, m := range correctable {
@@ -34,7 +35,7 @@ func corrections(body string, c Proposal) []string {
 		}
 		old, ok := have[m]
 		text := strings.TrimSpace(c.Text(m))
-		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || Squeeze(StripDrafts(old.Text)) == Squeeze(text) {
+		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || record.Squeeze(StripDrafts(old.Text)) == record.Squeeze(text) {
 			continue
 		}
 		out = append(out, old.Heading)
@@ -45,9 +46,9 @@ func corrections(body string, c Proposal) []string {
 // splitCorrection splits a refine into what it writes now, facts, and the
 // correction it proposes, corr: the sections c.Correct names, their text
 // alone.
-func splitCorrection(body string, c Proposal, role string) (facts, corr Proposal) {
+func splitCorrection(body string, c record.Proposal, role string) (facts, corr record.Proposal) {
 	facts = c
-	corr = Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
+	corr = record.Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
 	for _, h := range c.Correct {
 		m := worktext.MeaningOf(h)
 		corr.SetText(m, c.Text(m))

@@ -19,7 +19,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
@@ -28,6 +27,7 @@ import (
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/judgemark"
@@ -1828,7 +1828,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if sp := st.Spec; sp != nil && sp.Issue > 0 && s.ForgeWrites {
 		// On the forge (#128): one comment on the issue, its record read
 		// back by the product owner's ready.
-		fallback = append(fallback, intent.Intention{Kind: "comment", Value: map[string]any{"issue": sp.Issue, "sticky": backlog.SpecKey,
+		fallback = append(fallback, intent.Intention{Kind: "comment", Value: map[string]any{"issue": sp.Issue, "sticky": record.SpecKey,
 			"body": specComment(v, overRecord(specRecord(st, v), st, c.OverBudget), s.SpecRounds, sp.Mine)}})
 	}
 	return v, fallback, nil
@@ -2057,7 +2057,7 @@ func oneLine(t string, max int) string {
 func issueBody(f Finding) string {
 	top := strings.TrimSpace(f.Seen)
 	quote := strings.TrimSpace(f.Cause.Quote)
-	fence := backlog.FenceFor(quote) // a fence in the quote does not end the block
+	fence := record.FenceFor(quote) // a fence in the quote does not end the block
 	cause := fmt.Sprintf("At `%s`:\n\n%s\n%s\n%s", f.Where, fence, quote, fence)
 	if top == "" {
 		top = f.Why

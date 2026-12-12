@@ -18,9 +18,9 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -193,7 +193,7 @@ func disputed(rows []devmark.Asked, a devmark.Act, kept forge.Kept) []devmark.As
 // blockedMove are the labels its issue takes, blocked: the line's, or
 // workline's own with no line.
 func blockedMove(repo string) (add, remove []string) {
-	add, remove = []string{backlog.LabelBlocked}, []string{backlog.LabelReady}
+	add, remove = []string{record.LabelBlocked}, []string{record.LabelReady}
 	if line, err := routing.Load(repo); err == nil {
 		if ad, rm, err := line.Move("blocked"); err == nil {
 			add, remove = ad, rm
@@ -219,7 +219,7 @@ func disputedOff(r round, repo string) []intent.Intention {
 		r.MR, n, devmark.Plural(n))
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
-		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
+		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
 			"a person on the loop reads the finding and the tester's answer on the pull request, settles it, and moves the issue back by its label")),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: the review still blocks on %d test finding%s the tester answered no test is needed for. #%d is blocked, its reason on it: a person of the project reads both and settles it.\n\n%s",

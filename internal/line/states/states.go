@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/line/states/stall"
 	"github.com/JN0V/workline/internal/runner"
@@ -155,7 +155,7 @@ func stateOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 
 // stepOf is stateOf, the backstop not checked.
 func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, open *[]forge.Issue, x *scopeIndex, t *tally) (*stateStep, *StateWrite, error) {
-	if backlog.Tracking(is, "") {
+	if record.Tracking(is, "") {
 		return nil, nil, nil // workline's own issue, its body the engine's: never a step of the line
 	}
 	where := fmt.Sprintf("#%d", is.ID)
@@ -195,7 +195,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			return nil, w, err
 		}
 	}
-	if s.Role == "tester" && slices.Contains(is.Labels, backlog.LabelNeedsRepro) {
+	if s.Role == "tester" && slices.Contains(is.Labels, record.LabelNeedsRepro) {
 		// A bug its tests did not show: its reporter's answer, or the
 		// delay, moves it; with no agent (ADR-0060).
 		if w, held, err := repro(res, b, t, s, is, rec, had, trail.Labeled, notes); err != nil || held {
@@ -214,7 +214,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	changed := ok // due on a new state, label, body or review: not a retry (typedDue)
 	var inputs map[string]string
 	given := ""
-	if s.Name == refineState && name == backlog.Keeper {
+	if s.Name == refineState && name == record.Keeper {
 		given = givenNow(comments)
 	}
 	if l, on := lastOn(rec, name, now, talkHash(comments), given); ok && had && on {
@@ -261,7 +261,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	if person && (!personKept || ok) {
 		now.Person = trail.Labeled // a person's ready, kept: said once in the record
 	}
-	reviewed := s.Name == refineState && slices.Contains(cfg.Events[IssueEvent], backlog.SpecReviewer)
+	reviewed := s.Name == refineState && slices.Contains(cfg.Events[IssueEvent], record.SpecReviewer)
 	// Due on a new body or review, its own drafts and their review alone,
 	// while they wait on a person (#1127): not due, unless the delay
 	// passed (timedOut) or something else wakes it below. A retry
@@ -270,7 +270,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	// reviewer's step alone, the review pending, not missing; held the
 	// same, the delay passed or something else waking it below.
 	held, unreviewed, reviewAlone := false, false, false
-	if changed && reviewed && name == backlog.Keeper {
+	if changed && reviewed && name == record.Keeper {
 		held, unreviewed = draftsHeld(is, trail.Labeled, comments, notes, rec, had)
 	}
 	if held || unreviewed {
@@ -288,7 +288,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// top (#1062). Due once more, for the reviewer; then acted.
 		ok = true
 		now.ReviewAgain = rec.Body
-		if name == backlog.Keeper {
+		if name == record.Keeper {
 			// Only its drafts waiting (#1150): the reviewer alone.
 			_, reviewAlone = draftsHeld(is, trail.Labeled, comments, notes, rec, had)
 		}
@@ -299,15 +299,15 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// The review answered by asking a person for a section the product
 		// owner rewrites now, its Verification or Scope (ADR-0060): due
 		// again, once a review, the section rewritten without the person.
-		st, _, _ := backlog.ReadState(comments, name) // one that does not read gives none to rewrite
-		ok = len(backlog.Unrevised(is, st, comments)) > 0
+		st, _, _ := record.ReadState(comments, name) // one that does not read gives none to rewrite
+		ok = len(record.Unrevised(is, st, comments)) > 0
 	}
-	if !ok && reviewed && name == backlog.Keeper && had && rec.Revise == rec.Spec && rec.Body == backlog.BodyDigest(is.Body) && rec.Dropped != rec.Body {
+	if !ok && reviewed && name == record.Keeper && had && rec.Revise == rec.Spec && rec.Body == record.BodyDigest(is.Body) && rec.Dropped != rec.Body {
 		// The product owner answered the review open on this body and the
 		// body is the same: its rewrite was dropped (#1355). Woken again,
 		// once a body; then the issue waits for a person.
-		st, _, _ := backlog.ReadState(comments, name)
-		if r := backlog.SpecOpen(is, comments); st != nil && st.Dropped == rec.Body && r != nil && r.Body == st.Answered && len(backlog.Revisable(is, st, r)) > 0 {
+		st, _, _ := record.ReadState(comments, name)
+		if r := record.SpecOpen(is, comments); st != nil && st.Dropped == rec.Body && r != nil && r.Body == st.Answered && len(record.Revisable(is, st, r)) > 0 {
 			ok = true
 			now.Dropped = rec.Body
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-dropped", Level: "info", Where: where,
@@ -315,7 +315,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		}
 	}
 	var upgraded *Record // an old record's comments counted, nothing to run (#1346)
-	if !ok && s.Name == refineState && name == backlog.Keeper && had {
+	if !ok && s.Name == refineState && name == record.Keeper && had {
 		// A person wrote since the product owner last read the issue — an
 		// answer to the reviewer's question, or to its own (#1331): woken
 		// once for their word, never again on the same comments.
@@ -347,7 +347,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		}
 	}
 	personWaits := "" // a question, or drafts, waiting on a person within the delay (#1082)
-	if !ok && s.Name == refineState && name == backlog.Keeper {
+	if !ok && s.Name == refineState && name == record.Keeper {
 		// A question, or drafts, waiting on a person past the product
 		// owner's delay: woken once, to take its assumption (ADR-0060).
 		key, said, waits, _, err := timedOut(b, t, is, notes, rec)
@@ -368,16 +368,16 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		role = rec.Alone
 	}
 	if reviewAlone {
-		role = backlog.SpecReviewer
+		role = record.SpecReviewer
 	}
 	if unreviewed && !ok {
 		// Not timed out, nothing else due: the reviewer reads the drafts,
 		// the product owner not called (#1150).
-		ok, role = true, backlog.SpecReviewer
+		ok, role = true, record.SpecReviewer
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-review-pending", Level: "info", Where: where,
 			Message: "its drafts wait on their spec review, not yet on this text: the reviewer reads them, the product owner is not called"})
 	}
-	if !ok && s.Name == refineState && name == backlog.Keeper && (!had || !ranWithin(rec, SameTick)) {
+	if !ok && s.Name == refineState && name == record.Keeper && (!had || !ranWithin(rec, SameTick)) {
 		// Not within the same tick as its last run (SameTick, not the
 		// error backoff): what it left unread waits for the next tick, never a second step on the same tick
 		// (ADR-0063, step 1; #1091).
@@ -395,7 +395,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unrefined", Level: "info", Where: where, Message: said})
 		}
 	}
-	if !ok && s.Name == refineState && name == backlog.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && !ranWithin(rec, ErrorBackoff) {
+	if !ok && s.Name == refineState && name == record.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && !ranWithin(rec, ErrorBackoff) {
 		// Woken on this body, and its state says the product owner never
 		// read it (#1041): that run read nothing. Woken again, once a body.
 		ok, now = true, rec
@@ -403,10 +403,10 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unread-body", Level: "info", Where: where,
 			Message: "the product owner's state says it never read this issue: woken again, once a body"})
 	}
-	if !ok && s.Name == refineState && name == backlog.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && ranWithin(rec, ErrorBackoff) {
+	if !ok && s.Name == refineState && name == record.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && ranWithin(rec, ErrorBackoff) {
 		res.Waiting = append(res.Waiting, is.ID) // woken again after the backoff: the heartbeat goes on
 	}
-	if ok && s.Name == refineState && role == backlog.Keeper {
+	if ok && s.Name == refineState && role == record.Keeper {
 		now.Given = givenNow(comments) // the code this read gets: the same next time wakes it no more (#980)
 		now.Heard, _ = commentsUnheard(is, notes)
 		now.HeardLast = commentsLast(is, notes) // the comments this read gets: woken for those no more (#1331)
@@ -435,7 +435,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-freed", Level: "info", Where: where, Message: why})
 		}
 	}
-	if !ok && s.Name == refineState && name == backlog.Keeper && had {
+	if !ok && s.Name == refineState && name == record.Keeper && had {
 		// The tester found no test possible, and the product owner's run
 		// on that text picked no proof nor rewrote it (#1053): neither
 		// can settle it. Blocked, the tester's reason said — never left
@@ -454,7 +454,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		res.Waiting = append(res.Waiting, is.ID) // a time pending: the heartbeat goes on
 		return nil, nil, nil
 	}
-	if !ok && s.Name == refineState && name == backlog.Keeper {
+	if !ok && s.Name == refineState && name == record.Keeper {
 		// A parent in refine, split for its size, nothing else due: told
 		// as its parts close, as with no state (parent.go, #1208).
 		before := len(res.Findings)
@@ -464,7 +464,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		}
 		res.Findings = res.Findings[:before] // waiting on its parts: acted, said below
 	}
-	if !ok && s.Name == refineState && name == backlog.Keeper && had && rec.State == refineState && rec.Last[name].Idle {
+	if !ok && s.Name == refineState && name == record.Keeper && had && rec.State == refineState && rec.Last[name].Idle {
 		// The product owner's run on this very text, code and comments
 		// drafted nothing, and no other rule says what it waits on
 		// (#1800): never left with no status. It waits on its reporter,
@@ -517,7 +517,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		return nil, nil, err
 	}
 	ai := ""
-	if role == backlog.Keeper && changed && !retried && reviewed && cleanReview(is, notes, rec, now, had) {
+	if role == record.Keeper && changed && !retried && reviewed && cleanReview(is, notes, rec, now, had) {
 		// Woken by a review that found nothing important open on its
 		// text, all its sections there: its move to ready takes no
 		// judgement, the engine's with no agent (principle 4).
@@ -532,7 +532,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	if role != name {
 		now.Alone = role // its retry runs it alone again
 	}
-	return &stateStep{role: role, next: s.Next, write: StateWrite{Issue: is.ID, Record: now}, inputs: inputs, from: s, since: since, rec: rec, tier: backlog.SizeTier(is.Labels), ai: ai}, nil, nil
+	return &stateStep{role: role, next: s.Next, write: StateWrite{Issue: is.ID, Record: now}, inputs: inputs, from: s, since: since, rec: rec, tier: record.SizeTier(is.Labels), ai: ai}, nil, nil
 }
 
 // cleanReview says whether refine's step on issue is is due on the
@@ -548,18 +548,18 @@ func cleanReview(is forge.Issue, notes []forge.Note, rec, now Record, had bool) 
 		return false
 	}
 	comments := forge.Bodies(notes)
-	if _, cleared := backlog.SpecCleared(is, comments); !cleared || backlog.Readied(is) || backlog.Accepted(is) {
+	if _, cleared := record.SpecCleared(is, comments); !cleared || record.Readied(is) || record.Accepted(is) {
 		return false
 	}
-	st, found, err := backlog.ReadState(comments, backlog.Keeper)
-	if !found || err != nil || len(backlog.NotReady(is, st, false)) > 0 || backlog.NoTestStands(is, comments, backlog.Keeper) {
+	st, found, err := record.ReadState(comments, record.Keeper)
+	if !found || err != nil || len(record.NotReady(is, st, false)) > 0 || record.NoTestStands(is, comments, record.Keeper) {
 		return false
 	}
-	if unread, _ := backlog.ScenariosUnread(is, st); unread {
+	if unread, _ := record.ScenariosUnread(is, st); unread {
 		return false // its Validation for the agent to rewrite: no ready without it
 	}
-	counted := len(backlog.Counted(notes, is))
-	return counted <= backlog.Heard(st, counted)
+	counted := len(record.Counted(notes, is))
+	return counted <= record.Heard(st, counted)
 }
 
 // blocking is the record of an issue the line blocks, from state from:
@@ -867,7 +867,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		}
 		st.write.Record.Needs = n
 		ranOn(n.Said, n.Times, false)
-	case st.role == backlog.Keeper && w.State == refineState:
+	case st.role == record.Keeper && w.State == refineState:
 		// Its read of refine: read again on the same input after a block,
 		// it would get the same (#1157).
 		// Given the code it named in this step and drafting nothing, on a
@@ -878,22 +878,22 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		// It had what it needed on its state's input: nothing lacked now.
 		st.write.Record.Last = withLast(w.Last, st.role, nil)
 	}
-	if st.role == backlog.Keeper {
+	if st.role == record.Keeper {
 		// Held for its spec review: said on the issue with the record,
 		// not in the job's log alone (#840).
 		where := fmt.Sprintf("#%d", st.write.Issue)
 		for _, f := range res.Findings[before:] {
-			if (f.Rule == "spec-not-reviewed" || f.Rule == backlog.SpecOverBudget) && f.Where == where {
+			if (f.Rule == "spec-not-reviewed" || f.Rule == record.SpecOverBudget) && f.Where == where {
 				st.write.Holds = f.Message
 			}
 		}
 	}
-	if st.role == backlog.Keeper && st.write.Record.State == refineState && status == verdict.Pass && st.ai == "" &&
-		slices.Contains(cfg.Events[IssueEvent], backlog.SpecReviewer) {
+	if st.role == record.Keeper && st.write.Record.State == refineState && status == verdict.Pass && st.ai == "" &&
+		slices.Contains(cfg.Events[IssueEvent], record.SpecReviewer) {
 		// The spec the product owner refined, read by the reviewer at
 		// once, as the night's line does after it (#128): its review
 		// written, the step is due again, the product owner reading it.
-		o.Role = backlog.SpecReviewer
+		o.Role = record.SpecReviewer
 		_, rs := runRole(res, cfg, o, 0)
 		res.Status = worst(res.Status, rs)
 		if rs == verdict.BlockedExternal {
@@ -922,7 +922,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	st.write.Runs = slices.Clone(res.Pending[pend:])
 	st.write.After = true // its body and labels as its run left them (ADR-0063, §3)
 	st.write.Parent = st.parent
-	if st.role == backlog.Keeper {
+	if st.role == record.Keeper {
 		st.write.Wait = waitWord(newTallyFor(o).askWait()) // what waits on a person after it, said with its day (#1195)
 	}
 	keepState(res, cfg, f, spec, o, st.write, st.role)
@@ -989,7 +989,7 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 		readFailed(res, ReconcileEvent, "issues", err)
 		return res
 	}
-	backlog.Order(issues)
+	record.Order(issues)
 	cfg = doseBudget(res, cfg, f)
 	skip := strings.Split(o.Inputs[SkipInput], ",")
 	started, quiet, stales := 0, 0, 0
@@ -1008,10 +1008,10 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 	for i, is := range issues {
 		s, name, _ := cfg.Wakes(is.Labels, IssueEvent)
 		if revisited && s.Name == BlockedState && name == "" {
-			name = backlog.Keeper // read again when there is news (revisit.go)
+			name = record.Keeper // read again when there is news (revisit.go)
 		}
-		if name == "" && len(backlog.Parts(is)) > 0 && slices.Contains(cfg.Events[IssueEvent], backlog.Keeper) {
-			name = backlog.Keeper // a parent, told as its parts close (parent.go)
+		if name == "" && len(record.Parts(is)) > 0 && slices.Contains(cfg.Events[IssueEvent], record.Keeper) {
+			name = record.Keeper // a parent, told as its parts close (parent.go)
 		}
 		left := name == "" || o.Inputs[SkipInput] != "" && slices.Contains(skip, name)
 		if name == "" && claimed(cfg, is) {

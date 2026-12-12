@@ -30,7 +30,6 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -39,6 +38,7 @@ import (
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -415,7 +415,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	switch {
 	case a.Decided != "":
 		a.Mode = modeAgent
-	case settled && again && slices.Contains(is.Labels, backlog.LabelToRefine):
+	case settled && again && slices.Contains(is.Labels, record.LabelToRefine):
 		// The product owner has not settled it yet: a reply meanwhile is
 		// no objection past it.
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the product owner settles the objection: #%d waits in refine", issue),
@@ -690,7 +690,7 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 	case modeSettle:
 		quoted := strings.ReplaceAll(a.Objection.Why, "\n", "\n> ")
 		return append([]intent.Intention{
-				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": backlog.Said("The tester",
+				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": record.Said("The tester",
 					fmt.Sprintf("asks the product owner to settle an objection to its test, %s, merge request %d ([the thread](%s))", a.about(), a.MR, a.URL),
 					fmt.Sprintf("%d answers, and the builder still objects: \"%s\"", a.Answers, quoted),
 					"the product owner amends the scenario, or keeps it and says why; the tester then keeps or adapts its test. Objected to again after that, the issue is blocked")}},
@@ -700,11 +700,11 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 				Findings: []verdict.Finding{{Rule: "objection-to-the-product-owner", Level: "warn", Where: a.URL,
 					Message: fmt.Sprintf("%d answers did not settle it: #%d back to the product owner", a.Answers, a.Issue)}}}
 	case modeBlocked:
-		who, said := "A person", backlog.Said("The tester",
+		who, said := "A person", record.Said("The tester",
 			fmt.Sprintf("blocks this issue: an objection to its test, %s, merge request %d ([the thread](%s)), still stands", a.about(), a.MR, a.URL),
 			"the builder objects again after the product owner settled it",
 			"a person on the loop reads the thread, decides in it, and moves the issue back by its label")
-		if a.Author != "" && !backlog.Bot(a.Author) {
+		if a.Author != "" && !record.Bot(a.Author) {
 			who = "@" + a.Author
 		}
 		return append([]intent.Intention{ // its section edited, a call posted: a person decides, and only a new comment mails them
@@ -1229,9 +1229,9 @@ func (a answer) refineState() string {
 // other states' labels off (the routing's table); the shipped labels when
 // the table is not read.
 func (a answer) move(to string) []intent.Intention {
-	add, remove := []string{backlog.LabelToRefine}, []string{backlog.LabelReady, backlog.LabelNeedsTests, backlog.LabelBlocked}
+	add, remove := []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelBlocked}
 	if to == BlockedState {
-		add, remove = []string{backlog.LabelBlocked}, []string{backlog.LabelReady, backlog.LabelNeedsTests, backlog.LabelToRefine, "workline:developing"}
+		add, remove = []string{record.LabelBlocked}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelToRefine, "workline:developing"}
 	}
 	if ad, rm, err := (&routing.Config{States: a.Line}).Move(to); err == nil {
 		add, remove = ad, rm

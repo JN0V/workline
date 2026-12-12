@@ -13,9 +13,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner"
 )
@@ -93,7 +93,7 @@ func closedBy(f forge.Forge, is forge.Issue) string {
 			}
 		}
 	}
-	if s, found, err := backlog.ReadSymptom(f, is.ID); err == nil && found && s.Kept > 0 {
+	if s, found, err := record.ReadSymptom(f, is.ID); err == nil && found && s.Kept > 0 {
 		return why + fmt.Sprintf(": its tests are carried by merge request !%d", s.Kept)
 	}
 	return why + ": no merge request carried its tests, which stay on this branch"

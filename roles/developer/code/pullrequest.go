@@ -15,12 +15,12 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // written are the files its patches touch, its code and its tests apart,
@@ -393,7 +393,7 @@ func splitPerson(d string) (engine, person string) {
 // never the opening of a person's part.
 func personAt(d string) int {
 	lines := strings.Split(d, "\n")
-	fenced, _ := backlog.Fenced(lines, true)
+	fenced, _ := record.Fenced(lines, true)
 	off := 0
 	for i, l := range lines {
 		if i > 0 && !fenced[i] && l == "## "+FromPersonHeading && strings.HasPrefix(d[off-1:], personMark) {

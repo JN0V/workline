@@ -3,8 +3,8 @@ package states
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -13,9 +13,9 @@ import (
 // When the reviewer writes a new review,
 // Then the spec hash changes and the step is due again.
 func TestNewReviewStillWakes(t *testing.T) {
-	first := backlog.SpecMarker + "\nThe spec lacks a failing case."
-	quote := "> " + backlog.SpecMarker + "\n> The spec lacks a failing case."
-	second := backlog.SpecMarker + "\nThe spec now lacks a limit."
+	first := record.SpecMarker + "\nThe spec lacks a failing case."
+	quote := "> " + record.SpecMarker + "\n> The spec lacks a failing case."
+	second := record.SpecMarker + "\nThe spec now lacks a limit."
 
 	_, _, before, _, err := readRecordSpec(commentsBacklog{comments: []string{first, quote}}, 1)
 	if err != nil {

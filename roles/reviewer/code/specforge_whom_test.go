@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // whomQuestion is the question a stopped spec puts to a person, as the
@@ -24,10 +24,10 @@ func whomQuestion(t *testing.T, author, owners string) string {
 		}
 	}
 	body := "## Need\n\nA calculator multiplies.\n\n## Validation\n\n- **Two by three:** Given 2 and 3, When multiplied, Then 6.\n\n## Verification\n\nThe product is right.\n\n## Scope\n\ncalc/calc.go\n"
-	rec := backlog.SpecReview{Body: "aaaaaaaaaaaa", Round: 3, Open: 1, In: []string{"Validation"}}
+	rec := record.SpecReview{Body: "aaaaaaaaaaaa", Round: 3, Open: 1, In: []string{"Validation"}}
 	data, err := json.Marshal(forge.FakeState{Issues: []forge.FakeItem{{
 		ID: 1, Title: "Mean", Body: body, Author: author, Labels: []string{},
-		Comments: []forge.FakeComment{{Body: "**workline reviewer**, its spec\n\n" + rec.String() + "\n\n" + backlog.SpecMarker}},
+		Comments: []forge.FakeComment{{Body: "**workline reviewer**, its spec\n\n" + rec.String() + "\n\n" + record.SpecMarker}},
 	}}})
 	if err != nil {
 		t.Fatal(err)

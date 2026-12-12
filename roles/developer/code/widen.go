@@ -14,11 +14,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -45,10 +45,10 @@ func backFromAsk(f forge.Forge, a devmark.Act) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if slices.Contains(is.Labels, backlog.LabelBlocked) {
+	if slices.Contains(is.Labels, record.LabelBlocked) {
 		return false, nil
 	}
-	return slices.Contains(is.Labels, backlog.LabelReady) || slices.Contains(is.Labels, backlog.StateLabel("doing")), nil
+	return slices.Contains(is.Labels, record.LabelReady) || slices.Contains(is.Labels, record.StateLabel("doing")), nil
 }
 
 // legacyNoCode says whether the record's last round wrote no fix for a
@@ -103,7 +103,7 @@ func holdGreen(repo string, a devmark.Act, r round, red, notes []string, objecti
 // the round was asked, its agent's notes and where its objections went.
 func holdFor(repo string, a devmark.Act, r round, why, next string, notes []string, objections []intent.Intention) []intent.Intention {
 	var b strings.Builder
-	b.WriteString(backlog.Said(who, "blocks this issue", why, next))
+	b.WriteString(record.Said(who, "blocks this issue", why, next))
 	b.WriteString("\nWhat it was asked:\n\n" + askedList(r.Asked))
 	if len(notes) > 0 {
 		b.WriteString("\nIts note:\n\n")
@@ -118,7 +118,7 @@ func holdFor(repo string, a devmark.Act, r round, why, next string, notes []stri
 	}
 	b.WriteString(checkLogsSaid(r.Asked)) // a log's end is bounded already (logEnd)
 	return []intent.Intention{
-		moveTo(repo, "blocked", a.Issue, []string{backlog.LabelBlocked}, []string{backlog.LabelReady, backlog.StateLabel("doing")}),
+		moveTo(repo, "blocked", a.Issue, []string{record.LabelBlocked}, []string{record.LabelReady, record.StateLabel("doing")}),
 		sayOn(a.Issue, b.String()),
 	}
 }
@@ -160,6 +160,6 @@ func moveTo(repo, state string, issue int, add, remove []string) intent.Intentio
 // owner reads to fold them in (ADR-0063, §9): one comment, edited.
 func besideSaid(a devmark.Act) intent.Intention {
 	body := fmt.Sprintf("**The developer** wrote new test files beside this issue's %s: `%s`. The product owner adds them to the %[1]s at its next run.\n\n%[3]s\n",
-		scopeName, strings.Join(a.Beside, "`, `"), backlog.ScopeKeptMark(a.Beside))
+		scopeName, strings.Join(a.Beside, "`, `"), record.ScopeKeptMark(a.Beside))
 	return intent.Intention{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "beside", "body": body}}
 }

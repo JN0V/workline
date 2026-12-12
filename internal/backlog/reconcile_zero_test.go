@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // No issue zero: Given a local forge's issues, one whose state record keeps
@@ -25,27 +26,27 @@ func TestReconcileNamesNoIssueZero(t *testing.T) {
 		t.Fatal(string(out))
 	}
 	l := &forge.Local{Repo: repo}
-	id, err := l.Open("Export loses rows", "Rows are lost on export.", []string{LabelToRefine})
+	id, err := l.Open("Export loses rows", "Rows are lost on export.", []string{record.LabelToRefine})
 	if err != nil {
 		t.Fatal(err)
 	}
-	st := State{Confirmed: "abc1234", Did: []Did{{Act: "sources", Level: Normal, Day: "2026-11-01"}}}
-	if err := l.Comment(forge.Target{Kind: "issue", ID: id}, FormatState(st), StateMarker(role)); err != nil {
+	st := record.State{Confirmed: "abc1234", Did: []record.Did{{Act: "sources", Level: record.Normal, Day: "2026-11-01"}}}
+	if err := l.Comment(forge.Target{Kind: "issue", ID: id}, record.FormatState(st), record.StateMarker(role)); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := l.Open("Export to JSON", "Please add a JSON export.", nil); err != nil {
 		t.Fatal(err)
 	}
 
-	cfg := Config{
-		Level:        Normal,
-		Wait:         DefaultWait,
+	cfg := record.Config{
+		Level:        record.Normal,
+		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts:         map[string]Setting{"unready": {Mode: Act}},
+		Acts:         map[string]record.Setting{"unready": {Mode: record.Act}},
 	}
 	// An act that holds no issue number: the issue's own state leaves it out.
-	noIssue := Proposal{Do: "unready", Why: "its spec changed"}
-	plan, err := Decide(l, repo, role, cfg, map[int]Proposal{0: noIssue}, []int{id}, nil, nil, nil)
+	noIssue := record.Proposal{Do: "unready", Why: "its spec changed"}
+	plan, err := Decide(l, repo, role, cfg, map[int]record.Proposal{0: noIssue}, []int{id}, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +57,7 @@ func TestReconcileNamesNoIssueZero(t *testing.T) {
 		}
 	}
 	for _, d := range plan.Decisions {
-		if d.Mode != Off && d.Act.Issue == 0 {
+		if d.Mode != record.Off && d.Act.Issue == 0 {
 			t.Errorf("an act on no issue is planned: %+v", d)
 		}
 	}

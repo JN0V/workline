@@ -8,6 +8,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Placeable says why a priority or an effort cannot be written on an
@@ -23,17 +24,17 @@ func Placeable(src scale.Source, is forge.Issue, l int) (rule, why string) {
 	if src.Field.Blind != "" {
 		return axis + "-blind", fmt.Sprintf("%s: its values are never read as empty, and nothing is written in %s", src.Field.Blind, where)
 	}
-	if parts := Parts(is); src.Weight && len(parts) > 0 {
-		return axis + "-parent", fmt.Sprintf("a parent of %s: GitLab sums its parts' weights into its own, never written", IssueList(parts))
+	if parts := record.Parts(is); src.Weight && len(parts) > 0 {
+		return axis + "-parent", fmt.Sprintf("a parent of %s: GitLab sums its parts' weights into its own, never written", record.IssueList(parts))
 	}
-	if there := src.Elsewhere(On(is)); len(there) > 0 {
+	if there := src.Elsewhere(record.On(is)); len(there) > 0 {
 		var here []string
 		for _, n := range is.Labels {
 			if src.Family.Of(n) > 0 && !src.Native() {
 				here = append(here, n)
 			}
 		}
-		if len(src.Read(On(is))) > 0 && src.Native() {
+		if len(src.Read(record.On(is))) > 0 && src.Native() {
 			here = append(here, where)
 		}
 		if len(here) > 0 {
@@ -61,7 +62,7 @@ func Before(is forge.Issue) string {
 	if is.Milestone != "" {
 		m = "milestone " + is.Milestone
 	}
-	return scale.Said(Priority(is)) + ", " + m
+	return scale.Said(record.Priority(is)) + ", " + m
 }
 
 // Released says whether a tag named after the milestone exists: the
@@ -82,7 +83,7 @@ func NextMilestone(repo string, open []forge.Milestone) string {
 			left = append(left, m)
 		}
 	}
-	sort.SliceStable(left, func(i, j int) bool { return CompareDue(left[i], left[j]) < 0 })
+	sort.SliceStable(left, func(i, j int) bool { return record.CompareDue(left[i], left[j]) < 0 })
 	if len(left) == 0 {
 		return ""
 	}

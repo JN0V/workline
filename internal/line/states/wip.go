@@ -21,11 +21,11 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner/contract"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -54,7 +54,7 @@ type tally struct {
 	// The product owner's delay for a question (timeout.go), read once
 	// from its role in rolesDir and the project in repo.
 	rolesDir, repo string
-	wait           *backlog.Delay
+	wait           *record.Delay
 	hours          int // the developer's claim-hours, 0 until read (claimwait.go)
 	// rounds: the developer's open merge request for each issue whose
 	// step is its review round, not a new claim (round.go).
@@ -181,7 +181,7 @@ func apart(cfg *routing.Config, b forge.Backlog, t *tally, s routing.State, is f
 	if s.Role != developerRole {
 		return "", nil
 	}
-	if len(backlog.Waiting(is, isOpen)) > 0 || len(backlog.Parts(is)) > 0 {
+	if len(record.Waiting(is, isOpen)) > 0 || len(record.Parts(is)) > 0 {
 		return "it waits on another issue", nil
 	}
 	if u, err := untested(cfg, b, t, s, is, nil); err != nil || u {
@@ -240,7 +240,7 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 		return "", "", nil
 	}
 	holds := fmt.Sprintf("%s holds %d open %s, its limit %d (routing.wip)", s.Next, n, plural(n, "issue", "issues"), limit)
-	urgent := func(x forge.Issue) bool { return backlog.Priority(x) == 1 }
+	urgent := func(x forge.Issue) bool { return record.Priority(x) == 1 }
 	pass := next.Role == developerRole && urgent(is) && !slices.ContainsFunc(in, urgent)
 	for _, x := range *open { // one on its way there, its step not done (under way, from a run before too), waiting longer
 		if st, ok := cfg.StateOf(x.Labels); pass && ok && st.Next == s.Next && x.ID != is.ID && urgent(x) {
@@ -351,7 +351,7 @@ func retestBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite
 	left, _ := cfg.State(w.Record.Retest)
 	to, _ := testsState(cfg, left)
 	if w.RetestKept != "" {
-		return backlog.Said("workline's line", "finds this issue without its tests, and leaves it", w.RetestKept,
+		return record.Said("workline's line", "finds this issue without its tests, and leaves it", w.RetestKept,
 			fmt.Sprintf("a person decides: moves it to %s by its label `%s`, or writes its tests; meanwhile it is not counted in %s's limit", to.Name, to.Label, left.Name)) +
 			"\n\n" + recordMarker(w.Record), nil
 	}
@@ -362,7 +362,7 @@ func retestBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite
 	if err := f.Label(t, add, remove); err != nil {
 		return "", err
 	}
-	return backlog.Said("workline's line", "moves this issue to "+to.Name+", for its tests", w.Retest,
+	return record.Said("workline's line", "moves this issue to "+to.Name+", for its tests", w.Retest,
 		fmt.Sprintf("the %s writes them, then the issue is %s again; to undo, put `%s` back", to.Role, left.Name, left.Label)) +
 		"\n\n" + recordMarker(w.Record), nil
 }

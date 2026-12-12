@@ -14,9 +14,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -101,7 +101,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	unsaid := func(err error) {
 		say("refusal-unsaid", "warn", "its refused merge could not be said on it or its issue: "+forge.Said(err))
 	}
-	body = backlog.Inert(body)
+	body = record.Inert(body)
 	if c != nil && c.Commit != "" && !c.Failed {
 		body += "\n\n" + devmark.ConflictMark(tip, c.Commit) // the merge round's record
 	}
@@ -120,7 +120,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 		if _, can, ok := strings.Cut(body, "**What a person can do**: "); ok {
 			call += " What you can do: " + strings.SplitN(can, "\n", 2)[0]
 		}
-		if err := forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, who, backlog.Inert(call), forge.CallMarker("merge-refused "+tip), refusedSticky(0)); err != nil {
+		if err := forge.Call(f, forge.Target{Kind: "merge-request", ID: mr.ID}, who, record.Inert(call), forge.CallMarker("merge-refused "+tip), refusedSticky(0)); err != nil {
 			unsaid(err)
 			return
 		}
@@ -132,7 +132,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	data, _ := json.Marshal(r)
 	issue += "\n\n<!-- workline:" + refusedMark + string(data) + " -->"
 	for _, id := range forge.For("", mr.Title, mr.Body) {
-		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, backlog.Inert(issue), refusedSticky(mr.ID), true); err != nil {
+		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, record.Inert(issue), refusedSticky(mr.ID), true); err != nil {
 			unsaid(err)
 			return
 		}

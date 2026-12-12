@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A split stays watched while one of its parts may still be closed as not
@@ -29,7 +30,7 @@ func TestSplitWatchedWhileAPartIsOpen(t *testing.T) {
 	}
 	f := &forge.Fake{Path: path}
 	open := map[int]forge.Issue{1: {ID: 1}, 2: {ID: 2}}
-	standing, undone, _, err := findUndone(f, "product-owner", open, []Done{{Issue: 1, Act: "split"}, {Issue: 2, Act: "split"}})
+	standing, undone, _, err := findUndone(f, "product-owner", open, []record.Done{{Issue: 1, Act: "split"}, {Issue: 2, Act: "split"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +58,7 @@ func TestClosedParentKeepsItsLinks(t *testing.T) {
 	}
 	f := &forge.Fake{Path: path}
 	open := map[int]forge.Issue{12: {ID: 12}}
-	standing, _, own, err := findUndone(f, "product-owner", open, []Done{{Issue: 1, Act: "split"}, {Issue: 2, Act: "split"}, {Issue: 3, Act: "split"}})
+	standing, _, own, err := findUndone(f, "product-owner", open, []record.Done{{Issue: 1, Act: "split"}, {Issue: 2, Act: "split"}, {Issue: 3, Act: "split"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +81,7 @@ func TestOpenParentUnreadStateWatched(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := &forge.Fake{Path: path}
-	standing, undone, _, err := findUndone(f, "product-owner", map[int]forge.Issue{1: {ID: 1}}, []Done{{Issue: 1, Act: "split"}})
+	standing, undone, _, err := findUndone(f, "product-owner", map[int]forge.Issue{1: {ID: 1}}, []record.Done{{Issue: 1, Act: "split"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +121,7 @@ func TestClosedParents(t *testing.T) {
 		20: {ID: 20},
 		31: {ID: 31, Body: "Not a part of #30.", BlockedBy: waits},
 	}
-	got := closedParents(open, []Done{{Issue: 8, Act: "split"}})
+	got := closedParents(open, []record.Done{{Issue: 8, Act: "split"}})
 	if want := []int{7, 9}; !slices.Equal(got, want) {
 		t.Errorf("closedParents = %v, want %v", got, want)
 	}

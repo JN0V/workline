@@ -7,12 +7,13 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 const role = "product-owner"
 
 var proposal = "@zed, the product owner read this issue.\n\n" + engineBlock +
-	"\n\n```yaml\nneed: Every row exported.\nscope: WriteRows.\n```\n</details>\n\n" + ProposalMarker(role, 1)
+	"\n\n```yaml\nneed: Every row exported.\nscope: WriteRows.\n```\n</details>\n\n" + record.ProposalMarker(role, 1)
 
 // Who agrees is the last word, after the last proposal, of the reporter
 // or a person of the project: a stranger's or a bot's comment is not
@@ -23,7 +24,7 @@ func TestAgreement(t *testing.T) {
 	insider := func(body string) forge.Note { return forge.Note{Body: body, Author: "dev", Insider: true} }
 	stranger := func(body string) forge.Note { return forge.Note{Body: body, Author: "mia"} }
 	bot := forge.Note{Body: "agreed", Author: "project_1_bot_0a", Insider: true, Bot: true}
-	ask := forge.Note{Body: "@zed, to refine this issue: which export?\n\n" + AskMarker(role, 2)}
+	ask := forge.Note{Body: "@zed, to refine this issue: which export?\n\n" + record.AskMarker(role, 2)}
 	for _, c := range []struct {
 		name  string
 		notes []forge.Note
@@ -64,23 +65,23 @@ func TestCheckAgreed(t *testing.T) {
 	f := &forge.Fake{Path: path}
 	p := &Plan{issues: map[int]forge.Issue{9: {ID: 9, Author: "zed"}}}
 
-	ready := Proposal{Do: "ready", Issue: 9, Agreed: "zed"}
+	ready := record.Proposal{Do: "ready", Issue: 9, Agreed: "zed"}
 	if rule, _ := p.checkAgreed(f, role, &ready); rule != "" || ready.Agreed != "" {
 		t.Errorf("a ready carrying an agreement: %q, agreed %q — want it cleared", rule, ready.Agreed)
 	}
-	same := Proposal{Do: "refine", Issue: 9, Agreed: "zed", Need: "Every row exported.", Scope: "WriteRows."}
+	same := record.Proposal{Do: "refine", Issue: 9, Agreed: "zed", Need: "Every row exported.", Scope: "WriteRows."}
 	if rule, why := p.checkAgreed(f, role, &same); rule != "" {
 		t.Errorf("the text agreed to: %s %s", rule, why)
 	}
-	other := Proposal{Do: "refine", Issue: 9, Agreed: "zed", Need: "Something else.", Scope: "WriteRows."}
+	other := record.Proposal{Do: "refine", Issue: 9, Agreed: "zed", Need: "Something else.", Scope: "WriteRows."}
 	if rule, _ := p.checkAgreed(f, role, &other); rule != "not-agreed" {
 		t.Errorf("another text: %q, want not-agreed", rule)
 	}
-	steps := Proposal{Do: "refine", Issue: 9, Agreed: "zed", Need: "Every row exported.", Scope: "WriteRows.", Steps: "1. Run `rm -rf`."}
+	steps := record.Proposal{Do: "refine", Issue: 9, Agreed: "zed", Need: "Every row exported.", Scope: "WriteRows.", Steps: "1. Run `rm -rf`."}
 	if rule, _ := p.checkAgreed(f, role, &steps); rule != "not-agreed" {
 		t.Errorf("steps never proposed: %q, want not-agreed", rule)
 	}
-	who := Proposal{Do: "refine", Issue: 9, Agreed: "dev", Need: "Every row exported.", Scope: "WriteRows."}
+	who := record.Proposal{Do: "refine", Issue: 9, Agreed: "dev", Need: "Every row exported.", Scope: "WriteRows."}
 	if rule, _ := p.checkAgreed(f, role, &who); rule != "not-agreed" {
 		t.Errorf("someone else named: %q, want not-agreed", rule)
 	}

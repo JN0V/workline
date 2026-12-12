@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Passed is a ready issue the pick passed over, and why.
@@ -209,7 +209,7 @@ func (a Act) Line() string {
 // person's, and starts no round (#1271).
 func BodyMark(body string) string {
 	lines := strings.Split(body, "\n")
-	lines = slices.DeleteFunc(lines, func(l string) bool { return strings.Contains(l, backlog.BlockedByMarker) })
+	lines = slices.DeleteFunc(lines, func(l string) bool { return strings.Contains(l, record.BlockedByMarker) })
 	return Digest(strings.Join(lines, "\n"))
 }
 

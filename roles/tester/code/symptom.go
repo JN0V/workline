@@ -24,17 +24,17 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // symptomInput reads the line's input on a bug's parent: its parts
 // closed, by number; ok false when the run was not asked for its symptom.
 func symptomInput(runDir string) (parts []int, ok bool) {
-	data, err := os.ReadFile(filepath.Join(runDir, "in", "input", backlog.SymptomInput))
+	data, err := os.ReadFile(filepath.Join(runDir, "in", "input", record.SymptomInput))
 	if err != nil || strings.TrimSpace(string(data)) == "" {
 		return nil, false
 	}
@@ -70,7 +70,7 @@ func symptomPre(runDir, repo string, s Settings, parts []int) int {
 	if err != nil {
 		return fail(err)
 	}
-	said := []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": id, "sticky": backlog.SymptomKey, "on-block": true, "body": sym.Body()}}}
+	said := []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": id, "sticky": record.SymptomKey, "on-block": true, "body": sym.Body()}}}
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), said); err != nil {
 		return fail(err)
 	}
@@ -92,8 +92,8 @@ func symptomPre(runDir, repo string, s Settings, parts []int) int {
 // proveSymptom runs the tests of id's Draft over its base branch's
 // current commit: the symptom record, green or why not. An error is
 // the forge's or the machine's, never a test's.
-func proveSymptom(repo string, f forge.Forge, id int, parts []int, s Settings) (backlog.Symptom, error) {
-	sym := backlog.Symptom{Issue: id, Parts: slices.Sorted(slices.Values(parts)), Ran: clock.Now().UTC().Format(time.RFC3339)}
+func proveSymptom(repo string, f forge.Forge, id int, parts []int, s Settings) (record.Symptom, error) {
+	sym := record.Symptom{Issue: id, Parts: slices.Sorted(slices.Values(parts)), Ran: clock.Now().UTC().Format(time.RFC3339)}
 	mrs, err := f.ListMergeRequests()
 	if errors.Is(err, forge.ErrUnreachable) {
 		return sym, err
@@ -157,7 +157,7 @@ func proveSymptom(repo string, f forge.Forge, id int, parts []int, s Settings) (
 // the default branch, to it (#2379): the one the Draft's note names, open
 // or merged, or one open from their branch, never pushed over; else
 // opened. 0 when nothing was laid: the branch holds them already.
-func keepTests(repo string, f forge.Forge, sym backlog.Symptom, kept forge.Kept, mrs []forge.MergeRequest, laid string) (n int, err error) {
+func keepTests(repo string, f forge.Forge, sym record.Symptom, kept forge.Kept, mrs []forge.MergeRequest, laid string) (n int, err error) {
 	branch, mark := "workline/tester/symptom-"+strconv.Itoa(sym.Issue), forge.Marker("tester/tests-kept")
 	if body, ok := kept.Last(mark); ok {
 		_, after, _ := strings.Cut(body, "merge request !")

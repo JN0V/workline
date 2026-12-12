@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // What is next and what is stuck (ADR-0031), said in the job's summary
@@ -46,11 +47,11 @@ type Wait struct {
 
 // Days is how many days lie between a day and now's, in UTC.
 func Days(day string, now time.Time) int {
-	t, err := time.Parse(DateLayout, day)
+	t, err := time.Parse(record.DateLayout, day)
 	if err != nil {
 		return 0
 	}
-	today, _ := time.Parse(DateLayout, now.UTC().Format(DateLayout))
+	today, _ := time.Parse(record.DateLayout, now.UTC().Format(record.DateLayout))
 	return int(today.Sub(t).Hours() / 24)
 }
 
@@ -58,16 +59,16 @@ func Days(day string, now time.Time) int {
 // got the label, when no pull or merge request nor commit named it since;
 // known false when the forge does not say that day.
 func ReadyWait(id int, t forge.Trail) (w *Wait, known bool) {
-	labeled, ok := ReadMoment(t.Labeled)
+	labeled, ok := record.ReadMoment(t.Labeled)
 	if !ok {
 		return nil, false
 	}
 	for _, l := range t.Links {
-		if at, ok := ReadMoment(l.At); ok && !at.Before(labeled) {
+		if at, ok := record.ReadMoment(l.At); ok && !at.Before(labeled) {
 			return nil, true // something started since
 		}
 	}
-	return &Wait{Issue: id, Waits: WaitsReady, Since: Day(t.Labeled)}, true
+	return &Wait{Issue: id, Waits: WaitsReady, Since: record.Day(t.Labeled)}, true
 }
 
 // AskedWait is an issue's wait on its reporter: since the last round
@@ -78,8 +79,8 @@ func AskedWait(id int, notes []forge.Note, role string) (w *Wait, known bool) {
 		return nil, true
 	}
 	for i := len(notes) - 1; i >= 0; i-- {
-		if Round(notes[i].Body, role) {
-			if day := Day(notes[i].Created); day != "" {
+		if record.Round(notes[i].Body, role) {
+			if day := record.Day(notes[i].Created); day != "" {
 				return &Wait{Issue: id, Waits: WaitsAsked, Since: day}, true
 			}
 			return nil, false
@@ -109,13 +110,13 @@ func Next(open []forge.Issue, report, n int) []forge.Issue {
 			isOpen[is.ID] = true
 		}
 	}
-	Order(list)
+	record.Order(list)
 	var out []forge.Issue
 	for _, is := range list {
 		if len(out) >= n {
 			break
 		}
-		if Offered(is, isOpen) {
+		if record.Offered(is, isOpen) {
 			out = append(out, is)
 		}
 	}
@@ -134,7 +135,7 @@ type Board struct {
 // the waits pre found on the forge; the proposals the report holds. An
 // issue appears once, in its first list; a wait not past stuck-days, an
 // announcement aside, is not stuck.
-func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending, cfg Config, now time.Time) Board {
+func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []record.Pending, cfg record.Config, now time.Time) Board {
 	b := Board{titles: map[int]string{}, now: now}
 	isOpen := map[int]bool{}
 	for _, is := range open {
@@ -146,7 +147,7 @@ func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending,
 		seen[is.ID] = true
 	}
 	all := slices.Clone(waits)
-	for _, q := range ForPerson(proposed) {
+	for _, q := range record.ForPerson(proposed) {
 		if q.Since != "" && (q.Issue == 0 || isOpen[q.Issue]) {
 			w := Wait{Issue: q.Issue, Waits: WaitsProposed, Since: q.Since, Act: q.Act}
 			if q.Issue == 0 {
@@ -176,10 +177,10 @@ func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []Pending,
 // StuckLine says what a stuck issue waits on, since when, and what to do,
 // as the job's summary says it (ADR-0031; ADR-0038).
 func (b Board) StuckLine(w Wait) string {
-	since := fmt.Sprintf("%s (%s)", w.Since, Plural(Days(w.Since, b.now), "day"))
+	since := fmt.Sprintf("%s (%s)", w.Since, record.Plural(Days(w.Since, b.now), "day"))
 	switch w.Waits {
 	case WaitsReady:
-		return fmt.Sprintf("ready since %s; no pull request nor commit names it since: take it, or take `%s` off", since, LabelReady)
+		return fmt.Sprintf("ready since %s; no pull request nor commit names it since: take it, or take `%s` off", since, record.LabelReady)
 	case WaitsAsked:
 		return fmt.Sprintf("its reporter written to on %s; no answer since", since)
 	case WaitsProposed:

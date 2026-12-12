@@ -22,10 +22,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -49,9 +49,9 @@ type backstop struct {
 // backstopXLarge at `x-large`.
 func backstopOf(b forge.Backlog, open []forge.Issue, is forge.Issue) backstop {
 	n, measured := baseNormal(b, open, is)
-	bs := backstop{Normal: n, Measured: measured, Tier: backlog.SizeTier(is.Labels)}
+	bs := backstop{Normal: n, Measured: measured, Tier: record.SizeTier(is.Labels)}
 	bs.Tokens = n * backstopTimes
-	if bs.Tier == backlog.TierXLarge {
+	if bs.Tier == record.TierXLarge {
 		bs.Tokens = n * backstopXLarge
 	}
 	return bs
@@ -64,30 +64,30 @@ func (bs backstop) reason(spent int) string {
 	if bs.Measured {
 		normal = Tokens(bs.Normal) + " (p85)"
 	}
-	if bs.Tier == backlog.TierXLarge {
+	if bs.Tier == record.TierXLarge {
 		return fmt.Sprintf("%s fresh tokens spent on it, all runs, reaching its backstop of %s, %d× its normal of %s at the top size tier (`%s`)",
-			Tokens(spent), Tokens(bs.Tokens), backstopXLarge, normal, backlog.LabelSizeXLarge)
+			Tokens(spent), Tokens(bs.Tokens), backstopXLarge, normal, record.LabelSizeXLarge)
 	}
 	large := ""
-	if bs.Tier == backlog.TierLarge {
-		large = fmt.Sprintf("; `%s` never raises it", backlog.LabelSizeLarge)
+	if bs.Tier == record.TierLarge {
+		large = fmt.Sprintf("; `%s` never raises it", record.LabelSizeLarge)
 	}
 	return fmt.Sprintf("%s fresh tokens spent on it, all runs, reaching its backstop of %s, %d× its normal of %s%s",
 		Tokens(spent), Tokens(bs.Tokens), backstopTimes, normal, large)
 }
 
 func (bs backstop) said(spent int) string {
-	return bs.reason(spent) + ": " + personDoes(bs.Tier == backlog.TierXLarge, bs.Normal*backstopXLarge)
+	return bs.reason(spent) + ": " + personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge)
 }
 
 // asked is said, the product owner asked first to split it (keeperFirst).
 func (bs backstop) asked(spent int) string {
-	return bs.reason(spent) + ": " + keeperAsked + "; if it cannot, " + personDoes(bs.Tier == backlog.TierXLarge, bs.Normal*backstopXLarge)
+	return bs.reason(spent) + ": " + keeperAsked + "; if it cannot, " + personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge)
 }
 
 // keeperAsked is what the line says of an issue at its backstop the
 // product owner is asked on.
-var keeperAsked = "the " + roleSaid(backlog.Keeper) + " is asked at once to split it into new issues, each with its own backstop"
+var keeperAsked = "the " + roleSaid(record.Keeper) + " is asked at once to split it into new issues, each with its own backstop"
 
 // keeperFirst says whether the product owner is asked to split issue is
 // at its backstop, its record sized (the states it was asked on its size
@@ -95,7 +95,7 @@ var keeperAsked = "the " + roleSaid(backlog.Keeper) + " is asked at once to spli
 // tier (a person's), not a part of a split (never split again), and
 // where the product owner reads blocked issues.
 func keeperFirst(cfg *routing.Config, is forge.Issue, sized []string) bool {
-	if cfg == nil || backlog.SizeTier(is.Labels) == backlog.TierXLarge || backlog.PartOf(is.Body) > 0 || len(sized) > 0 {
+	if cfg == nil || record.SizeTier(is.Labels) == record.TierXLarge || record.PartOf(is.Body) > 0 || len(sized) > 0 {
 		return false
 	}
 	ok, _ := revisits(cfg)
@@ -108,7 +108,7 @@ func sizeAt(r Record, from, role string) Record {
 	if !slices.Contains(r.Sized, from) {
 		r.Sized = append(slices.Clone(r.Sized), from)
 	}
-	r.SizeOf = cmp.Or(role, backlog.Keeper)
+	r.SizeOf = cmp.Or(role, record.Keeper)
 	return r
 }
 
@@ -120,7 +120,7 @@ func personDoes(top bool, lifted int) string {
 		return "a person splits it into new issues, each with its own backstop, or finishes it by hand"
 	}
 	return fmt.Sprintf("a person gives it `%s`, which lifts the backstop to %s, and moves it back by its label; or splits it into new issues, each with its own backstop",
-		backlog.LabelSizeXLarge, Tokens(lifted))
+		record.LabelSizeXLarge, Tokens(lifted))
 }
 
 // backstopped is st, the step due on issue is, unless its runs reached
@@ -189,7 +189,7 @@ func backstopped(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Iss
 		// write: a quiet line stays quiet. Its record is written once,
 		// when it does not say its backstop yet, or holds a size
 		// question for the product owner.
-		said = "blocked, past its backstop: it waits for a person, the " + roleSaid(backlog.Keeper) + " not woken; " + said
+		said = "blocked, past its backstop: it waits for a person, the " + roleSaid(record.Keeper) + " not woken; " + said
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-waits", Level: "info", Where: where, Message: said})
 		if st.rec.SizeOf == "" && st.write.Record.Backstop == bs.Tokens {
 			return nil, nil, nil
@@ -315,7 +315,7 @@ func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 		return "", err
 	}
 	return bs.reason(spent) + ": " + keeperAsked + " when it reads blocked issues; else, or if it cannot, " +
-		personDoes(bs.Tier == backlog.TierXLarge, bs.Normal*backstopXLarge), nil
+		personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge), nil
 }
 
 // SpentSaid says what issue is spent so far, its record read from
@@ -329,8 +329,8 @@ func SpentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []s
 	if measured {
 		from = "this project's own, its 85th percentile"
 	}
-	if tier := backlog.SizeTier(is.Labels); tier != "" {
-		from += fmt.Sprintf(", ×%d its tier `%s`", backlog.TierFactor(tier), backlog.TierLabel(tier))
+	if tier := record.SizeTier(is.Labels); tier != "" {
+		from += fmt.Sprintf(", ×%d its tier `%s`", record.TierFactor(tier), record.TierLabel(tier))
 	}
 	return fmt.Sprintf("%s fresh tokens, all runs, against its normal of %s an issue of its kind (%s), and its backstop of %s, where it waits for a person",
 		Tokens(rec.Fresh()), Tokens(n), from, Tokens(backstopOf(b, open, is).Tokens))
@@ -399,9 +399,9 @@ func backstopNext(r Record) string {
 	person := personDoes(top, r.Backstop/backstopTimes*backstopXLarge)
 	switch {
 	case r.SizeOf != "":
-		return "the line asks the " + roleSaid(backlog.Keeper) + " at once to split it into new issues, each with its own backstop, each part's runs counted on its own; if it cannot, it waits for a person: " + person + "; a person may move it back by its label at any time"
+		return "the line asks the " + roleSaid(record.Keeper) + " at once to split it into new issues, each with its own backstop, each part's runs counted on its own; if it cannot, it waits for a person: " + person + "; a person may move it back by its label at any time"
 	case len(r.Sized) > 0:
-		return person + "; the " + roleSaid(backlog.Keeper) + " was asked on its size already, and no delay answers for a person"
+		return person + "; the " + roleSaid(record.Keeper) + " was asked on its size already, and no delay answers for a person"
 	}
 	return person + "; no product owner reads it again, and no delay answers for a person"
 }

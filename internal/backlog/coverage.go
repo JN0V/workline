@@ -12,6 +12,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // What became of an item of a file an import read, as its map says
@@ -30,18 +31,18 @@ const (
 // the agent answers it: done, the words that say so quoted; held, the
 // issue that holds it; not-item, why.
 type Skip struct {
-	Lines  any    `yaml:"lines"` // "12", or "12-14"
-	Reason string `yaml:"reason"`
-	Quote  *Quote `yaml:"quote,omitempty"`
-	Issue  int    `yaml:"issue,omitempty"`
-	Why    string `yaml:"why,omitempty"`
+	Lines  any           `yaml:"lines"` // "12", or "12-14"
+	Reason string        `yaml:"reason"`
+	Quote  *record.Quote `yaml:"quote,omitempty"`
+	Issue  int           `yaml:"issue,omitempty"`
+	Why    string        `yaml:"why,omitempty"`
 }
 
 // ImportOpen is an item the agent proposed to open, and what the engine
 // decided of it.
 type ImportOpen struct {
 	Title   string
-	Quote   Quote
+	Quote   record.Quote
 	Capped  bool // not opened, past the cap of open
 	Dropped bool // refused by the engine, a finding saying why
 	// Opening is what opening it did, as the run recorded it: the issue
@@ -173,17 +174,17 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 			if o.Quote.Path != file {
 				continue
 			}
-			from, to, _, ok := LocateIn(lines, o.Quote.Text)
+			from, to, _, ok := record.LocateIn(lines, o.Quote.Text)
 			if !ok {
 				continue // dropped by the engine: no-quote
 			}
 			m := Mapped{Lines: span(from, to), From: from, To: to}
-			switch is := holder(ImportKey(o.Quote)); {
+			switch is := holder(record.ImportKey(o.Quote)); {
 			case o.Opening != nil && o.Opening.Issue > 0:
 				// As the run recorded it: a forge's list may lag behind.
 				m.Issue, m.State = o.Opening.Issue, ItemAlreadyOpen
 				switch {
-				case o.Opening.Outcome == Settled || o.Opening.Outcome == FoundAgain:
+				case o.Opening.Outcome == record.Settled || o.Opening.Outcome == record.FoundAgain:
 					m.State = ItemClosed
 				case !existed[o.Opening.Issue]:
 					m.State = ItemOpened // by this run, or an earlier share of it
@@ -212,7 +213,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 			m := Mapped{Lines: span(from, to), From: from, To: to}
 			switch k.Reason {
 			case "done":
-				q := Quote{Path: file}
+				q := record.Quote{Path: file}
 				if k.Quote != nil {
 					q = *k.Quote
 					if q.Path == "" {
@@ -222,9 +223,9 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 				found := false
 				if strings.TrimSpace(q.Text) != "" {
 					if q.Path == file {
-						_, _, _, found = LocateIn(lines, q.Text)
+						_, _, _, found = record.LocateIn(lines, q.Text)
 					} else {
-						_, _, _, found = Locate(repo, q.Path, q.Text)
+						_, _, _, found = record.Locate(repo, q.Path, q.Text)
 					}
 				}
 				if !found {
@@ -232,7 +233,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 						Message: fmt.Sprintf("judged done, but the words quoted to say so are not found in %s: the item is not covered", q.Path)})
 					continue
 				}
-				m.State, m.Why = ItemDone, clip(Squeeze(q.Text), 120)
+				m.State, m.Why = ItemDone, clip(record.Squeeze(q.Text), 120)
 				if q.Path != file {
 					m.Why = q.Path + ": " + m.Why
 				}
@@ -254,7 +255,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 						Message: "not an item, but why is not said: the lines are not covered"})
 					continue
 				}
-				m.State, m.Why = ItemNotItem, clip(Squeeze(k.Why), 120)
+				m.State, m.Why = ItemNotItem, clip(record.Squeeze(k.Why), 120)
 			default:
 				findings = append(findings, verdict.Finding{Rule: "skip-unread", Where: where,
 					Message: fmt.Sprintf("a skip's reason is done, held or not-item, not %q", k.Reason)})
@@ -339,7 +340,7 @@ func parseLines(s string, n int) (from, to int, ok bool) {
 
 // firstWords are the words an item starts with, for a person to find it.
 func firstWords(line string) string {
-	return clip(Squeeze(line), 60)
+	return clip(record.Squeeze(line), 60)
 }
 
 func clip(s string, n int) string {
@@ -423,7 +424,7 @@ func ClosedImports(all []forge.Issue, file string, lines []string, from, to int)
 		}
 		text, _, _ := strings.Cut(is.Body, "\n\nOpened from `"+file+"`")
 		text, _, _ = strings.Cut(text, "\n\n<!-- workline:opened from `"+file+"`") // the same line, hidden
-		a, b, _, ok := LocateIn(lines, text)
+		a, b, _, ok := record.LocateIn(lines, text)
 		if !ok {
 			var path string
 			path, a, b, ok = Imported(is.Body)

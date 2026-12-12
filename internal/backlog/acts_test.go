@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 func TestSuggestFromActs(t *testing.T) {
@@ -13,16 +14,16 @@ func TestSuggestFromActs(t *testing.T) {
 		done, undone int
 		want         string
 	}{
-		{Normal, 9, 0, ""},            // too few
-		{Normal, 10, 0, Enterprising}, // none undone
-		{Normal, 10, 1, ""},           // one in ten: not more
-		{Normal, 10, 2, Cautious},     // more than one in ten
-		{Enterprising, 10, 0, ""},     // already the most
-		{Enterprising, 20, 3, Normal}, // more than one in ten
-		{Cautious, 30, 0, ""},         // the report's, from the proposals
-		{"unknown", 30, 10, ""},       // a level not read: nothing
+		{record.Normal, 9, 0, ""},                   // too few
+		{record.Normal, 10, 0, record.Enterprising}, // none undone
+		{record.Normal, 10, 1, ""},                  // one in ten: not more
+		{record.Normal, 10, 2, record.Cautious},     // more than one in ten
+		{record.Enterprising, 10, 0, ""},            // already the most
+		{record.Enterprising, 20, 3, record.Normal}, // more than one in ten
+		{record.Cautious, 30, 0, ""},                // the report's, from the proposals
+		{"unknown", 30, 10, ""},                     // a level not read: nothing
 	} {
-		if got, _ := SuggestFromActs(c.level, c.done, c.undone); got != c.want {
+		if got, _ := record.SuggestFromActs(c.level, c.done, c.undone); got != c.want {
 			t.Errorf("%s, %d done, %d undone: %q, want %q", c.level, c.done, c.undone, got, c.want)
 		}
 	}
@@ -32,10 +33,10 @@ func TestSuggestFromActs(t *testing.T) {
 // by its digest, the agents and models the run asked — none for an act a
 // person accepted, theirs.
 func TestActRecordsWhatWasRead(t *testing.T) {
-	p := &Plan{config: Config{Level: Normal, Read: Read{At: "d8c4dff", Model: "claude:claude-sonnet-5", Bodies: map[int]string{7: "84aa3a3ca6f7"}}}}
-	p.recordDid(Proposal{Do: "sources", Issue: 7, Sources: []string{"src/a.go"}, Quote: &Quote{Issue: 7, Text: "the export"}})
-	p.recordDid(Proposal{Do: "ready", Issue: 7, Ticked: "@mia"})
-	p.recordDid(Proposal{Do: "ready", Issue: 9})
+	p := &Plan{config: record.Config{Level: record.Normal, Read: record.Read{At: "d8c4dff", Model: "claude:claude-sonnet-5", Bodies: map[int]string{7: "84aa3a3ca6f7"}}}}
+	p.recordDid(record.Proposal{Do: "sources", Issue: 7, Sources: []string{"src/a.go"}, Quote: &record.Quote{Issue: 7, Text: "the export"}})
+	p.recordDid(record.Proposal{Do: "ready", Issue: 7, Ticked: "@mia"})
+	p.recordDid(record.Proposal{Do: "ready", Issue: 9})
 	d := p.Record.Did
 	if len(d) != 3 {
 		t.Fatalf("did: %+v", d)
@@ -58,16 +59,16 @@ func TestReadyRecordedAgainKeepsOneDid(t *testing.T) {
 	defer func(c func() time.Time) { clock.Now = c }(clock.Now)
 	day := time.Date(2026, 11, 28, 9, 0, 0, 0, time.UTC)
 	clock.Now = func() time.Time { return day }
-	p := &Plan{config: Config{Level: Normal}}
-	ready := Proposal{Do: "ready", Issue: 2353, Why: "its drafts accepted (workline:accepted)", Ticked: "@JN0V"}
+	p := &Plan{config: record.Config{Level: record.Normal}}
+	ready := record.Proposal{Do: "ready", Issue: 2353, Why: "its drafts accepted (workline:accepted)", Ticked: "@JN0V"}
 	p.recordDid(ready)
 	p.recordDid(ready)
 	p.recordDid(ready)
 	if n := len(p.Record.Did); n != 1 {
 		t.Fatalf("ready recorded three times the same day: %d lines, want 1: %+v", n, p.Record.Did)
 	}
-	p.recordDid(Proposal{Do: "ready", Issue: 2353, Why: "the reviewer read its spec"})
-	p.recordDid(Proposal{Do: "ready", Issue: 9, Why: "its drafts accepted (workline:accepted)", Ticked: "@JN0V"})
+	p.recordDid(record.Proposal{Do: "ready", Issue: 2353, Why: "the reviewer read its spec"})
+	p.recordDid(record.Proposal{Do: "ready", Issue: 9, Why: "its drafts accepted (workline:accepted)", Ticked: "@JN0V"})
 	if n := len(p.Record.Did); n != 3 {
 		t.Fatalf("another reason, another issue: %d lines, want 3: %+v", n, p.Record.Did)
 	}

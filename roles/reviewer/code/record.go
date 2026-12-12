@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Record is what the reviewer remembers between runs (ADR-0013's way): the
@@ -171,7 +171,7 @@ func parseRecord(text string) (Record, error) {
 	m := recordLine.FindStringSubmatch(text)
 	if m == nil {
 		if strings.Contains(text, recordOpening) || strings.Contains(text, blocksOpening) {
-			return Record{Judged: r.Judged, Gone: r.Gone}, backlog.UnreadRecord(text, recordOpening)
+			return Record{Judged: r.Judged, Gone: r.Gone}, record.UnreadRecord(text, recordOpening)
 		}
 		return r, nil
 	}
@@ -667,7 +667,7 @@ func loadRecord(repo string, s Settings, side string) (Record, string, error) {
 func readRecord(text string) (Record, error) {
 	if !strings.Contains(text, recordOpening) {
 		r, _ := parseRecord(text) // the findings judged, read apart
-		return r, backlog.UnreadRecord(text, recordOpening)
+		return r, record.UnreadRecord(text, recordOpening)
 	}
 	return parseRecord(text)
 }

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 func TestFollowCarriesLinesThroughADiff(t *testing.T) {
@@ -34,7 +35,7 @@ func TestFollowCarriesLinesThroughADiff(t *testing.T) {
 
 func TestRewrittenReadsOnlyAPersonsChange(t *testing.T) {
 	body := "Intro.\n\n## Need\n\n" + DraftLine("product-owner") + "\n\nEvery row  exported.\n\n## Scope\n\nsrc/a.go\nBlocked by #3. <!-- workline:blocked-by -->"
-	st := &State{}
+	st := &record.State{}
 	st.Keep(body)
 	if got := Rewritten(st, "Intro, fixed.\n\n## Need\n\nEvery row exported.\n\n## Scope\n\nsrc/a.go"); len(got) != 0 {
 		t.Errorf("a typo above, spaces, the engine's lines gone: Rewritten = %v, want none", got)
@@ -42,10 +43,10 @@ func TestRewrittenReadsOnlyAPersonsChange(t *testing.T) {
 	if got := Rewritten(st, "## Need\n\nEvery row exported as JSON.\n\n## Scope\n\nsrc/b.go"); !slices.Equal(got, []string{"Need", "Scope"}) {
 		t.Errorf("Rewritten = %v, want Need and Scope", got)
 	}
-	if got := Rewritten(&State{}, "## Need\n\nAnything."); got != nil {
+	if got := Rewritten(&record.State{}, "## Need\n\nAnything."); got != nil {
 		t.Errorf("a state that kept no sections: Rewritten = %v, want none", got)
 	}
-	if got := Rewritten(&State{Sections: map[string]string{"Scope": "src/a.go"}}, "## Need\n\nWritten now.\n\n## Scope\n\nsrc/a.go"); got != nil {
+	if got := Rewritten(&record.State{Sections: map[string]string{"Scope": "src/a.go"}}, "## Need\n\nWritten now.\n\n## Scope\n\nsrc/a.go"); got != nil {
 		t.Errorf("a Need written where there was none: Rewritten = %v, want none", got)
 	}
 }

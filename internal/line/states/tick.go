@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -26,7 +26,7 @@ func BacklogDue(cfg *routing.Config, repo string, b forge.Backlog, open []forge.
 	start, ok := labeledAt(strings.Split(last, "/")[0])
 	for _, is := range open {
 		if st, in := cfg.StateOf(is.Labels); (ok || last == "none" || last == "") && (!in || st.Name == "refine") &&
-			backlog.Priority(is) == 1 && slices.Contains(cfg.Events["schedule"], "product-owner") {
+			record.Priority(is) == 1 && slices.Contains(cfg.Events["schedule"], "product-owner") {
 			events, err := b.LabelEvents(is.ID)
 			if err != nil {
 				unread = errors.Join(unread, fmt.Errorf("#%d, %s: its labels: %w", is.ID, scale.Priority.Name(1), err))

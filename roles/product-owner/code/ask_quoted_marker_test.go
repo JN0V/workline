@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/codepick"
 )
 
@@ -23,7 +23,7 @@ func TestAskOfKeepsAPersonsCommentQuotingAMarker(t *testing.T) {
 		want bool
 	}{{"dana", true}, {"workline-bot", false}} {
 		notes := []forge.Note{{Body: quote, Author: c.by, Insider: true}}
-		a := askOf(&codepick.Picker{}, testdef.Def{}, is, &backlog.State{}, notes, wrote, "", 0)
+		a := askOf(&codepick.Picker{}, testdef.Def{}, is, &record.State{}, notes, wrote, "", 0)
 		if got := strings.Contains(a.Text, "reader_quoted_word"); got != c.want {
 			t.Errorf("askOf with the comment by %s: asked of it = %v, want %v", c.by, got, c.want)
 		}

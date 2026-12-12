@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -360,7 +360,7 @@ func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *
 		// it, and how to let its kind merge alone.
 		t := forge.Target{Kind: "merge-request", ID: mr.ID}
 		body := fmt.Sprintf("**Waiting for a person's yes**: this is workline's own %s merge request — %s. The project's merge policy is `%s`, but this kind merges with no person's yes only once the project lets it.\n\n- To accept this one, put the label `%s`.\n- To let workline's %s merge requests merge alone, add the kind to the policy in `.workline/config.yaml`: `merge: {autonomy: %s, alone: [%s]}`.",
-			kind, kindSays[kind], o.Merge, backlog.AcceptedLabel(f), kind, o.Merge, kind)
+			kind, kindSays[kind], o.Merge, record.AcceptedLabel(f), kind, o.Merge, kind)
 		// A call, naming the project's settings' owner: a person gives the yes, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := forge.Call(f, t, forge.Whom(f, o.Repo, 0), body, forge.Marker("merge-waits="+kind), ""); err != nil {
 			return nil, err
@@ -495,7 +495,7 @@ func ownNote(notes []forge.Note, key, app string, local bool) (string, bool) {
 		keys = append(keys, aloneKey) // its state comment now, the comment of its own it was
 	}
 	for _, n := range notes {
-		last, engine := backlog.EngineMarker(n.Body)
+		last, engine := record.EngineMarker(n.Body)
 		if !engine || !byApp(n.Author, app, local) {
 			continue
 		}

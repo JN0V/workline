@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -30,15 +30,15 @@ func newTallyFor(o runner.Options) *tally {
 // askWait is the product owner's delay, as the project sets it over its
 // level, read once a run; its default when the role does not load, or
 // when the run says no roles folder (a test of the line alone).
-func (t *tally) askWait() backlog.Delay {
+func (t *tally) askWait() record.Delay {
 	if t.wait != nil {
 		return *t.wait
 	}
-	w := backlog.DefaultWait
+	w := record.DefaultWait
 	if t.rolesDir != "" {
-		if r, err := role.Load(t.rolesDir, backlog.Keeper); err == nil {
+		if r, err := role.Load(t.rolesDir, record.Keeper); err == nil {
 			if pc, err := role.LoadProjectConfig(t.repo); err == nil {
-				w = backlog.AskWait(r.MergedSettings(pc))
+				w = record.AskWait(r.MergedSettings(pc))
 			}
 		}
 	}
@@ -57,37 +57,37 @@ func (t *tally) askWait() backlog.Delay {
 func timedOut(b forge.Backlog, t *tally, is forge.Issue, notes []forge.Note, rec Record) (key, said, waits, next string, err error) {
 	w := t.askWait().For(is)
 	now := clock().UTC()
-	s, open := backlog.Unanswered(notes, backlog.Keeper, is)
-	st, _, _ := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
+	s, open := record.Unanswered(notes, record.Keeper, is)
+	st, _, _ := record.ReadState(forge.Bodies(notes), record.Keeper)
 	pending := open && (st == nil || st.Assumed < s.Round) // its drafts wait for its answer or assumption
 	if pending && rec.Timeout == fmt.Sprintf("ask=%d", s.Round) {
-		w = backlog.Delay{Never: true} // woken for it, no assumption taken: a product choice waits for a person
+		w = record.Delay{Never: true} // woken for it, no assumption taken: a product choice waits for a person
 	}
 	if pending && !s.Due(w, st, now) {
 		waits = questionWaits(w, s, is.ID)
-		next = "its reporter's answer in a comment wakes the " + roleSaid(backlog.Keeper)
+		next = "its reporter's answer in a comment wakes the " + roleSaid(record.Keeper)
 	}
 	switch {
 	case open && s.Due(w, st, now):
 		key = fmt.Sprintf("ask=%d", s.Round)
 		said = fmt.Sprintf("its question of %s got no answer in %s (acts.ask.wait): the %s takes its assumption",
-			day(s.Since), w.Say(), roleSaid(backlog.Keeper))
-	case !backlog.Readied(is) && backlog.OnlyDrafts(is, st) && !pending:
+			day(s.Since), w.Say(), roleSaid(record.Keeper))
+	case !record.Readied(is) && record.OnlyDrafts(is, st) && !pending:
 		at, since, known := w.D == 0 && !w.Never, time.Time{}, false
 		if !at {
-			trail, err := b.Trail(is.ID, backlog.LabelDraft)
+			trail, err := b.Trail(is.ID, record.LabelDraft)
 			if err != nil {
 				return "", "", "", "", err
 			}
-			since, known = backlog.DraftsSince(trail.Labeled, notes, is)
+			since, known = record.DraftsSince(trail.Labeled, notes, is)
 		}
 		if at || known && w.Passed(since, now) {
 			key = "drafts=" + bodyHash(is.Body)
-			said = fmt.Sprintf("its drafts got no answer in %s (acts.ask.wait): the %s takes them as written", w.Say(), roleSaid(backlog.Keeper))
+			said = fmt.Sprintf("its drafts got no answer in %s (acts.ask.wait): the %s takes them as written", w.Say(), roleSaid(record.Keeper))
 		} else if waits == "" {
 			waits = draftsWait(w, since, known, is.ID)
 			next = fmt.Sprintf("a person labels it `%s` to take them, or edits them, which wakes the %s",
-				backlog.AcceptedLabel(b), roleSaid(backlog.Keeper))
+				record.AcceptedLabel(b), roleSaid(record.Keeper))
 		}
 	}
 	if key != "" && key == rec.Timeout {
@@ -117,20 +117,20 @@ func timedOut(b forge.Backlog, t *tally, is forge.Issue, notes []forge.Note, rec
 // not be asked on this body, over the reviewer's budget, holds them as a
 // cleared one does: not pending, never asked again on it (#2296).
 func draftsHeld(is forge.Issue, labeled string, comments []string, notes []forge.Note, rec Record, had bool) (held, unreviewed bool) {
-	if !had || rec.State != refineState || rec.Labeled != labeled || backlog.Readied(is) {
+	if !had || rec.State != refineState || rec.Labeled != labeled || record.Readied(is) {
 		return false, false
 	}
-	st, _, err := backlog.ReadState(comments, backlog.Keeper)
-	if err != nil || !backlog.OnlyDrafts(is, st) || st.Body != backlog.BodyDigest(is.Body) {
+	st, _, err := record.ReadState(comments, record.Keeper)
+	if err != nil || !record.OnlyDrafts(is, st) || st.Body != record.BodyDigest(is.Body) {
 		return false, false
 	}
-	if counted := len(backlog.Counted(notes, is)); counted > backlog.Heard(st, counted) {
+	if counted := len(record.Counted(notes, is)); counted > record.Heard(st, counted) {
 		return false, false // a person's comment the product owner has not read
 	}
-	if _, cleared := backlog.SpecCleared(is, comments); cleared {
+	if _, cleared := record.SpecCleared(is, comments); cleared {
 		return true, false
 	}
-	if rule, _ := backlog.SpecHold(is, comments); rule == backlog.SpecOverBudget {
+	if rule, _ := record.SpecHold(is, comments); rule == record.SpecOverBudget {
 		// Its review could not be asked on this body, over the reviewer's
 		// budget (#2296): no review comes on it, the product owner has
 		// nothing to read; held as drafts the review cleared, never woken
@@ -142,7 +142,7 @@ func draftsHeld(is forge.Issue, labeled string, comments []string, notes []forge
 
 // questionWaits is what the line says of a question s waiting on its
 // reporter, the delay w not passed, or none: the day it times out.
-func questionWaits(w backlog.Delay, s backlog.Silence, id int) string {
+func questionWaits(w record.Delay, s record.Silence, id int) string {
 	switch {
 	case w.Never && !s.Dated:
 		return "its question waits on its reporter, until it is answered: no assumption is taken on it"
@@ -152,12 +152,12 @@ func questionWaits(w backlog.Delay, s backlog.Silence, id int) string {
 		return fmt.Sprintf("its question of %s waits on its reporter, until it is answered: no assumption is taken on it", day(s.Since))
 	}
 	return fmt.Sprintf("its question of %s waits on its reporter: the %s takes its assumption on %s (acts.ask.wait: %s)",
-		day(s.Since), roleSaid(backlog.Keeper), day(s.Since.Add(w.D)), w.Say())
+		day(s.Since), roleSaid(record.Keeper), day(s.Since.Add(w.D)), w.Say())
 }
 
 // draftsWait is what the line says of drafts waiting on a person's yes
 // since since (known), the delay w not passed, or none.
-func draftsWait(w backlog.Delay, since time.Time, known bool, id int) string {
+func draftsWait(w record.Delay, since time.Time, known bool, id int) string {
 	switch {
 	case w.Never && !known:
 		return "its drafts wait on a person's yes: never taken as written by silence"
@@ -167,7 +167,7 @@ func draftsWait(w backlog.Delay, since time.Time, known bool, id int) string {
 		return fmt.Sprintf("its drafts, since %s, wait on a person's yes: never taken as written by silence", day(since))
 	}
 	return fmt.Sprintf("its drafts wait on a person's yes: the %s takes them as written on %s (acts.ask.wait: %s)",
-		roleSaid(backlog.Keeper), day(since.Add(w.D)), w.Say())
+		roleSaid(record.Keeper), day(since.Add(w.D)), w.Say())
 }
 
 // day is a moment as the line says it.

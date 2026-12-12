@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // saidCut matches the task saying a comment was cut.
@@ -30,7 +30,7 @@ func TestLongAnswerGivenWhole(t *testing.T) {
 	is := forge.Issue{ID: 1364, Title: "Bound", Author: "reporter", Body: "## Scope\n\nA bound.\n"}
 	notes := []forge.Note{{Body: long, Author: "maintainer", Insider: true}}
 	var b strings.Builder
-	writeIssue(&b, "product-owner", 3, is, &backlog.State{}, notes, nil, map[int]bool{}, nil, "")
+	writeIssue(&b, "product-owner", 3, is, &record.State{}, notes, nil, map[int]bool{}, nil, "")
 	got := b.String()
 	if !strings.Contains(got, "Decision: the bound is 42.") {
 		t.Errorf("the end of a person's long answer is not given:\n%s", got)
@@ -54,20 +54,20 @@ func TestLongAnswerNeverCutInBothPlaces(t *testing.T) {
 		notes = append(notes, forge.Note{Body: "ok", Author: "ci[bot]", Bot: true})
 	}
 	var b strings.Builder
-	writeIssue(&b, "product-owner", 3, is, &backlog.State{}, notes, nil, map[int]bool{}, nil, "")
+	writeIssue(&b, "product-owner", 3, is, &record.State{}, notes, nil, map[int]bool{}, nil, "")
 	among := b.String()
 	if !strings.Contains(among, "Decision: the bound is 42.") || strings.Contains(among, "[…]") {
 		t.Errorf("among the comments, a person's long answer is cut:\n%s", among)
 	}
 
 	// As the comment quoted when it wakes the issue: not read before.
-	woken := commented(person, is, &backlog.State{}, []forge.Note{person})
+	woken := commented(person, is, &record.State{}, []forge.Note{person})
 	if !strings.Contains(woken, "Decision: the bound is 42.") || strings.Contains(woken, "[…]") {
 		t.Errorf("quoted as not read before, a person's long answer is cut:\n%s", woken)
 	}
 
 	// As the comment that brought back an issue set aside.
-	back := commented(person, is, &backlog.State{Aside: backlog.BodyDigest(is.Body)}, []forge.Note{person})
+	back := commented(person, is, &record.State{Aside: record.BodyDigest(is.Body)}, []forge.Note{person})
 	if !strings.Contains(back, "Brought back by a comment from @maintainer") {
 		t.Fatalf("not the comment that brought the issue back:\n%s", back)
 	}
@@ -85,7 +85,7 @@ func TestOtherLongCommentsCutAndSaid(t *testing.T) {
 	// A bot's comment among the issue's comments.
 	notes := []forge.Note{{Body: long, Author: "ci[bot]", Bot: true}}
 	var b strings.Builder
-	writeIssue(&b, "product-owner", 3, is, &backlog.State{}, notes, nil, map[int]bool{}, nil, "")
+	writeIssue(&b, "product-owner", 3, is, &record.State{}, notes, nil, map[int]bool{}, nil, "")
 	got := b.String()
 	if strings.Contains(got, "TAILEND") || !strings.Contains(got, " […]") {
 		t.Errorf("a bot's long comment is not cut at %d characters:\n%s", bodyMax, got)
@@ -95,9 +95,9 @@ func TestOtherLongCommentsCutAndSaid(t *testing.T) {
 	}
 
 	// The reviewer's findings comment, the engine's own.
-	findings := backlog.SpecMarker + "\n" + long
-	r := &backlog.SpecReview{Round: 1, Open: 1, In: []string{"Scope"}}
-	said := specFindings(is, &backlog.State{}, []string{findings}, r)
+	findings := record.SpecMarker + "\n" + long
+	r := &record.SpecReview{Round: 1, Open: 1, In: []string{"Scope"}}
+	said := specFindings(is, &record.State{}, []string{findings}, r)
 	if strings.Contains(said, "TAILEND") || !strings.Contains(said, " […]") {
 		t.Errorf("the reviewer's long findings are not cut at %d characters:\n%s", bodyMax, said)
 	}

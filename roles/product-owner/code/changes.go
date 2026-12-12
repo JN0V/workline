@@ -10,12 +10,13 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // due is an open issue pre may read, with what it knows of it.
 type due struct {
 	is       forge.Issue
-	st       *backlog.State
+	st       *record.State
 	comments []string
 	notes    []forge.Note // the comments with their authors
 }
@@ -63,7 +64,7 @@ func changesFound(repo string, open []forge.Issue, report int, all []due, archiv
 					front[t.Issue] += changeBlock(fmt.Sprintf("#%d, which it is a part of, had its %s rewritten by a person", d.is.ID, strings.Join(what, " and ")), c)
 				}
 			}
-		case d.st.Sections == nil && backlog.Basis(d.is.Body) != nil:
+		case d.st.Sections == nil && record.Basis(d.is.Body) != nil:
 			rebase = append(rebase, d) // its sections kept from now on, once
 		}
 		path, from, to, ok := backlog.Imported(d.is.Body)

@@ -9,6 +9,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Undoing (ADR-0026): a person undoing one of the role's acts, of any kind,
@@ -26,7 +27,7 @@ const doneMax = 200
 // recordDone keeps an act of the role's to find it undone at a later run:
 // the newest of each issue and kind. A move the engine made on its own (a
 // slip) is not the role's choice, and a person's tick is theirs.
-func (p *Plan) recordDone(c Proposal) {
+func (p *Plan) recordDone(c record.Proposal) {
 	if !slices.Contains(undoable, c.Do) || c.Ticked != "" || c.From != "" {
 		return
 	}
@@ -34,14 +35,14 @@ func (p *Plan) recordDone(c Proposal) {
 		return // its values would show in the issue's state: not watched (ADR-0040)
 	}
 	is := p.issues[c.Issue]
-	d := Done{Issue: c.Issue, Act: c.Do, Level: p.config.Level}
+	d := record.Done{Issue: c.Issue, Act: c.Do, Level: p.config.Level}
 	switch c.Do {
 	case "rename":
 		d.Was, d.Set = is.Title, c.Title
 	case "order":
-		d.Was, d.Set = strconv.Itoa(Priority(is)), strconv.Itoa(c.Priority)
+		d.Was, d.Set = strconv.Itoa(record.Priority(is)), strconv.Itoa(c.Priority)
 	case "effort":
-		d.Was, d.Set = strconv.Itoa(Effort(is)), strconv.Itoa(c.Effort)
+		d.Was, d.Set = strconv.Itoa(record.Effort(is)), strconv.Itoa(c.Effort)
 	case "milestone":
 		d.Was, d.Set = is.Milestone, c.Milestone
 	case "depend":
@@ -53,7 +54,7 @@ func (p *Plan) recordDone(c Proposal) {
 		}
 		d.Set += joinIDs(c.BlockedBy)
 	}
-	p.Record.Done = slices.DeleteFunc(p.Record.Done, func(o Done) bool { return o.Issue == d.Issue && o.Act == d.Act })
+	p.Record.Done = slices.DeleteFunc(p.Record.Done, func(o record.Done) bool { return o.Issue == d.Issue && o.Act == d.Act })
 	p.Record.Done = append(p.Record.Done, d)
 	if n := len(p.Record.Done); n > doneMax {
 		p.Record.Done = p.Record.Done[n-doneMax:]
@@ -68,18 +69,18 @@ func (p *Plan) recordDone(c Proposal) {
 // issue in doing — the developer's claim — moved on by the line, whoever
 // took the label off: a person's token runs the developer on a PC.
 func MovedBack(f forge.Backlog, is forge.Issue) (bool, error) {
-	if slices.Contains(is.Labels, StateLabel("doing")) {
+	if slices.Contains(is.Labels, record.StateLabel("doing")) {
 		return true, nil
 	}
 	if events, err := f.LabelEvents(is.ID); err == nil {
 		for i := len(events) - 1; i >= 0; i-- {
-			if e := events[i]; !e.Added && (e.Label == LabelReady || e.Label == LabelNeedsTests) {
+			if e := events[i]; !e.Added && (e.Label == record.LabelReady || e.Label == record.LabelNeedsTests) {
 				return e.Bot, nil
 			}
 		}
 	}
 	// No removal the forge says: read from the state it is in.
-	return slices.Contains(is.Labels, LabelToRefine) || slices.Contains(is.Labels, LabelBlocked), nil
+	return slices.Contains(is.Labels, record.LabelToRefine) || slices.Contains(is.Labels, record.LabelBlocked), nil
 }
 
 // readiedByPerson is who last put the issue's ready back —
@@ -95,7 +96,7 @@ func readiedByPerson(f forge.Backlog, is forge.Issue) (string, error) {
 		return "", nil
 	}
 	for i := len(events) - 1; i >= 0; i-- {
-		if e := events[i]; e.Added && (e.Label == LabelReady || e.Label == LabelNeedsTests) {
+		if e := events[i]; e.Added && (e.Label == record.LabelReady || e.Label == record.LabelNeedsTests) {
 			if e.Bot || e.Author == "" {
 				return "", nil
 			}
@@ -110,7 +111,7 @@ func readiedByPerson(f forge.Backlog, is forge.Issue) (string, error) {
 // blockers the role set on each open issue (own). An act whose issue is
 // closed, or whose value a person set to a third, is no longer the role's
 // to watch.
-func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []Done) (standing []Done, undone []Undo, own map[int][]int, err error) {
+func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []record.Done) (standing []record.Done, undone []record.Undo, own map[int][]int, err error) {
 	var all map[int]forge.Issue // read once, when a split is watched
 	own = map[int][]int{}
 	for _, d := range done {
@@ -139,7 +140,7 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 				gone = true
 			}
 		case "order":
-			switch now := strconv.Itoa(Priority(is)); {
+			switch now := strconv.Itoa(record.Priority(is)); {
 			case now == d.Was:
 				evidence = fmt.Sprintf("#%d's priority put back to %s by a person; the role had set %s", d.Issue, priorityName(d.Was), priorityName(d.Set))
 			case now != d.Set && scale.Used.Detected:
@@ -150,7 +151,7 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 				gone = true
 			}
 		case "effort":
-			if now := strconv.Itoa(Effort(is)); now != d.Set && scale.Used.Effort.Said != "" {
+			if now := strconv.Itoa(record.Effort(is)); now != d.Set && scale.Used.Effort.Said != "" {
 				evidence = fmt.Sprintf("#%d's effort changed to %s by a person; the role had set %s", d.Issue, effortName(now), effortName(d.Set))
 			}
 		case "milestone":
@@ -163,7 +164,7 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 		case "depend":
 			// A blocker the role added, still open, no longer one: a person
 			// took the link or the line off. All closed: nothing to watch.
-			now, left := Blockers(is), 0
+			now, left := record.Blockers(is), 0
 			for _, f := range strings.Split(d.Set, ",") {
 				b, err := strconv.Atoi(f)
 				if err == nil {
@@ -179,7 +180,7 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 			}
 			gone = left == 0
 		case "ready":
-			if Readied(is) {
+			if record.Readied(is) {
 				break
 			}
 			engine, err := MovedBack(f, is)
@@ -194,12 +195,12 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 				gone = true
 				break
 			}
-			evidence = fmt.Sprintf("#%d's label %s taken off by a person; the role had moved it to ready", d.Issue, LabelReady)
+			evidence = fmt.Sprintf("#%d's label %s taken off by a person; the role had moved it to ready", d.Issue, record.LabelReady)
 		case "unready":
 			// Back in refine, it stands; ready again by the line — the
 			// role's own ready, the tester's —, gone; by a person, undone.
 			switch {
-			case Readied(is):
+			case record.Readied(is):
 				person, err := readiedByPerson(f, is)
 				if err != nil {
 					return nil, nil, nil, err
@@ -209,7 +210,7 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 					break
 				}
 				evidence = fmt.Sprintf("#%d put back to ready by %s; the role had moved it back to refine", d.Issue, person)
-			case !slices.Contains(is.Labels, LabelToRefine):
+			case !slices.Contains(is.Labels, record.LabelToRefine):
 				gone = true
 			}
 		case "split":
@@ -250,7 +251,7 @@ func findUndone(f forge.Backlog, role string, open map[int]forge.Issue, done []D
 		}
 		switch {
 		case evidence != "":
-			undone = append(undone, Undo{Issue: d.Issue, Act: d.Act, Evidence: evidence})
+			undone = append(undone, record.Undo{Issue: d.Issue, Act: d.Act, Evidence: evidence})
 		case !gone:
 			standing = append(standing, d)
 		}
@@ -286,14 +287,14 @@ func closedSplit(f forge.Backlog, role string, open map[int]forge.Issue, parent 
 // state holds the links the split set among its parts, and the issues
 // read are the open ones only. Those the record holds already are left
 // out (done: an old report's split).
-func closedParents(open map[int]forge.Issue, done []Done) []int {
+func closedParents(open map[int]forge.Issue, done []record.Done) []int {
 	var out []int
 	for _, is := range open {
-		id := ParentOfPart(is.Body)
-		if _, isOpen := open[id]; id == 0 || isOpen || len(Blockers(is)) == 0 {
+		id := record.ParentOfPart(is.Body)
+		if _, isOpen := open[id]; id == 0 || isOpen || len(record.Blockers(is)) == 0 {
 			continue
 		}
-		if !slices.ContainsFunc(done, func(d Done) bool { return d.Issue == id && d.Act == "split" }) {
+		if !slices.ContainsFunc(done, func(d record.Done) bool { return d.Issue == id && d.Act == "split" }) {
 			out = append(out, id)
 		}
 	}
@@ -303,17 +304,17 @@ func closedParents(open map[int]forge.Issue, done []Done) []int {
 
 // splitState is a split parent's state as its comment holds it: empty
 // when it has none; nil when it does not read — never taken for none.
-func splitState(f forge.Backlog, role string, id int) (*State, error) {
+func splitState(f forge.Backlog, role string, id int) (*record.State, error) {
 	notes, err := f.Notes(forge.Target{Kind: "issue", ID: id})
 	if err != nil {
 		return nil, err
 	}
-	st, found, err := ReadState(forge.Bodies(notes), role)
+	st, found, err := record.ReadState(forge.Bodies(notes), role)
 	switch {
 	case err != nil:
 		return nil, nil
 	case !found:
-		return &State{}, nil
+		return &record.State{}, nil
 	}
 	return st, nil
 }
@@ -342,9 +343,9 @@ func milestoneName(m string) string {
 // drafts, proposed. Not when the text is a person's already — agreed to in a
 // reply, accepted by the label — nor proposed to an outsider in a comment;
 // ok is false then, and when it holds no draft.
-func (p *Plan) splitDrafts(c Proposal, role string) (facts, drafts Proposal, ok bool) {
+func (p *Plan) splitDrafts(c record.Proposal, role string) (facts, drafts record.Proposal, ok bool) {
 	is := p.issues[c.Issue]
-	if c.ToReporter || c.Agreed != "" || Accepted(is) {
+	if c.ToReporter || c.Agreed != "" || record.Accepted(is) {
 		return c, c, false
 	}
 	facts, drafts = c, c

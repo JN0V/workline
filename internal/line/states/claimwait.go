@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -162,7 +162,7 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 		return nil, nil, false, err
 	}
 	where, h := fmt.Sprintf("#%d", is.ID), t.claimHours()
-	at, dated := backlog.Moment(trail.Labeled)
+	at, dated := record.Moment(trail.Labeled)
 	free := at.Add(time.Duration(h) * time.Hour)
 	now := rec
 	if !had {
@@ -178,13 +178,13 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 		// twice is (needs-spent).
 		why = fmt.Sprintf("the developer's agent wrote no code on this issue, or its pull request merged part of it or closed, and its claim, %s put on %s, passed claim-hours (%d) with its body unchanged: "+
 			"its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it",
-			doing.Label, backlog.Day(trail.Labeled), h)
+			doing.Label, record.Day(trail.Labeled), h)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "no-code-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes)), Blocked: why}, true, nil
 	case dated && !clock().Before(free):
 		key = "hours:" + trail.Labeled
 		why = fmt.Sprintf("its claim, %s put on %s, has no pull request past claim-hours (%d): wakes the developer to let it go",
-			doing.Label, backlog.Day(trail.Labeled), h)
+			doing.Label, record.Day(trail.Labeled), h)
 	case devmark.NoCodeOnOtherBody(act, is.Body):
 		key = "body:" + bodyHash(is.Body)
 		why = "its claim wrote no code, and its body changed since: wakes the developer to let it go"
@@ -209,5 +209,5 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	}
 	now.Claim, now.Ran = key, clock().UTC().Format(time.RFC3339)
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-wakes", Level: "info", Where: where, Message: why})
-	return &stateStep{role: developerRole, write: StateWrite{Issue: is.ID, Record: now}, from: s, since: at, rec: rec, tier: backlog.SizeTier(is.Labels)}, nil, true, nil
+	return &stateStep{role: developerRole, write: StateWrite{Issue: is.ID, Record: now}, from: s, since: at, rec: rec, tier: record.SizeTier(is.Labels)}, nil, true, nil
 }

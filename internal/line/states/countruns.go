@@ -20,9 +20,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -123,7 +123,7 @@ func countRun(f forge.Forge, mrID int, dir string) error {
 		}
 		rec.Spent[run.Role] = append(slices.Clone(rec.Spent[run.Role]), spent)
 		rec.Counted = append(slices.Clone(rec.Counted), id)
-		return f.Sticky(t, backlog.Inert(withRecord(body, rec)), forge.Marker("sticky="+recordKey), false)
+		return f.Sticky(t, record.Inert(withRecord(body, rec)), forge.Marker("sticky="+recordKey), false)
 	}
 }
 

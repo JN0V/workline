@@ -3,8 +3,8 @@ package states
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -22,8 +22,8 @@ func (c commentsBacklog) Comments(forge.Target) ([]string, error) { return c.com
 // When a person's comment quoting that review is added,
 // Then its step is not due.
 func TestQuoteWakesNothing(t *testing.T) {
-	review := backlog.SpecMarker + "\nThe spec lacks a failing case; say what happens on an empty list."
-	quote := "I disagree with this:\n\n> " + backlog.SpecMarker + "\n> The spec lacks a failing case; say what happens on an empty list.\n\nIt is covered."
+	review := record.SpecMarker + "\nThe spec lacks a failing case; say what happens on an empty list."
+	quote := "I disagree with this:\n\n> " + record.SpecMarker + "\n> The spec lacks a failing case; say what happens on an empty list.\n\nIt is covered."
 
 	_, _, before, _, err := readRecordSpec(commentsBacklog{comments: []string{review}}, 1)
 	if err != nil {

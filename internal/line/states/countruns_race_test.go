@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // raced is a forge whose record comment is changed by a line step right
@@ -45,7 +45,7 @@ func TestCountRunKeepsTheStepsRecordWrittenMeanwhile(t *testing.T) {
 	fake := &forge.Fake{Path: path}
 	issue := forge.Target{Kind: "issue", ID: 7}
 	marker := forge.Marker("sticky=" + recordKey)
-	if err := fake.Sticky(issue, backlog.Inert(recordBody(Record{V: recordV, State: "developing", Hops: 1}, "developer")), marker, true); err != nil {
+	if err := fake.Sticky(issue, record.Inert(recordBody(Record{V: recordV, State: "developing", Hops: 1}, "developer")), marker, true); err != nil {
 		t.Fatal(err)
 	}
 
@@ -63,7 +63,7 @@ func TestCountRunKeepsTheStepsRecordWrittenMeanwhile(t *testing.T) {
 
 	f := &raced{Fake: fake, step: func() {
 		step := Record{V: recordV, State: "ready", Hops: 2}
-		if err := fake.Sticky(issue, backlog.Inert(recordBody(step, "developer")), marker, false); err != nil {
+		if err := fake.Sticky(issue, record.Inert(recordBody(step, "developer")), marker, false); err != nil {
 			t.Error(err)
 		}
 	}}

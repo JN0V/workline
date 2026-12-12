@@ -11,6 +11,7 @@ import (
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A parent and its parts (ADR-0029): a need split into children stays
@@ -40,7 +41,7 @@ func VerificationItems(body string) []string {
 		}
 	}
 	if len(items) == 0 {
-		return []string{Squeeze(text)}
+		return []string{record.Squeeze(text)}
 	}
 	return items
 }
@@ -54,7 +55,7 @@ func plain(s string) string {
 		}
 		return r
 	}, strings.ToLower(s))
-	return strings.TrimRight(Squeeze(s), " .;:,!")
+	return strings.TrimRight(record.Squeeze(s), " .;:,!")
 }
 
 // Part is one child as the parent's report reads it: the issue, open or
@@ -105,7 +106,7 @@ func ReadEvidence(parent forge.Issue, parts []Part, role string, tests TestFinde
 		switch {
 		case p.Gone:
 			title, state = "", "gone from the forge (deleted or moved): its part not delivered here"
-		case !p.Issue.Closed && Readied(p.Issue):
+		case !p.Issue.Closed && record.Readied(p.Issue):
 			state = "open, ready"
 		case !p.Issue.Closed:
 		case p.Issue.Reason == "not_planned":
@@ -235,10 +236,10 @@ func ReadEvidence(parent forge.Issue, parts []Part, role string, tests TestFinde
 	if !ev.AllClosed {
 		fmt.Fprintf(&b, "\n**%d of %d parts closed.** Once all are, a person accepts this need by closing this issue.\n", ev.Closed, ev.Parts)
 	} else {
-		fmt.Fprintf(&b, "\n**All %d parts are closed: for a person to accept.** Close this issue as completed, or label it `%s`, to accept the need; or keep it open — reopen a part, or open one for what is missing.", ev.Parts, LabelAccepted)
+		fmt.Fprintf(&b, "\n**All %d parts are closed: for a person to accept.** Close this issue as completed, or label it `%s`, to accept the need; or keep it open — reopen a part, or open one for what is missing.", ev.Parts, record.LabelAccepted)
 		var missing []string
 		if len(ev.Undone) > 0 {
-			missing = append(missing, "the part of "+IssueList(ev.Undone)+" not delivered")
+			missing = append(missing, "the part of "+record.IssueList(ev.Undone)+" not delivered")
 		}
 		if n := len(ev.Unproved); n > 0 {
 			missing = append(missing, fmt.Sprintf("%d item(s) of its %s not proved", n, worktext.Name(worktext.Verification)))
@@ -540,5 +541,5 @@ func closerName(c forge.Closer) string {
 
 // cell is a text fit for a table's cell: one line, no column mark.
 func cell(s string) string {
-	return strings.ReplaceAll(Squeeze(s), "|", `\|`)
+	return strings.ReplaceAll(record.Squeeze(s), "|", `\|`)
 }

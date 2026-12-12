@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
@@ -161,11 +161,11 @@ func (w *world) putToAPerson(t *testing.T, f *forge.Fake, id int) (asked, drafts
 	if slices.Contains(is.Labels, "workline:blocked") {
 		return false, false
 	}
-	if _, open := backlog.Unanswered(notes, backlog.Keeper, *is); open {
+	if _, open := record.Unanswered(notes, record.Keeper, *is); open {
 		return true, false
 	}
-	st, _, _ := backlog.ReadState(forge.Bodies(notes), backlog.Keeper)
-	return false, !backlog.Readied(*is) && backlog.OnlyDrafts(*is, st)
+	st, _, _ := record.ReadState(forge.Bodies(notes), record.Keeper)
+	return false, !record.Readied(*is) && record.OnlyDrafts(*is, st)
 }
 
 func isAccepted(l string) bool { return slices.Contains(forge.AcceptedLabels, l) }

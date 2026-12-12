@@ -17,10 +17,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -212,7 +212,7 @@ func Size(o SizeOptions) (*runner.Result, *Sizes) {
 	}
 	var open []forge.Issue
 	for _, is := range openIssues {
-		if _, ok := cfg.StateOf(is.Labels); ok && !backlog.Tracking(is, "") {
+		if _, ok := cfg.StateOf(is.Labels); ok && !record.Tracking(is, "") {
 			open = append(open, is)
 		}
 	}
@@ -248,9 +248,9 @@ func Size(o SizeOptions) (*runner.Result, *Sizes) {
 	}
 	seeds := runSeeds(o, slices.Sorted(maps.Keys(roles)))
 
-	kinds := slices.Clone(backlog.IssueKinds)
+	kinds := slices.Clone(record.IssueKinds)
 	kindOf := func(is forge.Issue) string {
-		if k, _ := backlog.KindOf(is.Labels); k != "" {
+		if k, _ := record.KindOf(is.Labels); k != "" {
 			return k
 		}
 		return noKind
@@ -290,8 +290,8 @@ func Size(o SizeOptions) (*runner.Result, *Sizes) {
 	// effort scales the seed alone, an issue's and a run's (ADR-0064, §1)
 	// and a size tier every target, measured or not (§3)
 	limit := func(n Normal, is forge.Issue) int {
-		tier := backlog.TierFactor(backlog.SizeTier(is.Labels))
-		if !n.Measured && backlog.Effort(is) == high {
+		tier := record.TierFactor(record.SizeTier(is.Labels))
+		if !n.Measured && record.Effort(is) == high {
 			return 2 * n.Tokens * tier
 		}
 		return n.Tokens * tier
@@ -332,7 +332,7 @@ func Size(o SizeOptions) (*runner.Result, *Sizes) {
 	if err != nil {
 		return fail(err)
 	}
-	if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, backlog.Inert(sizeComment(sizes, slices.Sorted(maps.Keys(roles)))), forge.Marker("sticky="+sizeKey), true); err != nil {
+	if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, record.Inert(sizeComment(sizes, slices.Sorted(maps.Keys(roles)))), forge.Marker("sticky="+sizeKey), true); err != nil {
 		return fail(err)
 	}
 	res.Applied = append(res.Applied, "comment")
@@ -382,7 +382,7 @@ func doneRecords(page func(int) ([]forge.Issue, bool, error), recordOf func(forg
 			if touched >= sizeWindow {
 				break
 			}
-			if backlog.Tracking(is, "") || is.Reason == "not_planned" || is.Reason == "duplicate" {
+			if record.Tracking(is, "") || is.Reason == "not_planned" || is.Reason == "duplicate" {
 				continue
 			}
 			rec, had, err := recordOf(is)
@@ -470,15 +470,15 @@ func effortScheme(repo string, b forge.Backlog, open []forge.Issue) *verdict.Fin
 	if err != nil {
 		return said(err)
 	}
-	var cfg backlog.Config
-	settings := c.Roles[backlog.Keeper].Settings
+	var cfg record.Config
+	settings := c.Roles[record.Keeper].Settings
 	if cfg.Priority, err = scale.ReadSetting(scale.Priority, settings[scale.Priority.Axis]); err != nil {
 		return said(err)
 	}
 	if cfg.Effort, err = scale.ReadSetting(scale.Effort, settings[scale.Effort.Axis]); err != nil {
 		return said(err)
 	}
-	scheme, _, err := backlog.Where(b, cfg, open)
+	scheme, _, err := record.Where(b, cfg, open)
 	if err != nil {
 		return said(err)
 	}
@@ -527,13 +527,13 @@ func sizeComment(s *Sizes, roles []string) string {
 // measured says which.
 func IssueNormal(b forge.Backlog, open []forge.Issue, is forge.Issue) (tokens int, measured bool) {
 	t, measured := baseNormal(b, open, is)
-	return t * backlog.TierFactor(backlog.SizeTier(is.Labels)), measured
+	return t * record.TierFactor(record.SizeTier(is.Labels)), measured
 }
 
 // baseNormal is IssueNormal, its tier left out: what the backstop is
 // counted from (backstop.go).
 func baseNormal(b forge.Backlog, open []forge.Issue, is forge.Issue) (tokens int, measured bool) {
-	kind, _ := backlog.KindOf(is.Labels)
+	kind, _ := record.KindOf(is.Labels)
 	if kind == "" {
 		kind = noKind
 	}
@@ -552,7 +552,7 @@ func baseNormal(b forge.Backlog, open []forge.Issue, is forge.Issue) (tokens int
 		break
 	}
 	t := n.Tokens
-	if !n.Measured && backlog.Effort(is) == effortHigh() {
+	if !n.Measured && record.Effort(is) == effortHigh() {
 		t *= 2
 	}
 	return t, n.Measured

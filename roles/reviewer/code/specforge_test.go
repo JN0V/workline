@@ -5,14 +5,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A review not whole keeps the last record's round and findings open, so
 // partial findings never reset the rounds (#128).
 func TestSpecRecordNotWholeKeepsTheRounds(t *testing.T) {
-	prior := &backlog.SpecReview{Body: "aaaaaaaaaaaa", Round: 3, Open: 2, In: []string{"Scope"}}
+	prior := &record.SpecReview{Body: "aaaaaaaaaaaa", Round: 3, Open: 2, In: []string{"Scope"}}
 	st := state{Spec: &Spec{Path: "#4", Text: "## Scope\n\nx", Digest: "bbbbbbbbbbbb", Round: 4, Prior: prior}}
 	r := specRecord(st, Review{Complete: false})
 	if r.Body != "" || r.Round != 3 || r.Open != 2 || len(r.In) != 1 {
@@ -28,11 +28,11 @@ func TestSpecRecordNotWholeKeepsTheRounds(t *testing.T) {
 // it writes the tests (ADR-0066): the comment says each.
 func TestSpecCommentPersonsSectionIsTheirs(t *testing.T) {
 	body := "## Need\n\nA.\n\n## Verification\n\nThe mean works well.\n\n## Validation\n\nC.\n\n## Scope\n\ncalc/calc.go\n"
-	mine := revisable(forge.Issue{ID: 4, Body: body}, &backlog.State{})
+	mine := revisable(forge.Issue{ID: 4, Body: body}, &record.State{})
 	if !slices.Equal(mine, []string{"Scope"}) {
 		t.Fatalf("a person's issue: the product owner's sections %v, want Scope", mine)
 	}
-	c := specComment(Review{Summary: "2 findings"}, backlog.SpecReview{Body: "b", Round: 1, Open: 2, In: []string{"Validation", "Verification"}}, 5, mine)
+	c := specComment(Review{Summary: "2 findings"}, record.SpecReview{Body: "b", Round: 1, Open: 2, In: []string{"Validation", "Verification"}}, 5, mine)
 	for _, want := range []string{"**Holds it from ready**", "Verification, the tester's: it answers it as it writes the tests", "Validation, a person's: the product owner never rewrites it and asks its reporter", "accepts the issue as it reads with `workline:accepted`"} {
 		if !strings.Contains(c, want) {
 			t.Errorf("comment lacks %q:\n%s", want, c)
@@ -48,13 +48,13 @@ func TestSpecCommentPersonsSectionIsTheirs(t *testing.T) {
 func TestSpecCommentOwnersSectionIsRewritten(t *testing.T) {
 	verification := "\nThe mean works well.\n\n"
 	body := "## Need\n\nA.\n\n## Verification\n" + verification + "## Validation\n\nC.\n\n## Scope\n\ncalc/calc.go\n"
-	st := &backlog.State{}
-	st.SetWrote("Verification", backlog.BodyDigest(verification))
+	st := &record.State{}
+	st.SetWrote("Verification", record.BodyDigest(verification))
 	mine := revisable(forge.Issue{ID: 4, Body: body}, st)
 	if !slices.Equal(mine, []string{"Scope"}) {
 		t.Fatalf("the product owner's sections %v, want Scope", mine)
 	}
-	c := specComment(Review{Summary: "1 finding"}, backlog.SpecReview{Body: "b", Round: 1, Open: 1, In: []string{"Verification"}}, 5, mine)
+	c := specComment(Review{Summary: "1 finding"}, record.SpecReview{Body: "b", Round: 1, Open: 1, In: []string{"Verification"}}, 5, mine)
 	for _, want := range []string{"**Holds nothing**", "Verification, the tester's: it answers it as it writes the tests"} {
 		if !strings.Contains(c, want) {
 			t.Errorf("comment lacks %q:\n%s", want, c)

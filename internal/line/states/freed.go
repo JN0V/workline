@@ -21,10 +21,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
@@ -49,7 +49,7 @@ func freed(cfg *routing.Config, b forge.Backlog, tl *tally, s routing.State, is 
 	if t.Labeled != "" && (rec.Woke == "" || later(t.Labeled, rec.Woke)) {
 		rec.Hops++ // back from Doing: a state step
 		return rec, fmt.Sprintf("its claim, %s put on %s, was let go since the line woke the developer on it: free to take again, back from %s a state step",
-			next.Label, backlog.Day(t.Labeled), next.Name), nil
+			next.Label, record.Day(t.Labeled), next.Name), nil
 	}
 	if rec.Woke == "" {
 		if slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, developerSaid) }) {
@@ -132,7 +132,7 @@ func woken(cfg *routing.Config, b forge.Backlog, tl *tally, s routing.State, id 
 // later says whether a, a moment as the forge says it (RFC 3339 or a
 // day), is after b; false when either does not read.
 func later(a, b string) bool {
-	ta, ok := backlog.Moment(a)
-	tb, ok2 := backlog.Moment(b)
+	ta, ok := record.Moment(a)
+	tb, ok2 := record.Moment(b)
 	return ok && ok2 && ta.After(tb)
 }

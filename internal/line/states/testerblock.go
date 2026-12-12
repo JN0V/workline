@@ -11,9 +11,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // testerStep is how the verdict names the tester's step.
@@ -84,11 +84,11 @@ func testerBlockSaid(b forge.Backlog, repo string, mr forge.MergeRequest) error 
 		if who == "" {
 			call = "The" + strings.TrimPrefix(call, "the")
 		}
-		if err := forge.Call(f, t, who, backlog.Inert(call), forge.CallMarker("tester-blocked "+head), testerBlockMarker); err != nil {
+		if err := forge.Call(f, t, who, record.Inert(call), forge.CallMarker("tester-blocked "+head), testerBlockMarker); err != nil {
 			return err
 		}
 	}
-	return f.Sticky(t, backlog.Inert(body), testerBlockMarker, true)
+	return f.Sticky(t, record.Inert(body), testerBlockMarker, true)
 }
 
 // lastTesterBlock is the head the tester block was last said on mr's

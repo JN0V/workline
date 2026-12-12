@@ -6,14 +6,15 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // ReadyRemoves are the labels an issue moved to ready loses: those of its
 // way there, and a person's yes, in either spelling, with the role's
 // proposal label (ADR-0038).
 func ReadyRemoves(is forge.Issue) []string {
-	out := []string{LabelToRefine, LabelDraft, LabelAccepted}
-	for _, l := range []string{ScopedAccepted, LabelProposed, ScopedProposed} {
+	out := []string{record.LabelToRefine, record.LabelDraft, record.LabelAccepted}
+	for _, l := range []string{record.ScopedAccepted, record.LabelProposed, record.ScopedProposed} {
 		if slices.Contains(is.Labels, l) {
 			out = append(out, l)
 		}
@@ -29,14 +30,14 @@ func ReadyRemoves(is forge.Issue) []string {
 func Agreement(notes []forge.Note, is forge.Issue, role string) string {
 	last := -1
 	for i, n := range notes {
-		if Round(n.Body, role) {
+		if record.Round(n.Body, role) {
 			last = i
 		}
 	}
 	if last < 0 {
 		return ""
 	}
-	if m, _ := EngineMarker(notes[last].Body); !strings.Contains(m, "/proposal=") {
+	if m, _ := record.EngineMarker(notes[last].Body); !strings.Contains(m, "/proposal=") {
 		return "" // the last round asked: a question is not agreed to
 	}
 	// The last word of those who may agree: a stranger's "+1" or a bot's
@@ -45,7 +46,7 @@ func Agreement(notes []forge.Note, is forge.Issue, role string) string {
 	var reply *forge.Note
 	for i := last + 1; i < len(notes); i++ {
 		n := &notes[i]
-		if _, engine := EngineMarker(n.Body); engine || n.Bot || n.Author == "" || (n.Author != is.Author && !n.Insider) {
+		if _, engine := record.EngineMarker(n.Body); engine || n.Bot || n.Author == "" || (n.Author != is.Author && !n.Insider) {
 			continue
 		}
 		reply = n
@@ -64,7 +65,7 @@ func Agreement(notes []forge.Note, is forge.Issue, role string) string {
 // checkAgreed checks a refine written on a reply's agreement against the
 // forge itself: the agreement there, by the same person, and the sections
 // those last proposed. Anything else is not written.
-func (p *Plan) checkAgreed(f forge.Backlog, role string, c *Proposal) (rule, why string) {
+func (p *Plan) checkAgreed(f forge.Backlog, role string, c *record.Proposal) (rule, why string) {
 	if c.Agreed == "" {
 		return "", ""
 	}

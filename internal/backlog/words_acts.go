@@ -3,6 +3,7 @@ package backlog
 import (
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // HiddenLevel is the level an issue's state records for a value the role
@@ -12,7 +13,7 @@ const HiddenLevel = -1
 
 // axisOf is where the project keeps what an act sets: a priority (order)
 // or an effort; false for another act.
-func axisOf(c Proposal) (scale.Source, bool) {
+func axisOf(c record.Proposal) (scale.Source, bool) {
 	switch c.Do {
 	case "order":
 		return scale.Used.Priority, true

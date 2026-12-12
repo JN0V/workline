@@ -18,8 +18,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -129,7 +129,7 @@ func readNote(p payload, cfg *routing.Config) (int, string) {
 		return 0, fmt.Sprintf("a comment on a %s, not on an issue: nothing to run", cmp.Or(p.Attrs.NoteableType, "thing unnamed"))
 	}
 	n := p.Issue.IID
-	if !strings.Contains(p.Attrs.Note, backlog.SpecMarker) {
+	if !strings.Contains(p.Attrs.Note, record.SpecMarker) {
 		if strings.Contains(p.Attrs.Note, "<!-- workline:") {
 			return 0, fmt.Sprintf("#%d got a comment, not the reviewer's on its spec: nothing to run", n)
 		}

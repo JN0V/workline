@@ -17,6 +17,7 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
 
@@ -177,7 +178,7 @@ func (a *applier) readItems(t forge.Target) []ActItem {
 
 // recorded is body followed by the act's record.
 func (a *applier) recorded(body, kind string, target forge.Target) string {
-	return strings.TrimRight(backlog.Inert(body), "\n") + "\n\n" + a.record(kind, target)
+	return strings.TrimRight(record.Inert(body), "\n") + "\n\n" + a.record(kind, target)
 }
 
 // recordBacklogActs sets the record of each act on an issue this run
@@ -189,7 +190,7 @@ func (a *applier) recordBacklogActs(p *backlog.Plan) {
 		return
 	}
 	for _, d := range p.Decisions {
-		if d.Mode != backlog.Act || d.Act.Issue <= 0 || d.Act.Do == "" {
+		if d.Mode != record.Act || d.Act.Issue <= 0 || d.Act.Do == "" {
 			continue
 		}
 		if p.Records == nil {

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // The merge of the developer's pull request (ADR-0054, step 7): at
@@ -19,13 +19,13 @@ import (
 // told it (backlog.KindOf): a feature over a fix over a task, on the safe
 // side; "" when none says it.
 func IssueKind(labels []string) (kind, label string) {
-	k, l := backlog.KindOf(labels)
+	k, l := record.KindOf(labels)
 	switch k {
-	case backlog.KindBug:
+	case record.KindBug:
 		return KindFix, l
-	case backlog.KindFeature:
+	case record.KindFeature:
 		return KindFeature, l
-	case backlog.KindTask:
+	case record.KindTask:
 		return KindTask, l
 	}
 	return "", ""

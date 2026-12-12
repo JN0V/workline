@@ -9,10 +9,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
@@ -28,7 +28,7 @@ func refuseIssue(runDir string, n int, v verdict.Verdict, next string) int {
 		why = v.Findings[0].Message
 	}
 	said := []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": n, "sticky": "issue", "on-block": true,
-		"body": backlog.Said("The tester", testmark.RefusedPre, why, next)}}}
+		"body": record.Said("The tester", testmark.RefusedPre, why, next)}}}
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), said); err != nil {
 		return fail(err)
 	}
@@ -75,7 +75,7 @@ func sayBlock(runDir string, n int, v *verdict.Verdict) int {
 				}
 			}
 		}
-		next := "waiting for its tests, the line blocks it with this reason; a person writes them, or puts " + backlog.LabelNeedsTests + " back for another run"
+		next := "waiting for its tests, the line blocks it with this reason; a person writes them, or puts " + record.LabelNeedsTests + " back for another run"
 		if out := verdict.OutcomeOf(v.Status, v.Findings); out.Crossed() {
 			// Too big for its context (#1160): no run again mends it; the
 			// product owner is asked first (ADR-0064, step 3).
@@ -86,7 +86,7 @@ func sayBlock(runDir string, n int, v *verdict.Verdict) int {
 			next = "the line keeps its labels and runs the tester again, its comment saying when; past its tries, a person reads it"
 		}
 		said := []intent.Intention{{Kind: "comment", Value: map[string]any{"issue": n, "sticky": "issue",
-			"body": backlog.Said("The tester", testmark.RefusedRun, why, next) + mark}}}
+			"body": record.Said("The tester", testmark.RefusedRun, why, next) + mark}}}
 		if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), said); err != nil {
 			return fail(err)
 		}

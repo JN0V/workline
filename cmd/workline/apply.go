@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
@@ -364,7 +364,7 @@ func keepMain(file, repo, forgeSpec string, summaryFiles []string, asJSON bool) 
 	case !changed:
 		res.Summary = "nothing found on the default branch: no issue opened"
 	default:
-		n, err := f.KeepIssue(wlreport.MainTitle, backlog.Inert(body), found)
+		n, err := f.KeepIssue(wlreport.MainTitle, record.Inert(body), found)
 		if err != nil {
 			return fail(err)
 		}
@@ -488,7 +488,7 @@ func keepDryRun(file, repo, forgeSpec string, summaryFiles []string, asJSON bool
 	}
 	var said []string
 	if body, changed := wlreport.WithDryRun(now, d); changed && (id != 0 || len(d.Holds) > 0) {
-		n, err := f.KeepIssue(wlreport.MainTitle, backlog.Inert(body), true)
+		n, err := f.KeepIssue(wlreport.MainTitle, record.Inert(body), true)
 		if err != nil {
 			return fail(err)
 		}

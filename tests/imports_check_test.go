@@ -123,6 +123,7 @@ var layerUnit = map[string]string{
 	"internal/line/issue/devmark":     "line/issue",
 	"internal/line/issue/docmark":     "line/issue",
 	"internal/line/issue/inspectmark": "line/issue",
+	"internal/line/issue/record":      "line/issue",
 	"internal/line/issue/testmark":    "line/issue",
 	"internal/line/issue/work":        "line/issue",
 
@@ -290,6 +291,7 @@ var layersPending = []string{
 	"internal/runner/contract (runner) -> internal/line/issue/devmark (line/issue)",
 	"internal/runner/contract (runner) -> internal/line/issue/docmark (line/issue)",
 	"internal/runner (runner) -> internal/backlog (line/issue)",
+	"internal/runner (runner) -> internal/line/issue/record (line/issue)",
 	"internal/runner (runner) -> internal/line/landing/release (line/landing)",
 	"internal/runner (runner) -> internal/line/states/routing (line/states)",
 	"internal/runner (runner) -> internal/line/states/wake (line/states)",

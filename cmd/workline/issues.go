@@ -17,6 +17,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -417,15 +418,15 @@ func importAnswer(runDir string) backlog.ImportShare {
 		if in.Kind != "open" {
 			continue
 		}
-		var c backlog.Proposal
+		var c record.Proposal
 		if data, err := yaml.Marshal(in.Value); err != nil || yaml.Unmarshal(data, &c) != nil || c.Quote == nil {
 			continue
 		}
 		o := backlog.ImportOpen{Title: c.Title, Quote: *c.Quote}
 		if planned {
 			d := plan.Decision(i)
-			o.Dropped = d == nil || d.Mode == backlog.Off
-			o.Capped = d != nil && d.Mode == backlog.Propose
+			o.Dropped = d == nil || d.Mode == record.Off
+			o.Capped = d != nil && d.Mode == record.Propose
 		}
 		if r, ok := recorded[i]; ok {
 			o.Opening = &r

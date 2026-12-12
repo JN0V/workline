@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
@@ -151,10 +151,10 @@ func (w *works) issue(id int) workKind {
 	case err != nil:
 		k.why = "its issue unread"
 	default:
-		switch kind, _ := backlog.KindOf(is.Labels); kind {
-		case backlog.KindFeature, backlog.KindBug:
+		switch kind, _ := record.KindOf(is.Labels); kind {
+		case record.KindFeature, record.KindBug:
 			k.kind = product
-		case backlog.KindTask:
+		case record.KindTask:
 			k.kind = upkeep
 		default:
 			k.why = "its issue has no kind"

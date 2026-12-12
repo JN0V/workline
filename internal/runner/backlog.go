@@ -24,6 +24,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
@@ -33,7 +34,7 @@ import (
 // a comment without it reads as kept open, never the other way round —,
 // then the comment to its reporter, with the block read back at the next
 // runs.
-func (a *applier) announce(c backlog.Proposal) error {
+func (a *applier) announce(c record.Proposal) error {
 	b := a.forge.(forge.Backlog)
 	is, err := a.forge.Issue(c.Issue)
 	if err != nil {
@@ -53,20 +54,20 @@ func (a *applier) announce(c backlog.Proposal) error {
 	days := backlog.Settings(a.settings)["close-obsolete"].Delay()
 	ann := backlog.Announcement{Quote: *c.Quote, Why: c.Why, Commit: head,
 		Announced: clock.Now().Format("2006-01-02"), By: a.model}
-	return a.forge.Comment(t, backlog.Inert(backlog.AnnouncementComment(is.Author, c, a.role, ann, days)), backlog.AnnounceMarker(a.role))
+	return a.forge.Comment(t, record.Inert(backlog.AnnouncementComment(is.Author, c, a.role, ann, days)), backlog.AnnounceMarker(a.role))
 }
 
 // keepOpen settles an issue's announcement as obsolete: kept open, its
 // label taken off, its evidence recorded in the state so it is not
 // announced again for it, and the issue told why when no person kept it.
-func keepOpen(f forge.Forge, role string, c backlog.Proposal) error {
+func keepOpen(f forge.Forge, role string, c record.Proposal) error {
 	b := f.(forge.Backlog)
 	t := forge.Target{Kind: "issue", ID: c.Issue}
 	comments, err := b.Comments(t)
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, role)
+	st, _, err := record.ReadState(comments, role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
@@ -77,18 +78,18 @@ func keepOpen(f forge.Forge, role string, c backlog.Proposal) error {
 	if err := f.Label(t, nil, []string{backlog.LabelObsolete}); err != nil {
 		return err
 	}
-	if err := f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false); err != nil {
+	if err := f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false); err != nil {
 		return err
 	}
 	if !c.Say {
 		return nil
 	}
-	return f.Comment(t, backlog.Inert(backlog.KeptComment(c.Why)), backlog.KeptMarker(role))
+	return f.Comment(t, record.Inert(backlog.KeptComment(c.Why)), backlog.KeptMarker(role))
 }
 
 // openings is the run's one way to open an issue (backlog.Openings), made
 // on the first one; the role's issues-max caps its findings opened.
-func (a *applier) openings() (*backlog.Openings, error) {
+func (a *applier) openings() (*record.Openings, error) {
 	if a.opens == nil {
 		max := 3
 		switch n := a.settings["issues-max"].(type) {
@@ -97,7 +98,7 @@ func (a *applier) openings() (*backlog.Openings, error) {
 		case float64:
 			max = int(n)
 		}
-		o, err := backlog.NewOpenings(a.forge, max)
+		o, err := record.NewOpenings(a.forge, max)
 		if err != nil {
 			return nil, err
 		}
@@ -120,13 +121,13 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 		return err
 	}
 	found, _ := m["found"].(string) // where the role found it, said in the line the issue ends with
-	op := backlog.Opening{Role: a.role, Title: title, Body: body, Key: backlog.TitleKey(title), Sources: strs(m["sources"]), Commit: head, Triage: true, Found: found}
+	op := record.Opening{Role: a.role, Title: title, Body: body, Key: backlog.TitleKey(title), Sources: strs(m["sources"]), Commit: head, Triage: true, Found: found}
 	if at, ok := m["at"].(map[string]any); ok {
 		path, _ := at["path"].(string)
 		text, _ := at["text"].(string)
-		if _, _, original, found := backlog.Locate(a.repo, path, text); found {
+		if _, _, original, found := record.Locate(a.repo, path, text); found {
 			line, _, _ := strings.Cut(original, "\n")
-			op.Key = backlog.CodeKey(path, line)
+			op.Key = record.CodeKey(path, line)
 			if !slices.Contains(op.Sources, path) {
 				op.Sources = append(op.Sources, path)
 			}
@@ -144,12 +145,12 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 		return err
 	}
 	switch outcome {
-	case backlog.Capped:
+	case record.Capped:
 		a.capped++
-	case backlog.Settled, backlog.FoundAgain:
+	case record.Settled, record.FoundAgain:
 		a.findings = append(a.findings, verdict.Finding{Rule: "issue-closed", Level: "warn", Where: fmt.Sprintf("#%d", id),
 			Message: fmt.Sprintf("%q: #%d, closed, holds this subject; not opened again (%s)", title, id, map[string]string{
-				backlog.Settled: "closed as not planned or as a duplicate: nothing written", backlog.FoundAgain: "said once on it that it was found again"}[outcome])})
+				record.Settled: "closed as not planned or as a duplicate: nothing written", record.FoundAgain: "said once on it that it was found again"}[outcome])})
 	}
 	return nil
 }
@@ -171,7 +172,7 @@ func (a *applier) where() (scale.Scheme, error) {
 		if err != nil {
 			return s, err
 		}
-		if s, _, err = backlog.Where(b, cfg, open); err != nil {
+		if s, _, err = record.Where(b, cfg, open); err != nil {
 			return s, err
 		}
 	}
@@ -234,7 +235,7 @@ func splitEffort(in []intent.Intention) []intent.Intention {
 // once and ranked, a project's labels used as they are. Read again
 // first: a value changed since the plan, or no longer placeable, gets
 // nothing written, said (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md).
-func (a *applier) level(c backlog.Proposal) error {
+func (a *applier) level(c record.Proposal) error {
 	where, err := a.where()
 	if err != nil {
 		return err
@@ -251,7 +252,7 @@ func (a *applier) level(c backlog.Proposal) error {
 	}
 	axis := src.Family.Scale.Axis
 	rule, why := backlog.Placeable(src, *is, l)
-	if now := src.Read(backlog.On(*is)); rule == "" && (len(now) != 0 || c.Had != 0) && (len(now) != 1 || now[0] != c.Had) {
+	if now := src.Read(record.On(*is)); rule == "" && (len(now) != 0 || c.Had != 0) && (len(now) != 1 || now[0] != c.Had) {
 		rule, why = axis+"-changed", fmt.Sprintf("its %s changed since the run read it: a person's, kept", axis)
 	}
 	if rule != "" {
@@ -297,7 +298,7 @@ func (a *applier) level(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
@@ -309,13 +310,13 @@ func (a *applier) level(c backlog.Proposal) error {
 	} else {
 		st.Priority = l
 	}
-	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return f.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // kind sets an issue's kind label and records it in its state (docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md
 // (c)): read again first, a kind label put or taken off since is a
 // person's, kept, said; only the role's own label is swapped, once.
-func (a *applier) kind(c backlog.Proposal) error {
+func (a *applier) kind(c record.Proposal) error {
 	f := a.forge
 	is, err := f.Issue(c.Issue)
 	if err != nil {
@@ -326,12 +327,12 @@ func (a *applier) kind(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	var guess []string // the role's own label, corrected by a full read
-	if _, l := backlog.KindOf(is.Labels); strings.EqualFold(l, c.KindLabel) {
+	if _, l := record.KindOf(is.Labels); strings.EqualFold(l, c.KindLabel) {
 		return nil // labelled so already: nothing to swap
 	} else if !strings.EqualFold(l, st.Kind) {
 		a.findings = append(a.findings, verdict.Finding{Rule: "kind-kept", Level: "warn", Where: fmt.Sprintf("#%d", c.Issue),
@@ -347,7 +348,7 @@ func (a *applier) kind(c backlog.Proposal) error {
 	if guess != nil {
 		st.Kind += ", corrected" // once: never swapped again
 	}
-	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return f.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // fullRead marks an issue its light read found asking more than a kind:
@@ -359,7 +360,7 @@ func (a *applier) fullRead(id int) error {
 	if err != nil {
 		return err
 	}
-	st, found, err := backlog.ReadState(comments, a.role)
+	st, found, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", id, err)
 	}
@@ -367,46 +368,46 @@ func (a *applier) fullRead(id int) error {
 		return nil
 	}
 	st.Judged = ""
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // size grants an issue a size tier and records it in its state
 // (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): read again first, a tier put since is a person's,
 // kept, said; the label created where the project has none.
-func (a *applier) size(c backlog.Proposal) error {
+func (a *applier) size(c record.Proposal) error {
 	f := a.forge
 	is, err := f.Issue(c.Issue)
 	if err != nil {
 		return err
 	}
-	if tier := backlog.SizeTier(is.Labels); tier != "" {
+	if tier := record.SizeTier(is.Labels); tier != "" {
 		a.findings = append(a.findings, verdict.Finding{Rule: "size-kept", Level: "warn", Where: fmt.Sprintf("#%d", c.Issue),
-			Message: fmt.Sprintf("its label `%s` says its tier since the run read it: a person's, kept (found when applying)", backlog.TierLabel(tier))})
+			Message: fmt.Sprintf("its label `%s` says its tier since the run read it: a person's, kept (found when applying)", record.TierLabel(tier))})
 		return nil
 	}
 	b := f.(forge.Backlog)
-	if err := backlog.EnsureTierLabel(b, c.Tier); err != nil {
+	if err := record.EnsureTierLabel(b, c.Tier); err != nil {
 		return err
 	}
 	t := forge.Target{Kind: "issue", ID: c.Issue}
-	if err := f.Label(t, []string{backlog.TierLabel(c.Tier)}, nil); err != nil {
+	if err := f.Label(t, []string{record.TierLabel(c.Tier)}, nil); err != nil {
 		return err
 	}
 	comments, err := b.Comments(t)
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	st.Size = c.Tier
-	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return f.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // rename sets an issue's title and records it in its state: a title other
 // than the one recorded is a person's (docs/adr/0022-a-split-keeps-the-need-a-rename-keeps-a-persons-title.md).
-func rename(f forge.Forge, role string, c backlog.Proposal) error {
+func rename(f forge.Forge, role string, c record.Proposal) error {
 	b := f.(forge.Backlog)
 	title := strings.TrimSpace(c.Title)
 	if err := b.SetTitle(c.Issue, title); err != nil {
@@ -417,19 +418,19 @@ func rename(f forge.Forge, role string, c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, role)
+	st, _, err := record.ReadState(comments, role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	st.Title = title
-	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false)
+	return f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false)
 }
 
 // split opens a need's children through the one way, each with its four
 // sections, links them to it — a sub-issue where the forge has them, a task
 // list in its body elsewhere — and records them in its state, last: a run
 // stopped half-way, resumed, finds the children it opened (docs/adr/0022-a-split-keeps-the-need-a-rename-keeps-a-persons-title.md).
-func (a *applier) split(c backlog.Proposal) error {
+func (a *applier) split(c record.Proposal) error {
 	b := a.forge.(forge.Backlog)
 	o, err := a.openings()
 	if err != nil {
@@ -439,19 +440,19 @@ func (a *applier) split(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	if err := b.EnsureLabel(backlog.AcceptedLabel(a.forge), "0e8a16", backlog.AcceptedSays); err != nil {
+	if err := b.EnsureLabel(record.AcceptedLabel(a.forge), "0e8a16", record.AcceptedSays); err != nil {
 		return err
 	}
 	var ids, listed []int
 	closed := map[int]bool{} // children closed already: left as they are
 	for _, ch := range c.Into {
 		body, wrote := backlog.ChildBody(c.Issue, ch, a.role)
-		outcome, id, err := o.Open(backlog.Opening{Role: a.role, Key: backlog.SplitKey(c.Issue, ch.Title), Title: strings.TrimSpace(ch.Title),
+		outcome, id, err := o.Open(record.Opening{Role: a.role, Key: backlog.SplitKey(c.Issue, ch.Title), Title: strings.TrimSpace(ch.Title),
 			Body: body, From: fmt.Sprintf(" from #%d", c.Issue), Sources: ch.Sources, Commit: head, Wrote: wrote})
 		if err != nil {
 			return err
 		}
-		if outcome == backlog.Settled {
+		if outcome == record.Settled {
 			a.findings = append(a.findings, verdict.Finding{Rule: "issue-closed", Level: "warn", Where: fmt.Sprintf("#%d", id),
 				Message: fmt.Sprintf("%q, a part of #%d: #%d, closed, holds it; not opened again", ch.Title, c.Issue, id)})
 			ids = append(ids, id) // still one of its children: the issue is not split again
@@ -460,7 +461,7 @@ func (a *applier) split(c backlog.Proposal) error {
 		}
 		ids = append(ids, id)
 		t := forge.Target{Kind: "issue", ID: id}
-		if err := a.forge.Label(t, []string{backlog.LabelToRefine, backlog.LabelDraft}, nil); err != nil {
+		if err := a.forge.Label(t, []string{record.LabelToRefine, record.LabelDraft}, nil); err != nil {
 			return err
 		}
 		native, err := b.AddSubIssue(c.Issue, id)
@@ -505,7 +506,7 @@ func (a *applier) split(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
@@ -516,13 +517,13 @@ func (a *applier) split(c backlog.Proposal) error {
 	if body != "" {
 		st.Written(read, body) // the engine's own change: not read again for it
 	}
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // undepend takes off links the role set (docs/adr/0028-an-issue-names-what-it-waits-on.md): those the check found
 // in the forge's own relation, and the rest from the engine's line in the
 // body, whose new digest the issue's state gets.
-func (a *applier) undepend(c backlog.Proposal) error {
+func (a *applier) undepend(c record.Proposal) error {
 	b := a.forge.(forge.Backlog)
 	for _, bl := range c.Native {
 		if err := b.RemoveBlocker(c.Issue, bl); err != nil {
@@ -545,12 +546,12 @@ func (a *applier) undepend(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	st, found, err := backlog.ReadState(comments, a.role)
+	st, found, err := record.ReadState(comments, a.role)
 	if err != nil || !found {
 		return err // no state yet: the body is read as it is at its first
 	}
 	st.Written(is.Body, body)
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // depend records what an issue waits on (docs/adr/0028-an-issue-names-what-it-waits-on.md): the forge's own
@@ -588,18 +589,18 @@ func (a *applier) depend(id int, blockers []int, digest bool) error {
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", id, err)
 	}
 	st.Written(is.Body, body)
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // assume writes an assumption under the issue's Assumptions, or marks
 // those a person answered after (docs/adr/0060-the-person-is-on-the-loop.md); the issue's state keeps the
 // question it was taken on, and the body the engine left.
-func (a *applier) assume(c backlog.Proposal) error {
+func (a *applier) assume(c record.Proposal) error {
 	b := a.forge.(forge.Backlog)
 	is, err := a.forge.Issue(c.Issue)
 	if err != nil {
@@ -621,7 +622,7 @@ func (a *applier) assume(c backlog.Proposal) error {
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
@@ -629,12 +630,12 @@ func (a *applier) assume(c backlog.Proposal) error {
 		st.Assumed, st.AssumedAt = max(st.Assumed, c.Round), clock.Now().UTC().Format(time.RFC3339)
 	}
 	st.Written(is.Body, body)
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // refining applies a refine, a ready or an ask, against the issue as it is
 // now (docs/spec/backlog-acts.md, "Refining to ready").
-func (a *applier) refining(c backlog.Proposal) error {
+func (a *applier) refining(c record.Proposal) error {
 	f, role := a.forge, a.role
 	b := f.(forge.Backlog)
 	is, err := f.Issue(c.Issue)
@@ -644,29 +645,29 @@ func (a *applier) refining(c backlog.Proposal) error {
 	t := forge.Target{Kind: "issue", ID: c.Issue}
 	switch c.Do {
 	case "ask":
-		return f.Comment(t, backlog.Inert(backlog.Ask(is.Author, c.Questions, c.Round)), backlog.AskMarker(role, c.Round))
+		return f.Comment(t, record.Inert(backlog.Ask(is.Author, c.Questions, c.Round)), record.AskMarker(role, c.Round))
 	case "refine":
 		if !c.ToReporter {
 			break
 		}
 		// An outsider's issue: the text proposed to its reporter, nothing
 		// written in the body until they or a person of the project agree.
-		if err := b.EnsureLabel(backlog.AcceptedLabel(f), "0e8a16", backlog.AcceptedSays); err != nil {
+		if err := b.EnsureLabel(record.AcceptedLabel(f), "0e8a16", record.AcceptedSays); err != nil {
 			return err
 		}
-		if err := f.Label(t, []string{backlog.LabelToRefine}, nil); err != nil {
+		if err := f.Label(t, []string{record.LabelToRefine}, nil); err != nil {
 			return err
 		}
-		return f.Comment(t, backlog.Inert(backlog.ProposalComment(is.Author, c, role)), backlog.ProposalMarker(role, c.Round))
+		return f.Comment(t, record.Inert(backlog.ProposalComment(is.Author, c, role)), record.ProposalMarker(role, c.Round))
 	case "ready":
-		accepted := backlog.Accepted(*is)
+		accepted := record.Accepted(*is)
 		comments, err := b.Comments(t)
 		if err != nil {
 			return err
 		}
-		st, _, _ := backlog.ReadState(comments, role) // its drafts told from a person's edit
-		assumed := len(c.Assumed) > 0 && !accepted    // its drafts taken as assumptions past the delay (docs/adr/0060-the-person-is-on-the-loop.md)
-		if missing := backlog.NotReady(*is, st, accepted || assumed); len(missing) > 0 {
+		st, _, _ := record.ReadState(comments, role) // its drafts told from a person's edit
+		assumed := len(c.Assumed) > 0 && !accepted   // its drafts taken as assumptions past the delay (docs/adr/0060-the-person-is-on-the-loop.md)
+		if missing := record.NotReady(*is, st, accepted || assumed); len(missing) > 0 {
 			return nil // changed since the plan: it stays to refine
 		}
 		a.featureMilestone(*is)
@@ -679,15 +680,15 @@ func (a *applier) refining(c backlog.Proposal) error {
 			is.Body = body
 			st.AssumedAt = clock.Now().UTC().Format(time.RFC3339)
 			st.Written(read, body)
-			if err := f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false); err != nil {
+			if err := f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false); err != nil {
 				return err
 			}
 		}
-		if c.Proof == nil && backlog.Readied(*is) {
+		if c.Proof == nil && record.Readied(*is) {
 			// Ready already, kept: it goes to its tests only when it waits
 			// for them, no Draft nor proof kind of its own (#788); its
 			// labels left as they are otherwise.
-			if slices.Contains(is.Labels, backlog.LabelNeedsTests) || !testsFirst(a.repo, *is) {
+			if slices.Contains(is.Labels, record.LabelNeedsTests) || !testsFirst(a.repo, *is) {
 				return nil
 			}
 			drafts, err := f.OpenMergeRequests(testmark.TestsBranch)
@@ -698,7 +699,7 @@ func (a *applier) refining(c backlog.Proposal) error {
 				return nil
 			}
 		}
-		if strings.Contains(is.Body, backlog.DraftMarker) {
+		if strings.Contains(is.Body, record.DraftMarker) {
 			// The drafts are the person's, accepted or edited: their marks go.
 			body := backlog.StripDrafts(is.Body)
 			if err := b.SetBody(c.Issue, body); err != nil {
@@ -727,17 +728,17 @@ func (a *applier) refining(c backlog.Proposal) error {
 			// A bug predicted past its normal (#1212): its tests first,
 			// then the line asks its split, before the developer.
 			st.SplitTests = true
-			if err := f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false); err != nil {
+			if err := f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false); err != nil {
 				return err
 			}
 		}
-		add, remove := []string{backlog.LabelReady}, backlog.ReadyRemoves(*is)
+		add, remove := []string{record.LabelReady}, backlog.ReadyRemoves(*is)
 		// Where the project routes the tester, an issue with named
 		// scenarios goes to its tests first: the tester's result makes it
 		// ready (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 3); with a kind picked, to ready.
 		if c.Proof == nil && testsFirst(a.repo, *is) {
-			add = []string{backlog.LabelNeedsTests}
-			remove = append(remove, backlog.LabelReady)
+			add = []string{record.LabelNeedsTests}
+			remove = append(remove, record.LabelReady)
 		}
 		return f.Label(t, add, remove)
 	}
@@ -747,9 +748,9 @@ func (a *applier) refining(c backlog.Proposal) error {
 			return err
 		}
 	}
-	labels := []string{backlog.LabelToRefine}
+	labels := []string{record.LabelToRefine}
 	if slices.ContainsFunc(is.Labels, func(l string) bool {
-		return l == backlog.LabelBlocked || l == backlog.LabelReady || l == backlog.LabelNeedsTests || l == "workline:developing"
+		return l == record.LabelBlocked || l == record.LabelReady || l == record.LabelNeedsTests || l == "workline:developing"
 	}) {
 		// Blocked, read again (revisit.go), or already past refine (ready,
 		// needs-tests, developing): a refine writes its body and moves
@@ -757,11 +758,11 @@ func (a *applier) refining(c backlog.Proposal) error {
 		// time (#1126, #1747).
 		labels = nil
 	}
-	if slices.ContainsFunc(added, backlog.Drafted) {
-		labels = append(labels, backlog.LabelDraft)
+	if slices.ContainsFunc(added, record.Drafted) {
+		labels = append(labels, record.LabelDraft)
 		// The label a person accepts the drafts with, there to be picked
 		// from the forge's list.
-		if err := b.EnsureLabel(backlog.AcceptedLabel(f), "0e8a16", backlog.AcceptedSays); err != nil {
+		if err := b.EnsureLabel(record.AcceptedLabel(f), "0e8a16", record.AcceptedSays); err != nil {
 			return err
 		}
 	}
@@ -776,21 +777,21 @@ func (a *applier) refining(c backlog.Proposal) error {
 // recordProof keeps in an issue's state the proof kind a ready picked,
 // read again from the forge: nothing kept when the tester's word changed
 // since the plan read it.
-func (a *applier) recordProof(t forge.Target, p *backlog.Proof) error {
+func (a *applier) recordProof(t forge.Target, p *record.Proof) error {
 	b := a.forge.(forge.Backlog)
 	comments, err := b.Comments(t)
 	if err != nil {
 		return err
 	}
-	if _, digest, ok := backlog.NoTest(comments); !ok || digest != p.Answers {
+	if _, digest, ok := record.NoTest(comments); !ok || digest != p.Answers {
 		return fmt.Errorf("#%d: the tester's word on it changed since the plan read it: no proof kind kept", t.ID)
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	st.Proof = p
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // recordRetest keeps in an issue's state the tester's "no test possible"
@@ -802,15 +803,15 @@ func (a *applier) recordRetest(t forge.Target, digest string) error {
 	if err != nil {
 		return err
 	}
-	if now, ok := backlog.RetestKey(comments); !ok || now != digest {
+	if now, ok := record.RetestKey(comments); !ok || now != digest {
 		return fmt.Errorf("#%d: the tester's word on it changed since the plan read it: no retest kept", t.ID)
 	}
-	st, _, err := backlog.ReadState(comments, a.role)
+	st, _, err := record.ReadState(comments, a.role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	st.Retest = digest
-	return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+	return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(a.role), false)
 }
 
 // keepBody records in an issue's state the body the engine left over the
@@ -823,7 +824,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 	if err != nil {
 		return err
 	}
-	st, _, err := backlog.ReadState(comments, role)
+	st, _, err := record.ReadState(comments, role)
 	if err != nil {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
@@ -831,13 +832,13 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 		st.Sources = sources
 	}
 	for _, name := range wrote {
-		if name == backlog.DescriptionName {
+		if name == record.DescriptionName {
 			continue // its text on top taken into the Need: no description left to keep
 		}
-		st.SetWrote(name, backlog.SectionDigest(body, name))
+		st.SetWrote(name, record.SectionDigest(body, name))
 	}
 	st.Written(read, body)
-	return f.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(role), false)
+	return f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false)
 }
 
 // testsFirst says whether the product owner's ready sends an issue to
@@ -854,7 +855,7 @@ func testsFirst(repo string, is forge.Issue) bool {
 // candidate is what a person tries. One in a milestone already stays
 // there; a milestone that cannot be set is said, the ready kept.
 func (a *applier) featureMilestone(is forge.Issue) {
-	if kind, _ := backlog.KindOf(is.Labels); kind != backlog.KindFeature || is.Milestone != "" {
+	if kind, _ := record.KindOf(is.Labels); kind != record.KindFeature || is.Milestone != "" {
 		return
 	}
 	pc, err := role.LoadProjectConfig(a.repo)
@@ -877,15 +878,15 @@ func (a *applier) featureMilestone(is forge.Issue) {
 // has changed since. Nil when the run proposes none.
 func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState, runDir string, intents []intent.Intention) (*backlog.Plan, error) {
 	role := r.Name
-	closes := map[int]backlog.Proposal{}
+	closes := map[int]record.Proposal{}
 	for i, in := range intents {
 		if !slices.Contains(backlog.Kinds, in.Kind) {
 			continue
 		}
-		var c backlog.Proposal
+		var c record.Proposal
 		data, _ := yaml.Marshal(in.Value)
 		if err := yaml.Unmarshal(data, &c); err != nil {
-			c = backlog.Proposal{Reason: "unreadable: " + err.Error()}
+			c = record.Proposal{Reason: "unreadable: " + err.Error()}
 		}
 		c.Do = in.Kind
 		m, _ := in.Value.(map[string]any)
@@ -950,7 +951,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	if err != nil {
 		return nil, err
 	}
-	cfg.SpecReview = line.Follows(role, backlog.SpecReviewer)
+	cfg.SpecReview = line.Follows(role, record.SpecReviewer)
 	cfg.Tester = line.Runs("tester")
 	if cfg.Tester && f != nil {
 		// A bug goes to its tests before its split, and its parent is
@@ -970,9 +971,9 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		}
 		// After the tester's run the line started on it: an older proof,
 		// that run having failed, proves nothing now.
-		after, _ := os.ReadFile(filepath.Join(runDir, "in", "input", backlog.SymptomAfterInput))
-		cfg.Symptom = func(issue int) (backlog.Symptom, bool, error) {
-			s, found, err := backlog.ReadSymptom(f, issue)
+		after, _ := os.ReadFile(filepath.Join(runDir, "in", "input", record.SymptomAfterInput))
+		cfg.Symptom = func(issue int) (record.Symptom, bool, error) {
+			s, found, err := record.ReadSymptom(f, issue)
 			return s.Since(strings.TrimSpace(string(after))), found, err
 		}
 	}
@@ -1139,7 +1140,7 @@ func links(f forge.Forge, res *Result) {
 		return
 	}
 	res.Issues = forge.IssuePages(f)
-	res.Waiting = forge.LabelFilter(f, backlog.ProposedLabel(f))
+	res.Waiting = forge.LabelFilter(f, record.ProposedLabel(f))
 }
 
 // report writes back what the run leaves on each issue: its state, its

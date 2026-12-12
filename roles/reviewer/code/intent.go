@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
@@ -174,7 +174,7 @@ func readIssues(repo string, ids []int, limit int) ([]ClosedIssue, []verdict.Fin
 				kept = append(kept, sc)
 			}
 		}
-		kind, _ := backlog.KindOf(is.Labels)
+		kind, _ := record.KindOf(is.Labels)
 		out = append(out, ClosedIssue{ID: id, Text: text, Scenarios: kept, Kind: kind})
 	}
 	return out, said

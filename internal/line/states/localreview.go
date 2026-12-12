@@ -20,11 +20,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -303,7 +303,7 @@ func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o runner.Opti
 					if who == "" {
 						ask = "The" + strings.TrimPrefix(ask, "the")
 					}
-					err = forge.Call(f, target, who, backlog.Inert(ask), forge.CallMarker("needs-spent "+head), needsSpentMarker)
+					err = forge.Call(f, target, who, record.Inert(ask), forge.CallMarker("needs-spent "+head), needsSpentMarker)
 				}
 				if err != nil {
 					res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-not-said", Level: "warn", Where: where,
@@ -449,7 +449,7 @@ func askSilent(res *Result, f forge.Forge, o runner.Options, mr forge.MergeReque
 		if who != "" {
 			ask = "@" + who + ", " + testmark.DecideAsk + "."
 		}
-		quote := func(s string) string { return "> " + strings.ReplaceAll(backlog.Inert(s), "\n", "\n> ") }
+		quote := func(s string) string { return "> " + strings.ReplaceAll(record.Inert(s), "\n", "\n> ") }
 		var body strings.Builder
 		fmt.Fprintf(&body, "%s\n\n**workline's line** asks a person: the objection to the tester's test `%s`, merge request %d ([the thread](%s)), "+
 			"had no word on either side for %s, since %s. The tester's answer ran on it and left it waiting: neither side will answer the other.\n\n",

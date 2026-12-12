@@ -17,9 +17,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner"
 )
@@ -54,8 +54,8 @@ func (d dueStep) since() time.Time {
 // next event or run, no run started only to say it.
 func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, b forge.Backlog, issues []forge.Issue, dues []dueStep, t *tally, started *int, list bool) {
 	slices.SortStableFunc(dues, func(x, y dueStep) int { return x.since().Compare(y.since()) })
-	first := slices.DeleteFunc(slices.Clone(dues), func(d dueStep) bool { return backlog.Priority(issues[d.at]) != 1 })
-	dues = append(first, slices.DeleteFunc(dues, func(d dueStep) bool { return backlog.Priority(issues[d.at]) == 1 })...)
+	first := slices.DeleteFunc(slices.Clone(dues), func(d dueStep) bool { return record.Priority(issues[d.at]) != 1 })
+	dues = append(first, slices.DeleteFunc(dues, func(d dueStep) bool { return record.Priority(issues[d.at]) == 1 })...)
 	for _, d := range dues {
 		id := issues[d.at].ID
 		where := fmt.Sprintf("#%d", id)
@@ -129,7 +129,7 @@ func roomDue(res *Result, cfg *routing.Config, o runner.Options) []int {
 		unread(err)
 		return nil
 	}
-	backlog.Order(issues)
+	record.Order(issues)
 	x, t := newScopeIndex(o.Repo), newTallyFor(o)
 	// room: the steps each state with a limit may still take, 0 when full;
 	// found: the due steps read for it so far. An issue is read (its

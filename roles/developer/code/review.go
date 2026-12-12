@@ -24,13 +24,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
@@ -571,9 +571,9 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	// them (kept.Wrote), never by their text: a person's quoting a
 	// marker's name is asked as any other (#2669).
 	for _, n := range notes {
-		at, timed := backlog.Moment(n.Created)
+		at, timed := record.Moment(n.Created)
 		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) || timed && slices.ContainsFunc(st.Labels, func(e forge.LabelEvent) bool {
-			t, ok := backlog.Moment(e.Created)
+			t, ok := record.Moment(e.Created)
 			return ok && e.Added && e.Author == n.Author && slices.Contains(forge.AcceptedLabels, strings.TrimSuffix(e.Label, "-whole")) && t.Sub(at).Abs().Minutes() <= 2
 		}) {
 			continue
@@ -801,7 +801,7 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 		a.Round, r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
 	return append(tests,
 		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
-		sayOn(a.Issue, backlog.Said(who, "blocks this issue", why,
+		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
 			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
 		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: %d rounds, and the review still asks %d finding%s. #%d is blocked, its reason on it: a person of the project fixes them, or closes this pull request.\n\n%s",
@@ -1167,7 +1167,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		out = append(out, ask...)
 	case r.Back:
 		// Back from the product owner, its bounds wider: taken again.
-		out = append(out, moveTo(repo, "doing", a.Issue, []string{s.ClaimLabel}, []string{backlog.LabelReady}))
+		out = append(out, moveTo(repo, "doing", a.Issue, []string{s.ClaimLabel}, []string{record.LabelReady}))
 	}
 	if err := writeIntents(runDir, "", out); err != 0 {
 		return err
@@ -1479,7 +1479,7 @@ func stallPre(runDir string, f forge.Forge, kept forge.Kept, repo string, mr for
 		return fail(err), true
 	}
 	who := "A person"
-	if is, err := f.Issue(r.Record.Issue); err == nil && is.Author != "" && !backlog.Bot(is.Author) {
+	if is, err := f.Issue(r.Record.Issue); err == nil && is.Author != "" && !record.Bot(is.Author) {
 		who = "@" + is.Author
 	}
 	// A call, a new comment each stall: a person must act, and only a new comment mails them; a round only edits the state comment.

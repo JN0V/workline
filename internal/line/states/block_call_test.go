@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -188,7 +188,7 @@ func TestSizeQuestionDroppedIsACall(t *testing.T) {
 	if spent == nil {
 		t.Fatal("the tries spent: the question not dropped")
 	}
-	if err := writeState(f, cfg, repo, *spent, backlog.Keeper); err != nil {
+	if err := writeState(f, cfg, repo, *spent, record.Keeper); err != nil {
 		t.Fatal(err)
 	}
 	calls, _ := blockCalls(t, f, id)

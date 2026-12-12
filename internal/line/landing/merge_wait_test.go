@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -108,8 +108,8 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 	if !strings.Contains(first[0], "Wrong result on empty input") {
 		t.Errorf("the comment does not say why (the blocking finding): %q", first[0])
 	}
-	if !strings.Contains(first[0], backlog.AcceptedLabel(l)) {
-		t.Errorf("the comment does not say what the person does (put the label %s): %q", backlog.AcceptedLabel(l), first[0])
+	if !strings.Contains(first[0], record.AcceptedLabel(l)) {
+		t.Errorf("the comment does not say what the person does (put the label %s): %q", record.AcceptedLabel(l), first[0])
 	}
 
 	weighOnce()

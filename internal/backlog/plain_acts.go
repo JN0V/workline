@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"strings"
 )
 
@@ -8,7 +9,7 @@ import (
 // there kept, in their order, above its sections; with fold, the blocks a
 // role folded there kept too, whole: none dropped (#841).
 func withoutTop(body string, fold bool) string {
-	top, rest := SplitTop(body)
+	top, rest := record.SplitTop(body)
 	lines := strings.Split(top, "\n")
 	var kept []string
 	next := 0
@@ -30,7 +31,7 @@ func withoutTop(body string, fold bool) string {
 func engineLines(lines []string) []string {
 	var kept []string
 	for _, l := range lines {
-		if t := strings.TrimSpace(l); EngineLine.MatchString(t) {
+		if t := strings.TrimSpace(l); record.EngineLine.MatchString(t) {
 			kept = append(kept, t)
 		}
 	}
@@ -42,7 +43,7 @@ func engineLines(lines []string) []string {
 // code and its fix. It is the builder's: as the top is taken into the
 // Need, it moves below the line, never dropped (#841).
 func Folded(body string) string {
-	top, _ := SplitTop(body)
+	top, _ := record.SplitTop(body)
 	lines := strings.Split(top, "\n")
 	var blocks []string
 	for _, b := range foldedBlocks(top) {
@@ -59,7 +60,7 @@ func foldedBlocks(text string) [][2]int {
 	fence, depth, start := "", 0, 0
 	for i, l := range strings.Split(text, "\n") {
 		var code bool
-		if fence, code = InFence(l, fence); code {
+		if fence, code = record.InFence(l, fence); code {
 			continue
 		}
 		t := strings.TrimSpace(l)

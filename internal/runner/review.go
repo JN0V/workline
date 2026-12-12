@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 
@@ -39,13 +39,13 @@ func (a *applier) lineReview(t forge.Target, v any, body string) (string, error)
 		}
 	}
 	for i := range r.Comments {
-		r.Comments[i].Body = backlog.Inert(r.Comments[i].Body)
+		r.Comments[i].Body = record.Inert(r.Comments[i].Body)
 	}
 	lr, ok := a.forge.(forge.LineReviewer)
 	if !ok || len(r.Comments) == 0 {
 		return forge.FillReview(body, forge.Unplaced(r.Comments, "this forge takes no comment on a line").Section()), nil
 	}
-	done, err := lr.Review(t.ID, r.Head, backlog.Inert(r.Body), r.Comments)
+	done, err := lr.Review(t.ID, r.Head, record.Inert(r.Body), r.Comments)
 	if err != nil {
 		return "", err
 	}

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Counts are the window's raw counts (#2679): read with no agent, they
@@ -207,7 +207,7 @@ func blockedReasons(f forge.Forge, unread func(string, error)) []Reason {
 	}
 	n := map[string]int{}
 	for _, is := range open {
-		if !slices.Contains(is.Labels, backlog.LabelBlocked) {
+		if !slices.Contains(is.Labels, record.LabelBlocked) {
 			continue
 		}
 		comments, err := b.Comments(forge.Target{Kind: "issue", ID: is.ID})
@@ -215,7 +215,7 @@ func blockedReasons(f forge.Forge, unread func(string, error)) []Reason {
 			unread(fmt.Sprintf("the reason #%d is blocked", is.ID), err)
 			continue
 		}
-		n[backlog.BlockedWhy(comments)]++
+		n[record.BlockedWhy(comments)]++
 	}
 	var out []Reason
 	for why, k := range n {

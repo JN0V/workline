@@ -23,10 +23,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -41,8 +41,8 @@ type Flaky struct {
 
 // flakyOf is the flaky-n-of-n proof the tester recorded, its runs the
 // record's or the flaky-runs setting; nil for another kind or none.
-func flakyOf(k *backlog.Proof, s Settings) *Flaky {
-	if k == nil || k.Kind != backlog.KindFlaky {
+func flakyOf(k *record.Proof, s Settings) *Flaky {
+	if k == nil || k.Kind != record.KindFlaky {
 		return nil
 	}
 	n := k.Runs
@@ -83,7 +83,7 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 	p.Command = ts.Command
 	scope := contract.TestScope{Files: also}
 	if n != nil {
-		if !backlog.TestName.MatchString(n.Test) {
+		if !record.TestName.MatchString(n.Test) {
 			p.Result, p.Why = devmark.Unproven, "the tester's flaky-n-of-n record names no test to run"
 			return p, nil
 		}

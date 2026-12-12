@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
@@ -251,9 +252,9 @@ func roundMovesOf(repo, roleName string, mr *forge.MergeRequest) *roundMoves {
 	if err != nil || n <= 0 || !slices.Contains(forge.For("", mr.Title, mr.Body), n) {
 		return nil
 	}
-	mv := &roundMoves{issue: n, to: []string{backlog.LabelBlocked, backlog.StateLabel("doing")}}
+	mv := &roundMoves{issue: n, to: []string{record.LabelBlocked, record.StateLabel("doing")}}
 	for _, s := range []string{"refine", "tests", "ready", "doing", "blocked"} {
-		mv.states = append(mv.states, backlog.StateLabel(s))
+		mv.states = append(mv.states, record.StateLabel(s))
 	}
 	if line, err := routing.Load(repo); err == nil {
 		mv.to = nil

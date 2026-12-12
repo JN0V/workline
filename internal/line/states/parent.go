@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -27,7 +27,7 @@ import (
 // is closed and no yes is on it.
 func partsInput(closed []int, is forge.Issue) string {
 	in := partList(closed)
-	if backlog.Accepted(is) {
+	if record.Accepted(is) {
 		in += "+accepted"
 	}
 	return in
@@ -50,7 +50,7 @@ func partList(parts []int) string {
 // open is listed at first need: an issue read alone does not say its
 // parts.
 func parentStep(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, s routing.State, open *[]forge.Issue) (*stateStep, bool, error) {
-	if !slices.Contains(cfg.Events[IssueEvent], backlog.Keeper) {
+	if !slices.Contains(cfg.Events[IssueEvent], record.Keeper) {
 		return nil, false, nil // nobody to tell it: the line reads it as any issue
 	}
 	if *open == nil {
@@ -67,7 +67,7 @@ func parentStep(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issu
 			is.Children = o.Children // an issue read alone does not say its parts
 		}
 	}
-	parts := backlog.Parts(is)
+	parts := record.Parts(is)
 	if len(parts) == 0 {
 		return nil, false, nil
 	}
@@ -95,20 +95,20 @@ func parentStep(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issu
 		if len(closed) == 0 {
 			said = fmt.Sprintf("a parent, none of its %d parts closed", len(parts))
 		}
-		if backlog.Accepted(is) {
+		if record.Accepted(is) {
 			said += ", a person's yes on it"
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-parent", Level: "info", Where: where,
-			Message: said + ": the " + backlog.Keeper + " says what they delivered, with no agent"})
-		step := &stateStep{role: backlog.Keeper, write: StateWrite{Issue: is.ID, Record: now}, from: s, rec: rec,
-			since: never, tier: backlog.SizeTier(is.Labels), ai: "none", parent: true}
-		if kind, _ := backlog.KindOf(is.Labels); kind == backlog.KindBug && len(left) == 0 && !backlog.Accepted(is) && slices.Contains(cfg.Events[IssueEvent], testerRole) {
+			Message: said + ": the " + record.Keeper + " says what they delivered, with no agent"})
+		step := &stateStep{role: record.Keeper, write: StateWrite{Issue: is.ID, Record: now}, from: s, rec: rec,
+			since: never, tier: record.SizeTier(is.Labels), ai: "none", parent: true}
+		if kind, _ := record.KindOf(is.Labels); kind == record.KindBug && len(left) == 0 && !record.Accepted(is) && slices.Contains(cfg.Events[IssueEvent], testerRole) {
 			// A bug's, every part closed (#1212): the tester runs its
 			// reproduction test over the default branch first, and the
 			// product owner reads what it found at the closing. A
 			// person's yes on it closes it as they said: no proof read.
-			step.first, step.firstInputs = testerRole, map[string]string{backlog.SymptomInput: partList(closed)}
-			step.inputs = map[string]string{backlog.SymptomAfterInput: clock().UTC().Format(time.RFC3339)}
+			step.first, step.firstInputs = testerRole, map[string]string{record.SymptomInput: partList(closed)}
+			step.inputs = map[string]string{record.SymptomAfterInput: clock().UTC().Format(time.RFC3339)}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-parent-symptom", Level: "info", Where: where,
 				Message: "a bug's parent, every part closed: the tester runs its reproduction test on the default branch first, with no agent"})
 		}
@@ -117,9 +117,9 @@ func parentStep(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issu
 	if s.Name == BlockedState {
 		return nil, false, nil // read again on its news, as any blocked issue (revisit.go)
 	}
-	msg := fmt.Sprintf("a parent, its %d parts closed: it waits for a person to accept it, by closing it or with %s, which closes it", len(parts), backlog.LabelAccepted)
+	msg := fmt.Sprintf("a parent, its %d parts closed: it waits for a person to accept it, by closing it or with %s, which closes it", len(parts), record.LabelAccepted)
 	if len(left) > 0 {
-		msg = fmt.Sprintf("a parent, it waits on its open parts, %s: the %s tells it as each closes", refs(left), backlog.Keeper)
+		msg = fmt.Sprintf("a parent, it waits on its open parts, %s: the %s tells it as each closes", refs(left), record.Keeper)
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-parent-waits", Level: "info", Where: where, Message: msg})
 	return nil, true, nil

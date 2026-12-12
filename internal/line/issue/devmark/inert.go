@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // closingRef is a closing keyword the forges read as closing the issue
@@ -26,13 +26,13 @@ var closingRef = regexp.MustCompile(`(?i)\b(close[sd]?|closing|fix(?:e[sd]|ing)?
 func InertText(s string) string {
 	s = strings.ReplaceAll(strings.ReplaceAll(s, "\r\n", "\n"), "\r", "\n")
 	lines := strings.Split(Unclosing(s), "\n")
-	inFence, open := backlog.Fenced(lines, false)
+	inFence, open := record.Fenced(lines, false)
 	for i, l := range lines {
 		if inFence[i] {
 			continue
 		}
 		t := strings.TrimLeftFunc(l, unicode.IsSpace)
-		if backlog.FenceLike(l) {
+		if record.FenceLike(l) {
 			lines[i] = "\\" + t
 			continue
 		}
@@ -66,7 +66,7 @@ func InertText(s string) string {
 // lead.
 func InertLine(s string) string {
 	s = strings.Join(strings.FieldsFunc(s, func(r rune) bool { return r == '\n' || r == '\r' }), " ")
-	if backlog.FenceLike(s) {
+	if record.FenceLike(s) {
 		s = "\\" + strings.TrimLeftFunc(s, unicode.IsSpace)
 	}
 	return InertText(s)

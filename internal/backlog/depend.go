@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // maxBlockers bounds the blockers one act names.
@@ -18,8 +19,8 @@ const maxBlockers = 5
 func WithBlockers(body string, add []int) string {
 	lines := strings.Split(body, "\n")
 	for i, l := range lines {
-		if strings.Contains(l, BlockedByMarker) {
-			ids := BodyBlockers(l)
+		if strings.Contains(l, record.BlockedByMarker) {
+			ids := record.BodyBlockers(l)
 			for _, n := range add {
 				if !slices.Contains(ids, n) {
 					ids = append(ids, n)
@@ -39,7 +40,7 @@ func WithBlockers(body string, add []int) string {
 func blockedByLine(ids []int) string {
 	ids = slices.Clone(ids)
 	slices.Sort(ids)
-	return "Blocked by " + IssueList(ids) + ". " + BlockedByMarker
+	return "Blocked by " + record.IssueList(ids) + ". " + record.BlockedByMarker
 }
 
 // CycleText says a cycle: "#12 waits on #14, which waits on #12".
@@ -54,7 +55,7 @@ func CycleText(c []int) string {
 // checkDepend checks a depend act against the backlog as it is (ADR-0028):
 // the issue and each blocker open, not itself, 1 to 5; only those not
 // there already kept; none that would close a cycle.
-func (p *Plan) checkDepend(c *Proposal) (rule, why string) {
+func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 	if c.Do != "depend" {
 		return "", ""
 	}
@@ -65,7 +66,7 @@ func (p *Plan) checkDepend(c *Proposal) (rule, why string) {
 	if len(c.BlockedBy) == 0 || len(c.BlockedBy) > maxBlockers {
 		return "depend-issue", fmt.Sprintf("an issue waits on 1 to %d issues (blocked-by)", maxBlockers)
 	}
-	have := append(Blockers(is), p.added[c.Issue]...)
+	have := append(record.Blockers(is), p.added[c.Issue]...)
 	closing := p.closedInRun()
 	var add []int
 	for _, b := range c.BlockedBy {
@@ -79,12 +80,12 @@ func (p *Plan) checkDepend(c *Proposal) (rule, why string) {
 		}
 	}
 	if len(add) == 0 {
-		return "depend-same", fmt.Sprintf("it waits on %s already", IssueList(c.BlockedBy))
+		return "depend-same", fmt.Sprintf("it waits on %s already", record.IssueList(c.BlockedBy))
 	}
 	c.BlockedBy = add
 	edges := map[int][]int{}
 	for id, o := range p.issues {
-		edges[id] = append(Blockers(o), p.added[id]...)
+		edges[id] = append(record.Blockers(o), p.added[id]...)
 	}
 	for _, b := range add {
 		if reaches(edges, b, c.Issue) {
@@ -113,9 +114,9 @@ func ReadBacklog(open []forge.Issue, report int) Backlog {
 		}
 	}
 	bl := Backlog{Waiting: map[int][]int{}}
-	bl.Cycles = Order(list)
+	bl.Cycles = record.Order(list)
 	for _, is := range list {
-		if w := Waiting(is, isOpen); len(w) > 0 {
+		if w := record.Waiting(is, isOpen); len(w) > 0 {
 			bl.Waiting[is.ID] = w
 			bl.Blocked = append(bl.Blocked, is.ID)
 		}
@@ -128,7 +129,7 @@ func ReadBacklog(open []forge.Issue, report int) Backlog {
 func (p *Plan) closedInRun() map[int]bool {
 	closed := map[int]bool{}
 	for _, d := range p.Decisions {
-		if d.Mode == Act && d.Act.Do == "close" && !d.Act.Announce {
+		if d.Mode == record.Act && d.Act.Do == "close" && !d.Act.Announce {
 			closed[d.Act.Issue] = true
 		}
 	}
@@ -148,8 +149,8 @@ func joinIDs(ids []int) string {
 // role's, whoever set the forge's relation.
 func MarkedBlockers(body string) []int {
 	for _, l := range strings.Split(body, "\n") {
-		if strings.Contains(l, BlockedByMarker) {
-			return BodyBlockers(l)
+		if strings.Contains(l, record.BlockedByMarker) {
+			return record.BodyBlockers(l)
 		}
 	}
 	return nil
@@ -162,10 +163,10 @@ func MarkedBlockers(body string) []int {
 func WithoutBlockers(body string, drop []int) string {
 	lines := strings.Split(body, "\n")
 	for i, l := range lines {
-		if !strings.Contains(l, BlockedByMarker) {
+		if !strings.Contains(l, record.BlockedByMarker) {
 			continue
 		}
-		ids := slices.DeleteFunc(BodyBlockers(l), func(n int) bool { return slices.Contains(drop, n) })
+		ids := slices.DeleteFunc(record.BodyBlockers(l), func(n int) bool { return slices.Contains(drop, n) })
 		if len(ids) > 0 {
 			lines[i] = blockedByLine(ids)
 			return strings.Join(lines, "\n")
@@ -190,7 +191,7 @@ func WithoutBlockers(body string, drop []int) string {
 func (h *Ledger) OwnBlockers(is forge.Issue) []int {
 	set := append(slices.Clone(h.Own[is.ID]), MarkedBlockers(is.Body)...)
 	var out []int
-	for _, b := range Blockers(is) {
+	for _, b := range record.Blockers(is) {
 		if slices.Contains(set, b) {
 			out = append(out, b)
 		}
@@ -223,7 +224,7 @@ func (h *Ledger) Stale(open []forge.Issue) map[int][]int {
 // — and each set by the role: a person's link is never taken off. Native
 // says which are in the forge's own relation, the rest in the engine's
 // line.
-func (p *Plan) checkUndepend(c *Proposal) (rule, why string) {
+func (p *Plan) checkUndepend(c *record.Proposal) (rule, why string) {
 	if c.Do != "undepend" {
 		return "", ""
 	}
@@ -234,7 +235,7 @@ func (p *Plan) checkUndepend(c *Proposal) (rule, why string) {
 	if len(c.BlockedBy) == 0 || len(c.BlockedBy) > maxBlockers {
 		return "undepend-issue", fmt.Sprintf("a link is taken off 1 to %d blockers at a time (blocked-by)", maxBlockers)
 	}
-	have, own := Blockers(is), p.ledger.OwnBlockers(is)
+	have, own := record.Blockers(is), p.ledger.OwnBlockers(is)
 	var left []int
 	for _, b := range c.BlockedBy {
 		switch {
@@ -246,7 +247,7 @@ func (p *Plan) checkUndepend(c *Proposal) (rule, why string) {
 		}
 	}
 	if len(left) == 0 {
-		return "undepend-gone", fmt.Sprintf("#%d no longer waits on %s", c.Issue, IssueList(c.BlockedBy))
+		return "undepend-gone", fmt.Sprintf("#%d no longer waits on %s", c.Issue, record.IssueList(c.BlockedBy))
 	}
 	c.BlockedBy, c.Native = left, nil
 	for _, b := range left {
@@ -273,7 +274,7 @@ func (p *Plan) allClosed(ids []int) bool {
 // recordUndepend takes the blockers an undepend took off out of the depend
 // the record keeps on that issue: a link the role took off is not one a
 // person did, should its blocker open again.
-func (p *Plan) recordUndepend(c Proposal) {
+func (p *Plan) recordUndepend(c record.Proposal) {
 	for i := range p.Record.Done {
 		d := &p.Record.Done[i]
 		if d.Issue != c.Issue || d.Act != "depend" {
@@ -287,7 +288,7 @@ func (p *Plan) recordUndepend(c Proposal) {
 		}
 		d.Set = strings.Join(keep, ",")
 	}
-	p.Record.Done = slices.DeleteFunc(p.Record.Done, func(d Done) bool { return d.Act == "depend" && d.Set == "" })
+	p.Record.Done = slices.DeleteFunc(p.Record.Done, func(d record.Done) bool { return d.Act == "depend" && d.Set == "" })
 }
 
 // reaches says whether from waits, through the relations given, on to.

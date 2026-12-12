@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"strings"
 	"unicode"
 )
@@ -35,7 +36,7 @@ var commonWords = func() map[string]bool {
 // of letters and digits, common words out; code is words too.
 func contentWords(text string) map[string]bool {
 	out := map[string]bool{}
-	for _, w := range strings.FieldsFunc(strings.ToLower(Markup.ReplaceAllString(text, " ")), func(r rune) bool {
+	for _, w := range strings.FieldsFunc(strings.ToLower(record.Markup.ReplaceAllString(text, " ")), func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
 	}) {
 		if !commonWords[w] {

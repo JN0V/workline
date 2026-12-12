@@ -3,14 +3,14 @@ package states
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // stateOfRead is the product owner's state comment of an issue it read
 // on its body as it is: nothing drafted, nothing asked.
 func stateOfRead(is forge.Issue) []forge.Note {
-	state := "```yaml\nsources: []\nconfirmed: d8c4dff\nbody: " + backlog.BodyDigest(is.Body) + "\n```\n\n" + backlog.StateMarker(backlog.Keeper)
+	state := "```yaml\nsources: []\nconfirmed: d8c4dff\nbody: " + record.BodyDigest(is.Body) + "\n```\n\n" + record.StateMarker(record.Keeper)
 	return []forge.Note{{Body: state}}
 }
 

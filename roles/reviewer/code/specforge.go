@@ -18,12 +18,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
@@ -57,7 +57,7 @@ const keeper = "product-owner"
 // recorded on it before.
 type waiting struct {
 	issue  forge.Issue
-	prior  *backlog.SpecReview
+	prior  *record.SpecReview
 	before string // the reviewer's comment as it reads, its findings carried to a person
 	mine   []string
 }
@@ -70,13 +70,13 @@ type waiting struct {
 // accepted, or a text as it wrote it. The others are a person's: the
 // product owner asks its reporter, never rewrites them. Its state not
 // read, it wrote nothing the reviewer can tell: drafts by their marker.
-func revisable(is forge.Issue, st *backlog.State) []string {
+func revisable(is forge.Issue, st *record.State) []string {
 	var all []string
 	for _, s := range worktext.ByMeaning(is.Body) {
 		all = append(all, s.Heading)
 	}
 	slices.Sort(all)
-	return backlog.Revisable(is, st, &backlog.SpecReview{In: all})
+	return record.Revisable(is, st, &record.SpecReview{In: all})
 }
 
 // keepersOrder reads the backlog's order as the product owner does
@@ -93,7 +93,7 @@ func keepersOrder(repo string, f forge.Backlog, open []forge.Issue) (*verdict.Fi
 	if err != nil {
 		return said(err), nil
 	}
-	var cfg backlog.Config
+	var cfg record.Config
 	settings := c.Roles[keeper].Settings
 	if cfg.Priority, err = scale.ReadSetting(scale.Priority, settings[scale.Priority.Axis]); err != nil {
 		return said(err), nil
@@ -101,7 +101,7 @@ func keepersOrder(repo string, f forge.Backlog, open []forge.Issue) (*verdict.Fi
 	if cfg.Effort, err = scale.ReadSetting(scale.Effort, settings[scale.Effort.Axis]); err != nil {
 		return said(err), nil
 	}
-	scheme, _, err := backlog.Where(f, cfg, open)
+	scheme, _, err := record.Where(f, cfg, open)
 	if errors.Is(err, forge.ErrUnreachable) {
 		return nil, err
 	}
@@ -129,7 +129,7 @@ func waitingSpecs(repo string, f forge.Backlog) (ws []waiting, unread []verdict.
 	} else if said != nil {
 		unread = append(unread, *said)
 	}
-	backlog.Order(open)
+	record.Order(open)
 	only := onlyIssue()
 	for _, is := range open {
 		if only != 0 && is.ID != only {
@@ -138,9 +138,9 @@ func waitingSpecs(repo string, f forge.Backlog) (ws []waiting, unread []verdict.
 		// Its sections read by the product owner's rule (#1062): text on
 		// top may be its Need, which only its state tells; so one lacking
 		// its Need alone, text on top, is read for that state first.
-		lacks := backlog.NotReady(is, nil, true)
-		needOnTop := len(lacks) == 1 && lacks[0] == worktext.Name(worktext.Need)+" is missing" && backlog.DescriptionOf(is.Body) != ""
-		if backlog.Readied(is) || len(lacks) > 0 && !needOnTop {
+		lacks := record.NotReady(is, nil, true)
+		needOnTop := len(lacks) == 1 && lacks[0] == worktext.Name(worktext.Need)+" is missing" && record.DescriptionOf(is.Body) != ""
+		if record.Readied(is) || len(lacks) > 0 && !needOnTop {
 			continue
 		}
 		comments, err := f.Comments(forge.Target{Kind: "issue", ID: is.ID})
@@ -151,31 +151,31 @@ func waitingSpecs(repo string, f forge.Backlog) (ws []waiting, unread []verdict.
 		// in this run, just before (#840): judged with no write token, its
 		// state comment is not on the forge yet, which the apply writes
 		// after the reviewer ran. The night reads only the issues it keeps.
-		kst, kept, kerr := backlog.ReadState(comments, keeper)
+		kst, kept, kerr := record.ReadState(comments, keeper)
 		if !kept && only == 0 {
 			continue
 		}
 		if kerr != nil {
 			kst = nil
 		}
-		if needOnTop && len(backlog.NotReady(is, kst, true)) > 0 {
+		if needOnTop && len(record.NotReady(is, kst, true)) > 0 {
 			continue
 		}
-		prior, err := backlog.ReadSpecReview(comments)
+		prior, err := record.ReadSpecReview(comments)
 		if err != nil {
-			if !backlog.Accepted(is) { // accepted: a person's yes, the record read by nobody
-				unread = append(unread, verdict.Finding{Rule: backlog.SpecRecordUnread, Where: fmt.Sprintf("#%d", is.ID), Level: "warn", Message: backlog.SpecUnread(err)})
+			if !record.Accepted(is) { // accepted: a person's yes, the record read by nobody
+				unread = append(unread, verdict.Finding{Rule: record.SpecRecordUnread, Where: fmt.Sprintf("#%d", is.ID), Level: "warn", Message: record.SpecUnread(err)})
 			}
 			continue
 		}
-		if prior != nil && (prior.Stopped || prior.Body == backlog.BodyDigest(is.Body) || prior.Over == backlog.BodyDigest(is.Body)) {
+		if prior != nil && (prior.Stopped || prior.Body == record.BodyDigest(is.Body) || prior.Over == record.BodyDigest(is.Body)) {
 			// Read on this body, or not askable on it, its prompt over the
 			// budget (#2296): not asked again until it changes.
 			continue
 		}
 		w := waiting{issue: is, prior: prior, mine: revisable(is, kst)}
 		for i := len(comments) - 1; i >= 0 && prior != nil; i-- {
-			if strings.Contains(comments[i], backlog.SpecMarker) {
+			if strings.Contains(comments[i], record.SpecMarker) {
 				w.before = comments[i]
 				break
 			}
@@ -190,7 +190,7 @@ func waitingSpecs(repo string, f forge.Backlog) (ws []waiting, unread []verdict.
 // in the tester's Verification alone spend no round: the product owner
 // does not answer them (ADR-0066), so they never put the issue to a
 // person.
-func round(prior *backlog.SpecReview) int {
+func round(prior *record.SpecReview) int {
 	switch {
 	case prior == nil || prior.Open == 0:
 		return 1
@@ -257,11 +257,11 @@ func specOnForge(runDir, repo string, s Settings) (queue, int, bool) {
 			if s.ForgeWrites {
 				// The question first: the apply stops at a failure, so no stop is recorded unasked.
 				q.stops = append(q.stops, intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "body": askComment(f, b, repo, w, rec)}},
-					intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "sticky": backlog.SpecKey, "body": stopComment(w, rec, s.SpecRounds)}})
+					intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "sticky": record.SpecKey, "body": stopComment(w, rec, s.SpecRounds)}})
 			}
 		case len(q.read) < s.SpecsPerRun:
 			q.read = append(q.read, Spec{Path: where, Title: strings.TrimSpace(w.issue.Title), Text: w.issue.Body, Issue: w.issue.ID,
-				Digest: backlog.BodyDigest(w.issue.Body), Round: n, Prior: w.prior, Mine: w.mine, Before: w.before})
+				Digest: record.BodyDigest(w.issue.Body), Round: n, Prior: w.prior, Mine: w.mine, Before: w.before})
 		default:
 			q.rest = append(q.rest, where)
 		}
@@ -430,9 +430,9 @@ func afterSpecs(run state) string {
 // body read, its round, the important findings open and the sections they
 // lie in. A review not whole leaves the record as it was, its body unread:
 // the spec is read again at the next run, the rounds counted as before.
-func specRecord(st state, v Review) backlog.SpecReview {
+func specRecord(st state, v Review) record.SpecReview {
 	sp := st.Spec
-	r := backlog.SpecReview{Body: sp.Digest, Round: sp.Round}
+	r := record.SpecReview{Body: sp.Digest, Round: sp.Round}
 	for _, g := range v.Change {
 		ms := members(g)
 		if !slices.ContainsFunc(ms, func(f Finding) bool { return f.Severity == "important" }) {
@@ -441,12 +441,12 @@ func specRecord(st state, v Review) backlog.SpecReview {
 		r.Open++
 		_, at, _ := strings.Cut(g.Where, ":")
 		line, _ := strconv.Atoi(at)
-		if name := backlog.SectionAt(sp.Text, line); name != "" && !slices.Contains(r.In, name) {
+		if name := record.SectionAt(sp.Text, line); name != "" && !slices.Contains(r.In, name) {
 			r.In = append(r.In, name)
 		}
 	}
 	if !v.Complete {
-		r = backlog.SpecReview{}
+		r = record.SpecReview{}
 		if sp.Prior != nil {
 			r = *sp.Prior
 		}
@@ -459,7 +459,7 @@ func specRecord(st state, v Review) backlog.SpecReview {
 // overRecord is the record r of a review not whole for a lens not asked,
 // its prompt over the reviewer's context budget (#2296): that body marked,
 // so neither the line nor the reviewer asks again on it in vain.
-func overRecord(r backlog.SpecReview, st state, over bool) backlog.SpecReview {
+func overRecord(r record.SpecReview, st state, over bool) record.SpecReview {
 	if over && r.Body == "" && st.Spec != nil {
 		r.Over = st.Spec.Digest
 	}
@@ -470,14 +470,14 @@ func overRecord(r backlog.SpecReview, st state, over bool) backlog.SpecReview {
 // what holds it from ready and who answers each section a finding lies in,
 // the findings, the questions, the record. mine are the sections the
 // product owner may rewrite; the others are a person's (#847).
-func specComment(v Review, r backlog.SpecReview, rounds int, mine []string) string {
+func specComment(v Review, r record.SpecReview, rounds int, mine []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**workline reviewer**, its spec — %s.\n\n", v.Summary)
 	switch {
 	case r.Body == "" && r.Over != "":
 		b.WriteString("**Spec review not asked, over budget**: the reviewer's prompt for this spec is over its context budget, so its spec review could not be asked; it is not asked again on the same text, and ready waits. " +
 			"What unblocks it: a smaller issue (fewer or shorter files in its " + worktext.Name(worktext.Scope) + "), a split into several issues, or a larger budget for the reviewer (its model's context); " +
-			"then edit the issue, or delete this comment, and the reviewer reads it again. A person may also accept it as it reads with `" + backlog.LabelAccepted + "`.\n\n")
+			"then edit the issue, or delete this comment, and the reviewer reads it again. A person may also accept it as it reads with `" + record.LabelAccepted + "`.\n\n")
 	case r.Body == "":
 		b.WriteString("Not read whole: the reviewer reads it again at the next run; ready waits.\n\n")
 	case r.Open > 0 && r.Testers():
@@ -492,7 +492,7 @@ func specComment(v Review, r backlog.SpecReview, rounds int, mine []string) stri
 	}
 	// The issues passed over for a record that does not read are the run's
 	// to say, never this issue's.
-	v.Findings = slices.DeleteFunc(slices.Clone(v.Findings), func(f verdict.Finding) bool { return f.Rule == backlog.SpecRecordUnread })
+	v.Findings = slices.DeleteFunc(slices.Clone(v.Findings), func(f verdict.Finding) bool { return f.Rule == record.SpecRecordUnread })
 	b.WriteString(findingsTable(v, "No finding on the spec.", nil))
 	if len(v.Questions) > 0 {
 		b.WriteString("**Questions for a person**\n\nNot defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.\n\n")
@@ -532,7 +532,7 @@ func whoAnswers(in, mine []string) string {
 	}
 	if len(theirs) > 0 {
 		fmt.Fprintf(&b, "%s, a person's: the product owner never rewrites %s and asks its reporter; a person answers, editing %s, or accepts the issue as it reads with `%s`. ",
-			strings.Join(theirs, ", "), plural(len(theirs), "it", "them"), plural(len(theirs), "it", "them"), backlog.LabelAccepted)
+			strings.Join(theirs, ", "), plural(len(theirs), "it", "them"), plural(len(theirs), "it", "them"), record.LabelAccepted)
 	}
 	if len(testers) > 0 {
 		fmt.Fprintf(&b, "%s, the tester's: it answers %s as it writes the tests, before ready, and holds nothing back. ", strings.Join(testers, ", "), plural(len(testers), "it", "them"))
@@ -542,19 +542,19 @@ func whoAnswers(in, mine []string) string {
 	}
 	b.WriteString("The reviewer then reads the spec again.")
 	if len(theirs) == 0 {
-		fmt.Fprintf(&b, " A person may accept the issue as it reads with `%s`.", backlog.LabelAccepted)
+		fmt.Fprintf(&b, " A person may accept the issue as it reads with `%s`.", record.LabelAccepted)
 	}
 	return b.String()
 }
 
 // stopComment is the comment once the rounds are spent: a question to a
 // person, the last review's findings kept under it.
-func stopComment(w waiting, r backlog.SpecReview, rounds int) string {
+func stopComment(w waiting, r record.SpecReview, rounds int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**workline reviewer**, its spec — %d important %s still open after %d rounds between the product owner and the reviewer.\n\n",
 		r.Open, plural(r.Open, "finding", "findings"), r.Round)
 	fmt.Fprintf(&b, "**Question for a person**: is the spec good enough to build? Accept it as it reads with `%s`; or settle the findings below yourself, editing the spec, then set `%s`; or delete this comment to give the product owner and the reviewer %d rounds more. Until then the reviewer does not read it again, and it is not moved to ready.\n\n",
-		backlog.LabelAccepted, backlog.LabelReady, rounds)
+		record.LabelAccepted, record.LabelReady, rounds)
 	if prev := lastFindings(w.before); prev != "" {
 		fmt.Fprintf(&b, "The last review (round %d):\n\n%s\n\n", r.Round, prev)
 	}
@@ -566,10 +566,10 @@ func stopComment(w waiting, r backlog.SpecReview, rounds int) string {
 // It names whom forge.Whom gives (#2477): the issue's author when a person,
 // else the first owner CODEOWNERS of repo names for `.workline/`, else
 // "A person"; never a bot.
-func askComment(f forge.Forge, b forge.Backlog, repo string, w waiting, r backlog.SpecReview) string {
+func askComment(f forge.Forge, b forge.Backlog, repo string, w waiting, r record.SpecReview) string {
 	notes, _ := b.Notes(forge.Target{Kind: "issue", ID: w.issue.ID})
 	link := "the reviewer's comment above"
-	if i := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, backlog.SpecMarker) }); i >= 0 && forge.CommentLink(f, w.issue.ID, notes[i].ID) != "" {
+	if i := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, record.SpecMarker) }); i >= 0 && forge.CommentLink(f, w.issue.ID, notes[i].ID) != "" {
 		link = "[the reviewer's comment](" + forge.CommentLink(f, w.issue.ID, notes[i].ID) + ")"
 	}
 	who := "A person"
@@ -577,7 +577,7 @@ func askComment(f forge.Forge, b forge.Backlog, repo string, w waiting, r backlo
 		who = "@" + login
 	}
 	return fmt.Sprintf("%s, **Question for a person**: is the spec good enough to build? %d important %s still open after %d rounds, in %s. Accept it as it reads with `%s`; or settle the findings yourself, editing the spec, then set `%s`.",
-		who, r.Open, plural(r.Open, "finding", "findings"), r.Round, link, backlog.LabelAccepted, backlog.LabelReady)
+		who, r.Open, plural(r.Open, "finding", "findings"), r.Round, link, record.LabelAccepted, record.LabelReady)
 }
 
 // lastFindings is a review comment's findings and questions, its lead, its

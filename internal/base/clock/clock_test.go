@@ -12,7 +12,7 @@ import (
 // The packages the line simulator runs on its own clock (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, step
 // 1): a time read there that skips Now would run on the machine's time,
 // and a trace would no longer replay.
-var seamed = []string{"../../line/states", "../../../roles/product-owner/code", "../../backlog"}
+var seamed = []string{"../../line/states", "../../../roles/product-owner/code", "../../backlog", "../../line/issue/record"}
 
 var timeRead = regexp.MustCompile(`\btime\.(Now|Since|Until)\b`)
 

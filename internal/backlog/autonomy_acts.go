@@ -7,10 +7,11 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/scale"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // AutonomyLevels are the autonomy levels a project may pick.
-var AutonomyLevels = []string{Cautious, Normal, Enterprising}
+var AutonomyLevels = []string{record.Cautious, record.Normal, record.Enterprising}
 
 // GoneSettings are the settings the role no longer reads, each with why:
 // a project still setting one is told so.
@@ -53,8 +54,8 @@ const ReadFile = "read.yaml"
 // share, what the summary lists first, the undoing, the proposals waiting
 // and how much a draft may repeat. A level or a number out of range is an error, never read as a
 // default (principle 12).
-func ReadConfig(settings map[string]any) (Config, error) {
-	c := Config{Level: Normal, Acts: Settings(settings), Origins: map[string]string{},
+func ReadConfig(settings map[string]any) (record.Config, error) {
+	c := record.Config{Level: record.Normal, Acts: Settings(settings), Origins: map[string]string{},
 		MovedPercent: MovedPercent(settings), NextMax: NextMax, StuckDays: StuckDays,
 		UndoneMax: UndoneMax, ProposalsMax: ProposalsMax, RepeatedPercent: RepeatedPercentMax}
 	if v, ok := settings["autonomy"]; ok && v != nil {
@@ -119,7 +120,7 @@ func ReadConfig(settings map[string]any) (Config, error) {
 	}
 	acts, _ := settings["acts"].(map[string]any)
 	ask, _ := acts["ask"].(map[string]any)
-	if c.Wait, err = ReadWait(ask["wait"]); err != nil {
+	if c.Wait, err = record.ReadWait(ask["wait"]); err != nil {
 		return c, err
 	}
 	c.Kinds = KindNames(settings)
@@ -140,9 +141,9 @@ func ReadConfig(settings map[string]any) (Config, error) {
 	level, _ := settings[byLevel].(map[string]any)
 	preset := Settings(level)
 	for kind, s := range c.Acts {
-		c.Origins[kind] = FromLevel
+		c.Origins[kind] = record.FromLevel
 		if p, ok := preset[kind]; level != nil && (!ok || !same(s, p)) {
-			c.Origins[kind] = FromSetting
+			c.Origins[kind] = record.FromSetting
 		}
 	}
 	return c, nil
@@ -158,8 +159,8 @@ func whole(v any) (int, bool) {
 }
 
 // same says whether two settings of a kind say the same.
-func same(a, b Setting) bool {
-	days := func(s Setting) int {
+func same(a, b record.Setting) bool {
+	days := func(s record.Setting) int {
 		if s.Days == nil {
 			return -1
 		}

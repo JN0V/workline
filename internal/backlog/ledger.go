@@ -12,6 +12,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // UndoneMax is how many acts of a kind done alone a person undoes, across
@@ -43,17 +44,17 @@ const AnswerUnwrittenRule = "answer-unwritten"
 // unheard, read once more, the hold said; the role's next `ready` on them
 // is taken. A person's yes (the label) and the engine's own acts are
 // never held.
-func (p *Plan) answerUnwritten(is forge.Issue, c *Proposal) (rule, why string) {
-	if p.ledger == nil || c.Own || c.Ticked != "" || Accepted(is) {
+func (p *Plan) answerUnwritten(is forge.Issue, c *record.Proposal) (rule, why string) {
+	if p.ledger == nil || c.Own || c.Ticked != "" || record.Accepted(is) {
 		return "", ""
 	}
-	dropped := slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Do == "refine" && d.Act.Issue == c.Issue && d.Mode == Off })
+	dropped := slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Do == "refine" && d.Act.Issue == c.Issue && d.Mode == record.Off })
 	if p.refining[c.Issue] && !dropped {
 		return "", ""
 	}
 	st := p.ledger.States[c.Issue]
-	fresh := Unheard(st, p.ledger.Notes[c.Issue], is)
-	if len(fresh) == 0 || st == nil || st.Body == "" || st.Body != BodyDigest(is.Body) || !p.holdAnswer(is) {
+	fresh := record.Unheard(st, p.ledger.Notes[c.Issue], is)
+	if len(fresh) == 0 || st == nil || st.Body == "" || st.Body != record.BodyDigest(is.Body) || !p.holdAnswer(is) {
 		// Nothing new, its body written since the role last read it — a
 		// person may have written their answer there —, or held once
 		// already.
@@ -76,7 +77,7 @@ func (p *Plan) holdAnswer(is forge.Issue) bool {
 		return false
 	}
 	st, notes := p.ledger.States[is.ID], p.ledger.Notes[is.ID]
-	fresh, counted := Unheard(st, notes, is), len(Counted(notes, is))
+	fresh, counted := record.Unheard(st, notes, is), len(record.Counted(notes, is))
 	if len(fresh) == 0 || st == nil || st.AnswerHeld == counted {
 		return false
 	}
@@ -93,23 +94,23 @@ func (p *Plan) holdAnswer(is forge.Issue) bool {
 // proposed, and the agent reads it first (#390). A bot's comment or a
 // stranger's is no answer; one the role read, leaving its text as it was,
 // no longer holds it back.
-func AnswerUnheard(st *State, notes []forge.Note, is forge.Issue, role string) bool {
+func AnswerUnheard(st *record.State, notes []forge.Note, is forge.Issue, role string) bool {
 	last := -1
 	for i, n := range notes {
-		if Round(n.Body, role) {
+		if record.Round(n.Body, role) {
 			last = i
 		}
 	}
 	// The comments not read are the last ones counted: one is after the
 	// round when any counted comment is.
-	return last >= 0 && len(Counted(notes[last+1:], is)) > 0 && len(Unheard(st, notes, is)) > 0
+	return last >= 0 && len(record.Counted(notes[last+1:], is)) > 0 && len(record.Unheard(st, notes, is)) > 0
 }
 
 // StillAside says whether an issue a person set aside stays so: its body
 // as it was then, and no comment of a person since the role last read it.
 // Either brings it back (ADR-0038).
-func StillAside(st *State, is forge.Issue, notes []forge.Note) bool {
-	return st != nil && st.Aside != "" && st.Aside == BodyDigest(is.Body) && len(Unheard(st, notes, is)) == 0
+func StillAside(st *record.State, is forge.Issue, notes []forge.Note) bool {
+	return st != nil && st.Aside != "" && st.Aside == record.BodyDigest(is.Body) && len(record.Unheard(st, notes, is)) == 0
 }
 
 // Reading numbers the role's way of reading an issue. It is raised by a
@@ -128,12 +129,12 @@ const Reading = 2
 // reaches it (ADR-0038, amended). None when it is not aside, was read
 // under this Reading, or lacks no section; a comment written with the
 // "not now" brought nothing back.
-func BroughtBack(b forge.Backlog, is forge.Issue, st *State, notes []forge.Note) ([]forge.Note, error) {
+func BroughtBack(b forge.Backlog, is forge.Issue, st *record.State, notes []forge.Note) ([]forge.Note, error) {
 	if st == nil || st.Rules >= Reading || !StillAside(st, is, notes) || !lacking(is, st) {
 		return nil, nil
 	}
-	counted := Counted(notes, is)
-	heard := min(Heard(st, len(counted)), len(counted))
+	counted := record.Counted(notes, is)
+	heard := min(record.Heard(st, len(counted)), len(counted))
 	if heard == 0 {
 		return nil, nil
 	}
@@ -143,7 +144,7 @@ func BroughtBack(b forge.Backlog, is forge.Issue, st *State, notes []forge.Note)
 	}
 	when := ""
 	for i := len(events) - 1; i >= 0; i-- {
-		if e := events[i]; !e.Added && (e.Label == LabelProposed || e.Label == ScopedProposed) {
+		if e := events[i]; !e.Added && (e.Label == record.LabelProposed || e.Label == record.ScopedProposed) {
 			when = e.Created
 			break
 		}
@@ -157,10 +158,10 @@ func BroughtBack(b forge.Backlog, is forge.Issue, st *State, notes []forge.Note)
 // lacking says whether an issue lacks one of its four sections; one a
 // person deleted is theirs, not lacking, and a person's text on top is
 // its Need (NeedOnTop).
-func lacking(is forge.Issue, st *State) bool {
+func lacking(is forge.Issue, st *record.State) bool {
 	have := worktext.ByMeaning(is.Body)
 	for _, m := range worktext.Required {
-		if strings.TrimSpace(have[m].Text) == "" && !worktext.Has(st.Deleted, m) && (m != worktext.Need || !NeedOnTop(is, st)) {
+		if strings.TrimSpace(have[m].Text) == "" && !worktext.Has(st.Deleted, m) && (m != worktext.Need || !record.NeedOnTop(is, st)) {
 			return true
 		}
 	}
@@ -173,9 +174,9 @@ func lacking(is forge.Issue, st *State) bool {
 // label of the role's, not set aside, no question to its reporter left
 // unanswered, not split, not ready. A section a person deleted is theirs,
 // not lacking. Read again once, a fix of the engine reaches it.
-func LeftBehind(is forge.Issue, st *State, comments []string, role string) bool {
+func LeftBehind(is forge.Issue, st *record.State, comments []string, role string) bool {
 	if st == nil || st.Judged == "" || st.Rules >= Reading || len(st.Sources) > 0 || len(st.Did) > 0 || len(st.Done) > 0 ||
-		st.Label != "" || st.Aside != "" || len(st.Proposed) > 0 || len(st.Split) > 0 || Accepted(is) || Readied(is) {
+		st.Label != "" || st.Aside != "" || len(st.Proposed) > 0 || len(st.Split) > 0 || record.Accepted(is) || record.Readied(is) {
 		return false
 	}
 	if e := ReadExchange(comments, role); e.Rounds > 0 && !e.Answered {
@@ -188,10 +189,10 @@ func LeftBehind(is forge.Issue, st *State, comments []string, role string) bool 
 // person taking the role's label off: what they said with it is part of
 // their "not now". A time that does not read counts as before.
 func heardAt(notes []forge.Note, is forge.Issue, when string) int {
-	at, ok := ReadTime(when)
+	at, ok := record.ReadTime(when)
 	n := 0
-	for _, c := range Counted(notes, is) {
-		if t, known := ReadTime(c.Created); !ok || !known || !t.After(at) {
+	for _, c := range record.Counted(notes, is) {
+		if t, known := record.ReadTime(c.Created); !ok || !known || !t.After(at) {
 			n++
 		}
 	}
@@ -214,7 +215,7 @@ type Ledger struct {
 	Report int    // an open report issue of an earlier engine: its record read once, then it is closed
 	Record Record // the issues' records, as one
 	Broken error  // the old report's record does not read
-	States map[int]*State
+	States map[int]*record.State
 	Notes  map[int][]forge.Note
 	// Aside are the issues a person took workline:proposed off since the
 	// last run, without accepting: "not now", that issue only, until it
@@ -222,8 +223,8 @@ type Ledger struct {
 	Aside map[int]bool
 	// Undone are the role's acts a person undid since the last run, other
 	// than closings; Standing, those still watched (ADR-0026).
-	Undone   []Undo
-	Standing []Done
+	Undone   []record.Undo
+	Standing []record.Done
 	// Own are the blockers the role set on each open issue: a depend's, a
 	// split's after (ADR-0028).
 	Own map[int][]int
@@ -241,7 +242,7 @@ func (l *Ledger) Demoted(max int) []string {
 
 // demoted counts the acts undone, closings reopened among them, by kind:
 // a kind undone max times or more is proposed everywhere.
-func demoted(undone []Undo, wrong []Closing, max int) []string {
+func demoted(undone []record.Undo, wrong []Closing, max int) []string {
 	if max <= 0 {
 		max = UndoneMax
 	}
@@ -253,7 +254,7 @@ func demoted(undone []Undo, wrong []Closing, max int) []string {
 		count[c.Act]++
 	}
 	var out []string
-	for _, kind := range ActKinds {
+	for _, kind := range record.ActKinds {
 		if count[kind] >= max {
 			out = append(out, kind)
 		}
@@ -289,7 +290,7 @@ func (l *Ledger) Waiting(open []forge.Issue) int {
 		if st == nil || st.Label == "" || l.Aside[is.ID] {
 			continue
 		}
-		if len(ForPerson(st.Proposed)) > 0 || HasDraft(is.Body, st) && !Readied(is) {
+		if len(record.ForPerson(st.Proposed)) > 0 || record.HasDraft(is.Body, st) && !record.Readied(is) {
 			n++
 		}
 	}
@@ -303,17 +304,17 @@ func (l *Ledger) Waiting(open []forge.Issue) int {
 // open issue's (#804); the old report waits for a run on the whole
 // backlog, as does what counts across the issues (Demoted).
 func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (*Ledger, error) {
-	l := &Ledger{States: map[int]*State{}, Notes: map[int][]forge.Note{}, Aside: map[int]bool{}}
+	l := &Ledger{States: map[int]*record.State{}, Notes: map[int][]forge.Note{}, Aside: map[int]bool{}}
 	byID := map[int]forge.Issue{}
 	for _, is := range open {
 		if scope != nil && !slices.Contains(scope, is.ID) {
 			continue
 		}
-		if is.Title == ReportTitle(role) {
+		if is.Title == record.ReportTitle(role) {
 			l.Report = is.ID
 			continue
 		}
-		if Tracking(is, role) {
+		if record.Tracking(is, role) {
 			continue // workline's own: nothing of the role's there (#429)
 		}
 		byID[is.ID] = is
@@ -322,7 +323,7 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 			return nil, err
 		}
 		l.Notes[is.ID] = notes
-		st, found, err := ReadState(forge.Bodies(notes), role)
+		st, found, err := record.ReadState(forge.Bodies(notes), role)
 		if !found || err != nil {
 			continue
 		}
@@ -337,13 +338,13 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 			return nil, err
 		}
 		l.add(is.ID, st)
-		if Accepted(is) && (len(st.Proposed) > 0 || st.Label != "") {
+		if record.Accepted(is) && (len(st.Proposed) > 0 || st.Label != "") {
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d accepted", is.ID))
 		}
 		if st.Closed != "" {
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d reopened", is.ID))
 		}
-		if st.Label != "" && Heard(st, len(Counted(notes, is))) < len(Counted(notes, is)) {
+		if st.Label != "" && record.Heard(st, len(record.Counted(notes, is))) < len(record.Counted(notes, is)) {
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d answered", is.ID))
 		}
 	}
@@ -376,8 +377,8 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 // kept for a move of the line — workline's own account took the label
 // off (MovedBack) —, the last one: no act a person undid, never counted
 // again; the state is written so at the role's next write.
-func pruneMoves(f forge.Backlog, is forge.Issue, st *State) error {
-	if Readied(is) || !slices.ContainsFunc(st.Undone, func(u Undo) bool { return u.Act == "ready" }) {
+func pruneMoves(f forge.Backlog, is forge.Issue, st *record.State) error {
+	if record.Readied(is) || !slices.ContainsFunc(st.Undone, func(u record.Undo) bool { return u.Act == "ready" }) {
 		return nil
 	}
 	engine, err := MovedBack(f, is)
@@ -398,8 +399,8 @@ func pruneMoves(f forge.Backlog, is forge.Issue, st *State) error {
 // setAside says whether a person took the role's label off an issue since
 // the last run without accepting: "not now" (ADR-0038). A label a bot took
 // off, as the forge says, is not a person's answer.
-func setAside(f forge.Backlog, is forge.Issue, st *State) (bool, error) {
-	if st.Label == "" || slices.Contains(is.Labels, st.Label) || Accepted(is) {
+func setAside(f forge.Backlog, is forge.Issue, st *record.State) (bool, error) {
+	if st.Label == "" || slices.Contains(is.Labels, st.Label) || record.Accepted(is) {
 		return false, nil
 	}
 	events, err := f.LabelEvents(is.ID)
@@ -416,7 +417,7 @@ func setAside(f forge.Backlog, is forge.Issue, st *State) (bool, error) {
 
 // add puts an issue's record in the ledger's, each entry with its issue; a
 // proposal set aside is a person's "not now": dropped.
-func (l *Ledger) add(id int, st *State) {
+func (l *Ledger) add(id int, st *record.State) {
 	r := &l.Record
 	if !l.Aside[id] {
 		for _, q := range st.Proposed {
@@ -455,7 +456,7 @@ func (l *Ledger) readReport(f forge.Backlog, role string, open map[int]forge.Iss
 		if !strings.Contains(notes[i].Body, RecordMarker(role)) {
 			continue
 		}
-		text, ok := YAMLBlock(notes[i].Body)
+		text, ok := record.YAMLBlock(notes[i].Body)
 		if !ok {
 			l.Broken = fmt.Errorf("no YAML block")
 		} else if err := yaml.Unmarshal([]byte(text), &old); err != nil {
@@ -489,7 +490,7 @@ func (l *Ledger) readReport(f forge.Backlog, role string, open map[int]forge.Iss
 	}
 	for _, c := range old.Wrong { // a closing found wrong: undone, on its issue
 		if !held(c.Issue) {
-			r.Undone = append(r.Undone, Undo{Issue: c.Issue, Act: c.Act, Evidence: fmt.Sprintf("#%d reopened", c.Issue)})
+			r.Undone = append(r.Undone, record.Undo{Issue: c.Issue, Act: c.Act, Evidence: fmt.Sprintf("#%d reopened", c.Issue)})
 		}
 	}
 	for _, d := range old.Did {
@@ -506,7 +507,7 @@ func (l *Ledger) readReport(f forge.Backlog, role string, open map[int]forge.Iss
 }
 
 // stateOf is what the plan holds for one issue, in its state's fields.
-func (p *Plan) stateOf(id int, st *State) {
+func (p *Plan) stateOf(id int, st *record.State) {
 	r := p.Record
 	st.Proposed, st.Done, st.Undone, st.Did = nil, nil, nil, nil
 	for _, q := range r.Proposed {
@@ -529,7 +530,7 @@ func (p *Plan) stateOf(id int, st *State) {
 	}
 	for _, c := range r.Wrong {
 		if c.Issue == id {
-			st.Undone = append(st.Undone, Undo{Act: c.Act, Evidence: fmt.Sprintf("#%d reopened", id), Day: today()})
+			st.Undone = append(st.Undone, record.Undo{Act: c.Act, Evidence: fmt.Sprintf("#%d reopened", id), Day: today()})
 		}
 	}
 	for _, d := range r.Did {
@@ -546,7 +547,7 @@ func (p *Plan) stateOf(id int, st *State) {
 	}
 }
 
-func today() string { return clock.Now().UTC().Format(DateLayout) }
+func today() string { return clock.Now().UTC().Format(record.DateLayout) }
 
 // Persist writes what the run leaves on each issue (ADR-0038): its record
 // in its state comment, edited in place; the label workline:proposed on an
@@ -570,7 +571,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 		ids = append(ids, d.Issue)
 	}
 	for _, d := range p.Decisions {
-		if d.Mode != Off && d.Act.Issue > 0 {
+		if d.Mode != record.Off && d.Act.Issue > 0 {
 			ids = append(ids, d.Act.Issue)
 		}
 	}
@@ -585,7 +586,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 	}
 	slices.Sort(ids)
 	ids = slices.Compact(ids)
-	proposed := ProposedLabel(f)
+	proposed := record.ProposedLabel(f)
 	var writes []stateWrite
 	for _, id := range ids {
 		if id <= 0 || id == p.Report {
@@ -603,11 +604,11 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 		if err != nil {
 			return err
 		}
-		st, found, err := ReadState(comments, role)
+		st, found, err := record.ReadState(comments, role)
 		if !found || err != nil {
 			continue
 		}
-		w.st, w.before = st, FormatState(*st)
+		w.st, w.before = st, record.FormatState(*st)
 			if w.acts, err = recordLines(f, w.t, role); err != nil {
 				return err
 			}
@@ -623,18 +624,18 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			st.Asked(is.Body) // the text its question was asked on (answerQuoted)
 		}
 		if p.scopeLost[id] {
-			st.Dropped = BodyDigest(is.Body)
-		} else if st.Dropped != "" && st.Dropped != BodyDigest(is.Body) {
+			st.Dropped = record.BodyDigest(is.Body)
+		} else if st.Dropped != "" && st.Dropped != record.BodyDigest(is.Body) {
 			st.Dropped = ""
 		}
 		if why, ok := p.Silent[id]; ok {
 			st.Silent = why
-		} else if waits := strings.HasPrefix(st.Silent, NoTestSilent) && NoTestStands(*is, comments, role) ||
-			HeldForScenarios(st.Silent) && unreadStill(*is, st); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||
+		} else if waits := strings.HasPrefix(st.Silent, record.NoTestSilent) && record.NoTestStands(*is, comments, role) ||
+			record.HeldForScenarios(st.Silent) && unreadStill(*is, st); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||
 			// Left for a person after "no test possible", or held for
 			// scenarios no test can name: said until it is answered
 			// (#815, #855).
-			len(MissingSections(*is, st)) == 0 && !waits {
+			len(record.MissingSections(*is, st)) == 0 && !waits {
 			// Acted on, answered, or complete since: nothing left unsaid.
 			st.Silent = ""
 		}
@@ -647,7 +648,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 				w.remove = append(w.remove, st.Label)
 			}
 			st.Label, st.Proposed = "", nil
-		case st.Label != "" && !slices.Contains(is.Labels, st.Label) && !Accepted(*is) && p.SetAside[id]:
+		case st.Label != "" && !slices.Contains(is.Labels, st.Label) && !record.Accepted(*is) && p.SetAside[id]:
 			// Taken off by a person: not now, this issue only, until it
 			// changes (ADR-0038). What they wrote with it is heard: only a
 			// comment after brings it back.
@@ -655,33 +656,33 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			if err != nil {
 				return err
 			}
-			st.Label, st.Proposed, st.Aside = "", nil, BodyDigest(is.Body)
+			st.Label, st.Proposed, st.Aside = "", nil, record.BodyDigest(is.Body)
 			st.SetHeard(n, p.ledger.Notes[id], *is)
-		case Accepted(*is) && p.Unaccepted[id] == "":
+		case record.Accepted(*is) && p.Unaccepted[id] == "":
 			// Their yes, on every plan: the role takes its label off itself.
-			for _, l := range []string{st.Label, LabelProposed, ScopedProposed} {
+			for _, l := range []string{st.Label, record.LabelProposed, record.ScopedProposed} {
 				if l != "" && slices.Contains(is.Labels, l) && !slices.Contains(w.remove, l) {
 					w.remove = append(w.remove, l)
 				}
 			}
 			st.Label = ""
-		case Accepted(*is):
+		case record.Accepted(*is):
 			// A yes dropped on a parent (#1208, #1213): taken off, and what
 			// the issue holds proposed labelled as with no yes, a closing
 			// proposed in this run among it.
-			for _, l := range AcceptedLabels {
+			for _, l := range record.AcceptedLabels {
 				if slices.Contains(is.Labels, l) && !slices.Contains(w.remove, l) {
 					w.remove = append(w.remove, l)
 				}
 			}
 			fallthrough
 		default:
-			if st.Aside != "" && (BodyDigest(is.Body) != st.Aside || p.Answers[id] != nil || p.decidedOn(id)) {
+			if st.Aside != "" && (record.BodyDigest(is.Body) != st.Aside || p.Answers[id] != nil || p.decidedOn(id)) {
 				// The issue changed since, or a person's comment brought it
 				// back and the run decided on it: proposed again.
 				st.Aside = ""
 			}
-			waits := st.Aside == "" && (len(ForPerson(st.Proposed)) > 0 || (HasDraft(is.Body, st) && !Readied(*is)))
+			waits := st.Aside == "" && (len(record.ForPerson(st.Proposed)) > 0 || (record.HasDraft(is.Body, st) && !record.Readied(*is)))
 			switch {
 			case waits && st.Label == "":
 				w.wants = true // labelled below, within proposals-max
@@ -698,21 +699,21 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			// Proposed to close as done, it is not ready (#2479): moved back
 			// to refine once, here; the run's one comment says why, its
 			// record of the move with it.
-			if !slices.Contains(is.Labels, LabelToRefine) {
-				w.add = append(w.add, LabelToRefine)
+			if !slices.Contains(is.Labels, record.LabelToRefine) {
+				w.add = append(w.add, record.LabelToRefine)
 			}
-			for _, l := range []string{LabelReady, LabelNeedsTests} {
+			for _, l := range []string{record.LabelReady, record.LabelNeedsTests} {
 				if slices.Contains(is.Labels, l) && !slices.Contains(w.remove, l) {
 					w.remove = append(w.remove, l)
 				}
 			}
 		}
-		if !is.Closed && !HasDraft(is.Body, st) {
+		if !is.Closed && !record.HasDraft(is.Body, st) {
 			// Its labels say what is true of it: no draft of the role's
 			// left, no workline:draft; set aside, its body a person's, the
 			// role's way to ready is off it too (ADR-0038).
-			for _, l := range []string{LabelDraft, LabelToRefine} {
-				if slices.Contains(is.Labels, l) && (l == LabelDraft || st.Aside != "") && !slices.Contains(w.remove, l) {
+			for _, l := range []string{record.LabelDraft, record.LabelToRefine} {
+				if slices.Contains(is.Labels, l) && (l == record.LabelDraft || st.Aside != "") && !slices.Contains(w.remove, l) {
 					w.remove = append(w.remove, l)
 				}
 			}
@@ -739,11 +740,11 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			return state
 		}
 		if r, ok := f.(forge.Renewer); ok && w.renew {
-			if err := r.Renew(w.t, withActs(FormatState(*w.st)), StateMarker(role)); err != nil {
+			if err := r.Renew(w.t, withActs(record.FormatState(*w.st)), record.StateMarker(role)); err != nil {
 				return err
 			}
-		} else if after := FormatState(*w.st); after != w.before || len(now) > 0 {
-			if err := f.Sticky(w.t, withActs(after), StateMarker(role), false); err != nil {
+		} else if after := record.FormatState(*w.st); after != w.before || len(now) > 0 {
+			if err := f.Sticky(w.t, withActs(after), record.StateMarker(role), false); err != nil {
 				return err
 			}
 		}
@@ -763,7 +764,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 		if len(a.Notes) == 0 {
 			continue
 		}
-		if err := f.Comment(forge.Target{Kind: "issue", ID: id}, Inert(p.reply(id, a)), forge.Marker(role+"/reply="+a.Notes[len(a.Notes)-1])); err != nil {
+		if err := f.Comment(forge.Target{Kind: "issue", ID: id}, record.Inert(p.reply(id, a)), forge.Marker(role+"/reply="+a.Notes[len(a.Notes)-1])); err != nil {
 			return err
 		}
 	}
@@ -791,7 +792,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 // posted anew.
 type stateWrite struct {
 	t            forge.Target
-	st           *State
+	st           *record.State
 	before       string
 	acts         []string // the records of acts the state comment holds
 	add, remove  []string
@@ -836,7 +837,7 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 			continue
 		}
 		if i == 0 {
-			if err := b.EnsureLabel(proposed, "fbca04", proposedSays(AcceptedLabel(f))); err != nil {
+			if err := b.EnsureLabel(proposed, "fbca04", proposedSays(record.AcceptedLabel(f))); err != nil {
 				return err
 			}
 		}
@@ -859,7 +860,7 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 // the issue's reporter to that comment, now posted: its address on the
 // forge, or "in the comment below" when the forge gives none or its
 // comments do not read; an unreachable forge stops the run.
-func linkComments(b forge.Backlog, f forge.Forge, role string, id int, st *State) error {
+func linkComments(b forge.Backlog, f forge.Forge, role string, id int, st *record.State) error {
 	var notes []forge.Note
 	read := false
 	for i := range st.Did {
@@ -893,7 +894,7 @@ func linkComments(b forge.Backlog, f forge.Forge, role string, id int, st *State
 // heardWhenSetAside is how many counted comments the role takes as heard
 // when it records an issue set aside: those written up to the moment the
 // label came off, as the forge's events say — never fewer than it read.
-func heardWhenSetAside(b forge.Backlog, is forge.Issue, st *State) (int, error) {
+func heardWhenSetAside(b forge.Backlog, is forge.Issue, st *record.State) (int, error) {
 	notes, err := b.Notes(forge.Target{Kind: "issue", ID: is.ID})
 	if err != nil {
 		return 0, err
@@ -909,7 +910,7 @@ func heardWhenSetAside(b forge.Backlog, is forge.Issue, st *State) (int, error) 
 			break
 		}
 	}
-	return max(heardAt(notes, is, when), Heard(st, len(Counted(notes, is)))), nil
+	return max(heardAt(notes, is, when), record.Heard(st, len(record.Counted(notes, is)))), nil
 }
 
 // decidedOn says whether the run decided an act on an issue, done or
@@ -919,12 +920,12 @@ func heardWhenSetAside(b forge.Backlog, is forge.Issue, st *State) (int, error) 
 // so no intention applies it; Persist does.
 func (p *Plan) movedBack(id int) bool {
 	return slices.ContainsFunc(p.Decisions, func(d Decision) bool {
-		return d.Index < 0 && d.Mode == Act && d.Act.Do == "unready" && d.Act.Issue == id
+		return d.Index < 0 && d.Mode == record.Act && d.Act.Do == "unready" && d.Act.Issue == id
 	})
 }
 
 func (p *Plan) decidedOn(id int) bool {
-	return slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Issue == id && d.Mode != Off })
+	return slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Issue == id && d.Mode != record.Off })
 }
 
 // sortedKeys are a map's issue numbers, lowest first.
@@ -942,21 +943,21 @@ func sortedKeys[V any](m map[int]V) []int {
 func (p *Plan) reply(id int, a *Answer) string {
 	var did []string
 	for _, d := range p.Decisions {
-		if d.Act.Issue != id || d.Mode == Off {
+		if d.Act.Issue != id || d.Mode == record.Off {
 			continue
 		}
 		switch {
-		case d.Mode == Act && d.Act.Do == "refine" && !d.Act.ToReporter:
-			names := slices.DeleteFunc(slices.Clone(d.Act.Added), func(n string) bool { return n == DescriptionName })
-			line := "rewrote " + And(names) + " in place"
+		case d.Mode == record.Act && d.Act.Do == "refine" && !d.Act.ToReporter:
+			names := slices.DeleteFunc(slices.Clone(d.Act.Added), func(n string) bool { return n == record.DescriptionName })
+			line := "rewrote " + record.And(names) + " in place"
 			if len(names) < len(d.Act.Added) {
 				line += ", its text on top taken into the " + worktext.Name(worktext.Need)
 			}
 			did = append(did, line)
-		case d.Mode == Act:
-			did = append(did, strings.TrimSuffix(Describe(d.Act, "Closed"), "."))
-		case d.Mode == Propose:
-			did = append(did, "proposes: "+strings.TrimSuffix(Offer(d.Act), "."))
+		case d.Mode == record.Act:
+			did = append(did, strings.TrimSuffix(record.Describe(d.Act, "Closed"), "."))
+		case d.Mode == record.Propose:
+			did = append(did, "proposes: "+strings.TrimSuffix(record.Offer(d.Act), "."))
 		}
 	}
 	who := ""
@@ -974,7 +975,7 @@ func (p *Plan) reply(id int, a *Answer) string {
 func (p *Plan) revisionsMax() int { return max(1, RoundsMax(p.settings)-1) }
 
 // RevisionsMax is the same, from the settings.
-func RevisionsMax(settings map[string]Setting) int { return max(1, RoundsMax(settings)-1) }
+func RevisionsMax(settings map[string]record.Setting) int { return max(1, RoundsMax(settings)-1) }
 
 // proposedSays is the description of the label workline:proposed, as the
 // forge's list shows it: 100 characters at most, GitHub's limit.
@@ -991,7 +992,7 @@ func recordLines(f forge.Forge, t forge.Target, role string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	c, ok := k.Last(StateMarker(role))
+	c, ok := k.Last(record.StateMarker(role))
 	if !ok {
 		return nil, nil
 	}

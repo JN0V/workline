@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Title is the one issue the wake keeps on the forge.
@@ -74,7 +74,7 @@ func Issue(r *Result, now string) (body string, changed, any bool) {
 	changed = !sameEntries(entries, prev.Entries) || prev.Head != "" && prev.Head != r.Head
 	// The counts moved, the issue is edited, its triggers the same or none;
 	// with no issue open, counts alone open none, so nothing changed.
-	if r.Counts != nil && now != "" && !strings.Contains(now, backlog.Inert(r.Counts.table(r.Day))) {
+	if r.Counts != nil && now != "" && !strings.Contains(now, record.Inert(r.Counts.table(r.Day))) {
 		changed = true
 	}
 

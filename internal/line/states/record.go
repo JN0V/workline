@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -318,7 +318,7 @@ func recordFrom(comments []string) (Record, bool, string, string) {
 // a line of its own: a quoted mark (after "> ") is a person's.
 func holdsSpecMark(c string) bool {
 	for _, l := range strings.Split(c, "\n") {
-		if strings.TrimSpace(l) == backlog.SpecMarker {
+		if strings.TrimSpace(l) == record.SpecMarker {
 			return true
 		}
 	}
@@ -394,7 +394,7 @@ func inputLabels(labels []string) string {
 	var in []string
 	for _, l := range labels {
 		l = strings.ToLower(strings.TrimSpace(l))
-		if backlog.Accepted(forge.Issue{Labels: []string{l}}) || backlog.SizeTier([]string{l}) != "" {
+		if record.Accepted(forge.Issue{Labels: []string{l}}) || record.SizeTier([]string{l}) != "" {
 			in = append(in, l)
 		}
 	}
@@ -416,7 +416,7 @@ func labelsBefore(is forge.Issue, rec Record, t forge.Trail) string {
 	fresh := rec.Ran != "" && t.Accepted != "" && later(t.Accepted, rec.Ran)
 	var seen []string
 	for _, l := range is.Labels {
-		if fresh && backlog.Accepted(forge.Issue{Labels: []string{l}}) {
+		if fresh && record.Accepted(forge.Issue{Labels: []string{l}}) {
 			continue // put on since its last run: new input
 		}
 		seen = append(seen, l)
@@ -433,12 +433,12 @@ func labelsBefore(is forge.Issue, rec Record, t forge.Trail) string {
 func afterWrite(r *Record, is forge.Issue) {
 	var in []string
 	for _, l := range strings.Split(r.Labels, ",") {
-		if backlog.Accepted(forge.Issue{Labels: []string{l}}) {
+		if record.Accepted(forge.Issue{Labels: []string{l}}) {
 			in = append(in, l)
 		}
 	}
 	for _, l := range is.Labels {
-		if backlog.SizeTier([]string{l}) != "" {
+		if record.SizeTier([]string{l}) != "" {
 			in = append(in, l)
 		}
 	}
@@ -539,14 +539,14 @@ func sameLabels(rec, now Record) bool {
 func specWaits(is forge.Issue, comments []string) bool {
 	// Its sections read as the product owner and the reviewer read them,
 	// with its state: text on top may be its Need (#1062, #1070).
-	st, _, err := backlog.ReadState(comments, backlog.Keeper)
+	st, _, err := record.ReadState(comments, record.Keeper)
 	if err != nil {
 		st = nil
 	}
-	if backlog.Readied(is) || len(backlog.NotReady(is, st, true)) > 0 {
+	if record.Readied(is) || len(record.NotReady(is, st, true)) > 0 {
 		return false
 	}
-	rule, _ := backlog.SpecHold(is, comments)
+	rule, _ := record.SpecHold(is, comments)
 	return rule == "spec-not-reviewed"
 }
 
@@ -601,14 +601,14 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 			// At its backstop: the label a person lifts it with is in
 			// the forge's list (ADR-0064, §5).
 			if b, ok := f.(forge.Backlog); ok {
-				if err := backlog.EnsureTierLabel(b, backlog.TierXLarge); err != nil {
-					body += fmt.Sprintf("\n\nThe label `%s` could not be made in the forge's list: %v", backlog.LabelSizeXLarge, err)
+				if err := record.EnsureTierLabel(b, record.TierXLarge); err != nil {
+					body += fmt.Sprintf("\n\nThe label `%s` could not be made in the forge's list: %v", record.LabelSizeXLarge, err)
 				}
 			}
 		}
 	case w.Waits != "":
 		data, _ := json.Marshal(w.Record)
-		body = backlog.Said("workline's line", "waits to start this issue's next step", w.Waits,
+		body = record.Said("workline's line", "waits to start this issue's next step", w.Waits,
 			"the next event on it, or the hourly reconcile, starts it when there is room; a person may raise the limit in routing.wip") +
 			"\n\n<!-- workline:" + recordMark + string(data) + " -->"
 	case w.Repro != "":
@@ -637,7 +637,7 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 			body = blockedBody(cfg, w.Record)
 		}
 	case w.Holds != "":
-		body = backlog.Said("workline's line", "waits for the reviewer to read this issue's spec", w.Holds,
+		body = record.Said("workline's line", "waits for the reviewer to read this issue's spec", w.Holds,
 			"the reviewer's comment on its spec, then the line wakes the product owner to read it") + "\n" + body
 	case w.Failed && w.Record.Errors != nil:
 		body = failedBody(w, role) + "\n" + body
@@ -646,8 +646,8 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 		if w.Record.Needs.Times < 2 {
 			next = "the line gives it at the next run"
 		}
-		body = backlog.Said("workline's line", "saw the "+who+" say it lacks code", w.Record.Needs.Said, next) + "\n" + body
-	case role == backlog.Keeper && after != nil:
+		body = record.Said("workline's line", "saw the "+who+" say it lacks code", w.Record.Needs.Said, next) + "\n" + body
+	case role == record.Keeper && after != nil:
 		// Its run left what a person decides — a proposal, a question or
 		// drafts —: said, why and what comes next, never only who it last
 		// woke (#1195).
@@ -656,7 +656,7 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 		}
 	}
 	keepCounted(f, t, &w.Record, w.Own, &body)
-	if err := f.Sticky(t, backlog.Inert(body), forge.Marker("sticky="+recordKey), true); err != nil || w.Call == "" {
+	if err := f.Sticky(t, record.Inert(body), forge.Marker("sticky="+recordKey), true); err != nil || w.Call == "" {
 		return err
 	}
 	// Its marker holds the block's time (Since): a forge skips a comment whose
@@ -666,7 +666,7 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 	if who == "" && call != "" {
 		call = strings.ToUpper(call[:1]) + call[1:] // nobody named: the call opens on its own words
 	}
-	return forge.Call(f, t, who, backlog.Inert(call),
+	return forge.Call(f, t, who, record.Inert(call),
 		forge.CallMarker(w.Record.State+"-"+w.Record.Body+"-"+w.Record.Since), forge.Marker("sticky="+recordKey))
 }
 
@@ -755,15 +755,15 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 	}
 	comments := forge.Bodies(notes)
 	yes := fmt.Sprintf("a person labels it `%s` to do it, which wakes the product owner, or takes `%s` off to set it aside",
-		backlog.AcceptedLabel(f), backlog.ProposedLabel(f))
-	proposed := backlog.Proposed(is)
+		record.AcceptedLabel(f), record.ProposedLabel(f))
+	proposed := record.Proposed(is)
 	var waits, next string // in refine, a question or drafts wait on a person's answer
 	if s, ok := cfg.StateOf(is.Labels); ok && s.Name == refineState {
 		var setting any // unset: the default delay
 		if wait != "" {
 			setting = wait
 		}
-		if w, err := backlog.ReadWait(setting); err == nil {
+		if w, err := record.ReadWait(setting); err == nil {
 			t := newTally()
 			t.wait = &w
 			if _, _, ws, nx, err := timedOut(b, t, is, notes, rec); err == nil {
@@ -771,22 +771,22 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 			}
 		}
 	}
-	if offers := backlog.Proposes(comments, backlog.Keeper); proposed && len(offers) > 0 {
+	if offers := record.Proposes(comments, record.Keeper); proposed && len(offers) > 0 {
 		why, then := "the product owner proposes what a person decides: "+strings.Join(offers, " "), yes
-		q, open := backlog.Unanswered(notes, backlog.Keeper, is)
-		st, _, _ := backlog.ReadState(comments, backlog.Keeper)
+		q, open := record.Unanswered(notes, record.Keeper, is)
+		st, _, _ := record.ReadState(comments, record.Keeper)
 		if open && (st == nil || st.Assumed < q.Round) && waits != "" {
 			// a question too, not yet assumed: timedOut says it first, never dropped
 			why, then = why+"; "+waits, then+"; "+next
 		}
-		return backlog.Said("workline's line", "waits for a person on this issue", why, then)
+		return record.Said("workline's line", "waits for a person on this issue", why, then)
 	}
 	if waits != "" {
-		return backlog.Said("workline's line", "waits for a person on this issue", waits, next)
+		return record.Said("workline's line", "waits for a person on this issue", waits, next)
 	}
-	if st, found, err := backlog.ReadState(comments, backlog.Keeper); proposed && found && err == nil {
-		if left := backlog.NotReady(is, st, false); len(left) > 0 {
-			return backlog.Said("workline's line", "waits for a person on this issue",
+	if st, found, err := record.ReadState(comments, record.Keeper); proposed && found && err == nil {
+		if left := record.NotReady(is, st, false); len(left) > 0 {
+			return record.Said("workline's line", "waits for a person on this issue",
 				"the product owner proposes what it wrote, which a person decides: "+strings.Join(left, "; "), yes)
 		}
 	}
@@ -801,10 +801,10 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 
 // waitWord is a delay as acts.ask.wait writes it, read back by
 // backlog.ReadWait.
-func waitWord(w backlog.Delay) string {
+func waitWord(w record.Delay) string {
 	switch {
 	case w.Never:
-		return backlog.WaitNever
+		return record.WaitNever
 	case w.D == 0:
 		return "0"
 	}

@@ -12,6 +12,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // maxSources bounds the files an issue names.
@@ -65,8 +66,8 @@ func Tracked(repo string) []string {
 // in the order named, at most maxSources.
 func PathsIn(repo, text string) []string {
 	var out []string
-	for _, m := range PathLike.FindAllString(text, -1) {
-		if p := RepoPath(m); strings.Contains(p, "/") && !slices.Contains(out, p) && len(out) < maxSources && InCommit(repo, p) {
+	for _, m := range record.PathLike.FindAllString(text, -1) {
+		if p := record.RepoPath(m); strings.Contains(p, "/") && !slices.Contains(out, p) && len(out) < maxSources && InCommit(repo, p) {
 			out = append(out, p)
 		}
 	}
@@ -91,7 +92,7 @@ func MovedPercent(settings map[string]any) int {
 // issues were built on that pre found changed, and the issues it read
 // again for them (ADR-0032); answers, a person's comments pre read as
 // "revise" (ADR-0038).
-func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Proposal, read []int, judged map[int]Judged, changes []Change, answers map[int]*Answer) (*Plan, error) {
+func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[int]record.Proposal, read []int, judged map[int]Judged, changes []Change, answers map[int]*Answer) (*Plan, error) {
 	settings, movedPercent := cfg.Acts, cfg.MovedPercent
 	p := &Plan{read: read, judged: judged, settings: settings, config: cfg, Answers: answers, ProposalsMax: cfg.ProposalsMax}
 	if err := p.readRecord(f, role); err != nil {
@@ -116,7 +117,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			p.closeDropped[c.Issue] = true // known before the refine is said (#2646)
 		}
 	}
-	dropped := func(c Proposal, rule, msg string) {
+	dropped := func(c record.Proposal, rule, msg string) {
 		if rule == "sources-same" {
 			// Its code given already: no act to do, nothing refused.
 			p.Findings = append(p.Findings, verdict.Finding{Rule: rule, Level: "info", Where: c.Where(), Message: msg})
@@ -176,7 +177,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			// An act that names no issue (an issue's own state leaves it
 			// out): there is no issue to act on, and never an "#0" to name.
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "no-issue", Where: c.Do, Message: "the act names no issue: dropped"})
-			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 			continue
 		}
 		if c.IfRefined && !p.refinedAlone(c.Issue, closes) {
@@ -195,16 +196,16 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 					// parts delivered (ADR-0029): taken off, said.
 					dropped(c, "parent-not-proposed", why)
 					p.unaccept(c, why, "a yes to its closing is asked once all its parts are closed")
-					p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+					p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 					continue
 				}
 				dropped(c, "not-accepted", why)
-				p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+				p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 				continue
 			}
 		}
 		if (c.Do == "ready" || c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "assume" || c.Do == "keep" || c.Do == "milestone" || c.Do == "order" || c.Do == "effort" || c.Do == "kind" || c.Do == "size" || c.Do == "split" || c.Do == "rename" || p.ticked[c.Key()]) && decided[c.Key()] {
-			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c}) // the engine's own and the agent's: one
+			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c}) // the engine's own and the agent's: one
 			if c.Do == "split" || c.Do == "rename" {
 				// Both checked against the state before either is applied:
 				// a second would split or rename it again.
@@ -216,7 +217,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			// A person took workline:proposed off, without a yes: not now,
 			// on that issue, until it changes (ADR-0038).
 			dropped(c, "set-aside", "a person took "+p.ledger.States[c.Issue].LabelOr()+" off this issue: nothing is proposed nor done on it until it changes")
-			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 			continue
 		}
 		if c.Do == "ready" && c.Ticked == "" && p.doneAdvised[c.Issue] {
@@ -225,7 +226,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			// the issue's comment holding the close proposal alone.
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "ready-looks-done", Level: "info", Where: c.Where(),
 				Message: "ready dropped: a close is proposed on it in this run, what it asks looking done already; a person's answer under it brings it back"})
-			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 			continue
 		}
 		once := c.Do == "split" || c.Do == "rename"
@@ -244,7 +245,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 			}
 			p.narrowDropped[c.Issue] = true
 		}
-		narrowed := func(c Proposal) {
+		narrowed := func(c record.Proposal) {
 			if narrowing && !c.ToReporter && worktext.Has(c.Added, worktext.Scope) {
 				p.narrowDropped[c.Issue] = false
 			}
@@ -255,7 +256,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 		if c.Ticked != "" {
 			decided[c.Key()] = true // a person's yes: the agent's act on it is not done again
 		}
-		d := Decision{Index: i, Mode: Off, Act: c}
+		d := Decision{Index: i, Mode: record.Off, Act: c}
 		var extra *Decision // a refine's drafts proposed beside what it writes
 		switch {
 		case why != "" && c.Ticked != "" && mode == "parent-part-open":
@@ -268,7 +269,7 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 		case c.Ticked != "":
 			// Their yes: done, whatever its mode, a kind back to propose or a
 			// cap — a person decided it, not the role.
-			d.Mode = Act
+			d.Mode = record.Act
 			done[c.Kind()]++
 			if slices.Contains(moves, c.Do) {
 				moved[c.Issue] = true
@@ -284,37 +285,37 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 		default:
 			s, ok := settings[c.Kind()]
 			if !ok {
-				s = Setting{Mode: Propose}
+				s = record.Setting{Mode: record.Propose}
 			}
-			if c.Do == "split" && c.TooBig && s.Mode == Off && !p.config.SplitOff() {
+			if c.Do == "split" && c.TooBig && s.Mode == record.Off && !p.config.SplitOff() {
 				// Past the issue's size, split turns on (ADR-0064, §3):
 				// done at normal and enterprising, proposed at cautious.
-				s = Setting{Mode: Act, Max: max(s.Max, 1)}
+				s = record.Setting{Mode: record.Act, Max: max(s.Max, 1)}
 				if p.config.Level == "cautious" {
-					s.Mode = Propose
+					s.Mode = record.Propose
 				}
 			}
-			if c.Do == "split" && !c.TooBig && s.Mode == Off && p.asked[c.Issue] && !p.config.SplitOff() {
+			if c.Do == "split" && !c.TooBig && s.Mode == record.Off && p.asked[c.Issue] && !p.config.SplitOff() {
 				// A person asked this split, their comment quoted: on for
 				// this issue, proposed for their yes, the reading of their
 				// words being the role's.
-				s = Setting{Mode: Propose, Max: max(s.Max, 1)}
+				s = record.Setting{Mode: record.Propose, Max: max(s.Max, 1)}
 			}
 			if c.Do == "keep" {
-				s = Setting{Mode: Act} // keeping an issue open is never held back
+				s = record.Setting{Mode: record.Act} // keeping an issue open is never held back
 			}
-			if c.Do == "close" && c.Reason == NotPlanned {
+			if c.Do == "close" && c.Reason == record.NotPlanned {
 				// Not worth doing: the role recommends, a person decides;
 				// never done alone, whatever the project sets.
-				s = Setting{Mode: Propose}
+				s = record.Setting{Mode: record.Propose}
 			}
 			if c.Do == "close" && c.Parent {
 				// A parent is accepted by a person (ADR-0029), but a bug's
 				// whose reporter's symptom its own test proves gone on the
 				// default branch, past cautious (#1212).
-				s = Setting{Mode: Propose}
+				s = record.Setting{Mode: record.Propose}
 				if c.Symptom != "" && p.config.Level != "cautious" {
-					s = Setting{Mode: Act}
+					s = record.Setting{Mode: record.Act}
 				}
 			}
 			if c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "assume" {
@@ -322,14 +323,14 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				// the label back; kept blocked, only said — done alone, its
 				// reason on the issue (ADR-0059, amended); the rules below
 				// still hold it for a person.
-				s = Setting{Mode: Act}
+				s = record.Setting{Mode: record.Act}
 			}
 			cleanup := c.Do == "undepend" && p.allClosed(c.BlockedBy)
 			switch {
 			case cleanup:
-				s = Setting{Mode: Act} // its blockers closed: the link's reason is gone, the engine's to take off (ADR-0028)
+				s = record.Setting{Mode: record.Act} // its blockers closed: the link's reason is gone, the engine's to take off (ADR-0028)
 			case c.Do == "undepend":
-				s = Setting{Mode: Propose} // a blocker still open: whether its reason is gone is a person's to say
+				s = record.Setting{Mode: record.Propose} // a blocker still open: whether its reason is gone is a person's to say
 			}
 			d.Mode = s.Mode
 			if closeBeside(c, p.refining) {
@@ -337,10 +338,10 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				// role's two acts disagree, the close is dropped and said
 				// beside the refine (#2646).
 				dropped(c, "close-beside-refine", closeBesideRefine)
-				p.Decisions = append(p.Decisions, Decision{Index: i, Mode: Off, Act: c})
+				p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 				continue
 			}
-			if d.Mode == Off && c.Do == "close" && c.Ticked == "" {
+			if d.Mode == record.Off && c.Do == "close" && c.Ticked == "" {
 				// Its kind is off: what the code shows is said on the issue,
 				// for a person to close; the role closes nothing.
 				c.Advice, c.Announce, c.Until = true, false, ""
@@ -350,97 +351,97 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				// developer's claim kept, said; a person who put it back
 				// to ready after such a move has said no.
 				is := p.issues[c.Issue]
-				backKey := Proposal{Do: "unready", Issue: c.Issue}.Key()
+				backKey := record.Proposal{Do: "unready", Issue: c.Issue}.Key()
 				p.doneAdvised[c.Issue] = true
 				switch {
-				case slices.Contains(is.Labels, StateLabel("doing")):
+				case slices.Contains(is.Labels, record.StateLabel("doing")):
 					c.Claimed = true
-				case Readied(is) && !decided[backKey] && !slices.Contains(p.ledger.UndoneOn(c.Issue), "unready"):
+				case record.Readied(is) && !decided[backKey] && !slices.Contains(p.ledger.UndoneOn(c.Issue), "unready"):
 					decided[backKey] = true
 					c.Back = true
-					back := Proposal{Do: "unready", Issue: c.Issue,
+					back := record.Proposal{Do: "unready", Issue: c.Issue,
 						Why: "what it asks looks done already, a close proposed to a person: no developer run picks it while a person decides."}
-					extra = &Decision{Index: -1, Mode: Act, Act: back}
+					extra = &Decision{Index: -1, Mode: record.Act, Act: back}
 					done[back.Kind()]++
 					p.recordDone(back)
 					p.recordDid(back)
 				}
-				d.Mode, d.Act = Propose, c
+				d.Mode, d.Act = record.Propose, c
 			}
-			if d.Mode == Act && slices.Contains(p.Record.Propose, c.Kind()) {
-				d.Mode = Propose
+			if d.Mode == record.Act && slices.Contains(p.Record.Propose, c.Kind()) {
+				d.Mode = record.Propose
 			}
-			if d.Mode == Act && c.Do != "keep" && !cleanup && slices.Contains(p.ledger.UndoneOn(c.Issue), c.Kind()) {
+			if d.Mode == record.Act && c.Do != "keep" && !cleanup && slices.Contains(p.ledger.UndoneOn(c.Issue), c.Kind()) {
 				// A person undid an act of this kind on this issue: proposed
 				// here from then on (ADR-0038, amended).
-				d.Mode = Propose
+				d.Mode = record.Propose
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "undone-here", Level: "info", Where: c.Where(),
 					Message: fmt.Sprintf("a person undid a %s of the role's on this issue: proposed here, not done", c.Kind())})
 			}
-			if d.Mode == Act && c.Hearsay {
+			if d.Mode == record.Act && c.Hearsay {
 				// Its only evidence is the word of someone outside the
 				// project: proposed, never done alone (ADR-0038).
-				d.Mode = Propose
+				d.Mode = record.Propose
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "outsider-evidence", Where: c.Where(),
 					Message: "the words it quotes are only in a comment by someone outside the project: proposed, not done"})
 			}
-			if ch, ok := p.changedFor[c.Issue]; ok && d.Mode == Act && c.Do != "keep" && c.Do != "unready" && c.Do != "unblock" && c.Do != "blocked" && c.Do != "assume" && !cleanup {
+			if ch, ok := p.changedFor[c.Issue]; ok && d.Mode == record.Act && c.Do != "keep" && c.Do != "unready" && c.Do != "unblock" && c.Do != "blocked" && c.Do != "assume" && !cleanup {
 				// Read again for a change to what it was built on: what the
 				// change asks of it is a person's to decide (ADR-0032); back to
 				// refine excepted, cheap to undo (ADR-0059, amended).
-				d.Mode = Propose
+				d.Mode = record.Propose
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "need-changed", Level: "info", Where: c.Where(),
 					Message: fmt.Sprintf("read again for %s: %s is proposed, not done", ch.said(), c.Kind())})
 			}
-			if what, ok := theirs[c.Do]; ok && d.Mode == Act && Outsider(p.issues[c.Issue]) && !Accepted(p.issues[c.Issue]) {
+			if what, ok := theirs[c.Do]; ok && d.Mode == record.Act && Outsider(p.issues[c.Issue]) && !record.Accepted(p.issues[c.Issue]) {
 				// The reporter has no write access: the issue is theirs
 				// (ADR-0018), the act is for a person to decide. A role's
 				// finding, or a bot's issue — a split's children the
 				// line's App opened (#1195) —, is the project's (#429).
-				d.Mode = Propose
+				d.Mode = record.Propose
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "reporter-outside", Where: c.Where(),
 					Message: "opened by someone without write access to the project: " + what + " is proposed, not done"})
 			}
 			if c.Do == "milestone" && c.Milestone == "" {
-				d.Mode = Propose // slipped, no open milestone to move it to: a person's to place
+				d.Mode = record.Propose // slipped, no open milestone to move it to: a person's to place
 			}
-			if rounds := RoundsMax(settings); d.Mode == Act && c.Round > rounds {
+			if rounds := RoundsMax(settings); d.Mode == record.Act && c.Round > rounds {
 				// Its reporter written to as many times as allowed: a person
 				// takes it from here, in the report.
-				d.Mode, c.Spent = Propose, true
+				d.Mode, c.Spent = record.Propose, true
 				d.Act = c
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "asks-spent", Where: c.Where(),
 					Message: fmt.Sprintf("its reporter was written to %d times (acts.ask.rounds): what is left is proposed to a person on the issue", rounds)})
 			}
-			if d.Mode == Act && c.Announced != "" && s.Max > 0 && done[c.Kind()] >= s.Max {
+			if d.Mode == record.Act && c.Announced != "" && s.Max > 0 && done[c.Kind()] >= s.Max {
 				// The engine's closing after an announcement: it stays
 				// announced, and is closed at a later run.
-				d.Mode = Off
+				d.Mode = record.Off
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-cap", Where: c.Where(),
 					Message: fmt.Sprintf("%s: at most %d a run; it stays announced, closed at a later run", c.Kind(), s.Max)})
 				p.Decisions = append(p.Decisions, d)
 				continue
 			}
-			if d.Mode == Act && s.Max > 0 && done[c.Kind()] >= s.Max && c.Do == "ask" {
+			if d.Mode == record.Act && s.Max > 0 && done[c.Kind()] >= s.Max && c.Do == "ask" {
 				// A question past the cap is the role's to ask at a later
 				// run, never a person's to answer (#430): held, its issue
 				// read again first; no label, nothing shown on it.
-				d.Mode, d.Capped = Off, true
+				d.Mode, d.Capped = record.Off, true
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-cap", Where: c.Where(),
 					Message: fmt.Sprintf("past this run's limit of %d (ask): asked at a later run, its issue read again first", s.Max)})
 				p.Decisions = append(p.Decisions, d)
 				continue
 			}
-			if d.Mode == Act && s.Max > 0 && done[c.Kind()] >= s.Max {
-				d.Mode, d.Capped = Propose, c.From == ""
+			if d.Mode == record.Act && s.Max > 0 && done[c.Kind()] >= s.Max {
+				d.Mode, d.Capped = record.Propose, c.From == ""
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-cap", Where: c.Where(),
 					Message: fmt.Sprintf("past this run's limit of %d (%s): proposed instead of done", s.Max, c.Kind())})
 			}
-			if d.Mode == Act && slices.Contains(moves, c.Do) && !moved[c.Issue] {
+			if d.Mode == record.Act && slices.Contains(moves, c.Do) && !moved[c.Issue] {
 				if len(moved) >= movedMax {
 					// The engine's own move (a slip) is found again at the
 					// next run: its issue is not read again for it.
-					d.Mode, d.Capped = Propose, c.From == ""
+					d.Mode, d.Capped = record.Propose, c.From == ""
 					p.Findings = append(p.Findings, verdict.Finding{Rule: "moved-cap", Where: c.Where(),
 						Message: fmt.Sprintf("a run moves at most %d of the %d open issues (moved-percent-max: %d); this move is proposed", movedMax, backlogSize, movedPercent)})
 				} else {
@@ -448,23 +449,23 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				}
 			}
 			var correction *Decision // a correction of a person's section, proposed beside what it writes
-			if d.Mode == Act && c.Do == "refine" && c.Ticked == "" && len(c.Correct) > 0 {
+			if d.Mode == record.Act && c.Do == "refine" && c.Ticked == "" && len(c.Correct) > 0 {
 				facts, corr := splitCorrection(p.issues[c.Issue].Body, c, role)
 				if len(facts.Added) == 0 {
-					c, d.Mode = corr, Propose
+					c, d.Mode = corr, record.Propose
 				} else {
-					c, correction = facts, &Decision{Index: -1, Mode: Propose, Act: corr}
+					c, correction = facts, &Decision{Index: -1, Mode: record.Propose, Act: corr}
 				}
 				d.Act = c // said with the run's proposals (summary)
 			}
-			if d.Mode == Act && c.Do == "refine" && s.Drafts == Propose {
+			if d.Mode == record.Act && c.Do == "refine" && s.Drafts == record.Propose {
 				// Cautious (ADR-0026): what the code shows is written, the
 				// Need and Validation drafts proposed to a person.
 				if facts, drafts, ok := p.splitDrafts(c, role); ok {
 					if len(facts.Added) == 0 {
-						c, d.Mode = drafts, Propose
+						c, d.Mode = drafts, record.Propose
 					} else {
-						c, extra = facts, &Decision{Index: -1, Mode: Propose, Act: drafts}
+						c, extra = facts, &Decision{Index: -1, Mode: record.Propose, Act: drafts}
 					}
 					d.Act = c
 					p.Findings = append(p.Findings, verdict.Finding{Rule: "drafts-proposed", Level: "info", Where: c.Where(),
@@ -485,15 +486,15 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 					extra.Act.Added = append(extra.Act.Added, correction.Act.Added...)
 				}
 			}
-			if src, ok := axisOf(c); ok && src.Hidden() && d.Mode == Propose {
+			if src, ok := axisOf(c); ok && src.Hidden() && d.Mode == record.Propose {
 				// A proposal shows its value on the issue, and its state
 				// keeps it: one visible to organization members only is
 				// never proposed on a public repository (ADR-0040).
-				d.Mode, d.Capped = Off, false
+				d.Mode, d.Capped = record.Off, false
 				p.Findings = append(p.Findings, verdict.Finding{Rule: src.Family.Scale.Axis + "-hidden", Where: c.Where(),
 					Message: "proposing it would show on the issue a value visible to organization members only: nothing proposed; turn the act to `act`, or set it yourself"})
 			}
-			if d.Mode == Act {
+			if d.Mode == record.Act {
 				done[c.Kind()]++
 				narrowed(c)
 				if c.Do == "refine" && !c.ToReporter {
@@ -524,12 +525,12 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 				p.recordDid(c)
 			}
 		}
-		if d.Mode != Off && len(c.LeftOut) > 0 {
+		if d.Mode != record.Off && len(c.LeftOut) > 0 {
 			// Written or proposed: the question asked before left out is
 			// said; an act dropped writes nothing, and says only why.
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "question-left-out", Level: "info", Where: c.Where(), Message: leftOut(c.LeftOut)})
 		}
-		if d.Mode != Off && len(c.Unquoted) > 0 {
+		if d.Mode != record.Off && len(c.Unquoted) > 0 {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "sources-unquoted", Level: "info", Where: c.Where(),
 				Message: fmt.Sprintf("Named without a quote, so left out of its sources: %s, whose code was given; the rest, not given, is read at the next run.", strings.Join(c.Unquoted, ", "))})
 		}
@@ -549,21 +550,21 @@ func Decide(f forge.Backlog, repo, role string, cfg Config, closes map[int]Propo
 func (p *Plan) summary(role string) {
 	for _, d := range p.Decisions {
 		switch {
-		case d.Mode == Act && d.Act.Ticked != "":
+		case d.Mode == record.Act && d.Act.Ticked != "":
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "done-as-accepted", Level: "info", Where: d.Act.Where(),
-				Message: strings.TrimSpace(Describe(d.Act, "Closed")) + " Accepted by " + Bare(d.Act.Ticked) + "."})
-		case d.Mode == Act:
+				Message: strings.TrimSpace(record.Describe(d.Act, "Closed")) + " Accepted by " + record.Bare(d.Act.Ticked) + "."})
+		case d.Mode == record.Act:
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "done", Level: "info", Where: d.Act.Where(),
-				Message: strings.TrimSpace(Describe(d.Act, "Closed"))})
+				Message: strings.TrimSpace(record.Describe(d.Act, "Closed"))})
 			if d.Act.Do == "order" && d.Act.Priority == 1 && scale.Used.Detected && !scale.Used.Priority.Hidden() {
 				// Urgent is set like any level, said apart for a person to
 				// see at once (ADR-0040).
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "urgent-set", Level: "info", Where: d.Act.Where(),
 					Message: p.issues[d.Act.Issue].Title})
 			}
-		case d.Mode == Propose:
+		case d.Mode == record.Propose:
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposed", Level: "info", Where: d.Act.Where(),
-				Message: strings.TrimSpace(Offer(d.Act))})
+				Message: strings.TrimSpace(record.Offer(d.Act))})
 		}
 	}
 	// The code an issue is about named in this run, its Scope or question
@@ -580,7 +581,7 @@ func (p *Plan) summary(role string) {
 		switch {
 		case d.Act.Do == "ready" || d.Act.Do == "close" || d.Act.Do == "split":
 			settled[d.Act.Issue] = true
-		case d.Mode != Act:
+		case d.Mode != record.Act:
 		case d.Act.Do == "sources" && d.Act.Ticked == "" && p.codeFirst[d.Act.Issue] && p.given(d.Act.Issue, d.Act.Sources):
 			// Only files the task gave: naming them records what the
 			// issue is about, nothing is left to read (#1440).
@@ -601,14 +602,14 @@ func (p *Plan) summary(role string) {
 	// left in silence.
 	acted, moved, refined := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for _, d := range p.Decisions {
-		if d.Mode == Off && d.Act.Do == "sources" {
+		if d.Mode == record.Off && d.Act.Do == "sources" {
 			continue // its code named already, or refused with its reason: no act on it
 		}
 		acted[d.Act.Issue] = true
-		moved[d.Act.Issue] = moved[d.Act.Issue] || d.Mode != Off
+		moved[d.Act.Issue] = moved[d.Act.Issue] || d.Mode != record.Off
 		// A kind, an order, a link or a title is no step of its refining:
 		// one with nothing else left it as it was (#951).
-		refined[d.Act.Issue] = refined[d.Act.Issue] || d.Mode != Off && !slices.Contains(bookkeeping, d.Act.Do)
+		refined[d.Act.Issue] = refined[d.Act.Issue] || d.Mode != record.Off && !slices.Contains(bookkeeping, d.Act.Do)
 	}
 	for _, id := range p.read {
 		// The tester found no test possible, and the run picked no proof
@@ -618,13 +619,13 @@ func (p *Plan) summary(role string) {
 		if !ok || moved[id] || p.aside(id) {
 			continue
 		}
-		if reason, _, _ := NoTest(forge.Bodies(p.ledger.Notes[id])); NoTestStands(is, forge.Bodies(p.ledger.Notes[id]), role) {
+		if reason, _, _ := record.NoTest(forge.Bodies(p.ledger.Notes[id])); record.NoTestStands(is, forge.Bodies(p.ledger.Notes[id]), role) {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "no-test-waits", Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: "the tester found no test possible, and no proof was picked nor its text rewritten: it waits in refine for a person"})
 			if p.Silent == nil {
 				p.Silent = map[int]string{}
 			}
-			p.Silent[id] = NoTestSilent + strings.Join(strings.Fields(reason), " ")
+			p.Silent[id] = record.NoTestSilent + strings.Join(strings.Fields(reason), " ")
 		}
 	}
 	for _, id := range sortedKeys(p.unread) {
@@ -653,19 +654,19 @@ func (p *Plan) summary(role string) {
 				Message: "a person's comment brought it back and nothing was proposed on it (the agent's note says why): it stays set aside until it changes or someone comments"})
 			continue
 		}
-		if lacks := MissingSections(is, p.ledger.States[id]); len(lacks) > 0 {
+		if lacks := record.MissingSections(is, p.ledger.States[id]); len(lacks) > 0 {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "nothing-proposed", Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: fmt.Sprintf("read, and the run wrote no draft nor question; its body holds no text under a heading named %s: read again once it changes or a person comments", strings.Join(lacks, ", "))})
 			if p.Silent == nil {
 				p.Silent = map[int]string{}
 			}
 			p.Silent[id] = silentWhy(id, lacks, p.drops[id], p.config.Notes, len(p.read))
-		} else if unread, own := ScenariosUnread(is, p.ledger.States[id]); unread && p.config.Tester && !Readied(is) {
+		} else if unread, own := record.ScenariosUnread(is, p.ledger.States[id]); unread && p.config.Tester && !record.Readied(is) {
 			// Complete, but its Validation names no scenario the tester
 			// reads, and nothing rewritten nor asked (#1036): held, said
 			// on it, never left in refine with no word.
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "nothing-proposed", Level: "info", Where: fmt.Sprintf("#%d", id),
-				Message: "read, and nothing was rewritten or asked though " + ScenariosNoneSilent + ": it stays in refine, said on it"})
+				Message: "read, and nothing was rewritten or asked though " + record.ScenariosNoneSilent + ": it stays in refine, said on it"})
 			if p.Silent == nil {
 				p.Silent = map[int]string{}
 			}
@@ -674,7 +675,7 @@ func (p *Plan) summary(role string) {
 	}
 	// An issue read in full that no kind tells, and the answer gave it
 	// none (#895): said, never silent; the light read gives it one.
-	if s, ok := p.settings["kind"]; !ok || s.Mode != Off {
+	if s, ok := p.settings["kind"]; !ok || s.Mode != record.Off {
 		kinded, closed := map[int]bool{}, p.closedInRun()
 		for _, d := range p.Decisions {
 			if d.Act.Do == "kind" {
@@ -686,7 +687,7 @@ func (p *Plan) summary(role string) {
 			if !ok || kinded[id] || closed[id] || p.aside(id) {
 				continue
 			}
-			if k, _ := KindOf(is.Labels); k != "" {
+			if k, _ := record.KindOf(is.Labels); k != "" {
 				continue
 			}
 			if st := p.ledger.States[id]; st != nil && st.Kind != "" {
@@ -702,7 +703,7 @@ func (p *Plan) summary(role string) {
 	}
 	if p.Report != 0 && p.Moved {
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "report-closed", Level: "info", Where: fmt.Sprintf("#%d", p.Report),
-			Message: "the old report's record moved to each issue's state; the report is closed: what waits on a person bears " + LabelProposed + " (GitLab: workline::proposed)"})
+			Message: "the old report's record moved to each issue's state; the report is closed: what waits on a person bears " + record.LabelProposed + " (GitLab: workline::proposed)"})
 	}
 }
 
@@ -714,7 +715,7 @@ const silentMax = 6000
 // headings its body holds no text under, and the agent's note on it — one naming the issue, or any when
 // the run read it alone —, its whitespace folded, clipped.
 func silentWhy(id int, lacks, drops, notes []string, read int) string {
-	why := fmt.Sprintf("its body holds no text under a heading named %s, and the run wrote no draft nor question for it", And(lacks))
+	why := fmt.Sprintf("its body holds no text under a heading named %s, and the run wrote no draft nor question for it", record.And(lacks))
 	if len(drops) > 0 {
 		why += "; " + strings.Join(drops, "; ")
 	}
@@ -760,16 +761,16 @@ func (p *Plan) aside(id int) bool {
 // set aside.
 func (p *Plan) broughtBack(id int) bool {
 	st := p.ledger.States[id]
-	return st != nil && st.Aside != "" && st.Aside == BodyDigest(p.issues[id].Body) && slices.Contains(p.read, id)
+	return st != nil && st.Aside != "" && st.Aside == record.BodyDigest(p.issues[id].Body) && slices.Contains(p.read, id)
 }
 
 // tickedAct is the act an accepted intention stands for: the proposal the
 // issue's state holds under its key, its issue bearing workline:accepted,
 // as the forge says; or why it is not done.
-func (p *Plan) tickedAct(c Proposal) (Proposal, string) {
+func (p *Plan) tickedAct(c record.Proposal) (record.Proposal, string) {
 	key := c.Key()
-	if !Accepted(p.issues[c.Issue]) {
-		return c, "its issue does not bear " + LabelAccepted + ", as the forge says"
+	if !record.Accepted(p.issues[c.Issue]) {
+		return c, "its issue does not bear " + record.LabelAccepted + ", as the forge says"
 	}
 	for _, q := range p.Record.Proposed {
 		if q.ID() == key && q.Doable() {
@@ -796,7 +797,7 @@ func (p *Plan) tickedAct(c Proposal) (Proposal, string) {
 func (p *Plan) keepProposed() {
 	decided := map[string]bool{}
 	for _, d := range p.Decisions {
-		if d.Mode != Off {
+		if d.Mode != record.Off {
 			decided[d.Act.Key()] = true
 		}
 	}
@@ -806,7 +807,7 @@ func (p *Plan) keepProposed() {
 	for _, q := range p.Record.Proposed {
 		since[q.ID()] = q.Since
 	}
-	var kept []Pending
+	var kept []record.Pending
 	for _, q := range p.Record.Proposed {
 		if q.Since == "" {
 			q.Since = today()
@@ -816,7 +817,7 @@ func (p *Plan) keepProposed() {
 		switch {
 		case p.ticked[key]:
 			settled = true // a person's yes, done or said why not
-		case Accepted(p.issues[q.Issue]):
+		case record.Accepted(p.issues[q.Issue]):
 			settled = true // a yes to the issue: its proposals are done, or left
 		case (q.Capped || q.Undrafted()) && slices.Contains(p.read, q.Issue):
 			settled = true // read again: the agent decided it anew, or not at all
@@ -826,10 +827,10 @@ func (p *Plan) keepProposed() {
 		}
 	}
 	for _, d := range p.Decisions {
-		held := d.Mode == Off && d.Capped && d.Act.Do == "ask" // asked at a later run (Held)
-		if (d.Mode == Propose || held) && d.Act.Do != "open" && d.Act.Issue > 0 {
+		held := d.Mode == record.Off && d.Capped && d.Act.Do == "ask" // asked at a later run (Held)
+		if (d.Mode == record.Propose || held) && d.Act.Do != "open" && d.Act.Issue > 0 {
 			act := d.Act
-			q := Pending{Issue: d.Act.Issue, Act: d.Act.Kind(), Line: Describe(d.Act, "Close"), Capped: d.Capped, Proposal: &act}
+			q := record.Pending{Issue: d.Act.Issue, Act: d.Act.Kind(), Line: record.Describe(d.Act, "Close"), Capped: d.Capped, Proposal: &act}
 			if q.Since = since[q.ID()]; q.Since == "" {
 				q.Since = today()
 			}
@@ -857,7 +858,7 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 	}
 	// Where the project keeps each axis, as its settings ask (ADR-0040):
 	// the values read and checked there; pre said it once.
-	scheme, _, err := Where(f, p.config, open)
+	scheme, _, err := record.Where(f, p.config, open)
 	if err != nil {
 		return err
 	}
@@ -870,7 +871,7 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 		return err
 	}
 	for _, is := range open {
-		if scope != nil && !slices.Contains(scope, is.ID) && slices.Contains(is.Labels, ProposedLabel(f)) {
+		if scope != nil && !slices.Contains(scope, is.ID) && slices.Contains(is.Labels, record.ProposedLabel(f)) {
 			p.Elsewhere++
 		}
 	}
@@ -924,7 +925,7 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 
 // check says why a closing cannot be done, as a finding's rule and
 // message, or nothing.
-func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why string) {
+func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (rule, why string) {
 	if c.Do == "open" {
 		// An issue opened from a file: its text is the file's, quoted, never
 		// written by the agent; opened once.
@@ -937,14 +938,14 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		if !p.found(f, repo, *c.Quote) {
 			return "no-quote", fmt.Sprintf("the quote is not found in %s", c.Quote.Path)
 		}
-		key := forge.Marker(ImportKey(*c.Quote))
+		key := forge.Marker(record.ImportKey(*c.Quote))
 		if p.seen[key] || slices.ContainsFunc(p.bodies, func(b string) bool { return strings.Contains(b, key) }) {
 			return "already-open", "an open issue already holds this text"
 		}
 		p.seen[key] = true
 		return "", ""
 	}
-	if is, ok := p.issues[c.Issue]; ok && c.Issue != p.Report && Tracking(is, role) {
+	if is, ok := p.issues[c.Issue]; ok && c.Issue != p.Report && record.Tracking(is, role) {
 		// The weekly sample, a role's issue kept in place: workline's own
 		// work, never the backlog's (#429).
 		return "workline-issue", fmt.Sprintf("#%d is one workline keeps for its own work: nothing is done nor proposed on it", c.Issue)
@@ -980,8 +981,8 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		switch {
 		case !ok || c.Issue == p.Report:
 			return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
-		case !Readied(is):
-			return "unready-not-ready", fmt.Sprintf("#%d is not %s: nothing to move back", c.Issue, LabelReady)
+		case !record.Readied(is):
+			return "unready-not-ready", fmt.Sprintf("#%d is not %s: nothing to move back", c.Issue, record.LabelReady)
 		}
 	}
 	if c.Do == "milestone" || c.Do == "order" || c.Do == "effort" {
@@ -996,7 +997,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		case c.Do == "effort":
 			// An effort is estimated only on code this run read (ADR-0040),
 			// where the project keeps it.
-			c.Had, c.Before = Effort(is), scale.EffortValue(Effort(is))
+			c.Had, c.Before = record.Effort(is), scale.EffortValue(record.Effort(is))
 			switch {
 			case !scale.Effort.Valid(c.Effort):
 				return "effort-level", fmt.Sprintf("an effort is a level from 1, the lightest (hours), to %d (weeks)", scale.Effort.Count())
@@ -1011,7 +1012,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		case c.Do == "order" && !scale.Priority.Valid(c.Priority):
 			return "priority-level", fmt.Sprintf("a priority is a level from 1, the most pressing, to %d", scale.Priority.Count())
 		case c.Do == "order":
-			c.Had = Priority(is)
+			c.Had = record.Priority(is)
 			if rule, why := Placeable(scale.Used.Priority, is, c.Priority); rule != "" {
 				return rule, why
 			}
@@ -1052,13 +1053,13 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 	if err != nil {
 		return "no-state", err.Error()
 	}
-	st, found, err := ReadState(comments, role)
+	st, found, err := record.ReadState(comments, role)
 	switch {
 	case !found && slices.Contains(p.read, c.Issue):
 		// A person's issue opened since the role's last run, read in this
 		// one: pre wrote its first state, applied before any act
 		// (ADR-0018, amended).
-		st, err = &State{}, nil
+		st, err = &record.State{}, nil
 	case !found:
 		return "no-state", "the issue has no state comment yet: it is not acted on before the engine has one"
 	}
@@ -1066,7 +1067,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		return "state-broken", "the issue's state comment does not read (" + err.Error() + "): nothing is written on it"
 	}
 	if c.Do == "order" {
-		set := PriorityLabels(p.issues[c.Issue])
+		set := record.PriorityLabels(p.issues[c.Issue])
 		switch {
 		case scale.Used.Detected && st.Priority != 0:
 			// Set once, never estimated again, so Next does not move on a
@@ -1082,7 +1083,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 	if c.Do == "effort" {
 		// Only an empty value is written, once: a person's value, or the
 		// role's they changed or cleared, stands (ADR-0040).
-		switch set := EffortLabels(p.issues[c.Issue]); {
+		switch set := record.EffortLabels(p.issues[c.Issue]); {
 		case st.Effort != 0:
 			return "effort-once", fmt.Sprintf("the role estimated its effort once already (%s): never again; a person's change or clearing stands", onceSaid(st.Effort, scale.Effort.Name))
 		case len(set) > 0:
@@ -1105,12 +1106,12 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		// A bug's ready `too-big` is the way to the split an over-budget
 		// review waits for: split once its tests are written, each part
 		// read by the reviewer (#2551).
-		if rule, why := SpecHold(p.issues[c.Issue], comments); rule != "" &&
-			(rule != SpecOverBudget || !c.TooBig || p.splitAfterTests(p.issues[c.Issue], *c) != "") {
+		if rule, why := record.SpecHold(p.issues[c.Issue], comments); rule != "" &&
+			(rule != record.SpecOverBudget || !c.TooBig || p.splitAfterTests(p.issues[c.Issue], *c) != "") {
 			return rule, why
 		}
 	}
-	if author := p.issues[c.Issue].Author; c.Do == "ask" && Bot(author) {
+	if author := p.issues[c.Issue].Author; c.Do == "ask" && record.Bot(author) {
 		// Nobody answers a bot's issue: what it lacks is the project's to
 		// say (#429).
 		return "reporter-bot", fmt.Sprintf("opened by a bot, @%s: nobody to ask", author)
@@ -1134,10 +1135,10 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 		c.LeftOut = left
 	}
 	switch {
-	case c.Do == "close" && c.Ticked == "" && !c.Parent && len(SplitInto(p.issues[c.Issue], st)) > 0:
-		return "parent-accepted-by-a-person", fmt.Sprintf("#%d is split into %s: the role never closes a parent; a person accepts it, from what its parts delivered (ADR-0029)", c.Issue, IssueList(SplitInto(p.issues[c.Issue], st)))
+	case c.Do == "close" && c.Ticked == "" && !c.Parent && len(record.SplitInto(p.issues[c.Issue], st)) > 0:
+		return "parent-accepted-by-a-person", fmt.Sprintf("#%d is split into %s: the role never closes a parent; a person accepts it, from what its parts delivered (ADR-0029)", c.Issue, record.IssueList(record.SplitInto(p.issues[c.Issue], st)))
 	case c.Do == "split" && len(st.Split) > 0:
-		return "already-split", fmt.Sprintf("it was split already, into %s: an issue is split once", IssueList(st.Split))
+		return "already-split", fmt.Sprintf("it was split already, into %s: an issue is split once", record.IssueList(st.Split))
 	case c.Do == "rename" && st.Title != "" && st.Title != p.issues[c.Issue].Title:
 		return "title-kept", "its title was set by a person after the role's: it is kept"
 	}
@@ -1166,7 +1167,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 				had = st.Sources
 			}
 			kept := slices.DeleteFunc(slices.Clone(c.Sources), func(s string) bool {
-				return slices.Contains(shown, s) && !slices.ContainsFunc(had, func(h string) bool { return RepoPath(h) == RepoPath(s) })
+				return slices.Contains(shown, s) && !slices.ContainsFunc(had, func(h string) bool { return record.RepoPath(h) == record.RepoPath(s) })
 			})
 			c.Unquoted = slices.DeleteFunc(slices.Clone(shown), func(s string) bool { return slices.Contains(kept, s) })
 			c.Quote, c.Sources = nil, kept
@@ -1191,8 +1192,8 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *Proposal) (rule, why
 // its proposal and again at a person's yes (ADR-0029, amended): the
 // issue was split — parts in the forge's relation, its task list or the
 // role's split — and every part is closed now, none open again.
-func (p *Plan) checkParent(id int, st *State) (rule, why string) {
-	parts := SplitInto(p.issues[id], st)
+func (p *Plan) checkParent(id int, st *record.State) (rule, why string) {
+	parts := record.SplitInto(p.issues[id], st)
 	if len(parts) == 0 {
 		return "parent-not-split", fmt.Sprintf("#%d has no parts: a closing for its parts closed is only a split parent's", id)
 	}
@@ -1203,7 +1204,7 @@ func (p *Plan) checkParent(id int, st *State) (rule, why string) {
 		}
 	}
 	if len(open) > 0 {
-		return "parent-part-open", fmt.Sprintf("#%d's part %s is open: it is closed once all its parts are, a person's yes then", id, IssueList(open))
+		return "parent-part-open", fmt.Sprintf("#%d's part %s is open: it is closed once all its parts are, a person's yes then", id, record.IssueList(open))
 	}
 	return "", ""
 }
@@ -1214,9 +1215,9 @@ func (p *Plan) checkParent(id int, st *State) (rule, why string) {
 // cautious; otherwise why it stays a person's is added to c.Why (a
 // person's yes: to c.Symptom, its tests not merged, #2379). A
 // feature's or a task's parent is left as it is: proposed.
-func (p *Plan) bugParent(c *Proposal, st *State) {
+func (p *Plan) bugParent(c *record.Proposal, st *record.State) {
 	c.Symptom = ""
-	if kind, _ := KindOf(p.issues[c.Issue].Labels); kind != KindBug {
+	if kind, _ := record.KindOf(p.issues[c.Issue].Labels); kind != record.KindBug {
 		return
 	}
 	why := "no reproduction test of its own was run on the default branch: the tester writes it on the bug's Draft before its split"
@@ -1226,7 +1227,7 @@ func (p *Plan) bugParent(c *Proposal, st *State) {
 		case err != nil:
 			why = "the tester's proof of its symptom could not be read (" + err.Error() + ")"
 		case found:
-			if why = s.Proves(SplitInto(p.issues[c.Issue], st)); why == "" {
+			if why = s.Proves(record.SplitInto(p.issues[c.Issue], st)); why == "" {
 				c.Symptom = s.Said()
 				return
 			}
@@ -1254,9 +1255,9 @@ func (p *Plan) unshown(repo string, id int, sources []string) (unshown, shown []
 	is := p.issues[id]
 	given = append(given, PathsIn(repo, is.Title+"\n"+is.Body)...)
 	for _, src := range sources {
-		s := RepoPath(src)
+		s := record.RepoPath(src)
 		if slices.ContainsFunc(given, func(g string) bool {
-			g = RepoPath(g)
+			g = record.RepoPath(g)
 			return holds(s, g) || holds(g, s)
 		}) {
 			shown = append(shown, src)
@@ -1273,7 +1274,7 @@ func (p *Plan) unshown(repo string, id int, sources []string) (unshown, shown []
 func (p *Plan) given(id int, sources []string) bool {
 	files := p.config.CodeGiven[id]
 	return len(sources) > 0 && !slices.ContainsFunc(sources, func(s string) bool {
-		s, _, _ = strings.Cut(RepoPath(s), "#")
+		s, _, _ = strings.Cut(record.RepoPath(s), "#")
 		return !slices.Contains(files, s)
 	})
 }
@@ -1283,7 +1284,7 @@ func (p *Plan) given(id int, sources []string) bool {
 // or its paths marked a guess (`Guessed:`), which holds nothing back
 // (#970). A module folder named is given by its files, cut or not: the
 // Scope's own files are what must have been read.
-func (p *Plan) scopeRead(repo string, c Proposal) bool {
+func (p *Plan) scopeRead(repo string, c record.Proposal) bool {
 	files := p.config.CodeGiven[c.Issue]
 	if !p.config.RunAgain || !slices.Contains(p.config.Scope, c.Issue) || len(files) == 0 {
 		return false
@@ -1292,8 +1293,8 @@ func (p *Plan) scopeRead(repo string, c Proposal) bool {
 		return true
 	}
 	read := 0
-	for _, m := range PathLike.FindAllString(c.Scope, -1) { // every path, never PathsIn's first few
-		if n := RepoPath(m); strings.Contains(n, "/") && InCommit(repo, n) {
+	for _, m := range record.PathLike.FindAllString(c.Scope, -1) { // every path, never PathsIn's first few
+		if n := record.RepoPath(m); strings.Contains(n, "/") && InCommit(repo, n) {
 			if !slices.Contains(files, n) {
 				return false
 			}
@@ -1309,7 +1310,7 @@ func (p *Plan) scopeRead(repo string, c Proposal) bool {
 func (p *Plan) covered(id int, sources []string) bool {
 	files := p.config.CodeGiven[id]
 	return !slices.ContainsFunc(sources, func(s string) bool {
-		s = RepoPath(s)
+		s = record.RepoPath(s)
 		return !slices.ContainsFunc(files, func(f string) bool { return holds(s, f) })
 	})
 }
@@ -1328,7 +1329,7 @@ func (p *Plan) noCodeGiven(repo string, id int) bool {
 // scopeUnread says why a refine's Scope is left out, "" when it is not:
 // no code of the issue was given in this run, or the run names other code
 // for it — a Scope written now would name paths not read (#970).
-func (p *Plan) scopeUnread(repo string, c Proposal) string {
+func (p *Plan) scopeUnread(repo string, c record.Proposal) string {
 	if c.Ticked != "" || strings.TrimSpace(c.Scope) == "" {
 		return ""
 	}
@@ -1359,7 +1360,7 @@ func (p *Plan) scopeUnread(repo string, c Proposal) string {
 
 // checkKeep checks keeping an announced issue open: an announcement must
 // be waiting on it.
-func (p *Plan) checkKeep(f forge.Backlog, repo, role string, st *State, c *Proposal) (rule, why string) {
+func (p *Plan) checkKeep(f forge.Backlog, repo, role string, st *record.State, c *record.Proposal) (rule, why string) {
 	o, err := p.obsoleteOn(f, repo, role, st, c.Issue)
 	if err != nil {
 		return "no-state", err.Error()
@@ -1377,7 +1378,7 @@ func (p *Plan) checkKeep(f forge.Backlog, repo, role string, st *State, c *Propo
 
 // checkSources checks the code a `sources` names for an issue: 1 to
 // maxSources files the commit holds, the line quoted from one of them.
-func checkSources(repo string, c Proposal) (rule, why string) {
+func checkSources(repo string, c record.Proposal) (rule, why string) {
 	if len(c.Sources) == 0 || len(c.Sources) > maxSources {
 		return "sources-unknown", fmt.Sprintf("could not tell which code #%d is about (1 to %d files named): nothing changed; add a %s naming them, or leave it", c.Issue, maxSources, worktext.Name(worktext.Scope))
 	}
@@ -1399,7 +1400,7 @@ func checkSources(repo string, c Proposal) (rule, why string) {
 // proposal a person said yes to is done as they read it: taken only if it
 // said so, and the text still the role's. A description given apart, as
 // an earlier engine asked, is left out, said.
-func (p *Plan) plain(is forge.Issue, st *State, c *Proposal) {
+func (p *Plan) plain(is forge.Issue, st *record.State, c *record.Proposal) {
 	if strings.TrimSpace(c.Description) != "" {
 		c.Description = ""
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "description-kept", Level: "info", Where: c.Where(),
@@ -1408,7 +1409,7 @@ func (p *Plan) plain(is forge.Issue, st *State, c *Proposal) {
 	said := c.Lift
 	c.Lift = false
 	if strings.TrimSpace(c.Need) != "" && !c.ToReporter {
-		roles, _ := RolesTop(is, st)
+		roles, _ := record.RolesTop(is, st)
 		c.Lift = roles && (said || !yes(*c))
 	}
 }
@@ -1416,7 +1417,7 @@ func (p *Plan) plain(is forge.Issue, st *State, c *Proposal) {
 // yes says whether a refine is a person's yes to what was proposed: a
 // label accepting it (Ticked), or the reporter's reply agreeing (Agreed).
 // Its drafts are written as they read them.
-func yes(c Proposal) bool { return c.Ticked != "" || c.Agreed != "" }
+func yes(c record.Proposal) bool { return c.Ticked != "" || c.Agreed != "" }
 
 // repeats leaves out each draft of a refine that says again what is above
 // it (ADR-0039, amended): a Need draft over a person's text on top; an
@@ -1425,7 +1426,7 @@ func yes(c Proposal) bool { return c.Ticked != "" || c.Agreed != "" }
 // role's repeated-percent-max, not written, said on the issue. How a
 // person accepts it restates the case by design: never compared. A
 // person's text is only read, and what they said yes to written whole.
-func (p *Plan) repeats(is forge.Issue, st *State, c *Proposal) {
+func (p *Plan) repeats(is forge.Issue, st *record.State, c *record.Proposal) {
 	if yes(*c) {
 		return // measured when proposed: what a person said yes to is written whole
 	}
@@ -1439,7 +1440,7 @@ func (p *Plan) repeats(is forge.Issue, st *State, c *Proposal) {
 			(strings.TrimSpace(have[m].Text) == "" || worktext.Has(c.Revise, m))
 	}
 	drop := func(m worktext.Meaning, n int) {
-		name := Named(nil, m)
+		name := record.Named(nil, m)
 		if s, ok := have[m]; ok {
 			name = s.Heading
 		}
@@ -1456,8 +1457,8 @@ func (p *Plan) repeats(is forge.Issue, st *State, c *Proposal) {
 			Message: fmt.Sprintf("its %s draft was not written: %d%% of its words are said above it already, past %d (repeated-percent-max)", name, n, limit)})
 	}
 	c.Repeated = nil
-	top := DescriptionOf(is.Body)
-	if written(worktext.Need) && NeedOnTop(is, st) {
+	top := record.DescriptionOf(is.Body)
+	if written(worktext.Need) && record.NeedOnTop(is, st) {
 		if n := Repeated(c.Need, top); n > limit {
 			drop(worktext.Need, n)
 		}
@@ -1483,7 +1484,7 @@ func (p *Plan) repeats(is forge.Issue, st *State, c *Proposal) {
 // readable makes the sections a refine writes readable to a person, as
 // the engine can tell (write.go): each decision cited bare linked to its
 // page, each closed issue cited said closed.
-func (p *Plan) readable(f forge.Backlog, repo string, c *Proposal) error {
+func (p *Plan) readable(f forge.Backlog, repo string, c *record.Proposal) error {
 	if f == nil {
 		return nil
 	}
@@ -1523,8 +1524,8 @@ func holds(source, file string) bool {
 
 // found says whether a quote is there, as written but for spaces: in a file
 // at the commit the run is on, or in an issue's body or comments.
-func (p *Plan) found(f forge.Backlog, repo string, q Quote) bool {
-	want := Squeeze(q.Text)
+func (p *Plan) found(f forge.Backlog, repo string, q record.Quote) bool {
+	want := record.Squeeze(q.Text)
 	var where []string
 	switch {
 	case q.Path != "":
@@ -1544,18 +1545,18 @@ func (p *Plan) found(f forge.Backlog, repo string, q Quote) bool {
 		}
 		notes, _ := f.Notes(forge.Target{Kind: "issue", ID: q.Issue})
 		where = []string{is.Title, is.Body}
-		for _, n := range Counted(notes, *is) {
+		for _, n := range record.Counted(notes, *is) {
 			where = append(where, n.Body)
 		}
-		if !slices.ContainsFunc(where, func(w string) bool { return strings.Contains(Squeeze(w), want) }) {
+		if !slices.ContainsFunc(where, func(w string) bool { return strings.Contains(record.Squeeze(w), want) }) {
 			// Only in a comment by someone outside the project, a bot's
 			// or a stranger's: their word alone (ADR-0038).
-			p.hearsay = slices.ContainsFunc(forge.Bodies(notes), func(w string) bool { return strings.Contains(Squeeze(w), want) })
+			p.hearsay = slices.ContainsFunc(forge.Bodies(notes), func(w string) bool { return strings.Contains(record.Squeeze(w), want) })
 			return p.hearsay
 		}
 	}
 	for _, w := range where {
-		if strings.Contains(Squeeze(w), want) {
+		if strings.Contains(record.Squeeze(w), want) {
 			return true
 		}
 	}
@@ -1563,11 +1564,11 @@ func (p *Plan) found(f forge.Backlog, repo string, q Quote) bool {
 }
 
 // Comment is what the closed issue is told.
-func Comment(c Proposal, role string) string {
+func Comment(c record.Proposal, role string) string {
 	if c.Parent {
 		by := "Closed by the " + role + " role"
 		if c.Ticked != "" {
-			by += ", " + c.Ticked + " having accepted it (" + LabelAccepted + ")"
+			by += ", " + c.Ticked + " having accepted it (" + record.LabelAccepted + ")"
 		}
 		if c.Symptom != "" && c.Ticked == "" {
 			// A bug's, its reporter's symptom proven gone (#1212).
@@ -1579,15 +1580,15 @@ func Comment(c Proposal, role string) string {
 	switch c.Reason {
 	case "duplicate":
 		head = fmt.Sprintf("Duplicate of #%d", c.DuplicateOf)
-	case NotPlanned:
+	case record.NotPlanned:
 		head = "Not planned: not worth doing, as the product owner proposed."
 	}
 	by := "Closed by the " + role + " role"
 	if c.Ticked != "" {
-		by += ", " + c.Ticked + " having accepted it (" + LabelAccepted + ")"
+		by += ", " + c.Ticked + " having accepted it (" + record.LabelAccepted + ")"
 	}
 	return fmt.Sprintf("%s\n\n%s %s\n\n%s. Reopen it to undo: a closing undone puts this kind of act back to a person.",
-		head, Cite(*c.Quote), strings.TrimSpace(c.Why), by)
+		head, record.Cite(*c.Quote), strings.TrimSpace(c.Why), by)
 }
 
 // Decision is what becomes of the act at index i, nil when it is none.
@@ -1606,32 +1607,32 @@ func (p *Plan) Decision(i int) *Decision {
 // Acts says whether the act at index i is done, not proposed nor dropped.
 func (p *Plan) Acts(i int) bool {
 	d := p.Decision(i)
-	return d != nil && d.Mode == Act
+	return d != nil && d.Mode == record.Act
 }
 
 // recordDrafted notes, in the plan's copy of an issue's state, the drafts a
 // refine just wrote into its body as the role's own, so that a ready later
 // in the run reads them as apply will: drafts no person accepted.
-func (p *Plan) recordDrafted(c Proposal) {
+func (p *Plan) recordDrafted(c record.Proposal) {
 	if p.ledger == nil {
 		return
 	}
 	if p.ledger.States == nil {
-		p.ledger.States = map[int]*State{}
+		p.ledger.States = map[int]*record.State{}
 	}
 	is := p.issues[c.Issue]
 	have := worktext.ByMeaning(is.Body)
-	st := State{}
+	st := record.State{}
 	if old := p.ledger.States[c.Issue]; old != nil {
 		st = *old
 		st.Wrote = maps.Clone(old.Wrote)
 	}
-	for _, m := range Layout() {
-		if !DraftedMeaning(m) || worktext.Has(c.Refused, m) || strings.TrimSpace(c.Text(m)) == "" {
+	for _, m := range record.Layout() {
+		if !record.DraftedMeaning(m) || worktext.Has(c.Refused, m) || strings.TrimSpace(c.Text(m)) == "" {
 			continue
 		}
 		if sec, ok := have[m]; ok {
-			st.SetWrote(sec.Heading, BodyDigest(sec.Text))
+			st.SetWrote(sec.Heading, record.BodyDigest(sec.Text))
 		}
 	}
 	p.ledger.States[c.Issue] = &st
@@ -1666,22 +1667,22 @@ func namesPath(line, path string) bool {
 // the ask (State.AskedLines): never words there when it asked, nor words
 // the line wrote. Whether those words answer it is the role's judgement;
 // that a person wrote them after it asked, the engine's.
-func (p *Plan) answerQuoted(is forge.Issue, st *State, q *Quote) bool {
+func (p *Plan) answerQuoted(is forge.Issue, st *record.State, q *record.Quote) bool {
 	if q == nil || q.Issue != is.ID || strings.TrimSpace(q.Text) == "" || p.ledger == nil {
 		return false
 	}
-	want := Squeeze(q.Text)
+	want := record.Squeeze(q.Text)
 	notes := p.ledger.Notes[is.ID]
 	after := -1 // the last question of the role's
 	for i, n := range notes {
-		if Round(n.Body, Keeper) {
+		if record.Round(n.Body, record.Keeper) {
 			after = i
 		}
 	}
 	if after < 0 {
 		return false
 	}
-	if slices.ContainsFunc(Counted(notes[after+1:], is), func(n forge.Note) bool { return strings.Contains(Squeeze(n.Body), want) }) {
+	if slices.ContainsFunc(record.Counted(notes[after+1:], is), func(n forge.Note) bool { return strings.Contains(record.Squeeze(n.Body), want) }) {
 		return true
 	}
 	return st != nil && st.AskedOn != "" && st.WrittenSince(is.Body, want)

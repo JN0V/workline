@@ -25,13 +25,13 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/steer"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
@@ -108,7 +108,7 @@ type Bounds struct {
 	Unproven []testmark.Unproven `json:"unproven,omitempty"`
 	// Proof: the kind of proof the tester recorded in place of a Draft
 	// (ADR-0059, decision 4), when it did.
-	Proof *backlog.Proof `json:"proof,omitempty"`
+	Proof *record.Proof `json:"proof,omitempty"`
 	// TestPaths, TestHomes: the tester's test-paths and test-homes, the
 	// project's one definition of a test file (ADR-0065): a new test file
 	// whose code lives beside the Scope is not beyond it (ADR-0063, §9).
@@ -159,7 +159,7 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 		b.Own = &own
 	}
 	comments := forge.Bodies(notes)
-	if st, found, err := backlog.ReadState(comments, "product-owner"); found && err == nil {
+	if st, found, err := record.ReadState(comments, "product-owner"); found && err == nil {
 		for _, s := range st.Sources {
 			if s, ok := scopeEntry(s); ok && !slices.Contains(b.Scope, s) {
 				b.Scope = append(b.Scope, s)

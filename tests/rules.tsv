@@ -171,8 +171,8 @@ no-state	product-owner	internal/backlog/kind.go
 answer-unwritten	product-owner	internal/backlog/ledger.go
 proposal-held	product-owner	internal/backlog/ledger.go
 proposed	product-owner	internal/backlog/ledger.go
-level-unknown	product-owner	internal/backlog/order.go
-values-where	product-owner	internal/backlog/order.go
+level-unknown	product-owner	internal/line/issue/record/order.go
+values-where	product-owner	internal/line/issue/record/order.go
 no-state	product-owner	internal/backlog/proof_acts.go
 no-test-unanswered	product-owner	internal/backlog/proof_acts.go
 proof-kind-unknown	product-owner	internal/backlog/proof_acts.go
@@ -188,11 +188,11 @@ size-kept	product-owner	internal/backlog/size_acts.go
 size-once	product-owner	internal/backlog/size_acts.go
 size-person	product-owner	internal/backlog/size_acts.go
 size-unknown	product-owner	internal/backlog/size_acts.go
-spec-findings-open	product-owner	internal/backlog/spec.go
-spec-not-reviewed	product-owner	internal/backlog/spec.go
-spec-over-budget	product-owner	internal/backlog/spec.go
-spec-record-unread	product-owner	internal/backlog/spec.go
-spec-rounds-spent	product-owner	internal/backlog/spec.go
+spec-findings-open	product-owner	internal/line/issue/record/spec.go
+spec-not-reviewed	product-owner	internal/line/issue/record/spec.go
+spec-over-budget	product-owner	internal/line/issue/record/spec.go
+spec-record-unread	product-owner	internal/line/issue/record/spec.go
+spec-rounds-spent	product-owner	internal/line/issue/record/spec.go
 findings-on-merge-requests	doctor	internal/machine/doctor/conversations.go
 forge-unknown	doctor	internal/machine/doctor/conversations.go
 agent	doctor	internal/machine/doctor/doctor.go

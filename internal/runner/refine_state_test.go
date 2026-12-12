@@ -11,10 +11,11 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // stateLabelsOf are the labels each naming a state of the line.
-var stateLabelsOf = []string{backlog.LabelToRefine, backlog.LabelReady, backlog.LabelNeedsTests, "workline:developing", backlog.LabelBlocked}
+var stateLabelsOf = []string{record.LabelToRefine, record.LabelReady, record.LabelNeedsTests, "workline:developing", record.LabelBlocked}
 
 // issueIn is a fake forge holding issue 1, complete, carrying labels, and
 // an applier of the product owner on it.
@@ -54,8 +55,8 @@ func carried(t *testing.T, f *forge.Fake) ([]string, int) {
 // When the product owner's refine rewrites its Scope,
 // Then the issue keeps workline:ready and does not get workline:to-refine.
 func TestScopeRefinedOnAReadyIssue(t *testing.T) {
-	f, a := issueIn(t, backlog.LabelReady)
-	err := a.refining(backlog.Proposal{Do: "refine", Issue: 1, Scope: "Edit `export.go` and `csv.go`.", Revise: []string{"Scope"}})
+	f, a := issueIn(t, record.LabelReady)
+	err := a.refining(record.Proposal{Do: "refine", Issue: 1, Scope: "Edit `export.go` and `csv.go`.", Revise: []string{"Scope"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,10 +67,10 @@ func TestScopeRefinedOnAReadyIssue(t *testing.T) {
 	if !strings.Contains(is.Body, "csv.go") {
 		t.Fatalf("the refine did not rewrite the Scope: %q", is.Body)
 	}
-	if !slices.Contains(is.Labels, backlog.LabelReady) {
+	if !slices.Contains(is.Labels, record.LabelReady) {
 		t.Errorf("labels %v: workline:ready was lost, want it kept", is.Labels)
 	}
-	if slices.Contains(is.Labels, backlog.LabelToRefine) {
+	if slices.Contains(is.Labels, record.LabelToRefine) {
 		t.Errorf("labels %v: workline:to-refine was added to a ready issue, want it not", is.Labels)
 	}
 }
@@ -79,16 +80,16 @@ func TestScopeRefinedOnAReadyIssue(t *testing.T) {
 // When any product owner act is applied,
 // Then the issue carries one state label at most.
 func TestNeverTwoStates(t *testing.T) {
-	for _, from := range []string{backlog.LabelReady, backlog.LabelNeedsTests, "workline:developing"} {
+	for _, from := range []string{record.LabelReady, record.LabelNeedsTests, "workline:developing"} {
 		acts := map[string]func(a *applier) error{
 			"refine": func(a *applier) error {
-				return a.refining(backlog.Proposal{Do: "refine", Issue: 1, Scope: "Edit `export.go` and `csv.go`.", Revise: []string{"Scope"}})
+				return a.refining(record.Proposal{Do: "refine", Issue: 1, Scope: "Edit `export.go` and `csv.go`.", Revise: []string{"Scope"}})
 			},
 			"ask": func(a *applier) error {
-				return a.refining(backlog.Proposal{Do: "ask", Issue: 1, Questions: "Which export: CSV or JSON?", Round: 1})
+				return a.refining(record.Proposal{Do: "ask", Issue: 1, Questions: "Which export: CSV or JSON?", Round: 1})
 			},
 			"unready": func(a *applier) error {
-				a.plan = &backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: backlog.Act, Act: backlog.Proposal{Do: "unready", Issue: 1}}}}
+				a.plan = &backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}
 				a.index = 0
 				return a.apply(intent.Intention{Kind: "unready", Value: map[string]any{"issue": 1, "why": "the need changed"}})
 			},

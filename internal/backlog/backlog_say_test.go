@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // One line a move. Given an issue moved to ready in three runs on one
@@ -13,10 +14,10 @@ import (
 // comment, Then the move shows once.
 func TestSayShowsAMoveOnce(t *testing.T) {
 	line := "Moved #9 to ready: its need and scope are complete."
-	s := State{Confirmed: "abc", Did: []Did{
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: line},
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: line},
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: line},
+	s := record.State{Confirmed: "abc", Did: []record.Did{
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: line},
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: line},
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: line},
 	}}
 	want := "**The product owner**, on 2026-11-04:\n\n- " + line
 	if got := s.Say(); got != want {
@@ -29,17 +30,17 @@ func TestSayShowsAMoveOnce(t *testing.T) {
 // line a person accepted is no other than the same line done alone only
 // when it renders the same.
 func TestSayShowsTwoReasonsTwice(t *testing.T) {
-	s := State{Confirmed: "abc", Did: []Did{
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its need is complete."},
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its drafts were accepted."},
+	s := record.State{Confirmed: "abc", Did: []record.Did{
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its need is complete."},
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its drafts were accepted."},
 	}}
 	want := "**The product owner**, on 2026-11-04:\n\n- Moved #9 to ready: its need is complete.\n- Moved #9 to ready: its drafts were accepted."
 	if got := s.Say(); got != want {
 		t.Errorf("two reasons:\n%q\nwant\n%q", got, want)
 	}
-	acc := State{Confirmed: "abc", Did: []Did{
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its need is complete."},
-		{Act: "ready", Level: Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its need is complete.", Yes: "@bob"},
+	acc := record.State{Confirmed: "abc", Did: []record.Did{
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its need is complete."},
+		{Act: "ready", Level: record.Normal, Day: "2026-11-04", Line: "Moved #9 to ready: its need is complete.", Yes: "@bob"},
 	}}
 	wantAcc := "**The product owner**, on 2026-11-04:\n\n- Moved #9 to ready: its need is complete.\n- Moved #9 to ready: its need is complete. Accepted by bob."
 	if got := acc.Say(); got != wantAcc {
@@ -53,11 +54,11 @@ func TestSayShowsTwoReasonsTwice(t *testing.T) {
 func TestReadyRecordedAgainAddsNoLine(t *testing.T) {
 	defer func(c func() time.Time) { clock.Now = c }(clock.Now)
 	clock.Now = func() time.Time { return time.Date(2026, 11, 4, 9, 0, 0, 0, time.UTC) }
-	p := &Plan{config: Config{Level: Normal}}
-	ready := Proposal{Do: "ready", Issue: 9, Why: "its need and scope are complete."}
+	p := &Plan{config: record.Config{Level: record.Normal}}
+	ready := record.Proposal{Do: "ready", Issue: 9, Why: "its need and scope are complete."}
 	p.recordDid(ready) // the run that moved it
 	p.recordDid(ready) // a run after, on the issue already ready
-	var st State
+	var st record.State
 	p.stateOf(9, &st)
 	got := st.Say()
 	want := "**The product owner**, on 2026-11-04:\n\n- Moved #9 to ready: its need and scope are complete."

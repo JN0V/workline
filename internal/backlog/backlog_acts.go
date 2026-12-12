@@ -1,3 +1,10 @@
+// Package backlog decides what becomes of a role's acts on a project's
+// issues (docs/spec/backlog-acts.md): each is checked against the code and
+// the forge, then done, proposed to a person, or dropped. Closing is the
+// first act built.
+//
+// It holds the product owner's acts. The issue's record they read and
+// write is package record (internal/line/issue/record).
 package backlog
 
 import (
@@ -7,6 +14,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Record is what the role holds on the backlog, read from each issue's
@@ -19,12 +27,12 @@ type Record struct {
 	// Done are the role's own acts a person may undo, other than closings:
 	// a rename, a priority, a milestone, ready, a split (ADR-0026); Undone,
 	// those a person undid, with what shows it.
-	Done     []Done    `yaml:"done,omitempty"`
-	Undone   []Undo    `yaml:"undone,omitempty"`
-	Proposed []Pending `yaml:"proposed,omitempty"` // acts proposed, kept until their issue is closed, set aside or proposed again
+	Done     []record.Done    `yaml:"done,omitempty"`
+	Undone   []record.Undo    `yaml:"undone,omitempty"`
+	Proposed []record.Pending `yaml:"proposed,omitempty"` // acts proposed, kept until their issue is closed, set aside or proposed again
 	// Did are the acts the role did, with their day and level, for its
 	// comment on each issue and the weekly sample (ADR-0033).
-	Did []Did `yaml:"did,omitempty"`
+	Did []record.Did `yaml:"did,omitempty"`
 }
 
 // Closing is one issue the role closed.
@@ -36,10 +44,10 @@ type Closing struct {
 
 // Decision is what becomes of one act.
 type Decision struct {
-	Index  int      `yaml:"index"` // the intention's place in the run
-	Mode   string   `yaml:"mode"`  // act, propose, or off (dropped)
-	Act    Proposal `yaml:"act"`
-	Capped bool     `yaml:"capped,omitempty"` // proposed only for the cap
+	Index  int             `yaml:"index"` // the intention's place in the run
+	Mode   string          `yaml:"mode"`  // act, propose, or off (dropped)
+	Act    record.Proposal `yaml:"act"`
+	Capped bool            `yaml:"capped,omitempty"` // proposed only for the cap
 }
 
 // Plan is what a run does with its acts, decided once, so a resumed run
@@ -103,8 +111,8 @@ type Plan struct {
 	open          map[int]bool // the open issues, read once
 	issues        map[int]forge.Issue
 	judged        map[int]Judged // the second judge's answers on the issues announced obsolete
-	settings      map[string]Setting
-	config        Config
+	settings      map[string]record.Setting
+	config        record.Config
 	bodies        []string         // their bodies, to find an import again
 	seen          map[string]bool  // the imports this run decided
 	read          []int            // the issues this run read
@@ -140,12 +148,12 @@ type Plan struct {
 }
 
 // Settings reads the role's `acts` setting.
-func Settings(settings map[string]any) map[string]Setting {
-	out := map[string]Setting{}
+func Settings(settings map[string]any) map[string]record.Setting {
+	out := map[string]record.Setting{}
 	acts, _ := settings["acts"].(map[string]any)
 	for kind, v := range acts {
 		m, _ := v.(map[string]any)
-		s := Setting{Mode: Propose}
+		s := record.Setting{Mode: record.Propose}
 		if mode, ok := m["mode"].(string); ok {
 			s.Mode = mode
 		}
@@ -189,7 +197,7 @@ func number(v any) (int, bool) {
 // a comment of a person of the project, never a bot's (#1726). What the
 // words mean is the role's to judge; that they are there, and
 // whose they are, the engine's. A failed read is an error, never "no ask".
-func (p *Plan) markAsked(f forge.Backlog, c Proposal) error {
+func (p *Plan) markAsked(f forge.Backlog, c record.Proposal) error {
 	if p.asked == nil {
 		p.asked = map[int]bool{}
 	}
@@ -201,9 +209,9 @@ func (p *Plan) markAsked(f forge.Backlog, c Proposal) error {
 	if err != nil {
 		return err
 	}
-	want := Squeeze(c.Quote.Text)
+	want := record.Squeeze(c.Quote.Text)
 	p.asked[c.Issue] = slices.ContainsFunc(notes, func(n forge.Note) bool {
-		return n.Insider && !n.Bot && !Bot(n.Author) && strings.Contains(Squeeze(n.Body), want)
+		return n.Insider && !n.Bot && !record.Bot(n.Author) && strings.Contains(record.Squeeze(n.Body), want)
 	})
 	return nil
 }

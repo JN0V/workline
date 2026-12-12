@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/reviewmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 const keptKey = "kept"
@@ -48,7 +48,7 @@ func (st state) keptAnswer(runDir string) (said, head string, judged *reviewmark
 // issueRef names the task the change closes, `#4`.
 func (st state) issueRef() string {
 	for _, i := range st.Issues {
-		if i.Kind == backlog.KindTask {
+		if i.Kind == record.KindTask {
 			return i.Ref()
 		}
 	}

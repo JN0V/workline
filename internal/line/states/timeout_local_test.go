@@ -9,6 +9,7 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // Given a question on a local forge unanswered past the delay,
@@ -33,14 +34,14 @@ func TestLocalQuestionTimesOut(t *testing.T) {
 	defer func(c func() time.Time) { wlclock.Now = c }(wlclock.Now)
 	wlclock.Now = func() time.Time { return written }
 	question := backlog.Ask("alice", "What did you expect?", 1)
-	if err := l.Comment(forge.Target{Kind: "issue", ID: id}, question, backlog.AskMarker(backlog.Keeper, 1)); err != nil {
+	if err := l.Comment(forge.Target{Kind: "issue", ID: id}, question, record.AskMarker(record.Keeper, 1)); err != nil {
 		t.Fatal(err)
 	}
 	notes, err := l.Notes(forge.Target{Kind: "issue", ID: id})
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, open := backlog.Unanswered(notes, backlog.Keeper, forge.Issue{ID: id})
+	s, open := record.Unanswered(notes, record.Keeper, forge.Issue{ID: id})
 	if !open || !s.Dated {
 		t.Fatalf("the local forge's question is not dated: open=%v dated=%v", open, s.Dated)
 	}

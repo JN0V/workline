@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/backlog"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A spec review not asked, its prompt over the reviewer's budget (#2296):
@@ -14,7 +14,7 @@ import (
 // waits and what unblocks it. A review not whole for another reason, or a
 // whole one, carries no mark, a prior one dropped.
 func TestSpecOverBudgetRecordedAndSaid(t *testing.T) {
-	prior := &backlog.SpecReview{Body: "aaaaaaaaaaaa", Round: 2, Open: 1, In: []string{"Scope"}, Over: "cccccccccccc"}
+	prior := &record.SpecReview{Body: "aaaaaaaaaaaa", Round: 2, Open: 1, In: []string{"Scope"}, Over: "cccccccccccc"}
 	st := state{Spec: &Spec{Path: "#4", Text: "## Scope\n\nx", Digest: "bbbbbbbbbbbb", Round: 3, Prior: prior}}
 	r := overRecord(specRecord(st, Review{Complete: false}), st, true)
 	if r.Over != "bbbbbbbbbbbb" || r.Body != "" || r.Round != 2 || r.Open != 1 {

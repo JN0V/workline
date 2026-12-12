@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // TesterRole is the role that writes an issue's Verification, from its
@@ -20,7 +21,7 @@ const TesterRole = "tester"
 // group bot. A person's new issue is read before an import's catch-up
 // (ADR-0018, amended).
 func ByPerson(is forge.Issue) bool {
-	return !openedKey.MatchString(is.Body) && !Bot(is.Author)
+	return !openedKey.MatchString(is.Body) && !record.Bot(is.Author)
 }
 
 // Outsider says whether an issue is its reporter's, someone without
@@ -32,10 +33,10 @@ func ByPerson(is forge.Issue) bool {
 // counts only with that marker, a role's finding opened through the one
 // way (ADR-0018): a workflow may open an issue holding an outsider's text.
 func Outsider(is forge.Issue) bool {
-	if is.Insider || !Bot(is.Author) {
+	if is.Insider || !record.Bot(is.Author) {
 		return !is.Insider
 	}
-	return is.Author == actionsBot && OpenedBy(is.Body) == ""
+	return is.Author == actionsBot && record.OpenedBy(is.Body) == ""
 }
 
 // actionsBot is the bot a GitHub workflow's own token writes as.
@@ -46,6 +47,6 @@ var openedKey = regexp.MustCompile(`(?m)^<!-- workline:(import|issue|opened-by)=
 // TitleKey is the subject of a finding that names no code: its title,
 // spaces and case aside.
 func TitleKey(title string) string {
-	sum := sha256.Sum256([]byte(strings.ToLower(Squeeze(title))))
+	sum := sha256.Sum256([]byte(strings.ToLower(record.Squeeze(title))))
 	return "issue=title#" + hex.EncodeToString(sum[:])[:8]
 }

@@ -21,14 +21,15 @@ import (
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // DraftNames are the headings of an issue's drafts no person accepted.
-func DraftNames(is forge.Issue, st *State) []string {
+func DraftNames(is forge.Issue, st *record.State) []string {
 	have := worktext.ByMeaning(is.Body)
 	var out []string
 	for _, m := range []worktext.Meaning{worktext.Need, worktext.Validation} {
-		if strings.TrimSpace(have[m].Text) != "" && IsDraft(is.Body, m, st) {
+		if strings.TrimSpace(have[m].Text) != "" && record.IsDraft(is.Body, m, st) {
 			out = append(out, have[m].Heading)
 		}
 	}
@@ -40,17 +41,17 @@ func DraftNames(is forge.Issue, st *State) []string {
 // none. The issue's other sections are left as they are.
 func WithAssumption(body, line string) string {
 	body, footer := worktext.Footer(body)
-	if text, ok := worktext.Sections(body)[AssumptionsName]; ok {
-		return worktext.WithFooter(fill(body, AssumptionsName, strings.TrimRight(strings.TrimSpace(text)+"\n"+line, "\n")), footer)
+	if text, ok := worktext.Sections(body)[record.AssumptionsName]; ok {
+		return worktext.WithFooter(fill(body, record.AssumptionsName, strings.TrimRight(strings.TrimSpace(text)+"\n"+line, "\n")), footer)
 	}
-	return worktext.WithFooter(strings.TrimRight(body, " \r\n")+"\n\n## "+AssumptionsName+"\n\n"+line, footer)
+	return worktext.WithFooter(strings.TrimRight(body, " \r\n")+"\n\n## "+record.AssumptionsName+"\n\n"+line, footer)
 }
 
 // Assumptions are the lines of an issue's Assumptions section.
 func Assumptions(body string) []string {
 	body, _ = worktext.Footer(body)
 	var out []string
-	for _, l := range strings.Split(worktext.Sections(body)[AssumptionsName], "\n") {
+	for _, l := range strings.Split(worktext.Sections(body)[record.AssumptionsName], "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			out = append(out, l)
 		}
@@ -61,7 +62,7 @@ func Assumptions(body string) []string {
 // AssumptionLine is one line of the Assumptions section: when, why, what.
 func AssumptionLine(day, how, text string) string {
 	text = strings.Join(strings.Fields(text), " ")
-	return fmt.Sprintf("- %s on %s, %s: %s", AssumedLead, day, how, strings.TrimSuffix(text, ".")+".")
+	return fmt.Sprintf("- %s on %s, %s: %s", record.AssumedLead, day, how, strings.TrimSuffix(text, ".")+".")
 }
 
 // answeredMark ends an assumption's line a person answered after.
@@ -73,8 +74,8 @@ func WithAnswered(body, who, day string) string {
 	lines := Assumptions(body)
 	changed := false
 	for i, l := range lines {
-		if strings.HasPrefix(l, "- "+AssumedLead) && !strings.Contains(l, answeredMark) {
-			lines[i] = l + fmt.Sprintf("%s%s on %s: their answer stands over it.", answeredMark, Bare(who), day)
+		if strings.HasPrefix(l, "- "+record.AssumedLead) && !strings.Contains(l, answeredMark) {
+			lines[i] = l + fmt.Sprintf("%s%s on %s: their answer stands over it.", answeredMark, record.Bare(who), day)
 			changed = true
 		}
 	}
@@ -82,23 +83,23 @@ func WithAnswered(body, who, day string) string {
 		return body
 	}
 	main, footer := worktext.Footer(body)
-	return worktext.WithFooter(fill(main, AssumptionsName, strings.Join(lines, "\n")), footer)
+	return worktext.WithFooter(fill(main, record.AssumptionsName, strings.Join(lines, "\n")), footer)
 }
 
 // AnsweredAfter says who answered an issue's assumptions: a counted
 // comment written after the role took its last one, the author of the
 // last; "" when none did, or none is open.
-func AnsweredAfter(is forge.Issue, st *State, notes []forge.Note) string {
+func AnsweredAfter(is forge.Issue, st *record.State, notes []forge.Note) string {
 	if st == nil || st.AssumedAt == "" || !hasOpenAssumption(is.Body) {
 		return ""
 	}
-	at, ok := ReadTime(st.AssumedAt)
+	at, ok := record.ReadTime(st.AssumedAt)
 	if !ok {
 		return ""
 	}
 	who := ""
-	for _, n := range Counted(notes, is) {
-		if t, known := ReadTime(n.Created); known && t.After(at) {
+	for _, n := range record.Counted(notes, is) {
+		if t, known := record.ReadTime(n.Created); known && t.After(at) {
 			who = n.Author
 		}
 	}
@@ -109,7 +110,7 @@ func AnsweredAfter(is forge.Issue, st *State, notes []forge.Note) string {
 // answered after.
 func hasOpenAssumption(body string) bool {
 	for _, l := range Assumptions(body) {
-		if strings.HasPrefix(l, "- "+AssumedLead) && !strings.Contains(l, answeredMark) {
+		if strings.HasPrefix(l, "- "+record.AssumedLead) && !strings.Contains(l, answeredMark) {
 			return true
 		}
 	}
@@ -120,7 +121,7 @@ func hasOpenAssumption(body string) bool {
 // question unanswered past the delay — or asked in this run at a level
 // that goes on at once —, not taken already; the engine's own mark of a
 // person's answer after the assumptions, that one came.
-func (p *Plan) checkAssume(f forge.Backlog, role string, c *Proposal) (rule, why string) {
+func (p *Plan) checkAssume(f forge.Backlog, role string, c *record.Proposal) (rule, why string) {
 	if c.Do != "assume" {
 		return "", ""
 	}
@@ -132,7 +133,7 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *Proposal) (rule, why
 	if err != nil {
 		return "no-state", err.Error()
 	}
-	st, _, _ := ReadState(forge.Bodies(notes), role)
+	st, _, _ := record.ReadState(forge.Bodies(notes), role)
 	if c.Answered != "" {
 		if AnsweredAfter(is, st, notes) == "" {
 			return "assume-not-answered", "no person wrote after its assumptions: they stand"
@@ -143,7 +144,7 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *Proposal) (rule, why
 		return "assume-empty", "nothing assumed: the assumption was empty"
 	}
 	w, now := p.config.Wait.For(is), clock.Now()
-	s, open := Unanswered(notes, role, is)
+	s, open := record.Unanswered(notes, role, is)
 	switch round := p.askedNow[c.Issue]; {
 	case round > 0 && !w.Never && w.D == 0:
 		// Asked in this run, at a level that goes on at once.
@@ -164,7 +165,7 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *Proposal) (rule, why
 		return "assume-early", fmt.Sprintf("asked on %s: an assumption is taken from %s (acts.ask.wait %s)",
 			s.Since.UTC().Format("2006-01-02 15:04 UTC"), s.Since.Add(w.D).UTC().Format("2006-01-02 15:04 UTC"), w.Say())
 	}
-	c.Round, c.Asked = s.Round, s.Since.UTC().Format(DateLayout)
+	c.Round, c.Asked = s.Round, s.Since.UTC().Format(record.DateLayout)
 	c.Written = AssumptionLine(today(), fmt.Sprintf("the question of %s unanswered after %s", c.Asked, w.Say()), c.Assumption)
 	return "", ""
 }
@@ -174,9 +175,9 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *Proposal) (rule, why
 // —, and the line it writes; none, and when they will be, said after a
 // not-ready. None while its question waits with no answer nor
 // assumption, but one this run takes: the question decides first.
-func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *State) (names []string, written, later string) {
+func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *record.State) (names []string, written, later string) {
 	w := p.config.Wait.For(is)
-	if w.Never || !OnlyDrafts(is, st) {
+	if w.Never || !record.OnlyDrafts(is, st) {
 		return nil, "", ""
 	}
 	if names = DraftNames(is, st); len(names) == 0 || f == nil && w.D > 0 {
@@ -189,20 +190,20 @@ func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *State) (names []st
 			return nil, "", ""
 		}
 	}
-	if s, open := Unanswered(notes, Keeper, is); open && (st == nil || st.Assumed < s.Round) && !p.assumedNow[is.ID] {
+	if s, open := record.Unanswered(notes, record.Keeper, is); open && (st == nil || st.Assumed < s.Round) && !p.assumedNow[is.ID] {
 		return nil, "", "; its question waits for an answer or an assumption: its drafts are not taken before"
 	}
 	drafts := "draft"
 	if len(names) > 1 {
 		drafts = "drafts"
 	}
-	how := fmt.Sprintf("the %s %s, the role going on at once (acts.ask.wait 0)", And(names), drafts)
+	how := fmt.Sprintf("the %s %s, the role going on at once (acts.ask.wait 0)", record.And(names), drafts)
 	if w.D > 0 {
-		trail, err := f.Trail(is.ID, LabelDraft)
+		trail, err := f.Trail(is.ID, record.LabelDraft)
 		if err != nil {
 			return nil, "", ""
 		}
-		since, known := DraftsSince(trail.Labeled, notes, is)
+		since, known := record.DraftsSince(trail.Labeled, notes, is)
 		switch {
 		case !known:
 			return nil, "", "; the forge does not say when its drafts were written: they wait for a person"
@@ -210,7 +211,7 @@ func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *State) (names []st
 			return nil, "", fmt.Sprintf("; its drafts are taken as assumptions from %s, with no answer (acts.ask.wait %s)",
 				since.Add(w.D).UTC().Format("2006-01-02 15:04 UTC"), w.Say())
 		}
-		how = fmt.Sprintf("the %s %s unanswered after %s", And(names), drafts, w.Say())
+		how = fmt.Sprintf("the %s %s unanswered after %s", record.And(names), drafts, w.Say())
 	}
 	return names, AssumptionLine(today(), how, "written as the role drafted it, for a person to correct"), ""
 }

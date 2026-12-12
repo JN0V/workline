@@ -11,11 +11,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/judgemark"
@@ -384,7 +384,7 @@ func (m *material) task() string {
 		b.WriteString(m.about + "\n\n")
 	}
 	for _, it := range m.items {
-		fence := backlog.FenceFor(it.text)
+		fence := record.FenceFor(it.text)
 		fmt.Fprintf(&b, "### %s\n\n%s\n%s\n%s\n\n", it.name, fence, strings.TrimRight(it.text, "\n"), fence)
 	}
 	return b.String()
@@ -575,7 +575,7 @@ func (rd *reader) issueAct(a *Act, m *material, kind string) string {
 		text := fmt.Sprintf("%s, %s:\n\n%s", who, when, n.Body)
 		m.items = append(m.items, item{name: fmt.Sprintf("#%d comment %d", id, k), text: text, full: text})
 	}
-	st, _, _ := backlog.ReadState(forge.Bodies(notes), productOwner)
+	st, _, _ := record.ReadState(forge.Bodies(notes), productOwner)
 	m.act = fmt.Sprintf("The product owner's `%s` on #%d, on %s, done alone at %s: %s", a.Kind, id, a.Day, a.By, a.Line)
 	switch {
 	case kind == "split" && st != nil:
@@ -614,7 +614,7 @@ func (rd *reader) issueAct(a *Act, m *material, kind string) string {
 // version its edit history keeps, edited then; why, when neither holds
 // it — versions nil, a forge keeping no history.
 func textRead(now, digest string, versions func() ([]string, error)) (text string, edited bool, why string) {
-	if backlog.BodyDigest(now) == digest {
+	if record.BodyDigest(now) == digest {
 		return now, false, ""
 	}
 	if versions == nil {
@@ -625,7 +625,7 @@ func textRead(now, digest string, versions func() ([]string, error)) (text strin
 		return "", false, "not the issue's body now, and its edit history could not be read: " + err.Error()
 	}
 	for _, v := range all {
-		if backlog.BodyDigest(v) == digest {
+		if record.BodyDigest(v) == digest {
 			return v, true, ""
 		}
 	}

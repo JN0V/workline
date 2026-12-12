@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner"
 )
@@ -294,7 +294,7 @@ func failedBody(w StateWrite, role string) string {
 	if _, _, spent := e.retry(last.Add(ErrorBackoff)); spent != "" { // the next run, at its backoff's end, blocks it, whatever the kind
 		next = "its tries are spent: the line moves it to Blocked for a person at its next run, the error said"
 	}
-	return backlog.Said("workline's line", fmt.Sprintf("saw %s's run on this issue fail (%s)", who, e.Kind), e.Said, next)
+	return record.Said("workline's line", fmt.Sprintf("saw %s's run on this issue fail (%s)", who, e.Kind), e.Said, next)
 }
 
 // ApplyKind is the kind of machine error of a developer's patch that does

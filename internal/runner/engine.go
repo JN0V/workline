@@ -33,6 +33,7 @@ import (
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -547,13 +548,13 @@ func run(o Options, res *Result) error {
 	res.RunDir = runDir
 	defer dropWorktree(o.Repo, runDir)
 	settings := personalSettings(r, r.MergedSettings(cfg), res)
-	if tier := o.Inputs[inputname.SizeTierInput]; backlog.TierFactor(tier) > 1 {
+	if tier := o.Inputs[inputname.SizeTierInput]; record.TierFactor(tier) > 1 {
 		// Its issue's tier (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): every size target multiplied,
 		// said, never silent.
-		n := backlog.TierFactor(tier)
+		n := record.TierFactor(tier)
 		settings, r.Context.Budget = role.Tiered(settings, n), r.Context.Budget*n
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "size-tier", Level: "info",
-			Message: fmt.Sprintf("its issue's size tier is %s (`%s`): every size target of this run ×%d — context.budget, %s", tier, backlog.TierLabel(tier), n, strings.Join(role.TieredSettings, ", "))})
+			Message: fmt.Sprintf("its issue's size tier is %s (`%s`): every size target of this run ×%d — context.budget, %s", tier, record.TierLabel(tier), n, strings.Join(role.TieredSettings, ", "))})
 	}
 	if err := writeInputs(runDir, o.Inputs, settings); err != nil {
 		return err
@@ -1722,7 +1723,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 			// their hashes, which only its own runs move (docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md).
 			if key, body := openedRecord(runDir); key != "" {
 				t := forge.Target{Kind: "merge-request", ID: id}
-				if err := forge.KeepOwn(f, t, backlog.Inert(body), forge.Marker("sticky="+st.Role+"/"+key), true); err != nil {
+				if err := forge.KeepOwn(f, t, record.Inert(body), forge.Marker("sticky="+st.Role+"/"+key), true); err != nil {
 					return fmt.Errorf("the record on the merge request opened: %w", err)
 				}
 			}
@@ -2133,7 +2134,7 @@ func diffBlock(diff string) string {
 	if !strings.HasSuffix(diff, "\n") {
 		diff += "\n"
 	}
-	fence := backlog.FenceFor(diff)
+	fence := record.FenceFor(diff)
 	return fence + "diff\n" + diff + fence
 }
 
@@ -3268,7 +3269,7 @@ type applier struct {
 	index       int           // position of the intention being applied, for its marker
 	plan        *backlog.Plan // what becomes of the acts on the backlog, nil without any
 	settings    map[string]any
-	opens       *backlog.Openings // the run's issues opened, made on the first
+	opens       *record.Openings  // the run's issues opened, made on the first
 	capped      int               // findings not opened as issues, past issues-max
 	findings    []verdict.Finding // what the applying says
 	model       string            // the model whose answer is applied, as an announcement records it
@@ -3447,7 +3448,7 @@ func (a *applier) apply(in intent.Intention) error {
 		if err != nil {
 			return err
 		}
-		st, found, err := backlog.ReadState(comments, backlog.Keeper)
+		st, found, err := record.ReadState(comments, record.Keeper)
 		if err != nil {
 			st = nil // one that does not read tells no Verification of its own
 		}
@@ -3461,11 +3462,11 @@ func (a *applier) apply(in intent.Intention) error {
 		// The tester's test plan is no person's change: the product
 		// owner, which read the body as it was, keeps it as it is now,
 		// and is not woken to read it again.
-		if st == nil || !found || st.Body != backlog.BodyDigest(is.Body) {
+		if st == nil || !found || st.Body != record.BodyDigest(is.Body) {
 			return nil // none, or one that does not read: left as it is
 		}
 		st.Written(is.Body, body)
-		return a.forge.Sticky(t, backlog.FormatState(*st), backlog.StateMarker(backlog.Keeper), false)
+		return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(record.Keeper), false)
 	case "label":
 		m, _ := in.Value.(map[string]any)
 		if err := a.needForge("label"); err != nil {
@@ -3514,7 +3515,7 @@ func (a *applier) apply(in intent.Intention) error {
 		return a.openIssue(title, body, m)
 	case "close":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil // proposed on the issue, or dropped with a finding
 		}
 		is := forge.Target{Kind: "issue", ID: d.Act.Issue}
@@ -3524,7 +3525,7 @@ func (a *applier) apply(in intent.Intention) error {
 		case d.Act.Announced != "":
 			// Closed after its announcement (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md): the label goes, so a
 			// reopening reads as the announcement kept open.
-			if err := a.forge.Comment(is, backlog.Inert(backlog.ClosingComment(d.Act, a.role)), a.marker()); err != nil {
+			if err := a.forge.Comment(is, record.Inert(backlog.ClosingComment(d.Act, a.role)), a.marker()); err != nil {
 				return err
 			}
 			if err := a.forge.(forge.Backlog).Close(d.Act.Issue, 0); err != nil {
@@ -3532,16 +3533,16 @@ func (a *applier) apply(in intent.Intention) error {
 			}
 			return a.forge.Label(is, nil, []string{backlog.LabelObsolete})
 		}
-		if err := a.forge.Comment(is, backlog.Inert(backlog.Comment(d.Act, a.role)), a.marker()); err != nil {
+		if err := a.forge.Comment(is, record.Inert(backlog.Comment(d.Act, a.role)), a.marker()); err != nil {
 			return err
 		}
-		if d.Act.Reason == backlog.NotPlanned {
+		if d.Act.Reason == record.NotPlanned {
 			return a.forge.(forge.Backlog).Close(d.Act.Issue, forge.NotPlanned)
 		}
 		return a.forge.(forge.Backlog).Close(d.Act.Issue, d.Act.DuplicateOf)
 	case "keep":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return keepOpen(a.forge, a.role, d.Act)
@@ -3549,12 +3550,12 @@ func (a *applier) apply(in intent.Intention) error {
 		// An issue opened from a file's text, quoted as the file has it, and
 		// given its state: confirmed at this commit, no sources yet.
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		q := *d.Act.Quote
 		body, where := strings.TrimSpace(q.Text), "`"+q.Path+"`"
-		if from, to, original, ok := backlog.Locate(a.repo, q.Path, q.Text); ok {
+		if from, to, original, ok := record.Locate(a.repo, q.Path, q.Text); ok {
 			body, where = strings.TrimSpace(original), fmt.Sprintf("`%s`, lines %d to %d", q.Path, from, to)
 		}
 		o, err := a.openings()
@@ -3566,11 +3567,11 @@ func (a *applier) apply(in intent.Intention) error {
 			return err
 		}
 		// Through the one way: a text closed as an issue is not opened again.
-		outcome, id, err := o.Open(backlog.Opening{Role: a.role, Key: backlog.ImportKey(q), Title: d.Act.Title, Body: body, From: " from " + where, Commit: head, Quiet: true})
+		outcome, id, err := o.Open(record.Opening{Role: a.role, Key: record.ImportKey(q), Title: d.Act.Title, Body: body, From: " from " + where, Commit: head, Quiet: true})
 		if err != nil {
 			return err
 		}
-		if outcome == backlog.Settled {
+		if outcome == record.Settled {
 			a.findings = append(a.findings, verdict.Finding{Rule: "issue-closed", Level: "warn", Where: fmt.Sprintf("#%d", id),
 				Message: fmt.Sprintf("%q: #%d, closed, holds this text; not opened again", d.Act.Title, id)})
 		}
@@ -3579,13 +3580,13 @@ func (a *applier) apply(in intent.Intention) error {
 		return backlog.RecordOpening(a.runDir, a.index, outcome, id)
 	case "milestone":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.forge.(forge.Backlog).SetMilestone(d.Act.Issue, strings.TrimSpace(d.Act.Milestone))
 	case "order", "effort":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.level(d.Act)
@@ -3593,7 +3594,7 @@ func (a *applier) apply(in intent.Intention) error {
 		// The code the issue is about, named: its state gets them, and the
 		// issue is read again, with them, at the next run.
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		is := forge.Target{Kind: "issue", ID: d.Act.Issue}
@@ -3601,15 +3602,15 @@ func (a *applier) apply(in intent.Intention) error {
 		if err != nil {
 			return err
 		}
-		st, _, err := backlog.ReadState(comments, a.role)
+		st, _, err := record.ReadState(comments, a.role)
 		if err != nil {
 			return fmt.Errorf("#%d: its state comment: %w", is.ID, err)
 		}
 		st.Sources, st.Judged = d.Act.Sources, ""
-		return a.forge.Sticky(is, backlog.FormatState(*st), backlog.StateMarker(a.role), false)
+		return a.forge.Sticky(is, record.FormatState(*st), record.StateMarker(a.role), false)
 	case "refine", "ready", "ask":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.refining(d.Act)
@@ -3620,19 +3621,19 @@ func (a *applier) apply(in intent.Intention) error {
 				return err
 			}
 		}
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.kind(d.Act)
 	case "size":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.size(d.Act)
 	case "rename":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return rename(a.forge, a.role, d.Act)
@@ -3642,17 +3643,17 @@ func (a *applier) apply(in intent.Intention) error {
 		// at a time); why, and how to undo it, the role's
 		// one comment on the issue says (Persist).
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		t := forge.Target{Kind: "issue", ID: d.Act.Issue}
-		return a.forge.Label(t, []string{backlog.LabelToRefine}, []string{backlog.LabelReady, backlog.LabelNeedsTests, "workline:developing"})
+		return a.forge.Label(t, []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, "workline:developing"})
 	case "unblock":
 		// Out of Blocked, alone (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended): to the state it came
 		// from or to refine, every other state's label off; why, and how
 		// to undo it, the role's one comment says.
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		line, err := routing.Load(a.repo)
@@ -3671,25 +3672,25 @@ func (a *applier) apply(in intent.Intention) error {
 		// under the issue's Assumptions, said in the role's one comment
 		// (Persist); the person's sections left as they are.
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.assume(d.Act)
 	case "split":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.split(d.Act)
 	case "depend":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.depend(d.Act.Issue, d.Act.BlockedBy, true)
 	case "undepend":
 		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != backlog.Act {
+		if d == nil || d.Mode != record.Act {
 			return nil
 		}
 		return a.undepend(d.Act)
@@ -4035,7 +4036,7 @@ func scriptEnv(runDir, roleName string, o Options) []string {
 		"WORKLINE_BIN="+self,
 		"WORKLINE_ROLES_DIR="+o.RolesDir,
 	)
-	if n := backlog.TierFactor(o.Inputs[inputname.SizeTierInput]); n > 1 { // its issue's size tier (docs/adr/0064-size-is-a-target-not-a-wall.md)
+	if n := record.TierFactor(o.Inputs[inputname.SizeTierInput]); n > 1 { // its issue's size tier (docs/adr/0064-size-is-a-target-not-a-wall.md)
 		env = append(env, fmt.Sprintf("%s=%d", role.SizeFactorEnv, n))
 	}
 	if o.aiWaits != "" { // the agent set aside, a draft (DraftInput)

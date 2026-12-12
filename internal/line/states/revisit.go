@@ -22,11 +22,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -75,8 +75,8 @@ func revisits(cfg *routing.Config) (bool, string) {
 	switch {
 	case cfg.RevisitDays() == 0:
 		return false, "routing.revisit is 0: a person moves it out"
-	case !slices.Contains(cfg.Events[IssueEvent], backlog.Keeper):
-		return false, "the project does not route the " + backlog.Keeper + " on issue, who would read it again: a person moves it out"
+	case !slices.Contains(cfg.Events[IssueEvent], record.Keeper):
+		return false, "the project does not route the " + record.Keeper + " on issue, who would read it again: a person moves it out"
 	}
 	return true, ""
 }
@@ -85,7 +85,7 @@ func revisits(cfg *routing.Config) (bool, string) {
 // forge's relation, read from the listing, and its body's "Blocked by"
 // lines (ADR-0028). open is listed at first need.
 func closedBlockers(b forge.Backlog, is forge.Issue, open *[]forge.Issue) ([]int, error) {
-	if *open == nil && (len(backlog.BodyBlockers(is.Body)) > 0 || is.BlockedBy == nil) {
+	if *open == nil && (len(record.BodyBlockers(is.Body)) > 0 || is.BlockedBy == nil) {
 		issues, err := b.Issues()
 		if err != nil {
 			return nil, err
@@ -100,7 +100,7 @@ func closedBlockers(b forge.Backlog, is forge.Issue, open *[]forge.Issue) ([]int
 		}
 	}
 	var out []int
-	for _, n := range backlog.Blockers(is) {
+	for _, n := range record.Blockers(is) {
 		if !listed[n] {
 			out = append(out, n)
 		}
@@ -141,18 +141,18 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		if had && rec.State == BlockedState && seen.Why == "" {
 			seen.Why = oldWhy(comments) // the line blocked it before it kept why in its record
 		}
-		if files := backlog.ScopeAsked(comments); len(files) > 0 {
+		if files := record.ScopeAsked(comments); len(files) > 0 {
 			// The developer blocked it to ask for files outside its
 			// Scope (#921): the product owner answers now, not on news.
 			said := fmt.Sprintf("the developer asks to widen its %s with `%s`", worktext.Name(worktext.Scope), strings.Join(files, "`, `"))
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-revisit", Level: "info", Where: where,
-				Message: fmt.Sprintf("blocked, read again by the %s: %s", backlog.Keeper, said)})
+				Message: fmt.Sprintf("blocked, read again by the %s: %s", record.Keeper, said)})
 			seen.Revisited = seen.Since
-			return &stateStep{role: backlog.Keeper, write: StateWrite{Issue: is.ID, Record: seen}, tier: backlog.SizeTier(is.Labels),
+			return &stateStep{role: record.Keeper, write: StateWrite{Issue: is.ID, Record: seen}, tier: record.SizeTier(is.Labels),
 				inputs: map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: seen.From}}, nil, nil
 		}
 		said := fmt.Sprintf("blocked: the %s reads it again when someone comments, its body changes, an issue it waits on closes, or in %d days",
-			backlog.Keeper, days)
+			record.Keeper, days)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-blocked-seen", Level: "info", Where: where, Message: said})
 		return nil, &StateWrite{Issue: is.ID, Record: seen, Seen: said}, nil
 	}
@@ -166,7 +166,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 			return nil, spent, nil
 		}
 		st := sizeAsked(res, asked, is.ID)
-		st.tier = backlog.SizeTier(is.Labels)
+		st.tier = record.SizeTier(is.Labels)
 		maps.Copy(st.inputs, failed)
 		return st, nil, nil
 	}
@@ -198,7 +198,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	if len(news) == 0 && !due {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-blocked-quiet", Level: "info", Where: where,
 			Message: fmt.Sprintf("blocked, nothing new since %s: the %s reads it again from %s, or at the first news",
-				at.UTC().Format("2006-01-02"), backlog.Keeper, at.Add(time.Duration(days)*24*time.Hour).UTC().Format("2006-01-02"))})
+				at.UTC().Format("2006-01-02"), record.Keeper, at.Add(time.Duration(days)*24*time.Hour).UTC().Format("2006-01-02"))})
 		return nil, nil, nil
 	}
 	if len(news) == 0 {
@@ -206,14 +206,14 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	}
 	said := strings.Join(news, "; ")
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-revisit", Level: "info", Where: where,
-		Message: fmt.Sprintf("blocked, read again by the %s: %s", backlog.Keeper, said)})
+		Message: fmt.Sprintf("blocked, read again by the %s: %s", record.Keeper, said)})
 	next := rec
 	next.Body, next.Talk, next.Closed, next.Revisited = bodyHash(is.Body), talkHash(comments), closed, now.Format(time.RFC3339)
 	inputs := map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: rec.From}
 	if unrefinedBlock(rec) {
 		inputs[inputname.RevisitUnrefinedInput] = "true" // its text rewritten, back to refine (#1206)
 	}
-	return &stateStep{role: backlog.Keeper, write: StateWrite{Issue: is.ID, Record: next}, tier: backlog.SizeTier(is.Labels),
+	return &stateStep{role: record.Keeper, write: StateWrite{Issue: is.ID, Record: next}, tier: record.SizeTier(is.Labels),
 		inputs: inputs}, nil, nil
 }
 
@@ -250,7 +250,7 @@ func refs(ids []int) string {
 // is read again, then the record.
 func blockedBody(cfg *routing.Config, r Record) string {
 	why, next := blockedSaid(cfg, r)
-	return backlog.Said("workline's line", "blocks this issue", why, next) + "\n" + recordBody(r, "")
+	return record.Said("workline's line", "blocks this issue", why, next) + "\n" + recordBody(r, "")
 }
 
 // blockedSaid is why the line blocks an issue whose record is r, and what
@@ -258,7 +258,7 @@ func blockedBody(cfg *routing.Config, r Record) string {
 func blockedSaid(cfg *routing.Config, r Record) (why, next string) {
 	why = r.Why
 	if why == "" {
-		why = backlog.BlockedElsewhere + "; their comment on this issue says why"
+		why = record.BlockedElsewhere + "; their comment on this issue says why"
 	}
 	if r.From != "" && !strings.Contains(why, "its state was") {
 		why += "; its state was " + r.From
@@ -266,19 +266,19 @@ func blockedSaid(cfg *routing.Config, r Record) (why, next string) {
 	next = "a person reads why here, and moves it back to a state by its label"
 	if ok, _ := revisits(cfg); ok {
 		next = fmt.Sprintf("the %s reads it again when someone comments, its body changes or an issue it waits on closes, else in %d days, and sends it back or says why it stays; a person may move it back by its label at any time",
-			strings.ReplaceAll(backlog.Keeper, "-", " "), cfg.RevisitDays())
+			strings.ReplaceAll(record.Keeper, "-", " "), cfg.RevisitDays())
 	}
 	if r.SizeOf != "" {
 		// Asked on its size (crossed.go): read at once, not on news.
 		next = fmt.Sprintf("the line asks the %s on its size at once: it narrows the issue's %s or grants it `workline:size/large`, and sends it back, or leaves it blocked for a person, who may split it, give it `workline:size/x-large` or raise the setting named; a person may move it back by its label at any time",
-			roleSaid(backlog.Keeper), worktext.Name(worktext.Scope))
+			roleSaid(record.Keeper), worktext.Name(worktext.Scope))
 	}
 	if r.Backstop > 0 {
 		// At its backstop (backstop.go): a person's, never read again.
 		return why, backstopNext(r)
 	}
 	if r.Revisited != "" {
-		next += fmt.Sprintf(" (last read again on %s; the %s's comment says what it decided)", r.Revisited[:min(len(r.Revisited), 10)], strings.ReplaceAll(backlog.Keeper, "-", " "))
+		next += fmt.Sprintf(" (last read again on %s; the %s's comment says what it decided)", r.Revisited[:min(len(r.Revisited), 10)], strings.ReplaceAll(record.Keeper, "-", " "))
 	}
 	return why, next
 }

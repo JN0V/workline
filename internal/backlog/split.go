@@ -9,23 +9,24 @@ import (
 
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // splitAfterTests says why a ready's `too-big` does not hold on is, ""
 // when it does (#1212): a bug the run was told to size in refine, which
 // may be split, its tests not yet written. Readied so, it goes to its
 // tests, and the line asks its split once they are.
-func (p *Plan) splitAfterTests(is forge.Issue, c Proposal) string {
-	if kind, _ := KindOf(is.Labels); kind != KindBug || p.config.Tested == nil {
+func (p *Plan) splitAfterTests(is forge.Issue, c record.Proposal) string {
+	if kind, _ := record.KindOf(is.Labels); kind != record.KindBug || p.config.Tested == nil {
 		return "only a bug goes to its tests before its split, where the line runs the tester"
 	}
-	if c.Issue != p.config.Sized || !slices.Contains(is.Labels, LabelToRefine) {
+	if c.Issue != p.config.Sized || !slices.Contains(is.Labels, record.LabelToRefine) {
 		return fmt.Sprintf("#%d's size was not asked in this run, in refine", c.Issue)
 	}
 	if p.config.SplitOff() {
 		return "this project allows no splits"
 	}
-	if ParentOfPart(is.Body) > 0 {
+	if record.ParentOfPart(is.Body) > 0 {
 		return "a part of a split is never split again"
 	}
 	tested, err := p.config.Tested(c.Issue)
@@ -44,7 +45,7 @@ const maxChildren = 6
 // checkSplitRename checks a split or a rename against the issue as it is
 // (ADR-0022): a title of one line, a child with its four sections and the
 // files its scope names.
-func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
+func (p *Plan) checkSplitRename(repo string, c *record.Proposal) (rule, why string) {
 	if c.Do != "split" && c.Do != "rename" {
 		return "", ""
 	}
@@ -62,7 +63,7 @@ func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
 		}
 		return "", ""
 	}
-	if c.TooBig && (c.Issue != p.config.Sized || !p.config.SizeAsked && !slices.Contains(is.Labels, LabelToRefine)) {
+	if c.TooBig && (c.Issue != p.config.Sized || !p.config.SizeAsked && !slices.Contains(is.Labels, record.LabelToRefine)) {
 		// Past its size only where the run was told to judge it (ADR-0064,
 		// §2): the issue the event names, asked on its size or in refine.
 		return "too-big-unasked", fmt.Sprintf("#%d's size was not asked in this run: `too-big` holds only on the issue the line woke the role on, asked on its size or predicted in refine; `split` keeps its mode", c.Issue)
@@ -74,14 +75,14 @@ func (p *Plan) checkSplitRename(repo string, c *Proposal) (rule, why string) {
 	if c.TooBig && p.config.SplitOff() {
 		// The project turned split off itself: never on for a size
 		// (ADR-0064, §3, the panel of 2026-11-08).
-		return "split-off", fmt.Sprintf("this project set `split` off itself: no split, even past its size; grant #%d `size` `%s`, or leave it to a person", c.Issue, TierLarge)
+		return "split-off", fmt.Sprintf("this project set `split` off itself: no split, even past its size; grant #%d `size` `%s`, or leave it to a person", c.Issue, record.TierLarge)
 	}
-	if parent := ParentOfPart(is.Body); c.TooBig && parent > 0 {
+	if parent := record.ParentOfPart(is.Body); c.TooBig && parent > 0 {
 		// Split depth 1 (ADR-0064, §4): a part may be granted a size,
 		// never split again for it.
-		return "split-depth", fmt.Sprintf("it is a part of #%d already: a part is never split for its size; grant it `size` `%s`, or leave it to a person", parent, TierLarge)
+		return "split-depth", fmt.Sprintf("it is a part of #%d already: a part is never split for its size; grant it `size` `%s`, or leave it to a person", parent, record.TierLarge)
 	}
-	if kind, _ := KindOf(is.Labels); kind == KindBug && p.config.Tested != nil && c.Ticked == "" && !p.sizeAsked(c.Issue) {
+	if kind, _ := record.KindOf(is.Labels); kind == record.KindBug && p.config.Tested != nil && c.Ticked == "" && !p.sizeAsked(c.Issue) {
 		// A bug goes to its tests first (#1212): the tester writes the
 		// reporter's symptom as a red test on its Draft, then it is
 		// split; at its closing, that test is run on the default branch.
@@ -158,8 +159,8 @@ func SplitKey(parent int, title string) string {
 // ChildBody is a split's child's body: a line naming its parent, then its
 // four sections, the need and how it is accepted as drafts; and the
 // headings it wrote, for its state.
-func ChildBody(parent int, ch Child, role string) (string, []string) {
-	body, added, _ := Refine(fmt.Sprintf("Part of #%d.", parent), Proposal{Need: ch.Need, Verification: ch.Verification, Validation: ch.Validation, Scope: ch.Scope}, role)
+func ChildBody(parent int, ch record.Child, role string) (string, []string) {
+	body, added, _ := Refine(fmt.Sprintf("Part of #%d.", parent), record.Proposal{Need: ch.Need, Verification: ch.Verification, Validation: ch.Validation, Scope: ch.Scope}, role)
 	return body, added
 }
 

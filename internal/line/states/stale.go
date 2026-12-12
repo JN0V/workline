@@ -20,11 +20,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -272,7 +272,7 @@ func said(words []string) string {
 func staleBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite) (string, error) {
 	left, _ := cfg.State(w.Record.Stale)
 	if w.Kept != "" {
-		return backlog.Said("workline's line", "finds this issue stale, and leaves it", w.Kept,
+		return record.Said("workline's line", "finds this issue stale, and leaves it", w.Kept,
 			"a person decides: moves it to refine by its label, or brings its "+worktext.Name(worktext.Scope)+" up to date") + "\n\n" + recordMarker(w.Record), nil
 	}
 	add, remove, err := cfg.Move(refineState)
@@ -282,7 +282,7 @@ func staleBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite)
 	if err := f.Label(t, add, remove); err != nil {
 		return "", err
 	}
-	return backlog.Said("workline's line", "moves this issue back to refine, stale", w.Stale,
+	return record.Said("workline's line", "moves this issue back to refine, stale", w.Stale,
 		fmt.Sprintf("the product owner reads it again; to undo, put `%s` back", left.Label)) + "\n\n" + recordMarker(w.Record), nil
 }
 

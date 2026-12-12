@@ -6,20 +6,21 @@ import (
 
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // ProofWrong says what is wrong with a kind given in place of a Draft —
 // no reason, a kind that is none of ProofKinds, a flaky test with no name
 // a test command takes —, with its rule; "" when nothing is.
-func ProofWrong(p Proof) (rule, why string) {
+func ProofWrong(p record.Proof) (rule, why string) {
 	switch {
 	case strings.TrimSpace(p.Reason) == "":
 		return "proof-reason-missing", "the kind `" + p.Kind + "` comes with no reason: each kind says why no new test fits"
-	case ProofKinds[p.Kind] == "":
-		return "proof-kind-unknown", "`" + p.Kind + "` is no proof kind: " + KindFlaky + ", " + KindSuite + " or " + KindDocs
-	case p.Kind == KindFlaky && p.Test == "":
+	case record.ProofKinds[p.Kind] == "":
+		return "proof-kind-unknown", "`" + p.Kind + "` is no proof kind: " + record.KindFlaky + ", " + record.KindSuite + " or " + record.KindDocs
+	case p.Kind == record.KindFlaky && p.Test == "":
 		return "proof-test-missing", "it names no test (`test: <name>`): the developer's proof runs it N times"
-	case p.Kind == KindFlaky && !TestName.MatchString(p.Test):
+	case p.Kind == record.KindFlaky && !record.TestName.MatchString(p.Test):
 		return "proof-test-missing", "the test `" + p.Test + "` is no name a test command takes: letters, digits and `_ . / : -`"
 	}
 	return "", ""
@@ -28,7 +29,7 @@ func ProofWrong(p Proof) (rule, why string) {
 // checkProof checks the kind a ready picks: only where the tester's last
 // word is "no test possible", the kind's reason given, a flaky test
 // named; the pick then records which word it answers.
-func (p *Plan) checkProof(f forge.Backlog, c *Proposal) (rule, why string) {
+func (p *Plan) checkProof(f forge.Backlog, c *record.Proposal) (rule, why string) {
 	if f == nil {
 		return "proof-not-asked", "no forge to read the tester's word on it from"
 	}
@@ -36,7 +37,7 @@ func (p *Plan) checkProof(f forge.Backlog, c *Proposal) (rule, why string) {
 	if err != nil {
 		return "no-state", err.Error()
 	}
-	_, digest, ok := NoTest(comments)
+	_, digest, ok := record.NoTest(comments)
 	if !ok {
 		return "proof-not-asked", "not moved to ready: a proof kind is the tester's to record; the product owner picks one only where the tester found no test possible — a ready alone sends it to its tests"
 	}
@@ -64,7 +65,7 @@ func (p *Plan) checkProof(f forge.Backlog, c *Proposal) (rule, why string) {
 // kind is picked, a ready alone would send the issue back to its tests
 // unchanged, to be sent back again. It moves only once a refine of this
 // run rewrites the body.
-func (p *Plan) checkNoTest(f forge.Backlog, role string, is forge.Issue, c *Proposal) (rule, why string) {
+func (p *Plan) checkNoTest(f forge.Backlog, role string, is forge.Issue, c *record.Proposal) (rule, why string) {
 	if f == nil {
 		return "", ""
 	}
@@ -75,10 +76,10 @@ func (p *Plan) checkNoTest(f forge.Backlog, role string, is forge.Issue, c *Prop
 	if c.Retest {
 		return p.checkRetest(is, comments, role, c)
 	}
-	if !NoTestStands(is, comments, role) {
+	if !record.NoTestStands(is, comments, role) {
 		return "", ""
 	}
-	rec, _ := TesterRecord(comments)
+	rec, _ := record.TesterRecord(comments)
 	if p.rewrites(is, c.Issue, role, rec.Body) {
 		return "", ""
 	}
@@ -90,34 +91,34 @@ func (p *Plan) checkNoTest(f forge.Backlog, role string, is forge.Issue, c *Prop
 // its reporter, writes another body than the one the tester read.
 func (p *Plan) rewrites(is forge.Issue, issue int, role, read string) bool {
 	return slices.ContainsFunc(p.Decisions, func(d Decision) bool {
-		if d.Mode != Act || d.Act.Do != "refine" || d.Act.Issue != issue || d.Act.ToReporter {
+		if d.Mode != record.Act || d.Act.Do != "refine" || d.Act.Issue != issue || d.Act.ToReporter {
 			return false
 		}
 		body, _, _ := Refine(is.Body, d.Act, role)
-		return BodyDigest(body) != read
+		return record.BodyDigest(body) != read
 	})
 }
 
 // RetestSpent says whether the tester's "no test possible" on an issue
 // came after a retest (#1053): no second one is sent.
 func RetestSpent(comments []string) bool {
-	rec, ok := TesterRecord(comments)
-	return ok && rec.Kind == KindNone && rec.Retried
+	rec, ok := record.TesterRecord(comments)
+	return ok && rec.Kind == record.KindNone && rec.Retried
 }
 
 // checkRetest checks a ready that sends an issue back to its tests
 // unchanged (#1053): only where the tester's last word is "no test
 // possible" on the body as it stands, never a second time on the tester's
 // word after a retest (Proof.Retried). It records the word it answers.
-func (p *Plan) checkRetest(is forge.Issue, comments []string, role string, c *Proposal) (rule, why string) {
-	rec, ok := TesterRecord(comments)
-	key, _ := RetestKey(comments)
+func (p *Plan) checkRetest(is forge.Issue, comments []string, role string, c *record.Proposal) (rule, why string) {
+	rec, ok := record.TesterRecord(comments)
+	key, _ := record.RetestKey(comments)
 	switch {
 	case c.Proof != nil:
 		return "retest-with-proof", "not moved to ready: a retest sends it to its tests, a proof kind past them: one or the other"
-	case !ok || rec.Kind != KindNone:
+	case !ok || rec.Kind != record.KindNone:
 		return "retest-not-asked", "not moved to ready: a retest answers the tester's \"no test possible\"; the tester said none on it — a ready alone sends it to its tests"
-	case rec.Body != "" && rec.Body != BodyDigest(is.Body), p.rewrites(is, c.Issue, role, rec.Body):
+	case rec.Body != "" && rec.Body != record.BodyDigest(is.Body), p.rewrites(is, c.Issue, role, rec.Body):
 		// Rewritten since the tester read it, or in this run: a ready
 		// alone sends it to its tests, no retest spent on it.
 		c.Retest = false
@@ -133,19 +134,19 @@ func (p *Plan) checkRetest(is forge.Issue, comments []string, role string, c *Pr
 // PersonsPick is the proof kind a person of the project named on an issue
 // after the tester's comment, `proof: <kind> — why`, the last one: the
 // pick with no agent (ADR-0059, decision 4). False with none.
-func PersonsPick(notes []forge.Note) (Proof, bool) {
-	at := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, TesterSticky) })
+func PersonsPick(notes []forge.Note) (record.Proof, bool) {
+	at := slices.IndexFunc(notes, func(n forge.Note) bool { return strings.Contains(n.Body, record.TesterSticky) })
 	if at < 0 {
-		return Proof{}, false
+		return record.Proof{}, false
 	}
 	for _, n := range slices.Backward(notes[at+1:]) {
 		if n.Bot || !n.Insider || n.Author == "" {
 			continue
 		}
-		if p, ok := ProofNote(n.Body); ok {
+		if p, ok := record.ProofNote(n.Body); ok {
 			p.By = n.Author
 			return p, true
 		}
 	}
-	return Proof{}, false
+	return record.Proof{}, false
 }

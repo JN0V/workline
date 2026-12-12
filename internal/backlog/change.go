@@ -11,28 +11,29 @@ import (
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // BasisText is the text Basis keeps of a body's watched section, by its
 // meaning: "" when the body has none.
 func BasisText(body, name string) string {
-	_, text := RecordedUnder(Basis(body), worktext.MeaningOf(name))
+	_, text := record.RecordedUnder(record.Basis(body), worktext.MeaningOf(name))
 	return text
 }
 
 // Rewritten are the watched sections a person rewrote since the state was
 // kept, spaces aside: a section written where there was none is not a
 // change to what others were built on, nor is a state that kept none yet.
-func Rewritten(st *State, body string) []string {
+func Rewritten(st *record.State, body string) []string {
 	if st == nil || st.Sections == nil {
 		return nil
 	}
-	now := Basis(body)
+	now := record.Basis(body)
 	var out []string
-	for _, m := range Watched {
-		kept, old := RecordedUnder(st.Sections, m)
-		name, text := RecordedUnder(now, m)
-		if old == "" || Squeeze(old) == Squeeze(text) {
+	for _, m := range record.Watched {
+		kept, old := record.RecordedUnder(st.Sections, m)
+		name, text := record.RecordedUnder(now, m)
+		if old == "" || record.Squeeze(old) == record.Squeeze(text) {
 			continue
 		}
 		if name == "" {
@@ -102,14 +103,14 @@ func Touched(id int, open []forge.Issue, sources map[int][]string, scope bool) [
 	for _, is := range open {
 		byID[is.ID] = is
 	}
-	for _, n := range Parts(byID[id]) {
+	for _, n := range record.Parts(byID[id]) {
 		if _, ok := byID[n]; ok && !seen[n] {
 			seen[n] = true
 			out = append(out, Touch{Issue: n, How: TouchPart})
 		}
 	}
 	for _, is := range open {
-		if !seen[is.ID] && slices.Contains(Blockers(is), id) {
+		if !seen[is.ID] && slices.Contains(record.Blockers(is), id) {
 			seen[is.ID] = true
 			out = append(out, Touch{Issue: is.ID, How: TouchWaits})
 		}

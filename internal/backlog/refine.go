@@ -8,12 +8,13 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // checkRefining checks a refine, a ready or an ask against the issue as it
 // is: what refining would add, whether it is ready, whether its reporter
 // was asked already.
-func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (rule, why string) {
+func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Proposal) (rule, why string) {
 	is, ok := p.issues[c.Issue]
 	switch {
 	case c.Do != "refine" && c.Do != "ready" && c.Do != "ask":
@@ -44,9 +45,9 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			onBranch := append(slices.Clone(asked), kept...)
 			if len(c.Sources) == 0 {
 				c.Sources = PathsIn(repo, c.Scope)
-				for _, m := range PathLike.FindAllString(c.Scope, -1) {
+				for _, m := range record.PathLike.FindAllString(c.Scope, -1) {
 					// A path the Scope names whole, never a part of one.
-					if a := RepoPath(m); slices.Contains(onBranch, a) && !slices.Contains(c.Sources, a) {
+					if a := record.RepoPath(m); slices.Contains(onBranch, a) && !slices.Contains(c.Sources, a) {
 						c.Sources = append(c.Sources, a)
 					}
 				}
@@ -145,7 +146,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		// proposed to its reporter in a comment until they, or a person of
 		// the project, agree. A role's finding is the line's own draft; a
 		// bot's issue the project's, never addressed to the bot (#429).
-		c.ToReporter = c.Agreed == "" && Outsider(is) && !Accepted(is)
+		c.ToReporter = c.Agreed == "" && Outsider(is) && !record.Accepted(is)
 		// Answering the reviewer's findings on its spec (#128): the role
 		// rewrites the sections they lie in it may rewrite (Revisable).
 		c.Revise, c.Refused = nil, nil
@@ -154,17 +155,17 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 			if err != nil {
 				return "no-state", err.Error()
 			}
-			st, _, _ := ReadState(comments, role)
+			st, _, _ := record.ReadState(comments, role)
 			// A section the role wrote and a person deleted is their "no"
 			// for it: never written again (ADR-0038).
-			c.Refused = DeletedSections(st, is.Body)
+			c.Refused = record.DeletedSections(st, is.Body)
 			if p.config.SpecReview && !c.ToReporter {
-				c.Revise = Revisable(is, st, SpecOpen(is, comments))
+				c.Revise = record.Revisable(is, st, record.SpecOpen(is, comments))
 			}
 			for _, m := range []worktext.Meaning{worktext.Need, worktext.Validation} {
 				// A section its writer marked `Draft:` (#1019): the role's
 				// to rewrite, unless a person accepted it.
-				if h := worktext.ByMeaning(is.Body)[m].Heading; MarkedDraft(is.Body, m) && !Accepted(is) && !c.ToReporter && !slices.Contains(c.Revise, h) {
+				if h := worktext.ByMeaning(is.Body)[m].Heading; record.MarkedDraft(is.Body, m) && !record.Accepted(is) && !c.ToReporter && !slices.Contains(c.Revise, h) {
 					c.Revise = append(c.Revise, h)
 				}
 			}
@@ -174,20 +175,20 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 				// (#1126), never held back as drafted already.
 				c.Revise = append(c.Revise, s.Heading)
 			}
-			if unread, own := ScenariosUnread(is, st); unread && own && p.config.Tester && !c.ToReporter {
+			if unread, own := record.ScenariosUnread(is, st); unread && own && p.config.Tester && !c.ToReporter {
 				// Its own Validation, no test could name a scenario of:
 				// rewritten in the form the tester reads (#855).
 				if v := worktext.ByMeaning(is.Body)[worktext.Validation].Heading; !slices.Contains(c.Revise, v) {
 					c.Revise = append(c.Revise, v)
 				}
 			}
-			if NoTestStands(is, comments, role) && !c.ToReporter {
+			if record.NoTestStands(is, comments, role) && !c.ToReporter {
 				// The tester found no test possible on this text (#1053):
 				// the sections a test is written from, those the role may
 				// rewrite, rewritten so one can be — never held back as
 				// drafted already. A person's Validation is asked of them.
 				for _, m := range []worktext.Meaning{worktext.Verification, worktext.Validation, worktext.Scope} {
-					if h := worktext.ByMeaning(is.Body)[m].Heading; h != "" && Rewritable(is, st, m) && !slices.Contains(c.Revise, h) {
+					if h := worktext.ByMeaning(is.Body)[m].Heading; h != "" && record.Rewritable(is, st, m) && !slices.Contains(c.Revise, h) {
 						c.Revise = append(c.Revise, h)
 					}
 				}
@@ -201,7 +202,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 					}
 				}
 			}
-			if p.ledger != nil && len(Unheard(st, p.ledger.Notes[c.Issue], is)) > 0 && !c.ToReporter {
+			if p.ledger != nil && len(record.Unheard(st, p.ledger.Notes[c.Issue], is)) > 0 && !c.ToReporter {
 				// A person's comment it reads now, an answer to the
 				// reviewer's question among them (#1331): what it settles
 				// goes into the Scope, the role's at every level
@@ -211,7 +212,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 					c.Revise = append(c.Revise, s)
 				}
 			}
-			if (slices.Contains(is.Labels, LabelBlocked) || slices.Contains(is.Labels, LabelToRefine)) && len(ScopeAsked(comments)) > 0 && !c.ToReporter {
+			if (slices.Contains(is.Labels, record.LabelBlocked) || slices.Contains(is.Labels, record.LabelToRefine)) && len(record.ScopeAsked(comments)) > 0 && !c.ToReporter {
 				// The developer blocked it, or sent it back to refine, to
 				// ask for files outside its Scope (#921, ADR-0063 §9): the
 				// Scope, the role's at every level (ADR-0060), rewritten
@@ -267,15 +268,15 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		}
 	case "ready":
 		c.Assumed, c.Written, c.Retested = nil, "", ""
-		if slices.Contains(is.Labels, StateLabel("doing")) {
+		if slices.Contains(is.Labels, record.StateLabel("doing")) {
 			// The line is building it: one state label, never a second.
 			return "developing", fmt.Sprintf("not moved to ready: #%d is developing", c.Issue)
 		}
 		// A person's yes, or their body written since the role read it,
 		// answers it; never the role's own refine of this run.
-		st, answered := p.ledger.States[c.Issue], Accepted(is)
-		answered = answered || st != nil && st.Body != "" && st.Body != BodyDigest(is.Body) && !p.refining[c.Issue]
-		_, open := Unanswered(p.ledger.Notes[c.Issue], role, is)
+		st, answered := p.ledger.States[c.Issue], record.Accepted(is)
+		answered = answered || st != nil && st.Body != "" && st.Body != record.BodyDigest(is.Body) && !p.refining[c.Issue]
+		_, open := record.Unanswered(p.ledger.Notes[c.Issue], role, is)
 		if open && !answered && p.askedNow[c.Issue] == 0 && p.config.Wait.For(is).Never {
 			// Its own question, answered as the role reads it: the ready
 			// quotes the answer, found again in a person's comment since
@@ -289,7 +290,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		if l := p.config.Untestable; l != "" && slices.Contains(is.Labels, l) {
 			return "not-ready", fmt.Sprintf("not moved to ready: #%d carries %s, the label of an issue the line cannot test; a person removes it to let it go on", c.Issue, l)
 		}
-		if missing := NotReady(is, p.ledger.States[c.Issue], Accepted(is)); len(missing) > 0 {
+		if missing := record.NotReady(is, p.ledger.States[c.Issue], record.Accepted(is)); len(missing) > 0 {
 			// Drafts no person accepted, past the level's delay: taken as
 			// assumptions, the issue goes on (ADR-0060).
 			names, written, later := p.assumable(f, is, p.ledger.States[c.Issue])
@@ -301,14 +302,14 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 		if rule, why := p.answerUnwritten(is, c); rule != "" {
 			return rule, why
 		}
-		if unread, own := ScenariosUnread(is, p.ledger.States[c.Issue]); unread && p.config.Tester && c.Proof == nil && !Readied(is) {
+		if unread, own := record.ScenariosUnread(is, p.ledger.States[c.Issue]); unread && p.config.Tester && c.Proof == nil && !record.Readied(is) {
 			// No test could name a scenario: ready, it would skip its
 			// tests without a word (#855). Held, said on the issue.
 			if p.unread == nil {
 				p.unread = map[int]string{}
 			}
 			p.unread[c.Issue] = scenariosUnreadWhy(own)
-			return "scenarios-unread", fmt.Sprintf("not moved to ready: %s (%s)", ScenariosNoneSilent, worktext.ScenarioForm)
+			return "scenarios-unread", fmt.Sprintf("not moved to ready: %s (%s)", record.ScenariosNoneSilent, worktext.ScenarioForm)
 		}
 		if c.Proof != nil && !c.Retest {
 			return p.checkProof(f, c)
@@ -335,7 +336,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *Proposal) (r
 // not see. The role's one comment says the section is a draft and how to
 // make it yours: workline:accepted, or an edit (ADR-0038). An issue an
 // earlier engine drafted holds a visible line too; read the same.
-func DraftLine(role string) string { return DraftMarker }
+func DraftLine(role string) string { return record.DraftMarker }
 
 // Refine is an issue's body with the sections it lacks written: one there
 // but empty (an issue form's "_No response_") filled in place, one missing
@@ -346,7 +347,7 @@ func DraftLine(role string) string { return DraftMarker }
 // the top as the Need draft is written: Description among added; what it
 // folded there — a cause, its fix — goes to the end of the last builder's
 // section written, kept on top when none is (#841).
-func Refine(body string, c Proposal, role string) (string, []string, []string) {
+func Refine(body string, c record.Proposal, role string) (string, []string, []string) {
 	have := worktext.ByMeaning(body)
 	body, footer := worktext.Footer(body) // a section added goes above the body's footer
 	body = strings.TrimRight(body, " \r\n")
@@ -357,14 +358,14 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 	}
 	var writes []write
 	var kept []string
-	for _, m := range Layout() {
-		text := Inert(strings.TrimSpace(c.Text(m))) // no quick action run on GitLab when the body is written
+	for _, m := range record.Layout() {
+		text := record.Inert(strings.TrimSpace(c.Text(m))) // no quick action run on GitLab when the body is written
 		if text == "" || worktext.Has(c.Refused, m) || worktext.Testers(m) && role != TesterRole {
 			// The Verification is the tester's to write (ADR-0066): one
 			// another role gives is left out.
 			continue
 		}
-		if DraftedMeaning(m) {
+		if record.DraftedMeaning(m) {
 			text = DraftLine(role) + "\n\n" + text
 		}
 		// A section there is written under its heading in the body; one
@@ -379,7 +380,7 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 		// answer the reviewer, or to add to it what the issue settles,
 		// each line a person wrote kept word for word (#2512).
 		revise := worktext.Has(c.Revise, m) || m == worktext.Scope && keepsLines(old.Text, text)
-		revised := ok && strings.TrimSpace(old.Text) != "" && revise && Squeeze(StripDrafts(old.Text)) != Squeeze(StripDrafts(text))
+		revised := ok && strings.TrimSpace(old.Text) != "" && revise && record.Squeeze(StripDrafts(old.Text)) != record.Squeeze(StripDrafts(text))
 		if ok && strings.TrimSpace(old.Text) != "" && !revised {
 			kept = append(kept, name)
 			continue
@@ -388,19 +389,19 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 	}
 	below := -1 // the last builder's section written: what the top folded goes there
 	for i, w := range writes {
-		if Builder(w.m) {
+		if record.Builder(w.m) {
 			below = i
 		}
 	}
 	var added []string
 	for i, w := range writes {
-		if w.m == worktext.Need && c.Lift && DescriptionOf(body) != "" {
+		if w.m == worktext.Need && c.Lift && record.DescriptionOf(body) != "" {
 			// Its text on top, a role's, is this draft now: said once.
 			if folded := Folded(body); folded != "" && below >= 0 {
 				writes[below].text += "\n\n" + folded
 			}
 			body = withoutTop(body, below < 0)
-			added = append(added, DescriptionName)
+			added = append(added, record.DescriptionName)
 		}
 		switch {
 		case w.revised:
@@ -426,10 +427,10 @@ func Refine(body string, c Proposal, role string) (string, []string, []string) {
 func keepsLines(old, text string) bool {
 	have := map[string]bool{}
 	for _, l := range strings.Split(StripDrafts(text), "\n") {
-		have[Squeeze(l)] = true
+		have[record.Squeeze(l)] = true
 	}
 	for _, l := range strings.Split(StripDrafts(old), "\n") {
-		if t := Squeeze(l); t != "" && !have[t] {
+		if t := record.Squeeze(l); t != "" && !have[t] {
 			return false
 		}
 	}
@@ -437,7 +438,7 @@ func keepsLines(old, text string) bool {
 }
 
 // isBuilder says whether a section, by its heading, is of the builder's part.
-func isBuilder(name string) bool { return Builder(worktext.MeaningOf(name)) }
+func isBuilder(name string) bool { return record.Builder(worktext.MeaningOf(name)) }
 
 // insert adds a section where the layout puts it: after the nearest one
 // before it in the body — above the break when it is the person's —, else
@@ -458,7 +459,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 		}
 		return lines[i][:strings.Index(lines[i], " ")+1] + name + "\n\n" + text
 	}
-	order := Layout()
+	order := record.Layout()
 	k := slices.Index(order, m)
 	for _, before := range slices.Backward(order[:k]) {
 		i, ok := at[before]
@@ -472,7 +473,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 			}
 			next++
 		}
-		if b := breakAbove(lines, next); b >= 0 && !Builder(m) {
+		if b := breakAbove(lines, next); b >= 0 && !record.Builder(m) {
 			next = b
 		}
 		return splice(lines, next, section(i))
@@ -483,7 +484,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 			continue
 		}
 		to := i
-		if b := breakAbove(lines, i); b >= 0 && !Builder(m) {
+		if b := breakAbove(lines, i); b >= 0 && !record.Builder(m) {
 			to = b
 		}
 		return splice(lines, to, section(i))
@@ -573,7 +574,7 @@ func StripDrafts(body string) string {
 	var out []string
 	lines := strings.Split(body, "\n")
 	for i := 0; i < len(lines); i++ {
-		if strings.Contains(lines[i], DraftMarker) {
+		if strings.Contains(lines[i], record.DraftMarker) {
 			if i+1 < len(lines) && strings.TrimSpace(lines[i+1]) == "" {
 				i++ // and the blank line after it
 			}
@@ -589,16 +590,16 @@ func StripDrafts(body string) string {
 // rewritten in plain words, and where the text before is — the forge's edit history, which no forge links to.
 // A Verification or Scope a person wrote, rewritten, is in that history too
 // (ADR-0060): never quoted here.
-func refined(c Proposal) string {
+func refined(c record.Proposal) string {
 	var added, changed []string
 	var said []string
 	for _, n := range c.Added {
 		name := n
-		if n == DescriptionName {
+		if n == record.DescriptionName {
 			said = append(said, fmt.Sprintf("Rewrote: the text on top as the %s, in plain words.", worktext.Name(worktext.Need)))
 			continue
 		}
-		if Drafted(n) {
+		if record.Drafted(n) {
 			name += " (draft)"
 		}
 		if worktext.Has(c.Revise, worktext.MeaningOf(n)) {
@@ -616,7 +617,7 @@ func refined(c Proposal) string {
 	if len(added) > 0 || len(changed) > 0 || len(said) == 0 {
 		said = append([]string{fmt.Sprintf("Added: %s. Changed: %s.", list(added), list(changed))}, said...)
 	}
-	said = append(said, NotWritten(c)...)
+	said = append(said, record.NotWritten(c)...)
 	for _, d := range c.ScopeDropped {
 		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", worktext.Name(worktext.Scope), d))
 	}

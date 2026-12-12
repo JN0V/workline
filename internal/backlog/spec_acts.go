@@ -5,6 +5,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // LeftOpen says why a clean spec review does not move an issue to ready
@@ -17,8 +18,8 @@ import (
 //     changed lifts it. A person's comment since is read by the agent
 //     first (Unheard), whose own `ready` is taken; a person putting the
 //     label back undoes the move.
-func LeftOpen(st *State, notes []forge.Note, is forge.Issue, role string) string {
-	if s, open := Unanswered(notes, role, is); open && (st == nil || st.Assumed < s.Round) {
+func LeftOpen(st *record.State, notes []forge.Note, is forge.Issue, role string) string {
+	if s, open := record.Unanswered(notes, role, is); open && (st == nil || st.Assumed < s.Round) {
 		return "its question to a person waits for an answer, or for its assumption once the delay passed (acts.ask.wait)"
 	}
 	if st == nil {
@@ -29,7 +30,7 @@ func LeftOpen(st *State, notes []forge.Note, is forge.Issue, role string) string
 		case "ready":
 			return ""
 		case "unready":
-			if d.Body != "" && d.Body == BodyDigest(is.Body) {
+			if d.Body != "" && d.Body == record.BodyDigest(is.Body) {
 				return "the product owner moved it back to refine on " + d.Day + ", its body unchanged since"
 			}
 			return ""
@@ -41,11 +42,11 @@ func LeftOpen(st *State, notes []forge.Note, is forge.Issue, role string) string
 // Own are the sections of a body the role rewrites to answer a person's
 // comment on its proposal (ADR-0038): those with text it may rewrite
 // (Rewritable).
-func Own(is forge.Issue, st *State) []string {
+func Own(is forge.Issue, st *record.State) []string {
 	have := worktext.ByMeaning(is.Body)
 	var out []string
-	for _, m := range Layout() {
-		if s, ok := have[m]; ok && strings.TrimSpace(s.Text) != "" && Rewritable(is, st, m) {
+	for _, m := range record.Layout() {
+		if s, ok := have[m]; ok && strings.TrimSpace(s.Text) != "" && record.Rewritable(is, st, m) {
 			out = append(out, s.Heading)
 		}
 	}

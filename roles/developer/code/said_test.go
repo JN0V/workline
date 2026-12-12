@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // A claim is let go at claim-hours exactly, not an hour before; one an
@@ -117,7 +117,7 @@ func TestNoCodeOnOtherBody(t *testing.T) {
 // body before it was left out still reads the same body.
 func TestBodyChangedEngineLine(t *testing.T) {
 	body := "## Need\n\nI want to add."
-	blocked := body + "\n\nBlocked by #9. " + backlog.BlockedByMarker
+	blocked := body + "\n\nBlocked by #9. " + record.BlockedByMarker
 	if devmark.BodyChanged(devmark.BodyMark(body), blocked) {
 		t.Error("the engine's line read as a change")
 	}

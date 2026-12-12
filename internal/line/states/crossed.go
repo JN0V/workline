@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -34,7 +34,7 @@ func crossed(st *stateStep, out verdict.Outcome, blockNow func(rule, why string)
 	if !here {
 		return
 	}
-	if st.role == backlog.Keeper || st.tier == backlog.TierXLarge || slices.Contains(st.write.Record.Sized, st.from.Name) {
+	if st.role == record.Keeper || st.tier == record.TierXLarge || slices.Contains(st.write.Record.Sized, st.from.Name) {
 		labels() // a person's to answer: the tiers it may put are there
 	} else if ok, _ := revisits(cfg); !ok {
 		labels()
@@ -43,11 +43,11 @@ func crossed(st *stateStep, out verdict.Outcome, blockNow func(rule, why string)
 	size := fmt.Sprintf("%s's run on it is too big for its context: %s", who, oneLine(out.Said))
 	ok, why := revisits(cfg)
 	switch {
-	case st.role == backlog.Keeper:
+	case st.role == record.Keeper:
 		blockNow("size-crossed-own", size+"; no role is left to ask: a person narrows or splits it, or raises the setting named")
-	case st.tier == backlog.TierXLarge:
+	case st.tier == record.TierXLarge:
 		// The top tier, a person's (ADR-0064, §4): nothing above it.
-		blockNow("size-crossed-top", fmt.Sprintf("%s, at the top size tier (`%s`): a person narrows or splits it", size, backlog.LabelSizeXLarge))
+		blockNow("size-crossed-top", fmt.Sprintf("%s, at the top size tier (`%s`): a person narrows or splits it", size, record.LabelSizeXLarge))
 	case slices.Contains(st.write.Record.Sized, st.from.Name):
 		blockNow("size-crossed-again", fmt.Sprintf("%s; the product owner was asked on its size from %s already: a person narrows or splits it, or raises the setting named", size, st.from.Name))
 	case !ok:
@@ -75,12 +75,12 @@ func sizeAsked(res *Result, rec Record, issue int) *stateStep {
 		said = "its size, predicted past its normal at refine, is asked now that its tests are written"
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-revisit", Level: "info", Where: fmt.Sprintf("#%d", issue),
-		Message: fmt.Sprintf("blocked, read again by the %s: %s", backlog.Keeper, said)})
+		Message: fmt.Sprintf("blocked, read again by the %s: %s", record.Keeper, said)})
 	next := rec
 	next.SizeOf, next.Revisited = "", clock().UTC().Format(time.RFC3339)
 	// rec: the record read, so a machine error of its run counts against
 	// the budget (runStateStep), the question kept for the run again.
-	return &stateStep{role: backlog.Keeper, write: StateWrite{Issue: issue, Record: next}, rec: rec,
+	return &stateStep{role: record.Keeper, write: StateWrite{Issue: issue, Record: next}, rec: rec,
 		inputs: map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: rec.From, inputname.SizeInput: rec.SizeOf}}
 }
 
@@ -97,7 +97,7 @@ func sizeRetry(res *Result, rec Record, issue int) (inputs map[string]string, sp
 	again, until, why := errs.retry(clock().UTC())
 	switch {
 	case why != "":
-		said := fmt.Sprintf("the %s's runs on its size failed: %s; a person narrows or splits it, or raises the setting named", roleSaid(backlog.Keeper), why)
+		said := fmt.Sprintf("the %s's runs on its size failed: %s; a person narrows or splits it, or raises the setting named", roleSaid(record.Keeper), why)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "machine-error-spent", Level: "warn", Where: where, Message: said})
 		now := rec
 		now.SizeOf, now.Errors, now.Why = "", nil, rec.Why+"; "+said
@@ -105,12 +105,12 @@ func sizeRetry(res *Result, rec Record, issue int) (inputs map[string]string, sp
 		return nil, &StateWrite{Issue: issue, Record: now, Blocked: said}, false
 	case !again:
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where,
-			Message: fmt.Sprintf("the %s's last run on it failed (%s): run again from %s", backlog.Keeper, errs.Kind, until.UTC().Format("2006-01-02 15:04 UTC"))})
+			Message: fmt.Sprintf("the %s's last run on it failed (%s): run again from %s", record.Keeper, errs.Kind, until.UTC().Format("2006-01-02 15:04 UTC"))})
 		res.Waiting = append(res.Waiting, issue) // an error backoff pending: the heartbeat goes on
 		return nil, nil, true
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-retry", Level: "info", Where: where,
-		Message: fmt.Sprintf("the %s's last run on it failed (%s): run again, try %d of %d", backlog.Keeper, errs.Kind, errs.By[errs.Kind], ErrorBudget)})
+		Message: fmt.Sprintf("the %s's last run on it failed (%s): run again, try %d of %d", record.Keeper, errs.Kind, errs.By[errs.Kind], ErrorBudget)})
 	return map[string]string{inputname.FailedInput: errs.Said}, nil, false
 }
 
@@ -140,10 +140,10 @@ func tierLabels(res *Result, f forge.Forge, noApply bool) {
 	if !ok || noApply {
 		return
 	}
-	for _, tier := range []string{backlog.TierLarge, backlog.TierXLarge} {
-		if err := backlog.EnsureTierLabel(b, tier); err != nil {
+	for _, tier := range []string{record.TierLarge, record.TierXLarge} {
+		if err := record.EnsureTierLabel(b, tier); err != nil {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "label-not-made", Level: "warn",
-				Message: fmt.Sprintf("the label %s could not be made in the forge's list, for a person to put: %v", backlog.TierLabel(tier), err)})
+				Message: fmt.Sprintf("the label %s could not be made in the forge's list, for a person to put: %v", record.TierLabel(tier), err)})
 		}
 	}
 }
@@ -154,16 +154,16 @@ func tierLabels(res *Result, f forge.Forge, noApply bool) {
 // written now, on its Draft, it is split, or granted, before any
 // developer run. Asked once from its state (Sized); nil when not due.
 func splitAfterTests(res *Result, cfg *routing.Config, s routing.State, is forge.Issue, now Record, comments []string) *StateWrite {
-	if s.Role != developerRole || slices.Contains(now.Sized, s.Name) || backlog.SizeTier(is.Labels) != "" {
+	if s.Role != developerRole || slices.Contains(now.Sized, s.Name) || record.SizeTier(is.Labels) != "" {
 		return nil
 	}
 	if ok, _ := revisits(cfg); !ok {
 		return nil // no product owner reads it here: the developer takes it, a crossing a person's
 	}
-	if kind, _ := backlog.KindOf(is.Labels); kind != backlog.KindBug {
+	if kind, _ := record.KindOf(is.Labels); kind != record.KindBug {
 		return nil
 	}
-	st, found, err := backlog.ReadState(comments, backlog.Keeper)
+	st, found, err := record.ReadState(comments, record.Keeper)
 	if !found || err != nil || !st.SplitTests || len(st.Split) > 0 {
 		return nil
 	}

@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states"
 )
 
@@ -25,7 +25,7 @@ func noSplit(is forge.Issue, off bool, first string) string {
 	switch {
 	case off:
 		return "this project allows no splits (`split` off in its settings): grant it, or leave it to a person"
-	case backlog.PartOf(is.Body) > 0:
+	case record.PartOf(is.Body) > 0:
 		return "a part of a split is never split again"
 	case first != "":
 		return first
@@ -39,7 +39,7 @@ func noSplit(is forge.Issue, off bool, first string) string {
 // split, the line asking it once they are (predictSaid). None where the
 // line runs no tester.
 func testsFirst(f any, is forge.Issue, runsTester bool) string {
-	if kind, _ := backlog.KindOf(is.Labels); kind != backlog.KindBug || !runsTester {
+	if kind, _ := record.KindOf(is.Labels); kind != record.KindBug || !runsTester {
 		return ""
 	}
 	if m, ok := f.(interface {
@@ -71,20 +71,20 @@ func backstopSaid(is forge.Issue, comments []string, off bool, why, news string,
 	if !states.BackstopAsked(comments) {
 		return ""
 	}
-	person := fmt.Sprintf("`blocked`, `person: true`, why no part of it passes its own scenarios apart: a person gives it `%s` or splits it by hand", backlog.LabelSizeXLarge)
+	person := fmt.Sprintf("`blocked`, `person: true`, why no part of it passes its own scenarios apart: a person gives it `%s` or splits it by hand", record.LabelSizeXLarge)
 	decide := "split it into new issues, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, each counted on its own backstop, then `blocked`, `person: true`: a person accepts it from what its parts deliver; or " + person
 	if no := noSplit(is, off, ""); no != "" {
 		decide = person + " (no `split`: " + no + ")"
 	}
 	return fmt.Sprintf("Blocked (%s), at its backstop: %s. Read again because %s. Spent on it so far: %s. Its runs in all reached its backstop: no role runs on it again as it is, and neither a narrower %s nor a size tier you grant lifts it. Decide one, its `why` one plain line: %s. Never `ready`, `unblock`, `refine` nor `size` on it.\n",
-		backlog.LabelBlocked, why, news, spent(), worktext.Name(worktext.Scope), decide)
+		record.LabelBlocked, why, news, spent(), worktext.Name(worktext.Scope), decide)
 }
 
 // predictSaid asks for is's size at ready, against its normal (§2): split
 // or granted before any token is spent on it. None for a parent split
 // already: its parts carry its size.
-func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlog.State, off bool, first string) string {
-	if len(backlog.SplitInto(is, st)) > 0 {
+func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *record.State, off bool, first string) string {
+	if len(record.SplitInto(is, st)) > 0 {
 		return ""
 	}
 	n, measured := states.IssueNormal(b, open, is)
@@ -101,8 +101,8 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *backlo
 		// split once the tester wrote them, before the developer.
 		past = append(past, "its parts each passing their own scenarios apart, `ready` it with `too-big: true`: "+first+", so it goes to its tests first, and the line asks you its split once they are written, before the developer takes it")
 	}
-	if backlog.SizeTier(is.Labels) == "" {
-		past = append(past, fmt.Sprintf("its need one no part proves apart, `size` with `tier: %s`, then `ready`", backlog.TierLarge))
+	if record.SizeTier(is.Labels) == "" {
+		past = append(past, fmt.Sprintf("its need one no part proves apart, `size` with `tier: %s`, then `ready`", record.TierLarge))
 	}
 	if len(past) == 0 {
 		return ""

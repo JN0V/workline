@@ -10,6 +10,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // An issue the code made obsolete is announced on it first, then closed at
@@ -23,11 +24,11 @@ const LabelObsolete = "workline:obsolete"
 // Announcement is what the engine wrote when it announced an issue
 // obsolete, read back from its comment's block.
 type Announcement struct {
-	Quote     Quote  `yaml:"quote"`
-	Why       string `yaml:"why"`
-	Commit    string `yaml:"commit"`
-	Announced string `yaml:"announced"`    // the day it was announced, YYYY-MM-DD
-	By        string `yaml:"by,omitempty"` // the model that proposed it
+	Quote     record.Quote `yaml:"quote"`
+	Why       string       `yaml:"why"`
+	Commit    string       `yaml:"commit"`
+	Announced string       `yaml:"announced"`    // the day it was announced, YYYY-MM-DD
+	By        string       `yaml:"by,omitempty"` // the model that proposed it
 }
 
 // Key is the evidence an announcement rests on: kept open once, not
@@ -36,8 +37,8 @@ func (a Announcement) Key() string { return ObsoleteKey(a.Quote) }
 
 // ObsoleteKey names a quote's evidence: its file or issue, and a digest of
 // its text, spaces aside.
-func ObsoleteKey(q Quote) string {
-	sum := sha256.Sum256([]byte(Squeeze(q.Text)))
+func ObsoleteKey(q record.Quote) string {
+	sum := sha256.Sum256([]byte(record.Squeeze(q.Text)))
 	where := q.Path
 	if q.Issue > 0 {
 		where = fmt.Sprintf("#%d", q.Issue)
@@ -53,7 +54,7 @@ func KeptMarker(role string) string { return forge.Marker(role + "/obsolete-kept
 
 // ExemptLabel is the first of an issue's labels that keeps it from being
 // announced or closed as obsolete, or "".
-func ExemptLabel(is forge.Issue, s Setting) string {
+func ExemptLabel(is forge.Issue, s record.Setting) string {
 	for _, l := range is.Labels {
 		if slices.Contains(s.ExemptLabels(), l) {
 			return l
@@ -65,17 +66,17 @@ func ExemptLabel(is forge.Issue, s Setting) string {
 // AnnouncementComment is the comment announcing an issue obsolete: to its
 // reporter and its watchers, why, the code quoted, from when it may be
 // closed and how to keep it open; then the block the engine reads back.
-func AnnouncementComment(author string, c Proposal, role string, a Announcement, days int) string {
+func AnnouncementComment(author string, c record.Proposal, role string, a Announcement, days int) string {
 	who := ""
 	if author != "" {
 		who = "@" + author + ", "
 	}
-	when, _ := time.Parse(DateLayout, a.Announced)
-	from := when.AddDate(0, 0, days).Format(DateLayout)
+	when, _ := time.Parse(record.DateLayout, a.Announced)
+	from := when.AddDate(0, 0, days).Format(record.DateLayout)
 	why := strings.ReplaceAll(strings.TrimSpace(c.Why), "```", "'''")
 	var b strings.Builder
 	fmt.Fprintf(&b, "%sthis issue looks obsolete: the code it is about changed (commit %s).\n\n", who, a.Commit)
-	fmt.Fprintf(&b, "%s %s\n\n", Cite(a.Quote), why)
+	fmt.Fprintf(&b, "%s %s\n\n", record.Cite(a.Quote), why)
 	fmt.Fprintf(&b, "The %s will close it at a run from %s, if a second judge agrees, unless someone writes here or takes the label `%s` off. "+
 		"If it is not solved, say so, or take the label off: it stays open, and is not announced again for this code. Closed, it can be reopened.\n\n",
 		strings.ReplaceAll(role, "-", " "), from, LabelObsolete)
@@ -90,14 +91,14 @@ func AnnouncementComment(author string, c Proposal, role string, a Announcement,
 // written after it; nil when there is none, or it does not read.
 func LastAnnouncement(notes []forge.Note, role string) (*Announcement, []forge.Note) {
 	for i := len(notes) - 1; i >= 0; i-- {
-		if last, engine := EngineMarker(notes[i].Body); !engine || last != AnnounceMarker(role) {
+		if last, engine := record.EngineMarker(notes[i].Body); !engine || last != AnnounceMarker(role) {
 			continue
 		}
 		at := strings.LastIndex(notes[i].Body, engineBlock)
 		if at < 0 {
 			return nil, nil
 		}
-		text, ok := YAMLBlock(notes[i].Body[at:])
+		text, ok := record.YAMLBlock(notes[i].Body[at:])
 		if !ok {
 			return nil, nil
 		}
@@ -123,20 +124,20 @@ type Obsolete struct {
 // (none, or settled already — its evidence in the state's kept), kept open
 // (someone wrote, the label taken off, an exempt label, the code quoted
 // gone), waiting for its day, or due for the judge.
-func ReadObsolete(repo string, is forge.Issue, notes []forge.Note, st *State, role string, s Setting, now time.Time) Obsolete {
+func ReadObsolete(repo string, is forge.Issue, notes []forge.Note, st *record.State, role string, s record.Setting, now time.Time) Obsolete {
 	a, after := LastAnnouncement(notes, role)
 	if a == nil || slices.Contains(st.Kept, a.Key()) {
 		return Obsolete{}
 	}
 	o := Obsolete{Announcement: a}
-	when, err := time.Parse(DateLayout, a.Announced)
+	when, err := time.Parse(record.DateLayout, a.Announced)
 	if err != nil {
 		o.Keep, o.Say = "its announcement has no date that reads", true
 		return o
 	}
-	o.From = when.AddDate(0, 0, s.Delay()).Format(DateLayout)
+	o.From = when.AddDate(0, 0, s.Delay()).Format(record.DateLayout)
 	for _, n := range after {
-		if _, engine := EngineMarker(n.Body); engine || n.Bot {
+		if _, engine := record.EngineMarker(n.Body); engine || n.Bot {
 			continue
 		}
 		who := "someone"
@@ -153,7 +154,7 @@ func ReadObsolete(repo string, is forge.Issue, notes []forge.Note, st *State, ro
 		o.Keep = "it bears the label " + ExemptLabel(is, s) + ", exempt"
 	case !quoteInRepo(repo, a.Quote):
 		o.Keep, o.Say = "the code quoted is no longer there: the evidence changed", true
-	case now.Format(DateLayout) >= o.From:
+	case now.Format(record.DateLayout) >= o.From:
 		o.Due = true
 	}
 	return o
@@ -161,7 +162,7 @@ func ReadObsolete(repo string, is forge.Issue, notes []forge.Note, st *State, ro
 
 // quoteInRepo says whether a file quote is still in the commit the run is
 // on; a quote from an issue is taken as there.
-func quoteInRepo(repo string, q Quote) bool {
+func quoteInRepo(repo string, q record.Quote) bool {
 	if q.Path == "" {
 		return true
 	}
@@ -205,7 +206,7 @@ const JudgeQuestion = "Is this issue solved, or made moot, by the code as it is 
 func JudgeMaterial(repo string, is forge.Issue, a Announcement, code string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## The issue: #%d %s\n\n%s\n\n", is.ID, is.Title, strings.TrimSpace(is.Body))
-	fmt.Fprintf(&b, "## Why it was announced obsolete\n\n%s %s\n\nAnnounced on %s, at commit %s.\n\n", Cite(a.Quote), a.Why, a.Announced, a.Commit)
+	fmt.Fprintf(&b, "## Why it was announced obsolete\n\n%s %s\n\nAnnounced on %s, at commit %s.\n\n", record.Cite(a.Quote), a.Why, a.Announced, a.Commit)
 	if code != "" {
 		fmt.Fprintf(&b, "## %s, as it is now\n\n```\n%s\n```\n", a.Quote.Path, code)
 	}
@@ -220,7 +221,7 @@ func KeptComment(why string) string {
 
 // ClosingComment is what an obsolete issue is told as it is closed after
 // its announcement.
-func ClosingComment(c Proposal, role string) string {
+func ClosingComment(c record.Proposal, role string) string {
 	return fmt.Sprintf("Obsolete: the code it is about changed.\n\n%s %s\n\nAnnounced on %s; nobody wrote since, and a second judge agreed — %s.\n\nClosed by the %s role. Reopen it to undo: a closing undone puts this kind of act back to a person.",
-		Cite(*c.Quote), strings.TrimSpace(c.Why), c.Announced, c.Judge, role)
+		record.Cite(*c.Quote), strings.TrimSpace(c.Why), c.Announced, c.Judge, role)
 }

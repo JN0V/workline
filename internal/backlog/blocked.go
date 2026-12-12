@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // UnblockTo is where an unblock may send an issue blocked from state
@@ -57,7 +58,7 @@ func ScopeKept(comments []string) []string {
 // name is added to it, and its why says so. All the files kept, for the
 // check that a Scope's files are in the repository: they are on the pull
 // request's branch only, until it merges.
-func (p *Plan) scopeKeptOf(f forge.Backlog, is forge.Issue, c *Proposal) ([]string, error) {
+func (p *Plan) scopeKeptOf(f forge.Backlog, is forge.Issue, c *record.Proposal) ([]string, error) {
 	if f == nil {
 		return nil, nil
 	}
@@ -85,32 +86,32 @@ func (p *Plan) scopeKeptOf(f forge.Backlog, is forge.Issue, c *Proposal) ([]stri
 // developer asks its Scope widened with (ScopeAsked); none for another,
 // or with no forge.
 func (p *Plan) scopeAskOf(f forge.Backlog, is forge.Issue) ([]string, error) {
-	if f == nil || !slices.Contains(is.Labels, LabelBlocked) && !slices.Contains(is.Labels, LabelToRefine) {
+	if f == nil || !slices.Contains(is.Labels, record.LabelBlocked) && !slices.Contains(is.Labels, record.LabelToRefine) {
 		return nil, nil
 	}
 	comments, err := f.Comments(forge.Target{Kind: "issue", ID: is.ID})
 	if err != nil {
 		return nil, err
 	}
-	return ScopeAsked(comments), nil
+	return record.ScopeAsked(comments), nil
 }
 
 // checkBlocked says why an act on a blocked issue, or an unblock or a
 // blocked on one that is not, cannot be done; nothing when it can.
-func (p *Plan) checkBlocked(c *Proposal) (rule, why string) {
+func (p *Plan) checkBlocked(c *record.Proposal) (rule, why string) {
 	is, ok := p.issues[c.Issue]
-	blocked := ok && slices.Contains(is.Labels, LabelBlocked)
+	blocked := ok && slices.Contains(is.Labels, record.LabelBlocked)
 	switch {
 	case (c.Do == "unblock" || c.Do == "blocked") && !ok:
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	case (c.Do == "unblock" || c.Do == "blocked") && !blocked:
-		return "not-blocked", fmt.Sprintf("#%d is not %s: nothing to unblock nor keep blocked", c.Issue, LabelBlocked)
+		return "not-blocked", fmt.Sprintf("#%d is not %s: nothing to unblock nor keep blocked", c.Issue, record.LabelBlocked)
 	case c.Do == "unblock" && !slices.Contains(UnblockTo(p.config.RevisitFrom), c.To):
 		return "unblock-to", fmt.Sprintf("#%d goes back to %s only, not %q", c.Issue, orList(UnblockTo(p.config.RevisitFrom)), c.To)
 	case (c.Do == "unblock" || c.Do == "blocked") && p.revisited[c.Issue] != "":
 		return "once-a-run", fmt.Sprintf("#%d: one decision on a blocked issue a run; the %s before it is kept", c.Issue, p.revisited[c.Issue])
 	case c.Do == "ready" && blocked:
-		return "blocked-first", fmt.Sprintf("#%d is %s: `unblock` it, to the state it came from or to refine, rather than ready", c.Issue, LabelBlocked)
+		return "blocked-first", fmt.Sprintf("#%d is %s: `unblock` it, to the state it came from or to refine, rather than ready", c.Issue, record.LabelBlocked)
 	case c.Do == "unblock" && p.narrowDropped[c.Issue]:
 		return "scope-not-narrowed", fmt.Sprintf("not moved out of Blocked: its run crossed its size, and the narrowing of its %s beside this was not written: back on the same %[1]s, the run would cross the same", worktext.Name(worktext.Scope))
 	case c.Do == "unblock" && len(p.widenDropped[c.Issue]) > 0:
@@ -128,14 +129,14 @@ func (p *Plan) checkBlocked(c *Proposal) (rule, why string) {
 // refinedAlone says whether the blocked issue id, in this run, has a
 // refine done, decided before any unblock (Decide's order), and no
 // unblock, blocked, close nor split of the agent's (#1206).
-func (p *Plan) refinedAlone(id int, closes map[int]Proposal) bool {
+func (p *Plan) refinedAlone(id int, closes map[int]record.Proposal) bool {
 	for _, c := range closes {
 		if c.Issue == id && !c.IfRefined && slices.Contains([]string{"unblock", "blocked", "close", "split"}, c.Do) {
 			return false
 		}
 	}
 	return slices.ContainsFunc(p.Decisions, func(d Decision) bool {
-		return d.Act.Issue == id && d.Act.Do == "refine" && d.Mode == Act && !d.Act.ToReporter
+		return d.Act.Issue == id && d.Act.Do == "refine" && d.Mode == record.Act && !d.Act.ToReporter
 	})
 }
 
@@ -155,5 +156,5 @@ func orList(names []string) string {
 // issue blocked for it (ADR-0064, step 3).
 func (p *Plan) sizeAsked(id int) bool {
 	is, ok := p.issues[id]
-	return ok && p.config.SizeAsked && p.config.Sized == id && slices.Contains(is.Labels, LabelBlocked)
+	return ok && p.config.SizeAsked && p.config.Sized == id && slices.Contains(is.Labels, record.LabelBlocked)
 }

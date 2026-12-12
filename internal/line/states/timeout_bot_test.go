@@ -8,12 +8,13 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // asked is the product owner's question to the reporter ann, written at at.
 func askedAt(at time.Time) forge.Note {
 	return forge.Note{
-		Body:    backlog.Ask("ann", "What did you expect?", 1) + "\n\n" + backlog.AskMarker(backlog.Keeper, 1),
+		Body:    backlog.Ask("ann", "What did you expect?", 1) + "\n\n" + record.AskMarker(record.Keeper, 1),
 		Created: at.Format(time.RFC3339),
 	}
 }

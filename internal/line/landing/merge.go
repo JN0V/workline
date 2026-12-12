@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/steer"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -354,7 +354,7 @@ func acceptedWholeLabel(f any) string {
 
 // plainAccepted is `workline:accepted` alone, either spelling.
 func plainAccepted(label string) bool {
-	return backlog.Accepted(forge.Issue{Labels: []string{label}})
+	return record.Accepted(forge.Issue{Labels: []string{label}})
 }
 
 func acceptedWhole(label string) bool {
@@ -695,8 +695,8 @@ func taskAdded(f forge.Forge, m forge.MergeRequest) bool {
 		if err != nil || is == nil {
 			continue
 		}
-		if kind, _ := backlog.KindOf(is.Labels); kind != "" {
-			if kind == backlog.KindFeature || kind == backlog.KindTask {
+		if kind, _ := record.KindOf(is.Labels); kind != "" {
+			if kind == record.KindFeature || kind == record.KindTask {
 				return true
 			}
 			known = true
@@ -884,10 +884,10 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 	// one by one (#1107).
 	if b, ok := f.(forge.Backlog); ok {
 		for _, l := range [][3]string{
-			{backlog.AcceptedLabel(f), "0e8a16", backlog.AcceptedSays},
+			{record.AcceptedLabel(f), "0e8a16", record.AcceptedSays},
 			{acceptedWholeLabel(f), "0b5d1e", acceptedWholeSays},
-			{backlog.LabelSizeLarge, backlog.SizeColor, backlog.TierSays(backlog.TierLarge)},
-			{backlog.LabelSizeXLarge, backlog.SizeColor, backlog.TierSays(backlog.TierXLarge)},
+			{record.LabelSizeLarge, record.SizeColor, record.TierSays(record.TierLarge)},
+			{record.LabelSizeXLarge, record.SizeColor, record.TierSays(record.TierXLarge)},
 		} {
 			err := b.EnsureLabel(l[0], l[1], l[2])
 			switch {
@@ -1024,8 +1024,8 @@ func ownQueue(f forge.Forge, o FollowOptions, res *runner.Result, q []*inLine, s
 	rank, said, head, pos := map[*inLine]int{}, map[string]string{"merge-conflict": "a conflict with " + o.Base, "held-by-conversations": "an open conversation", "persons-comment-open": "a person's comment unanswered", "checks-red": "a red check"}, false, 1
 	for _, e := range q {
 		for _, id := range ClosedIssues(e.mr) {
-			if is, err := f.Issue(id); err == nil && backlog.Priority(*is) > 0 {
-				rank[e] = min(cmp.Or(rank[e], 1<<30), backlog.Priority(*is))
+			if is, err := f.Issue(id); err == nil && record.Priority(*is) > 0 {
+				rank[e] = min(cmp.Or(rank[e], 1<<30), record.Priority(*is))
 			}
 		}
 	}

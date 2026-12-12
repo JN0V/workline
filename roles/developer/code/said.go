@@ -12,11 +12,11 @@ import (
 	"slices"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -39,7 +39,7 @@ func waits(passed []devmark.Passed) []intent.Intention {
 	var out []intent.Intention
 	for _, p := range passed {
 		if p.Next != "" {
-			out = append(out, sayOn(p.Issue, backlog.Said(who, "waits on this issue", p.Why, p.Next)))
+			out = append(out, sayOn(p.Issue, record.Said(who, "waits on this issue", p.Why, p.Next)))
 		}
 	}
 	return out
@@ -67,7 +67,7 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 		if errors.Is(err, forge.ErrUnreachable) {
 			return nil, nil, err
 		}
-		at, ok := backlog.Moment(t.Labeled)
+		at, ok := record.Moment(t.Labeled)
 		if err != nil || !ok {
 			found = append(found, verdict.Finding{Rule: "claim-age-unknown", Level: "warn", Where: where,
 				Message: "the forge does not say when it got " + s.ClaimLabel + ": its claim is kept"})
@@ -75,7 +75,7 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 		}
 		hours := now.Sub(at).Hours()
 		why := fmt.Sprintf("it took this issue on %s, and no pull request closes it %d hours later (claim-hours: %d)",
-			backlog.Day(t.Labeled), int(hours), s.ClaimHours)
+			record.Day(t.Labeled), int(hours), s.ClaimHours)
 		if hours < float64(s.ClaimHours) {
 			// Its agent wrote no code, and the issue's body changed since
 			// the claim read it: a new input, let go at once (#1084).
@@ -91,7 +91,7 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 			if !changed {
 				continue
 			}
-			why = fmt.Sprintf("its agent wrote no code on this issue when it took it on %s, and its body changed since", backlog.Day(t.Labeled))
+			why = fmt.Sprintf("its agent wrote no code on this issue when it took it on %s, and its body changed since", record.Day(t.Labeled))
 		} else {
 			// Its agent wrote no code on the body it still has: let go, it
 			// would be taken again on the same input. The line blocks it
@@ -113,7 +113,7 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 		}
 		out = append(out,
 			intent.Intention{Kind: "label", Value: released(is, s)},
-			sayOn(is.ID, backlog.Said(who, "lets this issue go", why,
+			sayOn(is.ID, record.Said(who, "lets this issue go", why,
 				"it is free again: the developer may take it at a next run, or a person assigns themselves")))
 		found = append(found, verdict.Finding{Rule: "claim-released", Level: "warn", Where: where,
 			Message: why + ": " + s.ClaimLabel + " taken off, said on the issue"})
@@ -199,7 +199,7 @@ func unopened(a devmark.Act, s Settings, repo string) []map[string]any {
 	rec := devmark.Act{Act: "unopened", At: a.At, Issue: a.Issue, From: a.From, Unopened: a.Unopened + 1}
 	why := "its pull request did not open: " + intent.WhyMark
 	if rec.Unopened > 1 {
-		add, remove := []string{backlog.LabelBlocked}, []string{backlog.LabelReady}
+		add, remove := []string{record.LabelBlocked}, []string{record.LabelReady}
 		if line, err := routing.Load(repo); err == nil {
 			if ad, rm, err := line.Move("blocked"); err == nil {
 				add, remove = ad, rm
@@ -210,14 +210,14 @@ func unopened(a devmark.Act, s Settings, repo string) []map[string]any {
 		}
 		return []map[string]any{
 			{"label": map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
-			{"comment": map[string]any{"issue": a.Issue, "sticky": "claim", "body": backlog.Said(who, "blocks this issue",
+			{"comment": map[string]any{"issue": a.Issue, "sticky": "claim", "body": record.Said(who, "blocks this issue",
 				fmt.Sprintf("%s; it did not open the time before either (%d times)", why, rec.Unopened),
 				"a person reads why, fixes the cause, and moves the issue back by its label") + "\n" + rec.Line()}},
 		}
 	}
 	return []map[string]any{
-		{"label": map[string]any{"issue": a.Issue, "add": []string{backlog.LabelReady}, "remove": []string{s.ClaimLabel}}},
-		{"comment": map[string]any{"issue": a.Issue, "sticky": "claim", "body": backlog.Said(who, "gives this issue back", why,
+		{"label": map[string]any{"issue": a.Issue, "add": []string{record.LabelReady}, "remove": []string{s.ClaimLabel}}},
+		{"comment": map[string]any{"issue": a.Issue, "sticky": "claim", "body": record.Said(who, "gives this issue back", why,
 			"it is free again: the developer takes it again at a next run, once; should its pull request not open again, the issue is blocked") + "\n" + rec.Line()}},
 	}
 }
@@ -226,5 +226,5 @@ func unopened(a devmark.Act, s Settings, repo string) []map[string]any {
 // the claim's off, the ready label on, which the claim took off
 // (#1081).
 func released(is forge.Issue, s Settings) map[string]any {
-	return map[string]any{"issue": is.ID, "add": []string{backlog.LabelReady}, "remove": []string{s.ClaimLabel}}
+	return map[string]any{"issue": is.ID, "add": []string{record.LabelReady}, "remove": []string{s.ClaimLabel}}
 }

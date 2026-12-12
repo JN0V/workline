@@ -1,6 +1,10 @@
 package backlog
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/JN0V/workline/internal/line/issue/record"
+)
 
 // The reason of a block is read from the line's record, as written; the
 // last record first; none, "" (#2679).
@@ -18,7 +22,7 @@ func TestBlockedWhy(t *testing.T) {
 		{[]string{"nothing"}, ""},
 		{nil, ""},
 	} {
-		if got := BlockedWhy(c.comments); got != c.want {
+		if got := record.BlockedWhy(c.comments); got != c.want {
 			t.Errorf("BlockedWhy(%q) = %q, want %q", c.comments, got, c.want)
 		}
 	}

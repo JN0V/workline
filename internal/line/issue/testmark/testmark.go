@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // The tester's branches: an issue's tests, one an issue
@@ -253,11 +253,11 @@ func Refused(comments []string) string {
 
 // ReadProof is the kind an issue is proved by in place of a Draft: the
 // tester's, or the product owner's after "no test possible".
-func ReadProof(comments []string) (backlog.Proof, bool) {
-	if p, ok := backlog.ReadProof(comments, "product-owner"); ok {
+func ReadProof(comments []string) (record.Proof, bool) {
+	if p, ok := record.ReadProof(comments, "product-owner"); ok {
 		return p, true
 	}
-	return backlog.HandedOver(comments) // no acceptance test applies: the developer goes on (#1941)
+	return record.HandedOver(comments) // no acceptance test applies: the developer goes on (#1941)
 }
 
 // Untested says whether a ready issue still waits for its tests (#788):
@@ -266,8 +266,8 @@ func ReadProof(comments []string) (backlog.Proof, bool) {
 // branches), no proof kind recorded, not claimed nor blocked. The product
 // owner's ready, keeping it, sends it to its tests.
 func Untested(is forge.Issue, comments, drafts []string) bool {
-	if !slices.Contains(is.Labels, backlog.LabelReady) || slices.Contains(is.Labels, backlog.LabelNeedsTests) ||
-		slices.Contains(is.Labels, backlog.LabelBlocked) || backlog.Parked(is) || slices.Contains(is.Labels, "workline:developing") ||
+	if !slices.Contains(is.Labels, record.LabelReady) || slices.Contains(is.Labels, record.LabelNeedsTests) ||
+		slices.Contains(is.Labels, record.LabelBlocked) || record.Parked(is) || slices.Contains(is.Labels, "workline:developing") ||
 		slices.Contains(drafts, TestsBranch+fmt.Sprint(is.ID)) {
 		return false
 	}

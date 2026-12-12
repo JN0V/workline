@@ -6,13 +6,14 @@ import (
 
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-var closeReasons = []string{"duplicate", "obsolete", NotPlanned}
+var closeReasons = []string{"duplicate", "obsolete", record.NotPlanned}
 
 // obsoleteOn reads where an issue's announcement as obsolete stands, from
 // the forge as it is.
-func (p *Plan) obsoleteOn(f forge.Backlog, repo, role string, st *State, id int) (Obsolete, error) {
+func (p *Plan) obsoleteOn(f forge.Backlog, repo, role string, st *record.State, id int) (Obsolete, error) {
 	notes, err := f.Notes(forge.Target{Kind: "issue", ID: id})
 	if err != nil {
 		return Obsolete{}, err
@@ -24,7 +25,7 @@ func (p *Plan) obsoleteOn(f forge.Backlog, repo, role string, st *State, id int)
 // announcement, unless the issue is exempt, announced already, or kept
 // open on that evidence; the engine's (Announced) closes only an
 // announcement due, unanswered, that the second judge agreed to.
-func (p *Plan) checkObsolete(f forge.Backlog, repo, role string, st *State, c *Proposal) (rule, why string) {
+func (p *Plan) checkObsolete(f forge.Backlog, repo, role string, st *record.State, c *record.Proposal) (rule, why string) {
 	o, err := p.obsoleteOn(f, repo, role, st, c.Issue)
 	if err != nil {
 		return "no-state", err.Error()
@@ -45,7 +46,7 @@ func (p *Plan) checkObsolete(f forge.Backlog, repo, role string, st *State, c *P
 		case slices.Contains(st.Kept, ObsoleteKey(*c.Quote)):
 			return "obsolete-kept", "kept open after an announcement resting on this code: not announced again for it"
 		}
-		c.Announce, c.Until = true, clock.Now().AddDate(0, 0, s.Delay()).Format(DateLayout)
+		c.Announce, c.Until = true, clock.Now().AddDate(0, 0, s.Delay()).Format(record.DateLayout)
 		return "", ""
 	}
 	a := o.Announcement
@@ -68,7 +69,7 @@ func (p *Plan) checkObsolete(f forge.Backlog, repo, role string, st *State, c *P
 // closeBeside says whether an act is the agent's close of an issue as
 // done that the same run refines (#2646): the two disagree, the close is
 // dropped. A person's yes, a parent's closing and a duplicate's are not.
-func closeBeside(c Proposal, refining map[int]bool) bool {
+func closeBeside(c record.Proposal, refining map[int]bool) bool {
 	return c.Do == "close" && c.Ticked == "" && !c.Parent && c.Reason == "obsolete" && refining[c.Issue]
 }
 

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -112,7 +112,7 @@ func candidates(f forge.Forge, o FollowOptions, local bool, res *runner.Result) 
 	if app == "" {
 		return "candidates: none, the token is no App's", nil
 	}
-	c := &candidateRun{f: f, b: b, mi: mi, o: o, app: app, res: res, accepted: backlog.AcceptedLabel(f)}
+	c := &candidateRun{f: f, b: b, mi: mi, o: o, app: app, res: res, accepted: record.AcceptedLabel(f)}
 	if c.tip, err = remoteTip(o.Repo, o.Base); err != nil {
 		return "", err
 	}
@@ -250,7 +250,7 @@ func (c *candidateRun) open(title string, v runner.MinorVersion, n int) (int, er
 	if err := c.b.EnsureLabel(CandidateLabel, "fbca04", candidateSays); err != nil {
 		return 0, err
 	}
-	if err := c.b.EnsureLabel(c.accepted, "0e8a16", backlog.AcceptedSays); err != nil {
+	if err := c.b.EnsureLabel(c.accepted, "0e8a16", record.AcceptedSays); err != nil {
 		return 0, err
 	}
 	branch := v.Branch()

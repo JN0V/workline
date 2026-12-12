@@ -9,12 +9,13 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // RoundsMax is how many times an issue's reporter is written to — asked, or
 // proposed a refined text — before a person takes it: acts.ask.rounds,
 // three when it is not set (ADR-0021).
-func RoundsMax(settings map[string]Setting) int {
+func RoundsMax(settings map[string]record.Setting) int {
 	if n := settings["ask"].Rounds; n > 0 {
 		return n
 	}
@@ -34,9 +35,9 @@ type Exchange struct {
 func ReadExchange(comments []string, role string) Exchange {
 	var e Exchange
 	for _, c := range comments {
-		_, engine := EngineMarker(c)
+		_, engine := record.EngineMarker(c)
 		switch {
-		case Round(c, role):
+		case record.Round(c, role):
 			e.Rounds++
 			e.Answered = false
 			e.Asked = append(e.Asked, askedIn(c))
@@ -56,7 +57,7 @@ const needsLead = "**What it still needs:** "
 // askedIn is the questions an engine comment asked, its lead and marker
 // left out: in a proposal, only what it still needs.
 func askedIn(comment string) string {
-	c := strings.TrimSpace(EngineMarkerPattern.ReplaceAllString(comment, ""))
+	c := strings.TrimSpace(record.EngineMarkerPattern.ReplaceAllString(comment, ""))
 	if _, rest, ok := strings.Cut(c, needsLead); ok {
 		line, _, _ := strings.Cut(rest, "\n\n")
 		return line
@@ -72,7 +73,7 @@ func askedIn(comment string) string {
 // question twice; it sets the round the comment would be. A question
 // asked before is left out, the rest of the act kept (left): an ask with
 // no question left is dropped, a refine keeps its drafts.
-func conversation(role string, comments []string, c *Proposal) (rule, why string, left []string) {
+func conversation(role string, comments []string, c *record.Proposal) (rule, why string, left []string) {
 	e := ReadExchange(comments, role)
 	if e.Rounds > 0 && !e.Answered {
 		if c.Do == "ask" {
@@ -108,7 +109,7 @@ func withoutAsked(text string, asked []string) (kept string, left []string) {
 			continue
 		}
 		b.WriteString(part[:start])
-		left = append(left, bullet.ReplaceAllString(Squeeze(part[start:]), ""))
+		left = append(left, bullet.ReplaceAllString(record.Squeeze(part[start:]), ""))
 	}
 	if len(left) == 0 {
 		return text, nil
@@ -129,7 +130,7 @@ func leftOut(left []string) string {
 	if len(left) == 1 {
 		return fmt.Sprintf("The question %s was asked before, so it was left out; the rest was kept.", quoted[0])
 	}
-	return fmt.Sprintf("The questions %s were asked before, so they were left out; the rest was kept.", And(quoted))
+	return fmt.Sprintf("The questions %s were asked before, so they were left out; the rest was kept.", record.And(quoted))
 }
 
 // sentenceEnd is where a sentence ends before a question, spaces as
@@ -171,7 +172,7 @@ func question(part string) (start int, q string) {
 	if m := sentenceEnd.FindAllStringIndex(part[start:], -1); len(m) > 0 {
 		start += m[len(m)-1][0] + 1
 	}
-	text := bullet.ReplaceAllString(Squeeze(part[start:]), "") // a list's bullet or number aside
+	text := bullet.ReplaceAllString(record.Squeeze(part[start:]), "") // a list's bullet or number aside
 	if q = strings.ToLower(strings.Trim(text, " *")); len(q) > 3 {
 		return start, q
 	}
@@ -195,7 +196,7 @@ func Ask(author, questions string, round int) string {
 // role understood, its sections as it would write them, what it needs, and
 // how to agree. Nothing is written in the body before (ADR-0021). The
 // sections are kept in a YAML block, read back when it is agreed to.
-func ProposalComment(author string, c Proposal, role string) string {
+func ProposalComment(author string, c record.Proposal, role string) string {
 	// No fence of the agent's: it would end the engine's block, or be read
 	// for it, when the text is agreed to.
 	for _, s := range []*string{&c.Why, &c.Need, &c.Verification, &c.Validation, &c.Scope, &c.Questions} {
@@ -211,13 +212,13 @@ func ProposalComment(author string, c Proposal, role string) string {
 	if w := strings.TrimSpace(c.Why); w != "" {
 		fmt.Fprintf(&b, "**What it understood:** %s\n\n", w)
 	}
-	for _, m := range Layout() {
+	for _, m := range record.Layout() {
 		name, ok := worktext.Headings.In(c.Added, m)
 		if !ok {
 			continue
 		}
 		draft := ""
-		if DraftedMeaning(m) {
+		if record.DraftedMeaning(m) {
 			draft = " (yours to state: a draft from your words)"
 		}
 		fmt.Fprintf(&b, "**%s**%s\n\n%s\n\n", name, draft, strings.TrimSpace(c.Text(m)))
@@ -225,7 +226,7 @@ func ProposalComment(author string, c Proposal, role string) string {
 	if q := strings.TrimSpace(c.Questions); q != "" {
 		fmt.Fprintf(&b, "**What it still needs:** %s\n\n", q)
 	}
-	fmt.Fprintf(&b, "To agree, reply `%s` alone: the sections are then written in your issue at its next run. Or copy them into your issue (edit it), changing what is wrong; or reply what is wrong, and it reads your answer at its next run. A maintainer may agree for the project with the label `%s`: the sections are then written in the issue, and it moves to ready.\n\n", AgreeWord, LabelAccepted)
+	fmt.Fprintf(&b, "To agree, reply `%s` alone: the sections are then written in your issue at its next run. Or copy them into your issue (edit it), changing what is wrong; or reply what is wrong, and it reads your answer at its next run. A maintainer may agree for the project with the label `%s`: the sections are then written in the issue, and it moves to ready.\n\n", AgreeWord, record.LabelAccepted)
 	kept := struct {
 		Need         string   `yaml:"need,omitempty"`
 		Example      string   `yaml:"example,omitempty"`
@@ -260,7 +261,7 @@ func ProposalComment(author string, c Proposal, role string) string {
 // of backticks it holds: a fence in a bug's steps or an example neither
 // ends it nor is read for it (#391); yamlBlock reads it back.
 func yamlFenced(data string) string {
-	fence := FenceFor(data)
+	fence := record.FenceFor(data)
 	return fence + "yaml\n" + data + fence
 }
 
@@ -270,7 +271,7 @@ const engineBlock = "<details><summary>As the engine reads it</summary>"
 // LastProposal reads the sections of the last refined text proposed to an
 // issue's reporter; nil when none was, or it does not read
 // (ProposalUnread says so).
-func LastProposal(comments []string, role string) *Proposal {
+func LastProposal(comments []string, role string) *record.Proposal {
 	p, _ := lastProposal(comments, role)
 	return p
 }
@@ -284,10 +285,10 @@ func ProposalUnread(comments []string, role string) error {
 	return err
 }
 
-func lastProposal(comments []string, role string) (*Proposal, error) {
+func lastProposal(comments []string, role string) (*record.Proposal, error) {
 	prefix := "<!-- workline:" + role + "/proposal="
 	for i := len(comments) - 1; i >= 0; i-- {
-		if last, _ := EngineMarker(comments[i]); !Round(comments[i], role) || !strings.HasPrefix(last, prefix) {
+		if last, _ := record.EngineMarker(comments[i]); !record.Round(comments[i], role) || !strings.HasPrefix(last, prefix) {
 			continue
 		}
 		// The engine's own block, after its summary: the agent's words come
@@ -296,11 +297,11 @@ func lastProposal(comments []string, role string) (*Proposal, error) {
 		if at < 0 {
 			return nil, fmt.Errorf("no %q block in it", "As the engine reads it")
 		}
-		text, ok := YAMLBlock(comments[i][at:])
+		text, ok := record.YAMLBlock(comments[i][at:])
 		if !ok {
 			return nil, fmt.Errorf("no YAML in its %q block", "As the engine reads it")
 		}
-		var p Proposal
+		var p record.Proposal
 		if err := yaml.Unmarshal([]byte(text), &p); err != nil {
 			return nil, fmt.Errorf("its YAML: %v", err)
 		}
