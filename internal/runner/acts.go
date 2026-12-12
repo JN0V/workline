@@ -124,7 +124,7 @@ func modelsUsed(calls []agent.Call) []string {
 	return out
 }
 
-// record is the hidden line of the act of kind, applied on target now.
+// Record is the hidden line of the act of kind, applied on target now.
 func (a *applier) Record(kind string, target forge.Target) string {
 	commit, _ := Git(a.repo, nil, "rev-parse", "HEAD")
 	act := Act{Role: a.role, Kind: kind, Run: a.runID, Day: clock.Now().UTC().Format("2006-01-02"),

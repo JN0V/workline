@@ -528,11 +528,12 @@ func writeRulesTable(found map[ruleSite]bool, data string) string {
 
 // ruleRole seeds a new line's role from its file, as the inventory groups
 // them: roles/<name>/ is the role's; the backlog, the issue's record and
-// work the product owner's; the runner's report the report's; the rest of the line and the runner the engine's;
-// the machine's packages the doctor's; base and the checks born in the
-// kit (commitmsg, testdef) the kit's; any other check is named by its
-// directory under internal/checks, any other package by its directory
-// under internal/, or by cmd.
+// work the product owner's; the runner's report the report's; the rest
+// of the line and the runner the engine's; the machine's packages the
+// doctor's; base and the checks born in the kit (commitmsg, testdef) the
+// kit's; any other check is named by its directory under
+// internal/checks, any other package by its directory under internal/,
+// or by cmd.
 func ruleRole(file string) string {
 	parts := strings.Split(file, "/")
 	sub := func(i int) string { // the folder at depth i, or "" for a file

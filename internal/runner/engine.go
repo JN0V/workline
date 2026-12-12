@@ -3274,6 +3274,7 @@ type applier struct {
 	own         string            // the run's own trailers: its role, the agents and models that answered
 }
 
+// Marker is the hidden marker of the comment of intention a.index.
 func (a *applier) Marker() string { return forge.Marker(fmt.Sprintf("run=%s/%d", a.runID, a.index)) }
 
 // What an act on the backlog reads of the run that applies it
