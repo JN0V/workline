@@ -26,7 +26,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
@@ -1478,7 +1477,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 	// applyOne applies intention i; stopped when the forge is out of reach.
 	applyOne := func(i int) (stopped bool, err error) {
 		in := intents[i]
-		acted := !isBacklogAct(in.Kind) || plan.Acts(i)
+		acted := !isBacklogAct(in.Kind) || (plan != nil && plan.Acts(i))
 		if done[i] {
 			if acted {
 				res.Applied = append(res.Applied, in.Kind)
@@ -1653,9 +1652,8 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		links(f, res)
 		// Written back first: what it labels is named in the summary
 		// (#428).
-		ap.recordBacklogActs(plan)
-		err := report(f, r.Name, plan)
-		res.Findings = append(res.Findings, plan.Findings...)
+		err := plan.writeBack(&ap, f, r.Name)
+		res.Findings = append(res.Findings, plan.findings()...)
 		if res.Status == verdict.Pass {
 			res.Summary = onIssues(res.Findings, false, st.Unasked)
 		}
@@ -3252,6 +3250,22 @@ func invalid(r *role.Role, in []intent.Intention, line *routing.Config) ([]strin
 	return bad, strings.Join(why, "; ")
 }
 
+// actsPlan is what the runner reads of a run's plan of its acts on the
+// backlog, which the product owner's acts decide once (planActs, in
+// backlog.go): whether intention i is done, each act applied as decided,
+// then what the run leaves on the issues written back.
+type actsPlan interface {
+	// Acts says whether intention i is done: neither proposed nor dropped.
+	Acts(i int) bool
+	// apply applies the act of kind, intention a.index, as decided.
+	apply(a *applier, kind string) error
+	// writeBack records on each issue the acts a applied, then writes
+	// back, on the forge f, what the run of role leaves there.
+	writeBack(a *applier, f forge.Forge, role string) error
+	// findings is what the plan says, its write back's included.
+	findings() []verdict.Finding
+}
+
 // applier carries out intentions. This version knows the local ones.
 type applier struct {
 	repo, runDir string
@@ -3266,8 +3280,8 @@ type applier struct {
 	forge       forge.Forge // nil when the project has no forge
 	target      *forge.Target
 	runID, role string
-	index       int           // position of the intention being applied, for its marker
-	plan        *backlog.Plan // what becomes of the acts on the backlog, nil without any
+	index       int      // position of the intention being applied, for its marker
+	plan        actsPlan // what becomes of the acts on the backlog, nil without any
 	settings    map[string]any
 	opens       *record.Openings  // the run's issues opened, made on the first
 	capped      int               // findings not opened as issues, past issues-max
@@ -3476,7 +3490,10 @@ func (a *applier) apply(in intent.Intention) error {
 		return intent.Write(filepath.Join(a.runDir, "out", "handoffs.yaml"), []intent.Intention{in})
 	default:
 		if isBacklogAct(in.Kind) {
-			return a.act(in.Kind, a.plan.Decision(a.index))
+			if a.plan == nil {
+				return nil // no plan: no act decided
+			}
+			return a.plan.apply(a, in.Kind)
 		}
 	}
 	return fmt.Errorf("not implemented yet in this engine")

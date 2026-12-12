@@ -13,7 +13,6 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
@@ -179,25 +178,6 @@ func (a *applier) readItems(t forge.Target) []ActItem {
 // recorded is body followed by the act's record.
 func (a *applier) recorded(body, kind string, target forge.Target) string {
 	return strings.TrimRight(record.Inert(body), "\n") + "\n\n" + a.record(kind, target)
-}
-
-// recordBacklogActs sets the record of each act on an issue this run
-// applied from the backlog's plan, which Persist writes in the state the
-// role keeps there, its one comment: a comment of its own for each act
-// would crowd the issue.
-func (a *applier) recordBacklogActs(p *backlog.Plan) {
-	if a.forge == nil || p == nil {
-		return
-	}
-	for _, d := range p.Decisions {
-		if d.Mode != record.Act || d.Act.Issue <= 0 || d.Act.Do == "" {
-			continue
-		}
-		if p.Records == nil {
-			p.Records = map[int][]string{}
-		}
-		p.Records[d.Act.Issue] = append(p.Records[d.Act.Issue], a.record(d.Act.Do, forge.Target{Kind: "issue", ID: d.Act.Issue}))
-	}
 }
 
 // callsOf are the calls the run made: those it holds, else, applied apart

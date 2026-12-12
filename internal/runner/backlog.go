@@ -880,10 +880,44 @@ func isBacklogAct(kind string) bool { return slices.Contains(backlog.Kinds, kind
 // keepsBacklog says whether role r keeps a backlog: it proposes acts on it.
 func keepsBacklog(r *role.Role) bool { return slices.ContainsFunc(r.Intentions, isBacklogAct) }
 
+// planned is a run's plan of its acts on the backlog, as the runner
+// reads it (actsPlan).
+type planned struct{ p *backlog.Plan }
+
+func (p planned) Acts(i int) bool { return p.p.Acts(i) }
+
+func (p planned) apply(a *applier, kind string) error { return a.act(kind, p.p.Decision(a.index)) }
+
+func (p planned) writeBack(a *applier, f forge.Forge, role string) error {
+	a.recordBacklogActs(p.p)
+	return report(f, role, p.p)
+}
+
+func (p planned) findings() []verdict.Finding { return p.p.Findings }
+
+// recordBacklogActs sets the record of each act on an issue this run
+// applied from the backlog's plan, which Persist writes in the state the
+// role keeps there, its one comment: a comment of its own for each act
+// would crowd the issue.
+func (a *applier) recordBacklogActs(p *backlog.Plan) {
+	if a.forge == nil || p == nil {
+		return
+	}
+	for _, d := range p.Decisions {
+		if d.Mode != record.Act || d.Act.Issue <= 0 || d.Act.Do == "" {
+			continue
+		}
+		if p.Records == nil {
+			p.Records = map[int][]string{}
+		}
+		p.Records[d.Act.Issue] = append(p.Records[d.Act.Issue], a.record(d.Act.Do, forge.Target{Kind: "issue", ID: d.Act.Issue}))
+	}
+}
+
 // planActs decides what becomes of the run's acts on the backlog, once: a
 // resumed run reads the plan the first attempt wrote, as the forge it reads
 // has changed since. Nil when the run proposes none.
-func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState, runDir string, intents []intent.Intention) (*backlog.Plan, error) {
+func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState, runDir string, intents []intent.Intention) (actsPlan, error) {
 	role := r.Name
 	closes := map[int]record.Proposal{}
 	for i, in := range intents {
@@ -916,7 +950,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 	file := filepath.Join(runDir, "out", "acts.yaml")
 	if data, err := os.ReadFile(file); err == nil {
 		var p backlog.Plan
-		return &p, yaml.Unmarshal(data, &p)
+		return planned{&p}, yaml.Unmarshal(data, &p)
 	}
 	if f == nil {
 		return nil, fmt.Errorf("an act on an issue needs a forge; %s", forge.Missing)
@@ -1068,7 +1102,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 		return nil, err
 	}
 	data, _ := yaml.Marshal(p)
-	return p, os.WriteFile(file, data, 0o644)
+	return planned{p}, os.WriteFile(file, data, 0o644)
 }
 
 // planAhead decides a run's acts on the backlog when it is judged and not
@@ -1089,7 +1123,7 @@ func planAhead(r *role.Role, settings map[string]any, st runState, runDir string
 	if err != nil || plan == nil {
 		return err
 	}
-	res.Findings = append(res.Findings, plan.Findings...)
+	res.Findings = append(res.Findings, plan.findings()...)
 	return nil
 }
 

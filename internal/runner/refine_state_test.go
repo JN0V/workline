@@ -89,7 +89,7 @@ func TestNeverTwoStates(t *testing.T) {
 				return a.refining(record.Proposal{Do: "ask", Issue: 1, Questions: "Which export: CSV or JSON?", Round: 1})
 			},
 			"unready": func(a *applier) error {
-				a.plan = &backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}
+				a.plan = planned{&backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}}
 				a.index = 0
 				return a.apply(intent.Intention{Kind: "unready", Value: map[string]any{"issue": 1, "why": "the need changed"}})
 			},
