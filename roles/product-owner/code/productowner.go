@@ -42,8 +42,12 @@ import (
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
-// The role joins the engine by name (internal/runner/contract).
-func init() { contract.Join("product-owner", contract.Role{Pre: Pre, Post: Post}) }
+// The role joins the engine by name (internal/runner/contract), with its
+// acts on the backlog.
+func init() {
+	contract.Join("product-owner", contract.Role{Pre: Pre, Post: Post,
+		Acts: &contract.Acts{Kinds: backlog.Kinds, Plan: planFrom, Verification: verification}})
+}
 
 const (
 	exitNothing  = 10

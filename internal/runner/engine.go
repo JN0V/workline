@@ -3431,7 +3431,9 @@ func (a *applier) apply(in intent.Intention) error {
 		}
 		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.Marker())
 	case "verification":
-		return verification(a, in)
+		if acts := contract.BuiltinActs(); acts != nil {
+			return acts.Verification(a, in)
+		}
 	case "label":
 		m, _ := in.Value.(map[string]any)
 		if err := a.needForge("label"); err != nil {

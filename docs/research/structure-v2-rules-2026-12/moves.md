@@ -2,7 +2,7 @@
 sources:
   - cmd/workline/main.go
   - internal/line/issue/record/backlog.go
-  - internal/runner/backlog.go
+  - roles/product-owner/code/backlog.go
   - internal/runner/engine.go
   - internal/line/landing/follow.go
   - internal/line/landing/settle.go

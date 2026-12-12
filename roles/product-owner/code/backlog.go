@@ -1,4 +1,4 @@
-package runner
+package productowner
 
 // How the engine applies a role's acts on the backlog (docs/adr/0018-the-product-owner.md and after):
 // an issue announced obsolete or kept open, an issue opened through the one
@@ -27,7 +27,6 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/contract"
-	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -734,13 +733,6 @@ func toTestsFirst(repo string, is forge.Issue) bool {
 	return err == nil && line.Runs("tester") &&
 		len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0
 }
-
-// isBacklogAct says whether an intention of kind is an act on the
-// backlog, which the run's plan decides (planActs).
-func isBacklogAct(kind string) bool { return slices.Contains(backlog.Kinds, kind) }
-
-// keepsBacklog says whether role r keeps a backlog: it proposes acts on it.
-func keepsBacklog(r *role.Role) bool { return slices.ContainsFunc(r.Intentions, isBacklogAct) }
 
 // planned is a run's plan of its acts on the backlog, as the runner
 // reads it (contract.ActsPlan), and what the run keeps from one act to

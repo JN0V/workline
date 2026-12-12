@@ -105,28 +105,6 @@ func TestLayersARoleImportsTheStates(t *testing.T) {
 	}
 }
 
-// Given internal/runner/backlog.go, bound for roles/product-owner,
-// importing internal/routing, and internal/runner/x.go, in the runner,
-// importing it too, When the layer check scans them, Then each file is
-// judged by its own unit.
-func TestLayersAFileBoundElsewhere(t *testing.T) {
-	root := sampleTree(t, map[string]string{
-		"internal/runner/backlog.go": goFile("runner", routingPkg),
-		"internal/runner/x.go":       goFile("runner", routingPkg),
-	})
-	found, err := checkLayers(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []string{
-		"internal/runner (roles/product-owner) -> internal/line/states/routing (line/states)",
-		"internal/runner (runner) -> internal/line/states/routing (line/states)",
-	}
-	if strings.Join(found, "\n") != strings.Join(want, "\n") {
-		t.Errorf("want %q, got %q", want, found)
-	}
-}
-
 // Given a package missing from the table, When the layer check scans it,
 // Then it fails, naming the package.
 func TestLayersAPackageWithNoUnit(t *testing.T) {

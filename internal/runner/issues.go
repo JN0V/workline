@@ -159,10 +159,24 @@ func (a *applier) FeatureMilestone(is forge.Issue) {
 		Message: fmt.Sprintf("a feature, put in milestone %s: its release candidate is tried before the version ships", title)})
 }
 
+// isBacklogAct says whether an intention of kind is an act on the
+// backlog, which the run's plan decides (planActs).
+func isBacklogAct(kind string) bool {
+	acts := contract.BuiltinActs()
+	return acts != nil && slices.Contains(acts.Kinds, kind)
+}
+
+// keepsBacklog says whether role r keeps a backlog: it proposes acts on it.
+func keepsBacklog(r *role.Role) bool { return slices.ContainsFunc(r.Intentions, isBacklogAct) }
+
 // planActs decides what becomes of the run's acts on the backlog, in the
-// plan of the role that keeps it (planFrom). Nil when the run proposes
-// none.
+// plan of the role that keeps it (contract.Acts). Nil when the run
+// proposes none, or no role keeps a backlog.
 func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState, runDir string, intents []intent.Intention) (contract.ActsPlan, error) {
+	acts := contract.BuiltinActs()
+	if acts == nil {
+		return nil, nil
+	}
 	// The agent's notes, as a person reads them.
 	var notes []string
 	for _, in := range intents {
@@ -170,7 +184,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 			notes = append(notes, noteText(in.Value))
 		}
 	}
-	return planFrom(contract.PlanFrom{Forge: f, Role: r.Name, Keeps: keepsBacklog(r), Settings: settings, Repo: st.Repo, RunDir: runDir,
+	return acts.Plan(contract.PlanFrom{Forge: f, Role: r.Name, Keeps: keepsBacklog(r), Settings: settings, Repo: st.Repo, RunDir: runDir,
 		Target: st.Target, Intents: intents, Notes: notes, Models: st.Models, Unasked: st.Unasked})
 }
 

@@ -1,4 +1,4 @@
-package runner
+package productowner
 
 import (
 	"encoding/json"

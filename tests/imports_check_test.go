@@ -144,12 +144,6 @@ var layerUnit = map[string]string{
 	"internal/sample": "roles/auditor",
 }
 
-// layerFileUnit places the files bound for another unit than their
-// package's: the engine's half of the product owner's acts.
-var layerFileUnit = map[string]string{
-	"internal/runner/backlog.go": "roles/product-owner",
-}
-
 // layerRank orders the core's units: a unit imports only units of a
 // lower rank. Units of one rank do not import each other, but checks
 // may import forge.
@@ -197,12 +191,8 @@ func layerAllows(from, to, pkg string) bool {
 	return layerRank[to] < layerRank[from]
 }
 
-// layerOf returns the unit of a file, rel its path from the root, in
-// package dir.
-func layerOf(dir, rel string) (string, bool) {
-	if unit, ok := layerFileUnit[rel]; ok {
-		return unit, true
-	}
+// layerOf returns the unit of a file in package dir.
+func layerOf(dir string) (string, bool) {
 	if strings.HasPrefix(dir, "roles/") {
 		parts := strings.Split(dir, "/")
 		return "roles/" + parts[1], true
@@ -240,7 +230,7 @@ func checkLayers(root string) ([]string, error) {
 			if pkg == "roles" {
 				return nil // roles/builtin.go: the list of the compiled-in roles, as cmd/
 			}
-			from, ok := layerOf(pkg, rel)
+			from, ok := layerOf(pkg)
 			if !ok {
 				add(fmt.Sprintf("%s: no unit in the layer table", pkg))
 				return nil
@@ -329,7 +319,6 @@ var layersPending = []string{
 	"roles/tester/code (roles/tester) -> internal/runner/worktree (runner)",
 
 	// Roles read the line's states or its landing.
-	"internal/runner (roles/product-owner) -> internal/line/states/routing (line/states)",
 	"internal/sample (roles/auditor) -> internal/line/states (line/states)",
 	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
