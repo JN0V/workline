@@ -56,7 +56,7 @@ func TestWorktreesAreNotRead(t *testing.T) {
 	if err := os.MkdirAll(wt, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	src := "package x\n\nimport _ \"github.com/JN0V/workline/internal/packs\"\n"
+	src := "package x\n\nimport _ \"github.com/JN0V/workline/internal/checks/packs\"\n"
 	if err := os.WriteFile(filepath.Join(wt, "x.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
