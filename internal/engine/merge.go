@@ -1006,12 +1006,18 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *Result, hand m
 	return ownQueue(f, o, res, q, sum)
 }
 
+// lineBranch tells a branch the line made, whichever role pushed it:
+// workline/<role>/<task> (#2873). devmark.Branch names the developer's own
+// (`workline/developer/`), so testing it alone read a documentalist's, a
+// tester's or a reviewer's branch as a person's.
+func lineBranch(branch string) bool { return forge.OwnBranch(branch) }
+
 // queueUpdated tells the head the queue updated, no longer behind, its own
 // checks running: its tip workline's merge of the base into its branch. It
 // keeps its place in ownQueue while they run, so the next is not updated
 // before it merges.
 func queueUpdated(o FollowOptions, e *inLine) bool {
-	if e.st.Behind || e.st.Checks != "pending" || e.st.Head == "" || !e.mr.Here || !strings.HasPrefix(e.mr.Branch, devmark.Branch) {
+	if e.st.Behind || e.st.Checks != "pending" || e.st.Head == "" || !e.mr.Here || !lineBranch(e.mr.Branch) {
 		return false
 	}
 	out, err := Git(o.Repo, nil, "log", "-1", "--format=%P%n%s", e.st.Head)
@@ -1044,7 +1050,7 @@ func ownQueue(f forge.Forge, o FollowOptions, res *Result, q []*inLine, sum stri
 		}
 		switch {
 		case why != "":
-		case !e.mr.Here || !strings.HasPrefix(e.mr.Branch, devmark.Branch):
+		case !e.mr.Here || !lineBranch(e.mr.Branch):
 			why = "passed over: a person's branch"
 		case head:
 			pos, why = pos+1, fmt.Sprintf("queued, position %d", pos+1)
