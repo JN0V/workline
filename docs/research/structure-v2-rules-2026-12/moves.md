@@ -62,7 +62,7 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 | **M6d** | **Done, 2026-12-12** (below). `runner/backlog.go` out of the runner: the product owner applies its own acts, reached through `contract.Acts` | 2 steps; in M6d-b, about 1,600 lines moved and 600 changed | After both fixes | The product owner's, `backlog`'s, the tester's and the reviewer's conformance cases, unchanged | After M6c |
 | **M7a** | `internal/backlog/backlog.go` (4,263 lines) cut in place by act family: `decide`, `refine`, `ready`, `ask`, `split`, `close`, `words` | 1 file into about 8; 35 test files untouched | **[#2781](https://github.com/JN0V/workline/issues/2781)'s fix: after it** | The same declarations before and after, as M2 | M6a, M6b |
 | **M7b** | **Done, 2026-12-12** (below). The shared half of backlog (state, labels, ledger, marks, what every role reads) to `internal/line/issue/record` | 33 files, 332 declarations; 75 importing files | After M7a | Export in place, cut in place, then move; each proven | After M7a |
-| **M7c** | The product owner's acts: what is left of `internal/backlog`, moved whole to `roles/product-owner/code/acts`, behind the contract of M6d | 32 files, 376 declarations, 8,173 lines | After M6d and M7b | One package move, once the contract exists | After M6d |
+| **M7c** | **Done, 2026-12-12** (below). The product owner's acts: what is left of `internal/backlog`, moved whole to `roles/product-owner/code/acts`, behind the contract of M6d | 33 files, 382 declarations, 8,322 lines; 35 test files | After M6d and M7b | One package move, once the contract exists | After M6d |
 | **M8** | The rest by layer: `checks` (`gate`, `linters`, `hooks`, `kit/commitmsg`); `runner` (`agent`, `role`, `contract`, `rolefs`, `tools`, `report`, `kit/worktree`, `kit/codepick`); `line/states` (`routing`, `tick`, `stall`, `wake`, the line's own files); `machine` (`doctor`, `setup`, `packs`); the marks | About 25,000 lines in about 12 pull requests, one per unit (estimate) | Little: import lines | Renames and import lines; each one shrinks the pending list of M1 | With each other, one unit each |
 | **M9** | Deletions | See below | The drafts they come from | Not moves: each on its measure | After M8, or beside it |
 | **M10** | `stepOf` (`internal/line/states.go:156`, 375 lines, 40 rule codes) cut into "gather the facts" and `decide(facts)`. **Last, and droppable.** | 1 file of 1,267 lines | Every fix on the line | Not a move: the 324 routing cases and the simulator | Alone |
@@ -96,7 +96,7 @@ One branch, one commit per step or unit, each proven move-only: the same sorted 
 ### Not done
 
 - `internal/sample` stays where it is, until the V1 decision.
-- M6d, M7c, M9 and M10, as planned.
+- M6d, M7c, M9 and M10, as planned (M6d and M7c done since, below).
 
 ## M7b as done, 2026-12-12
 
@@ -129,6 +129,25 @@ Two steps, each in small commits, each move proven by its line multiset:
   - `FeatureMilestone`, on the applier and in `contract.Applying`, for the product owner's `ready` alone.
   - `contract.Acts.Verification`: the tester's `verification` needs the product owner compiled in, while `WithVerification` is the acts'.
   - A way out: the plan offers its summary (`ActsPlan.Summary`) and its intentions' preparation (`Acts.Prepare`).
+
+## M7c as done, 2026-12-12
+
+Small real changes first, each its own commit; then one move, proven by its line multiset and its sorted declarations:
+
+1. **Two tests of `line/states`** wrote their question with `backlog.Ask`: they write it as a fixture now, the same text. No `internal/` file imports `roles/`.
+2. **27 methods of the record's types** are called, outside the record, by the acts and the product owner alone (by the types; M7b counted 25; the runner calls none). **Six left the record, as the acts' functions**: the product owner's own decisions and words, called by the acts and the product owner alone, reading exported fields only.
+   - `Config.SplitOff` is `acts.SplitOff`; `Config.Modes` is `acts.Modes`, with `KindMode` and its `Say`.
+   - `State.WaitsOn` is `waitsOn`; `Symptom.Proves` is `proves`; `Symptom.Since` is `acts.SymptomSince`.
+   - The person-visible check no longer needs its seeds for `WaitsOn` and `Proves`: its call graph reaches them in the acts' package.
+3. **The held-out fingerprint, before the move.** `TestMeasuredRolesApart` takes a role's own packages below `roles/<role>/code` as its code. The tester's fingerprint keeps the product owner's code in its engine part (`runsCode`, held by `TestTesterRunsTheActs`): its `verification` is applied by the acts, through `contract.Acts`, and since M6d that code sat in no part of its fingerprint. The tester's engine part changes once: its last measure is not reused.
+4. **The move.** `internal/backlog` to `roles/product-owner/code/acts`, package `acts`; its 68 files unchanged but for the package clause. With it, in the same commit, what names its path: `rules.tsv`, `person-visible.tsv`, the person-visible seed `did.go`, `layerUnit` without `internal/backlog`, `clock_test.go`'s folders, `assume_doc_test.go`'s path to `docs/`. Every commit's tests pass.
+5. **Then the docs**: `sources`; the spec's `backlog.X` names, now `acts.X` or `record.X` (66); a seed for `SymptomSince`'s sentence, which reaches a person through a function kept in a field.
+
+- **The other 21 stay on the record's types**: they write its fields and keep their invariants (`State.Keep`, `Asked`, `Written`, `SetHeard`, `Proposal.SetText`), the record calls them itself (`State.Say`, `Proposal.Kind`, `Text`, `Config.Detects`), they read its unexported names (`State.WrittenSince`), or they say what a field means, with its default (`Setting.Delay`, `ExemptLabels`, `State.LabelOr`, `KeptText`, `Pending.ID`, `Undrafted`, `Doable`, `Proof.Same`, `Proposal.Key`, `Where`, `ReporterComment.Marker`). Moving one would be a function and every call site changed, for no edge out.
+- **`layersPending`: 41 lines before, 41 after.** The acts import only `base`, `forge`, `checks/testdef` and `record`, all a role may import: no line added, none taken out, `internal/backlog` having none.
+- **`CODEOWNERS`**: no line named `internal/backlog`; nothing to follow.
+- **Left, as M6d listed it**: what the runner still knows of the product owner (`splitEffort`, the summary's rule codes, `FeatureMilestone`, `contract.Acts.Verification`).
+- **Left**: the layers check passes a `layerUnit` key whose package is gone; it could fail on one.
 
 ## What can start today, side by side
 
