@@ -158,6 +158,9 @@ func TestGreenSkippedOnBothIsNotRed(t *testing.T) {
 // today's merge base, When the green proof runs, Then stderr names the
 // merge base of main and the head, not the record's commit.
 func TestGreenNamesTheMergeBaseOfMain(t *testing.T) {
+	// The run's phase line, which names the base, is printed in CI only
+	// (#1197): set here, not left to the machine the test runs on.
+	t.Setenv("GITHUB_ACTIONS", "true")
 	g := greenProof(t,
 		map[string]string{},
 		map[string]string{"lib.sh": greenMulLib, "app/test_mul.sh": greenMulSh},
