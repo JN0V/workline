@@ -2045,7 +2045,7 @@ func modes(cfg record.Config, demoted []string) string {
 		level += " (" + cfg.LevelFrom + ")" // ADR-0060, §3: the role's own, the project's default, the role's
 	}
 	fmt.Fprintf(&b, "# What you may do in this run\n\nAutonomy: %s — %s. Each kind of act, its mode and where it comes from (level; setting: the project's; demoted: a person undid one of its acts):\n\n", level, levelSays[cfg.Level])
-	for _, m := range cfg.Modes(demoted) {
+	for _, m := range backlog.Modes(cfg, demoted) {
 		fmt.Fprintf(&b, "- %s: %s\n", m.Kind, m.Say())
 	}
 	b.WriteString("\n`act`: done by the engine once checked. `propose`: proposed on the issue for a person to accept, never done by the role — propose only what you would do. `off`: dropped — do not write it.\n\n")

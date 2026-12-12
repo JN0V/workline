@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -34,7 +35,7 @@ func unkinded(is forge.Issue, st *record.State) bool {
 // kindMode is the kind act's mode and cap in this run, the kinds a person
 // undid proposed.
 func kindMode(cfg record.Config, demoted []string) (mode string, max int) {
-	for _, m := range cfg.Modes(demoted) {
+	for _, m := range backlog.Modes(cfg, demoted) {
 		if m.Kind == kindTask {
 			return m.Mode, m.Max
 		}
