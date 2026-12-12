@@ -3,6 +3,7 @@ sources:
   - roles/developer/role.yaml
   - roles/developer/code/developer.go
   - internal/line/states/states.go
+  - internal/line/states/decide.go
   - internal/line/states/round.go
   - internal/line/states/budget.go
   - defaults/ci/github/workline-develop.yml
