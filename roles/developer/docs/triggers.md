@@ -7,7 +7,7 @@ sources:
   - internal/line/budget.go
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
-  - internal/kit/devmark
+  - internal/line/issue/devmark
 checked: 56278a72f
 verified: agent:claude-code
 ---

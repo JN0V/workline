@@ -2,7 +2,7 @@
 sources:
   - internal/line/landing/code.go#weighCode
   - internal/line/landing/code.go#unreproduced
-  - internal/kit/devmark/merge.go#Merge.WaitsForAYes
+  - internal/line/issue/devmark/merge.go#Merge.WaitsForAYes
   - internal/line/landing/code.go#behaviourChanged
   - internal/backlog/assume.go#DefaultWait
 checked: e81df7b34

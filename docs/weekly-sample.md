@@ -2,7 +2,7 @@
 sources:
   - internal/sample/sample.go#OneIn
   - internal/sample/count.go#defectsMax
-  - internal/kit/docmark/docmark.go#SampleTokens
+  - internal/line/issue/docmark/docmark.go#SampleTokens
   - defaults/ci/github/workline-sample.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:sample:read
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:sample:write

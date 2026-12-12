@@ -3,7 +3,7 @@ sources:
   - roles/inspector/role.yaml
   - roles/inspector/prompts/instruction.md
   - roles/inspector/prompts/policy.md
-  - internal/kit/inspectmark/inspectmark.go#Found
+  - internal/line/issue/inspectmark/inspectmark.go#Found
   - roles/inspector/code/inspector.go#prepare
   - roles/inspector/code/inspector.go#noAgent
   - roles/inspector/code/inspector.go#settled

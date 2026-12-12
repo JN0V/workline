@@ -1,12 +1,12 @@
 ---
 sources:
-  - internal/kit/testmark/testmark.go#TestsBranch
-  - internal/kit/testmark/testmark.go#TestsSubject
+  - internal/line/issue/testmark/testmark.go#TestsBranch
+  - internal/line/issue/testmark/testmark.go#TestsSubject
   - roles/tester/code/write.go#draftBody
   - roles/tester/code/write.go#unprovenOf
   - roles/tester/code/write.go#proveOnBase
   - roles/tester/code/frozen.go#record
-  - internal/kit/testmark/draft.go#DraftData
+  - internal/line/issue/testmark/draft.go#DraftData
   - roles/tester/code/frozen.go#record.body
   - roles/tester/code/frozen.go#readRecordKept
   - roles/tester/code/frozen.go#guard

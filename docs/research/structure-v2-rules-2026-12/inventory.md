@@ -24,8 +24,8 @@ sources:
   - internal/line/landing/merge.go
   - internal/line/landing/routine.go
   - internal/line/landing/uptodate.go
-  - internal/kit/devmark/inert.go
-  - internal/kit/devmark/review.go
+  - internal/line/issue/devmark/inert.go
+  - internal/line/issue/devmark/review.go
   - internal/line/backstop.go
   - internal/line/claimwait.go
   - internal/line/crossed.go

@@ -4,7 +4,7 @@ sources:
   - defaults/routing.yaml#states
   - internal/routing/states.go#Config.Wakes
   - roles/tester/code/write.go#testsDone
-  - internal/kit/devmark/devmark.go#Branch
+  - internal/line/issue/devmark/devmark.go#Branch
   - internal/runner/engine.go#proposeBranch
   - cmd/workline/main.go#localRange
   - cmd/workline/main.go#roundTree

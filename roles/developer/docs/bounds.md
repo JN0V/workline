@@ -9,7 +9,7 @@ sources:
   - defaults/ci/github/workline-bounds.yml
   - defaults/ci/gitlab/workline-bounds.gitlab-ci.yml
   - internal/checks/steer/steer.go
-  - internal/kit/devmark
+  - internal/line/issue/devmark
 checked: 7c650fc50
 verified: agent:claude-code
 ---

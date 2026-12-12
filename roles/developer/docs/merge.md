@@ -3,7 +3,7 @@ sources:
   - internal/line/landing/code.go
   - internal/line/landing/candidate.go
   - internal/sample/developer.go
-  - internal/kit/devmark
+  - internal/line/issue/devmark
 checked: 3c78663d3
 verified: agent:claude-code
 ---
