@@ -20,7 +20,7 @@ sources:
   - internal/packs/builtin/js-jest.yaml#about
   - internal/codenav/codenav.go#Of
   - internal/routing/adopt.go#SetPacks
-  - internal/doctor/packs.go#languagePacks
+  - internal/machine/doctor/packs.go#languagePacks
 checked: 3bab32400
 verified: agent:claude-code
 ---

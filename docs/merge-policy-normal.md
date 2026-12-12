@@ -3,7 +3,7 @@ sources:
   - internal/steer/codeowners.go#CodeownersPlaces
   - internal/steer/steer.go#Agent
   - internal/line/landing/code.go#steersAny
-  - internal/doctor/guard.go#guardedList
+  - internal/machine/doctor/guard.go#guardedList
   - internal/line/landing/merge.go#mergePolicy
 checked: 3f432ab14
 verified: agent:claude-code

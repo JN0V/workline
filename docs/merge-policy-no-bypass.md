@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/doctor/guard.go#bypassGuard
+  - internal/machine/doctor/guard.go#bypassGuard
   - internal/forge/github_merge.go#github.Bypass
 checked: 3f432ab14
 verified: agent:claude-code

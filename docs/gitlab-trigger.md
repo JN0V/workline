@@ -5,9 +5,9 @@ sources:
   - internal/line/payload.go#readNote
   - internal/line/payload.go#onLine
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
-  - internal/doctor/hook.go#IssueNotes
-  - internal/doctor/hook.go#issueNotes
-  - internal/doctor/hook.go#issueHook
+  - internal/machine/doctor/hook.go#IssueNotes
+  - internal/machine/doctor/hook.go#issueNotes
+  - internal/machine/doctor/hook.go#issueHook
   - defaults/routing.yaml#max-hops
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:issue.rules
   - internal/forge/gitlab.go#gitlab.connect

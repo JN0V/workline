@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/hooks/hooks.go#dispatcher
-  - internal/hooks/hooks.go#InstallGlobal
-  - internal/hooks/hooks.go#UninstallGlobal
+  - internal/machine/hooks/hooks.go#dispatcher
+  - internal/machine/hooks/hooks.go#InstallGlobal
+  - internal/machine/hooks/hooks.go#UninstallGlobal
   - cmd/workline/main.go#hooksCmd
   - cmd/workline/main.go#hookCmd
   - cmd/workline/main.go#report

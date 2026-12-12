@@ -1,5 +1,5 @@
 ---
-sources: [internal/linters, internal/doctor/languages.go]
+sources: [internal/linters, internal/machine/doctor/languages.go]
 checked: 2f3330f4d
 ---
 # Languages and the tools that read them

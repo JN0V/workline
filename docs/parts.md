@@ -3,7 +3,7 @@ sources:
   - cmd/workline/main.go#runRole
   - cmd/workline/main.go#gateCmd
   - internal/gate/gate.go#Check
-  - internal/hooks/hooks.go#dispatcher
+  - internal/machine/hooks/hooks.go#dispatcher
   - internal/agent/prompt.go#facetDirs
   - internal/agent/agent.go#Parse
   - internal/forge/github.go#github.api

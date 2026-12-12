@@ -4,7 +4,7 @@ sources:
   - internal/role/role.go#LoadProjectConfig
   - internal/role/role.go#MergeLevels
   - internal/role/role.go#LevelFrom
-  - internal/doctor/levels.go#levels
+  - internal/machine/doctor/levels.go#levels
   - internal/backlog/autonomy.go#ReadConfig
   - internal/routing/adopt.go#SetAutonomy
   - internal/routing/adopt.go#SetProjectAutonomy

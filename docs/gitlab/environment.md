@@ -9,11 +9,11 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:curator
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:release:dry-run
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:release:dry-run:post
-  - internal/doctor/variables.go#Environment
-  - internal/doctor/variables.go#scopedTokens
-  - internal/doctor/variables.go#tokensScoped
-  - internal/doctor/variables.go#onGitLab
-  - internal/doctor/variables.go#matchScope
+  - internal/machine/doctor/variables.go#Environment
+  - internal/machine/doctor/variables.go#scopedTokens
+  - internal/machine/doctor/variables.go#tokensScoped
+  - internal/machine/doctor/variables.go#onGitLab
+  - internal/machine/doctor/variables.go#matchScope
   - internal/forge/gitlab_variables.go#VariableScopes
   - internal/forge/gitlab_variables.go#gitlab.VariableScopes
 checked: e81df7b34

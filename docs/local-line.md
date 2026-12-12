@@ -7,9 +7,9 @@ sources:
   - internal/packs/builtin/python-pytest.yaml#detect
   - internal/role/role.go#ProjectConfig
   - defaults/routing.yaml#states
-  - internal/doctor/tests.go#testCommand
-  - internal/doctor/tests.go#testCommandRuns
-  - internal/doctor/tests.go#testsFix
+  - internal/machine/doctor/tests.go#testCommand
+  - internal/machine/doctor/tests.go#testCommandRuns
+  - internal/machine/doctor/tests.go#testsFix
   - internal/runner/engine.go#RunsDir
 checked: 3bab32400
 verified: agent:claude-code

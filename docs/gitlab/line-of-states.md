@@ -9,7 +9,7 @@ sources:
   - internal/line/payload.go#readPayload
   - internal/line/payload.go#readNote
   - internal/line/payload.go#onLine
-  - internal/doctor/hook.go#issueHook
+  - internal/machine/doctor/hook.go#issueHook
 checked: e2e165c2d
 verified: agent:claude-code
 ---

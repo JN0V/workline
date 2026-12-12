@@ -18,7 +18,7 @@ sources:
   - internal/runner/tally.go#TallyFile
   - cmd/workline/main.go#personal
   - cmd/workline/main.go#hookCmd
-  - internal/hooks/approve.go#Push.channels
+  - internal/machine/hooks/approve.go#Push.channels
   - internal/agent/prompt.go#facetDirs
   - internal/agent/seen.go#Seen
   - internal/forge/forge.go#Open

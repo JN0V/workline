@@ -7,8 +7,8 @@ sources:
   - cmd/workline/cli.go#versionCmd
   - cmd/workline/main.go#setupCmd
   - cmd/workline/main.go#doctorCmd
-  - internal/setup/setup.go#Run
-  - internal/setup/setup.go#Shell
+  - internal/machine/setup/setup.go#Run
+  - internal/machine/setup/setup.go#Shell
   - internal/tools/tools.go#known
   - internal/agent/claude.go#claudeSession
   - internal/agent/claude.go#claudeEnv

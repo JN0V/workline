@@ -3,11 +3,11 @@ sources:
   - defaults/ci/github/workline-bounds.yml#on
   - defaults/ci/github/workline-bounds.yml#jobs.bounds.name
   - defaults/ci/github/workline-merge.yml#on
-  - internal/doctor/event_policy.go#blockedEvent
-  - internal/doctor/event_policy.go#judgeEventPolicies
-  - internal/doctor/event_policy.go#actionsPolicy.allowedEvents
-  - internal/doctor/event_policy.go#actionsPolicy.covers
-  - internal/doctor/event_policy.go#coveringEventPolicies
+  - internal/machine/doctor/event_policy.go#blockedEvent
+  - internal/machine/doctor/event_policy.go#judgeEventPolicies
+  - internal/machine/doctor/event_policy.go#actionsPolicy.allowedEvents
+  - internal/machine/doctor/event_policy.go#actionsPolicy.covers
+  - internal/machine/doctor/event_policy.go#coveringEventPolicies
 checked: c46a93d6c
 verified: agent:claude-code
 judged-in-parts: eb16524
