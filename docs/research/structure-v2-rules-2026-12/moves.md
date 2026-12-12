@@ -67,6 +67,11 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 | **M9** | Deletions | See below | The drafts they come from | Not moves: each on its measure | After M8, or beside it |
 | **M10** | `stepOf` (`internal/line/states.go:156`, 375 lines, 40 rule codes) cut into "gather the facts" and `decide(facts)`. **Last, and droppable.** | 1 file of 1,267 lines | Every fix on the line | Not a move: the 324 routing cases and the simulator | Alone |
 
+## M6b as done
+
+- `internal/release` went to `internal/line/landing/release`, a package of its own. The 13 landing files of `engine` then joined `internal/line/landing` with no cycle: `engine` imports only `landing/release`, and the landing files import `engine`.
+- **`line/hold.go` and `line/lostchecks.go` are deferred.** They share unexported names with the rest of `internal/line`, both ways: `line.go` calls `holdRules`, `releaseHolds` and `waitHolds`; `states.go` calls `checksBack`; `lostchecks.go` uses `clock`, `ReconcileInput` and `Result`. Moving them needs those names exported first, and gives a `line` ↔ `landing` cycle, since `line` imports `landing`.
+
 ## What can start today, side by side
 
 M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes behaviour, each is one pull request.
@@ -75,13 +80,13 @@ M4 and M6a can follow the same day. Everything that touches the two files waits 
 
 ## The wrong-way edges of M1, after the maintainer's decision
 
-The maintainer decided on 2026-12-10 ([#2838](https://github.com/JN0V/workline/pull/2838)): a role may import only the runner's contract, `internal/contract` and `internal/role`. With that, `layersPending` in [#2838](https://github.com/JN0V/workline/pull/2838) lists 44 package edges in five groups. The moves should take each one out:
+The maintainer decided on 2026-12-10 ([#2838](https://github.com/JN0V/workline/pull/2838)): a role may import only the runner's contract, `internal/contract` and `internal/role`. With that, `layersPending` in [#2838](https://github.com/JN0V/workline/pull/2838) lists 44 package edges in five groups; after M6b, 46. The moves should take each one out:
 
 1. **Roles import the runner beyond its contract** (20 edges: `agent`, `engine`, `judge`, `kit/worktree`, `kit/codepick`, `kit/judgemark`). 15 from the developer, documentalist, product owner, reviewer and tester; 5 from `sample`. The contract grows, or the role gets the fact in its input.
-2. **Roles read `line/states` or `line/landing`** (9 edges; developer: `line.Runs`, `PersonReady`, `Move`, `routing.Load` in 6 files; product owner; tester; reviewer and documentalist read `release`; `sample` reads `line`). True wrong-way edges: the facts should come in the role's input.
-3. **The runner reads the issue's record and the line's states** (10 edges, `release` included; `engine.go` uses backlog 51 times; `report` uses `line` 51 times and imports `sample`). Fixed by M5, M6d and by moving `report` above the line.
+2. **Roles read `line/states` or `line/landing`** (10 edges since M6b; developer: `line.Runs`, `PersonReady`, `Move`, `routing.Load` in 6 files; product owner; tester; reviewer and documentalist read `release`, now `line/landing`'s `OnlyBumps`; `sample` reads `line`, and since M6b `line/landing` (`ClosedIssues`, which it read in `engine` before). True wrong-way edges: the facts should come in the role's input.
+3. **The runner reads the issue's record and the line's states** (10 edges, `release` included, now `line/landing/release`: `engine.go`'s `releaseRequest` reads `Load` and `IsBranch`; `engine.go` uses backlog 51 times; `report` uses `line` 51 times and imports `sample`). Fixed by M5, M6d and by moving `report` above the line.
 4. **Checks import the runner; `forge` imports checks** (4 edges). `gate` uses `agent.InGroup` and `KillGroup` (fixed by M5, `base/proc`) and `role.CheckConfig`; `kit/commitmsg` imports `role` too. `forge` imports `steer` (`PlacesOf`, `ParseCodeowners`): move the two parsers to `forge` or to `base`.
-5. **The line's states import its landing** (1 edge, `line` → `release`): to settle when the landing moves (M6b).
+5. **The line's states import its landing** (2 edges since M6b: `line` → `line/landing`, the calls to the landing files that went to `engine` before, and `line` → `line/landing/release`, the former `line` → `release`). M6b moved the code and did not settle them: no step of this plan settles them yet.
 
 `sample`'s fate stays a V1 decision; until then its edges stay pending.
 
