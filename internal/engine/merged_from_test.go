@@ -47,7 +47,7 @@ func TestMergedFromIsTheEnginesMerge(t *testing.T) {
 	g("commit", "-q", "-m", "refactor: move")
 	main := g("rev-parse", "HEAD")
 
-	from, err := mergedFrom(repo, draft, main, "main")
+	from, err := MergedFrom(repo, draft, main, "main")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestMergedFromIsTheEnginesMerge(t *testing.T) {
 	}
 
 	put("tests/proof_test.go", "package other\n", "test: another")
-	if _, err := mergedFrom(repo, draft, g("rev-parse", "HEAD"), "main"); err == nil || !strings.Contains(err.Error(), "tests/proof_test.go") {
+	if _, err := MergedFrom(repo, draft, g("rev-parse", "HEAD"), "main"); err == nil || !strings.Contains(err.Error(), "tests/proof_test.go") {
 		t.Errorf("a conflict: got %v, want it named", err)
 	}
 }
