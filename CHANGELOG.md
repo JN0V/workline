@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.105.1](https://github.com/JN0V/workline/compare/v0.105.0...v0.105.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **work:** a ## section wins over a bold label of its meaning ([#2868](https://github.com/JN0V/workline/issues/2868)) ([4d72729](https://github.com/JN0V/workline/commit/4d72729dbdd8ffa617413a393a03256b2b12b999))
+
 ## [0.105.0](https://github.com/JN0V/workline/compare/v0.104.0...v0.105.0) (2026-12-11)
 
 
