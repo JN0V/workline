@@ -9,7 +9,7 @@ sources:
   - cmd/workline/main.go#doctorCmd
   - internal/machine/setup/setup.go#Run
   - internal/machine/setup/setup.go#Shell
-  - internal/tools/tools.go#known
+  - internal/base/tools/tools.go#known
   - internal/agent/claude.go#claudeSession
   - internal/agent/claude.go#claudeEnv
 checked: 3bab32400
