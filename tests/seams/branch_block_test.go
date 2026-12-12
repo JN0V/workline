@@ -7,6 +7,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/report"
 	developer "github.com/JN0V/workline/roles/developer/code"
 )
@@ -48,7 +49,7 @@ func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, hea
 	t.Helper()
 	res := line.Run("merge-request", engine.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none",
 		Inputs: map[string]string{"range": "main..HEAD"}, NoApply: true})
-	for _, x := range engine.Blocking(res.Findings) {
+	for _, x := range landing.Blocking(res.Findings) {
 		if x.Rule == rule {
 			block = x.Message
 		}
@@ -56,7 +57,7 @@ func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, hea
 	if block == "" {
 		t.Fatalf("the documentalist did not block on %s: %s (%s), %+v", rule, res.Status, res.Summary, res.Findings)
 	}
-	shown := engine.Annotate(engine.FromMergeRequest{Repo: w.repo, RolesDir: rolesDir, Forge: spec, ID: 1, Head: head},
+	shown := landing.Annotate(engine.FromMergeRequest{Repo: w.repo, RolesDir: rolesDir, Forge: spec, ID: 1, Head: head},
 		func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
 			return report.Annotations(read, documentalist(report.FromLine(res)))
 		})

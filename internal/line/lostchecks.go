@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // ChecksLostAfter is how long a head may go with no check from the
@@ -56,7 +57,7 @@ func checksBack(res *Result, f forge.Forge, o engine.Options) int {
 				Message: "its head has no check of the project's, past " + ChecksLostAfter.String() + " since its push: the opened event was lost; a reconcile that writes brings them back"})
 			continue
 		}
-		pushed, said, err := engine.BringChecksBack(o.Repo, mr)
+		pushed, said, err := landing.BringChecksBack(o.Repo, mr)
 		switch {
 		case err != nil:
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "checks-lost", Level: "warn", Where: where,

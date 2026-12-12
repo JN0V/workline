@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/engine"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/landing/release"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
@@ -48,7 +48,7 @@ func followCmd(args []string) int {
 	if *forgeSpec == "" {
 		*forgeSpec = cfg.Forge
 	}
-	o := engine.FollowOptions{Repo: root, Forge: *forgeSpec, Base: *base, Gardening: *gardening, Verdict: *verdictFile, VerdictOnly: *verdictOnly,
+	o := landing.FollowOptions{Repo: root, Forge: *forgeSpec, Base: *base, Gardening: *gardening, Verdict: *verdictFile, VerdictOnly: *verdictOnly,
 		Group: *group, GroupHead: *groupHead}
 	switch {
 	case o.VerdictOnly && o.Verdict == "":
@@ -75,7 +75,7 @@ func followCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 64
 	}
-	res := engine.Follow(o)
+	res := landing.Follow(o)
 	if gone {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
 			Message: "the documentalist's update-branches is no longer read: workline merges nothing into a person's merge request (ADR-0051); take it off the project's settings"})
@@ -98,7 +98,7 @@ func followCmd(args []string) int {
 // settings: which files are docs; and the release tool's branches, a
 // bot's. gone says the project still sets `update-branches`, whose merges
 // into people's merge requests docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md removed.
-func followSettings(o *engine.FollowOptions) (gone bool, err error) {
+func followSettings(o *landing.FollowOptions) (gone bool, err error) {
 	rolesDir, err := resolveRoles(os.Getenv("WORKLINE_ROLES"))
 	if err != nil {
 		return false, err

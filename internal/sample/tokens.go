@@ -17,6 +17,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // Tokens are the fresh tokens (agent.Call.Fresh) of the runs started in
@@ -179,7 +180,7 @@ func (w *works) mr(id int) workKind {
 		return w.mrs[id]
 	}
 	var k workKind
-	if ns := engine.ClosedIssues(mr); len(ns) > 0 {
+	if ns := landing.ClosedIssues(mr); len(ns) > 0 {
 		if k = w.issue(ns[0]); k.kind != "" {
 			w.mrs[id] = k
 			return k

@@ -317,6 +317,7 @@ var layersPending = []string{
 	"internal/kit/commitmsg (checks) -> internal/role (runner)",
 
 	// The line's states and its landing import each other.
+	"internal/line (line/states) -> internal/line/landing (line/landing)",
 	"internal/line (line/states) -> internal/line/landing/release (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
@@ -345,6 +346,7 @@ var layersPending = []string{
 	// Roles read the line's states or its landing.
 	"internal/engine (roles/product-owner) -> internal/routing (line/states)",
 	"internal/sample (roles/auditor) -> internal/line (line/states)",
+	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line (line/states)",
 	"roles/developer/code (roles/developer) -> internal/routing (line/states)",
 	"roles/documentalist/code (roles/documentalist) -> internal/line/landing (line/landing)",

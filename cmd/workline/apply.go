@@ -14,6 +14,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
+	"github.com/JN0V/workline/internal/line/landing"
 	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/role"
 )
@@ -106,7 +107,7 @@ func applyCmd(args []string) int {
 			return 1
 		}
 		if *fromMR != 0 {
-			noted = append(engine.Annotate(from, func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
+			noted = append(landing.Annotate(from, func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
 				var found []wlreport.Item
 				for _, i := range wlreport.FromLine(&l) {
 					if i.Role == "documentalist" {
@@ -566,7 +567,7 @@ func showGates(from engine.FromMergeRequest, file string) ([]verdict.Finding, er
 			}
 		}
 	}
-	return engine.ShowGates(from, engine.GatesToShow{Notes: g.Notes, Title: g.Title(), Summary: g.Summary(),
+	return landing.ShowGates(from, landing.GatesToShow{Notes: g.Notes, Title: g.Title(), Summary: g.Summary(),
 		Comment: func(url string) string { return g.Comment(url, entries) }, Worth: g.Worth(), New: g.New}), nil
 }
 

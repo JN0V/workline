@@ -27,21 +27,22 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/routing"
 )
 
 // HeadVerdict is the line's verdict on head, as the merge policy reads it
 // (ADR-0042).
-func (r *Result) HeadVerdict(head string) engine.HeadVerdict {
-	v := engine.HeadVerdict{Head: head, Status: r.Status, Findings: r.Findings}
+func (r *Result) HeadVerdict(head string) landing.HeadVerdict {
+	v := landing.HeadVerdict{Head: head, Status: r.Status, Findings: r.Findings}
 	for _, s := range r.Steps {
-		st := engine.StepStatus{Name: s.Name, Status: s.Status}
+		st := landing.StepStatus{Name: s.Name, Status: s.Status}
 		if s.Status != verdict.Pass { // what blocked, said on the request (#1327)
 			switch {
 			case s.Result != nil:
-				st.Findings = engine.Blocking(s.Result.Findings)
+				st.Findings = landing.Blocking(s.Result.Findings)
 			case s.Gate != nil:
-				st.Findings = engine.Blocking(s.Gate.Findings)
+				st.Findings = landing.Blocking(s.Gate.Findings)
 			}
 		}
 		v.Steps = append(v.Steps, st)
@@ -144,13 +145,13 @@ func localLines(res *Result, cfg *routing.Config, f forge.Forge, o engine.Option
 				return
 			}
 			v := r.HeadVerdict(head)
-			kept, err := engine.KeepVerdict(m, v)
+			kept, err := landing.KeepVerdict(m, v)
 			if err != nil {
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "verdict-not-kept", Level: "warn", Where: where,
 					Message: fmt.Sprintf("the line's verdict is not kept in the clone (%v): it runs again at the next reconcile", err)})
 				return
 			}
-			if err := engine.SayVerdict(f, mr.ID, v); err != nil { // kept all the same (#1327)
+			if err := landing.SayVerdict(f, mr.ID, v); err != nil { // kept all the same (#1327)
 				kept.Message += "; not said on the merge request: " + err.Error()
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "line-ran", Level: "info", Where: where,

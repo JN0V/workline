@@ -9,6 +9,7 @@ import (
 	"github.com/JN0V/workline/internal/engine"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/landing"
 	developer "github.com/JN0V/workline/roles/developer/code"
 )
 
@@ -71,7 +72,7 @@ func waitingRequest(t *testing.T, comments ...forge.FakeComment) (w *world, f *f
 		Tips: map[string][]forge.CheckRun{holdBranch: {{Name: "test", State: "success"}}},
 	})
 	// The line passed this head: the yes alone is wanting.
-	if _, err := engine.KeepVerdict(f, engine.HeadVerdict{Head: w.git("rev-parse", holdBranch), Status: verdict.Pass}); err != nil {
+	if _, err := landing.KeepVerdict(f, landing.HeadVerdict{Head: w.git("rev-parse", holdBranch), Status: verdict.Pass}); err != nil {
 		t.Fatal(err)
 	}
 	mr, err := f.MergeRequest(1)
@@ -94,7 +95,7 @@ func askTheReaders(t *testing.T, w *world, f *forge.Fake, spec string, mr forge.
 	files = len(devmark.Holding(f, []forge.MergeRequest{mr})) == 1
 	// The merge last: with the yes, the line's pass and nothing open, it
 	// merges, the forge taking it at once (Clean).
-	res := engine.Follow(engine.FollowOptions{Repo: w.repo, Forge: spec, Base: "main", RolesDir: rolesDir, Merge: engine.MergeNormal})
+	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: spec, Base: "main", RolesDir: rolesDir, Merge: engine.MergeNormal})
 	if res.Status != verdict.Pass {
 		t.Fatalf("follow: %s (%s), %+v", res.Status, res.Summary, res.Findings)
 	}
