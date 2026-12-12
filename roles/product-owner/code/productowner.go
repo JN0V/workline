@@ -929,10 +929,10 @@ func Pre(runDir, repo string) int {
 			if d.is.ID == issueEvent() && slices.Contains(d.is.Labels, record.LabelToRefine) {
 				// The line's refine step on it: its size predicted at
 				// ready (ADR-0064, §2), no call of its own.
-				review += predictSaid(b, open, d.is, d.st, cfg.SplitOff(), testsFirst(b, d.is, cfg.Tester))
+				review += predictSaid(b, open, d.is, d.st, backlog.SplitOff(cfg), testsFirst(b, d.is, cfg.Tester))
 			}
 			if slices.Contains(d.is.Labels, record.LabelBlocked) && d.is.ID == issueEvent() {
-				review += blockedSaid(runDir, d.is, d.comments, cfg.SplitOff(), func() string { return spentSaid(b, open, d.is, d.comments) })
+				review += blockedSaid(runDir, d.is, d.comments, backlog.SplitOff(cfg), func() string { return spentSaid(b, open, d.is, d.comments) })
 				if unrefinedRead(runDir) {
 					// Blocked on its own read in refine, its text rewritten
 					// and nothing decided on it: back to refine in the same

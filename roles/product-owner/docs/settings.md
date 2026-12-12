@@ -16,7 +16,7 @@ sources:
   - internal/line/issue/record/assume.go#Unanswered
   - internal/line/issue/record/assume.go#DraftsSince
   - internal/line/issue/record/assume.go#firstRead
-  - internal/line/issue/record/size.go#Config.SplitOff
+  - internal/backlog/size_acts.go#SplitOff
   - roles/product-owner/code/productowner.go#Settings
   - internal/base/verdict/cut.go#CutRule
 checked: cf8d4d9f

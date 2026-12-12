@@ -3,6 +3,7 @@ package backlog
 import (
 	"fmt"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"slices"
 	"strings"
 )
 
@@ -30,4 +31,12 @@ func (p *Plan) checkSize(c *record.Proposal, st *record.State) (rule, why string
 		return "size-kept", fmt.Sprintf("its label `%s` says its tier already: a tier only goes up, and past `%s` a person's", record.TierLabel(record.SizeTier(is.Labels)), record.TierLarge)
 	}
 	return "", ""
+}
+
+// SplitOff says whether the project turned `split` off itself, writing
+// its mode, not by the role's default: no split then, even past an
+// issue's size (ADR-0064, §3). A `split: {max: 3}` alone writes no mode.
+func SplitOff(c record.Config) bool {
+	s, ok := c.Acts["split"]
+	return ok && s.Mode == record.Off && slices.Contains(c.ModeSet, "split")
 }

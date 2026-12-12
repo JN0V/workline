@@ -23,7 +23,7 @@ func (p *Plan) splitAfterTests(is forge.Issue, c record.Proposal) string {
 	if c.Issue != p.config.Sized || !slices.Contains(is.Labels, record.LabelToRefine) {
 		return fmt.Sprintf("#%d's size was not asked in this run, in refine", c.Issue)
 	}
-	if p.config.SplitOff() {
+	if SplitOff(p.config) {
 		return "this project allows no splits"
 	}
 	if record.ParentOfPart(is.Body) > 0 {
@@ -68,11 +68,11 @@ func (p *Plan) checkSplitRename(repo string, c *record.Proposal) (rule, why stri
 		// §2): the issue the event names, asked on its size or in refine.
 		return "too-big-unasked", fmt.Sprintf("#%d's size was not asked in this run: `too-big` holds only on the issue the line woke the role on, asked on its size or predicted in refine; `split` keeps its mode", c.Issue)
 	}
-	if !c.TooBig && p.asked[c.Issue] && p.config.SplitOff() {
+	if !c.TooBig && p.asked[c.Issue] && SplitOff(p.config) {
 		// A person asked a split, and the project set `split` off itself.
 		return "split-off", fmt.Sprintf("a person asked a split of #%d, and this project set `split` off itself: no split; its text is left as it is", c.Issue)
 	}
-	if c.TooBig && p.config.SplitOff() {
+	if c.TooBig && SplitOff(p.config) {
 		// The project turned split off itself: never on for a size
 		// (ADR-0064, §3, the panel of 2026-11-08).
 		return "split-off", fmt.Sprintf("this project set `split` off itself: no split, even past its size; grant #%d `size` `%s`, or leave it to a person", c.Issue, record.TierLarge)

@@ -287,7 +287,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			if !ok {
 				s = record.Setting{Mode: record.Propose}
 			}
-			if c.Do == "split" && c.TooBig && s.Mode == record.Off && !p.config.SplitOff() {
+			if c.Do == "split" && c.TooBig && s.Mode == record.Off && !SplitOff(p.config) {
 				// Past the issue's size, split turns on (ADR-0064, §3):
 				// done at normal and enterprising, proposed at cautious.
 				s = record.Setting{Mode: record.Act, Max: max(s.Max, 1)}
@@ -295,7 +295,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 					s.Mode = record.Propose
 				}
 			}
-			if c.Do == "split" && !c.TooBig && s.Mode == record.Off && p.asked[c.Issue] && !p.config.SplitOff() {
+			if c.Do == "split" && !c.TooBig && s.Mode == record.Off && p.asked[c.Issue] && !SplitOff(p.config) {
 				// A person asked this split, their comment quoted: on for
 				// this issue, proposed for their yes, the reading of their
 				// words being the role's.
