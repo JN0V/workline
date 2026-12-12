@@ -141,23 +141,8 @@ var layerUnit = map[string]string{
 }
 
 // layerFileUnit places the files bound for another unit than their
-// package's: the engine's landing files and its half of the product
-// owner's acts.
+// package's: the engine's half of the product owner's acts.
 var layerFileUnit = map[string]string{
-	"internal/engine/annotate.go":   "line/landing",
-	"internal/engine/candidate.go":  "line/landing",
-	"internal/engine/code.go":       "line/landing",
-	"internal/engine/demote.go":     "line/landing",
-	"internal/engine/done.go":       "line/landing",
-	"internal/engine/follow.go":     "line/landing",
-	"internal/engine/lostchecks.go": "line/landing",
-	"internal/engine/merge.go":      "line/landing",
-	"internal/engine/queue.go":      "line/landing",
-	"internal/engine/refused.go":    "line/landing",
-	"internal/engine/routine.go":    "line/landing",
-	"internal/engine/settle.go":     "line/landing",
-	"internal/engine/uptodate.go":   "line/landing",
-
 	"internal/engine/backlog.go": "roles/product-owner",
 }
 
