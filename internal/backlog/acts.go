@@ -36,10 +36,11 @@ type Did struct {
 	Body  string `yaml:"body,omitempty"`
 	Line  string `yaml:"line,omitempty"`
 	Yes   string `yaml:"yes,omitempty"` // who accepted it: done on their yes, not alone
-	// to, this run's only: the comment it wrote to the reporter, a question
-	// or a proposal, found by its marker once posted, its line then linking
-	// to it (Persist) — the question written once, there.
-	to *ReporterComment
+	// To, this run's only, never written: the comment it wrote to the
+	// reporter, a question or a proposal, found by its marker once posted,
+	// its line then linking to it (Persist) — the question written once,
+	// there.
+	To *ReporterComment `yaml:"-"`
 }
 
 // comment is a comment to an issue's reporter: an ask, or a proposal to
@@ -93,7 +94,7 @@ func (p *Plan) recordDid(c Proposal) {
 	}
 	oldest := now.AddDate(0, 0, -DidDays).Format(DateLayout)
 	p.Record.Did = slices.DeleteFunc(p.Record.Did, func(d Did) bool { return d.Day < oldest })
-	d := Did{Issue: c.Issue, Act: c.Kind(), Level: p.config.Level, Day: now.Format(DateLayout), Line: line, Yes: c.Ticked, to: to,
+	d := Did{Issue: c.Issue, Act: c.Kind(), Level: p.config.Level, Day: now.Format(DateLayout), Line: line, Yes: c.Ticked, To: to,
 		At: p.config.Read.At, Body: p.config.Read.Bodies[c.Issue]}
 	if c.Ticked == "" {
 		d.Model = p.config.Read.Model

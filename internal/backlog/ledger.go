@@ -1051,7 +1051,7 @@ func linkComments(b forge.Backlog, f forge.Forge, role string, id int, st *State
 	read := false
 	for i := range st.Did {
 		d := &st.Did[i]
-		if d.to == nil || !strings.Contains(d.Line, Below) {
+		if d.To == nil || !strings.Contains(d.Line, Below) {
 			continue
 		}
 		if !read {
@@ -1065,7 +1065,7 @@ func linkComments(b forge.Backlog, f forge.Forge, role string, id int, st *State
 			read = true
 		}
 		for k := len(notes) - 1; k >= 0; k-- {
-			if !strings.Contains(notes[k].Body, d.to.Marker(role)) {
+			if !strings.Contains(notes[k].Body, d.To.Marker(role)) {
 				continue
 			}
 			if url := forge.CommentLink(f, id, notes[k].ID); url != "" {
