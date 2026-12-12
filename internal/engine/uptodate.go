@@ -35,7 +35,7 @@ func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest,
 // clean, whatever it changed, with no proof of the tests: the line runs on
 // the new head. Never twice: once the base is in, the request is up to date.
 func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean, blocked bool, due string) (bool, error) {
-	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || IsAncestor(o.Repo, baseTip, tip) {
+	if !mr.Here || !lineBranch(mr.Branch) || IsAncestor(o.Repo, baseTip, tip) {
 		return false, nil
 	}
 	tree, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
@@ -82,11 +82,23 @@ func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeReques
 	return true, nil
 }
 
+// roleOfBranch is the role a `workline/<role>/<task>` branch names, the
+// developer's when the branch is none of the line's (`a tester's Draft`).
+func roleOfBranch(branch string) string {
+	role, _, ok := strings.Cut(strings.TrimPrefix(branch, "workline/"), "/")
+	if !strings.HasPrefix(branch, "workline/") || !ok || role == "" {
+		return "developer"
+	}
+	return role
+}
+
 // ownMergeCommit is the engine's merge of base, at baseTip, into branch,
 // at tip, with tree, git's clean merge of the two: two parents, the
 // branch's head first, signed when the clone signs.
 func OwnMergeCommit(repo, tree, tip, baseTip, base, branch string) (string, error) {
-	msg := fmt.Sprintf("Merge branch '%s' into %s\n\n%s: developer\n", base, branch, OwnTrailer)
+	// The trailer names the role whose branch it is (#2873): a merge of the
+	// base into a documentalist's branch is the line's, not a developer's.
+	msg := fmt.Sprintf("Merge branch '%s' into %s\n\n%s: %s\n", base, branch, OwnTrailer, roleOfBranch(branch))
 	args := []string{"commit-tree", tree, "-p", tip, "-p", baseTip, "-F", "-"}
 	if signed, _ := Git(repo, nil, "config", "--bool", "--get", "commit.gpgsign"); strings.TrimSpace(signed) == "true" {
 		args = append(args, "-S")
