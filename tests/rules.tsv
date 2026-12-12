@@ -593,10 +593,10 @@ act-false	sample	internal/sample/verdict.go
 act-stands	sample	internal/sample/verdict.go
 act-unproven	sample	internal/sample/verdict.go
 sample-not-read	sample	internal/sample/verdict.go
-engine-error	product-owner	internal/work/work.go
-forge-unreachable	product-owner	internal/work/work.go
-no-item	product-owner	internal/work/work.go
-not-ready	product-owner	internal/work/work.go
+engine-error	product-owner	internal/line/issue/work/work.go
+forge-unreachable	product-owner	internal/line/issue/work/work.go
+no-item	product-owner	internal/line/issue/work/work.go
+not-ready	product-owner	internal/line/issue/work/work.go
 several-messages	committer	roles/committer/code/committer.go
 title-unread	committer	roles/committer/code/committer.go
 trailer-added	committer	roles/committer/code/committer.go

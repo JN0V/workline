@@ -124,7 +124,7 @@ var layerUnit = map[string]string{
 	"internal/line/issue/docmark":     "line/issue",
 	"internal/line/issue/inspectmark": "line/issue",
 	"internal/line/issue/testmark":    "line/issue",
-	"internal/work":                   "line/issue",
+	"internal/line/issue/work":        "line/issue",
 
 	"internal/line/states":         "line/states",
 	"internal/line/states/routing": "line/states",
