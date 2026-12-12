@@ -299,9 +299,10 @@ func TestParse(t *testing.T) {
 
 // TestMeasuredRolesApart holds the cut the engine part makes on this
 // repository: a measured role's run reads no other measured role's code
-// nor prompts, so they are left out of its fingerprint. Its code imports
-// no other role's code, and loads no other measured role by name but
-// the developer the tester, for its settings (role.yaml, kept).
+// nor prompts, so they are left out of its fingerprint. Its code, with
+// its own packages below roles/<role>/code, imports no other role's
+// code, and loads no other measured role by name but the developer the
+// tester, for its settings (role.yaml, kept).
 func TestMeasuredRolesApart(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go on PATH")
@@ -330,7 +331,7 @@ func TestMeasuredRolesApart(t *testing.T) {
 			t.Fatalf("%s: go list: %v", m, err)
 		}
 		for _, p := range strings.Fields(string(out)) {
-			if rest, ok := strings.CutPrefix(p, "github.com/JN0V/workline/roles/"); ok && rest != m+"/code" {
+			if rest, ok := strings.CutPrefix(p, "github.com/JN0V/workline/roles/"); ok && rest != m+"/code" && !strings.HasPrefix(rest, m+"/code/") {
 				t.Errorf("%s's code imports %s: its fingerprint would miss it", m, p)
 			}
 		}
