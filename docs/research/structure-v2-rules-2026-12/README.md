@@ -38,7 +38,7 @@ Next, the same day: the seven leaf packages to `internal/base` (10 files, import
 
 - **44 wrong-way imports, not six.** The maintainer decided on 2026-12-10 that a role imports only the runner's contract (`internal/contract`, `internal/role`). Against that table, [#2838](https://github.com/JN0V/workline/pull/2838) lists 44 package edges going the wrong way, 20 of them roles importing the runner (`agent`, `engine`, `judge`, `kit/worktree`, `kit/codepick`, `kit/judgemark`). The moves take them out ([the move plan](moves.md)).
 - **Two planned moves are not moves.** `engine/backlog.go` is tied to the run by 16 unexported names (122 uses). The product owner's acts cannot go under `roles/` while the engine uses their types 166 times. Both need a contract first.
-- **119k lines is not reachable without the V1 decisions.** The tree has 129,432 lines of non-test Go, not 126.6k. The measured deletions do not sum to 10.5k without `sample`, `inspector` or `wake`.
+- **119k lines is not reachable without the V1 decisions.** The tree has 129,432 lines of non-test Go, not 126.6k. The measured deletions do not sum to 10.5k without `sample`, `inspector` or `wake`. The maintainer dropped the line target on 2026-12-12 ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)): code nothing needs goes when its role is reworked.
 
 ## Counts
 
