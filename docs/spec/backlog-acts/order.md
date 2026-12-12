@@ -59,7 +59,7 @@ project's label family, GitLab's `weight`.
 ### Where the project keeps them
 
 Each axis has a setting of the role, `priority` and `effort`
-(`internal/base/scale/detect.go`, `backlog.Where`):
+(`internal/base/scale/detect.go`, `record.Where`):
 
 - **Unset**, the default: the engine reads and writes workline's own
   labels above, and no effort; nothing of the forge is read for it.

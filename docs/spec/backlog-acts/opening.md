@@ -10,7 +10,7 @@ verified: agent:claude-code
 
 Part of [Acts on the backlog](../backlog-acts.md): the one way every role opens an issue.
 
-Every role opens an issue through one way (ADR-0018, `backlog.Openings`),
+Every role opens an issue through one way (ADR-0018, `record.Openings`),
 with no AI:
 
 | Step | What the engine does |

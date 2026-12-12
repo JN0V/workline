@@ -17,8 +17,8 @@ as a requirements tool marks a link suspect; with no agent, at every run:
 - **An issue's Need or Scope rewritten by a person.** The state keeps
   both as the engine last read or wrote them (`sections`), the engine's
   own lines — a draft line, a blocked-by line — left out
-  (`backlog.Basis`). Another text there, spaces aside, is a change
-  (`backlog.Rewritten`); a section written where there was none, an edit
+  (`record.Basis`). Another text there, spaces aside, is a change
+  (`acts.Rewritten`); a section written where there was none, an edit
   elsewhere in the body, a label are not — the issue is read again for
   its body as before, and flags nothing. A state that kept none gets
   them, once, with no agent.
@@ -26,7 +26,7 @@ as a requirements tool marks a link suspect; with no agent, at every run:
   commit**: the lines its body names (`Opened from `ROADMAP.md`, lines 7
   to 8`, hidden in a marker since 2026-10-09, beside its `import=` key), carried from the commit it was
   opened at (`confirmed`) to the one it was last read at (`judged`),
-  then through the commits since (`backlog.LinesChange`): lines changed,
+  then through the commits since (`acts.LinesChange`): lines changed,
   removed, or added between two of them are a change; lines that only
   moved are not. A commit that cannot be read — gone after a force-push,
   beyond a shallow clone — is said (`lines-unread`, warn), never read
@@ -36,13 +36,13 @@ as a requirements tool marks a link suspect; with no agent, at every run:
   kept for its history. A change to their lines flags nothing. A value
   that is not a list of paths stops the run (principle 12).
 
-What a change touches (`backlog.Touched`), none twice, in this order:
+What a change touches (`acts.Touched`), none twice, in this order:
 
 | Touched | What the run does |
 |---|---|
-| an open part of the issue (`backlog.Parts`) | read first, before the issues proposed for a cap, the sections as they were and as they are given beside it |
+| an open part of the issue (`record.Parts`) | read first, before the issues proposed for a cap, the sections as they were and as they are given beside it |
 | the issue imported from the lines | read first, the lines as they were and as they are |
-| an open issue waiting on it (`backlog.Blockers`) | listed in the job's summary, not read |
+| an open issue waiting on it (`record.Blockers`) | listed in the job's summary, not read |
 | its Scope rewritten: an open issue whose sources share a file with its own | listed in the job's summary, not read |
 
 Every act the agent proposes on an issue read for a change is proposed,

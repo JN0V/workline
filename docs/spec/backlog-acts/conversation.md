@@ -28,7 +28,7 @@ role's assumption, written on the issue, never a product choice
 proposal to an outsider never times out: their issue is theirs. The agent is given the conversation in order — the engine's
 rounds among the people's comments — and the rounds spent.
 
-**A bot's issue** (`backlog.Bot`: a `[bot]` login, a GitLab project or
+**A bot's issue** (`record.Bot`: a `[bot]` login, a GitLab project or
 group bot) is never addressed to it (#429): an `ask` is dropped
 (`reporter-bot`), a `refine` follows its mode as on an issue of the
 project's; the agent is told nobody there answers. GitHub Actions' own bot, on an

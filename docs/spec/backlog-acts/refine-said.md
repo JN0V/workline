@@ -11,7 +11,7 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
 
 - **Each thing said once** (ADR-0039, amended). The text above an
   issue's sections — its description — is read by whose it is, the
-  engine telling so, never the agent (`backlog.RolesTop`): a role's when
+  engine telling so, never the agent (`record.RolesTop`): a role's when
   the issue holds an import's key or a finding's `opened-by`, and its
   description, spaces aside, matches the digest the state kept at
   opening (`wrote: {Description: …}`), an import's key, or an earlier
@@ -35,7 +35,7 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
   - **A person's text on top, with no Need section, is the Need**, a
     person's: `ready` reads it so, and the task says it. A Need draft is
     written, and read instead, only when it does not say that text again.
-  - **A draft that repeats is not written** (`backlog.Repeated`):
+  - **A draft that repeats is not written** (`acts.Repeated`):
     containment, the share of its words already said above it, over
     one-word shingles, common words out. Compared: a Need draft with a
     person's text on top; an example or a bug's steps with all above
@@ -51,7 +51,7 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
   - A `description` given apart, as an earlier engine asked, is left out
     (`description-kept`, said).
 - **What it writes is readable**, where the engine can tell
-  (`backlog.LinkDecisions`, `backlog.MarkClosed`): a decision cited bare,
+  (`acts.LinkDecisions`, `acts.MarkClosed`): a decision cited bare,
   `ADR-0038`, becomes a link to its page on the forge, when the commit
   holds it (a numbered page in a folder named `adr`, `adrs` or
   `decisions`); an issue cited that is closed is followed by "(closed)",

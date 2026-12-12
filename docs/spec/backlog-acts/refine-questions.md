@@ -19,11 +19,11 @@ assumption, written on the issue, and the issue goes on.
 - assume: {issue: 14, assumption: "CSV, as the other exports.", why: "No answer in 24 h."}
 ```
 
-- **The delay**, `acts.ask.wait` (`backlog.Delay`): `never` at
+- **The delay**, `acts.ask.wait` (`record.Delay`): `never` at
   `cautious`, `24h` at `normal`, `"0"` at `enterprising`
   ([settings](../../../roles/product-owner/docs/settings.md#how-long-a-question-waits)).
   Counted from the question's comment as the forge dates it
-  (`created_at`, `backlog.Unanswered`), never from the issue's last
+  (`created_at`, `record.Unanswered`), never from the issue's last
   update; a comment after it, anyone's but the engine's, is an answer
   and cancels it. A forge that dates no comment: never timed out
   (`assume-undated`).
@@ -37,13 +37,13 @@ assumption, written on the issue, and the issue goes on.
   otherwise: `assume-early`, `assume-waits` (`never`),
   `assume-nothing-asked`, `assumed-already`, `assume-empty`.
 - **Written in the body**, under `## Assumptions` at its end, above a
-  footer (`backlog.WithAssumption`): "- Assumption taken on <day>, the
+  footer (`acts.WithAssumption`): "- Assumption taken on <day>, the
   question of <day> unanswered after 24 h: <assumption>." Need, Example,
   Validation and the builder's part are left as they are. Said in the
   role's one comment: "Assumption taken on #14: …. Answer here, or edit
   its line under Assumptions in the issue, to change it."
 - **A draft is a question too**: a Need or Validation draft no person
-  accepted, all that keeps the issue from ready (`backlog.OnlyDrafts`),
+  accepted, all that keeps the issue from ready (`record.OnlyDrafts`),
   waits the same delay, from when the forge says the issue got
   `workline:draft`, or a person's later comment. Past it, the engine
   moves the issue to ready with no agent, its draft marks out, a line
@@ -76,7 +76,7 @@ assumption, written on the issue, and the issue goes on.
 - **A late answer**: a counted comment after the assumption
   (`assumed-at`) marks each line
   "Answered by <login> on <day>: their answer stands over it", the
-  login bare, never an @ mention (`backlog.WithAnswered`), with no
+  login bare, never an @ mention (`acts.WithAnswered`), with no
   agent, and is read as a person's comment on
   what the role proposed: its own sections rewritten, `unready` if ready
   and no longer true ([answers](answers.md)).

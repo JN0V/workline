@@ -24,7 +24,7 @@ The tester found no test possible and sent the issue back to refine
   `existing-suite`, `docs-checks`, or `flaky-n-of-n` with its `test` (and
   `runs`). The issue goes to ready, not to its tests; the kind is kept
   in its state, `answers` naming the tester's word. The developer takes
-  it while that word is the tester's last (`backlog.ReadProof`).
+  it while that word is the tester's last (`record.ReadProof`).
 - **Refused**: a `proof` where the tester did not find none
   (`proof-not-asked`), with no reason, an unknown kind, a flaky test
   unnamed (`proof-reason-missing`, `proof-kind-unknown`,
@@ -39,8 +39,8 @@ The tester found no test possible and sent the issue back to refine
   is the tester's own — code missing from its task, a run that failed —
   not the issue's. `ready` with `retest: true` sends it to its tests as
   it stands; the state keeps the word it answers, with the body the
-  tester read (`retest`, `backlog.RetestKey`), and the tester asks its
-  agent again (`backlog.Retested`). The tester's next
+  tester read (`retest`, `record.RetestKey`), and the tester asks its
+  agent again (`record.Retested`). The tester's next
   "no test possible" is recorded `retried`: a second retest is refused
   (`retest-spent`), as is one beside a `proof` (`retest-with-proof`) or
   with no "no test possible" to answer (`retest-not-asked`). On a text
@@ -54,7 +54,7 @@ The tester found no test possible and sent the issue back to refine
 - **Never back unchanged otherwise**
   ([#815](https://github.com/JN0V/workline/issues/815)): the tester's
   record holds the digest of the body it read. While the body is that
-  one, no kind picked and no retest sent (`backlog.NoTestStands`), a
+  one, no kind picked and no retest sent (`record.NoTestStands`), a
   `ready` with no proof is refused (`no-test-unanswered`) unless a refine of the same
   run rewrites it; neither the spec review nor `workline:accepted`
   moves it. Left with nothing, the issue is said on it
@@ -63,7 +63,7 @@ The tester found no test possible and sent the issue back to refine
   [routing](../routing.md#the-line-of-states)). An older record with no digest holds nothing back:
   the tester's next word records one.
 - **With no agent**, a person of the project comments `proof: <kind> —
-  why` after the tester's comment (`backlog.PersonsPick`): the engine
+  why` after the tester's comment (`acts.PersonsPick`): the engine
   does that `ready`, whatever the role's mode, as their yes.
 
 ## The tester's Verification
@@ -81,15 +81,15 @@ test plan ([ADR-0066](../../adr/0066-a-role-mirrors-a-human-role-ai-first-where-
   comment on the issue says it wrote it.
 - **Its own is rewritten** at its next tests, and so is one the product
   owner wrote before, as its state's `wrote` records it, unedited
-  (`backlog.TestersToWrite`). **A person's is kept** word for word
-  (`backlog.WithVerification`). When that text names not every test,
+  (`record.TestersToWrite`). **A person's is kept** word for word
+  (`acts.WithVerification`). When that text names not every test,
   the tester's comment says the tests prove it another way, naming each.
 - **A reviewer's finding on it is the tester's**: it holds nothing from
   ready (`SpecReview.Testers`), it clears the spec as no finding would
-  (`backlog.SpecCleared`: the engine's ready with no agent), it spends no
+  (`record.SpecCleared`: the engine's ready with no agent), it spends no
   round of the review, its rounds spent it is no person's, the product
   owner is not given it, and the tester's task quotes it
-  (`backlog.SpecForTester`).
+  (`record.SpecForTester`).
 - **No tester routed, no Verification**: the product owner's ready puts
   `workline:ready` straight on, with no `needs-tests` step; the issue is
   built without one. Route the tester to have it written.
