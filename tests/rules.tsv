@@ -207,9 +207,6 @@ docs-not-read	doctor	internal/machine/doctor/doctor.go
 docs-tracked	doctor	internal/machine/doctor/doctor.go
 docs-unreadable	doctor	internal/machine/doctor/doctor.go
 docs-untracked	doctor	internal/machine/doctor/doctor.go
-forge-command	doctor	internal/machine/doctor/doctor.go
-forge-command-failing	doctor	internal/machine/doctor/doctor.go
-forge-command-missing	doctor	internal/machine/doctor/doctor.go
 git	doctor	internal/machine/doctor/doctor.go
 git-missing	doctor	internal/machine/doctor/doctor.go
 hooks	doctor	internal/machine/doctor/doctor.go
@@ -367,7 +364,6 @@ closed	engine	internal/line/landing/follow.go
 conflict-unread	engine	internal/line/landing/follow.go
 due-later	engine	internal/line/landing/follow.go
 follow-failed	engine	internal/line/landing/follow.go
-merge-unsupported	engine	internal/line/landing/follow.go
 not-rebuilt	engine	internal/line/landing/follow.go
 rebuilt	engine	internal/line/landing/follow.go
 verdict-not-kept	engine	internal/line/landing/follow.go

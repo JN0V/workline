@@ -46,7 +46,7 @@ func issuesCmd(args []string) int {
 	section := fs.String("section", "", "edit: the heading of the section to change; its new text is read from stdin")
 	repo := fs.String("repo", ".", "repository")
 	apply := fs.Bool("apply", false, "import: open the issues; without it, only say which")
-	forgeSpec := fs.String("forge", "", "import: github, gitlab, local, cmd:<command> (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "import: github, gitlab, local (default: the project's `forge` setting)")
 	ai := fs.String("ai", "", "import: the agent that reads the file (default: the project's, then yours)")
 	share := fs.Int("lines", 300, "import: lines of the file read in one call")
 	roles := fs.String("roles", "", "import: folder of roles (default: the shipped ones)")
@@ -309,7 +309,12 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 			spec = cfg.Forge
 		}
 	}
-	if f, err := forge.Open(spec, root); err == nil && f != nil {
+	f, err := forge.Open(spec, root)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "workline:", err)
+		return 64
+	}
+	if f != nil {
 		backlogOf, _ = f.(forge.Backlog)
 	}
 	allIssues := func() ([]forge.Issue, error) {

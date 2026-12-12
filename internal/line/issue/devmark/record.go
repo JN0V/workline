@@ -316,9 +316,9 @@ func NoCodeOnOtherBody(a Act, body string) bool {
 // SpentOnSameBody says whether a claim's record a ran on the body it has
 // now (or one it did not keep): no code, or its pull request gone, merged
 // part of it or closed by a person, not by workline (callers ask with
-// none open). A forge that cannot say how its pull request ended, one
-// plugged by a command, counts it spent: only a close workline is
-// confirmed to have made wakes the developer again (#2294). Past
+// none open). A backlog that cannot say how its pull request ended
+// counts it spent: only a close workline is confirmed to have made
+// wakes the developer again (#2294). Past
 // claim-hours, the line blocks it for a person.
 func SpentOnSameBody(b forge.Backlog, a Act, body string) bool {
 	switch c, ok := b.(forge.Closings); {

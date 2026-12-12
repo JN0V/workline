@@ -52,16 +52,20 @@ func TestOneWarning(t *testing.T) {
 // report); the summary must give that count with the plural form.
 func TestSeveralWarnings(t *testing.T) {
 	isolate(t)
-	repo := t.TempDir()
-	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
-		t.Fatalf("git init: %v: %s", err, out)
+	// A shallow clone warns, beside the global hooks not installed.
+	src := t.TempDir()
+	for _, args := range [][]string{
+		{"init", "-q", src},
+		{"-C", src, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "one"},
+		{"-C", src, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "two"},
+	} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
 	}
-	if err := os.MkdirAll(filepath.Join(repo, ".workline"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	cfg := "forge: cmd:workline-no-such-forge\n"
-	if err := os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), []byte(cfg), 0o644); err != nil {
-		t.Fatal(err)
+	repo := filepath.Join(t.TempDir(), "clone")
+	if out, err := exec.Command("git", "clone", "-q", "--depth", "1", "file://"+src, repo).CombinedOutput(); err != nil {
+		t.Fatalf("git clone: %v: %s", err, out)
 	}
 	r := Run(Options{Repo: repo, RolesDir: rolesDir})
 	if countOf(r, Error) != 0 {

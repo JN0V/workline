@@ -20,7 +20,7 @@ import (
 func tickCmd(args []string) int {
 	fs := newFlags("tick")
 	repo := fs.String("repo", ".", "repository")
-	forgeSpec := fs.String("forge", "", "github, gitlab, local, cmd:<command>, fake:<file>, none (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "github, gitlab, local, fake:<file>, none (default: the project's `forge` setting)")
 	asJSON := fs.Bool("json", false, `print the jobs due as JSON: [{"job", "why", "key", …}], [] when none`)
 	issues := fs.Bool("issues", false, "list the reconcile's issues, review rounds and answers due, each its own job, in the place of the reconcile")
 	at := fs.String("now", "", "the time the tick runs at, RFC 3339 (tests; default: now)")

@@ -268,12 +268,9 @@ func TestKeptLastAndUnread(t *testing.T) {
 		t.Fatalf("an edit by its own account not read: %q %v", body, ok)
 	}
 	// The local forge's own are those its notes say carry workline's mark,
-	// a person's comment not (#1324); a command's, those it says are.
+	// a person's comment not (#1324).
 	if o, _ := (&Local{}).own(); o.Wrote(Note{Body: "x", Insider: true}) || !o.Wrote(Note{Body: "x " + marker, Own: true}) {
 		t.Fatal("a local comment not read by its mark")
-	}
-	if o, _ := (&command{}).own(); o.Wrote(Note{Author: "workline-bot", Bot: true}) || !o.Wrote(Note{Own: true}) {
-		t.Fatal("a command's comments not read by its word")
 	}
 }
 

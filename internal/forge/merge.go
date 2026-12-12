@@ -498,20 +498,6 @@ func (g *gitlab) marked(commit string) (string, bool, error) {
 	return text, ok, nil
 }
 
-// mark asks mark: {commit, text}, answered {}.
-func (c *command) mark(commit, text string) error {
-	return c.call("mark", map[string]any{"commit": commit, "text": text}, nil)
-}
-
-// marked asks marked: {commit}, answered {text} — "" none.
-func (c *command) marked(commit string) (string, bool, error) {
-	var a struct {
-		Text string `json:"text"`
-	}
-	err := c.call("marked", map[string]any{"commit": commit}, &a)
-	return a.Text, a.Text != "", err
-}
-
 // Closing is who closed an issue last, as the forge says: a LabelEvent's
 // Author, Bot and Writer; ok false when it is open, or the forge does not
 // say. A demotion is lifted only by a person who may push and merge
@@ -528,7 +514,7 @@ func Closing(f any, id int) (who LabelEvent, ok bool, err error) {
 // Every forge with an auto-merge workline speaks is a Merger; the local
 // forge has none.
 var (
-	_ = []Merger{&github{}, &gitlab{}, &command{}, &Fake{}}
+	_ = []Merger{&github{}, &gitlab{}, &Fake{}}
 	_ = []Bypasser{&github{}, &Fake{}}
 	_ = []NativeQueue{&github{}, &gitlab{}, &Fake{}}
 )
