@@ -24,7 +24,8 @@ type Step func(runDir, repo string) int
 // Code, offered by the role whose code the engine merges; Tests, by the
 // role that runs the project's tests; Record, by a role whose sticky
 // comment keeps a record its next run reads; Review, by the role that
-// reviews a change; Docs, by the role that keeps the docs.
+// reviews a change; Docs, by the role that keeps the docs; Acts, by the
+// role that keeps the backlog.
 type Role struct {
 	Pre, Post  Step
 	Code       *Code
@@ -33,6 +34,7 @@ type Role struct {
 	Review     *Review
 	Docs       *Docs
 	DocsSample *DocsSample
+	Acts       *Acts
 }
 
 // Docs is what the doctor asks of the role that keeps the docs: the
@@ -99,8 +101,8 @@ type Registry struct {
 func NewRegistry() *Registry { return &Registry{roles: map[string]Role{}} }
 
 // Join adds a role; a name joined twice, a second role offering Code,
-// Tests, Review or Docs, or a Record, Tests, Review or Docs missing a
-// function, is a programming error.
+// Tests, Review, Docs or Acts, or a Record, Tests, Review, Docs or Acts
+// missing a function, is a programming error.
 func (r *Registry) Join(name string, role Role) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -155,6 +157,14 @@ func (r *Registry) Join(name string, role Role) {
 		for n, other := range r.roles {
 			if other.DocsSample != nil {
 				panic(fmt.Sprintf("contract: the role %q offers the docs' sample, as %q does", name, n))
+			}
+		}
+	}
+	if role.Acts != nil {
+		role.Acts.whole(name)
+		for n, other := range r.roles {
+			if other.Acts != nil {
+				panic(fmt.Sprintf("contract: the role %q offers the acts on the backlog, as %q does", name, n))
 			}
 		}
 	}
