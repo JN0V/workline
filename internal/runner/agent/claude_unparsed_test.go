@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // Raw output not posted: Given an agent in a worktree whose output is not

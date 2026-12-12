@@ -13,7 +13,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The titles of the two issues the wake and the weekly sample keep on the

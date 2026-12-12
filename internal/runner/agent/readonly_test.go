@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // TestReadOnlyNeverAWorktree: a read-only call (the tester's second

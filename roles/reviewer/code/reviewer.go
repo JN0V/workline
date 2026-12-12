@@ -27,15 +27,15 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/judgemark"
 	"github.com/JN0V/workline/internal/line/landing"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
-// The role joins the engine by name (internal/contract).
+// The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("reviewer", contract.Role{Pre: Pre, Post: Post, Record: &contract.Record{Merge: MergeSummary, Into: MergeInto},
 		Review: &contract.Review{ReviewedAll: ReviewedAll, RulesOn: RulesOn, ServeReads: ServeReads},

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // The sample's tests run beside a fixture documentalist (docs/spec/layout.md,

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // Unread words still posted: Given an agent whose JSON result holds words

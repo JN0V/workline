@@ -15,7 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // OnChange runs the project's test command once on rev, the patches laid on

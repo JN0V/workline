@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The doctor says what the role keeping the docs answers: the docs that

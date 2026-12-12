@@ -16,12 +16,12 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/line/landing"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // doingState names the state the developer's claim moves an issue to.

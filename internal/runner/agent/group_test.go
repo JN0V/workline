@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // A cmd: agent working in a worktree past its time is killed whole

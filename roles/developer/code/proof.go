@@ -23,14 +23,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // Flaky is a flaky-n-of-n proof to run: the named test, Runs times.

@@ -13,11 +13,11 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // ActMark is the key of the record's hidden line.

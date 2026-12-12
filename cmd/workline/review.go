@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/runner"
+	wlreport "github.com/JN0V/workline/internal/runner/report"
 	reviewer "github.com/JN0V/workline/roles/reviewer/code"
 )
 

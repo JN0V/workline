@@ -16,8 +16,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // TallyFile is the file in a runs folder holding a RunTally a line for

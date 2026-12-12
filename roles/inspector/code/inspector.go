@@ -24,11 +24,11 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/kit/inspectmark"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
-// The role joins the engine by name (internal/contract).
+// The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("inspector", contract.Role{Pre: Pre, Post: Post, Record: &contract.Record{Merge: MergeComment, Into: MergeInto}})
 }

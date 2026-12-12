@@ -19,8 +19,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/kit/judgemark"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/judgemark"
 	"go.yaml.in/yaml/v3"
 )
 

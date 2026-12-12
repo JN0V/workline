@@ -30,14 +30,14 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/testdef"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
-// The role joins the engine by name (internal/contract).
+// The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("developer", contract.Role{Pre: Pre, Post: Post, Code: &contract.Code{
 		ProveMerge: ProveMerge, Guarded: Guarded,

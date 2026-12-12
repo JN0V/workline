@@ -12,8 +12,8 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The merge policy's `normal` level (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, amended): workline's own

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // must fails the test on a setup error.

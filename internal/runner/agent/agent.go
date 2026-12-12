@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 

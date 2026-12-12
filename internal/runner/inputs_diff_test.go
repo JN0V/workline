@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // mergeRequestInputsEnv is the environment of a run on merge request 1,

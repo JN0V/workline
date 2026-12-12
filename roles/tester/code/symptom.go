@@ -22,7 +22,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/runner/worktree"
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // The line's tests run on a fixture role in place of the developer

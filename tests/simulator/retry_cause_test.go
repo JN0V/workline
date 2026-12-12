@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // unreadTester is an agent whose tester never gives an answer that reads:

@@ -20,9 +20,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // ObjectionsFile is where, in its worktree, its agent writes its

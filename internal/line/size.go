@@ -21,9 +21,9 @@ import (
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // SizeTitle is the issue the normals are kept on: one, open, its comment

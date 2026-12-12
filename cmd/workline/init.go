@@ -11,9 +11,9 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/packs"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // initCmd adopts a repository: pre-push is routed to the committer and the

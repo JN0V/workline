@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // fixtureDocs is what the fixture documentalist answers the doctor:

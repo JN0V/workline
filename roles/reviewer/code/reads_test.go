@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/judgemark"
+	"github.com/JN0V/workline/internal/runner/judgemark"
 )
 
 // What a judge reads (ADR-0045): from git at the commit, within the lines

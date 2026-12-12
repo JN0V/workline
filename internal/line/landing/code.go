@@ -10,11 +10,11 @@ import (
 
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/clock"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The developer's code at `normal` and `enterprising` (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md, step 7;

@@ -2,13 +2,13 @@
 // engine, the sample and the roles that ask the judge read them: how far
 // a judge stands from the work's author, which judge to pick, its answer,
 // what it asks to read and the quote a no rests on (ADR-0005, ADR-0045).
-// The judge itself is an engine service (internal/judge), not a role.
+// The judge itself is an engine service (internal/runner/judge), not a role.
 package judgemark
 
 import (
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // Levels of independence, strongest first (ADR-0005).

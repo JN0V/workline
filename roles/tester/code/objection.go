@@ -30,7 +30,6 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/reviewmark"
@@ -41,9 +40,10 @@ import (
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // The kinds an objection names, as the ADR words them.

@@ -31,7 +31,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // minRuns is the fewest runs a measure is read from (ADR-0014).

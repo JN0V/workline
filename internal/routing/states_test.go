@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // configured is a repository holding config as its .workline/config.yaml.

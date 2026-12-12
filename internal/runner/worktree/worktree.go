@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // Worktree checks rev out in tree, a git worktree of repo apart, detached,

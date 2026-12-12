@@ -6,9 +6,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/worktext"
-	"github.com/JN0V/workline/internal/judge"
-	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/judge"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // A false verdict is two models disagreeing: the role's and the auditor's.

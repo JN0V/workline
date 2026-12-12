@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // splitConfig is the trial copy's line in round 5: the reviewer reads the

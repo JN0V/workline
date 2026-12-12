@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // retryPromptOf is the prompt of a tester asked again after its answer

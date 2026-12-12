@@ -10,8 +10,8 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing/release"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // What holds a release on the forge (ADR-0051, cut 1), each a finding's

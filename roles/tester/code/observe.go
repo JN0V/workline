@@ -16,7 +16,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // asked are the agents and models the run asked, as <agent>:<model>,

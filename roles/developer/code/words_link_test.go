@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // TestAgentWordsNeverFollowALink: an objections file that is a link is

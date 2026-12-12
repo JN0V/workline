@@ -11,8 +11,8 @@ import (
 
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // BringChecksBack pushes mr's branch merged with its base, so that its

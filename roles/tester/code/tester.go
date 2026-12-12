@@ -20,7 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/runner/worktree"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/proc"

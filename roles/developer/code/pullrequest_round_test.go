@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/runner/contract"
 	"go.yaml.in/yaml/v3"
 )
 

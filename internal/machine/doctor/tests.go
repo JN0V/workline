@@ -9,9 +9,9 @@ import (
 
 	"github.com/JN0V/workline/internal/checks/packs"
 	"github.com/JN0V/workline/internal/checks/testdef"
-	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // testCommandRuns runs the test command set on HEAD, apart, a minute at

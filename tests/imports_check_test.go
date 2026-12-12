@@ -108,16 +108,16 @@ var layerUnit = map[string]string{
 	"internal/checks/packs":       "checks",
 	"internal/checks/steer":       "checks",
 
-	"internal/agent":         "runner",
-	"internal/contract":      "runner",
-	"internal/judge":         "runner",
-	"internal/kit/codepick":  "runner",
-	"internal/kit/judgemark": "runner",
-	"internal/kit/worktree":  "runner",
-	"internal/report":        "runner",
-	"internal/role":          "runner",
-	"internal/rolefs":        "runner",
-	"internal/runner":        "runner",
+	"internal/runner/agent":     "runner",
+	"internal/runner/contract":  "runner",
+	"internal/runner/judge":     "runner",
+	"internal/runner/codepick":  "runner",
+	"internal/runner/judgemark": "runner",
+	"internal/runner/worktree":  "runner",
+	"internal/runner/report":    "runner",
+	"internal/runner/role":      "runner",
+	"internal/runner/rolefs":    "runner",
+	"internal/runner":           "runner",
 
 	"internal/backlog":         "line/issue",
 	"internal/kit/devmark":     "line/issue",
@@ -167,8 +167,8 @@ var layerRank = map[string]int{
 // contract. The maintainer's decision of 2026-12-10: every other
 // role -> runner edge stays in layersPending until a move takes it out.
 var runnerContract = map[string]bool{
-	"internal/contract": true,
-	"internal/role":     true,
+	"internal/runner/contract": true,
+	"internal/runner/role":     true,
 }
 
 // layerAllows says whether a file of unit from may import package pkg,
@@ -287,19 +287,19 @@ func checkLayers(root string) ([]string, error) {
 // edge. A move takes its lines out; nothing is added.
 var layersPending = []string{
 	// The runner reads the issue's record and the line's states.
-	"internal/contract (runner) -> internal/kit/devmark (line/issue)",
-	"internal/contract (runner) -> internal/kit/docmark (line/issue)",
+	"internal/runner/contract (runner) -> internal/kit/devmark (line/issue)",
+	"internal/runner/contract (runner) -> internal/kit/docmark (line/issue)",
 	"internal/runner (runner) -> internal/backlog (line/issue)",
 	"internal/runner (runner) -> internal/line/landing/release (line/landing)",
 	"internal/runner (runner) -> internal/routing (line/states)",
 	"internal/runner (runner) -> internal/wake (line/states)",
-	"internal/report (runner) -> internal/line (line/states)",
-	"internal/report (runner) -> internal/sample (roles/auditor)",
+	"internal/runner/report (runner) -> internal/line (line/states)",
+	"internal/runner/report (runner) -> internal/sample (roles/auditor)",
 
 	// Checks import the runner; forge imports checks.
 	"internal/forge (forge) -> internal/checks/steer (checks)",
-	"internal/checks/gate (checks) -> internal/role (runner)",
-	"internal/checks/commitmsg (checks) -> internal/role (runner)",
+	"internal/checks/gate (checks) -> internal/runner/role (runner)",
+	"internal/checks/commitmsg (checks) -> internal/runner/role (runner)",
 
 	// The line's states and its landing import each other.
 	"internal/line (line/states) -> internal/line/landing (line/landing)",
@@ -307,25 +307,25 @@ var layersPending = []string{
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
-	"internal/sample (roles/auditor) -> internal/agent (runner)",
+	"internal/sample (roles/auditor) -> internal/runner/agent (runner)",
 	"internal/sample (roles/auditor) -> internal/runner (runner)",
-	"internal/sample (roles/auditor) -> internal/judge (runner)",
-	"internal/sample (roles/auditor) -> internal/kit/judgemark (runner)",
-	"internal/sample (roles/auditor) -> internal/kit/worktree (runner)",
-	"roles/developer/code (roles/developer) -> internal/agent (runner)",
-	"roles/developer/code (roles/developer) -> internal/kit/worktree (runner)",
-	"roles/documentalist/code (roles/documentalist) -> internal/agent (runner)",
-	"roles/documentalist/code (roles/documentalist) -> internal/kit/worktree (runner)",
-	"roles/product-owner/code (roles/product-owner) -> internal/agent (runner)",
-	"roles/product-owner/code (roles/product-owner) -> internal/kit/codepick (runner)",
-	"roles/reviewer/code (roles/reviewer) -> internal/agent (runner)",
-	"roles/reviewer/code (roles/reviewer) -> internal/kit/codepick (runner)",
-	"roles/reviewer/code (roles/reviewer) -> internal/kit/judgemark (runner)",
-	"roles/reviewer/code (roles/reviewer) -> internal/kit/worktree (runner)",
-	"roles/tester/code (roles/tester) -> internal/agent (runner)",
-	"roles/tester/code (roles/tester) -> internal/kit/codepick (runner)",
-	"roles/tester/code (roles/tester) -> internal/kit/judgemark (runner)",
-	"roles/tester/code (roles/tester) -> internal/kit/worktree (runner)",
+	"internal/sample (roles/auditor) -> internal/runner/judge (runner)",
+	"internal/sample (roles/auditor) -> internal/runner/judgemark (runner)",
+	"internal/sample (roles/auditor) -> internal/runner/worktree (runner)",
+	"roles/developer/code (roles/developer) -> internal/runner/agent (runner)",
+	"roles/developer/code (roles/developer) -> internal/runner/worktree (runner)",
+	"roles/documentalist/code (roles/documentalist) -> internal/runner/agent (runner)",
+	"roles/documentalist/code (roles/documentalist) -> internal/runner/worktree (runner)",
+	"roles/product-owner/code (roles/product-owner) -> internal/runner/agent (runner)",
+	"roles/product-owner/code (roles/product-owner) -> internal/runner/codepick (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/runner/agent (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/runner/codepick (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/runner/judgemark (runner)",
+	"roles/reviewer/code (roles/reviewer) -> internal/runner/worktree (runner)",
+	"roles/tester/code (roles/tester) -> internal/runner/agent (runner)",
+	"roles/tester/code (roles/tester) -> internal/runner/codepick (runner)",
+	"roles/tester/code (roles/tester) -> internal/runner/judgemark (runner)",
+	"roles/tester/code (roles/tester) -> internal/runner/worktree (runner)",
 
 	// Roles read the line's states or its landing.
 	"internal/runner (roles/product-owner) -> internal/routing (line/states)",

@@ -48,7 +48,7 @@ func groupCmd(t *testing.T, name string, args ...string) (cmd *exec.Cmd, timedOu
 }
 
 // killCmdGroup kills what is left of cmd's process group, as killGroup in
-// internal/agent does: the command started a session of its own, so its pid
+// internal/runner/agent does: the command started a session of its own, so its pid
 // is its group's.
 func killCmdGroup(cmd *exec.Cmd) error {
 	if cmd.Process == nil {

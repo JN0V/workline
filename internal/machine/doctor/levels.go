@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/routing"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // levels says each role's autonomy level and where it comes from, once

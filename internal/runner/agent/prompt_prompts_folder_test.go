@@ -7,7 +7,7 @@ import (
 
 	"strings"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // promptsAsk assembles the prompt of a role named "committer" whose own

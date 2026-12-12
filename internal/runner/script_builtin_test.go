@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // Each step on its own: Given a role with built-in pre code and no post,

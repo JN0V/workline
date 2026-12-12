@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/intent"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // Every role's output contract says how to write code and quotes so that

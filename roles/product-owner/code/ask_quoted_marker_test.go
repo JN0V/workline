@@ -7,7 +7,7 @@ import (
 	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/codepick"
+	"github.com/JN0V/workline/internal/runner/codepick"
 )
 
 // A person's comment quoting a marker's name is a person's (#2669): what

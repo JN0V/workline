@@ -31,12 +31,12 @@ import (
 	"sync"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
-	"github.com/JN0V/workline/internal/role"
-	"github.com/JN0V/workline/internal/rolefs"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/rolefs"
 	"go.yaml.in/yaml/v3"
 )
 

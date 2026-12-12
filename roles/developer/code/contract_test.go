@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // The developer joins the shipped registry offering every field of the

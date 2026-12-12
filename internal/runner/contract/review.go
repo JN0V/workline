@@ -2,7 +2,7 @@ package contract
 
 import (
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/kit/judgemark"
+	"github.com/JN0V/workline/internal/runner/judgemark"
 )
 
 // Review is what the engine and other roles ask of the role that reviews

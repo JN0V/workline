@@ -10,7 +10,7 @@ import (
 	"slices"
 
 	"github.com/JN0V/workline"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/internal/stall"
 	"go.yaml.in/yaml/v3"
 )

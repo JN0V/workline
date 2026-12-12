@@ -1,13 +1,13 @@
 package runner
 
 import (
-	"github.com/JN0V/workline/internal/kit/worktree"
+	"github.com/JN0V/workline/internal/runner/worktree"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/agent"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // An interrupted run's tree, outside its run folder (#1304), goes with

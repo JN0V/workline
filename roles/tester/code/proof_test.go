@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // A flaky-n-of-n note names its test and runs on lines of their own,

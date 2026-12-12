@@ -1,7 +1,7 @@
 package judge
 
 import (
-	"github.com/JN0V/workline/internal/kit/judgemark"
+	"github.com/JN0V/workline/internal/runner/judgemark"
 	"reflect"
 	"testing"
 )

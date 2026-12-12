@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // unreadTwice is an agent whose every answer is text that is not a YAML

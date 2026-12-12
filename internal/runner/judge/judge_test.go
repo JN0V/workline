@@ -8,9 +8,9 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/kit/judgemark"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 func TestIndependence(t *testing.T) {
@@ -139,7 +139,7 @@ func TestAnswerReading(t *testing.T) {
 func TestPromptOfAJudgeThatDoesNotRead(t *testing.T) {
 	t.Setenv("HOME", t.TempDir()) // the person's own facets stay out
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	judgeRole, err := role.Load("../../roles", "judge")
+	judgeRole, err := role.Load("../../../roles", "judge")
 	if err != nil {
 		t.Fatal(err)
 	}

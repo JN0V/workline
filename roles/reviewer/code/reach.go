@@ -17,7 +17,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/checks/codenav"
-	"github.com/JN0V/workline/internal/kit/codepick"
+	"github.com/JN0V/workline/internal/runner/codepick"
 )
 
 func languageOf(file string) *codenav.Language { return codenav.Of(file) }

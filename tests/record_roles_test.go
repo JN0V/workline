@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
+	"github.com/JN0V/workline/internal/runner/contract"
 	inspector "github.com/JN0V/workline/roles/inspector/code"
 	reviewer "github.com/JN0V/workline/roles/reviewer/code"
 )

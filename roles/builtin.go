@@ -1,5 +1,5 @@
 // Package roles lists the compiled-in roles: each joins the registry in
-// its init() (internal/contract). The binary and the tests on the real
+// its init() (internal/runner/contract). The binary and the tests on the real
 // roles import this one list, so a role dropped from it is dropped from
 // both (docs/spec/layout.md). Each role's code is in its own folder,
 // roles/<name>/code (ADR-0070, move e).

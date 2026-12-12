@@ -138,12 +138,12 @@ func TestDetectedAndUnknown(t *testing.T) {
 }
 
 // A pack never decides a verdict: its fields reach a role only as the
-// defaults of its settings (internal/role) and the test-file definition
+// defaults of its settings (internal/runner/role) and the test-file definition
 // (internal/checks/testdef), the code navigation rows (internal/checks/codenav: what is
 // read, never a verdict), and the doctor and init read them; no package
 // that judges imports this one.
 func TestNoVerdictReadsAPack(t *testing.T) {
-	allowed := []string{"internal/checks/testdef", "internal/checks/codenav", "internal/role", "internal/machine/doctor", "cmd/workline"}
+	allowed := []string{"internal/checks/testdef", "internal/checks/codenav", "internal/runner/role", "internal/machine/doctor", "cmd/workline"}
 	root := filepath.Join("..", "..", "..")
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

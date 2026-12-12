@@ -6,8 +6,8 @@ import (
 )
 
 const (
-	agentPkg    = "github.com/JN0V/workline/internal/agent"
-	contractPkg = "github.com/JN0V/workline/internal/contract"
+	agentPkg    = "github.com/JN0V/workline/internal/runner/agent"
+	contractPkg = "github.com/JN0V/workline/internal/runner/contract"
 	routingPkg  = "github.com/JN0V/workline/internal/routing"
 	clockPkg    = "github.com/JN0V/workline/internal/base/clock"
 )
@@ -41,7 +41,7 @@ func TestLayersHoldOnTheRepository(t *testing.T) {
 	}
 }
 
-// Given internal/base/clock, in base, importing internal/agent, in the
+// Given internal/base/clock, in base, importing internal/runner/agent, in the
 // runner, When the layer check scans it, Then it names the edge and both
 // units.
 func TestLayersBaseImportsTheRunner(t *testing.T) {
@@ -52,13 +52,13 @@ func TestLayersBaseImportsTheRunner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "internal/base/clock (base) -> internal/agent (runner)"
+	want := "internal/base/clock (base) -> internal/runner/agent (runner)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}
 }
 
-// Given a role's code importing internal/contract, the runner's
+// Given a role's code importing internal/runner/contract, the runner's
 // contract, When the layer check scans it, Then it passes.
 func TestLayersARoleMayImportTheContract(t *testing.T) {
 	root := sampleTree(t, map[string]string{
@@ -73,7 +73,7 @@ func TestLayersARoleMayImportTheContract(t *testing.T) {
 	}
 }
 
-// Given a role's code importing internal/agent, in the runner but not
+// Given a role's code importing internal/runner/agent, in the runner but not
 // its contract, When the layer check scans it, Then it fails.
 func TestLayersARoleImportsTheRunnerBeyondItsContract(t *testing.T) {
 	root := sampleTree(t, map[string]string{
@@ -83,7 +83,7 @@ func TestLayersARoleImportsTheRunnerBeyondItsContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "roles/developer/code (roles/developer) -> internal/agent (runner)"
+	want := "roles/developer/code (roles/developer) -> internal/runner/agent (runner)"
 	if len(found) != 1 || found[0] != want {
 		t.Errorf("want %q, got %q", want, found)
 	}

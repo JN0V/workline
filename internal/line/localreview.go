@@ -26,10 +26,10 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
 	"github.com/JN0V/workline/internal/kit/testmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // HeadVerdict is the line's verdict on head, as the merge policy reads it

@@ -3,9 +3,9 @@ package line
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/routing"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // A time is said compactly: tenths under 10 s, whole seconds under a

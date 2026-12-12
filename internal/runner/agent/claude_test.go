@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -132,7 +132,7 @@ func TestParseClaude(t *testing.T) {
 // shaped as its log quotes it), before or after a fenced list, or a line
 // of prose (trial #55). Asked again, told why.
 func TestProposalsFromTextBeforeTheListRefused(t *testing.T) {
-	prose, err := os.ReadFile("../../tests/conformance/fixtures/agents/dc55-tester-try2-answer2.txt")
+	prose, err := os.ReadFile("../../../tests/conformance/fixtures/agents/dc55-tester-try2-answer2.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +153,7 @@ func TestProposalsFromTextBeforeTheListRefused(t *testing.T) {
 // patches whole.
 func TestProposalsFromRealTesterAnswers(t *testing.T) {
 	for _, c := range []struct{ file, said string }{
-		{"../../tests/conformance/fixtures/agents/dc55-tester-try2-answer1.txt", "a `content:` beside its patch"},
+		{"../../../tests/conformance/fixtures/agents/dc55-tester-try2-answer1.txt", "a `content:` beside its patch"},
 	} {
 		data, err := os.ReadFile(c.file)
 		if err != nil {

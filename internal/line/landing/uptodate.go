@@ -14,11 +14,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/worktree"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // upToDate acts on mr, at tip, behind baseTip: in conflict, said on it,

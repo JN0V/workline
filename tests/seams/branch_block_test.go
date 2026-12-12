@@ -7,8 +7,8 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line"
 	"github.com/JN0V/workline/internal/line/landing"
-	"github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/report"
 	developer "github.com/JN0V/workline/roles/developer/code"
 )
 

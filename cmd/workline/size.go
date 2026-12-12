@@ -6,8 +6,8 @@ import (
 	"os"
 
 	"github.com/JN0V/workline/internal/line"
-	wlreport "github.com/JN0V/workline/internal/report"
 	"github.com/JN0V/workline/internal/runner"
+	wlreport "github.com/JN0V/workline/internal/runner/report"
 )
 
 // sizeCmd measures the normal size of an issue (docs/adr/0064-size-is-a-target-not-a-wall.md, step 2), from

@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/checks/commitmsg"
-	"github.com/JN0V/workline/internal/role"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The titles the engine gives the merge requests it opens, the weekly

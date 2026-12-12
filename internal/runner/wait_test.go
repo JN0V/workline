@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/agent"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // A run's wait on its agents (ai-max-seconds, ADR-0050): each call gets

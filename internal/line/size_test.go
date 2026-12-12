@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/runner"
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 // The closed issues are read the last updated first until 100 the line

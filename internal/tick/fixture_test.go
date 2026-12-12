@@ -4,8 +4,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/JN0V/workline/internal/contract"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // The tick's tests run on a fixture role in place of the developer

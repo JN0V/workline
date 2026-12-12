@@ -15,7 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/role"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // Settings are the role's settings, as merged by the engine.
