@@ -20,6 +20,23 @@ nights of the trial, 2026-10-08 to 10-12, among them); since, in its pull
 request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
 
+## Gaps to 1.0
+
+Score 6/10, 2026-12-02, from the maintainer's analysis of that day. Each
+gap: its ID, one line, `open` or `closed on <day>`, and the issues on
+it, each a link. The product owner gives priority 1 only to an issue
+that names an open gap here, or to a defect of the line holding one
+([the
+rule](../../product-owner/docs/priority-and-effort.md#the-path-to-10));
+a gap closed here counts no more.
+
+- **product owner G1**: refine and blocked loops — open. Issues: none
+  yet.
+- **product owner G2**: a Scope or a Verification the line cannot finish
+  — open. Issues: none yet.
+- **product owner G3**: the person's latest comment not read — open.
+  Issues: none yet.
+
 ## To leave beta
 
 Beta until the three criteria of

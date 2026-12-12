@@ -15,6 +15,23 @@ Each try: up to 2026-10-13 in [tried.md](tried.md), an archive; since, in
 its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
 
+## Gaps to 1.0
+
+Score 5/10, 2026-12-02, from the maintainer's analysis of that day. Each
+gap: its ID, one line, `open` or `closed on <day>`, and the issues on
+it, each a link. The product owner gives priority 1 only to an issue
+that names an open gap here, or to a defect of the line holding one
+([the
+rule](../../product-owner/docs/priority-and-effort.md#the-path-to-10));
+a gap closed here counts no more.
+
+- **reviewer G1**: low recall on real changes — open. Issues:
+  [#2392](https://github.com/JN0V/workline/issues/2392).
+- **reviewer G2**: reads parts of a change, not the whole — open.
+  Issues: none yet.
+- **reviewer G3**: no recall measure on real use — open. Issues: none
+  yet.
+
 ## To leave beta
 
 Beta until the three criteria of
