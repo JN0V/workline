@@ -110,6 +110,9 @@ type FakeState struct {
 	// steps' log; HeadChecksUnread, why the forge does not answer them.
 	HeadChecks       map[string][]FakeHeadCheck `json:"head-checks,omitempty"`
 	HeadChecksUnread string                     `json:"head-checks-unread,omitempty"`
+	// MergeRequestsUnread: why the forge does not list its open merge
+	// requests (ListMergeRequests), as a token that may not.
+	MergeRequestsUnread string `json:"merge-requests-unread,omitempty"`
 	// Squash is how its merge requests land when squashed, the same for
 	// each but Suffix, where "{n}" is the merge request's number (Squasher).
 	Squash *Squash `json:"squash,omitempty"`
@@ -808,6 +811,9 @@ func (f *Fake) ListMergeRequests() ([]MergeRequest, error) {
 	s, err := f.load()
 	if err != nil {
 		return nil, err
+	}
+	if s.MergeRequestsUnread != "" {
+		return nil, fmt.Errorf("%s", s.MergeRequestsUnread)
 	}
 	var out []MergeRequest
 	for _, m := range s.MergeRequests {

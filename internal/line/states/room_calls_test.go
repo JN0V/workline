@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -30,28 +29,26 @@ func TestRoomReadSendsAThirdOfTheCalls(t *testing.T) {
 		t.Fatalf("git init: %v\n%s", err, out)
 	}
 	const open = 62
-	var issues []forge.Issue
+	var issues []forge.FakeItem
 	for id := 1; id <= open; id++ {
-		issues = append(issues, forge.Issue{ID: id, Title: fmt.Sprintf("issue %d", id), Body: "## Need\n\nx\n", Labels: []string{"workline:needs-tests"}})
+		issues = append(issues, forge.FakeItem{ID: id, Title: fmt.Sprintf("issue %d", id), Body: "## Need\n\nx\n", Labels: []string{"workline:needs-tests"}})
 	}
-	data, err := json.Marshal(map[string]any{"issues": issues})
+	data, err := json.Marshal(forge.FakeState{Issues: issues})
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
-	issuesFile, ops, bin := filepath.Join(dir, "issues.json"), filepath.Join(dir, "ops"), filepath.Join(dir, "forge.sh")
-	if err := os.WriteFile(issuesFile, data, 0o644); err != nil {
+	file := filepath.Join(t.TempDir(), "forge.json")
+	ops := forge.ReadsLog(file)
+	if err := os.WriteFile(file, data, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	script := "#!/bin/sh\necho \"$WORKLINE_FORGE_OPERATION\" >> '" + ops + "'\ncase \"$WORKLINE_FORGE_OPERATION\" in\n" +
-		"issues) cat '" + issuesFile + "' ;;\ncomments) echo '{\"comments\": []}' ;;\n*) echo '{}' ;;\nesac\n"
-	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(ops, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "cmd:" + bin,
+	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "fake:" + file,
 		Inputs: map[string]string{ReconcileInput: "list", RoomInput: "true"}})
 	logged, _ := os.ReadFile(ops)
-	sent := strings.Fields(string(logged))
+	sent := string(logged) // one byte a read
 	if len(sent) == 0 {
 		t.Fatalf("the room read sent no call to the forge: %q", res.Summary)
 	}

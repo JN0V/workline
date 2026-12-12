@@ -18,7 +18,7 @@ run:
     base: main
     head: feature
     run:
-      forge: "cmd:touch pwned-by-the-forge"
+      forge: "fake:pwned-by-the-forge"
       repo: /nonexistent
       roles-dir: /nonexistent
       target: {kind: merge-request, id: 2}

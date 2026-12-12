@@ -130,8 +130,9 @@ What else a case can give, run and expect, and how each is checked, is in
   only; with `weights: true`, its issues carry a weight, as GitLab
   Premium's, an issue's in its `weight`. `head-checks` are the checks on a commit (a
   revision), each with its failed steps' `log`, `head-checks-unread:
-  <why>` a forge that does not answer them. A
-  merge request's `threads` are its comments on lines, `{path, line,
+  <why>` a forge that does not answer them;
+  `merge-requests-unread: <why>` one that does not list its open merge
+  requests. A merge request's `threads` are its comments on lines, `{path, line,
   body, resolved}`: a review is posted whole, as GitHub's, on the lines
   of the repository's diff from the merge request's `base` (main) to the
   head reviewed; `review-refused: <why>` refuses every review (403). For

@@ -42,8 +42,13 @@ func TestWakeIssueNotKeptWarnsInCI(t *testing.T) {
 	}
 	git("add", ".")
 	git("commit", "-q", "-m", "an adr")
-	script := `case "$WORKLINE_FORGE_OPERATION" in keep-issue) echo '{"error":"body too long"}';; *) echo '{}';; esac`
-	cmd := exec.Command(bin, "wake", "--forge", "cmd:"+script, "--range", "HEAD~1..HEAD", "--issue")
+	// The simulated forge refuses the issue kept, its second write after
+	// the label, as a forge answering 422.
+	file := filepath.Join(t.TempDir(), "forge.json")
+	if err := os.WriteFile(file, []byte(`{"refuse-write": 2}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(bin, "wake", "--forge", "fake:"+file, "--range", "HEAD~1..HEAD", "--issue")
 	cmd.Dir = repo
 	cmd.Env = env
 	out, _ := cmd.CombinedOutput()
