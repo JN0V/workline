@@ -2,7 +2,7 @@
 sources:
   - cmd/workline/main.go#parseTarget
   - defaults/routing.yaml#states
-  - internal/routing/states.go#Config.Wakes
+  - internal/line/states/routing/states.go#Config.Wakes
   - roles/tester/code/write.go#testsDone
   - internal/line/issue/devmark/devmark.go#Branch
   - internal/runner/engine.go#proposeBranch

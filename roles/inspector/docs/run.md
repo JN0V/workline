@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/line/line.go#GatesInput
-  - internal/line/line.go#foundFor.read
+  - internal/line/states/line.go#GatesInput
+  - internal/line/states/line.go#foundFor.read
   - roles/inspector/code/record.go#loadRecord
   - roles/inspector/code/record.go#localRecord
   - internal/forge/own.go#Kept.Last

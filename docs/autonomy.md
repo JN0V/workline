@@ -6,8 +6,8 @@ sources:
   - internal/runner/role/role.go#LevelFrom
   - internal/machine/doctor/levels.go#levels
   - internal/backlog/autonomy.go#ReadConfig
-  - internal/routing/adopt.go#SetAutonomy
-  - internal/routing/adopt.go#SetProjectAutonomy
+  - internal/line/states/routing/adopt.go#SetAutonomy
+  - internal/line/states/routing/adopt.go#SetProjectAutonomy
   - roles/product-owner/role.yaml#levels
   - roles/product-owner/role.yaml#settings.acts
   - roles/product-owner/role.yaml#settings.undone-max

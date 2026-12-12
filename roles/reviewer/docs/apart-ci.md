@@ -1,7 +1,7 @@
 ---
 sources:
   - roles/reviewer/role.yaml#apart
-  - internal/line/line.go#RunWith
+  - internal/line/states/line.go#RunWith
   - roles/reviewer/code/lines.go#reviewOf
   - defaults/ci/github/workline-apply.yml#jobs.verdict
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:bot-token

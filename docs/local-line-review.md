@@ -1,11 +1,11 @@
 ---
 sources:
-  - internal/line/localreview.go#localLines
-  - internal/line/localreview.go#localRound
-  - internal/line/localreview.go#localAnswers
-  - internal/line/localreview.go#HeadTree
-  - internal/line/localreview.go#sameConfig
-  - internal/line/states.go#roundsDue
+  - internal/line/states/localreview.go#localLines
+  - internal/line/states/localreview.go#localRound
+  - internal/line/states/localreview.go#localAnswers
+  - internal/line/states/localreview.go#HeadTree
+  - internal/line/states/localreview.go#sameConfig
+  - internal/line/states/states.go#roundsDue
   - internal/line/landing/merge.go#SayVerdict
   - internal/forge/local.go#Local.Notes
   - roles/tester/code/objection.go#kinds

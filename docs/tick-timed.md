@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/tick/tick.go#oneABeat
-  - internal/routing/timed.go#TimedJobs
+  - internal/line/states/tick/tick.go#oneABeat
+  - internal/line/states/routing/timed.go#TimedJobs
 checked: e81df7b34
 verified: agent:claude-code
 ---

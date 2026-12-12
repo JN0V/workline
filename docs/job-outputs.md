@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/line/line.go#Result
+  - internal/line/states/line.go#Result
   - internal/runner/engine.go#Result
   - internal/runner/agent/agent.go#Call
   - internal/runner/engine.go#callAgent

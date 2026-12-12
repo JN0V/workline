@@ -6,7 +6,7 @@ sources:
   - internal/runner/engine.go
   - internal/line/landing/follow.go
   - internal/line/landing/settle.go
-  - internal/line/states.go
+  - internal/line/states/states.go
   - roles/product-owner/code/productowner.go
   - tests/conformance/pending.txt
   - tests/imports_check_test.go

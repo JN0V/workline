@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/wake/wake.go#readForge
+  - internal/line/states/wake/wake.go#readForge
   - internal/forge/wake.go#closesChunk
   - internal/forge/wake.go#github.Closes
   - internal/forge/wake.go#gitlab.Closes

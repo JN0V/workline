@@ -1,9 +1,9 @@
 ---
 sources:
-  - internal/line/payload.go#payload
-  - internal/line/payload.go#readPayload
-  - internal/line/payload.go#readNote
-  - internal/line/payload.go#onLine
+  - internal/line/states/payload.go#payload
+  - internal/line/states/payload.go#readPayload
+  - internal/line/states/payload.go#readNote
+  - internal/line/states/payload.go#onLine
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
   - internal/machine/doctor/hook.go#IssueNotes
   - internal/machine/doctor/hook.go#issueNotes

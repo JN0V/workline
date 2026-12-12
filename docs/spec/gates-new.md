@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/line/line.go#runGate
+  - internal/line/states/line.go#runGate
   - internal/checks/gate/gate.go#runner.check
   - internal/checks/gate/gate.go#rerun
   - internal/checks/gate/gate.go#Check.configNames

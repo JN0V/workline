@@ -2,7 +2,7 @@
 sources:
   - roles/documentalist/role.yaml#settings.ai-max-tokens
   - roles/committer/role.yaml#settings.ai-max-seconds
-  - internal/line/size.go#issueSeed
+  - internal/line/states/size.go#issueSeed
 checked: e81df7b34
 verified: agent:claude-code
 ---

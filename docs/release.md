@@ -1,7 +1,7 @@
 ---
 sources:
   - defaults/routing.yaml#events.release
-  - internal/line/dryrun.go#dryRunOn
+  - internal/line/states/dryrun.go#dryRunOn
   - cmd/workline/main.go#keepDryRun
   - cmd/workline/main.go#exitFor
   - internal/runner/report/dryrun.go#keptDryRun

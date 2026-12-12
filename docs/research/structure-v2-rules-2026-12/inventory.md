@@ -26,21 +26,21 @@ sources:
   - internal/line/landing/uptodate.go
   - internal/line/issue/devmark/inert.go
   - internal/line/issue/devmark/review.go
-  - internal/line/backstop.go
-  - internal/line/claimwait.go
-  - internal/line/crossed.go
-  - internal/line/hold.go
-  - internal/line/localreview.go
-  - internal/line/lostchecks.go
-  - internal/line/outcome.go
-  - internal/line/repro.go
-  - internal/line/revisit.go
-  - internal/line/room.go
-  - internal/line/stale.go
-  - internal/line/states.go
-  - internal/line/timeout.go
-  - internal/line/unrefined.go
-  - internal/line/wip.go
+  - internal/line/states/backstop.go
+  - internal/line/states/claimwait.go
+  - internal/line/states/crossed.go
+  - internal/line/states/hold.go
+  - internal/line/states/localreview.go
+  - internal/line/states/lostchecks.go
+  - internal/line/states/outcome.go
+  - internal/line/states/repro.go
+  - internal/line/states/revisit.go
+  - internal/line/states/room.go
+  - internal/line/states/stale.go
+  - internal/line/states/states.go
+  - internal/line/states/timeout.go
+  - internal/line/states/unrefined.go
+  - internal/line/states/wip.go
   - internal/base/worktext/scenarios.go
   - internal/work/work.go
   - roles/developer/code/asks.go

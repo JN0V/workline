@@ -29,16 +29,16 @@ sources:
   - internal/work/work.go#Path
   - internal/line/landing/release/release.go#Branches
   - internal/line/landing/release/release.go#Tags
-  - internal/routing/routing.go#Load
-  - internal/routing/routing.go#Config.StopsAtFirst
+  - internal/line/states/routing/routing.go#Load
+  - internal/line/states/routing/routing.go#Config.StopsAtFirst
   - defaults/routing.yaml#fail-fast
   - defaults/routing.yaml#max-handoffs
   - defaults/routing.yaml#wip
   - defaults/routing.yaml#stale
   - defaults/routing.yaml#revisit
   - defaults/routing.yaml#budgets
-  - internal/stall/stall.go#DefaultHours
-  - internal/routing/timed.go#checkTimed
+  - internal/line/states/stall/stall.go#DefaultHours
+  - internal/line/states/routing/timed.go#checkTimed
   - roles/committer/role.yaml#settings.subject-max
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#personal

@@ -13,7 +13,7 @@ sources:
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
   - cmd/workline/main.go#initCmd
   - cmd/workline/main.go#initPacks
-  - internal/routing/adopt.go#RoutePrePush
+  - internal/line/states/routing/adopt.go#RoutePrePush
   - cmd/workline/main.go#doctorCmd
   - internal/machine/doctor/doctor.go#machine
   - internal/machine/doctor/doctor.go#agent
@@ -48,8 +48,8 @@ sources:
   - internal/machine/hooks/approve.go#askOnce
   - internal/machine/hooks/approve.go#answerTimeout
   - internal/machine/hooks/editor.go#editorSocket
-  - internal/line/seconds.go#Result.Times
-  - internal/line/seconds.go#Result.OverBudget
+  - internal/line/states/seconds.go#Result.Times
+  - internal/line/states/seconds.go#Result.OverBudget
   - defaults/routing.yaml#budgets
 checked: 3f432ab14
 verified: agent:claude-code

@@ -2,7 +2,7 @@
 sources:
   - cmd/workline/main.go#routeCmd
   - cmd/workline/main.go#followCmd
-  - internal/line/line.go#QueueInput
+  - internal/line/states/line.go#QueueInput
 checked: 3f432ab14
 verified: agent:claude-code
 ---

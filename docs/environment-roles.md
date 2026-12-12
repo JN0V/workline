@@ -12,7 +12,7 @@ sources:
   - internal/runner/engine.go#releaseRequest
   - internal/runner/engine.go#Result
   - internal/runner/engine.go#Run
-  - internal/line/line.go#runRole
+  - internal/line/states/line.go#runRole
 checked: e81df7b34
 verified: agent:claude-code
 ---

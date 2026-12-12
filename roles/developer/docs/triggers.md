@@ -2,9 +2,9 @@
 sources:
   - roles/developer/role.yaml
   - roles/developer/code/developer.go
-  - internal/line/states.go
-  - internal/line/round.go
-  - internal/line/budget.go
+  - internal/line/states/states.go
+  - internal/line/states/round.go
+  - internal/line/states/budget.go
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark

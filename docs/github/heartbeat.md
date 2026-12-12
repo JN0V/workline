@@ -4,7 +4,7 @@ sources:
   - defaults/ci/github/workline-develop.yml#on
   - defaults/ci/github/workline-develop.yml#env.WORKLINE_VERSION
   - defaults/ci/github/workline-develop.yml#jobs.reconcile
-  - internal/tick/tick.go#jobs
+  - internal/line/states/tick/tick.go#jobs
 checked: 3f432ab14
 verified: agent:claude-code
 -->

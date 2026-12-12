@@ -9,8 +9,8 @@ sources:
   - roles/inspector/code/inspector.go#settled
   - roles/inspector/code/inspector.go#Post
   - roles/inspector/code/inspector.go#settings
-  - internal/line/line.go#GatesInput
-  - internal/line/line.go#Run
+  - internal/line/states/line.go#GatesInput
+  - internal/line/states/line.go#Run
   - internal/runner/engine.go#Result.overBudget
 checked: cf8d4d9f
 verified: human:JN0V

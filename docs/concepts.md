@@ -3,7 +3,7 @@ sources:
   - defaults/routing.yaml
   - cmd/workline/cli.go#init
   - cmd/workline/main.go#exitFor
-  - internal/routing/timed.go#TimedJobs
+  - internal/line/states/routing/timed.go#TimedJobs
   - internal/checks/gate/gate.go#Check
   - internal/checks/gate/gate.go#RunNew
   - internal/base/verdict/verdict.go#Finding

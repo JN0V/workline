@@ -19,7 +19,7 @@ sources:
   - internal/checks/packs/builtin/python-pytest.yaml#about
   - internal/checks/packs/builtin/js-jest.yaml#about
   - internal/checks/codenav/codenav.go#Of
-  - internal/routing/adopt.go#SetPacks
+  - internal/line/states/routing/adopt.go#SetPacks
   - internal/machine/doctor/packs.go#languagePacks
 checked: 3bab32400
 verified: agent:claude-code

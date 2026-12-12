@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/line/seconds.go#momentOf
-  - internal/line/seconds.go#Measure
+  - internal/line/states/seconds.go#momentOf
+  - internal/line/states/seconds.go#Measure
   - defaults/routing.yaml#budgets.queue
   - internal/line/landing/merge.go#ownQueue
 checked: 3f432ab14
