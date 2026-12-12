@@ -52,7 +52,7 @@ func repro(res *Result, b forge.Backlog, t *tally, s routing.State, is forge.Iss
 	if w.Passed(since, clock()) {
 		why := fmt.Sprintf("%s: its tests passed on the base, and its reporter gave no way to reproduce it in %s (acts.ask.wait)", record.NotReproduced, w.Say())
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "not-reproduced", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes)), Blocked: why, Off: []string{record.LabelNeedsRepro}}, true, nil
+		return &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes), clock()), Blocked: why, Off: []string{record.LabelNeedsRepro}}, true, nil
 	}
 	until := "until it is answered (acts.ask.wait never)"
 	if !w.Never {

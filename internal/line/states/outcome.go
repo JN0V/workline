@@ -160,8 +160,8 @@ func sameState(f forge.Forge, cfg *routing.Config, st stateStep) bool {
 // input is the same as its record's (rec): due again (now, with the
 // inputs the run gets), a wait said (waits), or the issue blocked for a
 // person (block). Neither a machine error nor short code: not due, rec.
-func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Record, comments []string) (due bool, now Record, inputs map[string]string, block *StateWrite, waits bool) {
-	where, at := fmt.Sprintf("#%d", is.ID), clock().UTC()
+func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Record, comments []string, at time.Time) (due bool, now Record, inputs map[string]string, block *StateWrite, waits bool) {
+	where, at := fmt.Sprintf("#%d", is.ID), at.UTC()
 	wait := func(why string, until time.Time) (bool, Record, map[string]string, *StateWrite, bool) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where,
 			Message: why + ": run again from " + until.UTC().Format("2006-01-02 15:04 UTC")})
@@ -170,7 +170,7 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 	}
 	blocked := func(rule, why string) (bool, Record, map[string]string, *StateWrite, bool) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return false, rec, nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why, comments), Blocked: why}, false
+		return false, rec, nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why, comments, at), Blocked: why}, false
 	}
 	if errs := errorsOf(rec); errs != nil {
 		again, until, spent := errs.retry(at)

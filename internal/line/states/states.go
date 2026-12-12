@@ -238,7 +238,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-same-input", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		}
 		if why != "" {
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments), Blocked: why}, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, clock()), Blocked: why}, nil
 		}
 	}
 	retried := false
@@ -253,7 +253,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		}
 		var block *StateWrite
 		var waits bool
-		if ok, now, inputs, block, waits = typedDue(res, again, s, is, rec, comments); block != nil || waits {
+		if ok, now, inputs, block, waits = typedDue(res, again, s, is, rec, comments, clock()); block != nil || waits {
 			return nil, block, nil
 		}
 		retried = ok
@@ -332,7 +332,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			ok = true
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-comment", Level: "info", Where: where,
 				Message: "a person commented since the product owner last read it: woken once, to read their word"})
-		case held && rec.AnswerHeld != n && ranWithin(rec, SameTick):
+		case held && rec.AnswerHeld != n && ranWithin(rec, SameTick, clock()):
 			// Held in this very tick: read once more at the next one.
 			// A second run of the same role on one issue in the same
 			// tick spends tokens on what the first just read (SameTick).
@@ -377,7 +377,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-review-pending", Level: "info", Where: where,
 			Message: "its drafts wait on their spec review, not yet on this text: the reviewer reads them, the product owner is not called"})
 	}
-	if !ok && s.Name == refineState && name == record.Keeper && (!had || !ranWithin(rec, SameTick)) {
+	if !ok && s.Name == refineState && name == record.Keeper && (!had || !ranWithin(rec, SameTick, clock())) {
 		// Not within the same tick as its last run (SameTick, not the
 		// error backoff): what it left unread waits for the next tick, never a second step on the same tick
 		// (ADR-0063, step 1; #1091).
@@ -395,7 +395,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unrefined", Level: "info", Where: where, Message: said})
 		}
 	}
-	if !ok && s.Name == refineState && name == record.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && !ranWithin(rec, ErrorBackoff) {
+	if !ok && s.Name == refineState && name == record.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && !ranWithin(rec, ErrorBackoff, clock()) {
 		// Woken on this body, and its state says the product owner never
 		// read it (#1041): that run read nothing. Woken again, once a body.
 		ok, now = true, rec
@@ -403,7 +403,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unread-body", Level: "info", Where: where,
 			Message: "the product owner's state says it never read this issue: woken again, once a body"})
 	}
-	if !ok && s.Name == refineState && name == record.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && ranWithin(rec, ErrorBackoff) {
+	if !ok && s.Name == refineState && name == record.Keeper && had && rec.Unread != rec.Body && unreadBody(notes) && ranWithin(rec, ErrorBackoff, clock()) {
 		res.Waiting = append(res.Waiting, is.ID) // woken again after the backoff: the heartbeat goes on
 	}
 	if ok && s.Name == refineState && role == record.Keeper {
@@ -421,7 +421,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		// on the issue; a person moves it back.
 		why := refusedWhy + s.Name + ": " + refused
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "tests-refused", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments), Blocked: why}, nil
+		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, clock()), Blocked: why}, nil
 	}
 	if !ok && had && s.Role == developerRole {
 		// Left free by the developer since it was woken: its claim let
@@ -444,7 +444,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 			why := unsettledWhy
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "no-test-unsettled", Level: "warn", Where: where,
 				Message: why + ": moved to " + BlockedState + "; the tester said: " + reason})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why+"; the tester said: "+reason, comments), Blocked: why + "; the tester said: " + reason}, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why+"; the tester said: "+reason, comments, clock()), Blocked: why + "; the tester said: " + reason}, nil
 		}
 	}
 	if !ok && personWaits != "" {
@@ -501,9 +501,9 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		why := fmt.Sprintf("%d state steps on this issue, past max-hops (%d): roles sent it back and forth; its state was %s",
 			now.Hops, cfg.MaxHops, s.Name)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments), Blocked: why}, nil
+		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, clock()), Blocked: why}, nil
 	}
-	if w := splitAfterTests(res, cfg, s, is, now, comments); w != nil {
+	if w := splitAfterTests(res, cfg, s, is, now, comments, clock()); w != nil {
 		return nil, w, nil
 	}
 	since := waitedSince(s, rec, had, trail.Labeled)
@@ -564,9 +564,9 @@ func cleanReview(is forge.Issue, notes []forge.Note, rec, now Record, had bool) 
 
 // blocking is the record of an issue the line blocks, from state from:
 // why, and what it is now, the base news is told against (revisit.go).
-func blocking(r Record, from, why string, comments []string) Record {
+func blocking(r Record, from, why string, comments []string, at time.Time) Record {
 	r.State, r.From, r.Why = BlockedState, from, why
-	r.Since, r.Talk = clock().UTC().Format(time.RFC3339), talkHash(comments)
+	r.Since, r.Talk = at.UTC().Format(time.RFC3339), talkHash(comments)
 	return r
 }
 
@@ -816,7 +816,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 			comments, _ = b.Comments(forge.Target{Kind: "issue", ID: st.write.Issue}) // none read: the next comment is news
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue), Message: why + ": moved to " + BlockedState})
-		st.write.Record = blocking(st.write.Record, st.from.Name, why, comments)
+		st.write.Record = blocking(st.write.Record, st.from.Name, why, comments, clock())
 		st.write.Blocked = why
 	}
 	if role := st.inputs[inputname.SizeInput]; role != "" && !out.Machine() {
@@ -1261,9 +1261,9 @@ func movedToReady(findings []verdict.Finding, id int) bool {
 // less than d ago: the same reconcile, or an event right after. What the
 // run left unread waits for the next tick, never a third call on the same
 // input at once (#1090).
-func ranWithin(rec Record, d time.Duration) bool {
+func ranWithin(rec Record, d time.Duration, at time.Time) bool {
 	t, err := time.Parse(time.RFC3339, rec.Ran)
-	return err == nil && clock().UTC().Sub(t) < d
+	return err == nil && at.UTC().Sub(t) < d
 }
 
 // leftAsFound says whether the issue of record w has the body w was woken
