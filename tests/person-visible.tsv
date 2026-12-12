@@ -1693,6 +1693,7 @@ fact	internal/line/states/wake/wake.go	readForge	"what each merge closes, and th
 fact	internal/base/worktext/scenarios.go	(package)	"`- **Name:** Given …, When …, Then …`"
 fact	roles/product-owner/code/acts/ledger.go	waitsOn	"its drafts wait on your answer."
 fact	roles/product-owner/code/acts/ledger.go	waitsOn	"waits on your answer: "
+fact	roles/product-owner/code/acts/symptom.go	SymptomSince	"the tester's proof on it is older than its run now, which wrote none: not read as proof"
 fact	roles/product-owner/code/acts/symptom.go	proves	"its reproduction test ran before %s closed: not on the code that closed it"
 fact	internal/line/issue/work/work.go	Ready	"no such work item"
 fact	internal/line/issue/work/work.go	Ready	"the item stays in to-refine"

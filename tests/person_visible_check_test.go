@@ -69,6 +69,9 @@ var visibleSeeds = []visibleSeed{
 	// record.State's method wrote, of the same name, then in backlog;
 	// the graph follows calls, not a text kept in a field.
 	{"roles/product-owner/code/acts/did.go", "wrote"},
+	// The why of an older proof, kept in record.Symptom: the product
+	// owner sets it through cfg.Symptom, a function in a field.
+	{"roles/product-owner/code/acts/symptom.go", "SymptomSince"},
 }
 
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)
