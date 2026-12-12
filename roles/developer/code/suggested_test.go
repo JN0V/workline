@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // refusedDiff is a change to a person's file as an agent may write it:

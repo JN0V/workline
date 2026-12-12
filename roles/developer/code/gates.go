@@ -14,9 +14,9 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/docmark"
-	"github.com/JN0V/workline/internal/kit/inspectmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
+	"github.com/JN0V/workline/internal/line/issue/inspectmark"
 )
 
 // gateHolds is how a round says a gate's finding: neither the reviewer's

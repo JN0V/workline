@@ -19,8 +19,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"

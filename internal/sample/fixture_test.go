@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 

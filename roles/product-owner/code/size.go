@@ -8,7 +8,7 @@ package productowner
 
 import (
 	"fmt"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"slices"
 	"strconv"
 

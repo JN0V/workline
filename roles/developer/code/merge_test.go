@@ -3,7 +3,7 @@ package developer
 import (
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 func TestIssueKind(t *testing.T) {

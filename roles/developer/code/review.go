@@ -30,7 +30,7 @@ import (
 	"github.com/JN0V/workline/internal/base/whys"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 )

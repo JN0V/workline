@@ -24,7 +24,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
-	"github.com/JN0V/workline/internal/kit/inspectmark"
+	"github.com/JN0V/workline/internal/line/issue/inspectmark"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 

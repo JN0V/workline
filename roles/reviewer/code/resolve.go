@@ -10,7 +10,7 @@ import (
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // lensesRead is what a run's lenses read: those that answered, on a review

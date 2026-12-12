@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/kit/inspectmark"
+	"github.com/JN0V/workline/internal/line/issue/inspectmark"
 )
 
 func TestRecordReadsBackWhatTheCommentHides(t *testing.T) {

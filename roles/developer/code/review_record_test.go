@@ -1,7 +1,7 @@
 package developer
 
 import (
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"testing"
 )
 

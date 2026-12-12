@@ -4,8 +4,8 @@ package developer
 // them under `## Unproven` for the reviewer's tests lens.
 
 import (
-	"github.com/JN0V/workline/internal/kit/devmark"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // UnprovenHeading heads the scenarios the tester said no test proves, on

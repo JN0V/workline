@@ -2,7 +2,7 @@ package line
 
 import (
 	"fmt"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"os/exec"
 	"slices"
 	"strings"

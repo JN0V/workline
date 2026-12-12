@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // Given a developer change judged on two days, when tallied by day, then

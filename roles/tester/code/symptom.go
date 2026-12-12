@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
 	"github.com/JN0V/workline/internal/backlog"

@@ -119,12 +119,12 @@ var layerUnit = map[string]string{
 	"internal/runner/rolefs":    "runner",
 	"internal/runner":           "runner",
 
-	"internal/backlog":         "line/issue",
-	"internal/kit/devmark":     "line/issue",
-	"internal/kit/docmark":     "line/issue",
-	"internal/kit/inspectmark": "line/issue",
-	"internal/kit/testmark":    "line/issue",
-	"internal/work":            "line/issue",
+	"internal/backlog":                "line/issue",
+	"internal/line/issue/devmark":     "line/issue",
+	"internal/line/issue/docmark":     "line/issue",
+	"internal/line/issue/inspectmark": "line/issue",
+	"internal/line/issue/testmark":    "line/issue",
+	"internal/work":                   "line/issue",
 
 	"internal/line":    "line/states",
 	"internal/routing": "line/states",
@@ -287,8 +287,8 @@ func checkLayers(root string) ([]string, error) {
 // edge. A move takes its lines out; nothing is added.
 var layersPending = []string{
 	// The runner reads the issue's record and the line's states.
-	"internal/runner/contract (runner) -> internal/kit/devmark (line/issue)",
-	"internal/runner/contract (runner) -> internal/kit/docmark (line/issue)",
+	"internal/runner/contract (runner) -> internal/line/issue/devmark (line/issue)",
+	"internal/runner/contract (runner) -> internal/line/issue/docmark (line/issue)",
 	"internal/runner (runner) -> internal/backlog (line/issue)",
 	"internal/runner (runner) -> internal/line/landing/release (line/landing)",
 	"internal/runner (runner) -> internal/routing (line/states)",

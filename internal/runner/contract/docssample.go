@@ -3,7 +3,7 @@ package contract
 import (
 	"fmt"
 
-	"github.com/JN0V/workline/internal/kit/docmark"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
 // DocsSample is what the weekly sample of the docs vouched for asks of the

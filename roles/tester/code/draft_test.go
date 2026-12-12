@@ -9,7 +9,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/kit/testmark"
+	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // The record other roles read of the tester's Draft (testmark.ReadDraft)

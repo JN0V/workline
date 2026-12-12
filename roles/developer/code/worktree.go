@@ -12,7 +12,7 @@ package developer
 import (
 	"bytes"
 	"fmt"
-	"github.com/JN0V/workline/internal/kit/devmark"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/runner/worktree"
 	"os"
 	"os/exec"
