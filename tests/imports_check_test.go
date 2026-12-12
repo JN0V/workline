@@ -88,6 +88,7 @@ var layerUnit = map[string]string{
 	"internal/base/gitrange":  "base",
 	"internal/base/intent":    "base",
 	"internal/base/pathglob":  "base",
+	"internal/base/proc":      "base",
 	"internal/base/scale":     "base",
 	"internal/base/verdict":   "base",
 	"internal/base/whys":      "base",
@@ -297,7 +298,6 @@ var layersPending = []string{
 
 	// Checks import the runner; forge imports checks.
 	"internal/forge (forge) -> internal/steer (checks)",
-	"internal/gate (checks) -> internal/agent (runner)",
 	"internal/gate (checks) -> internal/role (runner)",
 	"internal/kit/commitmsg (checks) -> internal/role (runner)",
 

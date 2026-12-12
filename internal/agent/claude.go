@@ -19,6 +19,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/proc"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -142,12 +143,12 @@ func (c claude) Propose(req Request) (Call, error) {
 	cmd.Stdin = strings.NewReader(user)
 	// In a group of its own, worktree or not: the commands its tools
 	// start are killed with it, at its time and once it answered.
-	InGroup(cmd)
+	proc.InGroup(cmd)
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	before := rootNames(tree)
 	runErr := settled(ctx, cmd.Run())
-	KillGroup(cmd)
+	proc.KillGroup(cmd)
 	removeStubs(tree, before)
 	stdout := out.Bytes()
 	if tree != "" || reads != "" {

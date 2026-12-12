@@ -1,6 +1,8 @@
 //go:build !windows
 
-package agent
+// Package proc starts a command in a process group of its own and kills
+// what is left of the group.
+package proc
 
 import (
 	"os/exec"

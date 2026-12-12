@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/base/proc"
 )
 
 // command runs any command as the agent, through sh -c: another provider's
@@ -108,14 +110,14 @@ func (c command) Propose(req Request) (Call, error) {
 		if req.MaxTurns > 0 {
 			cmd.Env = append(cmd.Env, fmt.Sprintf("WORKLINE_MAX_TURNS=%d", req.MaxTurns))
 		}
-		InGroup(cmd)
+		proc.InGroup(cmd)
 	}
 	cmd.Stdin = strings.NewReader(system + "\n\n" + user)
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	runErr := settled(ctx, cmd.Run())
 	if tree != "" {
-		KillGroup(cmd)
+		proc.KillGroup(cmd)
 	}
 	if data, err := os.ReadFile(report.Name()); err == nil {
 		var said struct {

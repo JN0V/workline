@@ -22,8 +22,8 @@ import (
 
 	"github.com/JN0V/workline/internal/kit/worktree"
 
-	"github.com/JN0V/workline/internal/agent"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/proc"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/kit/testdef"
@@ -859,7 +859,7 @@ func shell(dir, line string, deadline time.Time, env ...string) (out bytes.Buffe
 		defer cancel()
 	}
 	cmd := exec.CommandContext(ctx, "sh", "-c", line)
-	agent.InGroup(cmd) // stopped with what it started; a detached daemon lives on (#1197)
+	proc.InGroup(cmd) // stopped with what it started; a detached daemon lives on (#1197)
 	cmd.Dir = dir
 	cmd.Env = append(uncached(forge.ProjectEnv(os.Environ())), env...) // the last of a name wins
 	// The output goes through a pipe of ours, an *os.File: Wait then returns
@@ -882,7 +882,7 @@ func shell(dir, line string, deadline time.Time, env ...string) (out bytes.Buffe
 	}()
 	err = cmd.Wait()        // a test that fails exits non-zero: the report says which
 	late = ctx.Err() != nil // judged when the leader ended, not after the output wait
-	agent.KillGroup(cmd)    // what it forked and left running ends with it (#1335), the pipe closes
+	proc.KillGroup(cmd)     // what it forked and left running ends with it (#1335), the pipe closes
 	select {
 	case <-copied:
 	case <-time.After(2 * time.Second): // a daemon out of the group still holds it
