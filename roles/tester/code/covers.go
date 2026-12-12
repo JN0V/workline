@@ -247,7 +247,7 @@ var answerMends = map[string]bool{"scenario-without-test": true, "covers-unreada
 // is refused, "" when it is not: an id declared and not found, or a
 // scenario left with none of its tests. A record with no covers, written
 // before, has none to keep; one whose test ids its run lost keeps them.
-func (r *record) recovered(intents []intent.Intention, newTests []string, files ...string) string {
+func (r *draftRecord) recovered(intents []intent.Intention, newTests []string, files ...string) string {
 	var names []string
 	for _, sc := range r.Scenarios {
 		names = append(names, sc.Name)

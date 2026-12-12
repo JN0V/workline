@@ -599,7 +599,7 @@ func Post(runDir, repo string) int {
 		"body":  draftBody(t, tested, said, alone, guarded, assumed(notes), proof),
 		// The tests frozen to whoever builds (ADR-0055, guards): kept in
 		// workline's own comment on the Draft once it is opened.
-		"record": record{Issue: t.Issue, Base: t.Base, Files: blobs, Tests: newTests, Errored: erroredOf(runDir, newTests), Scenarios: t.Scenarios, Covers: tested, RedUnproven: unprovenOf(*proof), Unproven: unprovenScenarios(t, said)}.intention()["comment"],
+		"record": draftRecord{Issue: t.Issue, Base: t.Base, Files: blobs, Tests: newTests, Errored: erroredOf(runDir, newTests), Scenarios: t.Scenarios, Covers: tested, RedUnproven: unprovenOf(*proof), Unproven: unprovenScenarios(t, said)}.intention()["comment"],
 	}
 	if len(undo) > 0 {
 		mr["unopened"] = undo // its Draft not opened, the issue keeps its state (#1280)

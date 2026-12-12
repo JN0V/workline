@@ -28,9 +28,9 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
-// record is what the tester keeps on its Draft: the issue, the base its
+// draftRecord is what the tester keeps on its Draft: the issue, the base its
 // tests were proven red on, and each test file's blob.
-type record struct {
+type draftRecord struct {
 	Issue int               `json:"issue"`
 	Base  string            `json:"base"`
 	Files map[string]string `json:"files"`
@@ -68,7 +68,7 @@ type record struct {
 
 // body is the comment a person reads: the tests, frozen, and how to
 // object; the record hidden at its end.
-func (r record) body() string {
+func (r draftRecord) body() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**The acceptance tests of #%d, frozen**: the tester wrote them before the code, red on the base. "+
 		"Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` "+
@@ -96,7 +96,7 @@ func (r record) body() string {
 	return b.String()
 }
 
-func (r record) files() []string {
+func (r draftRecord) files() []string {
 	var out []string
 	for f := range r.Files {
 		out = append(out, f)
@@ -107,13 +107,13 @@ func (r record) files() []string {
 
 // recordIntention is the comment keeping r on the merge request a run
 // targets.
-func (r record) intention() map[string]any {
+func (r draftRecord) intention() map[string]any {
 	return map[string]any{"comment": map[string]any{"sticky": testmark.DraftRecordKey, "body": r.body()}}
 }
 
 // readRecord reads the record from workline's own comment on the merge
 // request: never from another's, nor one another edited last.
-func readRecord(f forge.Forge, id int) (record, *verdict.Finding, error) {
+func readRecord(f forge.Forge, id int) (draftRecord, *verdict.Finding, error) {
 	r, missing, _, err := readRecordKept(f, id)
 	return r, missing, err
 }
@@ -122,11 +122,11 @@ func readRecord(f forge.Forge, id int) (record, *verdict.Finding, error) {
 // read: who workline's own account is, learnt from them too — on GitHub,
 // the App's login from a comment that names the App, where a reply in a
 // thread names none.
-func readRecordKept(f forge.Forge, id int) (record, *verdict.Finding, forge.Kept, error) {
+func readRecordKept(f forge.Forge, id int) (draftRecord, *verdict.Finding, forge.Kept, error) {
 	where := fmt.Sprintf("merge request %d", id)
 	kept, err := forge.ReadKept(f, forge.Target{Kind: "merge-request", ID: id})
 	if err != nil {
-		return record{}, nil, kept, err
+		return draftRecord{}, nil, kept, err
 	}
 	marker := forge.Marker("sticky=tester/" + testmark.DraftRecordKey)
 	body, ok := kept.Last(marker)
@@ -135,12 +135,12 @@ func readRecordKept(f forge.Forge, id int) (record, *verdict.Finding, forge.Kept
 		if err := kept.Unread(marker); err != nil {
 			msg += "; " + err.Error()
 		}
-		return record{}, &verdict.Finding{Rule: "tester-record-missing", Where: where, Message: msg}, kept, nil
+		return draftRecord{}, &verdict.Finding{Rule: "tester-record-missing", Where: where, Message: msg}, kept, nil
 	}
 	m := testmark.DraftData.FindStringSubmatch(body)
-	var r record
+	var r draftRecord
 	if m == nil || json.Unmarshal([]byte(m[1]), &r) != nil || len(r.Files) == 0 {
-		return record{}, &verdict.Finding{Rule: "tester-record-missing", Where: where,
+		return draftRecord{}, &verdict.Finding{Rule: "tester-record-missing", Where: where,
 			Message: "the tester's comment holds no record it can read: which tests are frozen cannot be told"}, kept, nil
 	}
 	return r, nil, kept, nil
@@ -176,7 +176,7 @@ func closingDrafts(f forge.Forge, mr forge.MergeRequest) (drafts []int, ok bool,
 
 // merged is the records of several Drafts as one, for one green proof:
 // their files, tests and scenarios together, the first's base.
-func merged(rs []record) record {
+func merged(rs []draftRecord) draftRecord {
 	if len(rs) == 1 {
 		return rs[0]
 	}
@@ -245,7 +245,7 @@ func guardPre(runDir, repo string, s Settings) int {
 		}
 		from = drafts
 	}
-	var rs []record
+	var rs []draftRecord
 	var v verdict.Verdict // every Draft's guard
 	for _, d := range from {
 		r, missing, err := readRecord(f, d)
@@ -313,7 +313,7 @@ func guardPre(runDir, repo string, s Settings) int {
 // guard compares each recorded test file with the head's; draft is the
 // tester's Draft the record was read from, 0 when it is the merge request
 // guarded: an objection is answered there only.
-func guard(repo string, r record, draft int) verdict.Verdict {
+func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 	where := "on its line"
 	if draft > 0 {
 		where = fmt.Sprintf("on its line in the tester's Draft, merge request %d (not here: the tester answers on its own branch)", draft)

@@ -45,8 +45,8 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 		t.Fatal(err)
 	}
 	target := forge.Target{Kind: "merge-request", ID: id}
-	record := "**The developer's record**\n\n" + devmark.Act{Act: "code", Issue: 1}.Line()
-	if err := l.Comment(target, record, forge.Marker("sticky=developer/"+devmark.RecordKey)); err != nil {
+	devRecord := "**The developer's record**\n\n" + devmark.Act{Act: "code", Issue: 1}.Line()
+	if err := l.Comment(target, devRecord, forge.Marker("sticky=developer/"+devmark.RecordKey)); err != nil {
 		t.Fatal(err)
 	}
 	summary := "**workline reviewer** — verdict pass.\n\n" +

@@ -16,7 +16,7 @@ const (
 // report names it `<package>.TestConformance/<folder>/<case>` and it
 // passes, Then the frozen test is found in the head's reports.
 func TestFrozenInConformanceSubtest(t *testing.T) {
-	r := record{Files: map[string]string{conformanceFile: "a1"}}
+	r := draftRecord{Files: map[string]string{conformanceFile: "a1"}}
 	ids := map[string]bool{
 		conformanceID: true,
 		"github.com/JN0V/workline/tests/conformance.TestConformance": true,
@@ -34,7 +34,7 @@ func TestFrozenInConformanceSubtest(t *testing.T) {
 // a neighbouring case that a report names is found, this one is not.
 func TestFrozenInConformanceSubtestMissing(t *testing.T) {
 	other := "tests/conformance/cases/merge/local-red-line-holds.yaml"
-	r := record{Files: map[string]string{conformanceFile: "a1", other: "b1"}}
+	r := draftRecord{Files: map[string]string{conformanceFile: "a1", other: "b1"}}
 	otherID := "github.com/JN0V/workline/tests/conformance.TestConformance/merge/local-red-line-holds"
 	ids := map[string]bool{
 		otherID: true,
@@ -56,7 +56,7 @@ func TestFrozenInConformanceSubtestMissing(t *testing.T) {
 // Given the same frozen case, When a report names `<folder>/<case>` under
 // another test or package, Then it is not taken for the frozen one.
 func TestFrozenInConformanceSubtestElsewhere(t *testing.T) {
-	r := record{Files: map[string]string{conformanceFile: "a1"}}
+	r := draftRecord{Files: map[string]string{conformanceFile: "a1"}}
 	ids := map[string]bool{
 		conformanceID: true,
 		"github.com/JN0V/workline/tests/conformance.TestOther/" + conformanceCase:     true,

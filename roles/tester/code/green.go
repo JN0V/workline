@@ -32,7 +32,7 @@ const greenRuns = 2
 // as which new test a frozen one was renamed to, may only pass; its miss
 // goes to the judge, never a block (rule A of the decision record
 // docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md).
-func green(repo string, rec record, s Settings, onto string) (verdict.Verdict, *renamed) {
+func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdict, *renamed) {
 	if v := unset(s); v != nil {
 		v.Summary = "the green proof did not run"
 		return *v, nil
@@ -207,7 +207,7 @@ const (
 // scopeOf is the folders the green proof runs, those holding the
 // record's test files in tree, when draft-command names {packages}; none
 // otherwise: the test command, the whole suite.
-func scopeOf(tree string, rec record, s Settings) []string {
+func scopeOf(tree string, rec draftRecord, s Settings) []string {
 	if !strings.Contains(s.DraftCommand, "{packages}") || len(rec.Files) == 0 {
 		return nil
 	}
@@ -272,7 +272,7 @@ func missingFinding(t string, runs int, why string) verdict.Finding {
 
 // named says whether t is a test the red proof named from its file
 // (file:name, the file one the record freezes): no report named it yet.
-func named(r record, t string) bool {
+func named(r draftRecord, t string) bool {
 	i := strings.LastIndex(t, ":")
 	return i > 0 && r.Files[t[:i]] != "" && t[i+1:] != ""
 }
@@ -280,7 +280,7 @@ func named(r record, t string) bool {
 // fileAlone says whether t is a test the red proof named by its file
 // alone (the file one the record freezes): its build broke on the base,
 // and its ecosystem has no test-name to name its tests by (#1293).
-func fileAlone(r record, t string) bool {
+func fileAlone(r draftRecord, t string) bool {
 	return r.Files[t] != ""
 }
 
@@ -317,7 +317,7 @@ func ofFile(id, file string) bool {
 // `tests/test_x.py`), never a nested folder's test of the same name
 // (`calc/sub.TestNew`), nor a same-named folder's elsewhere. A miss is
 // the judge's (renamed.go), never a block on this guess.
-func (r record) frozenIn(t string, ids map[string]bool) []string {
+func (r draftRecord) frozenIn(t string, ids map[string]bool) []string {
 	if ids[t] {
 		return []string{t}
 	}

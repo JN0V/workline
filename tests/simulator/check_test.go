@@ -103,9 +103,9 @@ func woken(res *states.Result, s forge.FakeState, id int) bool {
 
 var recordRe = regexp.MustCompile(`workline:line-record (\{[^\n]*\}) -->`)
 
-// record is an issue's line record: its state and hops; had, whether it
+// lineRecord is an issue's line record: its state and hops; had, whether it
 // has one.
-func record(is forge.FakeItem) (state string, hops int, had bool) {
+func lineRecord(is forge.FakeItem) (state string, hops int, had bool) {
 	for _, c := range is.Comments {
 		if m := recordRe.FindStringSubmatch(c.Body); m != nil {
 			var r struct {
@@ -138,7 +138,7 @@ func atBackstop(is forge.FakeItem) bool {
 }
 
 func trail(is forge.FakeItem) string {
-	st, hops, _ := record(is)
+	st, hops, _ := lineRecord(is)
 	return fmt.Sprintf("labels %v, state %s, hops %d", slices.Sorted(slices.Values(is.Labels)), st, hops)
 }
 
@@ -410,8 +410,8 @@ func claimed(before, after []string) bool {
 // "Amendment (2026-11-04): progress starts the hop count again"; done by
 // due in internal/line/record.go).
 func machineMoved(cfg *routing.Config, role string, b, a forge.FakeItem) bool {
-	bs, bh, had := record(b)
-	as, ah, has := record(a)
+	bs, bh, had := lineRecord(b)
+	as, ah, has := lineRecord(a)
 	// The claim's labels say no one state while #1081 stands: its
 	// record is held to its hops only.
 	claim := role == "developer" && claimed(b.Labels, a.Labels)

@@ -48,7 +48,7 @@ func TestAnswerTaskGivesDeclaredTests(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := answer{Issue: 3, File: "test_console.py", Kind: "over-specified", Scenario: worktext.Scenario{Name: "Restart", Text: "Given …"},
-		Record: record{Covers: map[string][]string{"Restart": {"tests.test_old"}, "Enabled console": {"tests.test_old"}}}}
+		Record: draftRecord{Covers: map[string][]string{"Restart": {"tests.test_old"}, "Enabled console": {"tests.test_old"}}}}
 	if code := writeAnswerTask(runDir, repo, a, forge.Thread{}, &forge.Issue{Title: "Console"}, Settings{}); code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -82,7 +82,7 @@ func TestFixtureReaders(t *testing.T) {
 		"calc/testdata/in.txt":     "2 3\n",
 		"calc/testdata/helper.txt": "testdata/in.txt\n",
 	}
-	r := record{Files: map[string]string{}}
+	r := draftRecord{Files: map[string]string{}}
 	for name, text := range files {
 		full := filepath.Join(repo, filepath.FromSlash(name))
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {

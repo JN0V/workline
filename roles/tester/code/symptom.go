@@ -207,7 +207,7 @@ func tip(repo, ref string) (string, error) {
 // running. A file main lacks is the Draft's; one main holds as the Draft
 // does is left; one both changed since the record's base is merged three
 // ways (#1259: the tester adds to a file others add to).
-func symptomGreen(repo string, rec record, main, draft string, s Settings) (v verdict.Verdict, laid, why string) {
+func symptomGreen(repo string, rec draftRecord, main, draft string, s Settings) (v verdict.Verdict, laid, why string) {
 	tree, err := os.MkdirTemp("", "workline-symptom-")
 	if err != nil {
 		return verdict.Verdict{}, "", err.Error()

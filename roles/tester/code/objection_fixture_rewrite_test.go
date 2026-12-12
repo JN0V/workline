@@ -60,7 +60,7 @@ func fixtureAnswer(t *testing.T, frozenTest, file string) (string, answer, Setti
 			`else printf '<testcase classname="calc" name="TestRead"/>'; fi; fi; ` +
 			`printf '</testsuite>'; } > {report}`,
 	}
-	rec := record{Issue: 3, Base: base, Files: map[string]string{
+	rec := draftRecord{Issue: 3, Base: base, Files: map[string]string{
 		calcTestFile: run(repo, "rev-parse", "HEAD:"+calcTestFile),
 		calcFixture:  run(repo, "rev-parse", "HEAD:"+calcFixture),
 	}}

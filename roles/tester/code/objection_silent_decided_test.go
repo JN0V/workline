@@ -31,7 +31,7 @@ func decidedAt(t *testing.T, called bool, callAt, wordAt string) string {
 	if err := os.WriteFile(filepath.Join(dir, "tests", "t.sh"), []byte("test \"$(mul 2 3)\" = 6\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	rec := record{Issue: 3, Files: map[string]string{"tests/t.sh": "abc1234"}}
+	rec := draftRecord{Issue: 3, Files: map[string]string{"tests/t.sh": "abc1234"}}
 	var issueComments []forge.FakeComment
 	if called {
 		issueComments = append(issueComments, forge.FakeComment{Body: "@alice, " + testmark.DecideAsk + ".\n\n" + testmark.CallMarker("7"), Created: callAt})

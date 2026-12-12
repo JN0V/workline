@@ -101,7 +101,7 @@ func recordFields(is forge.FakeItem) map[string]any {
 // catches up with ready, never fewer.
 func TestDeveloperFailureKeepsHops(t *testing.T) {
 	_, after := failedDeveloperRun(t)
-	state, hops, had := record(after)
+	state, hops, had := lineRecord(after)
 	if !had {
 		t.Fatalf("#%d has no line record after the developer's failed run", after.ID)
 	}
@@ -116,7 +116,7 @@ func TestDeveloperFailureKeepsHops(t *testing.T) {
 // record kept of earlier runs is still in it.
 func TestDeveloperFailureKeepsItsRecord(t *testing.T) {
 	set, after := failedDeveloperRun(t)
-	_, hops, had := record(after)
+	_, hops, had := lineRecord(after)
 	if !had {
 		t.Fatalf("#%d has no line record after the developer's failed run", after.ID)
 	}

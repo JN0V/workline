@@ -189,7 +189,7 @@ type answer struct {
 	Answers   int               `json:"answers"`   // the tester's answers in the thread already
 	FiveWhys  bool              `json:"five-whys"` // this answer is the one the five whys are due on
 	Decided   string            `json:"decided"`   // a person's decision, past the bound
-	Record    record            `json:"record"`
+	Record    draftRecord       `json:"record"`
 	Waiting   int               `json:"waiting"` // the objections left for the next runs
 	Objection objection         `json:"objection"`
 	// Line: the routing's states, as pre read them: where the issue goes
@@ -606,7 +606,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 
 // declaredAt lists each scenario of the record and the tests it is
 // declared covered by, a line each; "" for a record with none.
-func declaredAt(r record) string {
+func declaredAt(r draftRecord) string {
 	var b strings.Builder
 	for _, sc := range slices.Sorted(maps.Keys(r.Covers)) {
 		if len(r.Covers[sc]) > 0 {
@@ -1109,7 +1109,7 @@ func (a answer) toReview(text string) []intent.Intention {
 }
 
 // otherFiles are the record's tests but file, sorted, each in code.
-func otherFiles(r record, file string) []string {
+func otherFiles(r draftRecord, file string) []string {
 	var out []string
 	for _, f := range r.files() {
 		if f != file {
@@ -1125,7 +1125,7 @@ func otherFiles(r record, file string) []string {
 // rewritten is the record once file is rewritten to blob, proven by
 // proof: a rewrite red unproven says why (ADR-0065); one proven keeps
 // what an earlier proof said, the other tests' proof not run again.
-func (r record) rewritten(file, blob string, proof verdict.Verdict) record {
+func (r draftRecord) rewritten(file, blob string, proof verdict.Verdict) draftRecord {
 	files := map[string]string{}
 	for f, b := range r.Files {
 		files[f] = b
@@ -1143,7 +1143,7 @@ func (r record) rewritten(file, blob string, proof verdict.Verdict) record {
 // run of the base with the file as frozen (HEAD's) reports. That run
 // failing, the record keeps no test ids, said by the green proof: never
 // a test required that the rewrite renamed.
-func (r record) retested(repo string, files, added, errored []string, s Settings) record {
+func (r draftRecord) retested(repo string, files, added, errored []string, s Settings) draftRecord {
 	if len(r.Tests) == 0 {
 		return r
 	}
@@ -1166,7 +1166,7 @@ func (r record) retested(repo string, files, added, errored []string, s Settings
 // withTests is r, file's old tests (those old reports, or named file:name)
 // replaced by added, errored those of added the red run wrote with no
 // class, failed.
-func (r record) withTests(file string, old map[string]result, added, errored []string) record {
+func (r draftRecord) withTests(file string, old map[string]result, added, errored []string) draftRecord {
 	var tests []string
 	for _, t := range r.Tests {
 		if _, ok := old[t]; !ok && !strings.HasPrefix(t, file+":") {
@@ -1249,7 +1249,7 @@ func lacked(body string) bool {
 // sorted: each in the fixture's folder or above it, its source text
 // naming the fixture by its path from the test's folder or its base name
 // (#2484). Only the frozen tests are searched.
-func fixtureReaders(repo string, r record, fixture string, tests testdef.Def) []string {
+func fixtureReaders(repo string, r draftRecord, fixture string, tests testdef.Def) []string {
 	fixture = path.Clean(fixture)
 	var out []string
 	for _, f := range r.files() {
@@ -1277,7 +1277,7 @@ func fixtureReaders(repo string, r record, fixture string, tests testdef.Def) []
 
 // frozenText is a frozen file's text as the record holds it: its blob,
 // else the checkout's file.
-func frozenText(repo string, r record, file string) (string, error) {
+func frozenText(repo string, r draftRecord, file string) (string, error) {
 	if blob := r.Files[file]; blob != "" {
 		if out, err := git(repo, "cat-file", "blob", blob); err == nil {
 			return out, nil
@@ -1290,7 +1290,7 @@ func frozenText(repo string, r record, file string) (string, error) {
 // withReaders are the fixture's patches with each of its readers laid
 // whole, as frozen, after them: the fixture's patch first, the cause a
 // judge reads.
-func withReaders(repo string, r record, patches []intent.Intention, readers []string) ([]intent.Intention, error) {
+func withReaders(repo string, r draftRecord, patches []intent.Intention, readers []string) ([]intent.Intention, error) {
 	out := slices.Clone(patches)
 	for _, f := range readers {
 		text, err := frozenText(repo, r, f)
@@ -1304,7 +1304,7 @@ func withReaders(repo string, r record, patches []intent.Intention, readers []st
 
 // inTestFolder says whether file sits in a folder holding one of the
 // record's tests.
-func inTestFolder(r record, file string) bool {
+func inTestFolder(r draftRecord, file string) bool {
 	dir := path.Dir(file)
 	for f := range r.Files {
 		if path.Dir(f) == dir {

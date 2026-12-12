@@ -19,7 +19,7 @@ import (
 // tester answers the Draft's objections, nothing is posted.
 func TestAnswerLongThreadEndingWithTheTestersReplyPostsNothing(t *testing.T) {
 	const bot = "workline-bot" // the simulated forge's own account
-	rec := record{Issue: 790, Files: map[string]string{"a_test.go": "abc1234"}}
+	rec := draftRecord{Issue: 790, Files: map[string]string{"a_test.go": "abc1234"}}
 	replies := []forge.FakeComment{}
 	for i := 2; i <= 250; i++ {
 		c := forge.FakeComment{Body: fmt.Sprintf("builder: comment %d", i), Author: "builder"}

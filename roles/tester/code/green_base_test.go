@@ -82,7 +82,7 @@ func greenProof(t *testing.T, merged, onBranch map[string]string, frozen ...stri
 	git(repo, "remote", "add", "origin", origin)
 	git(repo, "push", "-q", "origin", "main", "change")
 
-	rec := record{Issue: 3, Base: stale, Files: map[string]string{}}
+	rec := draftRecord{Issue: 3, Base: stale, Files: map[string]string{}}
 	for _, f := range frozen {
 		rec.Files[f] = git(repo, "rev-parse", "HEAD:"+f)
 		rec.Tests = append(rec.Tests, "app."+strings.TrimSuffix(filepath.Base(f), ".sh"))
