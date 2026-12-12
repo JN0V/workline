@@ -10,7 +10,7 @@ sources:
   - roles/tester/code/write.go#assumesWord
   - roles/tester/code/write.go#assumed
   - roles/tester/code/write.go#draftBody
-  - internal/agent/agent.go#ReadsFiles
+  - internal/runner/agent/agent.go#ReadsFiles
   - internal/backlog/proof.go#ProofKinds
   - internal/backlog/proof.go#ProofNote
   - internal/backlog/proof.go#NoTestStands

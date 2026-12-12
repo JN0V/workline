@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/role/config.go#config
-  - internal/role/role.go#ProjectConfig
+  - internal/runner/role/config.go#config
+  - internal/runner/role/role.go#ProjectConfig
   - roles/committer/role.yaml#settings.subject-max
   - roles/committer/role.yaml#settings.rewrite
   - roles/documentalist/role.yaml#settings.whole-chars

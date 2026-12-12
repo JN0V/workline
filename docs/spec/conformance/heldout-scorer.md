@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go#TestHeldOutScorer, tests/evaluation/heldout_test.go#TestHeldOutScorerReplay, tests/evaluation/heldout_test.go#readKept, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#resultRow, internal/judge/judge.go#VerdictLine]
+sources: [tests/evaluation/heldout_test.go#TestHeldOutScorer, tests/evaluation/heldout_test.go#TestHeldOutScorerReplay, tests/evaluation/heldout_test.go#readKept, tests/evaluation/eval_test.go#reviewSaid, tests/evaluation/eval_test.go#resultRow, internal/runner/judge/judge.go#VerdictLine]
 checked: 8cd6487ec
 ---
 # The held-out scorer, checked

@@ -14,7 +14,7 @@ sources:
   - internal/runner/review.go#applier.lineReview
   - roles/reviewer/code/lines.go#reviewOf
   - roles/reviewer/code/lines.go#shortMessage
-  - internal/report/report.go#ForCodeScanning
+  - internal/runner/report/report.go#ForCodeScanning
   - defaults/ci/github/workline-fork.yml#jobs.comment
 checked: cf8d4d9f
 verified: human:JN0V

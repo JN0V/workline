@@ -10,7 +10,7 @@ sources:
   - internal/line/line.go#Gates.sameCommits
   - internal/line/line.go#GatesInput
   - internal/line/line.go#foundFor.read
-  - internal/report/report.go#FromLine
+  - internal/runner/report/report.go#FromLine
 checked: e2e165c2d
 verified: agent:claude-code
 ---

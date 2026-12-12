@@ -1,12 +1,12 @@
 ---
 sources:
   - defaults/ci/github/workline-apply.yml#jobs.apply.if
-  - internal/report/gates.go#Gates
-  - internal/report/gates.go#GatesShown.note
-  - internal/report/gates.go#GatesShown.Title
-  - internal/report/gates.go#GatesShown.Summary
-  - internal/report/gates.go#GatesShown.Comment
-  - internal/report/report.go#maxAnnotations
+  - internal/runner/report/gates.go#Gates
+  - internal/runner/report/gates.go#GatesShown.note
+  - internal/runner/report/gates.go#GatesShown.Title
+  - internal/runner/report/gates.go#GatesShown.Summary
+  - internal/runner/report/gates.go#GatesShown.Comment
+  - internal/runner/report/report.go#maxAnnotations
   - roles/reviewer/role.yaml#settings.findings-max
   - internal/line/landing/annotate.go#ShowGates
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:gates

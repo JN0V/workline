@@ -1,7 +1,7 @@
 ---
 sources:
   - cmd/workline/main.go#hookCmd
-  - internal/agent/seen.go#Seen
+  - internal/runner/agent/seen.go#Seen
   - internal/sample/sample.go#Options
   - internal/runner/engine.go#askJudge
   - roles/reviewer/code/reviewer.go#askJudges
@@ -11,7 +11,7 @@ sources:
   - internal/forge/mask.go
   - roles/tester/code/tester.go#shell
   - internal/checks/gate/gate.go#maskLog
-  - internal/agent/claude.go#lastLine
+  - internal/runner/agent/claude.go#lastLine
   - roles/documentalist/code/examples.go#outputSaid
 checked: e81df7b34
 verified: agent:claude-code

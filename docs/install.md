@@ -10,8 +10,8 @@ sources:
   - internal/machine/setup/setup.go#Run
   - internal/machine/setup/setup.go#Shell
   - internal/base/tools/tools.go#known
-  - internal/agent/claude.go#claudeSession
-  - internal/agent/claude.go#claudeEnv
+  - internal/runner/agent/claude.go#claudeSession
+  - internal/runner/agent/claude.go#claudeEnv
 checked: 3bab32400
 verified: agent:claude-code
 ---

@@ -4,7 +4,7 @@ sources:
   - internal/line/dryrun.go#dryRunOn
   - cmd/workline/main.go#keepDryRun
   - cmd/workline/main.go#exitFor
-  - internal/report/dryrun.go#keptDryRun
+  - internal/runner/report/dryrun.go#keptDryRun
   - internal/backlog/ledger.go#Inert
   - tests/conformance/cases/release/dry-run-at-a-release-has-nothing-to-cut.yaml
   - tests/conformance/cases/release/dry-run-warns-runs-every-step.yaml

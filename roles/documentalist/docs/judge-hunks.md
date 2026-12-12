@@ -11,7 +11,7 @@ sources:
   - roles/documentalist/code/judge.go#writtenAnew
   - roles/documentalist/code/judge.go#placedPatch
   - roles/documentalist/code/judge.go#gitApplied
-  - internal/agent/prompt.go#Prompt
+  - internal/runner/agent/prompt.go#Prompt
   - internal/runner/engine.go#leaveOut
 checked: e81df7b34
 verified: agent:claude-code

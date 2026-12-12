@@ -7,7 +7,7 @@ sources:
   - roles/documentalist/code/documentalist.go#newPreRun
   - roles/documentalist/code/documentalist.go#preRun.checkHygiene
   - roles/documentalist/code/hygiene.go#Hygiene
-  - internal/report/main.go#MainTitle
+  - internal/runner/report/main.go#MainTitle
   - cmd/workline/main.go#noteBaseRed
   - defaults/ci/github/workline.yml#on
   - defaults/ci/github/workline.yml#jobs.gates

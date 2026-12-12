@@ -7,15 +7,15 @@ sources:
   - cmd/workline/cli.go#misuse
   - cmd/workline/main.go#runRole
   - cmd/workline/main.go#exitFor
-  - internal/agent/agent.go#ErrUnavailable
-  - internal/agent/claude.go#claude
-  - internal/agent/claude.go#claudeTier
-  - internal/agent/claude.go#claudeEffort
-  - internal/agent/claude.go#claudeSession
-  - internal/agent/claude.go#claudeEnv
-  - internal/agent/claude.go#withoutTokens
+  - internal/runner/agent/agent.go#ErrUnavailable
+  - internal/runner/agent/claude.go#claude
+  - internal/runner/agent/claude.go#claudeTier
+  - internal/runner/agent/claude.go#claudeEffort
+  - internal/runner/agent/claude.go#claudeSession
+  - internal/runner/agent/claude.go#claudeEnv
+  - internal/runner/agent/claude.go#withoutTokens
   - internal/forge/mask.go#Tokens
-  - internal/agent/command.go#command.Propose
+  - internal/runner/agent/command.go#command.Propose
   - internal/forge/forge.go#Open
   - internal/sample/sample.go#Options
 checked: e81df7b34

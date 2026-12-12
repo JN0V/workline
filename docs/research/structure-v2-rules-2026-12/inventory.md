@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/agent/claude.go
-  - internal/agent/closing.go
+  - internal/runner/agent/claude.go
+  - internal/runner/agent/closing.go
   - internal/backlog/assume.go
   - internal/backlog/backlog.go
   - internal/backlog/blocked.go

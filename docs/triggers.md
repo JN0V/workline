@@ -21,7 +21,7 @@ sources:
   - internal/forge/gitlab.go#gitlab.connect
   - internal/runner/engine.go#Result
   - internal/line/line.go#Result
-  - internal/report/report.go#FromLine
+  - internal/runner/report/report.go#FromLine
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:ready
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply

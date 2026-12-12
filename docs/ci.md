@@ -33,7 +33,7 @@ sources:
   - roles/documentalist/role.yaml#settings.judge-in-parts
   - roles/documentalist/role.yaml#settings.parts-max
   - roles/documentalist/role.yaml#settings.parts-max-per-run
-  - internal/agent/agent.go#Parse
+  - internal/runner/agent/agent.go#Parse
   - cmd/workline/main.go#initCmd
   - cmd/workline/main.go#issuesCmd
   - internal/machine/doctor/conversations.go#findingsOnMergeRequests

@@ -5,7 +5,7 @@ sources:
   - cmd/workline/main.go#initCmd
   - cmd/workline/main.go#initPacks
   - internal/checks/packs/builtin/python-pytest.yaml#detect
-  - internal/role/role.go#ProjectConfig
+  - internal/runner/role/role.go#ProjectConfig
   - defaults/routing.yaml#states
   - internal/machine/doctor/tests.go#testCommand
   - internal/machine/doctor/tests.go#testCommandRuns

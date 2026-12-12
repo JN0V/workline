@@ -14,7 +14,7 @@ sources:
   - internal/runner/engine.go#tiers
   - internal/line/landing/routine.go#underived
   - internal/forge/forge.go#Open
-  - internal/agent/agent.go#Parse
+  - internal/runner/agent/agent.go#Parse
 checked: e81df7b34
 verified: agent:claude-code
 ---

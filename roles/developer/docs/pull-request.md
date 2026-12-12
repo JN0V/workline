@@ -4,7 +4,7 @@ sources:
   - roles/developer/code/subject.go
   - roles/developer/code/developer.go
   - internal/runner/engine.go
-  - internal/agent/claude.go
+  - internal/runner/agent/claude.go
   - roles/reviewer/code/once.go
   - internal/kit/devmark
 checked: 8891b61fc

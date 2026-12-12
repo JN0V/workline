@@ -9,7 +9,7 @@ sources:
   - internal/line/line.go#stepsOf
   - internal/line/states.go#IssueEvent
   - internal/line/states.go#ReconcileEvent
-  - internal/role/role.go#Role.ApartOn
+  - internal/runner/role/role.go#Role.ApartOn
   - roles/reviewer/role.yaml#apart
   - roles/inspector/role.yaml#apart
   - cmd/workline/main.go#applyCmd

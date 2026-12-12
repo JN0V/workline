@@ -2,12 +2,12 @@
 sources:
   - internal/line/line.go#Result
   - internal/runner/engine.go#Result
-  - internal/agent/agent.go#Call
+  - internal/runner/agent/agent.go#Call
   - internal/runner/engine.go#callAgent
-  - internal/report/report.go#Write
+  - internal/runner/report/report.go#Write
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.artifacts
-  - internal/report/summary.go#AppendSummary
-  - internal/report/summary.go#Summary
+  - internal/runner/report/summary.go#AppendSummary
+  - internal/runner/report/summary.go#Summary
   - internal/runner/engine.go#RunsDir
   - internal/forge/forge.go#Forge
   - internal/forge/review.go#LineReviewer

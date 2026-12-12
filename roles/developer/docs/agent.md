@@ -1,10 +1,10 @@
 ---
 sources:
-  - internal/agent/claude.go
-  - internal/agent/command.go
-  - internal/agent/prompt.go
+  - internal/runner/agent/claude.go
+  - internal/runner/agent/command.go
+  - internal/runner/agent/prompt.go
   - roles/developer/code/developer.go
-  - internal/agent/closing.go
+  - internal/runner/agent/closing.go
   - roles/developer/code/words.go
   - internal/kit/devmark
   - roles/developer/code/thread.go

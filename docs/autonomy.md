@@ -1,9 +1,9 @@
 ---
 sources:
-  - internal/role/role.go#Role.MergedSettings
-  - internal/role/role.go#LoadProjectConfig
-  - internal/role/role.go#MergeLevels
-  - internal/role/role.go#LevelFrom
+  - internal/runner/role/role.go#Role.MergedSettings
+  - internal/runner/role/role.go#LoadProjectConfig
+  - internal/runner/role/role.go#MergeLevels
+  - internal/runner/role/role.go#LevelFrom
   - internal/machine/doctor/levels.go#levels
   - internal/backlog/autonomy.go#ReadConfig
   - internal/routing/adopt.go#SetAutonomy
