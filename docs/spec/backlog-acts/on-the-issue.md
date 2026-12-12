@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/line/issue/record/backlog.go, internal/backlog/ledger.go, internal/line/issue/record/say.go, internal/runner/report/summary.go, internal/runner/backlog.go]
+sources: [internal/line/issue/record/backlog.go, internal/backlog/ledger.go, internal/line/issue/record/say.go, internal/runner/report/summary.go, roles/product-owner/code/backlog.go, internal/runner/issues.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code

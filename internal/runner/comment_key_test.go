@@ -1,6 +1,9 @@
 package runner
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -15,7 +18,16 @@ import (
 // needs a key", and nothing is posted: a role that forgets its key does not
 // post a new comment each run.
 func TestOnlyBodyAndIssueIsANewComment(t *testing.T) {
-	f, a := issueIn(t)
+	data, err := json.Marshal(forge.FakeState{Issues: []forge.FakeItem{{ID: 1, Title: "Keep the last row", Author: "ann", Insider: true}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "state.json")
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f := &forge.Fake{Path: path}
+	a := &applier{forge: f, role: "product-owner"}
 	if err := a.apply(intent.Intention{Kind: "comment", Value: map[string]any{"issue": 1, "body": "a question"}}); err != nil {
 		t.Fatalf("{body, issue}: %v", err)
 	}

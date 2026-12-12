@@ -26,11 +26,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/JN0V/workline/internal/backlog"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
-	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -565,7 +563,7 @@ func run(o Options, res *Result) error {
 	if o.Forge == "" {
 		o.Forge = cfg.Forge
 	}
-	if slices.ContainsFunc(r.Intentions, func(k string) bool { return slices.Contains(backlog.Kinds, k) }) {
+	if keepsBacklog(r) {
 		if f, err := forge.Open(o.Forge, o.Repo); err == nil {
 			links(f, res) // its summary names issues: each linked to its page
 		}
@@ -824,7 +822,7 @@ func run(o Options, res *Result) error {
 	res.Findings = append(res.Findings, v.Findings...)
 	// A role keeping a backlog reads its report on every run, acts or not:
 	// a closing undone, a box ticked, runs nobody answered (docs/adr/0025-a-persons-tick-is-done-ignored-runs-pause.md).
-	keeps := slices.ContainsFunc(r.Intentions, func(k string) bool { return slices.Contains(backlog.Kinds, k) })
+	keeps := keepsBacklog(r)
 	// Blocked, a run applies only what its role names to tell why
 	// (`on-block`): the reviewer's comment, its record in it (#226). The
 	// run still blocks. A proposal pre made itself marked `on-block: true`
@@ -1478,7 +1476,7 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 	// applyOne applies intention i; stopped when the forge is out of reach.
 	applyOne := func(i int) (stopped bool, err error) {
 		in := intents[i]
-		acted := !slices.Contains(backlog.Kinds, in.Kind) || plan.Acts(i)
+		acted := !isBacklogAct(in.Kind) || (plan != nil && plan.Acts(i))
 		if done[i] {
 			if acted {
 				res.Applied = append(res.Applied, in.Kind)
@@ -1653,9 +1651,8 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		links(f, res)
 		// Written back first: what it labels is named in the summary
 		// (#428).
-		ap.recordBacklogActs(plan)
-		err := report(f, r.Name, plan)
-		res.Findings = append(res.Findings, plan.Findings...)
+		err := plan.WriteBack(&ap)
+		res.Findings = append(res.Findings, plan.Findings()...)
 		if res.Status == verdict.Pass {
 			res.Summary = onIssues(res.Findings, false, st.Unasked)
 		}
@@ -3266,8 +3263,8 @@ type applier struct {
 	forge       forge.Forge // nil when the project has no forge
 	target      *forge.Target
 	runID, role string
-	index       int           // position of the intention being applied, for its marker
-	plan        *backlog.Plan // what becomes of the acts on the backlog, nil without any
+	index       int               // position of the intention being applied, for its marker
+	plan        contract.ActsPlan // what becomes of the acts on the backlog, nil without any
 	settings    map[string]any
 	opens       *record.Openings  // the run's issues opened, made on the first
 	capped      int               // findings not opened as issues, past issues-max
@@ -3275,11 +3272,22 @@ type applier struct {
 	model       string            // the model whose answer is applied, as an announcement records it
 	models      []string          // the distinct models the run used, for the act's record
 	own         string            // the run's own trailers: its role, the agents and models that answered
-	scheme      *scale.Scheme     // where the project keeps each axis, detected at the first act writing one (docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)
-	ensured     map[string]bool   // the labels this run made sure the project has
 }
 
-func (a *applier) marker() string { return forge.Marker(fmt.Sprintf("run=%s/%d", a.runID, a.index)) }
+// Marker is the hidden marker of the comment of intention a.index.
+func (a *applier) Marker() string { return forge.Marker(fmt.Sprintf("run=%s/%d", a.runID, a.index)) }
+
+// What an act on the backlog reads of the run that applies it
+// (contract.Applying).
+func (a *applier) Forge() forge.Forge       { return a.forge }
+func (a *applier) Repo() string             { return a.repo }
+func (a *applier) RunDir() string           { return a.runDir }
+func (a *applier) Role() string             { return a.role }
+func (a *applier) Settings() map[string]any { return a.settings }
+func (a *applier) Index() int               { return a.index }
+func (a *applier) Model() string            { return a.model }
+func (a *applier) Head() (string, error)    { return Git(a.repo, nil, "rev-parse", "--short", "HEAD") }
+func (a *applier) Find(f verdict.Finding)   { a.findings = append(a.findings, f) }
 
 // noteText is a note as a person reads it: its text, after the docs it
 // names when it names some — `{doc, text}`, a documentalist's note on what
@@ -3422,51 +3430,13 @@ func (a *applier) apply(in intent.Intention) error {
 			}
 			return a.forge.Sticky(*target, a.recorded(body, in.Kind, *target), marker, !only)
 		}
-		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.marker())
+		return a.forge.Comment(*target, a.recorded(body, in.Kind, *target), a.Marker())
 	case "verification":
-		// The tester's test plan, written in the issue it names (docs/adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md):
-		// added, or its own rewritten; another's kept as it reads.
-		m, _ := in.Value.(map[string]any)
-		n, _ := m["issue"].(int)
-		text, _ := m["text"].(string)
-		if n <= 0 || strings.TrimSpace(text) == "" {
-			return errors.New("a verification needs {issue, text}")
+		acts := contract.BuiltinActs()
+		if acts == nil {
+			return errNoActs
 		}
-		if err := a.needForge("verification"); err != nil {
-			return err
-		}
-		b, ok := a.forge.(forge.Backlog)
-		if !ok {
-			return errors.New("a verification is written in an issue, on a forge that keeps a backlog")
-		}
-		is, err := a.forge.Issue(n)
-		if err != nil {
-			return err
-		}
-		t := forge.Target{Kind: "issue", ID: n}
-		comments, err := b.Comments(t)
-		if err != nil {
-			return err
-		}
-		st, found, err := record.ReadState(comments, record.Keeper)
-		if err != nil {
-			st = nil // one that does not read tells no Verification of its own
-		}
-		body, changed := backlog.WithVerification(is.Body, text, st)
-		if !changed {
-			return nil
-		}
-		if err := b.SetBody(n, body); err != nil {
-			return err
-		}
-		// The tester's test plan is no person's change: the product
-		// owner, which read the body as it was, keeps it as it is now,
-		// and is not woken to read it again.
-		if st == nil || !found || st.Body != record.BodyDigest(is.Body) {
-			return nil // none, or one that does not read: left as it is
-		}
-		st.Written(is.Body, body)
-		return a.forge.Sticky(t, record.FormatState(*st), record.StateMarker(record.Keeper), false)
+		return acts.Verification(a, in)
 	case "label":
 		m, _ := in.Value.(map[string]any)
 		if err := a.needForge("label"); err != nil {
@@ -3513,193 +3483,27 @@ func (a *applier) apply(in intent.Intention) error {
 			return err
 		}
 		return a.openIssue(title, body, m)
-	case "close":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil // proposed on the issue, or dropped with a finding
-		}
-		is := forge.Target{Kind: "issue", ID: d.Act.Issue}
-		switch {
-		case d.Act.Announce:
-			return a.announce(d.Act)
-		case d.Act.Announced != "":
-			// Closed after its announcement (docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md): the label goes, so a
-			// reopening reads as the announcement kept open.
-			if err := a.forge.Comment(is, record.Inert(backlog.ClosingComment(d.Act, a.role)), a.marker()); err != nil {
-				return err
-			}
-			if err := a.forge.(forge.Backlog).Close(d.Act.Issue, 0); err != nil {
-				return err
-			}
-			return a.forge.Label(is, nil, []string{backlog.LabelObsolete})
-		}
-		if err := a.forge.Comment(is, record.Inert(backlog.Comment(d.Act, a.role)), a.marker()); err != nil {
-			return err
-		}
-		if d.Act.Reason == record.NotPlanned {
-			return a.forge.(forge.Backlog).Close(d.Act.Issue, forge.NotPlanned)
-		}
-		return a.forge.(forge.Backlog).Close(d.Act.Issue, d.Act.DuplicateOf)
-	case "keep":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return keepOpen(a.forge, a.role, d.Act)
-	case "open":
-		// An issue opened from a file's text, quoted as the file has it, and
-		// given its state: confirmed at this commit, no sources yet.
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		q := *d.Act.Quote
-		body, where := strings.TrimSpace(q.Text), "`"+q.Path+"`"
-		if from, to, original, ok := record.Locate(a.repo, q.Path, q.Text); ok {
-			body, where = strings.TrimSpace(original), fmt.Sprintf("`%s`, lines %d to %d", q.Path, from, to)
-		}
-		o, err := a.openings()
-		if err != nil {
-			return err
-		}
-		head, err := Git(a.repo, nil, "rev-parse", "--short", "HEAD")
-		if err != nil {
-			return err
-		}
-		// Through the one way: a text closed as an issue is not opened again.
-		outcome, id, err := o.Open(record.Opening{Role: a.role, Key: record.ImportKey(q), Title: d.Act.Title, Body: body, From: " from " + where, Commit: head, Quiet: true})
-		if err != nil {
-			return err
-		}
-		if outcome == record.Settled {
-			a.findings = append(a.findings, verdict.Finding{Rule: "issue-closed", Level: "warn", Where: fmt.Sprintf("#%d", id),
-				Message: fmt.Sprintf("%q: #%d, closed, holds this text; not opened again", d.Act.Title, id)})
-		}
-		// The import's map reads which issue holds it from here: a forge's
-		// list may not show an issue opened a moment ago.
-		return backlog.RecordOpening(a.runDir, a.index, outcome, id)
-	case "milestone":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.forge.(forge.Backlog).SetMilestone(d.Act.Issue, strings.TrimSpace(d.Act.Milestone))
-	case "order", "effort":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.level(d.Act)
-	case "sources":
-		// The code the issue is about, named: its state gets them, and the
-		// issue is read again, with them, at the next run.
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		is := forge.Target{Kind: "issue", ID: d.Act.Issue}
-		comments, err := a.forge.(forge.Backlog).Comments(is)
-		if err != nil {
-			return err
-		}
-		st, _, err := record.ReadState(comments, a.role)
-		if err != nil {
-			return fmt.Errorf("#%d: its state comment: %w", is.ID, err)
-		}
-		st.Sources, st.Judged = d.Act.Sources, ""
-		return a.forge.Sticky(is, record.FormatState(*st), record.StateMarker(a.role), false)
-	case "refine", "ready", "ask":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.refining(d.Act)
-	case "kind":
-		d := a.plan.Decision(a.index)
-		if d != nil && d.Act.Full {
-			if err := a.fullRead(d.Act.Issue); err != nil {
-				return err
-			}
-		}
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.kind(d.Act)
-	case "size":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.size(d.Act)
-	case "rename":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return rename(a.forge, a.role, d.Act)
-	case "unready":
-		// Back to refine, alone or a person having accepted it (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md,
-		// amended): its labels moved, a developer's claim with them (one state
-		// at a time); why, and how to undo it, the role's
-		// one comment on the issue says (Persist).
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		t := forge.Target{Kind: "issue", ID: d.Act.Issue}
-		return a.forge.Label(t, []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, "workline:developing"})
-	case "unblock":
-		// Out of Blocked, alone (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended): to the state it came
-		// from or to refine, every other state's label off; why, and how
-		// to undo it, the role's one comment says.
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		line, err := routing.Load(a.repo)
-		if err != nil {
-			return err
-		}
-		add, remove, err := line.Move(d.Act.To)
-		if err != nil {
-			return err
-		}
-		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
-	case "blocked":
-		return nil // kept blocked: said in the role's one comment, nothing moved
-	case "assume":
-		// A question unanswered past the delay (docs/adr/0060-the-person-is-on-the-loop.md): the assumption
-		// under the issue's Assumptions, said in the role's one comment
-		// (Persist); the person's sections left as they are.
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.assume(d.Act)
-	case "split":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.split(d.Act)
-	case "depend":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.depend(d.Act.Issue, d.Act.BlockedBy, true)
-	case "undepend":
-		d := a.plan.Decision(a.index)
-		if d == nil || d.Mode != record.Act {
-			return nil
-		}
-		return a.undepend(d.Act)
 	case "handoff":
 		a.handoffs = append(a.handoffs, in.Value)
 		return intent.Write(filepath.Join(a.runDir, "out", "handoffs.yaml"), []intent.Intention{in})
+	default:
+		if isBacklogAct(in.Kind) {
+			if a.plan == nil {
+				return nil // no plan: no act decided
+			}
+			return a.plan.Apply(a, in.Kind)
+		}
+		if contract.BuiltinActs() == nil {
+			return fmt.Errorf("not implemented yet in this engine, or an act on the backlog: %w", errNoActs)
+		}
 	}
 	return fmt.Errorf("not implemented yet in this engine")
 }
+
+// errNoActs: no role that keeps the backlog joined (contract.Acts), a
+// test's fixture roles; a verification or an act on the backlog is then
+// refused.
+var errNoActs = errors.New("no role that keeps the backlog joined the engine")
 
 // allowed reports whether a repository path is within the role's duties.writes.
 func (a *applier) allowed(path string) bool {

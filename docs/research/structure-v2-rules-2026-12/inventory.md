@@ -15,7 +15,7 @@ sources:
   - internal/line/issue/record/size.go
   - internal/line/issue/record/spec.go
   - internal/backlog/write.go
-  - internal/runner/backlog.go
+  - roles/product-owner/code/backlog.go
   - internal/line/landing/code.go
   - internal/runner/engine.go
   - internal/line/landing/follow.go

@@ -1,8 +1,9 @@
 // Package productowner holds the deterministic steps of the product owner
 // role (roles/product-owner): pre lists the open issues with what the engine
-// knows of each; the acts the agent proposes are checked when the engine
-// applies them (internal/backlog). The engine runs them as the role's pre
-// and post, `workline builtin product-owner pre|post`.
+// knows of each; the acts the agent proposes are decided once a run
+// (internal/backlog) and applied through the engine's contract (backlog.go).
+// The engine runs pre and post as the role's, `workline builtin
+// product-owner pre|post`.
 package productowner
 
 import (
@@ -42,8 +43,12 @@ import (
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
-// The role joins the engine by name (internal/runner/contract).
-func init() { contract.Join("product-owner", contract.Role{Pre: Pre, Post: Post}) }
+// The role joins the engine by name (internal/runner/contract), with its
+// acts on the backlog.
+func init() {
+	contract.Join("product-owner", contract.Role{Pre: Pre, Post: Post,
+		Acts: &contract.Acts{Kinds: backlog.Kinds, Plan: planFrom, Verification: verification}})
+}
 
 const (
 	exitNothing  = 10

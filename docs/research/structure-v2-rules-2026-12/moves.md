@@ -2,7 +2,7 @@
 sources:
   - cmd/workline/main.go
   - internal/line/issue/record/backlog.go
-  - internal/runner/backlog.go
+  - roles/product-owner/code/backlog.go
   - internal/runner/engine.go
   - internal/line/landing/follow.go
   - internal/line/landing/settle.go
@@ -59,7 +59,7 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 | **M6a** | Engine, in place: export the 8 names that cross the landing cut (`git`, 103 uses; `short`, 16; `madeBy`, `fetchTip`, `tips`, `isAncestor`, `ownMergeCommit`, `personsCommitPast`) | About 140 lines in `internal/engine` only | Nothing | Renames of identifiers only; `gofmt -r` reproduces the diff | M4, M7a |
 | **M6b** | The landing files to `internal/line/landing`: `merge`, `follow`, `queue`, `candidate`, `demote`, `routine`, `refused`, `done`, `settle`, `code`, `uptodate`, `lostchecks`, `annotate`; with `line/lostchecks.go`, `line/hold.go` and `internal/release` | 13 files, 6,201 lines, about 22 test files, plus 4 files, 549 lines | Open drafts on the merge policy, if any | Renames, package clause, qualifiers | After M6a |
 | **M6c** | `internal/engine` becomes `internal/runner` | The 7 files left of 20, 7,146 lines; 54 importing files, 232 uses | `productowner.go` imports `engine`: **after [#2833](https://github.com/JN0V/workline/pull/2833)** | Renames and qualifiers | After M6b |
-| **M6d** | `engine/backlog.go` (1,147 lines) out of the runner. **Not a move.** It needs a contract between the runner and the applier of acts. | A spike first | **After both fixes** | The product owner's 417 conformance cases and the simulator, unchanged | After M6c |
+| **M6d** | **Done, 2026-12-12** (below). `runner/backlog.go` out of the runner: the product owner applies its own acts, reached through `contract.Acts` | 2 steps; in M6d-b, about 1,600 lines moved and 600 changed | After both fixes | The product owner's, `backlog`'s, the tester's and the reviewer's conformance cases, unchanged | After M6c |
 | **M7a** | `internal/backlog/backlog.go` (4,263 lines) cut in place by act family: `decide`, `refine`, `ready`, `ask`, `split`, `close`, `words` | 1 file into about 8; 35 test files untouched | **[#2781](https://github.com/JN0V/workline/issues/2781)'s fix: after it** | The same declarations before and after, as M2 | M6a, M6b |
 | **M7b** | **Done, 2026-12-12** (below). The shared half of backlog (state, labels, ledger, marks, what every role reads) to `internal/line/issue/record` | 33 files, 332 declarations; 75 importing files | After M7a | Export in place, cut in place, then move; each proven | After M7a |
 | **M7c** | The product owner's acts: what is left of `internal/backlog`, moved whole to `roles/product-owner/code/acts`, behind the contract of M6d | 32 files, 376 declarations, 8,173 lines | After M6d and M7b | One package move, once the contract exists | After M6d |
@@ -109,6 +109,26 @@ The maintainer chose to cut by declaration, not by file, before M6d. Three steps
 - **`layersPending`: one line more, 43.** `internal/runner (runner) -> internal/line/issue/record (line/issue)`, accepted by the maintainer: the runner already read the record through `internal/backlog`. M7b only names it.
 - **M7c is now one package move**: `internal/backlog` whole to `roles/product-owner/code/acts`, after M6d.
 - **Left for M7c**: 25 methods that only the product owner and the runner call still sit on the record's types (`State.Keep`, `Config.SplitOff`…).
+
+## M6d as done, 2026-12-12
+
+Two steps, each in small commits, each move proven by its line multiset:
+
+1. **M6d-a.** The runner's core files (`engine.go`, `acts.go`, `fromrun.go`) stopped importing `internal/backlog`: they read a run's plan of acts through an interface, and the act cases of `applier.apply` went to `runner/backlog.go`.
+2. **M6d-b.** That file left the runner, as the maintainer decided:
+   - `internal/runner/contract` holds the contract: `Acts` (`Kinds`, `Plan`, `Verification`), offered by the product owner through `contract.Join`, as `Code`, `Tests` and `Review` are; `PlanFrom`, what a plan reads of the run; `ActsPlan`, the plan the runner reads; `Applying`, what an act reads of the run that applies it. Forge and base types only.
+   - The product owner applies its own acts: `roles/product-owner/code/backlog.go`, with `refine_state_test.go` and `kind_apply_test.go`.
+   - What every role's run does with issues stays in the runner, `runner/issues.go`: the `issue` kind's openings, the order's effort split off, the summary's words on the issues, the feature's milestone. `TitleKey` went to `record`, beside `CodeKey`.
+   - With no role offering the acts (a test's fixture roles), the runner refuses a verification or an act on the backlog, saying no role keeps it.
+
+- **`layersPending`: 43 lines before, 41 after.** Two edges are gone: `internal/runner (runner) -> internal/backlog (line/issue)`, in M6d-a; `internal/runner (roles/product-owner) -> internal/line/states/routing`, in M6d-b, and `layerFileUnit`, left empty, with it.
+- **M7c is one package move**, but for two tests of `internal/line/states` that build a question with `backlog.Ask`: they would import `roles/`.
+- **Left for M7c, or after: what the runner still knows of the product owner.** None is a regression; each was in the runner before.
+  - `splitEffort` (`runner/issues.go`): the shape of the `order` and `effort` intentions, run on every role's.
+  - `onIssues`: the summary counts the product owner's rule codes (`done`, `done-as-accepted`, `proposed`, `set-aside`); `plan-unread`'s words too.
+  - `FeatureMilestone`, on the applier and in `contract.Applying`, for the product owner's `ready` alone.
+  - `contract.Acts.Verification`: the tester's `verification` needs the product owner compiled in, while `WithVerification` is the acts'.
+  - A way out: the plan offers its summary (`ActsPlan.Summary`) and its intentions' preparation (`Acts.Prepare`).
 
 ## What can start today, side by side
 

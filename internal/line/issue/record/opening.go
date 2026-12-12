@@ -242,6 +242,13 @@ func OpenedBy(body string) string {
 	return role
 }
 
+// TitleKey is the subject of a finding that names no code: its title,
+// spaces and case aside.
+func TitleKey(title string) string {
+	sum := sha256.Sum256([]byte(strings.ToLower(Squeeze(title))))
+	return "issue=title#" + hex.EncodeToString(sum[:])[:8]
+}
+
 // CodeKey is the subject of a finding on a line of code: its file and the
 // line as it reads, spaces aside. Two roles finding the same line get the
 // same key; the line changed, it is another subject.

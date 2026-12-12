@@ -1,7 +1,8 @@
-package runner
+package productowner
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -9,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/backlog"
-	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -17,9 +18,29 @@ import (
 // stateLabelsOf are the labels each naming a state of the line.
 var stateLabelsOf = []string{record.LabelToRefine, record.LabelReady, record.LabelNeedsTests, "workline:developing", record.LabelBlocked}
 
+// fakeRun is a run of the product owner on a fake forge, intention 0
+// applied: what an act reads of it, and what it found.
+type fakeRun struct {
+	f        forge.Forge
+	findings []verdict.Finding
+}
+
+func (r *fakeRun) Forge() forge.Forge                 { return r.f }
+func (r *fakeRun) Repo() string                       { return "" }
+func (r *fakeRun) RunDir() string                     { return "" }
+func (r *fakeRun) Role() string                       { return "product-owner" }
+func (r *fakeRun) Settings() map[string]any           { return nil }
+func (r *fakeRun) Index() int                         { return 0 }
+func (r *fakeRun) Model() string                      { return "" }
+func (r *fakeRun) Head() (string, error)              { return "", errors.New("no repository") }
+func (r *fakeRun) Marker() string                     { return "" }
+func (r *fakeRun) Record(string, forge.Target) string { return "" }
+func (r *fakeRun) FeatureMilestone(forge.Issue)       {}
+func (r *fakeRun) Find(f verdict.Finding)             { r.findings = append(r.findings, f) }
+
 // issueIn is a fake forge holding issue 1, complete, carrying labels, and
-// an applier of the product owner on it.
-func issueIn(t *testing.T, labels ...string) (*forge.Fake, *applier) {
+// an act of the product owner on it.
+func issueIn(t *testing.T, labels ...string) (*forge.Fake, *acting) {
 	t.Helper()
 	body := "## Need\n\nThe export keeps its last row.\n\n## Validation\n\n- **Last row:** Given three rows, When Ann exports them, Then she reads three.\n\n---\n\n## Scope\n\nEdit `export.go`.\n"
 	data, err := json.Marshal(forge.FakeState{Issues: []forge.FakeItem{{ID: 1, Title: "Keep the last row", Body: body, Labels: labels, Author: "ann", Insider: true}}})
@@ -31,7 +52,7 @@ func issueIn(t *testing.T, labels ...string) (*forge.Fake, *applier) {
 		t.Fatal(err)
 	}
 	f := &forge.Fake{Path: path}
-	return f, &applier{forge: f, role: "product-owner"}
+	return f, applying(&planned{}, &fakeRun{f: f})
 }
 
 // carried is the issue's labels and the number of them that are states.
@@ -81,17 +102,16 @@ func TestScopeRefinedOnAReadyIssue(t *testing.T) {
 // Then the issue carries one state label at most.
 func TestNeverTwoStates(t *testing.T) {
 	for _, from := range []string{record.LabelReady, record.LabelNeedsTests, "workline:developing"} {
-		acts := map[string]func(a *applier) error{
-			"refine": func(a *applier) error {
+		acts := map[string]func(a *acting) error{
+			"refine": func(a *acting) error {
 				return a.refining(record.Proposal{Do: "refine", Issue: 1, Scope: "Edit `export.go` and `csv.go`.", Revise: []string{"Scope"}})
 			},
-			"ask": func(a *applier) error {
+			"ask": func(a *acting) error {
 				return a.refining(record.Proposal{Do: "ask", Issue: 1, Questions: "Which export: CSV or JSON?", Round: 1})
 			},
-			"unready": func(a *applier) error {
-				a.plan = &backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}
-				a.index = 0
-				return a.apply(intent.Intention{Kind: "unready", Value: map[string]any{"issue": 1, "why": "the need changed"}})
+			"unready": func(a *acting) error {
+				p := &planned{p: &backlog.Plan{Decisions: []backlog.Decision{{Index: 0, Mode: record.Act, Act: record.Proposal{Do: "unready", Issue: 1}}}}}
+				return p.Apply(a.run, "unready")
 			},
 		}
 		for name, act := range acts {
