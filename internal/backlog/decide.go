@@ -1227,7 +1227,7 @@ func (p *Plan) bugParent(c *record.Proposal, st *record.State) {
 		case err != nil:
 			why = "the tester's proof of its symptom could not be read (" + err.Error() + ")"
 		case found:
-			if why = s.Proves(record.SplitInto(p.issues[c.Issue], st)); why == "" {
+			if why = proves(s, record.SplitInto(p.issues[c.Issue], st)); why == "" {
 				c.Symptom = s.Said()
 				return
 			}

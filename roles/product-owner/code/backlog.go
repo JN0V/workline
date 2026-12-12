@@ -908,7 +908,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 		after, _ := os.ReadFile(filepath.Join(runDir, "in", "input", record.SymptomAfterInput))
 		cfg.Symptom = func(issue int) (record.Symptom, bool, error) {
 			s, found, err := record.ReadSymptom(f, issue)
-			return s.Since(strings.TrimSpace(string(after))), found, err
+			return backlog.SymptomSince(s, strings.TrimSpace(string(after))), found, err
 		}
 	}
 	// What the run read — the commit, each issue's body — and the agents

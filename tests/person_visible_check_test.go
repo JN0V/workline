@@ -64,9 +64,6 @@ var visibleSkipCalls = map[string]bool{
 type visibleSeed struct{ file, name string }
 
 var visibleSeeds = []visibleSeed{
-	// The why of a closing refused (backlog's decide.go), a method on
-	// record.Symptom called from package backlog.
-	{"internal/line/issue/record/symptom.go", "Proves"},
 	// The line of an act kept in record.Did, which the role's comment
 	// lists (linkComments links its Below). It was reached through
 	// record.State's method wrote, of the same name, then in backlog;
