@@ -60,7 +60,7 @@ One YAML file a language or ecosystem:
 ## The packs built in
 
 `go`, `kotlin-gradle`, `java-maven`, `python-pytest`, `js-jest`, and
-`generic`: [internal/packs/builtin/](../internal/packs/builtin/).
+`generic`: [internal/checks/packs/builtin/](../internal/checks/packs/builtin/).
 
 - **`generic`** is always read: `test/`, `tests/`, `__tests__/`
   folders, `test_*`, `*_test.*`, `*.spec.*`…

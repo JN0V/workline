@@ -27,7 +27,7 @@ beyond it: applied and listed, never refused
   - never a name alone: a class (`TracingViewModel`) or a module
     (`core:session`) holds no file. Its code is beyond the Scope;
 - the paths in plain words in the Scope that the repository holds, a
-  file or a folder (`docs/ci.md, internal/doctor`);
+  file or a folder (`docs/ci.md, internal/machine/doctor`);
 - the product owner's `sources` for the issue;
 - the tests beside them, new or not: a test file in a Scope file's
   folder or under a Scope folder (`mul_test.go` beside `mul.go`). A

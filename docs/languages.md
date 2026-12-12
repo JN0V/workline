@@ -121,14 +121,14 @@ routing:
 ## The table it reads
 
 - **Borrowed from trunk-io/plugins** (MIT, its notice kept in
-  `internal/linters/trunk.json`): its file types, its linters, when each
+  `internal/checks/linters/trunk.json`): its file types, its linters, when each
   is suggested, the version it tested.
-- **Regenerated, never edited**: `go generate ./internal/linters` reads
-  the commit pinned in `internal/linters/linters.go`. Moving it is a pull
+- **Regenerated, never edited**: `go generate ./internal/checks/linters` reads
+  the commit pinned in `internal/checks/linters/linters.go`. Moving it is a pull
   request of its own.
 - **Left out**: formatters, tools that read every file (secrets,
   spelling).
-- **Kept by workline**, in `internal/linters/ecosystem.go`:
+- **Kept by workline**, in `internal/checks/linters/ecosystem.go`:
   - the language's own toolchain;
   - the Kubernetes and Helm file types, which trunk-io/plugins lacks;
   - the kinds trunk files otherwise: mypy and pyright check types,

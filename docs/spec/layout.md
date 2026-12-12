@@ -51,7 +51,7 @@ workline/
   project's `.workline/config.yaml` changes it, guarded.
 - **Skills** are common: `skills/<name>/SKILL.md`, loaded by a role
   that declares them ([shared skills](role-contract.md#shared-skills)).
-- **Language packs** stay in `internal/packs/`, as data.
+- **Language packs** stay in `internal/checks/packs/`, as data.
 
 ## A role folder
 
@@ -132,7 +132,7 @@ cuts every import of a role before the role moves:
   `developer.Merge`, `developer.Held`…); the developer uses 19 of the
   tester's. They are data and functions: each moves to the core or to
   the kit, never stays in a role another package reads.
-- **`internal/contract/`**: the role interfaces (pre, post, draw,
+- **`internal/runner/contract/`**: the role interfaces (pre, post, draw,
   doctor checks, what the line asks a role), the types the line and a
   role share, and the registry each role joins in `init()`.
 - **`internal/kit/`**: helpers role code may use: `testdef`,
@@ -147,7 +147,7 @@ cuts every import of a role before the role moves:
 - **`roles/builtin.go`** lists the compiled-in roles as blank imports;
   only `cmd/workline` imports it, and the tests below.
 - **Tests**: an in-package test of `engine`, `line` or `sample` gets
-  fixture roles from a test registry in `internal/contract/`; a test on
+  fixture roles from a test registry in `internal/runner/contract/`; a test on
   the real roles lives in `tests/` and imports `roles/builtin.go`.
 - **The import check**, in `tests/`, reads `_test.go` files too: it
   fails if anything under `internal/` imports `roles/`, or a role's code
@@ -157,8 +157,8 @@ cuts every import of a role before the role moves:
   documentalist (13,700); last, `sample`'s per-role draws.
 - **The judge is an engine service, not a role** (ADR-0070, [amendment
   of 2026-11-20](../adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#amendment-2026-11-20-the-judge-is-an-engine-service)):
-  its code stays in `internal/judge/`, what others read of its answers in
-  `internal/kit/judgemark/`; its prompts in `roles/judge/prompts/`.
+  its code stays in `internal/runner/judge/`, what others read of its answers in
+  `internal/runner/judgemark/`; its prompts in `roles/judge/prompts/`.
 
 ## An external role
 
