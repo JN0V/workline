@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/backlog.go, internal/base/worktext/scenarios.go, internal/forge/forge.go, internal/runner/backlog.go]
+sources: [internal/line/issue/record/backlog.go, internal/base/worktext/scenarios.go, internal/forge/forge.go, internal/runner/backlog.go]
 status: draft
 checked: dac76d13
 verified: agent:claude-code

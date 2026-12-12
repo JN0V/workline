@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/blocked.go, internal/backlog/backlog.go]
+sources: [internal/backlog/blocked.go, internal/line/issue/record/backlog.go]
 status: draft
 checked: 2264e21a
 verified: agent:claude-code

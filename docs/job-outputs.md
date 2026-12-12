@@ -13,9 +13,9 @@ sources:
   - internal/forge/review.go#LineReviewer
   - internal/runner/engine.go#pushToMergeRequest
   - internal/runner/engine.go#branchPrefix
-  - internal/backlog/ledger.go#LabelProposed
+  - internal/line/issue/record/ledger.go#LabelProposed
   - internal/sample/apply.go#IssueTitle
-  - internal/backlog/opening.go#LabelTriage
+  - internal/line/issue/record/opening.go#LabelTriage
 checked: e81df7b34
 verified: agent:claude-code
 ---

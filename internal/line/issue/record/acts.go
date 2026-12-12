@@ -40,14 +40,14 @@ type Did struct {
 	To *ReporterComment `yaml:"-"`
 }
 
-// comment is a comment to an issue's reporter: an ask, or a proposal to
+// ReporterComment is a comment to an issue's reporter: an ask, or a proposal to
 // an outsider, and its round.
 type ReporterComment struct {
 	Proposes bool
 	AtRound  int
 }
 
-// marker is what the comment carries, for the role.
+// Marker is what the comment carries, for the role.
 func (c ReporterComment) Marker(role string) string {
 	if c.Proposes {
 		return ProposalMarker(role, c.Round())

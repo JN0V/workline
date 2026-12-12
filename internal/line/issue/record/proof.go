@@ -72,7 +72,7 @@ var TestName = regexp.MustCompile(`^[A-Za-z0-9_./:-]{1,200}$`)
 // ProofMark marks the tester's record in its comment on the issue.
 const ProofMark = "tester-proof "
 
-// testerSticky marks the tester's one comment on an issue.
+// TesterSticky marks the tester's one comment on an issue.
 const TesterSticky = "<!-- workline:sticky=tester/issue -->"
 
 // namedLine is a line of a flaky-n-of-n note naming its test or its
@@ -111,7 +111,7 @@ func (p *Proof) Same(o Proof) bool {
 	return p != nil && p.By != "" && p.By == o.By && p.Kind == o.Kind && p.Reason == o.Reason && p.Test == o.Test && p.Runs == o.Runs
 }
 
-// testerRecord is the tester's record on an issue, from its comment; false
+// TesterRecord is the tester's record on an issue, from its comment; false
 // when it holds none, or its comment now says something else.
 func TesterRecord(comments []string) (Proof, bool) {
 	for _, c := range slices.Backward(comments) {

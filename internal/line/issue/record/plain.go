@@ -21,7 +21,7 @@ import (
 // wrote (State.Wrote: its text at opening).
 const DescriptionName = "Description"
 
-// engineLine is a line of the engine's in a description: a hidden marker,
+// EngineLine is a line of the engine's in a description: a hidden marker,
 // or the line saying where the issue comes from ("Opened from … by the
 // … role.", "Found by the … role …").
 var EngineLine = regexp.MustCompile(`^(<!-- workline:[^\n]*-->|Opened( from .+)? by the [\w -]+ role\.|Found by the [\w -]+ role\b.*\.)$`)
@@ -33,7 +33,7 @@ var opener = regexp.MustCompile(`(?m)^<!-- workline:(import|opened-by)=[^\n]*-->
 // importDigest is the digest an import's key holds of the text imported.
 var importDigest = regexp.MustCompile(`(?m)^<!-- workline:import=[^\n]*:([0-9a-f]{12}) -->[ \t\r]*$`)
 
-// splitTop splits a body at its first section heading, outside fenced
+// SplitTop splits a body at its first section heading, outside fenced
 // code: the text above, the rest from the heading.
 func SplitTop(body string) (top, rest string) {
 	lines := strings.Split(body, "\n")
@@ -50,7 +50,7 @@ func SplitTop(body string) (top, rest string) {
 	return body, ""
 }
 
-// inFence reads a line as CommonMark reads fenced code: whether it is the
+// InFence reads a line as CommonMark reads fenced code: whether it is the
 // code's — its opening line, its text, its closing line — and the fence
 // left open after it: one of three backticks or tildes or more, closed by
 // a line of the same character at least as long and nothing else.

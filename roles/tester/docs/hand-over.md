@@ -5,9 +5,9 @@ sources:
   - roles/tester/code/write.go#draftBody
   - roles/tester/code/write.go#unprovenOf
   - roles/tester/code/write.go#proveOnBase
-  - roles/tester/code/frozen.go#record
+  - roles/tester/code/frozen.go#draftRecord
   - internal/line/issue/testmark/draft.go#DraftData
-  - roles/tester/code/frozen.go#record.body
+  - roles/tester/code/frozen.go#draftRecord.body
   - roles/tester/code/frozen.go#readRecordKept
   - roles/tester/code/frozen.go#guard
   - roles/developer/code/bounds.go#checker.rule

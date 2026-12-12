@@ -8,15 +8,15 @@ import (
 	"github.com/JN0V/workline/internal/base/worktext"
 )
 
-// layout is the order the role writes an issue's sections in, the table's
+// Layout is the order the role writes an issue's sections in, the table's
 // (worktext.Headings): the person's part above a thematic break, the builder's
 // below it. The example and the steps are never required.
 func Layout() []worktext.Meaning { return worktext.Headings.Meanings() }
 
-// builder says whether a section is of the builder's part, below the break.
+// Builder says whether a section is of the builder's part, below the break.
 func Builder(m worktext.Meaning) bool { return worktext.Headings.Builder(m) }
 
-// drafted says whether the role writes a section as a draft, a person's to
+// DraftedMeaning says whether the role writes a section as a draft, a person's to
 // state: the person's part.
 func DraftedMeaning(m worktext.Meaning) bool { return m != "" && !Builder(m) }
 
@@ -45,7 +45,7 @@ func (c Proposal) Text(m worktext.Meaning) string {
 	return ""
 }
 
-// named is the heading names give meaning m, or the one it is written under.
+// Named is the heading names give meaning m, or the one it is written under.
 func Named(names []string, m worktext.Meaning) string {
 	if n, ok := worktext.Headings.In(names, m); ok {
 		return n
@@ -71,7 +71,7 @@ func HasDraft(body string, st *State) bool {
 	return slices.ContainsFunc(Layout(), func(m worktext.Meaning) bool { return IsDraft(body, m, st) })
 }
 
-// notWritten says each draft a refine left out for saying again what is
+// NotWritten says each draft a refine left out for saying again what is
 // above it, in a sentence of its own (ADR-0039, amended).
 func NotWritten(c Proposal) []string {
 	var out []string

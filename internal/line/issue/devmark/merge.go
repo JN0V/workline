@@ -16,7 +16,7 @@ import (
 // the agent's say.
 
 // IssueKind is the kind its labels give an issue, and the label that
-// told it (backlog.KindOf): a feature over a fix over a task, on the safe
+// told it (record.KindOf): a feature over a fix over a task, on the safe
 // side; "" when none says it.
 func IssueKind(labels []string) (kind, label string) {
 	k, l := record.KindOf(labels)

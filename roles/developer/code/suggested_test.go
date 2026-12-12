@@ -53,7 +53,7 @@ func TestSuggestedChangePostedOnce(t *testing.T) {
 
 // A whole file refused, a CODEOWNERS whose lines open on `/`, and a diff
 // holding a run of backticks: fenced by a longer run, the engine's own
-// guard (backlog.Inert) leaves every line as written, so a person copies
+// guard (record.Inert) leaves every line as written, so a person copies
 // it whole.
 func TestSuggestedChangeKeptWholeByInert(t *testing.T) {
 	r := []devmark.Refusal{

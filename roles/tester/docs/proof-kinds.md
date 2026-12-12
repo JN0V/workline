@@ -11,9 +11,9 @@ sources:
   - roles/tester/code/write.go#assumed
   - roles/tester/code/write.go#draftBody
   - internal/runner/agent/agent.go#ReadsFiles
-  - internal/backlog/proof.go#ProofKinds
-  - internal/backlog/proof.go#ProofNote
-  - internal/backlog/proof.go#NoTestStands
+  - internal/line/issue/record/proof.go#ProofKinds
+  - internal/line/issue/record/proof.go#ProofNote
+  - internal/line/issue/record/proof.go#NoTestStands
   - roles/tester/code/repro.go#notShown
   - roles/tester/code/repro.go#unreproduced
   - roles/tester/code/repro.go#bugProof

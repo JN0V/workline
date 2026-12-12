@@ -1598,7 +1598,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	fmt.Fprintf(b, "%s\n\n", clip(is.Body, bodyWholeMax))
 	type said struct {
 		who, text string
-		person    bool // a person's who counts (backlog.Counted)
+		person    bool // a person's who counts (record.Counted)
 	}
 	var kept []said
 	var latest forge.Note // a person's latest comment (#2646)
@@ -2150,7 +2150,7 @@ func readyOpen(is forge.Issue, st *record.State, cfg record.Config) bool {
 }
 
 // blockWhy reads why a role blocked an issue, from the last comment
-// saying it blocks it (backlog.Said's way); "" when none says.
+// saying it blocks it (record.Said's way); "" when none says.
 // unrefinedRead says whether the line woke the product owner on a
 // blocked issue it had blocked from refine on that role's own read, left
 // lacking (inputname.RevisitUnrefinedInput).

@@ -13,7 +13,7 @@ import (
 // What the role says on an issue, in its one comment there (ADR-0038):
 // each act it proposes in plain words, a long part folded.
 
-// offer says, in plain words, what accepting a proposal does to the issue
+// Offer says, in plain words, what accepting a proposal does to the issue
 // it sits on, and why; describe's line where there is nothing plainer.
 func Offer(c Proposal) string {
 	why := strings.TrimSpace(c.Why)
@@ -140,7 +140,7 @@ func addSections(added []string) string {
 	return strings.ToUpper(s[:1]) + s[1:] + "."
 }
 
-// and joins names as a sentence says them: "Need", "Need and Scope",
+// And joins names as a sentence says them: "Need", "Need and Scope",
 // "Need, Scope and Validation".
 func And(names []string) string {
 	if len(names) < 2 {

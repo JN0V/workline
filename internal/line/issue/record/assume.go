@@ -187,7 +187,7 @@ const AssumptionsName = "Assumptions"
 // comment.
 const AssumedLead = "Assumption taken"
 
-// bare is a login as a record writes it: its name, never a mention that
+// Bare is a login as a record writes it: its name, never a mention that
 // would notify the person.
 func Bare(who string) string {
 	return strings.ReplaceAll(who, "@", "")

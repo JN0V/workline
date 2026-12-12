@@ -21,7 +21,7 @@ import (
 const MainTitle = "workline: findings on the default branch"
 
 // mainMarker opens the line of the issue's body holding what it lists,
-// by key: what the next run reads back. backlog.Tracking reads it too.
+// by key: what the next run reads back. record.Tracking reads it too.
 const mainMarker = "<!-- workline:main-findings "
 
 // mainShown caps the entries each section lists; the rest are counted.

@@ -20,7 +20,7 @@ import (
 //
 // A function writes to the forge when its body builds an intention, a
 // finding or a verdict, calls one of the forge's writing methods or
-// backlog.Said, or builds a map with a "body". Every function it calls
+// record.Said, or builds a map with a "body". Every function it calls
 // that returns text is a writer too, and so on; a package's constant or
 // variable a writer names is its text as well. Each string of at least
 // visibleWords words in a writer is one template, but an error's text, a
@@ -257,7 +257,7 @@ func writesToForge(body *ast.BlockStmt) bool {
 }
 
 // lastName is the last name of a type or a called function: Said of
-// backlog.Said, Intention of []intent.Intention.
+// record.Said, Intention of []intent.Intention.
 func lastName(e ast.Expr) string {
 	switch x := e.(type) {
 	case *ast.Ident:

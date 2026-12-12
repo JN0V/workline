@@ -4,7 +4,7 @@ sources:
   - internal/line/landing/code.go#unreproduced
   - internal/line/issue/devmark/merge.go#Merge.WaitsForAYes
   - internal/line/landing/code.go#behaviourChanged
-  - internal/backlog/assume.go#DefaultWait
+  - internal/line/issue/record/assume.go#DefaultWait
 checked: e81df7b34
 verified: agent:claude-code
 ---

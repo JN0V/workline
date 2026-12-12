@@ -930,7 +930,7 @@ func suggested(issue int, refused []devmark.Refusal, posted []string) ([]intent.
 			text = strings.ReplaceAll(text, "<!--", "<!- -")
 		}
 		text += cut
-		// Backticks, as every inert text reads a fence (backlog.Fenced):
+		// Backticks, as every inert text reads a fence (record.Fenced):
 		// a `/` line in it is left as written, never escaped.
 		fence := "```"
 		for strings.Contains(text, fence) {

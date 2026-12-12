@@ -8,7 +8,7 @@ const ObsoleteDays = 7
 // obsolete, when the role's settings do not say.
 var DefaultExempt = []string{"pinned", "security"}
 
-// dateLayout is how an announcement's date is written.
+// DateLayout is how an announcement's date is written.
 const DateLayout = "2006-01-02"
 
 // Delay reads close-obsolete's delay; ObsoleteDays when it is not set.
@@ -19,7 +19,7 @@ func (s Setting) Delay() int {
 	return max(*s.Days, 0)
 }
 
-// exempt reads close-obsolete's exempt labels; DefaultExempt when not set.
+// ExemptLabels reads close-obsolete's exempt labels; DefaultExempt when not set.
 func (s Setting) ExemptLabels() []string {
 	if s.Exempt == nil {
 		return DefaultExempt

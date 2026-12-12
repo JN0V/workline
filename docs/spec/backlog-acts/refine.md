@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/backlog.go, internal/backlog/plain.go, internal/base/worktext/headings.go]
+sources: [internal/line/issue/record/backlog.go, internal/line/issue/record/plain.go, internal/base/worktext/headings.go]
 status: draft
 checked: 2264e21a
 verified: agent:claude-code

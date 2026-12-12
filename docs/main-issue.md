@@ -5,7 +5,7 @@ sources:
   - internal/runner/report/dryrun.go#keptDryRun
   - cmd/workline/main.go#keepMain
   - cmd/workline/main.go#noteBaseRed
-  - internal/backlog/opening.go#Tracking
+  - internal/line/issue/record/opening.go#Tracking
 checked: c46a93d6c
 verified: agent:claude-code
 ---

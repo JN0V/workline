@@ -141,7 +141,7 @@ func (w *works) of(t *forge.Target) workKind {
 }
 
 // issue: a feature or a bug is product, a task upkeep, by its labels
-// (backlog.KindOf).
+// (record.KindOf).
 func (w *works) issue(id int) workKind {
 	if k, ok := w.issues[id]; ok {
 		return k

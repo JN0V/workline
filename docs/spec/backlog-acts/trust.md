@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/undo.go#findUndone, internal/backlog/undo.go#MovedBack, internal/backlog/undo.go#readiedByPerson, internal/backlog/undo.go#Plan.recordDone, internal/backlog/decide.go#Plan.readRecord, internal/backlog/ledger.go#demoted, internal/backlog/ledger.go#UndoneMax, internal/backlog/acts.go#ReadActs, internal/backlog/acts.go#SuggestFromActs, internal/backlog/acts.go#SuggestAfter, internal/backlog/acts.go#SuggestUndone, internal/sample/draw.go#productOwnerActs, internal/sample/sample.go#pick, internal/sample/sample.go#OneIn, internal/sample/acts.go#formerActsTitle, internal/sample/acts.go#foldActs, internal/sample/acts.go#autonomyLines, internal/sample/acts.go#autonomyFinding]
+sources: [internal/backlog/undo.go#findUndone, internal/backlog/undo.go#MovedBack, internal/backlog/undo.go#readiedByPerson, internal/backlog/undo.go#Plan.recordDone, internal/backlog/decide.go#Plan.readRecord, internal/backlog/ledger.go#demoted, internal/backlog/ledger.go#UndoneMax, internal/line/issue/record/acts.go#ReadActs, internal/line/issue/record/acts.go#SuggestFromActs, internal/line/issue/record/acts.go#SuggestAfter, internal/line/issue/record/acts.go#SuggestUndone, internal/sample/draw.go#productOwnerActs, internal/sample/sample.go#pick, internal/sample/sample.go#OneIn, internal/sample/acts.go#formerActsTitle, internal/sample/acts.go#foldActs, internal/sample/acts.go#autonomyLines, internal/sample/acts.go#autonomyFinding]
 status: draft
 checked: 908c235f2
 verified: agent:claude-code

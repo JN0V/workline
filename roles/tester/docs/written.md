@@ -10,7 +10,7 @@ sources:
   - internal/runner/engine.go#secondRead
   - internal/runner/engine.go#readerAnswer
   - roles/tester/prompts/second-reader.md
-  - internal/backlog/ready.go#Readied
+  - internal/line/issue/record/ready.go#Readied
   - internal/base/verdict/outcome.go#machineKinds
 checked: e81df7b34
 verified: agent:claude-code

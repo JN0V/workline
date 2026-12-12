@@ -20,7 +20,7 @@ type ClosedIssue struct {
 	ID        int                 `json:"id"`
 	Text      string              `json:"text"`                // its title and the sections of intentSections, as given
 	Scenarios []worktext.Scenario `json:"scenarios,omitempty"` // its Validation's scenarios, each the intent lens answers
-	Kind      string              `json:"kind,omitempty"`      // its kind, by its labels (backlog.KindOf)
+	Kind      string              `json:"kind,omitempty"`      // its kind, by its labels (record.KindOf)
 }
 
 // Ref is how a finding names the issue as its cause's path: `#4`.

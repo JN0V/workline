@@ -47,7 +47,7 @@ func AcceptedLabel(f any) string {
 	return LabelAccepted
 }
 
-// acceptedLabels are a person's yes, in both spellings.
+// AcceptedLabels are a person's yes, in both spellings.
 var AcceptedLabels = []string{LabelAccepted, ScopedAccepted}
 
 // Proposed says whether an issue bears the role's label, either spelling.
@@ -147,7 +147,7 @@ func Unheard(st *State, notes []forge.Note, is forge.Issue) []forge.Note {
 	return nil
 }
 
-// readTime reads a forge's time: RFC 3339, or a day.
+// ReadTime reads a forge's time: RFC 3339, or a day.
 func ReadTime(s string) (time.Time, bool) {
 	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, DateLayout} {
 		if t, err := time.Parse(layout, s); err == nil {
@@ -178,7 +178,7 @@ func (q Pending) Doable() bool {
 	return c != nil && c.Do != "open" && !c.Spent && !c.Advice && (c.Do != "milestone" || c.Milestone != "")
 }
 
-// waitsOn says what an issue newly labelled waits on a person for, in the
+// WaitsOn says what an issue newly labelled waits on a person for, in the
 // summary: what it proposes, or the drafts in it.
 func (s State) WaitsOn() string {
 	var says []string

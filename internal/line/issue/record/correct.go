@@ -4,7 +4,7 @@ import (
 	"github.com/JN0V/workline/internal/base/worktext"
 )
 
-// setText sets the text c gives the section of meaning m.
+// SetText sets the text c gives the section of meaning m.
 func (c *Proposal) SetText(m worktext.Meaning, text string) {
 	switch m {
 	case worktext.Need:

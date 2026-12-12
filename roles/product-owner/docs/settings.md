@@ -2,8 +2,8 @@
 sources:
   - roles/product-owner/role.yaml#settings
   - roles/product-owner/role.yaml#levels
-  - internal/backlog/autonomy.go#GoneSettings
-  - internal/backlog/autonomy.go#ReadConfig
+  - internal/backlog/autonomy_acts.go#GoneSettings
+  - internal/backlog/autonomy_acts.go#ReadConfig
   - internal/backlog/ledger.go#UndoneMaxLimit
   - internal/backlog/ledger.go#ProposalsMaxLimit
   - internal/backlog/ledger.go#Plan.labelWithin
@@ -12,11 +12,11 @@ sources:
   - internal/backlog/board.go#NextMaxLimit
   - internal/backlog/board.go#StuckDaysLimit
   - internal/backlog/repeat.go#RepeatedPercentMax
-  - internal/backlog/assume.go#ReadWait
-  - internal/backlog/assume.go#Unanswered
-  - internal/backlog/assume.go#DraftsSince
-  - internal/backlog/assume.go#firstRead
-  - internal/backlog/size.go#Config.SplitOff
+  - internal/line/issue/record/assume.go#ReadWait
+  - internal/line/issue/record/assume.go#Unanswered
+  - internal/line/issue/record/assume.go#DraftsSince
+  - internal/line/issue/record/assume.go#firstRead
+  - internal/line/issue/record/size.go#Config.SplitOff
   - roles/product-owner/code/productowner.go#Settings
   - internal/base/verdict/cut.go#CutRule
 checked: cf8d4d9f

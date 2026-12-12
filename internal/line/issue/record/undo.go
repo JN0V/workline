@@ -23,10 +23,10 @@ type Undo struct {
 	Day      string `yaml:"day,omitempty"` // when a run found it, YYYY-MM-DD: the weekly sample counts it against one act
 }
 
-// PartOf is the parent a split's part names, 0 for none (partOf).
+// PartOf is the parent a split's part names, 0 for none (ParentOfPart).
 func PartOf(body string) int { return ParentOfPart(body) }
 
-// partOf is the parent a split's part names: the marker it was opened
+// ParentOfPart is the parent a split's part names: the marker it was opened
 // with (SplitKey), else the line the engine writes first (ChildBody); 0
 // for none.
 func ParentOfPart(body string) int {

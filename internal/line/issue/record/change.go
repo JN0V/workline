@@ -47,7 +47,7 @@ func Basis(body string) map[string]string {
 // heading of its meaning — one deleted under an old name is never written
 // under a new one.
 
-// recorded is the heading a section of meaning m is recorded under in one
+// RecordedUnder is the heading a section of meaning m is recorded under in one
 // of the state's lists, keyed by heading, and what it holds there; "" when
 // none.
 func RecordedUnder(kept map[string]string, m worktext.Meaning) (string, string) {

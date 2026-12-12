@@ -19,7 +19,7 @@ func HeldForScenarios(silent string) bool {
 	return strings.HasPrefix(silent, ScenariosNoneSilent)
 }
 
-// rewritesOwn closes that word when the Validation is the role's own text,
+// RewritesOwn closes that word when the Validation is the role's own text,
 // its to rewrite (Revisable); a person's otherwise.
 const RewritesOwn = "; the text is the product owner's own"
 

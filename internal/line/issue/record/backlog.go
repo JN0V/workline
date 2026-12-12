@@ -238,7 +238,7 @@ func FormatState(s State) string {
 const recordTitle = "What workline knows of this issue, edited by the engine, not by hand."
 
 // hidden is a YAML block in an HTML comment: no forge shows it, nor mails
-// it, and the engine reads it back (yamlBlock). Its fence is longer than
+// it, and the engine reads it back (YAMLBlock). Its fence is longer than
 // any run of backticks in data, so nothing in it ends the block; what
 // would end the HTML comment is escaped, and read back as it was.
 func hidden(title, data string) string {
@@ -268,7 +268,7 @@ func FenceFor(text string) string {
 	return strings.Repeat("`", n)
 }
 
-// yamlBlock is the text of the first YAML code block in a comment: its
+// YAMLBlock is the text of the first YAML code block in a comment: its
 // fence three backticks or more, closed by the same at a line's start.
 func YAMLBlock(c string) (string, bool) {
 	m := openYAML.FindStringSubmatchIndex(c)
@@ -299,7 +299,7 @@ func YAMLBlock(c string) (string, bool) {
 // openYAML opens a YAML code block: a fence of three backticks or more.
 var openYAML = regexp.MustCompile("(`{3,})yaml\n")
 
-// say is what the role's one comment on an issue tells a person, above its
+// Say is what the role's one comment on an issue tells a person, above its
 // state (ADR-0038): what it did there last, what it proposes, what it
 // wants from them — a few lines; "" when it has nothing to say.
 func (s State) Say() string {
@@ -399,7 +399,7 @@ func (s State) drafts() bool {
 	return slices.ContainsFunc(ForPerson(s.Proposed), func(q Pending) bool { return q.Proposal != nil && q.Proposal.Do == "refine" })
 }
 
-// drafts says the sections a refine would write, each under its name.
+// Drafts says the sections a refine would write, each under its name.
 func Drafts(c Proposal) string {
 	var b strings.Builder
 	write := func(name, text string) {
@@ -655,7 +655,7 @@ func (c Proposal) Kind() string {
 	return "close-" + c.Reason
 }
 
-// where names the act's issue in a finding: its number, or the title of
+// Where names the act's issue in a finding: its number, or the title of
 // one to open.
 func (c Proposal) Where() string {
 	if c.Do == "open" {
@@ -664,7 +664,7 @@ func (c Proposal) Where() string {
 	return fmt.Sprintf("#%d", c.Issue)
 }
 
-// key tells one proposal from another in the report: its issue and kind,
+// Key tells one proposal from another in the report: its issue and kind,
 // or for an issue to open, the text it would be opened from.
 func (c Proposal) Key() string {
 	if c.Do == "open" && c.Quote != nil {

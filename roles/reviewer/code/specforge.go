@@ -63,7 +63,7 @@ type waiting struct {
 }
 
 // revisable are the sections of an issue the product owner may rewrite to
-// answer a finding, by its own rule (backlog.Revisable, ADR-0060): the
+// answer a finding, by its own rule (record.Revisable, ADR-0060): the
 // Scope always, whoever wrote it, never the tester's Verification
 // (ADR-0066); the Need, the
 // Validation, an example or a bug's steps while a draft no person

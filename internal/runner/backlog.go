@@ -87,7 +87,7 @@ func keepOpen(f forge.Forge, role string, c record.Proposal) error {
 	return f.Comment(t, record.Inert(backlog.KeptComment(c.Why)), backlog.KeptMarker(role))
 }
 
-// openings is the run's one way to open an issue (backlog.Openings), made
+// openings is the run's one way to open an issue (record.Openings), made
 // on the first one; the role's issues-max caps its findings opened.
 func (a *applier) openings() (*record.Openings, error) {
 	if a.opens == nil {

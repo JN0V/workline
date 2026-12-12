@@ -259,7 +259,7 @@ func ProposalComment(author string, c record.Proposal, role string) string {
 
 // yamlFenced puts YAML in a code block whose fence is longer than any run
 // of backticks it holds: a fence in a bug's steps or an example neither
-// ends it nor is read for it (#391); yamlBlock reads it back.
+// ends it nor is read for it (#391); YAMLBlock reads it back.
 func yamlFenced(data string) string {
 	fence := record.FenceFor(data)
 	return fence + "yaml\n" + data + fence

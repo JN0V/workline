@@ -5,7 +5,7 @@ package tester
 // symptom, red there — over the default branch's current commit, through
 // its green proof, as a person in QA reruns the reproduction once the
 // fixes merged. What it found goes in its one comment on the parent
-// (backlog.Symptom), which the engine reads at the parent's closing:
+// (record.Symptom), which the engine reads at the parent's closing:
 // green closes it alone past cautious, its tests kept (#2379); red,
 // missing or unproven leaves the closing a person's, the reason said. No agent.
 

@@ -39,7 +39,7 @@ func RepoPath(p string) string {
 // #2554), whatever it opens on.
 func Missing(is forge.Issue, st *State) []string { return MissingSections(is, st) }
 
-// missingSections names the required sections an issue's body lacks, or
+// MissingSections names the required sections an issue's body lacks, or
 // has empty; a person's text on top is its Need (NeedOnTop).
 func MissingSections(is forge.Issue, st *State) []string {
 	var lacks []string
@@ -52,7 +52,7 @@ func MissingSections(is forge.Issue, st *State) []string {
 	return lacks
 }
 
-// labelOr is the label the role set, or its usual name.
+// LabelOr is the label the role set, or its usual name.
 func (s *State) LabelOr() string {
 	if s != nil && s.Label != "" {
 		return s.Label
@@ -62,7 +62,7 @@ func (s *State) LabelOr() string {
 
 func Squeeze(s string) string { return strings.Join(strings.Fields(s), " ") }
 
-// describe says one closing in a line, its evidence quoted.
+// Describe says one closing in a line, its evidence quoted.
 func Describe(c Proposal, verb string) string {
 	if c.Do == "open" {
 		v := "Opened"

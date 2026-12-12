@@ -610,7 +610,7 @@ func (rd *reader) issueAct(a *Act, m *material, kind string) string {
 }
 
 // textRead is the issue's text the product owner read, found by its
-// digest (backlog.BodyDigest): its body now when it matches, else the
+// digest (record.BodyDigest): its body now when it matches, else the
 // version its edit history keeps, edited then; why, when neither holds
 // it — versions nil, a forge keeping no history.
 func textRead(now, digest string, versions func() ([]string, error)) (text string, edited bool, why string) {

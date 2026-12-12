@@ -13,7 +13,7 @@ sources:
   - internal/forge/gitlab.go#gitlab.connect
   - internal/forge/local.go#Local
   - internal/forge/gitlab.go#gitlab.AddBlocker
-  - internal/backlog/depend.go#Blockers
+  - internal/line/issue/record/depend.go#Blockers
   - internal/backlog/depend.go#WithBlockers
   - internal/backlog/depend.go#blockedByLine
 checked: 3f432ab14

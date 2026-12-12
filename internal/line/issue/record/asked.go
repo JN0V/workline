@@ -35,7 +35,7 @@ func (s *State) Written(read, body string) {
 	s.AskedLines = slices.Compact(s.AskedLines)
 }
 
-// writtenSince says whether the words want (squeezed) lie on lines of body
+// WrittenSince says whether the words want (squeezed) lie on lines of body
 // absent from the body asked on and from every body the line wrote since:
 // lines a person wrote or changed, read in runs of consecutive lines.
 func (s *State) WrittenSince(body, want string) bool {

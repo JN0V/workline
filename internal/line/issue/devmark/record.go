@@ -204,7 +204,7 @@ func (a Act) Line() string {
 
 // BodyMark is an issue body's short digest, as a claim's record keeps
 // it (Act.Body): the line and the developer read a change by it. The
-// engine's own "Blocked by" line (backlog.BlockedByMarker) is left out:
+// engine's own "Blocked by" line (record.BlockedByMarker) is left out:
 // the engine recording what an issue waits on is no change of a
 // person's, and starts no round (#1271).
 func BodyMark(body string) string {

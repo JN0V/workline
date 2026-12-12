@@ -22,7 +22,7 @@ func Day(s string) string {
 // neither.
 func Moment(s string) (time.Time, bool) { return ReadMoment(s) }
 
-// moment reads a forge's time, RFC 3339 or YYYY-MM-DD.
+// ReadMoment reads a forge's time, RFC 3339 or YYYY-MM-DD.
 func ReadMoment(s string) (time.Time, bool) {
 	s = strings.TrimSpace(s)
 	if t, err := time.Parse(time.RFC3339, s); err == nil {
@@ -41,7 +41,7 @@ func Offered(is forge.Issue, open map[int]bool) bool {
 	return slices.Contains(is.Labels, LabelReady) && !slices.Contains(is.Labels, LabelBlocked) && !Parked(is) && len(Waiting(is, open)) == 0 && len(Parts(is)) == 0
 }
 
-// plural says a count of a thing: "1 day", "14 days".
+// Plural says a count of a thing: "1 day", "14 days".
 func Plural(n int, thing string) string {
 	if n == 1 {
 		return "1 " + thing

@@ -19,7 +19,7 @@ var closingRef = regexp.MustCompile(`(?i)\b(close[sd]?|closing|fix(?:e[sd]|ing)?
 // outside a fence, a heading, a rule, a forge's command, a tag and any
 // line a reader may take for a fence are escaped; inside one, the text is
 // kept, a record's marker defused, an open fence closed at the end.
-// Fences are backlog.Fenced's, opened at a line's start only: every
+// Fences are record.Fenced's, opened at a line's start only: every
 // other fence-like line is escaped, so the forge opens no fence this
 // does not. An @ notifies no one, a closing keyword before a reference
 // closes nothing, on the next line too. Twice inert, a text is the same.

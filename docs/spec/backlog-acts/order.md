@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/backlog/backlog.go, internal/backlog/order.go, internal/backlog/undo.go, internal/base/scale/scale.go, internal/base/scale/detect.go, roles/product-owner/code/productowner.go, internal/runner/backlog.go, internal/forge/github_fields.go]
+sources: [internal/line/issue/record/backlog.go, internal/line/issue/record/order.go, internal/backlog/undo.go, internal/base/scale/scale.go, internal/base/scale/detect.go, roles/product-owner/code/productowner.go, internal/runner/backlog.go, internal/forge/github_fields.go]
 status: draft
 checked: 8538d558
 verified: agent:claude-code

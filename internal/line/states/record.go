@@ -46,7 +46,7 @@ type Record struct {
 	Asked string `json:"asked,omitempty"`
 	// Revise: in refine, the review's hash (Spec) the step ran on for a
 	// section the product owner may rewrite now and was not given when it
-	// answered that review (backlog.Unrevised, ADR-0060): due once for it.
+	// answered that review (record.Unrevised, ADR-0060): due once for it.
 	Revise string `json:"revise,omitempty"`
 	// Waits: the state at its limit the issue's step waits on, said on
 	// it once (ADR-0059, decision 9); the step run, the record has none.
@@ -534,7 +534,7 @@ func sameLabels(rec, now Record) bool {
 
 // specWaits says whether issue is's spec waits on the reviewer: its
 // sections written, not ready nor accepted, no review on its body as it
-// is, the review's rounds not spent (backlog.SpecHold); comments: the
+// is, the review's rounds not spent (record.SpecHold); comments: the
 // issue's, as the record was read from them.
 func specWaits(is forge.Issue, comments []string) bool {
 	// Its sections read as the product owner and the reviewer read them,
@@ -800,7 +800,7 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 }
 
 // waitWord is a delay as acts.ask.wait writes it, read back by
-// backlog.ReadWait.
+// record.ReadWait.
 func waitWord(w record.Delay) string {
 	switch {
 	case w.Never:

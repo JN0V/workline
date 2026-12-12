@@ -9,12 +9,12 @@ sources:
   - roles/reviewer/code/specforge.go#settleSpecs
   - roles/reviewer/code/specforge.go#waitingQuestions
   - roles/reviewer/code/spec.go#prepareSpecs
-  - internal/backlog/ready.go#Readied
-  - internal/backlog/ready.go#NotReady
+  - internal/line/issue/record/ready.go#Readied
+  - internal/line/issue/record/ready.go#NotReady
   - internal/base/worktext/headings.go#Required
-  - internal/backlog/spec.go#SpecHold
-  - internal/backlog/spec.go#UnreadRecord
-  - internal/backlog/spec.go#SpecUnread
+  - internal/line/issue/record/spec.go#SpecHold
+  - internal/line/issue/record/spec.go#UnreadRecord
+  - internal/line/issue/record/spec.go#SpecUnread
 checked: cf8d4d9f
 verified: human:JN0V
 ---
