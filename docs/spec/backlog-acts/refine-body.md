@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [internal/work/work.go, internal/backlog/backlog.go]
+sources: [internal/line/issue/work/work.go, internal/backlog/backlog.go]
 status: draft
 checked: dac76d13
 verified: agent:claude-code

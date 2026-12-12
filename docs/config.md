@@ -26,7 +26,7 @@ sources:
   - internal/forge/local.go#Local.StateOf
   - internal/forge/local.go#InCI
   - internal/forge/local.go#Local.writable
-  - internal/work/work.go#Path
+  - internal/line/issue/work/work.go#Path
   - internal/line/landing/release/release.go#Branches
   - internal/line/landing/release/release.go#Tags
   - internal/line/states/routing/routing.go#Load

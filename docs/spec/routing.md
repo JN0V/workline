@@ -1,5 +1,5 @@
 ---
-sources: [internal/line/states, internal/line/states/routing, internal/work, defaults/routing.yaml]
+sources: [internal/line/states, internal/line/states/routing, internal/line/issue/work, defaults/routing.yaml]
 checked: 56278a72f
 verified: agent:claude-code
 ---

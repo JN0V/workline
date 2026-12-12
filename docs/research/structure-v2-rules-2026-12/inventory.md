@@ -42,7 +42,7 @@ sources:
   - internal/line/states/unrefined.go
   - internal/line/states/wip.go
   - internal/base/worktext/scenarios.go
-  - internal/work/work.go
+  - internal/line/issue/work/work.go
   - roles/developer/code/asks.go
   - roles/developer/code/bounds.go
   - roles/developer/code/conflict.go
