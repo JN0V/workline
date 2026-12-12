@@ -289,11 +289,12 @@ gates-not-shown	engine	internal/line/landing/annotate.go
 gates-shown	engine	internal/line/landing/annotate.go
 moved-on	engine	internal/line/landing/annotate.go
 issue-closed	product-owner	internal/runner/backlog.go
-issue-quote-not-found	product-owner	internal/runner/backlog.go
+issue-closed	product-owner	internal/runner/issues.go
+issue-quote-not-found	product-owner	internal/runner/issues.go
 kind-kept	product-owner	internal/runner/backlog.go
-milestone-not-set	product-owner	internal/runner/backlog.go
-milestone-set	product-owner	internal/runner/backlog.go
-plan-unread	product-owner	internal/runner/backlog.go
+milestone-not-set	product-owner	internal/runner/issues.go
+milestone-set	product-owner	internal/runner/issues.go
+plan-unread	product-owner	internal/runner/issues.go
 size-kept	product-owner	internal/runner/backlog.go
 candidate-copied	engine	internal/line/landing/candidate.go
 candidate-copy-failed	engine	internal/line/landing/candidate.go
