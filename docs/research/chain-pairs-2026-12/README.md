@@ -123,6 +123,8 @@ for it, fails on the base and passes on the fix. Its real answers are in
   turn of the seeded script, as the judge. Its step must pass on an
   accepted head, and a passed head must arm auto-merge: a reviewer that
   blocked every pull request fails the traces.
+### What the second batch leaves out, and what it found
+
 - Not asserted, as step 3 changes them: the reader's answer form
   (inventory R1), how a scenario with no new test is declared (T3, T10),
   the judge's calls (R12, R13), the engine merging the base into a
