@@ -254,10 +254,11 @@ step 1):
   drawn by the seeds: a seed that draws a silent person on `trial-34`
   is held to its twin's limits.
 - **The merge, by the project's path**: the line of `merge-request`
-  judges the accepted head (the reviewer's one reader, which answers
-  clean and takes no turn of the seeded script), its verdict written, then `workline follow --verdict` at `merge:
-  {autonomy: cautious}` turns auto-merge on; the forge merges it and
-  closes its issue.
+  judges the accepted head on a checkout of it (the reviewer's one
+  reader, which answers clean and takes no turn of the seeded script;
+  its step must pass), its verdict written, then `workline follow
+  --verdict` at `merge: {autonomy: cautious}` turns auto-merge on, which
+  a passed head must; the forge merges it and closes its issue.
 - **Properties after each tick**: one state label at a time; a machine
   error moves nothing, from the developer's claim at its wake on; no person waited on while a retry is left; every
   open issue has a status; never the same input twice, by the
