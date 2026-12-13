@@ -263,9 +263,8 @@ its measure in
 - **The record read with GitLab's job token**, which may not list the
   project's members: `record-read-without-the-members-on-gitlab`; tried
   on gitlab.com ([#565](https://github.com/JN0V/workline/pull/565)).
-- **An issue outside the change**, opened the one way every role shares,
-  written for a person first: the backlog's `issue-*` cases,
-  `finding-cause-outside-diff-becomes-issue`.
+- **An issue outside the change**: gone with the lenses; the reader
+  raises no defect the change does not touch.
 - **Its measure**: fourteen evaluation cases on the `shop` fixture,
   intent and claims among them; every lens together, apart, one lens or
   the diff alone ([#360](https://github.com/JN0V/workline/issues/360)):

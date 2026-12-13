@@ -45,8 +45,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - review a change of prose for people alone (`ignore`), nor the
   versions a release tool bumps on its own pull request
   ([more](docs/run.md#12-the-range-the-rules));
-- comment on the merge request for a finding outside the change: that
-  becomes an issue.
+- comment on, nor open an issue for, a defect outside the change.
 
 ## When, what it costs
 

@@ -824,7 +824,6 @@ values-hidden	product-owner	roles/product-owner/code/productowner.go
 values-where	product-owner	roles/product-owner/code/productowner.go
 waiting	product-owner	roles/product-owner/code/productowner.go
 issue-unread	reviewer	roles/reviewer/code/intent.go
-scenario-no-test	reviewer	roles/reviewer/code/intent.go
 scenario-unasked	reviewer	roles/reviewer/code/intent.go
 scenario-unshown	reviewer	roles/reviewer/code/intent.go
 threads-unread	reviewer	roles/reviewer/code/resolve.go
@@ -835,18 +834,13 @@ every-lens-again	reviewer	roles/reviewer/code/reviewer.go
 every-lens-not-whole	reviewer	roles/reviewer/code/reviewer.go
 finding-judged-no	reviewer	roles/reviewer/code/reviewer.go
 finding-lens-unnamed	reviewer	roles/reviewer/code/reviewer.go
-finding-misquoted	reviewer	roles/reviewer/code/reviewer.go
 finding-unfounded	reviewer	roles/reviewer/code/reviewer.go
 findings-capped	reviewer	roles/reviewer/code/reviewer.go
 input-cut	reviewer	roles/reviewer/code/reviewer.go
-issues-capped	reviewer	roles/reviewer/code/reviewer.go
 lens-failed	reviewer	roles/reviewer/code/reviewer.go
 line-changed	reviewer	roles/reviewer/code/reviewer.go
 merge-request-unread	reviewer	roles/reviewer/code/reviewer.go
-nits-outside	reviewer	roles/reviewer/code/reviewer.go
 not-reviewed	reviewer	roles/reviewer/code/reviewer.go
-outside-the-change	reviewer	roles/reviewer/code/reviewer.go
-outside-unverified	reviewer	roles/reviewer/code/reviewer.go
 patch-ids-unread	reviewer	roles/reviewer/code/reviewer.go
 questions-capped	reviewer	roles/reviewer/code/reviewer.go
 record-not-written	reviewer	roles/reviewer/code/reviewer.go

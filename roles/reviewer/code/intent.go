@@ -478,10 +478,6 @@ func (c *candidates) shown(repo string, st state, intentAsked bool, v any) {
 			return
 		}
 	}
-	if len(quotes) == 1 {
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "scenario-no-test", Where: is.Ref(), Level: "warn",
-			Message: fmt.Sprintf("the scenario %q is shown done by its code, no test proving it: %s", is.Scenarios[i].Name, oneLine(reason, 300))})
-	}
 	if key := scenarioKey(*is, i); !slices.Contains(c.Shown, key) {
 		c.Shown = append(c.Shown, key)
 	}

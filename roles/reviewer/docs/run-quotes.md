@@ -19,7 +19,7 @@ claim, in what the author said.
 - A file moved, quoted on its old path, is found on its new one.
 - Not found: dropped, said (`finding-unfounded`).
   - Except an important one quoting a file the change touches: kept for
-    its judge, said (`finding-misquoted`). The judge reads the quote said
+    its judge. The judge reads the quote said
     not found, the file at the head and the change to it (200 lines at
     most); kept, the finding is on the change, on no line.
   - Its symptom not found: left out, the finding kept on its cause.
@@ -42,17 +42,6 @@ claim, in what the author said.
   of the claims lens is the change's wherever its cause lies, a kept
   line below the lines it added too; on a line the diff does not
   show, it stays in the summary.
-- **Elsewhere**: an issue, once, labelled `needs-triage`, with the
-  product owner's state; never on the merge request. Its key is the
-  file and the cause's line; an issue open or closed holds it, none
-  opened ([ADR-0018](../../../docs/adr/0018-the-product-owner.md)). A
-  nit there is left, counted.
-- **Written for a person first**, as the product owner writes
-  ([writing an issue](../../product-owner/docs/writing.md)): what a
-  person sees (the lens's `seen`), then the cause, the line and the
-  fix folded, then one line, "Found by the reviewer role while
-  reviewing ccffcb2, outside that change." The lens and the judge's
-  verdict are hidden in the body.
 - **A decision for a person**
   ([#126](https://github.com/JN0V/workline/issues/126)): a finding
   holding `decision` — a trade-off, a design choice, what the issue

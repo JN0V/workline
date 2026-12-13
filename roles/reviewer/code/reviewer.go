@@ -187,7 +187,6 @@ type Review struct {
 	Summary   string            `json:"summary"`
 	Findings  []verdict.Finding `json:"findings"`
 	Change    []Finding         `json:"change"`              // on the change: the author fixes them
-	Outside   []Finding         `json:"outside"`             // outside it: an issue each
 	Questions []Finding         `json:"questions,omitempty"` // decisions put to a person: not defects, not judged (#126)
 	Lenses    []string          `json:"lenses,omitempty"`
 	NotRead   string            `json:"not-read,omitempty"` // no lens read the commits on this run: why, said in place of "No finding"
@@ -1006,10 +1005,6 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 				Message: fmt.Sprintf("dropped, from the %s lens: %q — %s", lens, f.Title, why)})
 			continue
 		}
-		if f.Unfound != "" {
-			c.Logged = append(c.Logged, verdict.Finding{Rule: "finding-misquoted", Level: "warn",
-				Message: fmt.Sprintf("kept for its judge, from the %s lens: %q — %s", lens, f.Title, f.Unfound)})
-		}
 		// A decision is a question for a person, never a defect: not
 		// grouped with the findings, nor judged (#126). One a place: a
 		// second on it asks the same choice again, and would take a
@@ -1043,8 +1038,7 @@ func (c *candidates) put(s Settings, f Finding) {
 }
 
 // capped keeps of the lenses' findings what a run shows: findings-max on
-// the change, questions-max, the important ones outside it up to
-// issues-max; the rest counted.
+// the change, questions-max; the rest counted.
 func capped(s Settings, c candidates) candidates {
 	if n := len(c.Related) - s.FindingsMax; s.FindingsMax > 0 && n > 0 {
 		c.Related = c.Related[:s.FindingsMax]
@@ -1056,25 +1050,6 @@ func capped(s Settings, c candidates) candidates {
 		c.Logged = append(c.Logged, verdict.Finding{Rule: "questions-capped", Level: "warn",
 			Message: fmt.Sprintf("%d more questions for a person were not shown (questions-max %d)", n, s.QuestionsMax)})
 	}
-	nits := 0
-	var outside []Finding
-	for _, f := range c.Outside {
-		if f.Severity != "important" {
-			nits++
-			continue
-		}
-		outside = append(outside, f)
-	}
-	if nits > 0 {
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "nits-outside", Level: "warn",
-			Message: fmt.Sprintf("%d nits outside the change left: only what matters there becomes an issue", nits)})
-	}
-	if n := len(outside) - s.IssuesMax; n > 0 {
-		outside = outside[:max(s.IssuesMax, 0)]
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "issues-capped", Level: "warn",
-			Message: fmt.Sprintf("%d more findings outside the change were not checked nor opened (issues-max %d)", n, s.IssuesMax)})
-	}
-	c.Outside = outside
 	return c
 }
 
@@ -1664,7 +1639,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		}
 		return kept
 	}
-	related, outside := regroup(c.Related), regroup(c.Outside)
+	related := regroup(c.Related)
 	var err error
 	if st.Standing, err = reread(repo, s, st, c, related, len(c.Failed) == 0 && unjudged == 0); err != nil {
 		return Review{}, nil, err
@@ -1691,22 +1666,6 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	for _, f := range c.Questions {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "decision", Where: f.Where, Level: "question",
 			Message: fmt.Sprintf("Question for a person: %s — %s (the %s lens; not a defect, not judged)", f.Decision, f.Why, f.Lens)})
-	}
-	for _, f := range outside {
-		if !strings.HasPrefix(f.Verified, "verified") {
-			c.Logged = append(c.Logged, verdict.Finding{Rule: "outside-unverified", Level: "warn",
-				Message: fmt.Sprintf("outside the change, at %s, not opened as an issue (%s): %s", f.Where, f.Verified, f.Title)})
-			continue
-		}
-		v.Outside = append(v.Outside, f)
-		if s.ForgeWrites && os.Getenv("WORKLINE_FORGE") != "" {
-			fallback = append(fallback, intent.Intention{Kind: "issue", Value: map[string]any{
-				"title": f.Title, "at": map[string]any{"path": f.Cause.Path, "text": f.Line},
-				"body": issueBody(f), "found": fmt.Sprintf("while reviewing %s, outside that change", short(st.Head))}})
-		} else {
-			c.Logged = append(c.Logged, verdict.Finding{Rule: "outside-the-change", Level: "warn",
-				Message: fmt.Sprintf("at %s, outside the change, for an issue (none opened: no forge to write to): %s — %s", f.Where, f.Title, f.Why)})
-		}
 	}
 	// A finding left unjudged for want of tokens leaves the review not
 	// whole: its commits are reviewed again, the judge asked then (#147).
@@ -1966,31 +1925,6 @@ func oneLine(t string, max int) string {
 		t = string(r[:max]) + "…"
 	}
 	return t
-}
-
-// issueBody is the issue a finding outside the change becomes, written as
-// the product owner writes one (roles/product-owner/docs/writing.md): what
-// a person sees first, then the cause in the code, folded; the lens and
-// the judge hidden. A finding that says nothing of what a person sees
-// opens with its cause.
-func issueBody(f Finding) string {
-	top := strings.TrimSpace(f.Seen)
-	quote := strings.TrimSpace(f.Cause.Quote)
-	fence := record.FenceFor(quote) // a fence in the quote does not end the block
-	cause := fmt.Sprintf("At `%s`:\n\n%s\n%s\n%s", f.Where, fence, quote, fence)
-	if top == "" {
-		top = f.Why
-	} else {
-		cause = f.Why + "\n\n" + cause
-	}
-	if fix := fixLine(f); fix != "" {
-		cause += "\n\n" + fix
-	}
-	how := fmt.Sprintf("found=the %s lens; %s", f.Lens, f.Verified)
-	for strings.Contains(how, "--") { // a run of dashes, however long, would end the marker
-		how = strings.ReplaceAll(how, "--", "-")
-	}
-	return top + "\n\n<details><summary>The cause in the code</summary>\n\n" + cause + "\n\n</details>\n\n" + forge.Marker(how)
 }
 
 func fixLine(f Finding) string {

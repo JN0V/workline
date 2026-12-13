@@ -14,10 +14,8 @@ Part of [the reviewer](../README.md): what a run writes, what it costs, and what
   on its line in the forge's own review ([more](lines.md)), one summary
   comment edited each run, the nits last, hiding a line per finding judged for the
   weekly sample ([more](verdict.md#every-finding-judged-kept-for-the-weekly-sample)),
-  the findings for GitHub's code scanning or
-  GitLab's Code Quality (`--sarif`, `--code-quality`), and an issue
-  (`needs-triage`) for each verified finding outside the change
-  ([more](run-quotes.md#56-the-quotes-and-whose-finding-it-is)).
+  and the findings for GitHub's code scanning or
+  GitLab's Code Quality (`--sarif`, `--code-quality`).
 
 ## Cost
 

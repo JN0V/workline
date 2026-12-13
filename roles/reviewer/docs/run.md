@@ -85,8 +85,7 @@ lenses that only warn read apart, in a comment of their own ([apart](apart.md)).
   reads it, not the table: the table's words may change.
 - **A blocked merge request still gets the comment**
   ([#226](https://github.com/JN0V/workline/issues/226)): what blocks
-  first, marked `**blocks**`, then the warnings, then the nits; the issues
-  outside the change opened as on a pass (role.yaml's `on-block`).
+  first, marked `**blocks**`, then the warnings, then the nits.
 - **The record moves** as on a pass when every lens answered: the next
   push reviews only the new commits. A rule that blocks writes the comment
   too, the record left as it was: no lens ran.

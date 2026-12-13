@@ -75,8 +75,8 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     merge request's title, its changelog), a question for a person. A
     name only the project calls is none.
   - Each Validation scenario is answered: the code doing it and its test
-    quoted (`scenario`), or why no test can check it (`reason`, said
-    `scenario-no-test`), or a finding.
+    quoted (`scenario`), or why no test can check it (`reason`), or a
+    finding.
   - A behaviour kept as before ("as today"), which the Verification asks
     no test of, owes no test while the change leaves its code as it
     was: answered by its code and that reason, never a finding; its code

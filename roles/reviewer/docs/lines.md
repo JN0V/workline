@@ -50,7 +50,6 @@ flowchart LR
   removal shows ([#357](https://github.com/JN0V/workline/issues/357)).
 - **Not on a line**, in the summary comment as before: a finding quoted
   from the issue the change closes (`#4`), a question for a person.
-  What lies outside the change is an issue, never a comment.
 
 ## What it asks
 
