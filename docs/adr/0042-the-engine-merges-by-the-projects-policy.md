@@ -27,6 +27,10 @@
   forge label; silence is never a yes); principles 1, 4, 6, 12, 13
 - **Research:** [merging.md](../research/merging.md)
 - **Amended by:** [ADR-0060](0060-the-person-is-on-the-loop.md#4-a-person-validates-by-the-issues-kind) (built): at `enterprising`, a feature merges by the policy and the person's yes moves to the milestone's release candidate
+- **Amended by:** [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)
+  (built): a contributor's pull request merges with no person's yes
+  once reviewed on its head, where the project lists `contributor`;
+  workline's own take-back of auto-merge is no veto
 - **Extended by:** [ADR-0067](0067-a-role-request-behind-main-merges-main-in.md) (built): a role request the policy merges, in conflict with its base or held behind it, gets the base merged in, never rebased
 - **Amended by:** [ADR-0068](0068-the-line-steps-back-on-its-own-drift.md#4-the-guard-is-guarded)
   (built, [#1459](https://github.com/JN0V/workline/issues/1459)): "never alone, one changing what steers
@@ -373,12 +377,15 @@ build settled ([page](../merge-policy.md#normal-routine-work-with-no-yes)):
 
 - **The veto stays the forge's**: Draft; auto-merge turned off after it
   was turned on stays off until a person labels it — by whoever turned it
-  off, the forge too, on the safe side. No hold label: "Not chosen" above
+  off, the forge too, on the safe side; but workline's own App, whose
+  take-back is no veto ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md#the-veto-and-what-stays-the-persons)). No hold label: "Not chosen" above
   stands.
 - **Never alone, at any level**: the release tool's pull request (said
   in the summary at `normal`: merging it is the decision to release), a
-  fork's, a person's, another bot's, one with a push or a commit not the
-  App's, one changing what steers agents, a Draft.
+  fork's, a person's (but a contributor's reviewed on its head, where the
+  project lists it: [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)),
+  another bot's, one with a push or a commit not the App's, one changing
+  what steers agents, a Draft.
 - **[#331] first, before `normal` is turned on anywhere, workline
   included**: a pull request's own workflow run can reach the App's key
   today, and with it open and push a `workline/` pull request as the App —

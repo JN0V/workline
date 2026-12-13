@@ -7,6 +7,7 @@ run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reade
 expect:
   status: pass
   agent-calls: 1
-  summary: "the reader: 0 blocking, 1 warnings"
+  summary: "the reader: 0 blocking, 1 warning"
+  stdout-lacks: ["1 warnings"]
   findings:
     - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Important: the comment above Average"}

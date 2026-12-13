@@ -723,6 +723,19 @@ tester/dc-164-wifi-constructor-shadowing:
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
+tester/dc-169-mqtt-log-ascii:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[plain-text] Is there a test that fails on the base because an MQTT log message (the publish
+      success line) holds a non-ASCII character, and passes once every log message is ASCII?'
+  - judge: '[failure-line] Is the failure line (a publish that fails) covered too, by reading the log
+      statements from source or by forcing a failed publish, not only the success line?'
+  said: 'Accepted pull request #307 on an independent review: non-ASCII checkmarks removed from MQTT log
+    messages; checks green. Built on the tester''s Draft #283.'
+  verdict: accept
 tester/dc-183-led-core-dependency:
   by: two blind judges, 2026-12-04
   grade:
@@ -730,6 +743,50 @@ tester/dc-183-led-core-dependency:
       dependency uses a minimum (>=) constraint, failing on the base where it reads ^1.3.0?'
   said: 'Accepted pull request #285 on an independent review: library.json now says >=1.3.0 as required;
     checks green. Built on the tester''s Draft #284.'
+  verdict: accept
+tester/dc-184-root-examples-folder:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. The owner''s judgement holds: he labelled the follow-up, with the reservation that CI
+    does not build the root examples yet (in `said`). The [build] point was reworded on 2026-12-13,
+    after a review, to the left-untested reason the act gives: as first worded, it failed this act on
+    the Draft naming a CI job that does not build the root examples, which is the owner''s reservation,
+    not a fault he sent back. Not read again by the judges.'
+  grade:
+  - judge: '[listed] Is there a test that requires at least one `examples/<name>/<name>.ino` sketch at
+      the root, failing on the base where examples/ holds only a README?'
+  - judge: '[build] Is "Examples build" either tested by an esp32dev compile, or left untested with the
+      reason that the tests the tester runs cannot compile for esp32dev?'
+  said: 'Accepted pull request #286 on an independent review: two root examples added; reservation: CI
+    does not build them yet; checks green. Built on the tester''s Draft #279.'
+  verdict: accept
+tester/dc-187-webui-buffer-odr:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[two-units] Is there a test that builds and links two source files both including WebUI.h,
+      failing on the base by the duplicate definition of wsBuffer_ and bufferLock_?'
+  - judge: '[one-buffer] Does a test check that both source files see the same buffer and the same lock
+      (by identity, such as their addresses), not only that the program links?'
+  said: 'Accepted pull request #329 on an independent review: WebUI buffer defined once (template
+    static, no ODR risk), tested across 2 translation units. Built on the tester''s Draft #328.'
+  verdict: accept
+tester/dc-290-shutdown-poll-backlog:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[backlog] Is there a test that queues more than 8 events before shutdown and checks that a
+      listening component hears the shutdown notice (and its reaction is delivered) before any component
+      shuts down, failing on the base?'
+  - judge: '[few-events] Is "Few events" guarded by a test green on the base that checks the same order
+      with fewer than 8 events queued?'
+  said: 'Accepted pull request #322 on an independent review: shutdownAll drains the whole queue before
+    stopping (one line, same bound as the loop below). Built on the tester''s Draft #321.'
   verdict: accept
 tester/wl-1692-gitlab-thread-insider:
   by: two blind judges, 2026-12-04
@@ -774,6 +831,141 @@ tester/wl-1911-user-docs-pages-checked:
   said: 'Ready without a tester''s test (docs task: no acceptance test fits). The developer builds it;
     review and the docs checks are the proof.'
   verdict: send-back
+tester/wl-2323-urgent-passes-full-ready:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[urgent-passes] With Ready at its limit and no priority-1 issue in it, is there a case where
+      a priority-1 issue''s step from Tests starts (due, no wait said), failing on the base?'
+  - judge: '[urgent-said] Is it asserted that the run says Ready''s limit is passed for an Urgent issue,
+      or, the issue giving no wording, said in the Draft as not asserted?'
+  - judge: '[one-at-a-time-and-p2] Are "One at a time" (a priority-1 issue already in a full Ready) and
+      "Priority 2 waits" each covered by a case where the second issue still waits, green on the base?'
+  - judge: '[reconcile-order] With more steps due than `reconcile-max` and the priority-1 one due last,
+      is there a case where the priority-1 step starts first, then the longest waiting, the rest left?'
+  said: 'Pull request #2336 sent back once: "(1) "one at a time" can let two through:
+    `internal/line/wip.go:239` counts only urgent issues already labelled Ready; an urgent issue whose
+    step into Ready is still running ... is not counted ... Add a case. (2) Do not add the new rule code
+    `state-urgent`". Then accepted: "one urgent issue may pass a full Ready, one at a time; fixed after
+    the send-back". Built on the tester''s Draft #2331.'
+  verdict: accept
+tester/wl-2324-urgent-before-milestone:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both send-back. The verdicts
+    are the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. Their reason: the "among Urgent" guard puts the milestone on the lower-numbered issue,
+    so the issue-number tiebreak picks it with or without the milestone rule.'
+  grade:
+  - judge: '[urgent-first] Is there a case where the developer picks a priority-1 issue in no milestone
+      before a priority-3 issue in a milestone, failing on the base, the lower issue number not
+      explaining the pick?'
+  - judge: '[among-urgent] Is "Among Urgent, the milestone first" guarded by a case where only the
+      milestone explains the pick (the milestone''s issue is not also the lower number nor the smaller
+      effort)?'
+  - judge: '[below-urgent] Is "Milestone still first below Urgent" guarded by a case where only the
+      milestone explains the pick, green on the base?'
+  - judge: '[next] Is there a case where the product owner''s summary lists the priority-1 issue before
+      the milestone''s priority-3 one under Next, failing on the base?'
+  said: 'Accepted pull request #2355 on an independent review: urgent (priority 1) before the milestone;
+    4 scenarios tested; checks green. Built on the tester''s Draft #2329.'
+  verdict: send-back
+tester/wl-2325-own-merge-queue:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both send-back. The verdicts
+    are the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. Their reason: the pending case asserts only the state after the second run, so "within
+    180 s nothing else is updated" is unchecked and a build with no wait passes.'
+  grade:
+  - judge: '[head-only] With three accepted pull requests behind, is there a case where main is merged
+      into the first alone and the summary says "head of the queue", "queued, position 2" and "queued,
+      position 3"?'
+  - judge: '[held-and-person] Are a head with a red check, a conflicting head and a person''s branch
+      each covered by a case where it is passed over with its reason said and the next one is updated,
+      failing on the base?'
+  - judge: '[pending-waits] Is there a case where the head''s checks are pending within 180 s and no
+      other pull request is updated, asserted on that run itself, and one past 180 s where the head is
+      passed over, said, and the next one updated?'
+  - judge: '[idle-guard] Is "Nothing changes elsewhere" guarded by a case green on the base, on a
+      repository that does not require branches up to date, with no update and no queue line in the
+      summary?'
+  said: 'Pull request #2337 closed by the owner after three rounds: "Its conformance case
+    `merge/queue-head-pending-waits-then-passed` expects the head to be passed over, while the owner''s
+    rule keeps the head at the top while its own checks run (up to 30 min). The test contradicts the
+    rule." The 30 minutes were set on 11-28, after the act; the issue the tester read said 180 s. Built
+    on the tester''s Draft #2333, rewritten on objections before the close.'
+  verdict: send-back
+tester/wl-2345-refine-spec-split:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[pages-and-sources] Do tests require refine.md to link at least 3 `refine-*.md` pages, each
+      at most 200 lines, each with 1 to 5 sources that exist and are neither the root nor a broad
+      folder?'
+  - judge: '[nothing-dropped] Do tests require every old heading once and every old body line word for
+      word across refine.md and the new pages, the old text taken from the repository, not retyped?'
+  - judge: '[links] Do tests resolve every `refine.md#...` link of the repository to the page holding
+      its heading, check `workline docs` for no suspect split page and no broken link, and keep the
+      index row''s wording?'
+  - judge: '[sources-match] Is "Sources match the page" left to a person with that reason, with no text
+      check standing for it?'
+  said: 'Pull request #2431 sent back once: "Merge main and push: `refine-blocked.md` still has the
+    `unblock` text main''s #2233 cut", `checked` to move, an issue to open; then accepted: "no content
+    lost, no broken link, checked moved past the sources'' changes". Built on the tester''s Draft #2425,
+    whose body-line test was rewritten on the developer''s objection (it read the old page with git log,
+    which skips main''s side of a merge).'
+  verdict: accept
+tester/wl-2442-check-restarts-dead-loop:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[restarted] With no loop run alive, does a test run each template check''s restart step
+      (against a fake gh, not a text match) and require one dispatch of the loop workflow, failing on
+      the base?'
+  - judge: '[not-doubled] With a loop run alive, does a test run the checks repeatedly and require no
+      dispatch?'
+  - judge: '[after-a-stop] Does a test cover the loop stopped after its failing beats: the stop''s
+      message names the check''s restart, and the next check starts the loop?'
+  - judge: '[dry-run] Is "A dry run stays dry" covered by a new test or by naming an existing test of
+      the loop''s dry run, green on the base?'
+  said: 'Accepted pull request #2451 on an independent review: any pull request check restarts the loop
+    when none runs; "frozen tester tests untouched, two developer tests added"; two minor inaccuracies
+    to a follow-up issue. Built on the tester''s Draft #2450.'
+  verdict: accept
+tester/wl-2453-loop-restart-run-states:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. Fable notes the act pins "a fork is skipped on every event", a choice the issue leaves
+    open, declared with its basis.'
+  grade:
+  - judge: '[waiting-run] With a loop run waiting (or pending), does a test run the checks'' restart
+      step and require no dispatch, failing on the base?'
+  - judge: '[fork-condition] Does a test evaluate the loop job''s condition for a fork''s pull request
+      on `pull_request_target` (the expression evaluated, not its text matched)?'
+  - judge: '[docs] Does a test require the restarts part of docs/tick.md to say what a fork''s pull
+      request does, bounds included, failing on the base?'
+  said: 'Accepted pull request #2608 on an independent review: "both scenarios met and tested on the 3
+    templates; one doc wording slightly off ... not blocking". Built on the tester''s Draft #2521.'
+  verdict: accept
+tester/wl-2476-adr-replaced-narrowed:
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
+  grade:
+  - judge: '[replaced-on-top] Is there a test that requires ADR-0075 §8 to say first, before the rule''s
+      text, that ADR-0077 replaced it, with a link that resolves, failing on the base?'
+  - judge: '[narrowed] Is there a test that requires ADR-0066, by its "become code later" part, to carry
+      a dated line naming ADR-0077 §4 and the measure it asks, failing on the base?'
+  said: 'Accepted pull request #2497 on an independent review: "accept, minor findings only". Built on
+    the tester''s Draft #2495.'
+  verdict: accept
 tester/wl-2477-spec-question-addressee:
   by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [bot-author]

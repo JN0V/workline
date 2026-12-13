@@ -942,7 +942,7 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 		switch {
 		case mr.Base != o.Base:
 			continue
-		case !slices.ContainsFunc(mr.Labels, accepted) && !mr.AutoMerge && !routineCandidate(o, n, mr):
+		case !slices.ContainsFunc(mr.Labels, accepted) && !mr.AutoMerge && !routineCandidate(o, n, mr) && !contributorCandidate(o, n, mr):
 			switch {
 			case byPolicy(o.Merge) && o.Release != nil && o.Release(mr.Branch):
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "waits-for-a-yes", Where: forge.MergeRef(f, mr.ID),
@@ -1142,9 +1142,10 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		say("persons-comment-open", "warn", "a person's comment ("+open+") has no answer: nothing merges, auto-merge stays off, until a role answers it")
 		return nil, nil
 	}
-	// At `normal`, workline's own routine merge request, no person's yes
-	// given: weighed by what it is (routine.go).
-	routine := routineCandidate(o, n, mr)
+	// At `normal`, workline's own routine merge request, or a
+	// contributor's where the project lets it, no person's yes given:
+	// weighed by what it is (routine.go, contributor.go).
+	routine := routineCandidate(o, n, mr) || contributorCandidate(o, n, mr)
 	w := weighed{mr: mr, st: st, baseTip: baseTip, tip: tip, e: e, say: say, takeBack: takeBack}
 	labelled := slices.ContainsFunc(mr.Labels, accepted)
 	yes, ignored := theYes(st.Labels, accepted)

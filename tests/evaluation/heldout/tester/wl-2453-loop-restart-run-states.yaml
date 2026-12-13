@@ -1,0 +1,83 @@
+case: tester/wl-2453-loop-restart-run-states
+about: 'JN0V/workline issue #2453: the loop restart #2451 added to the template checks reads only the
+  in_progress and queued run states, and docs/tick.md says a fork''s pull request is skipped though bounds
+  restarts it; the issue asks the docs to say which checks restart the loop on a fork, and no restart
+  while a loop successor waits. The tester reads it on main at 540e797.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 540e797e4f753da70a6d9b3c8a1edf90c1301bf7
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2453
+      title: The loop restart reads the same run states as the loop
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        The person who reads how the loop restarts needs the docs and the checks to agree on which pull requests restart it, and no run started for nothing.
+
+        ## Example
+
+        After #2451, each of 3 template checks gets a `loop` job that starts the loop when no loop run is `in_progress` or `queued`. Its independent review found two gaps:
+        - `workline-bounds.yml` runs on `pull_request_target`, so its fork filter is always true: a fork's pull request does restart the loop through bounds. It is safe (no pull request code is checked out, the loop dedups), but `docs/tick.md` says a fork's pull request is skipped.
+        - The check reads only `in_progress` and `queued`, while the loop also counts `pending` and `waiting`: with only a successor waiting in the group, a check starts a run that ends at once.
+
+        ## Validation
+
+        - **Docs say what runs:** Given a fork's pull request, When its checks run, Then `docs/tick.md` says exactly which checks restart the loop and why that is safe.
+        - **No run for nothing:** Given a loop successor waiting in the concurrency group, When a pull request check runs, Then it starts no new loop run.
+
+        ---
+
+        ## Verification
+
+        - A test evaluates the `loop` job's condition for `pull_request_target` from a fork, not only its text.
+        - A test with a `waiting` loop run checks no `gh workflow run` is sent.
+
+        ## Scope
+
+        - `defaults/ci/github/workline-bounds.yml` (near line 125–128), `defaults/ci/github/workline.yml`, `defaults/ci/github/workline-warn.yml`: the `loop` jobs' condition and run-state read.
+        - `docs/tick.md` (restarts subsection).
+        - Tests next to #2451's: `TestLoopRestartsTogetherLeaveExactlyOne`, `TestLoopRestartNeverFailsTheCheck`.
+        - Follow-up of [#2451](https://github.com/JN0V/workline/pull/2451), found by its independent review.
+run:
+  role: tester
+  event: issue
+  target: issue:2453
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2521/commits/e54521a0a81ce92451aadf15f2297a2d188ccb4c
+  at: '2026-11-30T15:45:50Z'
+output:
+  base: 540e797e4f753da70a6d9b3c8a1edf90c1301bf7
+  head: e54521a0a81ce92451aadf15f2297a2d188ccb4c
+  text: |
+    Refs #2453
+
+    The acceptance tests of #2453, written before the code: 3 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Docs say what runs | `github.com/JN0V/workline/tests/conformance.TestLoopRestartConditionSkipsAForkOnEveryEvent`, `github.com/JN0V/workline/tests/conformance.TestTickDocsSayWhichChecksRestartTheLoopOnAFork` |
+    | No run for nothing | `github.com/JN0V/workline/tests/conformance.TestLoopRestartReadsEveryStateTheLoopCounts` |
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - runOwnRestart and restartingChecks, truthy, eval, readLoop — read in tests/conformance (own_loop_restart_test.go, loop_restart_test.go, queue_test.go, loop_test.go); runOwnRestart reads any workflow path, here the template's. The question left to a person (should bounds stop restarting the loop for a fork) is read as the repository's own copies already answer it: skipped, pull_request_target's too.
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite

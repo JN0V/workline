@@ -1,0 +1,90 @@
+case: tester/wl-2442-check-restarts-dead-loop
+about: 'JN0V/workline issue #2442: the template''s required pull request checks are to start the loop
+  when no loop run is alive, start no second one while one runs, start it again once the loop stopped
+  with no successor, and start nothing in a dry run. The tester reads it on main at 20c1aa9.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 20c1aa98fde765d8ac14ef6daaf4c2e964183ba1
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2442
+      title: Any pull request check restarts a dead loop
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        The person who leaves the line running needs a dead loop restarted within minutes, because GitHub's schedule alone restarts it hours late.
+
+        ## Example
+
+        - Measured on this repository, 2026-11-28 19:00Z to 2026-11-29 19:10Z: the loop's cron `23 * * * *` fired 3 times of 24. Gaps: 5 h and 9.7 h.
+        - The probe's cron `*/5` fired 4 times of about 290: 1 to 12 % of slots.
+        - The loop stops with no successor after 10 failing beats, 30 minutes. Then nothing starts work until the cron fires.
+        - Meanwhile pull request checks ran 613 times in the same 24 h: about 25 an hour.
+
+        ## Validation
+
+        - **Restarted by a check:** Given no loop run alive, When a required check runs on any pull request, Then a loop run starts within that check's run.
+        - **Not doubled:** Given a loop run alive, When 10 checks run in the same minute, Then no second loop runs, and no run waits behind it.
+        - **After a stop:** Given the loop stopped after 10 failing beats, When the next pull request check runs, Then the loop starts again.
+        - **A dry run stays dry:** Given `WORKLINE_LOOP_DISPATCH` unset, When a check restarts the loop, Then the loop logs what it would start and starts nothing.
+
+        ---
+
+        ## Scope
+
+        - `defaults/ci/github/workline-loop.yml`: the `alive` job's check, reused. The `FAILS_MAX` stop (`fails -ge FAILS_MAX`, "the loop stops, no successor; the hourly schedule tries again"): its message names the new restart.
+        - The template's required checks start the loop when none is alive: `defaults/ci/github/workline.yml`, `defaults/ci/github/workline-bounds.yml`, `defaults/ci/github/workline-warn.yml`. A step or a small job, with `actions: write`.
+        - `.github/workflows/workline-loop.yml` and workline's own check workflows: ported by a person or a contributor pull request, not the line's developer, who may not edit `.github/`.
+        - Tests: `tests/conformance/loop_test.go`, `tests/conformance/triggers_test.go`.
+        - Docs: `docs/tick.md` (the GitHub loop, "Restarted by its hourly schedule").
+        - Keep the schedule as a last resort. A release-candidate repository with no pull request still needs it.
+        - Step 8 of the tick analysis; the amendment in [#2403](https://github.com/JN0V/workline/pull/2403) lists it.
+run:
+  role: tester
+  event: issue
+  target: issue:2442
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2450/commits/ca7343edd88d1d476ea4c543c116952080e3c829
+  at: '2026-11-29T22:49:00Z'
+output:
+  base: 20c1aa98fde765d8ac14ef6daaf4c2e964183ba1
+  head: ca7343edd88d1d476ea4c543c116952080e3c829
+  text: |
+    Refs #2442
+
+    The acceptance tests of #2442, written before the code: 3 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Restarted by a check | `github.com/JN0V/workline/tests/conformance.TestCheckRestartsADeadLoop` |
+    | Not doubled | `github.com/JN0V/workline/tests/conformance.TestChecksStartNoSecondLoop` |
+    | After a stop | `github.com/JN0V/workline/tests/conformance.TestStoppedLoopIsRestartedByTheNextCheck` |
+
+    **Not tested**, no test can check it; a builder may object:
+
+    - A dry run stays dry: kept as today: guarded by `TestLoopDryRunLogsExactlyWhatTickLists`
+
+    **Unproven**: A dry run stays dry. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the restart step names workline-loop.yml in its `run` (gh workflow run workline-loop.yml, and its alive read), reads the loop's runs through `gh api`/`gh run list`, and keeps a check from starting a second loop by not dispatching when one is in progress — the tests locate the steps by that name and then run them against a fake gh. Only the template's copies are tested: the line's own .github copies are ported by a person.
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite

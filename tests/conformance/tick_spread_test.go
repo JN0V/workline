@@ -16,6 +16,7 @@ import (
 // calls, the comments read again answered 304 Not Modified, and every
 // beat lists the same jobs.
 func TestTickIssuesReadsKeptReadsAgainSpreadOverTheBeats(t *testing.T) {
+	t.Parallel()
 	s := newTickSandbox(t, 0)
 	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
 	first := s.beat(start)

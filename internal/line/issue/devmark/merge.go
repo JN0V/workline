@@ -64,18 +64,72 @@ type Merge struct {
 	Kept string
 }
 
+// Review is what the reviewer's summary on the pull request says, as
+// ReadMerge read it.
+func (m Merge) Review() Review {
+	return Review{Open: m.Open, ReviewedAt: m.ReviewedAt, Owed: m.Owed, Summary: m.Summary, Kept: m.Kept}
+}
+
+// Review is what the merge policy reads of the reviewer's summary on a
+// pull request, workline's own comment: the findings it holds open, the
+// head it names, whether its lenses are still owed, the comment itself.
+type Review struct {
+	Open       []string // findings that block, or warn and are Important
+	ReviewedAt string   // the head its verdict names; "" none
+	Owed       bool     // its rules only, every lens still owed
+	Summary    string   // the comment, its record in it
+	Kept       string   // the head a judge said a task keeps the behaviour on
+	// Why it cannot be read: edited by another, or a record that does
+	// not parse; "" when it can, or when there is none.
+	Why string
+}
+
+// ReadReview reads the reviewer's summary among a pull request's
+// comments workline kept: never read as no finding open when it cannot
+// be read (#705); the lenses that warn, read apart, hold nothing.
+func ReadReview(kept forge.Kept) Review {
+	var r Review
+	for _, marker := range ReviewerMarkers {
+		c, whole := kept.Last(marker)
+		switch {
+		case c == "":
+			continue
+		case !whole:
+			return Review{Why: "the reviewer's comment on it was edited by another: its findings cannot be read"}
+		}
+		if why := RecordUnread(c); why != "" {
+			return Review{Why: "the reviewer's findings on it cannot be read: " + why}
+		}
+		if marker != ReviewerMarkers[0] {
+			continue // the lenses that warn, read apart: never the verdict, never a hold
+		}
+		asked, _ := ReviewRows(c)
+		for _, x := range asked {
+			r.Open = append(r.Open, fmt.Sprintf("%s %s `%s`: %s", x.Holds, x.Lens, x.Where, x.Text))
+		}
+		if at := ReviewerAt.FindStringSubmatch(c); at != nil {
+			r.ReviewedAt = at[1]
+		}
+		if k := ReviewerKept.FindStringSubmatch(c); k != nil && k[1] == k[2] {
+			r.Kept = k[1]
+		}
+		r.Owed, r.Summary = ReviewerOwed.MatchString(c), c
+	}
+	return r
+}
+
 // Unreviewed says why no reviewer's verdict reads head, the pull
 // request's: none on it, one on another commit, or one whose lenses are
 // still owed; "" when the reviewer read head. With the developer's files
 // no longer fenced by the Scope, the review is what reads a file beyond
 // it: no change merges unread (ADR-0065, change 2).
-func (m Merge) Unreviewed(head string) string {
+func (r Review) Unreviewed(head string) string {
 	switch {
-	case m.ReviewedAt == "":
+	case r.ReviewedAt == "":
 		return "no reviewer's verdict is on it"
-	case m.ReviewedAt != head:
-		return fmt.Sprintf("the reviewer's verdict is on %s, not on its head %s", ShortSHA(m.ReviewedAt), ShortSHA(head))
-	case m.Owed:
+	case r.ReviewedAt != head:
+		return fmt.Sprintf("the reviewer's verdict is on %s, not on its head %s", ShortSHA(r.ReviewedAt), ShortSHA(head))
+	case r.Owed:
 		return fmt.Sprintf("the reviewer's lenses have not read its head %s yet: only its rules ran", ShortSHA(head))
 	}
 	return ""
@@ -127,36 +181,12 @@ func ReadMerge(f forge.Forge, mr forge.MergeRequest) (Merge, error) {
 	}
 	m.Kind, m.Label = IssueKind(is.Labels)
 	m.Milestone = is.Milestone
-	for _, marker := range ReviewerMarkers {
-		c, whole := kept.Last(marker)
-		switch {
-		case c == "":
-			continue
-		case !whole:
-			m.Why = "the reviewer's comment on it was edited by another: its findings cannot be read"
-			return m, nil
-		}
-		if why := RecordUnread(c); why != "" {
-			// Never read as no finding open: a comment from an older
-			// engine, or a record that does not parse, holds it (#705).
-			m.Why = "the reviewer's findings on it cannot be read: " + why
-			return m, nil
-		}
-		if marker != ReviewerMarkers[0] {
-			continue // the lenses that warn, read apart: never the verdict, never a hold
-		}
-		asked, _ := ReviewRows(c)
-		for _, x := range asked {
-			m.Open = append(m.Open, fmt.Sprintf("%s %s `%s`: %s", x.Holds, x.Lens, x.Where, x.Text))
-		}
-		if at := ReviewerAt.FindStringSubmatch(c); at != nil {
-			m.ReviewedAt = at[1]
-		}
-		if k := ReviewerKept.FindStringSubmatch(c); k != nil && k[1] == k[2] {
-			m.Kept = k[1]
-		}
-		m.Owed, m.Summary = ReviewerOwed.MatchString(c), c
+	r := ReadReview(kept)
+	if r.Why != "" {
+		m.Why = r.Why
+		return m, nil
 	}
+	m.Open, m.ReviewedAt, m.Owed, m.Summary, m.Kept = r.Open, r.ReviewedAt, r.Owed, r.Summary, r.Kept
 	return m, nil
 }
 

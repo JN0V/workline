@@ -28,6 +28,8 @@ merge: {autonomy: normal}   # a project's choice, never a default
   the set-up ([reverts](merge-policy-reverts.md)).
 - **The developer's code**: a fix alone, a feature with a yes
   ([the developer's code](merge-policy-code.md)).
+- **A contributor's pull request**: alone once reviewed on its head,
+  where the project lets it ([a contributor's](merge-policy-contributor.md)).
 
 ## What never merges alone
 

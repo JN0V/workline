@@ -1,0 +1,44 @@
+case: merge/contributor-review-short-red-or-open-waits
+about: "No independent review that judged it ready, no merge alone: with `merge: {autonomy: normal, alone: [contributor]}`, three contributors' pull requests. #7's review fell short (`review-not-whole`): only a person's `workline:accepted-whole` takes it. #8's verdict is red. #9's verdict passed, but the reviewer's summary on its head holds a finding that is Important. None is accepted, no auto-merge turned on."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/short && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): two hours' && git push -q origin feat/short && git checkout -q main"
+    - "git checkout -qb feat/red && sed -i 's/3600/0/' src/auth/token.go && git commit -qam 'feat(auth): no expiry' && git push -q origin feat/red && git checkout -q main"
+    - "git checkout -qb feat/open && sed -i 's/3600/60/' src/auth/token.go && git commit -qam 'feat(auth): one minute' && git push -q origin feat/open && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/short", name: workline/verdict, state: failure, description: "short: [review-not-whole] its review falls short (review-not-whole): the change is too large for the reviewer's parts", by: workline-bot}
+      - {commit: "feat/red", name: workline/verdict, state: failure, description: "red: [correctness] the line's verdict on its head is block (reviewer block): correctness", by: workline-bot}
+      - {commit: "feat/open", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - {id: 7, branch: feat/short, base: main, author: dana, labels: [], comments: [], pushes: [{head: feat/short, at: "2026-01-04T09:00:00Z", by: dana}]}
+      - {id: 8, branch: feat/red, base: main, author: dana, labels: [], comments: [], pushes: [{head: feat/red, at: "2026-01-04T09:00:00Z", by: dana}]}
+      - id: 9
+        branch: feat/open
+        base: main
+        author: dana
+        labels: []
+        pushes: [{head: feat/open, at: "2026-01-04T09:00:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | correctness | `src/auth/token.go:4` | Important: one minute signs users out mid-form. |\n\n<!-- workline:at head=ce6d063b58455ae3bdc2bf75ea1f2882a2fe7da9 run=7 -->\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"warns\",\"where\":\"src/auth/token.go:4\",\"severity\":\"Important\",\"text\":\"one minute signs users out mid-form.\"}] -->\n<!-- workline:record reviewed=ce6d063b58455ae3bdc2bf75ea1f2882a2fe7da9 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: review-short, where: "#7", message: "a contributor's pull request, but its review falls short"}
+    - {rule: verdict-red, where: "#8", message: "a contributor's pull request, but the line's verdict on its head is"}
+    - {rule: waits-for-a-yes, where: "#9", message: "a contributor's, but the reviewer's findings are open: warns correctness `src/auth/token.go:4`: Important: one minute signs users out mid-form."}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false}
+      - {id: 8, auto-merge: false}
+      - {id: 9, auto-merge: false, comment-contains: ["**Waiting for a person's yes**", "one minute signs users out mid-form"]}
+    statuses:
+      - {commit: "feat/short", name: workline/accepted, state: failure, by: workline-bot}
+      - {commit: "feat/red", name: workline/accepted, state: failure, by: workline-bot}
+      - {commit: "feat/open", name: workline/accepted, absent: true}

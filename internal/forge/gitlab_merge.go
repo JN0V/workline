@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -13,6 +14,10 @@ import (
 // automatic merge when all merge checks for 1a2b3c4d pass", "set to
 // auto-merge" (later versions).
 var autoMergeOn = regexp.MustCompile(`(?i)^(enabled an automatic merge\b|set to auto-merge\b)`)
+
+// autoMergeOff is GitLab's system note on auto-merge turned off: by a
+// person or a token ("canceled"), or by GitLab itself ("aborted").
+var autoMergeOff = regexp.MustCompile(`(?i)^(cancel+ed|aborted) the automatic merge\b`)
 
 // MergeState reads a merge request — draft, head, auto-merge and who set
 // it, its head pipeline's status, or, that one canceled, an older one's on
@@ -91,14 +96,28 @@ func (g *gitlab) MergeState(mr MergeRequest) (MergeState, error) {
 		Body    string `json:"body"`
 		System  bool   `json:"system"`
 		Created string `json:"created_at"`
+		Author  *struct {
+			Username string `json:"username"`
+		} `json:"author"`
 	}](out)
 	if err != nil {
 		return MergeState{}, err
 	}
+	offAt, offBy := "", ""
 	for _, n := range notes {
-		if n.System && autoMergeOn.MatchString(n.Body) {
+		switch {
+		case n.System && autoMergeOn.MatchString(n.Body):
 			st.AutoMergeAt = max(st.AutoMergeAt, n.Created)
+		case n.System && autoMergeOff.MatchString(n.Body) && n.Created >= offAt:
+			// Aborted by GitLab itself is no one's to tell: unknown.
+			offAt, offBy = n.Created, ""
+			if n.Author != nil && !strings.HasPrefix(strings.ToLower(n.Body), "aborted") {
+				offBy = n.Author.Username
+			}
 		}
+	}
+	if !st.AutoMerge && offAt != "" && offAt >= st.AutoMergeAt {
+		st.AutoMergeOffBy = offBy
 	}
 	return st, nil
 }

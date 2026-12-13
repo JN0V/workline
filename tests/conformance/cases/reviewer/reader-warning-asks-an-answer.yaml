@@ -10,9 +10,10 @@ run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: 
 expect:
   status: pass
   agent-calls: 1
-  summary: "the reader: 0 blocking, 1 warnings"
+  summary: "the reader: 0 blocking, 1 warning"
+  stdout-lacks: ["1 warnings"]
   findings:
     - {rule: verifier, where: "calc/calc.go:9", level: warn, message: "Important: the comment above Average still says it divides by the count"}
   forge:
     merge-requests:
-      - {id: 5, comments: 1, comment-contains: ["\"holds\":\"warns\",\"where\":\"calc/calc.go:9\",\"severity\":\"Important\""], comment-lacks: ["| **blocks** |"]}
+      - {id: 5, comments: 1, comment-contains: ["\"holds\":\"warns\",\"where\":\"calc/calc.go:9\",\"severity\":\"Important\"", "; the reader: 0 blocking, 1 warning.\n"], comment-lacks: ["| **blocks** |"]}

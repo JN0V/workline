@@ -41,7 +41,7 @@ func TestUnreviewed(t *testing.T) {
 		{"owed", devmark.Merge{ReviewedAt: head, Owed: true}, "the reviewer's lenses have not read its head 4feb95c yet: only its rules ran"},
 		{"head", devmark.Merge{ReviewedAt: head}, ""},
 	} {
-		if got := c.m.Unreviewed(head); got != c.want {
+		if got := c.m.Review().Unreviewed(head); got != c.want {
 			t.Errorf("%s: %q, want %q", c.name, got, c.want)
 		}
 	}

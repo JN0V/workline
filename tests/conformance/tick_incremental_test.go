@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -96,6 +97,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 		t.Skip("jq is not installed")
 	}
 	root := t.TempDir()
+	machine := testMachine(t, root)
 	repo, bin, state := filepath.Join(root, "repo"), filepath.Join(root, "bin"), filepath.Join(root, "state")
 	for _, d := range []string{filepath.Join(repo, ".workline"), bin, state} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
@@ -107,8 +109,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{"init", "-q"}, {"commit", "-q", "--allow-empty", "-m", "init"}} {
-		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
-		cmd.Env = hermeticEnv()
+		cmd := gitWith(machine, append([]string{"-C", repo}, args...)...)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
 		}
@@ -203,7 +204,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 			}
 			cmd := exec.Command(engineBin, "tick", "--forge", "github", "--issues", "--json", "--now", now.Format(time.RFC3339))
 			cmd.Dir = repo
-			cmd.Env = append(hermeticEnv(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"), "FAKE_DIR="+state, "GH_TOKEN=t")
+			cmd.Env = append(slices.Clone(machine), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"), "FAKE_DIR="+state, "GH_TOKEN=t")
 			if limit > 0 {
 				cmd.Env = append(cmd.Env, fmt.Sprintf("FAKE_LIMIT=%d", limit))
 			}
@@ -244,6 +245,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 // Then the beat costs at most 2 of the quota, its reads answered 304
 // Not Modified.
 func TestTickIssuesQuietBeatCostsAlmostNothing(t *testing.T) {
+	t.Parallel()
 	s := newTickSandbox(t, 0)
 	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
 	s.beat(start)
@@ -258,6 +260,7 @@ func TestTickIssuesQuietBeatCostsAlmostNothing(t *testing.T) {
 // When the loop runs `workline tick --issues`,
 // Then the beat sends at most 30 calls, not 171.
 func TestTickIssuesBusyBeatReadsWhatMoved(t *testing.T) {
+	t.Parallel()
 	s := newTickSandbox(t, 0)
 	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
 	s.beat(start)
@@ -275,6 +278,7 @@ func TestTickIssuesBusyBeatReadsWhatMoved(t *testing.T) {
 // Then its ticks use at most 240 calls in the hour, and no run fails
 // with `API rate limit exceeded`.
 func TestTickIssuesBeatsStayUnderTheQuotaInABusyHour(t *testing.T) {
+	t.Parallel()
 	s := newTickSandbox(t, 240)
 	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
 	total := 0
@@ -306,6 +310,7 @@ func TestTickIssuesBeatsStayUnderTheQuotaInABusyHour(t *testing.T) {
 // Then both list the same due issues, rounds and answers, the
 // incremental one with at most 30 calls and fewer than the other.
 func TestTickIssuesListsTheSameIncrementallyAndFromScratch(t *testing.T) {
+	t.Parallel()
 	incremental, scratch := newTickSandbox(t, 0), newTickSandbox(t, 0)
 	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
 	incremental.beat(start)
@@ -333,6 +338,7 @@ func TestTickIssuesListsTheSameIncrementallyAndFromScratch(t *testing.T) {
 // Then the comments and timelines are read again (more calls than the
 // quiet beat sent) and the same jobs are listed.
 func TestTickIssuesReadsAKeptReadAgainAfterAnHour(t *testing.T) {
+	t.Parallel()
 	s := newTickSandbox(t, 0)
 	start := time.Date(2026, 11, 28, 13, 0, 0, 0, time.UTC)
 	s.beat(start)

@@ -1,0 +1,42 @@
+case: merge/contributor-another-pusher-waits
+about: "A contributor's pull request is its author's, as the forge records its pushes: with `merge: {autonomy: normal, alone: [contributor]}`, two pull requests opened by dana, each reviewed whole on its head, its verdict passed. eve pushed to #7's branch too; #8's pushes the forge does not record. Neither merges alone: each waits for a person's label."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feat/sessions && git checkout -q main"
+    - "git checkout -qb feat/unrecorded && sed -i 's/3600/5400/' src/auth/token.go && git commit -qam 'feat(auth): ninety minutes' && git push -q origin feat/unrecorded && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/sessions", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "feat/unrecorded", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/sessions
+        base: main
+        author: dana
+        labels: []
+        pushes: [{head: feat/sessions, at: "2026-01-04T09:00:00Z", by: dana}, {head: feat/sessions, at: "2026-01-04T09:20:00Z", by: eve}]
+        comments: ["**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"]
+      - id: 8
+        branch: feat/unrecorded
+        base: main
+        author: dana
+        labels: []
+        comments: ["**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=ca0a64d728f82fb06809b0b5ce486776f9a18d6a run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=ca0a64d728f82fb06809b0b5ce486776f9a18d6a runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"]
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#7", message: "a contributor's, opened by dana, but eve pushed to its branch"}
+    - {rule: waits-for-a-yes, where: "#8", message: "a contributor's, opened by dana, but who pushed to its branch the forge does not say"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false}
+      - {id: 8, auto-merge: false}
+    statuses:
+      - {commit: "feat/sessions", name: workline/accepted, absent: true}
+      - {commit: "feat/unrecorded", name: workline/accepted, absent: true}

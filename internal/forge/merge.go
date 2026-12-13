@@ -102,6 +102,11 @@ type MergeState struct {
 	AutoMergeAt  string `json:"auto-merge-at,omitempty"`
 	AutoMergeBy  string `json:"auto-merge-by,omitempty"`
 	AutoMergeBot bool   `json:"auto-merge-bot,omitempty"`
+	// AutoMergeOffBy: who turned auto-merge off last, since it was last
+	// turned on, as the forge names an account (an app `<app>[bot]`); ""
+	// when it is on, was never turned off, or the forge does not say who:
+	// read as a person's, the veto (ADR-0079).
+	AutoMergeOffBy string `json:"auto-merge-off-by,omitempty"`
 	// Checks: its head's checks as the forge sums them up — success,
 	// pending, failure; "" none, or unread (ChecksUnread says why).
 	Checks       string `json:"checks,omitempty"`
