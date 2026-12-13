@@ -38,7 +38,8 @@ Words used below:
 
 - **The live part fits in one day, not a window of days.** The V1
   acceptance round of 2026-11-11 did it: 9 real chains on 3 copies,
-  engine pinned, 19 to 177 minutes each, on the local forge, nothing
+  engine pinned, 19 to 177 minutes each
+  ([#1266](https://github.com/JN0V/workline/issues/1266)), on the local forge, nothing
   pushed ([ADR-0052, its
   amendment](../../adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted)).
   Run it again, larger, on the candidate.
@@ -77,7 +78,9 @@ Words used below:
 ## 2. Parallel copies instead of calendar days
 
 - **It works for chains.** Copies are independent. On 11-11, 9 chains
-  ran on 3 copies, `reconcile` and `follow` every 5 minutes. The
+  ran on 3 copies, `reconcile` and `follow` every 5 minutes
+  ([#1266](https://github.com/JN0V/workline/issues/1266), for every
+  figure of this section). The
   longest took 177 minutes (a C++ feature), the shortest 19 (a Kotlin
   bug).
 - **What bounds it:**
@@ -107,7 +110,7 @@ three ticks are a day, and 3,000 seeds cross many days.
 | The reviewer's 24 hours before a fix merges | Two developer cases | Not in the simulator: its pull request route is empty (`sim_test.go:195-196`) |
 
 - **To close in step 2**: the fake forge dates the line's comments; the
-  reviewer runs on the simulator's pull request route; #2779 fixed, or
+  reviewer runs on the simulator's pull request route; [#2779](https://github.com/JN0V/workline/issues/2779) fixed, or
   skipped with its issue.
 - **Then the 48 hours can go.** The clocks run on the candidate commit,
   by 3,000 seeds and by their cases.
@@ -128,7 +131,7 @@ How each gate went, from the ADR to the third version.
 | Live | 0 blocks after a person's answer for 7 days; 15 chains judged | **Round L**: 12 chains on 4 local copies (C++, Kotlin, Go, Python), real issues. **Round G**: the two trial copies on GitHub, their open bugs and the release's try. Same day | Real agents carry real needs to a merge, in four languages, on the candidate; the App, Actions, auto-merge and the tick on GitHub | Anything that needs days; a real maintainer's fresh needs | Medium. The watch after the candidate takes it over |
 | Judged chains | The maintainer judges 15 chains | Chains seeded from replay cases scored against his recorded points by the replay's meaning scorer; he reads the failures and 3 to 5 samples | His past judgement, applied to today's line, without his time | His judgement on new work | Medium: tune-set cases are in-sample. The result gives the count of each kind |
 | Held out | 8 of 10, 6 runs | The same, beside the rounds | Judgement on cases no fix was written from | Nothing | The developer has 6 scored cases: add cases before the candidate |
-| V1, then 1.0 | V1 then 1.0 | V1 is `1.0.0-rc.1`, rolled back by one pin pull request; **1.0 after 15 chains merged with no rollback**, on DomoticsCore, the trial copies and workline; no day count | The long watch, in production, on real work | A fixed number of quiet days | A candidate pulled back: that is its use ([release candidates](../../release-candidate.md)) |
+| V1, then 1.0 | 1.0 released at the V1 decision | V1 is `1.0.0-rc.1`, rolled back by one pin pull request; **1.0 after 15 chains merged with no rollback**, on DomoticsCore, the trial copies and workline; no day count | The long watch, in production, on real work | A fixed number of quiet days | A candidate pulled back: that is its use ([release candidates](../../release-candidate.md)) |
 
 ### The bars and the watch
 
