@@ -728,7 +728,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 // toTestsFirst says whether the product owner's ready sends an issue to
 // its tests (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): the project routes the tester. A
 // Validation in prose goes too: the tester names its scenarios (#855,
-// #1019), never ready with its tests skipped.
+// #1019). A ready kept from before stays ready in prose (#788).
 func toTestsFirst(repo string) bool {
 	line, err := routing.Load(repo)
 	return err == nil && line.Runs("tester")
