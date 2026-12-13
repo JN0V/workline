@@ -149,10 +149,10 @@ lenses that block, and a warn finding may post after it
     (`{correctness: block}`): it holds the merge.
   - The spec lenses, by lens, as before.
 - The judge's independence (`judge-at-least`), and `forge-writes`.
-- **Caps**: findings, issues, questions, lines read and tokens a run may
-  spend ([caps](docs/settings.md#caps)).
+- **Caps**: findings, questions, lines read and tokens a run may spend
+  ([caps](docs/settings.md#caps)).
 - **Gone with the lenses**: `lenses`, `lenses-per-push`,
   `commits-per-push`, `parts-max`, `diff-alone`,
-  `judge-at-least-by-role`, `verifier`, `tests-lines-max`. Still set, they are read no
-  more, said in one warning a run.
+  `judge-at-least-by-role`, `verifier`, `tests-lines-max`, `issues-max`.
+  Still set, they are read no more, said in one warning a run.
 - **Every key**, its default and what it does: [settings](docs/settings.md).
