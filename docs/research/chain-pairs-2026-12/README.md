@@ -111,15 +111,18 @@ for it, fails on the base and passes on the fix. Its real answers are in
 | `TestPairProductOwnerToTester` | product owner → tester | the tester's task holds both scenarios; its Wrap test on its Draft, which refers to the issue without closing it; the issue ready |
 | `TestPairTesterAnswerAsKeptDoesNotStall` | the same, the tester's answer as the trial kept it (no `covers` for Normal use) | the issue still reaches the developer, the tester asked at most twice |
 | `TestPairTesterToDeveloper` | tester → developer | the developer's branch starts from the tester's; the test unchanged on it; the fix on it; its pull request closes the issue, out of Draft, its proof green |
-| `TestPairDeveloperReviewerDeveloper` | developer → reviewer → developer | the reviewer blocks a fix the frozen test passes (0 handed out after the wrap); a round is due, its task holds the block; a new head, the test unchanged; the reviewer clean; auto-merge never on before |
+| `TestPairDeveloperReviewerDeveloper` | developer → reviewer → developer | the reviewer blocks a fix the frozen test passes (0 handed out after the wrap); the person's yes on that head arms nothing; a round is due, its task holds the block; a new head, the test unchanged; the reviewer clean |
 | `TestPairReviewPassPersonMergeDone` | reviewer pass → person → merge → Done | the documentalist never blocks (the maintainer's decision of 2026-12-13: it informs); nothing arms before the person's label; their label arms auto-merge; the merge closes the issue; the push to main closes the tester's Draft and takes the line's labels off |
 
 - The pairs run CI's jobs on a pull request themselves: the
   merge-request line on a checkout of each new head, its verdict kept
   (`follow --verdict`), each review round due
   (`workline develop --merge-request`), `follow` on a push to main.
-- The simulator's own line has the reviewer on its pull requests now:
-  it answers clean and takes no turn of the seeded script, as the judge.
+- The simulator's own line has the reviewer on its pull requests now,
+  its findings blocking as DomoticsCore's: it answers clean and takes no
+  turn of the seeded script, as the judge. Its step must pass on an
+  accepted head, and a passed head must arm auto-merge: a reviewer that
+  blocked every pull request fails the traces.
 - Not asserted, as step 3 changes them: the reader's answer form
   (inventory R1), how a scenario with no new test is declared (T3, T10),
   the judge's calls (R12, R13), the engine merging the base into a
