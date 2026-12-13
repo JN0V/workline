@@ -7,7 +7,6 @@ sources:
   - roles/reviewer/code/resolve.go#answered
   - roles/reviewer/code/resolve.go#ofThisSide
   - roles/reviewer/code/resolve.go#gone
-  - roles/reviewer/code/resolve.go#readAgain
   - roles/reviewer/code/record.go#retested
   - roles/reviewer/code/resolve.go#resolvedLine
   - roles/reviewer/code/resolve.go#fixedRows
@@ -35,16 +34,10 @@ Part of [each finding on its line](lines.md).
   ([#1039](https://github.com/JN0V/workline/issues/1039)), as a block
   goes ([judge](verdict.md#a-block-stands-until-a-commit-answers-it)):
   - its line is no longer at the head: changed, or removed;
-  - or its lens reads the file again and finds it no more, its judge's
-    no included;
   - or, a warning only, the developer's round answered it with a fix
     pushed, its tests green, and the next run does not raise it again
     ([#1050](https://github.com/JN0V/workline/issues/1050)): a warning
     asks nothing, its lens may never read the file again.
-  - or the tester answered that it added a test, in a file its lens
-    reads this run and does not raise it again: that file need not
-    name the finding's
-    ([#2194](https://github.com/JN0V/workline/issues/2194)).
   - The summary comment counts them, under **Resolved**.
 - **Left open**: found again, a block still standing, a lens that read
   elsewhere, a warning nothing answered; one a person opened, or

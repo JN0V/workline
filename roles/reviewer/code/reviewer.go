@@ -1618,11 +1618,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if onForge {
 		r := lensesRead{}
 		if len(c.Failed) == 0 && unjudged == 0 { // read whole, as a block goes by (reread)
-			files, err := codeFiles(repo, s, st.lensFrom(), st.lensTo())
-			if err != nil {
-				return Review{}, nil, err
-			}
-			r = lensesRead{lenses: facets(st), files: paths(files)}
+			r = lensesRead{lenses: facets(st)}
 		}
 		fallback = append(fallback, summaryIntention(repo, s, st, &v, related, &r))
 	}

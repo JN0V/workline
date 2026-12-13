@@ -7,27 +7,21 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // lensesRead is what a run's lenses read: those that answered, on a review
-// read whole (no lens failed, no finding left unjudged), and the files of
-// the commits they read. A run asking no lens reads nothing.
+// read whole (no lens failed, no finding left unjudged). A run asking no
+// lens reads nothing.
 type lensesRead struct {
 	lenses []string
-	files  []string
 	reader bool // the one reader read the head whole: a lens it replaced reads nothing again
 }
 
 // answered are the reviewer's own open threads on this run's side that
 // the code now answers, as a block goes (judge.md): its keyed line gone
-// from the head, or its lens read the file again (a test file touching it,
-// for the tests lens) and found it no more; or the test file the tester
-// answered it added, read by its lens this run, the finding not raised
-// again (#2194); or its lens is one the reader replaced, the reader
+// from the head; or its lens is one the reader replaced, the reader
 // having read the head (#2805). A thread a person opened or spoke in is
 // left; one unread is said, never an error.
 func answered(repo string, s Settings, st state, lines []forge.LineComment, r lensesRead) ([]string, *verdict.Finding) {
@@ -77,12 +71,6 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		}
 	}
 	fixed := fixedRows(kept)
-	var added []reviewmark.Answer
-	for _, c := range kept.Each("<!-- workline:sticky=tester/" + testmark.TesterAnswerKey) {
-		if a, ok := reviewmark.Added(c); ok {
-			added = append(added, a)
-		}
-	}
 	var out []string
 	for _, t := range threads {
 		if t.Resolved || len(t.Comments) == 0 || !kept.Wrote(t.Comments[0]) {
@@ -103,52 +91,15 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		// it again: its warning waits for a run that reads cleanly.
 		failed := slices.Contains(facets(st), by) && !slices.Contains(r.lenses, by)
 		warnFixed := !s.AIFindings.Blocks(by) && !failed && fixedWarn(fixed, by, t)
-		title, _ := lineTitle(t.Comments[0].Body)
-		// The test the tester added for it, its lens reading it this
-		// run: the file need not touch the finding's by name (#2194).
-		file, ok := answerTo(added, fmt.Sprintf("%s:%d", t.Path, t.Line), title)
-		testRead := ok && slices.Contains(r.lenses, by) && slices.Contains(r.files, file)
 		// A lens one reader replaced (docs/adr/0078 §2) reads the file no
 		// more: the reader having read the head whole, its answer stands in
 		// the thread's place (#2805).
 		replaced := r.reader && slices.Contains(changeLenses, by)
-		if gone(linesOf(t.Path), t.Path, by, keys[0]) || readAgain(r, by, t.Path) || warnFixed || testRead || replaced {
+		if gone(linesOf(t.Path), t.Path, by, keys[0]) || warnFixed || replaced {
 			out = append(out, t.ID)
 		}
 	}
 	return out, nil
-}
-
-// fileOf is the file of a place, path:line.
-func fileOf(where string) string {
-	if path, _, ok := fileLine(where); ok {
-		return path
-	}
-	return where
-}
-
-// answerTo is the tester's answer, among answers, to the finding titled
-// title at where: one naming it by its title, on its file, its line moved
-// or not; one with no title, on its line. The last one said wins.
-func answerTo(answers []reviewmark.Answer, where, title string) (string, bool) {
-	reason, found := "", false
-	for _, a := range answers {
-		if a.Title != "" && (a.Title != reviewmark.FindingTitle(title) || fileOf(a.Where) != fileOf(where)) || a.Title == "" && a.Where != where {
-			continue
-		}
-		reason, found = a.Reason, true
-	}
-	return reason, found
-}
-
-// lineTitle is the title of a finding's comment on its line (lineBody).
-func lineTitle(body string) (string, bool) {
-	_, rest, ok := strings.Cut(body, "**Important: ")
-	if !ok {
-		return "", false
-	}
-	title, _, _ := strings.Cut(rest, "**")
-	return "Important: " + title, true
 }
 
 // ofThisSide says whether a key's finder is this run's to settle: on the
@@ -166,12 +117,6 @@ func gone(lines []string, path, by, key string) bool {
 		}
 	}
 	return true
-}
-
-// readAgain says whether the lens by read the file again and did not find
-// its finding: the file among those the commits it read change.
-func readAgain(r lensesRead, by, path string) bool {
-	return slices.Contains(r.lenses, by) && slices.Contains(r.files, path)
 }
 
 // resolvedLine is what the summary comment says of the conversations it
