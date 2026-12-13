@@ -1,7 +1,8 @@
-# From: the trial copy's #18 (DomoticsCore #160). The trial's developer
-# answered `[]` (traces/answers/trial-18/03-developer.txt): its code was
-# in its worktree, which the run did not keep. Rebuilt from the issue's
-# Scope and Validation: subscribe skips a number still in use, and 0, so
+# Rebuilt (invented) from the issue's Scope, for the trial copy's #18
+# (DomoticsCore #160): the trial's developer answered `[]`
+# (traces/answers/trial-18/03-developer.txt), its code in its worktree,
+# which the run did not keep. From the Scope and the Validation:
+# subscribe skips a number still in use, and 0, so
 # a wrapped counter never hands out a live number again; written whole
 # to the fixture's EventBus.h, as a developer's patch.
 - patch:
