@@ -13,6 +13,7 @@ import (
 // review being on the pull request. Asked for, with no terminal to ask on,
 // the push is refused and nothing reaches the remote.
 func TestPushNeedsAPerson(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name, config string
 		pushed       bool
@@ -22,7 +23,7 @@ func TestPushNeedsAPerson(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			work := t.TempDir()
-			env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
+			env := append(testMachine(t, work), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
 			run := func(dir string, args ...string) (string, error) {
 				cmd := exec.Command(args[0], args[1:]...)
 				cmd.Dir, cmd.Env = dir, env
@@ -156,11 +157,12 @@ func TestDocsSaysWhatBecameOfEachDoc(t *testing.T) {
 // with their commits, never a question. The docs suspect from before are not
 // read at a push: the merge request and gardening say them (ADR-0050).
 func TestPushCountsTheDocs(t *testing.T) {
+	t.Parallel()
 	work := t.TempDir()
-	env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
+	env := append(testMachine(t, work), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
 	os.WriteFile(filepath.Join(work, "gitconfig"), nil, 0o644)
 	remote, repo := filepath.Join(work, "remote.git"), filepath.Join(work, "repo")
-	if out, err := exec.Command("git", "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
+	if out, err := gitWith(env, "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
 		t.Fatal(string(out))
 	}
 	if err := build(repo, "documented", []string{
@@ -207,6 +209,7 @@ func TestPushCountsTheDocs(t *testing.T) {
 // blocks. Within it, nothing more. A push a step stops says them before
 // it stops, two branches pushed at once their steps together.
 func TestPushSaysItsSeconds(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name, routing, gates, message string
 		branch, stopped               bool
@@ -224,10 +227,10 @@ func TestPushSaysItsSeconds(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			work := t.TempDir()
-			env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
+			env := append(testMachine(t, work), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
 			os.WriteFile(filepath.Join(work, "gitconfig"), nil, 0o644)
 			remote, repo := filepath.Join(work, "remote.git"), filepath.Join(work, "repo")
-			if out, err := exec.Command("git", "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
+			if out, err := gitWith(env, "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
 				t.Fatal(string(out))
 			}
 			config := "routing: " + c.routing + "\n" + c.gates + "\n"
@@ -284,10 +287,11 @@ func message(m string) string {
 // moves, refs/workline/docs-judged — to HEAD, pushed or not. The ref moves
 // once a run passed with nothing left for a person to review.
 func TestDocsFromWhereLastJudged(t *testing.T) {
+	t.Parallel()
 	work := t.TempDir()
-	env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
+	env := testMachine(t, work)
 	remote, repo := filepath.Join(work, "remote.git"), filepath.Join(work, "repo")
-	if out, err := exec.Command("git", "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
+	if out, err := gitWith(env, "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
 		t.Fatal(string(out))
 	}
 	if err := build(repo, "documented", []string{
@@ -310,7 +314,7 @@ func TestDocsFromWhereLastJudged(t *testing.T) {
 		return string(out)
 	}
 	ref := func() string {
-		out, _ := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", "refs/workline/docs-judged").Output()
+		out, _ := gitWith(env, "-C", repo, "rev-parse", "-q", "--verify", "refs/workline/docs-judged").Output()
 		return strings.TrimSpace(string(out))
 	}
 	// 0. No agent: nothing judged, the ref stays.
@@ -326,14 +330,13 @@ func TestDocsFromWhereLastJudged(t *testing.T) {
 		t.Fatalf("the ref moved before a person reviewed the fix")
 	}
 	// 2. The person commits it; judged again, nothing to change: the ref moves to HEAD.
-	commit := exec.Command("git", "-C", repo, "commit", "-qam", "docs: tokens last two hours")
-	commit.Env = append(env, "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
+	commit := gitWith(append(env, "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig")), "-C", repo, "commit", "-qam", "docs: tokens last two hours")
 	os.WriteFile(filepath.Join(work, "gitconfig"), nil, 0o644)
 	if out, err := commit.CombinedOutput(); err != nil {
 		t.Fatal(string(out))
 	}
 	out := docs("--ai", "none")
-	head, _ := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
+	head, _ := gitWith(env, "-C", repo, "rev-parse", "HEAD").Output()
 	if ref() != strings.TrimSpace(string(head)) {
 		t.Fatalf("the ref did not move to HEAD once the docs were judged:\n%s", out)
 	}
@@ -348,13 +351,14 @@ func TestDocsFromWhereLastJudged(t *testing.T) {
 // the committer does not judge them again (their committer, noreply@github.com,
 // is on no one's list).
 func TestPushAfterMergingMain(t *testing.T) {
+	t.Parallel()
 	work := t.TempDir()
-	env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
+	env := append(testMachine(t, work), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
 	os.WriteFile(filepath.Join(work, "gitconfig"), nil, 0o644)
 	os.MkdirAll(filepath.Join(work, "config", "workline"), 0o755)
 	os.WriteFile(filepath.Join(work, "config", "workline", "allowed-identities"), []byte("^fixture@example\\.invalid$\n"), 0o644)
 	remote, repo := filepath.Join(work, "remote.git"), filepath.Join(work, "repo")
-	if out, err := exec.Command("git", "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
+	if out, err := gitWith(env, "init", "-q", "--bare", remote).CombinedOutput(); err != nil {
 		t.Fatal(string(out))
 	}
 	if err := build(repo, "documented", []string{
