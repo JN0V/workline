@@ -228,7 +228,7 @@ type JudgeRead struct {
 // Spent is what one call of the review used: a lens's (or the lenses',
 // asked together), or a judge's on one finding.
 type Spent struct {
-	For       string `json:"for"`             // the part (1-lenses, 2-edge-cases) or the judge's question (judge/03)
+	For       string `json:"for"`             // the part (1-lenses, 2-edge-cases) or the judge's question (judge/03), or "reader"
 	Lenses    string `json:"lenses"`          // the lenses it was for
 	Where     string `json:"where,omitempty"` // a judge's: the finding's place
 	Model     string `json:"model,omitempty"`

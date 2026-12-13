@@ -11,6 +11,9 @@ expect:
   status: pass
   agent-calls: 1
   summary: "tokens: 25964 in, 890 out (1 call)"
+  run-files:
+    out/review.json:
+      contains: ["\"for\": \"reader\""]
   forge:
     merge-requests:
       - id: 5

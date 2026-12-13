@@ -50,7 +50,7 @@ func spent(runDir string, st state, c candidates) []Spent {
 			continue
 		}
 		if call.For == "" { // the one reader, asked after the review settled
-			out = append(out, Spent{For: call.Task, Lenses: verifierLens, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut})
+			out = append(out, Spent{For: "reader", Lenses: verifierLens, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut})
 			continue
 		}
 		s := Spent{For: call.For, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut}
