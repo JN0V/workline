@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -19,6 +20,7 @@ type answers struct {
 	freeOf string              // freed's reason; "" when not free
 	mr     *forge.MergeRequest // round's pull request
 	full   string              // room's reason to wait
+	fail   error               // room's error
 }
 
 func (a *answers) timedOut(Record) (key, said, waits string, err error) {
@@ -43,7 +45,7 @@ func (a *answers) round() (*forge.MergeRequest, error) {
 
 func (a *answers) room(time.Time) (why, passed string, err error) {
 	a.asked = append(a.asked, "room")
-	return a.full, "", nil
+	return a.full, "", a.fail
 }
 
 func (a *answers) woken(now Record) (Record, error) {
@@ -298,5 +300,39 @@ func TestDecideUnreadBodyAgainAfterTheBackoff(t *testing.T) {
 		if !slices.Equal(a.asked, c.asked) {
 			t.Errorf("%s ago: asked %v, want %v", c.ago, a.asked, c.asked)
 		}
+	}
+}
+
+func TestDecideWaitsForRoom(t *testing.T) {
+	a := &answers{full: "doing holds 2 issues, its limit"}
+	res := &Result{}
+	st, w, err := decide(res, factsIn(t, "ready", a))
+	if err != nil || st != nil || w == nil {
+		t.Fatalf("decide = %v, %v, %v; want the wait written", st, w, err)
+	}
+	if w.Waits != a.full || w.Record.Waits != "doing" {
+		t.Errorf("write = %+v, want it waiting on doing", w)
+	}
+	if got := rulesOf(res); !slices.Equal(got, []string{"state-waits"}) ||
+		res.Findings[0].Message != "its state, ready, waits to wake the developer: "+a.full {
+		t.Errorf("findings = %v", res.Findings)
+	}
+	if want := []string{"round", "room"}; !slices.Equal(a.asked, want) {
+		t.Errorf("asked %v, want %v: not woken while it waits", a.asked, want)
+	}
+}
+
+func TestDecideReturnsAnAsksError(t *testing.T) {
+	a := &answers{fail: errors.New("the forge is down")}
+	res := &Result{}
+	st, w, err := decide(res, factsIn(t, "ready", a))
+	if !errors.Is(err, a.fail) || st != nil || w != nil {
+		t.Fatalf("decide = %v, %v, %v; want the ask's error alone", st, w, err)
+	}
+	if len(res.Findings) != 0 {
+		t.Errorf("findings = %v, want none said", res.Findings)
+	}
+	if want := []string{"round", "room"}; !slices.Equal(a.asked, want) {
+		t.Errorf("asked %v, want %v: nothing asked after the error", a.asked, want)
 	}
 }
