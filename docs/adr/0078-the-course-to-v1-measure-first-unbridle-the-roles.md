@@ -896,6 +896,43 @@ decision per rule with its evidence.
   and the product owner's `asked-before` (P6), against his ruling of
   12-08 to keep it.
 
+**Decision 16. The tester's lot**, as an independent critique of its
+inventory report proposed it, item by item (rows of [the
+inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
+
+- subtest ids that hold a `/` are matched;
+- T3 opens the Draft instead of blocking, on principle 15 and the
+  held-out case wl-2645;
+- the 60k context budget is lifted, and a re-ask is sent as a delta;
+- the run caps are changed, not raised to 500k: the clock counts agent
+  time only, a re-ask is a delta, an answer with prose before its YAML
+  is read, and the agent answers at the turn cap;
+- [#2872](https://github.com/JN0V/workline/issues/2872) is built,
+  keeping the red tests and listing the green ones;
+- T2 and T25 as the inventory proposes;
+- T18 redone, not by reopening
+  [#2714](https://github.com/JN0V/workline/pull/2714);
+- T22 deleted whole; T10 dropped from the lot;
+- T5, T20 and the prompt's duplicates: a separate cleanup;
+- the two prompt changes measured as separate arms, and the second
+  reader measured on and off;
+- fresh held-out cases
+  ([#2813](https://github.com/JN0V/workline/issues/2813)) before the
+  lot merges;
+- the tester's drop from 7.08 (12-09) to 5.32 (12-11) explained.
+
+**Decision 17. The tester's model.**
+
+- An Opus probe now: the writer on Opus at medium effort, the second
+  reader on Sonnet; cases wl-2491, wl-2645, wl-2556, wl-1692 and
+  wl-2477; 3 runs each; on the maintainer's first subscription.
+- The full comparison in the "after" measure, once the lot's first
+  three parts (the matching and blocking fixes, the budgets and caps,
+  [#2872](https://github.com/JN0V/workline/issues/2872)) merge: Sonnet,
+  Opus, and Sonnet promoted to Opus after.
+- Opus is adopted at +1 point or more and at most 2 times the fresh
+  tokens.
+
 **Decision 12. Keeping a branch current is the developer's**, in its
 merge round. The engine only says the branch is behind (row E20 of
 [the
