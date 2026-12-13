@@ -25,6 +25,9 @@ expect:
   agent-calls: 3 # the answer, and its second reader, given an answer it cannot read, asked again once
   findings: [{rule: declared-test-missing, where: "By zero", level: warn}]
   forge:
+    issues:
+      # the issue's comment names the Draft's own heading for the scenario
+      - {id: 3, comment-contains: ["under Not proven (1)"]}
     merge-requests:
       - id: 1
         branch: workline/tester/issue-3

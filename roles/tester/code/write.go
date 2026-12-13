@@ -659,7 +659,7 @@ func Post(runDir, repo string) int {
 	// issue moves to the state its tests lead to, ready (ADR-0059,
 	// decision 3), said on it; no agent decides it.
 	intents = append(intents, intent.Intention{Kind: "verification", Value: map[string]any{"issue": t.Issue, "text": testPlan(t, tested, said, undeclared, alone)}})
-	moved, undo, err := testsDone(runDir, repo, t, intents, len(said)+len(undeclared), planSaid(t, tested))
+	moved, undo, err := testsDone(runDir, repo, t, intents, len(said), len(undeclared), planSaid(t, tested))
 	if err != nil {
 		return fail(err)
 	}
@@ -692,7 +692,7 @@ func Post(runDir, repo string) int {
 // after its own in the routing's table, its other states' labels off,
 // and says so on it, beside the agent's intentions; "" when its state is
 // not the tester's (an issue labelled ready by hand keeps its state).
-func testsDone(runDir, repo string, t task, intents []intent.Intention, untested int, plan string) (string, []map[string]any, error) {
+func testsDone(runDir, repo string, t task, intents []intent.Intention, noTest, unproven int, plan string) (string, []map[string]any, error) {
 	line, err := routing.Load(repo)
 	if err != nil {
 		return "", nil, err
@@ -715,9 +715,18 @@ func testsDone(runDir, repo string, t task, intents []intent.Intention, untested
 		remove = append(remove, record.LabelNeedsRepro) // reproduced now: the mark goes as it moves (ADR-0039)
 	}
 	why := fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint", len(t.Scenarios))
-	if untested > 0 {
-		why = fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, or what the tester says of it under No new test (%d), "+
-			"the tests red on the base and passing the project's lint", len(t.Scenarios), untested)
+	// Each scenario without a test is said under the Draft's own heading:
+	// No new test, the tester's reason; Not proven, the proof's fact.
+	var under []string
+	if noTest > 0 {
+		under = append(under, fmt.Sprintf("what the tester says of it under No new test (%d)", noTest))
+	}
+	if unproven > 0 {
+		under = append(under, fmt.Sprintf("its line under Not proven (%d)", unproven))
+	}
+	if len(under) > 0 {
+		why = fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, or %s, "+
+			"the tests red on the base and passing the project's lint", len(t.Scenarios), strings.Join(under, ", or "))
 	}
 	intents = append(intents,
 		intent.Intention{Kind: "label", Value: map[string]any{"issue": t.Issue, "add": add, "remove": remove}},
