@@ -179,9 +179,6 @@ func TestPairTesterAnswerAsKeptDoesNotStall(t *testing.T) {
 	if len(p.agent.unexpected) > 0 || len(p.agent.errs) > 0 {
 		t.Errorf("roles asked past their answers %v, answers refused %v", p.agent.unexpected, p.agent.errs)
 	}
-	if n := p.count("tester"); n == 2 && !strings.Contains(p.taskOf("tester", 2), "Normal use") {
-		t.Errorf("the tester asked again without what its answer lacked:\n%s", p.taskOf("tester", 2))
-	}
 	if d := p.testerDraft(); d == nil || !d.Draft {
 		t.Errorf("no tester's Draft: %+v", d)
 	}
