@@ -582,10 +582,13 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	case st.role == record.Keeper && w.State == refineState:
 		// Its read of refine: read again on the same input after a block,
 		// it would get the same (#1157).
-		// Given the code it named in this step and drafting nothing, on a
-		// first read too: idle on the body it was woken on (#1875).
+		// Given the code it named in this step and drafting nothing, or
+		// on its first read in refine, the line's record holding no run of
+		// it there: idle on the body it was woken on (#1875), so the issue
+		// waits on its reporter, said, never parked with no status (#2779).
+		first := st.rec.Last[st.role].State != refineState
 		ranOn("", 0, status == verdict.Pass && w.State == refineState &&
-			(leftAsFound(f, st.write.Issue, st.rec) || given && leftAsFound(f, st.write.Issue, w)))
+			(leftAsFound(f, st.write.Issue, st.rec) || (given || first) && leftAsFound(f, st.write.Issue, w)))
 	case w.Last[st.role].State == w.State:
 		// It had what it needed on its state's input: nothing lacked now.
 		st.write.Record.Last = withLast(w.Last, st.role, nil)
