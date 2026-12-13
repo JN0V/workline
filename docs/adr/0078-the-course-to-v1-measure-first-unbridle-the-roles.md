@@ -765,10 +765,12 @@ roles are reworked, or not."
   [#2883](https://github.com/JN0V/workline/issues/2883) turns it back on.
 - **Edited in place**: G4 and [the measures](#measures), so that no
   line count is left to meet.
-- **Superseded where it conflicts**, its text left as written: the
-  first amendment of 2026-12-12, step 1, "and the M9 deletions ready by
-  then". M9's deletions are made when a role's rework finds the code
-  unused, not with the moves.
+- **Superseded where they conflict**, their text left as written, in
+  [the first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role):
+  - step 1, "and the M9 deletions ready by then": M9's deletions are
+    not made with the moves;
+  - "Gates: G3 and G4 keep their criteria": G4 loses its line count.
 
 ## Gate log
 
