@@ -96,6 +96,11 @@ func (c claude) Propose(req Request) (Call, error) {
 		args = []string{"-p", "--output-format", "stream-json", "--verbose", "--tools", claudeReadTools,
 			"--permission-mode", "dontAsk", "--strict-mcp-config",
 			"--setting-sources", "user", "--no-session-persistence", "--system-prompt-file", systemFile.Name()}
+		if req.MaxTurns > 0 {
+			// Its session kept, to be resumed once at its turn cap
+			// (answerAtCap), then removed: never left behind.
+			args = slices.DeleteFunc(args, func(a string) bool { return a == "--no-session-persistence" })
+		}
 	}
 	if tree != "" {
 		// An agent that works (ADR-0056): its tools, each allowed so that
@@ -159,6 +164,9 @@ func (c claude) Propose(req Request) (Call, error) {
 		}
 	}
 	answer, parsed := claudeAnswer(stdout, &call)
+	if reads != "" && req.MaxTurns > 0 && answer.SessionID != "" {
+		defer removeSession(answer.SessionID)
+	}
 	// Its turns spent is a cap reached, not a failure: in a worktree, what
 	// it did so far is its answer (ADR-0056); out of one, its text is. Only its whole JSON says so: a stdout cut
 	// short, or a run killed, is a failure.
@@ -206,6 +214,19 @@ func (c claude) Propose(req Request) (Call, error) {
 		proposals, call.Mended = closingWords(req.RunDir, answer.Result, req.Role.Intentions)
 	} else {
 		proposals, call.Mended, err = proposalsFrom(answer.Result, req.Role.Intentions...)
+		if err != nil && maxed && reads != "" && answer.SessionID != "" {
+			// Its turns spent reading: its session resumed once, no tool,
+			// one turn, to answer with what it read (decision 16 of
+			// ADR-0078's 2026-12-13 amendment: 3 calls of 12-11 lost
+			// their reading at the cap).
+			var at string
+			if at, err = answerAtCap(ctx, bin, systemFile.Name(), reads, answer.SessionID, req, &call); err == nil {
+				answer.Result = at
+				_ = os.WriteFile(filepath.Join(req.RunDir, "out", "agent-answer.txt"), []byte(at), 0o644)
+				proposals, call.Mended, err = proposalsFrom(at, req.Role.Intentions...)
+				call.Mended = append([]string{fmt.Sprintf("it stopped at its turn cap (ai-max-turns %d) before it wrote its answer: its session resumed once, no tool, one turn, to answer with what it read", req.MaxTurns)}, call.Mended...)
+			}
+		}
 		if err != nil && maxed {
 			// A role that answers in text and stopped at its turn cap
 			// before writing it did no work: an answer unread, asked
@@ -217,6 +238,67 @@ func (c claude) Propose(req Request) (Call, error) {
 		return call, fmt.Errorf("%w: %v", ErrInvalidOutput, err)
 	}
 	return call, os.WriteFile(filepath.Join(req.RunDir, "out", "intentions.yaml"), proposals, 0o644)
+}
+
+// atCap is what an agent stopped at its turn cap is told, its session
+// resumed with no tool and one turn.
+const atCap = "Your turns are spent: you may read nothing more. Answer now, with what you read, as # Answer in your instructions says: your tests as patches, each file whole, and a covers entry for each scenario."
+
+// answerAtCap resumes a session that stopped at its turn cap, in the same
+// read tree, with no tool and one turn, and gives its answer; its tokens,
+// cost and turn are the call's too.
+func answerAtCap(ctx context.Context, bin, systemFile, dir, session string, req Request, call *Call) (string, error) {
+	args := []string{"-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--setting-sources", "user",
+		"--system-prompt-file", systemFile, "--resume", session, "--max-turns", "1"}
+	if call.Asked != "" {
+		args = append(args, "--model", call.Asked)
+	}
+	if e := claudeEffort[call.Effort]; e != "" {
+		args = append(args, "--effort", e)
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Dir, cmd.WaitDelay, cmd.Env = dir, waitAfterTimeout, claudeEnv(os.Environ())
+	cmd.Stdin = strings.NewReader(atCap)
+	proc.InGroup(cmd)
+	var out, errOut bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	runErr := settled(ctx, cmd.Run())
+	proc.KillGroup(cmd)
+	var more Call
+	more.Asked = call.Asked
+	answer, parsed := claudeAnswer(out.Bytes(), &more)
+	call.TokensIn += more.TokensIn
+	call.TokensCached += more.TokensCached
+	call.TokensCacheW += more.TokensCacheW
+	call.TokensOut += more.TokensOut
+	call.CostUSD += more.CostUSD
+	call.Turns += more.Turns
+	if runErr != nil || !parsed || answer.IsError {
+		return "", fmt.Errorf("it stopped at its turn cap (ai-max-turns %d) before it wrote its answer, and resumed to answer, it did not: %s", req.MaxTurns, lastLine(errOut.String()))
+	}
+	return answer.Result, nil
+}
+
+// removeSession removes what Claude Code kept of a session it was let
+// keep (answerAtCap): its transcript, in its config folder's projects.
+func removeSession(id string) {
+	dir := os.Getenv("CLAUDE_CONFIG_DIR")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		dir = filepath.Join(home, ".claude")
+	}
+	if strings.ContainsAny(id, `/\.`) {
+		return
+	}
+	for _, pattern := range []string{id + ".jsonl", id} {
+		m, _ := filepath.Glob(filepath.Join(dir, "projects", "*", pattern))
+		for _, f := range m {
+			_ = os.RemoveAll(f)
+		}
+	}
 }
 
 // claudeTools are the tools Claude Code gets in a worktree (ADR-0056):
@@ -463,6 +545,7 @@ type claudeResult struct {
 	Result     string  `json:"result"`
 	IsError    bool    `json:"is_error"`
 	Subtype    string  `json:"subtype"`   // error_max_turns: its --max-turns spent
+	SessionID  string  `json:"session_id"` // its session, resumed once at its turn cap (answerAtCap)
 	NumTurns   int     `json:"num_turns"` // the turns it took
 	CostUSD    float64 `json:"total_cost_usd"`
 	ModelUsage map[string]struct {

@@ -57,7 +57,9 @@ workline test write --issue 42 --ai claude
   turns
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
   A helper it could not confirm is listed on the Draft as assumed;
-  what it read is logged with the call.
+  what it read is logged with the call. Stopped at its turns with no
+  answer, it is asked once more, no tool, one turn, to answer with what
+  it read.
 - **Another agent reads its task alone**: the code above, picked and
   cut; it names the files it lacks (`needs:`), given at once.
 
