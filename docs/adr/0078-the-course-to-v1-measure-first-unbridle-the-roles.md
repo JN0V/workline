@@ -970,17 +970,6 @@ other projects than DomoticsCore. It led to decision 11.
   [§1](#1-measure-first-on-held-out-cases). A role is signed only at 8
   of 10.
 
-**Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
-10" ([§1](#1-measure-first-on-held-out-cases)) has no measure before
-12-18. On 2026-12-13 the maintainer chose option A, as put to him: "A: rounds at
-V1, live at 1.0 — at V1 (1.0.0-rc.1) the live half of 8 of 10 is
-replaced by the rounds' chains, scored against his recorded
-judgements; the real live rate becomes a 1.0 criterion, measured on
-the 15 merged chains in production."
-
-- Supersedes, where it conflicts, [§1](#1-measure-first-on-held-out-cases)'s
-  "and the role's live rate … both" at the V1 decision.
-
 - **Why**: the maintainer wants production sooner, with a bar that
   still means something.
   - The live part fits in one day: on 11-11, 9 real chains ran on 3
@@ -1000,6 +989,17 @@ the 15 merged chains in production."
   V1. The adopted plan has no slot for it, and V1 does not rest on
   GitLab beyond its adapter tests. Whether it still gates V1 is a
   question for the maintainer.
+
+**Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
+10" ([§1](#1-measure-first-on-held-out-cases)) has no measure before
+12-18. On 2026-12-13 the maintainer chose option A, as put to him: "A: rounds at
+V1, live at 1.0 — at V1 (1.0.0-rc.1) the live half of 8 of 10 is
+replaced by the rounds' chains, scored against his recorded
+judgements; the real live rate becomes a 1.0 criterion, measured on
+the 15 merged chains in production."
+
+- Supersedes, where it conflicts, [§1](#1-measure-first-on-held-out-cases)'s
+  "and the role's live rate … both" at the V1 decision.
 
 ### The dated plan
 
