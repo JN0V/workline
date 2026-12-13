@@ -709,7 +709,6 @@ derived-behind	documentalist	roles/documentalist/code/derive.go
 derived-stale	documentalist	roles/documentalist/code/derive.go
 ai-waits-for-ready	documentalist	roles/documentalist/code/documentalist.go
 docs-not-read	documentalist	roles/documentalist/code/documentalist.go
-docs-unchecked	documentalist	roles/documentalist/code/documentalist.go
 due	documentalist	roles/documentalist/code/documentalist.go
 gardening-paused	documentalist	roles/documentalist/code/documentalist.go
 judged-at-ready	documentalist	roles/documentalist/code/documentalist.go
