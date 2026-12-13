@@ -4,7 +4,7 @@ sources:
   - internal/line/landing/contributor.go#weighContributor
   - internal/line/landing/routine.go#admit
   - internal/line/issue/devmark/merge.go#ReadReview
-checked: a00cd7579
+checked: 7e47f75ba
 verified: agent:claude-code
 ---
 # A contributor's pull request at `normal`
