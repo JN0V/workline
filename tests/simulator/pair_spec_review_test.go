@@ -35,7 +35,7 @@ func TestPairProductOwnerToSpecReviewer(t *testing.T) {
 		"reviewer":      {"reviewer-clean.yaml"},
 	})
 	is := p.until(3, "needs-tests", needsTests)
-	if got := p.agent.roles(); !slices.Equal(got, []string{"product-owner", "reviewer"}) {
+	if got := p.chain(); !slices.Equal(got, []string{"product-owner", "reviewer"}) {
 		t.Errorf("roles asked %v, want the product owner then the reviewer", got)
 	}
 	if !p.asked("product-owner", 1) || !p.asked("reviewer", 1) {
@@ -55,9 +55,11 @@ func TestPairProductOwnerToSpecReviewer(t *testing.T) {
 }
 
 // TestPairSpecFindingRewriteClean: the spec reviewer finds the Scope
-// naming a file for a leftover the issue does not decide (trial-36); the product owner is due again, its task
-// holds the finding, it rewrites the Scope; the reviewer reads it again,
-// clean, and the issue goes to the tester. No third call of either.
+// naming a file for a leftover the issue does not decide (trial-36);
+// the product owner is due again, its task holds the finding, it
+// rewrites the Scope; the reviewer reads it again, clean, and the issue
+// goes to the tester. No third call of either. How a finding is checked
+// (a judge each today) is step 3's to change: not asserted.
 func TestPairSpecFindingRewriteClean(t *testing.T) {
 	p := newPair(t, chainConfig, mqttIssue(), map[string][]string{
 		"product-owner": {"product-owner-scope.yaml", "product-owner-scope-rewrite.yaml"},
@@ -73,9 +75,12 @@ func TestPairSpecFindingRewriteClean(t *testing.T) {
 		t.Fatalf("the finding: %+v, labels %v; want one open on the Scope, the issue in refine", r, is.Labels)
 	}
 	is = p.until(3, "needs-tests", needsTests)
-	want := []string{"product-owner", "reviewer", "judge", "product-owner", "reviewer"}
-	if got := p.agent.roles(); !slices.Equal(got, want) {
+	want := []string{"product-owner", "reviewer", "product-owner", "reviewer"}
+	if got := p.chain(); !slices.Equal(got, want) {
 		t.Errorf("roles asked %v, want %v", got, want)
+	}
+	if len(p.agent.unexpected) > 0 {
+		t.Errorf("roles asked past their answers: %v", p.agent.unexpected)
 	}
 	if task := p.taskOf("product-owner", 2); !strings.Contains(task, "The Scope names a HomeAssistant change") {
 		t.Errorf("the product owner's second task holds no finding:\n%s", task)
@@ -88,28 +93,41 @@ func TestPairSpecFindingRewriteClean(t *testing.T) {
 	}
 }
 
-// TestPairSpecImperfectReviewerDoesNotStall: after the rewrite, the
-// reviewer answers badly, as real ones did: a finding on the line just
-// taken out, then a finding quoting nothing. Neither quote is in the
-// body; the chain does not stall on them: the issue goes to the tester.
-func TestPairSpecImperfectReviewerDoesNotStall(t *testing.T) {
-	for _, bad := range []string{"reviewer-on-fixed-section.yaml", "reviewer-no-quote.yaml"} {
-		t.Run(strings.TrimSuffix(bad, ".yaml"), func(t *testing.T) {
-			p := newPair(t, chainConfig, mqttIssue(), map[string][]string{
-				"product-owner": {"product-owner-scope.yaml", "product-owner-scope-rewrite.yaml"},
-				"reviewer":      {"reviewer-scope-outside.yaml", bad},
-				"judge":         {"judge-yes.yaml"},
-			})
-			is := p.until(4, "needs-tests", needsTests)
-			if got := p.agent.roles(); !slices.Equal(got, []string{"product-owner", "reviewer", "judge", "product-owner", "reviewer"}) {
-				t.Errorf("roles asked %v: the bad finding judged or answered", got)
-			}
-			if len(p.agent.unexpected) > 0 {
-				t.Errorf("roles asked past their answers: %v", p.agent.unexpected)
-			}
-			if r := p.specReview(is); r == nil || r.Open != 0 {
-				t.Errorf("a finding that quotes nothing in the body is held open: %+v", r)
-			}
-		})
+// TestPairSpecStaleFindingDoesNotStall: after the rewrite, the reviewer
+// repeats its finding on the line just taken out (invented, an imperfect
+// answer). The chain does not stall on it: the issue reaches the tester,
+// the product owner asked again at most once, with the finding in its
+// task. Whether the stale finding is dropped or answered is step 3's
+// (inventory R12 to R14): either passes.
+func TestPairSpecStaleFindingDoesNotStall(t *testing.T) {
+	p := newPair(t, chainConfig, mqttIssue(), map[string][]string{
+		"product-owner": {"product-owner-scope.yaml", "product-owner-scope-rewrite.yaml", "product-owner-ready.yaml"},
+		"reviewer":      {"reviewer-scope-outside.yaml", "reviewer-on-fixed-section.yaml", "reviewer-clean.yaml"},
+		"judge":         {"judge-yes.yaml", "judge-yes.yaml"},
+	})
+	p.until(6, "needs-tests", needsTests)
+	if len(p.agent.unexpected) > 0 {
+		t.Errorf("roles asked past their answers: %v", p.agent.unexpected)
+	}
+	if p.count("product-owner") == 3 && !strings.Contains(p.taskOf("product-owner", 3), "The Scope names a HomeAssistant change") {
+		t.Errorf("the product owner asked again without the finding:\n%s", p.taskOf("product-owner", 3))
+	}
+}
+
+// TestPairSpecLackReachesProductOwner: the reviewer finds what the spec
+// lacks (the trial's uptime check), which has nothing to quote. Step 3's
+// expectation (inventory R14, to the prompt: exempt what the spec
+// lacks): the finding reaches the product owner's next task. Today it is
+// dropped as quoting no cause.
+func TestPairSpecLackReachesProductOwner(t *testing.T) {
+	t.Skip("red: #2890")
+	p := newPair(t, chainConfig, mqttIssue(), map[string][]string{
+		"product-owner": {"product-owner-scope-rewrite.yaml", "product-owner-ready.yaml"},
+		"reviewer":      {"reviewer-no-quote.yaml", "reviewer-clean.yaml"},
+		"judge":         {"judge-yes.yaml"},
+	})
+	p.until(3, "the product owner asked again", func(forge.FakeItem) bool { return p.count("product-owner") == 2 })
+	if task := p.taskOf("product-owner", 2); !strings.Contains(task, "Nothing says what the uptime reads during an outage") {
+		t.Errorf("the product owner's second task holds no finding on what the spec lacks:\n%s", task)
 	}
 }

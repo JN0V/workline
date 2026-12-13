@@ -238,6 +238,23 @@ func (p *pair) specReview(is forge.FakeItem) *record.SpecReview {
 	return r
 }
 
+// chain is the roles asked, the judge left out: how a finding is
+// checked is step 3's to change (inventory R12, R13), not the hand-off.
+func (p *pair) chain() []string {
+	return slices.DeleteFunc(p.agent.roles(), func(r string) bool { return r == "judge" })
+}
+
+// count is the calls of role so far.
+func (p *pair) count(role string) int {
+	n := 0
+	for _, c := range p.agent.calls {
+		if c.Role == role {
+			n++
+		}
+	}
+	return n
+}
+
 // asked says whether the role was asked on the tick.
 func (p *pair) asked(role string, tick int) bool {
 	return slices.ContainsFunc(p.agent.calls, func(c scriptedCall) bool { return c.Role == role && c.Tick == tick })
