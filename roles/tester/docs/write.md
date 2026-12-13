@@ -66,13 +66,19 @@ workline test write --issue 42 --ai claude
 - **The tests each scenario needs, declared**: the agent says which test
   covers which scenario, a `covers` entry each; one test may cover
   several.
-  - The id is the test's as the report names it; a parametrised test by
-    its name for all its rows.
+  - The id is the test's as the report names it; a subtest by its path,
+    or its tail (`developer/a-case`); a parametrised test by its name for
+    all its rows.
   - Each id must be one of the new tests red on the base, or, the build
     broken with no report, a test a new file declares, or that file
     alone where no `test-name` names its tests
     ([#1293](https://github.com/JN0V/workline/issues/1293)); nothing is
     read from a test's name.
+  - The declaration is the agent's word, never a block
+    ([principle 15](../../../docs/PRINCIPLES.md)): a scenario with no
+    entry is asked again once; still none, or an id that is none of the
+    new tests, the Draft opens and lists it under **Not proven**, for
+    the reviewer's tests lens.
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red
     ([#2164](https://github.com/JN0V/workline/issues/2164)).

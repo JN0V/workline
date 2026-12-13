@@ -9,6 +9,7 @@ package tester
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -242,6 +243,46 @@ func found(tested map[string][]string, scenarios []worktext.Scenario, newTests, 
 // answerMends are the rules of the covers entries, and a test's line
 // changed, the answer's to mend: asked again with them before any block.
 var answerMends = map[string]bool{"scenario-without-test": true, "covers-unreadable": true, "covers-unknown-scenario": true, "covers-empty": true, "test-line-changed": true}
+
+// coversRules are the findings on the agent's declaration alone, its word
+// on which test covers which scenario: asked again once, then never a
+// block (principle 15, a guess may only pass; ADR-0078's 2026-12-13
+// amendment, decision 16): the Draft opens, each such scenario listed as
+// not declared, for the reviewer's tests lens.
+var coversRules = map[string]bool{"scenario-without-test": true, "covers-unreadable": true, "covers-unknown-scenario": true, "covers-empty": true,
+	"declared-test-missing": true, "declared-test-ambiguous": true}
+
+// undeclaredOf turns the findings on the declaration into the scenarios
+// they leave with no test, each with the fact said, and the findings as
+// warnings: a scenario an entry names, or the issue's whose entry is
+// missing; an entry naming no scenario only warns. A scenario some of
+// whose declared tests were found stays proven by those.
+func undeclaredOf(findings []verdict.Finding, scenarios []worktext.Scenario, tested map[string][]string) (map[string]string, []verdict.Finding) {
+	undeclared := map[string]string{}
+	var warned []verdict.Finding
+	for _, f := range findings {
+		f.Level = "warn"
+		f.Message += "; not asked again: the Draft lists it as not declared"
+		warned = append(warned, f)
+		i := slices.IndexFunc(scenarios, func(sc worktext.Scenario) bool { return sc.Name == f.Where })
+		if i < 0 || len(tested[f.Where]) > 0 {
+			continue
+		}
+		if why, ok := undeclared[f.Where]; ok {
+			undeclared[f.Where] = why + "; " + f.Message
+		} else {
+			undeclared[f.Where] = "not declared: " + f.Message
+		}
+	}
+	return undeclared, warned
+}
+
+// askedBefore says whether an answer of this run was refused already:
+// the engine keeps each as out/refused-N.yaml.
+func askedBefore(runDir string) bool {
+	m, _ := filepath.Glob(filepath.Join(runDir, "out", "refused-*.yaml"))
+	return len(m) > 0
+}
 
 // recovered keeps the record's covers true once files are rewritten on an
 // objection: a covers entry of the answer for a scenario of the record

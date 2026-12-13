@@ -153,7 +153,7 @@ func TestDraftSaysTheFailingLinePerTest(t *testing.T) {
 	if v == nil || v.Status != verdict.Pass {
 		t.Fatalf("proof = %+v, want a pass: the test is red by its own assertion", v)
 	}
-	body := draftBody(task{Issue: 3}, nil, nil, nil, nil, nil, v)
+	body := draftBody(task{Issue: 3}, nil, nil, nil, nil, nil, nil, v)
 	for _, want := range []string{"test_mul", "FAIL mul 2 3: got 5, want 6"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the Draft's body does not say %q:\n%s", want, body)

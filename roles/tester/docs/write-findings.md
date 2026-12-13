@@ -22,14 +22,14 @@ Each finding below opens nothing.
 | `tests-lint` | the tests do not pass the project's lint, still after the agent is asked again with each finding, three times at most; the line runs the tester again, a bounded number of times, before a person is asked |
 | `tests-lint-gate-not-run` | a lint gate cannot run at all: the issue is blocked at once, no retry mends it |
 | `no-named-scenario` | its Validation holds no scenario (prose; one opening on Given is named by its Then): asked of the product owner, never invented |
-| `scenario-without-test` | a scenario has no `covers` entry, no test nor reason; asked again with the names first, three times at most |
+| `scenario-without-test` | a scenario has no `covers` entry, no test nor reason; asked again with the names first, once: still none, a warning, and the Draft opens with the scenario under **Not proven** |
 
 ## After the agent answers
 
 | Finding | When; nothing is opened |
 |---|---|
-| `declared-test-missing` | a declared test is none of the new tests red on the base, nor of the test files written; asked again, three times at most, then blocked: the product owner reads a blocked issue again |
-| `declared-test-ambiguous` | a declared id is the end of several new tests (`test_x` for `a.test_x` and `b.test_x`); asked again for a longer id, three times at most, then blocked |
+| `declared-test-missing` | a warning, never a block: a declared test is none of the new tests red on the base, nor of the test files written; not asked again past the proof, the Draft opens, a scenario left with no test under **Not proven** |
+| `declared-test-ambiguous` | a warning, as above: a declared id is the end of several new tests (`test_x` for `a.test_x` and `b.test_x`) |
 | `test-line-changed` | a patch changes or removes a line of a test file the base holds; asked again, three times at most, then blocked |
 | `base-test-skipped` | a test that ran on the base is skipped with the tests laid on it |
 

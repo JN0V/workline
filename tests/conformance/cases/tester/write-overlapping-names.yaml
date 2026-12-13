@@ -2,8 +2,9 @@ case: tester/write-overlapping-names
 about: >
   A scenario is covered by its own entry, never by a name: a test
   declared for "Minus one hundred", whose comment says "minus one", does
-  not cover the scenario "Minus one", which is left with no entry and
-  blocks.
+  not cover the scenario "Minus one", which is left with no entry: asked
+  again once, then said not declared; the one test, green on the base,
+  still blocks.
 given:
   repo: tested
   setup:
@@ -19,7 +20,7 @@ given:
 run: {test: [write, --issue, "4"], ai: "fake:tester-longer-name-only"}
 expect:
   status: block
-  findings: [{rule: scenario-without-test, where: "Minus one"}]
+  findings: [{rule: scenario-without-test, where: "Minus one", level: warn}]
   forge:
     merge-requests:
       - {id: 1, absent: true}
