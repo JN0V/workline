@@ -972,7 +972,7 @@ other projects than DomoticsCore. It led to decision 11.
 
 **Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
 10" ([§1](#1-measure-first-on-held-out-cases)) has no measure before
-12-18. The maintainer decided on 2026-12-13, verbatim: "A: rounds at
+12-18. On 2026-12-13 the maintainer chose option A, as put to him: "A: rounds at
 V1, live at 1.0 — at V1 (1.0.0-rc.1) the live half of 8 of 10 is
 replaced by the rounds' chains, scored against his recorded
 judgements; the real live rate becomes a 1.0 criterion, measured on
