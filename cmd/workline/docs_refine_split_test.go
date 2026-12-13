@@ -86,6 +86,9 @@ var refineRewritten = map[string]string{
 	"  proposed or dropped moves nothing; nor does any refine on a block a": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
 	"  person or another role made, or one on a run's size: a rewrite does": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
 	"  not lift those.": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	// A kept ready on a prose Validation stays ready: said as it is.
+	"  too while it has no Draft of the tester's open nor a proof kind": "  too while its Validation names scenarios and it has no Draft of the",
+	"  recorded; otherwise its labels stay":                             "  tester's open nor a proof kind recorded; otherwise its labels stay,",
 	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }

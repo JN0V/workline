@@ -56,8 +56,9 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   ([#855](https://github.com/JN0V/workline/issues/855),
   [#1019](https://github.com/JN0V/workline/issues/1019)).
   An issue ready from before the line, kept by a `ready`, goes there
-  too while it has no Draft of the tester's open nor a proof kind
-  recorded; otherwise its labels stay
+  too while its Validation names scenarios and it has no Draft of the
+  tester's open nor a proof kind recorded; otherwise its labels stay,
+  a Validation in prose staying ready
   ([#788](https://github.com/JN0V/workline/issues/788)). At `merge:
   {autonomy: enterprising}`, a feature made ready in no milestone is put
   in the next open milestone neither released nor with its candidate cut, its
