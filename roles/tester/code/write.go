@@ -86,6 +86,9 @@ type task struct {
 	// Text: the issue's title and body, as pre read them; a missing name
 	// counts as red only when it names it (#1111).
 	Text string `json:"text,omitempty"`
+	// Named: its Validation in prose, its scenarios are those the agent
+	// named, set by post from its covers entries.
+	Named bool `json:"-"`
 }
 
 const taskFile = "tests-task.json"
@@ -155,13 +158,15 @@ func Pre(runDir, repo string) int {
 			"the product owner, or a person, readies it; the tester writes its tests at a run after that")
 	}
 	sections := worktext.ByMeaning(is.Body)
+	validation := strings.TrimSpace(record.Markup.ReplaceAllString(sections[worktext.Validation].Text, ""))
 	scenarios := Scenarios(sections[worktext.Validation].Text)
-	if len(scenarios) == 0 {
-		return refuseIssue(runDir, id, verdict.Verdict{Status: verdict.Block, Summary: "no scenario to test",
-			Findings: []verdict.Finding{{Rule: "no-named-scenario", Where: where,
-				Message: "its " + worktext.Name(worktext.Validation) + " holds no named scenario (`- **Name:** Given …, When …, Then …`): each test names the one it checks; " +
-					"the product owner names them, the tester invents none"}}},
-			"the product owner, or a person, names its scenarios in its "+worktext.Name(worktext.Validation)+"; the tester writes a test for each at a run after that")
+	if validation == "" {
+		// Nothing to test: a fact. A Validation in prose is the agent's to
+		// read and name as scenarios (ADR-0078, decision 14).
+		return refuseIssue(runDir, id, verdict.Verdict{Status: verdict.Block, Summary: "no Validation to test",
+			Findings: []verdict.Finding{{Rule: "no-validation", Where: where,
+				Message: "its " + worktext.Name(worktext.Validation) + " says nothing: the tests check what it says a person accepts"}}},
+			"the product owner, or a person, writes its "+worktext.Name(worktext.Validation)+"; the tester writes its tests at a run after that")
 	}
 	// The issue's comments: the record of a "no test possible", and the
 	// code the product owner named for it, its sources (#1047).
@@ -220,9 +225,15 @@ func Pre(runDir, repo string) int {
 	if need := sections[worktext.Need].Text; need != "" {
 		fmt.Fprintf(&b, "## %s\n\n%s\n\n", worktext.Name(worktext.Need), strings.TrimSpace(need))
 	}
-	b.WriteString("## The scenarios, one test each\n\n")
-	for _, sc := range scenarios {
-		fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
+	if len(scenarios) == 0 {
+		// Prose: given whole, its scenarios named by the agent, each its
+		// covers entry's name (ADR-0078, decision 14).
+		fmt.Fprintf(&b, "## Its %s, in prose: no named scenario\n\n%s\n", worktext.Name(worktext.Validation), validation)
+	} else {
+		b.WriteString("## The scenarios, one test each\n\n")
+		for _, sc := range scenarios {
+			fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
+		}
 	}
 	for _, m := range []worktext.Meaning{worktext.Verification, worktext.Scope} {
 		if text := strings.TrimSpace(sections[m].Text); text != "" && (m != worktext.Verification || t.Verification != "") {
@@ -509,6 +520,13 @@ func Post(runDir, repo string) int {
 	// Which test covers which scenario: the agent's word, an entry each
 	// (ADR-0065, change 4); nothing guessed from a test's name.
 	covers, unread := coversOf(intents)
+	if len(t.Scenarios) == 0 {
+		// A Validation in prose: the agent's names are its scenarios.
+		t.Scenarios, t.Named = namedScenarios(covers), true
+		if len(t.Scenarios) == 0 && len(unread) == 0 {
+			findings = append(findings, unnamed(t.Issue))
+		}
+	}
 	tested, said, missing := held(covers, t.Scenarios)
 	var guarded []string
 	s.guards, guarded = guardsOf(covers)
@@ -516,10 +534,11 @@ func Post(runDir, repo string) int {
 	var undeclared map[string]string // scenarios no test proves, not by the tester's reason: the fact each
 	var greens []string              // new tests green on the base, beside red ones, kept and listed
 	var declWarns []verdict.Finding
-	if len(findings) > 0 && askedBefore(runDir) && !slices.ContainsFunc(findings, func(f verdict.Finding) bool { return !coversRules[f.Rule] }) {
+	if len(findings) > 0 && len(t.Scenarios) > 0 && askedBefore(runDir) && !slices.ContainsFunc(findings, func(f verdict.Finding) bool { return !coversRules[f.Rule] }) {
 		// Asked again once already, and still only the declaration's
 		// findings: the agent's word, never a block (principle 15). The
-		// Draft opens, each such scenario said not declared.
+		// Draft opens, each such scenario said not declared. A Validation
+		// in prose with no scenario named has none to list: still asked.
 		undeclared, declWarns = undeclaredOf(findings, t.Scenarios, tested)
 		findings = nil
 	}
@@ -1088,6 +1107,9 @@ func testPlan(t task, tested map[string][]string, said, undeclared map[string]st
 			fmt.Fprintf(&b, "- **%s:** not proven: %s\n", sc.Name, strings.ReplaceAll(strings.TrimSpace(n), "\n", " "))
 		}
 	}
+	if t.Named {
+		fmt.Fprintf(&b, "\nThe issue's %s is prose: the tester named these scenarios from it.\n", worktext.Name(worktext.Validation))
+	}
 	fmt.Fprintf(&b, "\nEach test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/%s`. Written by the tester from its tests.", taskKey(t.Issue))
 	return b.String()
 }
@@ -1124,7 +1146,11 @@ func draftBody(t task, tested map[string][]string, said, undeclared map[string]s
 	if why := unprovenOf(*proof); why != "" {
 		fmt.Fprintf(&b, "**Red unproven**: %s.\n\n", why)
 	}
-	b.WriteString("## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.\n\n| Scenario | Test |\n|---|---|\n")
+	b.WriteString("## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.\n\n")
+	if t.Named {
+		fmt.Fprintf(&b, "The issue's %s is prose: the tester named these scenarios from it; a builder may object to one.\n\n", worktext.Name(worktext.Validation))
+	}
+	b.WriteString("| Scenario | Test |\n|---|---|\n")
 	for _, sc := range t.Scenarios {
 		if ids, ok := tested[sc.Name]; ok {
 			fmt.Fprintf(&b, "| %s | %s%s |\n", sc.Name, codes(ids), aloneSaid(ids, alone))

@@ -3,6 +3,12 @@ task gives the issue's scenarios, each a Given / When / Then a person
 wrote, and either the project to read or the code its Scope names with
 tests already there.
 
+**A Validation in prose** (the task says "in prose: no named
+scenario"): read it as a tester on the team would, and name each
+scenario it holds, a few words each, its Given / When / Then in your
+test's comment. Your names are its scenarios: give each its `covers`
+entry by the name you gave it.
+
 Write the tests the scenarios need, in the project's own test framework
 and style, beside the tests already there: as many for a scenario as its
 Then needs, one test for several when it checks them all, none for a

@@ -21,7 +21,7 @@ Each finding below opens nothing.
 | `issue-not-ready` | the issue is labelled neither `workline:needs-tests` nor `workline:ready` |
 | `tests-lint` | the tests do not pass the project's lint, still after the agent is asked again with each finding, three times at most; the line runs the tester again, a bounded number of times, before a person is asked |
 | `tests-lint-gate-not-run` | a lint gate cannot run at all: the issue is blocked at once, no retry mends it |
-| `no-named-scenario` | its Validation holds no scenario (prose; one opening on Given is named by its Then): asked of the product owner, never invented |
+| `no-validation` | its Validation says nothing; one in prose is the agent's, its scenarios named by it ([how](write.md#the-issue-and-the-run)) |
 | `scenario-without-test` | a scenario has no `covers` entry, no test nor reason; asked again with the names first, once: still none, a warning, and the Draft opens with the scenario under **Not proven** |
 
 ## After the agent answers

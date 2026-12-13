@@ -62,7 +62,8 @@ workline test write --issue 42 --ai claude
 - **The issue**: labelled `workline:needs-tests` (or `workline:ready`
   with no Draft), its Validation a list of named scenarios, as the
   product owner writes them
-  ([writing an issue](../product-owner/docs/writing.md)).
+  ([writing an issue](../product-owner/docs/writing.md)), or prose,
+  whose scenarios the tester names ([how](docs/write.md)).
 - **The agent is a choice**: none, `claude`, `cmd:<any command>`. With
   none, nothing is written and the issue waits for its tests.
 - **What comes out**: the tests its scenarios need, proven red on the base, in

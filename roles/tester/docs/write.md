@@ -30,6 +30,11 @@ workline test write --issue 42 --ai claude
   ([writing an issue](../../product-owner/docs/writing.md)):
   `- **Old debt:** Given …, When …, Then …`; a `**Scenario: Old debt**`
   or `Scenario: Old debt` line with its steps below is read too.
+- **A Validation in prose**: given to the agent whole; it names the
+  scenarios it tests, a `covers` entry each, and its names are the
+  Draft's scenarios, said to be the tester's
+  ([ADR-0078, decision 14](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  An empty one is refused, `no-validation`.
 - **The test command runs first**, on the base, a minute at most: one
   that fails with no report (an SDK not found, a tool missing) stops the
   run before the agent, its error lines quoted (`test-command-fails`);

@@ -413,6 +413,9 @@ func answerPre(runDir, repo string, s Settings) int {
 	}
 	a.Text, a.Author = is.Title+"\n"+is.Body, is.Author
 	scenarios := Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)
+	if len(scenarios) == 0 {
+		scenarios = r.Scenarios // a Validation in prose: those its tester named
+	}
 	for _, sc := range scenarios {
 		if o.Scenario != "" && norm(sc.Name) == norm(o.Scenario) {
 			a.Scenario = sc

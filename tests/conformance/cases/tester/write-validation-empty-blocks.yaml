@@ -1,0 +1,26 @@
+case: tester/write-validation-empty-blocks
+about: >
+  An issue whose Validation says nothing gives its tests nothing to
+  check: refused with no agent, a fact, said on the issue (ADR-0059).
+  A Validation in prose is the agent's (write-prose-validation-named-by-the-tester).
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n<!-- to write -->\n\n## Scope\n\n- `lib.sh`: a `mul` function.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-two-scenarios"}
+expect:
+  status: block
+  agent-calls: 0
+  findings: [{rule: no-validation, where: "#3"}]
+  forge:
+    issues:
+      - id: 3
+        comment-contains: ["- **Why**: its Validation says nothing"]
