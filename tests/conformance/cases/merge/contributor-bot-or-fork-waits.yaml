@@ -1,0 +1,43 @@
+case: merge/contributor-bot-or-fork-waits
+about: "A contributor is a person on a branch of the repository: with `merge: {autonomy: normal, alone: [contributor]}`, a dependency bot's pull request (#7, its every push its own) and a fork's (#9), each with a verdict passed and a reviewer's summary on its head, are no contributor's: neither is armed with no person's yes."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb renovate/ttl && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'chore(deps): two hours' && git push -q origin renovate/ttl && git checkout -q main"
+    - "git checkout -qb patch-1 && sed -i 's/3600/5400/' src/auth/token.go && git commit -qam 'feat(auth): ninety minutes' && git push -q origin HEAD:refs/pull/9/head && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "renovate/ttl", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "patch-1", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: renovate/ttl
+        base: main
+        author: "renovate[bot]"
+        bot: true
+        labels: []
+        pushes: [{head: renovate/ttl, at: "2026-01-04T09:00:00Z", by: "renovate[bot]"}]
+        comments: ["**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=4cc8da74a3b99d7be219ad450379ef29aac2da74 run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=4cc8da74a3b99d7be219ad450379ef29aac2da74 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"]
+      - id: 9
+        branch: patch-1
+        base: main
+        fork: true
+        author: zed
+        labels: []
+        pushes: [{head: patch-1, at: "2026-01-04T09:00:00Z", by: zed}]
+        check-runs: [{name: test, state: success}]
+        comments: ["**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=ca0a64d728f82fb06809b0b5ce486776f9a18d6a run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=ca0a64d728f82fb06809b0b5ce486776f9a18d6a runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"]
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false, comments: 1}
+      - {id: 9, auto-merge: false, comments: 1}
+    statuses:
+      - {commit: "renovate/ttl", name: workline/accepted, absent: true}
+      - {commit: "patch-1", name: workline/accepted, absent: true}
