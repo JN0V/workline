@@ -1,8 +1,7 @@
 // Package reviewer holds the deterministic steps of the reviewer role
 // (roles/reviewer, ADR-0020): the rules no judgement is needed for, the
 // lenses put to the agent as parts of one question, each finding's quotes
-// found again, whether it lies in the change or outside it, the judge's
-// answers read, and the verdict. The engine runs them as the role's pre
+// found again, the judge's answers read, and the verdict. The engine runs them as the role's pre
 // and post, `workline builtin reviewer pre|post`.
 package reviewer
 
@@ -163,13 +162,13 @@ type state struct {
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
 type candidates struct {
-	Related, Outside []Finding
-	Questions        []Finding         // decisions for a person: never judged, never an issue (#126)
-	Logged           []verdict.Finding // dropped, each said
-	Failed           []string          // lenses with no answer that reads
-	OverBudget       bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
-	Shown            []string          // the issues' scenarios the intent lens showed done, the code quoted found again: `#4` and its name
-	Asked            []string          // the questions put to the judge, by finding
+	Related    []Finding
+	Questions  []Finding         // decisions for a person: never judged, never an issue (#126)
+	Logged     []verdict.Finding // dropped, each said
+	Failed     []string          // lenses with no answer that reads
+	OverBudget bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
+	Shown      []string          // the issues' scenarios the intent lens showed done, the code quoted found again: `#4` and its name
+	Asked      []string          // the questions put to the judge, by finding
 	// By JudgeKey: what each important finding is judged on, its patch and
 	// its key (Answered); and, judged before on the same, the verdict kept,
 	// its judge not asked again (ADR-0050, step 6).
@@ -615,7 +614,7 @@ func recordOnly(runDir string, s Settings, st state, fresh int) int {
 	v.Record.Runs, v.Record.Blocks = st.Record.Runs, st.Standing
 	var fallback []intent.Intention
 	if mergeRequest() != nil && s.ForgeWrites {
-		fallback = append(fallback, intent.Intention{Kind: "comment", Value: summaryValue(st, summaryComment(v, 0, nil, nil))})
+		fallback = append(fallback, intent.Intention{Kind: "comment", Value: summaryValue(st, summaryComment(v, nil, nil))})
 	}
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), fallback); err != nil {
 		return fail(err)
@@ -795,9 +794,9 @@ func readLens(repo, name string) (Lens, error) {
 }
 
 // readLenses reads what each lens answered, finds each finding's quotes
-// again, tells the findings on the change from those outside it, caps them,
-// and puts each important one to the judge. A run reading several specs
-// does so for each, its judges numbered after the spec's before (#433).
+// again, caps them, and puts each important one to the judge. A run
+// reading several specs does so for each, its judges numbered after the
+// spec's before (#433).
 func readLenses(runDir, repo string, s Settings) int {
 	var st state
 	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
@@ -869,9 +868,8 @@ func lensReader(repo string) func(string) (Lens, error) {
 }
 
 // lensAnswers reads what each lens of a review answered, finds each
-// finding's quotes again, tells the findings on the change from those
-// outside it, and caps them; unavailable counts the lenses the agent could
-// not be reached for.
+// finding's quotes again, and caps them; unavailable counts the lenses the
+// agent could not be reached for.
 func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, error) {
 	var c candidates
 	lensOf := lensReader(repo)
@@ -959,13 +957,11 @@ func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, er
 		sort.SliceStable(l, func(i, j int) bool { return l[i].Severity == "important" && l[j].Severity != "important" })
 	}
 	important(c.Related)
-	important(c.Outside)
 	return capped(s, c), unavailable, nil
 }
 
 // lensFindings reads one part's answers: each finding's quotes found
-// again, the change's told from the rest, questions for a person apart,
-// findings on one line grouped.
+// again, questions for a person apart, findings on one line grouped.
 func lensFindings(repo string, s Settings, st state, ls []string, answers []intent.Intention, lensOf func(string) (Lens, error), c *candidates) error {
 	for _, a := range answers {
 		if a.Kind == "scenario" { // the intent lens's: a scenario shown done
@@ -1020,15 +1016,12 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 	return nil
 }
 
-// put adds a finding to the change's or to the rest. Two findings on one
-// line are grouped, never one dropped: each is judged by its own lens,
-// the group only shows them together (#229); the one ahead leads, the
-// others beside it.
+// put adds a finding to the review's. Two findings on one line are
+// grouped, never one dropped: each is judged by its own lens, the group
+// only shows them together (#229); the one ahead leads, the others beside
+// it.
 func (c *candidates) put(s Settings, f Finding) {
-	list := &c.Outside
-	if f.Related {
-		list = &c.Related
-	}
+	list := &c.Related
 	if dup := slices.IndexFunc(*list, func(o Finding) bool { return o.Where == f.Where }); dup >= 0 {
 		(*list)[dup] = group(s, append(members((*list)[dup]), f))
 		return
@@ -1059,7 +1052,7 @@ func capped(s Settings, c candidates) candidates {
 func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int) error {
 	lensOf := lensReader(repo)
 	var judged []Finding
-	for _, g := range append(slices.Clone(c.Related), c.Outside...) {
+	for _, g := range c.Related {
 		judged = append(judged, members(g)...)
 	}
 	for _, f := range judged {
@@ -1489,9 +1482,8 @@ func folders(dir string) []string {
 }
 
 // settle reads the judge's answers and proposes what follows: the findings
-// on the change in the verdict, an issue for each verified one outside it,
-// and the summary on the merge request. Several specs: each settled apart,
-// the run's verdict holding them all (#433).
+// in the verdict, and the summary on the merge request. Several specs:
+// each settled apart, the run's verdict holding them all (#433).
 func settle(runDir, repo string, s Settings) int {
 	var st state
 	var c candidates
@@ -1701,7 +1693,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if kept != nil && st.Spec == nil && !slices.Contains(v.Record.Judged, *kept) {
 		v.Record.Judged = append(v.Record.Judged, *kept) // sampled by the auditor, as a finding judged
 	}
-	v.Summary = summary(v, len(fallback), len(c.Failed), unjudged) + st.leftSaid() + still(len(st.Standing))
+	v.Summary = summary(v, len(c.Failed), unjudged) + st.leftSaid() + still(len(st.Standing))
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
 	}
@@ -1715,7 +1707,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 			}
 			r = lensesRead{lenses: facets(st), files: paths(files)}
 		}
-		fallback = append(fallback, summaryIntention(repo, s, st, &v, related, len(fallback), &r))
+		fallback = append(fallback, summaryIntention(repo, s, st, &v, related, &r))
 	}
 	if sp := st.Spec; sp != nil && sp.Issue > 0 && s.ForgeWrites {
 		// On the forge (#128): one comment on the issue, its record read
@@ -1933,7 +1925,7 @@ func fixLine(f Finding) string {
 	return "What would fix it: " + f.Fix
 }
 
-func summary(v Review, issues, failed, unjudged int) string {
+func summary(v Review, failed, unjudged int) string {
 	if v.Status == verdict.BlockedExternal {
 		return v.Summary
 	}
@@ -1947,9 +1939,6 @@ func summary(v Review, issues, failed, unjudged int) string {
 	}
 	if n := len(v.Questions); n > 0 {
 		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
-	}
-	if issues > 0 {
-		parts = append(parts, fmt.Sprintf("%d issues proposed for what lies outside it", issues))
 	}
 	s := strings.Join(parts, ", ")
 	if len(v.Lenses) > 0 {
@@ -1979,7 +1968,7 @@ func summary(v Review, issues, failed, unjudged int) string {
 //
 // Given what its lenses read (nil: nothing settled), it resolves the
 // conversations of a review before the code answers now (answered).
-func summaryIntention(repo string, s Settings, st state, v *Review, related []Finding, issues int, r *lensesRead) intent.Intention {
+func summaryIntention(repo string, s Settings, st state, v *Review, related []Finding, r *lensesRead) intent.Intention {
 	lines := lineComments(repo, s, st, related)
 	if r != nil {
 		ids, unread := answered(repo, s, st, lines, *r)
@@ -1994,7 +1983,7 @@ func summaryIntention(repo string, s Settings, st state, v *Review, related []Fi
 			short[g.Lens+"\x00"+g.Where] = shortMessage(g)
 		}
 	}
-	value := summaryValue(st, summaryComment(*v, issues, short, lines))
+	value := summaryValue(st, summaryComment(*v, short, lines))
 	if len(lines) > 0 {
 		value["review"] = reviewOf(st, lines)
 	}
@@ -2020,7 +2009,7 @@ func summaryValue(st state, body string) map[string]any {
 // the review stands in its region (forge.FillReview), and a row on its
 // line is short; an engine posting no comment on a line leaves what the
 // region holds: each finding in full.
-func summaryComment(v Review, issues int, short map[string]string, lines []forge.LineComment) string {
+func summaryComment(v Review, short map[string]string, lines []forge.LineComment) string {
 	var b strings.Builder
 	switch v.Warn {
 	case warnOnly: // the run apart (ADR-0050)
@@ -2054,9 +2043,6 @@ func summaryComment(v Review, issues int, short map[string]string, lines []forge
 		b.WriteString("\n")
 	}
 	b.WriteString(keptSaid(v.Kept))
-	if issues > 0 {
-		fmt.Fprintf(&b, "What lies outside this change goes to %d issues, labelled `needs-triage`: not the author's to fix here.\n\n", issues)
-	}
 	if len(nits) > 0 {
 		b.WriteString("**Nits**, for information: no reply, no fix asked.\n\n")
 		for _, f := range nits {
@@ -2187,7 +2173,7 @@ func held(runDir, repo string, s Settings, st state, v Review) int {
 	if v.Status != verdict.Block || mergeRequest() == nil || !s.ForgeWrites {
 		return final(runDir, v)
 	}
-	fallback := []intent.Intention{summaryIntention(repo, s, st, &v, nil, 0, nil)}
+	fallback := []intent.Intention{summaryIntention(repo, s, st, &v, nil, nil)}
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), fallback); err != nil {
 		return fail(err)
 	}

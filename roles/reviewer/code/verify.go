@@ -506,20 +506,14 @@ func resummarized(runDir, repo string, s Settings, st state, v *Review, r *lense
 	if err != nil {
 		return err
 	}
-	issues, at := 0, -1
-	for i, in := range intents {
+	at := slices.IndexFunc(intents, func(in intent.Intention) bool {
 		m, _ := in.Value.(map[string]any)
-		switch {
-		case in.Kind == "issue":
-			issues++
-		case in.Kind == "comment" && m["sticky"] == keyOf(st.Warn) && m["issue"] == nil:
-			at = i
-		}
-	}
+		return in.Kind == "comment" && m["sticky"] == keyOf(st.Warn) && m["issue"] == nil
+	})
 	if at < 0 {
 		return nil
 	}
-	intents[at] = summaryIntention(repo, s, st, v, v.Change, issues, r)
+	intents[at] = summaryIntention(repo, s, st, v, v.Change, r)
 	return intent.Write(file, intents)
 }
 
