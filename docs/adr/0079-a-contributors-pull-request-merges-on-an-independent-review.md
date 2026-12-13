@@ -56,7 +56,8 @@
     reads only the App's own, unedited.
   - #2885's run (49030772285) called the agent, 25,964 tokens in, yet
     its comment says "0 calls", as on #2888 and #2887: a defect of that
-    line, to be filed.
+    line, [#2894](https://github.com/JN0V/workline/issues/2894), to fix
+    before the pin lists `contributor`.
 - **The developer's code already merges on it**
   ([its page](../merge-policy-code.md)): that reading is now
   `devmark.ReadReview`, shared.
@@ -95,11 +96,9 @@ merge: {autonomy: normal, alone: [reader, contributor]}
 
 ### The conditions, all on the head
 
-- **A contributor's**: from a branch of this repository (no fork),
-  opened by an account that is no bot and not workline's App, not a
-  role's `workline/…` branch, not the release tool's; every push the
-  forge records on it by its author. Not on the local forge, which
-  names no author.
+- **A contributor's**: a branch of this repository, opened by no bot
+  nor the App, not a role's nor the release tool's; every push the
+  forge records by its author. Never on the local forge (no author).
 - **Nothing that stays the person's**: no file `CODEOWNERS` lists, no
   CI, workline's config, gate's file or file that steers agents.
 - **Checks**: none red; pending ones hold the forge's merge.
@@ -112,14 +111,11 @@ merge: {autonomy: normal, alone: [reader, contributor]}
 
 ### The trace
 
-- **On the head**: the App's `workline/accepted`, "with no person's yes:
-  a contributor's pull request — opened and pushed by …, the reviewer's
-  summary on its head … (run …) …".
-- **On the pull request**: one state comment, marked
-  `workline:merged-alone=contributor`, naming the policy, the head, the
-  reviewer's run, what it left the person, and the revert.
-- **A wait**: one state comment (`merge-waits=contributor`), edited in
-  place: why, and the label that accepts it.
+- **On the head**: the App's `workline/accepted`, naming the author, the
+  head the reviewer read and its run.
+- **On the pull request**: one state comment, `merged-alone=contributor`,
+  naming the same, what it left the person, and the revert; a wait, one
+  (`merge-waits=contributor`), edited in place, and the label it takes.
 
 ### The veto, and what stays the person's
 
@@ -129,8 +125,9 @@ merge: {autonomy: normal, alone: [reader, contributor]}
   theirs hold one before.
 - **Stays the person's label**: a guarded file (`CODEOWNERS`, AGENTS.md,
   the principles, the workflows, `.workline/config.yaml`, the reviewer's
-  and auditor's prompts and settings, the wake); a release; a pin (a
-  workflow); `workline:accepted-whole` on a review not whole.
+  and auditor's prompts and settings, the wake; what a release is built
+  from, `go.mod`, `go.sum` and this kind's rule, `contributor.go`, added
+  for it); a release; a pin (a workflow); `workline:accepted-whole`.
 - **A new head is judged again**: the forge holds it, lacking
   `workline/accepted`; one not reviewed yet has auto-merge turned off
   by workline, and armed again once reviewed clean.
@@ -162,21 +159,18 @@ merge: {autonomy: normal, alone: [reader, contributor]}
 
 The review of 2026-12-13 (§1) argued against a new kind:
 
-- **"It would break the policy's proof of authorship (the App's
-  identity)."** The kind claims no authorship: it is a person's pull
-  request, said so. What it stands on is what the person's token cannot
-  write: the App's verdict status, the App's reviewer summary (read only
-  when no one else edited it), the forge's own push record, `CODEOWNERS`
-  on the base. Who opened it is trusted as much as a label is: an
-  account that may push.
+- **"It would break the policy's proof of authorship."** It claims
+  none: it stands on what the person's token cannot write — the App's
+  verdict and reviewer summary (unedited), the forge's push record,
+  `CODEOWNERS` on the base. Who opened it is trusted as a label is.
 - **"It adds a rule and a setting, which ADR-0078 §12 refuses."** No
   rule code nor marker key: the policy's words (`auto-merge-on`,
   `waits-for-a-yes`…) and markers (`merged-alone=`, `merge-waits=`)
   with a new value. The setting is a value of ADR-0073's list; §12
   yields on the maintainer's decision.
 - **"Lots, and one instruction a day."** It keeps him in the loop
-  daily; he chose the outside. Its "his by design" rows stay his.
-- **"The line back on workline now."** Not done: sessions still build.
+  daily; he chose the outside. Its "his by design" rows stay his. "The
+  line back on workline now": not done, sessions still build.
 
 ## Not chosen
 
@@ -194,9 +188,13 @@ The review of 2026-12-13 (§1) argued against a new kind:
 
 - **A defect the reviewer misses merges.** The net: main's run, the
   revert, his reading after (the weekly sample is off until V1).
-- **A comment of the author's account holds it**: sessions write in
-  the description. **Another writer's** merges too; on workline the
-  maintainer alone may push.
+- **The engine's merge code is not guarded** (the maintainer,
+  2026-12-13: guard only what will not block coming work; step 3
+  reworks `internal/line/landing`, the checks and the forge). A
+  contributor's change to it merges alone, but reaches CI only through
+  a labelled release and a labelled pin, which show a changelog, not
+  its diff.
+- **A comment of the author's account holds it**; another writer's
+  pull request merges too (on workline, he alone may push).
 - **The honest limit stays** ([ADR-0068 §6](0068-the-line-steps-back-on-its-own-drift.md#6-nobody-bypasses-on-main)):
-  a session holding his token could still put a label; it breaks a
-  written rule and leaves a trace.
+  a session with his token could still label; it leaves a trace.
