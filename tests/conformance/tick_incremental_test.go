@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -96,6 +97,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 		t.Skip("jq is not installed")
 	}
 	root := t.TempDir()
+	machine := testMachine(t, root)
 	repo, bin, state := filepath.Join(root, "repo"), filepath.Join(root, "bin"), filepath.Join(root, "state")
 	for _, d := range []string{filepath.Join(repo, ".workline"), bin, state} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
@@ -107,8 +109,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{"init", "-q"}, {"commit", "-q", "--allow-empty", "-m", "init"}} {
-		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
-		cmd.Env = hermeticEnv()
+		cmd := gitWith(machine, append([]string{"-C", repo}, args...)...)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
 		}
@@ -203,7 +204,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 			}
 			cmd := exec.Command(engineBin, "tick", "--forge", "github", "--issues", "--json", "--now", now.Format(time.RFC3339))
 			cmd.Dir = repo
-			cmd.Env = append(hermeticEnv(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"), "FAKE_DIR="+state, "GH_TOKEN=t")
+			cmd.Env = append(slices.Clone(machine), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"), "FAKE_DIR="+state, "GH_TOKEN=t")
 			if limit > 0 {
 				cmd.Env = append(cmd.Env, fmt.Sprintf("FAKE_LIMIT=%d", limit))
 			}

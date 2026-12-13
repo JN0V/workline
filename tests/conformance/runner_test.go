@@ -539,7 +539,7 @@ type result struct {
 }
 
 func TestConformance(t *testing.T) {
-	t.Parallel() // beside the package's slowest tests, each in its own folder too
+	t.Parallel() // beside the package's slowest tests, each on a machine of its own too
 	pending := readNames(t, "pending.txt")
 	files, _ := filepath.Glob("cases/*/*.yaml")
 	sort.Strings(files)
@@ -1738,6 +1738,25 @@ func hermeticEnv() []string {
 func caseGit(repo string, args ...string) *exec.Cmd {
 	cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
 	cmd.Env = gitEnv
+	return cmd
+}
+
+// testMachine is machineEnv for a test of the package run beside the cases:
+// a machine of its own under work, clipped so that each append to it is
+// a slice of its own.
+func testMachine(t *testing.T, work string) []string {
+	t.Helper()
+	env, err := machineEnv(work)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return slices.Clip(env)
+}
+
+// gitWith is git run with env, a test's own machine (testMachine).
+func gitWith(env []string, args ...string) *exec.Cmd {
+	cmd := exec.Command("git", args...)
+	cmd.Env = env
 	return cmd
 }
 
