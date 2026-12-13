@@ -54,7 +54,12 @@ merge: {autonomy: normal, alone: [contributor]}   # off unless listed
 - **On the pull request**: one state comment, edited in place, naming
   the head the reviewer read and what was left to the person; a wait
   says why, and the label that accepts it.
-- **A new head**: judged again; the forge holds it meanwhile.
+- **A new head**: judged again; the forge holds it meanwhile. Not
+  reviewed yet, workline turns its auto-merge off, and on again once
+  it is reviewed clean.
+- **Auto-merge turned off by a person is their veto**: left off until
+  they label it. Turned off by workline itself, it is not. Who did it
+  is read from the forge; nobody named counts as a person.
 - **A revert is the veto**: contributors' pull requests then wait for
   the label until a person closes the issue it opens
   ([reverts](merge-policy-reverts.md)).

@@ -125,16 +125,18 @@ merge: {autonomy: normal, alone: [reader, contributor]}
 
 - **The person judges after**: a revert of one sends every
   contributor's pull request back to the label, until they close the
-  issue it opens. A draft, auto-merge turned off, a comment of theirs
-  hold one before.
+  issue it opens. A draft, auto-merge they turned off, a comment of
+  theirs hold one before.
 - **Stays the person's label**: a guarded file (`CODEOWNERS`, AGENTS.md,
   the principles, the workflows, `.workline/config.yaml`, the reviewer's
   and auditor's prompts and settings, the wake); a release; a pin (a
   workflow); `workline:accepted-whole` on a review not whole.
-- **A new head is judged again**: the yes covers one head; the forge
-  holds a new one, which lacks `workline/accepted`, until its own
-  verdict and review; one the reviewer has not read has auto-merge
-  turned off.
+- **A new head is judged again**: the forge holds it, lacking
+  `workline/accepted`; one not reviewed yet has auto-merge turned off
+  by workline, and armed again once reviewed clean.
+- **Only a person's turning auto-merge off is a veto** (the
+  maintainer, 2026-12-13): the forge names who did (GitHub's disable
+  event, GitLab's note); workline's App is none; nobody named is one.
 
 ### Amended
 

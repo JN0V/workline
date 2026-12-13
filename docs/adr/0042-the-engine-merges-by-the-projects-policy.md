@@ -373,7 +373,8 @@ build settled ([page](../merge-policy.md#normal-routine-work-with-no-yes)):
 
 - **The veto stays the forge's**: Draft; auto-merge turned off after it
   was turned on stays off until a person labels it — by whoever turned it
-  off, the forge too, on the safe side. No hold label: "Not chosen" above
+  off, the forge too, on the safe side; but workline's own App, whose
+  take-back is no veto ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md#the-veto-and-what-stays-the-persons)). No hold label: "Not chosen" above
   stands.
 - **Never alone, at any level**: the release tool's pull request (said
   in the summary at `normal`: merging it is the decision to release), a
