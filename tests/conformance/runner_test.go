@@ -660,8 +660,7 @@ func runCase(t *testing.T, c *caseFile) []string {
 		t.Fatal(err)
 	}
 	seen := filepath.Join(work, "models-seen.yaml")
-	// The user's config folder stays out: their own lists and defaults are not the case's.
-	env := append(slices.Clone(machine), "WORKLINE_MODELS_SEEN="+seen, "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
+	env := append(slices.Clone(machine), "WORKLINE_MODELS_SEEN="+seen)
 	if c.Given.Seen != nil {
 		data, _ := yaml.Marshal(c.Given.Seen)
 		if err := os.WriteFile(seen, data, 0o644); err != nil {
@@ -1743,10 +1742,12 @@ func caseGit(repo string, args ...string) *exec.Cmd {
 }
 
 // machineEnv is hermeticEnv with a machine of the case's own, under work:
-// its home, caches, data and temporary folder. What a case's engine, agent
-// or tools write there (an extracted role, a lock file, a facet), no other
-// case reads, so the cases run side by side; the Go caches stay the
-// machine's (toolCaches).
+// its home, caches, data and temporary folder, and its config folder,
+// work/config, which a case makes when it needs one: the user's own lists
+// and defaults are not the case's. What a case's engine, agent or tools
+// write there (an extracted role, a lock file, a facet), no other case
+// reads, so the cases run side by side; the Go caches stay the machine's
+// (toolCaches).
 func machineEnv(work string) ([]string, error) {
 	root := filepath.Join(work, ".machine")
 	env := hermeticEnv()
@@ -1760,6 +1761,7 @@ func machineEnv(work string) ([]string, error) {
 		}
 		env = append(env, d.name+"="+dir)
 	}
+	env = append(env, "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
 	return append(env, toolCaches...), nil
 }
 
