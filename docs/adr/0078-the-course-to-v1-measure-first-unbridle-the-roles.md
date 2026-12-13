@@ -1183,3 +1183,11 @@ One dated line per gate: measure, value, pass or fail.
   after a person's answer on DomoticsCore since 12-03, but nothing
   judged there and its pin to 0.104.0 only since 12-10. Fail, on the
   tester.
+- **Reference before**, 2026-12-13: no new measure; the "before" of
+  each lot is the 12-11 re-gate's runs above, at `c7d31ce63`, their
+  150 rows now in `tests/evaluation/results.tsv` as the runs' artifacts
+  gave them. Per role, from `go run ./tests/evaluation/summary`:
+  developer 7.64 (6 cases), product owner 7.50 (14), reviewer 7.22
+  (18), tester 5.32 (12), three runs each. The tester's 11 cases of
+  [#2897](https://github.com/JN0V/workline/pull/2897) have no run
+  yet: no reference for them.
