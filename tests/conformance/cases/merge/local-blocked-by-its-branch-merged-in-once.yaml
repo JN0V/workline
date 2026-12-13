@@ -8,7 +8,9 @@ about: >
   decision 12). The line still blocks that merge. main moving again,
   `follow` says it behind with no record for a round: its head is the
   developer's merge of main already, not merged into again. The next
-  reconcile runs no round; the branch stays at that one merge.
+  reconcile runs no round; the branch stays at that one merge. Its
+  comment sends no one to the developer's round for what blocks it: a
+  block at another step is a person's, said there.
 given:
   repo: local-fix
   setup:
@@ -54,4 +56,6 @@ expect:
   stderr-lacks: ["merged-at-once", "2 review rounds due"]
   stdout: ["main-in\nmerged-once\nnot-merged\n"]
   files:
-    .git/workline/merge-requests/2.md: {contains: ["state: open", "**Not merged: behind main**", "is not merged in again as it moves"]}
+    .git/workline/merge-requests/2.md:
+      contains: ["state: open", "**Not merged: behind main**", "is not merged in again as it moves; what blocks it is read on its pull request"]
+      lacks: ["its developer's review round's"]

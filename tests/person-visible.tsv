@@ -1017,7 +1017,7 @@ fact	internal/line/landing/refused.go	sayRefused	"([ADR-0078, decision 12](https
 fact	internal/line/landing/refused.go	sayRefused	"**Its pull request %[1]s is not merged: behind %[2]s**: at its head %[4]s, %[5]s (%[3]s).\n\n%[6]s"
 fact	internal/line/landing/refused.go	sayRefused	"**Not merged: behind %[1]s**: at its head %[3]s, %[4]s (%[2]s).\n\n%[5]s\n\n**What a person can do**: merge %[1]s into `%[6]s`, or close this pull request."
 fact	internal/line/landing/refused.go	sayRefused	"A new head is weighed again, as any head."
-fact	internal/line/landing/refused.go	sayRefused	"Its head is its developer's merge of %[1]s already, and its line still blocks it: %[1]s is not merged in again as it moves; what blocks it is its developer's review round's "
+fact	internal/line/landing/refused.go	sayRefused	"Its head is its developer's merge of %[1]s already, and its line still blocks it: %[1]s is not merged in again as it moves; what blocks it is read on its pull request "
 fact	internal/line/landing/refused.go	sayCurrent	" could not be read: "
 fact	internal/line/landing/refused.go	sayCurrent	" could not be said on it: "
 fact	internal/line/landing/refused.go	sayCurrent	" could not be said on its issue: "
