@@ -1,0 +1,26 @@
+case: merge/contributor-release-waits
+about: "A release is never a contributor's to merge alone: with `merge: {autonomy: normal, alone: [contributor]}`, the release tool's pull request, opened and pushed under a person's account, green, its verdict passed, waits for a person's label: merging it is the decision to release."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb release-please--branches--main && echo '1.1.0' > version.txt && git add version.txt && git commit -qm 'chore(main): release 1.1.0' && git push -q origin release-please--branches--main && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "release-please--branches--main", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - {id: 10, branch: release-please--branches--main, base: main, author: dana, labels: [], comments: [],
+         pushes: [{head: release-please--branches--main, at: "2026-01-04T09:00:00Z", by: dana}]}
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#10", message: "merging it is the decision to release, never made with no person's yes"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 10, auto-merge: false, comments: 0}
+    statuses:
+      - {commit: "release-please--branches--main", name: workline/accepted, absent: true}

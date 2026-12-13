@@ -1,0 +1,35 @@
+case: merge/contributor-reviewed-merges-alone
+about: "A contributor's pull request merges alone where the project lets it: with `merge: {autonomy: normal, alone: [contributor]}`, #7, opened and pushed by a person (a session working under their account), changes code no CODEOWNERS line lists, its head's verdict passed with every agent's review whole, and the reviewer's summary — workline's own comment — names that head with no finding open that blocks or is Important. `workline follow` sets `workline/accepted` on its head with no label, records on it that it merges with no person's yes, as `contributor`, naming the head the reviewer read, and turns auto-merge on: the person judges after, a revert their veto."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feat/sessions && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/sessions", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/sessions
+        base: main
+        author: dana
+        title: "feat(auth): keep users signed in for two hours"
+        labels: []
+        pushes: [{head: feat/sessions, at: "2026-01-04T09:00:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | naming | `src/auth/token.go:4` | Nit: say the unit. |\n\n<!-- workline:at head=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d run=7 -->\n<!-- workline:findings [{\"lens\":\"naming\",\"holds\":\"warns\",\"where\":\"src/auth/token.go:4\",\"severity\":\"Nit\",\"text\":\"say the unit.\"}] -->\n<!-- workline:record reviewed=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  findings:
+    - {rule: auto-merge-on, where: "#7", message: "with no person's yes, a contributor's pull request — opened and pushed by dana, the reviewer's summary on its head"}
+  no-findings: [{rule: waits-for-a-yes}, {rule: merge-app-unknown}]
+  not-pushed: [feat/sessions]
+  summary-file: ["with no person's yes: workline's own merge requests, records, derived, docs, code; contributors' pull requests, once reviewed on their head"]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "a contributor's pull request", "workline:merged-alone=contributor"]}
+    statuses:
+      - {commit: "feat/sessions", name: workline/accepted, state: success, by: workline-bot, description: "with no person's yes: a contributor's pull request"}

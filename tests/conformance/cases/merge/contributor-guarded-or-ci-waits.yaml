@@ -1,0 +1,32 @@
+case: merge/contributor-guarded-or-ci-waits
+about: "What stays the person's: with `merge: {autonomy: normal, alone: [contributor]}`, two contributors' pull requests, each reviewed whole on its head, its verdict passed. #7 changes AGENTS.md, which CODEOWNERS lists; #8 changes a workflow, CI, held apart whatever CODEOWNERS says. Neither merges alone: each waits for a person's label, said on it and in the summary, no auto-merge turned on, no `workline/accepted` set."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
+    - "printf '/CODEOWNERS @owner\\n/AGENTS.md @owner\\n' > CODEOWNERS && printf 'Read the docs first.\\n' > AGENTS.md && git add CODEOWNERS AGENTS.md && git commit -qm 'docs: what never merges alone' && git push -q origin main"
+    - "git checkout -qb docs/agents && printf 'Read the docs, then the code.\\n' > AGENTS.md && git commit -qam 'docs: read the code too' && git push -q origin docs/agents && git checkout -q main"
+    - "git checkout -qb ci/tests && mkdir -p .github/workflows && printf 'on: push\\n' > .github/workflows/test.yml && git add .github && git commit -qm 'ci: run the tests' && git push -q origin ci/tests && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "docs/agents", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "ci/tests", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - {id: 7, branch: docs/agents, base: main, author: dana, labels: [], comments: [], pushes: [{head: docs/agents, at: "2026-01-04T09:00:00Z", by: dana}]}
+      - {id: 8, branch: ci/tests, base: main, author: dana, labels: [], comments: [], pushes: [{head: ci/tests, at: "2026-01-04T09:00:00Z", by: dana}]}
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#7", message: "a contributor's, but it changes AGENTS.md, which CODEOWNERS lists"}
+    - {rule: waits-for-a-yes, where: "#8", message: "a contributor's, but it changes .github/workflows/test.yml"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false, comment-contains: ["**Waiting for a person's yes**", "AGENTS.md", "`workline:accepted`"]}
+      - {id: 8, auto-merge: false, comment-contains: ["**Waiting for a person's yes**", ".github/workflows/test.yml"]}
+    statuses:
+      - {commit: "docs/agents", name: workline/accepted, absent: true}
+      - {commit: "ci/tests", name: workline/accepted, absent: true}
