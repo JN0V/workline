@@ -71,7 +71,13 @@ func weighContributor(f forge.Forge, m forge.Merger, o FollowOptions, w weighed,
 		return wait("", "it changes "+files+": CI, workline's config, a gate's file or what steers agents")
 	}
 	// A verdict not passed is said as admit says it: red, short, to come.
-	if v, err := verdictOf(m, hand, w.tip); err != nil || v.class != verdictPass {
+	// Read once, kept in hand: admit reads the same, never a verdict that
+	// passed since, past a review this run did not read.
+	v, err := verdictOf(m, hand, w.tip)
+	if err == nil && hand != nil {
+		hand[w.tip] = v
+	}
+	if err != nil || v.class != verdictPass {
 		return admit(f, m, o, w, n, hand, waits, kindContributor, "")
 	}
 	kept, err := forge.ReadKept(f, forge.Target{Kind: "merge-request", ID: w.mr.ID})

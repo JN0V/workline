@@ -445,6 +445,12 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		w.say(rule, "warn", fmt.Sprintf("%s, but %s: no yes on its head", own, v.why))
 		return nil, nil
 	}
+	if kind == kindContributor && says == "" {
+		// Weighed past a verdict that had not passed: no review was read
+		// on this head (weighContributor). Never accepted so; the next
+		// run reads it.
+		return waits("", "a contributor's, its head's verdict read as passed only past its review: the next run reads the review")
+	}
 	why := fmt.Sprintf("%s — %s —%s; its head's verdict passed, every agent's review whole", own, says, tail)
 	if err := m.Accept(tip, true, "with no person's yes: "+why); err != nil {
 		return nil, err
