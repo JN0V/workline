@@ -16,7 +16,7 @@ func sizeCmd(args []string) int {
 	fs := newFlags("size")
 	repo := fs.String("repo", ".", "repository")
 	roles := fs.String("roles", os.Getenv("WORKLINE_ROLES"), "folder holding the roles, whose ai-max-tokens seed a run's normal (default: the roles built into this binary)")
-	forgeSpec := fs.String("forge", "", "github, gitlab, local, cmd:<command> (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "github, gitlab, local (default: the project's `forge` setting)")
 	noApply := fs.Bool("no-apply", false, "measure and say, write nothing to the forge")
 	asJSON := fs.Bool("json", false, "print the result as JSON")
 	var summaryFiles multi

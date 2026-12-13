@@ -30,15 +30,15 @@ type Labeled interface {
 var _ = []Labeled{&github{}, &gitlab{}, &Fake{}}
 
 // ErrNoLabeled: the forge lists no issues by label (a forge kept in this
-// clone, a command's).
+// clone).
 var ErrNoLabeled = errors.New("this forge lists no issues by label")
 
 // OpenLabeled is f's open issues bearing label, one page, or ErrNoLabeled.
 // With label "", the open issues of any label or none, the newest page:
-// a forge that lists no page of them (one kept in this clone, a
-// command's) gives its open issues of the highest numbers, the last
-// LabeledPageSize, each with its number, title and labels, so every forge
-// lists the same issues, the newest, as GitHub and GitLab do (#2633).
+// a forge that lists no page of them (one kept in this clone) gives its
+// open issues of the highest numbers, the last LabeledPageSize, each with
+// its number, title and labels, so every forge lists the same issues,
+// the newest, as GitHub and GitLab do (#2633).
 func OpenLabeled(f Forge, label string) ([]Issue, error) {
 	if f == nil {
 		return nil, ErrNoLabeled

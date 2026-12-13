@@ -176,9 +176,9 @@ changes nothing.
   starts it at once — the hook to the project's trigger URL, its issue
   events on (its note events too, the reviewer or the product owner routed on `issue`), not disabled, on the default branch, workline's trigger
   token; a token that may not read them (a Maintainer's may) is said.
-- With `forge: cmd:<command>`: the command run once, writing nothing; one
-  not found, failing or silent is a warning
-  ([what the doctor checks](spec/forge-command.md#what-the-doctor-checks)).
+- A forge workline does not know, `forge: cmd:<command>` among them (the
+  forge plugged by a command, removed), is an error naming the forges to
+  set instead.
 - Exits 1 only on an error — the agent named cannot be called, the config
   does not load — never for a tool left out; `--json` prints every check.
 

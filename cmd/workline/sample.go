@@ -26,7 +26,7 @@ func sampleCmd(args []string) int {
 	judgeSpec := fs.String("judge", "", "the agent reading the sample: claude:opus, cmd:… (default: WORKLINE_JUDGE, then the documentalist's `sample.judge` setting)")
 	out := fs.String("out", "", "also write the result to this file, for --apply")
 	apply := fs.String("apply", "", "write the result in this file to the forge: the tracking issue, and a merge request putting back a false `checked`")
-	forgeSpec := fs.String("forge", "", "the forge the acts are drawn from, and --apply writes to: github, gitlab, local, cmd:…, fake:<file>, none (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "the forge the acts are drawn from, and --apply writes to: github, gitlab, local, fake:<file>, none (default: the project's `forge` setting)")
 	asJSON := fs.Bool("json", false, "print the result as JSON")
 	tally := fs.String("tally", "", "only write to this file what the runs folder's runs spent on agent calls, a line each run that called one, for a CI artifact the weekly sample reads (no file when none did)")
 	var summaryFiles multi

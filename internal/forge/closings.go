@@ -65,8 +65,7 @@ type Closings interface {
 	ClosedWith(branch, marker string) (bool, error)
 }
 
-// GitHub, GitLab, the local and the simulated forge say it; a forge
-// plugged by a command does not.
+// GitHub, GitLab, the local and the simulated forge say it.
 var _ = []Closings{&github{}, &gitlab{}, &Local{}, &Fake{}}
 
 // ClosedWith reads the last pull request from branch, GitHub listing the

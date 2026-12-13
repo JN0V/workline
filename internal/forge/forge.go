@@ -170,9 +170,9 @@ type Note struct {
 	// (React); "" when the forge does not say.
 	ID string `json:"id,omitempty"`
 	// App is the GitHub App that wrote it, by its id; "" when none did,
-	// or the forge does not say. Own is a forge command's word that
-	// workline's own account wrote it (docs/spec/forge-command.md): the
-	// other forges tell by its author (OwnAccount).
+	// or the forge does not say. Own is the local forge's word that
+	// workline wrote it, its mark on it: the other forges tell by its
+	// author (OwnAccount).
 	App string `json:"app,omitempty"`
 	Own bool   `json:"own,omitempty"`
 	// Editor is who last edited it, when not its author: a record read
@@ -566,9 +566,9 @@ var ErrUnreachable = errors.New("forge unreachable")
 var ErrAuthorsUnknown = errors.New("who is of the project could not be read")
 
 // Open returns the forge named by spec: "github", "gitlab", "local" (kept in
-// the clone), "cmd:<command>" (another forge, plugged by a command),
-// "fake:<file>", or "" / "none" for no forge: what needs one is refused, and
-// says so.
+// the clone), "fake:<file>", or "" / "none" for no forge: what needs one is
+// refused, and says so. "cmd:<command>", the forge plugged by a command, is
+// gone (ADR-0078 §10): it is refused with what to use instead.
 func Open(spec, repo string) (Forge, error) {
 	switch {
 	case spec == "" || spec == "none":
@@ -580,18 +580,15 @@ func Open(spec, repo string) (Forge, error) {
 	case spec == "local":
 		return &Local{Repo: repo}, nil
 	case strings.HasPrefix(spec, "cmd:"):
-		if strings.TrimSpace(strings.TrimPrefix(spec, "cmd:")) == "" {
-			return nil, fmt.Errorf("forge %q: name the command to run (cmd:<command>)", spec)
-		}
-		return &command{repo: repo, script: strings.TrimPrefix(spec, "cmd:")}, nil
+		return nil, fmt.Errorf("forge %q: the forge plugged by a command was removed; set `forge:` to github, gitlab or local (kept in this clone), or none", spec)
 	case strings.HasPrefix(spec, "fake:"):
 		return &Fake{Path: strings.TrimPrefix(spec, "fake:"), Repo: repo}, nil
 	}
-	return nil, fmt.Errorf("unknown forge %q (github, gitlab, local, cmd:<command>, fake:<file>, none)", spec)
+	return nil, fmt.Errorf("unknown forge %q (github, gitlab, local, fake:<file>, none)", spec)
 }
 
 // Missing says what to do when a write needs a forge and the project has none.
-const Missing = "set `forge:` in .workline/config.yaml or pass --forge: github, gitlab, cmd:<command>, or `forge: local` to keep it in this clone"
+const Missing = "set `forge:` in .workline/config.yaml or pass --forge: github, gitlab, or `forge: local` to keep it in this clone"
 
 // KeepsBranches says whether f's merge requests come from local branches:
 // nothing is pushed to a remote, nor fetched from one.
@@ -616,7 +613,7 @@ func Unmarked(text string) string { return strings.ReplaceAll(text, "<!--", "<!-
 // merge requests merged; GitHub and the simulated forge keep an issue's
 // earlier bodies.
 var (
-	_ = []Backlog{&github{}, &gitlab{}, &Local{}, &command{}, &Fake{}}
+	_ = []Backlog{&github{}, &gitlab{}, &Local{}, &Fake{}}
 	_ = []LineReviewer{&github{}, &gitlab{}, &Fake{}}
 	_ = []Merged{&github{}, &gitlab{}, &Fake{}}
 	_ = []Reacted{&github{}, &gitlab{}, &Fake{}}

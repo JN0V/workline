@@ -113,7 +113,7 @@ type runSpec struct {
 	Sample  []string `yaml:"sample"`        // workline sample, with these options; then: apply writes what it found
 	Reports bool     `yaml:"reports"`       // also write --sarif and --code-quality
 	JobSum  bool     `yaml:"summary"`       // also write --summary, Markdown and HTML, the apply after it too
-	Forge   string   `yaml:"forge"`         // a forge spec passed as --forge (local, cmd:…), instead of the simulated one
+	Forge   string   `yaml:"forge"`         // a forge spec passed as --forge (local, github, gitlab), instead of the simulated one
 	Follow  []string `yaml:"follow"`        // workline follow, with these options
 	Size    []string `yaml:"size"`          // workline size, with these options: the normals kept on the forge (ADR-0064)
 	// ThenLine: after the run, the line on a branch of origin, checked

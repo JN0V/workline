@@ -6,10 +6,10 @@ import (
 	"testing"
 )
 
-// A forge without NativeQueue — the local forge, a command — runs no queue
+// A forge without NativeQueue — the local forge — runs no queue
 // of its own; the simulated forge runs one only when its file says so.
 func TestNativeQueueNone(t *testing.T) {
-	for name, f := range map[string]any{"local": &Local{}, "command": &command{}} {
+	for name, f := range map[string]any{"local": &Local{}} {
 		if _, ok := f.(NativeQueue); ok {
 			t.Errorf("the %s forge says whether a base runs a merge queue: it runs none", name)
 		}

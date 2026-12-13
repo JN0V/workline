@@ -127,8 +127,7 @@ hold:
   comment on it; no forge token in the agent's environment; the
   reviewer's floor at `model` on its commits
   ([the pull request](pull-request.md)). Cases `developer/pr-closes-issue`,
-  `pr-closes-issue-on-gitlab`, `pr-closes-issue-on-a-forge-command`,
-  `pr-splits-code-tests`, `agent-env-has-no-token`,
+  `pr-closes-issue-on-gitlab`, `pr-splits-code-tests`, `agent-env-has-no-token`,
   `pr-judged-at-model`.
 - **Its notes on its own issue**
   ([#694](https://github.com/JN0V/workline/issues/694)): what the agent

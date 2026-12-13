@@ -89,7 +89,6 @@ passes.
     one the default branch changed the same lines of, or holds already,
     its comment saying why. Its pages are read again at the next gardening
     ([ADR-0048, amended](../../../docs/adr/0048-the-agent-reads-the-pages-the-reader-checks-flag.md#amendment-2026-10-21-a-close-of-worklines-own-is-no-decline)).
-    Through a forge plugged by a command, every close reads as a person's.
   - Branches that cannot be listed (the remote unreachable), or a close
     the forge could not read, are said (`reader-declined-unread`, a
     warning).

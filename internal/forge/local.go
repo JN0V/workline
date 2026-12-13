@@ -158,7 +158,7 @@ func InCI() string {
 func (l *Local) writable() error {
 	if v := InCI(); v != "" {
 		return fmt.Errorf("the local forge in CI (%s is set): this clone is thrown away after the job, and what it holds with it; "+
-			"pass --forge github, gitlab or cmd:<command> on this job, or --forge none to refuse the writes", v)
+			"pass --forge github or gitlab on this job, or --forge none to refuse the writes", v)
 	}
 	return nil
 }

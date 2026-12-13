@@ -23,7 +23,7 @@ func wakeCmd(args []string) int {
 	fs := newFlags("wake")
 	repo := fs.String("repo", ".", "repository")
 	rng := fs.String("range", "", "the default branch's tip before the merge and after it, <before>..<after> (default: HEAD's first parent..HEAD)")
-	forgeSpec := fs.String("forge", "", "github, gitlab, cmd:<command>, none (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "github, gitlab, none (default: the project's `forge` setting)")
 	issue := fs.Bool("issue", false, "also keep what it prints in one issue on the forge, edited in place, and create the label "+wake.Label+" when missing")
 	asJSON := fs.Bool("json", false, "print what it read as JSON")
 	if code, done := parseOnly(fs, args); done {

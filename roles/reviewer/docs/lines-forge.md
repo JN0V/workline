@@ -41,7 +41,7 @@ Part of [each finding on its line](lines.md).
   title only, and links to the review: the one posted, else the merge request's
   changes, where the comments show. The lenses that warn, read apart, post
   a review and rows of their own, in their own comment ([apart](apart.md)).
-- **Other forges** (`local`, `cmd:`) take no comment on a line: each
+- **The local forge** takes no comment on a line: each
   finding, in full, in the summary comment.
 
 ## When it cannot be on its line

@@ -24,7 +24,7 @@ func followCmd(args []string) int {
 	fs := newFlags("follow")
 	repo := fs.String("repo", ".", "repository")
 	base := fs.String("base", "", "the branch the merge requests go into (default: the branch checked out)")
-	forgeSpec := fs.String("forge", "", "github, gitlab, local, cmd:<command> (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "github, gitlab, local (default: the project's `forge` setting)")
 	gardening := fs.Bool("gardening", false, "also the roles' gardening merge requests: rebuilt, or closed when nothing is left to merge (run when gardening runs)")
 	verdictFile := fs.String("verdict", "", "with the project's `merge:` policy, keep first the line's verdict on a merge request's head, the file `workline route --verdict` wrote")
 	verdictOnly := fs.Bool("verdict-only", false, "with --verdict: keep the verdict, and follow nothing else (a job no newer run cancels)")

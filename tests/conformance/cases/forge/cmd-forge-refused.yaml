@@ -1,0 +1,11 @@
+case: forge/cmd-forge-refused
+about: "The forge plugged by a command is removed (ADR-0078 §10): a project whose configuration still says `forge: cmd:<command>` is refused, the error naming the forges to set instead, never run as if it had no forge: here an import, which reads the forge's issues first."
+given:
+  repo: basic
+  config: {forge: 'cmd:sh forgejo.sh'}
+  setup:
+    - "printf -- '- multiply two numbers\\n' > list.md && git add list.md && git commit -qm 'docs: a list'"
+run: {cli: [issues, import, list.md, --ai, none]}
+expect:
+  exit: 64
+  stderr: ["forge \"cmd:sh forgejo.sh\": the forge plugged by a command was removed; set `forge:` to github, gitlab or local (kept in this clone), or none"]

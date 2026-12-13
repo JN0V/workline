@@ -97,10 +97,6 @@ What else a case can give, run and expect, and how each is checked, is in
   sooner than `$GH_FAULT_RETRY_AFTER` refused again, said in the log.
 - **Unavailable agent.** `unavailable:quota` (or `auth`, `network`) fails the
   way a real agent does when a quota runs out.
-- **Command forge.** `cmd:sh "$FIXTURES/forges/logged.sh"` plugs a script
-  as the forge ([the command forge](forge-command.md)): it writes each request it gets
-  to `.git/forge-requests.jsonl`, for `files` to check, and answers as a
-  small forge would; `FORGE_FAIL` makes it fail, `FORGE_REFUSE` refuse.
 - **Simulated forge.** A forge kept in a JSON file, holding issues, labels,
   comments, merge requests and milestones (`milestone-due` gives one its
   due date, by title; `closed-milestones` those closed); with `sub-issues: true`, it
@@ -130,8 +126,9 @@ What else a case can give, run and expect, and how each is checked, is in
   only; with `weights: true`, its issues carry a weight, as GitLab
   Premium's, an issue's in its `weight`. `head-checks` are the checks on a commit (a
   revision), each with its failed steps' `log`, `head-checks-unread:
-  <why>` a forge that does not answer them. A
-  merge request's `threads` are its comments on lines, `{path, line,
+  <why>` a forge that does not answer them;
+  `merge-requests-unread: <why>` one that does not list its open merge
+  requests. A merge request's `threads` are its comments on lines, `{path, line,
   body, resolved}`: a review is posted whole, as GitHub's, on the lines
   of the repository's diff from the merge request's `base` (main) to the
   head reviewed; `review-refused: <why>` refuses every review (403). For

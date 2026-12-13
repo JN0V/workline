@@ -595,10 +595,8 @@ whose result moves the issue to the next. The table is the routing's
   issue's body unchanged, is not let go to be taken again on that input: the line
   moves the issue to `workline:blocked`, the claim's label off, the
   reason written (`no-code-spent`,
-  [#1120](https://github.com/JN0V/workline/issues/1120)). A forge
-  that cannot say how the pull request ended, one plugged by a command,
-  counts the claim as spent too: only a close workline is confirmed to
-  have made wakes the developer again
+  [#1120](https://github.com/JN0V/workline/issues/1120)). Only a close
+  workline is confirmed to have made wakes the developer again
   ([#2294](https://github.com/JN0V/workline/issues/2294)). A changed
   body still lets the claim go at once.
 - **Left free by the developer, due again**

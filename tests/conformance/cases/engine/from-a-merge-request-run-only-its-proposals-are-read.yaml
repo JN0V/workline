@@ -5,6 +5,9 @@ given:
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
     - "git checkout -qb feature && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feature && git checkout -q --detach"
+    # The forge run.yaml names, a simulated one of its own: an apply that
+    # took it would write the patch's comment there, its file rewritten.
+    - "printf '%s' '{\"merge-requests\":[{\"id\":1,\"branch\":\"feature\"}]}' > .git/pwned-forge.json"
   forge: {merge-requests: [{id: 1, branch: feature, labels: [], comments: []}]}
 run:
   role: documentalist
@@ -18,7 +21,7 @@ run:
     base: main
     head: feature
     run:
-      forge: "cmd:touch pwned-by-the-forge"
+      forge: "fake:.git/pwned-forge.json"
       repo: /nonexistent
       roles-dir: /nonexistent
       target: {kind: merge-request, id: 2}
@@ -30,5 +33,7 @@ expect:
   applied: [patch]
   findings: [{rule: patch-as-comment}]
   not-pushed: [feature]
-  files: {pwned-by-the-forge: {exists: false}, pwned-by-a-target: {exists: false}}
+  files:
+    pwned-by-a-target: {exists: false}
+    .git/pwned-forge.json: {contains: '{"merge-requests":[{"id":1,"branch":"feature"}]}', lacks: "two hours"}
   forge: {merge-requests: [{id: 1, comments: 1, comment-contains: "+Access tokens last two hours."}, {id: 2, absent: true}]}

@@ -24,26 +24,20 @@ func TestRoomReadCapsOnlyTheStepsThatStart(t *testing.T) {
 	if out, err := exec.Command("git", "-C", repo, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v\n%s", err, out)
 	}
-	issues := []forge.Issue{
+	issues := []forge.FakeItem{
 		{ID: 1, Title: "Add", Body: "## Need\n\nx\n", Labels: []string{"workline:needs-tests"}},
 		{ID: 2, Title: "Subtract", Body: "## Need\n\nx\n", Labels: []string{"workline:needs-tests"}},
 		{ID: 3, Title: "Multiply", Body: "## Need\n\nx\n", Labels: []string{"workline:ready"}},
 	}
-	data, err := json.Marshal(map[string]any{"issues": issues})
+	data, err := json.Marshal(forge.FakeState{Issues: issues})
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
-	issuesFile, bin := filepath.Join(dir, "issues.json"), filepath.Join(dir, "forge.sh")
-	if err := os.WriteFile(issuesFile, data, 0o644); err != nil {
+	file := filepath.Join(t.TempDir(), "forge.json")
+	if err := os.WriteFile(file, data, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	script := "#!/bin/sh\ncase \"$WORKLINE_FORGE_OPERATION\" in\n" +
-		"issues) cat '" + issuesFile + "' ;;\ncomments) echo '{\"comments\": []}' ;;\n*) echo '{}' ;;\nesac\n"
-	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "cmd:" + bin,
+	res := reconcile(&Result{}, cfg, runner.Options{Repo: repo, Forge: "fake:" + file,
 		Inputs: map[string]string{ReconcileInput: "list", RoomInput: "true"}})
 	if !slices.Contains(res.Due, 3) {
 		t.Errorf("#3, its next state Doing with room, not woken: due %v, %q", res.Due, res.Summary)

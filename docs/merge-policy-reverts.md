@@ -34,10 +34,6 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
 - **The local forge**: the marks and the demotion issues are kept in the
   clone; a demotion issue you close is lifted
   ([ADR-0042](adr/0042-the-engine-merges-by-the-projects-policy.md#amendment-2026-11-10-1322-the-local-forge-merges-itself)).
-- **Another forge** (`cmd:`): besides the operations `cautious` needs,
-  `app`, `merge-state`'s `pushers`, `closing`, `mark`, `marked`,
-  `comments`, `comment`, `issue` and `open-issue`
-  ([forge command](spec/forge-command.md)).
 
 ## What the summary says
 

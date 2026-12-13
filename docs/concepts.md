@@ -103,8 +103,7 @@ regenerated from the code
 ## Forges
 
 Where workline writes comments, issues and merge requests: `github`,
-`gitlab`, `local` (files kept in the clone), `cmd:<command>`
-(any other, plugged by a command), or `none`. Writes go where the
+`gitlab`, `local` (files kept in the clone), or `none`. Writes go where the
 project lives ([ADR-0016](adr/0016-writes-go-where-the-project-lives.md)).
 
 ## Agents and independence

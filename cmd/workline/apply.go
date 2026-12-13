@@ -34,7 +34,7 @@ func applyCmd(args []string) int {
 	fromMR := fs.Int("from-merge-request", 0, "the runs come from this merge request's own CI run, which its code can change: only their proposals are read, found by name in the runs folder; the repository, the roles and the forge are this job's, and only what that merge request's line may do is applied, to it")
 	head := fs.String("head", "", "with --from-merge-request: the commit its run judged; nothing is applied once its branch moved on")
 	repo := fs.String("repo", ".", "with --from-merge-request: this job's checkout of the base, whose settings are read")
-	forgeSpec := fs.String("forge", "", "with --from-merge-request: github, gitlab, cmd:<command> (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "with --from-merge-request: github, gitlab (default: the project's `forge` setting)")
 	gatesFile := fs.String("gates", "", "with --from-merge-request: show on it what its gates found the change adds, from the result `route --gates-only` printed in its own run: a check's annotations and one summary comment")
 	mainFile := fs.String("main", "", "keep what main's run after a merge found, the result `route main --json` printed, in one issue, edited when what it lists changes; with --forge, --repo")
 	dryFile := fs.String("release-dry-run", "", "post what a release's dry run found, the result `route release --dry-run --json` printed, in the default branch's issue, edited when what it lists changes; with --forge, --repo")

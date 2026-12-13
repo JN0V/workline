@@ -168,8 +168,8 @@ type QueueGuard interface {
 // or merge train (GitHub's merge queue rule, GitLab's merge trains):
 // workline's own queue then stands aside, a push to a queued merge
 // request dropping it from the forge's (#2659). NativeQueue says whether
-// base runs one; an error is one unread, never a no. A forge without it —
-// the local forge, a command — runs none.
+// base runs one; an error is one unread, never a no. A forge without it,
+// the local forge, runs none.
 type NativeQueue interface {
 	NativeQueue(base string) (bool, error)
 }
@@ -498,20 +498,6 @@ func (g *gitlab) marked(commit string) (string, bool, error) {
 	return text, ok, nil
 }
 
-// mark asks mark: {commit, text}, answered {}.
-func (c *command) mark(commit, text string) error {
-	return c.call("mark", map[string]any{"commit": commit, "text": text}, nil)
-}
-
-// marked asks marked: {commit}, answered {text} — "" none.
-func (c *command) marked(commit string) (string, bool, error) {
-	var a struct {
-		Text string `json:"text"`
-	}
-	err := c.call("marked", map[string]any{"commit": commit}, &a)
-	return a.Text, a.Text != "", err
-}
-
 // Closing is who closed an issue last, as the forge says: a LabelEvent's
 // Author, Bot and Writer; ok false when it is open, or the forge does not
 // say. A demotion is lifted only by a person who may push and merge
@@ -528,7 +514,7 @@ func Closing(f any, id int) (who LabelEvent, ok bool, err error) {
 // Every forge with an auto-merge workline speaks is a Merger; the local
 // forge has none.
 var (
-	_ = []Merger{&github{}, &gitlab{}, &command{}, &Fake{}}
+	_ = []Merger{&github{}, &gitlab{}, &Fake{}}
 	_ = []Bypasser{&github{}, &Fake{}}
 	_ = []NativeQueue{&github{}, &gitlab{}, &Fake{}}
 )

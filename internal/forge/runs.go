@@ -61,8 +61,8 @@ type Runs interface {
 	RunsSince(workflow string, since time.Time) ([]Run, error)
 }
 
-// ErrNoRuns: the forge lists no CI runs (a forge kept in this clone, a
-// command's): no timed job is said due on a guess.
+// ErrNoRuns: the forge lists no CI runs (a forge kept in this clone): no
+// timed job is said due on a guess.
 var ErrNoRuns = errors.New("this forge lists no CI runs")
 
 // RunsOf is f's runs, or ErrNoRuns.

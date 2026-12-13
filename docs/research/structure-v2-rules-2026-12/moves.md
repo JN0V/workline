@@ -174,7 +174,7 @@ No line target ([the maintainer's decision of 2026-12-12](../../adr/0078-the-cou
 | What | Lines | State |
 |---|---|---|
 | `deadcode`'s findings (M9a) | 38 out of 131,320 | Done, 2026-12-12 ([below](#m9a-as-done-2026-12-12)) |
-| `forge/command.go`, the `cmd:` forge | 615; 333 with tests | Reachable: a feature to delete ([ADR-0078 §10](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed)), not dead code |
+| `forge/command.go`, the `cmd:` forge | 615; 709 net with what only it reached | Done, 2026-12-12 ([below](#m9b-as-done-2026-12-12)) |
 | The reviewer's lens residue (draft [#2795](https://github.com/JN0V/workline/pull/2795)) | 628 in `reviewer.go`; 8,250 with tests | On §5's measure: if `free2` is level ([ADR-0078 §5](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement)) |
 | `kit/codepick` | 2,367 | On §5's measure: once every role reads the repository |
 | The rules marked delete in [the inventory](inventory.md) | Not summed | Each deleted when its role's rework finds it unused |
@@ -191,6 +191,14 @@ No line target ([the maintainer's decision of 2026-12-12](../../adr/0078-the-cou
 - **It reported 15** at `5a4337198`: 13 on every system, and the 2 Windows stubs on windows alone. 5 were moved into the tests that alone called them (the forge's conditional read, the developer's `body` and `mergeRequest`, the tester's `readIDs`, liverate's `weekly`). The 2 Windows stubs (`proc.inGroup`, `proc.killGroup`) were deleted. 7 test hooks are kept, each called from another package's tests. `worktext.Table.With` is live in the `workline_alias` engine.
 - **Lines**, every tracked `.go` file but `_test.go`, all build tags: 131,320 in 445 files at `5a4337198`, 131,282 after (−38). Tests: 84,906 to 85,190 (+284, the check, its case and the moved helpers). Counted so at `6855d082f`, the tree gives 129,519 in 382 files, not the 129,432 in 376 above. The 87 lines apart are not explained.
 - **What `deadcode` cannot catch** is still reached from the binary, by a command or a setting: the `cmd:` forge, `sample`, `inspector`, `wake`, the lenses. Those are the deletions left, each a feature deleted with its conformance cases: the `cmd:` forge in phase 4 (§10), `sample`, `inspector` and `wake` at V1, the lenses and `kit/codepick` on §5's measure. Anything else no role needs goes when its role is reworked. The curator is kept (above).
+
+### M9b as done, 2026-12-12
+
+- **Removed**: `internal/forge/command.go`, its process group helpers, the doctor's `forge-command` checks (3 rule codes), `follow`'s branch for a forge that keeps no verdict (only the command forge said so), `docs/spec/forge-command.md` and every page naming it. Reachable, not dead: `deadcode` reports the same 13 before and after, on linux and windows.
+- **A configuration that still says `forge: cmd:…`** is refused by `forge.Open`, naming `github`, `gitlab`, `local` or `none`; `workline doctor` says it as its `forge-unknown` error, and `issues import`, which read no issue on a forge it could not open, now stops on it (case `forge/cmd-forge-refused`). No new rule code.
+- **Its conformance cases**: 3 moved to the fake forge, as they test something else (`merge/project-default-leaves-merge-level`, `engine/from-a-merge-request-run-only-its-proposals-are-read`, `tester/frozen-closing-pr-drafts-unread`, the last on a new fake key `merge-requests-unread`); 10 deleted, each testing the command's protocol or a behaviour the fake forge's cases already hold. Unit tests counting forge calls (`line/states`) and the wake's refused write moved to the fake forge too.
+- **Lines**, every tracked `.go` file but `_test.go`: 131,282 in 445 files at `fbfd6f633`, 130,573 in 442 after (−709). Tests: 85,190 to 84,704 (−486).
+- **Left**: `forge.Closings` is now said by every forge; folding it into `Forge` (and `SpentOnSameBody`'s branch for a backlog that cannot say) is a cascade, not done here.
 
 ## Where each role's rules become one place
 

@@ -118,7 +118,7 @@ them; a builder who disagrees objects, never edits.
     posted once for a silence: a call posted after the thread's last
     word is that silence's. A later stall on the same thread, after a
     new word, is asked about again, in a new comment. A forge that
-    cannot post a comment anew (the local one, a forge command) leaves
+    cannot post a comment anew (the local one) leaves
     the first call as it is, and the line says no one is mailed.
   - The labels stay as they are. No side's answer is assumed
     ([ADR-0055](../../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)).

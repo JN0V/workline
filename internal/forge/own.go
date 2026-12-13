@@ -17,7 +17,7 @@ import (
 type Own struct {
 	logins []string // its logins
 	app    string   // GitHub: the App's id, as a comment names the App that wrote it
-	said   bool     // the comments the forge says are its own (Note.Own): a command's, the local forge's
+	said   bool     // the comments the forge says are its own (Note.Own): the local forge's
 	// unsigned: a comment whose author is not given, the simulated
 	// forge's body alone, is its own; never on a real forge, which names
 	// every comment's author.
@@ -42,8 +42,7 @@ func (o Own) String() string { return o.name }
 
 // OwnAccount is workline's own account on f, as f knows it: GitHub's App
 // or the token's user, GitLab's bot, the simulated forge's token's user,
-// every comment of the local forge's; a command's, the comments it says
-// are (docs/spec/forge-command.md).
+// every comment of the local forge's carrying workline's mark.
 func OwnAccount(f any) (Own, error) {
 	if o, ok := f.(interface{ own() (Own, error) }); ok {
 		return o.own()
@@ -55,8 +54,7 @@ func OwnAccount(f any) (Own, error) {
 // run as Sticky does, but only one workline's own account wrote: the one
 // a role reads its record back from (ReadKept). Another's carrying the
 // marker is left, and workline's own posted after it, even with create
-// false. A command is asked so (`own`); the local forge's comments are
-// all the person's.
+// false. The local forge's comments are all the person's.
 func KeepOwn(f Forge, t Target, body, marker string, create bool) error {
 	if o, ok := f.(interface {
 		stickyOwn(t Target, body, marker string, create bool) error
@@ -342,10 +340,4 @@ func (f *Fake) own() (Own, error) {
 // as a person's (#1324).
 func (l *Local) own() (Own, error) {
 	return Own{said: true, name: "this clone's comments carrying workline's mark"}, nil
-}
-
-// own: the comments the command says workline's own account wrote
-// (`own`, docs/spec/forge-command.md).
-func (c *command) own() (Own, error) {
-	return Own{said: true, name: "the comments the forge command says are its own"}, nil
 }

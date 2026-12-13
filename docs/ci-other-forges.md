@@ -1,32 +1,14 @@
 ---
 sources:
-  - defaults/ci/github/workline.yml#jobs.propose.permissions
-  - defaults/ci/github/workline.yml#jobs.propose.env
-  - defaults/ci/github/workline-apply.yml#jobs.apply.permissions
-  - defaults/ci/github/workline-gardening.yml#jobs.propose.permissions
-  - defaults/ci/github/workline-gardening.yml#jobs.propose.env
-  - defaults/ci/github/workline-gardening.yml#jobs.apply.permissions
-  - defaults/ci/github/workline-sample.yml#jobs.read.permissions
-  - defaults/ci/github/workline-sample.yml#jobs.read.env
-  - defaults/ci/github/workline-sample.yml#jobs.write.permissions
-  - defaults/ci/github/workline-apply.yml#on
-  - defaults/ci/github/workline-apply.yml#jobs.follow.if
-  - docs/github/import-jobs.md
   - internal/forge/local.go#Local
-checked: 3f432ab14
-judged: cd97f28
-verified: agent:claude-code
+  - internal/forge/forge.go#Open
+checked: df9dc1461
 ---
 # workline on another forge, or none
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart LR
-  subgraph other["Gitea, Forgejo…: the GitHub workflows"]
-    reads["<b>The agent, read rights</b><br/>propose · gardening: propose<br/>sample: read · import: propose"]
-    writes["<b>The forge's token, no agent</b><br/>apply · gardening: apply<br/>sample: write · import: apply<br/>follow, on a push to main"]
-    reads --> writes
-  end
   subgraph local["No forge: no CI"]
     machine["<b>Your machine</b><br/>gardening, the sample"] --> files[".git/workline/<br/>local branches"]
   end
@@ -37,9 +19,12 @@ spoken natively: [ci-github.md](ci-github.md), [ci-gitlab.md](ci-gitlab.md).
 
 ## Gitea, Forgejo, Codeberg…
 
-- **Plugged by a command** that answers a small contract
-  ([forge-command.md](spec/forge-command.md)); you write it for your
-  forge.
+- **Not spoken**: the forge plugged by a command (`forge: cmd:<command>`)
+  was removed
+  ([ADR-0078 §10](adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed));
+  a command that reads or writes the forge refuses a configuration
+  that still names it, with what to set instead.
+- **On your machine** the roles still run with `forge: local`, below.
 
 ## No forge
 
