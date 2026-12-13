@@ -969,10 +969,18 @@ other projects than DomoticsCore. It led to decision 11.
 - **Kept**: [the measures](#measures) and the held-out bar of
   [§1](#1-measure-first-on-held-out-cases). A role is signed only at 8
   of 10.
-- **Open: the live half of "8 of 10"**
-  ([§1](#1-measure-first-on-held-out-cases)) has no measure before
-  12-18. The question was put to the maintainer on 2026-12-13; his
-  answer will be added here.
+
+**Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
+10" ([§1](#1-measure-first-on-held-out-cases)) has no measure before
+12-18. The maintainer decided on 2026-12-13, verbatim: "A: rounds at
+V1, live at 1.0 — at V1 (1.0.0-rc.1) the live half of 8 of 10 is
+replaced by the rounds' chains, scored against his recorded
+judgements; the real live rate becomes a 1.0 criterion, measured on
+the 15 merged chains in production."
+
+- Supersedes, where it conflicts, [§1](#1-measure-first-on-held-out-cases)'s
+  "and the role's live rate … both" at the V1 decision.
+
 - **Why**: the maintainer wants production sooner, with a bar that
   still means something.
   - The live part fits in one day: on 11-11, 9 real chains ran on 3
