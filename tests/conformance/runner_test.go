@@ -29,6 +29,9 @@ import (
 
 var engineBin, rolesDir string
 
+// gitEnv is the environment of the runner's own git commands (caseGit).
+var gitEnv []string
+
 // toolCaches are the Go and golangci-lint caches of the machine the suite
 // runs on, kept for each case's own home (machineEnv): built for concurrent
 // use, they spare each case's tools a cold build.
@@ -39,6 +42,11 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
+	home := filepath.Join(dir, "home")
+	if err := os.Mkdir(home, 0o755); err != nil {
+		panic(err)
+	}
+	gitEnv = append(hermeticEnv(), "HOME="+home, "XDG_CONFIG_HOME="+filepath.Join(home, ".config"))
 	toolCaches, err = readToolCaches()
 	if err != nil {
 		panic("reading the Go caches: " + err.Error())
@@ -866,25 +874,25 @@ func runCase(t *testing.T, c *caseFile) []string {
 	}
 	tips := map[string]string{} // the remote's branches before the run
 	for _, b := range c.Expect.NotPushed {
-		out, _ := exec.Command("git", "-C", repo, "ls-remote", "origin", "refs/heads/"+b).Output()
+		out, _ := caseGit(repo, "ls-remote", "origin", "refs/heads/"+b).Output()
 		tips[b] = string(out)
 	}
 	before := map[string]string{} // the tips of the branches merged into, before the run
 	for b := range c.Expect.Merged {
-		out, _ := exec.Command("git", "-C", repo, "ls-remote", "origin", "refs/heads/"+b).Output()
+		out, _ := caseGit(repo, "ls-remote", "origin", "refs/heads/"+b).Output()
 		before[b], _, _ = strings.Cut(string(out), "\t")
 	}
 	if rev := c.Run.KeptOnMain; rev != "" {
 		// CI's job on main after the merge, before the merge request's
 		// run: the revision checked out, the gates' findings kept.
 		kept := filepath.Join(work, "kept")
-		back, _ := exec.Command("git", "-C", repo, "rev-parse", "--abbrev-ref", "HEAD").Output()
+		back, _ := caseGit(repo, "rev-parse", "--abbrev-ref", "HEAD").Output()
 		at := strings.TrimSpace(string(back))
 		if at == "HEAD" {
-			back, _ = exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
+			back, _ = caseGit(repo, "rev-parse", "HEAD").Output()
 			at = strings.TrimSpace(string(back))
 		}
-		if out, err := exec.Command("git", "-C", repo, "checkout", "-q", "--detach", rev).CombinedOutput(); err != nil {
+		if out, err := caseGit(repo, "checkout", "-q", "--detach", rev).CombinedOutput(); err != nil {
 			return []string{fmt.Sprintf("kept-on-main: %s not checked out: %s", rev, out)}
 		}
 		onMain := exec.Command(engineBin, "route", "main", "--repo", repo, "--roles", roles, "--json", "--ai", "none", "--forge", "none", "--gates-kept", kept)
@@ -892,7 +900,7 @@ func runCase(t *testing.T, c *caseFile) []string {
 		if out, err := onMain.Output(); len(out) == 0 {
 			return []string{fmt.Sprintf("kept-on-main: main's run printed nothing: %v", err)}
 		}
-		if out, err := exec.Command("git", "-C", repo, "checkout", "-q", at).CombinedOutput(); err != nil {
+		if out, err := caseGit(repo, "checkout", "-q", at).CombinedOutput(); err != nil {
 			return []string{fmt.Sprintf("kept-on-main: %s not checked out again: %s", at, out)}
 		}
 		cmd.Args = append(cmd.Args, "--gates-kept", kept)
@@ -1092,8 +1100,8 @@ func runCase(t *testing.T, c *caseFile) []string {
 		}
 	}
 	if l := c.Run.ThenLine; l != nil {
-		exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run()
-		if out, err := exec.Command("git", "-C", repo, "checkout", "-q", "--detach", "origin/"+l.Branch).CombinedOutput(); err != nil {
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no branch, said below
+		if out, err := caseGit(repo, "checkout", "-q", "--detach", "origin/"+l.Branch).CombinedOutput(); err != nil {
 			return []string{fmt.Sprintf("then-line: origin/%s not checked out: %s", l.Branch, out)}
 		}
 		lineArgs := []string{"route", l.Event, "--repo", repo, "--roles", roles, "--json", "--no-apply", "--forge", "none", "--input", "range=" + l.Range}
@@ -1198,12 +1206,12 @@ func runCase(t *testing.T, c *caseFile) []string {
 			_ = again.Run()
 			gatesFile := filepath.Join(work, "gates.json")
 			os.WriteFile(gatesFile, stdout.Bytes(), 0o644)
-			head, err := exec.Command("git", "-C", repo, "rev-parse", "origin/"+a.Head).Output()
+			head, err := caseGit(repo, "rev-parse", "origin/"+a.Head).Output()
 			if err != nil {
 				return []string{fmt.Sprintf("apply-from: no branch %s on origin", a.Head)}
 			}
 			if a.Base != "" {
-				if out, err := exec.Command("git", "-C", repo, "checkout", "-q", "--detach", a.Base).CombinedOutput(); err != nil {
+				if out, err := caseGit(repo, "checkout", "-q", "--detach", a.Base).CombinedOutput(); err != nil {
 					return []string{fmt.Sprintf("apply-from: %s not checked out again: %s", a.Base, out)}
 				}
 			}
@@ -1257,17 +1265,17 @@ func runCase(t *testing.T, c *caseFile) []string {
 		problems = append(problems, mock.unmet()...)
 	}
 	for b, before := range tips {
-		if out, _ := exec.Command("git", "-C", repo, "ls-remote", "origin", "refs/heads/"+b).Output(); string(out) != before {
+		if out, _ := caseGit(repo, "ls-remote", "origin", "refs/heads/"+b).Output(); string(out) != before {
 			problems = append(problems, fmt.Sprintf("origin's %s moved: %q, was %q", b, out, before))
 		}
 	}
 	for _, b := range c.Expect.Gone {
-		if out, _ := exec.Command("git", "-C", repo, "ls-remote", "origin", "refs/heads/"+b).Output(); len(out) > 0 {
+		if out, _ := caseGit(repo, "ls-remote", "origin", "refs/heads/"+b).Output(); len(out) > 0 {
 			problems = append(problems, fmt.Sprintf("origin's %s is there: %s", b, out))
 		}
 	}
 	if want := c.Expect.TreesLeft; want != nil {
-		out, _ := exec.Command("git", "-C", repo, "worktree", "list", "--porcelain").Output()
+		out, _ := caseGit(repo, "worktree", "list", "--porcelain").Output()
 		if got := strings.Count("\n"+string(out), "\nworktree ") - 1; got != *want {
 			problems = append(problems, fmt.Sprintf("%d worktrees left besides the repository's, want %d:\n%s", got, *want, out))
 		}
@@ -1280,9 +1288,9 @@ func runCase(t *testing.T, c *caseFile) []string {
 	for b, base := range c.Expect.Merged {
 		// A merge commit: the branch's tip before the run, its commits
 		// kept, as first parent; base's tip as second.
-		exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run()
-		out, _ := exec.Command("git", "-C", repo, "rev-list", "--parents", "-n", "1", "origin/"+b).Output()
-		baseTip, _ := exec.Command("git", "-C", repo, "rev-parse", "origin/"+base).Output()
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves the parents wrong, said below
+		out, _ := caseGit(repo, "rev-list", "--parents", "-n", "1", "origin/"+b).Output()
+		baseTip, _ := caseGit(repo, "rev-parse", "origin/"+base).Output()
 		if got := strings.Fields(string(out)); len(got) != 3 || got[1] != before[b] || got[2] != strings.TrimSpace(string(baseTip)) {
 			problems = append(problems, fmt.Sprintf("origin's %s is not %s merged into its tip %s: commit and parents %v", b, base, before[b], got))
 		}
@@ -1483,38 +1491,38 @@ func compare(c *caseFile, r *result, repo string) []string {
 		p = append(p, fmt.Sprintf("refused = %v, want %v", r.Refused, e.Refused))
 	}
 	for branch, files := range e.Pushed {
-		exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run()
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
 		for path, text := range files {
-			out, err := exec.Command("git", "-C", repo, "show", "origin/"+branch+":"+path).Output()
+			out, err := caseGit(repo, "show", "origin/"+branch+":"+path).Output()
 			if err != nil || !strings.Contains(string(out), text) {
 				p = append(p, fmt.Sprintf("origin's %s does not hold %q in %s", branch, text, path))
 			}
 		}
 	}
 	for branch, files := range e.PushedModes {
-		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
 		for path, mode := range files {
-			out, err := exec.Command("git", "-C", repo, "ls-tree", "origin/"+branch, "--", path).Output()
+			out, err := caseGit(repo, "ls-tree", "origin/"+branch, "--", path).Output()
 			if got, _, _ := strings.Cut(string(out), " "); err != nil || got != mode {
 				p = append(p, fmt.Sprintf("origin's %s holds %s at mode %q, want %s", branch, path, got, mode))
 			}
 		}
 	}
 	for branch, files := range e.PushedLacks {
-		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no branch, said below
-		if exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", "origin/"+branch).Run() != nil {
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no branch, said below
+		if caseGit(repo, "rev-parse", "-q", "--verify", "origin/"+branch).Run() != nil {
 			p = append(p, fmt.Sprintf("origin has no branch %s", branch))
 			continue
 		}
 		for path, text := range files {
-			if out, err := exec.Command("git", "-C", repo, "show", "origin/"+branch+":"+path).Output(); err == nil && strings.Contains(string(out), text) {
+			if out, err := caseGit(repo, "show", "origin/"+branch+":"+path).Output(); err == nil && strings.Contains(string(out), text) {
 				p = append(p, fmt.Sprintf("origin's %s holds %q in %s", branch, text, path))
 			}
 		}
 	}
 	for branch, texts := range e.LogLacks {
-		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no log, said below
-		out, err := exec.Command("git", "-C", repo, "log", "--format=%B", "origin/main..origin/"+branch).Output()
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no log, said below
+		out, err := caseGit(repo, "log", "--format=%B", "origin/main..origin/"+branch).Output()
 		if err != nil {
 			p = append(p, fmt.Sprintf("origin's %s past main cannot be read: %v", branch, err))
 			continue
@@ -1527,22 +1535,22 @@ func compare(c *caseFile, r *result, repo string) []string {
 	}
 	for branch, files := range e.Branches {
 		for path, text := range files {
-			out, err := exec.Command("git", "-C", repo, "show", "refs/heads/"+branch+":"+path).Output()
+			out, err := caseGit(repo, "show", "refs/heads/"+branch+":"+path).Output()
 			if err != nil || !strings.Contains(string(out), text) {
 				p = append(p, fmt.Sprintf("the local branch %s does not hold %q in %s", branch, text, path))
 			}
 		}
 	}
 	for branch, text := range e.PushedMsg {
-		exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run()
-		out, err := exec.Command("git", "-C", repo, "log", "-1", "--format=%B", "origin/"+branch).Output()
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no message, said below
+		out, err := caseGit(repo, "log", "-1", "--format=%B", "origin/"+branch).Output()
 		if err != nil || !strings.Contains(string(out), text) {
 			p = append(p, fmt.Sprintf("the tip of origin's %s does not say %q in its message: %s", branch, text, out))
 		}
 	}
 	for branch, texts := range e.PushedLog {
-		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves the log empty, said below
-		out, _ := exec.Command("git", "-C", repo, "log", "--reverse", "--format=%s", "--name-only", "origin/main..origin/"+branch).Output()
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves the log empty, said below
+		out, _ := caseGit(repo, "log", "--reverse", "--format=%s", "--name-only", "origin/main..origin/"+branch).Output()
 		rest := string(out)
 		for _, t := range texts {
 			i := strings.Index(rest, t)
@@ -1554,18 +1562,18 @@ func compare(c *caseFile, r *result, repo string) []string {
 		}
 	}
 	for branch, base := range e.OnTop {
-		exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run()
-		if exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", "origin/"+base, "origin/"+branch).Run() != nil {
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no branch on top, said below
+		if caseGit(repo, "merge-base", "--is-ancestor", "origin/"+base, "origin/"+branch).Run() != nil {
 			p = append(p, fmt.Sprintf("origin's %s is not on top of origin's %s", branch, base))
 		}
 	}
 	for branch, want := range e.Signed {
-		exec.Command("git", "-C", repo, "fetch", "-q", "origin").Run()
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no tip to read, said below
 		if want {
-			if out, err := exec.Command("git", "-C", repo, "verify-commit", "origin/"+branch).CombinedOutput(); err != nil {
+			if out, err := caseGit(repo, "verify-commit", "origin/"+branch).CombinedOutput(); err != nil {
 				p = append(p, fmt.Sprintf("the tip of origin's %s carries no signature git verifies: %s", branch, out))
 			}
-		} else if out, _ := exec.Command("git", "-C", repo, "log", "-1", "--format=%G?", "origin/"+branch).Output(); strings.TrimSpace(string(out)) != "N" {
+		} else if out, _ := caseGit(repo, "log", "-1", "--format=%G?", "origin/"+branch).Output(); strings.TrimSpace(string(out)) != "N" {
 			p = append(p, fmt.Sprintf("the tip of origin's %s is signed (%s), want no signature", branch, strings.TrimSpace(string(out))))
 		}
 	}
@@ -1740,6 +1748,14 @@ func hermeticEnv() []string {
 	)
 }
 
+// caseGit is git run in repo by the runner itself, as a case's engine runs
+// it: the machine's git config, hooks and home left out (hermeticEnv).
+func caseGit(repo string, args ...string) *exec.Cmd {
+	cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
+	cmd.Env = gitEnv
+	return cmd
+}
+
 // machineEnv is hermeticEnv with a machine of the case's own, under work:
 // its home, caches, data and temporary folder. What a case's engine, agent
 // or tools write there (an extracted role, a lock file, a facet), no other
@@ -1829,7 +1845,7 @@ func pushedBeforeApplied(c *caseFile, engineBin string, args, env []string, repo
 		return r, nil
 	}
 	git := func(gitArgs ...string) (string, []string) {
-		out, err := exec.Command("git", append([]string{"-C", repo}, gitArgs...)...).CombinedOutput()
+		out, err := caseGit(repo, gitArgs...).CombinedOutput()
 		if err != nil {
 			return "", []string{fmt.Sprintf("git %s: %v: %s", strings.Join(gitArgs, " "), err, out)}
 		}
@@ -1968,14 +1984,14 @@ func poisoned(a *applyFrom, dirs []string, repo, forgeSpec string, machine []str
 		}
 	}
 	if a.Base != "" {
-		if out, err := exec.Command("git", "-C", repo, "checkout", "-q", "--detach", a.Base).CombinedOutput(); err != nil {
+		if out, err := caseGit(repo, "checkout", "-q", "--detach", a.Base).CombinedOutput(); err != nil {
 			return nil, nil, []string{fmt.Sprintf("apply-from: %s not checked out: %s", a.Base, out)}
 		}
 	}
 	if a.MergeRequest == 0 { // a line's result applied as its own job does, no merge request's
 		return listed, nil, nil
 	}
-	head, err := exec.Command("git", "-C", repo, "rev-parse", "origin/"+a.Head).Output()
+	head, err := caseGit(repo, "rev-parse", "origin/"+a.Head).Output()
 	if err != nil {
 		return nil, nil, []string{fmt.Sprintf("apply-from: no branch %s on origin", a.Head)}
 	}
@@ -2034,7 +2050,7 @@ func compareStatuses(want []statusWant, file, repo string) []string {
 		return []string{err.Error()}
 	}
 	commit := func(rev string) string {
-		out, _ := exec.Command("git", "-C", repo, "rev-parse", "--verify", "-q", rev+"^{commit}").Output()
+		out, _ := caseGit(repo, "rev-parse", "--verify", "-q", rev+"^{commit}").Output()
 		return strings.TrimSpace(string(out))
 	}
 	var p []string
@@ -2073,7 +2089,7 @@ func compareCheckRuns(want []checkRunWant, file, repo string) []string {
 		return []string{err.Error()}
 	}
 	commit := func(rev string) string {
-		out, _ := exec.Command("git", "-C", repo, "rev-parse", "--verify", "-q", rev+"^{commit}").Output()
+		out, _ := caseGit(repo, "rev-parse", "--verify", "-q", rev+"^{commit}").Output()
 		return strings.TrimSpace(string(out))
 	}
 	var p []string

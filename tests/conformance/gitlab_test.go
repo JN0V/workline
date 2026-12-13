@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"regexp"
 	"slices"
 	"strconv"
@@ -412,7 +411,7 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 				if len(at) == len(time.DateOnly) {
 					at += "T00:00:00Z"
 				}
-				sha, _ := exec.Command("git", "-C", m.repo, "rev-parse", "--verify", "-q", it.MergedAs+"^{commit}").Output()
+				sha, _ := caseGit(m.repo, "rev-parse", "--verify", "-q", it.MergedAs+"^{commit}").Output()
 				mr["state"], mr["merged_at"], mr["squash_commit_sha"] = "merged", at, strings.TrimSpace(string(sha))
 			}
 			out = append(out, mr)
@@ -444,7 +443,7 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 		sha := commitStatuses.FindStringSubmatch(p)[1]
 		out := []map[string]any{}
 		for i, st := range s.Statuses {
-			c, err := exec.Command("git", "-C", m.repo, "rev-parse", "--verify", "-q", st.Commit+"^{commit}").Output()
+			c, err := caseGit(m.repo, "rev-parse", "--verify", "-q", st.Commit+"^{commit}").Output()
 			if err != nil || strings.TrimSpace(string(c)) != sha || q.Has("name") && q.Get("name") != st.Name {
 				continue
 			}
@@ -720,7 +719,7 @@ func (m *gitlabMock) mergeRequest(s *gitlabState, it *forge.FakeItem, part, meth
 		head = "HEAD"
 	}
 	git := func(args ...string) string {
-		out, _ := exec.Command("git", append([]string{"-C", m.repo}, args...)...).Output()
+		out, _ := caseGit(m.repo, args...).Output()
 		return strings.TrimSpace(string(out))
 	}
 	web := fmt.Sprintf("https://gitlab.example/group/proj/-/merge_requests/%d", it.ID)
