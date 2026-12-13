@@ -142,7 +142,10 @@ func held(covers []declared, scenarios []worktext.Scenario) (tested map[string][
 //   - a report's id: itself, or one it ends as a whole dotted part
 //     (`CartTest.addsItem` for `shop.CartTest.addsItem`, `test_x` for
 //     `tests.test_x`), its parameters aside (`test_x` for every row of
-//     `tests.test_x[1]`, `addsItem` for `CartTest.addsItem(int)[1]`);
+//     `tests.test_x[1]`, `addsItem` for `CartTest.addsItem(int)[1]`), or
+//     the tail of a subtest's path in whole parts (`developer/a-case` or
+//     `a-case` for `pkg.TestConformance/developer/a-case`: wl-2645's
+//     held-out run, refused three times on such ids);
 //   - file:name, a test its file declares, its build broken on the base:
 //     that id, its name, an id holding the name qualified by the file
 //     (`CartTest.addsItem` for `src/test/CartTest.kt:addsItem`), or the
@@ -178,7 +181,7 @@ func declaredIn(id string, newTests, written []string) (found, others []string) 
 		switch {
 		case id == t || id == b:
 			exact = append(exact, t)
-		case strings.HasSuffix(b, "."+id) || strings.HasSuffix(t, "."+id):
+		case strings.HasSuffix(b, "."+id) || strings.HasSuffix(t, "."+id) || strings.HasSuffix(b, "/"+id):
 			tails = append(tails, t)
 		}
 	}
@@ -223,7 +226,7 @@ func found(tested map[string][]string, scenarios []worktext.Scenario, newTests, 
 			if len(ids) == 0 {
 				findings = append(findings, verdict.Finding{Rule: "declared-test-missing", Where: sc.Name,
 					Message: fmt.Sprintf("`%s`, declared for this scenario, is none of the new tests red on the base (%s), nor of the test files written: "+
-						"declare it as the project's test report names it, its class and name dot-joined, or its name alone; a test file named here alone, by its path", id, sample(newTests))})
+						"declare it as the project's test report names it, its class and name dot-joined, or its name alone, a subtest by its path; a test file named here alone, by its path", id, sample(newTests))})
 				continue
 			}
 			for _, t := range ids {

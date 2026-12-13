@@ -72,6 +72,18 @@ func TestDeclaredIn(t *testing.T) {
 			t.Errorf("declaredIn(%q) = %v %v, want %v", id, got, others, want)
 		}
 	}
+	sub := []string{"github.com/x/tests/conformance.TestConformance/developer/a-case", "github.com/x/tests/conformance.TestConformance/tester/a-case"}
+	for id, want := range map[string][]string{
+		"developer/a-case": sub[:1], "TestConformance/developer/a-case": sub[:1], "conformance.TestConformance/tester/a-case": sub[1:],
+		"case": nil, "per/a-case": nil,
+	} {
+		if got, others := declaredIn(id, sub, nil); !slices.Equal(got, want) || others != nil {
+			t.Errorf("a subtest's path: declaredIn(%q) = %v %v, want %v", id, got, others, want)
+		}
+	}
+	if got, others := declaredIn("a-case", sub, nil); got != nil || len(others) != 2 {
+		t.Errorf("a subtest's last name, two of them: %v %v", got, others)
+	}
 	two := []string{"a.test_x", "b.test_x"}
 	if got, others := declaredIn("test_x", two, nil); got != nil || !slices.Equal(others, two) {
 		t.Errorf("a tail of two tests: %v %v", got, others)

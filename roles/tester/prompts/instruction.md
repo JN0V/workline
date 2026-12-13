@@ -19,7 +19,8 @@ For each:
   tests that check it (or `reason:`, below), as the project's test
   report names them: the
   class and the name dot-joined (`CalcTest.twoByThree`), or the name
-  alone (`test_two_by_three`), a parametrised test by its name for all
+  alone (`test_two_by_three`), a subtest by its path
+  (`TestCalc/two_by_three`), a parametrised test by its name for all
   its rows; when two of your tests share a name, the one meant by its
   module or class too. A project whose runner names a test file's
   tests in no way you can tell (one C test binary a file): its test

@@ -1,0 +1,14 @@
+# Each scenario's test declared by the tail of its subtest's path, as a
+# Go suite's report names a case (`TestAll/cases/test_mul_case_a`).
+- patch:
+    file: tests/test_mul_case_a.sh
+    content: |
+      . ./lib.sh
+      [ "$(mul 2 3)" = 6 ]
+- patch:
+    file: tests/test_mul_case_b.sh
+    content: |
+      . ./lib.sh
+      [ "$(mul 5 0)" = 0 ]
+- covers: {scenario: Two by three, tests: [cases/test_mul_case_a]}
+- covers: {scenario: By zero, tests: [test_mul_case_b]}
