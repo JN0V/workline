@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -164,8 +165,13 @@ func (c claude) Propose(req Request) (Call, error) {
 		}
 	}
 	answer, parsed := claudeAnswer(stdout, &call)
-	if reads != "" && req.MaxTurns > 0 && answer.SessionID != "" {
-		defer removeSession(answer.SessionID)
+	if reads != "" && req.MaxTurns > 0 {
+		// Its session kept: removed, with its read tree's whole folder of
+		// sessions, its id read or not (a call killed never says it).
+		defer removeProjectOf(reads)
+		if answer.SessionID != "" {
+			defer removeSession(answer.SessionID)
+		}
 	}
 	// Its turns spent is a cap reached, not a failure: in a worktree, what
 	// it did so far is its answer (ADR-0056); out of one, its text is. Only its whole JSON says so: a stdout cut
@@ -311,6 +317,33 @@ func removeSession(id string) {
 		}
 	}
 }
+
+// removeProjectOf removes Claude Code's folder of the sessions it kept for
+// a call run in dir, a run's own read tree that no other call shares: in
+// its config folder's projects, named after dir, each character but a
+// letter or a digit a dash.
+func removeProjectOf(dir string) {
+	config := os.Getenv("CLAUDE_CONFIG_DIR")
+	if config == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		config = filepath.Join(home, ".claude")
+	}
+	paths := []string{dir}
+	if real, err := filepath.EvalSymlinks(dir); err == nil && real != dir {
+		paths = append(paths, real)
+	}
+	for _, p := range paths {
+		if name := projectName.ReplaceAllString(p, "-"); strings.Trim(name, "-") != "" {
+			_ = os.RemoveAll(filepath.Join(config, "projects", name))
+		}
+	}
+}
+
+// projectName is what Claude Code's projects folder names turn into a dash.
+var projectName = regexp.MustCompile(`[^A-Za-z0-9]`)
 
 // claudeTools are the tools Claude Code gets in a worktree (ADR-0056):
 // read, edit, search, and a shell to run the project's tests. Not the web
@@ -555,9 +588,9 @@ func without(environ, names []string) []string {
 type claudeResult struct {
 	Result     string  `json:"result"`
 	IsError    bool    `json:"is_error"`
-	Subtype    string  `json:"subtype"`   // error_max_turns: its --max-turns spent
+	Subtype    string  `json:"subtype"`    // error_max_turns: its --max-turns spent
 	SessionID  string  `json:"session_id"` // its session, resumed once at its turn cap (answerAtCap)
-	NumTurns   int     `json:"num_turns"` // the turns it took
+	NumTurns   int     `json:"num_turns"`  // the turns it took
 	CostUSD    float64 `json:"total_cost_usd"`
 	ModelUsage map[string]struct {
 		InputTokens              int `json:"inputTokens"`
