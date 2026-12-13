@@ -436,9 +436,6 @@ func scoreReview(rc *reviewCase, rr *reviewRun) (passed int, failed []string, me
 		for _, f := range rr.Findings {
 			if !f.Related && at([]plant{o}, f) == 0 {
 				got = "raised by " + f.Lens + ", judge " + orDash(f.Judged)
-				if f.Judged == "yes" {
-					got = "opened by " + f.Lens
-				}
 			}
 		}
 		outside = append(outside, fmt.Sprintf("%s:%s=%s", o.Lens, o.Kind, got))
