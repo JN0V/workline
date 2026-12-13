@@ -74,9 +74,10 @@ var traces = func() []trace {
 		ts = append(ts, trace{name: f, file: f, end: "done"})
 		if n == 34 {
 			// #34 with a person who never answers: its drafts' yes never
-			// comes, and it parks with no status (#2779). A seed that
-			// draws a silent person on trial-34 is held as this trace is.
-			ts = append(ts, trace{name: f + "-silent", file: f, end: "done", who: person{silent: true}})
+			// comes, and it waits for it, said, its timeout spent in the
+			// trial (#2779): never Done. A seed that draws a silent person
+			// on trial-34 is held as this trace is.
+			ts = append(ts, trace{name: f + "-silent", file: f, end: "waiting:a person's yes", who: person{silent: true}})
 		}
 	}
 	for _, n := range []int{3, 4, 5, 16, 18} {
@@ -287,6 +288,9 @@ type world struct {
 	// each issue has waited on them so far.
 	who    person
 	waited map[int]int
+	// told: the line's wait on its reporter each issue's reporter
+	// answered last, so one wait gets one comment.
+	told map[int]string
 }
 
 func newWorld(t *testing.T, tr trace, a *simAgent) *world {
@@ -346,7 +350,7 @@ func newWorld(t *testing.T, tr trace, a *simAgent) *world {
 		t.Fatal(err)
 	}
 	a.work = work
-	w := &world{repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}}
+	w := &world{repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}, told: map[int]string{}}
 	w.trialBranches(t)
 	return w
 }
