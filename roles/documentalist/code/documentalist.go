@@ -730,9 +730,14 @@ func Pre(runDir, repo string) int {
 				return 3
 			}
 			// A check that cannot run blocks with its reason, git's own text
-			// among it, never a bare exit 99 with nothing said.
+			// among it, never a bare exit 99 with nothing said; on a pull
+			// request, said as a warning, never a block (informs).
 			fmt.Fprintln(os.Stderr, "documentalist:", err)
 			v := verdict.Verdict{Status: verdict.Block, Summary: err.Error()}
+			if informs() {
+				v = verdict.Verdict{Status: verdict.Pass, Summary: "the docs could not be checked: " + err.Error(),
+					Findings: []verdict.Finding{{Rule: "docs-unchecked", Level: "warn", Message: err.Error() + "; " + informsSaid}}}
+			}
 			if werr := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); werr != nil {
 				return fail(err)
 			}
@@ -1166,8 +1171,9 @@ func (r *preRun) checkHygiene() error {
 	}
 	counts := CountsOff(r.repo, tree, counted)
 	// The budgets of the user pages a merge request takes over, within them
-	// on its base, block with no agent, as a new lint finding does; a page
-	// over on its base only warns: that debt is gardening's.
+	// on its base, are said apart, a warning, with no agent (#2248); a page
+	// over on its base is listed: that debt is gardening's. Neither blocks:
+	// on a pull request the documentalist informs.
 	pages := userPages(tree, s.Reader)
 	for _, p := range append(append(r.problems, gone...), counts...) {
 		if r.onMain && p.Rule == "links-not-checked" {
@@ -1178,7 +1184,7 @@ func (r *preRun) checkHygiene() error {
 			f.Level = "block" // a check that could not run is not a pass
 		}
 		if doc, _, _ := strings.Cut(p.Where, "#"); (p.Rule == "doc-too-long" || p.Rule == "section-too-long") && os.Getenv("WORKLINE_EVENT") == "merge-request" && slices.Contains(pages, doc) && takenOver(r.repo, rangeOf(r.runDir), doc, tree.Docs[doc], p.Key, s.Budgets) {
-			f.Level, f.Message = "block", f.Message+"; "+docmark.TakenOver // the developer's round reads it back (#2248)
+			f.Level, f.Message = "warn", f.Message+"; "+docmark.TakenOver
 		}
 		r.findings = append(r.findings, f)
 	}
@@ -2153,7 +2159,10 @@ func Post(runDir, repo string) int {
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
 		}
-		if f.Level == "block" {
+		switch {
+		case f.Level == "block" && informs():
+			f.Level, f.Message = "warn", f.Message+"; "+informsSaid
+		case f.Level == "block":
 			blocking++
 			f.Level = ""
 		}
@@ -2188,11 +2197,11 @@ func Post(runDir, repo string) int {
 	}
 	v := verdict.Verdict{Status: verdict.Pass, Findings: kept}
 	// Nothing of the answer was refused: what blocks — a check that could
-	// not run, a page taken over its budget — is not the answer's, and
-	// asking the agent again would change none of it.
+	// not run — is not the answer's, and asking the agent again would
+	// change none of it.
 	switch {
 	case blocking > 0:
-		v.Status, v.Summary, v.Final = verdict.Block, "some sources could not be judged, some checks could not run, or a page went over its budget", true
+		v.Status, v.Summary, v.Final = verdict.Block, "some sources could not be judged, or some checks could not run", true
 	case len(intents) > 0:
 		v.Summary = "docs updated"
 	case slices.ContainsFunc(kept, func(f verdict.Finding) bool { return f.Rule == verdict.WaitsForReady }):
@@ -2218,6 +2227,17 @@ func Post(runDir, repo string) int {
 	}
 	return 0
 }
+
+// informs says the run is on a pull request, where the documentalist
+// lists what it finds and never blocks (decision 13 of
+// docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md): a
+// pull request owes no docs (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, cut 3).
+// What would block elsewhere, a check that could not run among it, is
+// said as a warning. A push from a person's machine still blocks.
+func informs() bool { return os.Getenv("WORKLINE_EVENT") == "merge-request" }
+
+// informsSaid ends a warning that blocks on another event.
+const informsSaid = "said, not blocking: on a pull request the documentalist informs"
 
 func sortedDocs(m map[string]*suspectDoc) []string { return slices.Sorted(maps.Keys(m)) }
 

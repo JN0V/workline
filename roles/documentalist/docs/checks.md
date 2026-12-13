@@ -38,11 +38,12 @@ rendering shows, or in a frontmatter the doc has.
   ([ADR-0013](../../../docs/adr/0013-what-was-judged-is-not-asked-again.md)).
   With none, the doc is suspect and read against its sources as they are
   now, never blocking.
-- **A `checked` set by a push or a merge request** must name a commit its
-  base holds: a squash merge drops the branch's commits, so any other
-  is refused (`checked-not-ancestor`, blocking) and the person names a
-  commit of the default branch
-  ([#2029](https://github.com/JN0V/workline/issues/2029)).
+- **A `checked` set by a push or a merge request** should name a commit
+  its base holds: a squash merge drops the branch's commits
+  ([#2029](https://github.com/JN0V/workline/issues/2029)). Any other is
+  said (`checked-not-ancestor`): a push blocks on it; a pull request is
+  only told, the commit that brought the doc to main standing for it
+  once squashed ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
 - **A shallow clone**: the commit at its edge holds every file as if it
   brought them. When that is the only one bringing the name, the clone
   lacks the commit, and `shallow-clone` says so — the doc neither suspect
@@ -186,13 +187,17 @@ turns one off with `enforce`.
 - **Reported, left as it is**: `derive-unclosed`, a derive marker with no end before the next block's ([#302](https://github.com/JN0V/workline/issues/302)).
 - **Reported; the block left for gardening**: `derived-behind` (push,
   merge request).
-- **Blocks**:
+- **Warned on a pull request**: `doc-too-long`, `section-too-long` of a
+  user page it takes over its budget, within it on the base, its author
+  told to condense or split it; `checked-not-ancestor`.
+- **Blocks**, but on a pull request, where each is a warning and the
+  run passes: the documentalist informs there, a pull request owing no
+  docs ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
   - `unknown`: a source that could not be read;
   - a check that cannot run (git failing): its reason, git's own text in
     it;
   - `setting-missing`: a budget or threshold not set, a check not run;
-  - `doc-too-long`, `section-too-long` of a user page a merge request takes
-    over its budget, within it on the base ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-25-a-budget-a-pull-request-adds-blocks));
+  - `checked-not-ancestor`, at a push;
   - `derive-unknown` and `derive-failed`: a derived block that could not
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch
