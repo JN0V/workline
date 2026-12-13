@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -96,6 +97,11 @@ func (c claude) Propose(req Request) (Call, error) {
 		args = []string{"-p", "--output-format", "stream-json", "--verbose", "--tools", claudeReadTools,
 			"--permission-mode", "dontAsk", "--strict-mcp-config",
 			"--setting-sources", "user", "--no-session-persistence", "--system-prompt-file", systemFile.Name()}
+		if req.MaxTurns > 0 {
+			// Its session kept, to be resumed once at its turn cap
+			// (answerAtCap), then removed: never left behind.
+			args = slices.DeleteFunc(args, func(a string) bool { return a == "--no-session-persistence" })
+		}
 	}
 	if tree != "" {
 		// An agent that works (ADR-0056): its tools, each allowed so that
@@ -159,6 +165,14 @@ func (c claude) Propose(req Request) (Call, error) {
 		}
 	}
 	answer, parsed := claudeAnswer(stdout, &call)
+	if reads != "" && req.MaxTurns > 0 {
+		// Its session kept: removed, with its read tree's whole folder of
+		// sessions, its id read or not (a call killed never says it).
+		defer removeProjectOf(reads)
+		if answer.SessionID != "" {
+			defer removeSession(answer.SessionID)
+		}
+	}
 	// Its turns spent is a cap reached, not a failure: in a worktree, what
 	// it did so far is its answer (ADR-0056); out of one, its text is. Only its whole JSON says so: a stdout cut
 	// short, or a run killed, is a failure.
@@ -206,6 +220,19 @@ func (c claude) Propose(req Request) (Call, error) {
 		proposals, call.Mended = closingWords(req.RunDir, answer.Result, req.Role.Intentions)
 	} else {
 		proposals, call.Mended, err = proposalsFrom(answer.Result, req.Role.Intentions...)
+		if err != nil && maxed && reads != "" && answer.SessionID != "" {
+			// Its turns spent reading: its session resumed once, no tool,
+			// one turn, to answer with what it read (decision 16 of
+			// ADR-0078's 2026-12-13 amendment: 3 calls of 12-11 lost
+			// their reading at the cap).
+			var at string
+			if at, err = answerAtCap(ctx, bin, systemFile.Name(), reads, answer.SessionID, req, &call); err == nil {
+				answer.Result = at
+				_ = os.WriteFile(filepath.Join(req.RunDir, "out", "agent-answer.txt"), []byte(at), 0o644)
+				proposals, call.Mended, err = proposalsFrom(at, req.Role.Intentions...)
+				call.Mended = append([]string{fmt.Sprintf("it stopped at its turn cap (ai-max-turns %d) before it wrote its answer: its session resumed once, no tool, one turn, to answer with what it read", req.MaxTurns)}, call.Mended...)
+			}
+		}
 		if err != nil && maxed {
 			// A role that answers in text and stopped at its turn cap
 			// before writing it did no work: an answer unread, asked
@@ -218,6 +245,105 @@ func (c claude) Propose(req Request) (Call, error) {
 	}
 	return call, os.WriteFile(filepath.Join(req.RunDir, "out", "intentions.yaml"), proposals, 0o644)
 }
+
+// atCap is what an agent stopped at its turn cap is told, its session
+// resumed with no tool and one turn. It names the kinds the call answers with, whatever its task: a second
+// reader's note, an objection's answer, a tester's tests.
+func atCap(kinds []string) string {
+	s := "Your turns are spent: you may read nothing more. Answer now, with what you read, as # Answer in your instructions says"
+	if len(kinds) > 0 {
+		s += ", with its kinds alone: `" + strings.Join(kinds, "`, `") + "`"
+	}
+	return s + "."
+}
+
+// answerAtCap resumes a session that stopped at its turn cap, in the same
+// read tree, with no tool and one turn, and gives its answer; its tokens,
+// cost and turn are the call's too.
+func answerAtCap(ctx context.Context, bin, systemFile, dir, session string, req Request, call *Call) (string, error) {
+	args := []string{"-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--setting-sources", "user",
+		"--system-prompt-file", systemFile, "--resume", session, "--max-turns", "1"}
+	if call.Asked != "" {
+		args = append(args, "--model", call.Asked)
+	}
+	if e := claudeEffort[call.Effort]; e != "" {
+		args = append(args, "--effort", e)
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Dir, cmd.WaitDelay, cmd.Env = dir, waitAfterTimeout, claudeEnv(os.Environ())
+	var kinds []string
+	if req.Role != nil {
+		kinds = req.Role.Asked().Intentions
+	}
+	cmd.Stdin = strings.NewReader(atCap(kinds))
+	proc.InGroup(cmd)
+	var out, errOut bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	runErr := settled(ctx, cmd.Run())
+	proc.KillGroup(cmd)
+	var more Call
+	more.Asked = call.Asked
+	answer, parsed := claudeAnswer(out.Bytes(), &more)
+	call.TokensIn += more.TokensIn
+	call.TokensCached += more.TokensCached
+	call.TokensCacheW += more.TokensCacheW
+	call.TokensOut += more.TokensOut
+	call.CostUSD += more.CostUSD
+	call.Turns += more.Turns
+	if runErr != nil || !parsed || answer.IsError {
+		return "", fmt.Errorf("it stopped at its turn cap (ai-max-turns %d) before it wrote its answer, and resumed to answer, it did not: %s", req.MaxTurns, lastLine(errOut.String()))
+	}
+	return answer.Result, nil
+}
+
+// removeSession removes what Claude Code kept of a session it was let
+// keep (answerAtCap): its transcript, in its config folder's projects.
+func removeSession(id string) {
+	dir := os.Getenv("CLAUDE_CONFIG_DIR")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		dir = filepath.Join(home, ".claude")
+	}
+	if strings.ContainsAny(id, `/\.`) {
+		return
+	}
+	for _, pattern := range []string{id + ".jsonl", id} {
+		m, _ := filepath.Glob(filepath.Join(dir, "projects", "*", pattern))
+		for _, f := range m {
+			_ = os.RemoveAll(f)
+		}
+	}
+}
+
+// removeProjectOf removes Claude Code's folder of the sessions it kept for
+// a call run in dir, a run's own read tree that no other call shares: in
+// its config folder's projects, named after dir, each character but a
+// letter or a digit a dash.
+func removeProjectOf(dir string) {
+	config := os.Getenv("CLAUDE_CONFIG_DIR")
+	if config == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return
+		}
+		config = filepath.Join(home, ".claude")
+	}
+	paths := []string{dir}
+	if real, err := filepath.EvalSymlinks(dir); err == nil && real != dir {
+		paths = append(paths, real)
+	}
+	for _, p := range paths {
+		if name := projectName.ReplaceAllString(p, "-"); strings.Trim(name, "-") != "" {
+			_ = os.RemoveAll(filepath.Join(config, "projects", name))
+		}
+	}
+}
+
+// projectName is what Claude Code's projects folder names turn into a dash.
+var projectName = regexp.MustCompile(`[^A-Za-z0-9]`)
 
 // claudeTools are the tools Claude Code gets in a worktree (ADR-0056):
 // read, edit, search, and a shell to run the project's tests. Not the web
@@ -462,8 +588,9 @@ func without(environ, names []string) []string {
 type claudeResult struct {
 	Result     string  `json:"result"`
 	IsError    bool    `json:"is_error"`
-	Subtype    string  `json:"subtype"`   // error_max_turns: its --max-turns spent
-	NumTurns   int     `json:"num_turns"` // the turns it took
+	Subtype    string  `json:"subtype"`    // error_max_turns: its --max-turns spent
+	SessionID  string  `json:"session_id"` // its session, resumed once at its turn cap (answerAtCap)
+	NumTurns   int     `json:"num_turns"`  // the turns it took
 	CostUSD    float64 `json:"total_cost_usd"`
 	ModelUsage map[string]struct {
 		InputTokens              int `json:"inputTokens"`
@@ -553,6 +680,8 @@ func proposalsFrom(answer string, kinds ...string) ([]byte, []string, error) {
 				return out, m, err
 			}
 			why = "a proposal outside the fenced list; give every proposal in the one list" // never dropped
+		} else if out, m, ok := afterProse(lines, kinds); ok {
+			return out, m, nil
 		}
 		return nil, nil, fmt.Errorf("expected a YAML list of proposals (%s)", why)
 	}
@@ -584,6 +713,43 @@ func proposalsFrom(answer string, kinds ...string) ([]byte, []string, error) {
 		return out, mended, nil
 	}
 	return []byte(s + "\n"), mended, nil
+}
+
+// afterProse reads an answer that opens on prose, then its list: the list
+// from its first item of a kind the role writes (`- patch:`), the prose
+// said as skipped (decision 16 of ADR-0078's 2026-12-13 amendment: 1 of 8
+// unreadable answers of 12-11 was a sentence before the YAML). Never when
+// the prose itself holds a key of a kind (`patch:` with no `- `): it may
+// be a proposal, and is never cut (#1148).
+func afterProse(lines, kinds []string) ([]byte, []string, bool) {
+	if len(kinds) == 0 {
+		kinds = slices.Collect(maps.Keys(contracts))
+	}
+	isKind := func(l string, dash bool) bool {
+		if dash {
+			var ok bool
+			if l, ok = strings.CutPrefix(l, "- "); !ok {
+				return false
+			}
+		}
+		return slices.ContainsFunc(kinds, func(k string) bool { return strings.HasPrefix(l, k+":") })
+	}
+	first := slices.IndexFunc(lines, func(l string) bool { return isKind(l, true) })
+	if first <= 0 {
+		return nil, nil, false
+	}
+	prose := lines[:first]
+	if slices.ContainsFunc(prose, func(l string) bool {
+		return isKind(strings.TrimPrefix(strings.TrimSpace(l), "- "), false)
+	}) {
+		return nil, nil, false
+	}
+	out, mended, err := proposalsFrom(strings.Join(lines[first:], "\n"), kinds...)
+	if err != nil {
+		return nil, nil, false
+	}
+	said := Clip(strings.Join(strings.Fields(strings.Join(prose, " ")), " "), 200)
+	return out, append([]string{fmt.Sprintf("prose before the list, %d line(s), skipped: %q", first, said)}, mended...), true
 }
 
 // topLevelCovers rewrites each `covers:` block written at the top level of

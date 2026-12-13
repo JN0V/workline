@@ -238,3 +238,37 @@ func TestPromptKeepsTheSharedPartApart(t *testing.T) {
 		t.Errorf("a refusal is not in the user message, before the policy:\n%s", user2)
 	}
 }
+
+// A role whose post reads each file whole is shown that shape, never a
+// diff; one that sends diffs keeps the diff (the tester's probe of
+// 2026-12-13: shown a diff while its instruction said whole files).
+func TestPromptShowsEachRoleItsPatchShape(t *testing.T) {
+	for _, c := range []struct {
+		shape     string
+		has, lack string
+	}{
+		{role.PatchWhole, "    content: |\n", "a unified diff"},
+		{"", "- patch: |\n    a unified diff", "content: |"},
+		{role.PatchDiff, "- patch: |\n    a unified diff", "content: |"},
+	} {
+		dir, run := t.TempDir(), t.TempDir()
+		for _, err := range []error{
+			os.WriteFile(filepath.Join(dir, "instruction.md"), []byte("Write."), 0o644),
+			os.MkdirAll(filepath.Join(run, "in"), 0o755),
+			os.MkdirAll(filepath.Join(run, "out"), 0o755),
+			os.WriteFile(filepath.Join(run, "in", "task.md"), []byte("The task."), 0o644),
+		} {
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		r := &role.Role{Name: "tester", Dir: dir, Intentions: []string{"patch", "note"}, PatchShape: c.shape}
+		system, _, err := Prompt(Request{RunDir: run, Repo: t.TempDir(), Role: r})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(system, c.has) || strings.Contains(system, c.lack) {
+			t.Errorf("patch-shape %q: the contract does not show %q alone:\n%s", c.shape, c.has, system)
+		}
+	}
+}

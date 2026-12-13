@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/forge"
 )
@@ -86,20 +87,28 @@ func (r *redFirst) facts(errs []buildError, output string, list []BuildErrors) s
 
 // ranFacts are what the judge reads of new tests that ran on the base and
 // failed (#2482): the issue, the change's test files, each red test's
-// failing line, and the output's end; with the build's facts first when
-// it broke too (errs).
+// failure whole (failure), every red test, and the output's end; with
+// the build's facts first when it broke too (errs).
 func (r *redFirst) ranFacts(ran []string, errs []buildError, output string, list []BuildErrors) string {
 	var b strings.Builder
 	r.head(&b)
 	if len(errs) > 0 {
 		r.built(&b, errs, output, list)
 	}
-	b.WriteString("\n## The new tests that ran on the base and failed, each on the line it failed on\n\n```\n")
-	lines := ran
-	if len(lines) > factsLinesMax {
-		lines = append(slices.Clone(lines[:factsLinesMax]), fmt.Sprintf("(and %d more)", len(lines)-factsLinesMax))
+	b.WriteString("\n## The new tests that ran on the base and failed, each with what it failed on\n")
+	left := factsFailuresMax
+	for _, x := range ran {
+		x = forge.Mask(x)
+		if n := utf8.RuneCountInString(x); n > left {
+			// Past the failures' budget: the test named, its first line,
+			// so the judge still reads every red test.
+			first, _, _ := strings.Cut(x, "\n")
+			x = first + fmt.Sprintf("\n(its failure cut: the judge reads %d characters of failures at most)", factsFailuresMax)
+		} else {
+			left -= n
+		}
+		fmt.Fprintf(&b, "\n````\n%s\n````\n", x)
 	}
-	fmt.Fprintf(&b, "%s\n```\n", forge.Mask(strings.Join(lines, "\n")))
 	if len(errs) == 0 {
 		fmt.Fprintf(&b, "\nThe output's end, on the base with these tests: %s\n", forge.Mask(errorLines(output, list, 15)))
 	}
@@ -112,7 +121,7 @@ func (r *redFirst) head(b *strings.Builder) {
 	if issue == "" {
 		issue = "(not known: the tests are proven on their own)"
 	}
-	fmt.Fprintf(b, "## The issue\n\n%s\n", clipRunes(forge.Mask(issue), factsIssueMax))
+	fmt.Fprintf(b, "## The issue\n\n%s\n", forge.Mask(issue))
 	b.WriteString("\n## The change's test files\n")
 	left := factsTestsMax
 	for _, f := range r.tests {
@@ -189,8 +198,28 @@ func failingLine(r ran, id string, output string) string {
 // `--- FAIL`, a bare FAIL or exit status.
 var framing = regexp.MustCompile(`^(?:=== (?:RUN|PAUSE|CONT|NAME)\b|--- (?:FAIL|PASS|SKIP):|FAIL$|exit status \d+$)`)
 
-// failingLines is how many lines of a red test failingLine quotes.
+// failingLines is how many lines of a red test failingLine quotes, and
+// of the run's output a failure takes when its report says nothing of
+// it: the end of a whole suite's output, never another test's lines.
 const failingLines = 3
+
+// failure is what a red test failed on, for the judge: what its report
+// says of it, whole, a runner's framing lines left out (their times
+// would make the same failure new facts); its report saying nothing,
+// the run's output's end, as failingLine quotes it. Its id first.
+func failure(r ran, id string, output string) string {
+	var kept []string
+	for _, l := range strings.Split(r.faults[id], "\n") {
+		if t := strings.TrimSpace(l); t == "" || framing.MatchString(t) {
+			continue
+		}
+		kept = append(kept, strings.TrimRight(l, " \t\r"))
+	}
+	if len(kept) == 0 {
+		return id + ": " + failingLine(r, id, output)
+	}
+	return id + ":\n" + strings.Join(kept, "\n")
+}
 
 // quotedNames is the names an error gives: the one its row reads, and
 // each word it quotes. Context for the judge, never a verdict.
@@ -207,10 +236,14 @@ func quotedNames(e buildError) []string {
 	return out
 }
 
-// The judge's material, bounded: the issue's runes, the test files' all
-// together, the compiler's lines.
+// The judge's material, bounded: the test files' runes all together, the
+// compiler's lines. The issue and each red test's failure are given
+// whole: a cut of what the judge reads is its miss (ADR-0078 §5).
 const (
-	factsIssueMax = 6000
 	factsTestsMax = 12000
-	factsLinesMax = 40
+	// factsFailuresMax: the red tests' failures, whole, all together; past
+	// it, each further test its first line (ADR-0078 decision 16 gave the
+	// judge each failure whole, never 132 stack traces unbounded).
+	factsFailuresMax = 30000
+	factsLinesMax    = 40
 )

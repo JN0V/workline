@@ -1,6 +1,7 @@
 # A feature's tester, asked twice (#1156): its first answer's two tests
 # both pass on the base, which already does what the issue asks; told
-# so, its second answer keeps both scenarios as today, no test written.
+# so, its second answer keeps both scenarios as today, no test written:
+# asked for a delta, it drops each test file, its content empty.
 calls:
   - - patch:
         file: tests/test_add_two_and_three.sh
@@ -18,5 +19,7 @@ calls:
     - covers: {scenario: "Minus one", tests: ["test_add_minus_one"]}
   # Its second reader: no objection (#2326).
   - - note: "NO OBJECTION"
-  - - covers: {scenario: "Two and three", reason: "kept as today: the existing suite guards it."}
+  - - patch: {file: tests/test_add_two_and_three.sh, content: ""}
+    - patch: {file: tests/test_add_minus_one.sh, content: ""}
+    - covers: {scenario: "Two and three", reason: "kept as today: the existing suite guards it."}
     - covers: {scenario: "Minus one", reason: "kept as today: add already sums a negative number."}

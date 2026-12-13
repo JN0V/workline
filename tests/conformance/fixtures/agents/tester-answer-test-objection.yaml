@@ -1,0 +1,2 @@
+# The tester reads a `kind: need` objection as about its test alone.
+- note: "Read as an objection to the test, not to the need: the why says the test would pass on a wrong change, nothing of what the scenario asks. The test checks the value 6 the Then gives: it holds."

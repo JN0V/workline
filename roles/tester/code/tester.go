@@ -456,22 +456,23 @@ func prove(repo, base string, s Settings) proven {
 	// each its Then, or its setup (#2482)? No word list decides it.
 	if v.Status == verdict.Pass {
 		output := unrooted(redRun.output, redRun.roots)
-		var reds []string
+		var reds, failures []string
 		for _, id := range added {
 			if redRun.results[id] != failed {
 				continue
 			}
 			line := failingLine(redRun, id, output)
 			reds = append(reds, id+": "+line)
+			failures = append(failures, failure(redRun, id, output))
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "red-read", Level: "info", Where: id,
 				Message: fmt.Sprintf("%s fails on the base on: %s", id, line)})
 		}
 		if len(reds) > 0 {
 			if dbt == nil {
 				dbt = &doubt{Base: ch.base, Where: cmp.Or(first(ch.tests), s.Report)}
-				dbt.Facts = reader.ranFacts(reds, nil, output, s.BuildErrors)
+				dbt.Facts = reader.ranFacts(failures, nil, output, s.BuildErrors)
 			} else {
-				dbt.Facts = reader.ranFacts(reds, errs, output, s.BuildErrors)
+				dbt.Facts = reader.ranFacts(failures, errs, output, s.BuildErrors)
 			}
 			dbt.Ran = reds
 		}

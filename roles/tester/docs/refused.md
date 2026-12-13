@@ -47,8 +47,9 @@ An issue it does not take is refused before any agent is asked
 - **An answer that does not read** (a list item indented one space
   too far): asked again with the reader's error, three times at most;
   still unreadable, refused and said, no fifth call
-  ([#761](https://github.com/JN0V/workline/issues/761)); text before
-  the list too, never cut off: it may be a test. A `file:` beside a
+  ([#761](https://github.com/JN0V/workline/issues/761)); prose before
+  the list is skipped and said, text there that holds a kind's key
+  never cut off: it may be a test. A `file:` beside a
   patch naming its own file is read
   ([#1148](https://github.com/JN0V/workline/issues/1148),
   [one run](../../../docs/spec/role-contract.md#one-run)).
@@ -57,6 +58,10 @@ An issue it does not take is refused before any agent is asked
   run with the reason, the file and the filter named, three times at
   most; then the run blocks
   ([#1149](https://github.com/JN0V/workline/issues/1149)).
+- **Asked again, it sends what changes**: the file it mends, whole,
+  laid over its answer refused, a file it withdraws sent with an empty
+  content; the rest kept as it gave it
+  ([`re-ask: delta`](../../../docs/spec/role-contract.md#one-run)).
 - **Not a job's log alone**: a person on the issue sees why no Draft
   came.
 

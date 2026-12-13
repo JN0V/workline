@@ -2,7 +2,8 @@ case: tester/write-code-key-names-no-scenario
 about: >
   A scenario only a test's code names declares nothing: the one test
   written, declared for Retry, sets `Timeout: 5` in its code. Timeout has
-  no covers entry, so no test, and is refused (ADR-0065, change 4).
+  no covers entry, so no test: asked again once, then said not declared
+  (ADR-0065, change 4); its one test green on the base still blocks.
 given:
   repo: tested
   setup:
@@ -18,7 +19,7 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-retry-sets-timeout"}
 expect:
   status: block
-  findings: [{rule: scenario-without-test, where: "Timeout"}]
+  findings: [{rule: scenario-without-test, where: "Timeout", level: warn}]
   no-findings: [{rule: scenario-without-test, where: "Retry"}]
   forge:
     merge-requests:

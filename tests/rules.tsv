@@ -944,6 +944,7 @@ patch-unreadable	tester	roles/tester/code/objection.go
 rewrite-not-whole	tester	roles/tester/code/objection.go
 rewrite-other-file	tester	roles/tester/code/objection.go
 scenario-without-test	tester	roles/tester/code/objection.go
+scenario-without-test	tester	roles/tester/code/prose.go
 test-line-changed	tester	roles/tester/code/objection.go
 check-error	tester	roles/tester/code/onchange.go
 already-true-asked	tester	roles/tester/code/proof.go
@@ -982,13 +983,15 @@ merge-request-not-opened	tester	roles/tester/code/write.go
 no-agent	tester	roles/tester/code/write.go
 no-forge	tester	roles/tester/code/write.go
 no-issue	tester	roles/tester/code/write.go
-no-named-scenario	tester	roles/tester/code/write.go
+no-validation	tester	roles/tester/code/write.go
 no-new-test	tester	roles/tester/code/write.go
 no-test-written	tester	roles/tester/code/write.go
 not-the-agents	tester	roles/tester/code/write.go
+objection-need-read	tester	roles/tester/code/objection.go
 patch-unreadable	tester	roles/tester/code/write.go
 prompt-over-budget	tester	roles/tester/code/write.go
 proof-scope	tester	roles/tester/code/write.go
+rewrite-not-pushed	tester	roles/tester/code/objection.go
 state-moved	tester	roles/tester/code/write.go
 test-line-changed	tester	roles/tester/code/write.go
 tests-lint	tester	roles/tester/code/write.go

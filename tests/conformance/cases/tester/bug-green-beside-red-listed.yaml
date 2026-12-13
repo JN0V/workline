@@ -1,10 +1,10 @@
-case: tester/bug-green-on-base-asked-again-kept
+case: tester/bug-green-beside-red-listed
 about: >
-  A bug's test green on the base beside one red there is the answer's to
-  mend (#1156, the DomoticsCore trial's #56): asked once more, told which
-  test passes on the base. Its second answer keeps that scenario as
-  today, its test dropped: the Draft opens with the red test, the other
-  scenario listed as not tested.
+  A bug's test green on the base beside one red there (the DomoticsCore
+  trial's #56): the red test is proven and kept, the green one kept too,
+  listed unproven, its scenario under Not proven (#2872). Not asked
+  again: once it was (#1156), and the agent then sent its answer whole
+  again.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
@@ -23,10 +23,9 @@ given:
 run: {test: [write, --issue, "3"], ai: "fake:tester-green-then-kept"}
 expect:
   status: pass
-  summary: "1 new test, red on the base"
-  agent-calls: 4
-  run-files:
-    out/feedback.md: {contains: ["test-green-on-base", "tests.test_add_unchanged", "kept as today"]}
+  summary: "1 new test, red on the base, and 1 green there, listed unproven"
+  agent-calls: 2
+  findings: [{rule: test-green-on-base, where: tests.test_add_unchanged, level: warn}]
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "mul 2 3"
@@ -35,4 +34,4 @@ expect:
       - id: 1
         branch: workline/tester/issue-3
         draft: true
-        body-contains: ["**No new test**", "Add unchanged: the tester says: kept as today: the existing suite guards it."]
+        body-contains: ["**Not proven**", "- Add unchanged: its tests pass on the base, proving nothing yet: `tests.test_add_unchanged`"]

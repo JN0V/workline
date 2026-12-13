@@ -99,17 +99,24 @@ func TestBugGreenBesideAGuardIsNotReproduced(t *testing.T) {
 
 // A guard shared: given the one test green on the base declared both for
 // the scenario the change alters and as the guard of the kept one, when
-// the tests are proven beside a red one, then it is no guard: refused
-// green, no Draft.
-func TestGuardSharedWithAChangedScenarioIsRefused(t *testing.T) {
+// the tests are proven beside a red one, then it proves nothing of the
+// changed scenario: said green on the base, listed unproven, the red one
+// kept in the Draft (#2872).
+func TestGuardSharedWithAChangedScenarioIsListedGreen(t *testing.T) {
 	mul := intent.Intention{Kind: "patch", Value: map[string]any{"file": "app/test_mul.sh", "content": ". ./lib.sh\n[ \"$(mul 2 3)\" = 6 ]\n"}}
 	_, runDir := guardPost(t, []intent.Intention{mul, addGuard,
 		{Kind: "covers", Value: map[string]any{"scenario": "Multiply two numbers", "tests": []any{"app.test_mul", "app.test_add"}}}, kept})
 	said, _ := os.ReadFile(filepath.Join(runDir, "out", "verdict.yaml"))
-	if !strings.Contains(string(said), "test-green-on-base") {
-		t.Errorf("a green test declared for a changed scenario passed as a guard:\n%s", said)
+	for _, want := range []string{"test-green-on-base", "app.test_add", "listed unproven"} {
+		if !strings.Contains(string(said), want) {
+			t.Errorf("a green test declared for a changed scenario not said green, %q missing:\n%s", want, said)
+		}
 	}
-	if _, err := os.Stat(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
-		t.Error("a Draft opened, a changed scenario shown tested by a test green on the base")
+	mr, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml"))
+	if err != nil {
+		t.Fatalf("no Draft for the red test beside the green one: %v\n%s", err, said)
+	}
+	if !strings.Contains(string(mr), "Guards**, kept as today") || strings.Contains(string(mr), "Addition kept: its tests pass") {
+		t.Errorf("the kept scenario's guard, green as it must be, not said a guard:\n%s", mr)
 	}
 }

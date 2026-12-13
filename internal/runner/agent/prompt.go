@@ -56,6 +56,19 @@ var contracts = map[string]string{
 	"covers":         `- covers: {scenario: "Two by three", tests: ["CalcTest.twoByThree"]}  # one for each scenario, its name as the issue writes it; each test as the project's test report names it, its class and name dot-joined, or its name alone; one test may cover several scenarios; or reason: "why no new test, in your words", in place of tests`,
 }
 
+// wholePatch is the patch's shape for a role whose agent writes each file
+// whole (role.PatchWhole): the tester's post reads `file` and `content`,
+// and a diff shown here was sent, did not apply, and was refused.
+const wholePatch = "- patch:\n    file: path/of/the/file\n    content: |\n      the file whole, every line as it will read: never a diff"
+
+// contract is the shape of an intention, as the role's agent writes it.
+func contract(r *role.Role, kind string) string {
+	if kind == "patch" && r.PatchShape == role.PatchWhole {
+		return wholePatch
+	}
+	return contracts[kind]
+}
+
 // engineOnly are the kinds the engine makes and the agent never writes,
 // left out of the output contract: an effort is split from an order
 // (ADR-0040), the task telling how when the project keeps one; the
@@ -167,7 +180,7 @@ func Prompt(req Request) (system, user string, err error) {
 	}
 	for _, k := range req.Role.Intentions {
 		if !engineOnly[k] && (!tree || k != "patch") {
-			s.WriteString(contracts[k] + "\n")
+			s.WriteString(contract(req.Role, k) + "\n")
 		}
 	}
 	if tree {
@@ -187,11 +200,15 @@ func Prompt(req Request) (system, user string, err error) {
 		return "", "", err
 	}
 	b.WriteString(skills)
+	delta := Delta(req.RunDir) != ""
 	if fb, err := os.ReadFile(filepath.Join(req.RunDir, "out", "feedback.md")); err == nil {
-		const tail = "Your new answer replaces it whole: give again, unchanged, every proposal and every change of it not refused above, and change only what is refused.\n\n"
+		tail := "Your new answer replaces it whole: give again, unchanged, every proposal and every change of it not refused above, and change only what is refused.\n\n"
+		if delta {
+			tail = DeltaTail
+		}
 		policy, _ := facet(req, "policy.md")
 		limit := maxRefusedChars
-		if budget := req.Role.Context.Budget; budget > 0 {
+		if budget := req.Role.Context.Budget; budget > 0 && !delta {
 			// What the budget leaves, in characters, once all else is in.
 			left := (budget-711)*100/82 - len(system) - b.Len() - len("# Your previous answer was refused\n\n") -
 				len(fb) - 1 - len(tail) - len("# Rules\n\n") - len(policy) - refusedSlack
@@ -207,13 +224,36 @@ func Prompt(req Request) (system, user string, err error) {
 		b.WriteString("# Rules\n\n" + policy)
 	}
 	user = b.String()
-	if budget := req.Role.Context.Budget; budget > 0 {
+	// A delta re-ask is never refused for the budget: the first call's
+	// input fitted, and what the re-ask adds, the findings and the answer
+	// refused, is what its agent needs to mend it (a tester's re-ask of
+	// 94k tokens refused, the 12-11 held-out run).
+	if budget := req.Role.Context.Budget; budget > 0 && !delta {
 		chars := len(system) + len(user)
 		if tokens := Tokens(chars); tokens > budget {
 			return "", "", fmt.Errorf("%w: about %d tokens (%d characters at %s), over the role's budget of %d", ErrOverBudget, tokens, chars, TokensRatio, budget)
 		}
 	}
 	return system, user, nil
+}
+
+// DeltaFile, in a run's out/, names the refused answer the next one is
+// laid over (role.ReAskDelta): the engine writes it when it asks again.
+const DeltaFile = "delta"
+
+// DeltaTail tells an agent asked again for a delta what to send.
+const DeltaTail = "Your new answer is laid over the one refused above: send only what changes, each finding fixed. " +
+	"A patch replaces the patch of its file in that answer, whole; one with an empty content drops it; a covers entry replaces the one of its scenario; any other proposal is added. " +
+	"What you leave out is kept as you gave it.\n\n"
+
+// Delta is the refused answer, out/refused-N.yaml, the run's next answer
+// is laid over; "" when it is asked whole.
+func Delta(runDir string) string {
+	data, err := os.ReadFile(filepath.Join(runDir, "out", DeltaFile))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(data))
 }
 
 // SkillsFile, in a run's in/, names the shared skills the run loads, one

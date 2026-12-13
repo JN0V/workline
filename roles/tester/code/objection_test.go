@@ -32,8 +32,10 @@ func TestParseObjection(t *testing.T) {
 	if o, _ := parseObjection("workline:objection\nscenario: **Two** by **three**"); o.Scenario != "**Two** by **three**" {
 		t.Fatalf("scenario %q", o.Scenario)
 	}
-	if k := kindOf("the need itself"); k != "need" {
-		t.Fatalf("kind %q", k)
+	for in, want := range map[string]string{"the need itself": "need", "need": "need", "`Need`": "need", "not needed": "", "a need, partly": "", "over-specified": "over-specified", "too much": ""} {
+		if k := kindOf(in); k != want {
+			t.Errorf("kind of %q: %q, want %q", in, k, want)
+		}
 	}
 }
 

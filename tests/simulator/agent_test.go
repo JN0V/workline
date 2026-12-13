@@ -14,6 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
 
@@ -200,7 +201,41 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 		return c, fmt.Errorf("%w: sim: the task is over the role's context budget", agent.ErrOverBudget)
 	}
 	answer = strings.ReplaceAll(answer, "ISSUE", issueIn(task))
-	return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte(answer), 0o644)
+	return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte(answer+dropped(r.RunDir, answer)), 0o644)
+}
+
+// dropped is what an agent asked for a delta adds to an answer written
+// whole: each file of the refused answer it writes no more, sent with an
+// empty content, so the engine lays nothing of it over the new answer.
+func dropped(runDir, answer string) string {
+	name := agent.Delta(runDir)
+	if name == "" {
+		return ""
+	}
+	prev, err := intent.Read(filepath.Join(runDir, "out", filepath.Base(name)))
+	if err != nil {
+		return ""
+	}
+	var now []map[string]any
+	if err := yaml.Unmarshal([]byte(answer), &now); err != nil {
+		return ""
+	}
+	var kept []string
+	for _, in := range now {
+		if v, ok := in["patch"]; ok {
+			kept = append(kept, intent.PatchFiles(v)...)
+		}
+	}
+	var b strings.Builder
+	for _, in := range prev {
+		for _, f := range intent.PatchFiles(in.Value) {
+			if in.Kind == "patch" && !slices.Contains(kept, f) {
+				fmt.Fprintf(&b, "- patch: {file: %q, content: \"\"}\n", f)
+				kept = append(kept, f)
+			}
+		}
+	}
+	return b.String()
 }
 
 // changeReview opens the reviewer's task on a change, as against a spec.

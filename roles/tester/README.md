@@ -62,7 +62,8 @@ workline test write --issue 42 --ai claude
 - **The issue**: labelled `workline:needs-tests` (or `workline:ready`
   with no Draft), its Validation a list of named scenarios, as the
   product owner writes them
-  ([writing an issue](../product-owner/docs/writing.md)).
+  ([writing an issue](../product-owner/docs/writing.md)), or prose,
+  whose scenarios the tester names ([how](docs/write.md)).
 - **The agent is a choice**: none, `claude`, `cmd:<any command>`. With
   none, nothing is written and the issue waits for its tests.
 - **What comes out**: the tests its scenarios need, proven red on the base, in
@@ -79,7 +80,8 @@ workline test write --issue 42 --ai claude
   else blocks (`tester-test-changed`); no label lifts it.
 - **An objection**: a comment on the test's line, opened by
   `workline:objection`; the tester keeps the test or rewrites it,
-  three answers a thread at most.
+  three answers a thread at most. One its agent reads as questioning
+  the scenario, even in part, goes back to the product owner.
 - **All of it**: [frozen tests and objections](docs/objections.md).
 
 ## When it runs

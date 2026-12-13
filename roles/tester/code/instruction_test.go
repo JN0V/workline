@@ -20,3 +20,19 @@ func TestInstructionIsolatesGit(t *testing.T) {
 		t.Error("the tester's instruction does not tell it to point git's global config at the null device")
 	}
 }
+
+// An objection's kind is read by the agent, from its why, in the
+// tester's own prompt: no word of the kind routes it (#2678). Even in
+// part, a why questioning the scenario is the product owner's, and the
+// note names the test's weakness too.
+func TestInstructionReadsAnObjectionsKind(t *testing.T) {
+	data, err := os.ReadFile("../prompts/instruction.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"even in part", "opening `need:`", "the\n  test's weakness", "wholly about what the test checks"} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("the tester's instruction does not say %q", want)
+		}
+	}
+}

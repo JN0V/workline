@@ -18,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -138,12 +139,15 @@ type Result struct {
 	NoVerdict bool `json:"no-verdict,omitempty"`
 	maxTokens int  // the role's ai-max-tokens: what the run may spend; 0, no cap
 	// maxSeconds is the role's ai-max-seconds: how long the run may wait on
-	// its agents, from the first call; 0, no cap. waitSince is that call.
+	// its agents, their calls' time added up, never what runs between
+	// them (a proof's test run); 0, no cap. waited is the calls' time so
+	// far; callSince, the call under way, zero between calls.
 	maxSeconds int
 	// maxTurns is the role's ai-max-turns, told to each agent; 0, none
 	// (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
 	maxTurns    int
-	waitSince   time.Time
+	waited      time.Duration
+	callSince   time.Time
 	timeCapped  bool     // an answer was not waited for, or a call not made, the run having waited maxSeconds
 	proposed    []string // the merge requests' tasks earlier rounds proposed, with NoApply, not opened yet
 	then        string   // the task this round asks alone, once the others are done (in/then)
@@ -167,11 +171,20 @@ func (res *Result) timeLeft() (left time.Duration, capped bool) {
 	if res.maxSeconds <= 0 {
 		return 0, false
 	}
-	limit := time.Duration(res.maxSeconds) * time.Second
-	if res.waitSince.IsZero() {
-		return limit, true
+	left = time.Duration(res.maxSeconds)*time.Second - res.waited
+	if !res.callSince.IsZero() {
+		left -= time.Since(res.callSince)
 	}
-	return limit - time.Since(res.waitSince), true
+	return left, true
+}
+
+// called ends the call under way on the run's clock: its time is added
+// to what the run waited.
+func (res *Result) called() {
+	if !res.callSince.IsZero() {
+		res.waited += time.Since(res.callSince)
+		res.callSince = time.Time{}
+	}
 }
 
 // overTime says whether the run has waited on its agents what its role allows.
@@ -182,7 +195,8 @@ func (res *Result) overTime() bool {
 
 // bounded is a role whose one answer may take no longer than what the run
 // may still wait, its own model.timeout when that is shorter; ok is false
-// when the run may wait no more. The first call starts the run's wait.
+// when the run may wait no more. ok, the call starts on the run's clock,
+// until cutShort.
 func (res *Result) bounded(r *role.Role) (_ *role.Role, ok bool) {
 	left, capped := res.timeLeft()
 	if !capped {
@@ -192,9 +206,7 @@ func (res *Result) bounded(r *role.Role) (_ *role.Role, ok bool) {
 		res.timeCapped = true
 		return r, false
 	}
-	if res.waitSince.IsZero() {
-		res.waitSince = time.Now()
-	}
+	res.callSince = time.Now()
 	if own, err := r.Model.AnswerTimeout(); err == nil && own <= left {
 		return r, true
 	}
@@ -203,9 +215,11 @@ func (res *Result) bounded(r *role.Role) (_ *role.Role, ok bool) {
 	return &cut, true
 }
 
-// cutShort turns an agent's failure into errTimeSpent when the run's wait
-// ran out meanwhile: the answer was not waited for, past ai-max-seconds.
+// cutShort ends the call on the run's clock, and turns an agent's failure
+// into errTimeSpent when the run's wait ran out meanwhile: the answer was
+// not waited for, past ai-max-seconds.
 func (res *Result) cutShort(err error) error {
+	res.called()
 	if err == nil || !errors.Is(err, agent.ErrUnavailable) || !res.overTime() {
 		return err
 	}
@@ -323,7 +337,7 @@ func Run(o Options) *Result {
 			// A wait has its budget (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): the answer that crossed it
 			// is not waited for, and nothing more is asked.
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "ai-max-seconds", Level: "warn",
-				Message: fmt.Sprintf("the run waited %.0f s on its agents, it allows %d: the answer was not waited for, and nothing more was asked; what is left waits for a person or %s", time.Since(res.waitSince).Seconds(), res.maxSeconds, next)})
+				Message: fmt.Sprintf("the run waited %.0f s on its agents, it allows %d: the answer was not waited for, and nothing more was asked; what is left waits for a person or %s", res.waited.Seconds(), res.maxSeconds, next)})
 		}
 		if tokens || seconds {
 			return res
@@ -753,8 +767,17 @@ func run(o Options, res *Result) error {
 		if a.askedAgent && v.Status == verdict.Block && v.Again && asks < maxAsks && !v.Final && r.Model.PromoteAfter <= 0 {
 			asks++
 			fb := feedback(v.Findings) + "\nYour answer was read, and refused for these findings alone: send it again whole, each of them fixed.\n"
-			if err := readyNextAsk(runDir, fb, fmt.Sprintf("refused-%d", asks)); err != nil {
+			if r.ReAsk == role.ReAskDelta {
+				fb = feedback(v.Findings) + "\nYour answer was read, and refused for these findings alone: send only what you change, each of them fixed; the rest of it is kept.\n"
+			}
+			name := fmt.Sprintf("refused-%d", asks)
+			if err := readyNextAsk(runDir, fb, name); err != nil {
 				return err
+			}
+			if r.ReAsk == role.ReAskDelta {
+				if err := os.WriteFile(filepath.Join(runDir, "out", agent.DeltaFile), []byte(name+".yaml\n"), 0o644); err != nil {
+					return err
+				}
 			}
 			continue
 		}
@@ -1126,12 +1149,34 @@ func partUnread(err error, dir string, claims bool) string {
 // feedback is what the agent is told of a refusal: each finding, a line,
 // where it is when its message does not say it.
 func feedback(fs []verdict.Finding) string {
-	var fb strings.Builder
+	// Findings of one rule and one message are said once, their places
+	// listed: 132 tests green on the base, each its own line, made a
+	// re-ask of 113,919 characters (the tester's 12-11 held-out run).
+	type group struct {
+		rule, message string
+		where         []string
+	}
+	var groups []*group
 	for _, f := range fs {
-		if f.Where != "" && !strings.Contains(f.Message, f.Where) {
-			fmt.Fprintf(&fb, "- %s, %s: %s\n", f.Rule, f.Where, f.Message)
+		where := f.Where
+		if where != "" && strings.Contains(f.Message, where) {
+			where = ""
+		}
+		i := slices.IndexFunc(groups, func(g *group) bool { return g.rule == f.Rule && g.message == f.Message })
+		if i < 0 || where == "" || len(groups[i].where) == 0 {
+			groups = append(groups, &group{rule: f.Rule, message: f.Message})
+			i = len(groups) - 1
+		}
+		if where != "" {
+			groups[i].where = append(groups[i].where, where)
+		}
+	}
+	var fb strings.Builder
+	for _, g := range groups {
+		if len(g.where) > 0 {
+			fmt.Fprintf(&fb, "- %s, %s: %s\n", g.rule, strings.Join(g.where, ", "), g.message)
 		} else {
-			fmt.Fprintf(&fb, "- %s: %s\n", f.Rule, f.Message)
+			fmt.Fprintf(&fb, "- %s: %s\n", g.rule, g.message)
 		}
 	}
 	return fb.String()
@@ -1141,6 +1186,7 @@ func feedback(fs []verdict.Finding) string {
 // its last one kept as name.yaml and name-answer.txt, post's verdict gone.
 func readyNextAsk(runDir, feedback, name string) error {
 	out := filepath.Join(runDir, "out")
+	_ = os.Remove(filepath.Join(out, agent.DeltaFile)) // whole, unless the caller says delta
 	if err := os.WriteFile(filepath.Join(out, "feedback.md"), []byte(feedback), 0o644); err != nil {
 		return err
 	}
@@ -1149,6 +1195,62 @@ func readyNextAsk(runDir, feedback, name string) error {
 	_ = os.Remove(filepath.Join(out, "verdict.yaml"))
 	_ = os.Remove(filepath.Join(out, "judge.yaml"))
 	return nil
+}
+
+// laidOver lays the agent's answer to a delta re-ask over the answer
+// refused (role.ReAskDelta), in out/intentions.yaml, before anything reads
+// it; an answer that does not read is left as it is, said as unread.
+func laidOver(runDir string) error {
+	name := agent.Delta(runDir)
+	if name == "" {
+		return nil
+	}
+	out := filepath.Join(runDir, "out")
+	_ = os.Remove(filepath.Join(out, agent.DeltaFile))
+	prev, err := intent.Read(filepath.Join(out, filepath.Base(name)))
+	if err != nil {
+		return nil // nothing to lay it over: read as it came
+	}
+	next, err := intent.Read(filepath.Join(out, "intentions.yaml"))
+	if err != nil {
+		return nil
+	}
+	return intent.Write(filepath.Join(out, "intentions.yaml"), overDelta(prev, next))
+}
+
+// overDelta is prev with next laid over it: a patch replaces those of
+// prev that touch its files; a covers entry, the one of its scenario; any
+// other proposal is added, unless prev holds it already.
+func overDelta(prev, next []intent.Intention) []intent.Intention {
+	out := slices.Clone(prev)
+	scenario := func(in intent.Intention) string {
+		m, _ := in.Value.(map[string]any)
+		sc, _ := m["scenario"].(string)
+		return strings.ToLower(strings.TrimSpace(sc))
+	}
+	for _, n := range next {
+		switch n.Kind {
+		case "patch":
+			files := intent.PatchFiles(n.Value)
+			out = slices.DeleteFunc(out, func(p intent.Intention) bool {
+				return p.Kind == "patch" && slices.ContainsFunc(intent.PatchFiles(p.Value), func(f string) bool { return slices.Contains(files, f) })
+			})
+			if m, ok := n.Value.(map[string]any); ok && m["file"] != nil {
+				content, has := m["content"]
+				if text, _ := content.(string); has && strings.TrimSpace(text) == "" {
+					continue // a file with no content: its patch dropped from the answer
+				}
+			}
+		case "covers":
+			out = slices.DeleteFunc(out, func(p intent.Intention) bool { return p.Kind == "covers" && scenario(p) == scenario(n) })
+		default:
+			if slices.ContainsFunc(out, func(p intent.Intention) bool { return p.Kind == n.Kind && reflect.DeepEqual(p.Value, n.Value) }) {
+				continue
+			}
+		}
+		out = append(out, n)
+	}
+	return out
 }
 
 // unreadFeedback is what the agent is told when nothing of its answer read:
@@ -1317,6 +1419,7 @@ func callAgentOnce(ag agent.Agent, req agent.Request, task, runDir string, res *
 	start := time.Now()
 	call, err := ag.Propose(req)
 	if errors.Is(err, agent.ErrOverBudget) {
+		res.called()
 		return err // refused before the call: nothing asked, nothing spent
 	}
 	err = res.cutShort(err)
@@ -2609,6 +2712,9 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		a.askedAgent = true
 		req := agent.Request{RunDir: runDir, Repo: o.Repo, Role: asked, Tier: tier}
 		err := callAgent(ag, req, taskKind(runDir), runDir, res)
+		if err == nil {
+			err = laidOver(runDir)
+		}
 		if err == nil && readsSecond(r, o, runDir, res) {
 			// The tester's tests read again before their proof (#2326): the
 			// second reader's objection asks it once more, its second answer
