@@ -27,10 +27,9 @@ type lensesRead struct {
 // from the head, or its lens read the file again (a test file touching it,
 // for the tests lens) and found it no more; or the test file the tester
 // answered it added, read by its lens this run, the finding not raised
-// again (#2194); or the tester's answer that no test is needed for it,
-// weighed, holds (#1303); or its lens is one the reader replaced, the
-// reader having read the head (#2805). A thread a person opened or spoke in is left;
-// one unread is said, never an error.
+// again (#2194); or its lens is one the reader replaced, the reader
+// having read the head (#2805). A thread a person opened or spoke in is
+// left; one unread is said, never an error.
 func answered(repo string, s Settings, st state, lines []forge.LineComment, r lensesRead) ([]string, *verdict.Finding) {
 	t := mergeRequest()
 	if t == nil || !s.ForgeWrites {
@@ -105,9 +104,7 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		// it again: its warning waits for a run that reads cleanly.
 		failed := slices.Contains(facets(st), by) && !slices.Contains(r.lenses, by)
 		warnFixed := !s.AIFindings.Blocks(by) && !failed && fixedWarn(fixed, by, t)
-		// A finding the tester's answer settled, its reason weighed (#1303).
 		title, _ := lineTitle(t.Comments[0].Body)
-		weighed := st.settles(by, fmt.Sprintf("%s:%d", t.Path, t.Line), title)
 		// The test the tester added for it, its lens reading it this
 		// run: the file need not touch the finding's by name (#2194).
 		file, ok := answerTo(added, fmt.Sprintf("%s:%d", t.Path, t.Line), title)
@@ -116,11 +113,43 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		// more: the reader having read the head whole, its answer stands in
 		// the thread's place (#2805).
 		replaced := r.reader && slices.Contains(changeLenses, by)
-		if gone(linesOf(t.Path), t.Path, by, keys[0]) || readAgain(repo, s, st, r, lensOf, by, t.Path) || warnFixed || weighed || testRead || replaced {
+		if gone(linesOf(t.Path), t.Path, by, keys[0]) || readAgain(repo, s, st, r, lensOf, by, t.Path) || warnFixed || testRead || replaced {
 			out = append(out, t.ID)
 		}
 	}
 	return out, nil
+}
+
+// fileOf is the file of a place, path:line.
+func fileOf(where string) string {
+	if path, _, ok := fileLine(where); ok {
+		return path
+	}
+	return where
+}
+
+// answerTo is the tester's answer, among answers, to the finding titled
+// title at where: one naming it by its title, on its file, its line moved
+// or not; one with no title, on its line. The last one said wins.
+func answerTo(answers []reviewmark.Answer, where, title string) (string, bool) {
+	reason, found := "", false
+	for _, a := range answers {
+		if a.Title != "" && (a.Title != reviewmark.FindingTitle(title) || fileOf(a.Where) != fileOf(where)) || a.Title == "" && a.Where != where {
+			continue
+		}
+		reason, found = a.Reason, true
+	}
+	return reason, found
+}
+
+// lineTitle is the title of a finding's comment on its line (lineBody).
+func lineTitle(body string) (string, bool) {
+	_, rest, ok := strings.Cut(body, "**Important: ")
+	if !ok {
+		return "", false
+	}
+	title, _, _ := strings.Cut(rest, "**")
+	return "Important: " + title, true
 }
 
 // ofThisSide says whether a key's finder is this run's to settle: on the

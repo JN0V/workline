@@ -84,7 +84,7 @@ func askVerifier(runDir, repo string, v *Review) {
 	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
-	if st.Held != "" && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
+	if st.Upto != "" {
 		return
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)

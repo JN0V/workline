@@ -66,8 +66,7 @@ else whether the quoted code fails:
   shown the test files (the tester's `test-paths`,
   [one definition](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#3-one-definition-of-a-test-file))
   in the cause's folder and those naming
-  its file, whole up to `tests-lines-max`, the rest named; a no names the
-  test;
+  its file; a no names the test;
 - intent ([#126](https://github.com/JN0V/workline/issues/126)): whether
   the issue asks what the change does not do, the change touches a
   file beyond the Scope, listed by the author or not, that the Need does

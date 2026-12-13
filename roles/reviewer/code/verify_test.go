@@ -192,10 +192,15 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 		t.Error("the verifier was not asked again while its point stands")
 	}
 	// A head reviewed already, no lens asked there: asked all the same
-	// (#2736); its point found at the head, it has read it, and is not.
+	// (#2736); its point found at the head, it has read it, and is not:
+	// verifierReads leaves it nothing to read then.
 	reviewed := func(at string) *Verified {
-		st.From, st.Held, st.Standing[0].At = st.Head, "reviewed already", at
-		if err := errors.Join(os.Remove(filepath.Join(runDir, "in", "candidates.json")), writeJSON(filepath.Join(runDir, "in", "review-state.json"), st)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		st.From, st.Standing[0].At = st.Head, at
+		err := errors.Join(os.Remove(filepath.Join(runDir, "in", "candidates.json")), writeJSON(filepath.Join(runDir, "in", "review-state.json"), st))
+		if !verifierOwes(st.Standing, st.Head) {
+			err = errors.Join(err, os.Remove(filepath.Join(runDir, "in", "review-state.json")))
+		}
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			t.Fatal(err)
 		}
 		asked := later

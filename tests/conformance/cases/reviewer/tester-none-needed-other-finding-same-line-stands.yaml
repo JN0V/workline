@@ -1,5 +1,5 @@
 case: reviewer/tester-none-needed-other-finding-same-line-stands
-about: "The judge settled the tester's answer on one finding of the tests lens at `calc/calc.go:11` (#1303). A different finding now blocks on the same line: the answer and its verdict are not this one's. It stands, and no judge is asked."
+about: "A finding of the tests lens blocks at `calc/calc.go:11`; the tester answered that no test is needed for another finding on that line, which a judge weighed before (#1303). No judge weighs a tester's answer any more, and an answer never lifts a block: it stands, and no agent is asked."
 given:
   repo: reviewed
   setup:

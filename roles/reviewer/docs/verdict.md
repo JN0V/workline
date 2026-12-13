@@ -75,9 +75,6 @@ each finding that blocked, its cause quoted, beside the commits reviewed
   ([ADR-0020, amended](../../../docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md#amendment-2026-10-28-a-blocks-lens-reads-a-commit-to-its-file)).
 - **It stays** while its lens did not read the change again. One quoted
   from an issue stays until its lens reads the issue again.
-- **The tester answers that no test is needed**: a judge weighs the
-  reason, even with no new commit; the block goes if it holds
-  ([weighed](tester-answers.md)).
 - **Its lens set back to `warn`** (`ai-findings`): it goes.
 - **Resolving its comment on the line does not lift it**: a person who
   disagrees merges where the forge lets them, or sets its lens to `warn`.

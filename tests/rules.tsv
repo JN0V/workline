@@ -867,9 +867,6 @@ spec-waits	reviewer	roles/reviewer/code/specforge.go
 ignored-unlisted	reviewer	roles/reviewer/code/verify.go
 review-not-whole	reviewer	roles/reviewer/code/verify.go
 verifier	reviewer	roles/reviewer/code/verify.go
-tester-answer-unweighed	reviewer	roles/reviewer/code/weigh.go
-tester-answers-unread	reviewer	roles/reviewer/code/weigh.go
-tester-answers-unweighed	reviewer	roles/reviewer/code/weigh.go
 covers-empty	tester	roles/tester/code/covers.go
 covers-unknown-scenario	tester	roles/tester/code/covers.go
 covers-unreadable	tester	roles/tester/code/covers.go
