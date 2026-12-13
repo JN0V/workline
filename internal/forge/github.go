@@ -1018,7 +1018,7 @@ func (g *github) Squash(id int) (Squash, error) {
 // incrementally, when each last changed is kept (pullsMovedAt).
 func (g *github) ListMergeRequests() ([]MergeRequest, error) {
 	out, err := g.pages("repos/{owner}/{repo}/pulls?state=open&per_page=100",
-		`.[] | {id: .number, updated: (.updated_at // ""), branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), author: .user.login, bot: (.user.type == "Bot"), title: .title, body: (.body // ""), labels: [.labels[].name], draft: (.draft // false), auto: (.auto_merge != null)}`)
+		`.[] | {id: .number, updated: (.updated_at // ""), branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), author: .user.login, bot: (.user.type == "Bot"), title: .title, body: (.body // ""), labels: [.labels[].name], draft: (.draft // false), auto: (.auto_merge != null), head: (.head.sha // "")}`)
 	if err != nil {
 		return nil, err
 	}
@@ -1035,15 +1035,20 @@ func (g *github) ListMergeRequests() ([]MergeRequest, error) {
 		Draft  bool     `json:"draft"`
 		Auto   bool     `json:"auto"`
 		Moved  string   `json:"updated"`
+		SHA    string   `json:"head"`
 	}](out)
 	if err != nil {
 		return nil, err
 	}
-	moved := map[int]string{}
+	moved, heads := map[int]string{}, map[string]string{}
 	for _, p := range found {
 		moved[p.ID] = p.Moved
+		if p.Here {
+			heads[p.Branch] = p.SHA
+		}
 	}
 	pullsMovedAt(g.repo, moved)
+	pullHeadsAt(g.repo, heads)
 	var all []MergeRequest
 	for _, p := range found {
 		all = append(all, MergeRequest{ID: p.ID, Branch: p.Branch, Base: p.Base, Here: p.Here, Title: p.Title, Body: p.Body,

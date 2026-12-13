@@ -1,6 +1,7 @@
 package forge
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"slices"
@@ -80,7 +81,28 @@ func (g *github) Holding() ([]Issue, error) {
 // commit statuses.
 const tipQuery = `query($owner: String!, $name: String!, $ref: String!) { repository(owner: $owner, name: $name) { ref(qualifiedName: $ref) { target { ... on Commit { oid checkSuites(first: 100) { nodes { status conclusion app { slug } workflowRun { event workflow { name } } checkRuns(first: 100, filterBy: {checkType: LATEST}) { nodes { __typename name status conclusion } } } } status { contexts { __typename context state } } } } } } }`
 
+// Tip of an open pull request's branch is kept by its head commit while
+// its checks are settled, none pending (keptTip): the tick reads it for
+// each pull request waiting only for a yes, each beat Ready is at its
+// limit. A tip still pending is read again each time.
 func (g *github) Tip(branch string) (Tip, error) {
+	if body, ok := keptTip(g.repo, branch); ok {
+		var t Tip
+		if json.Unmarshal(body, &t) == nil {
+			return t, nil
+		}
+	}
+	t, err := g.tipRead(branch)
+	if err == nil && t.State != "" && t.State != "pending" && len(t.Pending) == 0 {
+		if body, err := json.Marshal(t); err == nil {
+			keepTip(g.repo, branch, t.Commit, body)
+		}
+	}
+	return t, err
+}
+
+// tipRead reads branch's tip and its checks from GitHub.
+func (g *github) tipRead(branch string) (Tip, error) {
 	if branch == "" {
 		out, err := g.api("repos/{owner}/{repo}", "--jq", ".default_branch")
 		if err != nil {

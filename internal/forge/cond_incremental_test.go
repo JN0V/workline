@@ -328,3 +328,70 @@ func TestGitHubReadsPullCommentsOnlyWhenMoved(t *testing.T) {
 		t.Errorf("a beat with !5 moved sent %q: want the listing, !5's comments and editors", moved)
 	}
 }
+
+// tipGH is a gh answering the open pull requests' listing from the file
+// pulls in dir, and a tip's checks from the file tip there.
+const tipGH = `hdr() { case "$*" in *--include*) printf 'HTTP/2.0 200 OK\r\n\r\n';; esac; }
+case "$*" in
+*pulls\?state=open*) hdr; cat "$DIR/pulls" ;;
+*graphql*) cat "$DIR/tip" ;;
+esac
+`
+
+// Read incrementally, the checks of an open pull request's tip are kept
+// by its head commit once settled: a quiet beat reads the listing alone
+// (the tick reads the tip of each pull request waiting only for a yes,
+// each beat Ready is at its limit). A tip still pending, or a new head,
+// is read again.
+func TestGitHubKeepsASettledTipByItsHead(t *testing.T) {
+	repo, dir := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(err, string(out))
+	}
+	t.Setenv("DIR", dir)
+	write := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	at := func(sha, status, conclusion string) {
+		write("pulls", `{"id":5,"updated":"2026-11-28T10:00:00Z","branch":"workline/developer/1","base":"main","here":true,"labels":[],"head":"`+sha+`"}`+"\n")
+		write("tip", `{"data":{"repository":{"ref":{"target":{"oid":"`+sha+`","checkSuites":{"nodes":[{"status":"COMPLETED","conclusion":"SUCCESS","workflowRun":{"event":"push","workflow":{"name":"ci"}},"checkRuns":{"nodes":[{"__typename":"CheckRun","name":"test","status":"`+status+`","conclusion":"`+conclusion+`"}]}}]},"status":null}}}}}`)
+	}
+	calls := fakeGH(t, tipGH)
+	ReadIncrementally(true)
+	t.Cleanup(func() {
+		ReadIncrementally(false)
+		readConditionally(false)
+		answers.m, answers.repo, answers.path = nil, "", ""
+	})
+	beat := func(want string) []string {
+		t.Helper()
+		answers.m, answers.repo, answers.path = nil, "", ""
+		_ = os.Remove(calls)
+		g := &github{repo: repo}
+		if mrs, err := g.ListMergeRequests(); err != nil || len(mrs) != 1 {
+			t.Fatalf("pull requests: %+v, %v", mrs, err)
+		}
+		if tip, err := g.Tip("workline/developer/1"); err != nil || tip.State != want {
+			t.Fatalf("the tip: %+v, %v; want %s", tip, err, want)
+		}
+		return callsIn(t, calls)
+	}
+	at("aaa", "IN_PROGRESS", "")
+	if pending := beat("pending"); len(pending) != 2 {
+		t.Errorf("a first beat sent %q: want the listing and the tip", pending)
+	}
+	at("aaa", "COMPLETED", "SUCCESS")
+	if settled := beat("success"); len(settled) != 2 {
+		t.Errorf("a beat after a pending tip sent %q: want the listing and the tip again", settled)
+	}
+	if quiet := beat("success"); len(quiet) != 1 || !strings.Contains(quiet[0], "pulls?state=open") {
+		t.Errorf("a beat on a settled tip sent %q: want the listing alone", quiet)
+	}
+	at("bbb", "COMPLETED", "FAILURE")
+	if pushed := beat("failure"); len(pushed) != 2 || !strings.Contains(pushed[1], "graphql") {
+		t.Errorf("a beat after a push sent %q: want the listing and the new tip", pushed)
+	}
+}

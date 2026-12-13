@@ -5,6 +5,8 @@ sources:
   - internal/forge/cond.go#keptFor
   - internal/forge/cond.go#pullsMovedAt
   - internal/forge/github.go#github.LabelEvents
+  - internal/forge/hold.go#github.Tip
+  - internal/forge/cond.go#keptTip
   - internal/forge/runs.go#github.RunsGoing
   - cmd/workline/tick.go#tickCmd
 checked: e81df7b34
@@ -86,6 +88,13 @@ the tick reads what the gate reads.
 - **Kept as an issue's comments are**: its label events, by the
   issues' listing; a pull request's comments and who edited them, by
   the pull requests' listing.
+- **A pull request waiting only for a person's yes**: the gate reads its
+  tip's checks, one GraphQL call. Kept by the head commit the pull
+  requests' listing says, once no check is pending; read again after a
+  push, while a check runs, and an hour after it was read (a check run
+  again on the same commit). Ten such pull requests: about 10 calls an
+  hour, where reading them each beat cost 200. Not in the measure
+  below: the copy had none.
 - **Measured with Ready at its limit**, on a copy of a C++ library's
   repository (5 issues in Ready, every one waiting on a claim; 7 claims
   holding files), a beat at 180 s:

@@ -123,10 +123,12 @@ var answers struct {
 	m          map[string]keptAnswer
 	// once: the listings read this process, incrementally (#2443);
 	// moved, each open issue's last change as the issues' listing said;
-	// pulls, each open pull request's, as the pull requests' listing said.
+	// pulls, each open pull request's, as the pull requests' listing said;
+	// heads, each open pull request's head commit by its branch, as it said.
 	once  map[string]keptAnswer
 	moved map[int]string
 	pulls map[int]string
+	heads map[string]string
 }
 
 // keptAnswers is repo's answers kept, read once a process for each
@@ -137,6 +139,7 @@ func keptAnswers(repo string) map[string]keptAnswer {
 	}
 	answers.repo, answers.path, answers.m = repo, "", map[string]keptAnswer{}
 	answers.once, answers.moved, answers.pulls = map[string]keptAnswer{}, map[int]string{}, map[int]string{}
+	answers.heads = map[string]string{}
 	out, err := exec.Command("git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err != nil {
 		return answers.m
@@ -266,6 +269,70 @@ func pullsMovedAt(repo string, at map[int]string) {
 			answers.pulls[id] = t
 		}
 	}
+}
+
+// pullHeadsAt keeps, for this process, the head commit of each open
+// pull request of the clone repo by its branch, as the pull requests'
+// listing said it: a tip's checks are then kept by that commit (keptTip).
+func pullHeadsAt(repo string, heads map[string]string) {
+	if !incremental {
+		return
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	keptAnswers(repo)
+	for branch, sha := range heads {
+		if sha != "" {
+			answers.heads[branch] = sha
+		}
+	}
+}
+
+// tipKey is the key a tip's checks are kept under: its commit.
+func tipKey(sha string) string { return "tip\n" + sha }
+
+// headOf is the head commit of the open pull request from branch, as
+// the listing said it this process; "" when none was listed. Called with
+// answers locked.
+func headOf(branch string) string { return answers.heads[branch] }
+
+// keptTip is the checks of branch's tip kept in the clone repo: only
+// while the branch is a pull request's listed this process, at the
+// commit kept, read within issueKept. A push moves the head, so a new
+// commit is read again; the hour bounds a check run again on one commit.
+func keptTip(repo, branch string) ([]byte, bool) {
+	if !incremental {
+		return nil, false
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	kept := keptAnswers(repo)
+	sha := headOf(branch)
+	a, ok := kept[tipKey(sha)]
+	if sha == "" || !ok || clock.Now().Sub(a.Read) > issueKept {
+		return nil, false
+	}
+	a.Used = time.Now()
+	kept[tipKey(sha)] = a
+	return []byte(a.Body), true
+}
+
+// keepTip keeps the checks read of branch's tip at commit sha, when sha
+// is the head the listing said this process: a tip read after a push
+// the listing did not see is not kept. The caller keeps only checks
+// settled, none pending.
+func keepTip(repo, branch, sha string, body []byte) {
+	if !incremental {
+		return
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	kept := keptAnswers(repo)
+	if sha == "" || headOf(branch) != sha {
+		return
+	}
+	kept[tipKey(sha)] = keptAnswer{Body: string(body), Used: time.Now(), Read: clock.Now()}
+	keep()
 }
 
 // pullKind prefixes the kind of a pull request's read kept (pullsMovedAt).
