@@ -964,7 +964,7 @@ func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, er
 func lensFindings(repo string, s Settings, st state, ls []string, answers []intent.Intention, lensOf func(string) (Lens, error), c *candidates) error {
 	for _, a := range answers {
 		if a.Kind == "scenario" { // the intent lens's: a scenario shown done
-			c.shown(repo, st, slices.Contains(ls, "intent"), a.Value)
+			c.shown(slices.Contains(ls, "intent"), a.Value)
 			continue
 		}
 		lens := ls[0]

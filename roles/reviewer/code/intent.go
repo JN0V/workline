@@ -389,24 +389,6 @@ func sameName(a, b string) bool { return nameKey(a) == nameKey(b) }
 // Validation, never by its name alone.
 func scenarioKey(is ClosedIssue, i int) string { return fmt.Sprintf("%s %d", is.Ref(), i) }
 
-// scenarioOf is the scenario of an issue the change closes a name gives,
-// and its place; the issue is the one a ref names (`#4`), or, none named,
-// the first holding a scenario of that name.
-func scenarioOf(st state, ref, name string) (*ClosedIssue, int) {
-	for i := range st.Issues {
-		is := &st.Issues[i]
-		if ref != "" && is.Ref() != ref {
-			continue
-		}
-		for j := range is.Scenarios {
-			if sameName(is.Scenarios[j].Name, name) {
-				return is, j
-			}
-		}
-	}
-	return nil, -1
-}
-
 // wholeRead says whether the intent lens read the whole change, from the
 // base, in one part: only then is a scenario it leaves unanswered judged
 // (unshown). A push read after another, or a change read in parts, shows
@@ -415,13 +397,11 @@ func wholeRead(st state) bool {
 	return st.lensFrom() == st.Base && st.Upto == "" && st.Parts <= 1
 }
 
-// shown reads the intent lens's answer that a scenario of the issue is
-// done and proven: the code doing it and the test proving it, each quoted
-// and found again at the head; or, in place of the test, the reason no
-// test can check it, said. One missing the code, or the test and a
-// reason, or whose quote is not found again, shows nothing: the scenario
-// is then judged as shown by nothing (unshown).
-func (c *candidates) shown(repo string, st state, intentAsked bool, v any) {
+// shown reads a lens's answer that a scenario of an issue is done: said,
+// never taken. Only the intent lens answers scenarios, and none of an
+// issue is found: a spec's lenses alone are asked as parts, and a spec
+// closes no issue.
+func (c *candidates) shown(intentAsked bool, v any) {
 	var raw struct {
 		Scenario string `json:"scenario"`
 		Issue    any    `json:"issue"` // "#4", or 4
@@ -443,44 +423,7 @@ func (c *candidates) shown(repo string, st state, intentAsked bool, v any) {
 		said("answered by a lens other than intent, which alone answers scenarios: not read")
 		return
 	}
-	ref := ""
-	if raw.Issue != nil {
-		ref = "#" + strings.TrimPrefix(strings.TrimSpace(fmt.Sprint(raw.Issue)), "#")
-	}
-	is, i := scenarioOf(st, ref, raw.Scenario)
-	if is == nil {
-		said("no scenario of that name in the Validation of the issues the change closes")
-		return
-	}
-	quotes := []struct {
-		what string
-		at   *Quote
-	}{{"code doing it", raw.Code}}
-	reason := strings.TrimSpace(raw.Reason)
-	if raw.Test != nil || reason == "" {
-		quotes = append(quotes, struct {
-			what string
-			at   *Quote
-		}{"test proving it", raw.Test})
-	}
-	for _, q := range quotes {
-		if q.at == nil || strings.TrimSpace(q.at.Quote) == "" {
-			said(fmt.Sprintf("it quotes no %s: judged as shown by nothing", q.what))
-			return
-		}
-		path := clean(q.at.Path)
-		if to, ok := st.Change.Moved[path]; ok {
-			path = to
-		}
-		text, ok := fileAt(repo, st.Head, path)
-		if !ok || len(locate(strings.Split(text, "\n"), q.at.Quote)) == 0 {
-			said(fmt.Sprintf("its %s is not found in %s at %s: judged as shown by nothing", q.what, path, short(st.Head)))
-			return
-		}
-	}
-	if key := scenarioKey(*is, i); !slices.Contains(c.Shown, key) {
-		c.Shown = append(c.Shown, key)
-	}
+	said("no scenario of that name in the Validation of the issues the change closes")
 }
 
 // unshown makes a finding of each scenario of the issues the change
