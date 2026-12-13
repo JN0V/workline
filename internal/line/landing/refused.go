@@ -97,9 +97,9 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 			"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).", behind.Base)
 		switch {
 		case behind.Held:
-			waits = "The engine merges nothing into it: keeping the branch current is its developer's " +
-				"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)). " +
-				"A new head is weighed again, as any head."
+			waits = fmt.Sprintf("Its head is its developer's merge of %[1]s already, and its line still blocks it: %[1]s is not merged in again as it moves; what blocks it is its developer's review round's "+
+				"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)). "+
+				"A new head is weighed again, as any head.", behind.Base)
 		case behind.Failed:
 			waits = fmt.Sprintf("The developer's round could not bring it up to date: its issue is blocked for a person, who merges %[1]s into `%[2]s`, fixes the tests and pushes, never a rebase. A new head is weighed again, as any head.", behind.Base, mr.Branch)
 		}

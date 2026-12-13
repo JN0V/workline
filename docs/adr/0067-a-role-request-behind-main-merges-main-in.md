@@ -217,8 +217,9 @@ engine only says the branch is behind.
     lot, after its report
     ([ADR-0078's decision 8](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-rules-role-by-role)).
 
-Conformance: merge/local-blocked-behind-main-said-not-merged,
-merge/local-blocked-by-its-branch-said-not-merged.
+Conformance: merge/local-blocked-behind-main-said-not-merged and
+merge/local-blocked-by-its-branch-said-not-merged, since renamed
+`…-merged-by-the-developer` and `…-merged-in-once` (amended below).
 
 ## Amendment (2026-12-13, decision 12): the developer keeps its branch current
 
@@ -247,11 +248,18 @@ would merge moves from the engine to the developer.
   - not settled: its issue blocked for a person, as a conflict's round.
 - **Superseded**: the amendment of 2026-11-11 ([#1370]): the engine no
   longer proves a merge itself; "Not changed here" above.
-- **Unchanged**: a conflict, said for the merge round; a red request,
-  said behind and never merged into ([#2697]); a green request the
-  forge does not hold, merged as it is.
+- **A red request** (its line blocks it), behind `main` and merging
+  clean, is said the same way, its record for the same round: a red
+  `main` fixes goes (the review of the engine lot, finding 1). Once
+  only: a head that is the developer's merge of `main` already, still
+  red, is said behind with no record, never merged into again as `main`
+  moves ([#2697]'s eleven merges).
+- **Unchanged**: a conflict, said for the merge round; a green request
+  the forge does not hold, merged as it is.
 
 Conformance: merge/behind-held-said-for-the-developer,
+merge/local-blocked-behind-main-merged-by-the-developer,
+merge/local-blocked-by-its-branch-merged-in-once,
 merge/local-behind-same-file-merged-by-the-developer,
 merge/local-behind-merged-red-fixed-by-the-agent.
 

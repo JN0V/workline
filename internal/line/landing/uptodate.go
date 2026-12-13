@@ -71,8 +71,8 @@ type behindBase struct {
 	// Failed: the developer's round could not bring it up to date at this
 	// head: a person's.
 	Failed bool
-	// Held: its line blocks it, and nothing brings it up to date: said
-	// only, no record for a round.
+	// Held: its line blocks a head that is its developer's merge of the
+	// base already: said only, no record for a round (#2697).
 	Held bool
 }
 
@@ -134,8 +134,12 @@ func sayConflict(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip,
 // decision 12): keeping its branch current is its developer's, so the
 // engine merges nothing into it, whatever blocks it (#2697). In conflict,
 // said as a refused merge is, for the developer's merge round: acted.
-// Merging clean, said on it once, edited as the base moves: said is the
-// sentence for the run's finding; "" when its head holds the base.
+// Merging clean, said behind the same way, its record for the developer's
+// round, which merges the base in: a red the base fixes goes. Once only:
+// a head that is that merge already, still blocked, is said behind with
+// no record, not merged into again as the base moves (#2697's eleven
+// merges). said is the sentence for the run's finding; "" when its head
+// holds the base.
 func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), due string) (said string, acted bool, err error) {
 	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || runner.IsAncestor(o.Repo, baseTip, tip) {
 		return "", false, nil
@@ -148,9 +152,29 @@ func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, 
 	if len(files) > 0 {
 		return "", true, sayConflict(f, o, mr, baseTip, tip, files, say, due)
 	}
+	failed, err := devmark.ConflictFailed(f, mr, tip)
+	if err != nil {
+		return "", false, err
+	}
 	n := lacking(o.Repo, tip, baseTip)
-	sayRefused(f, mr, tip, due, &behindBase{Base: o.Base, BaseTip: baseTip, Why: "its line blocks it", Lacks: n, Held: true}, say)
-	return fmt.Sprintf("its branch lacks %s of %s, at %s: not merged in, keeping it current is its developer's", n, o.Base, runner.Short(baseTip)), false, nil
+	again := ownBaseMerge(o.Repo, tip, o.Base)
+	sayRefused(f, mr, tip, due, &behindBase{Base: o.Base, BaseTip: baseTip, Why: "its line blocks it", Lacks: n, Held: again, Failed: failed}, say)
+	next := "the developer's next round merges it in, proves it on the tests and pushes it"
+	switch {
+	case failed:
+		next = "the developer's round could not bring it up to date at this head: a person does"
+	case again:
+		next = "its head is the developer's merge of " + o.Base + " already, still blocked: not merged in again"
+	}
+	return fmt.Sprintf("its branch lacks %s of %s, at %s: %s", n, o.Base, runner.Short(baseTip), next), false, nil
+}
+
+// ownBaseMerge says whether tip is workline's own merge of base into its
+// branch: two parents, its tree what workline's merge of them gives
+// (OwnCommit).
+func ownBaseMerge(repo, tip, base string) bool {
+	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
+	return err == nil && len(strings.Fields(out)) == 3 && OwnCommit(repo, tip, base) != ""
 }
 
 // changedByBoth are the files both tip and baseTip changed since they

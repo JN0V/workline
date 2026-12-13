@@ -34,11 +34,13 @@ merges nothing in, it only says the branch is behind
 
 - **When the policy would merge it** (`workline follow`): the
   developer's request, its verdict passed, accepted or a fix.
-- **Its verdict red, its head behind `main`**: nothing is merged into
-  it, whatever blocks it. `follow` says, in one comment edited as `main`
-  moves, that it is behind and at which tip of `main`
-  ([#2697](https://github.com/JN0V/workline/issues/2697)). In conflict,
-  it is said for the merge round, as below.
+- **Its verdict red, its head behind `main`**: `follow` merges nothing
+  into it, whatever blocks it. Merging clean, it is said behind, as
+  below, and the developer's round brings it up to date once: a red
+  `main` fixes goes. Its head the developer's merge of `main` already,
+  still red, it is said behind with no round, never merged into again as
+  `main` moves ([#2697](https://github.com/JN0V/workline/issues/2697)).
+  In conflict, it is said for the merge round, as below.
 - **In conflict**: git's merge of `main`, in memory, meets a conflict.
   Said on the request and its issue, in the refused merge's comment
   (`**Not merged: it conflicts with main**`), the files named; edited

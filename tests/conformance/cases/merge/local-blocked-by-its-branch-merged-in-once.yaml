@@ -1,0 +1,57 @@
+case: merge/local-blocked-by-its-branch-merged-in-once
+about: >
+  The incident of #2697: with `forge: local` at `normal`, `!2` has a
+  line verdict on its head that blocks on a cause its own branch holds,
+  the documentalist's `checked-not-ancestor` (a doc's `checked` set to a
+  commit of the branch); main cannot fix it. `workline follow` says it
+  behind main, and the developer's round merges main in once (ADR-0078,
+  decision 12). The line still blocks that merge. main moving again,
+  `follow` says it behind with no record for a round: its head is the
+  developer's merge of main already, not merged into again. The next
+  reconcile runs no round; the branch stays at that one merge.
+given:
+  repo: local-fix
+  setup:
+    - |
+      mkdir -p .workline && cat > .workline/config.yaml <<'CFG'
+      forge: local
+      merge: {autonomy: normal}
+      roles:
+        tester:
+          settings:
+            test-command: "sh run-tests.sh {report}"
+      routing: {events: {issue: [developer], merge-request: [committer, reviewer]}}
+      CFG
+      git add .workline && git commit -qm 'chore: the line config'
+    - |
+      cat > .git/block.sh <<'SH'
+      cat > .git/verdict.json <<EOF
+      {"head": "$(git rev-parse workline/developer/3)", "status": "block", "steps": [{"name": "documentalist", "status": "block", "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold"}]}], "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold"}]}
+      EOF
+      SH
+    - |
+      head=$(git rev-parse workline/developer/3) && cat > .git/verdict.json <<EOF
+      {"head": "$head", "status": "block", "steps": [{"name": "documentalist", "status": "block", "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold: a squash merge drops it; name a commit of the default branch"}]}], "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold: a squash merge drops it; name a commit of the default branch"}]}
+      EOF
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "fake:$FIXTURES/agents/review-nothing.yaml" &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
+    merged=$(git rev-parse workline/developer/3) && sh .git/block.sh &&
+    echo notes > NOTES.md && git add NOTES.md && git commit -qm 'docs: notes' &&
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "fake:$FIXTURES/agents/review-nothing.yaml" &&
+    test "$(git rev-parse workline/developer/3)" = "$merged" && echo merged-once &&
+    (git merge-base --is-ancestor workline/developer/3 main || echo not-merged)
+expect:
+  exit: 0
+  stderr:
+    - "verdict-red !2 (warn)"
+    - "the developer's next round merges it in, proves it on the tests and pushes it"
+    - "merged-from-base merge request 2"
+    - "its head is the developer's merge of main already, still blocked: not merged in again"
+  stderr-lacks: ["merged-at-once", "2 review rounds due"]
+  stdout: ["main-in\nmerged-once\nnot-merged\n"]
+  files:
+    .git/workline/merge-requests/2.md: {contains: ["state: open", "**Not merged: behind main**", "is not merged in again as it moves"]}
