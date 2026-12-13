@@ -260,3 +260,71 @@ func TestGitHubReadsLabelEventsOnlyWhenMoved(t *testing.T) {
 		t.Errorf("a beat with #1 moved sent %q: want the listing, #1's label events, alice's access", moved)
 	}
 }
+
+// pullsGH is a gh answering the open pull requests' listing from the
+// file pulls in dir, a pull request's comments and who edited them.
+const pullsGH = `hdr() { case "$*" in *--include*) printf 'HTTP/2.0 200 OK\r\n\r\n';; esac; }
+case "$*" in
+*pulls\?state=open*) hdr; cat "$DIR/pulls" ;;
+*/comments*) hdr; echo '{"body":"a word","author":"alice","id":"7"}' ;;
+*graphql*) echo '{"id":"7","editor":"bob"}' ;;
+esac
+`
+
+// Read incrementally, an open pull request's comments and who edited
+// them are read again only when the pull requests' listing says it
+// moved: a quiet beat reads the listing alone (the tick reads them for
+// each claim that holds files, each beat Ready is at its limit).
+func TestGitHubReadsPullCommentsOnlyWhenMoved(t *testing.T) {
+	repo, dir := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(err, string(out))
+	}
+	t.Setenv("DIR", dir)
+	list := func(updated5 string) {
+		t.Helper()
+		pulls := `{"id":5,"updated":"` + updated5 + `","branch":"workline/developer/1","base":"main","here":true,"labels":[]}` + "\n" +
+			`{"id":6,"updated":"2026-11-28T10:00:00Z","branch":"workline/developer/2","base":"main","here":true,"labels":[]}` + "\n"
+		if err := os.WriteFile(filepath.Join(dir, "pulls"), []byte(pulls), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := fakeGH(t, pullsGH)
+	ReadIncrementally(true)
+	t.Cleanup(func() {
+		ReadIncrementally(false)
+		readConditionally(false)
+		answers.m, answers.repo, answers.path = nil, "", ""
+	})
+	beat := func() []string {
+		t.Helper()
+		answers.m, answers.repo, answers.path = nil, "", ""
+		_ = os.Remove(calls)
+		g := &github{repo: repo}
+		if mrs, err := g.ListMergeRequests(); err != nil || len(mrs) != 2 {
+			t.Fatalf("pull requests: %+v, %v", mrs, err)
+		}
+		for _, id := range []int{5, 6} {
+			pr := Target{Kind: "merge-request", ID: id}
+			notes, err := g.Notes(pr)
+			if err != nil || len(notes) != 1 || notes[0].Body != "a word" {
+				t.Fatalf("!%d's comments: %+v, %v", id, notes, err)
+			}
+			if by, err := g.editors(pr); err != nil || by["7"] != "bob" {
+				t.Fatalf("!%d's editors: %v, %v", id, by, err)
+			}
+		}
+		return callsIn(t, calls)
+	}
+	list("2026-11-28T10:00:00Z")
+	if first := beat(); len(first) != 5 {
+		t.Errorf("a first beat sent %q: want the listing, each pull request's comments and editors", first)
+	}
+	if quiet := beat(); len(quiet) != 1 || !strings.Contains(quiet[0], "pulls?state=open") {
+		t.Errorf("a beat with nothing moved sent %q: want the listing alone", quiet)
+	}
+	list("2026-11-28T11:00:00Z")
+	if moved := beat(); len(moved) != 3 || !strings.Contains(moved[1], "issues/5/comments") || !strings.Contains(moved[2], "number=5") {
+		t.Errorf("a beat with !5 moved sent %q: want the listing, !5's comments and editors", moved)
+	}
+}

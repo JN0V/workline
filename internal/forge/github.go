@@ -595,17 +595,19 @@ func (g *github) Comments(t Target) ([]string, error) {
 // the App (performed_via_github_app).
 //
 // Read incrementally (#2443), an open issue's comments kept are used
-// while it did not move.
+// while it did not move; an open pull request's the same, by the pull
+// requests' listing (pullsMovedAt).
 func (g *github) Notes(t Target) ([]Note, error) {
 	out, kept := []byte(nil), false
-	if t.Kind == "issue" {
-		out, kept = g.keptRead("notes", t.ID)
+	keeps := t.Kind == "issue" || t.Kind == "merge-request"
+	if keeps {
+		out, kept = g.keptRead(keptKind("notes", t), t.ID)
 	}
 	if !kept {
 		var err error
 		endpoint := fmt.Sprintf("repos/{owner}/{repo}/issues/%d/comments?per_page=100", t.ID)
 		jq := ".[] | {body: (.body // \"\"), author: .user.login, association: .author_association, bot: (.user.type == \"Bot\"), created: .created_at, id: (.id | tostring), app: (.performed_via_github_app.id // \"\" | tostring)}"
-		if incremental && t.Kind == "issue" {
+		if incremental && keeps {
 			// Read again when it moved or its kept read aged: with its
 			// last ETag, a 304 Not Modified costing no quota (#2443).
 			out, err = g.pages(endpoint, jq)
@@ -615,8 +617,8 @@ func (g *github) Notes(t Target) ([]Note, error) {
 		if err != nil {
 			return nil, err
 		}
-		if t.Kind == "issue" {
-			g.keepRead("notes", t.ID, out)
+		if keeps {
+			g.keepRead(keptKind("notes", t), t.ID, out)
 		}
 	}
 	found, err := lines[struct {
@@ -639,15 +641,21 @@ const editorsQuery = `query($owner: String!, $name: String!, $number: Int!, $end
 // editors are who last edited t's comments, by the comment's id, those
 // their author edited last, or none did, left out (ReadKept). GitHub lets
 // one who may write edit another's comment.
+//
+// Read incrementally, an open issue's or pull request's kept are used
+// while it did not move, as its comments are (Notes).
 func (g *github) editors(t Target) (map[string]string, error) {
 	kind := "issue"
 	if t.Kind == "merge-request" {
 		kind = "pullRequest"
 	}
-	out, err := g.api("graphql", "--paginate", "-f", "query="+fmt.Sprintf(editorsQuery, kind), "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", t.ID),
-		"--jq", fmt.Sprintf(`.data.repository.%s.comments.nodes[] | select(.editor != null and .editor.login != (.author.login // "")) | {id: (.databaseId | tostring), editor: .editor.login}`, kind))
-	if err != nil {
-		return nil, err
+	out, kept := g.keptRead(keptKind("editors", t), t.ID)
+	if !kept {
+		var err error
+		if out, err = g.editorsRead(t, kind); err != nil {
+			return nil, err
+		}
+		g.keepRead(keptKind("editors", t), t.ID, out)
 	}
 	found, err := lines[struct {
 		ID     string `json:"id"`
@@ -661,6 +669,13 @@ func (g *github) editors(t Target) (map[string]string, error) {
 		by[e.ID] = e.Editor
 	}
 	return by, nil
+}
+
+// editorsRead reads who last edited t's comments from the forge, kind
+// its GraphQL name.
+func (g *github) editorsRead(t Target, kind string) ([]byte, error) {
+	return g.api("graphql", "--paginate", "-f", "query="+fmt.Sprintf(editorsQuery, kind), "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", t.ID),
+		"--jq", fmt.Sprintf(`.data.repository.%s.comments.nodes[] | select(.editor != null and .editor.login != (.author.login // "")) | {id: (.databaseId | tostring), editor: .editor.login}`, kind))
 }
 
 // Close closes with GitHub's own reason; a duplicate's original is named by
@@ -999,10 +1014,11 @@ func (g *github) Squash(id int) (Squash, error) {
 
 // ListMergeRequests reads each open pull request: one from a fork, or
 // whose fork is gone, is not here; an app's (a user of type Bot) is a
-// bot's. GitHub keeps every head under refs/pull/<n>/head.
+// bot's. GitHub keeps every head under refs/pull/<n>/head. Read
+// incrementally, when each last changed is kept (pullsMovedAt).
 func (g *github) ListMergeRequests() ([]MergeRequest, error) {
 	out, err := g.pages("repos/{owner}/{repo}/pulls?state=open&per_page=100",
-		`.[] | {id: .number, branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), author: .user.login, bot: (.user.type == "Bot"), title: .title, body: (.body // ""), labels: [.labels[].name], draft: (.draft // false), auto: (.auto_merge != null)}`)
+		`.[] | {id: .number, updated: (.updated_at // ""), branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), author: .user.login, bot: (.user.type == "Bot"), title: .title, body: (.body // ""), labels: [.labels[].name], draft: (.draft // false), auto: (.auto_merge != null)}`)
 	if err != nil {
 		return nil, err
 	}
@@ -1018,10 +1034,16 @@ func (g *github) ListMergeRequests() ([]MergeRequest, error) {
 		Labels []string `json:"labels"`
 		Draft  bool     `json:"draft"`
 		Auto   bool     `json:"auto"`
+		Moved  string   `json:"updated"`
 	}](out)
 	if err != nil {
 		return nil, err
 	}
+	moved := map[int]string{}
+	for _, p := range found {
+		moved[p.ID] = p.Moved
+	}
+	pullsMovedAt(g.repo, moved)
 	var all []MergeRequest
 	for _, p := range found {
 		all = append(all, MergeRequest{ID: p.ID, Branch: p.Branch, Base: p.Base, Here: p.Here, Title: p.Title, Body: p.Body,
