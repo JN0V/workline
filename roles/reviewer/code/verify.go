@@ -387,20 +387,29 @@ func applied(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
+	var st state
+	var c candidates
+	s, err := settings(runDir)
+	if err = errors.Join(err, readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
+		return fail(err)
+	}
+	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
+		return fail(err)
+	}
+	// The reader was asked after the summary was settled: its call is
+	// counted, and its answer said, before the summary comment is written
+	// again (#2894).
+	recount(runDir, s, st, c, &v)
 	if v.Verifier.NoAnswer != "" {
 		// Not reviewed: nothing of the run is recorded, the summary
 		// comment written again without the commits it took as read.
-		var st state
-		s, err := settings(runDir)
-		if err = errors.Join(err, readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
-			return fail(err)
-		}
 		notRead(&v, st, v.Verifier.NoAnswer)
 		if err := resummarized(runDir, repo, s, st, &v, nil); err != nil {
 			return fail(err)
 		}
 		return written(runDir, v)
 	}
+	v.Summary = strings.TrimPrefix(v.Summary+"; "+strings.TrimSpace(string(said)), "; ")
 	if err := applyVerifier(runDir, repo, &v); err != nil {
 		return fail(err)
 	}
@@ -409,7 +418,6 @@ func applied(runDir, repo string) int {
 			return fail(err)
 		}
 	}
-	v.Summary = strings.TrimPrefix(v.Summary+"; "+strings.TrimSpace(string(said)), "; ")
 	return written(runDir, v)
 }
 

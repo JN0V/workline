@@ -15,8 +15,9 @@ const tokensSpent = "the run spent its ai-max-tokens"
 
 // spent is what each call of the run used, as the engine kept it
 // (out/calls.jsonl): a lens's part, or a judge's question, each told by the
-// lenses it was for (#147). One spec of several a run reads: its own calls
-// only, its parts by their names, its judges by their questions (#433).
+// lenses it was for (#147); the one reader's, by its task (#2894). One spec
+// of several a run reads: its own calls only, its parts by their names, its
+// judges by their questions (#433).
 func spent(runDir string, st state, c candidates) []Spent {
 	f, err := os.Open(filepath.Join(runDir, "out", "calls.jsonl"))
 	if err != nil {
@@ -40,11 +41,16 @@ func spent(runDir string, st state, c candidates) []Spent {
 	for sc.Scan() {
 		var call struct {
 			For       string `json:"for"`
+			Task      string `json:"task"`
 			Model     string `json:"model"`
 			TokensIn  int    `json:"tokens-in"`
 			TokensOut int    `json:"tokens-out"`
 		}
-		if json.Unmarshal(sc.Bytes(), &call) != nil || call.For == "" {
+		if json.Unmarshal(sc.Bytes(), &call) != nil || call.For == "" && call.Task != "verify" {
+			continue
+		}
+		if call.For == "" { // the one reader, asked after the review settled
+			out = append(out, Spent{For: call.Task, Lenses: verifierLens, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut})
 			continue
 		}
 		s := Spent{For: call.For, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut}
@@ -68,6 +74,14 @@ func spent(runDir string, st state, c candidates) []Spent {
 		out = append(out, s)
 	}
 	return out
+}
+
+// recount says again what the review's calls used once the reader was
+// asked, its call made after the summary was settled with the others.
+func recount(runDir string, s Settings, st state, c candidates, v *Review) {
+	before := strings.TrimPrefix(tokensLine(v.Calls, s.AIMaxTokens), "; ")
+	v.Calls = spent(runDir, st, c)
+	v.Summary = strings.Replace(v.Summary, before, strings.TrimPrefix(tokensLine(v.Calls, s.AIMaxTokens), "; "), 1)
 }
 
 // tokensLine says, after the summary, what the review's calls used, all
