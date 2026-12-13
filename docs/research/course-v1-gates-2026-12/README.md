@@ -146,9 +146,8 @@ How each gate went, from the ADR to the third version.
 
 ## 5. The dated plan
 
-Earliest dates. Session pull requests merge by policy (decided
-12-13, recorded in
-[ADR-0079](../../adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md)), so the maintainer appears only at
+Earliest dates. Session pull requests merge by policy
+([ADR-0079](../../adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md)), so the maintainer appears only at
 guarded files, releases and structural points.
 
 | When | Work | The maintainer |

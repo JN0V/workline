@@ -898,6 +898,8 @@ decision per rule with its evidence.
   and the product owner's `asked-before` (P6), against his ruling of
   12-08 to keep it.
 
+### Step 3: the tester's lot and its model
+
 **Decision 16. The tester's lot**, as an independent critique of its
 inventory report proposed it, item by item (rows of [the
 inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
@@ -934,6 +936,8 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
   Opus, and Sonnet promoted to Opus after.
 - Opus is adopted at +1 point or more and at most 2 times the fresh
   tokens.
+
+### Step 3: the engine, the documentalist, Validation
 
 **Decision 12. Keeping a branch current is the developer's**, in its
 merge round. The engine only says the branch is behind (row E20 of
@@ -1026,6 +1030,8 @@ other projects than DomoticsCore. It led to decision 11.
   - What the cut no longer proves moves to the watch after the
     candidate.
 
+### Open questions
+
 - **Open: the tried GitLab chain.**
   [Phase 5](#phase-5-proof-and-the-v1-decision) asks it once; [the
   decisions taken](#the-decisions-taken), 9, and
@@ -1050,7 +1056,7 @@ the 15 merged chains in production."
 
 - Supersedes, where it conflicts, [§1](#1-measure-first-on-held-out-cases)'s
   "and the role's live rate … both" at the V1 decision, and the four
-  places that restate it ([below](#superseded-where-they-conflict-their-text-left-as-written)).
+  places that restate it ([below](#the-live-half-of-8-of-10)).
 
 ### The dated plan
 
@@ -1087,20 +1093,6 @@ From [the review's
   day count gates V1 or 1.0.
 - [§3](#3-seam-tests-and-a-wider-simulator-before-any-move), seam 8:
   after V1.
-- "8 of 10" with its live half at V1, restated in four places, gives
-  way to decision 15 (the rounds' scored chains at V1, the live rate
-  at 1.0):
-  - [the decisions taken](#the-decisions-taken), 1: "and the role's
-    live rate, both";
-  - [the first amendment of
-    2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
-    "What does not change": "'8 of 10' as §1 defines it (held out and
-    the live rate, both)";
-  - [the amendment of
-    2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide):
-    "a role's '8 of 10' (§1) stays as written";
-  - [phase 5](#phase-5-proof-and-the-v1-decision), the V1 decision:
-    "four roles at 8 of 10 by §1's definition".
 - [§5](#5-no-dead-code-delete-on-measurement) and [the decisions
   taken](#the-decisions-taken), 6: the documentalist stays on the
   pull request's route, as an informer (decision 13).
@@ -1137,6 +1129,23 @@ From [the review's
 - [Consequences](#consequences), "under 15 chains judged near the end,
   the decision rests on replay": the decision rests on replay and the
   rounds by design, and says the count of each kind.
+
+#### The live half of "8 of 10"
+
+- "8 of 10" with its live half at V1, restated in four places, gives
+  way to decision 15 (the rounds' scored chains at V1, the live rate
+  at 1.0):
+  - [the decisions taken](#the-decisions-taken), 1: "and the role's
+    live rate, both";
+  - [the first amendment of
+    2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
+    "What does not change": "'8 of 10' as §1 defines it (held out and
+    the live rate, both)";
+  - [the amendment of
+    2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide):
+    "a role's '8 of 10' (§1) stays as written";
+  - [phase 5](#phase-5-proof-and-the-v1-decision), the V1 decision:
+    "four roles at 8 of 10 by §1's definition".
 
 ## Gate log
 
