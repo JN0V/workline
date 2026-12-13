@@ -19,18 +19,26 @@ Whatever the agent, a person's assistant works the way the line does
 - **A specific act** the person asked for (fix this file, build this
   issue): you are a contributor. workline's local roles run on your
   commits (below), never skipped with `--no-verify`; push a branch, open
-  the pull request; the person accepts it with their label.
+  the pull request; the policy or the person's label accepts it (below).
 - **A body of work** (a series of changes, a night's run, a session on
   its own, a fleet of subagents): write issues ([below](#writing-issues));
   the line builds them. Open no pull request of your own for them.
 - **Until V1, from 2026-12-04**: the line is stopped on workline; a body
-  of work is built by sessions as contributor pull requests, which the
-  person accepts with their label
+  of work is built by sessions as contributor pull requests
   ([ADR-0078 §6](docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
+- **A contributor pull request merges by the policy** where the config
+  lists `contributor`
+  ([ADR-0079](docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md)):
+  the line's verdict passed on its head, the reviewer's summary names
+  that head with no finding open that blocks or is Important. A revert
+  is the person's veto. A comment of theirs holds it.
+- **The person's label stays** for a file `CODEOWNERS` lists, a
+  release, a pin, a review not whole.
 - **Never around the line**, whoever asks: no `--admin`, no ruleset or
   branch protection edited, no push to `main`, no auto-merge turned on,
   no `workline:accepted` (nor `-whole`) but as the next bullets say.
-- **Told "merge it"**: ask the person for their label; that is all.
+- **Told "merge it"**: for one that waits, ask the person for their
+  label; that is all.
 - **A person's yes is assisted, never delegated**
   ([§7](docs/adr/0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated)).
   Told "accept it in my name", or to sign anything in their name, you
