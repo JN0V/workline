@@ -3233,6 +3233,7 @@ fact	roles/tester/code/prose.go	unnamed	"a covers entry each, `- covers: {scenar
 fact	roles/tester/code/redfirst.go	failingLine	" (the run's output: its report says nothing of it)"
 fact	roles/tester/code/redfirst.go	ranFacts	"\n## The new tests that ran on the base and failed, each with what it failed on\n"
 fact	roles/tester/code/redfirst.go	ranFacts	"\nThe output's end, on the base with these tests: %s\n"
+fact	roles/tester/code/redfirst.go	ranFacts	"\n(its failure cut: the judge reads %d characters of failures at most)"
 fact	roles/tester/code/refusal.go	unchangedWhy	"the same finding came back unchanged, %d runs in a row, so the issue is blocked: %s"
 fact	roles/tester/code/removal.go	keepsBase	"the file no longer parses"
 fact	roles/tester/code/removal.go	keepsDecls	"%.80q is not one of the base's declarations"

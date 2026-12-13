@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/forge"
 )
@@ -95,8 +96,18 @@ func (r *redFirst) ranFacts(ran []string, errs []buildError, output string, list
 		r.built(&b, errs, output, list)
 	}
 	b.WriteString("\n## The new tests that ran on the base and failed, each with what it failed on\n")
+	left := factsFailuresMax
 	for _, x := range ran {
-		fmt.Fprintf(&b, "\n````\n%s\n````\n", forge.Mask(x))
+		x = forge.Mask(x)
+		if n := utf8.RuneCountInString(x); n > left {
+			// Past the failures' budget: the test named, its first line,
+			// so the judge still reads every red test.
+			first, _, _ := strings.Cut(x, "\n")
+			x = first + fmt.Sprintf("\n(its failure cut: the judge reads %d characters of failures at most)", factsFailuresMax)
+		} else {
+			left -= n
+		}
+		fmt.Fprintf(&b, "\n````\n%s\n````\n", x)
 	}
 	if len(errs) == 0 {
 		fmt.Fprintf(&b, "\nThe output's end, on the base with these tests: %s\n", forge.Mask(errorLines(output, list, 15)))
@@ -230,5 +241,9 @@ func quotedNames(e buildError) []string {
 // whole: a cut of what the judge reads is its miss (ADR-0078 §5).
 const (
 	factsTestsMax = 12000
-	factsLinesMax = 40
+	// factsFailuresMax: the red tests' failures, whole, all together; past
+	// it, each further test its first line (ADR-0078 decision 16 gave the
+	// judge each failure whole, never 132 stack traces unbounded).
+	factsFailuresMax = 30000
+	factsLinesMax    = 40
 )

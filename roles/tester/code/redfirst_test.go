@@ -1,6 +1,7 @@
 package tester
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -83,5 +84,30 @@ func TestErrorLines(t *testing.T) {
 	}
 	if !strings.HasPrefix(got, "its errors: e: a/T.kt:1:2 xxx") || strings.Contains(got, strings.Repeat("x", quoteLine)) || !strings.Contains(got, "x… / ") {
 		t.Errorf("each line not cut at %d runes: %.400q", quoteLine, got)
+	}
+}
+
+// The judge's facts bounded (review of the lot A-C, finding 7): Given 132
+// red tests, each failing on a long stack, When the judge's facts are
+// written, Then each red test is named, its failure whole while the
+// failures' budget lasts, its first line past it: the facts stay within
+// that budget and a line a test, not 132 stacks.
+func TestRanFactsBoundedOnManyFailures(t *testing.T) {
+	r := &redFirst{issue: "Count the wraps.", code: func() string { return "" }}
+	var ran []string
+	for i := range 132 {
+		ran = append(ran, fmt.Sprintf("pkg.TestWrap%d:\nFailed at wrap_test.go:%d\n%s", i, i, strings.Repeat("\tat frame()\n", 200)))
+	}
+	facts := r.ranFacts(ran, nil, "", nil)
+	if n := len([]rune(facts)); n > 60000 {
+		t.Errorf("the judge's facts hold %d characters for 132 failures: unbounded", n)
+	}
+	for i := range 132 {
+		if !strings.Contains(facts, fmt.Sprintf("pkg.TestWrap%d:", i)) {
+			t.Fatalf("red test %d not named in the judge's facts", i)
+		}
+	}
+	if !strings.Contains(facts, "Failed at wrap_test.go:0\n\tat frame()") {
+		t.Error("the first failure not given whole")
 	}
 }

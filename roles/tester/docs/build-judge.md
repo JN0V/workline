@@ -69,7 +69,8 @@ it failed on: what its report says of it (its failure's message and
 text), else the run's output's end. Each such line is said on the Draft,
 per test (`red-read`). With an agent, the judge reads them all, each
 test's failure whole as its report says it (the output's end when it
-says nothing), every red test, asked
+says nothing), every red test: past 30,000 characters of failures,
+each further test by its first line alone. It is asked
 whether each fails on its own assertion on what its scenario says, not
 on its setup (a download refused, a variable unset, a dead link)
 ([#2482](https://github.com/JN0V/workline/issues/2482)); no word list
