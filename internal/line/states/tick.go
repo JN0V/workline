@@ -18,9 +18,10 @@ import (
 // BacklogDue says whether a backlog run is due, and why: an Urgent issue
 // (priority 1, read in the project's own priority labels or workline's) with
 // no state or in `refine`, labelled since the last backlog run started, one whose labels are
-// unread in unread; then Ready below its target (readyBelow) and moved since
-// that run, or it readied one (backlogDue); else false and "". last is that
-// run: `<started>/<updated>`, `none`, `waiting`, `unread`.
+// unread in unread; then Ready below its target, counted as the gate into
+// Ready counts it (readyBelow), and moved since that run, or it readied one
+// (backlogDue); else false and "". last is that run: `<started>/<updated>`,
+// `none`, `waiting`, `unread`.
 func BacklogDue(cfg *routing.Config, repo string, b forge.Backlog, open []forge.Issue, last string) (due bool, why string, unread error) {
 	effortScheme(repo, b, open) // the scheme read, or workline's own labels kept: the product owner's run says a bad setting
 	start, ok := labeledAt(strings.Split(last, "/")[0])
@@ -38,10 +39,15 @@ func BacklogDue(cfg *routing.Config, repo string, b forge.Backlog, open []forge.
 			}
 		}
 	}
-	if !readyBelow(cfg, open) {
+	t := newTally()
+	t.repo = repo
+	below, n, err := readyBelow(cfg, b, t, open)
+	if err != nil {
+		unread = errors.Join(unread, fmt.Errorf("the issues in Ready the developer can take: %w", err))
+	}
+	if !below {
 		return false, "", unread
 	}
-	n := len(slices.DeleteFunc(slices.Clone(open), func(is forge.Issue) bool { st, ok := cfg.StateOf(is.Labels); return !ok || st.Name != readyState }))
 	due, said := backlogDue(cfg, b, open, last)
 	return due, fmt.Sprintf("Ready %d below %d: %s", n, cfg.Limit(readyState), said), unread
 }

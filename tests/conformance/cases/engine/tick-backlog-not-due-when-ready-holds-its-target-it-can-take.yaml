@@ -1,0 +1,18 @@
+case: engine/tick-backlog-not-due-when-ready-holds-its-target-it-can-take
+about: >
+  Ready's target is 2; issues 1, 2 and 3 carry workline:ready, 3 waiting on issue 9, still open: the developer can take 2, the target, and the tick lists no backlog run (#2708, Within limit).
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 2}}
+  forge:
+    issues:
+      - {id: 1, title: "Item 1", body: "x", labels: ["workline:ready"]}
+      - {id: 2, title: "Item 2", body: "x", labels: ["workline:ready"]}
+      - {id: 3, title: "Item 3", body: "x", labels: ["workline:ready"], blocked-by: [9]}
+      - {id: 9, title: "Item 9", body: "x", labels: ["workline:developing"]}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['{"job":"reconcile"']
+  stdout-lacks: ['"job":"backlog"']

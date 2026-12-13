@@ -221,23 +221,21 @@ func roomSaid(woken []int) string {
 // from: its limit, routing.wip, is the target the backlog run refills to.
 const readyState = "ready"
 
-// readyBelow says whether Ready holds fewer open issues than its limit
-// (strictly): the job that moved an issue out of it then starts the
+// readyBelow says whether Ready holds fewer open issues the developer can
+// take than its limit (strictly), counted as the gate into Ready counts
+// them (pullable): the job that moved an issue out of it then starts the
 // backlog run (#1549). Never with no limit on Ready (no target is known),
-// nor with the product owner off the schedule line (no backlog run exists).
-func readyBelow(cfg *routing.Config, open []forge.Issue) bool {
+// nor with the product owner off the schedule line (no backlog run
+// exists). n: the issues counted.
+func readyBelow(cfg *routing.Config, b forge.Backlog, t *tally, open []forge.Issue) (below bool, n int, err error) {
 	if !slices.Contains(cfg.Events["schedule"], "product-owner") {
-		return false
+		return false, 0, nil
 	}
 	limit := cfg.Limit(readyState)
 	if limit <= 0 {
-		return false
+		return false, 0, nil
 	}
-	n := 0
-	for _, is := range open {
-		if st, ok := cfg.StateOf(is.Labels); ok && st.Name == readyState {
-			n++
-		}
-	}
-	return n < limit
+	ready, _ := cfg.State(readyState)
+	_, n, _, err = pullable(cfg, b, t, ready, open)
+	return err == nil && n < limit, n, err
 }

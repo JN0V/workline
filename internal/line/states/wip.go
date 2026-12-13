@@ -215,27 +215,10 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 		*open = issues
 	}
 	next, _ := cfg.State(s.Next)
-	var in []forge.Issue
-	isOpen := map[int]bool{}
-	for _, is := range *open {
-		isOpen[is.ID] = true
-		if st, ok := cfg.StateOf(is.Labels); ok && st.Name == s.Next {
-			in = append(in, is)
-		}
+	in, n, left, err := pullable(cfg, b, t, next, *open)
+	if err != nil {
+		return "", "", err
 	}
-	n, left := len(in), 0
-	if n >= limit { // the count refined only when it would stop the step: its reads cost API calls
-		for _, is := range in {
-			why, err := apart(cfg, b, t, next, is, *open, isOpen)
-			if err != nil {
-				return "", "", err
-			}
-			if why != "" {
-				left++
-			}
-		}
-	}
-	n -= left
 	if n < limit {
 		return "", "", nil
 	}
@@ -260,6 +243,33 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 			s.Next, n, plural(n, "issue", "issues"), next.Role, limit, left, plural(left, "its", "their"))
 	}
 	return holds + fmt.Sprintf(": the %s starts when it has room", s.Role), "", nil
+}
+
+// pullable is what state next holds against its limit: in, the open
+// issues its label is on; n, those its role can pull; left, those set
+// apart (apart). The count is refined only when the labelled reach the
+// limit: its reads cost API calls. The gate into a state (waits) and the
+// tick's backlog trigger (readyBelow) read this one count.
+func pullable(cfg *routing.Config, b forge.Backlog, t *tally, next routing.State, open []forge.Issue) (in []forge.Issue, n, left int, err error) {
+	isOpen := map[int]bool{}
+	for _, is := range open {
+		isOpen[is.ID] = true
+		if st, ok := cfg.StateOf(is.Labels); ok && st.Name == next.Name {
+			in = append(in, is)
+		}
+	}
+	if len(in) >= cfg.Limit(next.Name) {
+		for _, is := range in {
+			why, err := apart(cfg, b, t, next, is, open, isOpen)
+			if err != nil {
+				return nil, 0, 0, err
+			}
+			if why != "" {
+				left++
+			}
+		}
+	}
+	return in, len(in) - left, left, nil
 }
 
 // waiting is what stateOf returns for a step that waits: the line's
