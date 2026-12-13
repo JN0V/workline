@@ -39,8 +39,10 @@ them; a builder who disagrees objects, never edits.
   - No scenario named, or one the issue lacks: the agent reads them
     all. Nothing past the marker: `Not answered`, said in the thread.
 - **A test missing** ([#1265](https://github.com/JN0V/workline/issues/1265)):
-  the review found a behaviour with no test, on code; the developer
-  sends it, naming no scenario. The agent reads every scenario and
+  a behaviour with no test, on code, posted by a person, naming no
+  scenario; the developer no longer sends one, asking its review's
+  test findings in its own round
+  ([tests in a round](../../developer/docs/review-tests.md)). The agent reads every scenario and
   the finding's file as the pull request has it
   ([#1416](https://github.com/JN0V/workline/issues/1416)), and
   answers:

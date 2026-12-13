@@ -240,7 +240,7 @@ would merge moves from the engine to the developer.
   reconcile:
   - its own code merges `main` in, a two-parent commit, the branch's
     head first, and runs the whole test command on it, reds on `main`
-    too or pending not counted;
+    too not counted;
   - green: pushed with no force, no agent asked;
   - red: its agent is asked, its worktree on the merge, to make the
     tests green, editing its branch's own files and those `main`

@@ -205,7 +205,8 @@ Cases in `tests/conformance/cases/tester/`:
   past it, the product owner settles it, then the issue is blocked
   ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#6-disagreements-end-at-the-product-owner-then-blocked)).
 - **A test missing** ([#1265](https://github.com/JN0V/workline/issues/1265)):
-  a review's test finding on code, sent by the developer; the tester
+  a test finding on code, posted by a person (the developer no longer
+  sends one, [tests in a round](../../developer/docs/review-tests.md)); the tester
   adds the test in any of its tests, whole or a diff, or says why none
   is needed, its answer said on the reviewed pull request too. Cases
   `tester/objection-missing-test-added`,

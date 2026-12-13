@@ -64,13 +64,14 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
   ([ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-2-strict-up-to-date-dropped)).
   Two green alone may break the base together: main's run says it
   ([below](#a-red-main)).
-- **The developer's request behind its base**: in conflict, a developer
-  round merges `main` in; held by the forge, the engine merges it into
-  the head of [its own queue](merge-queue.md#worklines-own-merge-queue)
-  alone; never a rebase
+- **The developer's request behind its base**: in conflict, or held
+  by the forge, a developer round merges `main` in; the engine merges
+  nothing into it, it only says it behind, the head of
+  [its own queue](merge-queue.md#worklines-own-merge-queue) first;
+  never a rebase
   ([behind main](../roles/developer/docs/conflict.md)). On the local
   forge, where no run checks `main`, one whose files `main` changed is
-  merged only once the tests pass on `main` merged into it.
+  said behind too, and merged once its developer brought it up to date.
 - **Auto-merge a person turned on by hand** is their yes, weighed as the
   label's.
 - **The labels** are made in the forge's list when missing: put

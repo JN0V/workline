@@ -55,9 +55,9 @@ step 6).
   ([below](#a-warning-owed-an-answer)); a gate's new finding; a project check red;
   a person's comment, as a finding; the issue's new body. Nits are
   never asked: a round that runs anyway shows them, optional.
-- **Test findings**: sent to the tester ([tests in a round](review-tests.md)); its agent
-  may still write a unit test of its own code for one, the acceptance
-  test the tester's.
+- **Test findings**: asked in its own round as any finding, nothing
+  sent to the tester ([tests in a round](review-tests.md)); its agent
+  may write a unit test of its own code for one, never a frozen test.
 - **Where its agent works**: as an issue run's
   ([the agent](agent.md)), in a worktree of its pull request's head,
   with tools, its [caps](proof.md#the-caps) the same. The question
