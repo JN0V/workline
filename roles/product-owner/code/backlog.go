@@ -22,7 +22,6 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -618,8 +617,8 @@ func (a *acting) refining(c record.Proposal) error {
 			}
 		}
 		add, remove := []string{record.LabelReady}, acts.ReadyRemoves(*is)
-		// Where the project routes the tester, an issue with named
-		// scenarios goes to its tests first: the tester's result makes it
+		// Where the project routes the tester, an issue goes to its
+		// tests first: the tester's result makes it
 		// ready (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 3); with a kind picked, to ready.
 		if c.Proof == nil && toTestsFirst(a.repo, *is) {
 			add = []string{record.LabelNeedsTests}
@@ -727,12 +726,12 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 }
 
 // toTestsFirst says whether the product owner's ready sends an issue to
-// its tests (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): the project routes the tester, and its
-// Validation names scenarios, each one a test.
-func toTestsFirst(repo string, is forge.Issue) bool {
+// its tests (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): the project routes the tester. A
+// Validation in prose goes too: the tester names its scenarios (#855,
+// #1019), never ready with its tests skipped.
+func toTestsFirst(repo string, _ forge.Issue) bool {
 	line, err := routing.Load(repo)
-	return err == nil && line.Runs("tester") &&
-		len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0
+	return err == nil && line.Runs("tester")
 }
 
 // planned is a run's plan of its acts on the backlog, as the runner

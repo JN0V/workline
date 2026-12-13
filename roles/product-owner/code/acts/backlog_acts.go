@@ -116,7 +116,6 @@ type Plan struct {
 	bodies        []string         // their bodies, to find an import again
 	seen          map[string]bool  // the imports this run decided
 	read          []int            // the issues this run read
-	unread        map[int]string   // the issues a ready was held for, no scenario read: why, said on it
 	scopeLost     map[int]bool     // the issues whose Scope rewrite was dropped whole, no line valid (#1355)
 	widenDropped  map[int][]string // the blocked issues whose Scope widening, for the developer's ask, was dropped: the files asked
 	narrowDropped map[int]bool     // the blocked issues asked on their size whose Scope narrowing was dropped: an unblock beside it would cross the same

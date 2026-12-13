@@ -58,10 +58,18 @@ var refineRewritten = map[string]string{
 	"state names already, their code given in the run, are dropped":        "state names already, their code given in the run, are nothing new to",
 	"(`sources-same`): named again, the issue would only be read again. A": "([ADR-0078]()). A",
 	// A person's prose Validation gets its scenarios proposed; a
-	// ready quoting an answer is taken.
-	"  `refine`, the Validation among those it revises); a person's, a person": "  `refine`, the Validation among those it revises); a person's, the",
-	"  rewrites it, the agent told to `ask` its reporter.":                     "  it themselves.",
-	"  did not write since it last read it) answers it; on any":                "  did not write since it last read it) answers it. The role reads an",
+	// ready quoting an answer is taken. A prose Validation holds no
+	// ready: it goes to its tests, the tester naming its scenarios.
+	"  `refine`, the Validation among those it revises); a person's, a person":    "  `refine`, the Validation among those it revises); a person's, the",
+	"  rewrites it, the agent told to `ask` its reporter.":                        "  `refine` naming it in `correct`), which a person accepts. Gone to its",
+	"  with none of these — prose — is held in refine where the tester is routed": "  with none of these — prose — holds no `ready`: a person may write it",
+	"  (`scenarios-unread`): the Definition of Ready of Tests is named":           "  so. Where the tester is routed, the product owner or the tester",
+	"  scenarios. It is said on the issue in the role's comment with the":         "  rewrites it as scenarios, and the spec reviewer reads the rewrite:",
+	"  form expected, and kept until it reads":                                    "  tests as prose, the tester names its scenarios itself",
+	"  [#1019]()):": "  [#1019]()).",
+	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
+	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
+	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
 	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }

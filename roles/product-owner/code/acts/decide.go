@@ -628,17 +628,6 @@ func (p *Plan) summary(role string) {
 			p.Silent[id] = record.NoTestSilent + strings.Join(strings.Fields(reason), " ")
 		}
 	}
-	for _, id := range sortedKeys(p.unread) {
-		// A ready held, no scenario the tester reads (#855): said on it,
-		// unless something else moved it in this run.
-		if _, said := p.Silent[id]; said || moved[id] || p.aside(id) {
-			continue
-		}
-		if p.Silent == nil {
-			p.Silent = map[int]string{}
-		}
-		p.Silent[id] = p.unread[id]
-	}
 	for _, id := range p.read {
 		is, ok := p.issues[id]
 		if _, said := p.Silent[id]; said {
@@ -661,16 +650,6 @@ func (p *Plan) summary(role string) {
 				p.Silent = map[int]string{}
 			}
 			p.Silent[id] = silentWhy(id, lacks, p.drops[id], p.config.Notes, len(p.read))
-		} else if unread, own := record.ScenariosUnread(is, p.ledger.States[id]); unread && p.config.Tester && !record.Readied(is) {
-			// Complete, but its Validation names no scenario the tester
-			// reads, and nothing rewritten nor asked (#1036): held, said
-			// on it, never left in refine with no word.
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "nothing-proposed", Level: "info", Where: fmt.Sprintf("#%d", id),
-				Message: "read, and nothing was rewritten or asked though " + record.ScenariosNoneSilent + ": it stays in refine, said on it"})
-			if p.Silent == nil {
-				p.Silent = map[int]string{}
-			}
-			p.Silent[id] = scenariosUnreadWhy(own)
 		}
 	}
 	// An issue read in full that no kind tells, and the answer gave it

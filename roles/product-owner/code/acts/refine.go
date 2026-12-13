@@ -302,15 +302,6 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 		if rule, why := p.answerUnwritten(is, c); rule != "" {
 			return rule, why
 		}
-		if unread, own := record.ScenariosUnread(is, p.ledger.States[c.Issue]); unread && p.config.Tester && c.Proof == nil && !record.Readied(is) {
-			// No test could name a scenario: ready, it would skip its
-			// tests without a word (#855). Held, said on the issue.
-			if p.unread == nil {
-				p.unread = map[int]string{}
-			}
-			p.unread[c.Issue] = scenariosUnreadWhy(own)
-			return "scenarios-unread", fmt.Sprintf("not moved to ready: %s (%s)", record.ScenariosNoneSilent, worktext.ScenarioForm)
-		}
 		if c.Proof != nil && !c.Retest {
 			return p.checkProof(f, c)
 		}
