@@ -231,7 +231,6 @@ its measure in
 - **A full review within a token budget**:
   `lenses-asked-together-in-one-call`, `lens-given-each-file-once`,
   `judge-shown-the-change-near-the-cause`,
-  `tests-judge-reads-tests-up-to-a-cap`,
   `review-says-the-tokens-of-each-call`, `budget-spent-*`.
 - **A change too large for one call, in parts**, past `parts-max` no
   lens asked ([#446](https://github.com/JN0V/workline/issues/446)): `change-*`.
