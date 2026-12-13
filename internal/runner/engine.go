@@ -1139,12 +1139,34 @@ func partUnread(err error, dir string, claims bool) string {
 // feedback is what the agent is told of a refusal: each finding, a line,
 // where it is when its message does not say it.
 func feedback(fs []verdict.Finding) string {
-	var fb strings.Builder
+	// Findings of one rule and one message are said once, their places
+	// listed: 132 tests green on the base, each its own line, made a
+	// re-ask of 113,919 characters (the tester's 12-11 held-out run).
+	type group struct {
+		rule, message string
+		where         []string
+	}
+	var groups []*group
 	for _, f := range fs {
-		if f.Where != "" && !strings.Contains(f.Message, f.Where) {
-			fmt.Fprintf(&fb, "- %s, %s: %s\n", f.Rule, f.Where, f.Message)
+		where := f.Where
+		if where != "" && strings.Contains(f.Message, where) {
+			where = ""
+		}
+		i := slices.IndexFunc(groups, func(g *group) bool { return g.rule == f.Rule && g.message == f.Message })
+		if i < 0 || where == "" || len(groups[i].where) == 0 {
+			groups = append(groups, &group{rule: f.Rule, message: f.Message})
+			i = len(groups) - 1
+		}
+		if where != "" {
+			groups[i].where = append(groups[i].where, where)
+		}
+	}
+	var fb strings.Builder
+	for _, g := range groups {
+		if len(g.where) > 0 {
+			fmt.Fprintf(&fb, "- %s, %s: %s\n", g.rule, strings.Join(g.where, ", "), g.message)
 		} else {
-			fmt.Fprintf(&fb, "- %s: %s\n", f.Rule, f.Message)
+			fmt.Fprintf(&fb, "- %s: %s\n", g.rule, g.message)
 		}
 	}
 	return fb.String()
