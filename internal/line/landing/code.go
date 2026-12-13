@@ -158,7 +158,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		w.say("verdict-red", "warn", fmt.Sprintf("%s, but %s: it merges once the line passes on a new head, a person's yes neither", d.Says(), v.why))
 		return nil, nil
 	}
-	if why := unreviewed(o.Repo, w, d); why != "" {
+	if why := unreviewed(o.Repo, w, d.Review()); why != "" {
 		// A team asks its reviewer before it pages a person: with the
 		// reviewer in the merge-request line, a head pushed within the
 		// question's delay waits for it (docs/adr/0060-the-person-is-on-the-loop.md, decision 1).
@@ -326,7 +326,7 @@ func headTrouble(o FollowOptions, m forge.Merger, hand map[string]kept, w weighe
 // reviewer's verdict names it, or its record covers every commit of it,
 // a head rebased with no new change, on which the reviewer writes no
 // summary (contract.Review).
-func unreviewed(repo string, w weighed, d devmark.Merge) string {
+func unreviewed(repo string, w weighed, d devmark.Review) string {
 	tip, why := w.tip, d.Unreviewed(w.tip)
 	if why != "" {
 		if past := reviewedTip(repo, w.tip, w.baseTip); past != w.tip {

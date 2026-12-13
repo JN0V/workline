@@ -15,7 +15,7 @@ import (
 // (ADR-0042): a draft, its head, whether GitHub would merge it now, its
 // auto-merge on and who turned it on,
 // and when auto-merge was last turned on, the last hundred such events.
-const mergeStateQuery = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { isDraft state headRefOid mergeStateStatus autoMergeRequest { enabledAt enabledBy { login __typename } } timelineItems(itemTypes: [AUTO_MERGE_ENABLED_EVENT, AUTO_SQUASH_ENABLED_EVENT, AUTO_REBASE_ENABLED_EVENT], last: 100) { nodes { ... on AutoMergeEnabledEvent { createdAt } ... on AutoSquashEnabledEvent { createdAt } ... on AutoRebaseEnabledEvent { createdAt } } } } } }`
+const mergeStateQuery = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { isDraft state headRefOid mergeStateStatus autoMergeRequest { enabledAt enabledBy { login __typename } } timelineItems(itemTypes: [AUTO_MERGE_ENABLED_EVENT, AUTO_SQUASH_ENABLED_EVENT, AUTO_REBASE_ENABLED_EVENT, AUTO_MERGE_DISABLED_EVENT], last: 100) { nodes { __typename ... on AutoMergeEnabledEvent { createdAt } ... on AutoSquashEnabledEvent { createdAt } ... on AutoRebaseEnabledEvent { createdAt } ... on AutoMergeDisabledEvent { createdAt actor { login __typename } } } } } } }`
 
 // checksQuery asks the head's checks as GitHub shows them on the pull
 // request, each: check runs and commit statuses both, a hundred a page.
@@ -49,7 +49,12 @@ func (g *github) MergeState(mr MergeRequest) (MergeState, error) {
 					} `json:"autoMergeRequest"`
 					Timeline struct {
 						Nodes []struct {
-							At string `json:"createdAt"`
+							Type  string `json:"__typename"`
+							At    string `json:"createdAt"`
+							Actor *struct {
+								Login string `json:"login"`
+								Type  string `json:"__typename"`
+							} `json:"actor"`
 						} `json:"nodes"`
 					} `json:"timelineItems"`
 				} `json:"pullRequest"`
@@ -61,8 +66,26 @@ func (g *github) MergeState(mr MergeRequest) (MergeState, error) {
 	}
 	pr := v.Data.Repository.PullRequest
 	st := MergeState{Head: pr.Head, Closed: pr.Open != "" && pr.Open != "OPEN", Draft: pr.Draft, Mergeable: mergeableStates[pr.State], Behind: pr.State == "BEHIND" || pr.State == "DIRTY"}
+	offAt, offBy := "", ""
 	for _, n := range pr.Timeline.Nodes {
-		st.AutoMergeAt = max(st.AutoMergeAt, n.At)
+		if n.Type != "AutoMergeDisabledEvent" {
+			st.AutoMergeAt = max(st.AutoMergeAt, n.At)
+			continue
+		}
+		// Who turned it off: an app named as the REST API names it,
+		// `<app>[bot]`; none named, nobody known.
+		if n.At >= offAt {
+			offAt, offBy = n.At, ""
+			if n.Actor != nil {
+				offBy = n.Actor.Login
+				if n.Actor.Type == "Bot" {
+					offBy += "[bot]"
+				}
+			}
+		}
+	}
+	if pr.Auto == nil && offAt != "" && offAt >= st.AutoMergeAt {
+		st.AutoMergeOffBy = offBy
 	}
 	if pr.Auto != nil {
 		st.AutoMerge, st.AutoMergeAt = true, max(st.AutoMergeAt, pr.Auto.At)

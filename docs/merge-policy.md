@@ -106,7 +106,9 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
   lists, at every level
   ([what never merges alone](merge-policy-normal.md#what-never-merges-alone)).
 - **Any other** with no label, whoever opened it — but, at `normal` and
-  `enterprising`, workline's own routine work. A bot's own auto-merge (a dependency
+  `enterprising`, workline's own routine work, and a contributor's pull
+  request reviewed on its head where the project lets it
+  ([a contributor's](merge-policy-contributor.md)). A bot's own auto-merge (a dependency
   bot's) is left to it.
 - **An agent never puts the label**: it is the person's yes.
 

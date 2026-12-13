@@ -44,8 +44,9 @@ const (
 var RoutineKinds = []string{kindRecords, kindDerived, kindDocs, kindReader}
 
 // mergeKinds are the kinds recorded on a merge with no person's yes, a
-// revert demoting each: the routine ones, and the developer's code.
-var mergeKinds = append(slices.Clone(RoutineKinds), kindCode)
+// revert demoting each: the routine ones, the developer's code, and a
+// contributor's pull request (contributor.go).
+var mergeKinds = append(slices.Clone(RoutineKinds), kindCode, kindContributor)
 
 // kindSays says what a kind's change is, for a person.
 var kindSays = map[string]string{
@@ -300,6 +301,13 @@ type weighed struct {
 func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal, hand map[string]kept) (*inLine, error) {
 	mr, st, tip := w.mr, w.st, w.tip
 	ours := st.AutoMerge && st.AutoMergeBot
+	// A contributor's, where the project lets it: a person's account
+	// opened it, and pushed every head (contributor.go).
+	contributor := contributorCandidate(o, n, mr)
+	own, opened, pusher := "workline's own", "opened by workline", n.app
+	if contributor {
+		own, opened, pusher = "a contributor's", "a contributor's, opened by "+mr.Author, mr.Author
+	}
 	waits := func(level, why string) (*inLine, error) {
 		if ours {
 			if err := w.takeBack(why + ": put the label to accept it"); err != nil {
@@ -314,25 +322,28 @@ func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *
 			if err := w.takeBack("marked a draft"); err != nil {
 				return nil, err
 			}
-			w.say("draft", "", "workline's own, marked a draft: auto-merge turned off, until a person labels it `workline:accepted`")
+			w.say("draft", "", own+", marked a draft: auto-merge turned off, until a person labels it `workline:accepted`")
 			return nil, nil
 		}
-		w.say("draft", "", "workline's own, but a draft: nothing turned on")
+		w.say("draft", "", own+", but a draft: nothing turned on")
 		return nil, nil
 	}
 	// Who pushed, as the forge says: a commit says anything of itself. None
 	// named is not known: never taken for the App's.
 	if len(st.Pushers) == 0 {
-		return waits("", "opened by workline, but who pushed to its branch the forge does not say")
+		return waits("", opened+", but who pushed to its branch the forge does not say")
 	}
 	for _, p := range st.Pushers {
-		if p != n.app {
+		if p != pusher {
 			who := "a hand the forge does not name"
 			if p != "" {
 				who = "" + p
 			}
-			return waits("", fmt.Sprintf("opened by workline, but %s pushed to its branch", who))
+			return waits("", fmt.Sprintf("%s, but %s pushed to its branch", opened, who))
 		}
+	}
+	if contributor {
+		return weighContributor(f, m, o, w, n, hand, waits)
 	}
 	if strings.HasPrefix(mr.Branch, devmark.Branch) {
 		return weighCode(f, m, o, w, n, hand, waits)
@@ -376,27 +387,38 @@ func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *
 // auto-merge on.
 func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal, hand map[string]kept, waits func(level, why string) (*inLine, error), kind, says string) (*inLine, error) {
 	mr, st, tip, e := w.mr, w.st, w.tip, w.e
+	// Whose it is, as said: workline's own kind, or a contributor's.
+	own, tail := "workline's own "+kind, ", "+n.whose()+", every commit its own"
+	if kind == kindContributor {
+		own, tail = "a contributor's pull request", ""
+	}
+	ownSays := own
+	if says != "" {
+		ownSays += " (" + says + ")"
+	}
 	issue, held := n.demoted[kind]
 	if all, ok := n.demoted[kindAll]; ok && !held {
 		issue, held = all, true
 	}
 	if held {
-		return waits("warn", fmt.Sprintf("workline's own %s (%s), but its %s merge requests wait for a person's yes since a revert (%s)", kind, says, kind, issue))
+		return waits("warn", fmt.Sprintf("%s, but its %s merge requests wait for a person's yes since a revert (%s)", ownSays, kind, issue))
 	}
-	if !st.AutoMerge && st.AutoMergeAt != "" {
+	if !st.AutoMerge && st.AutoMergeAt != "" && !takenBackByApp(st, n) {
 		// The veto by turning auto-merge off: it stays off until a person's
-		// yes, as at `cautious`.
+		// yes, as at `cautious`. workline's own take-back (a new head not
+		// read yet, a red verdict) is no one's veto: weighed again here
+		// (docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md).
 		if err := m.Accept(tip, false, "auto-merge turned off since it was turned on: put the label to accept it"); err != nil {
 			return nil, err
 		}
-		w.say("vetoed", "", fmt.Sprintf("workline's own %s, its auto-merge turned off since it was turned on: left off until a person labels it `workline:accepted`", kind))
+		w.say("vetoed", "", fmt.Sprintf("%s, its auto-merge turned off since it was turned on: left off until a person labels it `workline:accepted`", own))
 		return nil, nil
 	}
 	if st.ChecksUnread != "" {
 		w.say("checks-unread", "warn", "its head's checks could not be read, only the line's verdict counts: "+st.ChecksUnread)
 	}
 	if st.Checks == "failure" {
-		w.say("checks-red", "warn", fmt.Sprintf("workline's own %s, but a check failed on its head (%s): auto-merge left as it is", kind, runner.Short(tip)))
+		w.say("checks-red", "warn", fmt.Sprintf("%s, but a check failed on its head (%s): auto-merge left as it is", own, runner.Short(tip)))
 		return nil, nil
 	}
 	v, err := verdictOf(m, hand, tip)
@@ -404,15 +426,15 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 			return nil, err
 		}
-		w.say("verdict-unread", "warn", fmt.Sprintf("workline's own %s; its head's verdict could not be read: %s", kind, forge.Said(err)))
+		w.say("verdict-unread", "warn", fmt.Sprintf("%s; its head's verdict could not be read: %s", own, forge.Said(err)))
 		return nil, nil
 	}
 	switch v.class {
 	case "":
-		w.say("verdict-missing", "", fmt.Sprintf("workline's own %s; no verdict of the line on its head (%s) yet: it waits for it", kind, runner.Short(tip)))
+		w.say("verdict-missing", "", fmt.Sprintf("%s; no verdict of the line on its head (%s) yet: it waits for it", own, runner.Short(tip)))
 		return e, nil
 	case verdictWaits: // marked ready, the run on ready not done yet
-		w.say("review-to-come", "", fmt.Sprintf("workline's own %s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", kind, runner.Short(tip), v.why))
+		w.say("review-to-come", "", fmt.Sprintf("%s; its head's (%s) verdict is the draft's, %s: it waits for the run on ready", own, runner.Short(tip), v.why))
 		return e, nil
 	case verdictRed, verdictShort:
 		// Held by the yes not given on this head (the status Accepted;
@@ -422,10 +444,16 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		if err := m.Accept(tip, false, v.why); err != nil {
 			return nil, err
 		}
-		w.say(rule, "warn", fmt.Sprintf("workline's own %s, but %s: no yes on its head", kind, v.why))
+		w.say(rule, "warn", fmt.Sprintf("%s, but %s: no yes on its head", own, v.why))
 		return nil, nil
 	}
-	why := fmt.Sprintf("workline's own %s — %s —, %s, every commit its own; its head's verdict passed, every agent's review whole", kind, says, n.whose())
+	if kind == kindContributor && says == "" {
+		// Weighed past a verdict that had not passed: no review was read
+		// on this head (weighContributor). Never accepted so; the next
+		// run reads it.
+		return waits("", "a contributor's, its head's verdict read as passed only past its review: the next run reads the review")
+	}
+	why := fmt.Sprintf("%s — %s —%s; its head's verdict passed, every agent's review whole", own, says, tail)
 	if err := m.Accept(tip, true, "with no person's yes: "+why); err != nil {
 		return nil, err
 	}
@@ -453,6 +481,11 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	whose := n.whose()
 	body := fmt.Sprintf("%s: the project's merge policy is `%s`, and this is workline's own %s: %s. %s, every commit its own, and the line passed on its head (%s), every agent's review whole.%s %s Reverted, workline's %s merge requests wait for a person's yes again.",
 		head, o.Merge, kind, says, strings.ToUpper(whose[:1])+whose[1:], runner.Short(tip), when, hold, kind)
+	if kind == kindContributor {
+		// Traced: whose it is, the review it stands on, what it left a person.
+		body = fmt.Sprintf("%s: the project's merge policy is `%s`, `merge.alone` listing `contributor`, and this is a contributor's pull request: %s. The line passed on its head (%s), every agent's review whole; it changes no file CODEOWNERS lists, no CI nor workline's config, and it is no release.%s %s Reverted, contributors' pull requests wait for a person's yes again.",
+			head, o.Merge, says, runner.Short(tip), when, hold)
+	}
 	// Its state comment, edited: nobody needs to act (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act). One
 	// said before as a comment of its own stays the record, said once.
 	said := false
@@ -473,7 +506,7 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	case errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err):
 		return nil, err
 	case err != nil:
-		w.say("auto-merge-refused", "warn", fmt.Sprintf("workline's own %s, its head's verdict passed, but the forge refused to turn auto-merge on: %s", kind, forge.Said(err)))
+		w.say("auto-merge-refused", "warn", fmt.Sprintf("%s, its head's verdict passed, but the forge refused to turn auto-merge on: %s", own, forge.Said(err)))
 		sayRefused(f, mr, tip, "with no person's yes, the project's merge policy `"+o.Merge+"`", err, w.say)
 		return nil, nil
 	case merged:
@@ -524,7 +557,17 @@ func alone(n *normal) string {
 		return "with no person's yes: none, the token is no App's"
 	}
 	var free, held, asked []string
+	others := ""
 	for _, kind := range mergeKinds {
+		if kind == kindContributor {
+			// A person's pull request, not workline's: said only once let.
+			if !n.asked(kind) && n.demoted[kind] == "" && n.demoted[kindAll] == "" {
+				others = "; contributors' pull requests, once reviewed on their head"
+			}
+			if n.asked(kind) {
+				continue
+			}
+		}
 		if n.asked(kind) {
 			asked = append(asked, kind)
 			continue
@@ -535,7 +578,7 @@ func alone(n *normal) string {
 		}
 		if ok {
 			held = append(held, kind+" ("+issue+")")
-		} else {
+		} else if kind != kindContributor {
 			free = append(free, kind)
 		}
 	}
@@ -545,6 +588,7 @@ func alone(n *normal) string {
 	} else {
 		s += strings.Join(free, ", ")
 	}
+	s += others
 	if len(held) > 0 {
 		s += "; waiting for a person's yes again since a revert: " + strings.Join(held, ", ")
 	}

@@ -200,6 +200,10 @@ nothing. Until V1, sessions build workline, not the line.**
 
 ### 6. The line stops working on workline until V1
 
+- **Amended 2026-12-13**: sessions' contributor pull requests merge by
+  the policy once the reviewer judged their head ready; the label stays
+  for guarded files and releases
+  ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
 - **Amends [ADR-0068
   §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line)
   until the V1 decision**: a body of work on workline (a series of
@@ -292,7 +296,9 @@ nothing. Until V1, sessions build workline, not the line.**
 - **14 paused on workline** until V1.
 - **New**: no dead code; one release a day at most; a step that adds a
   state, a marker, a setting or a rule code is refused during this
-  plan.
+  plan. One exception, decided by the maintainer on 2026-12-13: the
+  value `contributor` of `merge.alone`
+  ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
 
 ## Phases
 

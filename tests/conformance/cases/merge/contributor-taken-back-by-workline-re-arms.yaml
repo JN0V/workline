@@ -1,0 +1,51 @@
+case: merge/contributor-taken-back-by-workline-re-arms
+about: "Only a person's turning auto-merge off is a veto (the maintainer, 2026-12-13): with `merge: {autonomy: normal, alone: [contributor]}`, two contributors' pull requests, each reviewed whole on its head, its verdict passed, auto-merge turned on once and off since. #7's was turned off by workline's App itself, taking it back on a new head not read yet: the reviewer has read that head since, so it is armed again with no label. #8's was turned off by a person: their veto, left off until they label it."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feat/sessions && git checkout -q main"
+    - "git checkout -qb feat/vetoed && sed -i 's/3600/5400/' src/auth/token.go && git commit -qam 'feat(auth): ninety minutes' && git push -q origin feat/vetoed && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/sessions", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "feat/vetoed", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/sessions
+        base: main
+        author: dana
+        labels: []
+        auto-merge: false
+        auto-merge-at: "2026-01-04T09:10:00Z"
+        auto-merge-off-by: workline-bot
+        pushes: [{head: feat/sessions, at: "2026-01-04T09:30:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d run=8 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d runs=2 -->\n<!-- workline:sticky=reviewer/summary -->"
+      - id: 8
+        branch: feat/vetoed
+        base: main
+        author: dana
+        labels: []
+        auto-merge: false
+        auto-merge-at: "2026-01-04T09:10:00Z"
+        auto-merge-off-by: dana
+        pushes: [{head: feat/vetoed, at: "2026-01-04T09:00:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=ca0a64d728f82fb06809b0b5ce486776f9a18d6a run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=ca0a64d728f82fb06809b0b5ce486776f9a18d6a runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: auto-merge-on, where: "#7", message: "with no person's yes, a contributor's pull request — opened and pushed by dana"}
+    - {rule: vetoed, where: "#8", message: "a contributor's pull request, its auto-merge turned off since it was turned on"}
+  no-findings: [{rule: vetoed, where: "#7"}, {rule: auto-merge-on, where: "#8"}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: true, comment-contains: ["workline:merged-alone=contributor"]}
+      - {id: 8, auto-merge: false}
+    statuses:
+      - {commit: "feat/sessions", name: workline/accepted, state: success, by: workline-bot}
+      - {commit: "feat/vetoed", name: workline/accepted, state: failure, by: workline-bot}

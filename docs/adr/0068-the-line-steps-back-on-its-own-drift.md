@@ -149,6 +149,10 @@ guard", becomes:
 
 ### 5. The person's assistant goes through the line
 
+- **Amended 2026-12-13**: a contributor pull request merges by the
+  policy, no label, once an independent review judged its head ready,
+  where the project lets it; guarded files and releases keep the label
+  ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
 - **Amended 2026-12-04, until the V1 decision**: on workline, a body of
   work is built by sessions as contributor pull requests, not by the
   line ([ADR-0078 §6](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
@@ -214,6 +218,10 @@ guard", becomes:
 
 ### 7. A person's yes is assisted, never delegated
 
+- **Amended 2026-12-13**: no yes is asked of a contributor pull request
+  the policy accepts on an independent review; the class is written in
+  the person's guarded config, no standing order
+  ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
 Where a person's yes is asked (a guarded file, a pull request of
 theirs), they need not read the change line by line:
 

@@ -194,16 +194,18 @@ type FakeItem struct {
 	// GitHub's are; its branch's pushes, each head a revision of the
 	// repository. Clean: the forge would merge it at once, its rules met,
 	// so turning auto-merge on merges it (Merged).
-	Draft       bool       `json:"draft,omitempty"`
-	AutoMerge   bool       `json:"auto-merge,omitempty"`
-	AutoMergeAt string     `json:"auto-merge-at,omitempty"`
-	AutoMergeBy string     `json:"auto-merge-by,omitempty"`
-	Checks      string     `json:"checks,omitempty"`
-	CheckRuns   []CheckRun `json:"check-runs,omitempty"`
-	Pushes      []FakePush `json:"pushes,omitempty"`
-	Clean       bool       `json:"clean,omitempty"`
-	Behind      bool       `json:"behind,omitempty"` // held for its base (ADR-0067)
-	Merged      bool       `json:"merged,omitempty"`
+	Draft       bool   `json:"draft,omitempty"`
+	AutoMerge   bool   `json:"auto-merge,omitempty"`
+	AutoMergeAt string `json:"auto-merge-at,omitempty"`
+	AutoMergeBy string `json:"auto-merge-by,omitempty"`
+	// AutoMergeOffBy: who turned auto-merge off last, as MergeState says.
+	AutoMergeOffBy string     `json:"auto-merge-off-by,omitempty"`
+	Checks         string     `json:"checks,omitempty"`
+	CheckRuns      []CheckRun `json:"check-runs,omitempty"`
+	Pushes         []FakePush `json:"pushes,omitempty"`
+	Clean          bool       `json:"clean,omitempty"`
+	Behind         bool       `json:"behind,omitempty"` // held for its base (ADR-0067)
+	Merged         bool       `json:"merged,omitempty"`
 	// MergedAt: when a merge request was merged, RFC 3339 or YYYY-MM-DD;
 	// MergedAs, the commit it became, a revision of the repository (main,
 	// main~1) — what MergedSince lists.

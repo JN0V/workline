@@ -1,0 +1,32 @@
+case: merge/contributor-off-by-default-waits
+about: "A contributor's pull request is a project's choice, never a default: at `merge: {autonomy: normal, alone: [reader]}`, #7, opened and pushed by a person, reviewed whole on its head with its verdict passed — all a contributor's pull request needs where the project lets it — is not weighed by the policy: no auto-merge, no `workline/accepted`, no comment of workline's, as before the kind existed."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [reader]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feat/sessions && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/sessions", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/sessions
+        base: main
+        author: dana
+        title: "feat(auth): keep users signed in for two hours"
+        labels: []
+        pushes: [{head: feat/sessions, at: "2026-01-04T09:00:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | naming | `src/auth/token.go:4` | Nit: say the unit. |\n\n<!-- workline:at head=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d run=7 -->\n<!-- workline:findings [{\"lens\":\"naming\",\"holds\":\"warns\",\"where\":\"src/auth/token.go:4\",\"severity\":\"Nit\",\"text\":\"say the unit.\"}] -->\n<!-- workline:record reviewed=1a8e5a4238f3b67c0f2a3581de6564020f9e3d4d runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}, {rule: waits-for-a-yes, where: "#7"}]
+  summary-file: ["merge policy (normal; with no person's yes: workline's own merge requests, records, derived, docs, reader, code): none accepted into main"]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false, comments: 1}
+    statuses:
+      - {commit: "feat/sessions", name: workline/accepted, absent: true}

@@ -331,12 +331,15 @@ type Merge struct {
 // release candidate (ADR-0060).
 var MergeLevels = []string{"cautious", "normal", "enterprising"}
 
-// MergeAlone are the kinds of workline's own pull requests that wait for a
-// person's yes at `normal` until the project lets them merge with none
-// (`merge: {alone: [...]}`, ADR-0042 amended): `reader`, an agent's
-// rewording of pages for their reader; `task`, the developer's task that
-// changes no behaviour (docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md).
-var MergeAlone = []string{"reader", "task"}
+// MergeAlone are the kinds of pull requests that wait for a person's yes
+// at `normal` until the project lets them merge with none (`merge:
+// {alone: [...]}`, ADR-0042 amended): `reader`, an agent's rewording of
+// pages for their reader; `task`, the developer's task that changes no
+// behaviour (docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md);
+// `contributor`, a person's account's pull request an independent review
+// judged ready on its head
+// (docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md).
+var MergeAlone = []string{"reader", "task", "contributor"}
 
 // MergeShadow are the kinds `merge.shadow` may list: `task`, the judge's
 // answer on its behaviour said with no merge made on it

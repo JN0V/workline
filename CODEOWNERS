@@ -32,6 +32,18 @@
 /roles/auditor/criteria/ @JN0V
 /roles/auditor/role.yaml @JN0V
 
+# What a release is built from, and the rule that lets a contributor's
+# pull request merge with no label (ADR-0079): files that rarely change.
+# The rest of the engine is not listed, so coming work is not held; it
+# reaches CI only through a labelled release and a labelled pin.
+/.goreleaser.yaml @JN0V
+/release-please-config.json @JN0V
+/.release-please-manifest.json @JN0V
+/Dockerfile @JN0V
+/go.mod @JN0V
+/go.sum @JN0V
+/internal/line/landing/contributor.go @JN0V
+
 # The wake script and its triggers (ADR-0068 §8): what prints the line's
 # drift, and the cases that hold it.
 /internal/line/states/wake/ @JN0V
