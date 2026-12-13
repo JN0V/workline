@@ -265,3 +265,38 @@ func TestDecideNeedsSpentBlocks(t *testing.T) {
 		t.Errorf("findings = %v, since %s", res.Findings, w.Record.Since)
 	}
 }
+
+// TestDecideUnreadBodyAgainAfterTheBackoff: refine's last run left no
+// state of the product owner's on this body. Within the error backoff
+// of the facts' moment it waits, the heartbeat on; past it, woken again.
+// The backoff is judged against f.at, never the wall clock.
+func TestDecideUnreadBodyAgainAfterTheBackoff(t *testing.T) {
+	for _, c := range []struct {
+		ago   time.Duration
+		rules []string
+		asked []string
+		step  bool
+	}{
+		{5 * time.Minute, []string{"state-acted"}, []string{"timedOut", "parent"}, false},
+		{20 * time.Minute, []string{"state-unread-body", "state-wakes"}, []string{"timedOut", "round", "room", "woken"}, true},
+	} {
+		a := &answers{}
+		f := factsIn(t, refineState, a)
+		ranOn(&f)
+		f.rec.Ran = decideAt.Add(-c.ago).Format(time.RFC3339)
+		res := &Result{}
+		st, w, err := decide(res, f)
+		if err != nil || w != nil || (st != nil) != c.step {
+			t.Fatalf("%s ago: decide = %v, %v, %v", c.ago, st, w, err)
+		}
+		if got := rulesOf(res); !slices.Equal(got, c.rules) {
+			t.Errorf("%s ago: findings = %v, want %v", c.ago, res.Findings, c.rules)
+		}
+		if waiting := slices.Equal(res.Waiting, []int{7}); waiting == c.step {
+			t.Errorf("%s ago: waiting = %v", c.ago, res.Waiting)
+		}
+		if !slices.Equal(a.asked, c.asked) {
+			t.Errorf("%s ago: asked %v, want %v", c.ago, a.asked, c.asked)
+		}
+	}
+}
