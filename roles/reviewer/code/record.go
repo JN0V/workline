@@ -83,6 +83,10 @@ func keyOf(side string) string {
 var (
 	recordLine = regexp.MustCompile(`<!-- workline:record reviewed=([0-9a-f,]*)(?: patches=([0-9a-f,]*))? runs=(\d+)( owed=all)?( read=all)?( retried=once)?(?: failed=([\w.,-]+))?(?: left-by=([\w.,-]+))? -->`)
 	blocksLine = regexp.MustCompile(`<!-- workline:blocks (.*?) -->`)
+	// weighedLine is the tester's answers weighed, a line an older engine
+	// wrote after the blocks (#1303): read no more, dropped from a review
+	// kept.
+	weighedLine = regexp.MustCompile(`<!-- workline:weighed .*? -->`)
 )
 
 // The openings of the record and of its blocks: a text holding one that
@@ -579,8 +583,10 @@ func keptReview(text, side string, rec Record) string {
 		return ""
 	}
 	end := loc[1]
-	if m := blocksLine.FindStringIndex(text[end:]); m != nil && strings.TrimSpace(text[end:end+m[0]]) == "" {
-		end += m[1]
+	for _, line := range []*regexp.Regexp{blocksLine, weighedLine} {
+		if m := line.FindStringIndex(text[end:]); m != nil && strings.TrimSpace(text[end:end+m[0]]) == "" {
+			end += m[1]
+		}
 	}
 	body := text[:loc[0]] + rec.String() + text[end:]
 	return strings.TrimSpace(strings.Replace(body, forge.Marker("sticky=reviewer/"+keyOf(side)), "", 1))
