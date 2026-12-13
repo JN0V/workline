@@ -1,0 +1,6 @@
+# From: the trial copy's #18 (DomoticsCore #160): the product owner readied
+# it in its first answer and nothing held it in refine
+# (traces/answers/trial-18/parts: every answer used). The spec reviewer's
+# own answer was not kept: a lens that finds nothing answers an empty list
+# (tests/conformance/fixtures/agents/review-nothing.yaml).
+[]

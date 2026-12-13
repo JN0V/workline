@@ -1,0 +1,9 @@
+# Invented, in the shape of DomoticsCore #262's review
+# (tests/evaluation/replay/reviewer/dc-262-listener-never-told.yaml): the
+# owner blocked a change whose frozen test passed while a case the issue
+# names stayed wrong. Here: after the wrap, subscribe hands out 0. In the
+# reader's form today (tests/conformance/fixtures/agents/reader-blocks-and-warns.yaml),
+# which step 3 replaces by a typed list (inventory R1): the answer's form
+# changes then, not what the pair asserts.
+- note: |
+    BLOCK DomoticsCore-Core/include/DomoticsCore/EventBus.h:17 — after the counter wraps, subscribe hands out 0, the number no subscription holds; nothing skips it

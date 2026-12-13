@@ -23,6 +23,7 @@ import (
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner"
@@ -38,6 +39,9 @@ type pair struct {
 	at    time.Time
 	ticks int
 	last  *states.Result
+	// verdicts are the line's verdicts kept on the pull requests' heads,
+	// by request (review).
+	verdicts map[int]landing.HeadVerdict
 }
 
 // scripted answers each role's calls with its files, in order. A call
@@ -54,24 +58,30 @@ type scriptedCall struct {
 	Tick   int
 	Role   string
 	Answer string // its file, "" when none was left
-	Task   string
+	Task   string // what it received: its task, a retry's feedback after
 }
 
 func (s *scripted) Propose(r agent.Request) (agent.Call, error) {
 	task, _ := os.ReadFile(filepath.Join(r.RunDir, "in", "task.md"))
+	// What the agent receives: its task, then the feedback of a run
+	// asked again in place (received, as the simulator's).
+	task = received(r.RunDir, task)
 	// PAIR_DUMP=<folder> keeps each task given, as SIM_DUMP does.
 	if d := os.Getenv("PAIR_DUMP"); d != "" {
 		_ = os.WriteFile(filepath.Join(d, fmt.Sprintf("%d-%s.md", len(s.calls)+1, r.Role.Name)), task, 0o644)
 	}
-	q := s.answers[r.Role.Name]
+	// The tester's second reader is asked as the tester; its answers
+	// are its own (roleOf).
+	role := roleOf(r)
+	q := s.answers[role]
 	if len(q) == 0 {
-		s.calls = append(s.calls, scriptedCall{Tick: tick, Role: r.Role.Name, Task: string(task)})
-		s.unexpected = append(s.unexpected, r.Role.Name)
-		return agent.Call{Agent: "fake", Model: "sim"}, fmt.Errorf("pair: no answer left for the %s", r.Role.Name)
+		s.calls = append(s.calls, scriptedCall{Tick: tick, Role: role, Task: string(task)})
+		s.unexpected = append(s.unexpected, role)
+		return agent.Call{Agent: "fake", Model: "sim"}, fmt.Errorf("pair: no answer left for the %s", role)
 	}
 	file := q[0]
-	s.answers[r.Role.Name] = q[1:]
-	s.calls = append(s.calls, scriptedCall{Tick: tick, Role: r.Role.Name, Answer: file, Task: string(task)})
+	s.answers[role] = q[1:]
+	s.calls = append(s.calls, scriptedCall{Tick: tick, Role: role, Answer: file, Task: string(task)})
 	// Its header, the real case it comes from, is the file's, not the
 	// answer's; the rest given as a command agent prints it, read by the
 	// engine's own reader.
@@ -157,14 +167,20 @@ func newPair(t *testing.T, cfg string, is forge.FakeItem, answers map[string][]s
 	s := &scripted{answers: map[string][]string{}}
 	for role, files := range answers {
 		for _, name := range files {
-			p, _ := filepath.Abs(filepath.Join("pairs", "answers", name))
-			if _, err := os.Stat(p); err != nil {
-				t.Fatal(err)
-			}
-			s.answers[role] = append(s.answers[role], p)
+			s.answers[role] = append(s.answers[role], answerFile(t, name))
 		}
 	}
 	return &pair{t: t, w: &world{repo: repo, forge: f, roles: roles, cfg: c}, agent: s, issue: is.ID, at: at}
+}
+
+// answerFile is the path of the answer file name in pairs/answers/.
+func answerFile(t *testing.T, name string) string {
+	t.Helper()
+	p, _ := filepath.Abs(filepath.Join("pairs", "answers", name))
+	if _, err := os.Stat(p); err != nil {
+		t.Fatal(err)
+	}
+	return p
 }
 
 // tick is one reconcile, the clock 8 h on after it, as the simulator's.
@@ -238,10 +254,11 @@ func (p *pair) specReview(is forge.FakeItem) *record.SpecReview {
 	return r
 }
 
-// chain is the roles asked, the judge left out: how a finding is
-// checked is step 3's to change (inventory R12, R13), not the hand-off.
+// chain is the roles asked, the checks inside a role's step left out:
+// the judge (how a finding is checked is step 3's to change, inventory
+// R12, R13) and the tester's second reader (T26). Neither is a hand-off.
 func (p *pair) chain() []string {
-	return slices.DeleteFunc(p.agent.roles(), func(r string) bool { return r == "judge" })
+	return slices.DeleteFunc(p.agent.roles(), func(r string) bool { return r == "judge" || r == secondReader })
 }
 
 // count is the calls of role so far.

@@ -184,8 +184,10 @@ func (w *world) closesReady(s forge.FakeState, mr forge.FakeItem) bool {
 // accepted: the line of the event `merge-request` on its head, its
 // verdict written (`workline route --verdict`), then `workline follow
 // --verdict` with the project's merge policy. The steps the project
-// routes on `merge-request` judge it: none today; the reviewer goes
-// there (#2760), its verdict kept by this same path.
+// routes on `merge-request` judge it, on a checkout of its head: the
+// reviewer's one reader (#2760), its verdict kept by this same path. The
+// reviewer's step must pass (the sim's reviewer answers clean), and a
+// passed head arms auto-merge.
 func (w *world) follow(t *testing.T, at time.Time) []string {
 	_ = os.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	defer func() { _ = os.Unsetenv(clock.Fixed) }()
@@ -203,11 +205,26 @@ func (w *world) follow(t *testing.T, at time.Time) []string {
 			continue
 		}
 		base, head := w.rev(t, "origin/main"), w.rev(t, "origin/"+mr.Branch)
+		// CI runs it on a checkout of the head: on main's tree, a step
+		// reading the change's files would read them as deleted.
+		if err := gitIn(w.repo, "checkout", "-q", "--detach", head); err != nil {
+			t.Fatal(err)
+		}
 		res := states.RunWith("merge-request", runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim", Forge: "fake:" + w.forge,
 			Target: &forge.Target{Kind: "merge-request", ID: mr.ID}, Branch: mr.Branch,
 			Inputs: map[string]string{"range": base + ".." + head}}, &states.Gates{})
+		if err := gitIn(w.repo, "checkout", "-q", "main"); err != nil {
+			t.Fatal(err)
+		}
+		v := res.HeadVerdict(head)
+		// The reviewer is on the line and answers clean: its step that
+		// does not pass on an accepted head is the line's, never a pass
+		// nothing reads (principle 12).
+		if st := reviewerOn(v); slices.Contains(w.cfg.Events["merge-request"], "reviewer") && st != string(verdict.Pass) {
+			t.Fatalf("the reviewer's step on the accepted !%d at %.7s: %q, want pass: %s %+v", mr.ID, head, st, res.Summary, v.Findings)
+		}
 		file := filepath.Join(w.agent.work, fmt.Sprintf("verdict-%d.json", mr.ID))
-		if err := landing.WriteVerdict(file, res.HeadVerdict(head)); err != nil {
+		if err := landing.WriteVerdict(file, v); err != nil {
 			t.Fatal(err)
 		}
 		var states []string
@@ -220,9 +237,36 @@ func (w *world) follow(t *testing.T, at time.Time) []string {
 		if f.Status != verdict.Pass {
 			t.Fatalf("follow on !%d: %s (%s) %+v", mr.ID, f.Status, f.Summary, f.Findings)
 		}
+		// A person's yes on a head the line passed arms auto-merge: the
+		// forge then merges it (forgeMerges).
+		if v.Status == verdict.Pass && !w.requestOf(t, mr.ID).AutoMerge {
+			t.Fatalf("!%d accepted, its head %.7s passed, auto-merge still off: %s", mr.ID, head, f.Summary)
+		}
 		did = append(did, fmt.Sprintf("!%d judged %s, followed: %s", mr.ID, res.Status, f.Summary))
 	}
 	return did
+}
+
+// requestOf is the pull request id as the forge holds it now.
+func (w *world) requestOf(t *testing.T, id int) forge.FakeItem {
+	for _, mr := range w.state(t).MergeRequests {
+		if mr.ID == id {
+			return mr
+		}
+	}
+	t.Fatalf("no !%d on the forge", id)
+	return forge.FakeItem{}
+}
+
+// reviewerOn is the reviewer's step in a verdict, its status; "" when
+// it did not run.
+func reviewerOn(v landing.HeadVerdict) string {
+	for _, s := range v.Steps {
+		if s.Name == "reviewer" {
+			return string(s.Status)
+		}
+	}
+	return ""
 }
 
 // rev is a revision of the simulator's repository as a commit.

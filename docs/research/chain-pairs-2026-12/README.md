@@ -2,6 +2,12 @@
 sources:
   - tests/simulator/pair_test.go
   - tests/simulator/pair_spec_review_test.go
+  - tests/simulator/pair_tester_test.go
+  - tests/simulator/pair_review_test.go
+  - tests/simulator/pair_merge_test.go
+  - tests/simulator/sim_test.go
+  - tests/simulator/agent_test.go
+  - tests/simulator/person_test.go
   - tests/simulator/chain_config_test.go
   - tests/simulator/pairs/answers
 checked: d59c845ae
@@ -91,10 +97,54 @@ Scope, which the second pair replays.
   ([#2890](https://github.com/JN0V/workline/issues/2890)).
 - Each pair runs in under one second.
 
+## The second batch: from the tester to Done
+
+On the full chain's config, one issue: the trial copy's #18
+([DomoticsCore #160](https://github.com/JN0V/DomoticsCore/issues/160),
+an event bus whose subscription numbers repeat once its counter wraps).
+The fixture's `EventBus.h` has the bug: the trial's Wrap test, rewritten
+for it, fails on the base and passes on the fix. Its real answers are in
+[`traces/answers/trial-18/`](../../../tests/simulator/traces/answers/trial-18/).
+
+| Pair | Hand-off | What it asserts |
+|---|---|---|
+| `TestPairProductOwnerToTester` | product owner → tester | the tester's task holds both scenarios; its Wrap test on its Draft, which refers to the issue without closing it; the issue ready |
+| `TestPairTesterAnswerAsKeptDoesNotStall` | the same, the tester's answer as the trial kept it (no `covers` for Normal use) | the issue still reaches the developer, the tester asked at most twice |
+| `TestPairTesterToDeveloper` | tester → developer | the developer's branch starts from the tester's; the test unchanged on it; the fix on it; its pull request closes the issue, out of Draft, its proof green |
+| `TestPairDeveloperReviewerDeveloper` | developer → reviewer → developer | the reviewer blocks a fix the frozen test passes (0 handed out after the wrap); the person's yes on that head arms nothing; a round is due, its task holds the block; a new head, the test unchanged; the reviewer clean |
+| `TestPairReviewPassPersonMergeDone` | reviewer pass → person → merge → Done | the documentalist never blocks (the maintainer's decision of 2026-12-13: it informs); nothing arms before the person's label; their label arms auto-merge; the merge closes the issue; the push to main closes the tester's Draft and takes the line's labels off |
+
+- The pairs run CI's jobs on a pull request themselves: the
+  merge-request line on a checkout of each new head, its verdict kept
+  (`follow --verdict`), each review round due
+  (`workline develop --merge-request`), `follow` on a push to main.
+- The simulator's own line has the reviewer on its pull requests now,
+  its findings blocking as DomoticsCore's: it answers clean and takes no
+  turn of the seeded script, as the judge. Its step must pass on an
+  accepted head, and a passed head must arm auto-merge: a reviewer that
+  blocked every pull request fails the traces.
+### What the second batch leaves out, and what it found
+
+- Not asserted, as step 3 changes them: the reader's answer form
+  (inventory R1), how a scenario with no new test is declared (T3, T10),
+  the judge's calls (R12, R13), the engine merging the base into a
+  request (E20: the maintainer decided on 2026-12-13 that the developer
+  keeps its branch current).
+- No new engine bug found. Two things the harness had to do as CI does:
+  run the merge-request line on a checkout of the head (on main's tree
+  the tester reads its test as deleted), and tend Done on the push to
+  main, not in the reconcile.
+- The fake forge's commits are dated 2026-01-03 while the clock is in
+  December: the reconcile reports the pull request "stalled, head
+  unmoved for 333 days". Not asserted; the forge's dates are step 2's
+  clock gap.
+- Each pair runs in 7 to 35 seconds (the C++ suites, the real engine).
+
 ## Not covered yet
 
-- The product owner and the person; the product owner to the tester;
-  the tester to the developer; the developer and the reviewer on a pull
-  request; the merge ([the step 2 plan's other
-  pairs](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role)).
-- The full chain on DomoticsCore's config, with its gate.
+- The product owner and the person.
+- The developer keeping its branch current when main moves under its
+  pull request.
+- The tester's objection on a test that does not fit (hand-off 11).
+- The full chain on DomoticsCore's config, one issue to Done in one run,
+  then two at once; seeds with the reviewer's answer kinds.
