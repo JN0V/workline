@@ -1,0 +1,98 @@
+case: tester/wl-2323-urgent-passes-full-ready
+about: 'JN0V/workline issue #2323: when Ready is at its limit, one priority-1 (Urgent) issue''s step from Tests
+  may pass it, one at a time, a priority-2 one still waits, and the reconcile starts priority-1 steps first,
+  then the longest waiting. The tester reads it on main at 2845607.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 2845607ad706857a46b7c9f4e877a9b0b481faf9
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git &&
+    git push -q origin main
+  forge:
+    issues:
+    - id: 2323
+      title: One Urgent issue may pass a full Ready; the reconcile takes it first
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A maintainer needs an Urgent issue (labelled `workline:priority/1`) to move on when Ready is full, so a full Ready of routine work does not hold urgent work.
+
+        ## Example
+
+        - workline: Ready holds at most 10 issues; the reconcile starts at most 8 steps a run (3 by default), the longest waiting first; the tick starts a reconcile at most every 15 minutes (`timed: reconcile: {gap: 15}` in its config).
+        - An issue labelled `workline:priority/1` gets its tests while Ready holds 10: it waits in Tests until a ready issue leaves.
+        - With 10 steps due, a priority-1 step that waited 5 minutes comes after 8 older routine ones, so it waits for the next reconcile, up to 15 minutes later.
+
+        ## Validation
+
+        - **Urgent passes a full Ready:** Given Ready at its limit of 10 and no priority-1 issue in Ready, When the step of a priority-1 issue in Tests is due, Then it starts and says Ready's limit is passed for an Urgent issue.
+        - **One at a time:** Given Ready at its limit holding a priority-1 issue already, When the step of another priority-1 issue in Tests is due, Then it waits, said as today.
+        - **Priority 2 waits:** Given Ready at its limit, When the step of a priority-2 issue in Tests is due, Then it waits, as today.
+        - **Reconcile takes Urgent first:** Given 5 steps due, `reconcile-max` 3, the priority-1 one due last, When the reconcile runs, Then the priority-1 step starts, then the two waiting longest; the other two are left for the next run.
+
+        ---
+
+        ## Verification
+
+        - "Urgent" is the issue's priority read as 1: `workline:priority/1`, or a project's own name for it.
+        - New conformance cases, each red on `main` today but the guard:
+          - `tests/conformance/cases/routing/wip-full-ready-passed-by-one-urgent.yaml`
+          - `tests/conformance/cases/routing/wip-full-ready-second-urgent-waits.yaml`
+          - `tests/conformance/cases/routing/wip-full-ready-priority-2-waits.yaml` (a guard)
+          - `tests/conformance/cases/routing/reconcile-urgent-first-then-longest-waiting.yaml`
+        - The existing `tests/conformance/cases/routing/wip-*` and `reconcile-longest-waiting-first` cases stay green.
+        - Pass check: `go test -count=1 ./tests/conformance/... ./internal/line/...` green; `golangci-lint run --new-from-merge-base=origin/main ./...` reports nothing new.
+        - Code budget, under the exception of [ADR-0075 §8](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#8-the-code-budgets-exception): at most 20 net lines of non-test Go, the number this command prints:
+          `git diff --numstat origin/main... -- '*.go' ':(exclude)*_test.go' ':(exclude)tests/' | awk '{n+=$1-$2} END {print n+0}'`
+          No new setting, rule code nor marker.
+
+        ## Scope
+
+        - `internal/line/wip.go`: `waits`, a priority-1 issue's step into Ready passes when Ready holds no other priority-1 issue; other states' limits hold as today.
+        - `internal/line/room.go`: `startDue`, priority 1 first in the sort, then `since()` as today; shared by the reconcile and the room's listing (`roomDue`), so both change.
+        - `tests/conformance/cases/routing/`: the new cases.
+        - `docs/spec/routing.md`: the WIP limit and the reconcile's order, said.
+        - Decided in [ADR-0075 §4](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#4-one-urgent-may-pass-a-full-ready) and [§5](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#5-the-reconcile-starts-priority-1-first); slice 3 of its five. It amends [ADR-0059](https://github.com/JN0V/workline/blob/main/docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md) decision 9 and its [2026-11-03 amendment, the one waiting longest first](https://github.com/JN0V/workline/blob/main/docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-the-one-waiting-longest-first-room-wakes-the-waiting).
+run:
+  role: tester
+  event: issue
+  target: issue:2323
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2331/commits/caea09f73745a6b66f22f7017c48d330f8d76a6d
+  at: '2026-11-27T20:17:37Z'
+output:
+  base: 2845607ad706857a46b7c9f4e877a9b0b481faf9
+  head: caea09f73745a6b66f22f7017c48d330f8d76a6d
+  text: |
+    Refs #2323
+
+    The acceptance tests of #2323, written before the code: 4 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/routing/wip-full-ready-priority-2-waits`, `github.com/JN0V/workline/tests/conformance.TestConformance/routing/wip-full-ready-second-urgent-waits`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Urgent passes a full Ready | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/wip-full-ready-passed-by-one-urgent` |
+    | One at a time | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/wip-full-ready-second-urgent-waits` |
+    | Priority 2 waits | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/wip-full-ready-priority-2-waits` |
+    | Reconcile takes Urgent first | `github.com/JN0V/workline/tests/conformance.TestConformance/routing/reconcile-urgent-first-then-longest-waiting` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: One at a time, Priority 2 waits.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the line's message saying Ready's limit is passed for an Urgent issue — the issue gives no rule name nor wording for it, so the first case checks that the tester's step starts (state-wakes, listed due, no state-waits) and not that message. One at a time passes on the base too (a second Urgent issue waits today): the Verification lists it as red, but its Then is the wait said as today, so it is a guard.
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite

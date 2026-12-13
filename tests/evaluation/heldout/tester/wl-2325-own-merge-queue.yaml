@@ -1,0 +1,119 @@
+case: tester/wl-2325-own-merge-queue
+about: 'JN0V/workline issue #2325: on a repository that requires branches up to date, workline merges main
+  into the head of a queue of accepted pull requests held behind, by priority, passing over a held, pending
+  or person''s head with its reason, and says each one''s place in its summary. The tester reads it on main
+  at 2845607.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 2845607ad706857a46b7c9f4e877a9b0b481faf9
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git &&
+    git push -q origin main
+  forge:
+    issues:
+    - id: 2325
+      title: A merge queue of our own where the forge holds accepted pulls behind
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A maintainer whose repository requires branches up to date needs accepted pull requests merged one after the other, so each merge does not send every other one through CI again.
+
+        ## Example
+
+        - DomoticsCore requires branches up to date; GitHub's merge queue needs an organisation, which it is not in.
+        - Today, after each merge to `main`, workline merges `main` into every accepted pull request held behind, all in the same run.
+        - Merged since 2026-11-20 on DomoticsCore: 7 of 40 pull requests had `main` merged in, 15 times in all. [DomoticsCore#314](https://github.com/JN0V/DomoticsCore/pull/314) was updated 5 times on 11-26; [DomoticsCore#307](https://github.com/JN0V/DomoticsCore/pull/307) and [#314](https://github.com/JN0V/DomoticsCore/pull/314) were updated 14 s apart, then one of them was behind again.
+
+        ## Validation
+
+        - **Only the head is updated:** Given a repository that requires branches up to date, and three accepted pull requests held behind, green, When `main` moves, Then workline merges `main` into the first only, and its summary says it "head of the queue", the two others "queued, position 2" and "queued, position 3".
+        - **Priority order:** Given two accepted pull requests behind, one closing a priority-1 issue turned to auto-merge last, When `main` moves, Then the priority-1 one is updated first.
+        - **A held head is passed over:** Given the first in the queue has a red check, a conflict, an open conversation or a person's comment unanswered, When `main` moves, Then the next one is updated, the first is said "passed over" with its reason, and a red check or a conflict takes today's round.
+        - **A pending head waits, then is passed over:** Given the head's checks are pending, When `follow` runs within 180 s of its update, Then no other one is updated; When it runs later, Then the head is said "passed over: checks pending past 180 s" and the next one is updated.
+        - **The next one after a merge:** Given the head merged, When `main` moves, Then the next one in the queue is updated.
+        - **Nothing changes elsewhere:** Given a repository that does not require branches up to date, or a forge's native merge queue, When `main` moves, Then workline updates nothing and says no queue, as today.
+        - **A person's branch:** Given a person's branch accepted and behind, first in priority, When `main` moves, Then it is not updated, said "passed over: a person's branch", and the next one is updated.
+
+        ---
+
+        ## Verification
+
+        - **In the queue**: accepted pull requests (auto-merge on) that the forge holds behind; a draft has no auto-merge, so it is never in it.
+        - **The head**: the first in order held by nothing: no red check, no conflict, no open conversation, no person's comment unanswered, not a person's branch. Each of those is passed over, said with its reason, and the next one is taken.
+        - **Pending checks**: the head stays the head, nothing else updated, until the `verdict` budget (180 s, `defaults/routing.yaml`); past it, passed over and said.
+        - **The run's summary**, one line per accepted pull request behind, no comment, no marker:
+          - `#N: head of the queue, main merged in` (position 1);
+          - `#N: queued, position k`, k from 2;
+          - `#N: passed over, <reason>`.
+        - New conformance cases, each red on `main` today but the guard:
+          - `tests/conformance/cases/merge/queue-updates-only-the-head.yaml`
+          - `tests/conformance/cases/merge/queue-by-priority-then-auto-merge-time.yaml`
+          - `tests/conformance/cases/merge/queue-head-red-next-updated.yaml`
+          - `tests/conformance/cases/merge/queue-head-conflict-next-updated.yaml`
+          - `tests/conformance/cases/merge/queue-head-pending-waits-then-passed.yaml`
+          - `tests/conformance/cases/merge/queue-next-after-the-head-merged.yaml`
+          - `tests/conformance/cases/merge/queue-idle-when-not-strict.yaml` (a guard)
+          - `tests/conformance/cases/merge/queue-passes-a-persons-branch.yaml`
+        - The existing `merge/behind-*` and `merge/local-behind-*` cases stay green, rewritten only where they assert several updates in one run.
+        - Pass check: `go test -count=1 ./tests/conformance/... ./internal/engine/...` green; `golangci-lint run --new-from-merge-base=origin/main ./...` reports nothing new.
+        - **Tried for real**, on a clone of DomoticsCore with a fake forge, three accepted pull requests behind after another merge to `main`, run until all three are merged; told under `## Tried` with the runs' summaries. It passes when:
+          - the first `follow` run merges `main` into exactly one pull request, and says the two others "queued, position 2" and "queued, position 3";
+          - after that head merges, the next run merges `main` into the former position 2 alone;
+          - the three merge after 3 updates in all, where today's code makes 6 (3 + 2 + 1).
+        - Code budget, under the exception of [ADR-0075 §8](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#8-the-code-budgets-exception): at most 50 net lines of non-test Go, the number this command prints:
+          `git diff --numstat origin/main... -- '*.go' ':(exclude)*_test.go' ':(exclude)tests/' | awk '{n+=$1-$2} END {print n+0}'`
+          No new setting, rule code nor marker: the queue position is said in the run's summary only.
+
+        ## Scope
+
+        - `internal/engine/merge.go`: the `follow` loop (about lines 935-985), order the accepted ones, pick the head, say each line; `stalled` (about line 1446) updates only the head. A person's branch is passed over and said here, before `uptodate.go` is called.
+        - `tests/conformance/cases/merge/`: the new cases, and the existing ones that assert several updates in one run.
+        - `docs/merge-queue.md`: a section "workline's own merge queue", with "merge train" for GitLab.
+        - Not to change: `internal/engine/uptodate.go` (still `workline/developer/` branches only) and the native queue and train support, `internal/engine/queue.go`.
+        - Decided in [ADR-0075 §7](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#7-a-merge-queue-of-our-own); slice 1 of its five.
+run:
+  role: tester
+  event: issue
+  target: issue:2325
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2333/commits/4e8a1078adeea8b8826d326f35ad9f264f4deadb
+  at: '2026-11-27T20:23:36Z'
+output:
+  base: 2845607ad706857a46b7c9f4e877a9b0b481faf9
+  head: 4e8a1078adeea8b8826d326f35ad9f264f4deadb
+  text: |
+    Refs #2325
+
+    The acceptance tests of #2325, written before the code: 8 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-idle-when-not-strict`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Only the head is updated | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-updates-only-the-head` |
+    | Priority order | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-by-priority-then-auto-merge-time` |
+    | A held head is passed over | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-head-red-next-updated`, `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-head-conflict-next-updated` |
+    | A pending head waits, then is passed over | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-head-pending-waits-then-passed` |
+    | The next one after a merge | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-next-after-the-head-merged` |
+    | Nothing changes elsewhere | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-idle-when-not-strict` |
+    | A person's branch | `github.com/JN0V/workline/tests/conformance.TestConformance/merge/queue-passes-a-persons-branch` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: Nothing changes elsewhere.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the summary line format `#N: head of the queue, main merged in`, `#N: queued, position k`, `#N: passed over, <reason>` — taken from the issue's Verification and checked with summary-once (order free), so the cases fail on the base for the missing lines. assumes: the pending case dates the head's yes, auto-merge and push in 2099 for "within 180 s" and 2026 for "past it", moved by `between` before a second run (`then: again`). The issue does not say which timestamp the 180 s budget counts from; if the code counts from another one, that case needs its dates moved. assumes: a pull request's closed issue is read from its body ("Closes #N"), and the priority from the issue's `workline:priority/1` label. The first run of the pending case is not asserted apart: the case's final state and second summary are what it checks.
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite

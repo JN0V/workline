@@ -1,0 +1,98 @@
+case: tester/wl-2324-urgent-before-milestone
+about: 'JN0V/workline issue #2324: the developer''s pick and the product owner''s Next put a priority-1 issue
+  before a milestone''s routine issues, the milestone still first among priority-1 issues and below them. The
+  tester reads it on main at 2845607.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 2845607ad706857a46b7c9f4e877a9b0b481faf9
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git &&
+    git push -q origin main
+  forge:
+    issues:
+    - id: 2324
+      title: Urgent issues before the milestone in the developer's order
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A maintainer needs the developer to build an Urgent issue (labelled `workline:priority/1`) before routine issues of a milestone, so a release's plan does not delay a fix that cannot wait.
+
+        ## Example
+
+        - Today the backlog's order puts every issue in a milestone first, then the priority.
+        - A ready issue at `workline:priority/3` in milestone `1.0` is built before a ready issue at `workline:priority/1` in no milestone.
+        - On workline, one open issue has a milestone today, so this costs little now; it grows with each release planned.
+
+        ## Validation
+
+        - **Urgent before the milestone:** Given a ready issue of priority 3 in a milestone and a ready issue of priority 1 in none, When the developer picks its next issue, Then it picks the priority-1 issue.
+        - **Among Urgent, the milestone first:** Given two ready issues of priority 1, one in a milestone and one in none, When the developer picks, Then it picks the one in the milestone, as today.
+        - **Milestone still first below Urgent:** Given a ready issue of priority 2 in a milestone and one of priority 2 in none, When the developer picks, Then it picks the one in the milestone, as today.
+        - **The night's Next:** Given the same two issues as in the first scenario, When the product owner's summary lists Next, Then the priority-1 issue comes first.
+
+        ---
+
+        ## Verification
+
+        - **The order**: priority 1 first; then, as today, the milestone, the priority, the effort, the number. Among priority-1 issues, the milestone still comes first.
+        - New conformance cases, each red on `main` today but the guards:
+          - `tests/conformance/cases/developer/picks-urgent-before-the-milestone.yaml`
+          - `tests/conformance/cases/developer/picks-milestone-first-among-urgent.yaml` (a guard)
+          - `tests/conformance/cases/developer/picks-milestone-first-below-urgent.yaml` (a guard)
+          - `tests/conformance/cases/product-owner/summary-next-urgent-before-the-milestone.yaml`
+        - The existing `summary-next-*` and `milestone-*` cases stay green.
+        - Pass check: `go test -count=1 ./tests/conformance/... ./internal/backlog/... ./roles/developer/...` green; `golangci-lint run --new-from-merge-base=origin/main ./...` reports nothing new.
+        - Code budget, under the exception of [ADR-0075 §8](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#8-the-code-budgets-exception): at most 10 net lines of non-test Go, the number this command prints:
+          `git diff --numstat origin/main... -- '*.go' ':(exclude)*_test.go' ':(exclude)tests/' | awk '{n+=$1-$2} END {print n+0}'`
+          No new setting, rule code nor marker.
+
+        ## Scope
+
+        - `internal/backlog/order.go`: `Less`, priority 1 before the milestone test.
+        - `tests/conformance/cases/developer/`, `tests/conformance/cases/product-owner/`: the new cases.
+        - `docs/spec/backlog-acts/order.md`: the ordering said.
+        - The tester's pick and the spec review follow `backlog.Order` already: no change there.
+        - Decided in [ADR-0075 §6](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md#6-urgent-before-the-milestone); slice 5 of its five.
+run:
+  role: tester
+  event: issue
+  target: issue:2324
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2329/commits/84f6dea904de9782088a323f92f22ec2c1360b35
+  at: '2026-11-27T20:15:48Z'
+output:
+  base: 2845607ad706857a46b7c9f4e877a9b0b481faf9
+  head: 84f6dea904de9782088a323f92f22ec2c1360b35
+  text: |
+    Refs #2324
+
+    The acceptance tests of #2324, written before the code: 4 new tests, red on the base but `github.com/JN0V/workline/tests/conformance.TestConformance/developer/picks-milestone-first-among-urgent`, `github.com/JN0V/workline/tests/conformance.TestConformance/developer/picks-milestone-first-below-urgent`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Urgent before the milestone | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/picks-urgent-before-the-milestone` |
+    | Among Urgent, the milestone first | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/picks-milestone-first-among-urgent` |
+    | Milestone still first below Urgent | `github.com/JN0V/workline/tests/conformance.TestConformance/developer/picks-milestone-first-below-urgent` |
+    | The night's Next | `github.com/JN0V/workline/tests/conformance.TestConformance/product-owner/summary-next-urgent-before-the-milestone` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: Among Urgent, the milestone first, Milestone still first below Urgent.
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the `milestones`, `milestone` and `labels` keys of a conformance case's forge, as the existing pick and summary cases use them — read in tests/conformance/cases, not run here.
+
+    > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
