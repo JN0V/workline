@@ -207,7 +207,7 @@ func backstopped(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Iss
 		said = bs.asked(spent)
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where, Message: said + ": moved to " + BlockedState})
-	rec := blocking(st.write.Record, st.from.Name, why, comments)
+	rec := blocking(st.write.Record, st.from.Name, why, comments, clock())
 	rec.Backstop = bs.Tokens
 	if ask {
 		rec = sizeAt(rec, st.from.Name, st.role)
@@ -271,7 +271,7 @@ func passed(res *Result, f forge.Forge, cfg *routing.Config, st *stateStep) {
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue),
 		Message: said + ": moved to " + BlockedState})
-	st.write.Record = blocking(st.write.Record, from, bs.reason(spent), comments)
+	st.write.Record = blocking(st.write.Record, from, bs.reason(spent), comments, clock())
 	st.write.Record.SizeOf, st.write.Record.Backstop = "", bs.Tokens
 	if ask {
 		st.write.Record = sizeAt(st.write.Record, from, st.role)
@@ -382,7 +382,7 @@ func roundStopped(res *Result, f forge.Forge, cfg *routing.Config, repo string, 
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where,
 		Message: fmt.Sprintf("%s: no review round runs; #%d moved to %s, this pull request kept open", said, id, BlockedState)})
-	r := blocking(rec, from, bs.reason(spent), comments)
+	r := blocking(rec, from, bs.reason(spent), comments, clock())
 	r.Backstop = bs.Tokens
 	if ask {
 		r = sizeAt(r, from, developerRole)

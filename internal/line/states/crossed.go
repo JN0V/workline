@@ -153,7 +153,7 @@ func tierLabels(res *Result, f forge.Forge, noApply bool) {
 // normal at refine and readied it for its tests first (#1212): its tests
 // written now, on its Draft, it is split, or granted, before any
 // developer run. Asked once from its state (Sized); nil when not due.
-func splitAfterTests(res *Result, cfg *routing.Config, s routing.State, is forge.Issue, now Record, comments []string) *StateWrite {
+func splitAfterTests(res *Result, cfg *routing.Config, s routing.State, is forge.Issue, now Record, comments []string, at time.Time) *StateWrite {
 	if s.Role != developerRole || slices.Contains(now.Sized, s.Name) || record.SizeTier(is.Labels) != "" {
 		return nil
 	}
@@ -170,7 +170,7 @@ func splitAfterTests(res *Result, cfg *routing.Config, s routing.State, is forge
 	why := "the product owner predicted it past its normal at refine, and its tests went first: they are written now, on its Draft, so it is split or granted before the developer takes it"
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "size-predicted", Level: "warn", Where: fmt.Sprintf("#%d", is.ID),
 		Message: why + "; the product owner reads it at once: moved to " + BlockedState})
-	r := blocking(now, s.Name, why, comments)
+	r := blocking(now, s.Name, why, comments, at)
 	r.Sized = append(slices.Clone(r.Sized), s.Name)
 	r.SizeOf = inputname.SizePredicted
 	return &StateWrite{Issue: is.ID, Record: r, Blocked: why}

@@ -180,7 +180,7 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 			"its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it",
 			doing.Label, record.Day(trail.Labeled), h)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "no-code-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes)), Blocked: why}, true, nil
+		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes), clock()), Blocked: why}, true, nil
 	case dated && !clock().Before(free):
 		key = "hours:" + trail.Labeled
 		why = fmt.Sprintf("its claim, %s put on %s, has no pull request past claim-hours (%d): wakes the developer to let it go",

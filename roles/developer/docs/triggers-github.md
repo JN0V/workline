@@ -3,6 +3,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - roles/developer/code/developer.go
   - internal/line/states/states.go
+  - internal/line/states/decide.go
 checked: 56278a72f
 verified: agent:claude-code
 ---

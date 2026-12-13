@@ -3,6 +3,7 @@ sources:
   - internal/line/landing/merge.go#mergePolicy
   - internal/line/landing/merge.go#heldByConversations
   - internal/line/states/states.go#roundsDue
+  - internal/line/states/decide.go#decide
 checked: e81df7b34
 verified: agent:claude-code
 ---
