@@ -200,14 +200,15 @@ func Prompt(req Request) (system, user string, err error) {
 		return "", "", err
 	}
 	b.WriteString(skills)
+	delta := Delta(req.RunDir) != ""
 	if fb, err := os.ReadFile(filepath.Join(req.RunDir, "out", "feedback.md")); err == nil {
 		tail := "Your new answer replaces it whole: give again, unchanged, every proposal and every change of it not refused above, and change only what is refused.\n\n"
-		if Delta(req.RunDir) != "" {
+		if delta {
 			tail = DeltaTail
 		}
 		policy, _ := facet(req, "policy.md")
 		limit := maxRefusedChars
-		if budget := req.Role.Context.Budget; budget > 0 {
+		if budget := req.Role.Context.Budget; budget > 0 && !delta {
 			// What the budget leaves, in characters, once all else is in.
 			left := (budget-711)*100/82 - len(system) - b.Len() - len("# Your previous answer was refused\n\n") -
 				len(fb) - 1 - len(tail) - len("# Rules\n\n") - len(policy) - refusedSlack
@@ -223,7 +224,11 @@ func Prompt(req Request) (system, user string, err error) {
 		b.WriteString("# Rules\n\n" + policy)
 	}
 	user = b.String()
-	if budget := req.Role.Context.Budget; budget > 0 {
+	// A delta re-ask is never refused for the budget: the first call's
+	// input fitted, and what the re-ask adds, the findings and the answer
+	// refused, is what its agent needs to mend it (a tester's re-ask of
+	// 94k tokens refused, the 12-11 held-out run).
+	if budget := req.Role.Context.Budget; budget > 0 && !delta {
 		chars := len(system) + len(user)
 		if tokens := Tokens(chars); tokens > budget {
 			return "", "", fmt.Errorf("%w: about %d tokens (%d characters at %s), over the role's budget of %d", ErrOverBudget, tokens, chars, TokensRatio, budget)

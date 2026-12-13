@@ -47,7 +47,9 @@ model:
 
 context:
   # Estimated tokens, 711 + 0.82 a character: the issue's scenarios, the
-  # Scope's code and the tests beside it (code-lines-max).
+  # Scope's code and the tests beside it (code-lines-max). Its first call
+  # alone: a re-ask, for what changes (re-ask: delta), is never refused
+  # for it; an agent that reads the project is given no code here.
   budget: 60000
   # The shared skill an answer loads, after the task, when an objection's
   # thread is still open after the second answer (skills/five-whys).

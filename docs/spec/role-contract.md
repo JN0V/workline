@@ -385,7 +385,9 @@ token), **apply** (trusted, no AI key).
    changes alone: its answer is laid over the one refused before anything
    reads it (a patch by its files, one with an empty content dropping
    its file, a covers entry by its scenario, any other proposal added),
-   `out/delta` naming that answer meanwhile.
+   `out/delta` naming that answer meanwhile;
+   such a re-ask is never refused for the context budget, which measured
+   the first call's input.
    An item holding several keys where one kind goes, or none, is refused
    so too, the keys named: several kinds, an item each; a key no kind is
    named by, the role's kind whose shape holds it, under which it goes (a
