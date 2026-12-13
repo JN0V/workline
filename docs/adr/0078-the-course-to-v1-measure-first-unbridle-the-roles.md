@@ -436,7 +436,7 @@ one, re-gated as work goes.
 | Judgement sentences left | only down; the five gone at G2 |
 | Seam tests green | 8 at G3 |
 | Wrong-way imports; `deadcode` findings | 0, and none outside `tests/deadcode-kept.tsv`, at G4 |
-| Structures that serve nothing | none left once each role is reworked; no line count ([amendment](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)) |
+| Inventory rules marked delete still in the code | 0 after each role's rework (step 3); no line count ([amendment](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)) |
 | Releases a day | 1 or fewer |
 
 ## The decisions taken
