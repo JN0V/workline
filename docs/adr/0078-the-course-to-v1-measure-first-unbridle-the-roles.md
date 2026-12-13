@@ -785,7 +785,8 @@ roles are reworked, or not."
 ## Amendment 2026-12-13: step 2 decided, shorter gates, V1 on 12-18 at the earliest
 
 Decided by the maintainer on 2026-12-13, on the step 2 plan and on an
-independent review of the course, revised three times on his answers
+independent review of the course, in three versions, each revised on
+his answer to the last
 ([the gates and the dated
 plan](../research/course-v1-gates-2026-12/README.md)).
 
@@ -840,7 +841,8 @@ plan](../research/course-v1-gates-2026-12/README.md)).
      request, the full chain nightly.
    - Why: a pair names the hand-off that breaks; only the full chain
      shows the line as a real project routes it. The first pairs ran
-     in 0.05 to 0.40 s each
+     in 0.05 to 0.40 s each, as told in the pull request that adds
+     them, still open
      ([#2891](https://github.com/JN0V/workline/pull/2891)).
 3. **A red pair is a skip naming its issue**: `t.Skip("red: #n")`, one
    open issue per bug, as the seam tests do.
@@ -927,8 +929,8 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
   reader on Sonnet; cases wl-2491, wl-2645, wl-2556, wl-1692 and
   wl-2477; 3 runs each; on the maintainer's first subscription.
 - The full comparison in the "after" measure, once the lot's first
-  three parts (the matching and blocking fixes, the budgets and caps,
-  [#2872](https://github.com/JN0V/workline/issues/2872)) merge: Sonnet,
+  parts merge (the subtest ids, T3 and T18; the budget and the caps;
+  [#2872](https://github.com/JN0V/workline/issues/2872)): Sonnet,
   Opus, and Sonnet promoted to Opus after.
 - Opus is adopted at +1 point or more and at most 2 times the fresh
   tokens.
@@ -988,7 +990,7 @@ other projects than DomoticsCore. It led to decision 11.
 |---|---|---|---|
 | Seeds | 3,000 on the candidate commit, the clock gaps closed in step 2 | Random paths and the 24-hour clocks, on the commit that ships | Stability across days of changes |
 | Seams | Seams 1 to 7; the forge suite on recordings after V1 | Every hand-off inside the line | That the fake forge answers as GitHub and GitLab do |
-| Live | One day: **Round L**, 12 chains on 4 local copies (C++, Kotlin, Go, Python) seeded from real issues; **Round G**, the two trial copies on GitHub | Real agents carry real needs to a merge, in four languages, on the candidate; the App, Actions, auto-merge and the tick on GitHub | What needs days; a real maintainer's fresh needs |
+| Live | One day: **Round L**, 12 chains on 4 local copies (C++, Kotlin, Go, Python) seeded from real issues; **Round G**, the two trial copies on GitHub (DomoticsCore-trial, TraceGlass-trial) | Real agents carry real needs to a merge, in four languages, on the candidate; the App, Actions, auto-merge and the tick on GitHub | What needs days; a real maintainer's fresh needs |
 | Judged chains | Scored against the maintainer's recorded judgements by the replay's scorer; he reads the failures and 3 to 5 samples | His past judgement on today's line | His judgement on new work |
 | Held out | 8 of 10, 6 runs, as [§1](#1-measure-first-on-held-out-cases) says | Judgement on cases no fix was written from | Nothing |
 | V1, then 1.0 | V1 is `1.0.0-rc.1`, rolled back by one pin pull request; 1.0 after 15 chains merged with no rollback, counted on DomoticsCore, the trial copies and workline | The long watch, in production | A fixed number of quiet days |
@@ -1025,10 +1027,17 @@ other projects than DomoticsCore. It led to decision 11.
     candidate.
 
 - **Open: the tried GitLab chain.**
-  [Phase 5](#phase-5-proof-and-the-v1-decision) asks it once, and [the
-  decisions taken](#the-decisions-taken), 9, keep "one tried chain" in
-  V1. The adopted plan has no slot for it, and V1 does not rest on
+  [Phase 5](#phase-5-proof-and-the-v1-decision) asks it once; [the
+  decisions taken](#the-decisions-taken), 9, and
+  [§12](#12-the-principles-for-this-period), principle 10, keep "one
+  tried chain" in V1. The adopted plan has no slot for it, and V1 does not rest on
   GitLab beyond its adapter tests. Whether it still gates V1 is a
+  question for the maintainer.
+- **Open: G2's 5 days.**
+  [Phase 2](#phase-2-unbridle-the-roles-silence-the-engine)'s G2 still
+  asks 0 "blocked after a person's answer" on DomoticsCore for 5 days,
+  and is re-gated when the maintainer calls it. The plan above has no
+  G2. Whether G2, or its 5 days, still gates V1 is not decided: a
   question for the maintainer.
 
 **Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
@@ -1101,7 +1110,10 @@ From [the review's
   [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) leaves to the maintainer.
 - [The first amendment of
   2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role):
-  "No V1 date is given", and its freeze, now over.
+  "No V1 date is given", and its freeze, now over. [The amendment of
+  2026-12-09](#amendment-2026-12-09-g2-failed-release-now-structure-now),
+  "V1 on 12-18 is not credible", was said that day; the date stands
+  again here.
 - [§6](#6-the-line-stops-working-on-workline-until-v1), "the
   maintainer accepts each with their label", "no auto-merge turned
   on" and "no label but the maintainer's own": yield to decision 7,
@@ -1113,6 +1125,8 @@ From [the review's
   [phase 2](#phase-2-unbridle-the-roles-silence-the-engine) and
   [Consequences](#consequences) count the skips naming an open issue
   that replace the lists. The bounds are unchanged.
+  [AGENTS.md](../../AGENTS.md)'s "`pending.txt` … must never lie"
+  follows with [#2889](https://github.com/JN0V/workline/issues/2889)'s change.
 - [The first amendment of
   2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
   "in four steps, in order", and its "the four steps run one after the
