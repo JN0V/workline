@@ -1030,21 +1030,19 @@ other projects than DomoticsCore. It led to decision 11.
   - What the cut no longer proves moves to the watch after the
     candidate.
 
-### Open questions
+### GitLab and G2
 
-- **Open: the tried GitLab chain.**
-  [Phase 5](#phase-5-proof-and-the-v1-decision) asks it once; [the
-  decisions taken](#the-decisions-taken), 9, and
-  [§12](#12-the-principles-for-this-period), principle 10, keep "one
-  tried chain" in V1. The adopted plan has no slot for it, and V1 does not rest on
-  GitLab beyond its adapter tests. Whether it still gates V1 is a
-  question for the maintainer.
-- **Open: G2's 5 days.**
-  [Phase 2](#phase-2-unbridle-the-roles-silence-the-engine)'s G2 still
-  asks 0 "blocked after a person's answer" on DomoticsCore for 5 days,
-  and is re-gated when the maintainer calls it. The plan above has no
-  G2. Whether G2, or its 5 days, still gates V1 is not decided: a
-  question for the maintainer.
+**Decision 18. The tried GitLab chain is a V1 criterion**, run before
+V1. On gitlab.com,
+[JN0V/workline-sandbox](https://gitlab.com/JN0V/workline-sandbox),
+where workline's nightly CI already runs; on the release candidate,
+around 12-16 or 12-17: the candidate pinned, 2 or 3 real issues, the
+line from issue to merge.
+
+**Decision 19. G2 moves to 1.0**, like decision 15:
+[phase 2](#phase-2-unbridle-the-roles-silence-the-engine)'s 0
+"blocked after a person's answer" on DomoticsCore for 5 days. At V1,
+the equivalent case in the simulated rounds must be 0.
 
 **Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
 10" ([§1](#1-measure-first-on-held-out-cases)) has no measure before
@@ -1093,6 +1091,10 @@ From [the review's
   day count gates V1 or 1.0.
 - [§3](#3-seam-tests-and-a-wider-simulator-before-any-move), seam 8:
   after V1.
+- [Phase 2](#phase-2-unbridle-the-roles-silence-the-engine), G2's
+  "0 'blocked after a person's answer' on DomoticsCore for 5 days",
+  and its re-gate "when the maintainer calls it": no longer at V1;
+  a 1.0 criterion (decision 19).
 - [§5](#5-no-dead-code-delete-on-measurement) and [the decisions
   taken](#the-decisions-taken), 6: the documentalist stays on the
   pull request's route, as an informer (decision 13).
