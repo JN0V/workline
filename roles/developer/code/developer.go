@@ -40,7 +40,7 @@ import (
 // The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("developer", contract.Role{Pre: Pre, Post: Post, Code: &contract.Code{
-		Guarded: Guarded,
+		Guarded:  Guarded,
 		RoundDue: RoundDue, Held: Held, Overlapping: Overlapping, Changed: Changed, RepoFiles: RepoFiles,
 		ClaimHours: func(m map[string]any) int { return SettingsFrom(m).ClaimHours },
 	}})
@@ -796,7 +796,7 @@ func claimBody(a devmark.Act, s Settings) string {
 	}
 	if a.NoCode && a.Widen == nil {
 		fmt.Fprintf(&b, "\n- **Why no pull request**: its agent wrote no code.\n"+
-			"- **Next**: %d hours after it was taken, its body unchanged, the line blocks it for a person, never running the developer on the same input again; "+
+			"- **Next**: %d hours after it was taken, its body unchanged, the developer lets the claim go, and the issue waits on its reporter until its body changes, never running the developer on the same input again; "+
 			"a change to its body before lets the claim go at once, and the developer may take it again. "+
 			"Meanwhile it holds no paths: an issue whose %s shares a path with this one's may be taken.\n", s.ClaimHours, worktext.Name(worktext.Scope))
 	}
@@ -936,7 +936,7 @@ func Post(runDir, repo string) int {
 	}
 	if len(patches) == 0 && draft == nil {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "no-code", Level: "warn", Where: where,
-			Message: fmt.Sprintf("its agent wrote no code: nothing to prove, no pull request; blocked for a person after %d hours on the same body, said on the issue", s.ClaimHours)})
+			Message: fmt.Sprintf("its agent wrote no code: nothing to prove, no pull request; let go after %d hours on the same body (claim-hours), said on the issue: it then waits on its reporter until its body changes", s.ClaimHours)})
 		a.NoCode = true
 	} else {
 		a.Code, a.Tests = written(patches, b.tests())
