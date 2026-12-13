@@ -1,0 +1,27 @@
+case: engine/tick-backlog-not-due-for-the-lines-own-comment-on-an-urgent-issue
+about: >
+  Issue 41, priority 1 with no state label, was labelled at 10:00; a backlog run went from 10:05 to 10:15 and asked a person a question on it at 10:12, unanswered. Ready is full: the tick, at 10:30, lists no backlog run: the line's own comment is no person's word (#2707).
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 2}}
+  forge:
+    issues:
+      - {id: 1, title: "Item 1", body: "x", labels: ["workline:ready"]}
+      - {id: 2, title: "Item 2", body: "x", labels: ["workline:ready"]}
+      - id: 41
+        title: "Item 41"
+        body: "x"
+        author: alice
+        insider: true
+        labels: ["workline:priority/1"]
+        label-events: [{label: "workline:priority/1", added: true, created: "2026-11-16T10:00:00Z"}]
+        comments:
+          - {body: "**workline reviewer**, its spec: 1 question for a person: which of the two holds is meant?\n\n<!-- workline:sticky=reviewer/spec -->", author: "workline[bot]", bot: true, created: "2026-11-16T10:12:00Z"}
+    runs:
+      - {name: "workline gardening backlog", workflow: workline-gardening.yml, status: completed, success: true, started: "2026-11-16T10:05:00Z", updated: "2026-11-16T10:15:00Z"}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T10:30:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['{"job":"reconcile"']
+  stdout-lacks: ['"job":"backlog"']

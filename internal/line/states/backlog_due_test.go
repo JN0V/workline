@@ -8,13 +8,18 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 )
 
-// labelBook is a backlog whose issues' label events are given: the
-// rest of forge.Backlog is never called.
+// labelBook is a backlog whose issues' label events and comments are
+// given: the rest of forge.Backlog is never called.
 type labelBook struct {
 	forge.Backlog
 	events map[int][]forge.LabelEvent
+	notes  map[int][]forge.Note
 	err    error
 	read   []int
+}
+
+func (l *labelBook) Notes(t forge.Target) ([]forge.Note, error) {
+	return l.notes[t.ID], l.err
 }
 
 func (l *labelBook) LabelEvents(id int) ([]forge.LabelEvent, error) {

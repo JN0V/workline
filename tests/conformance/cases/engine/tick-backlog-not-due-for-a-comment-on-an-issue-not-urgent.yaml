@@ -1,0 +1,27 @@
+case: engine/tick-backlog-not-due-for-a-comment-on-an-issue-not-urgent
+about: >
+  Issue 41, priority 3 with no state label, waits on nobody; a backlog run went from 10:05 to 10:15, and its reporter commented at 10:20. Ready is full: the tick, at 10:30, lists no backlog run: the comment waits for the next one (#2707, Idle issue left).
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 2}}
+  forge:
+    issues:
+      - {id: 1, title: "Item 1", body: "x", labels: ["workline:ready"]}
+      - {id: 2, title: "Item 2", body: "x", labels: ["workline:ready"]}
+      - id: 41
+        title: "Item 41"
+        body: "x"
+        author: alice
+        insider: true
+        labels: ["workline:priority/3"]
+        label-events: [{label: "workline:priority/3", added: true, created: "2026-11-16T10:00:00Z"}]
+        comments:
+          - {body: "Any news?", author: alice, insider: true, created: "2026-11-16T10:20:00Z"}
+    runs:
+      - {name: "workline gardening backlog", workflow: workline-gardening.yml, status: completed, success: true, started: "2026-11-16T10:05:00Z", updated: "2026-11-16T10:15:00Z"}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T10:30:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['{"job":"reconcile"']
+  stdout-lacks: ['"job":"backlog"']

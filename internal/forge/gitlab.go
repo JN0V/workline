@@ -991,9 +991,11 @@ func (g *gitlab) LabelEvents(id int) ([]LabelEvent, error) {
 	return g.labelEvents(Target{Kind: "issue", ID: id})
 }
 
-// labelEvents reads an issue's or a merge request's label events.
+// labelEvents reads an issue's or a merge request's label events: an
+// issue's through the listing its trail keeps (Trail), read again only
+// when it moved (#2581).
 func (g *gitlab) labelEvents(t Target) ([]LabelEvent, error) {
-	out, err := g.api("--paginate", path(t)+"/resource_label_events?per_page=100")
+	out, err := g.keptListing(t, "gitlab-label-events", "/resource_label_events?per_page=100")
 	if err != nil {
 		return nil, err
 	}

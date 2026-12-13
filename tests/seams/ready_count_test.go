@@ -104,6 +104,5 @@ func TestSeam3_NormalReadyIsCountedOnce(t *testing.T) {
 // 15 of them waiting on a taken claim: the gate counted 7 and let more
 // in, the tick counted 22 and never refilled.
 func TestSeam3_IncidentReadyIsCountedOnce(t *testing.T) {
-	t.Skip("red: #2708")
 	readyCounts(t, 7, 15, true)
 }

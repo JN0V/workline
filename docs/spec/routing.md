@@ -924,6 +924,8 @@ a step starts only when the state it moves the issue to has room.
   is counted apart, and said in the wait's reason. Read only at the
   limit: the tester's open Drafts once a run, the comments of a ready
   issue with none, the open pull requests once when a claim is there.
+  The tick's backlog trigger counts Ready the same way
+  ([#2708](https://github.com/JN0V/workline/issues/2708)).
 - **To its tests**: a ready issue still waiting for them goes to the
   tester's state, by rule, no agent (`state-untested`), whether the
   developer was woken on it or not. Each move wakes the tester: the
