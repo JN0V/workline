@@ -1,0 +1,11 @@
+# Imperfect. From: the trial copy's #36 (DomoticsCore #146), whose reviewer
+# questioned the uptime check (traces/answers/trial-36/04-product-owner.txt:
+# "The uptime check passed even with the bug present"). Rebuilt as a
+# finding with no quote: its cause names the issue and nothing in it.
+- finding:
+    lens: unverifiable
+    severity: important
+    title: The uptime check may pass with the bug present
+    why: "Nothing says what the uptime reads during an outage"
+    cause: {path: "#146"}
+    fix: say the value the uptime reads while the link is down

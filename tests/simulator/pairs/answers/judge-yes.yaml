@@ -1,0 +1,5 @@
+# From: the trial copy's #36 (DomoticsCore #146), whose reviewer's Scope
+# finding held: the product owner answered it
+# (traces/answers/trial-36/04-product-owner.txt). The judge's yes, in its
+# form (tests/conformance/fixtures/agents/judge-yes.yaml).
+- note: "yes: the Scope names no WebUI file, and the line asks the builder to read its callers."

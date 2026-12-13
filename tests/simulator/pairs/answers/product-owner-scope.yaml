@@ -1,0 +1,16 @@
+# From: the trial copy's #36 (DomoticsCore #146), the product owner's
+# refine (traces/answers/trial-36/04-product-owner.txt): its Scope kept,
+# cut to the fixture's headers, its WebUI line kept as the trial wrote it.
+# The person wrote the Need and the Validation; the Scope is the product
+# owner's, then ready.
+- refine:
+    issue: 146
+    scope: |
+      - `DomoticsCore-MQTT/include/DomoticsCore/MQTT_impl.h`: `resetReconnect()` and where a loss is announced in `announceConnectionLost()`.
+      - `DomoticsCore-MQTT/include/DomoticsCore/MQTT.h`: add a loss counter to `MQTTStatistics`.
+      - `MQTT.h` documents `resetReconnect()` as meant to be called after a broker change from the WebUI. Check the WebUI callers before relying on that claim.
+    sources:
+      - DomoticsCore-MQTT/include/DomoticsCore/MQTT_impl.h
+      - DomoticsCore-MQTT/include/DomoticsCore/MQTT.h
+    why: The issue names what is wrong; the Scope names where the builder changes it.
+- ready: {issue: 146, why: "its sections are there"}

@@ -1,0 +1,13 @@
+# From: the trial copy's #36 (DomoticsCore #146): its reviewer found the
+# Scope reaching outside what the issue changes, and the product owner
+# took the file out "until that decision is made"
+# (traces/answers/trial-36/04-product-owner.txt). Rebuilt on the WebUI
+# line of the Scope, in the out-of-scope lens's form
+# (tests/conformance/fixtures/agents/review-spec-batch.yaml).
+- finding:
+    lens: out-of-scope
+    severity: important
+    title: The Scope sends the builder to the WebUI, which it does not name
+    why: "The Scope asks to check the WebUI callers, but names no WebUI file; the builder cannot read them, nor change them"
+    cause: {path: "#146", quote: "Check the WebUI callers before relying on that claim."}
+    fix: take the WebUI line out of the Scope, or name the WebUI file it means
