@@ -3,6 +3,7 @@ sources:
   - roles/tester/code/judged.go#redQuestion
   - roles/tester/code/judged.go#ranQuestion
   - roles/tester/code/redfirst.go#failingLine
+  - roles/tester/code/redfirst.go#failure
   - roles/tester/code/redfirst.go#redFirst.ranFacts
   - roles/tester/code/redfirst.go#redFirst.facts
   - roles/tester/code/judged.go#proveJudged
@@ -32,10 +33,11 @@ on the base is read by a judge
 
 - **Asked**: "Does each test fail only because what the issue asks for
   does not exist yet, and not by a mistake of its own?"
-- **What it reads, raw**: the issue's text, its Scope and scenarios; the
-  change's test files; the compiler's lines and the output's end,
-  clipped and masked, the checkout's folder taken off their paths; and,
-  for each name the errors give, whether the base holds it.
+- **What it reads, raw**: the issue's text whole, its Scope and
+  scenarios; the change's test files; the compiler's lines and the
+  output's end, clipped and masked, the checkout's folder taken off
+  their paths; and, for each name the errors give, whether the base
+  holds it.
 - **Asked once on the same facts**: the agent asked again writes the
   same tests, broken the same way, in the same run or a later one: the
   judge's first answer stands, kept beside the project's runs, said on
@@ -65,7 +67,9 @@ What each does to the run: [what follows](build-outcomes.md).
 A new test that built and ran on the base and failed is red by the line
 it failed on: what its report says of it (its failure's message and
 text), else the run's output's end. Each such line is said on the Draft,
-per test (`red-read`). With an agent, the judge reads them all, asked
+per test (`red-read`). With an agent, the judge reads them all, each
+test's failure whole as its report says it (the output's end when it
+says nothing), every red test, asked
 whether each fails on its own assertion on what its scenario says, not
 on its setup (a download refused, a variable unset, a dead link)
 ([#2482](https://github.com/JN0V/workline/issues/2482)); no word list

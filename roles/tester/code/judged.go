@@ -410,7 +410,7 @@ func (d *doubt) question() string {
 
 // ranQuestion is what the judge of tests red at run time is asked.
 const ranQuestion = "Tests written for the issue below before its code, laid on the base, the code as it is, ran there and failed, " +
-	"each on the line quoted. Does each fail on its own assertion on what its scenario says (the Then the issue's code will make true), " +
+	"each with what it failed on, quoted. Does each fail on its own assertion on what its scenario says (the Then the issue's code will make true), " +
 	"and not on its setup or a fixture (a download that fails, a variable or a tool the machine lacks, a fixture that fails a check " +
 	"the scenario does not name, such as a dead link), which would keep it red whatever the code does?"
 

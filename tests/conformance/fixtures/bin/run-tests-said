@@ -1,0 +1,22 @@
+#!/bin/sh
+# run-tests-said <report>: the `tested` fixture's runner, each failing
+# test's output kept in its report as its failure's text, as pytest's or
+# JUnit's reports keep a test's own words.
+report=$1 failed=0
+mkdir -p "$(dirname "$report")"
+{
+  echo '<?xml version="1.0" encoding="UTF-8"?>'
+  echo '<testsuites><testsuite name="tests">'
+  for t in tests/test_*.sh; do
+    name=$(basename "$t" .sh)
+    if out=$(sh "$t" 2>&1); then
+      echo "<testcase classname=\"tests\" name=\"$name\" time=\"0.01\"/>"
+    else
+      failed=1
+      said=$(printf '%s\n' "$out" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+      printf '<testcase classname="tests" name="%s" time="0.01"><failure message="%s failed">%s\n</failure></testcase>\n' "$name" "$t" "$said"
+    fi
+  done
+  echo '</testsuite></testsuites>'
+} > "$report"
+exit $failed
