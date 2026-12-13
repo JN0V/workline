@@ -1,11 +1,11 @@
-# Imperfect. From: the trial copy's #36 (DomoticsCore #146), whose
-# reviewer read the Scope again after the product owner's rewrite. Rebuilt
-# as a reviewer that repeats its finding on the section just fixed: its
-# quote is the line the rewrite took out, no longer in the body.
+# Invented: no real case yet. A reviewer repeating its finding after the
+# product owner fixed the section: the finding of reviewer-scope-outside.yaml
+# again, its quote the HomeAssistant line the rewrite took out, no longer
+# in the body.
 - finding:
     lens: out-of-scope
     severity: important
-    title: The Scope sends the builder to the WebUI, which it does not name
-    why: "The Scope asks to check the WebUI callers, but names no WebUI file"
-    cause: {path: "#146", quote: "Check the WebUI callers before relying on that claim."}
-    fix: take the WebUI line out of the Scope
+    title: The Scope names a HomeAssistant change the issue leaves undecided
+    why: "The HomeAssistant handler is touched only if the third leftover is decided"
+    cause: {path: "#146", quote: "It is touched only if the third leftover (a lost disconnect notice) is decided."}
+    fix: take the HomeAssistant file out of the Scope until that decision is made
