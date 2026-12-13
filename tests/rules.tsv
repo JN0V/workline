@@ -429,10 +429,9 @@ verdict-red	engine	internal/line/landing/routine.go
 verdict-unread	engine	internal/line/landing/routine.go
 vetoed	engine	internal/line/landing/routine.go
 waits-for-a-yes	engine	internal/line/landing/routine.go
-merge-behind	engine	internal/line/landing/uptodate.go
+merge-refused	engine	internal/line/landing/uptodate.go
 merge-conflict	engine	internal/line/landing/uptodate.go
 merge-unread	engine	internal/line/landing/uptodate.go
-refusal-unsaid	engine	internal/line/landing/uptodate.go
 check-error	gate	internal/checks/gate/gate.go
 check-failed	gate	internal/checks/gate/gate.go
 invalid-gate	gate	internal/checks/gate/gate.go

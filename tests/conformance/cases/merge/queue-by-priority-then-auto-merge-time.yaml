@@ -55,7 +55,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merge-behind, where: "#8"}]
-  no-findings: [{rule: merge-behind, where: "#7"}]
+  findings: [{rule: merge-refused, where: "#8"}]
+  no-findings: [{rule: merge-refused, where: "#7"}]
   not-pushed: [workline/developer/4, workline/developer/3]
   summary-file: ["#8: head of the queue", "#7: queued, position 2"]

@@ -71,6 +71,9 @@ type behindBase struct {
 	// Failed: the developer's round could not bring it up to date at this
 	// head: a person's.
 	Failed bool
+	// Held: its line blocks it, and nothing brings it up to date: said
+	// only, no record for a round.
+	Held bool
 }
 
 func (b *behindBase) Error() string {
@@ -91,7 +94,7 @@ func sayBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, t
 	if failed {
 		next = "the developer's round could not bring it up to date at this head: a person does"
 	}
-	say("merge-behind", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; %s", o.Base, why, next))
+	say("merge-refused", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; %s", o.Base, why, next))
 	return nil
 }
 
@@ -146,13 +149,7 @@ func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, 
 		return "", true, sayConflict(f, o, mr, baseTip, tip, files, say, due)
 	}
 	n := lacking(o.Repo, tip, baseTip)
-	body := fmt.Sprintf("**Behind %[1]s, not brought up to date**: its line blocks its head %[2]s, and its branch lacks %[3]s of %[1]s, at %[4]s. "+
-		"The engine merges nothing into it: keeping the branch current is its author's "+
-		"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)). "+
-		"A new head is weighed again, as any head.", o.Base, runner.Short(tip), n, runner.Short(baseTip))
-	if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker("merge-waits=behind"), true); err != nil {
-		say("refusal-unsaid", "warn", "that it is behind "+o.Base+" could not be said on it: "+forge.Said(err))
-	}
+	sayRefused(f, mr, tip, due, &behindBase{Base: o.Base, BaseTip: baseTip, Why: "its line blocks it", Lacks: n, Held: true}, say)
 	return fmt.Sprintf("its branch lacks %s of %s, at %s: not merged in, keeping it current is its developer's", n, o.Base, runner.Short(baseTip)), false, nil
 }
 

@@ -76,7 +76,7 @@ func saysBehind(t *testing.T, w *world, l *forge.Local) {
 		t.Fatal(err)
 	}
 	tip := w.git("rev-parse", "--short=7", "main")
-	if said := strings.Join(comments, "\n"); !strings.Contains(said, "**Behind main, not brought up to date**") || !strings.Contains(said, tip) {
+	if said := strings.Join(comments, "\n"); !strings.Contains(said, "**Not merged: behind main**") || !strings.Contains(said, tip) {
 		t.Errorf("the pull request does not say it is behind main at %s: %q", tip, said)
 	}
 }

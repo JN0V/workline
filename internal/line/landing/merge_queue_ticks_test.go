@@ -148,7 +148,7 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 			if f.Rule == "follow-failed" {
 				t.Fatalf("tick %d: %s", n+1, f.Message)
 			}
-			if f.Rule == "merge-behind" {
+			if f.Rule == "merge-refused" {
 				// The developer's round on it: main merged in, pushed.
 				id, _ := strconv.Atoi(strings.TrimPrefix(f.Where, "#"))
 				branch := fmt.Sprintf("%s%d", devmark.Branch, id-10)

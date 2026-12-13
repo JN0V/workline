@@ -15,7 +15,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"regexp"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/intent"
@@ -26,22 +25,24 @@ import (
 	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
-var behindRecord = regexp.MustCompile(`<!-- workline:behind head=([0-9a-f]{40,64}) base=([0-9a-f]{40,64}) -->`)
-
 // behindDue says a round is due to bring its branch up to date: `follow`
-// said it behind at head, the branch's head now, no round failed at it,
-// and head does not hold the base yet (a base not fetched here counts).
+// said it behind at head, the branch's head now, its record the refused
+// merge's (conflictAt), no round failed at it, and head does not hold the
+// base yet; in conflict, conflictDue's (a base not fetched here counts).
 func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, due bool) {
-	body, read := kept.Last(forge.Marker("sticky=" + devmark.RefusedKey))
-	m := behindRecord.FindStringSubmatch(body)
-	if !read || m == nil || head == "" || m[1] != head || a.Conflict == head {
+	h, b, ok := conflictAt(kept)
+	if !ok || head == "" || h != head || a.Conflict == head {
 		return "", false
 	}
-	if _, err := gitOut(repo, "cat-file", "-e", m[2]+"^{commit}"); err == nil &&
-		exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", m[2], head).Run() == nil {
-		return "", false // merged in since
+	if _, err := gitOut(repo, "cat-file", "-e", b+"^{commit}"); err == nil {
+		if exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", b, head).Run() == nil {
+			return "", false // merged in since
+		}
+		if _, files, err := worktree.MergeTree(repo, head, b); err != nil || len(files) > 0 {
+			return "", false // in conflict: the merge round's
+		}
 	}
-	return m[2], true
+	return b, true
 }
 
 // behindHolds is who asks a round to bring its branch up to date: the

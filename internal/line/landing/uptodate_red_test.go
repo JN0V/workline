@@ -69,7 +69,7 @@ func TestWeighSaysBehindForATesterBlock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if said := strings.Join(comments, "\n"); !strings.Contains(said, "**Behind main, not brought up to date**") || !strings.Contains(said, runner.Short(baseTip)) {
+	if said := strings.Join(comments, "\n"); !strings.Contains(said, "**Not merged: behind main**") || !strings.Contains(said, runner.Short(baseTip)) {
 		t.Errorf("the pull request does not say it is behind main at %s: %q", runner.Short(baseTip), said)
 	}
 	for _, f := range res.Findings {

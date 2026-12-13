@@ -37,7 +37,7 @@ run:
 expect:
   exit: 0
   stderr:
-    - "merge-behind !2 (info): behind main, it merges clean, and main changed `lib.sh` since its branch left it: not merged; the developer's next round merges main in, proves it on the tests and pushes it"
+    - "merge-refused !2 (info): behind main, it merges clean, and main changed `lib.sh` since its branch left it: not merged; the developer's next round merges main in, proves it on the tests and pushes it"
     - "1 review round due, run: merge request 2"
     - "merged-from-base merge request 2: behind main, it merges clean: main merged into workline/developer/3, the tests green on the merge (3 tests passed); a merge commit pushed, nothing rewritten, no agent asked"
     - "merged-at-once !2"

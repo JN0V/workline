@@ -36,7 +36,7 @@ run:
     echo notes > NOTES.md && git add NOTES.md && git commit -qm 'docs: notes' &&
     workline follow --base main &&
     test "$(git rev-parse workline/developer/3)" = "$head" && echo head-kept-again &&
-    grep -c 'Behind main, not brought up to date' .git/workline/merge-requests/2.md &&
+    grep -c 'Not merged: behind main' .git/workline/merge-requests/2.md &&
     grep -q "at $(git rev-parse --short=7 main)" .git/workline/merge-requests/2.md && echo new-tip-said &&
     (git merge-base --is-ancestor workline/developer/3 main || echo not-merged)
 expect:
@@ -49,4 +49,4 @@ expect:
   stdout: ["head-kept\nhead-kept-again\n1\nnew-tip-said\nnot-merged\n"]
   files:
     lib.sh: {lacks: "mul()"}
-    .git/workline/merge-requests/2.md: {contains: ["state: open", "keeping the branch current is its author's"]}
+    .git/workline/merge-requests/2.md: {contains: ["state: open", "keeping the branch current is its developer's"]}

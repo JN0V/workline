@@ -196,9 +196,9 @@ engine only says the branch is behind.
 - **A request its line blocks, behind `main`**: the engine merges
   nothing into it, whatever blocks it, on every forge.
   - **Merging clean**: `follow` says on the request, in one comment
-    edited as `main` moves (`merge-waits=behind`), that its head lacks
-    `main`'s commits, at which tip, and that keeping it current is its
-    author's. The run's `verdict-red` finding says it too.
+    edited as `main` moves (the refused merge's, amended below), that
+    its head lacks `main`'s commits, at which tip, and that keeping it
+    current is its developer's. The run's `verdict-red` finding says it too.
   - **In conflict**: said as the refused merge says it, for the
     developer's merge round, as before.
 - **No cause read**: [#2697] proposed telling a block the branch causes
@@ -230,8 +230,11 @@ would merge moves from the engine to the developer.
   merging clean, the forge holding it (or, on the local forge, `main`
   having changed one of its files, [#1370]), is said
   `**Not merged: behind main**` in the refused merge's comment, its
-  record (`workline:behind head=… base=…`) in it. Nothing is pushed.
-  The own merge queue picks its head the same way: the one said behind.
+  record in it: the conflict's (`workline:conflict head=… base=…`),
+  read by the same round, git's merge telling a conflict from a clean
+  merge. No new marker nor rule code (ADR-0078 §12): the finding is
+  `merge-refused`. Nothing is pushed. The own merge queue picks its
+  head the same way: the one said behind.
 - **The developer's round brings it up to date**, due at the next
   reconcile:
   - its own code merges `main` in, a two-parent commit, the branch's

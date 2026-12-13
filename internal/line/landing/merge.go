@@ -1050,7 +1050,7 @@ func ownQueue(f forge.Forge, o FollowOptions, res *runner.Result, q []*inLine, s
 		default:
 			before := len(res.Findings)
 			_, up := e.upToDate(true, "its auto-merge on since "+e.st.AutoMergeAt)
-			head, err = slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merge-behind" }), errors.Join(err, up)
+			head, err = slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merge-refused" }), errors.Join(err, up)
 			why = map[bool]string{true: "head of the queue, said behind " + o.Base + " for its developer to bring up to date", false: "passed over: not said behind " + o.Base}[head]
 		}
 		sum += "; " + e.where + ": " + why

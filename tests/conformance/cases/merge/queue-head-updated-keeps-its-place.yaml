@@ -50,7 +50,7 @@ run: {follow: [--base, main]}
 expect:
   status: pass
   summary: "head of the queue"
-  no-findings: [{rule: merge-behind, where: "#8"}, {rule: merge-behind, where: "#7"}]
+  no-findings: [{rule: merge-refused, where: "#8"}, {rule: merge-refused, where: "#7"}]
   not-pushed: [workline/developer/4]
   forge:
     merge-requests:

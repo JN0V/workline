@@ -51,9 +51,9 @@ run: {follow: [--base, main]}
 expect:
   status: pass
   summary: "passed over: checks pending past 30 min"
-  findings: [{rule: merge-behind, where: "#8"}]
+  findings: [{rule: merge-refused, where: "#8"}]
   forge:
     merge-requests:
       - {id: 7, merged: false, comments: 0}
-      - {id: 8, merged: false, comment-contains: ["**Not merged: behind main**", "workline:behind head="]}
+      - {id: 8, merged: false, comment-contains: ["**Not merged: behind main**", "workline:conflict head="]}
   not-pushed: [workline/developer/4]

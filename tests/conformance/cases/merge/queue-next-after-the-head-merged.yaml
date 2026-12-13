@@ -49,6 +49,6 @@ given:
 run: {follow: [--base, main]}
 expect:
   status: pass
-  findings: [{rule: merge-behind, where: "#8"}]
-  no-findings: [{rule: merge-behind, where: "#9"}]
+  findings: [{rule: merge-refused, where: "#8"}]
+  no-findings: [{rule: merge-refused, where: "#9"}]
   not-pushed: [workline/developer/4, workline/developer/5]
