@@ -179,6 +179,14 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 		a.calls = append(a.calls, call{Tick: tick, Role: r.Role.Name, Digest: a.digest(received(r.RunDir, task)), Kind: progress, runDir: r.RunDir, unscripted: true})
 		return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte("- note: \""+note+"\"\n"), 0o644)
 	}
+	if r.Role.Name == "reviewer" && strings.Contains(string(task), changeReview) {
+		// The reviewer's one reader on a pull request (#2760): it finds
+		// nothing that holds the merge. Like the judge, it takes no turn
+		// of the seeded script: a seed plays the same outcomes as before
+		// the reviewer was on the line.
+		a.calls = append(a.calls, call{Tick: tick, Role: r.Role.Name, Digest: a.digest(received(r.RunDir, task)), Kind: progress, runDir: r.RunDir, unscripted: true})
+		return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte(reviewClean), 0o644)
+	}
 	kind, answer := a.next(r.Role.Name)
 	if kind == replayed {
 		return a.replay(r, task, answer)
@@ -194,6 +202,13 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 	answer = strings.ReplaceAll(answer, "ISSUE", issueIn(task))
 	return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte(answer), 0o644)
 }
+
+// changeReview opens the reviewer's task on a change, as against a spec.
+const changeReview = "# The change to review"
+
+// reviewClean is the reader's answer that nothing holds the merge
+// (tests/conformance/fixtures/agents/reader-blocks-nothing.yaml).
+const reviewClean = "- note: |\n    no blocking defect\n"
 
 // unused are the trial's answers no call took, by role.
 func (a *simAgent) unused() map[string]int {

@@ -184,8 +184,8 @@ func (w *world) closesReady(s forge.FakeState, mr forge.FakeItem) bool {
 // accepted: the line of the event `merge-request` on its head, its
 // verdict written (`workline route --verdict`), then `workline follow
 // --verdict` with the project's merge policy. The steps the project
-// routes on `merge-request` judge it: none today; the reviewer goes
-// there (#2760), its verdict kept by this same path.
+// routes on `merge-request` judge it: the reviewer's one reader (#2760),
+// its verdict kept by this same path.
 func (w *world) follow(t *testing.T, at time.Time) []string {
 	_ = os.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	defer func() { _ = os.Unsetenv(clock.Fixed) }()
