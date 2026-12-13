@@ -4,7 +4,7 @@ about: >
   queue, `#7`, changes a line of src/auth/token.go that main changes
   too: it conflicts. main moves. `workline follow` does not update
   `#7`: it is passed over, said in the summary with its reason, and
-  main is merged into the next one, `#8`.
+  the next one, `#8`, is said behind main, for its developer to bring up to date.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -47,9 +47,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#8"}]
-  no-findings: [{rule: merged-from-base, where: "#7"}]
-  pushed:
-    workline/developer/4: {MORE.md: "More.", TWO.md: "Two."}
-  not-pushed: [workline/developer/3]
+  findings: [{rule: merge-behind, where: "#8"}]
+  no-findings: [{rule: merge-behind, where: "#7"}]
+  not-pushed: [workline/developer/4, workline/developer/3]
   summary-file: ["#7: passed over", "#8: head of the queue"]

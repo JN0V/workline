@@ -406,7 +406,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		files, _ := touched(in.Value)
 		if out := slices.DeleteFunc(slices.Clone(files), func(f string) bool {
-			return slices.Contains(r.Conflicts, f) || slices.Contains(r.Brought, f)
+			return slices.Contains(r.Conflicts, f) || slices.Contains(r.Brought, f) || slices.Contains(r.Own, f)
 		}); len(out) > 0 {
 			for _, f := range out {
 				refused = append(refused, devmark.Refusal{File: f, Rule: conflictRule})
@@ -470,7 +470,10 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 	var out []intent.Intention
 	if failed == "" {
 		this.Result, this.Merge = p.Result, "settled"
-		msg := fmt.Sprintf("Merge branch '%s' into %s\n\nConflicts settled: %s", r.Asked[0].Where, r.Branch, strings.Join(r.Conflicts, ", "))
+		msg := fmt.Sprintf("Merge branch '%s' into %s", r.Asked[0].Where, r.Branch)
+		if len(r.Conflicts) > 0 {
+			msg += "\n\nConflicts settled: " + strings.Join(r.Conflicts, ", ")
+		}
 		mr := map[string]any{"push": msg, "merge": r.Merge, "tree": tree}
 		// Its description rewritten at the merge's head (#2572).
 		a = described(runDir, repo, b, r, a, n, true, left, slices.Concat(notes, unread), mr)
@@ -481,6 +484,9 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 			return fail(err)
 		}
 		v.Summary += ", its conflicts settled, the tests " + p.Result
+		if r.Behind {
+			v.Summary = fmt.Sprintf("round %d on %s: %s merged in, its red fixed, the tests %s", n, where, r.Asked[0].Where, p.Result)
+		}
 	} else {
 		this.Result, this.Merge = "no-code", "failed"
 		a.Conflict = r.At // no second round at this head
@@ -488,7 +494,11 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "conflict-not-settled", Level: "warn", Where: where,
 			Message: fmt.Sprintf("%s: nothing pushed; #%d blocked for a person", failed, a.Issue)})
 		why := fmt.Sprintf("its round on pull request %d could not merge %s in: %s", r.MR, r.Asked[0].Where, failed)
-		next := fmt.Sprintf("a person merges %s into `%s`, settles the conflict and pushes, never a rebase; then moves the issue back by its label", r.Asked[0].Where, r.Branch)
+		settle := "settles the conflict"
+		if r.Behind {
+			settle = "fixes the tests"
+		}
+		next := fmt.Sprintf("a person merges %s into `%s`, %s and pushes, never a rebase; then moves the issue back by its label", r.Asked[0].Where, r.Branch, settle)
 		out = append(out, holdFor(repo, a, r, why, next, notes, others)...)
 		if objectedOn(others) {
 			a.Widen = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Objected: true, Draft: b.Draft, Kept: r.Kept}
@@ -510,10 +520,14 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 	var b strings.Builder
 	base := r.Asked[0].Where
-	if failed == "" {
+	switch {
+	case failed == "" && r.Behind:
+		fmt.Fprintf(&b, "**The developer**, round %d: %s merged in, no conflict, its red on the merge fixed, the tests %s. A merge commit, two parents, nothing rewritten: the checks and the reviewer read it next.\n",
+			x.N, base, x.Result)
+	case failed == "":
 		fmt.Fprintf(&b, "**The developer**, round %d: %s merged in, its conflicts settled (`%s`), the tests %s. A merge commit, two parents, nothing rewritten: the checks and the reviewer read it next.\n",
 			x.N, base, strings.Join(r.Conflicts, "`, `"), x.Result)
-	} else {
+	default:
 		fmt.Fprintf(&b, "**The developer**, round %[1]d: %[2]s not merged in, %[3]s. Nothing pushed; its issue #%[4]d is blocked for a person, who merges %[2]s into `%[5]s` and settles the conflict.\n",
 			x.N, base, failed, r.Record.Issue, r.Branch)
 	}
@@ -521,6 +535,9 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 		what := "a file " + base + " changed"
 		if len(r.Edited) > 1 {
 			what = "files " + base + " changed"
+		}
+		if r.Behind {
+			what = "its branch's or " + base + "'s"
 		}
 		fmt.Fprintf(&b, "\nAlso edited, %s: `%s`.\n", what, strings.Join(r.Edited, "`, `"))
 	}

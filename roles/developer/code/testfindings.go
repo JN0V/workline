@@ -151,9 +151,6 @@ func toTesterOnly(r round, b Bounds, repo string) []intent.Intention {
 	if r.GatesAt != "" {
 		a.GatesAt = r.GatesAt
 	}
-	if r.DocsAt != "" {
-		a.DocsAt = r.DocsAt
-	}
 	if r.ChecksAt != "" {
 		a.ChecksAt = r.ChecksAt
 	}

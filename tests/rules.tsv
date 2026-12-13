@@ -429,12 +429,9 @@ verdict-red	engine	internal/line/landing/routine.go
 verdict-unread	engine	internal/line/landing/routine.go
 vetoed	engine	internal/line/landing/routine.go
 waits-for-a-yes	engine	internal/line/landing/routine.go
+merge-behind	engine	internal/line/landing/uptodate.go
 merge-conflict	engine	internal/line/landing/uptodate.go
-merge-red	engine	internal/line/landing/uptodate.go
-merge-refused	engine	internal/line/landing/uptodate.go
-merge-unproven	engine	internal/line/landing/uptodate.go
 merge-unread	engine	internal/line/landing/uptodate.go
-merged-from-base	engine	internal/line/landing/uptodate.go
 refusal-unsaid	engine	internal/line/landing/uptodate.go
 check-error	gate	internal/checks/gate/gate.go
 check-failed	gate	internal/checks/gate/gate.go
@@ -611,6 +608,9 @@ patch-unread	developer	roles/developer/code/bounds.go
 steering-file	developer	roles/developer/code/bounds.go
 checks-unread	developer	roles/developer/code/checks.go
 beyond-the-conflict	developer	roles/developer/code/conflict.go
+merge-unproven	developer	roles/developer/code/behind.go
+merged-from-base	developer	roles/developer/code/behind.go
+no-agent	developer	roles/developer/code/behind.go
 conflict-gone	developer	roles/developer/code/conflict.go
 conflict-not-settled	developer	roles/developer/code/conflict.go
 draft-behind	developer	roles/developer/code/conflict.go

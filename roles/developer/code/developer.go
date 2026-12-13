@@ -40,7 +40,7 @@ import (
 // The role joins the engine by name (internal/runner/contract).
 func init() {
 	contract.Join("developer", contract.Role{Pre: Pre, Post: Post, Code: &contract.Code{
-		ProveMerge: ProveMerge, Guarded: Guarded,
+		Guarded: Guarded,
 		RoundDue: RoundDue, Held: Held, Overlapping: Overlapping, Changed: Changed, RepoFiles: RepoFiles,
 		ClaimHours: func(m map[string]any) int { return SettingsFrom(m).ClaimHours },
 	}})
@@ -83,9 +83,6 @@ type Settings struct {
 	// Level is its autonomy level, LevelFrom where it comes from
 	// (ADR-0060, §3): what its levels lay is Rounds; its task says both.
 	Level, LevelFrom string
-	// rolesDir: where the tester's role is read for the proof, "" the
-	// one the engine gives a role's run (ProveMerge's, from follow).
-	rolesDir string
 	// sortCommit: a proof with no patches, on a commit, sorts its reds
 	// against the base too: the merge round's (#2555).
 	sortCommit bool

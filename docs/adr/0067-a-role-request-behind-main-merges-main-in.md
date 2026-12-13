@@ -220,6 +220,38 @@ engine only says the branch is behind.
 Conformance: merge/local-blocked-behind-main-said-not-merged,
 merge/local-blocked-by-its-branch-said-not-merged.
 
+## Amendment (2026-12-13, decision 12): the developer keeps its branch current
+
+[ADR-0078's decision 12](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation),
+the part the amendment above left: the clean merge when the policy
+would merge moves from the engine to the developer.
+
+- **The engine only says it**: a developer's request behind `main`,
+  merging clean, the forge holding it (or, on the local forge, `main`
+  having changed one of its files, [#1370]), is said
+  `**Not merged: behind main**` in the refused merge's comment, its
+  record (`workline:behind head=… base=…`) in it. Nothing is pushed.
+  The own merge queue picks its head the same way: the one said behind.
+- **The developer's round brings it up to date**, due at the next
+  reconcile:
+  - its own code merges `main` in, a two-parent commit, the branch's
+    head first, and runs the whole test command on it, reds on `main`
+    too or pending not counted;
+  - green: pushed with no force, no agent asked;
+  - red: its agent is asked, its worktree on the merge, to make the
+    tests green, editing its branch's own files and those `main`
+    changed; proven again, pushed only green;
+  - not settled: its issue blocked for a person, as a conflict's round.
+- **Superseded**: the amendment of 2026-11-11 ([#1370]): the engine no
+  longer proves a merge itself; "Not changed here" above.
+- **Unchanged**: a conflict, said for the merge round; a red request,
+  said behind and never merged into ([#2697]); a green request the
+  forge does not hold, merged as it is.
+
+Conformance: merge/behind-held-said-for-the-developer,
+merge/local-behind-same-file-merged-by-the-developer,
+merge/local-behind-merged-red-fixed-by-the-agent.
+
 ## Not chosen
 
 - **A rebase**: rewrites the reviewed and the tester's commits, and

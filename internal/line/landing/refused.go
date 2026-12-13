@@ -91,12 +91,17 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 		issue = fmt.Sprintf("**Its pull request %s is not merged: it conflicts with %s**: its merge was due, %s, but at its head %s, %s and its branch change the same lines%s.\n\n%s\n\n**What a person can do**: bring `%s` up to date with %s, or close %s.",
 			ref, c.Base, due, at, c.Base, where, waits, mr.Branch, c.Base, ref)
 	}
-	var red *redMerged
-	if errors.As(err, &red) {
-		body = fmt.Sprintf("**Not merged: %[7]s with %[1]s merged in**: its merge was due, %[2]s, but %[1]s changed `%[3]s` since its branch left it, and the tests run on %[1]s merged into its head %[4]s: %[5]s.\n\nTwo changes green apart are not green together: nothing is merged, its branch is left as it is. A new head, or %[1]s moving, tries it again.\n\n**What a person can do**: merge %[1]s into `%[6]s` and fix the tests, or close this pull request.",
-			red.Base, due, strings.Join(red.Files, "`, `"), at, red.Proof, mr.Branch, red.state())
-		issue = fmt.Sprintf("**Its pull request %[1]s is not merged: %[7]s with %[2]s merged in**: its merge was due, %[3]s, but at its head %[4]s: %[5]s.\n\n**What a person can do**: merge %[2]s into `%[6]s` and fix the tests, or close %[1]s.",
-			ref, red.Base, due, at, red.Proof, mr.Branch, red.state())
+	var behind *behindBase
+	if errors.As(err, &behind) {
+		waits := fmt.Sprintf("It waits to be brought up to date with %[1]s: the developer's next round merges %[1]s in, a merge commit, nothing rewritten, proves it on the tests and pushes it; a red there is its agent's to fix. Its checks and the reviewer read the new head, then the merge policy weighs it again "+
+			"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).", behind.Base)
+		if behind.Failed {
+			waits = fmt.Sprintf("The developer's round could not bring it up to date: its issue is blocked for a person, who merges %[1]s into `%[2]s`, fixes the tests and pushes, never a rebase. A new head is weighed again, as any head.", behind.Base, mr.Branch)
+		}
+		body = fmt.Sprintf("**Not merged: behind %[1]s**: its merge was due, %[2]s, but at its head %[3]s, %[4]s.\n\n%[5]s\n\n**What a person can do**: merge %[1]s into `%[6]s`, or close this pull request.",
+			behind.Base, due, at, behind.Error(), waits, mr.Branch)
+		issue = fmt.Sprintf("**Its pull request %[1]s is not merged: behind %[2]s**: its merge was due, %[3]s, but at its head %[4]s, %[5]s.\n\n%[6]s",
+			ref, behind.Base, due, at, behind.Error(), waits)
 	}
 	unsaid := func(err error) {
 		say("refusal-unsaid", "warn", "its refused merge could not be said on it or its issue: "+forge.Said(err))
@@ -105,8 +110,8 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	if c != nil && c.Commit != "" && !c.Failed {
 		body += "\n\n" + devmark.ConflictMark(tip, c.Commit) // the merge round's record
 	}
-	if red != nil && !red.Unproven {
-		body += "\n\n" + redMark(tip, red.BaseTip) // not proven again at this head and base
+	if behind != nil && !behind.Failed {
+		body += "\n\n" + devmark.BehindMark(tip, behind.BaseTip) // the developer's round's record
 	}
 	if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, refusedSticky(0), true); err != nil {
 		unsaid(err)

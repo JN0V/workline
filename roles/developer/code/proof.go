@@ -75,7 +75,7 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 	if n != nil {
 		p.Test, p.Runs = n.Test, max(1, n.Runs)
 	}
-	ts, err := testerSettingsIn(s.rolesDir, repo)
+	ts, err := testerSettings(repo)
 	if err != nil {
 		p.Result, p.Why = devmark.Unproven, err.Error()
 		return p, nil
@@ -326,16 +326,7 @@ func withMain(repo, at string) (commit, why string, err error) {
 // its test command and report are the project's tests, one setting for
 // both roles.
 func testerSettings(repo string) (contract.TestSettings, error) {
-	return testerSettingsIn("", repo)
-}
-
-// testerSettingsIn are the tester's settings, its role read in rolesDir,
-// "" the one the engine gives a role's run.
-func testerSettingsIn(rolesDir, repo string) (contract.TestSettings, error) {
-	if rolesDir == "" {
-		rolesDir = os.Getenv("WORKLINE_ROLES_DIR")
-	}
-	r, err := role.Load(rolesDir, "tester")
+	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), "tester")
 	if err != nil {
 		return contract.TestSettings{}, fmt.Errorf("the tester's role, whose test-command the proof runs: %w", err)
 	}
@@ -515,22 +506,4 @@ func issueTitle(runDir string, issue int) string {
 		return ""
 	}
 	return strings.TrimSpace(t)
-}
-
-// ProveMerge runs the project's test command whole on at, a merge of the
-// base into a request made by the engine, on a fresh checkout of it: the
-// proof that two changes green apart are green together (#1370). Whole,
-// never the proof-command's folders: a clash may sit in a file neither
-// change touched. The developer's proof-seconds bound it. rolesDir: where
-// the roles are read, as the engine resolves them.
-func ProveMerge(rolesDir, repo, at string) devmark.Proof {
-	var s Settings
-	if r, err := role.Load(rolesDir, "developer"); err == nil {
-		if cfg, err := role.LoadProjectConfig(repo); err == nil {
-			s = SettingsFrom(r.MergedSettings(cfg))
-		}
-	}
-	s.ProofCommand, s.rolesDir = "", rolesDir
-	p, _ := Prove(repo, at, nil, nil, nil, s)
-	return p
 }

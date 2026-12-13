@@ -1,7 +1,7 @@
 case: merge/queue-head-updated-keeps-its-place
 about: >
   Two accepted developer pull requests behind main, `!7` first in the
-  queue. The queue updated `!7` ten minutes ago: it is no longer behind,
+  queue. Its developer brought `!7` up to date ten minutes ago: it is no longer behind,
   its own checks are pending. `workline follow` keeps it the head of the
   queue while they run: nothing else is updated, so the checks run once
   per merge, and the summary still says it is the head of the queue.
@@ -50,7 +50,7 @@ run: {follow: [--base, main]}
 expect:
   status: pass
   summary: "head of the queue"
-  no-findings: [{rule: merged-from-base, where: "#8"}, {rule: merged-from-base, where: "#7"}]
+  no-findings: [{rule: merge-behind, where: "#8"}, {rule: merge-behind, where: "#7"}]
   not-pushed: [workline/developer/4]
   forge:
     merge-requests:

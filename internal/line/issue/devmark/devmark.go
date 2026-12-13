@@ -59,6 +59,14 @@ func ConflictMark(head, base string) string {
 	return fmt.Sprintf("<!-- workline:conflict head=%s base=%s -->", head, base)
 }
 
+// BehindMark is the record of head behind base, the tip of its base
+// branch, merging clean: the developer's next round merges base in
+// (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
+// decision 12).
+func BehindMark(head, base string) string {
+	return fmt.Sprintf("<!-- workline:behind head=%s base=%s -->", head, base)
+}
+
 // MergeBundle is the run's git bundle of the settled merge's objects,
 // under its directory: in CI the apply starts from another clone, which
 // gets the run directory only (#1704).

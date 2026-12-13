@@ -86,8 +86,8 @@ func TestOwnQueueUpdatesNothingWhenTheForgesQueueIsUnread(t *testing.T) {
 	}
 	warned := false
 	for _, x := range res.Findings {
-		if x.Rule == "merged-from-base" {
-			t.Errorf("main merged into %s though the forge's queue is unread", x.Where)
+		if x.Rule == "merge-behind" {
+			t.Errorf("%s said behind for its developer though the forge's queue is unread", x.Where)
 		}
 		warned = warned || x.Level == "warn"
 	}

@@ -1,13 +1,13 @@
-case: merge/behind-held-merged-in-clean
+case: merge/behind-held-said-for-the-developer
 about: >
   A role request the forge holds behind its base, its checks green, is
-  brought up to date by the engine alone, no agent (ADR-0067): `!7`, the
-  developer's, accepted, its auto-merge on, but the forge would not merge
-  it (a base that must be up to date). main moved since, in another file:
-  git merges it clean. `workline follow` commits the merge, the branch's
-  head first, main second, and pushes it with no force; the forge's
-  checks run on the new head, and its auto-merge merges it then. Never a
-  rebase: the branch's own commit keeps its id.
+  not brought up to date by the engine: keeping the branch current is
+  its developer's (ADR-0078, decision 12). `!7`, the developer's,
+  accepted, its auto-merge on, but the forge would not merge it (a base
+  that must be up to date). main moved since, in another file: git
+  merges it clean. `workline follow` pushes nothing: it says on `!7`
+  that it is behind main, its record in it, for the developer's next
+  round to merge main in.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -35,12 +35,9 @@ given:
 run: {follow: [--base, main]}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#7", message: "behind main and held by the forge, it merges clean: main merged into workline/developer/3, a merge commit pushed, nothing rewritten"}]
+  findings: [{rule: merge-behind, level: info, where: "#7", message: "behind main, it merges clean, and the forge holds it behind: not merged; the developer's next round merges main in, proves it on the tests and pushes it"}]
   no-findings: [{rule: merged-at-once}, {rule: merge-conflict}]
-  pushed:
-    workline/developer/3: {MORE.md: "More.", src/auth/token.go: "7200"}
-  pushed-message:
-    workline/developer/3: "Merge branch 'main' into workline/developer/3"
+  not-pushed: [workline/developer/3]
   forge:
     merge-requests:
-      - {id: 7, merged: false, comments: 0}
+      - {id: 7, merged: false, comment-contains: ["**Not merged: behind main**", "the developer's next round merges main in", "workline:behind head="]}

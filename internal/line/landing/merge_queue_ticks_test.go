@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,9 +19,12 @@ import (
 // simulated forge between ticks as a repository requiring branches up to
 // date does it: a branch pushed runs its checks, pending one tick then
 // green; one up to date, its checks green, its auto-merge on, merges, and
-// main moves on, leaving the others behind. Main is merged into them 3
-// times in all, one per merge: the head the queue updated keeps its place
-// while its checks run, so the next is not updated too early (5 before).
+// main moves on, leaving the others behind. The engine merges nothing in:
+// it says the head of the queue behind, and the developer's round, simulated
+// between ticks, merges main into it (decision 12). Main is merged into
+// them 3 times in all, one per merge: the head the queue said behind keeps
+// its place while its checks run, so the next is not said behind too early
+// (5 before).
 func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI", "WORKLINE_CLOCK"} {
 		t.Setenv(v, "")
@@ -135,16 +139,26 @@ func TestOwnQueueUpdatesOncePerMerge(t *testing.T) {
 	for n := 0; n < 20; n++ {
 		res := Follow(FollowOptions{Repo: repo, Forge: "fake:" + file, Base: "main", Merge: "cautious"})
 		summaries = append(summaries, res.Summary)
+		load()
+		sync()
 		for _, f := range res.Findings {
 			if f.Rule == "merged-from-base" {
-				updates++
+				t.Fatalf("tick %d: the engine merged main in: %s", n+1, f.Message)
 			}
 			if f.Rule == "follow-failed" {
 				t.Fatalf("tick %d: %s", n+1, f.Message)
 			}
+			if f.Rule == "merge-behind" {
+				// The developer's round on it: main merged in, pushed.
+				id, _ := strconv.Atoi(strings.TrimPrefix(f.Where, "#"))
+				branch := fmt.Sprintf("%s%d", devmark.Branch, id-10)
+				run("checkout", "-q", branch)
+				run("merge", "-q", "--no-edit", "main")
+				run("push", "-q", "origin", branch)
+				run("checkout", "-q", "main")
+				updates++
+			}
 		}
-		load()
-		sync()
 		tick()
 		save()
 		left := 0

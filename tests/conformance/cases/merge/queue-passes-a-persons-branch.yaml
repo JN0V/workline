@@ -3,8 +3,8 @@ about: >
   A person's branch, `#7` (feat/sessions), accepted and held behind,
   green, first in the queue; the developer's `#8` behind it. main
   moves. `workline follow` never updates a person's branch: `#7` is
-  passed over, said "a person's branch", and main is merged into the
-  next one, `#8`.
+  passed over, said "a person's branch", and the next one, `#8`, is
+  said behind main, for its developer to bring up to date.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -47,9 +47,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#8"}]
-  no-findings: [{rule: merged-from-base, where: "#7"}]
-  pushed:
-    workline/developer/4: {MORE.md: "More.", TWO.md: "Two."}
-  not-pushed: [feat/sessions]
+  findings: [{rule: merge-behind, where: "#8"}]
+  no-findings: [{rule: merge-behind, where: "#7"}]
+  not-pushed: [workline/developer/4, feat/sessions]
   summary-file: ["#7: passed over", "a person's branch", "#8: head of the queue"]

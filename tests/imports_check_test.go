@@ -277,7 +277,6 @@ func checkLayers(root string) ([]string, error) {
 // edge. A move takes its lines out; nothing is added.
 var layersPending = []string{
 	// The runner reads the issue's record and the line's states.
-	"internal/runner/contract (runner) -> internal/line/issue/devmark (line/issue)",
 	"internal/runner/contract (runner) -> internal/line/issue/docmark (line/issue)",
 	"internal/runner (runner) -> internal/line/issue/record (line/issue)",
 	"internal/runner (runner) -> internal/line/landing/release (line/landing)",

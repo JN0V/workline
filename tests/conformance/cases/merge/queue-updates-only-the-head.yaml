@@ -3,8 +3,8 @@ about: >
   A repository that requires branches up to date, three accepted pull
   requests held behind, their checks green: `#7`, `#8` and `#9`, each
   the developer's, auto-merge on, turned on in this order. main moves.
-  `workline follow` merges main into the first only, and nothing is
-  pushed to the two others. Its summary says the first "head of the
+  `workline follow` says the first alone behind main, for its developer
+  to bring up to date, and pushes nothing to any. Its summary says the first "head of the
   queue", the others "queued, position 2" and "queued, position 3".
 given:
   repo: documented
@@ -63,9 +63,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#7"}]
-  no-findings: [{rule: merged-from-base, where: "#8"}, {rule: merged-from-base, where: "#9"}]
-  pushed:
-    workline/developer/3: {MORE.md: "More.", ONE.md: "One."}
-  not-pushed: [workline/developer/4, workline/developer/5]
+  findings: [{rule: merge-behind, where: "#7"}]
+  no-findings: [{rule: merge-behind, where: "#8"}, {rule: merge-behind, where: "#9"}]
+  not-pushed: [workline/developer/3, workline/developer/4, workline/developer/5]
   summary-file: ["#7: head of the queue", "#8: queued, position 2", "#9: queued, position 3"]

@@ -1,0 +1,45 @@
+case: merge/local-behind-merged-red-fixed-by-the-agent
+about: >
+  With `forge: local`, two changes green apart can be red together
+  (#1370). `!2`, the developer's fix for bug #3, adds mul() to lib.sh,
+  green and reviewed; main meanwhile added sub() at the top of lib.sh and
+  a test that lib.sh defines two functions, green on main. git merges
+  them with no conflict. `workline follow` merges nothing and moves no
+  branch: it says on `!2` that it is behind main, for its developer
+  (ADR-0078, decision 12). The developer's round merges main in, runs
+  the tests on the merge: red. Its agent is asked then, on the merge, and
+  fixes main's test, a file main brought. The tests proven green again,
+  the merge commit is pushed, the branch's head first, main second.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'sub() { echo $(($1 - $2)); }\\nadd() { echo $(($1 + $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"()\" lib.sh)\" = 2 ]\\n' > tests/test_two_functions.sh && git add lib.sh tests && git commit -qm 'feat: sub'"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    head=$(git rev-parse workline/developer/3);
+    workline follow --base main --verdict .git/verdict.json &&
+    test "$(git rev-parse workline/developer/3)" = "$head" && echo branch-kept &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-fixes-the-merge.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
+    git merge-base --is-ancestor "$head" workline/developer/3 && echo head-kept
+expect:
+  exit: 0
+  stderr:
+    - "merge-behind !2 (info): behind main, it merges clean, and main changed `lib.sh` since its branch left it: not merged; the developer's next round merges main in, proves it on the tests and pushes it"
+    - "1 review round due, run: merge request 2"
+    - "proof-green merge request 2"
+  stderr-lacks: ["merged-at-once", "conflict-not-settled"]
+  stdout: ["branch-kept\n3\nmain-in\nhead-kept\n"]
+  branches:
+    workline/developer/3:
+      lib.sh: "sub() { echo $(($1 - $2)); }\nadd() { echo $(($1 + $2)); }\nmul() { echo $(($1 * $2)); }"
+      tests/test_two_functions.sh: "= 3 ]"
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["**Not merged: behind main**", "workline:behind head=", "main merged in, no conflict, its red on the merge fixed, the tests green", "\"merge\":\"settled\""]

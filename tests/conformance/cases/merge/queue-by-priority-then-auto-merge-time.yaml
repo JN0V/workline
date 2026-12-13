@@ -3,8 +3,9 @@ about: >
   Two accepted pull requests held behind, green: `#7`, whose auto-merge
   was turned on first, closes issue 3 with no priority; `#8`, whose
   auto-merge was turned on last, closes issue 4, priority 1. main
-  moves. `workline follow` merges main into `#8` first, the
-  priority-1 one, and into `#7` not at all; `#7` is queued behind it.
+  moves. `workline follow` says `#8` behind main first, the
+  priority-1 one, for its developer to bring up to date, and `#7` not
+  at all; `#7` is queued behind it. Nothing is pushed.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -54,9 +55,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#8"}]
-  no-findings: [{rule: merged-from-base, where: "#7"}]
-  pushed:
-    workline/developer/4: {MORE.md: "More.", TWO.md: "Two."}
-  not-pushed: [workline/developer/3]
+  findings: [{rule: merge-behind, where: "#8"}]
+  no-findings: [{rule: merge-behind, where: "#7"}]
+  not-pushed: [workline/developer/4, workline/developer/3]
   summary-file: ["#8: head of the queue", "#7: queued, position 2"]

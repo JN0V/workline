@@ -282,13 +282,6 @@ hold:
   `developer/red-check-is-a-round`, `red-check-read-once`,
   `red-check-waits-for-the-others`, `red-check-of-workline-asks-nothing`,
   `routing/reconcile-lists-a-red-check-round`.
-- **The documentalist's block is a round** ([#2248](https://github.com/JN0V/workline/issues/2248)):
-  a user page its change takes over its budget, read from the check
-  `workline findings` at its head, asked once a head; a page over on
-  the base asks nothing; the reconciler wakes it
-  ([what a round reads](review-inputs.md)). Cases
-  `developer/docs-block-is-a-round`, `docs-block-read-once`,
-  `docs-debt-asks-nothing`.
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).
@@ -409,10 +402,17 @@ hold:
 - **Behind main** ([#1353](https://github.com/JN0V/workline/issues/1353),
   [ADR-0067](../../../docs/adr/0067-a-role-request-behind-main-merges-main-in.md)):
   its merge refused for a conflict, one round merges `main` in, the
-  markers settled, the engine's two-parent commit pushed with no force;
-  clean and held by the forge, the engine merges it in alone. Cases
+  markers settled, the engine's two-parent commit pushed with no force.
+  Clean and held by the forge, or on the local forge `main` having
+  changed one of its files: `follow` says it behind, and the
+  developer's round merges `main` in, proves it and pushes it, no agent;
+  a red on the merge goes to its agent
+  ([ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  Cases
   `merge/local-conflict-merged-in-by-a-round`,
-  `merge/behind-held-merged-in-clean`,
+  `merge/behind-held-said-for-the-developer`,
+  `merge/local-behind-same-file-merged-by-the-developer`,
+  `merge/local-behind-merged-red-fixed-by-the-agent`,
   `merge-round-dropping-main-not-pushed`,
   `merge-round-markers-left-stops`. Tried: its pull request's `## Tried`
   ([#1368](https://github.com/JN0V/workline/pull/1368)); in V1 round 3,

@@ -1,12 +1,12 @@
-case: merge/behind-cancelled-follow-merged-in
+case: merge/behind-cancelled-follow-said-for-the-developer
 about: >
   An accepted pull request behind its base, whose forge holds it for it
   (a ruleset requiring up-to-date branches), its only non-green check the
   line's own `follow` run, CANCELLED (the forge cancels the runs a newer
   label replaces): the cancelled `follow` is no check of the change, so
-  the engine alone brings the branch up to date. `workline follow`
-  commits the base merged in, the branch's head first, the base second,
-  and pushes it with no force; its checks run on the new head.
+  the request is due to be brought up to date. `workline follow` pushes
+  nothing: it says it behind main, its record in it, for its developer's
+  next round (ADR-0078, decision 12).
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -34,12 +34,9 @@ given:
 run: {follow: [--base, main]}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#7", message: "behind main and held by the forge, it merges clean: main merged into workline/developer/3, a merge commit pushed, nothing rewritten"}]
+  findings: [{rule: merge-behind, level: info, where: "#7", message: "behind main, it merges clean, and the forge holds it behind: not merged; the developer's next round merges main in, proves it on the tests and pushes it"}]
   no-findings: [{rule: merged-at-once}, {rule: merge-conflict}, {rule: checks-red}]
-  pushed:
-    workline/developer/3: {MORE.md: "More.", src/auth/token.go: "7200"}
-  pushed-message:
-    workline/developer/3: "Merge branch 'main' into workline/developer/3"
+  not-pushed: [workline/developer/3]
   forge:
     merge-requests:
-      - {id: 7, merged: false, comments: 0}
+      - {id: 7, merged: false, comment-contains: ["**Not merged: behind main**", "the developer's next round merges main in", "workline:behind head="]}

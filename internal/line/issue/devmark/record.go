@@ -105,10 +105,6 @@ type Act struct {
 	// ChecksAt: the head its last round read the project's red checks
 	// at: the same head is never asked twice (#917).
 	ChecksAt string `json:"checks-at,omitempty"`
-	// DocsAt: the head its last round read the documentalist's block at,
-	// a user page taken over its budget: the same head is never asked
-	// twice (#2248).
-	DocsAt string `json:"docs-at,omitempty"`
 	// Suggested: the digest of each refused change already posted for a
 	// person (Digest of its file and diff): the same change is posted
 	// once, never again at each round that refuses it.

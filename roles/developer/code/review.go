@@ -64,7 +64,6 @@ type round struct {
 	At       string `json:"at,omitempty"`        // its branch's head, where its fix starts
 	GatesAt  string `json:"gates-at,omitempty"`  // the head the gates' findings asked were read at
 	ChecksAt string `json:"checks-at,omitempty"` // the head the project's red checks were read at
-	DocsAt   string `json:"docs-at,omitempty"`   // the head the documentalist's block was read at (#2248)
 	// ChecksUnread: why the forge did not say the project's checks.
 	ChecksUnread string `json:"checks-unread,omitempty"`
 	// Back: the product owner sent the issue back since the record's ask
@@ -106,6 +105,13 @@ type round struct {
 	// wrong. Edited: those it did, said on its comment for the reviewer.
 	Brought []string `json:"brought,omitempty"`
 	Edited  []string `json:"edited,omitempty"`
+	// Behind: a round on its branch behind the base, merging clean
+	// (decision 12): the developer merges it in, no agent; Proof, the
+	// tests on that merge. Red, its agent fixes the merge, in the files
+	// the base brought and its branch's own (Own).
+	Behind bool           `json:"behind,omitempty"`
+	Proof  *devmark.Proof `json:"proof,omitempty"`
+	Own    []string       `json:"own,omitempty"`
 	// Description: its pull request's description as the round read it,
 	// a person's edit in it kept apart; Draft, whether it was a Draft
 	// (#2572). Rewrite: the description a ready run writes.
@@ -148,7 +154,7 @@ func waited(a devmark.Act, asked []devmark.Asked) []devmark.Asked {
 // one resolved, the latest first.
 func lineDetails(asked []devmark.Asked, threads []forge.Thread, wrote func(forge.Note) bool) {
 	for i, a := range asked {
-		if a.Holds == "a person" || a.Holds == issueHolds || a.Holds == gateHolds || a.Holds == docsHolds || a.Holds == checkHolds || a.Holds == testerHolds || a.Holds == keptHolds {
+		if a.Holds == "a person" || a.Holds == issueHolds || a.Holds == gateHolds || a.Holds == checkHolds || a.Holds == testerHolds || a.Holds == keptHolds {
 			continue
 		}
 		_, title, _ := strings.Cut(strings.TrimPrefix(a.Key, a.Lens+"|"), "|")
@@ -242,6 +248,14 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			return code
 		}
 		return conflictPre(runDir, repo, s, f, b, mr, a, head, base)
+	}
+	// Behind its base, merging clean, its merge held for it: the developer
+	// brings it up to date, no agent but for a red (decision 12).
+	if base, due := behindDue(kept, a, repo, head); due {
+		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
+			return code
+		}
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
 	}
 	// The review's test findings on code are the tester's (#1265): its
 	// issue and bounds read first, when the review asks one.
@@ -533,8 +547,6 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	r.GatesAt, r.Asked = at, append(r.Asked, gates...)
 	// The documentalist's block, a user page taken over its budget: the
 	// route stops there, no reviewer runs, the round asks it (#2248).
-	docsAt, docs := docsAsked(f, a, head)
-	r.DocsAt, r.Asked = docsAt, append(r.Asked, docs...)
 	if r.Back = back; back || legacyNoCode(a) || len(keptNow) > 0 {
 		a.ChecksAt = "" // asked again at its head: new bounds, a test kept, or a round that could not ask for them
 	}
@@ -592,7 +604,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		r.Asked = append(r.Asked, devmark.Asked{Key: "issue|" + r.Body, Where: fmt.Sprintf("#%d", a.Issue), Holds: issueHolds,
 			Text: "its body changed since its code was written"})
 	}
-	return r, newReview || at != "" || docsAt != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
+	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
 }
 
 // RoundDue says whether a review round is due on the developer's merge
@@ -627,6 +639,9 @@ func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	}
 	if _, due := conflictNow(f, kept, a, repo, mr, branchHead(f, repo, mr.Branch)); due {
 		return true, nil // its merge refused for a conflict: a merge round (ADR-0067)
+	}
+	if _, due := behindDue(kept, a, repo, branchHead(f, repo, mr.Branch)); due {
+		return true, nil // its merge held behind its base: the developer merges it in (decision 12)
 	}
 	head, _ := gitOut(repo, "rev-parse", "--verify", "-q", "refs/remotes/origin/"+mr.Branch)
 	r, _, err := readAsked(f, kept, repo, a, mr, head)
@@ -693,10 +708,6 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		}
 		if a.Holds == keptHolds {
 			fmt.Fprintf(&t, "- %s. Make it pass; or, if you cannot, say why in a note: the issue goes to a person, no second objection waited for at this head.\n", keptLine(a))
-			continue
-		}
-		if a.Holds == docsHolds {
-			fmt.Fprintf(&t, "- %s%s. Condense the page or split it, within its budget, keeping what its reader needs.\n", docsLine(a), seen)
 			continue
 		}
 		if a.Holds == gateHolds {
@@ -790,9 +801,6 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	if r.GatesAt != "" {
 		a.GatesAt = r.GatesAt
 	}
-	if r.DocsAt != "" {
-		a.DocsAt = r.DocsAt
-	}
 	if r.ChecksAt != "" {
 		a.ChecksAt = r.ChecksAt
 	}
@@ -820,8 +828,6 @@ func texts(l []devmark.Asked) []string {
 			out[i] = fmt.Sprintf("the issue, %s: %s", a.Where, a.Text)
 		case gateHolds:
 			out[i] = gateLine(a)
-		case docsHolds:
-			out[i] = docsLine(a)
 		case checkHolds:
 			out[i] = checkLine(a)
 		case testerHolds:
@@ -856,6 +862,9 @@ func reviewPost(runDir, repo string, s Settings) int {
 	where := fmt.Sprintf("merge request %d", r.MR)
 	if r.Ready {
 		return readyPost(runDir, r)
+	}
+	if r.Behind && r.Proof != nil && r.Proof.Result == devmark.Green && r.Backstop == "" && r.Stalled == nil {
+		return cleanPost(runDir, repo, r)
 	}
 	if r.Merge != "" && r.Backstop == "" && r.Stalled == nil {
 		return mergePost(runDir, repo, s, r)
@@ -1127,9 +1136,6 @@ func reviewPost(runDir, repo string, s Settings) int {
 	}
 	if r.GatesAt != "" {
 		a.GatesAt = r.GatesAt
-	}
-	if r.DocsAt != "" {
-		a.DocsAt = r.DocsAt
 	}
 	if r.ChecksAt != "" {
 		a.ChecksAt = r.ChecksAt

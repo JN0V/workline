@@ -27,14 +27,6 @@ comment.
     workflow named `workline …`, a check or status named `workline…`:
     their records say what to fix.
   - **Read on GitHub**; the checks not read are said (`checks-unread`).
-- **A user page taken over its budget** ([#2248](https://github.com/JN0V/workline/issues/2248)):
-  the round reads a documentalist's block from the annotations of the
-  check `workline findings` at its branch's head, and condenses or
-  splits the page. Since the documentalist only warns on a pull request
-  ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)),
-  none reaches it: a warning is never asked.
-  Once a head: the head kept in the record (`docs-at`); no event wakes
-  it, the hourly reconciler does.
 - **The issue's body changed** ([#1271](https://github.com/JN0V/workline/issues/1271)):
   a person rewrote the issue after the code was written; the record
   keeps the body it read.

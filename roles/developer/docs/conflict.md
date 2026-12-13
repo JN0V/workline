@@ -1,6 +1,7 @@
 ---
 sources:
   - roles/developer/code/conflict.go
+  - roles/developer/code/behind.go
   - internal/line/landing/uptodate.go
   - internal/runner/engine.go
   - internal/line/landing/code.go
@@ -13,48 +14,61 @@ verified: agent:claude-code
 ```mermaid
 flowchart LR
   refused["<b>Its merge</b><br/>the policy says yes,<br/>main moved"]
-  clean["<b>Clean</b><br/>the engine merges<br/>main in"]
-  round(["Developer<br/>a merge round"])
+  said["<b>follow</b><br/>says it behind"]
+  clean["<b>Developer</b><br/>merges main in,<br/>proves it, pushes"]
+  round(["Developer's agent<br/>a conflict, or a red"])
   person["<b>A person</b><br/>one round failed"]
-  refused --> clean
-  refused --> round --> clean
+  refused --> said --> clean
+  clean --> round --> clean
   round --> person
 ```
 
 Another request merged first, and this one no longer merges
 ([ADR-0067](../../../docs/adr/0067-a-role-request-behind-main-merges-main-in.md)).
 `main` is merged in, never rebased: no commit loses its id, nothing is
-force-pushed.
+force-pushed. Keeping the branch current is its developer's; the engine
+merges nothing in, it only says the branch is behind
+([ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
 
 ## When
 
 - **When the policy would merge it** (`workline follow`): the
   developer's request, its verdict passed, accepted or a fix.
-- **Its verdict red, its head behind `main`**: the engine merges
-  nothing into it, whatever blocks it. Keeping the branch current is
-  its developer's
-  ([ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
-  `follow` says, in one comment edited as `main` moves, that it is
-  behind and at which tip of `main`
+- **Its verdict red, its head behind `main`**: nothing is merged into
+  it, whatever blocks it. `follow` says, in one comment edited as `main`
+  moves, that it is behind and at which tip of `main`
   ([#2697](https://github.com/JN0V/workline/issues/2697)). In conflict,
   it is said for the merge round, as below.
 - **In conflict**: git's merge of `main`, in memory, meets a conflict.
   Said on the request and its issue, in the refused merge's comment
   (`**Not merged: it conflicts with main**`), the files named; edited
-  when the round fails, or the engine brings it up to date.
+  when the round fails.
 - **In conflict, nothing said yet**: `main` moved into the developer's
   request since its last round. The reconciler finds the merge round
   due all the same, from git's merge of `main`.
-- **Clean, held by the forge** (a base that must be up to date): the
-  engine merges `main` in alone, no agent, and pushes the merge.
-- **Clean, on the local forge, `main` having changed one of its files**:
-  no check runs on `main` there, so the engine merges `main` in, runs
-  the whole test command on the merge, and moves the branch there only
-  green; the next reconcile reviews it, then it merges. Red: nothing
-  moves, said on the request and its issue
-  ([#1370](https://github.com/JN0V/workline/issues/1370)).
+- **Clean, held by the forge** (a base that must be up to date), or
+  **clean, on the local forge, `main` having changed one of its files**
+  (no check runs on `main` there,
+  [#1370](https://github.com/JN0V/workline/issues/1370)): `follow` says
+  it behind, `**Not merged: behind main**`, its record in the comment.
+  The developer's next round brings it up to date (below).
 - **Never**: a green request that merges clean, the forge not holding
   it: it merges as it is, nothing pushed to it.
+
+## Brought up to date, clean
+
+- **No agent**: the developer's own code merges `main` in, a merge
+  commit, the branch's head first, and runs the whole test command on
+  it; a red on `main` too, or pending, is not counted
+  ([proof](proof.md#the-bases-reds)).
+- **Green**: pushed with no force; the checks and the reviewer read the
+  new head, then the policy weighs it again.
+- **Red**: its agent is asked, its worktree on the merge, to make the
+  tests green. It may edit its branch's own files and those `main`
+  changed, nothing else. Proven again, pushed only green; else the
+  issue goes to a person, as below.
+- **Not run whole** (a timeout): nothing pushed, tried again at the
+  next round.
 
 ## The merge round
 
@@ -83,10 +97,11 @@ force-pushed.
 
 ## One round only
 
-- **Markers left, edits that do not apply, or tests red**: nothing
+- **Markers left, edits that do not apply, or tests red** (a conflict
+  or a red after a clean merge): nothing
   pushed, its issue blocked for a person, the reason on the request and
   the issue.
 - **The person**: merges `main` into the branch, settles it, pushes;
   never a rebase. Then moves the issue back by its label.
 - **A person's yes** covers the head it was given on: a settled merge is
-  a new head, asked again; the engine's clean merge keeps it.
+  a new head, asked again; a clean merge with no agent keeps it.
