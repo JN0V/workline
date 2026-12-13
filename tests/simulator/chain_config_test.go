@@ -4,10 +4,12 @@ package simulator
 // .workline/config.yaml copied whole at 03205a6590a9 (JN0V/DomoticsCore),
 // comments cut, plus one gate on its pull requests, which DomoticsCore
 // has not yet: a static check, here g++'s syntax check of every
-// component's public headers (an _impl.h is read through its own). The chain the pairs cut from: an issue through the
-// product owner, the spec reviewer, the tester and the developer; its
-// pull request through the committer, the documentalist, the gate, the
-// tester and the reviewer.
+// component's public headers (an _impl.h is read through its own).
+//
+// The chain the pairs cut from: an issue through the product owner, the
+// spec reviewer, the tester and the developer; its pull request through
+// the committer, the documentalist, the gate, the tester and the
+// reviewer.
 const chainConfig = `roles:
   committer:
     settings:

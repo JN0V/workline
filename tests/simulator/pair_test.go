@@ -114,6 +114,8 @@ func newPair(t *testing.T, cfg string, is forge.FakeItem, answers map[string][]s
 	t.Helper()
 	work := t.TempDir()
 	hermetic(t, work)
+	// Each tick sets the clock (tick); the caller's put back at the end.
+	t.Setenv(clock.Fixed, "")
 	repo := filepath.Join(work, "repo")
 	for _, d := range []string{"repo", "origin.git"} {
 		if out, err := exec.Command("cp", "-a", filepath.Join(filepath.Dir(repoTemplate), d), filepath.Join(work, d)).CombinedOutput(); err != nil {
@@ -168,9 +170,13 @@ func newPair(t *testing.T, cfg string, is forge.FakeItem, answers map[string][]s
 // tick is one reconcile, the clock 8 h on after it, as the simulator's.
 func (p *pair) tick() {
 	p.ticks++
+	// tick is the package's, read by the agents' calls (agent_test.go);
+	// every test that ticks sets it, none reads another's.
 	tick = p.ticks
+	// The clock, for the engine and the role scripts alike: newPair's
+	// t.Setenv puts the caller's value back at the end and forbids a
+	// parallel run; it stays at the last tick's between ticks.
 	_ = os.Setenv(clock.Fixed, p.at.Format(time.RFC3339))
-	defer func() { _ = os.Unsetenv(clock.Fixed) }()
 	defer agent.Hook("pair", p.agent)()
 	before, err := p.w.read()
 	p.last = states.RunWith(states.ReconcileEvent, runner.Options{Repo: p.w.repo, RolesDir: p.w.roles, AI: "hook:pair",
@@ -252,9 +258,9 @@ func (p *pair) taskOf(role string, n int) string {
 
 func hasLabel(is forge.FakeItem, l string) bool { return slices.Contains(is.Labels, l) }
 
-// TestChainConfigLoads: the chain's config reads as the engine reads it,
+// TestPairChainConfigLoads: the chain's config reads as the engine reads it,
 // its routing and its gate, on the simulator's repository.
-func TestChainConfigLoads(t *testing.T) {
+func TestPairChainConfigLoads(t *testing.T) {
 	p := newPair(t, chainConfig, forge.FakeItem{ID: 1, Title: "x", Body: "x"}, nil)
 	if !slices.Equal(p.w.cfg.Events["issue"], []string{"product-owner", "reviewer", "tester", "developer"}) {
 		t.Errorf("the issue's chain: %v", p.w.cfg.Events["issue"])
