@@ -36,7 +36,9 @@ type stepFacts struct {
 	// person: a person's ready the line leaves in place after the
 	// tester's refusal (personReady); personKept: said once already.
 	person, personKept bool
-	// at: the moment of the step, the clock read once.
+	// at: the moment decide stamps (Ran, Since) and compares with
+	// (SameTick, ErrorBackoff), read by stepOf before decide runs; the
+	// asks read the clock of their own (timedOut, woken, parent).
 	at time.Time
 	// later answers what costs a forge call, asked on the branches that
 	// read it alone: never one call more than stepOf made before the cut.
@@ -71,8 +73,9 @@ type stepAsks interface {
 
 // decide is the step of one issue, from its facts alone (stepFacts):
 // the step to run, else nil, or the record to write; what the line says
-// of it added to res. It reads no forge, git nor clock: what costs a
-// forge call it asks of f.later, on the branches that read it.
+// of it added to res. Its own code reads no forge, git nor clock: what
+// costs a forge call it asks of f.later, on the branches that read it,
+// and those asks may read the forge and the clock.
 func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 	cfg, is, s, name := f.cfg, f.is, f.s, f.name
 	rec, had, spec, refused := f.rec, f.had, f.spec, f.refused
