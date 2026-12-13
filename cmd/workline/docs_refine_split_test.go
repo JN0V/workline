@@ -72,6 +72,18 @@ var refineRewritten = map[string]string{
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
 	// `Draft:` sections, all an issue lacks, wait on a person's yes.
 	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",
+	// A rewrite lifts no block: the engine's own unblock went with the
+	// "left lacking" block it lifted.
+	"- **A `refine` alone**, on an issue the line blocked from refine for":    "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	"  the product owner's own read left lacking, its text rewritten and no":  "  engine's own move back to refine",
+	"  `unblock`, `blocked`, `close` nor `split` on it: the engine moves it":  "  block it lifted, \"left lacking\", which no issue gets now: such an",
+	"  back to refine in the same run, said as an `unblock`. The read it was": "  issue waits on its reporter in refine instead.",
+	"  blocked on is gone, so it is read again in refine as it stands, not":   "  issue waits on its reporter in refine instead.",
+	"  left blocked a week more": "  issue waits on its reporter in refine instead.",
+	"  ([#1206]()). A refine":    "  ([#1206]()) went with the",
+	"  proposed or dropped moves nothing; nor does any refine on a block a": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	"  person or another role made, or one on a run's size: a rewrite does": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	"  not lift those.": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
 	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }

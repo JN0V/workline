@@ -180,9 +180,6 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c})
 			continue
 		}
-		if c.IfRefined && !p.refinedAlone(c.Issue, closes) {
-			continue // its text unchanged, or the agent decided on it: nothing to do
-		}
 		if c.Ticked != "" {
 			// A proposal a person of the project accepted, by the label on
 			// its issue: the act as its state holds it, checked again

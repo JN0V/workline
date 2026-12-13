@@ -827,7 +827,6 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 		if !c.Own {
 			c.Parent = false // the engine's alone, never an agent's (docs/adr/0029-a-parent-is-accepted-by-a-person-from-what-its-parts-delivered.md)
 			c.Symptom = ""
-			c.IfRefined = false
 		}
 		closes[i] = c
 	}

@@ -800,10 +800,9 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   `revisit-from`). It decides one, said in its one comment: `unblock`
   to that state or to refine, or `blocked`, the reason afresh, for a
   person when only one can lift it
-  ([refine](backlog-acts/refine-blocked.md#a-blocked-issue-read-again)). Its
-  text rewritten with neither, on a block the line made of its own
-  read in refine, it goes back to refine in the same run
-  ([#1206](https://github.com/JN0V/workline/issues/1206)).
+  ([refine](backlog-acts/refine-blocked.md#a-blocked-issue-read-again)).
+  Its text rewritten with neither, it stays blocked: a rewrite lifts no
+  block.
 - **Unblocked, never on the same input**
   ([#1157](https://github.com/JN0V/workline/issues/1157)): the record
   keeps the input of a role's last run in its state (`last-run`: body,

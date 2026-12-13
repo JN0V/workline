@@ -1,10 +1,12 @@
-case: routing/revisit-refine-moves-out-of-blocked
+case: routing/revisit-refine-rewrite-alone-stays-blocked
 about: >
-  The line blocked #9 in refine, left lacking with the code it had,
-  and a week on reads it again (#1206). The product owner rewrites the
-  Scope that was a guess, and decides nothing else: its text changed,
-  the read the block was made on is gone. The same run moves #9 back to
-  refine, said with how to undo it, not left blocked for a week more.
+  An issue an older engine blocked in refine, left lacking with the code
+  it had ("the product owner read it …"), read again a week on. The
+  product owner rewrites the Scope that was a guess and decides nothing
+  else. A rewrite lifts no block: the engine adds no unblock of its own
+  (#1206's, gone with that block, which no issue gets now, #2804); the
+  issue moves out of Blocked on the product owner's `unblock` or a
+  person's, as any blocked issue does.
 given:
   repo: backlog
   env: {WORKLINE_CLOCK: "2026-11-12T08:00:00Z"}
@@ -30,6 +32,6 @@ expect:
   forge:
     issues:
       - id: 9
-        labels: ["workline:to-refine"]
+        labels: ["workline:blocked"]
         body-contains: "`src/export/csv.go`: `WriteRows` stops one row short."
-        comment-contains: ["Moved #9 out of Blocked, to refine (workline:blocked off, workline:to-refine on; put workline:blocked back to undo)"]
+        comment-lacks: ["Moved #9 out of Blocked", "the read it was blocked on is gone"]
