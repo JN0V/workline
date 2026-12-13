@@ -89,7 +89,6 @@ func TestSeam5_NormalEveryOpenIssueIsDue(t *testing.T) {
 // no role, no backlog run was due, and it sat 5 hours until a label was
 // put by hand.
 func TestSeam5_IncidentEveryOpenIssueIsDue(t *testing.T) {
-	t.Skip("red: #2707")
 	woken, backlog, said := dueBy(t, urgent(1, "", question, answer), lastBacklogRun)
 	if !woken && !backlog {
 		t.Errorf("#1 is neither due nor waiting on someone named (%s)", said)

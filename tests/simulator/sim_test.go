@@ -167,7 +167,8 @@ var traces = func() []trace {
 }()
 
 // config is the trial's line: the product owner, the tester and the
-// developer, each woken by an issue's state; the tester's and the
+// developer, each woken by an issue's state, and the reviewer on a pull
+// request's line, its findings blocking as DomoticsCore's; the tester's and the
 // developer's settings the trial copy's, its g++ error shapes; go's for
 // the Go packages workline's own issues name.
 const config = `roles:
@@ -190,10 +191,13 @@ const config = `roles:
   developer:
     settings:
       proof-command: tools/workline-tests.sh {report} {packages}
+  reviewer:
+    settings:
+      ai-findings: {verifier: block}
 routing:
   events:
     issue: [product-owner, tester, developer]
-    merge-request: []
+    merge-request: [reviewer]
 merge: {autonomy: cautious}
 `
 

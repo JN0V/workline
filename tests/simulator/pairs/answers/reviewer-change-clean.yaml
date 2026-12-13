@@ -1,0 +1,5 @@
+# From: the reader's answer when nothing holds the merge
+# (tests/conformance/fixtures/agents/reader-blocks-nothing.yaml), as on
+# DomoticsCore #262's later round, its block fixed.
+- note: |
+    no blocking defect

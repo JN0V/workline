@@ -122,9 +122,13 @@ var answers struct {
 	repo, path string
 	m          map[string]keptAnswer
 	// once: the listings read this process, incrementally (#2443);
-	// moved, each open issue's last change as the issues' listing said.
+	// moved, each open issue's last change as the issues' listing said;
+	// pulls, each open pull request's, as the pull requests' listing said;
+	// heads, each open pull request's head commit by its branch, as it said.
 	once  map[string]keptAnswer
 	moved map[int]string
+	pulls map[int]string
+	heads map[string]string
 }
 
 // keptAnswers is repo's answers kept, read once a process for each
@@ -134,7 +138,8 @@ func keptAnswers(repo string) map[string]keptAnswer {
 		return answers.m
 	}
 	answers.repo, answers.path, answers.m = repo, "", map[string]keptAnswer{}
-	answers.once, answers.moved = map[string]keptAnswer{}, map[int]string{}
+	answers.once, answers.moved, answers.pulls = map[string]keptAnswer{}, map[int]string{}, map[int]string{}
+	answers.heads = map[string]string{}
 	out, err := exec.Command("git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err != nil {
 		return answers.m
@@ -247,6 +252,115 @@ func movedAt(repo string, at map[int]string) {
 	}
 }
 
+// pullsMovedAt keeps, for this process, the time each open pull request
+// of the clone repo last changed, as the pull requests' listing said it:
+// its comments and their editors are then kept as an issue's are, under
+// a kind PullKind names. Apart from the issues': a timeline read of the
+// issues that moved never asks for a pull request.
+func pullsMovedAt(repo string, at map[int]string) {
+	if !incremental {
+		return
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	keptAnswers(repo)
+	for id, t := range at {
+		if t != "" {
+			answers.pulls[id] = t
+		}
+	}
+}
+
+// pullHeadsAt keeps, for this process, the head commit of each open
+// pull request of the clone repo by its branch, as the pull requests'
+// listing said it: a tip's checks are then kept by that commit (keptTip).
+func pullHeadsAt(repo string, heads map[string]string) {
+	if !incremental {
+		return
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	keptAnswers(repo)
+	for branch, sha := range heads {
+		if sha != "" {
+			answers.heads[branch] = sha
+		}
+	}
+}
+
+// tipKey is the key a tip's checks are kept under: its commit.
+func tipKey(sha string) string { return "tip\n" + sha }
+
+// headOf is the head commit of the open pull request from branch, as
+// the listing said it this process; "" when none was listed. Called with
+// answers locked.
+func headOf(branch string) string { return answers.heads[branch] }
+
+// keptTip is the checks of branch's tip kept in the clone repo: only
+// while the branch is a pull request's listed this process, at the
+// commit kept, read within issueKept. A push moves the head, so a new
+// commit is read again; the hour bounds a check run again on one commit.
+// The head is the listing's, never read again: a push after this
+// process's listing is not seen until the next process lists it.
+func keptTip(repo, branch string) ([]byte, bool) {
+	if !incremental {
+		return nil, false
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	kept := keptAnswers(repo)
+	sha := headOf(branch)
+	a, ok := kept[tipKey(sha)]
+	if sha == "" || !ok || clock.Now().Sub(a.Read) > issueKept {
+		return nil, false
+	}
+	a.Used = time.Now()
+	kept[tipKey(sha)] = a
+	return []byte(a.Body), true
+}
+
+// keepTip keeps the checks read of branch's tip at commit sha, when sha
+// is the head the listing said this process: a tip read after a push
+// the listing did not see is not kept. The caller keeps only checks
+// settled, none pending.
+func keepTip(repo, branch, sha string, body []byte) {
+	if !incremental {
+		return
+	}
+	answers.Lock()
+	defer answers.Unlock()
+	kept := keptAnswers(repo)
+	if sha == "" || headOf(branch) != sha {
+		return
+	}
+	kept[tipKey(sha)] = keptAnswer{Body: string(body), Used: time.Now(), Read: clock.Now()}
+	keep()
+}
+
+// pullKind prefixes the kind of a pull request's read kept (pullsMovedAt).
+const pullKind = "pull "
+
+// keptKind is the kind t's read of kind is kept under: an issue's, or a
+// pull request's (pullKind).
+func keptKind(kind string, t Target) string {
+	if t.Kind == "merge-request" {
+		return pullKind + kind
+	}
+	return kind
+}
+
+// movedOf is when the issue or pull request id last changed, as its
+// listing said this process, by the kind of its read kept; false when it
+// was not listed. Called with answers locked.
+func movedOf(kind string, id int) (string, bool) {
+	if strings.HasPrefix(kind, pullKind) {
+		m, ok := answers.pulls[id]
+		return m, ok
+	}
+	m, ok := answers.moved[id]
+	return m, ok
+}
+
 // keptRead is issue id's read of kind kept, when it holds still: the
 // issue listed this process, not moved since the read, read within
 // keptFor(id). Never with incremental reads off.
@@ -261,7 +375,7 @@ func keptRead(repo, kind string, id int) ([]byte, bool) {
 	answers.Lock()
 	defer answers.Unlock()
 	kept := keptAnswers(repo)
-	moved, listed := answers.moved[id]
+	moved, listed := movedOf(kind, id)
 	a, ok := kept[issueKey(kind, id)]
 	if !listed || !ok || a.Moved != moved || aged(a, id) {
 		return nil, false
@@ -284,7 +398,7 @@ func keepRead(repo, kind string, id int, body []byte) {
 	answers.Lock()
 	defer answers.Unlock()
 	kept := keptAnswers(repo)
-	moved, listed := answers.moved[id]
+	moved, listed := movedOf(kind, id)
 	if !listed {
 		return
 	}

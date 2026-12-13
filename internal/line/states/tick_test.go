@@ -83,3 +83,36 @@ func TestBacklogDueUrgentGoesOn(t *testing.T) {
 		t.Errorf("BacklogDue = %v, %q, %v; want due for #41, #40 said unread", due, said, err)
 	}
 }
+
+// TestBacklogDueUrgentAnswered: an Urgent issue with no state, labelled
+// before the last backlog run, makes one due when a person commented on
+// it since that run started: nothing else reads their answer. Not for
+// the line's own comment, nor in to-refine, where the comment's own
+// event wakes the product owner (#2707).
+func TestBacklogDueUrgentAnswered(t *testing.T) {
+	cfg := lineConfig(t, "routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 1}}\n")
+	at10 := map[int][]forge.LabelEvent{41: {{Label: "workline:priority/1", Added: true, Note: forge.Note{Created: "2026-11-16T10:00:00Z"}}}}
+	last := "2026-11-16T10:05:00Z/2026-11-16T10:15:00Z"
+	line := forge.Note{Body: "1 question for a person\n\n<!-- workline:sticky=reviewer/spec -->", Author: "workline[bot]", Bot: true, Created: "2026-11-16T10:12:00Z"}
+	answer := forge.Note{Body: "The second one.", Author: "alice", Insider: true, Created: "2026-11-16T10:20:00Z"}
+	early := forge.Note{Body: "Urgent, please.", Author: "alice", Insider: true, Created: "2026-11-16T10:01:00Z"}
+	for _, c := range []struct {
+		name   string
+		labels []string
+		notes  []forge.Note
+		want   bool
+	}{
+		{"no state, a person's answer since", []string{"workline:priority/1"}, []forge.Note{line, answer}, true},
+		{"no state, the line's question alone", []string{"workline:priority/1"}, []forge.Note{line}, false},
+		{"no state, a person's comment before the run", []string{"workline:priority/1"}, []forge.Note{early, line}, false},
+		{"to-refine, a person's answer since", []string{"workline:priority/1", "workline:to-refine"}, []forge.Note{line, answer}, false},
+		{"priority 2, a person's answer since", []string{"workline:priority/2"}, []forge.Note{line, answer}, false},
+	} {
+		open := []forge.Issue{{ID: 1, Labels: []string{"workline:ready"}}, {ID: 41, Labels: c.labels, Author: "alice", Insider: true}}
+		b := &labelBook{events: at10, notes: map[int][]forge.Note{41: c.notes}}
+		due, said, err := BacklogDue(cfg, t.TempDir(), b, open, last)
+		if err != nil || due != c.want || c.want && !strings.Contains(said, "#41") {
+			t.Errorf("%s: BacklogDue = %v, %q, %v; want %v, naming #41", c.name, due, said, err, c.want)
+		}
+	}
+}

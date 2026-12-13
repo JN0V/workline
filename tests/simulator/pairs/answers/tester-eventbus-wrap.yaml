@@ -1,0 +1,58 @@
+# From: the trial copy's #18 (DomoticsCore #160), the tester's answer
+# (traces/answers/trial-18/02-tester.txt and its .covers), rewritten for
+# the simulator's fixture, whose EventBus.h is a small copy of the
+# trial's: topics and payloads are std::string, publish calls at once (no
+# poll), no Platform_HAL.h nor Logger.h. Its scenario, its white-box
+# opening of the counter and its asserts are the trial's. Its note on
+# Normal use is given as a covers reason, the form a scenario with no new
+# test takes since the trial (ADR-0065, change 4): the note alone is
+# refused today.
+- patch:
+    file: DomoticsCore-Core/test/test_eventbus_id_wrap/test_eventbus_id_wrap.cpp
+    content: |
+      // Subscription numbers must never repeat, even after the counter wraps.
+      // The counter is private and has no accessor, so the test opens it, as a
+      // white-box test: every header EventBus.h pulls in is included first.
+      #include <unity.h>
+      #include <cstdint>
+      #include <functional>
+      #include <map>
+      #include <string>
+      #define private public
+      #include <DomoticsCore/EventBus.h>
+      #undef private
+
+      using DomoticsCore::EventBus;
+
+      // Scenario: Wrap
+      // Given an event bus whose counter is near its limit,
+      // When a handler subscribes and then unsubscribes,
+      // Then only that handler is removed.
+      void test_wrap(void) {
+          EventBus bus;
+          int first = 0, last = 0, other = 0;
+          const std::string topic("wrap/topic");
+          uint32_t idFirst = bus.subscribe(topic, [&](const std::string&) { ++first; });
+          TEST_ASSERT_TRUE(idFirst != 0);
+
+          bus.nextId = UINT32_MAX;  // near the limit: the next few numbers cross the wrap
+          uint32_t idLast = 0;
+          for (int i = 0; i < 3; ++i) {
+              if (i < 2) idLast = bus.subscribe(topic, [&](const std::string&) { ++other; });
+              else idLast = bus.subscribe(topic, [&](const std::string&) { ++last; });
+          }
+          bus.unsubscribe(idLast);
+
+          bus.publish(topic, "1");
+
+          TEST_ASSERT_TRUE(first == 1);  // the earlier handler must survive
+          TEST_ASSERT_TRUE(last == 0);   // the unsubscribed handler must be gone
+      }
+
+      int main() {
+          UNITY_BEGIN();
+          RUN_TEST(test_wrap);
+          return UNITY_END();
+      }
+- covers: {scenario: "Wrap", tests: ["test_wrap"]}
+- covers: {scenario: "Normal use", reason: "kept as today: the existing suite guards it"}

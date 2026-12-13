@@ -1,0 +1,5 @@
+# Invented: no real case yet. The trial kept no judge's note on #36's
+# findings; the judge's yes in its form
+# (tests/conformance/fixtures/agents/judge-yes.yaml), on the finding of
+# reviewer-scope-outside.yaml.
+- note: "yes: the Scope names the HomeAssistant handler for a leftover the issue does not decide."

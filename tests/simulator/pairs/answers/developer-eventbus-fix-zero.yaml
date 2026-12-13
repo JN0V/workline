@@ -1,0 +1,44 @@
+# Invented, in the shape of DomoticsCore #262's miss
+# (tests/evaluation/replay/reviewer/dc-262-listener-never-told.yaml): a
+# fix the frozen test passes while a case the issue names stays wrong.
+# Here subscribe skips a number still in use but not 0: after the wrap it
+# hands out 0, a number the Wrap test never looks at. The second answer,
+# developer-eventbus-fix.yaml, skips 0 too.
+- patch:
+    file: DomoticsCore-Core/include/DomoticsCore/EventBus.h
+    content: |
+      // The event bus: subscribe and unsubscribe by id.
+      #pragma once
+      #include <cstdint>
+      #include <functional>
+      #include <map>
+      #include <string>
+
+      namespace DomoticsCore {
+
+      class EventBus {
+      public:
+          using Handler = std::function<void(const std::string&)>;
+
+          // subscribe gives the handler a number no live subscription holds.
+          uint32_t subscribe(const std::string& topic, Handler h) {
+              uint32_t id = nextId++;
+              while (subs_.count(id) != 0) id = nextId++;
+              subs_[id] = {topic, std::move(h)};
+              return id;
+          }
+
+          void unsubscribe(uint32_t id) { subs_.erase(id); }
+
+          void publish(const std::string& topic, const std::string& payload) {
+              for (auto& s : subs_)
+                  if (s.second.first == topic) s.second.second(payload);
+          }
+
+      private:
+          uint32_t nextId = 1;
+          std::map<uint32_t, std::pair<std::string, Handler>> subs_;
+      };
+
+      }  // namespace DomoticsCore
+- note: "subscribe skips a number still in use: a wrapped counter never hands out a live number again."

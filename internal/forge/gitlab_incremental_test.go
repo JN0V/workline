@@ -141,6 +141,11 @@ func gitlabIncremental(t *testing.T, ids ...int) (set func(id int, at, comment s
 			if err != nil || trail.Labeled != gitlabLabeled(id) || len(trail.Links) != 1 || trail.Links[0].Ref != gitlabRef(id) {
 				t.Fatalf("#%d's timeline: %+v, %v", id, trail, err)
 			}
+			// Its label events: the listing its trail kept, never read twice.
+			events, err := g.LabelEvents(id)
+			if err != nil || len(events) != 1 || !events[0].Added || events[0].Created != gitlabLabeled(id) {
+				t.Fatalf("#%d's label events: %+v, %v", id, events, err)
+			}
 			view += fmt.Sprintf("\n%d %q %q %+v", id, comments, bodies, trail)
 		}
 		mu.Lock()

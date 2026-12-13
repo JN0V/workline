@@ -1,0 +1,17 @@
+case: engine/tick-backlog-due-when-ready-holds-work-nobody-can-take
+about: >
+  Ready's target is 2; issues 1, 2 and 3 carry workline:ready, but 2 and 3 wait on issue 9, still open: the gate into Ready counts 1, and so does the tick, which lists a backlog run, saying Ready 1 below 2 (#2708, Same count).
+given:
+  repo: basic
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 2}}
+  forge:
+    issues:
+      - {id: 1, title: "Item 1", body: "x", labels: ["workline:ready"]}
+      - {id: 2, title: "Item 2", body: "x", labels: ["workline:ready"], blocked-by: [9]}
+      - {id: 3, title: "Item 3", body: "x", labels: ["workline:ready"], blocked-by: [9]}
+      - {id: 9, title: "Item 9", body: "x", labels: ["workline:developing"]}
+run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['{"job":"backlog","role":"product-owner","why":"Ready 1 below 2', '"key":"workline gardening backlog"}']
