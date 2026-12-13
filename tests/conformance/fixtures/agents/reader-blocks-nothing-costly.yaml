@@ -1,0 +1,7 @@
+# The reviewer's one reader, finding nothing that holds the merge, its
+# call saying what it used.
+tokens-in: 25964
+tokens-out: 890
+calls:
+  - - note: |
+        no blocking defect
