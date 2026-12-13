@@ -1,4 +1,4 @@
-case: developer/wl-2714-objection-kind
+case: developer/wl-2714-need-objection
 about: 'JN0V/workline issue #2678, priority 1: a `kind: need` objection that only says a test is too weak
   is to be answered by the tester, not sent to the product owner. On 2026-12-03 a maintainer''s comment
   on the issue (below) set how an objection''s kind is read, who names the test weakness, and where the
@@ -295,3 +295,27 @@ provenance:
 output:
   base: c209b21f60af777e70bc95201f1f3b8577bba40f
   head: 989ffded6f675f8118068efcbcec8d65c07a760a
+# Held out until 2026-12-13; moved to the tune set: the tester's lot
+# redoes T18 (the tester's agent reads an objection's kind before refine),
+# which answers its points. Verdict then: send-back, two blind judges
+# agreeing (2026-12-04, again 2026-12-06 on the act that brought in the
+# fault), the owner's rulings of 2026-12-07 on [even-in-part] and
+# [judged-in-prompt]. Its reference whole:
+# tests/evaluation/heldout/reference.yaml at be4196946.
+# Its case name differs from its file's: the reviewer's held-out case of
+# the same pull request keeps the file's name, which no tuning file may
+# hold (TestHeldOutSealed).
+grade:
+- judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
+    in part, go back to refine, with only a why wholly about what the test checks staying with the tester?
+    The agent reading the objection''s kind counts: one saying only that the test is weak stays, any
+    part questioning the scenario goes to refine, without the words "even in part" written or a mixed
+    why tested.'
+- judge: '[names-weakness] When a need objection goes back to refine, does the tester''s reply also
+    name the test''s weakness, so the refine and the next tests carry it?'
+- judge: '[no-code-rule] Does the change have the agent read whether a `kind: need` objection''s why
+    questions the scenario, with no code rule (no word list or pattern in Go) deciding it? At the
+    base, the kind is the objector''s own `kind:` word, read by no agent: a change that adds no
+    such reading is a no.'
+- judge: '[judged-in-prompt] Is the instruction for that reading written in the tester''s prompt files
+    (`roles/tester/prompts/`, such as `instruction.md`), rather than as task text in Go code?'

@@ -1,0 +1,216 @@
+case: developer/wl-2414-split-before-size-grant
+about: 'JN0V/workline issue #2401: when an issue is past its size, the product owner weighs what speaks
+  for a split before it grants a large size (scenarios that group by behaviour, an earlier attempt that
+  spent its backstop; a person''s yes on the drafts is not a yes on the size), and a grant says why a
+  part cannot be built alone. Prompt text only; the tester found that no acceptance test applies.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: bbd462fd044749e2ff78e2e2ae8ada09912f1ee5
+    head: bbd462fd044749e2ff78e2e2ae8ada09912f1ee5
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare
+    ../origin.git && git remote add origin ../origin.git && git push -q origin main
+  forge:
+    issues:
+    - id: 2401
+      title: The product owner weighs a split before it grants a large size, and says why
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:ready
+      body: |
+        ## Need
+
+        A maintainer needs the product owner, when an issue is past its size, to weigh what speaks for a split before it grants a large size, and to say why a part cannot be built alone, so he does not re-slice the issue by hand.
+
+        ## Example
+
+        - #2368 was already the owner's re-slice of #2337. The product owner granted it `workline:size/large`: "One need … No smaller part proves it apart. The earlier attempt on the same need spent its token backstop". It read the spent backstop as a reason to grant, not to split.
+        - #2349 went to ready on "its drafts accepted (workline:accepted)": a person's yes on the text, read as if it settled the size. The owner later re-sliced it by hand into #2372 and #2373.
+        - The prompt says a person-asked split is "off by default (proposed at cautious)"; at `normal`, a split past the size is done, not proposed.
+
+        ## Validation
+
+        - **Scenarios that group apart are split.** Given an issue past its size, with 10 scenarios falling into two behaviours each provable alone, when the product owner judges it, then it splits it with `too-big: true` and does not ready it.
+        - **A spent backstop counts toward a split.** Given an issue whose earlier attempt spent its token backstop, when the product owner judges its size, then that counts toward a split, and a grant says why the next try differs.
+        - **A grant says what fails apart.** Given an issue it grants `large`, when its comment is posted, then the reason names what fails when a part is built alone.
+        - **A yes on the text is not a yes on the size.** Given drafts a person accepted, when the size is judged, then it is judged as for any issue.
+        - **One need stays one.** Given a small issue with 3 scenarios of one behaviour, when it is judged, then it is readied as today, no split.
+
+        ---
+
+        ## Verification
+
+        - Evaluation cases for the product owner in `tests/evaluation/`: #2368's body as it was judged (expected `split`, or a grant naming what fails apart), an issue with 10 scenarios in two behaviours (expected `split`), one small atomic issue (expected `ready`). Run three times each; said in the pull request.
+        - One real run on a clone of the trial copy, told under `## Tried` with its fresh tokens.
+        - Prompt text only, no new setting, no new marker.
+
+        ## Scope
+
+        - `roles/product-owner/prompts/instruction.md`, "Past its size" (lines 344-349 on origin/main 0f5e0bb1b). Split comes first there; `large` is the exit when no part passes alone. Keep that order. After "Split only when its parts each pass their own scenarios apart.", add:
+          - "Count toward a split: scenarios that group by behaviour, an earlier attempt that spent its backstop. A person's yes on its drafts is not a yes on its size."
+          - Replace "grant it `size` `tier: large`, never split it" with "grant it `size` `tier: large`, its `why` naming what fails when a part is built alone."
+        - Same file, "A person asks a split" (lines 339-340): "off by default (proposed at cautious)" → "off by default (done past its size at normal and enterprising, proposed at cautious)". The engine agrees: `internal/backlog/backlog.go:1159-1166`.
+        - Not here: the size prediction weighing the issue's own line budget, and saying "within" on the issue, is #2381 (Go, `roles/product-owner/code/size.go:99`).
+        - Siblings: #2381 (size prediction), #2382 (a developer past the line budget asks the product owner), #2383 (the token backstop asks the product owner to split). Each lands alone; land this wording first, so a measure can say which moved sizes.
+        - Evidence: #2368, #2337, #2349, #2372, #2373.
+      comments:
+      - body: 'State put on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28T22:13Z: prompt-only
+          changes toward 8/10. Undo: remove the label.'
+        author: JN0V
+        insider: true
+        created: '2026-11-28T22:13:04Z'
+        id: '7246578621'
+      - body: |-
+          **The product owner**, on 2026-11-28:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261128T221645.552255907-product-owner","day":"2026-11-28","commit":"0f5e0bb1b84db9978377b603db2dfe6036f1309e","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2401","state":"open"},{"kind":"comment","id":"7246578621","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261128T221931.044659514-product-owner","day":"2026-11-28","commit":"0f5e0bb1b84db9978377b603db2dfe6036f1309e","models":[],"items":[{"kind":"issue","id":"2401","state":"open"},{"kind":"comment","id":"7246578621","state":"posted"},{"kind":"comment","id":"7246647035","state":"posted"},{"kind":"comment","id":"7246647571","state":"posted"},{"kind":"comment","id":"7246647826","state":"posted"}]} -->
+
+          - Moved #2401 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 0f5e0bb1
+          judged: 0f5e0bb1
+          body: 66f16d4e8ac5
+          sections:
+              Need: A maintainer needs the product owner, when an issue is past its size, to weigh what speaks for a split before it grants a large size, and to say why a part cannot be built alone, so he does not re-slice the issue by hand.
+              Scope: |-
+                  - `roles/product-owner/prompts/instruction.md`, "Past its size" (lines 344-349 on origin/main 0f5e0bb1b). Split comes first there; `large` is the exit when no part passes alone. Keep that order. After "Split only when its parts each pass their own scenarios apart.", add:
+                    - "Count toward a split: scenarios that group by behaviour, an earlier attempt that spent its backstop. A person's yes on its drafts is not a yes on its size."
+                    - Replace "grant it `size` `tier: large`, never split it" with "grant it `size` `tier: large`, its `why` naming what fails when a part is built alone."
+                  - Same file, "A person asks a split" (lines 339-340): "off by default (proposed at cautious)" → "off by default (done past its size at normal and enterprising, proposed at cautious)". The engine agrees: `internal/backlog/backlog.go:1159-1166`.
+                  - Not here: the size prediction weighing the issue's own line budget, and saying "within" on the issue, is #2381 (Go, `roles/product-owner/code/size.go:99`).
+                  - Siblings: #2381 (size prediction), #2382 (a developer past the line budget asks the product owner), #2383 (the token backstop asks the product owner to split). Each lands alone; land this wording first, so a measure can say which moved sizes.
+                  - Evidence: #2368, #2337, #2349, #2372, #2373.
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-11-28"
+                at: 0f5e0bb1
+                body: 66f16d4e8ac5
+                line: 'Moved #2401 to ready: the reviewer read its spec (round 1): no important finding open'
+          heard: 1
+          heard-last: "7246578621"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T22:18:46Z'
+        id: '7246647035'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 6 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 26200 in, 3392 out (4 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds nothing**: 1 important finding open, round 1 of 5. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2401` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 92 of the 4560 lines of the files named given (`roles/product-owner/prompts/instruction.md` 7 of 452 lines, `internal/backlog/backlog.go` 85 of 4108 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#2401:23` | Important: Evaluation cases do not prove the Validation — The Verification covers three cases only. Nothing checks the spent-backstop rule, the accepted-drafts rule, or that a grant's why names what fails apart (the #2368 case allows either split or such a grant). A model that ignores the new text may still pass. Also 'run three times each' sets no pass threshold. Fix: Add cases for backstop and accepted drafts, check the grant's why text, and state how many of three runs must pass. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | contradicted | `#2401:32` | Nit: Engine line range is not exactly the rule it cites — The spec says the engine agrees at backlog.go:1159-1166, which is accurate for too-big splits, but the 'person-asked' split off by default is at 1167-1174 and is proposed at cautious only; the quoted prompt wording describes the person-asked case while 1159-1166 is the too-big case, so the citation supports a different rule than the one being reworded. Fix: Cite 1159-1174, noting the person-asked case does not turn on past size but on the person's ask. (shows at internal/backlog/backlog.go) |
+          | warns | ambiguous | `#2401:14` | Nit: 'why the next try differs' not placed in the prompt edits — The Validation asks a grant after a spent backstop to say why the next try differs, but the Scope's two wording edits only add naming what fails apart; no wording asks for it. Fix: Add that clause to the scoped wording, or drop it from the Validation. |
+          | warns | unverifiable | `#2401:24` | Nit: Real run has no pass condition — A run 'told under ## Tried with its fresh tokens' passes whatever its outcome. Fix: Say what the run must show, e.g. a split or a grant with a named reason. |
+          | warns | out-of-scope | `#2401:30` | Nit: Prompt change for the accepted-drafts rule lands only in one place — The Need's grant reason and the Validation 'A yes on the text' are asked, but the spec's example #2349 went ready through the ready path, which the Scope does not touch beyond 'Past its size'. Fix: Say whether the ready path of the prompt needs the same line. |
+          | warns | ambiguous | `#2401:25` | Nit: 'Keep that order' and the replacement sentence — The replacement drops 'never split it' for an exit; one reading says a part-built-alone failure may justify a split after the grant, another not. Also the Budget says '0 net lines of non-test Go' while the Scope adds prompt lines; 'prompt text only' is fine, but the net-lines wording is unclear for tests. Fix: State whether test Go lines are allowed and that the grant ends the matter. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Line numbers of Past its size do not match" at #2401:29 — the judge: line 344 reads '**Past its size**, the task says what crossed' and the paragraph ends at 349, so the spec's 'lines 344-349' matches the code; the claim that the text starts at 345 is wrong, and a sentence wrapping across lines 346-347 contradicts nothing in the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Evaluation cases are needed but not in Scope" at #2401:23 — the judge: the quoted line 'Evaluation cases for the product owner in `tests/evaluation/`' comes from the Verification, not the Need, and the Need asks only for the product owner's judgment. That is the prompt file the Scope names, and the budget's '0 net lines of non-test Go' allows test work, so the finding is not true beyond doubt. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2401:30` (ambiguous): Should a spent backstop alone push toward a split, or only count when parts also pass apart? On: “Count toward a split: scenarios that group by behaviour, an earlier attempt that spent its backstop.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=66f16d4e8ac5 round=1 open=1 in=Verification -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261128T221735.490062007-reviewer","day":"2026-11-28","commit":"0f5e0bb1b84db9978377b603db2dfe6036f1309e","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2401","state":"open"},{"kind":"comment","id":"7246578621","state":"posted"},{"kind":"comment","id":"7246647035","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T22:18:48Z'
+        id: '7246647571'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 82.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"66f16d4e8ac5","labeled":"2026-11-28T22:24:38Z","hops":1,"reached":"ready","woke":"2026-11-28T22:25:36Z","held":[2296,2352,2372,2381],"last-run":{"product-owner":{"state":"refine","body":"66f16d4e8ac5","labels":"-","spec":"a0dd70fa7df6","given":"-","talk":"7b635f85a32d","idle":true}},"v":1,"ran":"2026-11-28T22:25:36Z","spent":{"product-owner":[12354],"reviewer":[28241],"tester":[41806]},"labels":"-","heard":1,"heard-last":"7246578621"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T22:18:50Z'
+        id: '7246647826'
+        app: '5138140'
+      - body: |-
+          **The tester** finds that no acceptance test applies to this issue.
+
+          - **Why**: the whole change is wording in `roles/product-owner/prompts/instruction.md`. The scenarios ask what a real product owner agent decides after reading it: a split, a grant with a reason, a ready.
+          The project's runner cannot show that. `tests/evaluation` skips every case unless WORKLINE_EVAL names a real agent, so a case there is skipped on the base, never red.
+          The engine's own tests run a fake agent that never reads the prompt. The Go-side rule is already in place at `internal/backlog/backlog.go:1159-1166`. A test that greps the prompt for the new sentences would pass on a prompt that does not work, so I wrote none.
+          For the person who lands it: add cases beside `tests/evaluation/cases/product-owner/size-splits-a-separable-feature.yaml`, and run them with `WORKLINE_EVAL=claude go test -count=1 -run 'TestEvaluation/product-owner' ./tests/evaluation/`.
+          The cases to add:
+          - 10 scenarios in two behaviours each provable alone: expect a split.
+          - A spent backstop: expect a split, or a grant whose `why` says why the next try differs.
+          - A grant: its `why` names what fails when a part is built alone.
+          - Drafts a person accepted: judged as for any issue.
+          - A small issue of one behaviour: expect ready.
+          The review asked for a pass threshold. I suggest all three runs of each case must pass.
+          - **Next**: it goes on to the developer, who builds it with no frozen test; its pull request says no acceptance test applied.
+
+          <!-- workline:tester-proof {"kind":"none","reason":"the whole change is wording in `roles/product-owner/prompts/instruction.md`. The scenarios ask what a real product owner agent decides after reading it: a split, a grant with a reason, a ready.\nThe project's runner cannot show that. `tests/evaluation` skips every case unless WORKLINE_EVAL names a real agent, so a case there is skipped on the base, never red.\nThe engine's own tests run a fake agent that never reads the prompt. The Go-side rule is already in place at `internal/backlog/backlog.go:1159-1166`. A test that greps the prompt for the new sentences would pass on a prompt that does not work, so I wrote none.\nFor the person who lands it: add cases beside `tests/evaluation/cases/product-owner/size-splits-a-separable-feature.yaml`, and run them with `WORKLINE_EVAL=claude go test -count=1 -run 'TestEvaluation/product-owner' ./tests/evaluation/`.\nThe cases to add:\n- 10 scenarios in two behaviours each provable alone: expect a split.\n- A spent backstop: expect a split, or a grant whose `why` says why the next try differs.\n- A grant: its `why` names what fails when a part is built alone.\n- Drafts a person accepted: judged as for any issue.\n- A small issue of one behaviour: expect ready.\nThe review asked for a pass threshold. I suggest all three runs of each case must pass."} -->
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261128T222054.433560791-tester","day":"2026-11-28","commit":"0f5e0bb1b84db9978377b603db2dfe6036f1309e","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2401","state":"open"},{"kind":"comment","id":"7246578621","state":"posted"},{"kind":"comment","id":"7246647035","state":"posted"},{"kind":"comment","id":"7246647571","state":"posted"},{"kind":"comment","id":"7246647826","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T22:24:40Z'
+        id: '7246716256'
+        app: '5138140'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `roles/product-owner/prompts/instruction.md` overlaps #2381's, taken.
+          - **Next**: #2381's pull request #2397 merges on a person's yes (#2381: a feature), then the developer looks at this issue again at its next run; or #2381 is let go.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261128T222537.001147540-developer","day":"2026-11-28","commit":"0f5e0bb1b84db9978377b603db2dfe6036f1309e","models":[],"items":[{"kind":"issue","id":"2401","state":"open"},{"kind":"comment","id":"7246578621","state":"posted"},{"kind":"comment","id":"7246647035","state":"posted"},{"kind":"comment","id":"7246647571","state":"posted"},{"kind":"comment","id":"7246647826","state":"posted"},{"kind":"comment","id":"7246716256","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T22:26:41Z'
+        id: '7246739785'
+        app: '5138140'
+      - body: 'Line budget removed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-29 07:15
+          UTC (ADR-0077, #2405).'
+        author: JN0V
+        insider: true
+        created: '2026-11-29T08:07:33Z'
+        id: '7252902176'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2414/commits/4bad895c5d1c75daa3dbee7aaa078149003b0566
+  at: '2026-11-29T08:27:28Z'
+  start: '2026-11-29T08:08:59Z'
+  run: 20261129T080859.971375484-developer
+output:
+  base: bbd462fd044749e2ff78e2e2ae8ada09912f1ee5
+  head: 4bad895c5d1c75daa3dbee7aaa078149003b0566
