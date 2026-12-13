@@ -194,16 +194,19 @@ turns one off with `enforce`.
 - **Warned on a pull request**: `doc-too-long`, `section-too-long` of a
   user page it takes over its budget, within it on the base, its author
   told to condense or split it; `checked-not-ancestor`.
-- **Blocks**, but on a pull request, where each is a warning and the
-  run passes: the documentalist informs there, a pull request owing no
-  docs ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
+- **Blocks**, a check that could not run: on a pull request, the run is
+  held `blocked-external` instead, never a pass nor a block (the
+  documentalist informs there, a pull request owing no docs,
+  [decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation);
+  what did not run is no information,
+  [principle 12](../../../docs/PRINCIPLES.md#failing-borrowing-guessing)):
   - `unknown`: a source that could not be read;
   - `setting-missing`: a budget or threshold not set, a check not run;
-  - `checked-not-ancestor`, at a push;
   - `derive-unknown` and `derive-failed`: a derived block that could not
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch
     lack their `checked` (then reported).
+- **Blocks at a push**: `checked-not-ancestor` (warned on a pull request).
 - **`blocked-external`**: a source repository that cannot be reached;
   a check that cannot run (git failing), on a push its reason a block,
   git's own text in it, on a pull request held, never a pass.

@@ -1886,7 +1886,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 // Post judges the agent's patches, then turns the findings into a verdict.
 // Suspect and pending docs are reported for a person, unless a patch handled
 // them; a source that could not be judged, or a check that could not run,
-// blocks.
+// blocks, and on a pull request holds the run (exit 3).
 func Post(runDir, repo string) int {
 	var findings []verdict.Finding
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "findings.yaml")); err == nil {
@@ -2122,7 +2122,7 @@ func Post(runDir, repo string) int {
 			}
 		}
 	}
-	blocking := 0
+	blocking, unrun := 0, 0
 	var kept []verdict.Finding
 	said := map[string]bool{}
 	for _, f := range findings {
@@ -2160,6 +2160,9 @@ func Post(runDir, repo string) int {
 			f.Message += " (fixed in this run)"
 		}
 		switch {
+		case f.Level == "block" && informs() && notRun[f.Rule]:
+			unrun++
+			f.Level = ""
 		case f.Level == "block" && informs():
 			f.Level, f.Message = "warn", f.Message+"; "+informsSaid
 		case f.Level == "block":
@@ -2200,6 +2203,8 @@ func Post(runDir, repo string) int {
 	// not run — is not the answer's, and asking the agent again would
 	// change none of it.
 	switch {
+	case unrun > 0:
+		v.Status, v.Summary = verdict.BlockedExternal, "some docs checks could not run: held until a run reads them"
 	case blocking > 0:
 		v.Status, v.Summary, v.Final = verdict.Block, "some sources could not be judged, or some checks could not run", true
 	case len(intents) > 0:
@@ -2213,7 +2218,7 @@ func Post(runDir, repo string) int {
 	}
 	if c, ok, err := personComment(runDir); err != nil {
 		return fail(err)
-	} else if ok && v.Status != verdict.Block {
+	} else if ok && v.Status == verdict.Pass {
 		// What was said of the docs left to a person, kept for the next head.
 		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), append(intents, c)); err != nil {
 			return fail(err)
@@ -2222,8 +2227,11 @@ func Post(runDir, repo string) int {
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); err != nil {
 		return fail(err)
 	}
-	if v.Status == verdict.Block {
+	switch v.Status {
+	case verdict.Block:
 		return 1
+	case verdict.BlockedExternal:
+		return 3
 	}
 	return 0
 }
@@ -2232,9 +2240,18 @@ func Post(runDir, repo string) int {
 // lists what it finds and never blocks (decision 13 of
 // docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md): a
 // pull request owes no docs (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, cut 3).
-// What would block elsewhere, a check that could not run among it, is
-// said as a warning. A push from a person's machine still blocks.
+// What would block elsewhere is said as a warning, but a check that could
+// not run (notRun), which is no information: never a pass (principle 12),
+// the run is held blocked-external, as Pre's step errors are. A push from a
+// person's machine still blocks.
 func informs() bool { return os.Getenv("WORKLINE_EVENT") == "merge-request" }
+
+// notRun are the rules of a check that could not run: on a pull request
+// they hold the run, where a finding is only said.
+var notRun = map[string]bool{
+	"shallow-clone": true, "unknown": true, "derive-unknown": true,
+	"derive-failed": true, "setting-missing": true,
+}
 
 // informsSaid ends a warning that blocks on another event.
 const informsSaid = "said, not blocking: on a pull request the documentalist informs"
