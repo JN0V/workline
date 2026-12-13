@@ -1813,7 +1813,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
 	}
-	v.Summary = strings.TrimPrefix(v.Summary+tokensLine(v.Calls, s.AIMaxTokens), "; ") // no lens asked: the tokens open it
+	v.Summary += tokensLine(v.Calls, s.AIMaxTokens)
 	if onForge {
 		r := lensesRead{}
 		if len(c.Failed) == 0 && unjudged == 0 { // read whole, as a block goes by (reread)
