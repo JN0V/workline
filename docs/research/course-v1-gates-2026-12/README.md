@@ -38,10 +38,9 @@ Words used below:
 
 - **The live part fits in one day, not a window of days.** The V1
   acceptance round of 2026-11-11 did it: 9 real chains on 3 copies,
-  engine pinned, 19 to 177 minutes each
-  ([#1266](https://github.com/JN0V/workline/issues/1266)), on the local forge, nothing
-  pushed ([ADR-0052, its
-  amendment](../../adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted)).
+  on the local forge, engine pinned, nothing pushed
+  ([ADR-0052](../../adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted)),
+  19 to 177 minutes each ([#1266](https://github.com/JN0V/workline/issues/1266)).
   Run it again, larger, on the candidate.
 - **DomoticsCore need not carry the gate.** The best carriers are the
   two trial copies (10 real open bugs between them) and local copies of
@@ -78,11 +77,10 @@ Words used below:
 ## 2. Parallel copies instead of calendar days
 
 - **It works for chains.** Copies are independent. On 11-11, 9 chains
-  ran on 3 copies, `reconcile` and `follow` every 5 minutes
-  ([#1266](https://github.com/JN0V/workline/issues/1266), for every
-  figure of this section). The
-  longest took 177 minutes (a C++ feature), the shortest 19 (a Kotlin
-  bug).
+  ran on 3 copies, `reconcile` and `follow` every 5 minutes (every
+  figure here: [#1266](https://github.com/JN0V/workline/issues/1266)).
+  The longest took 177 minutes (a C++ feature), the shortest 19 (a
+  Kotlin bug).
 - **What bounds it:**
   - tokens: 1.83M fresh for 9 chains, about 200k a chain; 20 chains is
     about 4M. Not checked against the quota;
@@ -204,8 +202,7 @@ guarded files, releases and structural points.
 
 ## Sources
 
-- The 11-11 rounds: [ADR-0052](../../adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted).
-  Scores of 12-11: [ADR-0078's gate log](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#gate-log).
+- The 11-11 rounds: [ADR-0052](../../adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted),
+  [#1266](https://github.com/JN0V/workline/issues/1266). Scores of 12-11: [ADR-0078's gate log](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#gate-log).
 - The simulator: `tests/simulator/sim_test.go:31`, `:195-196`. The
-  trial try: `scripts/try-release.sh`. Replay and held-out cases:
-  `tests/evaluation/`. Issues and pull requests: `gh`, read 12-13.
+  trial try: `scripts/try-release.sh`. Cases: `tests/evaluation/`. Issues: `gh`, 12-13.
