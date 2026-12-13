@@ -1,0 +1,284 @@
+case: developer/wl-2593-bold-section-labels
+about: 'JN0V/workline issue #2480: the product owner reads a person''s bold-labelled parts (`**Who it
+  hurts:**`, `**Validation**`, `**Steps to reproduce**`, `**Actual:**`, a bold Scope) as their sections:
+  the Need is found, no second Validation or Scope heading is drafted, its own Scope guess is added to
+  the person''s Scope marked `Guessed:`, and a bold word inside a sentence is no section.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: d03b95eb84113e33d10a2bfad94f81ac5b0580fd
+    head: cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-2480 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2480
+  forge:
+    issues:
+    - id: 2480
+      title: The product owner reads a person's bold-labelled parts as their sections
+      author: JN0V
+      insider: true
+      labels:
+      - bug
+      - workline:ready
+      body: |-
+        ## Need
+
+        A person who writes an issue in AGENTS.md's bug form, with bold labels, is hurt: the product owner blocks it as lacking a Need, or writes a second Validation or Scope beside theirs.
+
+        ## Example
+
+        - #2376 starts `**Who it hurts:** …`, then `**Steps to reproduce**`, `**Expected:**`, `**Validation**` with three named scenarios, `**Actual:**`. The product owner said: "it lacks Need, and the agent drafted nothing nor asked". Same on #2398.
+        - TraceGlass #23: a person's `**Validation:**` was redrafted below as a second Validation, with error messages nobody wrote.
+        - #2436: a `Guessed:` Scope was added under the person's own Scope; the issue now holds two.
+        - 3 of 24 acts read since v0.94.0, plus 1 for the two Scopes.
+
+        ## Validation
+
+        - **Who it hurts is the Need:** Given an issue whose first line is `**Who it hurts:** a person waiting …`, When the product owner reads it, Then it counts as the Need, and the issue is not blocked for lacking one.
+        - **Bold Validation is read:** Given a line `**Validation**` or `**Validation:**` followed by named Given / When / Then bullets, When the product owner reads it, Then that is the Validation, and no second one is drafted.
+        - **Bold Steps, Expected, Actual kept:** Given `**Steps to reproduce**`, `**Expected:**` and `**Actual:**` labels, When the product owner refines the issue, Then they stay as written, and none is drafted again.
+        - **One Scope:** Given a person's Scope already on the issue, When the product owner has its own guess, Then it adds its lines to that Scope, marked `Guessed:`, and writes no second Scope heading.
+        - **A bold word inside a sentence:** Given a sentence with `**Validation**` in the middle of a paragraph, When the product owner reads it, Then it is not taken as a section.
+
+        ---
+
+        ## Verification
+
+        - First, a failing unit test: the body of #2376 read by meaning gives no Need and no Validation today; expected both.
+        - A conformance case: that body, refine; expected no block for a missing Need, no Validation drafted.
+        - A conformance case: an issue with a `## Scope` and a guessed Scope from the agent: one Scope heading after the write.
+
+        ## Scope
+
+        - `internal/work/work.go`: `Heading` (line 186) and `parts` (line 45). A line is also read as a heading when it starts with a bold label that the headings table knows.
+          - Two forms count: the label alone (`**Validation**`, `**Validation:**`) and the label followed by text (`**Who it hurts:** text`). The text after the label belongs to the section.
+          - A label matches the table exactly, case included. The colon may sit inside or outside the bold marks.
+          - Any other bold text opening a line (`**Note:** …`, `**Expected:**`, `**Actual:**`) is not a heading. It stays in the text of the section above it.
+          - A bold word in the middle of a sentence is never a heading.
+        - `internal/work/headings.go`: the `Headings` table (lines 44-56). "Who it hurts" is added as a heading meaning Need. `Headings.Of(Need)` must still list "Need" first, because that is the name the role writes.
+        - `internal/backlog/backlog.go`: `insert` (line 3017). It finds a section by `work.Heading`, so a section the person wrote under a bold label counts as present.
+          - When the meaning is already there, the role's lines go at the end of that section's text, before the next heading or thematic break.
+          - The person's bold label stays as written. No second heading is written.
+          - A Scope guess keeps its `Guessed:` line.
+        - `roles/product-owner/prompts/instruction.md`: "Each thing said once" (near line 157). It says that a person's bold labels known to the table are their sections.
+        - Read: `internal/work/work_test.go`, `internal/work/headings_test.go`, `tests/conformance/cases/product-owner/ready-bold-scenario-lines-go-to-tests.yaml`, `tests/conformance/cases/product-owner/ready-reads-a-persons-text-on-top.yaml`.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-30:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T121507.285481279-product-owner","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2480","state":"open"},{"kind":"comment","id":"7278087877","state":"posted"},{"kind":"comment","id":"7278090130","state":"posted"},{"kind":"comment","id":"7278090651","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261130T121824.278888866-product-owner","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":[],"items":[{"kind":"issue","id":"2480","state":"open"},{"kind":"comment","id":"7278087877","state":"posted"},{"kind":"comment","id":"7278090130","state":"posted"},{"kind":"comment","id":"7278090651","state":"posted"}]} -->
+
+          - Named the code #2480 is about: internal/work/work.go, internal/work/headings.go, internal/backlog/backlog.go, roles/product-owner/prompts/instruction.md. internal/work/work.go says `func Heading(line string) (string, bool) {` — Heading rea…
+          - Added: —. Changed: Scope. See the issue's edit history.
+          - Moved #2480 to ready: the reviewer read its spec (round 2): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [internal/work/work.go, internal/work/headings.go, internal/backlog/backlog.go, roles/product-owner/prompts/instruction.md]
+          confirmed: 21dc5f17
+          judged: 21dc5f17
+          body: ca7e24a75091
+          sections:
+              Need: 'A person who writes an issue in AGENTS.md''s bug form, with bold labels, is hurt: the product owner blocks it as lacking a Need, or writes a second Validation or Scope beside theirs.'
+              Scope: |-
+                  - `internal/work/work.go`: `Heading` (line 186) and `parts` (line 45). A line is also read as a heading when it starts with a bold label that the headings table knows.
+                    - Two forms count: the label alone (`**Validation**`, `**Validation:**`) and the label followed by text (`**Who it hurts:** text`). The text after the label belongs to the section.
+                    - A label matches the table exactly, case included. The colon may sit inside or outside the bold marks.
+                    - Any other bold text opening a line (`**Note:** …`, `**Expected:**`, `**Actual:**`) is not a heading. It stays in the text of the section above it.
+                    - A bold word in the middle of a sentence is never a heading.
+                  - `internal/work/headings.go`: the `Headings` table (lines 44-56). "Who it hurts" is added as a heading meaning Need. `Headings.Of(Need)` must still list "Need" first, because that is the name the role writes.
+                  - `internal/backlog/backlog.go`: `insert` (line 3017). It finds a section by `work.Heading`, so a section the person wrote under a bold label counts as present.
+                    - When the meaning is already there, the role's lines go at the end of that section's text, before the next heading or thematic break.
+                    - The person's bold label stays as written. No second heading is written.
+                    - A Scope guess keeps its `Guessed:` line.
+                  - `roles/product-owner/prompts/instruction.md`: "Each thing said once" (near line 157). It says that a person's bold labels known to the table are their sections.
+                  - Read: `internal/work/work_test.go`, `internal/work/headings_test.go`, `tests/conformance/cases/product-owner/ready-bold-scenario-lines-go-to-tests.yaml`, `tests/conformance/cases/product-owner/ready-reads-a-persons-text-on-top.yaml`.
+          wrote:
+              Scope: 330bef6a5d47
+          answered: 305ad76d838b
+          revised: [Scope]
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: 21dc5f17
+                model: claude:claude-sonnet-5-5
+                body: 305ad76d838b
+                line: 'Named the code #2480 is about: internal/work/work.go, internal/work/headings.go, internal/backlog/backlog.go, roles/product-owner/prompts/instruction.md. internal/work/work.go says `func Heading(line string) (string, bool) {` — Heading rea…'
+              - act: refine
+                level: normal
+                day: "2026-11-30"
+                at: 21dc5f17
+                model: claude:claude-sonnet-5-5
+                body: 305ad76d838b
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-11-30"
+                at: 21dc5f17
+                body: ca7e24a75091
+                line: 'Moved #2480 to ready: the reviewer read its spec (round 2): no important finding open'
+          heard: 0
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:11:36Z'
+        id: '7278087877'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 29788 in, 3109 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2480` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 477 of the 5361 lines of the files named given (`AGENTS.md` 7 of 171 lines, `internal/work/work.go` 73 of 251 lines, `internal/work/headings.go` 23 of 196 lines, `internal/backlog/backlog.go` 318 of 4108 lines, `roles/product-owner/prompts/instruction.md` 23 of 452 lines, and 3 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#2480:32` | Nit: Colon placement and spacing unclear — 'The colon may sit inside or outside the bold marks' leaves open `**Validation** :`, trailing spaces, or `**Validation**:` followed by text; builders may accept different sets. Fix: List the accepted forms exactly. |
+          | warns | contradicted | `#2480:35` | Nit: Line numbers do not match — The Scope says the Headings table is lines 44-56 and `insert` is line 3017; the table shown ends at line 50 or later and `insert` is at 3017, fine, but the spec says parts is line 45 and `Heading` line 186, consistent. The `Headings.Of(Need)` claim is not visible in the shown code. Fix: Verify Of's order and say how the added name is placed. (shows at internal/work/headings.go) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Expected/Actual claimed as bold labels the table knows" at #2480:33 — the judge: the table at headings.go lines 44-51 has no 'Expected' or 'Actual' row and does hold 'Steps to reproduce', which is exactly what the spec says ('**Expected:**', '**Actual:**' are not headings), so the finding points to a tension inside the spec, not to code that contradicts it. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Which line ends a bold section is not said" at #2480:31 — the judge: the spec settles it, since 'Any other bold text opening a line (`**Note:** …`, `**Expected:**`, `**Actual:**`) is not a heading. It stays in the text of the section above it', so a non-table bold label stays in the section and only a heading ends it. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification does not cover the bold-label forms and the mid-sentence case" at #2480:25 — the judge: the quoted check 'expected no block for a missing Need, no Validation drafted' on the #2376 body would fail if the Need went unmet; the finding only notes untested Validation scenarios such as the mid-sentence bold word. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Other readers of Heading not in Scope" at #2480:41 — the judge: the Scope names `internal/work/work_test.go` and files in `tests/conformance/cases/product-owner/` (on the 'Read:' line), so the Verification's new unit test and conformance cases fall within named files and folders, and the claim that Footer's last-heading test moves only guesses, since no Footer code is quoted. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=ca7e24a75091 round=2 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T121602.290985430-reviewer","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2480","state":"open"},{"kind":"comment","id":"7278087877","state":"posted"},{"kind":"comment","id":"7278090130","state":"posted"},{"kind":"comment","id":"7278090651","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:11:41Z'
+        id: '7278090130'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 170.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"ca7e24a75091","labeled":"2026-11-30T12:24:48Z","hops":1,"reached":"ready","woke":"2026-12-01T20:26:38Z","held":[89,2247,2255,2344,2383,2392,2401,2458,2489,2490,2511],"last-run":{"product-owner":{"state":"refine","body":"ca7e24a75091","labels":"-","spec":"0424c0ab6a02","given":"internal/backlog/backlog.go\ninternal/work/headings.go\ninternal/work/work.go\nroles/product-owner/prompts/instruction.md","idle":true}},"v":1,"ran":"2026-12-01T20:26:38Z","spent":{"product-owner":[12662,14693,13256],"reviewer":[30651,31546],"tester":[67876]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:11:43Z'
+        id: '7278090651'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 5 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/internal/work.TestBoldWhoItHurtsIsTheNeed` (Who it hurts is the Need), `github.com/JN0V/workline/internal/backlog.TestBoldWhoItHurtsIsNotMissing` (Who it hurts is the Need), `github.com/JN0V/workline/internal/work.TestBoldValidationIsRead` (Bold Validation is read), `github.com/JN0V/workline/internal/backlog.TestBoldValidationNotDraftedAgain` (Bold Validation is read), `github.com/JN0V/workline/internal/work.TestBoldStepsExpectedActual` (Bold Steps, Expected, Actual kept), `github.com/JN0V/workline/internal/backlog.TestBoldStepsKeptWhenRefining` (Bold Steps, Expected, Actual kept), `github.com/JN0V/workline/internal/backlog.TestGuessAddedToThePersonsBoldScope` (One Scope), `github.com/JN0V/workline/internal/work.TestBoldWordInASentenceIsNoSection` (A bold word inside a sentence).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2480.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261130T122011.212053840-tester","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2480","state":"open"},{"kind":"comment","id":"7278087877","state":"posted"},{"kind":"comment","id":"7278090130","state":"posted"},{"kind":"comment","id":"7278090651","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:24:51Z'
+        id: '7278401176'
+        app: '5138140'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `roles/product-owner/prompts/instruction.md` overlaps #2401's, taken.
+          - **Next**: #2401's pull request #2414 merges on a person's yes (#2401: a feature), then the developer looks at this issue again at its next run; or #2401 is let go.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T202638.993788949-developer","day":"2026-12-01","commit":"d03b95eb84113e33d10a2bfad94f81ac5b0580fd","models":[],"items":[{"kind":"issue","id":"2480","state":"open"},{"kind":"comment","id":"7278087877","state":"posted"},{"kind":"comment","id":"7278090130","state":"posted"},{"kind":"comment","id":"7278090651","state":"posted"},{"kind":"comment","id":"7278401176","state":"posted"},{"kind":"comment","id":"7278499701","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:29:03Z'
+        id: '7278499701'
+        app: '5138140'
+    merge-requests:
+    - id: 2496
+      title: 'test: the acceptance tests of #2480'
+      branch: workline/tester/issue-2480
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2480
+
+        The acceptance tests of #2480, written before the code: 8 new tests, red on the base but `github.com/JN0V/workline/internal/work.TestBoldWordInASentenceIsNoSection`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | Who it hurts is the Need | `github.com/JN0V/workline/internal/work.TestBoldWhoItHurtsIsTheNeed`, `github.com/JN0V/workline/internal/backlog.TestBoldWhoItHurtsIsNotMissing` |
+        | Bold Validation is read | `github.com/JN0V/workline/internal/work.TestBoldValidationIsRead`, `github.com/JN0V/workline/internal/backlog.TestBoldValidationNotDraftedAgain` |
+        | Bold Steps, Expected, Actual kept | `github.com/JN0V/workline/internal/work.TestBoldStepsExpectedActual`, `github.com/JN0V/workline/internal/backlog.TestBoldStepsKeptWhenRefining` |
+        | One Scope | `github.com/JN0V/workline/internal/backlog.TestGuessAddedToThePersonsBoldScope` |
+        | A bold word inside a sentence | `github.com/JN0V/workline/internal/work.TestBoldWordInASentenceIsNoSection` |
+
+        **Guards**, kept as today, their tests green on the base as they must be: A bold word inside a sentence.
+
+        > proof-scope (info): run on the folders holding the tests alone, ./internal/backlog ./internal/work: the pull request's own checks run the whole suite
+      comments:
+      - body: |-
+          **The acceptance tests of #2480, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `internal/backlog/bold_headings_test.go` | `ab0dc8c` |
+          | `internal/work/bold_headings_test.go` | `7070b81` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/internal/backlog.TestBoldStepsKeptWhenRefining`, `github.com/JN0V/workline/internal/backlog.TestBoldValidationNotDraftedAgain`, `github.com/JN0V/workline/internal/backlog.TestBoldWhoItHurtsIsNotMissing`, `github.com/JN0V/workline/internal/backlog.TestGuessAddedToThePersonsBoldScope`, `github.com/JN0V/workline/internal/work.TestBoldStepsExpectedActual`, `github.com/JN0V/workline/internal/work.TestBoldValidationIsRead`, `github.com/JN0V/workline/internal/work.TestBoldWhoItHurtsIsTheNeed`, `github.com/JN0V/workline/internal/work.TestBoldWordInASentenceIsNoSection`.
+
+          <!-- workline:tester-record {"issue":2480,"base":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","files":{"internal/backlog/bold_headings_test.go":"ab0dc8c629a74ed1b781e46e15bd015885b7787e","internal/work/bold_headings_test.go":"7070b8178dfb4a7c9ca615b80a669f237c7fb2f1"},"tests":["github.com/JN0V/workline/internal/backlog.TestBoldStepsKeptWhenRefining","github.com/JN0V/workline/internal/backlog.TestBoldValidationNotDraftedAgain","github.com/JN0V/workline/internal/backlog.TestBoldWhoItHurtsIsNotMissing","github.com/JN0V/workline/internal/backlog.TestGuessAddedToThePersonsBoldScope","github.com/JN0V/workline/internal/work.TestBoldStepsExpectedActual","github.com/JN0V/workline/internal/work.TestBoldValidationIsRead","github.com/JN0V/workline/internal/work.TestBoldWhoItHurtsIsTheNeed","github.com/JN0V/workline/internal/work.TestBoldWordInASentenceIsNoSection"],"scenarios":[{"name":"Who it hurts is the Need","text":"Given an issue whose first line is `**Who it hurts:** a person waiting …`, When the product owner reads it, Then it counts as the Need, and the issue is not blocked for lacking one."},{"name":"Bold Validation is read","text":"Given a line `**Validation**` or `**Validation:**` followed by named Given / When / Then bullets, When the product owner reads it, Then that is the Validation, and no second one is drafted."},{"name":"Bold Steps, Expected, Actual kept","text":"Given `**Steps to reproduce**`, `**Expected:**` and `**Actual:**` labels, When the product owner refines the issue, Then they stay as written, and none is drafted again."},{"name":"One Scope","text":"Given a person's Scope already on the issue, When the product owner has its own guess, Then it adds its lines to that Scope, marked `Guessed:`, and writes no second Scope heading."},{"name":"A bold word inside a sentence","text":"Given a sentence with `**Validation**` in the middle of a paragraph, When the product owner reads it, Then it is not taken as a section."}],"covers":{"A bold word inside a sentence":["github.com/JN0V/workline/internal/work.TestBoldWordInASentenceIsNoSection"],"Bold Steps, Expected, Actual kept":["github.com/JN0V/workline/internal/work.TestBoldStepsExpectedActual","github.com/JN0V/workline/internal/backlog.TestBoldStepsKeptWhenRefining"],"Bold Validation is read":["github.com/JN0V/workline/internal/work.TestBoldValidationIsRead","github.com/JN0V/workline/internal/backlog.TestBoldValidationNotDraftedAgain"],"One Scope":["github.com/JN0V/workline/internal/backlog.TestGuessAddedToThePersonsBoldScope"],"Who it hurts is the Need":["github.com/JN0V/workline/internal/work.TestBoldWhoItHurtsIsTheNeed","github.com/JN0V/workline/internal/backlog.TestBoldWhoItHurtsIsNotMissing"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:24:56Z'
+        id: '7278403264'
+        app: '5138140'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `docs/spec/routing.md`, said at cfb4e4b
+          - `roles/product-owner/README.md`, said at cfb4e4b
+          - `roles/product-owner/docs/outputs.md`, said at cfb4e4b
+          - `roles/product-owner/docs/run.md`, said at cfb4e4b
+          - `roles/product-owner/docs/tracking.md`, said at cfb4e4b
+
+          <!-- workline:doc-too-large {"doc":"docs/spec/routing.md","key":"too-large","at":"cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b","ids":{"defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","docs/spec/routing.md":"b2728764ca0997d3a1858e1d1c3642a5198c1ace","internal/line":"bc1df764e10aa412b6ec5089e80ed62b7d64390e","internal/routing":"963ed21b5d70c0133d3cc61e65f419c8b0681638","internal/work":"8dfcb56d62db7ed92af69b3e9bf41884bc61408a"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/product-owner/README.md","key":"too-large","at":"cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b","ids":{"defaults/routing.yaml":"8aec67fa3cdb839140240bcba0a500e4c891c451","internal/backlog":"605120852a63fd44f41d486330b972c56e06280d","internal/sample/acts.go":"bc2a040abf552f863d03cc7a119ca2d00868346a","roles/product-owner/README.md":"21b2a02c1f82f3e6c114a40fbfa4c7135f68cfc0","roles/product-owner/code":"bf2a0063ddc491d5aabdc9db7cd99034f3d21f72","roles/product-owner/role.yaml":"64498fa4cca28d3d9ab8f0e9e28c4040e0013bec"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/product-owner/docs/outputs.md","key":"too-large","at":"cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b","ids":{"internal/backlog":"605120852a63fd44f41d486330b972c56e06280d","internal/sample/acts.go":"bc2a040abf552f863d03cc7a119ca2d00868346a","roles/product-owner/code":"bf2a0063ddc491d5aabdc9db7cd99034f3d21f72","roles/product-owner/docs/outputs.md":"32636252d849fc79ebe9643a0a772bbdde895562","roles/product-owner/role.yaml":"64498fa4cca28d3d9ab8f0e9e28c4040e0013bec"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/product-owner/docs/run.md","key":"too-large","at":"cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b","ids":{"internal/backlog":"605120852a63fd44f41d486330b972c56e06280d","roles/product-owner/code":"bf2a0063ddc491d5aabdc9db7cd99034f3d21f72","roles/product-owner/docs/run.md":"8b53103305873a1751fa42232fc8c1f0031ca8e7","roles/product-owner/prompts/instruction.md":"dff95f05e501ab0a1956ae3f36d41e141009a7bb","roles/product-owner/prompts/policy.md":"cc8065fe2646793cfe69ca1056ccaeabf09e7936","roles/product-owner/role.yaml":"64498fa4cca28d3d9ab8f0e9e28c4040e0013bec"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/product-owner/docs/tracking.md","key":"too-large","at":"cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b","ids":{"internal/backlog":"605120852a63fd44f41d486330b972c56e06280d","roles/product-owner/code":"bf2a0063ddc491d5aabdc9db7cd99034f3d21f72","roles/product-owner/docs/tracking.md":"9a2f02b7e3a9a4fa45f368f880021b0fbd6611a0","roles/product-owner/role.yaml":"64498fa4cca28d3d9ab8f0e9e28c4040e0013bec"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261201T144321.234331421-documentalist","day":"2026-12-01","commit":"cfb4e4b1b7d9031cbbb13cd6b44d39dd8eb8079b","models":[],"items":[{"kind":"merge-request","id":"2496","state":"open"},{"kind":"comment","id":"7278403264","state":"posted"},{"kind":"comment","id":"7278503963","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:29:14Z'
+        id: '7278503963'
+        app: '5138140'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2593/commits/5544664822652e35ca687e21fc220d2f5b23ee1f
+  at: '2026-12-01T22:16:19Z'
+  start: '2026-12-01T21:33:25Z'
+  run: 20261201T213325.336608216-developer
+output:
+  base: d03b95eb84113e33d10a2bfad94f81ac5b0580fd
+  head: 5544664822652e35ca687e21fc220d2f5b23ee1f

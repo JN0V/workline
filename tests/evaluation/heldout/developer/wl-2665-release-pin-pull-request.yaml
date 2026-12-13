@@ -1,0 +1,297 @@
+case: developer/wl-2665-release-pin-pull-request
+about: 'JN0V/workline issue #2528: each release''s pin pull request opens on its own, from each repository''s
+  own loop within 60 minutes of the release, with the release notes in its body; a breaking release quotes
+  its BREAKING CHANGES entries, and a pin already open is not opened twice.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: cc14b2e283d399df2208405ea8f97a45b25f1c50
+    head: 12ca56451489299995e7321d0a29664c40a79228
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-2528 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2528
+  forge:
+    issues:
+    - id: 2528
+      title: Each release's pin pull request opens on its own
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:ready
+      body: |-
+        ## Need
+
+        The person who runs the line needs each release's pin pull request opened for them, so taking a new version costs them one label, not a session.
+
+        ## Example
+
+        - v0.96.0 was published 2026-11-30 12:50 UTC; its pin pull request [#2525](https://github.com/JN0V/workline/pull/2525) was opened by hand at 16:40 and merged at 16:58, about 4 h later.
+        - The same day v0.95.0: published 07:44, pin [#2455](https://github.com/JN0V/workline/pull/2455) merged 08:08.
+        - Six pins in five days (v0.91.0 to v0.96.0), each opened by hand on workline, DomoticsCore and TraceGlass.
+        - Until the pin merges, fixes already released do not run: the line runs on its pinned version.
+
+        ## Validation
+
+        - **Opened for the person:** Given a release is published, When each repository's own loop runs within 60 minutes of it, Then that repository opens a pin pull request to that version when a workflow of its own holds a `WORKLINE_VERSION` line, with the release notes in its body.
+        - **One label:** Given that pin pull request is green, When the person puts `workline:accepted`, Then it merges, and the line's next runs use the new version.
+        - **A breaking release says so:** Given a release whose notes hold the "BREAKING CHANGES" section, When its pin pull request opens, Then its body quotes that section's entries as what to do, and it does not merge without the person.
+        - **No duplicate:** Given a pin pull request to that version is already open, When the beat runs again, Then no second one opens.
+
+        ---
+
+        ## Verification
+
+        - A conformance case on the fake forge: a published release yields one pin pull request per repository, once.
+        - Tried on workline and one other repository at the next release; told under `## Tried`.
+
+        ## Scope
+
+        Guessed: the loop's beat code was not given, so `internal/tick/` is a guess; the template and the pin regexp are read from the code given.
+
+        Decisions settled by the reporter (JN0V, 2026-12-03):
+        - Each repository opens its own pin, from its own loop. It does so when a workflow of its own holds a `WORKLINE_VERSION` line. There is no list of repositories and no token to another repository.
+        - A release is breaking when its notes hold the release-please section "BREAKING CHANGES". The pin's "what to do" text is that section's entries, quoted.
+        - "The next beat" means within 60 minutes of the release being published.
+
+        Code:
+        - `internal/tick/**`: the loop's beat; find the published release, and open the pin pull request once per version.
+        - `defaults/ci/github/workline-release.yml`: the release template, and the GitLab template beside it in `defaults/ci/gitlab/`.
+        - `internal/doctor/workflows.go`: `pinLine` already reads the `WORKLINE_VERSION` line; reuse that reading or share it.
+        - `internal/forge/github.go`, `internal/forge/gitlab.go`: find and open the pull request through `internal/forge`, with a fake-forge case. GitLab is done or named as a gap.
+        - The pin changes only the `WORKLINE_VERSION` line of each workflow.
+        - The merge stays the person's: the pin changes `.github/workflows`, which the line's token may not merge alone. A breaking release never merges without the person.
+        - No new setting nor marker.
+        - #2152: the pin's checks can start before the release is published; this issue must not make that worse.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-03:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261203T070212.563226125-product-owner","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2528","state":"open"},{"kind":"comment","id":"7287572829","state":"posted"},{"kind":"comment","id":"7287575908","state":"posted"},{"kind":"comment","id":"7287576670","state":"posted"},{"kind":"comment","id":"7287635796","state":"posted"},{"kind":"comment","id":"7370095445","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261203T070540.070176166-product-owner","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":[],"items":[{"kind":"issue","id":"2528","state":"open"},{"kind":"comment","id":"7287572829","state":"posted"},{"kind":"comment","id":"7287575908","state":"posted"},{"kind":"comment","id":"7287576670","state":"posted"},{"kind":"comment","id":"7287635796","state":"posted"},{"kind":"comment","id":"7370095445","state":"posted"}]} -->
+
+          - Added: —. Changed: Scope. See the issue's edit history.
+          - Moved #2528 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [defaults/ci/github/workline-release.yml, internal/doctor/workflows.go]
+          confirmed: "7636e303"
+          judged: cc14b2e2
+          body: f6e606cbd455
+          sections:
+              Need: The person who runs the line needs each release's pin pull request opened for them, so taking a new version costs them one label, not a session.
+              Scope: |-
+                  Guessed: the loop's beat code was not given, so `internal/tick/` is a guess; the template and the pin regexp are read from the code given.
+
+                  Decisions settled by the reporter (JN0V, 2026-12-03):
+                  - Each repository opens its own pin, from its own loop. It does so when a workflow of its own holds a `WORKLINE_VERSION` line. There is no list of repositories and no token to another repository.
+                  - A release is breaking when its notes hold the release-please section "BREAKING CHANGES". The pin's "what to do" text is that section's entries, quoted.
+                  - "The next beat" means within 60 minutes of the release being published.
+
+                  Code:
+                  - `internal/tick/**`: the loop's beat; find the published release, and open the pin pull request once per version.
+                  - `defaults/ci/github/workline-release.yml`: the release template, and the GitLab template beside it in `defaults/ci/gitlab/`.
+                  - `internal/doctor/workflows.go`: `pinLine` already reads the `WORKLINE_VERSION` line; reuse that reading or share it.
+                  - `internal/forge/github.go`, `internal/forge/gitlab.go`: find and open the pull request through `internal/forge`, with a fake-forge case. GitLab is done or named as a gap.
+                  - The pin changes only the `WORKLINE_VERSION` line of each workflow.
+                  - The merge stays the person's: the pin changes `.github/workflows`, which the line's token may not merge alone. A breaking release never merges without the person.
+                  - No new setting nor marker.
+                  - #2152: the pin's checks can start before the release is published; this issue must not make that worse.
+          wrote:
+              Scope: 695d3602aa22
+          answered: 0d40c8766508
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: 0d40c8766508
+                line: 'Named the code #2528 is about: defaults/ci/github/workline-release.yml, internal/doctor/workflows.go. internal/doctor/workflows.go says `var pinLine = regexp.MustCompile(''(?m)^\s*WORKLINE_VERSION:\s*["'']?(v\d+\.\d+\.\d+)["'']?'')` — The pin …'
+              - act: ask
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: 0d40c8766508
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-12-03"
+                at: cc14b2e2
+                model: claude:claude-sonnet-5-5
+                body: 9b54c785093b
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ready
+                level: normal
+                day: "2026-12-03"
+                at: cc14b2e2
+                body: f6e606cbd455
+                line: 'Moved #2528 to ready: the reviewer read its spec (round 1): no important finding open'
+          heard: 1
+          heard-last: "7370095445"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:15:14Z'
+        id: '7287572829'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 3 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 24879 in, 2974 out (4 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2528` | the code the spec names given to the reviewer's agent is cut past code-lines-max (750 lines): 101 of the 3109 lines of the files named given (`internal/forge/github.go` 43 of 1300 lines, `internal/forge/gitlab.go` 58 of 1809 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#2528:24` | Nit: Second check is a manual trial — 'Tried on workline and one other repository at the next release' depends on a future release and on a person, so no command proves it. Which 'other repository' is also not said. Fix: Name the repository and the observable result, or leave it to Validation. |
+          | warns | out-of-scope | `#2528:37` | Nit: Release template is in Scope but nothing asks for a change — The Need says the loop opens the pin; no template trigger is asked, yet `defaults/ci/github/workline-release.yml` and the GitLab template are named. Docs, the config and the fake-forge test location are not in the Scope, though the conformance case needs a file. Fix: Drop the templates from Scope, or say what changes in them; add the conformance test directory. |
+          | warns | contradicted | `#2528:38` | Nit: pinLine is unexported and keyed to doctor — The spec says to reuse the reading of `pinLine`. It is an unexported regexp in package doctor, and it reads only the version, not the line to rewrite. `internal/tick` cannot reuse it without export or move, and the code in `internal/doctor` is outside the Scope. Fix: Say that the regexp is exported or moved to a shared package, and add it to the Scope. (shows at internal/doctor/workflows.go) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Which loop runs the pin is unclear" at #2528:33 — the judge: the Scope settles that the existing beat runs the pin, since 'internal/tick/**: the loop's beat; find the published release, and open the pin pull request once per version' and 'Each repository opens its own pin, from its own loop', and the 60-minute line only bounds the timing. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification checks only the once-per-release case" at #2528:23 — the judge: the named check, 'a published release yields one pin pull request per repository, once', would fail if no pin pull request were opened for the person, which is the core of the Need; the finding's gaps are mostly Validation details (the 60-minute window, release notes, BREAKING CHANGES) rather than the Need itself. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope guesses the beat's location" at #2528:28 — the judge: the Scope names `internal/tick/**` for the beat work the Need asks for, and the finding only guesses that a builder 'may touch the wrong package', without showing any part of the Need left outside the Scope or any Scope entry the Need does not ask for. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2528:39` (ambiguous): Is GitLab built in this issue, or named as a gap? On: “GitLab is done or named as a gap.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=f6e606cbd455 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T070257.398561150-reviewer","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2528","state":"open"},{"kind":"comment","id":"7287572829","state":"posted"},{"kind":"comment","id":"7287575908","state":"posted"},{"kind":"comment","id":"7287576670","state":"posted"},{"kind":"comment","id":"7287635796","state":"posted"},{"kind":"comment","id":"7370095445","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:15:22Z'
+        id: '7287575908'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 299.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"f6e606cbd455","labeled":"2026-12-03T07:06:22Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"f6e606cbd455","labels":"-","spec":"3537ccb16d1b","given":"defaults/ci/github/workline-release.yml\ninternal/doctor/workflows.go","talk":"85a1b8b1e2f6","idle":true}},"v":1,"ran":"2026-12-03T07:08:54Z","spent":{"product-owner":[12018,13019,13117,12639],"reviewer":[21763,27734,26502],"tester":[172938]},"labels":"-","heard":1,"heard-last":"7370095445"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:15:24Z'
+        id: '7287576670'
+        app: '5138140'
+      - body: |-
+          @JN0V, to refine this issue: The reviewer found two open points in Validation. Please edit it, or accept it as it reads with `workline:accepted`.
+          1. Which repositories does "each repository that runs the line" cover? For example: those whose workflows hold a `WORKLINE_VERSION` line, or a configured list.
+          2. How is a breaking release recognised in the release notes? For example: a `!` marker, a `BREAKING CHANGE` footer, or a heading. Where does the "what to do" text come from?
+          Also, how long is "the next beat"? Say it in minutes.
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T18:17:45Z'
+        id: '7287635796'
+        app: '5138140'
+      - body: |
+          Answer to the product owner's question, given on the owner's instruction (JN0V, Claude Code chat, 2026-12-03 06:39Z):
+
+          1. Each repository opens its own pin, from its own loop, when a workflow of its own holds a `WORKLINE_VERSION` line. No list, no token to another repository.
+          2. Breaking means the release notes hold the release-please section "BREAKING CHANGES"; the "what to do" text is that section's entries, quoted.
+          3. The next beat means within 60 minutes of the release being published.
+        author: JN0V
+        insider: true
+        created: '2026-12-03T06:40:11Z'
+        id: '7370095445'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 4 scenarios has its test in the Draft's Tests table, or its reason under Not tested (1, for a real try), the tests red on the base and passing the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/internal/tick.TestPinOpensForThePerson` (Opened for the person), `github.com/JN0V/workline/internal/tick.TestPinOfABreakingReleaseSaysSo` (A breaking release says so), `github.com/JN0V/workline/internal/tick.TestPinOpensOnce` (No duplicate).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2528.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261203T070855.061277380-tester","day":"2026-12-03","commit":"cc14b2e283d399df2208405ea8f97a45b25f1c50","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2528","state":"open"},{"kind":"comment","id":"7287572829","state":"posted"},{"kind":"comment","id":"7287575908","state":"posted"},{"kind":"comment","id":"7287576670","state":"posted"},{"kind":"comment","id":"7287635796","state":"posted"},{"kind":"comment","id":"7370095445","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T07:14:58Z'
+        id: '7370769241'
+        app: '5138140'
+    merge-requests:
+    - id: 2661
+      title: 'test: the acceptance tests of #2528'
+      branch: workline/tester/issue-2528
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2528
+
+        The acceptance tests of #2528, written before the code: 3 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | Opened for the person | `github.com/JN0V/workline/internal/tick.TestPinOpensForThePerson` |
+        | A breaking release says so | `github.com/JN0V/workline/internal/tick.TestPinOfABreakingReleaseSaysSo` |
+        | No duplicate | `github.com/JN0V/workline/internal/tick.TestPinOpensOnce` |
+
+        **Not tested**, no test can check it; a builder may object:
+
+        - One label: outside the runner: a real GitHub repository, where the green pin pull request gets workline:accepted from a person, merges although it changes .github/workflows (which the job token may not merge alone), and the loop's next run reads the new WORKLINE_VERSION; the tried line under ## Tried on workline and one other repository at the next release
+
+        **Unproven**: One label. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the fake forge's `releases` key — the issue names no way to publish a release on the fake forge, so the tests write the state file with `"releases": [{"tag", "published", "notes"}]`. The change should read that key in `forge.FakeState`. assumes: the pin pull request is found by its version, `v0.102.0` or `0.102.0`, in its title or branch. The tests make no other claim on its name. assumes: the beat (`tick.Due`) is where the pin opens, through `OpenMergeRequest`, so the tests read the fake forge's `merge-requests` after `Due`.
+
+        > red-read (info): github.com/JN0V/workline/internal/tick.TestPinOfABreakingReleaseSaysSo fails on the base on: Failed / tick_pin_test.go:107: pin pull requests to v0.102.0: [], want one
+
+        > red-read (info): github.com/JN0V/workline/internal/tick.TestPinOpensForThePerson fails on the base on: Failed / tick_pin_test.go:83: pin pull requests to v0.102.0: [], want one
+
+        > red-read (info): github.com/JN0V/workline/internal/tick.TestPinOpensOnce fails on the base on: Failed / tick_pin_test.go:136: after the first beat: [], want one pin pull request
+
+        > proof-scope (info): run on the folders holding the tests alone, ./internal/tick: the pull request's own checks run the whole suite
+      comments:
+      - body: |-
+          **The acceptance tests of #2528, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `internal/tick/tick_pin_test.go` | `6e1b79e` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/internal/tick.TestPinOfABreakingReleaseSaysSo`, `github.com/JN0V/workline/internal/tick.TestPinOpensForThePerson`, `github.com/JN0V/workline/internal/tick.TestPinOpensOnce`.
+
+          <!-- workline:tester-record {"issue":2528,"base":"cc14b2e283d399df2208405ea8f97a45b25f1c50","files":{"internal/tick/tick_pin_test.go":"6e1b79e83adca8853e289a3669eeec8414020472"},"tests":["github.com/JN0V/workline/internal/tick.TestPinOfABreakingReleaseSaysSo","github.com/JN0V/workline/internal/tick.TestPinOpensForThePerson","github.com/JN0V/workline/internal/tick.TestPinOpensOnce"],"scenarios":[{"name":"Opened for the person","text":"Given a release is published, When each repository's own loop runs within 60 minutes of it, Then that repository opens a pin pull request to that version when a workflow of its own holds a `WORKLINE_VERSION` line, with the release notes in its body."},{"name":"One label","text":"Given that pin pull request is green, When the person puts `workline:accepted`, Then it merges, and the line's next runs use the new version."},{"name":"A breaking release says so","text":"Given a release whose notes hold the \"BREAKING CHANGES\" section, When its pin pull request opens, Then its body quotes that section's entries as what to do, and it does not merge without the person."},{"name":"No duplicate","text":"Given a pin pull request to that version is already open, When the beat runs again, Then no second one opens."}],"covers":{"A breaking release says so":["github.com/JN0V/workline/internal/tick.TestPinOfABreakingReleaseSaysSo"],"No duplicate":["github.com/JN0V/workline/internal/tick.TestPinOpensOnce"],"Opened for the person":["github.com/JN0V/workline/internal/tick.TestPinOpensForThePerson"]},"unproven":[{"scenario":"One label","why":"outside the runner: a real GitHub repository, where the green pin pull request gets workline:accepted from a person, merges although it changes .github/workflows (which the job token may not merge alone), and the loop's next run reads the new WORKLINE_VERSION; the tried line under ## Tried on workline and one other repository at the next release"}]} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-03T07:15:04Z'
+        id: '7370770936'
+        app: '5138140'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2665/commits/747548d10a0b69a4fd6ed4eeea14b183dba7f073
+  at: '2026-12-03T07:57:25Z'
+  start: '2026-12-03T07:16:54Z'
+  run: 20261203T071654.983166542-developer
+output:
+  base: cc14b2e283d399df2208405ea8f97a45b25f1c50
+  head: 747548d10a0b69a4fd6ed4eeea14b183dba7f073

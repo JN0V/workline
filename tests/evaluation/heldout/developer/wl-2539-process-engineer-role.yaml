@@ -1,0 +1,376 @@
+case: developer/wl-2539-process-engineer-role
+about: 'JN0V/workline issue #89: a process engineer role that steps back each day on the line''s own failures
+  (a loop with no exit, the token''s quota, work on a delivered issue, a part to move between prompt and
+  code) and proposes what to change or replace as issues proven from the run records, opening or commenting
+  issues only; its Scope names the role''s files after ADR-0070, the shared pre/post and the daily wiring
+  guessed.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: b061db1b6e6ef2426fa8ccabe50a59d2712073e6
+    head: 80927c1bf50d97e904fac32489a9fc83ef82be22
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-89 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-89
+  forge:
+    issues:
+    - id: 89
+      title: A process engineer steps back on the line's failures each day and proposes
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:priority/2
+      - workline:ready
+      body: |-
+        ## Need
+
+        The person who runs the line needs a role that steps back on the line's own failures each day and proposes, as proven issues, what to change or replace, so that work stops needing a person's session to notice it.
+
+        ## Example
+
+        What a person's session found by hand on 2026-11-29 and 30, each a proposal this role should have written:
+
+        - **A loop with no exit:** `develop #2342` ran 64 times in 2 h 28; after the brake, `develop #N` still started 31 to 62 times an hour → [#2444](https://github.com/JN0V/workline/issues/2444).
+        - **The job token's quota:** 13 new issues gave 60 develop runs in one hour, about 55 to 70 API calls each, and runs died on "API rate limit exceeded" at 08:31Z and 12:55Z → [#2443](https://github.com/JN0V/workline/issues/2443), [#2510](https://github.com/JN0V/workline/issues/2510), [#2511](https://github.com/JN0V/workline/issues/2511).
+        - **Work on a delivered issue:** #2352 was delivered by [#2359](https://github.com/JN0V/workline/pull/2359), yet the line opened an empty pull request and spent about 832k tokens on it → [#2526](https://github.com/JN0V/workline/issues/2526).
+        - **A Scope cycle:** three issues waited on each other through one shared path for hours.
+
+        ## Validation
+
+        - **One proven proposal:** Given a day of the line with a step that ran 10 times without moving its issue, When the role runs, Then it opens one issue whose Example names the runs, their count and the tokens, and whose Need says who it hurts.
+        - **Replace, not only fix:** Given the same kind of failure has had two fixes merged in two weeks, When the role runs, Then its proposal asks whether the mechanism itself should be replaced, and says by what.
+        - **Nothing changed by itself:** Given any run of the role, When it ends, Then it has opened or commented issues only: no label but `workline:to-refine` on its own issues, no pull request, no setting changed.
+        - **Not twice:** Given an open issue already covers a failure, When the role runs, Then it comments the new evidence there instead of opening a second issue.
+        - **Prompt to code:** Given a role whose sampled acts of one kind give the same result each run and could be checked without judgement, When the role runs, Then it proposes an issue to move that part to code, showing the three conditions of ADR-0070 §4 on the recorded acts: a case decides it with no agent, the code gives what the agent gave on the sampled acts, and it saves tokens or wait time.
+        - **Code to prompt:** Given a role's code that a run had to work around, or that blocked a case it should have passed, When the role runs, Then it proposes to move that part back to a prompt, with the runs behind it.
+        - **Measured after:** Given a change it proposed has merged and run for its stated window, When the role runs, Then it posts the measure before and after on that issue ([#2530](https://github.com/JN0V/workline/issues/2530)).
+
+        ---
+
+        ## Verification
+
+        - A simulator case: a fixture day of run records with one looping step yields one issue, with the run ids in its Example.
+        - A case: the same fixture with an open issue on that step yields a comment, not an issue.
+        - Tried for real on a copy of workline's run records of 2026-11-29 and 30: it should find at least two of the four in the Example. Told under `## Tried`, with its tokens.
+
+        ## Scope
+
+        Guessed: the shared `pre`/`post` and the daily wiring are not in the code given. The files below follow [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md)'s layout for a role made of files only.
+
+        - **A role made of files only** ([ADR-0070](https://github.com/JN0V/workline/blob/main/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md)). Add no code under `internal/` nor `cmd/`. The role uses the shared `pre` and `post`.
+        New: `roles/process-engineer/role.yaml`
+        New: `roles/process-engineer/prompts/instruction.md`
+        New: `roles/process-engineer/criteria/`
+        New: `roles/process-engineer/README.md`
+        New: `roles/process-engineer/docs/`
+        - **Inputs** from [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md) §2's list: `runs` (a day's records), `issues` (open ones, to avoid duplicates), `wake` and `sample`. If something it needs is not in that list, say so in the pull request. A new input is engine code and is asked first.
+        - **Acts:** open an issue (Need, Example, Validation, per [writing an issue](https://github.com/JN0V/workline/blob/main/roles/product-owner/docs/writing.md)) and comment on an issue. At most two new issues a run. They go through the product owner like any other. No label but `workline:to-refine` on its own issues.
+        - **When:** once a day, from the loop's beat ([ADR-0075](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md)) or the nightly gardening. Add no new workflow if one can carry it. If the wiring needs a change in `.github/workflows/**` or `.workline/**`, the developer cannot make it. Say so in the pull request, and a person writes that part.
+        - **Moving a part to code, and back.** The role proposes moving a repetitive, idempotent part of a role to code, on the three conditions of [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md) §4. It also proposes moving code back to a prompt. It applies this to itself too. The product owner decides.
+        - **It is [ADR-0068](https://github.com/JN0V/workline/blob/main/docs/adr/0068-the-line-steps-back-on-its-own-drift.md)'s step 6.** [ADR-0019](https://github.com/JN0V/workline/blob/main/docs/adr/0019-the-line-evaluates-itself.md)'s report issue and pause are not built.
+        - Research first: [stepping-back.md](https://github.com/JN0V/workline/blob/main/docs/research/stepping-back.md), [diagnosing-a-role.md](https://github.com/JN0V/workline/blob/main/docs/research/diagnosing-a-role.md).
+        - Forge-neutral: through the shared `pre`/`post` and `internal/forge`. GitLab is done or named as a gap.
+        - No new setting nor marker.
+        - The "Measured after" scenario reads the measure that [#2530](https://github.com/JN0V/workline/issues/2530) will give. Until it exists, the role says the measure is unavailable.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-30:
+
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261130T185508.023777272-product-owner","day":"2026-11-30","commit":"7636e3032d8a75bf60f2b2cc05f977a0f004c449","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"89","state":"open"},{"kind":"comment","id":"5978683264","state":"posted"},{"kind":"comment","id":"5996393567","state":"posted"},{"kind":"comment","id":"6012026665","state":"posted"},{"kind":"comment","id":"6083823550","state":"posted"},{"kind":"comment","id":"6247120821","state":"posted"},{"kind":"comment","id":"6314203016","state":"posted"},{"kind":"comment","id":"6436617871","state":"posted"},{"kind":"comment","id":"6554765851","state":"posted"},{"kind":"comment","id":"6743368134","state":"posted"},{"kind":"comment","id":"7286407347","state":"posted"}]} -->
+
+          - Moved #89 to ready: the reviewer read its spec (round 5): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [docs/research/self-evaluation.md]
+          confirmed: 76bf36d
+          judged: "7636e303"
+          body: 3675c36cd80d
+          priority: 4
+          sections:
+              Need: The person who runs the line needs a role that steps back on the line's own failures each day and proposes, as proven issues, what to change or replace, so that work stops needing a person's session to notice it.
+              Scope: |-
+                  Guessed: the shared `pre`/`post` and the daily wiring are not in the code given. The files below follow [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md)'s layout for a role made of files only.
+
+                  - **A role made of files only** ([ADR-0070](https://github.com/JN0V/workline/blob/main/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md)). Add no code under `internal/` nor `cmd/`. The role uses the shared `pre` and `post`.
+                  New: `roles/process-engineer/role.yaml`
+                  New: `roles/process-engineer/prompts/instruction.md`
+                  New: `roles/process-engineer/criteria/`
+                  New: `roles/process-engineer/README.md`
+                  New: `roles/process-engineer/docs/`
+                  - **Inputs** from [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md) §2's list: `runs` (a day's records), `issues` (open ones, to avoid duplicates), `wake` and `sample`. If something it needs is not in that list, say so in the pull request. A new input is engine code and is asked first.
+                  - **Acts:** open an issue (Need, Example, Validation, per [writing an issue](https://github.com/JN0V/workline/blob/main/roles/product-owner/docs/writing.md)) and comment on an issue. At most two new issues a run. They go through the product owner like any other. No label but `workline:to-refine` on its own issues.
+                  - **When:** once a day, from the loop's beat ([ADR-0075](https://github.com/JN0V/workline/blob/main/docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md)) or the nightly gardening. Add no new workflow if one can carry it. If the wiring needs a change in `.github/workflows/**` or `.workline/**`, the developer cannot make it. Say so in the pull request, and a person writes that part.
+                  - **Moving a part to code, and back.** The role proposes moving a repetitive, idempotent part of a role to code, on the three conditions of [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md) §4. It also proposes moving code back to a prompt. It applies this to itself too. The product owner decides.
+                  - **It is [ADR-0068](https://github.com/JN0V/workline/blob/main/docs/adr/0068-the-line-steps-back-on-its-own-drift.md)'s step 6.** [ADR-0019](https://github.com/JN0V/workline/blob/main/docs/adr/0019-the-line-evaluates-itself.md)'s report issue and pause are not built.
+                  - Research first: [stepping-back.md](https://github.com/JN0V/workline/blob/main/docs/research/stepping-back.md), [diagnosing-a-role.md](https://github.com/JN0V/workline/blob/main/docs/research/diagnosing-a-role.md).
+                  - Forge-neutral: through the shared `pre`/`post` and `internal/forge`. GitLab is done or named as a gap.
+                  - No new setting nor marker.
+                  - The "Measured after" scenario reads the measure that [#2530](https://github.com/JN0V/workline/issues/2530) will give. Until it exists, the role says the measure is unavailable.
+          wrote:
+              Scope: b75009151e60
+              Verification: 335abfc52825
+          answered: bb7e165eac45
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-11-30"
+                at: "7636e303"
+                model: claude:claude-sonnet-5-5
+                body: 3675c36cd80d
+                line: 'Moved #89 to ready: the reviewer read its spec (round 5): no important finding open'
+          heard: 6
+          heard-last: "7286407347"
+          rules: 2
+          assumed: 1
+          assumed-at: "2026-11-02T09:33:48Z"
+          told: 1
+          kind: enhancement
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: JN0V
+        insider: true
+        created: '2026-10-04T09:51:06Z'
+        id: '5978683264'
+      - body: |
+          An input to add: **lessons from a set of closed issues**, not only counts of acts. Once a milestone or a parent's children close (#162), the role reads them together and says what went wrong across them: issues reopened after closing, a Verification that proved less than the Need asked, children added after the split, a `ready` issue sent back to refine, pull requests sent back by the reviewer or the person, questions asked twice. Each lesson cites the issues it comes from and is proposed as an issue (a rule for the product owner's refine, a lens for the reviewer, a facet to change), never applied, as the role's other findings.
+
+          Counted by the engine where it can (reopenings, rounds, days in `ready`, as #164 counts what is stuck); an agent asked only to name the common cause of what the counts single out.
+
+          🤖 Generated with [Claude Code](https://claude.com/claude-code)
+        author: JN0V
+        insider: true
+        created: '2026-10-05T14:21:09Z'
+        id: '5996393567'
+      - body: |-
+          Decided 2026-10-06: the process engineer keeps its name and stays apart from the auditor. The auditor re-checks a sample of every role's acts, a verdict each (#205); the process engineer reads those verdicts with the other measures and proposes changes as issues (ADR-0019, amended; docs/research/roles-panorama.md). Fifth in the roadmap, after #205.
+
+          🤖 Generated with [Claude Code](https://claude.com/claude-code)
+        author: JN0V
+        insider: true
+        created: '2026-10-06T08:02:41Z'
+        id: '6012026665'
+      - body: To include in the roadmap
+        author: JN0V
+        insider: true
+        created: '2026-10-09T15:19:31Z'
+        id: '6083823550'
+      - body: |-
+          **workline reviewer**, its spec — 1 important finding still open after 5 rounds between the product owner and the reviewer.
+
+          **Question for a person**: is the spec good enough to build? Accept it as it reads with `workline:accepted`; or settle the findings below yourself, editing the spec, then set `workline:ready`; or delete this comment to give the product owner and the reviewer 5 rounds more. Until then the reviewer does not read it again, and it is not moved to ready.
+
+          The last review (round 5):
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | ambiguous | `#89:44` | Important: Act and run left undefined — The spec never says what counts as an act or which run records are eligible. One builder counts each comment, label or issue; another counts only closing or merging actions. The four groups, the cost ratio and the fired/eligible counts all change with this choice. Fix: Define an act and the unit of a run, with a list of act kinds for each role. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#89:61` | Nit: Thresholds named 'a setting' have no defaults — Review rounds and days in ready are limited by 'a setting', with no default value. Cases cannot be written without a value, and different builders will choose different ones. Fix: Give a default for each setting. |
+          | warns | ambiguous | `#89:54` | Nit: Cost counts an unspecified token source — 'Tokens spent in the window' could mean the tokens of this role's own agent calls or those of all the roles' runs. The ratio is quite different in each case. Fix: Say whose tokens are summed and whether input and output tokens are both counted. |
+          | warns | unverifiable | `#89:70` | Nit: Not every Need item is verified — The Need asks that the maintainer learn what a useful act costs and that the agent be asked only about what the counts single out. 'Never applies' covers only new issues. Nothing checks that other projects work, which the Validation names, nor that a proposal's evidence is real. Fix: Add a case that checks each linked run and each cited issue exists on the fixture. |
+          | warns | unverifiable | `#89:34` | Nit: Noisy and dead are checked only at the threshold — The fixture cases cover 5 of 5, 0 of 5, 4 of 5 and 5 of 5 over 4. There is no case on eligibility being decided from the definition, though the Verification says each mechanism declares it. A check that always counts every run would pass these cases. Fix: Add a case with runs where the mechanism is not eligible and check they are left out of the denominator. (also found on this line — out-of-scope: Mechanism definitions must declare the run, but they are not in the Scope) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Rule order and rule 1 contradict each other" at #89:45 — the judge: 'a person's commit cites the act's issue number' gives one testable rule, so a related commit counts on every reading; 'undone (rule 2)' points clearly despite the order, and the unnumbered Ignored bullet is only a numbering-style point. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification fails to check the 'mechanisms that fire on every run' need unless 5 runs exist, and nothing checks the weekly reading" at #89:80 — the judge: the finding says 'No case checks that the report covers the stated window, nor that a flagged mechanism is a real one', but the spec has 'A case sets it to 7 days and sees the counts change' and the noisy and dead fixture cases ('5 of 5 fired is noisy. 0 of 5 is dead'), while the cron case 'runs once in any seven days' would fail if the role were not scheduled weekly. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Lessons case checks 'Verification proved less than the Need' by counting items" at #89:60 — the judge: the quoted line says 'Verification items cover fewer of the Need's bullets than it lists', so it compares bullets covered with bullets listed, not the number of items with the number of bullets; an uncovered bullet makes the issue listed, and the finding's same-count case rests on a misreading. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "The ADR-0019 revision and its check reach outside the Scope" at #89:84 — the judge: the Scope's 'the ADR on the role, revised before building' plainly names the Need's 'Before building: ADR-0019 must be revised', and the documentation check only verifies that same revision, so the Scope covers both. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Weekly workflow and the setting are missing from the Scope" at #89:84 — the judge: the Scope names 'A new role (roles/process-engineer)', and the Verification calls the workflow 'The role's workflow', so the weekly cron and its settings can sit inside that role; the finding only guesses they live elsewhere. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#89:62` (out-of-scope): Does the role reuse the existing #164 count of days in ready, or does it write its own? On: “Days in `ready`, as #164 (closed) counts what is stuck”
+
+          <!-- workline:spec-review body=bb7e165eac45 round=5 open=1 in=Verification stopped -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-10-18T07:26:06Z'
+        id: '6247120821'
+        app: '5138140'
+      - body: |
+          **To add: the line as a whole, measured each week and said in the auditor's report.** The maintainer asked for it after the measure of 2026-10-21. Split below the line: the counting first, now its own issue, then this role's judgement.
+
+          ## Need
+
+          The maintainer needs to know each week whether the line's checks catch more than they cost, so a costly check is moved or cut early.
+
+          ## Example
+
+          Workline's own line, measured by hand on 2026-10-21, four weeks of work:
+
+          - **About 4× the cost** per product pull request: 16.8 M builder tokens and 21 machine-minutes the week of 09-30; 64.8 M and 92 min the week of 10-19.
+          - **Escaped bugs flat**: 0.21 to 0.30 per product pull request each week, leaving out those the line found running on itself.
+          - **Upkeep grew**: 9% of merged pull requests in W40, 42% in W43.
+          - **Check-driven rounds 4:1 over useful ones**: 265 extra rounds caused by the line, 65 answering an Important finding.
+          - **Best check**: Important correctness and edge-cases findings, 94 of 104 acted on, for 0.30 rounds a pull request.
+          - **Worst**: the release waiting on judged docs, 130 red heads and 61 docs pull requests for one false doc fixed.
+          - **Nothing in the line said it.** The weekly sample checks whether each act is true, not what the line costs. A person's question and a day of scripts found it.
+
+          ## Validation
+
+          - **The alarm:** Given a week where the checks cost more than they catch, When the auditor runs, Then its report says so with the numbers and names the worst check.
+          - **A good week:** Given a week where each check's catches outweigh the rounds it caused, When the auditor runs, Then its report gives the numbers and raises no alarm.
+          - **No agent:** Given no agent set, When the auditor runs, Then the numbers and the worst check are still in its report.
+          - **A person decides:** Given the alarm, When the process engineer runs, Then it proposes moving or cutting that check as an issue, and changes nothing.
+
+          ---
+
+          ## Verification
+
+          Conformance cases on a fixture forge and repository, with no agent:
+
+          - a week whose line-caused rounds outnumber the rounds answering a kept finding is flagged;
+          - the worst check is the one with the most rounds and red heads per catch acted on; one with cost and no catch ranks first;
+          - a product pull request and an upkeep one (docs brought in line, stamps, counts regenerated) are counted apart;
+          - an escape is counted per product pull request; how it was found is read from a field, never guessed;
+          - the auditor's verdicts on acts are the same with the section as without.
+
+          ## Scope: the split proposed
+
+          **Counting is an engine measure, no role** (principle 4: tools first, AI for judgement).
+
+          - A section of `workline sample`'s weekly comment on #155, so the auditor's report carries it before the process engineer exists. Opened as its own issue, split from this one: #610.
+          - Today's scripts that can become it, forge and git only: `fetch_prs.py`, `analyze_prs.py` (rounds and their cause, upkeep), `touched.py` (a finding acted on), `escapes.py` and `szz.py` (escapes and what induced them), `docs_catches.py`, `product_docs.py`, `parse_fail_logs.py` (red heads per check), `classify_lines.py`, `ci_sample.py` (machine-minutes), `ci_tokens.py` (the line's own tokens), `weekly.py` (the table).
+          - Not as they are: `parse_usage.py`, `agent_prs.py`, `tool_time.py`, `cost_split.py`, `check_share.py`, `done_time.py` read the builder's transcripts on a person's machine. `themes.py` groups recurring circles by keyword, read by eye: judgement.
+
+          **What the engine records already:**
+
+          - each run's agent calls, tokens in and out (`out/calls.jsonl`, `line.json`), kept only in CI artifacts until their retention ends;
+          - the evaluation's scores, tokens and seconds per case (`tests/evaluation/results.tsv`);
+          - the reviewer's hidden line per finding judged; the auditor's verdict count on #155;
+          - on the forge: pushes, check runs, red heads, review threads, merges.
+
+          **What it lacks:**
+
+          - **The builder's tokens and minutes**, most of the cost: the line's own agents in CI spend under 0.3% of the builder's tokens. The builder is the person's coding agent, outside the engine. Either it writes them in its pull request, or the measure says they are unknown until the developer role (#117) runs in the engine.
+          - **A run's record kept past CI**: [ADR-0019](https://github.com/JN0V/workline/blob/main/docs/adr/0019-the-line-evaluates-itself.md), open point 1.
+          - **How an escape was found**: coded by hand on 2026-10-21 (a trial, the line on itself, the reviewer outside a change, an evaluation, development, real use). A label on the fix, set by the person or the product owner at intake.
+          - **A round's cause**: today first-match rules over commits. The roles' own commits carry `Workline-Role`; a push answering a block could say which.
+
+          **Judgement is this role's**, on what the counts single out: is the catch worth the cost; which check to move, cut or keep, each proposed as an issue.
+
+          - Not the auditor's: it checks that an act is true against its material, and never proposes a change to the line ([ADR-0019](https://github.com/JN0V/workline/blob/main/docs/adr/0019-the-line-evaluates-itself.md), amended 2026-10-06; #205).
+          - The auditor still raises the alarm: the counts and the worst check are in its weekly report, with no agent.
+          - Measures: [catch-and-cost.md](https://github.com/JN0V/workline/blob/main/docs/research/catch-and-cost.md); what was decided from them: [ADR-0051](https://github.com/JN0V/workline/blob/main/docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md).
+        author: JN0V
+        insider: true
+        created: '2026-10-21T10:54:19Z'
+        id: '6314203016'
+      - body: |-
+          @JN0V, to refine this issue: In the Need, which event tells an act "undone by a person" from one "redone by hand", and from one "ignored"? ADR-0019 names a reopened issue, a reverted fix, a pull request closed unmerged, and a redo done by hand later. Over what time frame should each be counted?
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-10-27T07:54:16Z'
+        id: '6436617871'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the tester on this issue, in its state tests (1 state step so far). 159.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"tests","body":"3675c36cd80d","labeled":"2026-11-30T19:03:33Z","hops":1,"reached":"tests","last-run":{"product-owner":{"state":"refine","body":"8df3a5a43111","labels":"-","spec":"288548eefb50","given":"docs/research/self-evaluation.md","talk":"55f58a042a81"}},"v":1,"ran":"2026-11-30T19:54:23Z","spent":{"product-owner":[18488],"tester":[141086]},"labels":"-","heard":6,"heard-last":"7286407347"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-01T07:06:31Z'
+        id: '6554765851'
+        app: '5138140'
+      - body: 'Parked until after V1 ([#1266](https://github.com/JN0V/workline/issues/1266)), with `workline:parked`:
+          reopen when real use asks.'
+        author: JN0V
+        insider: true
+        created: '2026-11-09T15:05:13Z'
+        id: '6743368134'
+      - body: 'Reopened on the owner''s (JN0V) decision in Claude Code chat, 2026-11-30: the process engineer
+          is the next role, a first version made of prompts only, built now beside the role fixes, not
+          a criterion of 1.0. Body rewritten for that version.'
+        author: JN0V
+        insider: true
+        created: '2026-11-30T17:30:15Z'
+        id: '7286407347'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 7 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/tests.TestProcessEngineerOpensOneProvenProposal` (One proven proposal), `github.com/JN0V/workline/tests.TestProcessEngineerAsksToReplaceTheMechanism` (Replace, not only fix), `github.com/JN0V/workline/tests.TestProcessEngineerChangesNothingByItself` (Nothing changed by itself), `github.com/JN0V/workline/tests.TestProcessEngineerCommentsOnAnOpenIssue` (Not twice), `github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingAPromptToCode` (Prompt to code), `github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingCodeBackToAPrompt` (Code to prompt), `github.com/JN0V/workline/tests.TestProcessEngineerPostsTheMeasureAfter` (Measured after).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-89.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261130T195423.413098835-tester","day":"2026-11-30","commit":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"89","state":"open"},{"kind":"comment","id":"5978683264","state":"posted"},{"kind":"comment","id":"5996393567","state":"posted"},{"kind":"comment","id":"6012026665","state":"posted"},{"kind":"comment","id":"6083823550","state":"posted"},{"kind":"comment","id":"6247120821","state":"posted"},{"kind":"comment","id":"6314203016","state":"posted"},{"kind":"comment","id":"6436617871","state":"posted"},{"kind":"comment","id":"6554765851","state":"posted"},{"kind":"comment","id":"6743368134","state":"posted"},{"kind":"comment","id":"7286407347","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T20:01:09Z'
+        id: '7290281184'
+        app: '5138140'
+    merge-requests:
+    - id: 2537
+      title: 'test: the acceptance tests of #89'
+      branch: workline/tester/issue-89
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #89
+
+        The acceptance tests of #89, written before the code: 7 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | One proven proposal | `github.com/JN0V/workline/tests.TestProcessEngineerOpensOneProvenProposal` |
+        | Replace, not only fix | `github.com/JN0V/workline/tests.TestProcessEngineerAsksToReplaceTheMechanism` |
+        | Nothing changed by itself | `github.com/JN0V/workline/tests.TestProcessEngineerChangesNothingByItself` |
+        | Not twice | `github.com/JN0V/workline/tests.TestProcessEngineerCommentsOnAnOpenIssue` |
+        | Prompt to code | `github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingAPromptToCode` |
+        | Code to prompt | `github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingCodeBackToAPrompt` |
+        | Measured after | `github.com/JN0V/workline/tests.TestProcessEngineerPostsTheMeasureAfter` |
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the shared pre reads only the `target` and `commits` inputs today (internal/engine/inputs.go); `runs`, `issues`, `wake` and `sample` are accepted by role.Load but read by nothing. The tests check that the role declares them, as the Scope says, and cannot prove that the run records reach the agent. That is engine code the Scope forbids adding, so the pull request must say so, as the Scope asks. assumes: the role's behaviour is its instruction, so the tests read prompts/instruction.md for the words of each Then. The Verification's simulator cases (a fixture day yields one issue with the run ids, an open issue yields a comment) would need a scripted agent, which would only echo its own answer. The "Tried for real" run on workline's run records of 2026-11-29 and 30 is outside the runner: `workline run-role process-engineer` on a copy of those records, its tokens told under `## Tried`. assumes: the role's settings carry `issues-max: 2`, the setting the engine already reads to cap the issues a role opens in a run.
+
+        > proof-scope (info): run on the folders holding the tests alone, ./tests: the pull request's own checks run the whole suite
+      comments:
+      - body: |-
+          **The acceptance tests of #89, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `tests/process_engineer_test.go` | `0338a52` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/tests.TestProcessEngineerAsksToReplaceTheMechanism`, `github.com/JN0V/workline/tests.TestProcessEngineerChangesNothingByItself`, `github.com/JN0V/workline/tests.TestProcessEngineerCommentsOnAnOpenIssue`, `github.com/JN0V/workline/tests.TestProcessEngineerOpensOneProvenProposal`, `github.com/JN0V/workline/tests.TestProcessEngineerPostsTheMeasureAfter`, `github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingAPromptToCode`, `github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingCodeBackToAPrompt`.
+
+          <!-- workline:tester-record {"issue":89,"base":"b061db1b6e6ef2426fa8ccabe50a59d2712073e6","files":{"tests/process_engineer_test.go":"0338a52f8b8a55c1ff11f6d1f9e954353df89e80"},"tests":["github.com/JN0V/workline/tests.TestProcessEngineerAsksToReplaceTheMechanism","github.com/JN0V/workline/tests.TestProcessEngineerChangesNothingByItself","github.com/JN0V/workline/tests.TestProcessEngineerCommentsOnAnOpenIssue","github.com/JN0V/workline/tests.TestProcessEngineerOpensOneProvenProposal","github.com/JN0V/workline/tests.TestProcessEngineerPostsTheMeasureAfter","github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingAPromptToCode","github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingCodeBackToAPrompt"],"scenarios":[{"name":"One proven proposal","text":"Given a day of the line with a step that ran 10 times without moving its issue, When the role runs, Then it opens one issue whose Example names the runs, their count and the tokens, and whose Need says who it hurts."},{"name":"Replace, not only fix","text":"Given the same kind of failure has had two fixes merged in two weeks, When the role runs, Then its proposal asks whether the mechanism itself should be replaced, and says by what."},{"name":"Nothing changed by itself","text":"Given any run of the role, When it ends, Then it has opened or commented issues only: no label but `workline:to-refine` on its own issues, no pull request, no setting changed."},{"name":"Not twice","text":"Given an open issue already covers a failure, When the role runs, Then it comments the new evidence there instead of opening a second issue."},{"name":"Prompt to code","text":"Given a role whose sampled acts of one kind give the same result each run and could be checked without judgement, When the role runs, Then it proposes an issue to move that part to code, showing the three conditions of ADR-0070 §4 on the recorded acts: a case decides it with no agent, the code gives what the agent gave on the sampled acts, and it saves tokens or wait time."},{"name":"Code to prompt","text":"Given a role's code that a run had to work around, or that blocked a case it should have passed, When the role runs, Then it proposes to move that part back to a prompt, with the runs behind it."},{"name":"Measured after","text":"Given a change it proposed has merged and run for its stated window, When the role runs, Then it posts the measure before and after on that issue ([#2530](https://github.com/JN0V/workline/issues/2530))."}],"covers":{"Code to prompt":["github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingCodeBackToAPrompt"],"Measured after":["github.com/JN0V/workline/tests.TestProcessEngineerPostsTheMeasureAfter"],"Not twice":["github.com/JN0V/workline/tests.TestProcessEngineerCommentsOnAnOpenIssue"],"Nothing changed by itself":["github.com/JN0V/workline/tests.TestProcessEngineerChangesNothingByItself"],"One proven proposal":["github.com/JN0V/workline/tests.TestProcessEngineerOpensOneProvenProposal"],"Prompt to code":["github.com/JN0V/workline/tests.TestProcessEngineerProposesMovingAPromptToCode"],"Replace, not only fix":["github.com/JN0V/workline/tests.TestProcessEngineerAsksToReplaceTheMechanism"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T20:01:15Z'
+        id: '7290283594'
+        app: '5138140'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2539/commits/02c74b9c87af40f112bea67ab04fff961de0e2b1
+  at: '2026-11-30T20:14:33Z'
+  start: '2026-11-30T20:02:47Z'
+  run: 20261130T200247.492274458-developer
+output:
+  base: b061db1b6e6ef2426fa8ccabe50a59d2712073e6
+  head: 02c74b9c87af40f112bea67ab04fff961de0e2b1
