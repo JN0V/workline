@@ -112,6 +112,59 @@ func eventBusAnswers(developer ...string) map[string][]string {
 	}
 }
 
+// developerRequest is the developer's pull request for the issue, nil when none.
+func (p *pair) developerRequest() *forge.FakeItem {
+	s := p.w.state(p.t)
+	for i, mr := range s.MergeRequests {
+		if strings.HasPrefix(mr.Branch, "workline/developer/") {
+			return &s.MergeRequests[i]
+		}
+	}
+	return nil
+}
+
+// toDeveloperRequest ticks the issue to the developer's pull request.
+func (p *pair) toDeveloperRequest() *forge.FakeItem {
+	p.t.Helper()
+	p.until(4, "ready", isReady)
+	p.until(3, "the developer's pull request", func(forge.FakeItem) bool { return p.developerRequest() != nil })
+	return p.developerRequest()
+}
+
+// TestPairTesterToDeveloper: the tester's Draft holds the Wrap test, red
+// on the base; the developer claims the issue and builds on the tester's
+// branch; its fix makes the test green. Its pull request closes the
+// issue, out of Draft, the tester's test unchanged on it.
+func TestPairTesterToDeveloper(t *testing.T) {
+	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix.yaml"))
+	mr := p.toDeveloperRequest()
+	if got := p.chain(); !slices.Equal(got, []string{"product-owner", "reviewer", "tester", "developer"}) {
+		t.Errorf("roles asked %v, want the product owner, the reviewer, the tester, the developer", got)
+	}
+	if !strings.Contains(p.taskOf("developer", 1), "test_wrap") {
+		t.Errorf("the developer's task names no Wrap test to make green")
+	}
+	tester, dev := "origin/workline/tester/issue-18", "origin/"+mr.Branch
+	if cmd := exec.Command("git", "-C", p.w.repo, "merge-base", "--is-ancestor", tester, dev); cmd.Run() != nil {
+		t.Errorf("the developer's branch %s does not start from the tester's", mr.Branch)
+	}
+	if a, b := p.git("rev-parse", tester+":"+testFile), p.git("rev-parse", dev+":"+testFile); a != b {
+		t.Errorf("the tester's test changed on the developer's branch: %s, was %s", b, a)
+	}
+	if !strings.Contains(p.git("show", dev+":DomoticsCore-Core/include/DomoticsCore/EventBus.h"), "subs_.count(id)") {
+		t.Errorf("the developer's fix is not on its branch")
+	}
+	if m := closes.FindStringSubmatch(mr.Body); m == nil || m[1] != "18" || mr.Draft || mr.Closed {
+		t.Errorf("the pull request must close #18, out of Draft: draft %v closed %v\n%s", mr.Draft, mr.Closed, mr.Body)
+	}
+	if c := strings.Join(comments(*mr), "\n"); !strings.Contains(c, "workline:sticky=developer/code") || !strings.Contains(c, `"result":"green"`) {
+		t.Errorf("the developer's record says no green proof:\n%s", c)
+	}
+	if is := p.item(); !hasLabel(is, "workline:developing") {
+		t.Errorf("the issue is not the developer's: %v", is.Labels)
+	}
+}
+
 // TestPairTesterAnswerAsKeptDoesNotStall: the tester's answer as the
 // trial kept it says Normal use needs no new test in a note, not in a
 // covers entry. The chain does not stall on it: the issue reaches the
