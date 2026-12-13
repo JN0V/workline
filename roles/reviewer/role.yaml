@@ -50,21 +50,21 @@ duties:
   writes: []         # never the code: the author fixes, a person merges
 
 # A lens answers findings, each its cause quoted; the engine finds the quote
-# again, and tells the change's from the rest. The intent lens answers each
+# again. The intent lens answers each
 # scenario of the issue too: the code doing it quoted, or a finding. What it then proposes is the
 # engine's own: one summary comment on the merge request carrying each
 # finding on its line, in the forge's own review (#277). Never a patch,
 # never an approval.
 part-intentions: [finding, scenario]
-intentions: [issue, comment, note]
+intentions: [comment, note]
 # A finding that blocks is when the author most needs the comment: a
 # blocked run still applies these, which only say what was found, the
 # record of the commits reviewed in the comment (#226).
-on-block: [comment, issue]
+on-block: [comment]
 # A push landing before the run is applied: the review of the head it
 # judged is still applied, its line comments at that head, so the push's
 # run reviews only what is new (#375, ADR-0044's amendment).
-on-moved-on: [comment, issue]
+on-moved-on: [comment]
 
 # Without AI, the rule that needs no judgement still runs, at its level;
 # the change waits for a person's review, said.
