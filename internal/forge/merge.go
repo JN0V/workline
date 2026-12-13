@@ -168,8 +168,8 @@ type QueueGuard interface {
 // or merge train (GitHub's merge queue rule, GitLab's merge trains):
 // workline's own queue then stands aside, a push to a queued merge
 // request dropping it from the forge's (#2659). NativeQueue says whether
-// base runs one; an error is one unread, never a no. A forge without it —
-// the local forge, a command — runs none.
+// base runs one; an error is one unread, never a no. A forge without it,
+// the local forge, runs none.
 type NativeQueue interface {
 	NativeQueue(base string) (bool, error)
 }
