@@ -126,24 +126,39 @@ func TestParseClaude(t *testing.T) {
 	}
 }
 
-// An answer whose text before the list does not read is refused, never
-// cut: what came first may be a proposal, as a tester's patch written
-// with no `- ` (a DomoticsCore issue's answer, its test file left out,
-// shaped as its log quotes it), before or after a fenced list, or a line
-// of prose (trial #55). Asked again, told why.
+// An answer whose text before the list may be a proposal is refused,
+// never cut: a tester's patch written with no `- ` (a DomoticsCore
+// issue's answer, its test file left out, shaped as its log quotes it),
+// before or after a fenced list, or prose that names a kind's key. Asked
+// again, told why.
 func TestProposalsFromTextBeforeTheListRefused(t *testing.T) {
+	for _, answer := range []string{
+		"patch:\n  file: test/test_a.cpp\n  content: |\n    void test_a() {}\n- note: \"assumes: a\"\n",
+		"patch:\n  file: test/test_a.cpp\n  content: x\n\n```yaml\n- note: \"assumes: a\"\n```\n",
+		"```yaml\n- note: \"assumes: a\"\n```\n\n- patch:\n    file: test/test_a.cpp\n    content: x\n",
+		"Here are the tests.\n  covers: {scenario: A, tests: [a]}\n- patch:\n    file: test/test_a.cpp\n    content: x\n",
+	} {
+		if out, mended, err := proposalsFrom(answer, "patch", "note", "covers"); err == nil {
+			t.Errorf("an answer opening on text before its list was read, %q mended, to %.200s", mended, out)
+		}
+	}
+}
+
+// An answer that opens on prose, then its list, is read from its first
+// item, the prose said as skipped (trial #55's line of prose; 1 of the 8
+// unreadable answers of the tester's 12-11 held-out run).
+func TestProposalsFromProseBeforeTheListRead(t *testing.T) {
 	prose, err := os.ReadFile("../../../tests/conformance/fixtures/agents/dc55-tester-try2-answer2.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, answer := range []string{
-		"patch:\n  file: test/test_a.cpp\n  content: |\n    void test_a() {}\n- note: \"assumes: a\"\n",
-		"patch:\n  file: test/test_a.cpp\n  content: x\n\n```yaml\n- note: \"assumes: a\"\n```\n",
-		"```yaml\n- note: \"assumes: a\"\n```\n\n- patch:\n    file: test/test_a.cpp\n    content: x\n",
 		string(prose),
+		"I wrote two tests.\n\n- **Approach:** each drives the real code.\n\n- patch:\n    file: test/test_a.sh\n    content: |\n      true\n- covers: {scenario: A, tests: [test_a]}\n",
 	} {
-		if out, mended, err := proposalsFrom(answer, "patch", "note", "covers"); err == nil {
-			t.Errorf("an answer opening on text before its list was read, %q mended, to %.200s", mended, out)
+		out, mended, err := proposalsFrom(answer, "patch", "note", "covers")
+		if err != nil || len(mended) == 0 || !strings.HasPrefix(mended[0], "prose before the list") || !strings.HasPrefix(string(out), "- patch:") {
+			t.Errorf("an answer opening on prose was not read from its list: %v, %q\n%.200s", err, mended, out)
 		}
 	}
 }

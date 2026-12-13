@@ -553,6 +553,8 @@ func proposalsFrom(answer string, kinds ...string) ([]byte, []string, error) {
 				return out, m, err
 			}
 			why = "a proposal outside the fenced list; give every proposal in the one list" // never dropped
+		} else if out, m, ok := afterProse(lines, kinds); ok {
+			return out, m, nil
 		}
 		return nil, nil, fmt.Errorf("expected a YAML list of proposals (%s)", why)
 	}
@@ -584,6 +586,43 @@ func proposalsFrom(answer string, kinds ...string) ([]byte, []string, error) {
 		return out, mended, nil
 	}
 	return []byte(s + "\n"), mended, nil
+}
+
+// afterProse reads an answer that opens on prose, then its list: the list
+// from its first item of a kind the role writes (`- patch:`), the prose
+// said as skipped (decision 16 of ADR-0078's 2026-12-13 amendment: 1 of 8
+// unreadable answers of 12-11 was a sentence before the YAML). Never when
+// the prose itself holds a key of a kind (`patch:` with no `- `): it may
+// be a proposal, and is never cut (#1148).
+func afterProse(lines, kinds []string) ([]byte, []string, bool) {
+	if len(kinds) == 0 {
+		kinds = slices.Collect(maps.Keys(contracts))
+	}
+	isKind := func(l string, dash bool) bool {
+		if dash {
+			var ok bool
+			if l, ok = strings.CutPrefix(l, "- "); !ok {
+				return false
+			}
+		}
+		return slices.ContainsFunc(kinds, func(k string) bool { return strings.HasPrefix(l, k+":") })
+	}
+	first := slices.IndexFunc(lines, func(l string) bool { return isKind(l, true) })
+	if first <= 0 {
+		return nil, nil, false
+	}
+	prose := lines[:first]
+	if slices.ContainsFunc(prose, func(l string) bool {
+		return isKind(strings.TrimPrefix(strings.TrimSpace(l), "- "), false)
+	}) {
+		return nil, nil, false
+	}
+	out, mended, err := proposalsFrom(strings.Join(lines[first:], "\n"), kinds...)
+	if err != nil {
+		return nil, nil, false
+	}
+	said := Clip(strings.Join(strings.Fields(strings.Join(prose, " ")), " "), 200)
+	return out, append([]string{fmt.Sprintf("prose before the list, %d line(s), skipped: %q", first, said)}, mended...), true
 }
 
 // topLevelCovers rewrites each `covers:` block written at the top level of

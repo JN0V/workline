@@ -384,9 +384,12 @@ token), **apply** (trusted, no AI key).
    the diff changes, and a `content` that is the text the diff gives its
    new file, say nothing more: they are left out, said (`answer-mended`),
    and the item read; one that says otherwise is refused, named (#1148).
-   Text before the list, no fence around it, is never cut off: it may be
-   a proposal written with no `- `; the answer is refused, asked again,
-   as one holding a line that opens on a kind outside its fenced list.
+   Prose before the list, no fence around it, is skipped: the list is
+   read from its first item of a kind the role writes (`- patch:`), the
+   prose said (`answer-mended`). Text before it that holds a kind's key
+   is never cut off: it may be a proposal written with no `- `; the
+   answer is refused, asked again, as one holding a line that opens on a
+   kind outside its fenced list.
    What lies between the first and the last fence is read as an answer of
    its own: a fenced `[]` says nothing to propose, as a bare one does
    ([#2281](https://github.com/JN0V/workline/issues/2281)).
