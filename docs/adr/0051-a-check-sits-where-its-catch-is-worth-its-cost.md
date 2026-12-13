@@ -243,7 +243,7 @@ merges assumed to stay for real conflicts.
   `TestMergeReleaseSourcesNarrowAndNamed`.
 - **Kept in the required suite**: tests that build a synthetic
   repository to prove an engine behaviour
-  (`TestDocsCheckRefusesCheckedNotAnAncestor`,
+  (`TestDocsCheckSaysCheckedNotAnAncestor`,
   `TestNarrowSourcesRelatedChange`).
 - **Weekly**: the docs run of the gardening workflow runs the gated tests
   and says a failure in one open issue, closed when a later run passes.
