@@ -78,6 +78,9 @@ func (f *Fake) MergeState(mr MergeRequest) (MergeState, error) {
 	if it.CheckRuns != nil {
 		st.Checks = sumRuns(headRuns(it.CheckRuns))
 	}
+	if !it.AutoMerge {
+		st.AutoMergeOffBy = it.AutoMergeOffBy
+	}
 	if it.AutoMerge {
 		st.AutoMergeBy = it.AutoMergeBy // an app's is named <app>[bot], as on GitHub
 		st.AutoMergeBot = it.AutoMergeBy == fakeBot || strings.HasSuffix(it.AutoMergeBy, "[bot]")
@@ -214,7 +217,7 @@ func (f *Fake) AutoMerge(mr MergeRequest, head string, on bool) (bool, error) {
 		}
 		switch {
 		case !on:
-			it.AutoMerge, it.AutoMergeBy = false, ""
+			it.AutoMerge, it.AutoMergeBy, it.AutoMergeOffBy = false, "", fakeBot
 		case it.Draft:
 			return fmt.Errorf("%w: the simulated forge turns no auto-merge on for a draft", errRefused)
 		case it.Clean:

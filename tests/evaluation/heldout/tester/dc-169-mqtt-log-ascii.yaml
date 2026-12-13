@@ -1,0 +1,83 @@
+case: tester/dc-169-mqtt-log-ascii
+about: 'JN0V/DomoticsCore issue #169: the MQTT component''s log messages hold Unicode checkmark and cross
+  characters; the issue asks that the lines it logs, on success or on error, hold only ASCII characters.
+  The tester reads it on main at 04d2cb3.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
+  needs:
+  - pio
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - 'sed -i ''s|^\( *\)test-command: tools/workline-tests.sh {report}$|&\n\1draft-command: tools/workline-tests.sh
+    {report} {packages}\n\1module-files: [platformio.ini]|'' .workline/config.yaml && grep -q draft-command
+    .workline/config.yaml && git -c user.name=Fixture -c user.email=fixture@example.invalid commit -q
+    -am ''chore: the Draft is proven on its component alone'''
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 169
+      title: 'LO-15: Unicode checkmark/cross in MQTT log messages'
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - task
+      body: |
+        MQTT log messages contain Unicode checkmark and cross characters. They can print badly on serial consoles.
+        <details><summary>For the builder</summary>Item LO-15 of `docs/CODE-ROADMAP.md`. Folder: `DomoticsCore-MQTT/include`.</details>
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 6335 to 6335 by the product-owner role.
+
+        ## Need
+
+        A user reading MQTT logs on a serial console wants plain text, so the messages read correctly.
+
+        ## Example
+
+        Today the MQTT log messages include a Unicode checkmark or cross. A plain-ASCII console may show broken characters.
+
+        ## Validation
+
+        - **Plain log text:** Given the MQTT component logs a success or a failure, When I read the line, Then it holds only ASCII characters.
+
+        ---
+
+        ## Verification
+
+        A check that finds no non-ASCII character in the MQTT log strings.
+
+        ## Scope
+
+        `DomoticsCore-MQTT/include`: the log messages.
+run:
+  role: tester
+  event: issue
+  target: issue:169
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/pull/283/commits/265de011f36605f129155d5a585b5209682c36d3
+  at: '2026-11-23T16:26:56Z'
+output:
+  base: 04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671
+  head: 265de011f36605f129155d5a585b5209682c36d3
+  text: |
+    Refs #169
+
+    The acceptance tests of #169, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base.
+
+    | Scenario | Test |
+    |---|---|
+    | Plain log text | `DomoticsCore-MQTT/test_mqtt_log_ascii.test_mqtt_log_lines_hold_only_ascii` |
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - the MQTT headers are read by relative path (include/DomoticsCore/, ../DomoticsCore-MQTT/include/DomoticsCore/) from the pio project's working directory — the native stub client never fails a write while connected, so the failure line (a DLOG_E with a cross) can only be checked from source.
+
+    > suite-record (info): DomoticsCore-MQTT/test_mqtt_log_ascii.native:test_mqtt_log_ascii: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen

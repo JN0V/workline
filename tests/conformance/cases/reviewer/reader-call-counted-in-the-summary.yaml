@@ -1,0 +1,22 @@
+case: reviewer/reader-call-counted-in-the-summary
+about: "The one reader is the run's only call, made after the review was settled: the summary comment says it, its tokens as the call gave them, and what the reader answered; never 0 calls (#2894)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing-costly"}
+expect:
+  status: pass
+  agent-calls: 1
+  summary: "tokens: 25964 in, 890 out (1 call)"
+  run-files:
+    out/review.json:
+      contains: ["\"for\": \"reader\""]
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        comment-contains: ["**workline reviewer** — tokens: 25964 in, 890 out (1 call), ", "; the reader: 0 blocking, 0 warnings."]
+        comment-lacks: ["(0 calls)", "— ;"]

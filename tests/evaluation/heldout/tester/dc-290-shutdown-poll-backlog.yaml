@@ -1,0 +1,97 @@
+case: tester/dc-290-shutdown-poll-backlog
+about: 'JN0V/DomoticsCore issue #290: in shutdownAll() the poll after the shutdown-start event handles
+  only 8 events; the issue asks that components hear the shutdown notice before the first one shuts down,
+  with a backlog of more than 8 queued events and with fewer. The tester reads it on main at ea2e99c.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: ea2e99ce2d6efeb59f1efb0fb5f4536040ab4ac8
+  needs:
+  - pio
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - 'sed -i ''s|^\( *\)test-command: tools/workline-tests.sh {report}$|&\n\1draft-command: tools/workline-tests.sh
+    {report} {packages}\n\1module-files: [platformio.ini]|'' .workline/config.yaml && grep -q draft-command
+    .workline/config.yaml && git -c user.name=Fixture -c user.email=fixture@example.invalid commit -q
+    -am ''chore: the Draft is proven on its component alone'''
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 290
+      title: First shutdown poll still handles only 8 events
+      author: workline-jn0v
+      insider: true
+      labels:
+      - workline:ready
+      - bug
+      body: |
+        <!-- workline:found=the edge-cases lens; verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5) -->
+
+        Found by the reviewer role while reviewing e78a317, outside that change.
+
+        <!-- workline:opened-by=reviewer -->
+
+        <!-- workline:issue=DomoticsCore-Core/include/DomoticsCore/ComponentRegistry.h#3b1336e9 -->
+
+        ## Need
+
+        Anyone running a device with many queued events at shutdown needs components told about the shutdown before they go down, so their cleanup messages are not sent late, after components are already stopped.
+
+        ## Validation
+
+        - **Backlog at shutdown:** Given more than 8 events already queued and a component that publishes a cleanup message when it hears the shutdown notice, When the device shuts down, Then that component hears the notice before the first component is shut down.
+        - **Few events:** Given fewer than 8 queued events, When the device shuts down, Then the shutdown notice is still delivered before any component is shut down.
+
+        ---
+
+        ## Scope
+
+        `DomoticsCore-Core/include/DomoticsCore/ComponentRegistry.h`: in `shutdownAll()`, the poll right after publishing the shutdown-start event uses the default limit of 8 events. Drain it with the same limit as the per-component poll, `QueueCost::kMaxEntries`.
+        New: `DomoticsCore-Core/test/test_lifecycle_events/test_lifecycle_events.cpp` is edited, not created: add a test with more than 8 queued events before shutdown.
+
+        <details><summary>The cause in the code</summary>
+
+        The poll right after EVENT_SHUTDOWN_START uses the default limit of 8 events. If more than 8 events are already queued (a backlog from loop, or a burst of listeners reacting), EVENT_SHUTDOWN_START and its reactions stay undelivered at that point. Their delivery slips to the first component's drain, after that component has already shut down. The change drains the later polls but leaves this one alone.
+
+        At `DomoticsCore-Core/include/DomoticsCore/ComponentRegistry.h:192`:
+
+        ```
+        eventBus.publish(Events::EVENT_SHUTDOWN_START);  // BUG-30: see EVENT_SYSTEM_READY above
+        ```
+
+        What would fix it: Drain this poll with the same QueueCost::kMaxEntries limit as the per-component poll.
+
+        </details>
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-27, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+run:
+  role: tester
+  event: issue
+  target: issue:290
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/pull/321/commits/80f6329228fbb8cb90c151174d45658704b96752
+  at: '2026-11-27T12:14:01Z'
+output:
+  base: ea2e99ce2d6efeb59f1efb0fb5f4536040ab4ac8
+  head: 80f6329228fbb8cb90c151174d45658704b96752
+  text: |
+    Refs #290
+
+    The acceptance tests of #290, written before the code: 2 new tests, red on the base but `DomoticsCore-Core/test_lifecycle_events.test_shutdown_notice_delivered_before_first_shutdown_few_events`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Backlog at shutdown | `DomoticsCore-Core/test_lifecycle_events.test_shutdown_notice_delivered_before_first_shutdown_with_backlog` |
+    | Few events | `DomoticsCore-Core/test_lifecycle_events.test_shutdown_notice_delivered_before_first_shutdown_few_events` |
+
+    **Guards**, kept as today, their tests green on the base as they must be: Few events.
+
+    > suite-record (info): DomoticsCore-Core/test_lifecycle_events.native:test_lifecycle_events: red by an error, its name in none of the change's test files, beside its suite's tests: the runner's record of the suite, not a test; not frozen

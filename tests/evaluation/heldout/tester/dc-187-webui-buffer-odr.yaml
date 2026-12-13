@@ -1,0 +1,79 @@
+case: tester/dc-187-webui-buffer-odr
+about: 'JN0V/DomoticsCore issue #187: WebUIComponent''s static members wsBuffer_ and bufferLock_ are defined
+  in WebUI.h; the issue asks that two source files including WebUI.h link with no duplicate definition
+  and use one buffer and lock. The tester reads it on main at 63b1f68.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 63b1f68e41c152fc16ea49a2b84a4c84aa3ad94c
+  needs:
+  - pio
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - 'sed -i ''s|^\( *\)test-command: tools/workline-tests.sh {report}$|&\n\1draft-command: tools/workline-tests.sh
+    {report} {packages}\n\1module-files: [platformio.ini]|'' .workline/config.yaml && grep -q draft-command
+    .workline/config.yaml && git -c user.name=Fixture -c user.email=fixture@example.invalid commit -q
+    -am ''chore: the Draft is proven on its component alone'''
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 187
+      title: 'LO-32 — WebUI: wsBuffer_[] static member defined in header, ODR violation risk'
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - bug
+      body: |
+        <details><summary>For the builder</summary>`static char wsBuffer_[WEBUI_WS_BUFFER_SIZE];` and `bufferLock_` are declared in `DomoticsCore-WebUI/include/DomoticsCore/WebUI.h` (the class `WebUIComponent`). Check where each is defined.</details>
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 6352 to 6352 by the product-owner role.
+
+        ## Need
+
+        Developers who include the WebUI header in more than one source file need the project to link, so their build does not fail with duplicate symbols.
+
+        ## Validation
+
+        - **Two source files:** Given two source files that both include `WebUI.h`, When they are linked, Then there is no duplicate-definition error.
+        - **One buffer:** Given the two source files, When each reads the update buffer, Then both use the same buffer and lock.
+
+        ---
+
+        ## Scope
+
+        `wsBuffer_` and `bufferLock_`, static members of `WebUIComponent` in `DomoticsCore-WebUI/include/DomoticsCore/WebUI.h`.
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-16, the question of 2026-10-15 unanswered after 24 h: The problem appears in builds where `WebUI.h` is included from more than one source file.
+        - Assumption taken on 2026-11-17, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+run:
+  role: tester
+  event: issue
+  target: issue:187
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/pull/328/commits/5d6d65bdb86751ac1397b19d7531a1136249ab89
+  at: '2026-11-30T17:59:41Z'
+output:
+  base: 63b1f68e41c152fc16ea49a2b84a4c84aa3ad94c
+  head: 5d6d65bdb86751ac1397b19d7531a1136249ab89
+  text: |
+    Refs #187
+
+    The acceptance tests of #187, written before the code: 1 new test, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Two source files | `DomoticsCore-WebUI/test/test_webui_buffer_once/*.native:*` |
+    | One buffer | `DomoticsCore-WebUI/test/test_webui_buffer_once/*.native:*` |
+
+    **Assumed**, not confirmed in the code by the tester:
+
+    - WebUIComponent::wsBuffer_ (char[WEBUI_WS_BUFFER_SIZE]) and WebUIComponent::bufferLock_ (HAL::Platform::RecursiveLock) keep their names and types, as the Scope names them. The suite is a PlatformIO project of its own, like test_queue_budget_override, because the WebUI native environment only runs the suites its test_filter lists. On the base the two source files fail to link (duplicate definitions), so the runner reports only the suite's build error, named DomoticsCore-WebUI/test/test_webui_buffer_once/*.native:*. That is the id the covers entries use. Once the code is fixed the suite reports test_two_source_files_including_webui_link and test_both_source_files_use_one_buffer_and_lock.

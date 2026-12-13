@@ -20,7 +20,9 @@
   rules role by
   role](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role);
   2026-12-12, [no line target; nothing kept that serves
-  nothing](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)
+  nothing](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing);
+  2026-12-13, [step 2 decided, shorter gates, V1 on 12-18 at the
+  earliest](#amendment-2026-12-13-step-2-decided-shorter-gates-v1-on-12-18-at-the-earliest)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -38,7 +40,8 @@
   §7](0068-the-line-steps-back-on-its-own-drift.md#6-nobody-bypasses-on-main)
   (nobody bypasses `main`; a person's yes is assisted, never delegated)
 - **Research:** [the course to V1, ten
-  analyses](../research/course-to-v1-2026-12.md)
+  analyses](../research/course-to-v1-2026-12.md); [the gates and the
+  dated plan of 12-13](../research/course-v1-gates-2026-12/README.md)
 
 ## Context
 
@@ -200,6 +203,10 @@ nothing. Until V1, sessions build workline, not the line.**
 
 ### 6. The line stops working on workline until V1
 
+- **Amended 2026-12-13**: sessions' contributor pull requests merge by
+  the policy once the reviewer judged their head ready; the label stays
+  for guarded files and releases
+  ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
 - **Amends [ADR-0068
   §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line)
   until the V1 decision**: a body of work on workline (a series of
@@ -292,7 +299,9 @@ nothing. Until V1, sessions build workline, not the line.**
 - **14 paused on workline** until V1.
 - **New**: no dead code; one release a day at most; a step that adds a
   state, a marker, a setting or a rule code is refused during this
-  plan.
+  plan. One exception, decided by the maintainer on 2026-12-13: the
+  value `contributor` of `merge.alone`
+  ([ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
 
 ## Phases
 
@@ -638,7 +647,8 @@ Decided by the maintainer on 2026-12-11.
 Decided by the maintainer on 2026-12-12.
 
 - **The rest of the course, in four steps, in order:**
-  1. **The moves.** Structure v2's steps left in [the move
+  1. **The moves.** **Done, 12-11 to 12-13** ([the amendment of
+     2026-12-13](#step-1-is-done)). Structure v2's steps left in [the move
      plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order):
      M5, M6c, M7a, M7b, M8, and the M9 deletions ready by then. M6b is
      open as [#2875](https://github.com/JN0V/workline/pull/2875).
@@ -772,6 +782,373 @@ roles are reworked, or not."
     not made with the moves;
   - "Gates: G3 and G4 keep their criteria": G4 loses its line count.
 
+## Amendment 2026-12-13: step 2 decided, shorter gates, V1 on 12-18 at the earliest
+
+Decided by the maintainer on 2026-12-13, on the step 2 plan and on an
+independent review of the course, in three versions, each revised on
+his answer to the last
+([the gates and the dated
+plan](../research/course-v1-gates-2026-12/README.md)).
+
+### Step 1 is done
+
+- **The moves merged from 12-11 to 12-13**, each proven as [the move
+  plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order)
+  says:
+  - M6a ([#2866](https://github.com/JN0V/workline/pull/2866)), M6b
+    ([#2875](https://github.com/JN0V/workline/pull/2875));
+  - M5 in part, M6c, M7a, M7b and M8
+    ([#2878](https://github.com/JN0V/workline/pull/2878));
+  - M6d ([#2880](https://github.com/JN0V/workline/pull/2880)) and M7c
+    ([#2881](https://github.com/JN0V/workline/pull/2881)), the
+    contract between the runner and the product owner's acts;
+  - M9a, `deadcode` in CI
+    ([#2882](https://github.com/JN0V/workline/pull/2882)); M9b, the
+    `cmd:` forge removed
+    ([#2887](https://github.com/JN0V/workline/pull/2887),
+    [§10](#10-forgejo-removed));
+  - M10, `stepOf` cut into gathering and a pure `decide`
+    ([#2888](https://github.com/JN0V/workline/pull/2888)).
+- **Estimated at 2 to 4 days** (1 to 2 for the moves, 1 to 2 for the
+  contract, in [the first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role)),
+  **it took under two days**: merged from 12-11 12:33 UTC
+  ([#2866](https://github.com/JN0V/workline/pull/2866)) to 12-13 08:11
+  UTC ([#2888](https://github.com/JN0V/workline/pull/2888)), with one
+  independent review per pull request.
+- **M5 is done in part**: the rest, the backlog's words, was dropped
+  by the maintainer on 2026-12-12 ([the move
+  plan](../research/structure-v2-rules-2026-12/moves.md#m5-to-m8-as-done-2026-12-12)).
+- **The freeze of step 1 ends.** Marked done in place: step 1 of [the
+  first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
+  and the rows of [the move
+  plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order).
+
+### Step 2: the chain simulated
+
+1. **Pair tests live in [`tests/simulator/`](../../tests/simulator/)**,
+   files `pair_*`, one hand-off each.
+   - Why: the simulator already runs the real engine with scripted
+     agents; one place for both.
+2. **Two kinds of chain.**
+   - **The full chain**: DomoticsCore's routing (on an issue: product
+     owner, reviewer, tester, developer; on a pull request: committer,
+     documentalist, tester, reviewer), plus at least one gate (lint,
+     static analysis or security).
+   - **Pairs**: one hand-off each.
+   - Not everything every time: for example, the pairs on each pull
+     request, the full chain nightly.
+   - Why: a pair names the hand-off that breaks; only the full chain
+     shows the line as a real project routes it. The first pairs ran
+     in 0.05 to 0.40 s each, as told in the pull request that adds
+     them, still open
+     ([#2891](https://github.com/JN0V/workline/pull/2891)).
+3. **A red pair is a skip naming its issue**: `t.Skip("red: #n")`, one
+   open issue per bug, as the seam tests do.
+   - Both `pending.txt` lists go the same way
+     ([#2889](https://github.com/JN0V/workline/issues/2889)).
+   - Why: the maintainer says a pending list "should not even exist".
+     A known failure then sits in an issue someone sees.
+4. **The scripted answers** (reviewer, documentalist, committer and
+   the rest) are rebuilt synthetically from real cases: DomoticsCore's runs and the
+   trial copies'. A case found uncovered adds an answer.
+   - Why: nominal answers do not trip the rules that react to an
+     answer slightly off ([the first amendment of
+     2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role)).
+5. **Three red seams are fixed in step 2**, each proven by its pair:
+   [#2696](https://github.com/JN0V/workline/issues/2696),
+   [#2707](https://github.com/JN0V/workline/issues/2707),
+   [#2708](https://github.com/JN0V/workline/issues/2708). The fourth,
+   [#2697](https://github.com/JN0V/workline/issues/2697), goes to step
+   3's engine lot (decision 12 below).
+6. **A red test that step 3's simplification will obviously remove**
+   is either fixed now the simplified way (the step 3 change pulled
+   forward), or postponed to step 3 (a skip and its issue). Never
+   patch code step 3 will delete. Steps 2 and 3 may overlap.
+   - Why: the review found [#2697](https://github.com/JN0V/workline/issues/2697)'s planned fix adds a judgement in Go
+     to code [the inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-rules-about-the-roles)
+     moves to the developer (row E20).
+
+### The maintainer on the loop
+
+**Decision 7.** The maintainer on the loop, as decided: "option A — a
+session PR merges by policy with no label when checks are green, an
+independent review judged it ready and traced it, no guarded file, not
+a release; revert = veto. Amendment AGENTS.md + ADR-0068 = his last
+label."
+
+- [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) writes it, with its amendment to
+  [AGENTS.md](../../AGENTS.md) and
+  [ADR-0068](0068-the-line-steps-back-on-its-own-drift.md). This
+  record only refers to it.
+- Why, the maintainer: "I am over-solicited; human on the loop, not in
+  the loop; that is what delays everything."
+
+### Step 3: the rules, role by role
+
+**Decision 8. Before each role's lot, a report for the maintainer's
+opinion**: all the role does, all that is coded, and a proposed
+decision per rule with its evidence.
+
+- Why: a row of the inventory is a proposal, not a proof. Two of its
+  verdicts went against the maintainer's rulings: the tester's
+  curator (T23), since reversed
+  ([above](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)),
+  and the product owner's `asked-before` (P6), against his ruling of
+  12-08 to keep it.
+
+### Step 3: the tester's lot and its model
+
+**Decision 16. The tester's lot**, as an independent critique of its
+inventory report proposed it, item by item (rows of [the
+inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
+
+- subtest ids that hold a `/` are matched;
+- T3 opens the Draft instead of blocking, on principle 15 and the
+  held-out case wl-2645;
+- the 60k context budget is lifted, and a re-ask is sent as a delta;
+- the run caps are changed, not raised to 500k: the clock counts agent
+  time only, a re-ask is a delta, an answer with prose before its YAML
+  is read, and the agent answers at the turn cap;
+- [#2872](https://github.com/JN0V/workline/issues/2872) is built,
+  keeping the red tests and listing the green ones;
+- T2 and T25 as the inventory proposes;
+- T18 redone, not by reopening
+  [#2714](https://github.com/JN0V/workline/pull/2714);
+- T22 deleted whole; T10 dropped from the lot;
+- T5, T20 and the prompt's duplicates: a separate cleanup;
+- the two prompt changes measured as separate arms, and the second
+  reader measured on and off;
+- fresh held-out cases
+  ([#2813](https://github.com/JN0V/workline/issues/2813)) before the
+  lot merges;
+- the tester's drop from 7.08 (12-09) to 5.32 (12-11) explained.
+
+**Decision 17. The tester's model.**
+
+- An Opus probe now: the writer on Opus at medium effort, the second
+  reader on Sonnet; cases wl-2491, wl-2645, wl-2556, wl-1692 and
+  wl-2477; 3 runs each; on the maintainer's first subscription.
+- The full comparison in the "after" measure, once the lot's first
+  parts merge (the subtest ids, T3 and T18; the budget and the caps;
+  [#2872](https://github.com/JN0V/workline/issues/2872)): Sonnet,
+  Opus, and Sonnet promoted to Opus after.
+- Opus is adopted at +1 point or more and at most 2 times the fresh
+  tokens.
+
+### Step 3: the engine, the documentalist, Validation
+
+**Decision 12. Keeping a branch current is the developer's**, in its
+merge round. The engine only says the branch is behind (row E20 of
+[the
+inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-rules-about-the-roles)).
+
+- [#2874](https://github.com/JN0V/workline/pull/2874), which extended
+  the engine's merge to every role's branch, is closed;
+  [#2697](https://github.com/JN0V/workline/issues/2697) goes to step
+  3's engine lot.
+- Why: the engine merges `main` blind. [#2697](https://github.com/JN0V/workline/issues/2697)
+  says it did so 11 times into one red pull request, with no effect.
+  Keeping a branch current is its author's job.
+- [ADR-0067](0067-a-role-request-behind-main-merges-main-in.md) says
+  the opposite; it is amended in the engine lot's pull request.
+
+**Decision 13. The documentalist on pull requests informs**: it lists
+the docs it suspects and never blocks.
+
+- Why: both incidents of
+  [#2696](https://github.com/JN0V/workline/issues/2696) and
+  [#2697](https://github.com/JN0V/workline/issues/2697) were the
+  documentalist's block on a pull request, and a pull request owes no
+  docs
+  ([ADR-0051](0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
+
+**Decision 14. A person may write Validation in prose.** The product
+owner or the tester rewrites it as scenarios; the spec reviewer checks
+them (rows P3 and T2 of [the
+inventory](../research/structure-v2-rules-2026-12/inventory.md)).
+
+- Why: today the product owner holds an issue and the tester refuses
+  it, with no agent, when no named scenario is found; a tester in that
+  post tests prose criteria.
+
+### DomoticsCore at `normal`
+
+**Decision 9. DomoticsCore's merge policy goes to `normal`**: its bug
+fixes merge by policy with no label
+([ADR-0042](0042-the-engine-merges-by-the-projects-policy.md)).
+
+- Why: the live line must merge to show anything; its merges count in
+  the 15 chains after the candidate (below). It gates nothing before.
+
+### The gates and the date
+
+**Decision 10.** The gates were still too long; look at TraceGlass or
+other projects than DomoticsCore. It led to decision 11.
+
+**Decision 11. The gates adopted**
+([the review's §4](../research/course-v1-gates-2026-12/README.md#4-the-gates)).
+
+| Gate | Now | Still proves | No longer proves |
+|---|---|---|---|
+| Seeds | 3,000 on the candidate commit, the clock gaps closed in step 2 | Random paths and the 24-hour clocks, on the commit that ships | Stability across days of changes |
+| Seams | Seams 1 to 7; the forge suite on recordings after V1 | Every hand-off inside the line | That the fake forge answers as GitHub and GitLab do |
+| Live | One day: **Round L**, 12 chains on 4 local copies (C++, Kotlin, Go, Python) seeded from real issues; **Round G**, the two trial copies on GitHub (DomoticsCore-trial, TraceGlass-trial) | Real agents carry real needs to a merge, in four languages, on the candidate; the App, Actions, auto-merge and the tick on GitHub | What needs days; a real maintainer's fresh needs |
+| Judged chains | Scored against the maintainer's recorded judgements by the replay's scorer; he reads the failures and 3 to 5 samples | His past judgement on today's line | His judgement on new work |
+| Held out | 8 of 10, 6 runs, as [§1](#1-measure-first-on-held-out-cases) says | Judgement on cases no fix was written from | Nothing |
+| V1, then 1.0 | V1 is `1.0.0-rc.1`, rolled back by one pin pull request; 1.0 after 15 chains merged with no rollback, counted on DomoticsCore, the trial copies and workline | The long watch, in production | A fixed number of quiet days |
+
+### The bars kept and set
+
+- **The bars of the rounds**: 11 of 12 chains reach a reviewed green
+  pull request, bugs merge with no person's yes, 0 silent stall, 0
+  block after a person's answer; on GitHub, 5 merges by policy or
+  more.
+- **The clock gaps to close in step 2**: the fake forge dates the
+  line's own comments; the reviewer on the simulator's pull request
+  route; [#2779](https://github.com/JN0V/workline/issues/2779) fixed or
+  skipped with its issue.
+- **Kept, as decision 15 decides**: at V1, the held-out half of "8 of
+  10" ([§1](#1-measure-first-on-held-out-cases)), 6 runs, with the
+  rounds' scored chains in place of the live half; a role is signed
+  only at 8 of 10. The live measures of [the measures](#measures)
+  (send-back rate, reviewer recall, line merges, green to label) are
+  1.0 criteria, measured on the 15 merged chains in production and
+  the watch.
+
+- **Why**: the maintainer wants production sooner, with a bar that
+  still means something.
+  - The live part fits in one day: on 11-11, 9 real chains ran on 3
+    copies
+    ([ADR-0052](0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted)),
+    in 19 to 177 minutes each
+    ([#1266](https://github.com/JN0V/workline/issues/1266)).
+  - The simulator ticks every 8 hours: 3,000 seeds cross many days.
+  - 63 replay cases hold a real issue and his judgement: no issue is
+    invented.
+  - What the cut no longer proves moves to the watch after the
+    candidate.
+
+### GitLab and G2
+
+**Decision 18. The tried GitLab chain is a V1 criterion**, run before
+V1. On gitlab.com,
+[JN0V/workline-sandbox](https://gitlab.com/JN0V/workline-sandbox),
+where workline's nightly CI already runs; on the release candidate,
+around 12-16 or 12-17: the candidate pinned, 2 or 3 real issues, the
+line from issue to merge.
+
+**Decision 19. G2 moves to 1.0**, like decision 15:
+[phase 2](#phase-2-unbridle-the-roles-silence-the-engine)'s 0
+"blocked after a person's answer" on DomoticsCore for 5 days. At V1,
+the equivalent case in the simulated rounds must be 0.
+
+**Decision 15. Rounds at V1, live at 1.0.** The live half of "8 of
+10" ([§1](#1-measure-first-on-held-out-cases)) has no measure before
+12-18. On 2026-12-13 the maintainer chose option A, as put to him: "A: rounds at
+V1, live at 1.0 — at V1 (1.0.0-rc.1) the live half of 8 of 10 is
+replaced by the rounds' chains, scored against his recorded
+judgements; the real live rate becomes a 1.0 criterion, measured on
+the 15 merged chains in production."
+
+- Supersedes, where it conflicts, [§1](#1-measure-first-on-held-out-cases)'s
+  "and the role's live rate … both" at the V1 decision, and the four
+  places that restate it ([below](#the-live-half-of-8-of-10)).
+
+### The dated plan
+
+From [the review's
+§5](../research/course-v1-gates-2026-12/README.md#5-the-dated-plan):
+
+| When | Work |
+|---|---|
+| 12-13 | This amendment. The "before" held-out measure. Step 2's pairs. Release 0.106.0 |
+| 12-14 | Step 2's seam fixes, groups, the full chain, the clock gaps. Engine lot. The rounds prepared |
+| 12-15 | Tester and developer lots, 3 runs after each. A dry round on 0.106.0 |
+| 12-16 | Reviewer and product owner lots, 3 runs after each. The "after" measure |
+| 12-17 | Candidate day: `1.0.0-rc.1`, 3,000 seeds, Round L, Round G, 6 held-out runs |
+| 12-18 | The V1 decision, at the earliest |
+
+- **The earliest V1 decision is Friday 12-18**, every role passing its
+  first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
+  12-11, and five rule lots in three days is fast. A second pass on one
+  role costs about a day.
+
+### Superseded where they conflict, their text left as written
+
+- [Phase 3](#phase-3-seams-and-the-chain), G3: "the 8 seam tests" and
+  "1,000 nightly seeds green 3 nights running" give way to seams 1 to 7
+  and 3,000 seeds on the candidate commit. Its other criteria stand.
+- [Phase 5](#phase-5-proof-and-the-v1-decision): "15 or more chains
+  judged by the maintainer" gives way to the judged chains above;
+  "1.0 is released" at the V1 decision gives way to `1.0.0-rc.1`, and
+  1.0 after 15 merged chains with no rollback.
+- [Measures](#measures): "Blocks after a person's answer: 0 for 7
+  days" is read as 0 in the rounds and over the watch; "Seam tests
+  green: 8 at G3" as 7.
+- The 7 quiet live days, wherever the record asks them, are gone: no
+  day count gates V1 or 1.0.
+- [§3](#3-seam-tests-and-a-wider-simulator-before-any-move), seam 8:
+  after V1.
+- [Phase 2](#phase-2-unbridle-the-roles-silence-the-engine), G2's
+  "0 'blocked after a person's answer' on DomoticsCore for 5 days",
+  and its re-gate "when the maintainer calls it": no longer at V1;
+  a 1.0 criterion (decision 19).
+- [§5](#5-no-dead-code-delete-on-measurement) and [the decisions
+  taken](#the-decisions-taken), 6: the documentalist stays on the
+  pull request's route, as an informer (decision 13).
+- [§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily):
+  the daily label pass covers on DomoticsCore only what its `normal`
+  policy does not merge, and on workline what
+  [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) leaves to the maintainer.
+- [The first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role):
+  "No V1 date is given", and its freeze, now over. [The amendment of
+  2026-12-09](#amendment-2026-12-09-g2-failed-release-now-structure-now),
+  "V1 on 12-18 is not credible", was said that day; the date stands
+  again here.
+- [§6](#6-the-line-stops-working-on-workline-until-v1), "the
+  maintainer accepts each with their label", "no auto-merge turned
+  on" and "no label but the maintainer's own": yield to decision 7,
+  as [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) sets.
+- The pending lists (decision 3,
+  [#2889](https://github.com/JN0V/workline/issues/2889)): G3's "the
+  simulator's pending list at 5 or fewer", the V1 decision's
+  "conformance pending 1 or fewer", and "`pending.txt` never grows" in
+  [phase 2](#phase-2-unbridle-the-roles-silence-the-engine) and
+  [Consequences](#consequences) count the skips naming an open issue
+  that replace the lists. The bounds are unchanged.
+  [AGENTS.md](../../AGENTS.md)'s "`pending.txt` … must never lie"
+  follows with [#2889](https://github.com/JN0V/workline/issues/2889)'s change.
+- [The first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
+  "in four steps, in order", and its "the four steps run one after the
+  other": steps 2 and 3 may overlap (decision 6). Its "G3 and G4 keep
+  their criteria": G3 changes as above. Its "the V1 decision as
+  written" and step 4's "a check on DomoticsCore": the V1 decision is
+  `1.0.0-rc.1` on the rounds above.
+- [Consequences](#consequences), "under 15 chains judged near the end,
+  the decision rests on replay": the decision rests on replay and the
+  rounds by design, and says the count of each kind.
+
+#### The live half of "8 of 10"
+
+- "8 of 10" with its live half at V1, restated in four places, gives
+  way to decision 15 (the rounds' scored chains at V1, the live rate
+  at 1.0):
+  - [the decisions taken](#the-decisions-taken), 1: "and the role's
+    live rate, both";
+  - [the first amendment of
+    2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
+    "What does not change": "'8 of 10' as §1 defines it (held out and
+    the live rate, both)";
+  - [the amendment of
+    2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide):
+    "a role's '8 of 10' (§1) stays as written";
+  - [phase 5](#phase-5-proof-and-the-v1-decision), the V1 decision:
+    "four roles at 8 of 10 by §1's definition".
+
 ## Gate log
 
 One dated line per gate: measure, value, pass or fail.
@@ -806,3 +1183,11 @@ One dated line per gate: measure, value, pass or fail.
   after a person's answer on DomoticsCore since 12-03, but nothing
   judged there and its pin to 0.104.0 only since 12-10. Fail, on the
   tester.
+- **Reference before**, 2026-12-13: no new measure; the "before" of
+  each lot is the 12-11 re-gate's runs above, at `c7d31ce63`, their
+  150 rows now in `tests/evaluation/results.tsv` as the runs' artifacts
+  gave them. Per role, from `go run ./tests/evaluation/summary`:
+  developer 7.64 (6 cases), product owner 7.50 (14), reviewer 7.22
+  (18), tester 5.32 (12), three runs each. The tester's 11 cases of
+  [#2897](https://github.com/JN0V/workline/pull/2897) have no run
+  yet: no reference for them.

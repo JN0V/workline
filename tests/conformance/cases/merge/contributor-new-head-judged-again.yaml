@@ -1,0 +1,36 @@
+case: merge/contributor-new-head-judged-again
+about: "A contributor's yes by the policy covers one head: with `merge: {autonomy: normal, alone: [contributor]}`, #7 was accepted with no person's yes on its first head and workline turned auto-merge on; its author pushed again. The new head's verdict passed, but the reviewer's summary still names the first head: workline turns its auto-merge off and sets no `workline/accepted` on the new head, until the reviewer reads it."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): two hours' && sed -i 's/one hour/two hours/' src/auth/token.go && git commit -qam 'docs(auth): say two hours' && git push -q origin feat/sessions && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/sessions~1", name: workline/accepted, state: success, description: "with no person's yes: a contributor's pull request", by: workline-bot}
+      - {commit: "feat/sessions", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/sessions
+        base: main
+        author: dana
+        labels: []
+        auto-merge: true
+        auto-merge-by: workline-bot
+        auto-merge-at: "2026-01-04T09:10:00Z"
+        pushes: [{head: "feat/sessions~1", at: "2026-01-04T09:00:00Z", by: dana}, {head: feat/sessions, at: "2026-01-04T09:30:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=13fe93d59ed58de0df51a30e13feab3463662e4e run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=13fe93d59ed58de0df51a30e13feab3463662e4e runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#7", message: "a contributor's, but the reviewer's verdict is on"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false}
+    statuses:
+      - {commit: "feat/sessions", name: workline/accepted, state: failure, by: workline-bot}

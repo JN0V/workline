@@ -121,7 +121,8 @@ comment hides a line for each.
   reviewed again next run. Several specs a run: those after the cap are not read, each said
   ([a spec on the forge](spec-forge.md)).
 - **Said**: the summary gives the tokens used against the cap; each
-  call's, by lens and by judged finding, is in `out/review.json`.
+  call's, by lens, by judged finding, and the reader's, is in
+  `out/review.json`.
 - **A call**: `context.budget`, 100000 tokens, estimated 711 + 0.82 a
   character before the call
   ([#235](https://github.com/JN0V/workline/issues/235)). A change past it

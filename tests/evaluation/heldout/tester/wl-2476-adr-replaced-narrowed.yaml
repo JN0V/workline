@@ -1,0 +1,74 @@
+case: tester/wl-2476-adr-replaced-narrowed
+about: 'JN0V/workline issue #2476: after ADR-0077 replaced the line-budget rule, it asks ADR-0075 §8 to
+  say so on its first line, with the link, and ADR-0066 to carry a dated line that ADR-0077 §4 asks a
+  measure before a role''s part becomes code. The tester reads it on main at 21dc5f1.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 21dc5f170999fccc88ce3c448fc33f7f43688cf4
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2476
+      title: The ADRs say where ADR-0077 replaced or narrowed them
+      author: JN0V
+      insider: true
+      labels:
+      - workline:ready
+      - enhancement
+      body: |
+        ## Need
+
+        A reader of the ADRs needs the replaced line-budget rule to read as replaced where they meet it, so they never apply it.
+
+        ## Example
+
+        After [ADR-0077](https://github.com/JN0V/workline/pull/2405) (each decision where it can be proven; no line goal), ADR-0075 §8 (lines 147–152) still opens with "Until 1.0, a fix is net ≤ 0" and "Granted…"; its "Superseded" note sits at the end of the last bullet. ADR-0076 puts its note at the top of the section. Principle 4 and ADR-0066 say a role's parts "become code later, to save tokens", while ADR-0077 §4 requires a measure for that move; ADR-0066 is not listed as narrowed.
+
+        ## Validation
+
+        - **Replaced on top:** Given a reader opening ADR-0075 §8, When they read its first line, Then it says the rule is replaced by ADR-0077, with the link.
+        - **Narrowed said:** Given ADR-0066, When a reader reads its "become code later" line, Then a dated line says ADR-0077 §4 asks a measure for that move.
+
+        ---
+
+        ## Verification
+
+        - The documentalist passes on both ADRs; links resolve.
+
+        ## Scope
+
+        - `docs/adr/0075-urgent-work-first-and-a-merge-queue-of-our-own.md` §8.
+        - `docs/adr/0066-*.md`, `docs/adr/0077-*.md` (its "Amends" list), `docs/PRINCIPLES.md` principle 4 (read; change only if it states the rule).
+        - Found by the independent review of [#2405](https://github.com/JN0V/workline/pull/2405).
+run:
+  role: tester
+  event: issue
+  target: issue:2476
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2495/commits/3a1c41d451f32b656cf933823744844c77e1de02
+  at: '2026-11-30T12:19:11Z'
+output:
+  base: 21dc5f170999fccc88ce3c448fc33f7f43688cf4
+  head: 3a1c41d451f32b656cf933823744844c77e1de02
+  text: |
+    Refs #2476
+
+    The acceptance tests of #2476, written before the code: 2 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Replaced on top | `github.com/JN0V/workline/internal/doctor.TestUrgentWorkSectionEightOpensReplaced` |
+    | Narrowed said | `github.com/JN0V/workline/internal/doctor.TestRoleMirrorBecomeCodeLaterNarrowed` |
+
+    > proof-scope (info): run on the folders holding the tests alone, ./internal/doctor: the pull request's own checks run the whole suite

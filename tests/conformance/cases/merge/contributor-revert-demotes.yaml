@@ -1,0 +1,37 @@
+case: merge/contributor-revert-demotes
+about: "A revert is the person's veto: #9, a contributor's pull request workline merged with no person's yes — recorded on it by its App, as `contributor` —, was reverted by GitHub's Revert, #11. `workline follow` sends contributors' pull requests back to a person's yes: an issue says it, and #10, a contributor's pull request reviewed whole on its head, waits until a person closes the issue."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
+    - "git checkout -qb feat/ttl && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git checkout -q main && git merge -q --no-ff feat/ttl -m 'Merge pull request #9 from acme/feat/ttl' -m 'feat(auth): keep users signed in for two hours'"
+    - "git checkout -qb revert-9-feat/ttl && git revert --no-edit HEAD -m 1 >/dev/null && git commit -q --amend -m 'Revert \"feat(auth): keep users signed in for two hours\"' && git checkout -q main && git merge -q --no-ff revert-9-feat/ttl -m 'Merge pull request #11 from acme/revert-9-feat/ttl' -m 'Revert \"feat(auth): keep users signed in for two hours\"' && git push -q origin main"
+    - "git checkout -qb feat/again && sed -i 's/3600/5400/' src/auth/token.go && git commit -qam 'feat(auth): ninety minutes' && git push -q origin feat/again && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main^1", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/again", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - {id: 9, branch: feat/ttl, base: main, author: dana, closed: true, merged: true, labels: [],
+         comments: [{body: "**Merging with no person's yes**: the project's merge policy is `normal`, and this is a contributor's pull request.\n\n<!-- workline:merged-alone=contributor -->", author: workline-bot, bot: true}]}
+      - id: 10
+        branch: feat/again
+        base: main
+        author: dana
+        labels: []
+        pushes: [{head: feat/again, at: "2026-01-04T09:00:00Z", by: dana}]
+        comments:
+          - "**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=fd6af078984909b6f643eaf9afd67a943c74e27e run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=fd6af078984909b6f643eaf9afd67a943c74e27e runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: merge-demoted, where: "#9", message: "its contributor merge requests wait for a person's yes again, until a person who may push and merge closes #1"}
+    - {rule: waits-for-a-yes, where: "#10", message: "its contributor merge requests wait for a person's yes since a revert (#1)"}
+  no-findings: [{rule: auto-merge-on}]
+  forge:
+    issues:
+      - {id: 1, body-contains: ["#9 merged with no person's yes, and was reverted"]}
+    merge-requests:
+      - {id: 10, auto-merge: false}
