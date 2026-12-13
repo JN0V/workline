@@ -551,3 +551,23 @@ The verdict's budget is about 3 min
 - **Where it applies**: every project. A project with no
   `draft-command` gets the single head run; one with it, the folders
   too.
+
+## Amendment 2026-12-13: the agent reads the need first
+
+[ADR-0078](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)'s
+decision 16, row T18, on
+[#2678](https://github.com/JN0V/workline/issues/2678); step 3's
+"the need itself: no agent" no longer holds with an agent.
+
+- **The agent reads the why first**, whatever kind the builder
+  declares: questioning what the scenario asks, even in part, it
+  answers `need:`, the test's weakness named too, and the issue goes
+  back to refine; wholly about the test, it keeps or rewrites it, and
+  says which it read.
+- **The judgement is in the tester's prompt**, no code rule: a kind is
+  read whole, never by a word in it (`not needed` held `need`).
+- **With no agent**, a declared `kind: need` still goes to refine, on
+  the builder's word.
+- Why: 4 of 4 `need` objections live were about the test's strength,
+  sent to refine unread
+  ([#2678](https://github.com/JN0V/workline/issues/2678)).

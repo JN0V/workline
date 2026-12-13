@@ -6,8 +6,11 @@ package tester
 // (`test:`, `scenario:`, `kind:`, `why:`), and none is required: the
 // tester's agent reads it. A fresh tester run answers
 // in the thread: kept, with its reason, or rewritten, its own commit
-// referring to the thread, still red on the base. A kind naming the need
-// itself goes to the product owner. Three answers a thread; still open
+// referring to the thread, still red on the base. Whatever kind the
+// builder declares, the agent reads the why first: one that questions
+// what the scenario asks, even in part, it answers `need:`, and the issue
+// goes back to the product owner; with no agent, a declared `kind: need`
+// goes there on the builder's word. Three answers a thread; still open
 // after the second, the third run is offered the shared five whys skill,
 // its analysis posted when given; past the third, the product owner
 // settles it, then the issue is blocked.
@@ -46,23 +49,24 @@ import (
 	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
-// The kinds an objection names, as the ADR words them.
-var kinds = []struct{ key, name, word string }{
-	{"interface", "wrong interface", "interface"},
-	{"over-specified", "over-specified", "over"},
-	{"contradicts", "contradicts another scenario", "contradict"},
-	{"untestable", "untestable as written", "untestable"},
-	{"need", "the need itself", "need"},
+// The kinds an objection names, as the ADR words them: read whole, its
+// key or its name, never by a word inside it ("not needed" is no need).
+var kinds = []struct{ key, name string }{
+	{"interface", "wrong interface"},
+	{"over-specified", "over-specified"},
+	{"contradicts", "contradicts another scenario"},
+	{"untestable", "untestable as written"},
+	{"need", "the need itself"},
 	// A test the review finds missing, its cause a line of code: the
 	// tester adds it or says why none is needed (#1265). No scenario
 	// named: the tester reads them all.
-	{"missing", "a test missing", "missing"},
+	{"missing", "a test missing"},
 }
 
 // What an answer run does, decided before any agent.
 const (
 	modeAgent     = "agent"     // the tester's judgement: kept or rewritten
-	modeNeed      = "need"      // the product owner's: the issue back to refine
+	modeNeed      = "need"      // with no agent, a declared need: the issue back to refine
 	modeSettle    = "settle"    // past the tester's answers: the product owner settles (ADR-0059)
 	modeBlocked   = "blocked"   // the builder objects still, past the product owner: Blocked
 	modeMalformed = "malformed" // not an objection the tester can answer: said why
@@ -148,10 +152,12 @@ func (o objection) missing() []string {
 	return nil
 }
 
+// kindOf is the kind an objection declares, its key or its name whole,
+// case and backticks aside; "" for any other words: the agent reads them.
 func kindOf(s string) string {
-	s = strings.ToLower(s)
+	s = strings.ToLower(strings.Trim(strings.TrimSpace(s), "`*"))
 	for _, k := range kinds {
-		if strings.Contains(s, k.word) {
+		if s == k.key || s == k.name {
 			return k.key
 		}
 	}
@@ -429,7 +435,9 @@ func answerPre(runDir, repo string, s Settings) int {
 		a.Mode, a.Why = modeMalformed, "it says nothing past its marker"
 	case r.Files[t.Path] == "":
 		a.Mode, a.Why = modeMalformed, "its line is in `"+t.Path+"`, not one of the tester's tests ("+strings.Join(r.files(), ", ")+")"
-	case a.Kind == "need" && a.Scenario.Name != "":
+	case a.Kind == "need" && a.Scenario.Name != "" && noAgent():
+		// No agent to read it: the builder's own word routes it. With
+		// one, the agent reads the why first (answered `need:`).
 		a.Mode = modeNeed
 	default:
 		a.Mode = modeAgent
@@ -573,7 +581,9 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			"- **Rewritten**: each file you change as a `patch`, whole with `file` and `content` (or a diff of one of your tests), and a `note`, why: " +
 			"the test objected to, another of your tests of #" + fmt.Sprint(a.Issue) + " (" + strings.Join(a.Record.files(), ", ") + "), a helper or fixture of theirs, " +
 			"or a new file beside them; never a file already there that is not yours. " +
-			"The tests still check the scenarios' Then, and fail on the code before the change.\n")
+			"The tests still check the scenarios' Then, and fail on the code before the change.\n" +
+			"- **The scenario questioned**: one `note` opening `need:`, when the objection questions what the scenario asks, even in part, whatever kind it declares: " +
+			"what is in question, and the test's weakness it names too. The issue goes back to the product owner.\n")
 	}
 	if covers := declaredAt(a.Record); covers != "" {
 		b.WriteString("- **Its tests, as declared**: a rewrite keeps these ids, or gives a `covers` entry, " +
@@ -721,8 +731,54 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 					"Back to refine: the product owner amends the scenario, a person accepts it; the tester then adapts its test.",
 				a.Scenario.Name, a.MR, a.URL, strings.ReplaceAll(a.Objection.Why, "\n", "\n> "))}},
 			a.move(a.refineState())[0],
-			a.reply(fmt.Sprintf("**Moved to refine**: this objection declares `kind: need`, the kind the product owner answers; no tester's agent read it. #%d is back to refine, the objection quoted on it; the tester adapts this test once the scenario is amended and ready again.", a.Issue))},
+			a.reply(fmt.Sprintf("**Moved to refine**: this objection declares `kind: need`, the kind the product owner answers; the tester runs with no agent, so no agent read it. #%d is back to refine, the objection quoted on it; the tester adapts this test once the scenario is amended and ready again.", a.Issue))},
 		verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("an objection declaring `kind: need`: #%d back to the product owner", a.Issue) + a.left()}
+}
+
+// needWord opens the agent's note saying an objection questions what the
+// scenario asks: the product owner's to settle.
+const needWord = "need:"
+
+// needOf is the words of the agent's `need:` note, false for none.
+func needOf(notes []string) (string, bool) {
+	for _, n := range notes {
+		n = strings.TrimSpace(n)
+		if len(n) > len(needWord) && strings.EqualFold(n[:len(needWord)], needWord) {
+			if rest := strings.TrimSpace(n[len(needWord):]); rest != "" {
+				return rest, true
+			}
+		}
+	}
+	return "", false
+}
+
+// noAgent says the tester runs with no agent.
+func noAgent() bool {
+	ai := os.Getenv("WORKLINE_AI")
+	return ai == "" || ai == "none"
+}
+
+// needRead sends the objection the agent read as questioning the scenario
+// to the product owner: the issue back to refine, the builder's words and
+// the agent's on it, the weakness it names carried to the refine and the
+// next tests; a rewrite given beside it is not pushed.
+func (a answer) needRead(words, why string, rewrote bool) ([]intent.Intention, verdict.Verdict) {
+	quote := func(s string) string { return "> " + strings.ReplaceAll(strings.TrimSpace(s), "\n", "\n> ") }
+	out := []intent.Intention{
+		{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "body": fmt.Sprintf(
+			"**The tester read an objection to its test, %s, as questioning what the scenario asks**, in merge request %d ([the thread](%s)). The builder's words:\n\n%s\n\nThe tester's:\n\n%s\n\n"+
+				"Back to refine: the product owner amends the scenario, or keeps it and says why; the tester then adapts its test, the weakness named above with it.",
+			a.about(), a.MR, a.URL, quote(a.Objection.Why), quote(words))}},
+		a.move(a.refineState())[0],
+		a.reply(fmt.Sprintf("**Moved to refine**: I read it as questioning what the scenario asks: %s%s\n\n#%d is back to refine, the objection and these words on it; this test is adapted once the scenario is amended and ready again.", words, why, a.Issue)),
+	}
+	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("an objection read as questioning the scenario: #%d back to the product owner", a.Issue) + whysSaid(a) + a.left(),
+		Findings: []verdict.Finding{{Rule: "objection-need-read", Level: "info", Where: a.URL, Message: words}}}
+	if rewrote {
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "rewrite-not-pushed", Level: "warn", Where: a.File,
+			Message: "the answer rewrote the test and read the objection as questioning the scenario: the scenario goes back first, the rewrite is not pushed"})
+	}
+	return out, v
 }
 
 // judgeAnswer holds the agent's answer: a reason always; a rewrite of the
@@ -788,8 +844,23 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		}
 	}
 	a.FiveWhys = len(analyses) > 0
-	at, _ := git(repo, "rev-parse", "HEAD")
 	missing := a.Kind == "missing"
+	if words, ok := needOf(notes); ok && !missing {
+		// The agent read the why as questioning what the scenario asks,
+		// even in part: the product owner's, whatever kind it declares.
+		out, v := a.needRead(words, why, len(patches) > 0)
+		if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), out); err != nil {
+			return fail(err)
+		}
+		return write(runDir, v)
+	}
+	// A declared need the agent read as about the test: said, the kind
+	// it read, its reason after it.
+	read := ""
+	if a.Kind == "need" {
+		read = "Read as an objection to its test, not to what the scenario asks, though it declares `kind: need`.\n\n"
+	}
+	at, _ := git(repo, "rev-parse", "HEAD")
 	act := testmark.Answered{Act: "kept", At: strings.TrimSpace(at), Model: asked(runDir), Scenario: a.Scenario, Test: a.File, Whys: a.FiveWhys, Missing: missing}
 	if len(patches) == 0 {
 		word := "**Kept**: "
@@ -802,7 +873,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		if lacks {
 			word, act.Act = "**Lacks code**: ", testmark.LacksCode
 		}
-		out := []intent.Intention{reply(word + reason + why + "\n" + act.Line())}
+		out := []intent.Intention{reply(read + word + reason + why + "\n" + act.Line())}
 		out = append(out, a.toReview(word+reason)...)
 		if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), out); err != nil {
 			return fail(err)
@@ -954,7 +1025,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		word = "**Added** in " + codes(files)
 	}
 	out := append(slices.Clone(patches),
-		reply(word+", the tester's own commit on this branch, red on the base: "+reason+why+unprovenSaid(*proof)+"\n"+act.Line()),
+		reply(read+word+", the tester's own commit on this branch, red on the base: "+reason+why+unprovenSaid(*proof)+"\n"+act.Line()),
 		intent.Intention{Kind: "comment", Value: r.intention()["comment"]})
 	out = append(out, a.toReview(word+": "+reason)...)
 	for _, in := range intents {

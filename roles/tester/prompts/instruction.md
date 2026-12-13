@@ -163,3 +163,19 @@ When no new test fits the issue as a whole, write no test: answer one
 Another proof than these: named, you are asked again once with these
 kinds; said again, the engine records it as `none`, your words kept
 whole.
+
+**When the task is an objection to one of your tests**, read its why
+before its kind: the kind is the builder's word, not your reading.
+
+- **The scenario questioned**: the why questions what the scenario
+  asks, even in part (its behaviour, a value or a bound it states, an
+  outcome it allows or refuses). That part is the product owner's,
+  whatever kind it declares, `need` or another: answer one `note`
+  opening `need:`, what in the scenario is in question, and the
+  test's weakness the objection names too, if any, so the scenario's
+  refine and the next tests carry it. The issue goes back to refine.
+- **The test alone**: the why is wholly about what the test checks
+  (too weak, too strict, a wrong call, a word found in a source): it
+  is yours, kept or rewritten, even when it declares `kind: need`.
+  Then your `note` says first, in one line, that you read it as about
+  the test, and why.

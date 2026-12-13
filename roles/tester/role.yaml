@@ -60,7 +60,8 @@ duties:
 # patch: a test file, new or changed. covers: a scenario and the tests
 # that check it, or why none can, said in the Draft; read by post, never
 # applied (ADR-0065). note: an answer's reason, what a test assumes, the
-# files or the proof it needs. comment, label and
+# files or the proof it needs, an objection read as questioning its
+# scenario (`need:`). comment, label and
 # verification are the engine's, never the agent's: the record of the
 # tests, the reply in an objection's thread, a need sent back to the
 # product owner, the issue's Verification written from the tests, a
