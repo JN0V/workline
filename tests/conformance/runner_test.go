@@ -29,10 +29,19 @@ import (
 
 var engineBin, rolesDir string
 
+// toolCaches are the Go and golangci-lint caches of the machine the suite
+// runs on, kept for each case's own home (machineEnv): built for concurrent
+// use, they spare each case's tools a cold build.
+var toolCaches []string
+
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "workline-engine-")
 	if err != nil {
 		panic(err)
+	}
+	toolCaches, err = readToolCaches()
+	if err != nil {
+		panic("reading the Go caches: " + err.Error())
 	}
 	engineBin = os.Getenv("WORKLINE_ENGINE")
 	if engineBin == "" {
@@ -652,9 +661,13 @@ func runCase(t *testing.T, c *caseFile) []string {
 		return []string{err.Error()}
 	}
 	work := t.TempDir()
+	machine, err := machineEnv(work)
+	if err != nil {
+		t.Fatal(err)
+	}
 	seen := filepath.Join(work, "models-seen.yaml")
 	// The user's config folder stays out: their own lists and defaults are not the case's.
-	env := append(hermeticEnv(), "WORKLINE_MODELS_SEEN="+seen, "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
+	env := append(slices.Clone(machine), "WORKLINE_MODELS_SEEN="+seen, "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
 	if c.Given.Seen != nil {
 		data, _ := yaml.Marshal(c.Given.Seen)
 		if err := os.WriteFile(seen, data, 0o644); err != nil {
@@ -956,7 +969,7 @@ func runCase(t *testing.T, c *caseFile) []string {
 			return []string{fmt.Sprintf("the gates' job printed nothing: %v", err)}
 		}
 		os.WriteFile(gatesFile, out, 0o644)
-		return inRepo(repo, j.After)
+		return inRepo(repo, machine, j.After)
 	}
 	if c.Run.GatesJob != nil {
 		if p := gatesJobRun(); len(p) > 0 {
@@ -996,7 +1009,7 @@ func runCase(t *testing.T, c *caseFile) []string {
 		}
 		if len(c.Run.AgainAfter) > 0 {
 			os.Rename(cqFile, cqFile+".first")
-			if p := inRepo(repo, c.Run.AgainAfter); len(p) > 0 {
+			if p := inRepo(repo, machine, c.Run.AgainAfter); len(p) > 0 {
 				return p
 			}
 			if c.Run.GatesJob != nil {
@@ -1120,7 +1133,7 @@ func runCase(t *testing.T, c *caseFile) []string {
 		var fromArgs []string
 		if a := c.Run.ApplyFrom; a != nil {
 			var problems []string
-			if dirs, fromArgs, problems = poisoned(a, dirs, repo, forgeSpec); len(problems) > 0 {
+			if dirs, fromArgs, problems = poisoned(a, dirs, repo, forgeSpec, machine); len(problems) > 0 {
 				return problems
 			}
 		}
@@ -1175,7 +1188,7 @@ func runCase(t *testing.T, c *caseFile) []string {
 		if a := c.Run.ApplyFrom; a != nil && len(a.Again) > 0 {
 			// A second push: the commands, then the run and the apply
 			// again, on the head they leave.
-			if p := inRepo(repo, a.Again); len(p) > 0 {
+			if p := inRepo(repo, machine, a.Again); len(p) > 0 {
 				return p
 			}
 			again := exec.Command(engineBin, args...)
@@ -1727,6 +1740,51 @@ func hermeticEnv() []string {
 	)
 }
 
+// machineEnv is hermeticEnv with a machine of the case's own, under work:
+// its home, caches, data and temporary folder. What a case's engine, agent
+// or tools write there (an extracted role, a lock file, a facet), no other
+// case reads, so the cases run side by side; the Go caches stay the
+// machine's (toolCaches).
+func machineEnv(work string) ([]string, error) {
+	root := filepath.Join(work, ".machine")
+	env := hermeticEnv()
+	for _, d := range []struct{ name, dir string }{
+		{"HOME", "home"}, {"XDG_CACHE_HOME", "cache"}, {"XDG_DATA_HOME", "data"},
+		{"XDG_STATE_HOME", "state"}, {"TMPDIR", "tmp"},
+	} {
+		dir := filepath.Join(root, d.dir)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return nil, err
+		}
+		env = append(env, d.name+"="+dir)
+	}
+	return append(env, toolCaches...), nil
+}
+
+// readToolCaches reads where the machine's Go and golangci-lint keep their
+// caches, as go test found them.
+func readToolCaches() ([]string, error) {
+	out, err := exec.Command("go", "env", "GOCACHE", "GOMODCACHE", "GOPATH").Output()
+	if err != nil {
+		return nil, err
+	}
+	vals := strings.Split(strings.TrimSpace(string(out)), "\n")
+	if len(vals) != 3 {
+		return nil, fmt.Errorf("go env printed %q", out)
+	}
+	caches := []string{"GOCACHE=" + vals[0], "GOMODCACHE=" + vals[1], "GOPATH=" + vals[2]}
+	lint := os.Getenv("GOLANGCI_LINT_CACHE")
+	if lint == "" {
+		if c, err := os.UserCacheDir(); err == nil {
+			lint = filepath.Join(c, "golangci-lint")
+		}
+	}
+	if lint != "" {
+		caches = append(caches, "GOLANGCI_LINT_CACHE="+lint)
+	}
+	return caches, nil
+}
+
 // readNames reads the case names a list file holds (pending.txt,
 // waiting.txt), one a line, # opening a comment.
 func readNames(t *testing.T, file string) map[string]bool {
@@ -1872,7 +1930,7 @@ func pushedBeforeApplied(c *caseFile, engineBin string, args, env []string, repo
 // poisoned changes the runs' folders as a merge request's own run could
 // have (run.yaml's keys, proposals added), checks the base out, and gives
 // the runs as listed and the options `apply --from-merge-request` takes.
-func poisoned(a *applyFrom, dirs []string, repo, forgeSpec string) (listed, args []string, problems []string) {
+func poisoned(a *applyFrom, dirs []string, repo, forgeSpec string, machine []string) (listed, args []string, problems []string) {
 	for _, d := range dirs {
 		if len(a.Run) > 0 {
 			file := filepath.Join(d, "out", "run.yaml")
@@ -1904,7 +1962,7 @@ func poisoned(a *applyFrom, dirs []string, repo, forgeSpec string) (listed, args
 	}
 	for _, s := range a.Setup {
 		cmd := exec.Command("sh", "-c", s)
-		cmd.Dir, cmd.Env = repo, hermeticEnv()
+		cmd.Dir, cmd.Env = repo, machine
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return nil, nil, []string{fmt.Sprintf("apply-from: %q failed: %v\n%s", s, err, out)}
 		}
@@ -2464,11 +2522,12 @@ func compareReports(c *caseFile, sarifFile, cqFile string) []string {
 	return p
 }
 
-// inRepo runs commands in the repository, as a person between two runs.
-func inRepo(repo string, commands []string) []string {
+// inRepo runs commands in the repository, as a person between two runs, on
+// the case's machine (machineEnv).
+func inRepo(repo string, machine, commands []string) []string {
 	for _, s := range commands {
 		cmd := exec.Command("sh", "-c", s)
-		cmd.Dir, cmd.Env = repo, hermeticEnv()
+		cmd.Dir, cmd.Env = repo, machine
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return []string{fmt.Sprintf("%q failed: %v\n%s", s, err, out)}
 		}
