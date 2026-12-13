@@ -1,0 +1,5 @@
+# Invented: no real case kept. The trial copy's #18 Wrap test failed on
+# the base on its own assertion (the earlier handler removed), which a
+# judge reads as red for the right reason; in the judge's form
+# (tests/conformance/fixtures/agents/judge-yes.yaml).
+- note: "yes: test_wrap fails on its Then: the earlier handler is removed with the one unsubscribed."
