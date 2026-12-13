@@ -18,12 +18,14 @@ no check for — fails the case, naming the key and its file, whatever
 `given` holds, and the edits in `between`, are checked against the
 simulated forge's own state, by the JSON library's.
 
-## Cases that wait
+## Side by side
 
-The cases run one after another, but those `waiting.txt` names: cases
-that mostly wait, a fake agent outlasting a task's time limit (minutes,
-the role's own). Those start first and each runs beside the others, so
-their wait adds nothing to the suite's time.
+The cases run side by side, as many at once as `go test -parallel`
+allows: the machine's cores by default. Each runs on a machine of its
+own, under its folder: its home, caches, data and temporary folder. The
+Go and golangci-lint caches alone stay the machine's, built to be
+shared. The runner's own git commands leave the machine's git config
+and hooks out, as the engine's do.
 
 ## Given
 
