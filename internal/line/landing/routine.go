@@ -403,9 +403,11 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 	if held {
 		return waits("warn", fmt.Sprintf("%s, but its %s merge requests wait for a person's yes since a revert (%s)", ownSays, kind, issue))
 	}
-	if !st.AutoMerge && st.AutoMergeAt != "" {
+	if !st.AutoMerge && st.AutoMergeAt != "" && !takenBackByApp(st, n) {
 		// The veto by turning auto-merge off: it stays off until a person's
-		// yes, as at `cautious`.
+		// yes, as at `cautious`. workline's own take-back (a new head not
+		// read yet, a red verdict) is no one's veto: weighed again here
+		// (docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md).
 		if err := m.Accept(tip, false, "auto-merge turned off since it was turned on: put the label to accept it"); err != nil {
 			return nil, err
 		}

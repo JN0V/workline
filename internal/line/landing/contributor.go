@@ -101,3 +101,10 @@ func weighContributor(f forge.Forge, m forge.Merger, o FollowOptions, w weighed,
 	says := fmt.Sprintf("opened and pushed by %s, the reviewer's summary on its head %s%s naming no finding open that blocks or is Important", w.mr.Author, runner.Short(r.ReviewedAt), run)
 	return admit(f, m, o, w, n, hand, waits, kindContributor, says)
 }
+
+// takenBackByApp says whether workline's own App turned auto-merge off
+// last, as the forge names who did: no veto, the pull request weighed
+// again. Anyone else, or no one the forge names, is a person's veto.
+func takenBackByApp(st forge.MergeState, n *normal) bool {
+	return n != nil && n.app != "" && st.AutoMergeOffBy == n.app
+}
