@@ -7,6 +7,6 @@ run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reade
 expect:
   status: pass
   agent-calls: 1
-  summary: "the reader: 0 blocking, 1 warnings"
+  summary: "the reader: 0 blocking, 1 warning"
   findings:
     - {rule: verifier, level: warn, where: "calc/calc.go:9", message: "Important: the comment above Average still says it divides by the count"}

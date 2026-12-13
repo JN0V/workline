@@ -61,7 +61,7 @@ func TestReaderBlocksAndWarns(t *testing.T) {
 	if code != exitBlock || v.Status != verdict.Block || len(v.Record.Blocks) != 1 || v.Record.Blocks[0].Where != "a.go:3" {
 		t.Errorf("exit %d, status %s, blocks %+v: want a block, one kept in the record", code, v.Status, v.Record.Blocks)
 	}
-	if !strings.Contains(v.Summary, "the reader: 1 blocking, 1 warnings") {
+	if !strings.Contains(v.Summary, "the reader: 1 blocking, 1 warning") {
 		t.Errorf("summary %q lacks the reader's line", v.Summary)
 	}
 }

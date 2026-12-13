@@ -282,7 +282,7 @@ func TestVerifierAnswerOfTheMeasureAfterProse(t *testing.T) {
 	// Prose after the note, or a tag, is left out too (#2793): the note is
 	// read, its points taken.
 	for _, after := range []string{"\nI'm holding the merge on the block: it is enough on its own.\n", "</br>\n", "<br>\n\n**Verdict: hold the merge.** The rest is fine.\n"} {
-		if v = afterProseAnswer(t, raw+"    WARN a.go:3 — the comment is stale\n"+after, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 8: could not find expected ':')"); !strings.Contains(v.Summary, "the reader: 1 blocking, 1 warnings") || v.Status != "block" {
+		if v = afterProseAnswer(t, raw+"    WARN a.go:3 — the comment is stale\n"+after, "agent answered without valid proposals: expected a YAML list of proposals (yaml: line 8: could not find expected ':')"); !strings.Contains(v.Summary, "the reader: 1 blocking, 1 warning") || v.Status != "block" {
 			t.Errorf("prose after the note %q: review %+v", after, v)
 		}
 	}

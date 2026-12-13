@@ -11,7 +11,7 @@ run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: 
 expect:
   status: block
   agent-calls: 1
-  summary: "the reader: 1 blocking, 1 warnings"
+  summary: "the reader: 1 blocking, 1 warning"
   findings:
     - {rule: verifier, where: "calc/calc.go:11", message: "Important: a list of one value divides by zero and nothing guards it"}
   forge:

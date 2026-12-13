@@ -208,9 +208,10 @@ func verified(runDir, why string) int {
 	case len(vf.Kept)+len(vf.Dropped)+len(vf.Added)+len(vf.Warned) == 0 && !clean:
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
-	line := fmt.Sprintf("the reader: %d blocking, %d warnings", len(vf.Added), len(vf.Warned))
+	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), plural(len(vf.Warned), "warning", "warnings"))
 	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
-		line = fmt.Sprintf("the reader: 0 blocking, %d warnings (%d it would block on, ai-findings: warn)", len(vf.Added)+len(vf.Warned), len(vf.Added))
+		n := len(vf.Added) + len(vf.Warned)
+		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, plural(n, "warning", "warnings"), len(vf.Added))
 	}
 	if n := len(vf.Kept) + len(vf.Dropped); n > 0 {
 		line += fmt.Sprintf("; of a first review, %d kept, %d dropped", len(vf.Kept), len(vf.Dropped))
