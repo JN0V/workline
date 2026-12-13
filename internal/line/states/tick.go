@@ -17,8 +17,9 @@ import (
 
 // BacklogDue says whether a backlog run is due, and why: an Urgent issue
 // (priority 1, read in the project's own priority labels or workline's) with
-// no state or in `refine`, labelled since the last backlog run started, one whose labels are
-// unread in unread; then Ready below its target, counted as the gate into
+// no state or in `refine`, labelled since the last backlog run started, or
+// with no state and a person's comment since (#2707); one whose labels or
+// comments are unread in unread; then Ready below its target, counted as the gate into
 // Ready counts it (readyBelow), and moved since that run, or it readied one
 // (backlogDue); else false and "". last is that run: `<started>/<updated>`,
 // `none`, `waiting`, `unread`.
@@ -35,6 +36,18 @@ func BacklogDue(cfg *routing.Config, repo string, b forge.Backlog, open []forge.
 			for _, e := range events {
 				if at, ok := labeledAt(e.Created); ok && e.Added && scale.Used.Priority.Family.Of(e.Label) == 1 && at.After(start) {
 					return true, fmt.Sprintf("#%d is %s, labelled since the last backlog run: one is due", is.ID, scale.Priority.Name(1)), unread
+				}
+			}
+			if in {
+				continue // in refine, a person's comment wakes the product owner on its own event
+			}
+			notes, err := b.Notes(forge.Target{Kind: "issue", ID: is.ID})
+			if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
+				unread = errors.Join(unread, fmt.Errorf("#%d, %s: its comments: %w", is.ID, scale.Priority.Name(1), err))
+			}
+			for _, n := range record.Counted(notes, is) {
+				if at, ok := labeledAt(n.Created); ok && at.After(start) {
+					return true, fmt.Sprintf("#%d is %s, with no state, and a person commented since the last backlog run: one is due", is.ID, scale.Priority.Name(1)), unread
 				}
 			}
 		}

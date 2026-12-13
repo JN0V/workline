@@ -1501,6 +1501,7 @@ fact	internal/line/states/testerblock.go	testerBlockSaid	"the verdict is blocked
 fact	internal/line/states/testerblock.go	testerBlocksSaid	"the tester block of a pull request"
 fact	internal/line/states/testerblock.go	testerBlocksSaid	"the tester block on its pull request was not said: "
 fact	internal/line/states/tick.go	BacklogDue	"#%d is %s, labelled since the last backlog run: one is due"
+fact	internal/line/states/tick.go	BacklogDue	"#%d is %s, with no state, and a person commented since the last backlog run: one is due"
 fact	internal/line/states/timeout.go	draftsWait	"its drafts wait on a person's yes on #%d: the forge does not say since when, so they are not taken as written until one is given"
 fact	internal/line/states/timeout.go	draftsWait	"its drafts wait on a person's yes: never taken as written by silence"
 fact	internal/line/states/timeout.go	draftsWait	"its drafts wait on a person's yes: the %s takes them as written on %s (acts.ask.wait: %s)"
