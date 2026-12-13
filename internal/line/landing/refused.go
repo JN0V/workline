@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -144,6 +145,41 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	for _, id := range forge.For("", mr.Title, mr.Body) {
 		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, record.Inert(issue), refusedSticky(mr.ID), true); err != nil {
 			unsaid(err)
+			return
+		}
+	}
+}
+
+// sayCurrent edits the comments sayRefused wrote of mr behind its base,
+// once its head tip holds base at baseTip: up to date, nothing waits on
+// it (the engine lot's review, finding 5). Only a comment that says it
+// behind is edited; a merge request never said behind costs one read of
+// its comments. A comment not edited is said as a finding.
+func sayCurrent(f forge.Forge, mr forge.MergeRequest, base, tip, baseTip string, say func(rule, level, msg string)) {
+	b, ok := f.(forge.Backlog)
+	if !ok {
+		return
+	}
+	t := forge.Target{Kind: "merge-request", ID: mr.ID}
+	comments, err := b.Comments(t)
+	if err != nil {
+		say("refusal-unsaid", "warn", "whether it was said behind "+base+" could not be read: "+forge.Said(err))
+		return
+	}
+	if !slices.ContainsFunc(comments, func(c string) bool {
+		return strings.Contains(c, refusedSticky(0)) && strings.HasPrefix(strings.TrimSpace(c), "**Not merged: behind ")
+	}) {
+		return
+	}
+	body := fmt.Sprintf("**Up to date with %s**: its head %s holds %s at %s: no longer behind. The line and the merge policy weigh this head as any.", base, runner.Short(tip), base, runner.Short(baseTip))
+	issue := fmt.Sprintf("**Its pull request %s is up to date with %s**: its head %s holds %s at %s: no longer behind.", forge.MergeRef(f, mr.ID), base, runner.Short(tip), base, runner.Short(baseTip))
+	if err := f.Sticky(t, body, refusedSticky(0), false); err != nil {
+		say("refusal-unsaid", "warn", "that it is up to date with "+base+" could not be said on it: "+forge.Said(err))
+		return
+	}
+	for _, id := range forge.For("", mr.Title, mr.Body) {
+		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, issue, refusedSticky(mr.ID), false); err != nil {
+			say("refusal-unsaid", "warn", "that it is up to date with "+base+" could not be said on its issue: "+forge.Said(err))
 			return
 		}
 	}

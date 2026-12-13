@@ -40,7 +40,8 @@ merges nothing in, it only says the branch is behind
   `main` fixes goes. Its head the developer's merge of `main` already,
   still red, it is said behind with no round, never merged into again as
   `main` moves ([#2697](https://github.com/JN0V/workline/issues/2697)).
-  In conflict, it is said for the merge round, as below.
+  In conflict, it is said for the merge round, as below. Once its head
+  holds `main`, by whoever merged it, the comment says it up to date.
 - **In conflict**: git's merge of `main`, in memory, meets a conflict.
   Said on the request and its issue, in the refused merge's comment
   (`**Not merged: it conflicts with main**`), the files named; edited

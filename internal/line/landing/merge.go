@@ -1088,6 +1088,9 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	case tip == "":
 		return nil, nil // its branch is gone
 	}
+	if mr.Here && strings.HasPrefix(mr.Branch, devmark.Branch) && runner.IsAncestor(o.Repo, baseTip, tip) {
+		sayCurrent(f, mr, o.Base, tip, baseTip, say) // said behind before, its head holds the base now
+	}
 	e := &inLine{where: where, mr: mr, st: st}
 	defer func() { // held behind, auto-merge on: in ownQueue, passed over
 		if out == nil && err == nil && st.Behind && st.AutoMerge {

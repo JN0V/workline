@@ -141,8 +141,11 @@ func sayConflict(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip,
 // merges). said is the sentence for the run's finding; "" when its head
 // holds the base.
 func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), due string) (said string, acted bool, err error) {
-	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || runner.IsAncestor(o.Repo, baseTip, tip) {
+	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) {
 		return "", false, nil
+	}
+	if runner.IsAncestor(o.Repo, baseTip, tip) {
+		return "", false, nil // said up to date by weigh (sayCurrent)
 	}
 	_, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
 	if err != nil {
