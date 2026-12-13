@@ -163,7 +163,10 @@ func (g *github) tipRead(branch string) (t Tip, done bool, err error) {
 			continue
 		}
 		all = append(all, s.Runs.Nodes...)
-		done = done && s.Status == "COMPLETED"
+		// A suite with no workflow run and no check run, an app's GitHub
+		// makes on each push and never begins, says nothing (below): it
+		// never stops a tip from being kept.
+		done = done && (s.Status == "COMPLETED" || s.Run == nil && len(s.Runs.Nodes) == 0)
 		// A workflow that could not start ends with no run: its suite
 		// failed, which is main red. One never begun, an app's suite
 		// GitHub makes on each push, says nothing.

@@ -345,11 +345,14 @@ esac
 
 // tipPull is one open pull request's tip as the stub answers it: the
 // listing's head and branch, whether it is this repository's, and the
-// tip GitHub reads, its commit, its suite's status and its run's.
+// tip GitHub reads, its commit, its suite's status and its run's, and a
+// commit status's state when one is there. Beside its suite, the tip
+// has an app's suite never begun, as GitHub makes on each push.
 type tipPull struct {
 	branch, head, oid string
 	fork              bool
 	suite, run, ended string
+	status            string
 }
 
 // Read incrementally, the checks of an open pull request's tip are kept
@@ -372,7 +375,14 @@ func TestGitHubKeepsASettledTipByItsHead(t *testing.T) {
 	at := func(p tipPull) {
 		t.Helper()
 		write("pulls", `{"id":5,"updated":"2026-11-28T10:00:00Z","branch":"`+p.branch+`","base":"main","here":`+strconv.FormatBool(!p.fork)+`,"labels":[],"head":"`+p.head+`"}`+"\n")
-		write("tip", `{"data":{"repository":{"ref":{"target":{"oid":"`+p.oid+`","checkSuites":{"nodes":[{"status":"`+p.suite+`","conclusion":"","workflowRun":{"event":"push","workflow":{"name":"ci"}},"checkRuns":{"nodes":[{"__typename":"CheckRun","name":"test","status":"`+p.run+`","conclusion":"`+p.ended+`"}]}}]},"status":null}}}}}`)
+		status := "null"
+		if p.status != "" {
+			status = `{"contexts":[{"__typename":"StatusContext","context":"ext-ci","state":"` + p.status + `"}]}`
+		}
+		write("tip", `{"data":{"repository":{"ref":{"target":{"oid":"`+p.oid+`","checkSuites":{"nodes":[`+
+			`{"status":"`+p.suite+`","conclusion":"","workflowRun":{"event":"push","workflow":{"name":"ci"}},"checkRuns":{"nodes":[{"__typename":"CheckRun","name":"test","status":"`+p.run+`","conclusion":"`+p.ended+`"}]}},`+
+			`{"status":"QUEUED","app":{"slug":"workline-app"},"workflowRun":null,"checkRuns":{"nodes":[]}}`+
+			`]},"status":`+status+`}}}}}`)
 	}
 	calls := fakeGH(t, tipGH)
 	ReadIncrementally(true)
@@ -418,6 +428,9 @@ func TestGitHubKeepsASettledTipByItsHead(t *testing.T) {
 	running := settled
 	running.suite = "IN_PROGRESS"
 	read("a suite in progress, its runs done", running, "success")
+	outside := settled
+	outside.status = "PENDING"
+	read("a commit status pending, every suite completed", outside, "pending")
 	// A push the listing did not see: ddd read while ccc was listed is
 	// not kept, so the beat that lists ddd reads it.
 	past := settled
