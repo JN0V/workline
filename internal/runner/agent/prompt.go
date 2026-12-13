@@ -201,7 +201,10 @@ func Prompt(req Request) (system, user string, err error) {
 	}
 	b.WriteString(skills)
 	if fb, err := os.ReadFile(filepath.Join(req.RunDir, "out", "feedback.md")); err == nil {
-		const tail = "Your new answer replaces it whole: give again, unchanged, every proposal and every change of it not refused above, and change only what is refused.\n\n"
+		tail := "Your new answer replaces it whole: give again, unchanged, every proposal and every change of it not refused above, and change only what is refused.\n\n"
+		if Delta(req.RunDir) != "" {
+			tail = DeltaTail
+		}
 		policy, _ := facet(req, "policy.md")
 		limit := maxRefusedChars
 		if budget := req.Role.Context.Budget; budget > 0 {
@@ -227,6 +230,25 @@ func Prompt(req Request) (system, user string, err error) {
 		}
 	}
 	return system, user, nil
+}
+
+// DeltaFile, in a run's out/, names the refused answer the next one is
+// laid over (role.ReAskDelta): the engine writes it when it asks again.
+const DeltaFile = "delta"
+
+// DeltaTail tells an agent asked again for a delta what to send.
+const DeltaTail = "Your new answer is laid over the one refused above: send only what changes, each finding fixed. " +
+	"A patch replaces the patch of its file in that answer, whole; one with an empty content drops it; a covers entry replaces the one of its scenario; any other proposal is added. " +
+	"What you leave out is kept as you gave it.\n\n"
+
+// Delta is the refused answer, out/refused-N.yaml, the run's next answer
+// is laid over; "" when it is asked whole.
+func Delta(runDir string) string {
+	data, err := os.ReadFile(filepath.Join(runDir, "out", DeltaFile))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(data))
 }
 
 // SkillsFile, in a run's in/, names the shared skills the run loads, one

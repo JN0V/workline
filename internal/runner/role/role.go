@@ -22,6 +22,8 @@ import (
 const (
 	PatchDiff  = "diff"
 	PatchWhole = "whole"
+	// ReAskDelta: a refused answer's re-ask sends what changes alone.
+	ReAskDelta = "delta"
 )
 
 // Role is a parsed role.yaml, plus the folder it was loaded from.
@@ -38,6 +40,12 @@ type Role struct {
 	// "diff", a unified diff. A role whose post takes files whole says
 	// so, or its agent is shown a diff it then may not send (#2892's probe).
 	PatchShape string `yaml:"patch-shape"`
+	// ReAsk is what its agent sends when an answer post read is refused
+	// for findings it can mend: "delta", only what it changes, laid by
+	// the engine over the answer refused; "" or "whole", the answer whole
+	// again. A tester's answer of a 1,000-line file was written whole
+	// again for one test green on the base (the 12-11 held-out run).
+	ReAsk string `yaml:"re-ask"`
 	// Acts are the kinds of act the role declares it applies: a proposal
 	// holding another kind is refused whole. Unset, any of its intentions
 	// is one, and a record's kind is the intention's.
@@ -182,6 +190,11 @@ func Load(rolesDir, name string) (*Role, error) {
 		if !slices.Contains(AllowedInputs, in) {
 			return nil, fmt.Errorf("role %q: inputs names %q, not one of the inputs allowed: %s", name, in, strings.Join(AllowedInputs, ", "))
 		}
+	}
+	switch r.ReAsk {
+	case "", PatchWhole, ReAskDelta:
+	default:
+		return nil, fmt.Errorf("role %q: re-ask %q is none of %s, %s", name, r.ReAsk, PatchWhole, ReAskDelta)
 	}
 	switch r.PatchShape {
 	case "", PatchDiff, PatchWhole:

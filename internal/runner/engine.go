@@ -18,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -766,8 +767,17 @@ func run(o Options, res *Result) error {
 		if a.askedAgent && v.Status == verdict.Block && v.Again && asks < maxAsks && !v.Final && r.Model.PromoteAfter <= 0 {
 			asks++
 			fb := feedback(v.Findings) + "\nYour answer was read, and refused for these findings alone: send it again whole, each of them fixed.\n"
-			if err := readyNextAsk(runDir, fb, fmt.Sprintf("refused-%d", asks)); err != nil {
+			if r.ReAsk == role.ReAskDelta {
+				fb = feedback(v.Findings) + "\nYour answer was read, and refused for these findings alone: send only what you change, each of them fixed; the rest of it is kept.\n"
+			}
+			name := fmt.Sprintf("refused-%d", asks)
+			if err := readyNextAsk(runDir, fb, name); err != nil {
 				return err
+			}
+			if r.ReAsk == role.ReAskDelta {
+				if err := os.WriteFile(filepath.Join(runDir, "out", agent.DeltaFile), []byte(name+".yaml\n"), 0o644); err != nil {
+					return err
+				}
 			}
 			continue
 		}
@@ -1176,6 +1186,7 @@ func feedback(fs []verdict.Finding) string {
 // its last one kept as name.yaml and name-answer.txt, post's verdict gone.
 func readyNextAsk(runDir, feedback, name string) error {
 	out := filepath.Join(runDir, "out")
+	_ = os.Remove(filepath.Join(out, agent.DeltaFile)) // whole, unless the caller says delta
 	if err := os.WriteFile(filepath.Join(out, "feedback.md"), []byte(feedback), 0o644); err != nil {
 		return err
 	}
@@ -1184,6 +1195,62 @@ func readyNextAsk(runDir, feedback, name string) error {
 	_ = os.Remove(filepath.Join(out, "verdict.yaml"))
 	_ = os.Remove(filepath.Join(out, "judge.yaml"))
 	return nil
+}
+
+// laidOver lays the agent's answer to a delta re-ask over the answer
+// refused (role.ReAskDelta), in out/intentions.yaml, before anything reads
+// it; an answer that does not read is left as it is, said as unread.
+func laidOver(runDir string) error {
+	name := agent.Delta(runDir)
+	if name == "" {
+		return nil
+	}
+	out := filepath.Join(runDir, "out")
+	_ = os.Remove(filepath.Join(out, agent.DeltaFile))
+	prev, err := intent.Read(filepath.Join(out, filepath.Base(name)))
+	if err != nil {
+		return nil // nothing to lay it over: read as it came
+	}
+	next, err := intent.Read(filepath.Join(out, "intentions.yaml"))
+	if err != nil {
+		return nil
+	}
+	return intent.Write(filepath.Join(out, "intentions.yaml"), overDelta(prev, next))
+}
+
+// overDelta is prev with next laid over it: a patch replaces those of
+// prev that touch its files; a covers entry, the one of its scenario; any
+// other proposal is added, unless prev holds it already.
+func overDelta(prev, next []intent.Intention) []intent.Intention {
+	out := slices.Clone(prev)
+	scenario := func(in intent.Intention) string {
+		m, _ := in.Value.(map[string]any)
+		sc, _ := m["scenario"].(string)
+		return strings.ToLower(strings.TrimSpace(sc))
+	}
+	for _, n := range next {
+		switch n.Kind {
+		case "patch":
+			files := intent.PatchFiles(n.Value)
+			out = slices.DeleteFunc(out, func(p intent.Intention) bool {
+				return p.Kind == "patch" && slices.ContainsFunc(intent.PatchFiles(p.Value), func(f string) bool { return slices.Contains(files, f) })
+			})
+			if m, ok := n.Value.(map[string]any); ok && m["file"] != nil {
+				content, has := m["content"]
+				if text, _ := content.(string); has && strings.TrimSpace(text) == "" {
+					continue // a file with no content: its patch dropped from the answer
+				}
+			}
+		case "covers":
+			out = slices.DeleteFunc(out, func(p intent.Intention) bool { return p.Kind == "covers" && scenario(p) == scenario(n) })
+		default:
+			if slices.ContainsFunc(out, func(p intent.Intention) bool { return p.Kind == n.Kind && reflect.DeepEqual(p.Value, n.Value) }) {
+				continue
+			}
+		}
+		out = append(out, n)
+	}
+	return out
 }
 
 // unreadFeedback is what the agent is told when nothing of its answer read:
@@ -2645,6 +2712,9 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		a.askedAgent = true
 		req := agent.Request{RunDir: runDir, Repo: o.Repo, Role: asked, Tier: tier}
 		err := callAgent(ag, req, taskKind(runDir), runDir, res)
+		if err == nil {
+			err = laidOver(runDir)
+		}
 		if err == nil && readsSecond(r, o, runDir, res) {
 			// The tester's tests read again before their proof (#2326): the
 			// second reader's objection asks it once more, its second answer

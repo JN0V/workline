@@ -157,6 +157,11 @@ intentions: [commit-message, note]   # subset of the catalogue below
 patch-shape: diff                # how its agent writes a patch, shown in the output
                                 # contract: `diff`, a unified diff (the default), or
                                 # `whole`, each file whole with `file` and `content`
+re-ask: whole                   # refused for findings it can mend, its agent sends
+                                # its answer `whole` again (the default), or a
+                                # `delta`: only what changes, laid over the answer
+                                # refused (a patch by its files, a covers entry by
+                                # its scenario, anything else added)
 acts: [note]                    # the kinds of act it applies; another is refused, the proposal whole.
                                 # Each act it applies as a comment carries a hidden record
                                 # (role, kind, run, day, commit, models, items read), the same for every role
@@ -375,7 +380,12 @@ token), **apply** (trusted, no AI key).
    the same way, for a role with `promote-after: 0`, with its findings:
    the asks an unread answer gets, shared, never more: one, the
    tester's three, each with its reason. The answer refused is kept as
-   `out/refused-N.yaml`, N the ask.
+   `out/refused-N.yaml`, N the ask. A finding many places share is said
+   once, its places listed. A role with `re-ask: delta` is asked for what
+   changes alone: its answer is laid over the one refused before anything
+   reads it (a patch by its files, one with an empty content dropping
+   its file, a covers entry by its scenario, any other proposal added),
+   `out/delta` naming that answer meanwhile.
    An item holding several keys where one kind goes, or none, is refused
    so too, the keys named: several kinds, an item each; a key no kind is
    named by, the role's kind whose shape holds it, under which it goes (a

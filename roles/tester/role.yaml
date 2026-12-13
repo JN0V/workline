@@ -72,6 +72,10 @@ intentions: [patch, covers, note, comment, label, verification]
 # not apply, and was refused). An objection's answer may still give a
 # diff of one of its tests, its task says.
 patch-shape: whole
+# Refused for findings it can mend (a test green on the base, a lint
+# finding), its agent sends only what it changes, laid by the engine over
+# the answer refused: one test file, never every file whole again.
+re-ask: delta
 
 without-ai: pass   # with none, nothing is written: the issue waits for its tests
 
