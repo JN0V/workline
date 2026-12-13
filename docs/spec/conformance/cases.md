@@ -1,6 +1,6 @@
 ---
 sources: [tests/conformance/runner_test.go]
-checked: 5604a9551
+checked: 207a868f3
 verified: agent:claude-code
 judged-in-parts: 06fe2e1
 ---
@@ -136,7 +136,9 @@ saying so.
   records, the next reads back. Both runs' agent calls, calls and findings
   are counted together, the rest is the second's; `again-after`, commands
   run in the repository before the second run (a second push), the first
-  run's Code Quality report kept for `code-quality-kept`;
+  run's Code Quality report kept for `code-quality-kept`; `again-ai`, the
+  second run's agent when it is not the first's, a fake's fixture
+  answering each run from its first call;
 - `then: judged-twice`, `applied-between` and `applied-out-of-order` — a push landing before
   the run is applied ([#375](https://github.com/JN0V/workline/issues/375)):
   the commands in `pushed` run, the same run judges the new head, and both
