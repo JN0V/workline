@@ -83,6 +83,21 @@ func (p *pair) rounds() []int {
 	return ran
 }
 
+// pushed is `workline follow` on a push to the default branch, with no
+// verdict: what a merge left open tended.
+func (p *pair) pushed() {
+	p.t.Helper()
+	var labels []string
+	for _, st := range p.w.cfg.States {
+		labels = append(labels, st.Label)
+	}
+	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main", RolesDir: p.w.roles,
+		Merge: "cautious", States: labels})
+	if f.Status != verdict.Pass {
+		p.t.Fatalf("follow on main: %s (%s) %+v", f.Status, f.Summary, f.Findings)
+	}
+}
+
 // keep is `workline follow --verdict` on the request: the line's
 // verdict on its head kept on the forge, alone (CI's job of its own,
 // only), or then weighed with the project's merge policy and the
