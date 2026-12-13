@@ -96,8 +96,7 @@ the quote the engine found again, needs no judge); a point for each
 planted. The `measure` column of `results.tsv` holds, a lens each, the
 defects planted for it and found, those it raised itself, those the judge
 refused, what it raised that nothing planted (shown, nits, refused),
-outside the change (and verified), its answers, its quotes not found
-again, its tokens, and the finder floor asked; what `ai-findings: block`
+its answers, its quotes not found again, its tokens, and the finder floor asked; what `ai-findings: block`
 would have held a merge on (its own finding verified on a defect, one
 verified on nothing planted), its findings shown not verified, its
 decisions for a person, its judges' calls; asked together, the call's
