@@ -47,7 +47,7 @@ claim, in what the author said.
   holding `decision` — a trade-off, a design choice, what the issue
   leaves open — is a question, not a defect.
   - Its cause found again, in the change or its issue, else dropped,
-    said; never an issue.
+    said.
   - Never important, never judged, never blocking; one a line (in an
     issue, one a quote); `questions-max` a run, the rest counted.
   - Asked in the summary comment under **Questions for a person**, one

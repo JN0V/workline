@@ -88,7 +88,7 @@ type Finding struct {
 	Title    string    `json:"title"`
 	Why      string    `json:"why"`
 	Fix      string    `json:"fix,omitempty"`
-	Seen     string    `json:"seen,omitempty"`     // what a person sees when it fails, in plain words: an issue opens with it
+	Seen     string    `json:"seen,omitempty"`     // what a person sees when it fails, in plain words
 	Claim    string    `json:"claim,omitempty"`    // the author's words it contradicts, found again in what they said (#126)
 	Decision string    `json:"decision,omitempty"` // not a defect: the question put to a person, never judged nor blocking (#126)
 	Cause    Quote     `json:"cause"`
@@ -97,7 +97,6 @@ type Finding struct {
 	On       int       `json:"on,omitempty"`   // the change's: the line of its quote the change touched, where its comment goes on the forge (#277)
 	Related  bool      `json:"related"`        // the cause lies in the change: the author fixes it
 	Side     string    `json:"side,omitempty"` // the change's: where its cause was found, onHead, onRemoved (#570) or onClaim (#1415)
-	Line     string    `json:"line,omitempty"` // outside the change: the line the cause starts at, as it reads, which keys its issue
 	Also     []Finding `json:"also,omitempty"` // other findings on the same line, grouped under this one, each judged by its own lens
 	Verified string    `json:"verified,omitempty"`
 	Level    string    `json:"independence,omitempty"`
@@ -162,7 +161,7 @@ type state struct {
 // candidates is what the lenses answered, its quotes checked, before the judge.
 type candidates struct {
 	Related    []Finding
-	Questions  []Finding         // decisions for a person: never judged, never an issue (#126)
+	Questions  []Finding         // decisions for a person: never judged (#126)
 	Logged     []verdict.Finding // dropped, each said
 	Failed     []string          // lenses with no answer that reads
 	OverBudget bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
@@ -1245,14 +1244,13 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 	// Then a claim of the author's the change does not hold (#1415): the
 	// change's wherever the lens quotes its cause — a kept line below the
 	// lines it added, a grid drawn above an `.alpha(…)` it did not touch —,
-	// never an issue about code the default branch lacks. On a line the
+	// never outside it, on code the default branch lacks. On a line the
 	// diff does not show, it stays in the summary.
 	if f.Where == "" && head && (f.Claim != "" || on == onClaim) && len(places) > 0 {
 		f.Where, f.Related, f.Side = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From), true, onClaim
 	}
 	if f.Where == "" && len(places) > 0 {
 		f.Where = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From)
-		f.Line = norm(strings.Split(text, "\n")[places[0].From-1])
 	}
 	if f.Where == "" {
 		why := fmt.Sprintf("its cause is not found in %s, as it reads at %s nor among the lines the change removed", f.Cause.Path, short(st.Head))
@@ -1265,9 +1263,9 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 		f.Where, f.Related, f.Side, f.Unfound, f.Symptom = f.Cause.Path, true, onUnfound, why, nil
 		return f, ""
 	}
-	// A question is the change's to raise, or nobody's: never an issue.
+	// A question is the change's to raise, or nobody's: dropped, said.
 	if f.Decision != "" && !f.Related {
-		return f, "a question on what the change does not touch, never an issue"
+		return f, "a question on what the change does not touch: the change's to raise, or nobody's"
 	}
 	if f.Symptom != nil {
 		f.Symptom.Path = clean(f.Symptom.Path)
