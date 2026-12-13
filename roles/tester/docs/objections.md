@@ -47,7 +47,7 @@ them; a builder who disagrees objects, never edits.
   ([#1416](https://github.com/JN0V/workline/issues/1416)), and
   answers:
   - *added*: the test in one of its tests of the issue, the file whole
-    or a diff, proven as a rewrite;
+    (a diff it sends is still read), proven as a rewrite;
   - *none needed*: its reason;
   - *lacks code* (`needs:`): the files it lacks, never read as *none
     needed*; an agent that reads the project never needs it (below).

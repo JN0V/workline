@@ -263,7 +263,7 @@ Cases in `tests/conformance/cases/tester/`:
   `objection-kind-word-routes-nothing`.
 - **A test missing** ([#1265](https://github.com/JN0V/workline/issues/1265)):
   a review's test finding on code, sent by the developer; the tester
-  adds the test in any of its tests, whole or a diff, or says why none
+  adds the test in any of its tests, whole (a diff still read), or says why none
   is needed, its answer said on the reviewed pull request too. Cases
   `tester/objection-missing-test-added`,
   `objection-missing-test-added-as-a-diff`,
