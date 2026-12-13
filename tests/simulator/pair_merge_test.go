@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/line/landing"
 )
 
 // TestPairReviewPassPersonMergeDone: the reviewer passes the developer's
@@ -23,11 +24,11 @@ func TestPairReviewPassPersonMergeDone(t *testing.T) {
 	if !ok || v.Status != verdict.Pass || reviewerOn(v) != string(verdict.Pass) {
 		t.Fatalf("the head's verdict: %+v, want the reviewer's pass", v)
 	}
-	// The documentalist informs, never blocks.
-	for _, st := range v.Steps {
-		if st.Name == "documentalist" && st.Status != verdict.Pass {
-			t.Errorf("the documentalist's step holds the merge: %+v", st)
-		}
+	// The documentalist is on the line; it informs, never blocks.
+	if i := slices.IndexFunc(v.Steps, func(st landing.StepStatus) bool { return st.Name == "documentalist" }); i < 0 {
+		t.Errorf("no documentalist's step on the line: %+v", v.Steps)
+	} else if v.Steps[i].Status != verdict.Pass {
+		t.Errorf("the documentalist's step holds the merge: %+v", v.Steps[i])
 	}
 	p.keep(mr.ID, true)
 	if r := p.request(mr.ID); r.AutoMerge {
