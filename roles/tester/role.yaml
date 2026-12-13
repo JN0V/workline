@@ -76,8 +76,9 @@ without-ai: pass   # with none, nothing is written: the issue waits for its test
 
 settings:
   # A run's caps (ADR-0055, guards): the tokens it may spend, every call
-  # together, and how long it waits on its agent, in seconds: the writing
-  # call and its second reader's together, doubled with the reader (#2326).
+  # together, and how long it waits on its agent, in seconds: the time of
+  # its calls added up, the writing call and its second reader's together,
+  # doubled with the reader (#2326), never its tests' runs between them.
   ai-max-tokens: 300000
   ai-max-seconds: 2400
   # The turns of an agent that reads the project itself, with read-only

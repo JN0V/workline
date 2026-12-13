@@ -557,8 +557,10 @@ token), **apply** (trusted, no AI key).
    unset, no cap.
 
    **A cap on the wait.** A role setting `ai-max-seconds` caps how long one
-   run waits on its agents, from its first call: every round, part, retry
-   and judge together ([ADR-0050](../adr/0050-each-act-has-its-moment-and-a-wait-budget.md)).
+   run waits on its agents: the time of its calls added up, every round,
+   part, retry and judge together, never what runs between them (a
+   proof's test run, a gate)
+   ([ADR-0050](../adr/0050-each-act-has-its-moment-and-a-wait-budget.md)).
    Each call may take what is left at most, its role's `model.timeout` when
    shorter; the answer that crosses it is not waited for, a child of the
    agent's still holding its output given 1 s more. Nothing more is asked,

@@ -138,12 +138,15 @@ type Result struct {
 	NoVerdict bool `json:"no-verdict,omitempty"`
 	maxTokens int  // the role's ai-max-tokens: what the run may spend; 0, no cap
 	// maxSeconds is the role's ai-max-seconds: how long the run may wait on
-	// its agents, from the first call; 0, no cap. waitSince is that call.
+	// its agents, their calls' time added up, never what runs between
+	// them (a proof's test run); 0, no cap. waited is the calls' time so
+	// far; callSince, the call under way, zero between calls.
 	maxSeconds int
 	// maxTurns is the role's ai-max-turns, told to each agent; 0, none
 	// (docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
 	maxTurns    int
-	waitSince   time.Time
+	waited      time.Duration
+	callSince   time.Time
 	timeCapped  bool     // an answer was not waited for, or a call not made, the run having waited maxSeconds
 	proposed    []string // the merge requests' tasks earlier rounds proposed, with NoApply, not opened yet
 	then        string   // the task this round asks alone, once the others are done (in/then)
@@ -167,11 +170,20 @@ func (res *Result) timeLeft() (left time.Duration, capped bool) {
 	if res.maxSeconds <= 0 {
 		return 0, false
 	}
-	limit := time.Duration(res.maxSeconds) * time.Second
-	if res.waitSince.IsZero() {
-		return limit, true
+	left = time.Duration(res.maxSeconds)*time.Second - res.waited
+	if !res.callSince.IsZero() {
+		left -= time.Since(res.callSince)
 	}
-	return limit - time.Since(res.waitSince), true
+	return left, true
+}
+
+// called ends the call under way on the run's clock: its time is added
+// to what the run waited.
+func (res *Result) called() {
+	if !res.callSince.IsZero() {
+		res.waited += time.Since(res.callSince)
+		res.callSince = time.Time{}
+	}
 }
 
 // overTime says whether the run has waited on its agents what its role allows.
@@ -182,7 +194,8 @@ func (res *Result) overTime() bool {
 
 // bounded is a role whose one answer may take no longer than what the run
 // may still wait, its own model.timeout when that is shorter; ok is false
-// when the run may wait no more. The first call starts the run's wait.
+// when the run may wait no more. ok, the call starts on the run's clock,
+// until cutShort.
 func (res *Result) bounded(r *role.Role) (_ *role.Role, ok bool) {
 	left, capped := res.timeLeft()
 	if !capped {
@@ -192,9 +205,7 @@ func (res *Result) bounded(r *role.Role) (_ *role.Role, ok bool) {
 		res.timeCapped = true
 		return r, false
 	}
-	if res.waitSince.IsZero() {
-		res.waitSince = time.Now()
-	}
+	res.callSince = time.Now()
 	if own, err := r.Model.AnswerTimeout(); err == nil && own <= left {
 		return r, true
 	}
@@ -203,9 +214,11 @@ func (res *Result) bounded(r *role.Role) (_ *role.Role, ok bool) {
 	return &cut, true
 }
 
-// cutShort turns an agent's failure into errTimeSpent when the run's wait
-// ran out meanwhile: the answer was not waited for, past ai-max-seconds.
+// cutShort ends the call on the run's clock, and turns an agent's failure
+// into errTimeSpent when the run's wait ran out meanwhile: the answer was
+// not waited for, past ai-max-seconds.
 func (res *Result) cutShort(err error) error {
+	res.called()
 	if err == nil || !errors.Is(err, agent.ErrUnavailable) || !res.overTime() {
 		return err
 	}
@@ -323,7 +336,7 @@ func Run(o Options) *Result {
 			// A wait has its budget (docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md): the answer that crossed it
 			// is not waited for, and nothing more is asked.
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "ai-max-seconds", Level: "warn",
-				Message: fmt.Sprintf("the run waited %.0f s on its agents, it allows %d: the answer was not waited for, and nothing more was asked; what is left waits for a person or %s", time.Since(res.waitSince).Seconds(), res.maxSeconds, next)})
+				Message: fmt.Sprintf("the run waited %.0f s on its agents, it allows %d: the answer was not waited for, and nothing more was asked; what is left waits for a person or %s", res.waited.Seconds(), res.maxSeconds, next)})
 		}
 		if tokens || seconds {
 			return res
@@ -1317,6 +1330,7 @@ func callAgentOnce(ag agent.Agent, req agent.Request, task, runDir string, res *
 	start := time.Now()
 	call, err := ag.Propose(req)
 	if errors.Is(err, agent.ErrOverBudget) {
+		res.called()
 		return err // refused before the call: nothing asked, nothing spent
 	}
 	err = res.cutShort(err)
