@@ -1,0 +1,4 @@
+# Invented: no real case yet. The product owner's `ready` with nothing to
+# rewrite, in the form the simulator's product owner answers
+# (agent_test.go, productOwnerOf).
+- ready: {issue: 146, why: "its sections are there"}

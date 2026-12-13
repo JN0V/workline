@@ -1,0 +1,15 @@
+# From: the trial copy's #36 (DomoticsCore #146). Its reviewer found the
+# third leftover, a design decision, in the issue with no test, and the
+# product owner took the HomeAssistant file out of the Scope "until that
+# decision is made" (traces/answers/trial-36/04-product-owner.txt). The
+# reviewer's own answer was not kept: this finding's words are rebuilt
+# from that `why`, its quote the HomeAssistant line of the first Scope
+# (02-product-owner.txt), in the out-of-scope lens's form
+# (tests/conformance/fixtures/agents/review-spec-batch.yaml).
+- finding:
+    lens: out-of-scope
+    severity: important
+    title: The Scope names a HomeAssistant change the issue leaves undecided
+    why: "The HomeAssistant handler is touched only if the third leftover is decided; nothing decides it, and nothing tests it"
+    cause: {path: "#146", quote: "It is touched only if the third leftover (a lost disconnect notice) is decided."}
+    fix: take the HomeAssistant file out of the Scope until that decision is made

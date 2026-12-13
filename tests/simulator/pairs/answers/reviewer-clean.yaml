@@ -1,0 +1,5 @@
+# From: the trial copy's #36 (DomoticsCore #146), the spec review after the
+# product owner answered its findings: nothing important left. A spec
+# lens that finds nothing answers an empty list
+# (tests/conformance/fixtures/agents/review-nothing.yaml).
+[]

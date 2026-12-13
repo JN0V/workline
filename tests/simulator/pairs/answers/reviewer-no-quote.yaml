@@ -1,0 +1,12 @@
+# From: the trial copy's #36 (DomoticsCore #146), whose reviewer found
+# "The uptime check passed even with the bug present"
+# (traces/answers/trial-36/04-product-owner.txt). The reviewer's own answer
+# was not kept; its missing quote is invented: a finding on what the spec
+# lacks, which has nothing to quote.
+- finding:
+    lens: unverifiable
+    severity: important
+    title: Nothing says what the uptime reads during an outage
+    why: "The Validation says the uptime no longer reads as live; a check of that passes even with the bug present"
+    cause: {path: "#146"}
+    fix: say the value the uptime reads while the link is down

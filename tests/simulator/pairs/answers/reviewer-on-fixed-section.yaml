@@ -1,0 +1,11 @@
+# Invented: no real case yet. A reviewer repeating its finding after the
+# product owner fixed the section: the finding of reviewer-scope-outside.yaml
+# again, its quote the HomeAssistant line the rewrite took out, no longer
+# in the body.
+- finding:
+    lens: out-of-scope
+    severity: important
+    title: The Scope names a HomeAssistant change the issue leaves undecided
+    why: "The HomeAssistant handler is touched only if the third leftover is decided"
+    cause: {path: "#146", quote: "It is touched only if the third leftover (a lost disconnect notice) is decided."}
+    fix: take the HomeAssistant file out of the Scope until that decision is made
