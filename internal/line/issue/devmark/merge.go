@@ -64,15 +64,6 @@ type Merge struct {
 	Kept string
 }
 
-// Unreviewed says why no reviewer's verdict reads head, the pull
-// request's: none on it, one on another commit, or one whose lenses are
-// still owed; "" when the reviewer read head. With the developer's files
-// no longer fenced by the Scope, the review is what reads a file beyond
-// it: no change merges unread (ADR-0065, change 2).
-func (m Merge) Unreviewed(head string) string {
-	return m.Review().Unreviewed(head)
-}
-
 // Review is what the reviewer's summary on the pull request says, as
 // ReadMerge read it.
 func (m Merge) Review() Review {
@@ -127,7 +118,11 @@ func ReadReview(kept forge.Kept) Review {
 	return r
 }
 
-// Unreviewed says why no reviewer's verdict reads head, "" when it does.
+// Unreviewed says why no reviewer's verdict reads head, the pull
+// request's: none on it, one on another commit, or one whose lenses are
+// still owed; "" when the reviewer read head. With the developer's files
+// no longer fenced by the Scope, the review is what reads a file beyond
+// it: no change merges unread (ADR-0065, change 2).
 func (r Review) Unreviewed(head string) string {
 	switch {
 	case r.ReviewedAt == "":
