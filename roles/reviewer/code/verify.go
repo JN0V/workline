@@ -326,11 +326,11 @@ func words(fields []string) int {
 	return n
 }
 
-// noPoint tells whether what follows KEEP, DROP or BLOCK names nothing to
-// keep, drop or add (#2736): no word at all, `none` or `nothing` first, or
-// `no` alone, whatever dashes and punctuation go with them (`BLOCK — none.
-// The first review raised nothing.`, `BLOCK none`, `BLOCK: no.`). A place
-// is never called so; `BLOCK — no test calls it` still adds its point.
+// noPoint tells whether what follows BLOCK or WARN names nothing to add
+// (#2736): no word at all, `none` or `nothing` first, or `no` alone,
+// whatever dashes and punctuation go with them (`BLOCK — none. The first
+// review raised nothing.`, `BLOCK none`, `BLOCK: no.`). A place is never
+// called so; `BLOCK — no test calls it` still adds its point.
 func noPoint(rest []string) bool {
 	var words []string
 	for _, f := range rest {
