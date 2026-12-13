@@ -105,11 +105,13 @@ func TestEveryCheckedIsAnAncestorOfMain(t *testing.T) {
 	}
 }
 
-// Scenario: Check refuses
+// Scenario: Check says
 // Given a pull request whose page has a `checked` that is not an ancestor of the base,
 // When the docs check runs,
-// Then it fails and names the page and the commit.
-func TestDocsCheckRefusesCheckedNotAnAncestor(t *testing.T) {
+// Then it names the page and the commit, and passes: on a pull request
+// the documentalist informs, never blocks (decision 13 of
+// docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md).
+func TestDocsCheckSaysCheckedNotAnAncestor(t *testing.T) {
 	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
@@ -160,10 +162,13 @@ func TestDocsCheckRefusesCheckedNotAnAncestor(t *testing.T) {
 		"--ai", "none", "--forge", "none", "--no-apply", "--input", "range="+base+"..HEAD")
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
-	if err == nil {
-		t.Errorf("the docs check passed on a `checked` that is not an ancestor of the base:\n%s", out)
-	} else if !errors.As(err, &exit) {
+	if errors.As(err, &exit) {
+		t.Errorf("the docs check blocked a pull request on a `checked` that is not an ancestor of the base: %v\n%s", err, out)
+	} else if err != nil {
 		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), "checked-not-ancestor") || !strings.Contains(string(out), "not blocking") {
+		t.Errorf("the docs check does not say the `checked` is not an ancestor, not blocking:\n%s", out)
 	}
 	if !strings.Contains(string(out), "docs/page.md") {
 		t.Errorf("the docs check does not name the page docs/page.md:\n%s", out)

@@ -1,9 +1,11 @@
 package seams
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
@@ -12,11 +14,12 @@ import (
 	developer "github.com/JN0V/workline/roles/developer/code"
 )
 
-// Seam 2 is the documentalist's block handed to the developer's round:
-// the documentalist's real run on the pull request blocks, the engine
-// shows its findings on the head as the check `workline findings`, and
-// the developer's round, asked as the reconciler asks it, is due on that
-// block.
+// Seam 2 is the documentalist's word handed on from a pull request:
+// since decision 13 of ADR-0078 it informs and never blocks there. Its
+// real run on the pull request passes, the engine shows its findings on
+// the head as the check `workline findings`, warnings, and the
+// developer's round, asked as the reconciler asks it, is due on none:
+// nothing is red to hand on.
 
 // developerRequest is a project whose developer's branch for issue #7 is
 // pushed, its pull request open on the fake forge with the developer's
@@ -42,28 +45,32 @@ func developerRequest(t *testing.T, config string, base, change func(w *world)) 
 }
 
 // roundAfterTheDocumentalist runs the pull request's line, the
-// documentalist on it with no agent, checks it blocks on rule, has the
-// engine show its findings on the head, and asks the developer's round
-// whether it is due. It gives the block's words and the round's answer.
-func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, head, rule string) (block string, due bool) {
+// documentalist on it with no agent, checks it passes and says rule,
+// a warning, never a block; has the engine show its findings on the
+// head; and asks the developer's round whether it is due. It gives the
+// warning's words and the round's answer.
+func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, head, rule string) (said string, due bool) {
 	t.Helper()
 	res := states.Run("merge-request", runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none",
 		Inputs: map[string]string{"range": "main..HEAD"}, NoApply: true})
-	for _, x := range landing.Blocking(res.Findings) {
-		if x.Rule == rule {
-			block = x.Message
+	if res.Status != verdict.Pass || slices.ContainsFunc(res.Findings, func(x verdict.Finding) bool { return x.Level == "block" }) {
+		t.Fatalf("the documentalist blocks a pull request: %s (%s), %+v", res.Status, res.Summary, res.Findings)
+	}
+	for _, x := range res.Findings {
+		if x.Rule == rule && x.Level == "warn" {
+			said = x.Message
 		}
 	}
-	if block == "" {
-		t.Fatalf("the documentalist did not block on %s: %s (%s), %+v", rule, res.Status, res.Summary, res.Findings)
+	if said == "" {
+		t.Fatalf("the documentalist did not say %s as a warning: %s (%s), %+v", rule, res.Status, res.Summary, res.Findings)
 	}
 	shown := landing.Annotate(runner.FromMergeRequest{Repo: w.repo, RolesDir: rolesDir, Forge: spec, ID: 1, Head: head},
 		func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
 			return report.Annotations(read, documentalist(report.FromLine(res)))
 		})
 	notes, err := f.Findings(head)
-	if err != nil || !strings.Contains(strings.Join(texts(notes), "\n"), block) {
-		t.Fatalf("the block is not on the head's check `%s`: %v, %+v (%+v)", forge.FindingsCheck, err, notes, shown)
+	if err != nil || !strings.Contains(strings.Join(texts(notes), "\n"), said) {
+		t.Fatalf("the warning is not on the head's check `%s`: %v, %+v (%+v)", forge.FindingsCheck, err, notes, shown)
 	}
 	mr, err := f.MergeRequest(1)
 	if err != nil {
@@ -72,13 +79,14 @@ func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, hea
 	if due, err = developer.RoundDue(f, w.repo, mr); err != nil {
 		t.Fatal(err)
 	}
-	return block, due
+	return said, due
 }
 
-// The normal hand-off (#2248): the developer's change takes a user page
-// over its budget, within it on the base; the documentalist blocks, and
-// the developer's round is due on it, to condense or split the page.
-func TestSeam2_NormalBudgetBlockReachesTheDevelopersRound(t *testing.T) {
+// The normal hand-off (#2248, then decision 13): the developer's change
+// takes a user page over its budget, within it on the base; the
+// documentalist warns of it on the head, never blocks, and no round is
+// due on a warning.
+func TestSeam2_NormalBudgetIsWarnedNoRound(t *testing.T) {
 	const config = "routing: {events: {merge-request: [documentalist]}}\nroles: {documentalist: {settings: {budgets: {doc-lines: 4}}}}\n"
 	w, f, spec, head := developerRequest(t, config,
 		func(w *world) {
@@ -90,18 +98,17 @@ func TestSeam2_NormalBudgetBlockReachesTheDevelopersRound(t *testing.T) {
 			w.write("README.md", "# Project\n\nA small project.\n\nIt signs users in.\n\nTokens last two hours.\n")
 			w.git("commit", "-q", "-am", "docs: say what it does")
 		})
-	block, due := roundAfterTheDocumentalist(t, w, f, spec, head, "doc-too-long")
-	if !due {
-		t.Errorf("no round is due on the documentalist's block on a page taken over its budget (%q)", block)
+	said, due := roundAfterTheDocumentalist(t, w, f, spec, head, "doc-too-long")
+	if due {
+		t.Errorf("a round is due on the documentalist's warning of a page taken over its budget (%q)", said)
 	}
 }
 
 // The incident (#2696): the developer's branch sets a doc's `checked` to
-// a commit of its own; the documentalist blocks on it, and no round is
-// due. As four pull requests stood on 2026-12-02: red, no round, nobody
-// told.
-func TestSeam2_IncidentBranchBlockReachesTheDevelopersRound(t *testing.T) {
-	t.Skip("red: #2696")
+// a commit of its own; on 2026-12-02 the documentalist blocked on it,
+// and no round was due: four pull requests red, no round, nobody told.
+// Since decision 13 it is said on the head, the pull request not red.
+func TestSeam2_IncidentBranchCheckedIsSaidNotRed(t *testing.T) {
 	doc := func(checked, hours string) string {
 		return "---\ntype: reference\nsources: [src/auth/token.go]\nchecked: " + checked + "\n---\n# Authentication\n\nAccess tokens last " + hours + ".\n"
 	}
@@ -120,10 +127,7 @@ func TestSeam2_IncidentBranchBlockReachesTheDevelopersRound(t *testing.T) {
 			w.write("docs/tech/auth.md", doc(w.git("rev-parse", "--short", "HEAD"), "two hours"))
 			w.git("commit", "-q", "-am", "docs: follow tokens lasting two hours")
 		})
-	block, due := roundAfterTheDocumentalist(t, w, f, spec, head, "checked-not-ancestor")
-	if !due {
-		t.Errorf("no round is due on the documentalist's block the branch causes (%q): the pull request stays red, nobody told", block)
-	}
+	roundAfterTheDocumentalist(t, w, f, spec, head, "checked-not-ancestor")
 }
 
 // documentalist keeps the documentalist's findings of a line's run, the

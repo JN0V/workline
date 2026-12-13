@@ -1,5 +1,5 @@
-case: routing/checked-not-ancestor-refused
-about: "A merge request whose doc names, in `checked`, a commit its base lacks (a commit of the branch, which a squash merge drops) is refused: the check fails and names the doc and the commit."
+case: routing/checked-not-ancestor-said-not-blocking
+about: "A merge request whose doc names, in `checked`, a commit its base lacks (a commit of the branch, which a squash merge drops) is told so, the doc and the commit named, as a warning: on a pull request the documentalist informs, never blocks (ADR-0078, decision 13). Squashed, the commit that brought the doc to main stands for it (documentalist/doc-fixed-in-a-squashed-merge-request)."
 given:
   repo: documented
   setup:
@@ -7,5 +7,5 @@ given:
     - "sed -i \"s/one hour/two hours/; s/^checked: .*/checked: $(git rev-parse --short HEAD)/\" docs/tech/auth.md && git commit -qam 'docs: follow tokens lasting two hours'"
 run: {route: merge-request, input: {range: "HEAD~2..HEAD"}, ai: none, no-apply: true}
 expect:
-  status: block
-  findings: [{rule: checked-not-ancestor, where: docs/tech/auth.md}]
+  status: pass
+  findings: [{rule: checked-not-ancestor, where: docs/tech/auth.md, level: warn, message: "not blocking"}]

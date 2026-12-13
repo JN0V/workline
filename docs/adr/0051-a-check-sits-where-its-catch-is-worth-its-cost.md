@@ -284,6 +284,10 @@ merges assumed to stay for real conflicts.
 
 ## Amendment (2026-11-25): a budget a pull request adds blocks
 
+- **Superseded** on 2026-12-13 by [ADR-0078's decision
+  13](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation):
+  on a pull request the documentalist informs, never blocks; such a
+  page is warned. Its text is left as written.
 - **Decided by** the maintainer on 2026-11-25; amends cut 3's "no docs
   obligation per PR" on one point.
 - **What blocks**: a user page within its budget on the base and over it
