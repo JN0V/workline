@@ -179,7 +179,7 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 		a.calls = append(a.calls, call{Tick: tick, Role: r.Role.Name, Digest: a.digest(received(r.RunDir, task)), Kind: progress, runDir: r.RunDir, unscripted: true})
 		return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte("- note: \""+note+"\"\n"), 0o644)
 	}
-	if r.Role.Name == "reviewer" && strings.Contains(string(task), changeReview) {
+	if r.Role.Name == "reviewer" && strings.HasPrefix(string(task), changeReview) {
 		// The reviewer's one reader on a pull request (#2760): it finds
 		// nothing that holds the merge. Like the judge, it takes no turn
 		// of the seeded script: a seed plays the same outcomes as before
