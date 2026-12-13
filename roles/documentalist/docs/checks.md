@@ -44,6 +44,10 @@ rendering shows, or in a frontmatter the doc has.
   said (`checked-not-ancestor`): a push blocks on it; a pull request is
   only told, the commit that brought the doc to main standing for it
   once squashed ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  Squashed, the page names a commit `main` lacks: the weekly docs run
+  reports it in its issue (`TestEveryCheckedIsAnAncestorOfMain` fails,
+  by design), and whoever fixes it moves `checked` to a commit of `main`
+  ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
 - **A shallow clone**: the commit at its edge holds every file as if it
   brought them. When that is the only one bringing the name, the clone
   lacks the commit, and `shallow-clone` says so — the doc neither suspect
