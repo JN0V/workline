@@ -333,6 +333,12 @@ func outranked(is forge.Issue, issues []forge.Issue, held map[int][]string) map[
 // letGo are the claims this run lets go: held no more, taken at a next
 // run. passed are the issues offered it passed over, why each.
 func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]record.Proof, files []string, changed contract.Diffs, freed map[int]bool) (id int, passed []devmark.Passed) {
+	return pickWaiting(issues, mrs, s, only, testsFirst, letGo, proofs, files, changed, freed, nil)
+}
+
+// pickWaiting is pick, waiting the issues that wait on a person, each
+// why (waitsOnAPerson): passed over, said on them.
+func pickWaiting(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]record.Proof, files []string, changed contract.Diffs, freed map[int]bool, waiting map[int]devmark.Passed) (id int, passed []devmark.Passed) {
 	open := map[int]bool{}
 	for _, is := range issues {
 		open[is.ID] = true
@@ -354,7 +360,7 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 		if only != 0 && is.ID != only || !record.Offered(is, open) {
 			continue
 		}
-		why, next := "", ""
+		why, next, keep := "", "", ""
 		switch {
 		case len(is.Assignees) > 0:
 			why = "assigned to " + strings.Join(is.Assignees, ", ")
@@ -364,6 +370,8 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 			why = "taken already, labelled " + s.ClaimLabel
 		case closer[is.ID] != 0:
 			why = fmt.Sprintf("the open merge request %d is for it", closer[is.ID])
+		case waiting[is.ID].Why != "":
+			why, next, keep = waiting[is.ID].Why, waiting[is.ID].Next, waiting[is.ID].Keep
 		case testsFirst && !tested[is.ID] && proofs[is.ID].Kind == "" && len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) > 0:
 			why = "its acceptance tests are not written yet: it waits for the tester's Draft"
 			next = "the tester writes them, as a Draft of its own; the developer takes this issue at a run after that Draft is open"
@@ -385,7 +393,7 @@ func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, 
 		if why == "" {
 			return is.ID, passed
 		}
-		passed = append(passed, devmark.Passed{Issue: is.ID, Why: why, Next: next})
+		passed = append(passed, devmark.Passed{Issue: is.ID, Why: why, Next: next, Keep: keep})
 	}
 	return 0, passed
 }
@@ -460,7 +468,8 @@ func Pre(runDir, repo string) int {
 	}
 	// The kinds of proof the tester recorded in place of a Draft
 	// (ADR-0059, decision 4): accepted as a Draft is.
-	proofs, err := proofsOf(b, issues, mrs, line.Runs("tester"), only)
+	read := &issueComments{b: b}
+	proofs, err := proofsOf(read, issues, mrs, line.Runs("tester"), only)
 	if err != nil {
 		return external(err)
 	}
@@ -479,7 +488,26 @@ func Pre(runDir, repo string) int {
 			freed[m.ID] = true
 		}
 	}
-	id, passed := pick(issues, mrs, s, only, line.Runs("tester"), letGo, proofs, repoFiles(repo), Changed(repo, forge.KeepsBranches(f)), freed)
+	files, changed := repoFiles(repo), Changed(repo, forge.KeepsBranches(f))
+	// An issue whose last claim's agent wrote no code on the body it
+	// still has waits on a person, never taken again on it: read for the
+	// issue picked alone, picked again without it.
+	// Its comments read once: the claim it takes reads them too.
+	waiting := map[int]devmark.Passed{}
+	var comments []string
+	id, passed := pickWaiting(issues, mrs, s, only, line.Runs("tester"), letGo, proofs, files, changed, freed, waiting)
+	for id != 0 {
+		i := slices.IndexFunc(issues, func(is forge.Issue) bool { return is.ID == id })
+		if comments, err = read.of(id); err != nil {
+			return external(err)
+		}
+		p, waits := waitsOnAPerson(comments, issues[i])
+		if !waits {
+			break
+		}
+		waiting[id] = p
+		id, passed = pickWaiting(issues, mrs, s, only, line.Runs("tester"), letGo, proofs, files, changed, freed, waiting)
+	}
 	for _, p := range passed {
 		findings = append(findings, verdict.Finding{Rule: "issue-passed", Level: "info", Where: fmt.Sprintf("#%d", p.Issue), Message: p.Why})
 	}
@@ -506,9 +534,7 @@ func Pre(runDir, repo string) int {
 	if i := slices.IndexFunc(issues, func(is forge.Issue) bool { return is.ID == id }); i >= 0 {
 		act.Body = devmark.BodyMark(issues[i].Body)
 	}
-	if act.Unopened, err = unopenedBefore(b, id); err != nil {
-		return external(err)
-	}
+	act.Unopened = unopenedBefore(comments)
 	// The claim first, what it says on the other issues after it (Post).
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), append(claimOf(act, s), said...)); err != nil {
 		return fail(err)
@@ -1194,7 +1220,7 @@ func fail(err error) int {
 // Draft open. Read only where the project routes the tester; with only,
 // the issue a run was started for, its own alone: each ready issue's
 // comments would spend the token's API budget at every step (#804).
-func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, testsFirst bool, only int) (map[int]record.Proof, error) {
+func proofsOf(b *issueComments, issues []forge.Issue, mrs []forge.MergeRequest, testsFirst bool, only int) (map[int]record.Proof, error) {
 	out := map[int]record.Proof{}
 	if !testsFirst {
 		return out, nil
@@ -1207,7 +1233,7 @@ func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, t
 		if only != 0 && is.ID != only || !slices.Contains(is.Labels, record.LabelReady) || tested[is.ID] || len(worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)) == 0 {
 			continue
 		}
-		comments, err := b.Comments(forge.Target{Kind: "issue", ID: is.ID})
+		comments, err := b.of(is.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -1220,6 +1246,29 @@ func proofsOf(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, t
 		}
 	}
 	return out, nil
+}
+
+// issueComments reads an issue's comments once a run: each read spends
+// the forge's API budget (#804).
+type issueComments struct {
+	b    forge.Backlog
+	read map[int][]string
+}
+
+// of is issue id's comments, read at first need.
+func (c *issueComments) of(id int) ([]string, error) {
+	if got, ok := c.read[id]; ok {
+		return got, nil
+	}
+	got, err := c.b.Comments(forge.Target{Kind: "issue", ID: id})
+	if err != nil {
+		return nil, err
+	}
+	if c.read == nil {
+		c.read = map[int][]string{}
+	}
+	c.read[id] = got
+	return got, nil
 }
 
 // onlyProtected says whether every refusal is a file only a person

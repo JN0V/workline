@@ -256,3 +256,12 @@ func CodeKey(path, line string) string {
 	sum := sha256.Sum256([]byte(path + "\n" + Squeeze(line)))
 	return "issue=" + path + "#" + hex.EncodeToString(sum[:])[:8]
 }
+
+// WaitsWho names whom an issue waits on: its reporter, or a person of the
+// project for a role's or a bot's issue (#429); named, never called.
+func WaitsWho(is forge.Issue) string {
+	if a := strings.TrimPrefix(is.Author, "@"); a != "" && !Bot(a) {
+		return "its reporter (" + a + ")"
+	}
+	return "a person of the project"
+}

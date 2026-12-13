@@ -1,0 +1,51 @@
+case: developer/stale-no-code-claim-let-go-waits-on-a-person
+about: >
+  A developer's run reads every claim, not only the issue it was started
+  for. Past claim-hours, a claim whose agent wrote no code on the body
+  its issue still has (#3) is let go, never blocked: back in Ready, its
+  record kept, it waits on a person, named (its reporter; a person of
+  the project for one with none). The pick does not take it again on
+  that body. #4, whose pull request merged part of it, is kept, left to
+  the line, which blocks it for a person (#1120). #1, a claim with no
+  such record, is let go as before.
+given:
+  repo: tested
+  forge:
+    issues:
+      - id: 1
+        title: "Add"
+        labels: ["workline:ready", "workline:developing"]
+        labeled: {"workline:developing": "2026-01-01T09:00:00Z"}
+        body: "## Need\n\nI want to add.\n"
+        comments: ["**The developer** takes this issue.\n\n<!-- workline:sticky=developer/claim -->"]
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:developing"]
+        labeled: {"workline:developing": "2026-01-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"pick\",\"issue\":3,\"no-code\":true,\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
+      - id: 4
+        title: "Multiply again"
+        labels: ["workline:developing"]
+        labeled: {"workline:developing": "2026-01-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":4,\"code\":[\"lib.sh\"],\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
+    merge-requests:
+      - {id: 5, branch: workline/developer/4, base: main, closed: true, merged: true, title: "feat: multiply", body: "Part of #4", labels: [], comments: []}
+run: {develop: [], ai: "fake:developer-nothing"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: claim-released, where: "#1", message: "no pull request closes it"}
+    - {rule: claim-released, level: warn, where: "#3", message: "its agent wrote no code on the body it still has: workline:developing taken off, it waits on a person of the project"}
+    - {rule: claim-left-to-line, level: info, where: "#4", message: "its pull request merged part of it or a person closed it, on the body it still has: kept, left to the line, which blocks it for a person"}
+  no-findings: [{rule: claim-left-to-line, where: "#3"}, {rule: claim-released, where: "#4"}]
+  forge:
+    issues:
+      - {id: 1, labels: ["workline:ready"], comments: 1}
+      - id: 3
+        labels: ["workline:ready"]
+        comments: 1
+        comment-contains: ["**The developer** lets this issue go and waits on a person of the project.", "its agent wrote no code on the body it still has", "a change to its body", "\"no-code\":true"]
+      - {id: 4, labels: ["workline:developing"], comments: 1, comment-lacks: ["lets this issue go"]}

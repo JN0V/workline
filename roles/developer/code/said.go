@@ -39,7 +39,11 @@ func waits(passed []devmark.Passed) []intent.Intention {
 	var out []intent.Intention
 	for _, p := range passed {
 		if p.Next != "" {
-			out = append(out, sayOn(p.Issue, record.Said(who, "waits on this issue", p.Why, p.Next)))
+			body := record.Said(who, "waits on this issue", p.Why, p.Next)
+			if p.Keep != "" {
+				body += "\n" + p.Keep
+			}
+			out = append(out, sayOn(p.Issue, body))
 		}
 	}
 	return out
@@ -93,9 +97,12 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 			}
 			why = fmt.Sprintf("its agent wrote no code on this issue when it took it on %s, and its body changed since", record.Day(t.Labeled))
 		} else {
-			// Its agent wrote no code on the body it still has: let go, it
-			// would be taken again on the same input. The line blocks it
-			// for a person (claimwait.go, #1120): one place decides that.
+			// Its pull request merged part of it, or a person closed it,
+			// on the body it still has: the line blocks it for a person
+			// (claimwait.go, #1120), one place decides that. Its agent
+			// wrote no code: let go here, never blocked, its record kept,
+			// so that the pick does not take it again on that body: it
+			// waits on a person, named.
 			a, err := ClaimAct(b, is.ID)
 			if errors.Is(err, forge.ErrUnreachable) {
 				return nil, nil, err
@@ -105,9 +112,19 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 					Message: "its claim's comment could not be read (" + forge.Said(err) + "): kept, read again at the next run"})
 				continue
 			}
-			if devmark.SpentOnSameBody(b, a, is.Body) {
+			if devmark.SpentOnSameBody(b, a, is.Body) && !a.NoCode {
 				found = append(found, verdict.Finding{Rule: "claim-left-to-line", Level: "info", Where: where,
-					Message: why + ", its agent ran on the body it still has: kept, left to the line, which blocks it for a person"})
+					Message: why + ", its pull request merged part of it or a person closed it, on the body it still has: kept, left to the line, which blocks it for a person"})
+				continue
+			}
+			if devmark.SpentOnSameBody(b, a, is.Body) {
+				whom := record.WaitsWho(is)
+				out = append(out,
+					intent.Intention{Kind: "label", Value: released(is, s)},
+					sayOn(is.ID, record.Said(who, "lets this issue go and waits on "+whom,
+						fmt.Sprintf("%s, and its agent wrote no code on the body it still has, nor said why", why), noCodeNext)+"\n"+a.Line()))
+				found = append(found, verdict.Finding{Rule: "claim-released", Level: "warn", Where: where,
+					Message: "its agent wrote no code on the body it still has: " + s.ClaimLabel + " taken off, it waits on " + whom + "; " + why})
 				continue
 			}
 		}
@@ -119,6 +136,25 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 			Message: why + ": " + s.ClaimLabel + " taken off, said on the issue"})
 	}
 	return out, found, nil
+}
+
+// noCodeNext is what an issue whose agent wrote no code on its body
+// waits for: taken again on that body, it would get the same.
+const noCodeNext = "taken again on this body, its agent would get the same: a change to its body frees it for the developer again, or a person takes it by assigning themselves"
+
+// waitsOnAPerson is what a ready issue waits on when its last claim's
+// agent wrote no code on the body it still has (its record kept under
+// the developer's comment): never taken again on that body. ok false
+// when it does not, or the record keeps no body to compare. comments:
+// the issue's.
+func waitsOnAPerson(comments []string, is forge.Issue) (devmark.Passed, bool) {
+	a := devmark.ClaimActIn(comments)
+	if !a.NoCode || a.Body == "" || devmark.BodyChanged(a.Body, is.Body) {
+		return devmark.Passed{}, false
+	}
+	whom := record.WaitsWho(is)
+	return devmark.Passed{Issue: is.ID, Why: "its agent wrote no code on the body it still has, at its last claim, nor said why: it waits on " + whom,
+		Next: "it waits on " + whom + "; " + noCodeNext, Keep: a.Line()}, true
 }
 
 // bodyChanged says whether is's claim, its record in the developer's
@@ -173,21 +209,17 @@ func hasSaid(runDir string) bool {
 	return err == nil
 }
 
-// unopenedBefore is the times its pull request did not open for issue
-// id, as the record in the developer's comment there says (#856); 0 for
-// none.
-func unopenedBefore(b forge.Backlog, id int) (int, error) {
-	comments, err := b.Comments(forge.Target{Kind: "issue", ID: id})
-	if err != nil {
-		return 0, err
-	}
+// unopenedBefore is the times its pull request did not open for an
+// issue, as the record in the developer's comment there says (#856); 0
+// for none. comments: the issue's.
+func unopenedBefore(comments []string) int {
 	n := 0
 	for _, c := range comments {
 		if a, ok := devmark.ReadAct(c); ok {
 			n = max(n, a.Unopened)
 		}
 	}
-	return n, nil
+	return n
 }
 
 // unopened is what the engine applies when its pull request does not

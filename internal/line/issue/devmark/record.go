@@ -22,6 +22,9 @@ type Passed struct {
 	// holds it, said on the issue (ADR-0059, decision 1); none for a
 	// person's hold, or an open pull request that says it already.
 	Next string `json:"-"`
+	// Keep is the claim's record its comment holds, kept under what is
+	// said: a no-code claim's, read again at the next pick (developer.waitsOnAPerson).
+	Keep string `json:"-"`
 }
 
 // Act is the record of a pick, hidden in the comment it leaves on the

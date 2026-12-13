@@ -1,0 +1,40 @@
+case: developer/no-code-claim-passed-waits-on-its-reporter
+about: >
+  A silent no-code is no block: its claim was let go past claim-hours,
+  the issue back in Ready. Taken again on the body its agent wrote no
+  code on, it would get the same. The pick passes #3 over, said on it:
+  it waits on its reporter, named, never called; a change to its body
+  frees it. #4's agent wrote no code on a body changed since: a new
+  input, taken.
+given:
+  repo: tested
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        author: alice
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["**The developer** lets this issue go.\n\n<!-- workline:developer-act {\"act\":\"pick\",\"issue\":3,\"no-code\":true,\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
+      - id: 4
+        title: "Divide"
+        author: bob
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to divide, rewritten.\n"
+        comments: ["**The developer** lets this issue go.\n\n<!-- workline:developer-act {\"act\":\"pick\",\"issue\":4,\"no-code\":true,\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
+run: {develop: [], ai: none}
+expect:
+  status: pass
+  summary: "would take #4: no agent, nothing claimed"
+  agent-calls: 0
+  findings:
+    - {rule: issue-passed, level: info, where: "#3", message: "its agent wrote no code on the body it still has"}
+  no-findings: [{rule: issue-passed, where: "#4"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comments: 1
+        comment-contains: ["**The developer** waits on this issue.", "waits on its reporter (alice)", "a change to its body", "\"no-code\":true"]
+        comment-lacks: ["@alice"]
+      - {id: 4, labels: ["workline:ready"], comments: 1}
