@@ -56,18 +56,15 @@ type Round struct {
 	// Beyond: the files its fix wrote beyond the Scope, each with its
 	// agent's reason (ADR-0065, change 2).
 	Beyond []Beyond `json:"beyond,omitempty"`
-	// Tester: the review's test findings it sent to the tester (#1265).
-	Tester []string `json:"tester,omitempty"`
 	// Merge: a round that merged the base in (ADR-0067): settled, or
 	// failed, nothing pushed.
 	Merge string `json:"merge,omitempty"`
-	// Own, OnBase, Pending, Unsorted: its proof's reds sorted against
-	// the base (#2487), as Proof holds them: those its fix's change
-	// adds, those red on the base too, the conformance cases pending;
+	// Own, OnBase, Unsorted: its proof's reds sorted against the base
+	// (#2487), as Proof holds them: those its fix's change adds, those
+	// red on the base too;
 	// Unsorted, why the base did not run, Own then all its reds.
 	Own      []string `json:"own,omitempty"`
 	OnBase   []string `json:"on_base,omitempty"`
-	Pending  []string `json:"pending,omitempty"`
 	Unsorted string   `json:"unsorted,omitempty"`
 }
 
@@ -84,9 +81,6 @@ type Asked struct {
 	Detail string `json:"detail,omitempty"`
 	// Check: a project check red, whose log the round reads (#917).
 	Check *forge.HeadCheck `json:"check,omitempty"`
-	// Waited: asked again from the record's last round (#1022): the
-	// developer's still, a test finding too.
-	Waited bool `json:"waited,omitempty"`
 }
 
 // RecordUnread says why a reviewer comment's findings record cannot be

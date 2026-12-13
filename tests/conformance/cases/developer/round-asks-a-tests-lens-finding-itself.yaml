@@ -1,10 +1,9 @@
-case: developer/round-splits-code-and-test-findings
+case: developer/round-asks-a-tests-lens-finding-itself
 about: >
-  The review asks a code finding and a test finding (#1265): the round's
-  agent is asked the code finding, the test finding said as the
-  tester's, with leave to write a unit test of its own code for it (the
-  audit's C2); the round sends it to the tester's Draft, an objection of
-  kind missing, and pushes its fix of the code.
+  The review asks a code finding and a finding of the tests lens on a
+  line of code: the round's agent is asked both, as any finding. Nothing
+  is sent to the tester's Draft for it (the routing of #1265 deleted:
+  the reviewer's one reader writes no tests lens any more).
 given:
   repo: tested-draft
   setup:
@@ -34,17 +33,18 @@ expect:
   status: pass
   summary: "round 1, 1 of 5 on a blocking finding, on merge request 2, its fix pushed, the tests green"
   agent-calls: 1
-  findings: [{rule: tests-to-the-tester, level: info, where: "merge request 2"}]
+  no-findings: [{rule: tests-to-the-tester}]
   pushed:
     workline/developer/3:
       lib.sh: "$1 * $2"
   run-files:
     in/task.md:
-      contains: ["## What to fix", "mul adds its operands", "## Sent to the tester", "A unit test of your own code that one shows missing, you may write in this round", "the acceptance test stays the tester's"]
+      contains: ["## What to fix", "mul adds its operands", "mul of a negative factor has no test"]
+      not-contains: ["## Sent to the tester"]
   forge:
     merge-requests:
       - id: 1
-        threads:
-          - {path: tests/test_mul_by_zero.sh, line: 4, contains: ["- kind: missing", "mul of a negative factor has no test"]}
+        threads: []
       - id: 2
-        comment-contains: ["review round 1, 1 of 5 on a blocking finding", "Sent to the tester, its to add or to hold needless", "\"tester\":[\"tests|lib.sh|mul of a negative factor has no test\"]"]
+        comment-contains: ["review round 1, 1 of 5 on a blocking finding", "mul of a negative factor has no test"]
+        comment-lacks: ["Sent to the tester", "\"tester\":"]

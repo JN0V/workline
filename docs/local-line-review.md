@@ -38,9 +38,9 @@ workline issues show !2               # what the line found on it
   the next reconcile ([the review loop](../roles/developer/docs/review-loop.md#a-round)).
   Its fix is committed on its branch, unless you
   have that branch checked out: then it says so and waits.
-- **A test the review finds missing** goes to the tester, on its Draft
-  `!1`: the next reconcile runs its answer, which adds the test or says
-  why none is needed
+- **An objection on the tester's Draft** `!1`: the next reconcile runs
+  the tester's answer, which keeps or rewrites the test, or adds the
+  test it asks
   ([#1265](https://github.com/JN0V/workline/issues/1265)).
 - **Each runs in a worktree of the head**, apart: your checkout is
   never read nor written.

@@ -342,19 +342,15 @@ hold:
   `developer/green-draft-made-ready`, `green-draft-capped-stays-draft`,
   `red-check-round-keeps-draft`, `routing/reconcile-lists-a-green-draft`.
   Tried: its pull request's `## Tried`.
-- **A test finding on code goes to the tester** ([#1265](https://github.com/JN0V/workline/issues/1265)):
-  the tests lens asked missing tests of the developer, who may not
-  write acceptance tests; past the last round, the issue was blocked.
-  Now each goes to the tester's Draft, an objection of kind `missing`,
-  once; alone, no agent and no round counted
-  ([tests in a round](review-tests.md)). Cases
-  `developer/round-sends-a-test-finding-to-the-tester`,
-  `round-splits-code-and-test-findings`,
-  `round-five-test-findings-not-blocked`,
-  `round-five-blocks-on-code-sends-tests`,
-  `round-asks-no-test-finding-sent-before`,
-  `round-blocks-on-a-test-finding-held-needless`. Tried: its pull
-  request's `## Tried`.
+- **A test finding on code went to the tester** ([#1265](https://github.com/JN0V/workline/issues/1265)):
+  deleted on 2026-12-13 with three other rules nothing needed (the
+  developer's report, §5 B): the reviewer's one reader writes no tests
+  lens, so a test finding on code is asked in the round as any. Case
+  `developer/round-asks-a-tests-lens-finding-itself`. Also deleted then:
+  an objection held for its form (case
+  `developer/objection-free-form-posted`), the proof's `pending-file`
+  (the reds sorted against the base alone), and the role's context
+  budget (its agent reads the repository itself).
 
 - **The merge** (step 7): at `normal`, `workline follow` merges its
   pull request with no person's yes, the kind `code`, when the issue it

@@ -449,12 +449,12 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		var caps []devmark.Cap
 		var found []verdict.Finding
-		// Its reds sorted against main (#2555): a pending case and a red
-		// on main too are not the merge's, not counted.
+		// Its reds sorted against main (#2555): a red on main too is not
+		// the merge's, not counted.
 		sorted := s
 		sorted.sortCommit = true
 		p, u, caps, found = proven(runDir, repo, at, where, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
-		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
+		this.Own, this.OnBase, this.Unsorted = p.Red, p.OnBase, p.Unsorted
 		for _, f := range found {
 			f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "")
 			v.Findings = append(v.Findings, f)

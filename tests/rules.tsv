@@ -667,9 +667,6 @@ rewrite-not-recorded	developer	roles/developer/code/review.go
 round-not-run	developer	roles/developer/code/review.go
 round-silent	developer	roles/developer/code/review.go
 round-stalled	developer	roles/developer/code/review.go
-tests-disputed	developer	roles/developer/code/review.go
-tests-to-the-tester	developer	roles/developer/code/review.go
-tests-with-the-tester	developer	roles/developer/code/review.go
 claim-age-unknown	developer	roles/developer/code/said.go
 claim-body-unknown	developer	roles/developer/code/said.go
 claim-left-to-line	developer	roles/developer/code/said.go

@@ -5,8 +5,8 @@ package developer
 // decision 12): `follow` says it on the request, its record in it, and
 // merges nothing. The developer's next round brings the branch up to
 // date: its own code merges the base in, a merge commit, the branch's
-// head first, and proves it on the tests, red on the base too or pending
-// aside (#2555). Green, pushed with no agent. Red, its agent fixes the
+// head first, and proves it on the tests, red on the base too aside
+// (#2555). Green, pushed with no agent. Red, its agent fixes the
 // merge, in the files the base brought and the branch's own; the engine
 // proves it again and pushes nothing red. Not settled, its issue blocked
 // for a person, as a merge round in conflict (conflict.go).
@@ -77,7 +77,7 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 		return fail(err)
 	}
 	// The proof on the merge itself, both parents' code: the whole test
-	// command; a red on the base too, or pending, is not the merge's.
+	// command; a red on the base too is not the merge's.
 	sorted := s
 	sorted.sortCommit = true
 	p, _ := Prove(repo, r.Base, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
@@ -168,7 +168,7 @@ func cleanPost(runDir, repo string, r round) int {
 	p := *r.Proof
 	a := r.Record
 	n := a.Round + 1
-	this := devmark.Round{N: n, Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Pending: p.Pending, Unsorted: p.Unsorted}
+	this := devmark.Round{N: n, Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}
 	a.Proof, a.Round, a.Rounds = &p, n, append(a.Rounds, this)
 	body := fmt.Sprintf("**The developer**, round %d: %s merged in, no conflict, the tests %s on the merge (%s). A merge commit, two parents, nothing rewritten, no agent asked: the checks and the reviewer read it next.\n",
 		n, base, p.Result, p.Said())

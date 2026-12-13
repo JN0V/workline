@@ -1054,8 +1054,8 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   verdict kept (`line-ran`), once a head; a machine error keeps none, the
   next reconcile runs it again. Each round due: run, not said
   (`round-ran`), unless its branch is checked out (`round-not-run`).
-  Each tester's Draft an objection waits on, unanswered — the review's
-  test findings the developer sent there, or its own objection — its
+  Each tester's Draft an objection waits on, unanswered — the
+  developer's, or one of kind `missing` — its
   answer run (`answer-ran`, `workline test answer`), where the tester
   is routed ([#1265](https://github.com/JN0V/workline/issues/1265)).
   One that wrote no answer is said on the Draft (`answer-none`), not run

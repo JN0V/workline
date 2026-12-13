@@ -35,11 +35,9 @@ type Proof struct {
 	Ran  int    `json:"ran,omitempty"`
 	// The reds sorted against the base (#2487): Red holds those its
 	// change adds, the ones counted; OnBase, those red on the base too,
-	// run again on Base; Pending, the conformance cases pending.txt
-	// lists. Neither counts against the change. Unsorted: why the base
+	// run again on Base: not counted against the change. Unsorted: why the base
 	// did not run, Red then all the reds, not known to be the change's.
 	OnBase   []string `json:"on_base,omitempty"`
-	Pending  []string `json:"pending,omitempty"`
 	Base     string   `json:"base,omitempty"`
 	Unsorted string   `json:"unsorted,omitempty"`
 }
@@ -72,7 +70,7 @@ func ProofLines(p Proof, caps []Cap) string {
 	switch p.Result {
 	case Green:
 		none := "none red"
-		if len(p.OnBase)+len(p.Pending) > 0 {
+		if len(p.OnBase) > 0 {
 			none = "none red of its own"
 		}
 		fmt.Fprintf(&b, "- `%s`: %d test%s passed, %s%s.\n", p.Command, p.Passed, Plural(p.Passed), none, p.NOfN())
@@ -124,9 +122,6 @@ func NotCounted(p Proof, indent string) string {
 			on = " (" + ShortSHA(p.Base) + ")"
 		}
 		fmt.Fprintf(&b, "%s- red on the base too%s, not counted: `%s`\n", indent, on, strings.Join(p.OnBase, "`, `"))
-	}
-	if len(p.Pending) > 0 {
-		fmt.Fprintf(&b, "%s- a conformance case listed pending, not counted: `%s`\n", indent, strings.Join(p.Pending, "`, `"))
 	}
 	return b.String()
 }

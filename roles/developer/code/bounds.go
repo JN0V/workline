@@ -589,15 +589,21 @@ func (o objection) key() string { return fmt.Sprintf("objection-%s:%d", o.Test, 
 // body is the objection's first comment on the test's line, in the form
 // the tester reads (roles/tester/README.md, frozen tests and objections).
 func (o objection) body() string {
-	return fmt.Sprintf("%s\n- test: %s\n- scenario: %s\n- kind: %s\n- why: %s", testmark.ObjectionWord, o.Test, o.Scenario, o.Kind, o.Why)
+	body := testmark.ObjectionWord + "\n- test: " + o.Test
+	for _, f := range []struct{ label, v string }{{"scenario", o.Scenario}, {"kind", o.Kind}, {"why", o.Why}} {
+		if v := strings.TrimSpace(f.v); v != "" {
+			body += "\n- " + f.label + ": " + v
+		}
+	}
+	return body
 }
 
 // scenarioOf is the issue's scenario an objection names: the one its name
 // spells, letters and digits alike; else the one the tester declared the
 // named test covers (`CartTest.addsItem`), whatever the test's name
-// (ADR-0065, change 4). "" when none, or two; the name as it is when the
-// issue's are unknown. No guess from a test's name: an objection on the
-// wrong scenario is worse than one said and not posted.
+// (ADR-0065, change 4). "" when none, or two, and the objection keeps the
+// name its agent wrote; the name as it is when the issue's are unknown.
+// No guess from a test's name.
 func scenarioOf(name string, scenarios []string, covers map[string][]string) string {
 	if len(scenarios) == 0 {
 		return name
@@ -680,16 +686,15 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				said = append(said, fmt.Sprintf("an objection to `%s`: not a test the tester froze for #%d on an open Draft", o.Test, b.Issue))
 			case b.Head == "":
 				said = append(said, fmt.Sprintf("an objection to `%s`: the commit of the tester's Draft !%d could not be read, so no line to put it on", o.Test, b.Draft))
-			case o.Line < 1 || strings.TrimSpace(o.Scenario) == "" || strings.TrimSpace(o.Kind) == "" || strings.TrimSpace(o.Why) == "":
-				said = append(said, fmt.Sprintf("an objection to `%s`: it names the test's line, the scenario, the kind and why", o.Test))
-			case scenarioOf(o.Scenario, b.Scenarios, b.Covers) == "" && len(testmark.Covering(b.Covers, o.Scenario)) > 1:
-				said = append(said, fmt.Sprintf("an objection to `%s`: the test %q covers %s, as the tester declared it: name the one scenario it objects for, so the tester reads it: not posted",
-					o.Test, o.Scenario, strings.Join(testmark.Covering(b.Covers, o.Scenario), " and ")))
-			case scenarioOf(o.Scenario, b.Scenarios, b.Covers) == "":
-				said = append(said, fmt.Sprintf("an objection to `%s`: its scenario %q is none of #%d's (%s), so the tester would not read it: not posted",
-					o.Test, o.Scenario, b.Issue, strings.Join(b.Scenarios, ", ")))
 			default:
-				o.Scenario = scenarioOf(o.Scenario, b.Scenarios, b.Covers)
+				// Posted as its agent wrote it: the tester reads an
+				// objection free-form, never refuses one for its form
+				// (#2758). A scenario the issue spells is written as the
+				// issue does; a comment sits on a line, the first if none.
+				if sc := scenarioOf(o.Scenario, b.Scenarios, b.Covers); sc != "" {
+					o.Scenario = sc
+				}
+				o.Line = max(o.Line, 1)
 				objections = append(objections, forge.LineComment{Path: o.Test, Line: o.Line, Key: o.key(), Body: o.body()})
 			}
 		case i.Kind == "note":

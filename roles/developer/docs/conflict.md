@@ -59,7 +59,7 @@ merges nothing in, it only says the branch is behind
 
 - **No agent**: the developer's own code merges `main` in, a merge
   commit, the branch's head first, and runs the whole test command on
-  it; a red on `main` too, or pending, is not counted
+  it; a red on `main` too is not counted
   ([proof](proof.md#the-bases-reds)).
 - **Green**: pushed with no force; the checks and the reviewer read the
   new head, then the policy weighs it again.
@@ -91,7 +91,7 @@ merges nothing in, it only says the branch is behind
 - **The engine commits it**, two parents, the branch's head first:
   - no marker left in the files in conflict;
   - the whole test command green on the merge, both requests' tests in
-    it: a pending case, or a red on `main` too, not counted, said in the
+    it: a red on `main` too not counted, said in the
     round's comment ([proof](proof.md#the-bases-reds));
   - pushed with no force; the checks and the reviewer read it next.
 

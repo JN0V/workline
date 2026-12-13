@@ -31,6 +31,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
@@ -81,17 +82,9 @@ type round struct {
 	// one more (#987).
 	Kept     int  `json:"kept,omitempty"`
 	KeptRead bool `json:"kept-read,omitempty"`
-	// ToTester: the review's test findings it sends to the tester
-	// (#1265); TesterOnly, they alone were asked: no agent, no round.
-	ToTester   []devmark.Asked `json:"to-tester,omitempty"`
-	TesterOnly bool            `json:"tester-only,omitempty"`
-	Sent       int             `json:"sent,omitempty"` // those the record sent already, not asked again
 	// Answered: the review's warnings a round asked before, not asked
 	// again: a warning is asked once (the maintainer, 2026-12-10).
 	Answered int `json:"answered,omitempty"`
-	// Disputed: those sent that still block, the tester holding no test
-	// needed: its issue blocked for a person.
-	Disputed []devmark.Asked `json:"disputed,omitempty"`
 	// RecordUnread: why a reviewer comment's findings were not read: its
 	// record missing beside a table, or not parsing (#705). Said, not silent.
 	RecordUnread string `json:"record-unread,omitempty"`
@@ -139,7 +132,6 @@ func waited(a devmark.Act, asked []devmark.Asked) []devmark.Asked {
 			continue
 		}
 		f := devmark.ReviewFinding(m[1], m[2], m[3], m[4])
-		f.Waited = true
 		if !slices.ContainsFunc(asked, func(x devmark.Asked) bool { return x.Key == f.Key }) {
 			asked = append(asked, f)
 		}
@@ -257,25 +249,9 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
 	}
-	// The review's test findings on code are the tester's (#1265): its
-	// issue and bounds read first, when the review asks one.
 	var is *forge.Issue
 	var bounds Bounds
-	if slices.ContainsFunc(r.Asked, testFinding) {
-		if is, bounds, err = roundBounds(f, b, repo, a, issue); err != nil {
-			return external(err)
-		}
-		r.Asked, r.ToTester = splitTests(r.Asked, bounds)
-	}
-	if len(r.Asked) == 0 && len(r.ToTester) == 0 && len(r.Disputed) > 0 {
-		// Blocked on test findings the tester holds needless: no round
-		// settles it, a person does (#1265).
-		if err := writeIn(runDir, roundFile, r); err != nil {
-			return fail(err)
-		}
-		return writeIntents(runDir, "fallback.yaml", disputedOff(r, repo))
-	}
-	if len(r.Asked) == 0 && len(r.ToTester) == 0 {
+	if len(r.Asked) == 0 {
 		var kept string
 		if mr.Draft {
 			// Its Draft made green: marked ready, no agent asked (#969).
@@ -306,9 +282,6 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "findings-record-unread", Level: "warn", Where: where,
 				Message: "the reviewer's findings were not read, none asked: " + r.RecordUnread})
 		}
-		if r.Sent > 0 && newReview {
-			v.Findings = append(v.Findings, testsSent(where, r.Sent))
-		}
 		if r.Answered > 0 && newReview {
 			v.Summary += fmt.Sprintf("; %d warning%s asked in a round before, not asked again", r.Answered, devmark.Plural(r.Answered))
 		}
@@ -332,21 +305,12 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			return writeIntents(runDir, "fallback.yaml", stopped(r, repo, issue))
 		}
 	}
-	if len(r.Asked) == 0 {
-		// Test findings alone: the tester's, no agent, no round counted;
-		// the rounds never run out on them (#1265).
-		r.TesterOnly = true
-		if err := writeIn(runDir, roundFile, r); err != nil {
-			return fail(err)
-		}
-		return writeIntents(runDir, "fallback.yaml", toTesterOnly(r, bounds, repo))
-	}
 	if disputes(a) >= s.Rounds || max(a.Round, len(a.Rounds)) >= 2*s.Rounds { // its disputes, or its rounds of any kind at twice that
 		r.Person = true
 		if err := writeIn(runDir, roundFile, r); err != nil {
 			return fail(err)
 		}
-		return writeIntents(runDir, "fallback.yaml", handOff(r, bounds, repo))
+		return writeIntents(runDir, "fallback.yaml", handOff(r, repo))
 	}
 	if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
 		return code
@@ -424,12 +388,6 @@ func roundBounds(f forge.Forge, b forge.Backlog, repo string, a devmark.Act, iss
 	}
 	bounds.Beside = a.Beside
 	return is, bounds, nil
-}
-
-// testsSent says the review's test findings the tester has already.
-func testsSent(where string, n int) verdict.Finding {
-	return verdict.Finding{Rule: "tests-with-the-tester", Level: "info", Where: where,
-		Message: fmt.Sprintf("%d test finding%s of the review sent to the tester already: not asked again (#1265)", n, devmark.Plural(n))}
 }
 
 // issueHolds is who asks a round its issue's new body: the issue.
@@ -511,18 +469,9 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !strings.HasPrefix(head, r.ReviewAt) && !strings.HasPrefix(r.ReviewAt, head) {
 		newReview = false
 	}
-	r.Disputed = disputed(r.Asked, a, kept)
 	if !newReview { // the review read already
 		r.Asked = nil
 	}
-	// A test finding sent to the tester is never asked again (#1265).
-	r.Asked = slices.DeleteFunc(r.Asked, func(x devmark.Asked) bool {
-		if slices.Contains(a.Tester, x.Key) {
-			r.Sent++
-			return true
-		}
-		return false
-	})
 	// A warning is owed one answer, never a fix (the maintainer,
 	// 2026-12-10): one a round asked before is not asked again. The
 	// reviewer read that answer; kept, it waits for the person who labels.
@@ -648,9 +597,6 @@ func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	if err == nil && len(r.Asked) == 0 && r.ChecksUnread != "" {
 		err = fmt.Errorf("its project's checks: %s", r.ChecksUnread)
 	}
-	if err == nil && len(r.Asked) == 0 && len(r.Disputed) > 0 {
-		return true, nil // blocked on test findings the tester holds needless: its round blocks the issue
-	}
 	if err == nil && len(r.Asked) == 0 && mr.Draft {
 		ready, _ := devmark.DraftReady(f, a, head) // its Draft made green: its round marks it ready (#969)
 		return ready, nil
@@ -722,13 +668,6 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "\n  > %s\n\n", strings.ReplaceAll(a.Detail, "\n", "\n  > "))
 		}
 	}
-	if len(r.ToTester) > 0 {
-		t.WriteString("\n## Sent to the tester\n\nThe review's test findings on your code: the tester adds each acceptance test, or says why none is needed. " +
-			"A unit test of your own code that one shows missing, you may write in this round, in a test file of your own, never a frozen one; the acceptance test stays the tester's.\n\n")
-		for _, l := range testerLines(r.ToTester) {
-			fmt.Fprintf(&t, "- %s\n", l)
-		}
-	}
 	switch {
 	case len(r.NitRows) > 0:
 		// This round runs anyway: its nits shown, optional, never asked
@@ -785,15 +724,10 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 // that two roles disagree. Its issue goes to the blocked state, the reason
 // on it and on the pull request (ADR-0059, decision 6); no person is
 // asked: one on the loop reads it on the issue.
-func handOff(r round, b Bounds, repo string) []intent.Intention {
+func handOff(r round, repo string) []intent.Intention {
 	a := r.Record
 	a.Handed = true
-	a.Rounds = append(a.Rounds, devmark.Round{N: a.Round + 1, Asked: texts(r.Asked), Person: true, Tester: testerLines(r.ToTester)})
-	var tests []intent.Intention
-	if len(r.ToTester) > 0 { // the tester's all the same: no disagreement on them
-		sendTests(&a, r.ToTester)
-		tests = append(tests, testRequests(repo, b, r.MR, r.ToTester))
-	}
+	a.Rounds = append(a.Rounds, devmark.Round{N: a.Round + 1, Asked: texts(r.Asked), Person: true})
 	a.ReviewRuns = max(a.ReviewRuns, r.Runs)
 	if r.ReviewAt != "" {
 		a.ReviewAt = r.ReviewAt
@@ -807,15 +741,27 @@ func handOff(r round, b Bounds, repo string) []intent.Intention {
 	add, remove := blockedMove(repo)
 	why := fmt.Sprintf("%d review rounds on merge request %d, %d of them answering a blocking finding, and the review still asks %d finding%s: the rounds end at review-rounds answers to a blocking finding, or twice that of any kind",
 		a.Round, r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
-	return append(tests,
-		intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
+	return []intent.Intention{
+		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
 			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
-		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
+		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: %d rounds, and the review still asks %d finding%s. #%d is blocked, its reason on it: a person of the project fixes them, or closes this pull request.\n\n%s",
 			a.Round, len(r.Asked), devmark.Plural(len(r.Asked)), a.Issue, askedList(r.Asked))}},
-		intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}},
-	)
+		{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}},
+	}
+}
+
+// blockedMove are the labels its issue takes, blocked: the line's, or
+// workline's own with no line.
+func blockedMove(repo string) (add, remove []string) {
+	add, remove = []string{record.LabelBlocked}, []string{record.LabelReady}
+	if line, err := routing.Load(repo); err == nil {
+		if ad, rm, err := line.Move("blocked"); err == nil {
+			add, remove = ad, rm
+		}
+	}
+	return add, remove
 }
 
 func texts(l []devmark.Asked) []string {
@@ -877,16 +823,6 @@ func reviewPost(runDir, repo string, s Settings) int {
 		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("at its backstop: its issue #%d blocked, no round run", r.Record.Issue),
 			Findings: []verdict.Finding{{Rule: "backstop-crossed", Level: "warn", Where: where,
 				Message: fmt.Sprintf("%s: no review round runs; #%d blocked, this pull request kept open", r.Backstop, r.Record.Issue)}}})
-	}
-	if r.TesterOnly {
-		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%d test finding%s of the review sent to the tester: no round counted", len(r.ToTester), devmark.Plural(len(r.ToTester))),
-			Findings: []verdict.Finding{{Rule: "tests-to-the-tester", Level: "info", Where: where,
-				Message: fmt.Sprintf("the review asks test findings alone, the tester's: on its Draft, #%d waits for its tests (#1265)", r.Record.Issue)}}})
-	}
-	if len(r.Disputed) > 0 && len(r.Asked) == 0 && len(r.ToTester) == 0 {
-		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the review blocks on test findings the tester holds needless: its issue #%d blocked", r.Record.Issue),
-			Findings: []verdict.Finding{{Rule: "tests-disputed", Level: "warn", Where: where,
-				Message: fmt.Sprintf("%d test finding%s still block, the tester answering no test is needed: #%d blocked for a person, its reason on it", len(r.Disputed), devmark.Plural(len(r.Disputed)), r.Record.Issue)}}})
 	}
 	if r.Person {
 		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("past round %d: its issue #%d blocked", r.Record.Round, r.Record.Issue),
@@ -972,7 +908,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// all left (DomoticsCore #239).
 	// Said in one line on the pull request, edited each time, so a cause
 	// that stays (a login expired) is seen.
-	if unreached && len(patches) == 0 && len(takes) == 0 && len(others) == 0 && len(r.ToTester) == 0 && len(unread) == 0 && len(refused) == 0 {
+	if unreached && len(patches) == 0 && len(takes) == 0 && len(others) == 0 && len(unread) == 0 && len(refused) == 0 {
 		said := fmt.Sprintf("**The developer**: review round %d not run at `%.9s`, its agent could not be reached (%s). No round counted; the next verdict, or a comment here, asks the findings again. Seen again and again, the agent's login or quota needs a person.", n, r.At, u.failed)
 		if code := writeIntents(runDir, "", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": roundNotRunKey, "body": said}}}); code != 0 {
 			return code
@@ -987,13 +923,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	for _, w := range whysSaid {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: w.rule, Level: "warn", Where: where, Message: w.msg})
 	}
-	this := devmark.Round{N: n, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: r.FiveWhys, Tester: testerLines(r.ToTester)}
-	if len(r.ToTester) > 0 {
-		sendTests(&a, r.ToTester)
-		others = append(others, testRequests(repo, b, r.MR, r.ToTester))
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "tests-to-the-tester", Level: "info", Where: where,
-			Message: fmt.Sprintf("%d test finding%s of the review sent to the tester, on its Draft !%d (#1265)", len(r.ToTester), devmark.Plural(len(r.ToTester)), b.Draft)})
-	}
+	this := devmark.Round{N: n, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: r.FiveWhys}
 	a.Refused = append(a.Refused, refused...)
 	if r.Back {
 		a.Widen.Back = true
@@ -1014,7 +944,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		// its agent's code: proven together, pushed together.
 		p, u, caps, found := proven(runDir, repo, r.At, where, slices.Concat(takes, patches), union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), s)
 		this.Result, this.Turns, this.Tokens, this.Cached, this.Tools = p.Result, u.Turns, u.Tokens, u.Cached, u.Tools
-		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
+		this.Own, this.OnBase, this.Unsorted = p.Red, p.OnBase, p.Unsorted
 		// Only a frozen test red holds it: a red of its own tests is the
 		// next round's to fix, pushed as before.
 		if frozen := frozenRed(repo, r.At, a.Acceptance, p.Red); green && p.Result == devmark.Red && len(frozen) > 0 {
@@ -1225,12 +1155,6 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	for _, t := range x.Asked {
 		fmt.Fprintf(&b, "- %s\n", t)
 	}
-	if len(x.Tester) > 0 {
-		b.WriteString("\nSent to the tester, its to add or to hold needless:\n\n")
-		for _, t := range x.Tester {
-			fmt.Fprintf(&b, "- %s\n", t)
-		}
-	}
 	if x.Nits > 0 {
 		fmt.Fprintf(&b, "\n%d nit%s shown, not asked.\n", x.Nits, devmark.Plural(x.Nits))
 	}
@@ -1262,10 +1186,10 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 }
 
 // roundReds are the round's reds, sorted against the base (#2487): its
-// own, those red on the base too, the pending cases; unsorted when the
+// own and those red on the base too; unsorted when the
 // base did not run, never called its own. "" when none.
 func roundReds(x devmark.Round) string {
-	if len(x.Own)+len(x.OnBase)+len(x.Pending) == 0 {
+	if len(x.Own)+len(x.OnBase) == 0 {
 		return ""
 	}
 	var b strings.Builder
@@ -1278,9 +1202,6 @@ func roundReds(x devmark.Round) string {
 	}
 	if len(x.OnBase) > 0 {
 		fmt.Fprintf(&b, "- red on the base too, not counted: `%s`\n", strings.Join(x.OnBase, "`, `"))
-	}
-	if len(x.Pending) > 0 {
-		fmt.Fprintf(&b, "- a conformance case listed pending, not counted: `%s`\n", strings.Join(x.Pending, "`, `"))
 	}
 	b.WriteString("\n")
 	return b.String()

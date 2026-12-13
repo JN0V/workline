@@ -70,10 +70,6 @@ type Settings struct {
 	// ProofCommand is the proof's command on the touched folders, holding
 	// `{packages}` (#703); none: the tester's test-command, whole.
 	ProofCommand string
-	// PendingFile: the project's file listing the tests known red, one a
-	// line, a test whose id ends in `/<line>` not counted by the proof;
-	// none unset.
-	PendingFile string
 	// FlakyRuns: the runs a flaky-n-of-n proof makes when the tester's
 	// record names none (ADR-0059, decision 4).
 	FlakyRuns int
@@ -107,9 +103,6 @@ func SettingsFrom(m map[string]any) Settings {
 	s.MaxTurns, s.MaxSeconds = number(m["ai-max-turns"]), number(m["ai-max-seconds"])
 	if v, ok := m["proof-command"].(string); ok {
 		s.ProofCommand = strings.TrimSpace(v)
-	}
-	if v, ok := m["pending-file"].(string); ok {
-		s.PendingFile = strings.TrimSpace(v)
 	}
 	s.Level, s.LevelFrom = role.LevelOf(m, "autonomy")
 	return s
