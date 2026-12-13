@@ -330,14 +330,10 @@ func outranked(is forge.Issue, issues []forge.Issue, held map[int][]string) map[
 	return out
 }
 
-// letGo are the claims this run lets go: held no more, taken at a next
-// run. passed are the issues offered it passed over, why each.
-func pick(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]record.Proof, files []string, changed contract.Diffs, freed map[int]bool) (id int, passed []devmark.Passed) {
-	return pickWaiting(issues, mrs, s, only, testsFirst, letGo, proofs, files, changed, freed, nil)
-}
-
-// pickWaiting is pick, waiting the issues that wait on a person, each
-// why (waitsOnAPerson): passed over, said on them.
+// pickWaiting picks the issue to build. letGo are the claims this run
+// lets go: held no more, taken at a next run. passed are the issues
+// offered it passed over, why each. waiting are the issues that wait on
+// a person, each why (waitsOnAPerson): passed over, said on them.
 func pickWaiting(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, only int, testsFirst bool, letGo map[int]bool, proofs map[int]record.Proof, files []string, changed contract.Diffs, freed map[int]bool, waiting map[int]devmark.Passed) (id int, passed []devmark.Passed) {
 	open := map[int]bool{}
 	for _, is := range issues {
