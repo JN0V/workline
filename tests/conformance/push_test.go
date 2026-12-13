@@ -13,6 +13,7 @@ import (
 // review being on the pull request. Asked for, with no terminal to ask on,
 // the push is refused and nothing reaches the remote.
 func TestPushNeedsAPerson(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name, config string
 		pushed       bool
@@ -156,6 +157,7 @@ func TestDocsSaysWhatBecameOfEachDoc(t *testing.T) {
 // with their commits, never a question. The docs suspect from before are not
 // read at a push: the merge request and gardening say them (ADR-0050).
 func TestPushCountsTheDocs(t *testing.T) {
+	t.Parallel()
 	work := t.TempDir()
 	env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
 	os.WriteFile(filepath.Join(work, "gitconfig"), nil, 0o644)
@@ -207,6 +209,7 @@ func TestPushCountsTheDocs(t *testing.T) {
 // blocks. Within it, nothing more. A push a step stops says them before
 // it stops, two branches pushed at once their steps together.
 func TestPushSaysItsSeconds(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name, routing, gates, message string
 		branch, stopped               bool
@@ -284,6 +287,7 @@ func message(m string) string {
 // moves, refs/workline/docs-judged — to HEAD, pushed or not. The ref moves
 // once a run passed with nothing left for a person to review.
 func TestDocsFromWhereLastJudged(t *testing.T) {
+	t.Parallel()
 	work := t.TempDir()
 	env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"))
 	remote, repo := filepath.Join(work, "remote.git"), filepath.Join(work, "repo")
@@ -348,6 +352,7 @@ func TestDocsFromWhereLastJudged(t *testing.T) {
 // the committer does not judge them again (their committer, noreply@github.com,
 // is on no one's list).
 func TestPushAfterMergingMain(t *testing.T) {
+	t.Parallel()
 	work := t.TempDir()
 	env := append(hermeticEnv(), "XDG_CONFIG_HOME="+filepath.Join(work, "config"), "GIT_CONFIG_GLOBAL="+filepath.Join(work, "gitconfig"))
 	os.WriteFile(filepath.Join(work, "gitconfig"), nil, 0o644)

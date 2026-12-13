@@ -539,6 +539,7 @@ type result struct {
 }
 
 func TestConformance(t *testing.T) {
+	t.Parallel() // beside the package's slowest tests, each in its own folder too
 	pending := readNames(t, "pending.txt")
 	files, _ := filepath.Glob("cases/*/*.yaml")
 	sort.Strings(files)
