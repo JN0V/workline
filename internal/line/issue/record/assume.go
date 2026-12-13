@@ -139,9 +139,11 @@ func (s Silence) Due(w Delay, st *State, now time.Time) bool {
 }
 
 // OnlyDrafts says whether all that keeps an issue from ready is a Need or
-// Validation draft of the role's no person accepted: its sections there.
+// Validation draft no person accepted: its sections there. A draft of
+// the role's, or its writer's `Draft:` (Marked), which waits on a
+// person's yes too, never taken as written by silence.
 func OnlyDrafts(is forge.Issue, st *State) bool {
-	return !Accepted(is) && len(NotReady(is, st, true)) == 0 && len(NotReady(is, st, false)) > 0
+	return !Accepted(is) && len(notReady(is, st, true, false)) == 0 && len(NotReady(is, st, false)) > 0
 }
 
 // DraftsSince is when the drafts of an issue started waiting on a

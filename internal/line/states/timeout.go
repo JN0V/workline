@@ -73,6 +73,9 @@ func timedOut(b forge.Backlog, t *tally, is forge.Issue, notes []forge.Note, rec
 		said = fmt.Sprintf("its question of %s got no answer in %s (acts.ask.wait): the %s takes its assumption",
 			day(s.Since), w.Say(), roleSaid(record.Keeper))
 	case !record.Readied(is) && record.OnlyDrafts(is, st) && !pending:
+		if record.Marked(is) {
+			w = record.Delay{Never: true} // its writer's `Draft:`: a person's yes or a rewrite, never silence
+		}
 		at, since, known := w.D == 0 && !w.Never, time.Time{}, false
 		if !at {
 			trail, err := b.Trail(is.ID, record.LabelDraft)

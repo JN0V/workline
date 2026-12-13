@@ -22,7 +22,10 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   A Need or Validation whose writer opened it with `Draft:` is not
   final either: held the same way, never taken as an assumption, and the
   role's to rewrite (a `refine`, the agent told so) until a person
-  accepts it ([#1019](https://github.com/JN0V/workline/issues/1019)). Done, the issue gets
+  accepts it ([#1019](https://github.com/JN0V/workline/issues/1019)).
+  When they are all the issue lacks, the line counts them as drafts
+  that wait on a person's yes, said with no day: silence never takes
+  them. Done, the issue gets
   `workline:ready` and loses `workline:to-refine`, as `workline item ready`
   does, and loses `workline:draft` and `workline:accepted`. Where the
   project routes the tester, the issue gets `workline:needs-tests`

@@ -70,6 +70,8 @@ var refineRewritten = map[string]string{
 	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
 	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
+	// `Draft:` sections, all an issue lacks, wait on a person's yes.
+	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",
 	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }
