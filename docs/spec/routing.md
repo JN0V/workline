@@ -650,6 +650,10 @@ whose result moves the issue to the next. The table is the routing's
   the product owner was woken for and left to a person (no assumption
   taken), wakes none
   ([settings](../../roles/product-owner/docs/settings.md#how-long-a-question-waits)).
+  Drafts the product owner was woken for once, not taken, on the body
+  the line last read, wait the same on a person's yes, said with no
+  day; a body changed since makes the step due as before
+  ([#2779](https://github.com/JN0V/workline/issues/2779)).
   Until then the line says it waits (`state-waits`): on its reporter,
   or a person's yes on its drafts, and the day the product owner takes
   its assumption, never silent
