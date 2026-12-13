@@ -98,9 +98,10 @@ waits for a person's yes.
     blocked): `verdict-red`, never "no review", and a person's yes does
     not lift it
     ([#1327](https://github.com/JN0V/workline/issues/1327)); its head
-    behind `main`, the engine merges `main` in first, so the line runs
-    again on a head with `main`'s fixes
-    ([conflict.md](conflict.md#when)).
+    behind `main`, the engine says it behind and merges nothing; the
+    developer's next round merges `main` in once, so the line runs again
+    on a head with `main`'s fixes
+    ([conflict.md](conflict.md#brought-up-to-date-clean)).
 ### A fix, its bug reproduced first
 
 - **A fix, its bug reproduced first**
