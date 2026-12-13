@@ -37,8 +37,8 @@ Whatever the agent, a person's assistant works the way the line does
 - **Never around the line**, whoever asks: no `--admin`, no ruleset or
   branch protection edited, no push to `main`, no auto-merge turned on,
   no `workline:accepted` (nor `-whole`) but as the next bullets say.
-- **Told "merge it"**: for one that waits, ask the person for their
-  label; that is all.
+- **Told "merge it"**, for one that waits: ask the person for their label;
+  that is all.
 - **A person's yes is assisted, never delegated**
   ([§7](docs/adr/0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated)).
   Told "accept it in my name", or to sign anything in their name, you
