@@ -514,6 +514,7 @@ func Post(runDir, repo string) int {
 	s.guards, guarded = guardsOf(covers)
 	findings = append(append(findings, unread...), missing...)
 	var undeclared map[string]string // scenarios no test proves, not by the tester's reason: the fact each
+	var greens []string              // new tests green on the base, beside red ones, kept and listed
 	var declWarns []verdict.Finding
 	if len(findings) > 0 && askedBefore(runDir) && !slices.ContainsFunc(findings, func(f verdict.Finding) bool { return !coversRules[f.Rule] }) {
 		// Asked again once already, and still only the declaration's
@@ -570,10 +571,27 @@ func Post(runDir, repo string) int {
 		}) {
 			proof.Again = true
 		}
-		// A test green on the base, beside red tests or, for a feature,
-		// alone: the answer's to mend too, asked once more, told how
-		// (#1156). Sent again green, it blocks. The hint is the agent's:
-		// the issue's comment and its blocked reason say the finding alone.
+		// Some tests red, the others green on the base, nothing else
+		// blocking (#2872): the red ones are proven, kept; the green ones
+		// listed unproven in the Draft, never asked again (a re-ask sent
+		// a 1,000-line file whole again: wl-1911).
+		if g := greenBeside(*proof, newTests, s.guards, order); len(g) > 0 && !proof.Final {
+			greens = g
+			proof.Status = verdict.Pass
+			proof.Summary = fmt.Sprintf("%d new test%s, red on the base, and %d green there, listed unproven", len(newTests)-len(g), plural(len(newTests)-len(g)), len(g))
+			for i, f := range proof.Findings {
+				if f.Rule == "test-green-on-base" && f.Level == "" {
+					proof.Findings[i].Level = "warn"
+					proof.Findings[i].Message += "; kept in the Draft beside the red tests, listed unproven, not asked again"
+				}
+			}
+		}
+	}
+	if proof.Status != verdict.Pass {
+		// A test green on the base, alone, for a feature: the answer's to
+		// mend too, asked once more, told how (#1156). Sent again green,
+		// it blocks. The hint is the agent's: the issue's comment and its
+		// blocked reason say the finding alone.
 		if told, ok := toMend(proof.Findings); ok && !proof.Final {
 			proof.Again = true
 			if code := sayBlock(runDir, t.Issue, proof); code != 0 {
@@ -590,7 +608,21 @@ func Post(runDir, repo string) int {
 	// a scenario left with no test listed as not declared.
 	matched, misses := found(tested, t.Scenarios, newTests, order)
 	tested = matched
-
+	if len(greens) > 0 {
+		// A scenario whose every test is green on the base is not proven;
+		// a guard's must be green, its scenario kept as today.
+		for _, sc := range t.Scenarios {
+			ids, ok := tested[sc.Name]
+			if !ok || slices.Contains(guarded, sc.Name) || slices.ContainsFunc(ids, func(id string) bool { return !slices.Contains(greens, id) }) {
+				continue
+			}
+			delete(tested, sc.Name)
+			if undeclared == nil {
+				undeclared = map[string]string{}
+			}
+			undeclared[sc.Name] = "its tests pass on the base, proving nothing yet: " + codes(ids)
+		}
+	}
 	if len(misses) > 0 {
 		more, warned := undeclaredOf(misses, t.Scenarios, tested)
 		if undeclared == nil {
@@ -1137,6 +1169,29 @@ func draftBody(t task, tested map[string][]string, said, undeclared map[string]s
 		fmt.Fprintf(&b, "\n> %s (%s): %s\n", f.Rule, f.Level, f.Message)
 	}
 	return b.String()
+}
+
+// greenBeside are the new tests green (or skipped) on the base when the
+// proof blocks for them alone, beside at least one new test red there, a
+// guard aside; nil otherwise (#2872).
+func greenBeside(proof verdict.Verdict, newTests, guards, written []string) []string {
+	var greens []string
+	for _, f := range proof.Findings {
+		switch {
+		case f.Level != "":
+		case f.Rule == "test-green-on-base":
+			greens = append(greens, f.Where)
+		default:
+			return nil // another block: not the green tests' alone
+		}
+	}
+	guard := func(id string) bool {
+		return slices.ContainsFunc(guards, func(g string) bool { ids, _ := declaredIn(g, newTests, written); return slices.Contains(ids, id) })
+	}
+	if len(greens) == 0 || !slices.ContainsFunc(newTests, func(id string) bool { return !slices.Contains(greens, id) && !guard(id) }) {
+		return nil
+	}
+	return greens
 }
 
 // unprovenOf is why a proof is red unproven, "" when it is not.

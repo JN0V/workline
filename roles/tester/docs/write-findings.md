@@ -38,7 +38,7 @@ Each finding below opens nothing.
 | Finding | When; nothing is opened |
 |---|---|
 | `intention-refused` | a patch reaches a file outside `test-paths` |
-| `test-green-on-base` | a test is not proven red; asked again, three times at most, told how to mend it (one passing on the base may keep its scenario as today), then blocked. A feature's answer keeping every scenario as today is `none`, handed over to the developer |
+| `test-green-on-base` | a test is not proven red. Beside a test red there: a warning, the test kept, listed unproven, its scenario under **Not proven** when no red test covers it, never asked again ([#2872](https://github.com/JN0V/workline/issues/2872)). Every test green: asked again, three times at most, told how to mend it (one passing on the base may keep its scenario as today), then blocked. A feature's answer keeping every scenario as today is `none`, handed over to the developer |
 | `no-new-test` | the report names no test of the files written: the project's runner did not run them, the filter that may skip them named (a PlatformIO `test_filter`); asked again in the run with this reason, three times at most |
 | `bug-not-reproduced` | a bug's tests all pass on the base: `workline:needs-repro`, its reporter asked ([how](proof-kinds.md#a-bug-not-reproduced)) |
 | `no-test-written` | no test proposed, the answer unread or refused whole; an answer that does not read is asked again first, three times at most. An answer read with no test nor kind, but a reason, is `none`, handed over to the developer: no acceptance test applies |
