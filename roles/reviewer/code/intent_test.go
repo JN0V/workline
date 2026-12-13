@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -62,30 +61,6 @@ func TestBeyondListed(t *testing.T) {
 	}
 	if s := whatFor([]ClosedIssue{{ID: 3, Text: "### Issue #3: grid\n"}}, got); !strings.Contains(s, "### Beyond the Scope, as the author lists them") || !strings.Contains(s, "`Fake.kt`") {
 		t.Errorf("whatFor does not give the intent lens the list:\n%s", s)
-	}
-}
-
-// An intent finding is on a scenario when its quote lies within the
-// scenario's lines in the issue, a scenario written over several lines
-// too; words every scenario shares, or another's, are not on it.
-func TestFoundOnAScenario(t *testing.T) {
-	body := "## Need\n\nA mean.\n\n## Validation\n\n- **Empty list:** Given no values,\n  When the mean is asked,\n  Then it is 0.\n- **Zeros skipped:** Given [0, 2, 4],\n  When the mean is asked,\n  Then it is 3.\n\n## Scope\n\ncalc/\n"
-	is := ClosedIssue{ID: 4, Text: issueText(&forge.Issue{ID: 4, Title: "Mean", Body: body}), Scenarios: worktext.Scenarios("- **Empty list:** Given no values,\n  When the mean is asked,\n  Then it is 0.\n- **Zeros skipped:** Given [0, 2, 4],\n  When the mean is asked,\n  Then it is 3.\n")}
-	on := func(quote string) bool {
-		c := candidates{Related: []Finding{{Lens: "intent", Where: "#4", Cause: Quote{Path: "#4", Quote: quote}}}}
-		return c.foundOn(is, 1)
-	}
-	for quote, want := range map[string]bool{
-		"Zeros skipped:":   true,
-		"Given [0, 2, 4],": true,
-		"Then it is 3.":    true,
-		"Then it is 0.":    false,
-		"Empty list":       false,
-		"A mean.":          false,
-	} {
-		if got := on(quote); got != want {
-			t.Errorf("a finding quoting %q on Zeros skipped: %v, want %v", quote, got, want)
-		}
 	}
 }
 

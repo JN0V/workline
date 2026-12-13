@@ -83,11 +83,6 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     rewritten, moved or removed, it is answered as any other; code added
     beside it for another case (a branch, a catch) leaves it as it was.
     The tests lens's judge holds the same line.
-  - On a run reading the whole change in one part, a scenario answered
-    neither way, or whose code or test is not found at the head,
-    becomes an important finding its judge keeps or drops: silence is
-    never "no finding". On a later push or a part, it is said
-    (`scenario-unasked`), not judged.
   - Its judge sees what the lenses never do: the files `ignore` leaves,
     and workline's own last commits the line leaves out of the range (a
     developer's fix to the CHANGELOG, `--input own`). A no quoting them

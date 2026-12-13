@@ -166,7 +166,6 @@ type candidates struct {
 	Logged     []verdict.Finding // dropped, each said
 	Failed     []string          // lenses with no answer that reads
 	OverBudget bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
-	Shown      []string          // the issues' scenarios the intent lens showed done, the code quoted found again: `#4` and its name
 	Asked      []string          // the questions put to the judge, by finding
 	// By JudgeKey: what each important finding is judged on, its patch and
 	// its key (Answered); and, judged before on the same, the verdict kept,
@@ -951,7 +950,6 @@ func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, er
 		}
 	}
 	c.OverBudget = over > 0 && others == 0
-	c.unshown(repo, s, st)
 	important := func(l []Finding) {
 		sort.SliceStable(l, func(i, j int) bool { return l[i].Severity == "important" && l[j].Severity != "important" })
 	}
