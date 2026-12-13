@@ -126,6 +126,10 @@ type Act struct {
 	// Conflict: the head a merge round failed at (ADR-0067): no second
 	// one there.
 	Conflict string `json:"conflict,omitempty"`
+	// RedMerge: the head and the base, space-separated, whose clean merge
+	// a round with no agent proved red: not proven again until either
+	// moves or a run has an agent.
+	RedMerge string `json:"red-merge,omitempty"`
 	// Wrote: the last description the engine wrote on its pull request,
 	// whole when it holds in the record (WroteMax), and WroteMark its
 	// digest (DescriptionMark) always: the next round compares the live

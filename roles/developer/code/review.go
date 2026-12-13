@@ -105,6 +105,9 @@ type round struct {
 	Behind bool           `json:"behind,omitempty"`
 	Proof  *devmark.Proof `json:"proof,omitempty"`
 	Own    []string       `json:"own,omitempty"`
+	// NoAgent: why a round behind the base, red on the merge, waits for a
+	// run with an agent; its record keeps the head and base (RedMerge).
+	NoAgent string `json:"no-agent,omitempty"`
 	// Description: its pull request's description as the round read it,
 	// a person's edit in it kept apart; Draft, whether it was a Draft
 	// (#2572). Rewrite: the description a ready run writes.
@@ -811,6 +814,10 @@ func reviewPost(runDir, repo string, s Settings) int {
 	}
 	if r.Behind && r.Proof != nil && r.Proof.Result == devmark.Green && r.Backstop == "" && r.Stalled == nil {
 		return cleanPost(runDir, repo, r)
+	}
+	if r.NoAgent != "" {
+		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "no agent: the merge's red waits for a run with one, no round counted",
+			Findings: []verdict.Finding{{Rule: "no-agent", Level: "warn", Where: where, Message: r.NoAgent}}})
 	}
 	if r.Merge != "" && r.Backstop == "" && r.Stalled == nil {
 		return mergePost(runDir, repo, s, r)

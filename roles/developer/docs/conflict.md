@@ -70,6 +70,10 @@ merges nothing in, it only says the branch is behind
   tests green. It may edit its branch's own files and those `main`
   changed, nothing else. Proven again, pushed only green; else the
   issue goes to a person, as below.
+- **Red, no agent**: nothing pushed; its record keeps the head and
+  `main` proven red, so a run with no agent does not run the tests
+  again on the same merge. A new head, a new `main` or a run with an
+  agent proves it again.
 - **Not run whole** (a timeout): nothing pushed, tried again at the
   next round.
 

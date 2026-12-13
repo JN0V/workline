@@ -1,0 +1,39 @@
+case: merge/local-behind-red-no-agent-proven-once
+about: >
+  `!2` is behind main, which merges in clean but turns the tests red
+  (merge/local-behind-merged-red-fixed-by-the-agent). The developer's
+  round runs with no agent: it proves the merge red, says it waits for a
+  run with one, and pushes nothing. The next reconcile, the same head,
+  the same main, still no agent, does not run the whole test command
+  again on the same merge: nothing new to learn. A run with an agent
+  then takes the round: the merge proven again, fixed and pushed.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'sub() { echo $(($1 - $2)); }\\nadd() { echo $(($1 + $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"()\" lib.sh)\" = 2 ]\\n' > tests/test_two_functions.sh && git add lib.sh tests && git commit -qm 'feat: sub'"
+    - |
+      root=$(pwd) && mkdir -p .workline && cat > .workline/config.yaml <<CFG
+      forge: local
+      merge: {autonomy: normal}
+      roles:
+        tester:
+          settings:
+            test-command: "echo ran >> $root/.git/ran; sh run-tests.sh {report}"
+      routing: {events: {issue: [developer]}}
+      CFG
+      git add .workline && git commit -qm 'chore: the line config'
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai none && runs=$(wc -l < .git/ran) &&
+    workline route reconcile --ai none &&
+    test "$(wc -l < .git/ran)" = "$runs" && echo proven-once &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-fixes-the-merge.sh" &&
+    test "$(wc -l < .git/ran)" -gt "$runs" && echo proven-again &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in
+expect:
+  exit: 0
+  stderr:
+    - "no-agent merge request 2: behind main, it merges clean, but 1 test red"
+    - "red on this merge already, at this head and this main: not proven again until either moves or a run has an agent"
+  stdout: ["proven-once\nproven-again\nmain-in\n"]

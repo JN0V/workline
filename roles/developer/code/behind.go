@@ -64,6 +64,17 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if len(files) > 0 {
 		return conflictPre(runDir, repo, s, f, b, mr, a, head, base) // in conflict since
 	}
+	// Proven red here already, with no agent then and none now: the whole
+	// test command is not run again on the same merge.
+	ai := os.Getenv("WORKLINE_AI")
+	noAgent := ai == "" || ai == "none"
+	tried := head + " " + base
+	if noAgent && a.RedMerge == tried {
+		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "no agent: the merge's red waits for a run with one, no round counted",
+			Findings: []verdict.Finding{{Rule: "no-agent", Level: "warn", Where: where,
+				Message: fmt.Sprintf("behind %[1]s, it merges clean, but its tests were red on this merge already, at this head and this %[1]s: not proven again until either moves or a run has an agent", mr.Base)}}})
+	}
+	a.RedMerge = ""
 	brought, err := broughtBy(repo, head, base)
 	if err != nil {
 		return fail(err)
@@ -95,10 +106,15 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 			Findings: []verdict.Finding{{Rule: "merge-unproven", Level: "warn", Where: where,
 				Message: fmt.Sprintf("behind %s, it merges clean, but the tests could not be run whole on the merge (%s): nothing pushed, no round counted; tried again at the next round", mr.Base, p.Said())}}})
 	}
-	if ai := os.Getenv("WORKLINE_AI"); ai == "" || ai == "none" {
-		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "no agent: the merge's red waits for a run with one, no round counted",
-			Findings: []verdict.Finding{{Rule: "no-agent", Level: "warn", Where: where,
-				Message: fmt.Sprintf("behind %s, it merges clean, but %s on the merge: fixing it is judgement on code; with no agent, nothing is pushed (principle 5)", mr.Base, p.Said())}}})
+	if noAgent {
+		// Its record keeps the head and base proven red: the next run with
+		// no agent does not prove them again (RedMerge).
+		r.NoAgent = fmt.Sprintf("behind %s, it merges clean, but %s on the merge: fixing it is judgement on code; with no agent, nothing is pushed (principle 5)", mr.Base, p.Said())
+		r.Record.RedMerge = tried
+		if err := writeIn(runDir, roundFile, r); err != nil {
+			return fail(err)
+		}
+		return writeIntents(runDir, "fallback.yaml", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(r.Record)}}})
 	}
 	if contract.Backstop != nil {
 		said, err := contract.Backstop(f, repo, a.Issue)
