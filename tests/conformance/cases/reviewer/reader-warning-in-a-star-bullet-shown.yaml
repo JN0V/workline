@@ -8,5 +8,6 @@ expect:
   status: pass
   agent-calls: 1
   summary: "the reader: 0 blocking, 1 warning"
+  stdout-lacks: ["1 warnings"]
   findings:
     - {rule: verifier, level: warn, where: "calc/calc.go:9", message: "Important: the comment above Average still says it divides by the count"}
