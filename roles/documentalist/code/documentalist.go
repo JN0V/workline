@@ -711,7 +711,8 @@ const taskMaxChars = 40000
 
 // Pre finds suspect and pending docs, runs the hygiene checks, and writes the
 // suspect docs into task.md for the agent to judge. It exits 3 when a source
-// repository cannot be read: a source that was not read has not been checked.
+// repository cannot be read, or a check cannot run on a pull request: what
+// was not read has not been checked.
 // Each step is a method of preRun, in the order it runs.
 func Pre(runDir, repo string) int {
 	r, err := newPreRun(runDir, repo)
@@ -725,19 +726,18 @@ func Pre(runDir, repo string) int {
 		r.askRewrite, r.askReader, r.leaveForNextRound, r.writeTask,
 	} {
 		if err := step(); err != nil {
-			if _, ok := err.(sourceUnread); ok {
+			// A source not read, or, on a pull request, a check that could
+			// not run: never a pass (principle 12), never a block either
+			// (informs): exit 3, held as blocked-external until a run reads
+			// it (the engine lot's review, finding 3).
+			if _, ok := err.(sourceUnread); ok || informs() {
 				fmt.Fprintln(os.Stderr, "documentalist:", err)
 				return 3
 			}
 			// A check that cannot run blocks with its reason, git's own text
-			// among it, never a bare exit 99 with nothing said; on a pull
-			// request, said as a warning, never a block (informs).
+			// among it, never a bare exit 99 with nothing said.
 			fmt.Fprintln(os.Stderr, "documentalist:", err)
 			v := verdict.Verdict{Status: verdict.Block, Summary: err.Error()}
-			if informs() {
-				v = verdict.Verdict{Status: verdict.Pass, Summary: "the docs could not be checked: " + err.Error(),
-					Findings: []verdict.Finding{{Rule: "docs-unchecked", Level: "warn", Message: err.Error() + "; " + informsSaid}}}
-			}
 			if werr := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); werr != nil {
 				return fail(err)
 			}

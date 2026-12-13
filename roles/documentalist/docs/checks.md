@@ -194,12 +194,12 @@ turns one off with `enforce`.
   run passes: the documentalist informs there, a pull request owing no
   docs ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
   - `unknown`: a source that could not be read;
-  - a check that cannot run (git failing): its reason, git's own text in
-    it;
   - `setting-missing`: a budget or threshold not set, a check not run;
   - `checked-not-ancestor`, at a push;
   - `derive-unknown` and `derive-failed`: a derived block that could not
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch
     lack their `checked` (then reported).
-- **`blocked-external`**: a source repository that cannot be reached.
+- **`blocked-external`**: a source repository that cannot be reached;
+  a check that cannot run (git failing), on a push its reason a block,
+  git's own text in it, on a pull request held, never a pass.
