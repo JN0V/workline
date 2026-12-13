@@ -137,9 +137,9 @@ func (p *pair) request(id int) forge.FakeItem {
 
 // TestPairDeveloperReviewerDeveloper: the developer's pull request, green
 // on the Wrap test, still hands out 0 after the wrap; the reviewer blocks
-// on it; a review round is due, the developer's task holds the block,
-// its fix is a new head, the tester's test unchanged; the reviewer reads
-// that head, clean. Auto-merge is never on while the block holds. The
+// on it, and the person's yes on that head arms nothing; a review round
+// is due, the developer's task holds the block, its fix is a new head,
+// the tester's test unchanged; the reviewer reads that head, clean. The
 // reader's answer form (inventory R1) is not asserted, only its verdict.
 func TestPairDeveloperReviewerDeveloper(t *testing.T) {
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix-zero.yaml", "developer-eventbus-fix.yaml"))
@@ -154,11 +154,25 @@ func TestPairDeveloperReviewerDeveloper(t *testing.T) {
 	}) {
 		t.Errorf("the block is not at its place: %+v", first.Findings)
 	}
+	// The person's yes on the blocked head, weighed: at cautious it is
+	// all a passed head needs (TestPairReviewPassPersonMergeDone), so
+	// auto-merge staying off is the block holding.
+	s := p.w.state(t)
+	for i := range s.MergeRequests {
+		if s.MergeRequests[i].ID == mr.ID {
+			yes(&s.MergeRequests[i], p.at)
+		}
+	}
+	p.w.save(t, s)
+	p.keep(mr.ID, true)
+	if r := p.request(mr.ID); r.AutoMerge || r.Merged {
+		t.Fatalf("auto-merge on with the person's yes on a blocked head: %+v", r)
+	}
 	var second landing.HeadVerdict
 	for range 3 {
 		p.tick()
-		if r := p.request(mr.ID); r.AutoMerge || r.Merged {
-			t.Fatalf("auto-merge on while the reviewer's block holds: %+v", r)
+		if r := p.request(mr.ID); r.Merged {
+			t.Fatalf("merged while the reviewer's block holds: %+v", r)
 		}
 		p.rounds()
 		if v, ok := p.review()[mr.ID]; ok {
