@@ -22,8 +22,8 @@ spoken natively: [ci-github.md](ci-github.md), [ci-gitlab.md](ci-gitlab.md).
 - **Not spoken**: the forge plugged by a command (`forge: cmd:<command>`)
   was removed
   ([ADR-0078 §10](adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed));
-  a configuration that still names it is refused, with what to set
-  instead.
+  a command that reads or writes the forge refuses a configuration
+  that still names it, with what to set instead.
 - **On your machine** the roles still run with `forge: local`, below.
 
 ## No forge
