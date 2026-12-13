@@ -45,13 +45,14 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   name is told apart by its place, and a Then edited renames its
   scenario. A Validation
   with none of these — prose — holds no `ready`: a person may write it
-  so. Where the tester is routed, the product owner or the tester
-  rewrites it as scenarios, and the spec reviewer reads the rewrite:
-  the role's own text, the agent is told once a body to rewrite it (a
-  `refine`, the Validation among those it revises); a person's, the
-  agent told to propose its named scenarios from their words (a
-  `refine` naming it in `correct`), which a person accepts. Gone to its
-  tests as prose, the tester names its scenarios itself
+  so. Where the tester is routed, the role's own prose the product
+  owner rewrites as scenarios, and the spec reviewer reads the rewrite:
+  the agent is told once a body to rewrite it (a `refine`, the
+  Validation among those it revises). A person's prose goes on to its
+  tests as they wrote it, the tester naming its scenarios from their
+  words. The agent is told to propose named scenarios from their words
+  (a `refine` naming it in `correct`): the proposal waits for the
+  person's yes, and the `ready` does not wait for it
   ([#855](https://github.com/JN0V/workline/issues/855),
   [#1019](https://github.com/JN0V/workline/issues/1019)).
   An issue ready from before the line, kept by a `ready`, goes there

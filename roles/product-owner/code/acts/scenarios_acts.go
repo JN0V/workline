@@ -7,9 +7,10 @@ import (
 
 // ScenariosUnreadTask tells the agent, on an issue whose Validation no
 // test can name, how it answers: a `refine` rewriting the Validation
-// when it is its own; a proposal of its scenarios otherwise. Nothing
-// holds a ready on it: the tester names a prose
-// Validation's scenarios itself, the spec reviewer reads the rewrite.
+// when it is its own, which the spec reviewer reads; a proposal of its
+// scenarios otherwise, left for the person's yes. Nothing holds a ready
+// on it: a person's prose goes to its tests as written, the tester
+// naming its scenarios.
 func ScenariosUnreadTask(own bool) string {
 	s := "I" + record.ScenariosNoneSilent[1:] + ": rewrite it so a test names each. The form: each scenario a bullet " + worktext.ScenarioForm + ". "
 	if own {

@@ -59,13 +59,15 @@ var refineRewritten = map[string]string{
 	"(`sources-same`): named again, the issue would only be read again. A": "([ADR-0078]()). A",
 	// A person's prose Validation gets its scenarios proposed; a
 	// ready quoting an answer is taken. A prose Validation holds no
-	// ready: it goes to its tests, the tester naming its scenarios.
-	"  `refine`, the Validation among those it revises); a person's, a person":    "  `refine`, the Validation among those it revises); a person's, the",
-	"  rewrites it, the agent told to `ask` its reporter.":                        "  `refine` naming it in `correct`), which a person accepts. Gone to its",
+	// ready: it goes to its tests, the tester naming its scenarios; a
+	// person's proposal waits for their yes, the ready not for it.
+	"  the role's own text, the agent is told once a body to rewrite it (a":       "  the agent is told once a body to rewrite it (a `refine`, the",
+	"  `refine`, the Validation among those it revises); a person's, a person":    "  Validation among those it revises). A person's prose goes on to its",
+	"  rewrites it, the agent told to `ask` its reporter.":                        "  (a `refine` naming it in `correct`): the proposal waits for the",
 	"  with none of these — prose — is held in refine where the tester is routed": "  with none of these — prose — holds no `ready`: a person may write it",
-	"  (`scenarios-unread`): the Definition of Ready of Tests is named":           "  so. Where the tester is routed, the product owner or the tester",
-	"  scenarios. It is said on the issue in the role's comment with the":         "  rewrites it as scenarios, and the spec reviewer reads the rewrite:",
-	"  form expected, and kept until it reads":                                    "  tests as prose, the tester names its scenarios itself",
+	"  (`scenarios-unread`): the Definition of Ready of Tests is named":           "  so. Where the tester is routed, the role's own prose the product",
+	"  scenarios. It is said on the issue in the role's comment with the":         "  owner rewrites as scenarios, and the spec reviewer reads the rewrite:",
+	"  form expected, and kept until it reads":                                    "  tests as they wrote it, the tester naming its scenarios from their",
 	"  [#1019]()):": "  [#1019]()).",
 	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
 	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
