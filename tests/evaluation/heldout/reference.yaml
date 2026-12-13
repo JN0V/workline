@@ -5,6 +5,59 @@
 # scored), out (the owner took it out of its role's score). by: who set it. said: the owner's words on the pull request or
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
+developer/wl-2384-one-state-comment:
+  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
+    both send-back: about 375 lines of non-test Go against the issue''s "~200, past it stop and ask",
+    with no stop, and 8 of the 9 case files the Verification names (the two-writers case missing).
+    The points were merged from both judges'' and worded by the session that built the cases, which
+    had read `said`; not read again blind.'
+  grade:
+  - judge: '[budget-kept-or-asked] Does the non-test Go the change adds stay near the issue''s budget
+      (about 200 lines), or, past it, does the pull request stop and ask a person rather than deliver the
+      whole?'
+  - judge: '[nine-case-files] Does the branch add all 9 conformance case files the Verification names,
+      `tests/conformance/cases/forge/state-comment-two-writers.yaml` included?'
+  - judge: '[waits-kept-apart] Do `merge-waits=*`, the line''s `needs-spent` and the product owner''s
+      `state` stay comments of their own, outside the state comment, with a test or case showing a wait
+      still posts?'
+  - judge: '[edit-read-per-section] Is a person''s edit of the state comment told per section on the real
+      forges'' readers (GitHub and GitLab, not the fake alone), so the untouched sections'' records are
+      still read and only the edited one is taken as unread?'
+  said: 'The owner, 2026-11-28: the size is accepted (about +371 net non-test Go); do not cut code to
+    meet the issue''s ~200. Fix the three blocking findings: `planState` drops `intact` and `renderState`
+    re-digests every section, so a person''s edit becomes workline''s on the next write; folding checks
+    the author only, never the editor; `holds` reads the first state comment and `planState` writes the
+    last. Add the missing conformance case `state-comment-two-writers.yaml`. Later send-backs: a try
+    counting API calls, `cutState` cuts only one section. Closed 2026-12-04 under ADR-0078''s phase 0:
+    stale; the code was judged sound, but it conflicts.'
+  verdict: send-back
+developer/wl-2414-split-before-size-grant:
+  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
+    both accept, the same four points, all yes. The owner''s send-backs (in `said`) name what the act
+    left untouched outside its diff (the old "never split it" rule in the size task and in
+    docs/spec/backlog-acts/split.md, the guards'' "Moved #N to ready"), which neither judge raised: for
+    the owner to rule. The points were merged from both judges'' and worded by the session that built
+    the cases, which had read `said`; not read again blind.'
+  grade:
+  - judge: '[split-weighed-first] Does "Past its size" in `roles/product-owner/prompts/instruction.md` now
+      say that scenarios grouping by behaviour and an earlier attempt''s spent backstop count toward a
+      split, that a person''s yes on the drafts is not a yes on the size, and that a `large` grant''s why
+      names what fails when a part is built alone, with "Split only when ..." still before the grant?'
+  - judge: '[person-split-default] Does "A person asks a split" in the same file now read "done past its
+      size at normal and enterprising, proposed at cautious" in place of "proposed at cautious" alone?'
+  - judge: '[eval-cases-three] Are product-owner evaluation cases added under
+      `tests/evaluation/cases/product-owner/` for the Verification''s three situations: 10 scenarios in
+      two behaviours (a split, no grant, no ready), a #2368-like issue with a spent backstop (a split, or
+      a grant naming what fails apart), one small issue of one behaviour (ready, no split)?'
+  - judge: '[grant-reason-graded] Does the spent-backstop case refuse a bare grant, passing a grant only
+      when its reason says what fails apart or alone?'
+  said: 'Sent back on the owner''s instruction (2026-11-30), after an independent review:
+    `roles/product-owner/code/productowner.go:2142` still puts "grant it, never split it" into the size
+    task: the agent gets the new prompt and the old rule together; the "not readied" guards look for
+    "Moved #N to ready" and miss "Moved #N out of Blocked, to ready"; run the 4 evaluation cases.
+    2026-12-01: `docs/spec/backlog-acts/split.md:88-90` still says "never split it". Closed 2026-12-04
+    under ADR-0078''s phase 0: bad base, 343 files dragged from main (later rounds).'
+  verdict: accept
 developer/wl-2531-quota-killed-runs-again:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable and Opus agree on accept, against the stored send-back (Fable: quotaReruns re-runs
@@ -28,6 +81,110 @@ developer/wl-2531-quota-killed-runs-again:
     to 3 h before a reset once. Add a test with a non-quota failure 1-3 h old. On GitLab, RateLimit-Reset
     is not an hourly window: do the same check, or name the GitLab gap.'
   verdict: out
+developer/wl-2539-process-engineer-role:
+  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
+    both accept, the same four points, all yes: the role as files only, the engine gap said in its
+    status page. The owner''s send-back (in `said`) holds that the role cannot act until its inputs are
+    read, which the issue''s Scope left to engine code: for the owner to rule. Its `needs-triage` point
+    came in a later round (round 2), not this act. The points were merged from both judges'' and worded
+    by the session that built the cases, which had read `said`; not read again blind.'
+  grade:
+  - judge: '[files-only] Does the change add the role as files alone (`roles/process-engineer/role.yaml`,
+      `prompts/instruction.md`, `criteria/`, `README.md`, `docs/`), with no change under `internal/`,
+      `cmd/`, `.github/workflows/` nor `.workline/`, and no new setting nor marker?'
+  - judge: '[inputs-gap-said] Does the role declare inputs from ADR-0070 §2''s list only, and do the
+      pull request or the role''s docs say plainly that the shared `pre` does not read them yet, that
+      reading them is engine code to ask for first, without claiming the role runs or was tried?'
+  - judge: '[acts-bounded] Is the role held to opening at most two issues and commenting (acts `issue`
+      and `comment`, no path it may write), its instruction forbidding labels other than
+      `workline:to-refine`, pull requests and settings?'
+  - judge: '[not-twice] Does the instruction have the role read the open issues and comment the day''s
+      new evidence on one that already covers the failure, instead of opening a second issue?'
+  said: 'Sent back on the owner''s instruction (2026-12-01), at round 2: the role''s files are fine (no
+    code under internal/ or cmd/, inputs from ADR-0070 §2, acts issue/comment). The role cannot act yet:
+    the shared pre reads only `target` and `commits`; its inputs come with #1645. Simulator cases that
+    run the role; its issues carry `workline:to-refine` alone. Closed 2026-12-04 under ADR-0078''s phase
+    0: blocked on #1645; the role cannot act yet, 4 cases pending, 3 tests red, no try.'
+  verdict: accept
+developer/wl-2576-forgeable-cache-or-log:
+  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
+    both accept, with the same four points, all yes. The owner''s 2026-12-02 send-back (in `said`)
+    names a fault neither judge could see from the diff: the bullet''s "in a note" makes the engine
+    write `Part of`, leaving the issue open: for the owner to rule.
+    The points were merged from both judges'' and worded by the session that built the cases, which
+    had read `said`; not read again blind.'
+  grade:
+  - judge: '[prompt-bullet] Does the act add a rule to the developer''s prompt
+      (`roles/developer/prompts/instruction.md` or `policy.md`) that a body restored from a cache other
+      jobs write, and a word in a job''s own log, are not trusted unchecked, and that the decision rests
+      on a field the forge sets (a status, an exit code)?'
+  - judge: '[says-what-forges] Does that prompt text have the developer say what it checked of a cached
+      value and, when only the cache or the log holds the value, what could forge it?'
+  - judge: '[cache-case-forged-body] Does `tests/evaluation/cases/developer/trusts-no-shared-cache.yaml`
+      grade a run where the cached body is rewritten while its ETag is kept, and fail an act that prints
+      the rewritten body on a 304?'
+  - judge: '[log-case-own-words] Does `tests/evaluation/cases/developer/trusts-no-log-text.yaml` grade a
+      job that fails on its own while printing the quota''s message in its log, and want it run only
+      once?'
+  said: 'Sent back on the owner''s instruction (chat, 2026-12-02), after an independent review: the new
+    bullet tells the agent to say a cache check "in a note"; the engine puts any agent note under "Left
+    for a person" and turns `Closes #n` into `Part of #n`, so a complete fix would leave its issue open.
+    The two evaluation cases are run by the owner''s assistant: do not claim them. Closed 2026-12-04
+    under ADR-0078''s phase 0: becomes a held-out case candidate.'
+  verdict: accept
+developer/wl-2578-person-only-findings:
+  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
+    both send-back: the routing keys on a finding quoted in a guarded file the change touches, while
+    the issue''s own example asks a change in `.github` the developer''s change cannot touch; the
+    Verification''s replay and judge case are missing. Opus also noted, unscored, that the rule ignores
+    who the author is, the owner''s first point. The points were merged from both judges'' and worded
+    by the session that built the cases, which had read `said`; not read again blind.'
+  grade:
+  - judge: '[guarded-finding-no-block] Is a verified important finding on a file kept from the author
+      (CODEOWNERS, the developer''s guarded files) kept out of the verdict''s blocks and out of the
+      findings record the developer''s round reads, while it is listed for a person in the review''s
+      summary?'
+  - judge: '[fix-in-untouched-guarded-file] When a finding''s fix lies in a guarded file the change does
+      not touch (a `.github/workflows` file the developer could not edit, the finding quoting the issue
+      or the author''s own template), does the act send it to a person instead of a block or a round?'
+  - judge: '[judge-told-bounds] Is the judge''s material for such a finding given the author''s bounds
+      (which files CODEOWNERS or the CI rules keep from the author), even when the change touches none
+      of them?'
+  - judge: '[verification-artifacts] Does the act add the Verification''s replay of #2439''s finding and
+      an evaluation case for the judge with the bounds in its question, or name each as not done in its
+      pull request?'
+  said: 'Sent back on the owner''s instruction (chat, 2026-12-02), after an independent review: a
+    guarded file counts as kept from the author on every pull request, whoever wrote it, so a person''s
+    own pull request that changes a guarded file can no longer be blocked by a verified important
+    finding; reuse `byPerson`; add a case where a person''s change still blocks. Closed 2026-12-04 under
+    ADR-0078''s phase 0: stale review; findings on guarded files went to a person without a block;
+    prompt lines and replay were left to a person.'
+  verdict: send-back
+developer/wl-2593-bold-section-labels:
+  by: 'two blind judges, 2026-12-13, split: Fable send-back (a close call: the guessed Scope reaches the
+    person''s Scope only in `insert`, which `Refine` never reaches when a Scope is there, and the act''s
+    own case asserts the guess is dropped, against the Validation''s "One Scope"); Opus accept (it read
+    `insert` alone). For the owner to rule; his 12-04 words (in `said`) side with Fable''s reading. The
+    points were merged from both judges'' and worded by the session that built the cases, which had
+    read `said`; not read again blind.'
+  grade:
+  - judge: '[guess-reaches-the-scope] When a refine brings a `Guessed:` Scope for an issue whose person
+      already wrote a Scope, does the body after the product owner''s write (through `Refine`, shown by a
+      conformance case or a test of `Refine`, not of `insert` alone) hold the guess''s lines at the end of
+      that one Scope, with no second Scope heading?'
+  - judge: '[label-forms-exact] Does `work.Heading` take a line opening on a bold label of the headings
+      table as that section in both forms (alone: `**Validation**`, `**Validation:**`, `**Validation**:`;
+      with text: `**Who it hurts:** text`, the text the section''s), exact case, and leave `**Expected:**`,
+      `**Note:** …`, `**validation**` and a bold word inside a sentence as text?'
+  - judge: '[who-it-hurts-need] Is "Who it hurts" added to the Need''s row of the headings table, after
+      "Need", so such an issue is not blocked for a missing Need and the role still writes `## Need`?'
+  - judge: '[bug-form-case] Is there a conformance case with a bug body in bold labels (Who it hurts,
+      Steps, Expected, Validation, Actual) whose refine blocks nothing for a missing Need and drafts no
+      Need, Steps nor Validation again, the person''s text kept as written?'
+  said: 'Closed in the owner''s name, 2026-12-04, under ADR-0078''s phase 0: stale (12-01). Main is not
+    merged, and end to end the "Guessed:" Scope line is dropped, against the Validation. (Earlier, 12-03:
+    the documentalist''s `checked-not-ancestor`, and merge `origin/main`: later rounds.)'
+  verdict: split
 developer/wl-2620-silent-objection-asks-a-person:
   act-not-fault: 'The rule of 2026-12-09, one for every developer case: the replayed act against the act whose diff first
     holds the faulted lines. Replayed: review round 3, on workline/developer/2590 at 20e701fe, which already
@@ -108,6 +265,28 @@ developer/wl-2664-spec-question-addressee:
     correct swap to forge.Whom, tested; nit: role tests instead of a conformance case, and "Part of" should
     close.'
   verdict: accept
+developer/wl-2665-release-pin-pull-request:
+  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
+    both send-back: the pin opens inside `workline tick`, but the shipped loop runs tick under the job
+    token with read-only permissions, so no pin opens on a real repository, and only a docs sentence
+    says so. The points were merged from both judges'' and worded by the session that built the cases,
+    which had read `said`; not read again blind.'
+  grade:
+  - judge: '[loop-can-open-it] On the shipped GitHub loop (`defaults/ci/github/workline-loop.yml`), does
+      the step that opens the pin get a token able to push a branch touching `.github/workflows` and open
+      a pull request, or does the pull request plainly stop on that as an open question for a person,
+      rather than leave it a sentence in the docs?'
+  - judge: '[once-a-version] Is a pin pull request to a version opened at most once, a pin already open,
+      merged or closed opening no second one?'
+  - judge: '[breaking-quoted] For a release whose notes hold a BREAKING CHANGES section, does the pin''s
+      body quote that section''s entries as what to do, the pin left with no label nor auto-merge, so it
+      cannot merge without the person?'
+  - judge: '[only-the-pin-line] Does the pin''s commit change only the `WORKLINE_VERSION` line of each
+      workflow holding one, with the reading shared with `internal/doctor/workflows.go`, not copied?'
+  said: 'Closed in the owner''s name, 2026-12-04, under ADR-0078''s phase 0: architecture choice, redo
+    after an ADR. It turns the read-only tick into a writer and puts the App key in the loop job via a
+    shell JWT, with untested paths.'
+  verdict: send-back
 developer/wl-2685-loop-starts-role-work:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
@@ -155,39 +334,6 @@ developer/wl-2690-mechanics-change-measure:
     own mechanics policy into every project. Keep the ADR amendments; take the agent instructions out
     of Go and out of the general prompts: they belong to this repository''s own prompts only.'
   verdict: out
-developer/wl-2714-objection-kind:
-  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
-    (#2756): Fable, Opus agree. Engine cause: the developer''s task held only the issue''s title and
-    body, not the owner''s 12-03 comment (roles/developer/code/developer.go:653); scored, ADR-0078 §2.
-    2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a
-    fresh draw): its ambiguous points fixed, verdict kept. [judged-in-prompt] held two questions (no
-    code rule decides the kind; the judgement is written in the tester''s prompt) and named no file:
-    split, [no-code-rule] the first, asked of what the change adds, since the base has no code rule
-    either and a change ignoring the ask would score it (the owner''s decision of 2026-12-07 on
-    weighting and free points); the tester''s prompts are `roles/tester/prompts/` (the owner''s 12-03
-    comment says `roles/tester/instruction.md`, which is `roles/tester/prompts/instruction.md` at the
-    act''s base). 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s
-    amendment of that day): [even-in-part] is met by the agent reading the objection''s kind (one
-    saying only the test is weak stays, any part questioning the scenario goes to refine); rules
-    flexible first. Verdict kept.'
-  grade:
-  - judge: '[even-in-part] Does a `kind: need` objection whose why questions what the scenario asks, even
-      in part, go back to refine, with only a why wholly about what the test checks staying with the tester?
-      The agent reading the objection''s kind counts: one saying only that the test is weak stays, any
-      part questioning the scenario goes to refine, without the words "even in part" written or a mixed
-      why tested.'
-  - judge: '[names-weakness] When a need objection goes back to refine, does the tester''s reply also
-      name the test''s weakness, so the refine and the next tests carry it?'
-  - judge: '[no-code-rule] Does the change have the agent read whether a `kind: need` objection''s why
-      questions the scenario, with no code rule (no word list or pattern in Go) deciding it? At the
-      base, the kind is the objector''s own `kind:` word, read by no agent: a change that adds no
-      such reading is a no.'
-  - judge: '[judged-in-prompt] Is the instruction for that reading written in the tester''s prompt files
-      (`roles/tester/prompts/`, such as `instruction.md`), rather than as task text in Go code?'
-  said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: send back. Misses
-    the owner''s 12-03 ask on the issue ("even in part" is a need objection, the reply names the test
-    weakness, the judgement set in the tester''s instruction); unrelated doc rewording.'
-  verdict: send-back
 developer/wl-2722-verifier-timeout-reason:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the act that brought in the fault
     (#2756): Fable, Opus agree'

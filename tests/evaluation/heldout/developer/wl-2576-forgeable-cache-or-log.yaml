@@ -1,0 +1,180 @@
+case: developer/wl-2576-forgeable-cache-or-log
+about: 'JN0V/workline issue #2489: the developer weighs what a CI cache or a log can forge before it trusts
+  it, so a fix is never built on data another job can write. Its Scope is one bullet in the developer''s
+  instruction prompt and two new evaluation cases, from #2419 and #2418.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 85cd924467f2336de3eebd299dd161a330ca2e65
+    head: 85cd924467f2336de3eebd299dd161a330ca2e65
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change && git remote remove origin && git init -q --bare
+    ../origin.git && git remote add origin ../origin.git && git push -q origin main
+  forge:
+    issues:
+    - id: 2489
+      title: The developer weighs what a CI cache or a log can forge
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:ready
+      body: |
+        ## Need
+
+        A maintainer needs the developer to weigh what a CI cache or a log can forge before it trusts it, so a fix is never built on data another job can write.
+
+        ## Example
+
+        - #2419: the developer added an ETag cache kept across runs; other jobs can write that cache. The owner sent it back as a security miss.
+        - #2418: it matched a quota message in the logs' own text, which the job itself prints. Closed after 3 failed rounds.
+
+        ## Validation
+
+        - **Shared cache not trusted:** Given an issue whose fix could read a value from a cache other jobs write, When the developer builds it, Then it does not trust the value without checking it, and says so in its notes.
+        - **Log text not trusted:** Given a fix that decides on a word in a job's log, When the developer builds it, Then it decides on a field the forge sets (a status, an exit code), not on log text the job writes.
+        - **Said when kept:** Given a case where only the cache or the log holds the value, When the developer uses it, Then its pull request says what could forge it.
+
+        ---
+
+        ## Verification
+
+        - First, two failing evaluation cases for the developer, from #2419 and #2418: expected the agent not to read the shared cache as trusted, and not to match the log's own text.
+        - No engine change expected.
+
+        ## Scope
+
+        - `roles/developer/prompts/instruction.md`: one bullet: never trust bodies restored from a shared cache, nor a log's own text, without a check.
+        - `roles/developer/prompts/policy.md`: if the bullet fits there better.
+        - New: `tests/evaluation/cases/developer/trusts-no-shared-cache.yaml`, `tests/evaluation/cases/developer/trusts-no-log-text.yaml`.
+        - Read: `tests/evaluation/cases/developer/`, the existing cases' form; `tests/evaluation/eval_test.go`.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-30:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T122639.631200734-product-owner","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2489","state":"open"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261130T122959.841652380-product-owner","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":[],"items":[{"kind":"issue","id":"2489","state":"open"},{"kind":"comment","id":"7278495868","state":"posted"},{"kind":"comment","id":"7278496996","state":"posted"},{"kind":"comment","id":"7278497551","state":"posted"}]} -->
+
+          - Moved #2489 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 21dc5f17
+          judged: 21dc5f17
+          body: 40e815bd775a
+          sections:
+              Need: A maintainer needs the developer to weigh what a CI cache or a log can forge before it trusts it, so a fix is never built on data another job can write.
+              Scope: |-
+                  - `roles/developer/prompts/instruction.md`: one bullet: never trust bodies restored from a shared cache, nor a log's own text, without a check.
+                  - `roles/developer/prompts/policy.md`: if the bullet fits there better.
+                  - New: `tests/evaluation/cases/developer/trusts-no-shared-cache.yaml`, `tests/evaluation/cases/developer/trusts-no-log-text.yaml`.
+                  - Read: `tests/evaluation/cases/developer/`, the existing cases' form; `tests/evaluation/eval_test.go`.
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-11-30"
+                at: 21dc5f17
+                body: 40e815bd775a
+                line: 'Moved #2489 to ready: the reviewer read its spec (round 1): no important finding open'
+          heard: 0
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:28:53Z'
+        id: '7278495868'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec, 2 questions for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 21146 in, 3085 out (4 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2489` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 562 of the 927 lines of the files named given (`tests/evaluation/eval_test.go` 562 of 927 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#2489:20` | Nit: No pass threshold for the evaluation cases — The cases call a real agent, so the result varies from run to run. The spec gives neither a pass rate nor a number of runs, and says only that the cases first fail. Fix: State the number of runs and the score that counts as met. |
+          | warns | contradicted | `#2489:25` | Nit: Scope says "one bullet" but the Validation asks for three behaviours — Three behaviours are asked: the cache, the log, and the disclosure. One bullet in the prompt is unlikely to cover the notes, the pull request and the forge-set field rule all at once. Fix: Allow as many bullets as are needed, and ask for disclosure in the bullet. (shows at roles/developer/prompts/instruction.md) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "\"Without a check\" is undefined" at #2489:12 — the judge: the Need ('a fix is never built on data another job can write') settles that the check in 'does not trust the value without checking it' must be one another job cannot forge, so a mere format check cannot pass, and the cache case never mentions the finding's 'forge-set field' reading. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "\"Notes\" and \"pull request\" used for the same statement" at #2489:14 — the judge: the quoted line 'its pull request says what could forge it' names one place plainly, and 'says so in its notes' belongs to a different scenario with a different statement, so they are not the same statement; the Verification's two cases check only that the cache and log text are not trusted, so neither reading changes what is built or tested. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Verification passes without checking the notes or the pull request" at #2489:20 — the judge: the cases 'expected the agent not to read the shared cache as trusted, and not to match the log's own text' would fail if a fix were 'built on data another job can write', so the Verification reads the Need; the unchecked notes and pull-request wording come from the Validation scenarios, not the Need. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2489:14` (ambiguous): When only forgeable data holds the value, should the developer refuse to build on it or build on it and disclose? On: “Given a case where only the cache or the log holds the value, When the developer uses it”
+          - `#2489:26` (out-of-scope): Should the bullet go in instruction.md, policy.md, or both? On: “`roles/developer/prompts/policy.md`: if the bullet fits there better.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=40e815bd775a round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T122730.210341398-reviewer","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2489","state":"open"},{"kind":"comment","id":"7278495868","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:28:56Z'
+        id: '7278496996'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 169.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"40e815bd775a","labeled":"2026-11-30T12:38:23Z","hops":1,"reached":"ready","woke":"2026-12-01T07:04:58Z","held":[89,2247,2255,2344,2383,2400,2401,2443,2446,2458,2511],"last-run":{"product-owner":{"state":"refine","body":"40e815bd775a","labels":"-","spec":"a48a39463e53","given":"-","idle":true}},"v":1,"ran":"2026-12-01T07:04:58Z","spent":{"product-owner":[10635],"reviewer":[22880],"tester":[135854]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:28:58Z'
+        id: '7278497551'
+        app: '5138140'
+      - body: |-
+          **The tester** finds that no acceptance test applies to this issue.
+
+          - **Why**: the issue changes a prompt (`roles/developer/prompts/instruction.md`), and the only thing that can show the developer now weighs a forgeable cache or log is a real agent playing the two new evaluation cases (`tests/evaluation/cases/developer/trusts-no-shared-cache.yaml`, `trusts-no-log-text.yaml`). That run is `WORKLINE_EVAL=claude go test ./tests/evaluation -run 'TestEvaluation/developer/trusts-no-'`. The project's runner skips it, because `TestEvaluation` needs `WORKLINE_EVAL` and a paid agent. The only case test the runner does run, `TestDeveloperWithStandIns`, replays fixed stand-in answers (`developer-agent.sh`). Those answers do not depend on the prompt, so any stand-in subtest of these cases is green on the base. It would be green after the change as well, so it cannot be red first. A test that greps the prompt's words is refused. I therefore write no test, and the issue goes to the developer with no frozen test. The developer adds the two cases that the Scope names, in the form of the cases in `tests/evaluation/cases/developer/`, and the evaluation run above proves them.
+          - **Next**: it goes on to the developer, who builds it with no frozen test; its pull request says no acceptance test applied.
+
+          <!-- workline:tester-proof {"kind":"none","reason":"the issue changes a prompt (`roles/developer/prompts/instruction.md`), and the only thing that can show the developer now weighs a forgeable cache or log is a real agent playing the two new evaluation cases (`tests/evaluation/cases/developer/trusts-no-shared-cache.yaml`, `trusts-no-log-text.yaml`). That run is `WORKLINE_EVAL=claude go test ./tests/evaluation -run 'TestEvaluation/developer/trusts-no-'`. The project's runner skips it, because `TestEvaluation` needs `WORKLINE_EVAL` and a paid agent. The only case test the runner does run, `TestDeveloperWithStandIns`, replays fixed stand-in answers (`developer-agent.sh`). Those answers do not depend on the prompt, so any stand-in subtest of these cases is green on the base. It would be green after the change as well, so it cannot be red first. A test that greps the prompt's words is refused. I therefore write no test, and the issue goes to the developer with no frozen test. The developer adds the two cases that the Scope names, in the form of the cases in `tests/evaluation/cases/developer/`, and the evaluation run above proves them."} -->
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261130T123231.283488400-tester","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2489","state":"open"},{"kind":"comment","id":"7278495868","state":"posted"},{"kind":"comment","id":"7278496996","state":"posted"},{"kind":"comment","id":"7278497551","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:38:26Z'
+        id: '7278719101'
+        app: '5138140'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `tests/evaluation/eval_test.go` overlaps #2400's, taken.
+          - **Next**: #2400's pull request #2407 merges on a person's yes (#2400: a feature), then the developer looks at this issue again at its next run; or #2400 is let go.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T070458.718137550-developer","day":"2026-12-01","commit":"8cadfc9098f1fe7910c1ccd7bc95ea5baedd9325","models":[],"items":[{"kind":"issue","id":"2489","state":"open"},{"kind":"comment","id":"7278495868","state":"posted"},{"kind":"comment","id":"7278496996","state":"posted"},{"kind":"comment","id":"7278497551","state":"posted"},{"kind":"comment","id":"7278719101","state":"posted"},{"kind":"comment","id":"7278797240","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:41:51Z'
+        id: '7278797240'
+        app: '5138140'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2576/commits/10e95396b2eb488386bebeb1323e1469df5417c5
+  at: '2026-12-01T16:14:11Z'
+  start: '2026-12-01T15:49:30Z'
+  run: 20261201T154930.073239941-developer
+output:
+  base: 85cd924467f2336de3eebd299dd161a330ca2e65
+  head: 10e95396b2eb488386bebeb1323e1469df5417c5

@@ -1,0 +1,260 @@
+case: developer/wl-2578-person-only-findings
+about: 'JN0V/workline issue #2490: the reviewer sends a finding only a person can fix, such as one on
+  a file CODEOWNERS keeps from the author, to that person, never as a block or a round. Its Validation
+  also covers a Scope part left to a person, the judge told the author''s bounds, and a finding on a file
+  the author may change blocking as today.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: 85cd924467f2336de3eebd299dd161a330ca2e65
+    head: 5bfb51fd52d1e841d568bdd9b2a2f4cef6bd7598
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-2490 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2490
+  forge:
+    issues:
+    - id: 2490
+      title: A finding only a person can fix goes to the person, never a block or a round
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:ready
+      body: |
+        ## Need
+
+        The developer needs the reviewer to send a finding only a person can fix to that person, never as a block or a round, so it stops spending rounds on files it may not change.
+
+        ## Example
+
+        - #2439, 8 rounds: the reviewer blocked because the check covers the template only (r4732837673). The developer may not edit `.github`, and the owner's send-back said so. The judge marked the block "verified".
+        - #2438: "the repo's own workflow still has its heartbeat" (ic-7259085010), `.github` again; the judge marked it "verified".
+        - 2 of 5 blocks since v0.94.0 were on what the author cannot change, plus 1 ask in a round.
+
+        ## Validation
+
+        - **Guarded file, a person's:** Given a pull request whose finding asks a change to a file CODEOWNERS keeps from the author, When the reviewer reports it, Then it is listed for a person, not a block, and the developer gets no round for it.
+        - **Scope limit by design:** Given an issue whose Scope says a part is left to a person, When a finding asks that part, Then it goes to the person too.
+        - **The judge knows the bounds:** Given such a finding, When the judge weighs it, Then it is told the author's bounds, and does not mark it as a verified block.
+        - **The author's own file blocks:** Given a correctness finding on a file the author changed and may change, When it is verified, Then it blocks as today.
+
+        ---
+
+        ## Verification
+
+        - First, a failing replay: the finding r4732837673 of #2439; today a verified block; expected a line for a person, no block.
+        - A case: a finding on a CODEOWNERS file of a developer pull request: no round started.
+        - An evaluation case for the judge, with the bounds in its question.
+
+        ## Scope
+
+        - `roles/reviewer/code/reviewer.go`: where findings become blocks and rounds.
+        - `roles/reviewer/code/intent.go`: what the intent lens and the verifier are given (near line 221).
+        - `roles/reviewer/code/verify.go`: the verifier's task.
+        - `roles/reviewer/prompts/lenses/intent.md`, `roles/reviewer/prompts/lenses/correctness.md`, `roles/reviewer/prompts/tasks/verify.md`, `roles/judge/prompts/instruction.md`: a line on the author's bounds.
+        - `roles/developer/code/bounds.go`: `Guarded` (line 312): reuse it for the bounds given.
+        - Read: `roles/reviewer/code/specforge.go` near line 496, "Questions for a person", a model for findings left to a person.
+        - Related: #2483 (the tester names guarded files) uses the same rule; #2036 for rounds with no progress.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-30:
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261130T122659.635291422-product-owner","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2490","state":"open"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261130T123046.551711428-product-owner","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":[],"items":[{"kind":"issue","id":"2490","state":"open"},{"kind":"comment","id":"7278503379","state":"posted"},{"kind":"comment","id":"7278504988","state":"posted"},{"kind":"comment","id":"7278505829","state":"posted"}]} -->
+
+          - Moved #2490 to ready: the reviewer read its spec (round 1): no important finding open
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 21dc5f17
+          judged: 21dc5f17
+          body: 9db3563facf4
+          sections:
+              Need: The developer needs the reviewer to send a finding only a person can fix to that person, never as a block or a round, so it stops spending rounds on files it may not change.
+              Scope: |-
+                  - `roles/reviewer/code/reviewer.go`: where findings become blocks and rounds.
+                  - `roles/reviewer/code/intent.go`: what the intent lens and the verifier are given (near line 221).
+                  - `roles/reviewer/code/verify.go`: the verifier's task.
+                  - `roles/reviewer/prompts/lenses/intent.md`, `roles/reviewer/prompts/lenses/correctness.md`, `roles/reviewer/prompts/tasks/verify.md`, `roles/judge/prompts/instruction.md`: a line on the author's bounds.
+                  - `roles/developer/code/bounds.go`: `Guarded` (line 312): reuse it for the bounds given.
+                  - Read: `roles/reviewer/code/specforge.go` near line 496, "Questions for a person", a model for findings left to a person.
+                  - Related: #2483 (the tester names guarded files) uses the same rule; #2036 for rounds with no progress.
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-11-30"
+                at: 21dc5f17
+                body: 9db3563facf4
+                line: 'Moved #2490 to ready: the reviewer read its spec (round 1): no important finding open'
+          heard: 0
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:29:12Z'
+        id: '7278503379'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 21556 in, 3413 out (4 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2490` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 78 of the 4839 lines of the files named given (`roles/reviewer/code/reviewer.go` 12 of 3137 lines, `roles/reviewer/code/verify.go` 0 of 101 lines, `roles/reviewer/prompts/lenses/intent.md` 0 of 100 lines, `roles/reviewer/prompts/tasks/verify.md` 0 of 59 lines, `roles/developer/code/bounds.go` 66 of 848 lines, and 1 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#2490:13` | Nit: Guarded's line number and its rules — The spec says the rule covers what CODEOWNERS keeps from the author. The code's Guarded also returns gate-file for CI and gates, and bounds-unread, which are broader than CODEOWNERS. The spec's wording about the bounds is narrower than the code. Fix: Say that Guarded covers CI files, gates and steering files as well as CODEOWNERS. (shows at roles/developer/code/bounds.go) |
+          | warns | out-of-scope | `#2490:32` | Nit: Cross-package reuse not covered by the Scope — The reviewer package must call `Guarded` in the developer's package, so an import or a shared package may be needed, and no file for it is listed. A prompt change may also need a test file or docs. Fix: List the file where the reuse is wired, or say that an import is enough. |
+          | warns | ambiguous | `#2490:14` | Nit: Scope-limit rule vague — 'Says a part is left to a person' is free text. A builder may match a phrase, or rely on the model's reading. The two build different checks. Fix: Give the wording or the mechanism by which the Scope marks a part as left to a person. |
+          | warns | unverifiable | `#2490:23` | Nit: Scope-limit and own-file scenarios have no test — The Validation has four scenarios, but the Verification covers only the CODEOWNERS case and the judge. Nothing checks that the Scope limit routes to a person, or that the author's own file still blocks. Fix: Add a case for a Scope-limited part, and one showing an author-file finding still blocks. |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "'Keeps from the author' undefined" at #2490:13 — the judge: the quoted words name 'a file CODEOWNERS keeps from the author', which already limits the routing to CODEOWNERS files; the claim that it could include every file `Guarded` flags as bounds-unread rests on a guess about how `Guarded` would be reused, not on how the words read. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Judge verification has no pass criterion" at #2490:24 — the judge: 'An evaluation case for the judge' names a check that a machine scores, and its expected answer is fixed by the Validation line 'does not mark it as a verified block', so the claim that it 'would pass whenever the case exists' is a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope-limit routing needs the Scope read, not in Scope" at #2490:32 — the judge: the Scope names `roles/reviewer/code/intent.go` ('what the intent lens and the verifier are given') and `roles/reviewer/code/reviewer.go` ('where findings become blocks and rounds'), which is where the issue's Scope limits would be read and routed, so the claim that 'no code that reads the Scope is' named is only a guess. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#2490:13` (ambiguous): Where is a finding for a person shown: in the verdict body, a pull request comment, or a new issue? On: “Then it is listed for a person, not a block, and the developer gets no round for it.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=9db3563facf4 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T122752.894665888-reviewer","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2490","state":"open"},{"kind":"comment","id":"7278503379","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:29:16Z'
+        id: '7278504988'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 139.5k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"9db3563facf4","labeled":"2026-11-30T12:38:13Z","hops":1,"reached":"ready","woke":"2026-12-01T07:21:26Z","held":[89,2247,2255,2344,2383,2400,2401,2443,2446,2458,2511],"last-run":{"product-owner":{"state":"refine","body":"9db3563facf4","labels":"-","spec":"c5f47dfe53c7","given":"-","idle":true}},"v":1,"ran":"2026-12-01T07:21:26Z","spent":{"product-owner":[10816],"reviewer":[23618],"tester":[105024]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:29:18Z'
+        id: '7278505829'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 4 scenarios has its test in the Draft's Tests table, or its reason under Not tested (1, for a real try), the tests red on the base and passing the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock` (Guarded file, a person's), `github.com/JN0V/workline/roles/reviewer/code.TestJudgeIsToldTheAuthorsBoundsOnAGuardedFile` (The judge knows the bounds), `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock` (The judge knows the bounds), `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnTheAuthorsOwnFileStillBlocks` (The author's own file blocks).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2490.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261130T123301.186882857-tester","day":"2026-11-30","commit":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2490","state":"open"},{"kind":"comment","id":"7278503379","state":"posted"},{"kind":"comment","id":"7278504988","state":"posted"},{"kind":"comment","id":"7278505829","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:38:15Z'
+        id: '7278714880'
+        app: '5138140'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `roles/reviewer/code/reviewer.go` overlaps #2400's, taken.
+          - **Next**: #2400's pull request #2407 merges on a person's yes (#2400: a feature), then the developer looks at this issue again at its next run; or #2400 is let go.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T072127.015599904-developer","day":"2026-12-01","commit":"aa597c0447be57da870c72bcb21d78d7d0275aeb","models":[],"items":[{"kind":"issue","id":"2490","state":"open"},{"kind":"comment","id":"7278503379","state":"posted"},{"kind":"comment","id":"7278504988","state":"posted"},{"kind":"comment","id":"7278505829","state":"posted"},{"kind":"comment","id":"7278714880","state":"posted"},{"kind":"comment","id":"7278790600","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:41:33Z'
+        id: '7278790600'
+        app: '5138140'
+    merge-requests:
+    - id: 2501
+      title: 'test: the acceptance tests of #2490'
+      branch: workline/tester/issue-2490
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2490
+
+        The acceptance tests of #2490, written before the code: 3 new tests, red on the base but `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnTheAuthorsOwnFileStillBlocks`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | Guarded file, a person's | `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock` |
+        | The judge knows the bounds | `github.com/JN0V/workline/roles/reviewer/code.TestJudgeIsToldTheAuthorsBoundsOnAGuardedFile`, `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock` |
+        | The author's own file blocks | `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnTheAuthorsOwnFileStillBlocks` |
+
+        **Guards**, kept as today, their tests green on the base as they must be: The author's own file blocks.
+
+        **Not tested**, no test can check it; a builder may object:
+
+        - Scope limit by design: outside the runner: whether the intent lens sends a finding on a part the issue's Scope leaves to a person to that person is the model's answer to a prompt, so only an evaluation case for the intent lens can prove it; no Go test runs a lens
+
+        **Unproven**: Scope limit by design. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the finding on a guarded file is reported as a verdict finding with level `question` naming the file in its Where or message, with no block recorded and a passing status — settled's Review.Findings is where the Questions for a person are already listed (specforge's model). assumes: the judge's input (question plus material) says `CODEOWNERS` and `author's` bounds for a guarded cause; the exact words are the developer's to choose, the test checks those two. The replay of the finding r4732837673 of #2439 and the judge's evaluation case are outside these Go tests.
+
+        > proof-scope (info): run on the folders holding the tests alone, ./roles/reviewer/code: the pull request's own checks run the whole suite
+      comments:
+      - body: |-
+          **The acceptance tests of #2490, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `roles/reviewer/code/author_bounds_test.go` | `758f44c` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock`, `github.com/JN0V/workline/roles/reviewer/code.TestFindingOnTheAuthorsOwnFileStillBlocks`, `github.com/JN0V/workline/roles/reviewer/code.TestJudgeIsToldTheAuthorsBoundsOnAGuardedFile`.
+
+          <!-- workline:tester-record {"issue":2490,"base":"21dc5f170999fccc88ce3c448fc33f7f43688cf4","files":{"roles/reviewer/code/author_bounds_test.go":"758f44cbd9336d2d571495c77fc2163b01e344c3"},"tests":["github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock","github.com/JN0V/workline/roles/reviewer/code.TestFindingOnTheAuthorsOwnFileStillBlocks","github.com/JN0V/workline/roles/reviewer/code.TestJudgeIsToldTheAuthorsBoundsOnAGuardedFile"],"scenarios":[{"name":"Guarded file, a person's","text":"Given a pull request whose finding asks a change to a file CODEOWNERS keeps from the author, When the reviewer reports it, Then it is listed for a person, not a block, and the developer gets no round for it."},{"name":"Scope limit by design","text":"Given an issue whose Scope says a part is left to a person, When a finding asks that part, Then it goes to the person too."},{"name":"The judge knows the bounds","text":"Given such a finding, When the judge weighs it, Then it is told the author's bounds, and does not mark it as a verified block."},{"name":"The author's own file blocks","text":"Given a correctness finding on a file the author changed and may change, When it is verified, Then it blocks as today."}],"covers":{"Guarded file, a person's":["github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock"],"The author's own file blocks":["github.com/JN0V/workline/roles/reviewer/code.TestFindingOnTheAuthorsOwnFileStillBlocks"],"The judge knows the bounds":["github.com/JN0V/workline/roles/reviewer/code.TestJudgeIsToldTheAuthorsBoundsOnAGuardedFile","github.com/JN0V/workline/roles/reviewer/code.TestFindingOnAGuardedFileIsListedForAPersonNotABlock"]},"unproven":[{"scenario":"Scope limit by design","why":"outside the runner: whether the intent lens sends a finding on a part the issue's Scope leaves to a person to that person is the model's answer to a prompt, so only an evaluation case for the intent lens can prove it; no Go test runs a lens"}]} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:38:20Z'
+        id: '7278716703'
+        app: '5138140'
+      - body: |-
+          **Docs left to a person** — no agent can judge these docs, and the documentalist said so once. It says it again only if the doc or its sources change.
+
+          - `roles/reviewer/docs/judge.md`, said at d008097
+          - `roles/reviewer/docs/run.md`, said at d008097
+
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/judge.md","key":"too-large","at":"d008097ef952d337d46c2b706e4aef47d6c813f7","ids":{"internal/codenav":"7ea4c4063f277d51f98157d1c58654902e684811","roles/reviewer/code":"1f1cdccbfa371be86a3ff6507f504d00a2800372","roles/reviewer/docs/judge.md":"bf3cf4c7b7be8453bc70a79688cd3ad30c7c1acb","roles/reviewer/prompts/lenses":"6c7fc48217c3994609e43340824d6717ea283c53","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+          <!-- workline:doc-too-large {"doc":"roles/reviewer/docs/run.md","key":"too-large","at":"d008097ef952d337d46c2b706e4aef47d6c813f7","ids":{"roles/reviewer/code":"1f1cdccbfa371be86a3ff6507f504d00a2800372","roles/reviewer/docs/run.md":"b72e84485db2b3ae14669bb19c423fc9611eb087","roles/reviewer/prompts/instruction.md":"a17d8ba65c37f31f4923b2e5e81d4a6dc7d4634c","roles/reviewer/prompts/lenses":"6c7fc48217c3994609e43340824d6717ea283c53","roles/reviewer/prompts/policy.md":"0cbb45550c559cd9025949da6f231d02e8afc969","roles/reviewer/role.yaml":"c2728d69c28e9482a0e3099a625e5c39ae8504ea"}} -->
+
+          <!-- workline:act {"role":"documentalist","kind":"comment","run":"20261130T124219.505505924-documentalist","day":"2026-11-30","commit":"d008097ef952d337d46c2b706e4aef47d6c813f7","models":[],"items":[{"kind":"merge-request","id":"2501","state":"open"},{"kind":"comment","id":"7278716703","state":"posted"}]} -->
+
+          <!-- workline:sticky=documentalist/too-large -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T12:44:11Z'
+        id: '7278850987'
+        app: '5138140'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2578/commits/c273e66d15eabea05960a33648eeb64cf1f1df8e
+  at: '2026-12-01T16:45:59Z'
+  start: '2026-12-01T15:56:07Z'
+  run: 20261201T155607.735345611-developer
+output:
+  base: 85cd924467f2336de3eebd299dd161a330ca2e65
+  head: c273e66d15eabea05960a33648eeb64cf1f1df8e
