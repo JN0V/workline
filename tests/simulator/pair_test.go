@@ -58,11 +58,14 @@ type scriptedCall struct {
 	Tick   int
 	Role   string
 	Answer string // its file, "" when none was left
-	Task   string
+	Task   string // what it received: its task, a retry's feedback after
 }
 
 func (s *scripted) Propose(r agent.Request) (agent.Call, error) {
 	task, _ := os.ReadFile(filepath.Join(r.RunDir, "in", "task.md"))
+	// What the agent receives: its task, then the feedback of a run
+	// asked again in place (received, as the simulator's).
+	task = received(r.RunDir, task)
 	// PAIR_DUMP=<folder> keeps each task given, as SIM_DUMP does.
 	if d := os.Getenv("PAIR_DUMP"); d != "" {
 		_ = os.WriteFile(filepath.Join(d, fmt.Sprintf("%d-%s.md", len(s.calls)+1, r.Role.Name)), task, 0o644)
