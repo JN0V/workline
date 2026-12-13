@@ -241,8 +241,15 @@ func (c claude) Propose(req Request) (Call, error) {
 }
 
 // atCap is what an agent stopped at its turn cap is told, its session
-// resumed with no tool and one turn.
-const atCap = "Your turns are spent: you may read nothing more. Answer now, with what you read, as # Answer in your instructions says: your tests as patches, each file whole, and a covers entry for each scenario."
+// resumed with no tool and one turn. It names the kinds the call answers with, whatever its task: a second
+// reader's note, an objection's answer, a tester's tests.
+func atCap(kinds []string) string {
+	s := "Your turns are spent: you may read nothing more. Answer now, with what you read, as # Answer in your instructions says"
+	if len(kinds) > 0 {
+		s += ", with its kinds alone: `" + strings.Join(kinds, "`, `") + "`"
+	}
+	return s + "."
+}
 
 // answerAtCap resumes a session that stopped at its turn cap, in the same
 // read tree, with no tool and one turn, and gives its answer; its tokens,
@@ -258,7 +265,11 @@ func answerAtCap(ctx context.Context, bin, systemFile, dir, session string, req 
 	}
 	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Dir, cmd.WaitDelay, cmd.Env = dir, waitAfterTimeout, claudeEnv(os.Environ())
-	cmd.Stdin = strings.NewReader(atCap)
+	var kinds []string
+	if req.Role != nil {
+		kinds = req.Role.Asked().Intentions
+	}
+	cmd.Stdin = strings.NewReader(atCap(kinds))
 	proc.InGroup(cmd)
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
