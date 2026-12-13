@@ -18,7 +18,9 @@
   unbridled"](#amendment-2026-12-11-g2-drops-the-product-owner-unbridled);
   2026-12-12, [structure first, then the chain simulated, then the
   rules role by
-  role](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role)
+  role](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role);
+  2026-12-12, [no line target; nothing kept that serves
+  nothing](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -384,9 +386,9 @@ one, re-gated as work goes.
   regrouped by layer; the deletions of §5 and
   `deadcode` in CI; `stepOf` last.
 - **G4**: 0 wrong-way import; each unit's tests pass alone in under
-  60 s; the top-level directories are the blocks; non-test Go at 119k
-  lines or fewer (126.6k today, an estimate of the deletions, not a
-  measure); `deadcode` reports 0.
+  60 s; the top-level directories are the blocks; `deadcode` reports
+  nothing outside `tests/deadcode-kept.tsv`. No line count: dropped by
+  [the second amendment of 2026-12-12](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing).
 - **If it fails**: a move turns a test red, revert that pull request
   and go on. Not done on time: the moves finish before V1 (structure is
   final at 1.0), `stepOf` goes after; the V1 date moves by the days
@@ -433,8 +435,8 @@ one, re-gated as work goes.
 | DomoticsCore line merges | 10 or more a week |
 | Judgement sentences left | only down; the five gone at G2 |
 | Seam tests green | 8 at G3 |
-| Wrong-way imports; `deadcode` findings | 0 and 0 at G4 |
-| Non-test Go lines | 119k or fewer |
+| Wrong-way imports; `deadcode` findings | 0, and none outside `tests/deadcode-kept.tsv`, at G4 |
+| Inventory rules marked delete still in the code | 0 after each role's rework (step 3); no line count ([amendment](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)) |
 | Releases a day | 1 or fewer |
 
 ## The decisions taken
@@ -730,6 +732,45 @@ Decided by the maintainer on 2026-12-12.
     steps run one after the other.
 - **Estimate**: the pure moves, 1 to 2 days of work; the contract
   change, 1 to 2 days. No V1 date is given.
+
+## Amendment 2026-12-12: no line target; nothing kept that serves nothing
+
+Decided by the maintainer on 2026-12-12: "It is not a question of
+quantity. If the code is relevant and needed, it is kept. No limit is
+set on code. What we want is no code that serves nothing and no
+structure that is useless. The code will be cleaned naturally when the
+roles are reworked, or not."
+
+- **No line count, as a gate or a target.** Gone:
+  - G4's "non-test Go at 119k lines or fewer (126.6k today, an estimate
+    of the deletions, not a measure)";
+  - the [measure](#measures) "Non-test Go lines: 119k or fewer";
+  - [the move plan's deletions](../research/structure-v2-rules-2026-12/moves.md#deletions-m9),
+    sized to reach 119k.
+- **Size is a signal, never a reason to cut code**, as
+  [ADR-0077 §3](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)
+  already says.
+- **No code that nothing reaches**: held by CI. `tests/deadcode_test.go`
+  fails when `deadcode` reports a function outside
+  `tests/deadcode-kept.tsv`, the test hooks
+  [§5](#5-no-dead-code-delete-on-measurement) keeps. G4 keeps this
+  criterion, so worded.
+- **No structure that serves nothing**: a package, a feature, a
+  setting or a rule no role needs. Judged when its role is reworked
+  (step 3 of [the first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role)),
+  and deleted then, with its conformance cases. What is relevant and
+  needed stays, whatever its size.
+- **The tester's curator stays**: it is meant to clean the tests;
+  [#2883](https://github.com/JN0V/workline/issues/2883) turns it back on.
+- **Edited in place**: G4 and [the measures](#measures), so that no
+  line count is left to meet.
+- **Superseded where they conflict**, their text left as written, in
+  [the first amendment of
+  2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role):
+  - step 1, "and the M9 deletions ready by then": M9's deletions are
+    not made with the moves;
+  - "Gates: G3 and G4 keep their criteria": G4 loses its line count.
 
 ## Gate log
 

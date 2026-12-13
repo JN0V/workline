@@ -64,7 +64,7 @@ Neither file is touched by M1, M2 or M3. Every move that touches them is marked 
 | **M7b** | **Done, 2026-12-12** (below). The shared half of backlog (state, labels, ledger, marks, what every role reads) to `internal/line/issue/record` | 33 files, 332 declarations; 75 importing files | After M7a | Export in place, cut in place, then move; each proven | After M7a |
 | **M7c** | **Done, 2026-12-12** (below). The product owner's acts: what is left of `internal/backlog`, moved whole to `roles/product-owner/code/acts`, behind the contract of M6d | 33 files, 382 declarations, 8,322 lines; 35 test files | After M6d and M7b | One package move, once the contract exists | After M6d |
 | **M8** | The rest by layer: `checks` (`gate`, `linters`, `hooks`, `kit/commitmsg`); `runner` (`agent`, `role`, `contract`, `rolefs`, `tools`, `report`, `kit/worktree`, `kit/codepick`); `line/states` (`routing`, `tick`, `stall`, `wake`, the line's own files); `machine` (`doctor`, `setup`, `packs`); the marks | About 25,000 lines in about 12 pull requests, one per unit (estimate) | Little: import lines | Renames and import lines; each one shrinks the pending list of M1 | With each other, one unit each |
-| **M9** | Deletions | See below | The drafts they come from | Not moves: each on its measure | After M8, or beside it |
+| **M9** | Deletions | See below | The drafts they come from | Not moves: each on its measure ([ADR-0078 §5](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement), [§10](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed)), not to a line count | After M8, or beside it |
 | **M10** | `stepOf` (`internal/line/states.go:156`, 375 lines, 40 rule codes) cut into "gather the facts" and `decide(facts)`. **Last, and droppable.** | 1 file of 1,267 lines | Every fix on the line | Not a move: the 324 routing cases and the simulator | Alone |
 
 ## M6b as done
@@ -169,29 +169,28 @@ The maintainer decided on 2026-12-10 ([#2838](https://github.com/JN0V/workline/p
 
 ## Deletions (M9)
 
-The gate asks for 119k lines of non-test Go at most; the tree has 129.4k. About 10.5k must go. What is measured:
+No line target ([the maintainer's decision of 2026-12-12](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing)): code that is relevant and needed stays, whatever its size. What `deadcode` reports goes now (M9a). The rest below goes on its own measure or decision, not to reach a count. The lines say each one's size, not a goal.
 
 | What | Lines | State |
 |---|---|---|
-| The curator (`origin/chore/remove-curator`) | about 3,300 with tests, 85 files | A branch exists |
-| The reviewer's lens residue (draft [#2795](https://github.com/JN0V/workline/pull/2795)) | 628 in `reviewer.go`; 8,250 with tests | A draft exists |
 | `deadcode`'s findings (M9a) | 38 out of 131,320 | Done, 2026-12-12 ([below](#m9a-as-done-2026-12-12)) |
 | `forge/command.go`, the `cmd:` forge | 615; 333 with tests | Reachable: a feature to delete ([ADR-0078 §10](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#10-forgejo-removed)), not dead code |
-| `kit/codepick` | 2,367 | Only once every role reads the repository |
-| The rules marked delete in [the inventory](inventory.md) | Not summed | Each on its proof |
+| The reviewer's lens residue (draft [#2795](https://github.com/JN0V/workline/pull/2795)) | 628 in `reviewer.go`; 8,250 with tests | On §5's measure: if `free2` is level ([ADR-0078 §5](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement)) |
+| `kit/codepick` | 2,367 | On §5's measure: once every role reads the repository |
+| The rules marked delete in [the inventory](inventory.md) | Not summed | Each deleted when its role's rework finds it unused |
 | `sample`, `inspector`, `wake` | 4,271, 895, 1,196 | V1 decisions |
 
-Without the V1 decisions the 119k is not reachable by my count; this is an estimate.
+**Kept: the tester's curator.** It is meant to clean the tests; the maintainer kept it on 2026-12-12, and [#2883](https://github.com/JN0V/workline/issues/2883) turns it back on. The branch `origin/chore/remove-curator` is not merged.
 
 ### M9a as done, 2026-12-12
 
 - **`deadcode` fails CI.** `tests/deadcode_test.go` runs it (golang.org/x/tools v0.54.0, pinned in test.yml's `rest` job) from every main package of the module, the shipped `cmd/workline` and the unshipped tools (`internal/checks/linters/gen`, `tests/evaluation/{liverate,meaning,summary}`), with every `workline_*` build tag on, once each for linux, darwin and windows. A function is dead when every system that builds its file reports it: one in a `_windows.go` file is judged on windows alone. A function it reports is deleted, moved into its package's tests, or kept with why in `tests/deadcode-kept.tsv`; a kept line no longer reported fails too.
 - **What it does not hold:** a function live only in an unshipped main package or in a tagged engine (`worktext.Table.With`, `workline_alias`) counts as live, though the release binary never reaches it. The safe side: nothing live is deleted.
-- **G4's "`deadcode` reports 0"** ([ADR-0078, phase 4](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-4-structure-v2-and-deletions)) means 0 outside the kept table: §5 keeps the test hooks, and the 7 kept are hooks other packages' tests call.
+- **G4's "`deadcode` reports nothing outside `tests/deadcode-kept.tsv`"** ([ADR-0078, phase 4](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-4-structure-v2-and-deletions)), "reports 0" before the second amendment of 2026-12-12: §5 keeps the test hooks, and the 7 kept are hooks other packages' tests call.
 - **The roots are the main packages, not the tests.** A function only tests reach is dead in the binary. With `-test`, deadcode reported nothing at `5a4337198`.
 - **It reported 15** at `5a4337198`: 13 on every system, and the 2 Windows stubs on windows alone. 5 were moved into the tests that alone called them (the forge's conditional read, the developer's `body` and `mergeRequest`, the tester's `readIDs`, liverate's `weekly`). The 2 Windows stubs (`proc.inGroup`, `proc.killGroup`) were deleted. 7 test hooks are kept, each called from another package's tests. `worktext.Table.With` is live in the `workline_alias` engine.
 - **Lines**, every tracked `.go` file but `_test.go`, all build tags: 131,320 in 445 files at `5a4337198`, 131,282 after (−38). Tests: 84,906 to 85,190 (+284, the check, its case and the moved helpers). Counted so at `6855d082f`, the tree gives 129,519 in 382 files, not the 129,432 in 376 above. The 87 lines apart are not explained.
-- **What `deadcode` cannot catch** is still reached from the binary, by a command or a setting: the `cmd:` forge, `sample`, `inspector`, `wake`, the curator, the lenses. Those are the deletions left; each deletes a feature, with its conformance cases.
+- **What `deadcode` cannot catch** is still reached from the binary, by a command or a setting: the `cmd:` forge, `sample`, `inspector`, `wake`, the lenses. Those are the deletions left, each a feature deleted with its conformance cases: the `cmd:` forge in phase 4 (§10), `sample`, `inspector` and `wake` at V1, the lenses and `kit/codepick` on §5's measure. Anything else no role needs goes when its role is reworked. The curator is kept (above).
 
 ## Where each role's rules become one place
 
