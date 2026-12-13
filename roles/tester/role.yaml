@@ -66,6 +66,11 @@ duties:
 # product owner, the issue's Verification written from the tests, a
 # person's kept (ADR-0066).
 intentions: [patch, covers, note, comment, label, verification]
+# Each test file whole, `file` and `content`, never a diff: the answer's
+# contract shows the agent that shape (a diff shown there was sent, did
+# not apply, and was refused). An objection's answer may still give a
+# diff of one of its tests, its task says.
+patch-shape: whole
 
 without-ai: pass   # with none, nothing is written: the issue waits for its tests
 

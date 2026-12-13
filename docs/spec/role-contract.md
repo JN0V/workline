@@ -154,6 +154,9 @@ duties:
                                 # `test-paths` unset: the generic test files
 
 intentions: [commit-message, note]   # subset of the catalogue below
+patch-shape: diff                # how its agent writes a patch, shown in the output
+                                # contract: `diff`, a unified diff (the default), or
+                                # `whole`, each file whole with `file` and `content`
 acts: [note]                    # the kinds of act it applies; another is refused, the proposal whole.
                                 # Each act it applies as a comment carries a hidden record
                                 # (role, kind, run, day, commit, models, items read), the same for every role

@@ -56,6 +56,19 @@ var contracts = map[string]string{
 	"covers":         `- covers: {scenario: "Two by three", tests: ["CalcTest.twoByThree"]}  # one for each scenario, its name as the issue writes it; each test as the project's test report names it, its class and name dot-joined, or its name alone; one test may cover several scenarios; or reason: "why no new test, in your words", in place of tests`,
 }
 
+// wholePatch is the patch's shape for a role whose agent writes each file
+// whole (role.PatchWhole): the tester's post reads `file` and `content`,
+// and a diff shown here was sent, did not apply, and was refused.
+const wholePatch = "- patch:\n    file: path/of/the/file\n    content: |\n      the file whole, every line as it will read: never a diff"
+
+// contract is the shape of an intention, as the role's agent writes it.
+func contract(r *role.Role, kind string) string {
+	if kind == "patch" && r.PatchShape == role.PatchWhole {
+		return wholePatch
+	}
+	return contracts[kind]
+}
+
 // engineOnly are the kinds the engine makes and the agent never writes,
 // left out of the output contract: an effort is split from an order
 // (ADR-0040), the task telling how when the project keeps one; the
@@ -167,7 +180,7 @@ func Prompt(req Request) (system, user string, err error) {
 	}
 	for _, k := range req.Role.Intentions {
 		if !engineOnly[k] && (!tree || k != "patch") {
-			s.WriteString(contracts[k] + "\n")
+			s.WriteString(contract(req.Role, k) + "\n")
 		}
 	}
 	if tree {
