@@ -572,7 +572,7 @@ func (a *acting) refining(c record.Proposal) error {
 			// Ready already, kept: it goes to its tests only when it waits
 			// for them, no Draft nor proof kind of its own (#788); its
 			// labels left as they are otherwise.
-			if slices.Contains(is.Labels, record.LabelNeedsTests) || !toTestsFirst(a.repo, *is) {
+			if slices.Contains(is.Labels, record.LabelNeedsTests) || !toTestsFirst(a.repo) {
 				return nil
 			}
 			drafts, err := f.OpenMergeRequests(testmark.TestsBranch)
@@ -620,7 +620,7 @@ func (a *acting) refining(c record.Proposal) error {
 		// Where the project routes the tester, an issue goes to its
 		// tests first: the tester's result makes it
 		// ready (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 3); with a kind picked, to ready.
-		if c.Proof == nil && toTestsFirst(a.repo, *is) {
+		if c.Proof == nil && toTestsFirst(a.repo) {
 			add = []string{record.LabelNeedsTests}
 			remove = append(remove, record.LabelReady)
 		}
@@ -729,7 +729,7 @@ func keepBody(f forge.Forge, role string, t forge.Target, read, body string, sou
 // its tests (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md): the project routes the tester. A
 // Validation in prose goes too: the tester names its scenarios (#855,
 // #1019), never ready with its tests skipped.
-func toTestsFirst(repo string, _ forge.Issue) bool {
+func toTestsFirst(repo string) bool {
 	line, err := routing.Load(repo)
 	return err == nil && line.Runs("tester")
 }

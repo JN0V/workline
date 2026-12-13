@@ -268,7 +268,10 @@ func cleanReview(is forge.Issue, notes []forge.Note, rec, now Record, had bool) 
 		return false
 	}
 	if unread, _ := record.ScenariosUnread(is, st); unread {
-		return false // its Validation for the agent to rewrite: no ready without it
+		// Its Validation in prose: the agent's, to rewrite or propose its
+		// scenarios. No ready is held on it now: this spends an agent
+		// call where the no-agent ready would do.
+		return false
 	}
 	counted := len(record.Counted(notes, is))
 	return counted <= record.Heard(st, counted)
