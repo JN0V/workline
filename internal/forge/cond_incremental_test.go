@@ -196,3 +196,67 @@ func TestGitHubReadsBlockersAndSubIssuesOnlyWhenMoved(t *testing.T) {
 		t.Errorf("a beat with #1's blockers counted anew sent %q: want the listing, #1's blockers", counted)
 	}
 }
+
+// labelGH is a gh answering the open issues' listing from the file
+// issues in dir, an issue's label events, put on by alice, and her
+// access.
+const labelGH = `hdr() { case "$*" in *--include*) printf 'HTTP/2.0 200 OK\r\n\r\n';; esac; }
+case "$*" in
+*issues\?state=open*) hdr; cat "$DIR/issues" ;;
+*/events*) echo '{"label":"workline:ready","added":true,"author":"alice","bot":false,"created":"2026-11-28T10:00:00Z"}' ;;
+*/permission*) echo write ;;
+esac
+`
+
+// Read incrementally, an open issue's label events, and the access of
+// who put them, are read again only when it moved: a quiet beat reads
+// the listing alone (the tick's backlog trigger reads them each beat).
+func TestGitHubReadsLabelEventsOnlyWhenMoved(t *testing.T) {
+	repo, dir := t.TempDir(), t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(err, string(out))
+	}
+	t.Setenv("DIR", dir)
+	list := func(updated1 string) {
+		t.Helper()
+		issues := `{"id":1,"updated":"` + updated1 + `","title":"a","body":"","labels":["workline:ready"]}` + "\n" +
+			`{"id":2,"updated":"2026-11-28T10:00:00Z","title":"b","body":"","labels":["workline:ready"]}` + "\n"
+		if err := os.WriteFile(filepath.Join(dir, "issues"), []byte(issues), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := fakeGH(t, labelGH)
+	ReadIncrementally(true)
+	t.Cleanup(func() {
+		ReadIncrementally(false)
+		readConditionally(false)
+		answers.m, answers.repo, answers.path = nil, "", ""
+	})
+	beat := func() []string {
+		t.Helper()
+		answers.m, answers.repo, answers.path = nil, "", ""
+		_ = os.Remove(calls)
+		g := &github{repo: repo}
+		if _, err := g.Issues(); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range []int{1, 2} {
+			events, err := g.LabelEvents(id)
+			if err != nil || len(events) != 1 || !events[0].Added || !events[0].Writer || events[0].Author != "alice" {
+				t.Fatalf("#%d's label events: %+v, %v", id, events, err)
+			}
+		}
+		return callsIn(t, calls)
+	}
+	list("2026-11-28T10:00:00Z")
+	if first := beat(); len(first) != 4 {
+		t.Errorf("a first beat sent %q: want the listing, each issue's label events, alice's access once", first)
+	}
+	if quiet := beat(); len(quiet) != 1 || !strings.Contains(quiet[0], "state=open") {
+		t.Errorf("a beat with nothing moved sent %q: want the listing alone", quiet)
+	}
+	list("2026-11-28T11:00:00Z")
+	if moved := beat(); len(moved) != 3 || !strings.Contains(moved[1], "issues/1/events") {
+		t.Errorf("a beat with #1 moved sent %q: want the listing, #1's label events, alice's access", moved)
+	}
+}

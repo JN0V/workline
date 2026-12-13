@@ -1188,7 +1188,29 @@ func (g *github) CloseMilestone(title string) error {
 // LabelEvents reads the issue's events, labeled and unlabeled, each with
 // its actor: an app's (a user of type Bot) is a bot's; a person's write
 // access read once each, as a commenter's (ADR-0038).
+//
+// Read incrementally (#2443), an open issue's label events kept, their
+// actors' access read, are used while it did not move: a label put on or
+// taken off moves it.
 func (g *github) LabelEvents(id int) ([]LabelEvent, error) {
+	if out, ok := g.keptRead("label-events", id); ok {
+		var events []LabelEvent
+		if json.Unmarshal(out, &events) == nil {
+			return events, nil
+		}
+	}
+	events, err := g.labelEvents(id)
+	if err != nil {
+		return nil, err
+	}
+	if out, err := json.Marshal(events); err == nil && !slices.ContainsFunc(events, func(e LabelEvent) bool { return e.Author == "" && !e.Bot }) {
+		g.keepRead("label-events", id, out) // one whose author is unknown, its access unread, is read again
+	}
+	return events, nil
+}
+
+// labelEvents reads the issue's label events from the forge.
+func (g *github) labelEvents(id int) ([]LabelEvent, error) {
 	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/events?per_page=100", id),
 		"--jq", `.[] | select(.event == "labeled" or .event == "unlabeled") | {label: .label.name, added: (.event == "labeled"), author: (.actor.login // ""), bot: (.actor.type == "Bot"), created: .created_at}`)
 	if err != nil {
