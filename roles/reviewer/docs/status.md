@@ -1,9 +1,9 @@
 # Reviewer — where it stands (2026-11-12)
 
 **In one line:** reviews code on a machine (`workline review`) and on a
-merge request (opt-in): rules first, lenses as parts, quotes found again,
-the change's findings told from the rest by where their cause lies, each
-important one judged. It reads a spec too, on a machine and, after the
+merge request (opt-in): rules first, then one reader of the whole
+change. It reads a spec too, through lenses as parts, quotes found
+again, each important finding judged: on a machine and, after the
 product owner refines an issue, on the forge. The developer fixes its
 findings in review rounds. In the V1 acceptance round it reviewed every
 request of 9 issues, and their specs in refine, on three real
@@ -162,17 +162,8 @@ its measure in
 - **Lenses as parts**, answering findings only; an answer that does not
   read asked again once: `never-approves-nor-patches`,
   `lens-failed-not-clean`, `lens-answer-asked-again-once`.
-- **Quotes found again; the change's findings told from the rest**:
-  `finding-without-quote-dropped`, `finding-misquoted-judged`,
-  `finding-cause-in-diff-is-fixed-by-author`,
-  `finding-cause-outside-diff-becomes-issue`, `quote-over-lines-found`.
-- **A removal's exposed lines are the change's**:
-  `finding-beside-removed-lines-is-fixed-by-author`,
-  `finding-far-from-removed-lines-becomes-issue`.
-- **A removal's reach**, a later use of a name it tested or assigned
-  ([#357](https://github.com/JN0V/workline/issues/357)):
-  `finding-on-a-removed-guards-name-is-fixed-by-author`,
-  `finding-on-a-name-the-removal-never-tested-becomes-issue`.
+- **Quotes found again**: a spec finding whose quote is not found is
+  dropped, said: `spec-quote-not-found-dropped`.
 - **A file moved read as moved**, its kept lines not the change
   ([#358](https://github.com/JN0V/workline/issues/358)): `moved-file-*`,
   `moved-and-rewritten-file-read-as-new`,
@@ -331,7 +322,6 @@ Parked:
 - **Tries on real use**, nothing to build: spec review over more specs,
   on GitLab and in CI (the V1 rounds read every spec on a local forge);
   a run on ready a rule held, GitLab (the next pipeline with an agent),
-  a block standing on a forge, an issue outside the change written by a
-  real agent, a change read in parts; every lens on ready tried on
-  [#307](https://github.com/JN0V/workline/pull/307)
+  a block standing on a forge, a change read in parts; every lens on
+  ready tried on [#307](https://github.com/JN0V/workline/pull/307)
   (parked, [#1391](https://github.com/JN0V/workline/issues/1391)).
