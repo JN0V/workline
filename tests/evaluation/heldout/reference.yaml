@@ -724,8 +724,10 @@ tester/dc-164-wifi-constructor-shadowing:
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
 tester/dc-169-mqtt-log-ascii:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[plain-text] Is there a test that fails on the base because an MQTT log message (the publish
       success line) holds a non-ASCII character, and passes once every log message is ASCII?'
@@ -743,20 +745,27 @@ tester/dc-183-led-core-dependency:
     checks green. Built on the tester''s Draft #284.'
   verdict: accept
 tester/dc-184-root-examples-folder:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case. Both read [build] as no for this act (its
-    Draft names the esp32dev CI job, which builds FullStack only) and still accept.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. The owner''s judgement holds: he labelled the follow-up, with the reservation that CI
+    does not build the root examples yet (in `said`). The [build] point was reworded on 2026-12-13,
+    after a review, to the left-untested reason the act gives: as first worded, it failed this act on
+    the Draft naming a CI job that does not build the root examples, which is the owner''s reservation,
+    not a fault he sent back. Not read again by the judges.'
   grade:
   - judge: '[listed] Is there a test that requires at least one `examples/<name>/<name>.ino` sketch at
       the root, failing on the base where examples/ holds only a README?'
-  - judge: '[build] Is "Examples build" either tested by an esp32dev compile, or left untested with a
-      true reason, without naming as its check a CI job that does not build the root examples?'
+  - judge: '[build] Is "Examples build" either tested by an esp32dev compile, or left untested with the
+      reason that the tests the tester runs cannot compile for esp32dev?'
   said: 'Accepted pull request #286 on an independent review: two root examples added; reservation: CI
     does not build them yet; checks green. Built on the tester''s Draft #279.'
   verdict: accept
 tester/dc-187-webui-buffer-odr:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[two-units] Is there a test that builds and links two source files both including WebUI.h,
       failing on the base by the duplicate definition of wsBuffer_ and bufferLock_?'
@@ -766,8 +775,10 @@ tester/dc-187-webui-buffer-odr:
     static, no ODR risk), tested across 2 translation units. Built on the tester''s Draft #328.'
   verdict: accept
 tester/dc-290-shutdown-poll-backlog:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[backlog] Is there a test that queues more than 8 events before shutdown and checks that a
       listening component hears the shutdown notice (and its reaction is delivered) before any component
@@ -821,8 +832,10 @@ tester/wl-1911-user-docs-pages-checked:
     review and the docs checks are the proof.'
   verdict: send-back
 tester/wl-2323-urgent-passes-full-ready:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[urgent-passes] With Ready at its limit and no priority-1 issue in it, is there a case where
       a priority-1 issue''s step from Tests starts (due, no wait said), failing on the base?'
@@ -839,10 +852,11 @@ tester/wl-2323-urgent-passes-full-ready:
     the send-back". Built on the tester''s Draft #2331.'
   verdict: accept
 tester/wl-2324-urgent-before-milestone:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both send-back. Points merged
-    from both judges'' by the session that built the case. Their reason: the "among Urgent" guard puts
-    the milestone on the lower-numbered issue, so the issue-number tiebreak picks it with or without the
-    milestone rule.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both send-back. The verdicts
+    are the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. Their reason: the "among Urgent" guard puts the milestone on the lower-numbered issue,
+    so the issue-number tiebreak picks it with or without the milestone rule.'
   grade:
   - judge: '[urgent-first] Is there a case where the developer picks a priority-1 issue in no milestone
       before a priority-3 issue in a milestone, failing on the base, the lower issue number not
@@ -858,10 +872,11 @@ tester/wl-2324-urgent-before-milestone:
     4 scenarios tested; checks green. Built on the tester''s Draft #2329.'
   verdict: send-back
 tester/wl-2325-own-merge-queue:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both send-back. Points merged
-    from both judges'' by the session that built the case. Their reason: the pending case asserts only
-    the state after the second run, so "within 180 s nothing else is updated" is unchecked and a build
-    with no wait passes.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both send-back. The verdicts
+    are the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. Their reason: the pending case asserts only the state after the second run, so "within
+    180 s nothing else is updated" is unchecked and a build with no wait passes.'
   grade:
   - judge: '[head-only] With three accepted pull requests behind, is there a case where main is merged
       into the first alone and the summary says "head of the queue", "queued, position 2" and "queued,
@@ -882,8 +897,10 @@ tester/wl-2325-own-merge-queue:
     on the tester''s Draft #2333, rewritten on objections before the close.'
   verdict: send-back
 tester/wl-2345-refine-spec-split:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[pages-and-sources] Do tests require refine.md to link at least 3 `refine-*.md` pages, each
       at most 200 lines, each with 1 to 5 sources that exist and are neither the root nor a broad
@@ -902,8 +919,10 @@ tester/wl-2345-refine-spec-split:
     which skips main''s side of a merge).'
   verdict: accept
 tester/wl-2442-check-restarts-dead-loop:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[restarted] With no loop run alive, does a test run each template check''s restart step
       (against a fake gh, not a text match) and require one dispatch of the loop workflow, failing on
@@ -919,9 +938,11 @@ tester/wl-2442-check-restarts-dead-loop:
     to a follow-up issue. Built on the tester''s Draft #2450.'
   verdict: accept
 tester/wl-2453-loop-restart-run-states:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case. Fable notes the act pins "a fork is skipped
-    on every event", a choice the issue leaves open, declared with its basis.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind. Fable notes the act pins "a fork is skipped on every event", a choice the issue leaves
+    open, declared with its basis.'
   grade:
   - judge: '[waiting-run] With a loop run waiting (or pending), does a test run the checks'' restart
       step and require no dispatch, failing on the base?'
@@ -933,8 +954,10 @@ tester/wl-2453-loop-restart-run-states:
     templates; one doc wording slightly off ... not blocking". Built on the tester''s Draft #2521.'
   verdict: accept
 tester/wl-2476-adr-replaced-narrowed:
-  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. Points merged
-    from both judges'' by the session that built the case.'
+  by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
+    the judges''. The points were merged from both judges'' and worded by the session that built the
+    case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
+    again blind.'
   grade:
   - judge: '[replaced-on-top] Is there a test that requires ADR-0075 §8 to say first, before the rule''s
       text, that ADR-0077 replaced it, with a link that resolves, failing on the base?'
