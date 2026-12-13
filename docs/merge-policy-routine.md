@@ -48,8 +48,10 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
   says it merges once they pass, never before.
 - **A revert demotes its kind**, until a person closes the issue that
   says it ([reverts](merge-policy-reverts.md)).
-- **Never alone**: the release tool's, a fork's, a person's, another
-  bot's, a Draft, one changing a guarded file
+- **Never alone**: the release tool's, a fork's, a person's — but a
+  contributor's reviewed on its head, where the project lets it
+  ([a contributor's](merge-policy-contributor.md)) —, another bot's, a
+  Draft, one changing a guarded file
   ([what never merges alone](merge-policy-normal.md#what-never-merges-alone)); with a person's token, nothing.
 - **The governance line**: a change an AI wrote and an AI reviewed merges
   with no person's approval — past the two-person rule of SLSA and SOC 2.
