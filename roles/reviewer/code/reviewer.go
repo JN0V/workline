@@ -12,7 +12,6 @@ import (
 	"math"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -59,7 +58,7 @@ type Settings struct {
 	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
 	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
 	FinderFloor     bool     `json:"finder-floor"`         // ask each lens to look for a number of candidates before it stops
-	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): what a judge reading tests is shown of them
+	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
 	JudgeLinesMax   int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
 	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
 	JudgeReadMax    int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
@@ -749,7 +748,7 @@ type Lens struct {
 	Cites   string `yaml:"cites"`   // claim: each finding quotes a claim of the author, found again in what they said, or is dropped
 	Judge   struct {
 		Question string `yaml:"question"` // empty: judgeQuestion
-		Reads    string `yaml:"reads"`    // tests: the tests that touch the cause's file; issue: the issues the change closes; code: the code a spec's finding stands on
+		Reads    string `yaml:"reads"`    // issue: the issues the change closes; code: the code a spec's finding stands on
 	} `yaml:"judge"`
 	// nit: its findings are nits but those its judge keeps, which warn,
 	// asked of the developer; one the judge cannot tell stays a nit.
@@ -775,8 +774,8 @@ func readLens(repo, name string) (Lens, error) {
 		}
 		l.Text = body
 	}
-	if r := l.Judge.Reads; r != "" && r != "tests" && r != "issue" && r != "code" {
-		return l, fmt.Errorf("lens %q: judge.reads %q: only `tests`, `issue` and `code` are known", name, r)
+	if r := l.Judge.Reads; r != "" && r != "issue" && r != "code" {
+		return l, fmt.Errorf("lens %q: judge.reads %q: only `issue` and `code` are known", name, r)
 	}
 	if l.Needs != "" && l.Needs != "issue" && l.Needs != "code" {
 		return l, fmt.Errorf("lens %q: needs %q: only `issue` and `code` are known", name, l.Needs)
@@ -1089,11 +1088,11 @@ func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int)
 			m = material(repo, st, s, f) + "\n" + whatFor(st.Issues, st.Beyond)
 		default:
 			m = material(repo, st, s, f)
-			if st.Spec == nil && l.Judge.Reads != "issue" && l.Judge.Reads != "tests" && issueOf(st, f.Cause.Path) == nil && len(st.Issues) > 0 {
+			if st.Spec == nil && l.Judge.Reads != "issue" && issueOf(st, f.Cause.Path) == nil && len(st.Issues) > 0 {
 				m += "\n" + whatFor(st.Issues, st.Beyond) // the spec, to weigh a comment against
 			}
 		}
-		if st.Spec == nil && len(st.Issues) > 0 && l.Judge.Reads != "tests" { // only where the material holds the spec
+		if st.Spec == nil && len(st.Issues) > 0 { // only where the material holds the spec
 			m += "\n" + commentNotSpec
 		}
 		*n++
@@ -1397,88 +1396,6 @@ func plural(n int, one, many string) string {
 		return one
 	}
 	return many
-}
-
-// testFiles are the test files at the head (the `tests` setting) that
-// touch a file: in its folder, then those named after it in a folder
-// mirroring its own, then those naming it as a word. Named after it, a
-// test in a tree of its own is found (src/test/…/GridTest.kt for
-// src/main/…/Grid.kt), though it never names the file as a word (#1417);
-// another module's or app's, never.
-func testFiles(repo, head, file string, patterns []string) []string {
-	dir, stem := path.Dir(file), strings.TrimSuffix(path.Base(file), path.Ext(file))
-	var near, far []string
-	if out, err := git(repo, "ls-tree", "-r", "--name-only", head); err == nil {
-		for _, f := range strings.Split(strings.TrimSpace(out), "\n") {
-			switch {
-			case f == "" || !pathglob.Any(patterns, f):
-			case path.Dir(f) == dir:
-				near = append(near, f)
-			case namedAfter(f, stem) && mirrors(dir, path.Dir(f)):
-				far = append(far, f)
-			}
-		}
-	}
-	if out, err := git(repo, "grep", "-l", "-w", "-F", "-e", stem, head, "--"); err == nil { // none: git grep fails
-		for _, f := range strings.Split(strings.TrimSpace(out), "\n") {
-			f = strings.TrimPrefix(f, head+":")
-			if f != "" && path.Dir(f) != dir && pathglob.Any(patterns, f) && !slices.Contains(far, f) {
-				far = append(far, f)
-			}
-		}
-	}
-	return append(near, far...)
-}
-
-// testAffixes are what most ecosystems add to a file's name to name its
-// test: GridTest.kt, GridTests.swift, grid_test.go, test_grid.py,
-// grid.spec.ts.
-var testAffixes = []string{"test", "tests", "spec", "_test", "_tests", "_spec", "-test", "-spec", ".test", ".spec", "test_", "test-"}
-
-// namedAfter says whether a test file is named after a file's stem: its
-// own stem, cases aside, that stem with a test affix before or after it.
-func namedAfter(test, stem string) bool {
-	name := path.Base(test)
-	name, stem = strings.ToLower(strings.TrimSuffix(name, path.Ext(name))), strings.ToLower(stem)
-	if stem == "" {
-		return false
-	}
-	return slices.ContainsFunc(testAffixes, func(a string) bool { return name == stem+a || name == a+stem })
-}
-
-// mirrors says whether a test's folder mirrors a code folder: past the
-// folders they share, one test folder below the code's own (app/tests/
-// for app/), or the same folders under a test root instead of the
-// code's (src/test/kotlin/x for src/main/kotlin/x, tests/ for src/). A
-// sibling package is no test root: internal/forge/ never mirrors
-// internal/machine/doctor/.
-func mirrors(code, test string) bool {
-	cs, ts := folders(code), folders(test)
-	for len(cs) > 0 && len(ts) > 0 && cs[0] == ts[0] {
-		cs, ts = cs[1:], ts[1:]
-	}
-	if len(ts) == 0 || !testRoot(ts[0]) {
-		return false
-	}
-	if len(cs) == 0 {
-		return len(ts) == 1
-	}
-	return slices.Equal(cs[1:], ts[1:])
-}
-
-// testRoot says whether a folder's name says it holds tests: test,
-// tests, __tests__, spec, androidTest, commonTest.
-func testRoot(name string) bool {
-	n := strings.ToLower(name)
-	return strings.Contains(n, "test") || strings.Contains(n, "spec")
-}
-
-// folders are a folder's names from the root; the root's, none.
-func folders(dir string) []string {
-	if dir == "." || dir == "" {
-		return nil
-	}
-	return strings.Split(dir, "/")
 }
 
 // settle reads the judge's answers and proposes what follows: the findings

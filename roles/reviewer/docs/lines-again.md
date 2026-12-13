@@ -8,7 +8,6 @@ sources:
   - roles/reviewer/code/resolve.go#ofThisSide
   - roles/reviewer/code/resolve.go#gone
   - roles/reviewer/code/resolve.go#readAgain
-  - roles/reviewer/code/reviewer.go#testFiles
   - roles/reviewer/code/record.go#retested
   - roles/reviewer/code/resolve.go#resolvedLine
   - roles/reviewer/code/resolve.go#fixedRows
@@ -37,12 +36,7 @@ Part of [each finding on its line](lines.md).
   goes ([judge](verdict.md#a-block-stands-until-a-commit-answers-it)):
   - its line is no longer at the head: changed, or removed;
   - or its lens reads the file again and finds it no more, its judge's
-    no included; for the tests lens, a test file touching it counts: in
-    its folder, named after it in a folder mirroring its own
-    (`src/test/…/GridTest.kt` for `src/main/…/Grid.kt`), or naming it
-    ([#1417](https://github.com/JN0V/workline/issues/1417)). A push
-    changing such a test asks the tests lens again, beside the lens in
-    turn, so that it reads it;
+    no included;
   - or, a warning only, the developer's round answered it with a fix
     pushed, its tests green, and the next run does not raise it again
     ([#1050](https://github.com/JN0V/workline/issues/1050)): a warning

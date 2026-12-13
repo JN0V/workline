@@ -77,16 +77,7 @@ func sameAs(repo string, st state, s Settings, f Finding, l Lens) reviewmark.Ans
 			put(sym)
 		}
 	}
-	switch l.Judge.Reads {
-	case "tests":
-		if files := testFiles(repo, st.Head, f.Cause.Path, s.Tests); len(files) > 0 {
-			blobs, err := git(repo, append([]string{"ls-tree", st.Head, "--"}, files...)...)
-			if err != nil {
-				return reviewmark.Answered{}
-			}
-			put(blobs)
-		}
-	case "issue":
+	if l.Judge.Reads == "issue" {
 		put(whatFor(st.Issues, st.Beyond))
 	}
 	return reviewmark.Answered{Patch: patch, Finding: hex.EncodeToString(h.Sum(nil)[:6])}
