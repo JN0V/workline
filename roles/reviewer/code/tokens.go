@@ -77,11 +77,19 @@ func spent(runDir string, st state, c candidates) []Spent {
 }
 
 // recount says again what the review's calls used once the reader was
-// asked, its call made after the summary was settled with the others.
+// asked, its call made after the summary was settled with the others. A
+// summary that said no tokens, no lens asked (no code changed, a reader's
+// block standing: #2736), says them once a call was made.
 func recount(runDir string, s Settings, st state, c candidates, v *Review) {
 	before := strings.TrimPrefix(tokensLine(v.Calls, s.AIMaxTokens), "; ")
 	v.Calls = spent(runDir, st, c)
-	v.Summary = strings.Replace(v.Summary, before, strings.TrimPrefix(tokensLine(v.Calls, s.AIMaxTokens), "; "), 1)
+	after := strings.TrimPrefix(tokensLine(v.Calls, s.AIMaxTokens), "; ")
+	switch {
+	case strings.Contains(v.Summary, before):
+		v.Summary = strings.Replace(v.Summary, before, after, 1)
+	case len(v.Calls) > 0:
+		v.Summary = strings.TrimPrefix(v.Summary+"; "+after, "; ")
+	}
 }
 
 // tokensLine says, after the summary, what the review's calls used, all
