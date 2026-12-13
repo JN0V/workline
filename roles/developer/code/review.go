@@ -305,7 +305,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			return writeIntents(runDir, "fallback.yaml", stopped(r, repo, issue))
 		}
 	}
-	if disputes(a) >= s.Rounds || max(a.Round, len(a.Rounds)) >= 2*s.Rounds { // its disputes, or its rounds of any kind at twice that
+	if disputes(a) >= s.Rounds || reviewRounds(a) >= 2*s.Rounds { // its disputes, or its rounds of any kind at twice that
 		r.Person = true
 		if err := writeIn(runDir, roundFile, r); err != nil {
 			return fail(err)
@@ -740,14 +740,14 @@ func handOff(r round, repo string) []intent.Intention {
 	}
 	add, remove := blockedMove(repo)
 	why := fmt.Sprintf("%d review rounds on merge request %d, %d of them answering a blocking finding, and the review still asks %d finding%s: the rounds end at review-rounds answers to a blocking finding, or twice that of any kind",
-		a.Round, r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
+		reviewRounds(r.Record), r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
 			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: %d rounds, and the review still asks %d finding%s. #%d is blocked, its reason on it: a person of the project fixes them, or closes this pull request.\n\n%s",
-			a.Round, len(r.Asked), devmark.Plural(len(r.Asked)), a.Issue, askedList(r.Asked))}},
+			reviewRounds(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)), a.Issue, askedList(r.Asked))}},
 		{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}},
 	}
 }
@@ -827,7 +827,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	if r.Person {
 		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("past round %d: its issue #%d blocked", r.Record.Round, r.Record.Issue),
 			Findings: []verdict.Finding{{Rule: "review-blocked", Level: "warn", Where: where,
-				Message: fmt.Sprintf("%d rounds did not settle the review: #%d blocked, its reason on it", r.Record.Round, r.Record.Issue)}}})
+				Message: fmt.Sprintf("%d rounds did not settle the review: #%d blocked, its reason on it", reviewRounds(r.Record), r.Record.Issue)}}})
 	}
 	var b Bounds
 	if err := readIn(runDir, boundsFile, &b); err != nil {
@@ -1312,6 +1312,19 @@ func writeVerdict(runDir string, v verdict.Verdict) int {
 // roundOf names round r: its number, its disputes of s.Rounds, itself one when it answers a blocking finding.
 func roundOf(r round, s Settings) string {
 	return fmt.Sprintf("round %d, %d of %d on a blocking finding", r.Record.Round+1, disputes(devmark.Act{Rounds: append(slices.Clone(r.Record.Rounds), devmark.Round{Asked: texts(r.Asked)})}), s.Rounds)
+}
+
+// reviewRounds counts its rounds of any kind but a clean merge of its base:
+// keeping its branch current asks no agent and settles no finding, so a busy
+// base never spends the review's rounds.
+func reviewRounds(a devmark.Act) int {
+	clean := 0
+	for _, x := range a.Rounds {
+		if x.Merge == "clean" {
+			clean++
+		}
+	}
+	return max(a.Round, len(a.Rounds)) - clean
 }
 
 // disputes counts the rounds that answered a reviewer's blocking finding, no red check, rewrite
