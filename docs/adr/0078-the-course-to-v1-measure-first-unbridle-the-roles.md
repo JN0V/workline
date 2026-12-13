@@ -876,7 +876,7 @@ independent review judged it ready and traced it, no guarded file, not
 a release; revert = veto. Amendment AGENTS.md + ADR-0068 = his last
 label."
 
-- A separate ADR writes it, with its amendment to
+- [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) writes it, with its amendment to
   [AGENTS.md](../../AGENTS.md) and
   [ADR-0068](0068-the-line-steps-back-on-its-own-drift.md). This
   record only refers to it.
@@ -1041,15 +1041,15 @@ From [the review's
   pull request's route, as an informer (decision 13).
 - [§7](#7-one-release-a-day-domoticscore-pinned-and-labelled-daily):
   the daily label pass covers on DomoticsCore only what its `normal`
-  policy does not merge, and on workline what the separate ADR of
-  decision 7 leaves to the maintainer.
+  policy does not merge, and on workline what
+  [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) leaves to the maintainer.
 - [The first amendment of
   2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role):
   "No V1 date is given", and its freeze, now over.
 - [§6](#6-the-line-stops-working-on-workline-until-v1), "the
   maintainer accepts each with their label", "no auto-merge turned
   on" and "no label but the maintainer's own": yield to decision 7,
-  as its separate ADR sets, once merged.
+  as [ADR-0079](0079-a-contributors-pull-request-merges-on-an-independent-review.md) sets.
 - The pending lists (decision 3,
   [#2889](https://github.com/JN0V/workline/issues/2889)): G3's "the
   simulator's pending list at 5 or fewer", the V1 decision's
