@@ -135,16 +135,6 @@ func (p *pair) request(id int) forge.FakeItem {
 	return forge.FakeItem{}
 }
 
-// reviewerOn is the reviewer's step in a verdict, its status.
-func reviewerOn(v landing.HeadVerdict) string {
-	for _, s := range v.Steps {
-		if s.Name == "reviewer" {
-			return string(s.Status)
-		}
-	}
-	return ""
-}
-
 // TestPairDeveloperReviewerDeveloper: the developer's pull request, green
 // on the Wrap test, still hands out 0 after the wrap; the reviewer blocks
 // on it; a review round is due, the developer's task holds the block,
