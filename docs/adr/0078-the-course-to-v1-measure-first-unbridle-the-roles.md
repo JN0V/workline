@@ -966,9 +966,13 @@ other projects than DomoticsCore. It led to decision 11.
   line's own comments; the reviewer on the simulator's pull request
   route; [#2779](https://github.com/JN0V/workline/issues/2779) fixed or
   skipped with its issue.
-- **Kept**: [the measures](#measures) and the held-out bar of
-  [§1](#1-measure-first-on-held-out-cases). A role is signed only at 8
-  of 10.
+- **Kept, as decision 15 decides**: at V1, the held-out half of "8 of
+  10" ([§1](#1-measure-first-on-held-out-cases)), 6 runs, with the
+  rounds' scored chains in place of the live half; a role is signed
+  only at 8 of 10. The live measures of [the measures](#measures)
+  (send-back rate, reviewer recall, line merges, green to label) are
+  1.0 criteria, measured on the 15 merged chains in production and
+  the watch.
 
 - **Why**: the maintainer wants production sooner, with a bar that
   still means something.
@@ -999,7 +1003,8 @@ judgements; the real live rate becomes a 1.0 criterion, measured on
 the 15 merged chains in production."
 
 - Supersedes, where it conflicts, [§1](#1-measure-first-on-held-out-cases)'s
-  "and the role's live rate … both" at the V1 decision.
+  "and the role's live rate … both" at the V1 decision, and the four
+  places that restate it ([below](#superseded-where-they-conflict-their-text-left-as-written)).
 
 ### The dated plan
 
@@ -1036,6 +1041,20 @@ From [the review's
   day count gates V1 or 1.0.
 - [§3](#3-seam-tests-and-a-wider-simulator-before-any-move), seam 8:
   after V1.
+- "8 of 10" with its live half at V1, restated in four places, gives
+  way to decision 15 (the rounds' scored chains at V1, the live rate
+  at 1.0):
+  - [the decisions taken](#the-decisions-taken), 1: "and the role's
+    live rate, both";
+  - [the first amendment of
+    2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
+    "What does not change": "'8 of 10' as §1 defines it (held out and
+    the live rate, both)";
+  - [the amendment of
+    2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide):
+    "a role's '8 of 10' (§1) stays as written";
+  - [phase 5](#phase-5-proof-and-the-v1-decision), the V1 decision:
+    "four roles at 8 of 10 by §1's definition".
 - [§5](#5-no-dead-code-delete-on-measurement) and [the decisions
   taken](#the-decisions-taken), 6: the documentalist stays on the
   pull request's route, as an informer (decision 13).
