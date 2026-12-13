@@ -8,6 +8,9 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/JN0V/workline/internal/base/clock"
 )
 
 // readConditionally turns conditional reads on or off for a test (#1762);
@@ -330,19 +333,30 @@ func TestGitHubReadsPullCommentsOnlyWhenMoved(t *testing.T) {
 }
 
 // tipGH is a gh answering the open pull requests' listing from the file
-// pulls in dir, and a tip's checks from the file tip there.
+// pulls in dir, a tip's checks from the file tip there, and the default
+// branch, main.
 const tipGH = `hdr() { case "$*" in *--include*) printf 'HTTP/2.0 200 OK\r\n\r\n';; esac; }
 case "$*" in
 *pulls\?state=open*) hdr; cat "$DIR/pulls" ;;
 *graphql*) cat "$DIR/tip" ;;
+*default_branch*) echo main ;;
 esac
 `
+
+// tipPull is one open pull request's tip as the stub answers it: the
+// listing's head and branch, whether it is this repository's, and the
+// tip GitHub reads, its commit, its suite's status and its run's.
+type tipPull struct {
+	branch, head, oid string
+	fork              bool
+	suite, run, ended string
+}
 
 // Read incrementally, the checks of an open pull request's tip are kept
 // by its head commit once settled: a quiet beat reads the listing alone
 // (the tick reads the tip of each pull request waiting only for a yes,
-// each beat Ready is at its limit). A tip still pending, or a new head,
-// is read again.
+// each beat Ready is at its limit). What is not settled, or not that
+// pull request's listed head, is read again each beat.
 func TestGitHubKeepsASettledTipByItsHead(t *testing.T) {
 	repo, dir := t.TempDir(), t.TempDir()
 	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
@@ -355,18 +369,26 @@ func TestGitHubKeepsASettledTipByItsHead(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	at := func(sha, status, conclusion string) {
-		write("pulls", `{"id":5,"updated":"2026-11-28T10:00:00Z","branch":"workline/developer/1","base":"main","here":true,"labels":[],"head":"`+sha+`"}`+"\n")
-		write("tip", `{"data":{"repository":{"ref":{"target":{"oid":"`+sha+`","checkSuites":{"nodes":[{"status":"COMPLETED","conclusion":"SUCCESS","workflowRun":{"event":"push","workflow":{"name":"ci"}},"checkRuns":{"nodes":[{"__typename":"CheckRun","name":"test","status":"`+status+`","conclusion":"`+conclusion+`"}]}}]},"status":null}}}}}`)
+	at := func(p tipPull) {
+		t.Helper()
+		write("pulls", `{"id":5,"updated":"2026-11-28T10:00:00Z","branch":"`+p.branch+`","base":"main","here":`+strconv.FormatBool(!p.fork)+`,"labels":[],"head":"`+p.head+`"}`+"\n")
+		write("tip", `{"data":{"repository":{"ref":{"target":{"oid":"`+p.oid+`","checkSuites":{"nodes":[{"status":"`+p.suite+`","conclusion":"","workflowRun":{"event":"push","workflow":{"name":"ci"}},"checkRuns":{"nodes":[{"__typename":"CheckRun","name":"test","status":"`+p.run+`","conclusion":"`+p.ended+`"}]}}]},"status":null}}}}}`)
 	}
 	calls := fakeGH(t, tipGH)
 	ReadIncrementally(true)
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	was := clock.Now
+	clock.Now = func() time.Time { return now }
 	t.Cleanup(func() {
+		clock.Now = was
 		ReadIncrementally(false)
 		readConditionally(false)
 		answers.m, answers.repo, answers.path = nil, "", ""
 	})
-	beat := func(want string) []string {
+	const branch = "workline/developer/1"
+	// beat lists the pull requests, reads the tip of branch, and says
+	// whether it read the tip from GitHub.
+	beat := func(branch, want string) bool {
 		t.Helper()
 		answers.m, answers.repo, answers.path = nil, "", ""
 		_ = os.Remove(calls)
@@ -374,24 +396,71 @@ func TestGitHubKeepsASettledTipByItsHead(t *testing.T) {
 		if mrs, err := g.ListMergeRequests(); err != nil || len(mrs) != 1 {
 			t.Fatalf("pull requests: %+v, %v", mrs, err)
 		}
-		if tip, err := g.Tip("workline/developer/1"); err != nil || tip.State != want {
+		if tip, err := g.Tip(branch); err != nil || tip.State != want {
 			t.Fatalf("the tip: %+v, %v; want %s", tip, err, want)
 		}
-		return callsIn(t, calls)
+		return slices.ContainsFunc(callsIn(t, calls), func(c string) bool { return strings.Contains(c, "graphql") })
 	}
-	at("aaa", "IN_PROGRESS", "")
-	if pending := beat("pending"); len(pending) != 2 {
-		t.Errorf("a first beat sent %q: want the listing and the tip", pending)
+	settled := tipPull{branch: branch, head: "aaa", oid: "aaa", suite: "COMPLETED", run: "COMPLETED", ended: "SUCCESS"}
+	read := func(name string, p tipPull, want string) {
+		t.Helper()
+		at(p)
+		for i, beat := range []bool{beat(p.branch, want), beat(p.branch, want)} {
+			if !beat {
+				t.Errorf("%s: beat %d did not read the tip again", name, i+1)
+			}
+		}
 	}
-	at("aaa", "COMPLETED", "SUCCESS")
-	if settled := beat("success"); len(settled) != 2 {
-		t.Errorf("a beat after a pending tip sent %q: want the listing and the tip again", settled)
+
+	pending := settled
+	pending.suite, pending.run, pending.ended = "IN_PROGRESS", "IN_PROGRESS", ""
+	read("a check running", pending, "pending")
+	running := settled
+	running.suite = "IN_PROGRESS"
+	read("a suite in progress, its runs done", running, "success")
+	// A push the listing did not see: ddd read while ccc was listed is
+	// not kept, so the beat that lists ddd reads it.
+	past := settled
+	past.head, past.oid = "ccc", "ddd"
+	at(past)
+	if !beat(branch, "success") {
+		t.Errorf("a tip read past the listed head: the first beat did not read it")
 	}
-	if quiet := beat("success"); len(quiet) != 1 || !strings.Contains(quiet[0], "pulls?state=open") {
-		t.Errorf("a beat on a settled tip sent %q: want the listing alone", quiet)
+	past.head = "ddd"
+	at(past)
+	if !beat(branch, "success") {
+		t.Errorf("a tip read past the listed head was kept: the beat listing it did not read it")
 	}
-	at("bbb", "COMPLETED", "FAILURE")
-	if pushed := beat("failure"); len(pushed) != 2 || !strings.Contains(pushed[1], "graphql") {
-		t.Errorf("a beat after a push sent %q: want the listing and the new tip", pushed)
+	fork := settled
+	fork.fork = true
+	read("a fork's pull request", fork, "success")
+	main := settled
+	main.branch = "main"
+	at(main)
+	for i, b := range []bool{beat("", "success"), beat("", "success")} {
+		if !b {
+			t.Errorf("the default branch: beat %d did not read the tip again", i+1)
+		}
+	}
+
+	at(settled)
+	if !beat(branch, "success") {
+		t.Errorf("a settled tip's first beat did not read it")
+	}
+	if beat(branch, "success") {
+		t.Errorf("a settled tip was read again on a quiet beat: want the listing alone")
+	}
+	now = now.Add(issueKept + time.Minute)
+	if !beat(branch, "success") {
+		t.Errorf("a settled tip kept past the hour was not read again")
+	}
+	if beat(branch, "success") {
+		t.Errorf("a settled tip read again past the hour was not kept again")
+	}
+	pushed := settled
+	pushed.head, pushed.oid, pushed.ended = "bbb", "bbb", "FAILURE"
+	at(pushed)
+	if !beat(branch, "failure") {
+		t.Errorf("a beat after a push did not read the new tip")
 	}
 }

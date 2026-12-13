@@ -90,11 +90,13 @@ the tick reads what the gate reads.
   the pull requests' listing.
 - **A pull request waiting only for a person's yes**: the gate reads its
   tip's checks, one GraphQL call. Kept by the head commit the pull
-  requests' listing says, once no check is pending; read again after a
-  push, while a check runs, and an hour after it was read (a check run
-  again on the same commit). Ten such pull requests: about 10 calls an
-  hour, where reading them each beat cost 200. Not in the measure
-  below: the copy had none.
+  requests' listing says, once every suite is completed and no check
+  pending; read again after a push, while a suite runs, and an hour
+  after it was read. So a check run again on the same commit is seen
+  within the hour, either way: a red tip run green again holds the
+  files up to an hour more, a green one run red frees them as long.
+  Ten such pull requests: about 10 calls an hour, where reading them
+  each beat cost 200. Not in the measure below: the copy had none.
 - **Measured with Ready at its limit**, on a copy of a C++ library's
   repository (5 issues in Ready, every one waiting on a claim; 7 claims
   holding files), a beat at 180 s:

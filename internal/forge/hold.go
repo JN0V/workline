@@ -81,10 +81,12 @@ func (g *github) Holding() ([]Issue, error) {
 // commit statuses.
 const tipQuery = `query($owner: String!, $name: String!, $ref: String!) { repository(owner: $owner, name: $name) { ref(qualifiedName: $ref) { target { ... on Commit { oid checkSuites(first: 100) { nodes { status conclusion app { slug } workflowRun { event workflow { name } } checkRuns(first: 100, filterBy: {checkType: LATEST}) { nodes { __typename name status conclusion } } } } status { contexts { __typename context state } } } } } } }`
 
-// Tip of an open pull request's branch is kept by its head commit while
-// its checks are settled, none pending (keptTip): the tick reads it for
-// each pull request waiting only for a yes, each beat Ready is at its
-// limit. A tip still pending is read again each time.
+// Tip of an open pull request's branch is kept by its head commit once
+// its checks are settled (keptTip): every suite counted completed, no
+// check pending. The tick reads it for each pull request waiting only
+// for a yes, each beat Ready is at its limit. A tip not settled is read
+// again each time: a suite in progress may still start a job, one
+// behind another's needs, whose check run is not there yet.
 func (g *github) Tip(branch string) (Tip, error) {
 	if body, ok := keptTip(g.repo, branch); ok {
 		var t Tip
@@ -92,8 +94,8 @@ func (g *github) Tip(branch string) (Tip, error) {
 			return t, nil
 		}
 	}
-	t, err := g.tipRead(branch)
-	if err == nil && t.State != "" && t.State != "pending" && len(t.Pending) == 0 {
+	t, done, err := g.tipRead(branch)
+	if err == nil && done && t.State != "" && t.State != "pending" && len(t.Pending) == 0 {
 		if body, err := json.Marshal(t); err == nil {
 			keepTip(g.repo, branch, t.Commit, body)
 		}
@@ -101,18 +103,19 @@ func (g *github) Tip(branch string) (Tip, error) {
 	return t, err
 }
 
-// tipRead reads branch's tip and its checks from GitHub.
-func (g *github) tipRead(branch string) (Tip, error) {
+// tipRead reads branch's tip and its checks from GitHub; done, every
+// suite counted is completed.
+func (g *github) tipRead(branch string) (t Tip, done bool, err error) {
 	if branch == "" {
 		out, err := g.api("repos/{owner}/{repo}", "--jq", ".default_branch")
 		if err != nil {
-			return Tip{}, err
+			return Tip{}, false, err
 		}
 		branch = strings.TrimSpace(string(out))
 	}
 	out, err := g.api("graphql", "-f", "query="+tipQuery, "-F", "owner={owner}", "-F", "name={repo}", "-f", "ref=refs/heads/"+branch)
 	if err != nil {
-		return Tip{}, err
+		return Tip{}, false, err
 	}
 	var v struct {
 		Data struct {
@@ -147,18 +150,20 @@ func (g *github) tipRead(branch string) (Tip, error) {
 		} `json:"data"`
 	}
 	if err := decode(out, &v); err != nil {
-		return Tip{}, err
+		return Tip{}, false, err
 	}
 	ref := v.Data.Repository.Ref
 	if ref == nil {
-		return Tip{}, fmt.Errorf("%w: no branch %q on GitHub", errNotFound, branch)
+		return Tip{}, false, fmt.Errorf("%w: no branch %q on GitHub", errNotFound, branch)
 	}
 	var all []checkContext
+	done = true
 	for _, s := range ref.Target.Suites.Nodes {
 		if s.Run != nil && s.Run.Event != "push" {
 			continue
 		}
 		all = append(all, s.Runs.Nodes...)
+		done = done && s.Status == "COMPLETED"
 		// A workflow that could not start ends with no run: its suite
 		// failed, which is main red. One never begun, an app's suite
 		// GitHub makes on each push, says nothing.
@@ -176,7 +181,7 @@ func (g *github) tipRead(branch string) (Tip, error) {
 	if ref.Target.Status != nil {
 		all = append(all, ref.Target.Status.Contexts...)
 	}
-	return tipOf(Tip{Branch: branch, Commit: ref.Target.OID}, runsOf(all)), nil
+	return tipOf(Tip{Branch: branch, Commit: ref.Target.OID}, runsOf(all)), done, nil
 }
 
 func (g *gitlab) Holding() ([]Issue, error) {

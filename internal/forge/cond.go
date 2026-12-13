@@ -300,6 +300,8 @@ func headOf(branch string) string { return answers.heads[branch] }
 // while the branch is a pull request's listed this process, at the
 // commit kept, read within issueKept. A push moves the head, so a new
 // commit is read again; the hour bounds a check run again on one commit.
+// The head is the listing's, never read again: a push after this
+// process's listing is not seen until the next process lists it.
 func keptTip(repo, branch string) ([]byte, bool) {
 	if !incremental {
 		return nil, false
