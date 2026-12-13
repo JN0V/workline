@@ -1,0 +1,94 @@
+case: tester/wl-2345-refine-spec-split
+about: 'JN0V/workline issue #2345: split docs/spec/backlog-acts/refine.md into an index and at least 3
+  short refine-*.md pages, each with 1 to 5 precise sources, keeping every heading, body line and link,
+  and no page listed as suspect. The tester reads it on main at 2ada066.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 2ada0665b3f48c52f25be292443fd97da8d2b8f2
+  needs:
+  - go
+  setup:
+  - git checkout -q main && git branch -q -D change
+  - git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main
+  forge:
+    issues:
+    - id: 2345
+      title: Split docs/spec/backlog-acts/refine.md into linked pages judged against precise sources
+      author: workline-jn0v
+      insider: true
+      labels:
+      - workline:ready
+      - task
+      body: |-
+        Part of #1874.
+
+        ## Need
+
+        A contributor changing the product owner needs the refine specification split into short pages, each backed by its own precise sources, so it can be checked against the code and relied on after 1.0.
+
+        ## Validation
+
+        - **Pages exist:** Given the change is merged on its branch, When I list `docs/spec/backlog-acts/`, Then `refine.md` is an index linking to at least 3 `refine-*.md` pages, each page is at most 200 lines, and each page has a non-empty `sources` list in its header.
+        - **Sources are precise:** Given each new `refine-*.md` page, When I read its `sources` list, Then it has 1 to 5 entries, each a path that exists in the repository, and no entry is the repository root or a folder holding more than 20 files.
+        - **Sources match the page:** Given each entry in a page's `sources`, When a person reads the page's statements next to that file, Then the file is code or config the page's statements describe, and no entry is listed only because the page mentions it.
+        - **Nothing dropped, headings unchanged:** Given the old `refine.md`, When I compare its section headings with the headings of `refine.md` and the `refine-*.md` pages, Then every old heading appears, with the same text, in exactly one of them.
+        - **Body text kept:** Given the old `refine.md`, When I check that every non-blank line of it (outside the front matter and the index links) is found word for word in `refine.md` or one `refine-*.md` page, Then none is missing, so no body was dropped under a kept heading.
+        - **Refine pages are not suspect:** Given refine.md split into linked pages, each with precise `sources`, When `workline docs --ai none` runs on the change's branch, Then no page from this split is listed as suspect.
+        - **Links hold:** Given every link to `refine.md#...` anywhere in the repository, found by searching all files (including `docs/spec/backlog-acts.md`, `docs/spec/backlog-acts/autonomy.md`, and comments that cite `Refining to ready` by heading), When I follow each after the change, Then it opens the page that now holds that heading, at that heading, and `workline docs --ai none` reports no broken link.
+        - **Index table:** Given the `Refining to ready` row of `docs/spec/backlog-acts.md`, When I read it after the change, Then each link in it points to the page that holds its heading, and its wording is otherwise unchanged.
+
+        ---
+
+        ## Scope
+
+        `docs/spec/backlog-acts/refine.md`
+        `docs/spec/backlog-acts.md`: the intro and the table row link to `refine.md#granting-a-size`, `#a-question-nobody-answers`, `#a-blocked-issue-read-again`, `#a-bodys-footer` and `#naming-its-sources`; each needs a new target.
+        `docs/spec/backlog-acts/autonomy.md`: links to `refine.md#granting-a-size`.
+        New: `docs/spec/backlog-acts/refine-*.md` (names chosen from the split)
+
+        Heading text is kept unchanged in the split, so anchors stay the same and only the page part of each link changes.
+
+        Guessed: the names of the new pages come from the split, and other docs may link to moved sections too.
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-29, the Need and Validation drafts unanswered after 24 h: written as the role drafted it, for a person to correct.
+run:
+  role: tester
+  event: issue
+  target: issue:2345
+  open-merge-request: true
+provenance:
+  source: https://github.com/JN0V/workline/pull/2425/commits/481f4992f2fc22e7bd017ea4aa27e1169272ef4b
+  at: '2026-11-29T09:39:09Z'
+output:
+  base: 2ada0665b3f48c52f25be292443fd97da8d2b8f2
+  head: 481f4992f2fc22e7bd017ea4aa27e1169272ef4b
+  text: |
+    Refs #2345
+
+    The acceptance tests of #2345, written before the code: 7 new tests, red on the base. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+    ## Tests
+
+    Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+    | Scenario | Test |
+    |---|---|
+    | Pages exist | `github.com/JN0V/workline/cmd/workline.TestRefineSplitPagesExist` |
+    | Sources are precise | `github.com/JN0V/workline/cmd/workline.TestRefineSplitSourcesArePrecise` |
+    | Nothing dropped, headings unchanged | `github.com/JN0V/workline/cmd/workline.TestRefineSplitKeepsEveryHeading` |
+    | Body text kept | `github.com/JN0V/workline/cmd/workline.TestRefineSplitKeepsEveryBodyLine` |
+    | Refine pages are not suspect | `github.com/JN0V/workline/cmd/workline.TestRefineSplitPagesNotSuspect` |
+    | Links hold | `github.com/JN0V/workline/cmd/workline.TestRefineSplitLinksHold` |
+    | Index table | `github.com/JN0V/workline/cmd/workline.TestRefineSplitIndexTableRow` |
+
+    **Not tested**, no test can check it; a builder may object:
+
+    - Sources match the page: a person's judgement: whether each source is code or config the page's statements describe, and not listed only because the page mentions it, is read by a person next to the page
+
+    **Unproven**: Sources match the page. No test proves it: the pull request that builds it lists it, and the reviewer's tests lens weighs whether a test can.
+
+    > proof-scope (info): run on the folders holding the tests alone, ./cmd/workline: the pull request's own checks run the whole suite
