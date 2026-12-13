@@ -210,7 +210,8 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 
 // forgeAsks answers decide's asks (stepAsks) from the forge, with what
 // stepOf read: the issue, its state, its comments, the run's tally and
-// the open issues, listed at first need.
+// the open issues, listed at first need. Its copies are what stepOf
+// read, not what decide may rewrite in its own facts.
 type forgeAsks struct {
 	cfg      *routing.Config
 	b        forge.Backlog
