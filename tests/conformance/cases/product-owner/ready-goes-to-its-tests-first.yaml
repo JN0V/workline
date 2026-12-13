@@ -1,10 +1,10 @@
 case: product-owner/ready-goes-to-its-tests-first
 about: >
   Where the project routes the tester, the product owner's ready sends an
-  issue whose Validation names scenarios to its tests first,
-  workline:needs-tests (ADR-0059, decision 2): the tester's result makes
-  it ready. An issue with no named scenario stays in refine (#1019):
-  ready, the tester would write nothing for it.
+  issue to its tests first, workline:needs-tests (ADR-0059, decision 2):
+  the tester's result makes it ready. One whose Validation is prose goes
+  there too, never held in refine nor ready with its tests skipped: the
+  tester names its scenarios (#855, #1019).
 given:
   repo: backlog
   config:
@@ -18,4 +18,4 @@ expect:
   forge:
     issues:
       - {id: 9, labels: [workline:needs-tests]}
-      - {id: 10, labels: [workline:to-refine]}
+      - {id: 10, labels: [workline:needs-tests]}

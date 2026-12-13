@@ -33,7 +33,7 @@ The comment and the labels, then what it writes in the issue's body.
 - **Labels**: `workline:proposed` (GitLab: `workline::proposed`) while it
   waits on you; `workline:draft` while a draft of its own is left;
   `workline:to-refine`, `workline:ready`, or `workline:needs-tests`
-  where the project routes the tester and the Validation has scenarios;
+  where the project routes the tester;
   `workline:blocked` taken off or
   kept when it reads a blocked issue again; the project's kind label
   ([the kind](kind.md)). Checked at every run: set aside with no draft

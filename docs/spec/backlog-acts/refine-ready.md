@@ -22,11 +22,14 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   A Need or Validation whose writer opened it with `Draft:` is not
   final either: held the same way, never taken as an assumption, and the
   role's to rewrite (a `refine`, the agent told so) until a person
-  accepts it ([#1019](https://github.com/JN0V/workline/issues/1019)). Done, the issue gets
+  accepts it ([#1019](https://github.com/JN0V/workline/issues/1019)).
+  When they are all the issue lacks, the line counts them as drafts
+  that wait on a person's yes, said with no day: silence never takes
+  them. Done, the issue gets
   `workline:ready` and loses `workline:to-refine`, as `workline item ready`
   does, and loses `workline:draft` and `workline:accepted`. Where the
-  project routes the tester, an issue whose Validation names scenarios
-  gets `workline:needs-tests` instead: the tester's result makes it
+  project routes the tester, the issue gets `workline:needs-tests`
+  instead, its Validation in prose too: the tester's result makes it
   ready
   ([ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#3-tests-wakes-the-tester-its-result-makes-ready)).
   Scenarios are read in the forms people write Gherkin in Markdown
@@ -41,20 +44,21 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   blank line or prose, never asked of a person: one alike another's
   name is told apart by its place, and a Then edited renames its
   scenario. A Validation
-  with none of these — prose — is held in refine where the tester is routed
-  (`scenarios-unread`): the Definition of Ready of Tests is named
-  scenarios. It is said on the issue in the role's comment with the
-  form expected, and kept until it reads
+  with none of these — prose — holds no `ready`: a person may write it
+  so. Where the tester is routed, the role's own prose the product
+  owner rewrites as scenarios, and the spec reviewer reads the rewrite:
+  the agent is told once a body to rewrite it (a `refine`, the
+  Validation among those it revises). A person's prose goes on to its
+  tests as they wrote it, the tester naming its scenarios from their
+  words. The agent is told to propose named scenarios from their words
+  (a `refine` naming it in `correct`): the proposal waits for the
+  person's yes, and the `ready` does not wait for it
   ([#855](https://github.com/JN0V/workline/issues/855),
-  [#1019](https://github.com/JN0V/workline/issues/1019)):
-  the role's own text, the agent is told once a body to rewrite it (a
-  `refine`, the Validation among those it revises); a person's, the
-  agent told to propose its named scenarios from their words (a
-  `refine` naming it in `correct`), which a person accepts, or rewrites
-  it themselves.
+  [#1019](https://github.com/JN0V/workline/issues/1019)).
   An issue ready from before the line, kept by a `ready`, goes there
-  too while it has no Draft of the tester's open nor a proof kind
-  recorded; otherwise its labels stay
+  too while its Validation names scenarios and it has no Draft of the
+  tester's open nor a proof kind recorded; otherwise its labels stay,
+  a Validation in prose staying ready
   ([#788](https://github.com/JN0V/workline/issues/788)). At `merge:
   {autonomy: enterprising}`, a feature made ready in no milestone is put
   in the next open milestone neither released nor with its candidate cut, its

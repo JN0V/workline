@@ -58,10 +58,37 @@ var refineRewritten = map[string]string{
 	"state names already, their code given in the run, are dropped":        "state names already, their code given in the run, are nothing new to",
 	"(`sources-same`): named again, the issue would only be read again. A": "([ADR-0078]()). A",
 	// A person's prose Validation gets its scenarios proposed; a
-	// ready quoting an answer is taken.
-	"  `refine`, the Validation among those it revises); a person's, a person": "  `refine`, the Validation among those it revises); a person's, the",
-	"  rewrites it, the agent told to `ask` its reporter.":                     "  it themselves.",
-	"  did not write since it last read it) answers it; on any":                "  did not write since it last read it) answers it. The role reads an",
+	// ready quoting an answer is taken. A prose Validation holds no
+	// ready: it goes to its tests, the tester naming its scenarios; a
+	// person's proposal waits for their yes, the ready not for it.
+	"  the role's own text, the agent is told once a body to rewrite it (a":       "  the agent is told once a body to rewrite it (a `refine`, the",
+	"  `refine`, the Validation among those it revises); a person's, a person":    "  Validation among those it revises). A person's prose goes on to its",
+	"  rewrites it, the agent told to `ask` its reporter.":                        "  (a `refine` naming it in `correct`): the proposal waits for the",
+	"  with none of these — prose — is held in refine where the tester is routed": "  with none of these — prose — holds no `ready`: a person may write it",
+	"  (`scenarios-unread`): the Definition of Ready of Tests is named":           "  so. Where the tester is routed, the role's own prose the product",
+	"  scenarios. It is said on the issue in the role's comment with the":         "  owner rewrites as scenarios, and the spec reviewer reads the rewrite:",
+	"  form expected, and kept until it reads":                                    "  tests as they wrote it, the tester naming its scenarios from their",
+	"  [#1019]()):": "  [#1019]()).",
+	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
+	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
+	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
+	// `Draft:` sections, all an issue lacks, wait on a person's yes.
+	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",
+	// A rewrite lifts no block: the engine's own unblock went with the
+	// "left lacking" block it lifted.
+	"- **A `refine` alone**, on an issue the line blocked from refine for":    "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	"  the product owner's own read left lacking, its text rewritten and no":  "  engine's own move back to refine",
+	"  `unblock`, `blocked`, `close` nor `split` on it: the engine moves it":  "  block it lifted, \"left lacking\", which no issue gets now: such an",
+	"  back to refine in the same run, said as an `unblock`. The read it was": "  issue waits on its reporter in refine instead.",
+	"  blocked on is gone, so it is read again in refine as it stands, not":   "  issue waits on its reporter in refine instead.",
+	"  left blocked a week more": "  issue waits on its reporter in refine instead.",
+	"  ([#1206]()). A refine":    "  ([#1206]()) went with the",
+	"  proposed or dropped moves nothing; nor does any refine on a block a": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	"  person or another role made, or one on a run's size: a rewrite does": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	"  not lift those.": "- **A `refine` alone** moves nothing: a rewrite lifts no block. The",
+	// A kept ready on a prose Validation stays ready: said as it is.
+	"  too while it has no Draft of the tester's open nor a proof kind": "  too while its Validation names scenarios and it has no Draft of the",
+	"  recorded; otherwise its labels stay":                             "  tester's open nor a proof kind recorded; otherwise its labels stay,",
 	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
 }

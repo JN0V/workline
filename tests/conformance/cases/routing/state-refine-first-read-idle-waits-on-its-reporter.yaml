@@ -1,0 +1,34 @@
+case: routing/state-refine-first-read-idle-waits-on-its-reporter
+about: >
+  A complete issue in refine the line never read before, no record of
+  its own: the product owner reads it and has nothing to add, no
+  `ready`, no question, the issue left as it found it. Its first read
+  is idle as a later one is: run again on the same text, code and
+  comments, the line wakes nobody and says whom the issue waits on, its
+  reporter, named. Never left with no status, "nothing more to run"
+  (#2779, #1070).
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        labels: [workline:to-refine]
+        author: ann
+        insider: true
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run: {route: issue, target: {issue: 9}, ai: fake:note-not-now, then: again}
+expect:
+  status: pass
+  agent-calls: 1
+  again-findings:
+    - {rule: state-waits, where: "#9", message: "waits on its reporter (ann): the product owner read it as it is, complete, and its run neither readied it nor asked anything"}
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine]
+        comment-lacks: "blocks this issue"

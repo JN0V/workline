@@ -45,6 +45,12 @@ func Accepted(is forge.Issue) bool {
 // empty, Need or Validation still a draft no person accepted nor edited. A
 // person's text on top, with no Need section, is its Need (NeedOnTop).
 func NotReady(is forge.Issue, st *State, accepted bool) []string {
+	return notReady(is, st, accepted, true)
+}
+
+// notReady is NotReady, its writer's `Draft:` sections left out when
+// marked is false: what keeps the issue from ready besides its drafts.
+func notReady(is forge.Issue, st *State, accepted, marked bool) []string {
 	body := is.Body
 	have := worktext.ByMeaning(body)
 	var out []string
@@ -56,13 +62,21 @@ func NotReady(is forge.Issue, st *State, accepted bool) []string {
 			out = append(out, worktext.Name(m)+" is missing")
 		case !accepted && IsDraft(body, m, st):
 			out = append(out, have[m].Heading+" is still a draft: accept it ("+LabelAccepted+") or edit it")
-		case !Accepted(is) && MarkedDraft(body, m):
+		case marked && !Accepted(is) && MarkedDraft(body, m):
 			// Its writer's own `Draft:` (#1019): never taken as written,
 			// nor as an assumption; rewritten first, or a person's yes.
 			out = append(out, have[m].Heading+" opens with `Draft:`: rewrite it, or accept it ("+LabelAccepted+")")
 		}
 	}
 	return out
+}
+
+// Marked says whether an issue's Need or Validation opens with its
+// writer's `Draft:`, no person's yes on it (MarkedDraft): drafts that
+// wait on a person's yes or a rewrite, never taken as written by
+// silence nor as an assumption.
+func Marked(is forge.Issue) bool {
+	return !Accepted(is) && (MarkedDraft(is.Body, worktext.Need) || MarkedDraft(is.Body, worktext.Validation))
 }
 
 // BodyDigest is what the state keeps of a body, to tell when a person

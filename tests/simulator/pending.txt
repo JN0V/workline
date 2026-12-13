@@ -6,51 +6,45 @@
 # a trace named here is still held to the properties that hold whatever
 # the agent answers, up to the tick its first one breaks.
 #
-# Refine, acted on, nothing more to run: the silent park (#1070, #1062);
-# it never leaves refine. #33's person answers at once (#2772). #34: the
-# person's yes on its drafts takes it to Done.
-trial-33 i1-status expected-end
-# #5: the product owner's `ready` refused on a `Draft:` Need and
-# Validation, then the same silent park. Partly the fake's: it answers a
-# draft with `ready`, never a rewrite.
-trial-5-fresh i1-status expected-end
-# Replayed, the trial's first product owner answer, read through the
-# engine's reader, then the silent park: the spec reviewer that woke it
-# again in the trial is not on the simulator's line, and an act refused
-# leaves no status. #33 names its heap suite and asks its reporter: it
-# waits on a person, said (#1082), never taken as assumed, the fake forge
-# dating no comment the line writes. (#34's drafts get the scripted
-# person's yes: Done.)
-# traces/answers/<trace>/parts says where each
-# parts, and the answers left unused. #3's code named is given at once,
-# and it goes on to its tests; its developer's agent wrote no code, so
-# past claim-hours on the same body it waits on a person, blocked, never
-# run again on that input.
-trial-3-replay i1-status expected-end
-trial-4-replay i1-status expected-end
-trial-5-replay i1-status expected-end
-trial-16-replay i1-status expected-end
+# Refine, acted on, nothing more to run: the silent park after a read
+# that changed the issue, neither readied nor asked (#1070, #1062). A
+# first read that left the issue as found waits on its reporter, and a
+# spent drafts timeout on a person's yes; this one is neither. #33: its
+# question assumed in the trial, nothing waits on a person at tick 0.
+# Then the scripted person answers, the product owner readies it, its
+# tests are written, and the developer's code does not build: run again
+# on the same input (I2), then blocked for a person.
+trial-33 i1-status i2-same-input expected-end
+# #5: its `Draft:` Need, a person's yes on it, then its tests; the
+# developer's code does not build, run again on the same input (I2),
+# then blocked for a person.
+trial-5-fresh i2-same-input expected-end
+# Replayed, the trial's product owner answers, read through the engine's
+# reader. traces/answers/<trace>/parts says where each parts, and the
+# answers left unused. #3's code named is given at once, and it goes on
+# to its tests; its developer's agent wrote no code, so past claim-hours
+# on the same body it waits on a person, blocked, never run again on
+# that input.
+trial-3-replay expected-end
+# #5 as #5 fresh: tests, then the developer run again on the same input.
+trial-5-replay i2-same-input expected-end
+# The first read waits on its reporter, who answers; the product owner's
+# next answer refines its Scope and readies nothing, then the silent park
+# as #33's: the spec reviewer that woke it again in the trial is not on
+# the simulator's line.
 trial-19-replay i1-status expected-end
 trial-20-replay i1-status expected-end
-# #33: its first answer names its heap suite and asks its reporter, both
-# taken (an ask beside its sources is asked). The scripted person answers;
-# the trial's second answer asks again, its third assumes on no question
-# and drafts nothing, said on it. It never leaves refine: it ends blocked,
-# the product owner due and never run again.
-trial-33-replay expected-end
-# #35: given the folder it named, the product owner's next answer quotes
-# nothing and drafts nothing: blocked for a person, said (#1875). The
-# scripted person answers questions and drafts, never a block: a comment
-# on it wakes the line, whose developer then runs on the same input again
-# (I2).
-trial-35-replay expected-end
 trial-36-replay i1-status expected-end
-# The product owner names WebUI.h, given at once in its step; its next
-# answer drafts nothing. Its text on top, a person's edit of the import,
-# is its Need (#2554): complete, it is not left unrefined, never blocked
-# for lacking a Need; then the silent park, as #34.
+# The product owner names WebUI.h, given at once in its step; its text
+# on top, a person's edit of the import, is its Need (#2554). Then the
+# same silent park after an acting read.
 trial-37-replay i1-status expected-end
-# #2779: #34's person never answers its drafts; their 24 h timeout was
-# spent in the trial, and the issue parks with no status. A seed that
-# draws a silent person on trial-34 is held as this trace is.
-trial-34-silent i1-status expected-end
+# #33: its first answer names its heap suite and asks its reporter, both
+# taken. The scripted person answers each question and wait; the
+# trial's answers spent, it goes to its tests, and the developer's code
+# does not build: run again on the same input (I2), then blocked.
+trial-33-replay i2-same-input expected-end
+# #35: given the folder it named, the product owner's next answer quotes
+# nothing and drafts nothing (#1875); the scripted person answers the
+# wait, and its read after acts: the silent park.
+trial-35-replay i1-status expected-end

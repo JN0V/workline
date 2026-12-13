@@ -117,7 +117,6 @@ repeated	product-owner	roles/product-owner/code/acts/decide.go
 report-closed	product-owner	roles/product-owner/code/acts/decide.go
 reporter-bot	product-owner	roles/product-owner/code/acts/decide.go
 reporter-outside	product-owner	roles/product-owner/code/acts/decide.go
-scenarios-unread	product-owner	roles/product-owner/code/acts/refine.go
 scope-line-dropped	product-owner	roles/product-owner/code/acts/refine.go
 scope-unread	product-owner	roles/product-owner/code/acts/refine.go
 scope-without-files	product-owner	roles/product-owner/code/acts/refine.go

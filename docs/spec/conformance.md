@@ -242,6 +242,8 @@ step 1):
   issue not blocked, and on an issue whose drafts are all it lacks;
   answers the product owner's question to the reporter with a comment,
   which the fake product owner writes into the Scope before `ready`;
+  answers the line's word that an issue waits on its reporter with the
+  same comment, once a read of the product owner;
   `workline-1003-po-ignores-answer` plays one whose `ready` ignores it
   ([#2767](https://github.com/JN0V/workline/issues/2767)). On an issue,
   a seed draws when: at once, a tick or two late, or never; a trace
@@ -249,7 +251,7 @@ step 1):
   `trial-35-needs-person`). A pull request's yes comes at once,
   whatever the seed. A blocked issue is left as it is.
 - **A silent twin**: `trial-34-silent` is `trial-34` with a person who
-  never answers, named in `pending.txt`
+  never answers: it ends waiting on a person's yes on its drafts
   ([#2779](https://github.com/JN0V/workline/issues/2779)). It is not
   drawn by the seeds: a seed that draws a silent person on `trial-34`
   is held to its twin's limits.

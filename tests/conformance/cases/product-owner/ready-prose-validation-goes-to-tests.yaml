@@ -1,0 +1,19 @@
+case: product-owner/ready-prose-validation-goes-to-tests
+about: >
+  A person may write the Validation in prose: where the project routes
+  the tester, the product owner's ready on it is no longer held (#1019,
+  held before): the issue goes to its tests, workline:needs-tests, where
+  the tester names its scenarios from the prose. Nothing on the issue
+  says it waits for named scenarios.
+given:
+  repo: backlog
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}}
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn reads the report of a day of three sales and accepts it.\n\n## Scope\n\nsrc/export/csv.go", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:ready-nine}
+expect:
+  forge:
+    issues:
+      - {id: 9, labels: [workline:needs-tests], comment-lacks: "no scenario the tester reads"}

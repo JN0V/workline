@@ -18,18 +18,6 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-// unrefinedWhy opens the reason the line gave an issue it blocked for
-// being left unrefined, before such an issue waited on its reporter: its
-// record says so when it is read again (#1206).
-const unrefinedWhy = "the product owner read it"
-
-// unrefinedBlock says whether the line blocked the issue of rec from
-// refine for being left unrefined, not on a run's size: the block a
-// rewrite of its text lifts (#1206).
-func unrefinedBlock(rec Record) bool {
-	return rec.State == BlockedState && rec.From == refineState && rec.SizeOf == "" && rec.Backstop == 0 && strings.HasPrefix(rec.Why, unrefinedWhy+" ")
-}
-
 // unrefined says what an issue in refine lacks when the product owner's
 // last read of its body left it so, nothing waiting on a person: ""
 // when it was not read on this body, is complete, or waits on a person —

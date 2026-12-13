@@ -1,4 +1,4 @@
-after refine, the trial went on to tests, the simulator stopped; unused: 2 product-owner, 1 tester
+after refine, the trial went on to tests, the simulator stopped; unused: 1 tester
 The product owner names WebUI.h; the same tick's second run wakes it again with that code,
 where its next answer drafts nothing new. In the trial, the spec reviewer's findings came
 between those answers. Its text on top, a person's edit of the import, is its Need (#2554):
@@ -6,3 +6,4 @@ with its Validation, Verification and Scope it lacks nothing, so the line neithe
 again as left unrefined nor blocks it for lacking a Need. Not readied, it stays in refine,
 acted on, nothing more to run: the silent park, as #34. The product owner's later answers
 and the tester's stay unused.
+Since a first read left as found waits on its reporter, and the scripted person answers that wait with a comment, its last product owner answers are read; the last refines the Scope and readies nothing, and the issue parks again.

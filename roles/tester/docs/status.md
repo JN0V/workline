@@ -139,8 +139,10 @@ Cases in `tests/conformance/cases/tester/`:
   blocked; an empty Validation is refused, `no-validation`. Cases
   `tester/write-prose-validation-named-by-the-tester`,
   `write-prose-validation-unnamed-asked-again`,
-  `write-validation-empty-blocks`. The line still routes only an issue
-  with named scenarios to the tester, the product owner's row P3.
+  `write-validation-empty-blocks`. The product owner's ready now sends
+  an issue in prose to the tester too, row P3
+  ([ready](../../../docs/spec/backlog-acts/refine-ready.md); case
+  `product-owner/ready-prose-validation-goes-to-tests`).
 - **The red's judge reads what it judges whole**: the issue and each
   red test's failure as its report says it, every red test, no longer
   3 lines and 6,000 characters (row T25,

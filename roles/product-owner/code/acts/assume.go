@@ -177,7 +177,8 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *record.Proposal) (ru
 // assumption, but one this run takes: the question decides first.
 func (p *Plan) assumable(f forge.Backlog, is forge.Issue, st *record.State) (names []string, written, later string) {
 	w := p.config.Wait.For(is)
-	if w.Never || !record.OnlyDrafts(is, st) {
+	if w.Never || !record.OnlyDrafts(is, st) || record.Marked(is) {
+		// A `Draft:` of its writer's is never an assumption (#1019).
 		return nil, "", ""
 	}
 	if names = DraftNames(is, st); len(names) == 0 || f == nil && w.D > 0 {
