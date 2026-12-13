@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.106.0](https://github.com/JN0V/workline/compare/v0.105.0...v0.106.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **forge:** remove the forge plugged by a command ([#2887](https://github.com/JN0V/workline/issues/2887))
+
+### Features
+
+* **merge:** merge a contributor's reviewed pull request alone ([#2893](https://github.com/JN0V/workline/issues/2893)) ([fd878f4](https://github.com/JN0V/workline/commit/fd878f4b17950918eff774f7e686d8c8b5b28dbe))
+
+
+### Bug Fixes
+
+* **reviewer:** count the reader's call in its summary ([#2899](https://github.com/JN0V/workline/issues/2899)) ([2184a3f](https://github.com/JN0V/workline/commit/2184a3f40e9345dd09af7fce1b75c3b40eccef08))
+* **work:** a ## section wins over a bold label of its meaning ([#2868](https://github.com/JN0V/workline/issues/2868)) ([4d72729](https://github.com/JN0V/workline/commit/4d72729dbdd8ffa617413a393a03256b2b12b999))
+
+
+### Code Refactoring
+
+* **forge:** remove the forge plugged by a command ([#2887](https://github.com/JN0V/workline/issues/2887)) ([6e774dd](https://github.com/JN0V/workline/commit/6e774dd0ba21439d9d2d82c1f44ecb89930d8816))
+
 ## [0.105.0](https://github.com/JN0V/workline/compare/v0.104.0...v0.105.0) (2026-12-11)
 
 

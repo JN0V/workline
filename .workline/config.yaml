@@ -240,4 +240,9 @@ gates:
 # four lines, none reverted. A revert demotes the kind again
 # (docs/merge-policy-reverts.md). This repository only: the shipped default
 # keeps `reader` waiting for a yes.
-merge: {autonomy: normal, alone: [reader]}
+# `contributor` (the maintainer, 2026-12-13, ADR-0079): a session's pull
+# request, under his account, merges with no label once the line's
+# verdict passed on its head and the reviewer's summary names that head
+# with no finding open that blocks or is Important; a guarded file or a
+# release still waits for his label. He judges after; a revert demotes it.
+merge: {autonomy: normal, alone: [reader, contributor]}
