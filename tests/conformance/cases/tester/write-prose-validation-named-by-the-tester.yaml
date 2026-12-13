@@ -1,0 +1,35 @@
+case: tester/write-prose-validation-named-by-the-tester
+about: >
+  A Validation in prose, no named scenario (ADR-0078, decision 14): the
+  tester's agent is given it whole, writes the tests it asks, and names
+  each scenario it tests by its covers entry. Those names are the
+  scenarios of the Draft, its record and the Verification written on the
+  issue, said to be the tester's.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\nMultiplying 2 by 3 gives 6, and 5 by 0 gives 0.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-names-prose-scenarios"}
+expect:
+  status: pass
+  summary: "2 new tests, red on the base"
+  run-files:
+    in/task.md: {contains: ["in prose: no named scenario", "Multiplying 2 by 3 gives 6, and 5 by 0 gives 0."], not-contains: ["The scenarios, one test each"]}
+  forge:
+    issues:
+      - id: 3
+        body-contains: ["- **A price times a count:** `tests.test_mul_two_by_three`.", "- **A count of zero:** `tests.test_mul_by_zero`.", "is prose: the tester named these scenarios from it"]
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        body-contains: ["the tester named these scenarios from it", "| A price times a count | `tests.test_mul_two_by_three` |", "| A count of zero | `tests.test_mul_by_zero` |"]

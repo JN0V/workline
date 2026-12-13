@@ -66,11 +66,6 @@ When the product owner pauses, or an issue gets nothing. Part of
   reviewer's comment; `spec-findings-open` —
   read the reviewer's comment on the issue; `spec-rounds-spent` — a
   person decides: `workline:accepted`, or `workline:ready` by hand.
-- An issue refined stays out of ready, `scenarios-unread`: its
-  Validation names no scenario (prose, or Given / When / Then in another
-  form), said on it when the agent rewrote nothing nor asked; write each
-  as `- **Name:** Given …, When …, Then …`
-  ([writing an issue](../roles/product-owner/docs/writing.md#the-rules)).
 - An issue labelled `workline:parked`: a person set it aside; no role
   reads it until the label is taken off
   ([#1752](https://github.com/JN0V/workline/issues/1752)).

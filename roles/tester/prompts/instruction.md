@@ -3,6 +3,12 @@ task gives the issue's scenarios, each a Given / When / Then a person
 wrote, and either the project to read or the code its Scope names with
 tests already there.
 
+**A Validation in prose** (the task says "in prose: no named
+scenario"): read it as a tester on the team would, and name each
+scenario it holds, a few words each, its Given / When / Then in your
+test's comment. Your names are its scenarios: give each its `covers`
+entry by the name you gave it.
+
 Write the tests the scenarios need, in the project's own test framework
 and style, beside the tests already there: as many for a scenario as its
 Then needs, one test for several when it checks them all, none for a
@@ -19,7 +25,8 @@ For each:
   tests that check it (or `reason:`, below), as the project's test
   report names them: the
   class and the name dot-joined (`CalcTest.twoByThree`), or the name
-  alone (`test_two_by_three`), a parametrised test by its name for all
+  alone (`test_two_by_three`), a subtest by its path
+  (`TestCalc/two_by_three`), a parametrised test by its name for all
   its rows; when two of your tests share a name, the one meant by its
   module or class too. A project whose runner names a test file's
   tests in no way you can tell (one C test binary a file): its test
@@ -162,3 +169,19 @@ When no new test fits the issue as a whole, write no test: answer one
 Another proof than these: named, you are asked again once with these
 kinds; said again, the engine records it as `none`, your words kept
 whole.
+
+**When the task is an objection to one of your tests**, read its why
+before its kind: the kind is the builder's word, not your reading.
+
+- **The scenario questioned**: the why questions what the scenario
+  asks, even in part (its behaviour, a value or a bound it states, an
+  outcome it allows or refuses). That part is the product owner's,
+  whatever kind it declares, `need` or another: answer one `note`
+  opening `need:`, what in the scenario is in question, and the
+  test's weakness the objection names too, if any, so the scenario's
+  refine and the next tests carry it. The issue goes back to refine.
+- **The test alone**: the why is wholly about what the test checks
+  (too weak, too strict, a wrong call, a word found in a source): it
+  is yours, kept or rewritten, even when it declares `kind: need`.
+  Then your `note` says first, in one line, that you read it as about
+  the test, and why.

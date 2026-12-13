@@ -86,6 +86,9 @@ type task struct {
 	// Text: the issue's title and body, as pre read them; a missing name
 	// counts as red only when it names it (#1111).
 	Text string `json:"text,omitempty"`
+	// Named: its Validation in prose, its scenarios are those the agent
+	// named, set by post from its covers entries.
+	Named bool `json:"-"`
 }
 
 const taskFile = "tests-task.json"
@@ -155,13 +158,15 @@ func Pre(runDir, repo string) int {
 			"the product owner, or a person, readies it; the tester writes its tests at a run after that")
 	}
 	sections := worktext.ByMeaning(is.Body)
+	validation := strings.TrimSpace(record.Markup.ReplaceAllString(sections[worktext.Validation].Text, ""))
 	scenarios := Scenarios(sections[worktext.Validation].Text)
-	if len(scenarios) == 0 {
-		return refuseIssue(runDir, id, verdict.Verdict{Status: verdict.Block, Summary: "no scenario to test",
-			Findings: []verdict.Finding{{Rule: "no-named-scenario", Where: where,
-				Message: "its " + worktext.Name(worktext.Validation) + " holds no named scenario (`- **Name:** Given …, When …, Then …`): each test names the one it checks; " +
-					"the product owner names them, the tester invents none"}}},
-			"the product owner, or a person, names its scenarios in its "+worktext.Name(worktext.Validation)+"; the tester writes a test for each at a run after that")
+	if validation == "" {
+		// Nothing to test: a fact. A Validation in prose is the agent's to
+		// read and name as scenarios (ADR-0078, decision 14).
+		return refuseIssue(runDir, id, verdict.Verdict{Status: verdict.Block, Summary: "no Validation to test",
+			Findings: []verdict.Finding{{Rule: "no-validation", Where: where,
+				Message: "its " + worktext.Name(worktext.Validation) + " says nothing: the tests check what it says a person accepts"}}},
+			"the product owner, or a person, writes its "+worktext.Name(worktext.Validation)+"; the tester writes its tests at a run after that")
 	}
 	// The issue's comments: the record of a "no test possible", and the
 	// code the product owner named for it, its sources (#1047).
@@ -220,9 +225,15 @@ func Pre(runDir, repo string) int {
 	if need := sections[worktext.Need].Text; need != "" {
 		fmt.Fprintf(&b, "## %s\n\n%s\n\n", worktext.Name(worktext.Need), strings.TrimSpace(need))
 	}
-	b.WriteString("## The scenarios, one test each\n\n")
-	for _, sc := range scenarios {
-		fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
+	if len(scenarios) == 0 {
+		// Prose: given whole, its scenarios named by the agent, each its
+		// covers entry's name (ADR-0078, decision 14).
+		fmt.Fprintf(&b, "## Its %s, in prose: no named scenario\n\n%s\n", worktext.Name(worktext.Validation), validation)
+	} else {
+		b.WriteString("## The scenarios, one test each\n\n")
+		for _, sc := range scenarios {
+			fmt.Fprintf(&b, "- **%s:** %s\n", sc.Name, sc.Text)
+		}
 	}
 	for _, m := range []worktext.Meaning{worktext.Verification, worktext.Scope} {
 		if text := strings.TrimSpace(sections[m].Text); text != "" && (m != worktext.Verification || t.Verification != "") {
@@ -509,10 +520,28 @@ func Post(runDir, repo string) int {
 	// Which test covers which scenario: the agent's word, an entry each
 	// (ADR-0065, change 4); nothing guessed from a test's name.
 	covers, unread := coversOf(intents)
+	if len(t.Scenarios) == 0 {
+		// A Validation in prose: the agent's names are its scenarios.
+		t.Scenarios, t.Named = namedScenarios(covers), true
+		if len(t.Scenarios) == 0 && len(unread) == 0 {
+			findings = append(findings, unnamed(t.Issue))
+		}
+	}
 	tested, said, missing := held(covers, t.Scenarios)
 	var guarded []string
 	s.guards, guarded = guardsOf(covers)
 	findings = append(append(findings, unread...), missing...)
+	var undeclared map[string]string // scenarios no test proves, not by the tester's reason: the fact each
+	var greens []string              // new tests green on the base, beside red ones, kept and listed
+	var declWarns []verdict.Finding
+	if len(findings) > 0 && len(t.Scenarios) > 0 && askedBefore(runDir) && !slices.ContainsFunc(findings, func(f verdict.Finding) bool { return !coversRules[f.Rule] }) {
+		// Asked again once already, and still only the declaration's
+		// findings: the agent's word, never a block (principle 15). The
+		// Draft opens, each such scenario said not declared. A Validation
+		// in prose with no scenario named has none to list: still asked.
+		undeclared, declWarns = undeclaredOf(findings, t.Scenarios, tested)
+		findings = nil
+	}
 	if len(findings) > 0 {
 		// Entries missing or unread, and nothing else, are the answer's to
 		// mend: asked again with the scenarios' names, before any
@@ -528,6 +557,7 @@ func Post(runDir, repo string) int {
 	if asked { // the engine asks the judge, and runs post again with its answer
 		return write(runDir, *proof)
 	}
+	proof.Findings = append(proof.Findings, declWarns...)
 	if proof.Status == verdict.Pass && len(newTests) == 0 {
 		// The files were written, and no test of them ran: the project's
 		// runner skipped them. Said with the filter that may have: the
@@ -560,10 +590,27 @@ func Post(runDir, repo string) int {
 		}) {
 			proof.Again = true
 		}
-		// A test green on the base, beside red tests or, for a feature,
-		// alone: the answer's to mend too, asked once more, told how
-		// (#1156). Sent again green, it blocks. The hint is the agent's:
-		// the issue's comment and its blocked reason say the finding alone.
+		// Some tests red, the others green on the base, nothing else
+		// blocking (#2872): the red ones are proven, kept; the green ones
+		// listed unproven in the Draft, never asked again (a re-ask sent
+		// a 1,000-line file whole again: wl-1911).
+		if g := greenBeside(*proof, newTests, s.guards, order); len(g) > 0 && !proof.Final {
+			greens = g
+			proof.Status = verdict.Pass
+			proof.Summary = fmt.Sprintf("%d new test%s, red on the base, and %d green there, listed unproven", len(newTests)-len(g), plural(len(newTests)-len(g)), len(g))
+			for i, f := range proof.Findings {
+				if f.Rule == "test-green-on-base" && f.Level == "" {
+					proof.Findings[i].Level = "warn"
+					proof.Findings[i].Message += "; kept in the Draft beside the red tests, listed unproven, not asked again"
+				}
+			}
+		}
+	}
+	if proof.Status != verdict.Pass {
+		// A test green on the base, alone, for a feature: the answer's to
+		// mend too, asked once more, told how (#1156). Sent again green,
+		// it blocks. The hint is the agent's: the issue's comment and its
+		// blocked reason say the finding alone.
 		if told, ok := toMend(proof.Findings); ok && !proof.Final {
 			proof.Again = true
 			if code := sayBlock(runDir, t.Issue, proof); code != 0 {
@@ -575,31 +622,54 @@ func Post(runDir, repo string) int {
 		return refusePost(runDir, t.Issue, *proof)
 	}
 	// Each declared id is one of the new tests, red on the base: a miss is
-	// the answer's to mend, asked again once, then blocked; the product
-	// owner reads a blocked issue again (ADR-0059).
+	// the agent's word, not a fact the proof gives (principle 15), never
+	// asked again past the proof it cost: the Draft opens, the miss said,
+	// a scenario left with no test listed as not declared.
 	matched, misses := found(tested, t.Scenarios, newTests, order)
-	if len(misses) > 0 {
-		return refusePost(runDir, t.Issue, verdict.Verdict{Status: verdict.Block, Summary: "a declared test is none of the tests proven red", Findings: misses, Again: true})
-	}
 	tested = matched
+	if len(greens) > 0 {
+		// A scenario whose every test is green on the base is not proven;
+		// a guard's must be green, its scenario kept as today.
+		for _, sc := range t.Scenarios {
+			ids, ok := tested[sc.Name]
+			if !ok || slices.Contains(guarded, sc.Name) || slices.ContainsFunc(ids, func(id string) bool { return !slices.Contains(greens, id) }) {
+				continue
+			}
+			delete(tested, sc.Name)
+			if undeclared == nil {
+				undeclared = map[string]string{}
+			}
+			undeclared[sc.Name] = "its tests pass on the base, proving nothing yet: " + codes(ids)
+		}
+	}
+	if len(misses) > 0 {
+		more, warned := undeclaredOf(misses, t.Scenarios, tested)
+		if undeclared == nil {
+			undeclared = map[string]string{}
+		}
+		for sc, why := range more {
+			undeclared[sc] = why
+		}
+		proof.Findings = append(proof.Findings, warned...)
+	}
 	// A test named by its file alone proves only the file (#1293): said
 	// in the plan, the Draft and the record.
 	alone := slices.DeleteFunc(slices.Clone(newTests), func(id string) bool { return !slices.Contains(order, id) })
 	// Each scenario has its row, the tests red on the base and linted: the
 	// issue moves to the state its tests lead to, ready (ADR-0059,
 	// decision 3), said on it; no agent decides it.
-	intents = append(intents, intent.Intention{Kind: "verification", Value: map[string]any{"issue": t.Issue, "text": testPlan(t, tested, said, alone)}})
-	moved, undo, err := testsDone(runDir, repo, t, intents, len(said), planSaid(t, tested))
+	intents = append(intents, intent.Intention{Kind: "verification", Value: map[string]any{"issue": t.Issue, "text": testPlan(t, tested, said, undeclared, alone)}})
+	moved, undo, err := testsDone(runDir, repo, t, intents, len(said), len(undeclared), planSaid(t, tested))
 	if err != nil {
 		return fail(err)
 	}
 	mr := map[string]any{
 		"key": fmt.Sprintf("issue-%d", t.Issue), "draft": true,
 		"title": fmt.Sprintf("test: the acceptance tests of #%d", t.Issue),
-		"body":  draftBody(t, tested, said, alone, guarded, assumed(notes), proof),
+		"body":  draftBody(t, tested, said, undeclared, alone, guarded, assumed(notes), proof),
 		// The tests frozen to whoever builds (ADR-0055, guards): kept in
 		// workline's own comment on the Draft once it is opened.
-		"record": draftRecord{Issue: t.Issue, Base: t.Base, Files: blobs, Tests: newTests, Errored: erroredOf(runDir, newTests), Scenarios: t.Scenarios, Covers: tested, RedUnproven: unprovenOf(*proof), Unproven: unprovenScenarios(t, said)}.intention()["comment"],
+		"record": draftRecord{Issue: t.Issue, Base: t.Base, Files: blobs, Tests: newTests, Errored: erroredOf(runDir, newTests), Scenarios: t.Scenarios, Covers: tested, RedUnproven: unprovenOf(*proof), Unproven: unprovenScenarios(t, said, undeclared)}.intention()["comment"],
 	}
 	if len(undo) > 0 {
 		mr["unopened"] = undo // its Draft not opened, the issue keeps its state (#1280)
@@ -622,7 +692,7 @@ func Post(runDir, repo string) int {
 // after its own in the routing's table, its other states' labels off,
 // and says so on it, beside the agent's intentions; "" when its state is
 // not the tester's (an issue labelled ready by hand keeps its state).
-func testsDone(runDir, repo string, t task, intents []intent.Intention, untested int, plan string) (string, []map[string]any, error) {
+func testsDone(runDir, repo string, t task, intents []intent.Intention, noTest, unproven int, plan string) (string, []map[string]any, error) {
 	line, err := routing.Load(repo)
 	if err != nil {
 		return "", nil, err
@@ -645,9 +715,18 @@ func testsDone(runDir, repo string, t task, intents []intent.Intention, untested
 		remove = append(remove, record.LabelNeedsRepro) // reproduced now: the mark goes as it moves (ADR-0039)
 	}
 	why := fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint", len(t.Scenarios))
-	if untested > 0 {
-		why = fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, or what the tester says of it under No new test (%d), "+
-			"the tests red on the base and passing the project's lint", len(t.Scenarios), untested)
+	// Each scenario without a test is said under the Draft's own heading:
+	// No new test, the tester's reason; Not proven, the proof's fact.
+	var under []string
+	if noTest > 0 {
+		under = append(under, fmt.Sprintf("what the tester says of it under No new test (%d)", noTest))
+	}
+	if unproven > 0 {
+		under = append(under, fmt.Sprintf("its line under Not proven (%d)", unproven))
+	}
+	if len(under) > 0 {
+		why = fmt.Sprintf("each of its %d scenarios has its test in the Draft's Tests table, or %s, "+
+			"the tests red on the base and passing the project's lint", len(t.Scenarios), strings.Join(under, ", or "))
 	}
 	intents = append(intents,
 		intent.Intention{Kind: "label", Value: map[string]any{"issue": t.Issue, "add": add, "remove": remove}},
@@ -1026,14 +1105,19 @@ func codes(ids []string) string { return "`" + strings.Join(ids, "`, `") + "`" }
 // the tests its agent declared prove it, or the tester's reason for no
 // new test, as it gave it; a test file
 // alone, the file is all it proves.
-func testPlan(t task, tested map[string][]string, said map[string]string, alone []string) string {
+func testPlan(t task, tested map[string][]string, said, undeclared map[string]string, alone []string) string {
 	var b strings.Builder
 	for _, sc := range t.Scenarios {
 		if ids, ok := tested[sc.Name]; ok {
 			fmt.Fprintf(&b, "- **%s:** %s%s.\n", sc.Name, codes(ids), aloneSaid(ids, alone))
 		} else if n, ok := said[sc.Name]; ok {
 			fmt.Fprintf(&b, "- **%s:** no new test, the tester says: %s\n", sc.Name, strings.ReplaceAll(strings.TrimSpace(n), "\n", " "))
+		} else if n, ok := undeclared[sc.Name]; ok {
+			fmt.Fprintf(&b, "- **%s:** not proven: %s\n", sc.Name, strings.ReplaceAll(strings.TrimSpace(n), "\n", " "))
 		}
+	}
+	if t.Named {
+		fmt.Fprintf(&b, "\nThe issue's %s is prose: the tester named these scenarios from it.\n", worktext.Name(worktext.Validation))
 	}
 	fmt.Fprintf(&b, "\nEach test fails on the code before the change, but a guard of a scenario kept as today, and passes once it is built; they are on `workline/tester/%s`. Written by the tester from its tests.", taskKey(t.Issue))
 	return b.String()
@@ -1063,7 +1147,7 @@ func planSaid(t task, tested map[string][]string) string {
 // draftBody is the Draft's description: the issue it refers to, each
 // scenario and the tests declared for it, what the tests assume, what the
 // proof said; a test file alone, that the file is all it proves.
-func draftBody(t task, tested map[string][]string, said map[string]string, alone, guarded, assumes []string, proof *verdict.Verdict) string {
+func draftBody(t task, tested map[string][]string, said, undeclared map[string]string, alone, guarded, assumes []string, proof *verdict.Verdict) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Refs #%d\n\nThe acceptance tests of #%d, written before the code: %s. "+
 		"Whoever builds it pushes the code on this branch, and makes this pull request close the issue.\n\n",
@@ -1071,7 +1155,11 @@ func draftBody(t task, tested map[string][]string, said map[string]string, alone
 	if why := unprovenOf(*proof); why != "" {
 		fmt.Fprintf(&b, "**Red unproven**: %s.\n\n", why)
 	}
-	b.WriteString("## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.\n\n| Scenario | Test |\n|---|---|\n")
+	b.WriteString("## Tests\n\nWhich test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.\n\n")
+	if t.Named {
+		fmt.Fprintf(&b, "The issue's %s is prose: the tester named these scenarios from it; a builder may object to one.\n\n", worktext.Name(worktext.Validation))
+	}
+	b.WriteString("| Scenario | Test |\n|---|---|\n")
 	for _, sc := range t.Scenarios {
 		if ids, ok := tested[sc.Name]; ok {
 			fmt.Fprintf(&b, "| %s | %s%s |\n", sc.Name, codes(ids), aloneSaid(ids, alone))
@@ -1095,6 +1183,17 @@ func draftBody(t task, tested map[string][]string, said map[string]string, alone
 		}
 		b.WriteString("\nThe pull request that builds it lists these scenarios with these reasons, for the reviewer's tests lens.\n")
 	}
+	if len(undeclared) > 0 {
+		// The engine's fact: no test the proof found red is declared for
+		// it, never a block (principle 15).
+		b.WriteString("\n**Not proven**: no test of this Draft red on the base is declared for these scenarios, as the proof found; a builder may object:\n\n")
+		for _, sc := range t.Scenarios {
+			if n, ok := undeclared[sc.Name]; ok {
+				fmt.Fprintf(&b, "- %s: %s\n", devmark.InertText(sc.Name), strings.ReplaceAll(n, "\n", " "))
+			}
+		}
+		b.WriteString("\nThe pull request that builds it lists them, for the reviewer's tests lens.\n")
+	}
 	if len(assumes) > 0 {
 		b.WriteString("\n**Assumed**, not confirmed in the code by the tester:\n\n")
 		for _, a := range assumes {
@@ -1105,6 +1204,29 @@ func draftBody(t task, tested map[string][]string, said map[string]string, alone
 		fmt.Fprintf(&b, "\n> %s (%s): %s\n", f.Rule, f.Level, f.Message)
 	}
 	return b.String()
+}
+
+// greenBeside are the new tests green (or skipped) on the base when the
+// proof blocks for them alone, beside at least one new test red there, a
+// guard aside; nil otherwise (#2872).
+func greenBeside(proof verdict.Verdict, newTests, guards, written []string) []string {
+	var greens []string
+	for _, f := range proof.Findings {
+		switch {
+		case f.Level != "":
+		case f.Rule == "test-green-on-base":
+			greens = append(greens, f.Where)
+		default:
+			return nil // another block: not the green tests' alone
+		}
+	}
+	guard := func(id string) bool {
+		return slices.ContainsFunc(guards, func(g string) bool { ids, _ := declaredIn(g, newTests, written); return slices.Contains(ids, id) })
+	}
+	if len(greens) == 0 || !slices.ContainsFunc(newTests, func(id string) bool { return !slices.Contains(greens, id) && !guard(id) }) {
+		return nil
+	}
+	return greens
 }
 
 // unprovenOf is why a proof is red unproven, "" when it is not.

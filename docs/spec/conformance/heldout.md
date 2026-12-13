@@ -196,6 +196,10 @@ A case a fix was written from leaves the held-out set
 - 2026-12-11: tester wl-2308, the case the fix that reads a `##`
   section over a bold label of its meaning, and a scenario's exact name
   first ([#2868](https://github.com/JN0V/workline/pull/2868)), was written from.
+- 2026-12-13: developer wl-2714, whose points the tester's lot answers
+  (its agent reads an objection's kind before refine). Its case is named
+  `developer/wl-2714-need-objection`: the reviewer's held-out case of the
+  same pull request keeps the file's name.
 
 ## The scorer, checked
 

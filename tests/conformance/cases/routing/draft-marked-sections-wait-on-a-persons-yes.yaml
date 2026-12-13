@@ -1,0 +1,33 @@
+case: routing/draft-marked-sections-wait-on-a-persons-yes
+about: >
+  A Need and Validation their writer opened with `Draft:` hold the
+  issue from ready until rewritten or a person's yes (#1019). The product
+  owner read this body and rewrote nothing: all the issue lacks is that
+  yes. The line counts them as drafts waiting on a person's yes, never
+  taken as written by silence; never "nothing more to run", parked with
+  no status.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "## Need\n\nDraft: when I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\nDraft: - **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - {body: "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 1d87cfb0c268\n```\n\n<!-- workline:sticky=product-owner/state -->", created: "2026-01-01T09:00:00Z"}
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"1d87cfb0c268\",\"hops\":1,\"last-run\":{\"product-owner\":{\"state\":\"refine\",\"body\":\"1d87cfb0c268\"}}} -->\n<!-- workline:sticky=line/state -->"
+run: {route: issue, target: {issue: 9}, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-waits, where: "#9", message: "its drafts, since 2026-01-01 09:00 UTC, wait on a person's yes: never taken as written by silence"}
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine]

@@ -37,6 +37,7 @@ expect:
   run-files:
     in/task.md:
       contains: ["A test the review finds missing", "**Two by three:**", "**By zero:**", "**Added**", "**None needed**", "`tests/test_mul_two_by_three.sh`"]
+      not-contains: ["a diff"]
   pushed:
     workline/tester/issue-3:
       tests/test_mul_two_by_three.sh: "mul -2 3"

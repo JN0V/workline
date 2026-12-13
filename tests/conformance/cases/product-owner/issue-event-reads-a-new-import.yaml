@@ -6,7 +6,8 @@ about: >
   Before, an import was left for the catch-up, the line never woke the
   role again on the same body, and the issue sat in refine with nothing
   said (#1036). Its Validation prose and the agent rewriting nothing nor
-  asking, the issue says why it stays in refine and whose move it is.
+  asking, nothing holds it for its scenarios: the agent is told to
+  rewrite them, never that the issue waits for them.
 given:
   repo: backlog
   config:
@@ -25,4 +26,4 @@ expect:
         - "It is yours to rewrite: answer with a `refine` giving its whole new Validation in that form"
   forge:
     issues:
-      - {id: 19, labels: [workline:to-refine], comment-contains: ["leaves this issue in refine: no test would be written first", "its Validation names no scenario the tester reads", "the product owner rewrites its Validation"]}
+      - {id: 19, labels: [workline:to-refine], comment-lacks: "no scenario the tester reads"}

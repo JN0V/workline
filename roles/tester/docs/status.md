@@ -1,4 +1,4 @@
-# Tester — where it stands (2026-11-12)
+# Tester — where it stands (2026-12-13)
 
 **In one line:** `workline test write --issue <n>` has the agent write
 a test for each named scenario of a ready issue, proves them red on the
@@ -122,38 +122,85 @@ Cases in `tests/conformance/cases/tester/`:
   missing name, is `build-broken`, never the code's red; on the base,
   a module pytest cannot import is the judge's, its no `build-broken`.
 - **Tests from the criteria** (`workline test write --issue <n>`): one
-  test a scenario; a ready issue only, with named
-  scenarios; a new test file or one already there, lines added only;
+  test a scenario; a ready issue only, with a Validation; a new test file or one already there, lines added only;
   which test covers which scenario declared by the agent, each id found
-  among the tests red on the base, or a reason for a scenario none can
+  among the tests red on the base, a subtest by the tail of its path
+  (`TestCalc/two_by_three`), or a reason for a scenario none can
   check ([#1229](https://github.com/JN0V/workline/issues/1229)); a
   broken build with no `test-name`: the test file the change adds,
   declared by its file, the file alone proven
   ([#1293](https://github.com/JN0V/workline/issues/1293));
   proven red before the Draft opens; no agent, nothing written.
+- **A Validation in prose, its scenarios named by the tester**
+  ([ADR-0078, decision 14](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation),
+  row T2): given to the agent whole; each `covers` entry's name is a
+  scenario of the Draft, its record and the Verification, said to be
+  the tester's; tests with no scenario named are asked again, then
+  blocked; an empty Validation is refused, `no-validation`. Cases
+  `tester/write-prose-validation-named-by-the-tester`,
+  `write-prose-validation-unnamed-asked-again`,
+  `write-validation-empty-blocks`. The product owner's ready now sends
+  an issue in prose to the tester too, row P3
+  ([ready](../../../docs/spec/backlog-acts/refine-ready.md); case
+  `product-owner/ready-prose-validation-goes-to-tests`).
+- **The red's judge reads what it judges whole**: the issue and each
+  red test's failure as its report says it, every red test, no longer
+  3 lines and 6,000 characters (row T25,
+  [ADR-0078 §5](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement));
+  the Draft still says one line a test. Case
+  `tester/write-judge-reads-the-failure-and-the-issue-whole`.
 - **An answer that does not read**, asked again with the reader's
   error; each refusal written on the issue, at night too
   ([#761](https://github.com/JN0V/workline/issues/761)); a real agent's
   slip asked again, on [#776](https://github.com/JN0V/workline/pull/776).
-- **A test green on the base**, asked again, told which test
-  passes there: the answer keeps its scenario as today, or the run
-  blocks; a feature's every scenario kept so goes back to the product
-  owner; trial #56's real answer replayed with its green test
-  ([#1156](https://github.com/JN0V/workline/issues/1156)).
+- **A test green on the base**, with no test red: asked again, told
+  which test passes there; the answer keeps its scenario as today, or
+  the run blocks; a feature's every scenario kept so goes back to the
+  product owner ([#1156](https://github.com/JN0V/workline/issues/1156)).
+  Beside tests red there, the Draft opens: the red ones kept, the green
+  ones listed unproven, not asked again; trial #56's real answer
+  replayed so ([#2872](https://github.com/JN0V/workline/issues/2872)).
+  Cases `tester/write-green-beside-red-listed`,
+  `replay-trial-56-green-beside-red-listed`,
+  `bug-green-beside-red-listed`.
+- **A scenario with no test declared**, or its declared test not
+  found, after one re-ask: the Draft opens and lists it **Not proven**,
+  never blocked on the agent's word
+  ([principle 15](../../../docs/PRINCIPLES.md#failing-borrowing-guessing),
+  [ADR-0078 decision 16](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)).
+  Cases `tester/write-declared-test-missing`,
+  `write-declared-no-entry-asked-again`, `write-scenario-without-test`.
 - **Real answers replayed** from the DomoticsCore trial's round 5, with
   the covers entries they predate: one test declared for two scenarios
   counts for both
   ([#1147](https://github.com/JN0V/workline/issues/1147)); a `file:`
-  beside a patch no longer refuses the answer; prose before the list is
-  refused, asked again, never cut off
-  ([#1148](https://github.com/JN0V/workline/issues/1148)); a new test the
+  beside a patch no longer refuses the answer; prose before the list,
+  holding none of its keys, read past and said mended, else refused and
+  asked again, never cut off
+  ([#1148](https://github.com/JN0V/workline/issues/1148), case
+  `replay-trial-55-prose-before-list`); a new test the
   project's runner skips is said, its filter named, to the next run too
   ([#1149](https://github.com/JN0V/workline/issues/1149)).
 - **A refusal it can mend asked again in the run**, three times at
   most, each with its reason: a test the runner skips, a patch that
   does not apply, a changed line; replayed runs with no Draft fell from
   7 of 45 to 1, at the same tokens
-  ([#2306](https://github.com/JN0V/workline/pull/2306#tried)).
+  ([#2306](https://github.com/JN0V/workline/pull/2306#tried)). Asked
+  as a delta (`re-ask: delta`): the agent sends only what it changes,
+  laid over its last answer, a patch by its file (an empty one drops
+  it), a covers entry by its
+  scenario; never refused for the context budget; a finding many tests
+  share said once. Cases `tester/write-reask-sends-what-changes`,
+  `reask-past-the-budget-still-asked`, `reask-says-a-shared-finding-once`.
+- **A patch shown whole**: the answer's contract the engine adds shows
+  the tester a patch as `file` and `content`, its instruction's shape,
+  never a diff (`patch-shape: whole`); a role that sends diffs still
+  sees a diff. Case `tester/write-shown-a-patch-whole`.
+- **Its caps on its agent's own time**: `ai-max-seconds` counts the
+  agents' calls only, never the tests the engine runs between them
+  (case `tester/write-time-cap-counts-the-agent-alone`); a reading agent
+  at its last turn with no answer resumed once, tools off, to answer
+  (case `tester/write-answers-at-the-turn-cap`).
 - **A second reader** of the tests, before their proof: it asks of each
   the cheapest wrong change to the code it would still pass on (a limit
   of 700 where the scenario says 600, a test sending 900 bytes); naming
@@ -204,10 +251,22 @@ Cases in `tests/conformance/cases/tester/`:
   the shared skill, checked and posted with it (step 8);
   past it, the product owner settles it, then the issue is blocked
   ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#6-disagreements-end-at-the-product-owner-then-blocked)).
+- **An objection's kind read by its agent**
+  ([#2678](https://github.com/JN0V/workline/issues/2678), row T18 of
+  [ADR-0078 decision 16](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)):
+  whatever kind is declared, the agent reads the why first; questioning
+  the scenario, even in part, it answers `need:`, the test's weakness
+  named too, and the issue goes back to refine; wholly about the test,
+  the test is kept or rewritten, the reply saying which kind was read.
+  A kind is read whole, never by a word in it; with no agent, a declared
+  `kind: need` goes to refine on the builder's word. Cases
+  `tester/objection-need-weak-test-stays-the-testers`,
+  `objection-need-read-by-the-agent-to-refine`,
+  `objection-kind-word-routes-nothing`.
 - **A test missing** ([#1265](https://github.com/JN0V/workline/issues/1265)):
   a test finding on code, posted by a person (the developer no longer
   sends one, [tests in a round](../../developer/docs/review-tests.md)); the tester
-  adds the test in any of its tests, whole or a diff, or says why none
+  adds the test in any of its tests, whole (a diff still read), or says why none
   is needed, its answer said on the reviewed pull request too. Cases
   `tester/objection-missing-test-added`,
   `objection-missing-test-added-as-a-diff`,
@@ -332,6 +391,12 @@ each said before or after 1.0:
   ([the page](build-errors.md#other-languages)); build errors move to
   language packs
   (after 1.0, [#1319](https://github.com/JN0V/workline/issues/1319)).
+
+- **Every agent of the tester reading the tree**, the picker's code
+  given to `cmd:` agents deleted (row T22 of
+  [ADR-0078 decision 16](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)):
+  left out of its lot's pull request; ~36 cases and the simulator's
+  draws of the tester rest on it, a change of its own.
 
 Parked, none seen in the V1 rounds:
 

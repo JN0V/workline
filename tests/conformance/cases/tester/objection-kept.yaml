@@ -30,6 +30,9 @@ expect:
   status: pass
   summary: "the test is kept, the reason in the thread"
   agent-calls: 1
+  run-files:
+    # a patch shown whole, as the answer's contract shows it: never "or a diff"
+    in/task.md: {contains: ["whole with `file` and `content`"], not-contains: ["a diff"]}
   not-pushed: [workline/tester/issue-3]
   forge:
     merge-requests:

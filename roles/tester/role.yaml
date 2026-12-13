@@ -47,7 +47,9 @@ model:
 
 context:
   # Estimated tokens, 711 + 0.82 a character: the issue's scenarios, the
-  # Scope's code and the tests beside it (code-lines-max).
+  # Scope's code and the tests beside it (code-lines-max). Its first call
+  # alone: a re-ask, for what changes (re-ask: delta), is never refused
+  # for it; an agent that reads the project is given no code here.
   budget: 60000
   # The shared skill an answer loads, after the task, when an objection's
   # thread is still open after the second answer (skills/five-whys).
@@ -60,25 +62,38 @@ duties:
 # patch: a test file, new or changed. covers: a scenario and the tests
 # that check it, or why none can, said in the Draft; read by post, never
 # applied (ADR-0065). note: an answer's reason, what a test assumes, the
-# files or the proof it needs. comment, label and
+# files or the proof it needs, an objection read as questioning its
+# scenario (`need:`). comment, label and
 # verification are the engine's, never the agent's: the record of the
 # tests, the reply in an objection's thread, a need sent back to the
 # product owner, the issue's Verification written from the tests, a
 # person's kept (ADR-0066).
 intentions: [patch, covers, note, comment, label, verification]
+# Each test file whole, `file` and `content`, never a diff: the answer's
+# contract shows the agent that shape (a diff shown there was sent, did
+# not apply, and was refused). An objection's answer may still give a
+# diff of one of its tests, its task says.
+patch-shape: whole
+# Refused for findings it can mend (a test green on the base, a lint
+# finding), its agent sends only what it changes, laid by the engine over
+# the answer refused: one test file, never every file whole again.
+re-ask: delta
 
 without-ai: pass   # with none, nothing is written: the issue waits for its tests
 
 settings:
   # A run's caps (ADR-0055, guards): the tokens it may spend, every call
-  # together, and how long it waits on its agent, in seconds: the writing
-  # call and its second reader's together, doubled with the reader (#2326).
+  # together, and how long it waits on its agent, in seconds: the time of
+  # its calls added up, the writing call and its second reader's together,
+  # doubled with the reader (#2326), never its tests' runs between them.
   ai-max-tokens: 300000
   ai-max-seconds: 2400
   # The turns of an agent that reads the project itself, with read-only
   # tools (claude: Read, Glob, Grep, no shell), when it
   # writes an issue's tests or answers an objection, no code picked for
-  # it; told in its task, and enforced by the engine (claude --max-turns). Another agent reads its task alone,
+  # it; told in its task, and enforced by the engine (claude --max-turns);
+  # stopped there with no answer, its session is resumed once, no tool,
+  # one turn, to answer with what it read. Another agent reads its task alone,
   # and asks for the files it lacks (`needs:`).
   ai-max-turns: 40
   # Lines of code and tests given to the agent, all files together: the

@@ -75,8 +75,8 @@ func personOf(seed int64) person {
 // the verdict under the project's merge policy and turns auto-merge on —,
 // then the forge merges what auto-merge is on for. It returns what each
 // did, for the log.
-func (w *world) between(t *testing.T, at time.Time) []string {
-	did := w.person(t, at.Add(-period/4))
+func (w *world) between(t *testing.T, at time.Time, waits map[int]string) []string {
+	did := w.person(t, at.Add(-period/4), waits)
 	did = append(did, w.follow(t, at)...)
 	return append(did, w.forgeMerges(t, at)...)
 }
@@ -89,9 +89,10 @@ func (w *world) between(t *testing.T, at time.Time) []string {
 // draw: one whose issue is blocked waits, its round not over. On an issue, they answer what the
 // line puts to a person, once it has waited late ticks — never when
 // silent: the product owner's question to the reporter, a comment; its
-// drafts, all the issue lacks, their yes, `workline:accepted`. A
-// blocked issue is left as it is.
-func (w *world) person(t *testing.T, at time.Time) []string {
+// drafts, all the issue lacks, their yes, `workline:accepted`; the
+// line's word that the issue waits on its reporter (waits, the tick's),
+// a comment, once a wait. A blocked issue is left as it is.
+func (w *world) person(t *testing.T, at time.Time, waits map[int]string) []string {
 	s := w.state(t)
 	var did []string
 	for i := range s.MergeRequests {
@@ -109,7 +110,11 @@ func (w *world) person(t *testing.T, at time.Time) []string {
 			continue
 		}
 		asked, drafts := w.putToAPerson(t, f, is.ID)
-		if !asked && !drafts {
+		// A wait answered once is answered again only once the product
+		// owner read the issue since: the line asks it again.
+		wait := waits[is.ID] + "\x00" + strconv.Itoa(w.reads(is.ID))
+		reporter := waits[is.ID] != "" && w.told[is.ID] != wait && !slices.Contains(is.Labels, "workline:blocked")
+		if !asked && !drafts && !reporter {
 			delete(w.waited, is.ID)
 			continue
 		}
@@ -119,11 +124,14 @@ func (w *world) person(t *testing.T, at time.Time) []string {
 		}
 		delete(w.waited, is.ID)
 		switch {
-		case asked:
+		case asked, !drafts && reporter:
 			author := cmp.Or(is.Author, owner)
 			is.Comments = append(is.Comments, forge.FakeComment{Body: personAnswer, Author: author, Insider: true,
 				Created: at.Format(time.RFC3339)})
 			did = append(did, fmt.Sprintf("#%d answered", is.ID))
+			if reporter {
+				w.told[is.ID] = wait
+			}
 		case drafts:
 			yes(is, at)
 			if is.Labeled == nil {
@@ -137,6 +145,35 @@ func (w *world) person(t *testing.T, at time.Time) []string {
 		w.save(t, s)
 	}
 	return did
+}
+
+// reporterWaits are the issues a tick's runs said wait on their
+// reporter (state-waits), each with what the line said: what the
+// scripted person, its reporter, answers in a comment.
+func reporterWaits(runs ...*states.Result) map[int]string {
+	waits := map[int]string{}
+	for _, r := range runs {
+		if r == nil {
+			continue
+		}
+		for _, f := range r.Findings {
+			if id, err := strconv.Atoi(strings.TrimPrefix(f.Where, "#")); err == nil && f.Rule == "state-waits" && strings.HasPrefix(f.Message, "waits on its reporter") {
+				waits[id] = f.Message
+			}
+		}
+	}
+	return waits
+}
+
+// reads counts the product owner's calls on issue id so far.
+func (w *world) reads(id int) int {
+	n := 0
+	for _, c := range w.agent.calls {
+		if c.Role == "product-owner" && c.Issue == id {
+			n++
+		}
+	}
+	return n
 }
 
 // yes is the person's label `workline:accepted` on it, at.

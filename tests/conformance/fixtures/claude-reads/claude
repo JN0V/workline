@@ -21,7 +21,7 @@ for a in "$@"; do
 done
 for a in "--output-format stream-json" "--verbose" "--tools Read,Glob,Grep" \
 	"--permission-mode dontAsk" "--strict-mcp-config" \
-	"--setting-sources user" "--no-session-persistence" "--system-prompt-file" "--max-turns 40"; do
+	"--setting-sources user" "--system-prompt-file" "--max-turns 40"; do
 	case "$args" in *" $a "*) ;; *) want "not given $a" ;; esac
 done
 case "$args" in *Bash* | *Edit* | *Write* | *" --allowedTools "* | *" --append-system-prompt"*) want "given more than reading in its folder: $*" ;; esac

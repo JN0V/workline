@@ -657,6 +657,10 @@ whose result moves the issue to the next. The table is the routing's
   the product owner was woken for and left to a person (no assumption
   taken), wakes none
   ([settings](../../roles/product-owner/docs/settings.md#how-long-a-question-waits)).
+  Drafts the product owner was woken for once, not taken, on the body
+  the line last read, wait the same on a person's yes, said with no
+  day; a body changed since makes the step due as before
+  ([#2779](https://github.com/JN0V/workline/issues/2779)).
   Until then the line says it waits (`state-waits`): on its reporter,
   or a person's yes on its drafts, and the day the product owner takes
   its assumption, never silent
@@ -807,10 +811,9 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   `revisit-from`). It decides one, said in its one comment: `unblock`
   to that state or to refine, or `blocked`, the reason afresh, for a
   person when only one can lift it
-  ([refine](backlog-acts/refine-blocked.md#a-blocked-issue-read-again)). Its
-  text rewritten with neither, on a block the line made of its own
-  read in refine, it goes back to refine in the same run
-  ([#1206](https://github.com/JN0V/workline/issues/1206)).
+  ([refine](backlog-acts/refine-blocked.md#a-blocked-issue-read-again)).
+  Its text rewritten with neither, it stays blocked: a rewrite lifts no
+  block.
 - **Unblocked, never on the same input**
   ([#1157](https://github.com/JN0V/workline/issues/1157)): the record
   keeps the input of a role's last run in its state (`last-run`: body,

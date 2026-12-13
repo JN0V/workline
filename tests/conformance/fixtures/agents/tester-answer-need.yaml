@@ -1,0 +1,3 @@
+# The tester reads the objection as questioning the scenario, in part:
+# the need goes to the product owner, the test's weakness named too.
+- note: "need: the scenario says Then I get 6 for whole numbers only, and an order total has decimals: what it asks is in question, the product owner's. The test's weakness too: it checks one product, so a mul that only handles integers passes it."

@@ -57,12 +57,13 @@ func TestAnswerTaskForMissingTestSaysWhereItGoes(t *testing.T) {
 // Given the same objection,
 // When the task is written,
 // Then it says the patch format for an existing file: the file whole with
-// `file` and `content`, or a diff of that file.
+// `file` and `content`, as the answer's contract shows it, never a diff.
 func TestAnswerTaskForMissingTestSaysHowToPatch(t *testing.T) {
 	task := missingTaskText(t, "test_console.py")
-	for _, want := range []string{"the file whole with `file` and `content`", "a diff of that file"} {
-		if !strings.Contains(task, want) {
-			t.Errorf("the task lacks %q:\n%s", want, task)
-		}
+	if !strings.Contains(task, "the file whole with `file` and `content`") {
+		t.Errorf("the task lacks the file whole:\n%s", task)
+	}
+	if strings.Contains(task, "a diff") {
+		t.Errorf("the task offers a diff, which the contract forbids:\n%s", task)
 	}
 }

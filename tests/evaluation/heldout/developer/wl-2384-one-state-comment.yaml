@@ -1,0 +1,283 @@
+case: developer/wl-2384-one-state-comment
+about: 'JN0V/workline issue #2372: one comment of workline''s on each issue or pull request, edited in
+  place, with a section for each role and a short dated history; older comments folded, a person''s token
+  and a person''s edit left alone, two writers both kept, and a comment past 65,536 characters cut and
+  said. The tester''s Draft holds its acceptance tests.'
+given:
+  clone:
+    repo: JN0V/workline
+    base: a1197d106e9d826dc2804bb6ad1fdfcdd028335a
+    head: 6f02155aa5e7f845f6adc36eff8343822d6838ce
+  needs:
+  - go
+  setup:
+  - git checkout -q -B workline/tester/issue-2372 change && git checkout -q main && git branch -q -D change
+    && git remote remove origin && git init -q --bare ../origin.git && git remote add origin ../origin.git
+    && git push -q origin main workline/tester/issue-2372
+  forge:
+    issues:
+    - id: 2372
+      title: One workline state comment an item, edited in place
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:ready
+      body: |
+        ## Need
+
+        A maintainer wants one comment of workline's on each issue or pull request, edited in place, so he gets no mail for each role's update.
+
+        ## Example
+
+        Issue #2321, built end to end on 2026-11-27: 5 comments of workline's App, one for each role (product owner, reviewer, tester, line, developer). The maintainer opened it, so GitHub mailed him 5 times. None asked him anything. Pull request #2337: 10 comments of the App, 10 mails.
+
+        ## Validation
+
+        - **One comment:** Given an issue the product owner, the reviewer, the tester and the developer each wrote on, When the line has run on it, Then it holds one comment of workline's, with a section for each role.
+        - **Edited, not posted:** Given an issue with workline's comment, When another role writes on it, Then the comment shows "edited" and no new comment appears.
+        - **Dated history:** Given a comment edited by 3 runs, When a person reads it, Then its end lists 3 lines, each with the date, the time (UTC), the role and one sentence.
+        - **History kept short:** Given 12 edits, When a person reads it, Then the last 10 lines show, and GitHub's "edited" menu still holds every version.
+        - **Older comments folded:** Given a pull request with 10 comments from an earlier workline, written by workline's App, When the line writes on it, Then they become one comment and the others are gone.
+        - **A person's token left alone:** Given a role's comment written under a person's account by a local run, When the line writes on the item, Then that comment stays as it is.
+        - **Too long, cut and said:** Given sections that together pass 65,536 characters, When the line writes, Then the history is cut first, then the largest section is cut, it ends with a line saying it was cut, and the write succeeds.
+        - **Two writers at once:** Given two roles read the comment, then both write, one after the other, When both are done, Then both sections are in the comment.
+        - **A person's edit:** Given a person edited one section of the comment, When a role reads its own section, Then the other sections' records are still read, and the edited one is said unread.
+        - **Waits keep their mail:** Given a feature's pull request waits for a person's yes, When the line says it, Then that wait is still a comment of its own, as today, until the calls are built.
+
+        ---
+
+        ## Verification
+
+        - Conformance cases, with the simulated forge. **The builder writes them in this pull request**:
+          - `tests/conformance/cases/forge/state-comment-one-per-item.yaml`
+          - `tests/conformance/cases/forge/state-comment-history-dated.yaml`
+          - `tests/conformance/cases/forge/state-comment-history-cut-at-ten.yaml`
+          - `tests/conformance/cases/forge/state-comment-folds-older.yaml`
+          - `tests/conformance/cases/forge/state-comment-two-writers.yaml`: the simulated forge interleaves two writes in a set order (read A, read B, write A, write B).
+          - `tests/conformance/cases/forge/state-comment-section-cut-at-limit.yaml`
+          - `tests/conformance/cases/forge/state-comment-persons-token-left.yaml`
+          - `tests/conformance/cases/forge/state-comment-persons-edit.yaml`
+          - `tests/conformance/cases/merge/merge-waits-stays-its-own-comment.yaml`
+        - The existing cases that read a role's record from its comment pass unchanged: readers get each section as the comment it was.
+        - One try on a clone of the trial copy with the simulated forge: count workline's comments on one issue and one pull request before and after.
+
+        ## Scope
+
+        - `internal/forge/forge.go`: `Sticky`, `Comments`, `Notes` as one comment with sections.
+        - `internal/forge/github.go`, `internal/forge/gitlab.go`, `internal/forge/fake.go`: their `Sticky` and `stickyOwn`; the deletion `Renew` uses today is reused to fold older comments.
+        - `internal/forge/command.go`, `internal/forge/local.go`: read only. The local and `cmd:` forges keep a comment a key: they mail nobody.
+        - `internal/forge/own.go`: `KeepOwn`, `ReadKept`, `Kept` (its `edited`, `Last`, `Each`, `Unread`).
+        - `internal/engine/acts.go`: read only, `ReadActs` reads records from `Kept`.
+        - `internal/engine/code.go`, `internal/engine/routine.go`: read only, where `merge-waits=*` is posted; it stays its own comment.
+        - Tests to extend: `internal/forge/own_test.go`, `internal/forge/renew_test.go`, `internal/forge/comment_test.go`.
+        - `tests/conformance/runner_test.go`: read, how forge cases run.
+        - New: `internal/forge/state.go` (sections, history, folding, size limit and cut).
+        - New: the 9 case files under Verification.
+        - **No overflow comment**: one section over the limit is cut, with a line saying it was cut. The overflow comment is #2373, built after this one.
+        - Kept out of the one comment until #2350 and #2351: `merge-waits=*`, `needs-spent`, the product owner's `state`.
+        - Not here: when to post a new comment (the call), the product owner's `Renew`.
+        - The history line is the date, the time (UTC), the role and one sentence. A section is headed by the role's name.
+        - Decided in [ADR-0076](https://github.com/JN0V/workline/blob/main/docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md), §1 and §2. Re-slice of #2349 (its pull request #2364 closed); #2350, #2351, #2352 and #2353 build on it.
+        - **Go budget**: at most ~200 lines of non-test Go, counted in the pull request (`git diff --stat` on non-`_test.go` files). Past it, stop and ask in the pull request.
+      comments:
+      - body: 'State put on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28 ~14:55Z: re-slice
+          of #2349. Undo: remove the label.'
+        author: JN0V
+        insider: true
+        created: '2026-11-28T15:09:54Z'
+        id: '7241253440'
+      - body: |-
+          **The product owner**, on 2026-11-28:
+
+          <!-- workline:act {"role":"product-owner","kind":"sources","run":"20261128T151600.008313916-product-owner","day":"2026-11-28","commit":"853209cbbbcaa5ceb2038d99d7ed190e11391a3c","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2372","state":"open"},{"kind":"comment","id":"7241253440","state":"posted"},{"kind":"comment","id":"7241299891","state":"posted"},{"kind":"comment","id":"7241302158","state":"posted"},{"kind":"comment","id":"7241302470","state":"posted"}]} -->
+          <!-- workline:act {"role":"product-owner","kind":"ready","run":"20261128T151600.008313916-product-owner","day":"2026-11-28","commit":"853209cbbbcaa5ceb2038d99d7ed190e11391a3c","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2372","state":"open"},{"kind":"comment","id":"7241253440","state":"posted"},{"kind":"comment","id":"7241299891","state":"posted"},{"kind":"comment","id":"7241302158","state":"posted"},{"kind":"comment","id":"7241302470","state":"posted"}]} -->
+
+          - Named the code #2372 is about: internal/forge/own.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/fake.go, internal/forge/gitlab.go. internal/forge/own.go says `func KeepOwn(f Forge, t Target, body, marker string, cre…
+          - Moved #2372 to ready: Need, Validation and Scope are there, and Need and Validation are the reporter's. The reporter's only comment gives the state and how to undo it; it leaves nothing open. The one need has scenarios that prove it, and t…
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [internal/forge/own.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/fake.go, internal/forge/gitlab.go]
+          confirmed: 853209cb
+          body: dbc18c8e449d
+          sections:
+              Need: A maintainer wants one comment of workline's on each issue or pull request, edited in place, so he gets no mail for each role's update.
+              Scope: |-
+                  - `internal/forge/forge.go`: `Sticky`, `Comments`, `Notes` as one comment with sections.
+                  - `internal/forge/github.go`, `internal/forge/gitlab.go`, `internal/forge/fake.go`: their `Sticky` and `stickyOwn`; the deletion `Renew` uses today is reused to fold older comments.
+                  - `internal/forge/command.go`, `internal/forge/local.go`: read only. The local and `cmd:` forges keep a comment a key: they mail nobody.
+                  - `internal/forge/own.go`: `KeepOwn`, `ReadKept`, `Kept` (its `edited`, `Last`, `Each`, `Unread`).
+                  - `internal/engine/acts.go`: read only, `ReadActs` reads records from `Kept`.
+                  - `internal/engine/code.go`, `internal/engine/routine.go`: read only, where `merge-waits=*` is posted; it stays its own comment.
+                  - Tests to extend: `internal/forge/own_test.go`, `internal/forge/renew_test.go`, `internal/forge/comment_test.go`.
+                  - `tests/conformance/runner_test.go`: read, how forge cases run.
+                  - New: `internal/forge/state.go` (sections, history, folding, size limit and cut).
+                  - New: the 9 case files under Verification.
+                  - **No overflow comment**: one section over the limit is cut, with a line saying it was cut. The overflow comment is #2373, built after this one.
+                  - Kept out of the one comment until #2350 and #2351: `merge-waits=*`, `needs-spent`, the product owner's `state`.
+                  - Not here: when to post a new comment (the call), the product owner's `Renew`.
+                  - The history line is the date, the time (UTC), the role and one sentence. A section is headed by the role's name.
+                  - Decided in [ADR-0076](https://github.com/JN0V/workline/blob/main/docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md), §1 and §2. Re-slice of #2349 (its pull request #2364 closed); #2350, #2351, #2352 and #2353 build on it.
+                  - **Go budget**: at most ~200 lines of non-test Go, counted in the pull request (`git diff --stat` on non-`_test.go` files). Past it, stop and ask in the pull request.
+          done:
+              - act: ready
+                level: normal
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-28"
+                at: 853209cb
+                model: claude:claude-sonnet-5-5
+                body: dbc18c8e449d
+                line: 'Named the code #2372 is about: internal/forge/own.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/fake.go, internal/forge/gitlab.go. internal/forge/own.go says `func KeepOwn(f Forge, t Target, body, marker string, cre…'
+              - act: ready
+                level: normal
+                day: "2026-11-28"
+                at: 853209cb
+                model: claude:claude-sonnet-5-5
+                body: dbc18c8e449d
+                line: 'Moved #2372 to ready: Need, Validation and Scope are there, and Need and Validation are the reporter''s. The reporter''s only comment gives the state and how to undo it; it leaves nothing open. The one need has scenarios that prove it, and t…'
+          heard: 1
+          heard-last: "7241253440"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T15:13:28Z'
+        id: '7241299891'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 36687 in, 2883 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#2372` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 587 of the 19782 lines of the files named given (`internal/forge/forge.go` 0 of 610 lines, `internal/forge/github.go` 68 of 1121 lines, `internal/forge/gitlab.go` 80 of 1728 lines, `internal/forge/fake.go` 113 of 1091 lines, `internal/forge/command.go` 50 of 580 lines, and 21 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | out-of-scope | `#2372:43` | Nit: Docs and ADR not in Scope — The behaviour changes what a user sees on issues, and the forge command protocol says it speaks 'sticky'. No doc is in Scope for it, though a docs/spec exists for the command forge. Fix: Add the doc page to the Scope, or say none changes. |
+          | warns | ambiguous | `#2372:17` | Nit: Cut order and result of the size limit loosely worded — 'the history is cut first, then the largest section is cut' leaves open: the history is cut entirely or only down to fit; whether several sections are cut in turn when one cut is not enough. Also, 65,536 is measured in characters, where GitHub counts it in its own way (bytes or UTF-16 units), so builders may measure differently. Fix: State the unit of the limit, how much of the history is cut, and what happens when cutting the largest section is not enough. |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Which comments are 'older' and folded is unclear" at #2372:15 — the judge: 'written by workline's App' and the case 'A person's token left alone' settle that only the App's comments are folded, and 'with a section for each role' and 'readers get each section as the comment it was' settle that folded comments become sections, not only the last one kept. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Mail count is not verified" at #2372:37 — the judge: the quoted check 'count workline's comments ... before and after', with the conformance case 'state-comment-one-per-item.yaml', would fail if roles still posted new comments, which is what mailed the maintainer; the GitLab 'newly mentioned user' mail is a guess, since the Need concerns the maintainer and no role mentions anyone. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Local forge keeps a key a comment, but KeepOwn does not route Sticky for it that way for sections" at #2372:43 — the judge: local.go's Sticky, which finds the comment holding `marker` and replaces it whole, is exactly the 'keep a comment a key' the spec quotes, so the code agrees with the spec; the claim that a section-aware `Kept` would read sections that never come is a guess about a path not built yet. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Section reading needs ReadActs/engine changes the Scope marks read only" at #2372:45 — the judge: the finding itself says the split 'lives in own.go, which is in Scope' and can 'be done fully inside Kept', so the Scope covers the work and nothing is asked of the read-only `internal/engine/acts.go`. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=dbc18c8e449d round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261128T151214.828914718-reviewer","day":"2026-11-28","commit":"853209cbbbcaa5ceb2038d99d7ed190e11391a3c","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"2372","state":"open"},{"kind":"comment","id":"7241253440","state":"posted"},{"kind":"comment","id":"7241299891","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T15:13:38Z'
+        id: '7241302158'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 318.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"ready","body":"dbc18c8e449d","labeled":"2026-11-28T15:28:56Z","hops":1,"reached":"ready","woke":"2026-11-28T18:16:57Z","held":[2070,2123,2296,2352,2353],"last-run":{"product-owner":{"state":"refine","body":"dbc18c8e449d","labels":"-","spec":"5bbeccc22baa","given":"-","talk":"28e80b29dda6","idle":true}},"v":1,"ran":"2026-11-28T18:16:57Z","spent":{"product-owner":[25410,15444,15589],"reviewer":[38219],"tester":[223691]},"labels":"-","heard":1,"heard-last":"7241253440"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T15:13:40Z'
+        id: '7241302470'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 10 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `github.com/JN0V/workline/internal/forge.TestStateOneComment` (One comment), `github.com/JN0V/workline/internal/forge.TestStateEditedNotPosted` (Edited, not posted), `github.com/JN0V/workline/internal/forge.TestStateHistoryDated` (Dated history), `github.com/JN0V/workline/internal/forge.TestStateHistoryKeptShort` (History kept short), `github.com/JN0V/workline/internal/forge.TestStateFoldsOlderComments` (Older comments folded), `github.com/JN0V/workline/internal/forge.TestStatePersonsTokenLeftAlone` (A person's token left alone), `github.com/JN0V/workline/internal/forge.TestStateTooLongCutAndSaid` (Too long, cut and said), `github.com/JN0V/workline/internal/forge.TestStateTwoWriters` (Two writers at once), `github.com/JN0V/workline/internal/forge.TestStatePersonsEdit` (A person's edit), `github.com/JN0V/workline/internal/forge.TestStateWaitsKeepTheirMail` (Waits keep their mail).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-2372.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261128T151818.001238571-tester","day":"2026-11-28","commit":"853209cbbbcaa5ceb2038d99d7ed190e11391a3c","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"2372","state":"open"},{"kind":"comment","id":"7241253440","state":"posted"},{"kind":"comment","id":"7241299891","state":"posted"},{"kind":"comment","id":"7241302158","state":"posted"},{"kind":"comment","id":"7241302470","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T15:29:00Z'
+        id: '7241499767'
+        app: '5138140'
+      - body: |-
+          **The developer** waits on this issue.
+
+          - **Why**: its Scope's `internal/engine/code.go` overlaps #2123's, taken.
+          - **Next**: #2123 merged or let go; the developer looks at this issue again at its next run.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261128T181658.114888523-developer","day":"2026-11-28","commit":"368246795fbbd9d9efcc6c942b7a535be8aadf5d","models":[],"items":[{"kind":"issue","id":"2372","state":"open"},{"kind":"comment","id":"7241253440","state":"posted"},{"kind":"comment","id":"7241299891","state":"posted"},{"kind":"comment","id":"7241302158","state":"posted"},{"kind":"comment","id":"7241302470","state":"posted"},{"kind":"comment","id":"7241499767","state":"posted"},{"kind":"comment","id":"7241520948","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T15:30:39Z'
+        id: '7241520948'
+        app: '5138140'
+    merge-requests:
+    - id: 2374
+      title: 'test: the acceptance tests of #2372'
+      branch: workline/tester/issue-2372
+      draft: true
+      author: workline-jn0v[bot]
+      bot: true
+      body: |
+        Refs #2372
+
+        The acceptance tests of #2372, written before the code: 10 new tests, red on the base but `github.com/JN0V/workline/internal/forge.TestStateWaitsKeepTheirMail`, a guard of a scenario kept as today, green there. Whoever builds it pushes the code on this branch, and makes this pull request close the issue.
+
+        ## Tests
+
+        Which test covers which scenario, as the tester declared it, each test red on the base, a guard of a scenario kept as today green there.
+
+        | Scenario | Test |
+        |---|---|
+        | One comment | `github.com/JN0V/workline/internal/forge.TestStateOneComment` |
+        | Edited, not posted | `github.com/JN0V/workline/internal/forge.TestStateEditedNotPosted` |
+        | Dated history | `github.com/JN0V/workline/internal/forge.TestStateHistoryDated` |
+        | History kept short | `github.com/JN0V/workline/internal/forge.TestStateHistoryKeptShort` |
+        | Older comments folded | `github.com/JN0V/workline/internal/forge.TestStateFoldsOlderComments` |
+        | A person's token left alone | `github.com/JN0V/workline/internal/forge.TestStatePersonsTokenLeftAlone` |
+        | Too long, cut and said | `github.com/JN0V/workline/internal/forge.TestStateTooLongCutAndSaid` |
+        | Two writers at once | `github.com/JN0V/workline/internal/forge.TestStateTwoWriters` |
+        | A person's edit | `github.com/JN0V/workline/internal/forge.TestStatePersonsEdit` |
+        | Waits keep their mail | `github.com/JN0V/workline/internal/forge.TestStateWaitsKeepTheirMail` |
+
+        **Guards**, kept as today, their tests green on the base as they must be: Waits keep their mail.
+
+        **Assumed**, not confirmed in the code by the tester:
+
+        - the section's heading is the role named in its marker (sticky=<role>/<key>), the history line reads `YYYY-MM-DD HH:MM <role>: <sentence>` as the ADR shows it, and the line saying a section was cut holds the word cut. History kept short: GitHub's edited menu is the forge's own and the simulated forge keeps no comment versions, so only the 10 lines are tested. Edited, not posted: the simulated forge cannot show edited, so the test checks that no comment is posted (Posted stays 1) and none is added.
+
+        > proof-scope (info): run on the folders holding the tests alone, ./internal/forge: the pull request's own checks run the whole suite
+      comments:
+      - body: |-
+          **The acceptance tests of #2372, frozen**: the tester wrote them before the code, red on the base. Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` (the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.
+
+          | Test file | Blob |
+          |---|---|
+          | `internal/forge/state_test.go` | `f865b20` |
+
+          The green proof requires each of these tests on the code, green on the head: `github.com/JN0V/workline/internal/forge.TestStateEditedNotPosted`, `github.com/JN0V/workline/internal/forge.TestStateFoldsOlderComments`, `github.com/JN0V/workline/internal/forge.TestStateHistoryDated`, `github.com/JN0V/workline/internal/forge.TestStateHistoryKeptShort`, `github.com/JN0V/workline/internal/forge.TestStateOneComment`, `github.com/JN0V/workline/internal/forge.TestStatePersonsEdit`, `github.com/JN0V/workline/internal/forge.TestStatePersonsTokenLeftAlone`, `github.com/JN0V/workline/internal/forge.TestStateTooLongCutAndSaid`, `github.com/JN0V/workline/internal/forge.TestStateTwoWriters`, `github.com/JN0V/workline/internal/forge.TestStateWaitsKeepTheirMail`.
+
+          <!-- workline:tester-record {"issue":2372,"base":"853209cbbbcaa5ceb2038d99d7ed190e11391a3c","files":{"internal/forge/state_test.go":"f865b2062e583f2e9245ca35ea96184c4a58ae9f"},"tests":["github.com/JN0V/workline/internal/forge.TestStateEditedNotPosted","github.com/JN0V/workline/internal/forge.TestStateFoldsOlderComments","github.com/JN0V/workline/internal/forge.TestStateHistoryDated","github.com/JN0V/workline/internal/forge.TestStateHistoryKeptShort","github.com/JN0V/workline/internal/forge.TestStateOneComment","github.com/JN0V/workline/internal/forge.TestStatePersonsEdit","github.com/JN0V/workline/internal/forge.TestStatePersonsTokenLeftAlone","github.com/JN0V/workline/internal/forge.TestStateTooLongCutAndSaid","github.com/JN0V/workline/internal/forge.TestStateTwoWriters","github.com/JN0V/workline/internal/forge.TestStateWaitsKeepTheirMail"],"scenarios":[{"name":"One comment","text":"Given an issue the product owner, the reviewer, the tester and the developer each wrote on, When the line has run on it, Then it holds one comment of workline's, with a section for each role."},{"name":"Edited, not posted","text":"Given an issue with workline's comment, When another role writes on it, Then the comment shows \"edited\" and no new comment appears."},{"name":"Dated history","text":"Given a comment edited by 3 runs, When a person reads it, Then its end lists 3 lines, each with the date, the time (UTC), the role and one sentence."},{"name":"History kept short","text":"Given 12 edits, When a person reads it, Then the last 10 lines show, and GitHub's \"edited\" menu still holds every version."},{"name":"Older comments folded","text":"Given a pull request with 10 comments from an earlier workline, written by workline's App, When the line writes on it, Then they become one comment and the others are gone."},{"name":"A person's token left alone","text":"Given a role's comment written under a person's account by a local run, When the line writes on the item, Then that comment stays as it is."},{"name":"Too long, cut and said","text":"Given sections that together pass 65,536 characters, When the line writes, Then the history is cut first, then the largest section is cut, it ends with a line saying it was cut, and the write succeeds."},{"name":"Two writers at once","text":"Given two roles read the comment, then both write, one after the other, When both are done, Then both sections are in the comment."},{"name":"A person's edit","text":"Given a person edited one section of the comment, When a role reads its own section, Then the other sections' records are still read, and the edited one is said unread."},{"name":"Waits keep their mail","text":"Given a feature's pull request waits for a person's yes, When the line says it, Then that wait is still a comment of its own, as today, until the calls are built."}],"covers":{"A person's edit":["github.com/JN0V/workline/internal/forge.TestStatePersonsEdit"],"A person's token left alone":["github.com/JN0V/workline/internal/forge.TestStatePersonsTokenLeftAlone"],"Dated history":["github.com/JN0V/workline/internal/forge.TestStateHistoryDated"],"Edited, not posted":["github.com/JN0V/workline/internal/forge.TestStateEditedNotPosted"],"History kept short":["github.com/JN0V/workline/internal/forge.TestStateHistoryKeptShort"],"Older comments folded":["github.com/JN0V/workline/internal/forge.TestStateFoldsOlderComments"],"One comment":["github.com/JN0V/workline/internal/forge.TestStateOneComment"],"Too long, cut and said":["github.com/JN0V/workline/internal/forge.TestStateTooLongCutAndSaid"],"Two writers at once":["github.com/JN0V/workline/internal/forge.TestStateTwoWriters"],"Waits keep their mail":["github.com/JN0V/workline/internal/forge.TestStateWaitsKeepTheirMail"]}} -->
+
+          <!-- workline:sticky=tester/tests -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-28T15:29:05Z'
+        id: '7241500845'
+        app: '5138140'
+run:
+  role: developer
+  develop: []
+provenance:
+  source: https://github.com/JN0V/workline/pull/2384/commits/6087c2f20883948760a1da553280ab2d03069985
+  at: '2026-11-28T20:06:30Z'
+  start: '2026-11-28T19:27:35Z'
+  run: 20261128T192735.227939541-developer
+output:
+  base: a1197d106e9d826dc2804bb6ad1fdfcdd028335a
+  head: 6087c2f20883948760a1da553280ab2d03069985

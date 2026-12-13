@@ -1,10 +1,11 @@
 case: tester/write-declared-test-missing
 about: >
   A declared test missing (ADR-0065, change 4): an id found neither in
-  the report among the new tests nor in the test files written goes the
-  objection's way. The tester's agent is asked again with it, three times at most; the
-  same answer again blocks, said on the issue, which the line blocks and
-  the product owner reads again; no Draft opened.
+  the report among the new tests nor in the test files written is the
+  agent's word, not a fact (principle 15): not asked again past the
+  proof it cost, never a block. The Draft opens, the miss said as a
+  warning, the scenario listed not declared, in the Draft and its
+  record, for the reviewer's tests lens.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
@@ -20,14 +21,16 @@ given:
         body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
 run: {test: [write, --issue, "3"], ai: "fake:tester-declared-missing"}
 expect:
-  status: block
-  agent-calls: 6
-  findings: [{rule: declared-test-missing, where: "By zero"}]
-  run-files:
-    out/feedback.md: {contains: ["tests.test_mul_nowhere"]}
+  status: pass
+  agent-calls: 3 # the answer, and its second reader, given an answer it cannot read, asked again once
+  findings: [{rule: declared-test-missing, where: "By zero", level: warn}]
   forge:
-    merge-requests:
-      - {id: 1, absent: true}
     issues:
-      - id: 3
-        comment-contains: ["wrote no tests for this issue this run", "tests.test_mul_nowhere"]
+      # the issue's comment names the Draft's own heading for the scenario
+      - {id: 3, comment-contains: ["under Not proven (1)"]}
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**Not proven**", "- By zero: not declared: `tests.test_mul_nowhere`, declared for this scenario, is none of the new tests"]
+        comment-contains: ['"scenario":"By zero","why":"not declared: `tests.test_mul_nowhere`']

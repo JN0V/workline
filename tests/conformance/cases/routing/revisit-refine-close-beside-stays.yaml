@@ -1,6 +1,6 @@
 case: routing/revisit-refine-close-beside-stays
 about: >
-  The same read again as revisit-refine-moves-out-of-blocked, but the
+  The same read again as revisit-refine-rewrite-alone-stays-blocked, but the
   product owner closes #9 beside its refine (#1206). It decided on #9:
   the engine adds no unblock, and #9 stays blocked. The close beside the
   refine is dropped, said on the issue (#2646): nothing is proposed.

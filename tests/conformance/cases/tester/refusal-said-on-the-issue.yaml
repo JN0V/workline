@@ -22,15 +22,15 @@ run:
   then: again
   between:
     issues:
-      - {id: 3, labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Validation\n\nIt multiplies.\n"}
+      - {id: 3, labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Validation\n\n"}
 expect:
   status: block
   agent-calls: 0
-  findings: [{rule: no-named-scenario, where: "#3"}]
+  findings: [{rule: no-validation, where: "#3"}]
   forge:
     issues:
       - id: 3
         comments: 1
         posted: 1
-        comment-contains: ["**The tester** writes no tests for this issue yet.", "- **Why**: its Validation holds no named scenario", "- **Next**: the product owner, or a person, names its scenarios"]
+        comment-contains: ["**The tester** writes no tests for this issue yet.", "- **Why**: its Validation says nothing", "- **Next**: the product owner, or a person, writes its Validation"]
         comment-lacks: ["labelled workline:ready"]

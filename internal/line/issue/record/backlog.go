@@ -365,7 +365,7 @@ func (s State) Say() string {
 			"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+worktext.Name(worktext.Validation)+
 				" so a test checks it; it does not go to its tests again as it stands")))
 	case HeldForScenarios(s.Silent):
-		lines = append(lines, strings.TrimSpace(scenariosUnreadSaid(s.Silent)))
+		// An older engine's hold, no more: nothing said.
 	case s.Silent != "":
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "read this issue and did not refine it", s.Silent,
 			"it waits on its reporter: complete it, or answer in a comment, and the product owner reads it again")))
@@ -626,12 +626,6 @@ type Proposal struct {
 	// person of the project — checked again on the forge, the act done as
 	// the record says, never as the intention does (ADR-0025).
 	Ticked string `yaml:"ticked,omitempty"`
-	// IfRefined, the engine's, on an unblock: done only beside a refine
-	// of the same issue done in the run, and no unblock, blocked, close
-	// nor split of the agent's on it (#1206). A blocked issue read again
-	// whose text the role rewrote, deciding nothing on it, goes back to
-	// refine: the read it was blocked on is gone.
-	IfRefined bool `yaml:"if-refined,omitempty"`
 }
 
 // Child is one part of a split need: an issue of its own, with its

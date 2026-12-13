@@ -14,6 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
 
@@ -200,7 +201,41 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 		return c, fmt.Errorf("%w: sim: the task is over the role's context budget", agent.ErrOverBudget)
 	}
 	answer = strings.ReplaceAll(answer, "ISSUE", issueIn(task))
-	return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte(answer), 0o644)
+	return c, os.WriteFile(filepath.Join(r.RunDir, "out", "intentions.yaml"), []byte(answer+dropped(r.RunDir, answer)), 0o644)
+}
+
+// dropped is what an agent asked for a delta adds to an answer written
+// whole: each file of the refused answer it writes no more, sent with an
+// empty content, so the engine lays nothing of it over the new answer.
+func dropped(runDir, answer string) string {
+	name := agent.Delta(runDir)
+	if name == "" {
+		return ""
+	}
+	prev, err := intent.Read(filepath.Join(runDir, "out", filepath.Base(name)))
+	if err != nil {
+		return ""
+	}
+	var now []map[string]any
+	if err := yaml.Unmarshal([]byte(answer), &now); err != nil {
+		return ""
+	}
+	var kept []string
+	for _, in := range now {
+		if v, ok := in["patch"]; ok {
+			kept = append(kept, intent.PatchFiles(v)...)
+		}
+	}
+	var b strings.Builder
+	for _, in := range prev {
+		for _, f := range intent.PatchFiles(in.Value) {
+			if in.Kind == "patch" && !slices.Contains(kept, f) {
+				fmt.Fprintf(&b, "- patch: {file: %q, content: \"\"}\n", f)
+				kept = append(kept, f)
+			}
+		}
+	}
+	return b.String()
 }
 
 // changeReview opens the reviewer's task on a change, as against a spec.
@@ -498,7 +533,22 @@ func (a *simAgent) writesAnswer(task []byte) string {
 			}
 		}
 	}
-	return fmt.Sprintf("- refine: {issue: ISSUE, scope: %q, why: \"the reporter answered\"}\n- ready: {issue: ISSUE, why: \"its sections are there\"}\n", scope)
+	return fmt.Sprintf("- refine: {issue: ISSUE, scope: %q%s, why: \"the reporter answered\"}\n- ready: {issue: ISSUE, why: \"its sections are there\"}\n", scope, rewritten(task))
+}
+
+// rewritten is a refine's Validation when the task says it is prose
+// (#855): one named scenario, its meaning kept; a person's proposed for
+// their yes, `correct`, never written over. "" when it is not.
+func rewritten(task []byte) string {
+	if !strings.Contains(string(task), proseValidation) {
+		return ""
+	}
+	correct := ""
+	if strings.Contains(string(task), "It is a person's, never written over") {
+		correct = ", correct: [validation]"
+	}
+	return fmt.Sprintf(", validation: %q%s",
+		"- **As the issue asks:** Given the issue's case, When a person runs what its Validation says, Then they see the result it expects.", correct)
 }
 
 // answerWritten opens the person's answer in the Scope.
@@ -642,6 +692,8 @@ func productOwnerOf(task []byte) string {
 			to = string(m[1])
 		}
 		return "- unblock: {issue: ISSUE, to: " + to + ", why: \"what blocked it is gone\"}\n"
+	case strings.Contains(string(task), proseValidation):
+		return fmt.Sprintf("- refine: {issue: ISSUE%s, why: \"its Validation as a scenario a test names\"}\n- ready: {issue: ISSUE, why: \"its sections are there\"}\n", rewritten(task))
 	case strings.Contains(string(task), "flaky-n-of-n"):
 		// The tester found no test possible: the proof the need is met,
 		// picked from the kinds the task lists.
@@ -649,6 +701,11 @@ func productOwnerOf(task []byte) string {
 	}
 	return "- ready: {issue: ISSUE, why: \"its sections are there\"}\n"
 }
+
+// proseValidation is the product owner's task on an issue whose
+// Validation names no scenario the tester reads, told to rewrite it
+// (acts.ScenariosUnreadTask).
+const proseValidation = "names no scenario the tester reads: rewrite it so a test names each"
 
 // sentBack is the product owner's task on an issue the developer sent
 // back to refine for files outside its Scope: the files.

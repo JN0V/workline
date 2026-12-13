@@ -29,11 +29,14 @@ func guardsOf(covers []declared) (ids, scenarios []string) {
 }
 
 // unprovenScenarios are the issue's scenarios, in its order, that no test
-// proves, each with its reason: said rather than tested.
-func unprovenScenarios(t task, said map[string]string) []testmark.Unproven {
+// proves, each with its reason: said rather than tested, or not proven
+// (not declared, its tests green on the base), the fact said.
+func unprovenScenarios(t task, said, undeclared map[string]string) []testmark.Unproven {
 	var out []testmark.Unproven
 	for _, sc := range t.Scenarios {
 		if n, ok := said[sc.Name]; ok {
+			out = append(out, testmark.Unproven{Scenario: sc.Name, Why: strings.Join(strings.Fields(n), " ")})
+		} else if n, ok := undeclared[sc.Name]; ok {
 			out = append(out, testmark.Unproven{Scenario: sc.Name, Why: strings.Join(strings.Fields(n), " ")})
 		}
 	}

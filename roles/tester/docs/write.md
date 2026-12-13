@@ -30,6 +30,11 @@ workline test write --issue 42 --ai claude
   ([writing an issue](../../product-owner/docs/writing.md)):
   `- **Old debt:** Given …, When …, Then …`; a `**Scenario: Old debt**`
   or `Scenario: Old debt` line with its steps below is read too.
+- **A Validation in prose**: given to the agent whole; it names the
+  scenarios it tests, a `covers` entry each, and its names are the
+  Draft's scenarios, said to be the tester's
+  ([ADR-0078, decision 14](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  An empty one is refused, `no-validation`.
 - **The test command runs first**, on the base, a minute at most: one
   that fails with no report (an SDK not found, a tool missing) stops the
   run before the agent, its error lines quoted (`test-command-fails`);
@@ -57,7 +62,9 @@ workline test write --issue 42 --ai claude
   turns
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
   A helper it could not confirm is listed on the Draft as assumed;
-  what it read is logged with the call.
+  what it read is logged with the call. Stopped at its turns with no
+  answer, it is asked once more, no tool, one turn, to answer with what
+  it read.
 - **Another agent reads its task alone**: the code above, picked and
   cut; it names the files it lacks (`needs:`), given at once.
 
@@ -66,13 +73,19 @@ workline test write --issue 42 --ai claude
 - **The tests each scenario needs, declared**: the agent says which test
   covers which scenario, a `covers` entry each; one test may cover
   several.
-  - The id is the test's as the report names it; a parametrised test by
-    its name for all its rows.
+  - The id is the test's as the report names it; a subtest by its path,
+    or its tail (`developer/a-case`); a parametrised test by its name for
+    all its rows.
   - Each id must be one of the new tests red on the base, or, the build
     broken with no report, a test a new file declares, or that file
     alone where no `test-name` names its tests
     ([#1293](https://github.com/JN0V/workline/issues/1293)); nothing is
     read from a test's name.
+  - The declaration is the agent's word, never a block
+    ([principle 15](../../../docs/PRINCIPLES.md)): a scenario with no
+    entry is asked again once; still none, or an id that is none of the
+    new tests, the Draft opens and lists it under **Not proven**, for
+    the reviewer's tests lens.
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red
     ([#2164](https://github.com/JN0V/workline/issues/2164)).

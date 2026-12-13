@@ -606,7 +606,7 @@ func measured(t *testing.T, tr trace, script []outcome, c checks) (_ *failure, _
 			return &failure{Property: pRequests, Tick: i, Detail: fmt.Sprintf("%d requests to the forge in one reconcile of %d agent calls, more than %d", got, ms.calls[i], bound)}, log.String(), ms
 		}
 		// Between two ticks, the person, then the merge path.
-		merged := w.between(t, at.Add(period/2))
+		merged := w.between(t, at.Add(period/2), reporterWaits(res, again))
 		if len(merged) > 0 {
 			fmt.Fprintf(&log, "  forge: %v\n", merged)
 			ms.step(w.cfg, w.state(t))

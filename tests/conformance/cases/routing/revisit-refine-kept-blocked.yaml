@@ -1,6 +1,6 @@
 case: routing/revisit-refine-kept-blocked
 about: >
-  The same read again as revisit-refine-moves-out-of-blocked, but the
+  The same read again as revisit-refine-rewrite-alone-stays-blocked, but the
   product owner, its Scope rewritten, keeps #9 blocked: a choice only the
   maintainer makes (#1206). Its word stands: #9 stays blocked, its
   comment says why and that a person lifts it.

@@ -210,9 +210,6 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	next := rec
 	next.Body, next.Talk, next.Closed, next.Revisited = bodyHash(is.Body), talkHash(comments), closed, now.Format(time.RFC3339)
 	inputs := map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: rec.From}
-	if unrefinedBlock(rec) {
-		inputs[inputname.RevisitUnrefinedInput] = "true" // its text rewritten, back to refine (#1206)
-	}
 	return &stateStep{role: record.Keeper, write: StateWrite{Issue: is.ID, Record: next}, tier: record.SizeTier(is.Labels),
 		inputs: inputs}, nil, nil
 }

@@ -36,6 +36,8 @@ them; a builder who disagrees objects, never edits.
   - It may name `scenario:`, `kind:` (wrong interface, over-specified,
     contradicts another scenario, untestable as written, the need
     itself, a test missing) and `why:`, one a line; none is required.
+  - A kind is read whole, never by a word in it: `kind: not needed`
+    is no need. The agent reads the why before the kind.
   - No scenario named, or one the issue lacks: the agent reads them
     all. Nothing past the marker: `Not answered`, said in the thread.
 - **A test missing** ([#1265](https://github.com/JN0V/workline/issues/1265)):
@@ -47,7 +49,7 @@ them; a builder who disagrees objects, never edits.
   ([#1416](https://github.com/JN0V/workline/issues/1416)), and
   answers:
   - *added*: the test in one of its tests of the issue, the file whole
-    or a diff, proven as a rewrite;
+    (a diff it sends is still read), proven as a rewrite;
   - *none needed*: its reason;
   - *lacks code* (`needs:`): the files it lacks, never read as *none
     needed*; an agent that reads the project never needs it (below).
@@ -87,8 +89,19 @@ them; a builder who disagrees objects, never edits.
     it, it is refused (`no-test-reads`, `no test reads <path>`)
     ([#2484](https://github.com/JN0V/workline/issues/2484)).
   - Either keeps a hidden line for the [weekly sample](../../../docs/weekly-sample.md).
-- **The need itself**, its scenario named, goes to the product owner, with no agent: the
-  issue back to `workline:to-refine`, said there and in the thread.
+- **The scenario questioned**: the agent reads each objection's why,
+  whatever its kind
+  ([#2678](https://github.com/JN0V/workline/issues/2678)).
+  - Questioning what the scenario asks, even in part: it answers
+    `need:`, naming the test's weakness too. The issue goes back to
+    `workline:to-refine`; the builder's words and the tester's are
+    said there and in the thread. A rewrite beside it is not pushed.
+  - Wholly about the test, `kind: need` declared: *kept* or
+    *rewritten*, its reply saying it read the test, and why.
+  - The judgement is the tester's prompt's
+    ([instruction](../prompts/instruction.md)); no word list decides.
+  - With no agent, a declared `kind: need`, its scenario named, goes
+    to the product owner on the builder's word, said so.
 - **Bounded**: three answers a thread (`objection-exchanges`).
   - The third is offered the
     [five whys](../../../skills/five-whys/SKILL.md) on the thread: given,

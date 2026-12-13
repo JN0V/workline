@@ -1,0 +1,13 @@
+# A test red on the base that says five lines of why, the last the one
+# that tells its Then from its setup; each line computed, so that only
+# the run's report holds it, never the test's source.
+- patch:
+    file: tests/test_mul_two_by_three.sh
+    content: |
+      # Scenario: Two by three
+      # Given the library, When I multiply 2 by 3, Then I get 6.
+      . ./lib.sh
+      got=$(mul 2 3 2>/dev/null)
+      for n in 1 2 3 4; do echo "setup-step-$((n * 11))" >&2; done
+      [ "$got" = 6 ] || { echo "then-check-$((6 * 7)): got '$got', want 6" >&2; exit 1; }
+- covers: {scenario: "Two by three", tests: ["test_mul_two_by_three"]}

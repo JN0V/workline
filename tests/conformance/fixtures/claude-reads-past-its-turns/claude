@@ -1,0 +1,31 @@
+#!/bin/sh
+# A stand-in for `claude -p` reading in its read tree (claude-reads) that
+# spends its turns reading: its first call stops at its turn cap with no
+# answer, its session kept (no --no-session-persistence). Resumed once,
+# that session, with no tool and one turn, told its turns are spent, it
+# answers the two tests claude-reads answers. Any other call is
+# claude-reads' own.
+set -eu
+want() { echo "claude stand-in: $*" >&2; exit 1; }
+args=" $* "
+case "$args" in
+*" --resume "*)
+	case "$args" in *" --resume fake-session-1 "*) ;; *) want "not the session it stopped in: $*" ;; esac
+	case "$args" in *" --max-turns 1 "*) ;; *) want "resumed with more than one turn: $*" ;; esac
+	case "$args" in *" --tools  "*) ;; *) want "resumed with tools: $*" ;; esac
+	grep -q 'Your turns are spent' || want "not told its turns are spent"
+	cat <<'R'
+{"type":"result","subtype":"success","is_error":false,"num_turns":1,"session_id":"fake-session-1","result":"- patch:\n    file: tests/test_mul_two_by_three.sh\n    content: |\n      # Scenario: Two by three\n      . ./lib.sh\n      [ \"$(mul 2 3)\" = 6 ]\n- patch:\n    file: tests/test_mul_by_zero.sh\n    content: |\n      # Scenario: By zero\n      . ./lib.sh\n      [ \"$(mul 5 0)\" = 0 ]\n- covers: {scenario: Two by three, tests: [test_mul_two_by_three]}\n- covers: {scenario: By zero, tests: [test_mul_by_zero]}\n","total_cost_usd":0.01,"modelUsage":{"claude-sonnet-5":{"inputTokens":100,"cacheReadInputTokens":20000,"cacheCreationInputTokens":0,"outputTokens":300}}}
+R
+	exit 0
+	;;
+*" --tools Read,Glob,Grep "*)
+	case "$args" in *" --no-session-persistence "*) want "its session not kept: it could not be resumed" ;; esac
+	cat >/dev/null
+	echo '{"type":"system","subtype":"init","tools":["Read","Glob","Grep"]}'
+	printf '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"%s/lib.sh"}}]}}\n' "$(pwd -P)"
+	echo '{"type":"result","subtype":"error_max_turns","is_error":true,"num_turns":40,"session_id":"fake-session-1","result":"","total_cost_usd":0.05,"modelUsage":{"claude-sonnet-5":{"inputTokens":3000,"cacheReadInputTokens":30000,"cacheCreationInputTokens":1000,"outputTokens":500}}}'
+	exit 1
+	;;
+esac
+exec "$(dirname "$0")/../claude-reads/claude" "$@"

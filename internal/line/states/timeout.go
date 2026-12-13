@@ -73,6 +73,9 @@ func timedOut(b forge.Backlog, t *tally, is forge.Issue, notes []forge.Note, rec
 		said = fmt.Sprintf("its question of %s got no answer in %s (acts.ask.wait): the %s takes its assumption",
 			day(s.Since), w.Say(), roleSaid(record.Keeper))
 	case !record.Readied(is) && record.OnlyDrafts(is, st) && !pending:
+		if record.Marked(is) {
+			w = record.Delay{Never: true} // its writer's `Draft:`: a person's yes or a rewrite, never silence
+		}
 		at, since, known := w.D == 0 && !w.Never, time.Time{}, false
 		if !at {
 			trail, err := b.Trail(is.ID, record.LabelDraft)
@@ -84,6 +87,15 @@ func timedOut(b forge.Backlog, t *tally, is forge.Issue, notes []forge.Note, rec
 		if at || known && w.Passed(since, now) {
 			key = "drafts=" + bodyHash(is.Body)
 			said = fmt.Sprintf("its drafts got no answer in %s (acts.ask.wait): the %s takes them as written", w.Say(), roleSaid(record.Keeper))
+			if key == rec.Timeout && rec.Body == bodyHash(is.Body) && waits == "" {
+				// Woken for it once, its drafts not taken, the body the
+				// line last read: they wait for a person's yes, as a
+				// question woken for does, never parked with no status
+				// (#2779). A body changed since is due as before.
+				waits = draftsWait(record.Delay{Never: true}, since, known, is.ID)
+				next = fmt.Sprintf("a person labels it `%s` to take them, or edits them, which wakes the %s",
+					record.AcceptedLabel(b), roleSaid(record.Keeper))
+			}
 		} else if waits == "" {
 			waits = draftsWait(w, since, known, is.ID)
 			next = fmt.Sprintf("a person labels it `%s` to take them, or edits them, which wakes the %s",

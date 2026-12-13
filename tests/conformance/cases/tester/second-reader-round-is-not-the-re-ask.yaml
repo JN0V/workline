@@ -1,0 +1,32 @@
+case: tester/second-reader-round-is-not-the-re-ask
+about: >
+  The second reader's round is not the re-ask a covers miss gets: the
+  tester answers its reader and leaves a scenario's covers entry out.
+  It is asked again for that entry, told the scenario; the Draft holds
+  both scenarios, neither listed not declared.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n- **Far over the limit:** Given a payload of 5000 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-second-reader-then-entry-dropped"}
+expect:
+  status: pass
+  summary: "2 new tests, red on the base"
+  agent-calls: 5
+  run-files:
+    out/feedback.md: {contains: ["Far over the limit"]}
+  forge:
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        body-lacks: ["Not proven"]

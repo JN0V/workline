@@ -53,9 +53,10 @@ first, the cause folded.
     `### Scenario: Name` line, its steps below, bullets or not; the
     same in a fenced `gherkin` block.
   - **Given / When / Then with no name**: read, each named by the first
-    words of its Then; prose with no Given / When / Then stays in
-    refine, said on it
-    ([refining to ready](../../../docs/spec/backlog-acts/refine.md)).
+    words of its Then; prose with no Given / When / Then goes to its
+    tests, where the project routes the tester; the tester names its
+    scenarios
+    ([ready](../../../docs/spec/backlog-acts/refine-ready.md)).
 - **A bug**: the Need says who it hurts; Steps to reproduce, then
   Expected, Actual, the version; its Validation repeats the steps, the
   expected result as the Then.

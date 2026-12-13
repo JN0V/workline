@@ -2,10 +2,11 @@ case: tester/replay-trial-55-prose-before-list
 about: >
   Replay of a real answer, the DomoticsCore trial's #55 (round 5, the
   tester's second try, asked again): it opens on a line of prose, "I'm
-  writing the answer now…", then the list. Text before the list may be
-  a proposal written with no `- ` (a patch, left out as prose on a
-  DomoticsCore issue), so it is never cut: the answer is refused, the
-  agent asked again with the reader's error, and its next answer read.
+  writing the answer now…", then the list. The list is read from its
+  first item, the prose said as skipped (decision 16 of ADR-0078's
+  2026-12-13 amendment): no call spent asking again. Prose that holds a
+  kind's key, a proposal written with no `- `, is still never cut
+  (#1148, the agent package's tests).
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: dc-trial
@@ -79,9 +80,10 @@ given:
 run: {test: [write, --issue, "55"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc55-tester-try2-answer2.txt agent-invalid-output dc55-tester-try2-answer1.txt"}
 expect:
   status: pass
-  summary: "2 new tests, red on the base"
-  agent-calls: 5 # the unread answer, the one asked again, and its second reader, given a replayed answer it cannot read, asked again once (#2326)
-  no-findings: [{rule: answer-mended, message: "prose before the list"}, {rule: no-test-written}]
+  summary: "3 new tests, red on the base"
+  agent-calls: 3 # the answer, read at once, and its second reader, given a replayed answer it cannot read, asked again once (#2326)
+  findings: [{rule: answer-mended, level: warn, message: "prose before the list, 2 line(s), skipped"}]
+  no-findings: [{rule: agent-invalid-output}, {rule: no-test-written}]
   forge:
     merge-requests:
       - {id: 1, branch: workline/tester/issue-55, draft: true}

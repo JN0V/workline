@@ -630,12 +630,11 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 		}
 		if why, ok := p.Silent[id]; ok {
 			st.Silent = why
-		} else if waits := strings.HasPrefix(st.Silent, record.NoTestSilent) && record.NoTestStands(*is, comments, role) ||
-			record.HeldForScenarios(st.Silent) && unreadStill(*is, st); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||
-			// Left for a person after "no test possible", or held for
-			// scenarios no test can name: said until it is answered
-			// (#815, #855).
-			len(record.MissingSections(*is, st)) == 0 && !waits {
+		} else if waits := strings.HasPrefix(st.Silent, record.NoTestSilent) && record.NoTestStands(*is, comments, role); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||
+			// Left for a person after "no test possible": said until it
+			// is answered (#815). A hold for scenarios no test could
+			// name, of an older engine, is no more.
+			len(record.MissingSections(*is, st)) == 0 && !waits || record.HeldForScenarios(st.Silent) {
 			// Acted on, answered, or complete since: nothing left unsaid.
 			st.Silent = ""
 		}

@@ -1,13 +1,13 @@
-case: tester/replay-trial-56-green-on-base-asked-again
+case: tester/replay-trial-56-green-beside-red-listed
 about: >
   Replay of the DomoticsCore trial's #56 (round 5) where its tester's
   answer, as it came, has a test green on the base: the fixture's runner
   passes test_enabled_console_and_restart there, as the trial's did (the
-  answer's own note says it passes today). Refused, the answer is asked
-  once more, told which test passes on the base (#1156). The second
-  answer, the first cut to its red test, keeps Enabled console and
-  Restart as today: the Draft opens with the red test, those scenarios
-  under No new test.
+  answer's own note says it passes today). Beside it, test_disabled_console
+  fails there (#2872): the red test is proven and kept, the green one
+  listed unproven, its scenarios under Not proven, not asked again. Once
+  the answer was asked again told which test passes (#1156); its second
+  answer, the first cut to its red test, is the run's second file.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: dc-trial
@@ -74,10 +74,9 @@ given:
 run: {test: [write, --issue, "56"], ai: "cmd:sh $FIXTURES/agents/replay.sh dc56-tester-answer.txt test-green-on-base dc56-tester-answer-kept.txt"}
 expect:
   status: pass
-  summary: "1 new test, red on the base"
-  agent-calls: 4
-  run-files:
-    out/feedback.md: {contains: ["test-green-on-base", "test_enabled_console_and_restart", "kept as today"]}
+  summary: "1 new test, red on the base, and 1 green there, listed unproven"
+  agent-calls: 2
+  findings: [{rule: test-green-on-base, level: warn}]
   forge:
     merge-requests:
-      - {id: 1, branch: workline/tester/issue-56, draft: true, body-contains: ["test_disabled_console", "**No new test**", "kept as today"]}
+      - {id: 1, branch: workline/tester/issue-56, draft: true, body-contains: ["test_disabled_console", "**Not proven**", "its tests pass on the base, proving nothing yet"]}
