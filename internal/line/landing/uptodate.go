@@ -7,7 +7,8 @@ package landing
 // pushed with no force; in conflict, said on the request, its record the
 // developer's next round reads: that round settles the markers. On the
 // local forge, which holds no branch behind, a clean merge is proven
-// first when the base changed the request's files (#1370).
+// first when the base changed the request's files (#1370). One its line
+// blocks is said behind, never merged into (saysBehind, #2697).
 
 import (
 	"fmt"
@@ -28,14 +29,6 @@ import (
 // acted: the request is not to be merged now.
 // due says why its merge is due, as the refused merge's comment says it.
 func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean bool, due string) (bool, error) {
-	return upToDateAs(f, o, local, mr, baseTip, tip, say, clean, false, due)
-}
-
-// upToDateAs is upToDate; blocked: the request's verdict blocks on a rule
-// the base may have fixed (#1513), so the base is merged in when it merges
-// clean, whatever it changed, with no proof of the tests: the line runs on
-// the new head. Never twice: once the base is in, the request is up to date.
-func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean, blocked bool, due string) (bool, error) {
 	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || runner.IsAncestor(o.Repo, baseTip, tip) {
 		return false, nil
 	}
@@ -45,28 +38,12 @@ func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeReques
 		return false, nil
 	}
 	if len(files) > 0 {
-		// Said in the refused merge's one comment (#1354), its record the
-		// merge round reads; once that round failed here, a person's.
-		failed, err := devmark.ConflictFailed(f, mr, tip)
-		if err != nil {
-			return true, err
-		}
-		c := &forge.Conflict{Base: o.Base, Files: files, Commit: baseTip, Failed: failed}
-		sayRefused(f, mr, tip, due, c, say)
-		next := "the developer's next round merges " + o.Base + " in and settles it"
-		if failed {
-			next = "the developer's round failed at this head: a person settles it"
-		}
-		say("merge-conflict", "warn", fmt.Sprintf("it conflicts with %s in %s: not merged; %s", o.Base, strings.Join(files, ", "), next))
-		return true, nil
-	}
-	if local && blocked {
-		return mergedForBlock(f, o, mr, tree, baseTip, tip, say)
+		return true, sayConflict(f, o, mr, baseTip, tip, files, say, due)
 	}
 	if local {
 		return provenUpToDate(f, o, mr, tree, baseTip, tip, say, due)
 	}
-	if !clean && !blocked {
+	if !clean {
 		return false, nil
 	}
 	commit, err := runner.OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
@@ -81,6 +58,60 @@ func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeReques
 	say("merged-from-base", "", fmt.Sprintf("behind %s and held by the forge, it merges clean: %[1]s merged into %s, a merge commit pushed, nothing rewritten; its checks run on the new head", o.Base, mr.Branch))
 	sayUpdated(f, mr, o.Base, commit, "its checks run on it", say)
 	return true, nil
+}
+
+// sayConflict says a request in conflict with its base, in the refused
+// merge's one comment (#1354), its record the developer's merge round
+// reads; once that round failed at tip, a person's.
+func sayConflict(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip string, files []string, say func(rule, level, msg string), due string) error {
+	failed, err := devmark.ConflictFailed(f, mr, tip)
+	if err != nil {
+		return err
+	}
+	c := &forge.Conflict{Base: o.Base, Files: files, Commit: baseTip, Failed: failed}
+	sayRefused(f, mr, tip, due, c, say)
+	next := "the developer's next round merges " + o.Base + " in and settles it"
+	if failed {
+		next = "the developer's round failed at this head: a person settles it"
+	}
+	say("merge-conflict", "warn", fmt.Sprintf("it conflicts with %s in %s: not merged; %s", o.Base, strings.Join(files, ", "), next))
+	return nil
+}
+
+// saysBehind is a developer's request whose verdict blocks, its head
+// behind its base (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
+// decision 12): keeping its branch current is its developer's, so the
+// engine merges nothing into it, whatever blocks it (#2697). In conflict,
+// said as a refused merge is, for the developer's merge round: acted.
+// Merging clean, said on it once, edited as the base moves: said is the
+// sentence for the run's finding; "" when its head holds the base.
+func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), due string) (said string, acted bool, err error) {
+	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || runner.IsAncestor(o.Repo, baseTip, tip) {
+		return "", false, nil
+	}
+	_, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
+	if err != nil {
+		say("merge-unread", "warn", fmt.Sprintf("whether it merges with %s could not be read: %v", o.Base, err))
+		return "", false, nil
+	}
+	if len(files) > 0 {
+		return "", true, sayConflict(f, o, mr, baseTip, tip, files, say, due)
+	}
+	n := "commits"
+	if out, err := runner.Git(o.Repo, nil, "rev-list", "--count", tip+".."+baseTip); err == nil {
+		n = strings.TrimSpace(out) + " commits"
+		if n == "1 commits" {
+			n = "1 commit"
+		}
+	}
+	body := fmt.Sprintf("**Behind %[1]s, not brought up to date**: its line blocks its head %[2]s, and its branch lacks %[3]s of %[1]s, at %[4]s. "+
+		"The engine merges nothing into it: keeping the branch current is its author's "+
+		"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)). "+
+		"A new head is weighed again, as any head.", o.Base, runner.Short(tip), n, runner.Short(baseTip))
+	if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker("merge-waits=behind"), true); err != nil {
+		say("refusal-unsaid", "warn", "that it is behind "+o.Base+" could not be said on it: "+forge.Said(err))
+	}
+	return fmt.Sprintf("its branch lacks %s of %s, at %s: not merged in, keeping it current is its developer's", n, o.Base, runner.Short(baseTip)), false, nil
 }
 
 // redMerged is a request behind its base, merging clean, whose merge
@@ -235,27 +266,4 @@ func sayUpdated(f forge.Forge, mr forge.MergeRequest, base, head, next string, s
 	if err := f.Sticky(t, body, refusedSticky(0), false); err != nil {
 		say("refusal-unsaid", "warn", "the merge refused before could not be said brought up to date: "+forge.Said(err))
 	}
-}
-
-// mergedForBlock merges the base into the branch of a request of the local
-// forge whose verdict blocks on a setting the base may have fixed (#1513):
-// a merge commit, nothing rewritten, no test run here; its line runs on
-// the new head at the next reconcile.
-func mergedForBlock(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree, baseTip, tip string, say func(rule, level, msg string)) (bool, error) {
-	if at, _ := checkedOutAt(o.Repo, mr.Branch); at != "" {
-		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s: %[1]s is to be merged into it, but %[2]s is checked out in %[3]s; check another branch out there, and the next `workline follow` merges %[1]s in", o.Base, mr.Branch, at))
-		return true, nil
-	}
-	commit, err := runner.OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
-	if err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s, but the merge of %[1]s into it could not be made: %[2]v", o.Base, err))
-		return true, nil
-	}
-	if _, err := runner.Git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s, but %[2]s moved meanwhile: %[3]v", o.Base, mr.Branch, err))
-		return true, nil
-	}
-	say("merged-from-base", "", fmt.Sprintf("its verdict blocks, and %[1]s moved since its branch left it, perhaps fixing the block: %[1]s merged into %[2]s, a merge commit, nothing rewritten; its line runs on the new head at the next reconcile", o.Base, mr.Branch))
-	sayUpdated(f, mr, o.Base, commit, "its line runs on it at the next reconcile", say)
-	return true, nil
 }

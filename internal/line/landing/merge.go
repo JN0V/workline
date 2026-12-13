@@ -833,9 +833,9 @@ type inLine struct {
 	// up brings it up to date with the base when it conflicts, or, clean
 	// asked, when it merges clean (upToDate): acted, not merged now.
 	up func(clean bool, due string) (bool, error)
-	// takeBase merges the base in for a verdict blocked on a rule it may
-	// have fixed (#1513), or says a conflict: acted, not merged now.
-	takeBase    func(due string) (bool, error)
+	// behind says, of a request whose verdict blocks, that its branch is
+	// behind the base, merging nothing into it (saysBehind).
+	behind      func(due string) (said string, acted bool, err error)
 	mr          forge.MergeRequest
 	st          forge.MergeState
 	ready, held bool // behind its base: weighed to merge, or held otherwise (ownQueue)
@@ -1097,8 +1097,8 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	e.up = func(clean bool, due string) (bool, error) {
 		return upToDate(f, o, local, mr, baseTip, tip, say, clean, due)
 	}
-	e.takeBase = func(due string) (bool, error) {
-		return upToDateAs(f, o, local, mr, baseTip, tip, say, true, true, due)
+	e.behind = func(due string) (string, bool, error) {
+		return saysBehind(f, o, mr, baseTip, tip, say, due)
 	}
 	off := func() error {
 		if !st.AutoMerge {

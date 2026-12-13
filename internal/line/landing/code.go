@@ -135,11 +135,16 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 		if err := m.Accept(w.tip, false, v.why); err != nil {
 			return nil, err
 		}
-		// Blocked on a setting main may have fixed since: main merged in,
-		// the line runs again on the new head (#1513).
-		if baseFixable(v) && w.e != nil && w.e.takeBase != nil {
-			if acted, err := w.e.takeBase("its verdict blocks on " + v.why); acted || err != nil {
+		// Behind main: said, never merged in; in conflict, said for the
+		// developer's merge round (decision 12 of docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md, #2697).
+		behind := ""
+		if w.e != nil && w.e.behind != nil {
+			said, acted, err := w.e.behind("its verdict blocks on " + v.why)
+			if acted || err != nil {
 				return nil, err
+			}
+			if said != "" {
+				behind = "; " + said
 			}
 		}
 		// A wait said at an earlier head asked for a person's yes: on a
@@ -155,7 +160,7 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 				return nil, err
 			}
 		}
-		w.say("verdict-red", "warn", fmt.Sprintf("%s, but %s: it merges once the line passes on a new head, a person's yes neither", d.Says(), v.why))
+		w.say("verdict-red", "warn", fmt.Sprintf("%s, but %s: it merges once the line passes on a new head, a person's yes neither%s", d.Says(), v.why, behind))
 		return nil, nil
 	}
 	if why := unreviewed(o.Repo, w, d.Review()); why != "" {
@@ -434,15 +439,6 @@ func steersAny(repo, baseTip, tip string, steers func(string) string) (string, e
 		}
 	}
 	return "", nil
-}
-
-// baseFixable says whether a blocked verdict may hold a cause main has
-// fixed since: any red whose head is behind main. The head is a role's
-// output, so a fix of a role on main may change it; the update is once per
-// main tip (takeBase merges only a head behind it, and once the base is in
-// the head the request is up to date).
-func baseFixable(v kept) bool {
-	return v.class == verdictRed
 }
 
 // callWait calls the person a wait said on w's pull request waits on

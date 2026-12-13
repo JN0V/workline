@@ -30,11 +30,14 @@ force-pushed.
 
 - **When the policy would merge it** (`workline follow`): the
   developer's request, its verdict passed, accepted or a fix.
-- **Its verdict red, its head behind `main`**: `main` may have fixed the
-  cause, a role's bug among them. The engine merges `main` in as its own
-  commit, and the checks run again on the new head; once a tip of
-  `main`, never with a person's token
-  ([#1676](https://github.com/JN0V/workline/issues/1676)).
+- **Its verdict red, its head behind `main`**: the engine merges
+  nothing into it, whatever blocks it. Keeping the branch current is
+  its developer's
+  ([ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
+  `follow` says, in one comment edited as `main` moves, that it is
+  behind and at which tip of `main`
+  ([#2697](https://github.com/JN0V/workline/issues/2697)). In conflict,
+  it is said for the merge round, as below.
 - **In conflict**: git's merge of `main`, in memory, meets a conflict.
   Said on the request and its issue, in the refused merge's comment
   (`**Not merged: it conflicts with main**`), the files named; edited

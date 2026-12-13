@@ -1,6 +1,7 @@
 package seams
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -66,26 +67,38 @@ func follows(t *testing.T, w *world) string {
 	return w.git("rev-parse", "workline/developer/1")
 }
 
+// saysBehind checks the pull request says it is behind main, at main's
+// tip: the engine merged nothing into it.
+func saysBehind(t *testing.T, w *world, l *forge.Local) {
+	t.Helper()
+	comments, err := l.Comments(forge.Target{Kind: "merge-request", ID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tip := w.git("rev-parse", "--short=7", "main")
+	if said := strings.Join(comments, "\n"); !strings.Contains(said, "**Behind main, not brought up to date**") || !strings.Contains(said, tip) {
+		t.Errorf("the pull request does not say it is behind main at %s: %q", tip, said)
+	}
+}
+
 // Seam 4 is a role's block against the merge of main. The normal
-// hand-off (#1513): a red pull
-// request behind main may be red on a cause main has fixed since, so the
-// engine merges main into it. A pull request the tester blocks, behind
-// main, has main merged in, the line to run again on the new head;
-// blocked again there, it is not merged into a second time while main
-// stands.
-func TestSeam4_NormalMainIsMergedIntoARedRequestOnceATip(t *testing.T) {
+// hand-off (decision 12 of ADR-0078): keeping a branch current is its
+// developer's, so the engine only says a red pull request is behind
+// main. A pull request the tester blocks, behind main, keeps its head,
+// and says it is behind; main moving again, it still keeps it.
+func TestSeam4_NormalARedRequestBehindMainIsSaidBehind(t *testing.T) {
 	wrong := verdict.Finding{Rule: "tester-test-wrong", Where: "auth_test.go", Level: "block", Message: "the test fails on a line main has since changed"}
 	w, l, head := redRequest(t)
 	blocks(t, l, head, "tester", wrong)
-	merged := follows(t, w)
-	if merged == head {
-		t.Fatalf("main, which moved, was not merged into the red pull request: its head stays %s", head)
+	if after := follows(t, w); after != head {
+		t.Fatalf("main was merged into the red pull request: %s then %s", head, after)
 	}
-	w.git("merge-base", "--is-ancestor", "main", merged)
-	blocks(t, l, merged, "tester", wrong)
-	if again := follows(t, w); again != merged {
-		t.Errorf("main, at the same tip, was merged in a second time: %s then %s", merged, again)
+	saysBehind(t, w, l)
+	w.mainMoves("d.txt")
+	if again := follows(t, w); again != head {
+		t.Errorf("main, moved again, was merged into the red pull request: %s then %s", head, again)
 	}
+	saysBehind(t, w, l)
 }
 
 // documentalistOn2625 are the findings of the documentalist's run on
@@ -111,10 +124,10 @@ var documentalistOn2625 = []verdict.Finding{
 // main moves, it is not merged in. On 2026-12-02 it was, 11 times, the
 // red the same each time.
 func TestSeam4_IncidentMainIsNotMergedIntoARedItCannotFix(t *testing.T) {
-	t.Skip("red: #2697")
 	w, l, head := redRequest(t)
 	blocks(t, l, head, "documentalist", documentalistOn2625...)
 	if after := follows(t, w); after != head {
 		t.Errorf("main was merged into a pull request red on its own branch's `checked`: %s then %s", head, after)
 	}
+	saysBehind(t, w, l)
 }

@@ -1,0 +1,48 @@
+case: merge/local-blocked-by-its-branch-said-not-merged
+about: >
+  The incident of #2697: with `forge: local` at `normal`, `!2` has a
+  line verdict on its head that blocks on a cause its own branch holds,
+  the documentalist's `checked-not-ancestor` (a doc's `checked` set to a
+  commit of the branch); main cannot fix it. main moving twice, `workline
+  follow` merges main into it neither time, and says on `!2`, in one
+  comment edited, that it is behind main and why nothing is merged in.
+given:
+  repo: local-fix
+  setup:
+    - |
+      mkdir -p .workline && cat > .workline/config.yaml <<'CFG'
+      forge: local
+      merge: {autonomy: normal}
+      roles:
+        tester:
+          settings:
+            test-command: "sh run-tests.sh {report}"
+      routing: {events: {merge-request: [committer, reviewer]}}
+      CFG
+      git add .workline && git commit -qm 'chore: the line config'
+    - |
+      head=$(git rev-parse workline/developer/3) && cat > .git/verdict.json <<EOF
+      {"head": "$head", "status": "block", "steps": [{"name": "documentalist", "status": "block", "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold: a squash merge drops it; name a commit of the default branch"}]}], "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold: a squash merge drops it; name a commit of the default branch"}]}
+      EOF
+run:
+  sh: >
+    head=$(git rev-parse workline/developer/3);
+    workline follow --base main --verdict .git/verdict.json &&
+    test "$(git rev-parse workline/developer/3)" = "$head" && echo head-kept &&
+    echo notes > NOTES.md && git add NOTES.md && git commit -qm 'docs: notes' &&
+    workline follow --base main &&
+    test "$(git rev-parse workline/developer/3)" = "$head" && echo head-kept-again &&
+    grep -c 'Behind main, not brought up to date' .git/workline/merge-requests/2.md &&
+    grep -q "at $(git rev-parse --short=7 main)" .git/workline/merge-requests/2.md && echo new-tip-said &&
+    (git merge-base --is-ancestor workline/developer/3 main || echo not-merged)
+expect:
+  exit: 0
+  stderr:
+    - "verdict-red !2 (warn)"
+    - "its branch lacks 1 commit of main"
+    - "its branch lacks 2 commits of main"
+  stderr-lacks: ["merged-from-base", "merged-at-once", "line-ran"]
+  stdout: ["head-kept\nhead-kept-again\n1\nnew-tip-said\nnot-merged\n"]
+  files:
+    lib.sh: {lacks: "mul()"}
+    .git/workline/merge-requests/2.md: {contains: ["state: open", "keeping the branch current is its author's"]}

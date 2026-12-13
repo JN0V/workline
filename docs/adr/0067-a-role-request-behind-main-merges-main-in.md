@@ -13,6 +13,8 @@
   [ADR-0054] (the developer's review loop), [ADR-0055] (frozen tests and
   objections); principles 1, 6, 12
 - **Research:** [merge-conflicts.md](../research/merge-conflicts.md)
+- **Amended:** 2026-12-13, a red request is said behind, never merged
+  into ([below](#amendment-2026-12-13-2697-a-red-request-is-said-behind-never-merged-into))
 
 ## Context
 
@@ -180,6 +182,44 @@ the maintainer decides by merging it.
 - **Said**: the files it edited beyond the conflict are named in the
   round's comment, for the reviewer, who reads them in its diff.
 
+## Amendment (2026-12-13, [#2697]): a red request is said behind, never merged into
+
+Decided by the maintainer, [ADR-0078's decision
+12](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation):
+keeping a branch current is the developer's, in its merge round; the
+engine only says the branch is behind.
+
+- **Why**: the engine merged `main` blind. Pull request #2625, red on
+  its own branch's `checked`, had `main` merged in 11 times from
+  2026-12-02, its checks run each time, the red the same; nothing said
+  on it but `verdict-red` in a log.
+- **A request its line blocks, behind `main`**: the engine merges
+  nothing into it, whatever blocks it, on every forge.
+  - **Merging clean**: `follow` says on the request, in one comment
+    edited as `main` moves (`merge-waits=behind`), that its head lacks
+    `main`'s commits, at which tip, and that keeping it current is its
+    author's. The run's `verdict-red` finding says it too.
+  - **In conflict**: said as the refused merge says it, for the
+    developer's merge round, as before.
+- **No cause read**: [#2697] proposed telling a block the branch causes
+  from one `main` may fix. Nothing is merged in either case, so nothing
+  needs telling them apart: no guess in the engine (principle 15).
+- **Superseded**: [#1676]'s "Red, behind `main`" and "Its cost", and
+  [#1513]'s merge of `main` for a block. The two other scenarios of
+  [#2697] ("main may fix it", "unsure": merged once per tip) give way
+  to the decision: said, not merged.
+- **Not changed here**: the clean merge when the policy would merge
+  (the forge holding it behind; on the local forge, proven first,
+  [#1370]), and the merge round on a conflict.
+  - **Why**: the developer's merge round takes a conflict only. Moved
+    before it can take a clean merge, a request the forge holds behind
+    would wait with nobody to update it. That move is the developer's
+    lot, after its report
+    ([ADR-0078's decision 8](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-rules-role-by-role)).
+
+Conformance: merge/local-blocked-behind-main-said-not-merged,
+merge/local-blocked-by-its-branch-said-not-merged.
+
 ## Not chosen
 
 - **A rebase**: rewrites the reviewed and the tester's commits, and
@@ -199,3 +239,4 @@ the maintainer decides by merging it.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+[#2697]: https://github.com/JN0V/workline/issues/2697
