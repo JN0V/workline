@@ -147,8 +147,6 @@ A list of one `note`, its text a block scalar, a line each:
   without asking;
 - then what you only warn of, in the same form: `WARN <path>:<line> —
   <why>`;
-- when the task shows a first review, first each of its points, in its
-  order: `KEEP C<n> — <why>` or `DROP C<n> — <why not>`;
 - if you block on nothing, the last line: `no blocking defect`.
 
 Nothing else: no finding, no comment, no issue. What you say is the

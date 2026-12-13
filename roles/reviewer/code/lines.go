@@ -114,9 +114,6 @@ func lineBody(s Settings, f Finding) string {
 	if f.Verified != "" {
 		fmt.Fprintf(&b, "\n_%s._\n", strings.TrimSuffix(f.Verified, "."))
 	}
-	if f.Dropped != "" {
-		fmt.Fprintf(&b, "\n_Dropped by the verifier, a warning only: %s._\n", strings.TrimSuffix(f.Dropped, "."))
-	}
 	return strings.TrimSpace(b.String())
 }
 

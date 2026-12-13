@@ -105,7 +105,6 @@ type Finding struct {
 	Verified string    `json:"verified,omitempty"`
 	Level    string    `json:"independence,omitempty"`
 	Unfound  string    `json:"unfound,omitempty"` // an important one whose quote is not found again: why; judged on its file, not dropped
-	Dropped  string    `json:"dropped,omitempty"` // the verifier dropped it: why; it warns, never blocks (verify.go, #2392)
 }
 
 // Quote is a place a finding quotes.
@@ -1853,9 +1852,9 @@ func still(n int) string {
 }
 
 // blocking tells whether a lens's finding blocks: important, verified, its
-// lens set to block (ai-findings), not dropped by the verifier.
+// lens set to block (ai-findings).
 func (s Settings) blocking(f Finding) bool {
-	return s.AIFindings.Blocks(f.Lens) && f.Severity == "important" && strings.HasPrefix(f.Verified, "verified") && f.Dropped == ""
+	return s.AIFindings.Blocks(f.Lens) && f.Severity == "important" && strings.HasPrefix(f.Verified, "verified")
 }
 
 // status blocks on a finding that blocks: a rule's, or a verified finding
@@ -1894,7 +1893,6 @@ func message(f Finding) string {
 			if o.Verified != "" {
 				a += " (" + o.Verified + ")"
 			}
-			a += droppedSaid(o)
 			also = append(also, a)
 		}
 		m += reviewmark.AlsoWords + strings.Join(also, "; ") + ")"
@@ -1902,16 +1900,7 @@ func message(f Finding) string {
 	if f.Verified != "" {
 		m += " (" + f.Verified + ")"
 	}
-	return m + droppedSaid(f)
-}
-
-// droppedSaid is what a finding the verifier dropped says of it: a
-// warning, its reason; "" for any other.
-func droppedSaid(f Finding) string {
-	if f.Dropped == "" {
-		return ""
-	}
-	return " (dropped by the verifier, a warning only: " + f.Dropped + ")"
+	return m
 }
 
 // members are the findings a group holds: the one leading, then the others.
@@ -2069,7 +2058,7 @@ func summaryIntention(repo string, s Settings, st state, v *Review, related []Fi
 	short := map[string]string{}
 	for _, g := range related {
 		if _, _, ok := fileLine(g.Where); ok && g.Severity == "important" {
-			short[g.Lens+"\x00"+g.Where] = shortMessage(g) + droppedSaid(g)
+			short[g.Lens+"\x00"+g.Where] = shortMessage(g)
 		}
 	}
 	value := summaryValue(st, summaryComment(*v, issues, short, lines))

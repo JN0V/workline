@@ -2750,7 +2750,6 @@ fact	roles/reviewer/code/reviewer.go	capped	"%d more findings outside the change
 fact	roles/reviewer/code/reviewer.go	capped	"%d more questions for a person were not shown (questions-max %d)"
 fact	roles/reviewer/code/reviewer.go	capped	"%d nits outside the change left: only what matters there becomes an issue"
 fact	roles/reviewer/code/reviewer.go	cutSaid	"%s given to the reviewer's agent is cut from %d to %d lines, past %s; raise %s"
-fact	roles/reviewer/code/reviewer.go	droppedSaid	" (dropped by the verifier, a warning only: "
 fact	roles/reviewer/code/reviewer.go	everyLens	"every-lens-not-whole"
 fact	roles/reviewer/code/reviewer.go	everyLens	"not every lens answered on the run on ready: the next push asks every lens again, on the whole change, once"
 fact	roles/reviewer/code/reviewer.go	everyLens	"not every lens answered, the run on ready asked twice: the change was not reviewed whole by every lens; %s that did not answer, %s, %s again on the whole change at the next push, or when the run runs again"
