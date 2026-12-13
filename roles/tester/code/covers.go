@@ -278,10 +278,12 @@ func undeclaredOf(findings []verdict.Finding, scenarios []worktext.Scenario, tes
 }
 
 // askedBefore says whether an answer of this run was refused already:
-// the engine keeps each as out/refused-N.yaml.
+// the engine keeps each as out/refused-N.yaml, N from 1. refused-0.yaml
+// is the first answer its second reader objected to: no refusal, the
+// agent never told of a covers miss by it.
 func askedBefore(runDir string) bool {
 	m, _ := filepath.Glob(filepath.Join(runDir, "out", "refused-*.yaml"))
-	return len(m) > 0
+	return slices.ContainsFunc(m, func(f string) bool { return filepath.Base(f) != "refused-0.yaml" })
 }
 
 // recovered keeps the record's covers true once files are rewritten on an

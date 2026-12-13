@@ -1,0 +1,33 @@
+# A tester's first answer covers both scenarios; its reader objects; its
+# second answer tightens the first test and leaves the second scenario's
+# covers entry out. Asked again for that entry, it sends it alone.
+calls:
+  - - patch:
+        file: tests/test_over_600_refused.sh
+        content: |
+          # Over the limit
+          . ./lib.sh
+          refused 900
+    - patch:
+        file: tests/test_far_over_refused.sh
+        content: |
+          # Far over the limit
+          . ./lib.sh
+          refused 5000
+    - covers: {scenario: "Over the limit", tests: ["test_over_600_refused"]}
+    - covers: {scenario: "Far over the limit", tests: ["test_far_over_refused"]}
+  - - note: "OBJECTION: Over the limit: a limit of 700 bytes in place of 600 still passes this test, which sends 900 bytes: send 601 bytes."
+  - - patch:
+        file: tests/test_over_600_refused.sh
+        content: |
+          # Over the limit
+          . ./lib.sh
+          refused 601
+    - patch:
+        file: tests/test_far_over_refused.sh
+        content: |
+          # Far over the limit
+          . ./lib.sh
+          refused 5000
+    - covers: {scenario: "Over the limit", tests: ["test_over_600_refused"]}
+  - - covers: {scenario: "Far over the limit", tests: ["test_far_over_refused"]}
