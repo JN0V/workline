@@ -8,8 +8,8 @@ sources:
   - roles/documentalist/code/documentalist.go#rangeFiles
   - roles/documentalist/code/documentalist.go#preRun.checkHygiene
   - roles/documentalist/role.yaml#events
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Documentalist — at the push
 

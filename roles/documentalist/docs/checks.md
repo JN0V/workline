@@ -1,7 +1,7 @@
 ---
 sources: [roles/documentalist/code/documentalist.go, roles/documentalist/code/identifiers.go, roles/documentalist/code/derive.go, roles/documentalist/code/freshness.go, roles/documentalist/code/counts.go, roles/documentalist/role.yaml]
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 judged-in-parts: ca63666
 ---
 # Documentalist — the checks

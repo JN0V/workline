@@ -20,8 +20,8 @@ sources:
   - roles/documentalist/role.yaml#events
   - roles/documentalist/role.yaml#merge-request-ai
   - defaults/ci/github/workline.yml#concurrency
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Documentalist — at the push and the adoption
 

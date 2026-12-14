@@ -19,8 +19,8 @@ sources:
   - roles/documentalist/code/parts.go#partsTaskHeader
   - roles/documentalist/code/parts.go#tooWide
   - roles/documentalist/code/parts.go#readLongestAgoFirst
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Documentalist — judged in parts
 
