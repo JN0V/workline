@@ -15,11 +15,12 @@ import (
 )
 
 // Seam 2 is the documentalist's word handed on from a pull request:
-// since decision 13 of ADR-0078 it informs and never blocks there. Its
-// real run on the pull request passes, the engine shows its findings on
-// the head as the check `workline findings`, warnings, and the
-// developer's round, asked as the reconciler asks it, is due on none:
-// nothing is red to hand on.
+// since decision 13 of ADR-0078 it informs and never blocks there, but
+// on a docs check that could not run. Its real run on the pull request
+// passes, the engine shows its findings on the head as the check
+// `workline findings`, warnings, and the developer's round, asked as the
+// reconciler asks it, is due on none: nothing is red to hand on. A docs
+// check that could not run is a red verdict, kept and said.
 
 // developerRequest is a project whose developer's branch for issue #7 is
 // pushed, its pull request open on the fake forge with the developer's
@@ -149,4 +150,55 @@ func texts(notes []forge.Annotation) []string {
 		out = append(out, n.Level+" "+n.Title+": "+n.Message)
 	}
 	return out
+}
+
+// A docs check that could not run on a pull request blocks it (ADR-0078,
+// decision 13): the change adds a derived fact whose command is not
+// declared. The run's verdict is a final block naming the check, kept red
+// for the head on the forge, as a block is, and said on the pull request,
+// never taken for an outage run again at each reconcile.
+func TestSeam2_CheckNotRunIsARedVerdictKept(t *testing.T) {
+	const config = "routing: {events: {merge-request: [documentalist]}}\n"
+	doc := func(checked, more string) string {
+		return "---\ntype: reference\nsources: [src/auth/token.go]\nchecked: " + checked + "\n---\n# Authentication\n\nAccess tokens last one hour.\n" + more
+	}
+	var checked string
+	w, f, _, head := developerRequest(t, config,
+		func(w *world) {
+			checked = w.git("rev-parse", "--short", "HEAD")
+			w.write("docs/tech/auth.md", doc(checked, ""))
+			w.git("add", "docs")
+			w.git("commit", "-q", "-m", "docs: say how long tokens last")
+		},
+		func(w *world) {
+			w.write("docs/tech/auth.md", doc(checked, "\nThe code holds <!-- workline:derive auth-files -->3<!-- workline:end --> files.\n"))
+			w.git("commit", "-q", "-am", "docs(auth): count the files of the auth package")
+		})
+	res := states.Run("merge-request", runner.Options{Repo: w.repo, RolesDir: rolesDir, AI: "none",
+		Inputs: map[string]string{"range": "main..HEAD"}, NoApply: true})
+	said := ""
+	for _, s := range res.Steps {
+		if s.Name == "documentalist" && s.Result != nil {
+			said = s.Result.Summary
+		}
+	}
+	if res.Status != verdict.Block || !strings.Contains(said, "derive-unknown") {
+		t.Fatalf("a docs check that did not run does not block the pull request, named: %s (%s; the documentalist's: %q), %+v", res.Status, res.Summary, said, res.Findings)
+	}
+	if _, err := landing.KeepVerdict(f, res.HeadVerdict(head)); err != nil {
+		t.Fatal(err)
+	}
+	if class, why, err := f.Verdict(head); err != nil || class != "red" {
+		t.Errorf("the head's verdict is not kept red: %q (%s), %v", class, why, err)
+	}
+	if err := landing.SayVerdict(f, 1, res.HeadVerdict(head)); err != nil {
+		t.Fatal(err)
+	}
+	comments, err := f.Comments(forge.Target{Kind: "merge-request", ID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if said := strings.Join(comments, "\n"); !strings.Contains(said, "derive-unknown") {
+		t.Errorf("the pull request is not told which docs check did not run:\n%s", said)
+	}
 }

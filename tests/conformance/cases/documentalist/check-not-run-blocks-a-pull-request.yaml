@@ -1,0 +1,11 @@
+case: documentalist/check-not-run-blocks-a-pull-request
+about: "A docs check that could not run is never a pass, on a pull request too (principle 12): a file of the change is missing from the clone's objects, so git cannot read the change and its checks do not run. The documentalist informs on a pull request (ADR-0078, decision 13), but a check that did not run is no information: it blocks, its summary saying which check did not run, in git's own words."
+given:
+  repo: documented
+  setup:
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && b=$(git rev-parse HEAD:src/auth/token.go) && rm -f .git/objects/$(echo $b | cut -c1-2)/$(echo $b | cut -c3-)"
+run: {role: documentalist, event: merge-request, input: {range: "HEAD~1..HEAD"}, ai: none}
+expect:
+  status: block
+  summary: "unable to read"
+  no-findings: [{rule: docs-unchecked}]

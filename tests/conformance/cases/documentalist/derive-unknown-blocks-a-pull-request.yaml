@@ -1,0 +1,7 @@
+case: documentalist/derive-unknown-blocks-a-pull-request
+about: "A derived fact whose command is not declared cannot be regenerated, so whether it is right is not checked: never a pass (principle 12). On a pull request the documentalist informs (ADR-0078, decision 13), but a check that did not run blocks, the check named in the summary and the finding said."
+given:
+  repo: documented
+  setup: ["printf '\\nThe code holds <!-- workline:derive auth-files -->3<!-- workline:end --> files.\\n' >> docs/tech/auth.md && git commit -qam 'docs(auth): count the files of the auth package'"]
+run: {role: documentalist, event: merge-request, input: {range: "HEAD~1..HEAD"}, ai: none}
+expect: {status: block, summary: "derive-unknown", findings: [{rule: derive-unknown, where: docs/tech/auth.md}]}
