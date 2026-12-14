@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
@@ -60,20 +61,20 @@ func backstopOf(b forge.Backlog, open []forge.Issue, is forge.Issue) backstop {
 // reason is why an issue that spent spent waits at bs, as its block
 // keeps it; said, with what a person does about it.
 func (bs backstop) reason(spent int) string {
-	normal := Tokens(bs.Normal) + " (seed)"
+	normal := tokens.Tokens(bs.Normal) + " (seed)"
 	if bs.Measured {
-		normal = Tokens(bs.Normal) + " (p85)"
+		normal = tokens.Tokens(bs.Normal) + " (p85)"
 	}
 	if bs.Tier == record.TierXLarge {
 		return fmt.Sprintf("%s fresh tokens spent on it, all runs, reaching its backstop of %s, %d× its normal of %s at the top size tier (`%s`)",
-			Tokens(spent), Tokens(bs.Tokens), backstopXLarge, normal, record.LabelSizeXLarge)
+			tokens.Tokens(spent), tokens.Tokens(bs.Tokens), backstopXLarge, normal, record.LabelSizeXLarge)
 	}
 	large := ""
 	if bs.Tier == record.TierLarge {
 		large = fmt.Sprintf("; `%s` never raises it", record.LabelSizeLarge)
 	}
 	return fmt.Sprintf("%s fresh tokens spent on it, all runs, reaching its backstop of %s, %d× its normal of %s%s",
-		Tokens(spent), Tokens(bs.Tokens), backstopTimes, normal, large)
+		tokens.Tokens(spent), tokens.Tokens(bs.Tokens), backstopTimes, normal, large)
 }
 
 func (bs backstop) said(spent int) string {
@@ -120,7 +121,7 @@ func personDoes(top bool, lifted int) string {
 		return "a person splits it into new issues, each with its own backstop, or finishes it by hand"
 	}
 	return fmt.Sprintf("a person gives it `%s`, which lifts the backstop to %s, and moves it back by its label; or splits it into new issues, each with its own backstop",
-		record.LabelSizeXLarge, Tokens(lifted))
+		record.LabelSizeXLarge, tokens.Tokens(lifted))
 }
 
 // backstopped is st, the step due on issue is, unless its runs reached
@@ -333,7 +334,7 @@ func SpentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []s
 		from += fmt.Sprintf(", ×%d its tier `%s`", record.TierFactor(tier), record.TierLabel(tier))
 	}
 	return fmt.Sprintf("%s fresh tokens, all runs, against its normal of %s an issue of its kind (%s), and its backstop of %s, where it waits for a person",
-		Tokens(rec.Fresh()), Tokens(n), from, Tokens(backstopOf(b, open, is).Tokens))
+		tokens.Tokens(rec.Fresh()), tokens.Tokens(n), from, tokens.Tokens(backstopOf(b, open, is).Tokens))
 }
 
 // BackstopAsked says whether the line blocked the issue whose comments

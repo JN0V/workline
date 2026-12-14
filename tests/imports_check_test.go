@@ -98,6 +98,7 @@ var layerUnit = map[string]string{
 	"internal/base/tools":      "base",
 	"internal/base/release":    "base",
 	"internal/base/mask":       "base",
+	"internal/base/tokens":     "base",
 
 	"internal/forge": "forge",
 
@@ -311,7 +312,6 @@ var layersPending = []string{
 	"roles/tester/code (roles/tester) -> internal/runner/worktree (runner)",
 
 	// Roles read the line's states or its landing.
-	"internal/sample (roles/auditor) -> internal/line/states (line/states)",
 	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
 	"roles/developer/code (roles/developer) -> internal/line/states/routing (line/states)",

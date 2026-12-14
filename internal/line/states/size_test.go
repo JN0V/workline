@@ -78,14 +78,6 @@ func TestSpendCountsFreshTokensByRole(t *testing.T) {
 	}
 }
 
-func TestTokensSaidShort(t *testing.T) {
-	for n, want := range map[int]string{950: "950", 10500: "10.5k", 400000: "400k", 1600000: "1.6M", 156200: "156.2k"} {
-		if got := Tokens(n); got != want {
-			t.Errorf("Tokens(%d) = %q, want %q", n, got, want)
-		}
-	}
-}
-
 func TestP85ByNearestRank(t *testing.T) {
 	if got := p85([]int{10, 9, 8, 7, 6, 5, 4, 3, 2, 1}); got != 9 {
 		t.Errorf("p85 of 1..10 = %d, want 9", got)
