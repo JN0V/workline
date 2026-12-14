@@ -1,7 +1,7 @@
 ---
 sources: [internal/line/states, internal/line/states/routing, internal/line/issue/work, defaults/routing.yaml]
-checked: 56278a72f
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Routing — v1 (draft)
 
@@ -41,11 +41,11 @@ Verification is what the line checks on its own; validation is what a person
 decides at the end. Writing both before starting is what keeps the machine
 from grading its own work. The engine checks that the three are present and
 not empty, the Verification once the tester wrote it; it does not judge their quality. A section is the text under its
-`## ` or `### ` heading (`work.Sections`): a heading written twice holds
+`## ` or `### ` heading (`worktext.Sections`): a heading written twice holds
 both texts, one naming a Gherkin scenario (`### Scenario: …`) is no
 section but a scenario of the one it lies in, and a thematic break ending a section — the line between the
 person's part and the builder's — is not its text. Each is read by its
-meaning, through one table (`work.Headings`,
+meaning, through one table (`worktext.Headings`,
 [ADR-0039](../adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md)):
 a meaning's first heading is the one written, every one is read; today
 each has one, the names above. Other headings, an
@@ -479,7 +479,7 @@ whose result moves the issue to the next. The table is the routing's
   after 10 minutes (`state-retry`; before, `state-waits` with the time),
   given what failed at the end of its task, and the code it named if
   its failed run was given it; 2 tries per kind within
-  24 h of that kind's first error (`line.ErrorBudget`). The next error
+  24 h of that kind's first error (`states.ErrorBudget`). The next error
   of the kind, or its 24 h passed, moves the issue to
   `workline:blocked`, the error said (`machine-error-spent`). A new
   input — the state entered anew, the body or labelling changed —
@@ -640,7 +640,7 @@ whose result moves the issue to the next. The table is the routing's
   rule before
   [ADR-0060](../adr/0060-the-person-is-on-the-loop.md): the product
   owner's state shows a section it may rewrite now and was not given
-  then (`backlog.Unrevised`). The step is due again, once a review
+  then (`record.Unrevised`). The step is due again, once a review
   (`revise`, the review's hash): the product owner rewrites it, the
   person no longer waited on.
 - **A question past its delay**
@@ -686,7 +686,7 @@ whose result moves the issue to the next. The table is the routing's
   ([#1150](https://github.com/JN0V/workline/issues/1150)).
 - **A person's comment, unread, due again**
   ([#1331](https://github.com/JN0V/workline/issues/1331)): in refine,
-  acted on, a person's comment (`backlog.Counted`) the product owner's
+  acted on, a person's comment (`record.Counted`) the product owner's
   state says it has not read — an answer to the reviewer's question,
   or to its own. The step is due again, once for those comments
   (`state-comment`; `heard` in the record, their count when the line
