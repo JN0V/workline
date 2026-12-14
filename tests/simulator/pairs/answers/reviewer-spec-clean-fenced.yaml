@@ -1,0 +1,6 @@
+# Rebuilt: reviewer-spec-clean-eventbus.yaml's empty list, fenced as the
+# trial's product owner fenced its own (traces/answers/trial-3/02-product-owner.txt);
+# a fenced `[]` says nothing to propose (docs/spec/role-contract.md, #2281).
+```yaml
+[]
+```

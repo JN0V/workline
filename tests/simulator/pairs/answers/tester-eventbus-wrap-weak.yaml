@@ -1,0 +1,41 @@
+# Rebuilt from the trial copy's #18 (DomoticsCore #160), the tester's
+# Wrap test (tester-eventbus-wrap.yaml), weakened in the way the
+# conformance case second-reader-objection-tightens-a-test plays
+# (tests/conformance/fixtures/agents/tester-second-reader-weak-then-tight.yaml):
+# red on the base, but a fix that only skips 0 still passes it; the
+# number the first handler holds is never checked.
+- patch:
+    file: DomoticsCore-Core/test/test_eventbus_id_wrap/test_eventbus_id_wrap.cpp
+    content: |
+      // Subscription numbers must never repeat, even after the counter wraps.
+      #include <unity.h>
+      #include <cstdint>
+      #include <functional>
+      #include <map>
+      #include <string>
+      #define private public
+      #include <DomoticsCore/EventBus.h>
+      #undef private
+
+      using DomoticsCore::EventBus;
+
+      // Scenario: Wrap
+      // Given an event bus whose counter is near its limit,
+      // When a handler subscribes and then unsubscribes,
+      // Then only that handler is removed.
+      void test_wrap(void) {
+          EventBus bus;
+          const std::string topic("wrap/topic");
+          bus.nextId = UINT32_MAX;
+          bus.subscribe(topic, [](const std::string&) {});
+          uint32_t after = bus.subscribe(topic, [](const std::string&) {});
+          TEST_ASSERT_TRUE(after != 0);  // the wrap hands out no 0
+      }
+
+      int main() {
+          UNITY_BEGIN();
+          RUN_TEST(test_wrap);
+          return UNITY_END();
+      }
+- covers: {scenario: "Wrap", tests: ["test_wrap"]}
+- covers: {scenario: "Normal use", reason: "kept as today: the existing suite guards it"}
