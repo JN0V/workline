@@ -63,12 +63,10 @@ func TestRetryMessageHoldsEveryRefusalFirstFirst(t *testing.T) {
 		tick = k
 		at := start.Add(time.Duration(k) * period)
 		t.Setenv(clock.Fixed, at.Format(time.RFC3339))
-		before, err := w.read()
+		before := w.mustRead()
 		states.RunWith(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:unread",
 			Forge: "fake:" + w.forge, OpenMergeRequest: true}, &states.Gates{})
-		if err == nil {
-			w.dateLabels(before, at)
-		}
+		w.dateLabels(before, at)
 		w.between(t, at.Add(period/2), nil)
 		for _, calls := range ag.told {
 			if len(calls) >= 3 {

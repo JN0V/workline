@@ -198,7 +198,7 @@ func newPair(t *testing.T, cfg string, is forge.FakeItem, answers map[string][]s
 			s.answers[role] = append(s.answers[role], answerFile(t, name))
 		}
 	}
-	return &pair{t: t, w: &world{repo: repo, forge: f, roles: roles, cfg: c}, agent: s, issue: is.ID, at: at}
+	return &pair{t: t, w: &world{t: t, repo: repo, forge: f, roles: roles, cfg: c}, agent: s, issue: is.ID, at: at}
 }
 
 // answerFile is the path of the answer file name in pairs/answers/.
@@ -222,12 +222,10 @@ func (p *pair) tick() {
 	// parallel run; it stays at the last tick's between ticks.
 	_ = os.Setenv(clock.Fixed, p.at.Format(time.RFC3339))
 	defer agent.Hook("pair", p.agent)()
-	before, err := p.w.read()
+	before := p.w.mustRead()
 	p.last = states.RunWith(states.ReconcileEvent, runner.Options{Repo: p.w.repo, RolesDir: p.w.roles, AI: "hook:pair",
 		Forge: "fake:" + p.w.forge, OpenMergeRequest: true}, &states.Gates{})
-	if err == nil {
-		p.w.dateLabels(before, p.at)
-	}
+	p.w.dateLabels(before, p.at)
 	p.w.datePushes(p.at)
 	p.at = p.at.Add(8 * time.Hour)
 }

@@ -287,6 +287,7 @@ func TestMain(m *testing.M) {
 
 // world is one trace's run: its repository, its forge file, its agent.
 type world struct {
+	t                  testing.TB // its test: a forge file it cannot read or write fails it
 	repo, forge, roles string
 	cfg                *routing.Config
 	agent              *simAgent
@@ -356,7 +357,7 @@ func newWorld(t *testing.T, tr trace, a *simAgent) *world {
 		t.Fatal(err)
 	}
 	a.work = work
-	w := &world{repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}, told: map[int]string{}}
+	w := &world{t: t, repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}, told: map[int]string{}}
 	w.trialBranches(t)
 	return w
 }
@@ -414,14 +415,12 @@ func (w *world) run(at time.Time) *states.Result {
 	_ = os.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	defer func() { _ = os.Unsetenv(clock.Fixed) }()
 	defer agent.Hook("sim", w.agent)()
-	before, err := w.read()
+	before := w.mustRead()
 	n := len(w.agent.calls)
 	res := states.RunWith(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
 		Forge: "fake:" + w.forge, OpenMergeRequest: true}, &states.Gates{})
 	w.agent.attribute(n, res.Woke)
-	if err == nil {
-		w.dateLabels(before, at)
-	}
+	w.dateLabels(before, at)
 	w.datePushes(at)
 	return res
 }
@@ -444,14 +443,34 @@ func (w *world) read() (forge.FakeState, error) {
 	return s, err
 }
 
+// mustRead is the forge's state; one it cannot read fails the test.
+func (w *world) mustRead() forge.FakeState {
+	w.t.Helper()
+	s, err := w.read()
+	if err != nil {
+		w.t.Fatalf("the forge's state: %v", err)
+	}
+	return s
+}
+
+// write writes the forge's state; one it cannot write fails the test.
+func (w *world) write(s forge.FakeState) {
+	w.t.Helper()
+	data, err := json.Marshal(s)
+	if err == nil {
+		err = os.WriteFile(w.forge, data, 0o644)
+	}
+	if err != nil {
+		w.t.Fatalf("the forge's state: %v", err)
+	}
+}
+
 // dateLabels dates the labels a run put on or took off, as a real forge
 // keeps them and the simulated one does not: the line reads when an
 // issue entered its state from them.
 func (w *world) dateLabels(before forge.FakeState, at time.Time) {
-	after, err := w.read()
-	if err != nil {
-		return
-	}
+	w.t.Helper()
+	after := w.mustRead()
 	for i := range after.Issues {
 		is := &after.Issues[i]
 		var was []string
@@ -474,9 +493,7 @@ func (w *world) dateLabels(before forge.FakeState, at time.Time) {
 			}
 		}
 	}
-	if data, err := json.Marshal(after); err == nil {
-		_ = os.WriteFile(w.forge, data, 0o644)
-	}
+	w.write(after)
 }
 
 // datePushes dates each push to an open pull request's branch since the
@@ -484,11 +501,12 @@ func (w *world) dateLabels(before forge.FakeState, at time.Time) {
 // simulated one does not (its pushes go to origin.git): the merge policy
 // reads when a head was pushed, and waits for the reviewer 24 h from it.
 func (w *world) datePushes(at time.Time) {
+	w.t.Helper()
 	cmd := exec.Command("git", "-C", w.repo, "ls-remote", "--heads", "origin")
 	cmd.Env = simEnv()
 	out, err := cmd.Output()
 	if err != nil {
-		return
+		w.t.Fatalf("origin's heads: %v", err)
 	}
 	heads := map[string]string{}
 	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
@@ -496,10 +514,7 @@ func (w *world) datePushes(at time.Time) {
 			heads[strings.TrimPrefix(ref, "refs/heads/")] = sha
 		}
 	}
-	s, err := w.read()
-	if err != nil {
-		return
-	}
+	s := w.mustRead()
 	changed := false
 	for i := range s.MergeRequests {
 		mr := &s.MergeRequests[i]
@@ -510,11 +525,8 @@ func (w *world) datePushes(at time.Time) {
 		mr.Pushes = append(mr.Pushes, forge.FakePush{Head: head, At: at.Format(time.RFC3339), By: "workline-bot"})
 		changed = true
 	}
-	if !changed {
-		return
-	}
-	if data, err := json.Marshal(s); err == nil {
-		_ = os.WriteFile(w.forge, data, 0o644)
+	if changed {
+		w.write(s)
 	}
 }
 
