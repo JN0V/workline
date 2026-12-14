@@ -28,19 +28,20 @@ import (
 // the developer's round too, when clean is asked — the forge holding it,
 // not only its merge to come — or, on the local forge, when the base
 // changed one of its files (localBehind). acted: the request is not to
-// be merged now. due says why its merge is due, as the refused merge's
-// comment says it.
-func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean bool, due string) (bool, error) {
+// be merged now; failed: said behind, its developer's round failed at
+// tip, a person's (ownQueue passes it over). due says why its merge is
+// due, as the refused merge's comment says it.
+func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean bool, due string) (acted, failed bool, err error) {
 	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || runner.IsAncestor(o.Repo, baseTip, tip) {
-		return false, nil
+		return false, false, nil
 	}
 	_, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
 	if err != nil {
 		say("merge-unread", "warn", fmt.Sprintf("whether it merges with %s could not be read: %v", o.Base, err))
-		return false, nil
+		return false, false, nil
 	}
 	if len(files) > 0 {
-		return true, sayConflict(f, o, mr, baseTip, tip, files, say, due)
+		return true, false, sayConflict(f, o, mr, baseTip, tip, files, say, due)
 	}
 	why := "the forge holds it behind"
 	if local {
@@ -51,16 +52,17 @@ func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest,
 		both, err := changedByBoth(o.Repo, tip, baseTip)
 		if err != nil {
 			say("merge-unread", "warn", fmt.Sprintf("which files %s changed since its branch left it could not be read: %v; merged as it is", o.Base, err))
-			return false, nil
+			return false, false, nil
 		}
 		if len(both) == 0 {
-			return false, nil
+			return false, false, nil
 		}
 		why = fmt.Sprintf("%s changed `%s` since its branch left it", o.Base, strings.Join(both, "`, `"))
 	} else if !clean {
-		return false, nil
+		return false, false, nil
 	}
-	return true, sayBehind(f, o, mr, baseTip, tip, why, say, due)
+	failed, err = sayBehind(f, o, mr, baseTip, tip, why, say, due)
+	return true, failed, err
 }
 
 // behindBase is a developer's request behind its base, merging clean:
@@ -82,22 +84,20 @@ func (b *behindBase) Error() string {
 
 // sayBehind says a request behind its base, merging clean, in the refused
 // merge's one comment, its record the developer's next round reads; once
-// that round failed at tip, a person's, said as behind-round-failed.
-func sayBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip, why string, say func(rule, level, msg string), due string) error {
+// that round failed at tip, a person's: failed.
+func sayBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip, why string, say func(rule, level, msg string), due string) (bool, error) {
 	failed, err := devmark.ConflictFailed(f, mr, tip)
 	if err != nil {
-		return err
+		return false, err
 	}
 	b := &behindBase{Base: o.Base, BaseTip: baseTip, Why: why, Lacks: lacking(o.Repo, tip, baseTip), Failed: failed}
 	sayRefused(f, mr, tip, due, b, say)
+	next := "the developer's next round merges " + o.Base + " in, proves it on the tests and pushes it"
 	if failed {
-		// A person's: not merge-refused, which keeps it at the head of
-		// workline's own queue (ownQueue passes it over).
-		say("behind-round-failed", "warn", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; the developer's round could not bring it up to date at this head: a person does", o.Base, why))
-		return nil
+		next = "the developer's round could not bring it up to date at this head: a person does"
 	}
-	say("merge-refused", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; the developer's next round merges %[1]s in, proves it on the tests and pushes it", o.Base, why))
-	return nil
+	say("merge-refused", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; %s", o.Base, why, next))
+	return failed, nil
 }
 
 // lacking is how many commits of baseTip tip lacks, said: "1 commit",

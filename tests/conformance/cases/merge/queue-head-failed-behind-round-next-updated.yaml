@@ -55,7 +55,8 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merge-refused, where: "#8"}]
-  no-findings: [{rule: merge-refused, where: "#7"}]
+  findings:
+    - {rule: merge-refused, where: "#7", message: "the developer's round could not bring it up to date at this head: a person does"}
+    - {rule: merge-refused, where: "#8", message: "the developer's next round merges main in"}
   not-pushed: [workline/developer/4, workline/developer/3]
   summary-file: ["#7: passed over: its developer's round failed to bring it up to date", "#8: head of the queue"]

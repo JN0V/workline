@@ -834,6 +834,8 @@ type inLine struct {
 	// up brings it up to date with the base when it conflicts, or, clean
 	// asked, when it merges clean (upToDate): acted, not merged now.
 	up func(clean bool, due string) (bool, error)
+	// failed: up said it behind, its developer's round failed at its head.
+	failed bool
 	// behind says, of a request whose verdict blocks, that its branch is
 	// behind the base, merging nothing into it (saysBehind).
 	behind      func(due string) (said string, acted bool, err error)
@@ -1022,7 +1024,7 @@ func queueUpdated(o FollowOptions, e *inLine) bool {
 // ownQueue is workline's merge queue where the forge has none (mergePolicy reads it), those held behind by priority then auto-merge
 // time: only its head, held by nothing, is merged up to date, or kept 30 min while pending; sum, said of each.
 func ownQueue(f forge.Forge, o FollowOptions, res *runner.Result, q []*inLine, sum string) (_ string, err error) {
-	rank, said, head, pos := map[*inLine]int{}, map[string]string{"merge-conflict": "a conflict with " + o.Base, "held-by-conversations": "an open conversation", "persons-comment-open": "a person's comment unanswered", "checks-red": "a red check", "behind-round-failed": "its developer's round failed to bring it up to date"}, false, 1
+	rank, said, head, pos := map[*inLine]int{}, map[string]string{"merge-conflict": "a conflict with " + o.Base, "held-by-conversations": "an open conversation", "persons-comment-open": "a person's comment unanswered", "checks-red": "a red check"}, false, 1
 	for _, e := range q {
 		for _, id := range ClosedIssues(e.mr) {
 			if is, err := f.Issue(id); err == nil && record.Priority(*is) > 0 {
@@ -1051,10 +1053,13 @@ func ownQueue(f forge.Forge, o FollowOptions, res *runner.Result, q []*inLine, s
 		default:
 			before := len(res.Findings)
 			_, up := e.upToDate(true, "its auto-merge on since "+e.st.AutoMergeAt)
-			head, err = slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merge-refused" }), errors.Join(err, up)
+			head, err = !e.failed && slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merge-refused" }), errors.Join(err, up)
 			why = map[bool]string{true: "head of the queue, said behind " + o.Base + " for its developer to bring up to date", false: "passed over: not said behind " + o.Base}[head]
-			for _, x := range res.Findings[before:] { // a conflict, a round failed: passed over, said why
+			for _, x := range res.Findings[before:] { // a conflict: passed over, said why
 				why = cmp.Or(map[bool]string{true: "passed over: " + said[x.Rule]}[!head && said[x.Rule] != ""], why)
+			}
+			if e.failed { // said behind, but its developer's round failed at this head: a person's
+				why = "passed over: its developer's round failed to bring it up to date"
 			}
 		}
 		sum += "; " + e.where + ": " + why
@@ -1101,8 +1106,9 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			out, e.held = e, true
 		}
 	}()
-	e.up = func(clean bool, due string) (bool, error) {
-		return upToDate(f, o, local, mr, baseTip, tip, say, clean, due)
+	e.up = func(clean bool, due string) (acted bool, err error) {
+		acted, e.failed, err = upToDate(f, o, local, mr, baseTip, tip, say, clean, due)
+		return acted, err
 	}
 	e.behind = func(due string) (string, bool, error) {
 		return saysBehind(f, o, mr, baseTip, tip, say, due)

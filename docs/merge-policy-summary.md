@@ -19,8 +19,7 @@ At `normal`, more words:
 | Said | When |
 |---|---|
 | `auto-merge-on`, `merged-at-once` | accepted, its head's verdict passed; at `normal`, "with no person's yes", its kind; "merged now", an auto-merge the forge left |
-| `merge-refused` | the forge refused to merge now one whose auto-merge it left: auto-merge left on; or, behind its base, not merged: the developer's round brings it up to date |
-| `behind-round-failed` | behind its base, merging clean, but the developer's round could not bring it up to date at this head: a person does; workline's own queue passes it over |
+| `merge-refused` | the forge refused to merge now one whose auto-merge it left: auto-merge left on; or, behind its base, not merged: the developer's round brings it up to date, or a person once that round failed at its head |
 | `persons-comment-open`, `comments-unread` | a person's comment no role answered, nor their own later yes: nothing merges; or its comments could not be read |
 | `accepted-threads-resolved`, `thread-not-resolved` | accepted, its head's verdict passed, the base requiring conversations resolved: the reviewer's open warnings resolved, the yes taking them; or why not |
 | `held-by-conversations`, `conversations-unread` | auto-merge on, checks green, not merged: the open conversations that hold it, or why they could not be read |

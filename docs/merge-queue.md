@@ -60,7 +60,7 @@ with no setting:
   runs one CI, not one each.
 - **Passed over, said**: a red check, a conflict, an open conversation,
   a person's comment unanswered, a person's branch, a head its
-  developer's round failed to bring up to date (`behind-round-failed`).
+  developer's round failed to bring up to date.
 - **Checks pending**: the head keeps its place 30 minutes after its
   update, up to date now, nothing else updated; then is passed over.
 - **The run's summary**, a line each: `#7: head of the queue, said

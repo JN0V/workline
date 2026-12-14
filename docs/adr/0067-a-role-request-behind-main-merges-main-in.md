@@ -260,7 +260,7 @@ would merge moves from the engine to the developer.
   the forge does not hold, merged as it is, but on the local forge one
   whose files `main` changed, said behind as above.
 - **The queue passes over** a head whose developer's round failed at
-  it: said `behind-round-failed`, a person's, not `merge-refused`.
+  it: still said `merge-refused`, a person's now, no new rule code.
 - **Left as it was**: the reconciler still merges `main` into a
   developer's branch whose checks never ran
   ([#1719](https://github.com/JN0V/workline/issues/1719)), a push that
