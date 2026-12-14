@@ -25,11 +25,11 @@ import (
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/tools"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
-	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/worktree"
@@ -450,7 +450,7 @@ func toolBump(dir, commit, path string) bool {
 	if err != nil {
 		return false
 	}
-	return landing.OnlyBumps(path, diff, func() (string, error) { return git(dir, "show", commit+":"+path) })
+	return release.OnlyBumps(path, diff, func() (string, error) { return git(dir, "show", commit+":"+path) })
 }
 
 func headersOnly(dir, commit, path string) bool {

@@ -20,13 +20,13 @@ import (
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
-	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -523,7 +523,7 @@ func releaseBump(repo, from, head string, f File) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return landing.OnlyBumps(f.Path, diff, func() (string, error) { return git(repo, "show", head+":"+f.Path) }), nil
+	return release.OnlyBumps(f.Path, diff, func() (string, error) { return git(repo, "show", head+":"+f.Path) }), nil
 }
 
 // notCode is what a change that asks nobody holds.

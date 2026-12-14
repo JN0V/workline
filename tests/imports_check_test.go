@@ -96,6 +96,7 @@ var layerUnit = map[string]string{
 	"internal/base/worktext":   "base",
 	"internal/base/reviewmark": "base",
 	"internal/base/tools":      "base",
+	"internal/base/release":    "base",
 
 	"internal/forge": "forge",
 
@@ -132,8 +133,7 @@ var layerUnit = map[string]string{
 	"internal/line/states/tick":    "line/states",
 	"internal/line/states/wake":    "line/states",
 
-	"internal/line/landing":         "line/landing",
-	"internal/line/landing/release": "line/landing",
+	"internal/line/landing": "line/landing",
 
 	"internal/machine/doctor": "machine",
 	"internal/machine/hooks":  "machine",
@@ -279,7 +279,6 @@ var layersPending = []string{
 	// The runner reads the issue's record and the line's states.
 	"internal/runner/contract (runner) -> internal/line/issue/docmark (line/issue)",
 	"internal/runner (runner) -> internal/line/issue/record (line/issue)",
-	"internal/runner (runner) -> internal/line/landing/release (line/landing)",
 	"internal/runner (runner) -> internal/line/states/routing (line/states)",
 	"internal/runner (runner) -> internal/line/states/wake (line/states)",
 	"internal/runner/report (runner) -> internal/line/states (line/states)",
@@ -292,7 +291,6 @@ var layersPending = []string{
 
 	// The line's states and its landing import each other.
 	"internal/line/states (line/states) -> internal/line/landing (line/landing)",
-	"internal/line/states (line/states) -> internal/line/landing/release (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
@@ -321,9 +319,7 @@ var layersPending = []string{
 	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
 	"roles/developer/code (roles/developer) -> internal/line/states/routing (line/states)",
-	"roles/documentalist/code (roles/documentalist) -> internal/line/landing (line/landing)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line/states (line/states)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line/states/routing (line/states)",
-	"roles/reviewer/code (roles/reviewer) -> internal/line/landing (line/landing)",
 	"roles/tester/code (roles/tester) -> internal/line/states/routing (line/states)",
 }

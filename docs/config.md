@@ -27,8 +27,8 @@ sources:
   - internal/forge/local.go#InCI
   - internal/forge/local.go#Local.writable
   - internal/line/issue/work/work.go#Path
-  - internal/line/landing/release/release.go#Branches
-  - internal/line/landing/release/release.go#Tags
+  - internal/base/release/release.go#Branches
+  - internal/base/release/release.go#Tags
   - internal/line/states/routing/routing.go#Load
   - internal/line/states/routing/routing.go#Config.StopsAtFirst
   - defaults/routing.yaml#fail-fast
