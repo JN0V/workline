@@ -167,7 +167,7 @@ func settleTree(repo, tip, baseTip string, isDoc func(string) bool) (tree string
 			theirs = append(theirs, file)
 			continue
 		}
-		id, err := gitIn(repo, merged, "hash-object", "-w", "--stdin")
+		id, err := runner.Git(repo, strings.NewReader(merged), "hash-object", "-w", "--stdin")
 		if err != nil {
 			return "", nil, nil, err
 		}
@@ -261,11 +261,11 @@ func derivedBlocks(doc string) []derivedBlock {
 // on a conflict.
 func mergeBlobs(repo, name, old, ours, theirs string) (string, bool, error) {
 	commit := func(content string, parents ...string) (string, error) {
-		id, err := gitIn(repo, content, "hash-object", "-w", "--stdin")
+		id, err := runner.Git(repo, strings.NewReader(content), "hash-object", "-w", "--stdin")
 		if err != nil {
 			return "", err
 		}
-		tree, err := gitIn(repo, "100644 blob "+id+"\t"+name+"\n", "mktree")
+		tree, err := runner.Git(repo, strings.NewReader("100644 blob "+id+"\t"+name+"\n"), "mktree")
 		if err != nil {
 			return "", err
 		}

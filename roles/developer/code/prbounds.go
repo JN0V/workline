@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
@@ -131,7 +132,7 @@ func boundsPre(runDir, repo string, id int) int {
 			if _, frozen := b.Frozen[t]; frozen {
 				continue
 			}
-			blob, err := gitOut(repo, "rev-parse", "-q", "--verify", a.From+":"+t)
+			blob, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", a.From+":"+t)
 			if a.From == "" || err != nil || blob == "" {
 				unknown = append(unknown, verdict.Finding{Rule: "frozen-tests-unknown", Where: t,
 					Message: fmt.Sprintf("an acceptance test its record names, frozen at its start commit %q, which cannot be read in this clone (fetch it): what the tester wrote cannot be told, so the bounds cannot pass", devmark.ShortSHA(a.From))})
@@ -205,7 +206,7 @@ func prRange(runDir, repo string, mr forge.MergeRequest) (base, head string, err
 			if r == "" || r == "refs/heads/" || r == "refs/remotes/origin/" {
 				continue
 			}
-			if h, err := gitOut(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil && h != "" {
+			if h, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil && h != "" {
 				return h
 			}
 		}
@@ -236,11 +237,11 @@ func prRange(runDir, repo string, mr forge.MergeRequest) (base, head string, err
 // refused, and the ones beyond the Scope. A frozen test as the tester
 // wrote it is not the developer's change.
 func prRefusals(repo string, b Bounds, base, head string) (files int, refused []devmark.Refusal, beyond, person []string, err error) {
-	from, err := gitOut(repo, "merge-base", base, head)
+	from, err := gitcmd.Trimmed(repo, "merge-base", base, head)
 	if err != nil {
 		return 0, nil, nil, nil, fmt.Errorf("no merge base between %s and %s", devmark.ShortSHA(base), devmark.ShortSHA(head))
 	}
-	raw, err := gitOut(repo, "-c", "core.quotePath=false", "diff", "--raw", "--no-abbrev", "--no-renames", "--no-ext-diff", "-z", from, head)
+	raw, err := gitcmd.Trimmed(repo, "-c", "core.quotePath=false", "diff", "--raw", "--no-abbrev", "--no-renames", "--no-ext-diff", "-z", from, head)
 	if err != nil {
 		return 0, nil, nil, nil, fmt.Errorf("git diff %s..%s: %w", devmark.ShortSHA(from), devmark.ShortSHA(head), err)
 	}
@@ -258,7 +259,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 		}
 		rule := c.rule(name)
 		if mode == "120000" {
-			if to, err := gitOut(repo, "cat-file", "blob", blob); err != nil || linkOut(name, to) {
+			if to, err := gitcmd.Trimmed(repo, "cat-file", "blob", blob); err != nil || linkOut(name, to) {
 				rule = "symlink-out"
 			}
 		}
@@ -281,7 +282,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 		if b.Frozen[t] != b.Issue || slices.ContainsFunc(refused, func(r devmark.Refusal) bool { return r.File == t }) {
 			continue
 		}
-		if blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); blob != b.Blobs[t] {
+		if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); blob != b.Blobs[t] {
 			refused = append(refused, devmark.Refusal{File: t, Rule: "acceptance-test-edit"})
 		}
 	}
@@ -303,7 +304,7 @@ func linkOut(name, to string) bool {
 // App, an identity the agent does not set). A file the agent touched too
 // is still the agent's.
 func byPerson(repo, from, head, name string) bool {
-	out, err := gitOut(repo, "log", "--no-merges", "--format=C%ae%x1f%ce%x1f%(trailers:key=Workline-Role,separator=%x2C)", from+".."+head, "--", name)
+	out, err := gitcmd.Trimmed(repo, "log", "--no-merges", "--format=C%ae%x1f%ce%x1f%(trailers:key=Workline-Role,separator=%x2C)", from+".."+head, "--", name)
 	if err != nil || strings.TrimSpace(out) == "" {
 		return false
 	}

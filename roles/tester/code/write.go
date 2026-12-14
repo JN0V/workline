@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
@@ -199,7 +200,7 @@ func Pre(runDir, repo string) int {
 			Findings: []verdict.Finding{{Rule: "merge-request-not-opened", Where: where,
 				Message: fmt.Sprintf("the tester proposes workline/tester/issue-%d; run again with --open-merge-request: the issue keeps its state, the working tree is left as it was", id)}}})
 	}
-	head, err := git(repo, "rev-parse", "HEAD")
+	head, err := gitcmd.Output(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return fail(err)
 	}
@@ -752,21 +753,21 @@ func proveOnBase(repo, base string, patches []intent.Intention, s Settings) (pro
 		return proven{}, nil, err
 	}
 	defer func() {
-		if _, err := git(repo, "worktree", "remove", "--force", tree); err != nil {
+		if _, err := gitcmd.Output(repo, "worktree", "remove", "--force", tree); err != nil {
 			_ = os.RemoveAll(tree)
-			_, _ = git(repo, "worktree", "prune")
+			_, _ = gitcmd.Output(repo, "worktree", "prune")
 		}
 	}()
-	if _, err := git(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, base); err != nil {
+	if _, err := gitcmd.Output(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, base); err != nil {
 		return proven{}, nil, err
 	}
 	if v, err := layPatches(tree, patches); v != nil || err != nil {
 		return proven{v: v}, nil, err
 	}
-	if _, err := git(tree, "add", "-A"); err != nil {
+	if _, err := gitcmd.Output(tree, "add", "-A"); err != nil {
 		return proven{}, nil, err
 	}
-	if _, err := git(tree, "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=workline", "-c", "user.email=workline@invalid",
+	if _, err := gitcmd.Output(tree, "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=workline", "-c", "user.email=workline@invalid",
 		"commit", "-q", "--no-verify", "-m", "test: the tests proven red"); err != nil {
 		return proven{}, nil, err
 	}

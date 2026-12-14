@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/checks/codenav"
 	"github.com/JN0V/workline/internal/checks/codepick"
@@ -102,7 +103,7 @@ func (r *reacher) defs(names []string, langs []*codenav.Language) map[string][]f
 		}
 	}
 	args = append(args, ":(exclude)vendor/**", ":(exclude)**/node_modules/**", ":(exclude)third_party/**")
-	hits, err := git(r.repo, args...)
+	hits, err := gitcmd.Output(r.repo, args...)
 	if err != nil {
 		return out // none found: git grep fails
 	}
@@ -153,7 +154,7 @@ func (r *reacher) callers(f fn) []fn {
 	for _, e := range l.Exts {
 		args = append(args, "*"+e)
 	}
-	hits, err := git(r.repo, append(args, ":(exclude)vendor/**", ":(exclude)**/node_modules/**", ":(exclude)third_party/**")...)
+	hits, err := gitcmd.Output(r.repo, append(args, ":(exclude)vendor/**", ":(exclude)**/node_modules/**", ":(exclude)third_party/**")...)
 	if err != nil {
 		return nil
 	}

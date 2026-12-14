@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/inspectmark"
 )
@@ -122,7 +123,7 @@ func around(repo, head string, f inspectmark.Found, n int) string {
 	if f.Path == "" || f.Line <= 0 {
 		return "(no line named)\n"
 	}
-	out, err := git(repo, "show", head+":"+f.Path)
+	out, err := gitcmd.Output(repo, "show", head+":"+f.Path)
 	if err != nil {
 		return fmt.Sprintf("(%s is not at the head)\n", f.Path)
 	}
@@ -261,7 +262,7 @@ func MergeInto(found, body, read, marker string) string {
 
 // localRecord is the record's file on this machine, in the git directory.
 func localRecord(repo string) string {
-	dir, err := git(repo, "rev-parse", "--absolute-git-dir")
+	dir, err := gitcmd.Output(repo, "rev-parse", "--absolute-git-dir")
 	if err != nil {
 		return filepath.Join(repo, ".git", "workline", "inspector-record")
 	}

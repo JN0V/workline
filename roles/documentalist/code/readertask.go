@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -250,15 +251,15 @@ func readerDeclined(repo string, w waiting, pages map[string]string) (map[string
 		return out, ""
 	}
 	tips := map[string]string{} // task -> its tip
-	if refs, err := git(repo, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads/"+readerPrefix+"*"); err == nil {
+	if refs, err := gitcmd.Trimmed(repo, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads/"+readerPrefix+"*"); err == nil {
 		for _, l := range strings.Split(refs, "\n") {
 			if sha, ref, ok := strings.Cut(l, " "); ok {
 				tips[strings.TrimPrefix(ref, "refs/heads/workline/documentalist/")] = sha
 			}
 		}
 	}
-	if remotes, _ := git(repo, "remote"); slices.Contains(strings.Fields(remotes), "origin") {
-		refs, err := git(repo, "ls-remote", "--heads", "origin", "refs/heads/"+readerPrefix+"*")
+	if remotes, _ := gitcmd.Trimmed(repo, "remote"); slices.Contains(strings.Fields(remotes), "origin") {
+		refs, err := gitcmd.Trimmed(repo, "ls-remote", "--heads", "origin", "refs/heads/"+readerPrefix+"*")
 		if err != nil {
 			return out, "the reader task's merge requests closed without merging could not be listed (" + err.Error() + "): a page one of them proposed may be read again"
 		}
@@ -281,19 +282,19 @@ func readerDeclined(repo string, w waiting, pages map[string]string) (map[string
 			continue // waiting: readerHeld says it
 		}
 		tip := tips[task]
-		if _, err := git(repo, "cat-file", "-e", tip+"^{commit}"); err != nil {
-			if _, err := git(repo, "fetch", "-q", "origin", "refs/heads/workline/documentalist/"+task); err != nil {
+		if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", tip+"^{commit}"); err != nil {
+			if _, err := gitcmd.Trimmed(repo, "fetch", "-q", "origin", "refs/heads/workline/documentalist/"+task); err != nil {
 				continue
 			}
 		}
-		if _, err := git(repo, "merge-base", "--is-ancestor", tip, "HEAD"); err == nil {
+		if _, err := gitcmd.Trimmed(repo, "merge-base", "--is-ancestor", tip, "HEAD"); err == nil {
 			continue // merged
 		}
-		base, err := git(repo, "merge-base", "HEAD", tip)
+		base, err := gitcmd.Trimmed(repo, "merge-base", "HEAD", tip)
 		if err != nil {
 			continue
 		}
-		files, err := git(repo, "diff", "--name-only", "--no-renames", base, tip)
+		files, err := gitcmd.Trimmed(repo, "diff", "--name-only", "--no-renames", base, tip)
 		if err != nil {
 			continue
 		}
@@ -376,7 +377,7 @@ func readThisRun(repo string, tree Tree, r Reader, w waiting) (bool, error) {
 	if len(pages) == 0 {
 		return false, nil
 	}
-	out, err := git(repo, append([]string{"diff", "HEAD", "--unified=0", "--no-color", "--"}, pages...)...)
+	out, err := gitcmd.Trimmed(repo, append([]string{"diff", "HEAD", "--unified=0", "--no-color", "--"}, pages...)...)
 	if err != nil {
 		return false, err
 	}

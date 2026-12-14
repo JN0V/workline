@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 )
 
@@ -31,11 +32,11 @@ func removesOnly(repo, base, tree string, touched []string) (*verdict.Verdict, e
 			return nil, err
 		}
 		was, isNew := "", false
-		if listed, err := git(repo, "ls-tree", "--name-only", base, "--", file); err != nil {
+		if listed, err := gitcmd.Output(repo, "ls-tree", "--name-only", base, "--", file); err != nil {
 			return nil, err
 		} else if strings.TrimSpace(listed) == "" {
 			isNew = true // a new file: written, not removed
-		} else if was, err = git(repo, "show", base+":"+file); err != nil {
+		} else if was, err = gitcmd.Output(repo, "show", base+":"+file); err != nil {
 			return nil, err
 		}
 		if what, ok := keepsBase(file, string(now), was, isNew); !ok {

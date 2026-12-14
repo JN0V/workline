@@ -20,6 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
 	"github.com/JN0V/workline/internal/base/mask"
@@ -270,7 +271,7 @@ func prove(repo, base string, s Settings) proven {
 			}
 			// The code's diff alone: a name the tests write is not one
 			// the change's code touches.
-			out, _ := git(repo, append([]string{"--literal-pathspecs", "diff", "--no-color", "-U0", ch.base, ch.head, "--"}, ch.other...)...)
+			out, _ := gitcmd.Output(repo, append([]string{"--literal-pathspecs", "diff", "--no-color", "-U0", ch.base, ch.head, "--"}, ch.other...)...)
 			return changedLines(out)
 		}),
 		test: testFiles(repo, ch.head), tests: ch.tests}
@@ -535,11 +536,11 @@ func unbuiltTests(repo string, ch *change, head ran, errs []buildError, rules []
 	}
 	var out []string
 	for _, file := range ch.tests {
-		content, err := git(repo, "show", ch.head+":"+file)
+		content, err := gitcmd.Output(repo, "show", ch.head+":"+file)
 		if err != nil {
 			return nil, err
 		}
-		old, err := git(repo, "show", ch.base+":"+file) // an error: a new file
+		old, err := gitcmd.Output(repo, "show", ch.base+":"+file) // an error: a new file
 		isNew := err != nil
 		declares := false // a used row names a test of the file
 		for i, r := range rules {
@@ -633,19 +634,19 @@ type change struct {
 }
 
 func changeOf(repo, base string, paths []string) (*change, error) {
-	if _, err := git(repo, "rev-parse", "--verify", "--quiet", base+"^{commit}"); err != nil {
+	if _, err := gitcmd.Output(repo, "rev-parse", "--verify", "--quiet", base+"^{commit}"); err != nil {
 		return nil, fmt.Errorf("%s is not a commit here (misspelled, or not fetched): the tests the change adds cannot be told", base)
 	}
-	head, err := git(repo, "rev-parse", "HEAD")
+	head, err := gitcmd.Output(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return nil, err
 	}
-	mb, err := git(repo, "merge-base", base, "HEAD")
+	mb, err := gitcmd.Output(repo, "merge-base", base, "HEAD")
 	if err != nil {
 		return nil, fmt.Errorf("the merge base of %s and HEAD is not known (a shallow clone?): %v", base, err)
 	}
 	c := &change{base: strings.TrimSpace(mb), head: strings.TrimSpace(head)}
-	out, err := git(repo, "-c", "core.quotePath=false", "diff", "--no-renames", "--name-status", "-z", "--no-relative", c.base, c.head, "--")
+	out, err := gitcmd.Output(repo, "-c", "core.quotePath=false", "diff", "--no-renames", "--name-status", "-z", "--no-relative", c.base, c.head, "--")
 	if err != nil {
 		return nil, err
 	}
@@ -745,7 +746,7 @@ func run(repo, rev string, files []string, from string, s Settings, where string
 	}
 	defer done()
 	for _, file := range files {
-		if _, err := git(tree, "-c", "core.hooksPath=/dev/null", "--literal-pathspecs", "checkout", from, "--", file); err != nil {
+		if _, err := gitcmd.Output(tree, "-c", "core.hooksPath=/dev/null", "--literal-pathspecs", "checkout", from, "--", file); err != nil {
 			return ran{}, &verdict.Finding{Rule: "check-error", Where: file, Message: fmt.Sprintf("%s could not be laid on %s: %v", file, short(rev), err)}
 		}
 	}
@@ -958,17 +959,6 @@ func uncached(env []string) []string {
 	return append(out, "GOFLAGS="+flags)
 }
 
-func git(dir string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("git %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
-	}
-	return string(out), nil
-}
-
 func short(sha string) string {
 	if len(sha) > 7 {
 		return sha[:7]
@@ -1089,7 +1079,7 @@ func testFiles(repo, head string) func(string) string {
 		if c, ok := read[file]; ok {
 			return c
 		}
-		c, _ := git(repo, "show", head+":"+file)
+		c, _ := gitcmd.Output(repo, "show", head+":"+file)
 		read[file] = c
 		return c
 	}

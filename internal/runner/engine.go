@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/runner/worktree"
 	"io"
@@ -2210,18 +2211,12 @@ func writtenDiff(st runState) (string, error) {
 // --no-index` exits 1 when the files differ: that is its answer, not a
 // failure.
 func gitRaw(repo string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", repo, "-c", "core.quotePath=off"}, args...)...)
-	var errOut strings.Builder
-	cmd.Stderr = &errOut
-	out, err := cmd.Output()
-	var exit *exec.ExitError
-	if errors.As(err, &exit) && exit.ExitCode() == 1 && slices.Contains(args, "--no-index") {
-		err = nil
+	out, err := gitcmd.Output(repo, args...)
+	var e *gitcmd.Error
+	if errors.As(err, &e) && e.ExitCode() == 1 && slices.Contains(args, "--no-index") {
+		return e.Stdout, nil
 	}
-	if err != nil {
-		return "", fmt.Errorf("git %s: %v: %s", args[0], err, strings.TrimSpace(errOut.String()))
-	}
-	return string(out), nil
+	return out, err
 }
 
 // diffBlock is a diff as a comment shows it, for a person to copy whole and
@@ -3757,18 +3752,8 @@ func strs(v any) []string {
 }
 
 func Git(repo string, stdin io.Reader, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", repo, "-c", "core.quotePath=off"}, args...)...)
-	cmd.Stdin = stdin
-	var out, errOut strings.Builder
-	cmd.Stdout, cmd.Stderr = &out, &errOut
-	if err := cmd.Run(); err != nil {
-		said := strings.TrimSpace(errOut.String())
-		if said == "" { // git commit says "nothing to commit" on its output
-			said = strings.TrimSpace(out.String())
-		}
-		return "", fmt.Errorf("git %s: %v: %s", args[0], err, said)
-	}
-	return strings.TrimSpace(out.String()), nil
+	out, err := gitcmd.Cmd{Dir: repo, Args: args, Stdin: stdin}.Output()
+	return strings.TrimSpace(out), err
 }
 
 // keepRuns is how many past runs are kept for inspection; what an older

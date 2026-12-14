@@ -13,13 +13,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -443,7 +443,7 @@ func headOf(repo, rng string) (string, error) {
 	if rng != "" {
 		head = gitrange.Head(rng)
 	}
-	out, err := git(repo, "rev-parse", "--verify", head+"^{commit}")
+	out, err := gitcmd.Output(repo, "rev-parse", "--verify", head+"^{commit}")
 	if err != nil {
 		return "", fmt.Errorf("the head %s: %v", head, err)
 	}
@@ -533,17 +533,6 @@ func number(v any) (int, bool) {
 		return i, err == nil
 	}
 	return 0, false
-}
-
-func git(repo string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", repo}, args...)...).Output()
-	if err != nil {
-		if e, ok := err.(*exec.ExitError); ok && len(e.Stderr) > 0 {
-			return "", fmt.Errorf("%s", strings.TrimSpace(string(e.Stderr)))
-		}
-		return "", err
-	}
-	return string(out), nil
 }
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }

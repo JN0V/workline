@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
 
@@ -56,7 +57,7 @@ func filtersAbove(repo, base string, files []string) []string {
 					continue
 				}
 				seen[p] = true
-				text, err := git(repo, "show", base+":"+p)
+				text, err := gitcmd.Output(repo, "show", base+":"+p)
 				if err != nil {
 					continue
 				}

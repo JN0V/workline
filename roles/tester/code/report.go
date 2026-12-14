@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
@@ -135,7 +136,7 @@ func clearReports(tree, pattern string) (map[string]keptFile, error) {
 	tracked := map[string]bool{}
 	for start := 0; start < len(rels); start += 500 { // the files found alone, a command line short enough
 		args := append([]string{"--literal-pathspecs", "ls-files", "-z", "--"}, rels[start:min(start+500, len(rels))]...)
-		out, err := git(tree, args...) // paths from tree, as the run's tree is a checkout's root
+		out, err := gitcmd.Output(tree, args...) // paths from tree, as the run's tree is a checkout's root
 		if err != nil {
 			return nil, fmt.Errorf("the files git tracks, kept from the stale reports' removal, could not be listed: %v", err)
 		}

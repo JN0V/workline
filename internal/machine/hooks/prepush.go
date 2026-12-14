@@ -2,10 +2,10 @@ package hooks
 
 import (
 	"bufio"
-	"fmt"
 	"io"
-	"os/exec"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // PushRanges turns what git gives a pre-push hook on its standard input —
@@ -32,7 +32,7 @@ func PushRanges(repo, remote string, stdin io.Reader) ([]string, error) {
 		if strings.Trim(remoteSha, "0") != "" && known(repo, remoteSha) {
 			args = append(args, remoteSha)
 		}
-		listed, err := git(repo, args...)
+		listed, err := gitcmd.Trimmed(repo, args...)
 		if err != nil {
 			return nil, err
 		}
@@ -49,7 +49,7 @@ func PushRanges(repo, remote string, stdin io.Reader) ([]string, error) {
 		var bases []string
 		seen := map[string]bool{}
 		for _, c := range strings.Fields(listed) {
-			parents, _ := git(repo, "rev-list", "--parents", "-n", "1", c)
+			parents, _ := gitcmd.Trimmed(repo, "rev-list", "--parents", "-n", "1", c)
 			for _, p := range strings.Fields(parents)[1:] {
 				if !isNew[p] && !seen[p] {
 					seen[p] = true
@@ -70,14 +70,6 @@ func PushRanges(repo, remote string, stdin io.Reader) ([]string, error) {
 }
 
 func known(repo, sha string) bool {
-	_, err := git(repo, "cat-file", "-e", sha+"^{commit}")
+	_, err := gitcmd.Trimmed(repo, "cat-file", "-e", sha+"^{commit}")
 	return err == nil
-}
-
-func git(repo string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", repo, "-c", "core.quotePath=off"}, args...)...).Output()
-	if err != nil {
-		return "", fmt.Errorf("git %s: %w", args[0], err)
-	}
-	return strings.TrimSpace(string(out)), nil
 }

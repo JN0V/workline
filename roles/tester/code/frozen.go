@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
@@ -320,7 +321,7 @@ func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 	}
 	var findings []verdict.Finding
 	for _, file := range r.files() {
-		blob, err := git(repo, "rev-parse", "--verify", "-q", "HEAD:"+file)
+		blob, err := gitcmd.Output(repo, "rev-parse", "--verify", "-q", "HEAD:"+file)
 		blob = strings.TrimSpace(blob)
 		if err == nil && blob == r.Files[file] {
 			continue
@@ -339,7 +340,7 @@ func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 			}
 		}
 		by := "a commit not the tester's"
-		if c, err := git(repo, "log", "-1", "--format=%h %s", r.Base+"..HEAD", "--", file); err == nil && strings.TrimSpace(c) != "" {
+		if c, err := gitcmd.Output(repo, "log", "-1", "--format=%h %s", r.Base+"..HEAD", "--", file); err == nil && strings.TrimSpace(c) != "" {
 			by = "commit " + strings.TrimSpace(c)
 		}
 		findings = append(findings, verdict.Finding{Rule: "tester-test-changed", Where: file,
@@ -357,7 +358,7 @@ func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 func blobsOf(dir, rev string, files []string) (map[string]string, error) {
 	out := map[string]string{}
 	for _, f := range slices.Compact(slices.Sorted(slices.Values(files))) {
-		b, err := git(dir, "rev-parse", rev+":"+f)
+		b, err := gitcmd.Output(dir, "rev-parse", rev+":"+f)
 		if err != nil {
 			return nil, err
 		}

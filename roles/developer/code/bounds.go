@@ -20,6 +20,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
@@ -194,7 +195,7 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 		if n == is.ID {
 			b.Draft, b.RedUnproven, b.Covers, b.Unproven = mr.ID, r.RedUnproven, r.Covers, r.Unproven
 			for _, ref := range []string{"refs/remotes/origin/" + mr.Branch, "refs/heads/" + mr.Branch} {
-				if h, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
+				if h, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
 					b.Head = h
 					break
 				}
@@ -514,7 +515,7 @@ func kindAt(repo, rev, p string) string {
 		}
 		return "file"
 	}
-	switch t, _ := gitOut(repo, "cat-file", "-t", rev+":"+path.Clean(filepath.ToSlash(p))); t {
+	switch t, _ := gitcmd.Trimmed(repo, "cat-file", "-t", rev+":"+path.Clean(filepath.ToSlash(p))); t {
 	case "tree":
 		return "dir"
 	case "blob":

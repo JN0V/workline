@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 )
 
@@ -44,7 +45,7 @@ func keptIn(base, content []string) (int, string, bool) {
 // base lacks file. A whole file is read against the base's; a diff by its
 // removed lines, a changed line being one removed and one added.
 func baseLineChanged(repo, base, file string, p intent.Intention) (string, bool) {
-	old, err := git(repo, "show", base+":"+file)
+	old, err := gitcmd.Output(repo, "show", base+":"+file)
 	if err != nil {
 		return "", true // a new file: nothing of the base's to keep
 	}
@@ -210,16 +211,16 @@ func missingRun(runs []frozenRun, head []string) (frozenRun, bool) {
 // whatever was added beside them; else the run it changed. read is false
 // when the recorded file cannot be read: nothing is then taken as kept.
 func keptBeside(repo string, r draftRecord, file string) (missing frozenRun, kept, read bool) {
-	recorded, err := git(repo, "cat-file", "blob", r.Files[file])
+	recorded, err := gitcmd.Output(repo, "cat-file", "blob", r.Files[file])
 	if err != nil {
 		return frozenRun{}, false, false
 	}
-	head, err := git(repo, "show", "HEAD:"+file)
+	head, err := gitcmd.Output(repo, "show", "HEAD:"+file)
 	if err != nil {
 		return frozenRun{}, false, false
 	}
 	var base []string
-	if old, err := git(repo, "show", r.Base+":"+file); err == nil {
+	if old, err := gitcmd.Output(repo, "show", r.Base+":"+file); err == nil {
 		base = lines(old)
 	}
 	missing, kept = missingRun(frozenRuns(base, lines(recorded)), lines(head))

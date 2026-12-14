@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -506,7 +507,7 @@ func recordsMerged(repo string, suspects map[string]*suspectDoc) ([]fromMerged, 
 				specs[i] = "."
 			}
 		}
-		out, err := git(repo, append([]string{"log", "--first-parent", "-1", "--format=%H %ct", "HEAD", "--"}, specs...)...)
+		out, err := gitcmd.Trimmed(repo, append([]string{"log", "--first-parent", "-1", "--format=%H %ct", "HEAD", "--"}, specs...)...)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -539,11 +540,11 @@ func recordsMerged(repo string, suspects map[string]*suspectDoc) ([]fromMerged, 
 		if m.MergedAs == "" {
 			continue
 		}
-		if full, err := git(repo, "rev-parse", "--verify", "-q", m.MergedAs+"^{commit}"); err == nil {
+		if full, err := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", m.MergedAs+"^{commit}"); err == nil {
 			became[full] = m
 		}
 	}
-	out, err := git(repo, "rev-list", "--first-parent", oldest+"..HEAD")
+	out, err := gitcmd.Trimmed(repo, "rev-list", "--first-parent", oldest+"..HEAD")
 	if err != nil {
 		return nil, nil, err
 	}

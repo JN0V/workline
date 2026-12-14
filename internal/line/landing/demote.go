@@ -167,7 +167,7 @@ func patchID(repo, a, b string) string {
 	if err != nil || diff == "" {
 		return ""
 	}
-	out, err := gitIn(repo, diff+"\n", "patch-id", "--stable")
+	out, err := runner.Git(repo, strings.NewReader(diff+"\n"), "patch-id", "--stable")
 	if err != nil {
 		return ""
 	}

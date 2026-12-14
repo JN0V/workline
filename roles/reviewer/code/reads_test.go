@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/runner/judgemark"
 )
 
@@ -18,7 +19,7 @@ func TestServe(t *testing.T) {
 	}
 	repo := gitRepo(t, map[string]string{"calc/calc.go": calcGo, "calc/sum.go": sumGo, "other/sum.go": "package other\n\nfunc sum() {}\n", "wide.go": "package wide\n\nvar total = 1\n" + many.String(),
 		"a/x.go": "package a\n\nfunc Shared() {}\n", "b/x.go": "package b\n\nfunc Shared() {}\n", "c/x.go": "package c\n\nfunc Shared() {}\n"})
-	head := strings.TrimSpace(must(git(repo, "rev-parse", "HEAD")))
+	head := strings.TrimSpace(must(gitcmd.Output(repo, "rev-parse", "HEAD")))
 
 	rd := serve(repo, head, "calc/calc.go", []judgemark.Read{{Name: "sum"}, {Path: "calc/calc.go", Lines: "3-11"}}, 12, 400)
 	if !strings.Contains(rd.Served, "### calc/sum.go, lines 3 to 10: `sum`, read") || !strings.Contains(rd.Served, "6  \tfor _, v := range values[1:] {") {
@@ -69,7 +70,7 @@ func must(s string, err error) string {
 // was shown or read; else it is not found, said why.
 func TestQuoted(t *testing.T) {
 	repo := gitRepo(t, map[string]string{"calc/calc.go": calcGo, "calc/sum.go": sumGo})
-	head := strings.TrimSpace(must(git(repo, "rev-parse", "HEAD")))
+	head := strings.TrimSpace(must(gitcmd.Output(repo, "rev-parse", "HEAD")))
 	st := state{Head: head, Issues: []ClosedIssue{{ID: 4, Text: "## Need\n\nThe mean of every value."}}}
 	r := reading{Material: "### calc/calc.go, lines 3 to 6: `Mean`\n\n```diff\n+++ b/calc/sum.go\n@@ -1,2 +4,2 @@\n```\n"}
 	for _, c := range []struct {
@@ -132,7 +133,7 @@ func TestReadingLeft(t *testing.T) {
 // unquoted, a read past the caps, each shown not verified.
 func TestJudgeReading(t *testing.T) {
 	repo := gitRepo(t, map[string]string{"calc/calc.go": calcGo, "calc/sum.go": sumGo})
-	head := strings.TrimSpace(must(git(repo, "rev-parse", "HEAD")))
+	head := strings.TrimSpace(must(gitcmd.Output(repo, "rev-parse", "HEAD")))
 	material := "## The finding\n\nMean leaves out the first value.\n\n## calc/calc.go, lines 3 to 6\n" // as before #127: ##
 	no := func(path, text string) judgemark.Answer {
 		return judgemark.Answer{Why: "it adds every value", Quote: &judgemark.Quote{Path: path, Text: text}}

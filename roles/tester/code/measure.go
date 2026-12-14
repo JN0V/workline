@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 )
 
@@ -103,7 +104,7 @@ func Measure(repo, history string, s Settings) Measured {
 		return Measured{Verdict: *refuse("the measure did not run", *f)}
 	}
 	defer done()
-	head, _ := git(tree, "rev-parse", "HEAD")
+	head, _ := gitcmd.Output(tree, "rev-parse", "HEAD")
 	var reports []map[string]timed
 	var suiteSeconds float64
 	for i := 1; i <= runs; i++ {

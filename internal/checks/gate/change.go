@@ -2,15 +2,14 @@ package gate
 
 import (
 	"bufio"
-	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
@@ -35,15 +34,15 @@ type line struct {
 // changeSince reads the change from the merge base of since and HEAD to
 // the working tree, as the checks see it.
 func changeSince(repo, since string) (*change, error) {
-	if _, err := git(repo, "rev-parse", "--verify", "--quiet", since+"^{commit}"); err != nil {
+	if _, err := gitcmd.Output(repo, "rev-parse", "--verify", "--quiet", since+"^{commit}"); err != nil {
 		return nil, fmt.Errorf("%s is not a commit here (misspelled, or not fetched), so the findings the change adds cannot be told", since)
 	}
-	mb, err := git(repo, "merge-base", since, "HEAD")
+	mb, err := gitcmd.Output(repo, "merge-base", since, "HEAD")
 	if err != nil {
 		return nil, fmt.Errorf("the merge base of %s and HEAD is not known (a shallow clone?), so the findings the change adds cannot be told: %v", since, err)
 	}
 	c := &change{repo: repo, base: strings.TrimSpace(mb), files: map[string]bool{}, moved: map[string]string{}, gone: map[string]int{}}
-	status, err := git(repo, "-c", "core.quotePath=false", "diff", "-M", "--name-status", "-z", "--no-relative", c.base, "--")
+	status, err := gitcmd.Output(repo, "-c", "core.quotePath=false", "diff", "-M", "--name-status", "-z", "--no-relative", c.base, "--")
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +62,7 @@ func changeSince(repo, since string) (*change, error) {
 		c.files[fields[i+1]] = st != "D"
 		i += 2
 	}
-	patch, err := git(repo, "-c", "core.quotePath=false", "diff", "-M", "-U0", "--no-color", "--no-ext-diff", "--no-relative",
+	patch, err := gitcmd.Output(repo, "-c", "core.quotePath=false", "diff", "-M", "-U0", "--no-color", "--no-ext-diff", "--no-relative",
 		"--src-prefix=a/", "--dst-prefix=b/", c.base, "--")
 	if err != nil {
 		return nil, err
@@ -156,7 +155,7 @@ func (c *change) checkout(config func(file string) bool) error {
 	if err != nil {
 		return err
 	}
-	if _, err := git(c.repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", dir, c.base); err != nil {
+	if _, err := gitcmd.Output(c.repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", dir, c.base); err != nil {
 		os.RemoveAll(dir)
 		return fmt.Errorf("the merge base %s could not be checked out: %v", short(c.base), err)
 	}
@@ -187,9 +186,9 @@ func (c *change) cleanUp() {
 	if c == nil || c.tree == "" {
 		return
 	}
-	if _, err := git(c.repo, "worktree", "remove", "--force", c.tree); err != nil {
+	if _, err := gitcmd.Output(c.repo, "worktree", "remove", "--force", c.tree); err != nil {
 		os.RemoveAll(c.tree)
-		git(c.repo, "worktree", "prune")
+		_, _ = gitcmd.Output(c.repo, "worktree", "prune")
 	}
 	c.tree = ""
 }
@@ -212,17 +211,6 @@ func configFor(checks []Check) func(string) bool {
 		}
 		return false
 	}
-}
-
-func git(repo string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("git %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
-	}
-	return string(out), nil
 }
 
 func short(sha string) string {

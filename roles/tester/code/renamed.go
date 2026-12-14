@@ -21,6 +21,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -78,7 +79,7 @@ func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 		if !files[f] && !all {
 			continue
 		}
-		content, _ := git(repo, "show", "HEAD:"+f)
+		content, _ := gitcmd.Output(repo, "show", "HEAD:"+f)
 		fmt.Fprintf(&b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(clipRunes(mask.Mask(content), renameFileMax), "\n"))
 	}
 	b.WriteString("\n## The head's new tests, as its reports name them (none of them in the base's)\n\n")
@@ -89,7 +90,7 @@ func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 		}
 		fmt.Fprintf(&b, "- `%s`\n", id)
 	}
-	diff, err := git(repo, append([]string{"diff", "--no-color", mb, "HEAD", "--", "."}, excludes(rec)...)...)
+	diff, err := gitcmd.Output(repo, append([]string{"diff", "--no-color", mb, "HEAD", "--", "."}, excludes(rec)...)...)
 	if err != nil {
 		diff = "(the diff could not be read: " + err.Error() + ")"
 	}

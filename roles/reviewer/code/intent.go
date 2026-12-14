@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
@@ -344,7 +345,7 @@ func saidByAuthor(t string) []string {
 // body. The base's commits a merge brought in are not the author's
 // (#134). Capped at limit lines, a far guardrail; cut, the lines it held.
 func testimony(repo string, st state, mr string, limit int) (string, int, error) {
-	log, err := git(repo, "log", "--format=- %h %s%n%w(0,2,2)%b", st.Base+".."+st.Head)
+	log, err := gitcmd.Output(repo, "log", "--format=- %h %s%n%w(0,2,2)%b", st.Base+".."+st.Head)
 	if err != nil {
 		return "", 0, err
 	}

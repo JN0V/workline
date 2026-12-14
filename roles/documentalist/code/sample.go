@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"go.yaml.in/yaml/v3"
 )
@@ -52,7 +53,7 @@ func at(repo string, d *docmark.Doc) (*places, error) {
 			return nil, err
 		}
 	}
-	gitDir, err := git(repo, "rev-parse", "--absolute-git-dir")
+	gitDir, err := gitcmd.Trimmed(repo, "rev-parse", "--absolute-git-dir")
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +63,7 @@ func at(repo string, d *docmark.Doc) (*places, error) {
 		if err != nil {
 			return nil, err
 		}
-		if _, err := git(where.dir, "cat-file", "-e", commit+"^{commit}"); err != nil {
+		if _, err := gitcmd.Trimmed(where.dir, "cat-file", "-e", commit+"^{commit}"); err != nil {
 			return nil, fmt.Errorf("`checked` names %s, %w", commit, docmark.ErrNotInClone)
 		}
 		pl.known[name] = place{where.dir, commit}
@@ -112,7 +113,7 @@ func SourceFileAt(repo string, d *docmark.Doc, p string) (content, commit string
 	if err != nil {
 		return "", "", false
 	}
-	content, err = git(where.dir, "show", where.rev+":"+file)
+	content, err = gitcmd.Trimmed(where.dir, "show", where.rev+":"+file)
 	return content, where.rev, err == nil
 }
 

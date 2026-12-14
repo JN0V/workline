@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
@@ -169,10 +170,10 @@ func keepTests(repo string, f forge.Forge, sym record.Symptom, kept forge.Kept, 
 		return 0, nil
 	}
 	put := []string{"push", "-q", "--force", "origin", laid + ":refs/heads/" + branch}
-	if _, err := git(repo, "remote", "get-url", "origin"); err != nil {
+	if _, err := gitcmd.Output(repo, "remote", "get-url", "origin"); err != nil {
 		put = []string{"branch", "-f", branch, laid} // no origin: the clone's branches are the forge's
 	}
-	if _, err := git(repo, put...); err != nil {
+	if _, err := gitcmd.Output(repo, put...); err != nil {
 		return 0, fmt.Errorf("its tests could not be pushed to %s: %v", branch, err)
 	}
 	if n, err = f.OpenMergeRequest(branch, sym.Branch, fmt.Sprintf("test: keep the reproduction tests of #%d", sym.Issue), "Its symptom cannot come back unseen: "+sym.Said()+".", false); err != nil {
@@ -188,14 +189,14 @@ func tip(repo, ref string) (string, error) {
 	if !strings.HasPrefix(ref, "refs/") {
 		ref = "refs/heads/" + ref
 	}
-	if _, err := git(repo, "remote", "get-url", "origin"); err == nil {
-		if _, err := git(repo, "fetch", "-q", "--no-tags", "origin", ref); err != nil {
+	if _, err := gitcmd.Output(repo, "remote", "get-url", "origin"); err == nil {
+		if _, err := gitcmd.Output(repo, "fetch", "-q", "--no-tags", "origin", ref); err != nil {
 			return "", fmt.Errorf("origin could not be read (%v)", err)
 		}
-		out, err := git(repo, "rev-parse", "--verify", "-q", "FETCH_HEAD^{commit}")
+		out, err := gitcmd.Output(repo, "rev-parse", "--verify", "-q", "FETCH_HEAD^{commit}")
 		return strings.TrimSpace(out), err
 	}
-	out, err := git(repo, "rev-parse", "--verify", "-q", ref+"^{commit}")
+	out, err := gitcmd.Output(repo, "rev-parse", "--verify", "-q", ref+"^{commit}")
 	if err != nil {
 		return "", errors.New("neither origin nor this clone holds it")
 	}
@@ -226,7 +227,7 @@ func symptomGreen(repo string, rec draftRecord, main, draft string, s Settings) 
 		if theirs == ours {
 			continue // on main as the Draft holds it
 		}
-		text, err := git(repo, "cat-file", "blob", ours)
+		text, err := gitcmd.Output(repo, "cat-file", "blob", ours)
 		if err != nil {
 			return verdict.Verdict{}, "", err.Error()
 		}
@@ -242,17 +243,17 @@ func symptomGreen(repo string, rec draftRecord, main, draft string, s Settings) 
 		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
 			return verdict.Verdict{}, "", err.Error()
 		}
-		if _, err := git(tree, "add", "--", file); err != nil {
+		if _, err := gitcmd.Output(tree, "add", "--", file); err != nil {
 			return verdict.Verdict{}, "", err.Error()
 		}
 		changed = true
 	}
 	if changed {
-		if _, err := git(tree, "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=workline", "-c", "user.email=workline@invalid",
+		if _, err := gitcmd.Output(tree, "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=workline", "-c", "user.email=workline@invalid",
 			"commit", "-q", "--no-verify", "-m", fmt.Sprintf("test: keep the reproduction tests of #%d\n\nWorkline-Role: tester", rec.Issue)); err != nil {
 			return verdict.Verdict{}, "", err.Error()
 		}
-		out, _ := git(tree, "rev-parse", "HEAD")
+		out, _ := gitcmd.Output(tree, "rev-parse", "HEAD")
 		laid = strings.TrimSpace(out)
 	}
 	v, doubt := green(tree, rec, s, main)
@@ -265,7 +266,7 @@ func symptomGreen(repo string, rec draftRecord, main, draft string, s Settings) 
 
 // blob is file's blob at rev, "" with an error when rev has none.
 func blob(repo, rev, file string) (string, error) {
-	out, err := git(repo, "rev-parse", "--verify", "-q", rev+":"+file)
+	out, err := gitcmd.Output(repo, "rev-parse", "--verify", "-q", rev+":"+file)
 	return strings.TrimSpace(out), err
 }
 
@@ -280,7 +281,7 @@ func merge3(repo, base, file, theirs, ours string) (string, error) {
 	write := func(name, b string) (string, error) {
 		text := ""
 		if b != "" {
-			out, err := git(repo, "cat-file", "blob", b)
+			out, err := gitcmd.Output(repo, "cat-file", "blob", b)
 			if err != nil {
 				return "", err
 			}

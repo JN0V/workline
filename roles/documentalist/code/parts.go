@@ -14,6 +14,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -185,7 +186,7 @@ func leftForGardening(docs map[string]*suspectDoc, repo string, s Settings, find
 func partsFor(runDir, repo string, cands []*suspectDoc, s Settings, total *int, findings *[]verdict.Finding) (task string, judged map[string]map[string]string, fallback []intent.Intention, inParts, vouched map[string]string, err error) {
 	answered := os.Getenv("WORKLINE_PARTS") == "answered"
 	partsMax, perRun := orInt(s.PartsMax, partsMaxDefault), orInt(s.PartsMaxPerRun, partsMaxPerRunDefault)
-	head, err := git(repo, "rev-parse", "HEAD")
+	head, err := gitcmd.Trimmed(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return "", nil, nil, nil, nil, err
 	}
@@ -457,7 +458,7 @@ func planParts(d *docmark.Doc, repo string, share int) (plans []partPlan, why st
 		if strings.HasSuffix(p, ".md") {
 			continue
 		}
-		out, err := git(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
+		out, err := gitcmd.Trimmed(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
 		if err != nil {
 			return nil, "", err
 		}
@@ -1021,7 +1022,7 @@ func sourceText(d *docmark.Doc, repo string) (string, error) {
 		if strings.HasSuffix(p, ".md") {
 			continue
 		}
-		out, err := git(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
+		out, err := gitcmd.Trimmed(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
 		if err != nil {
 			return "", err
 		}
@@ -1168,7 +1169,7 @@ func docSources(d *docmark.Doc, repo string) ([]string, error) {
 			out = append(out, p)
 			continue
 		}
-		files, err := git(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
+		files, err := gitcmd.Trimmed(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
 		if err != nil {
 			return nil, err
 		}
@@ -1353,7 +1354,7 @@ func readLongestAgoFirst(docs []*suspectDoc, repo string) {
 			if c == "" {
 				continue
 			}
-			out, err := git(repo, "log", "-1", "--format=%ct", c+"^{commit}", "--")
+			out, err := gitcmd.Trimmed(repo, "log", "-1", "--format=%ct", c+"^{commit}", "--")
 			if n, perr := strconv.ParseInt(strings.TrimSpace(out), 10, 64); err == nil && perr == nil && n > at[sd] {
 				at[sd] = n
 			}

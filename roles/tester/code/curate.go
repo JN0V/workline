@@ -27,6 +27,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -96,7 +97,7 @@ func curatePre(runDir, repo string, s Settings) int {
 			Findings: []verdict.Finding{{Rule: "nothing-to-curate", Level: "warn", Where: "curator-paths",
 				Message: "each folder of tests is weighed already (an open pull request, or within curator-window measures), or over code-lines-max"}}})
 	}
-	head, err := git(repo, "rev-parse", "HEAD")
+	head, err := gitcmd.Output(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return fail(err)
 	}
@@ -145,7 +146,7 @@ func protected(f forge.Forge) (map[string]int, map[string]bool, error) {
 // that fits code-lines-max, with no curator's merge request open, not
 // weighed within curator-window measures; and its test files.
 func pickFolder(repo string, s Settings, h History, curating map[string]bool) (string, []string, error) {
-	out, err := git(repo, "ls-files")
+	out, err := gitcmd.Output(repo, "ls-files")
 	if err != nil {
 		return "", nil, err
 	}

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
@@ -78,7 +79,7 @@ func TestSourcesAtSaysAHeadingGone(t *testing.T) {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
 		}
 	}
-	head, err := git(repo, "rev-parse", "--short", "HEAD")
+	head, err := gitcmd.Trimmed(repo, "rev-parse", "--short", "HEAD")
 	if err != nil {
 		t.Fatal(err)
 	}

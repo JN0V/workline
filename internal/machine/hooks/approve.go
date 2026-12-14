@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/machine/review"
 )
@@ -122,9 +123,9 @@ func describe(p Push) (string, int) {
 		if r.Range == "" {
 			continue
 		}
-		log, _ := git(p.Repo, "log", "--format=%h %s", r.Range)
+		log, _ := gitcmd.Trimmed(p.Repo, "log", "--format=%h %s", r.Range)
 		log = "  " + strings.ReplaceAll(log, "\n", "\n  ")
-		stat, _ := git(p.Repo, "diff", "--shortstat", rangeBase(p.Repo, r.Range), gitrange.Head(r.Range))
+		stat, _ := gitcmd.Trimmed(p.Repo, "diff", "--shortstat", rangeBase(p.Repo, r.Range), gitrange.Head(r.Range))
 		c := strings.Count(log, "\n") + 1
 		n += c
 		fmt.Fprintf(&b, "workline: %d commit(s) to %s %s — %s\n%s\n", c, p.Remote, strings.TrimPrefix(r.Remote, "refs/heads/"), strings.TrimSpace(stat), log)
@@ -224,16 +225,16 @@ func pushPage(p Push) (string, error) {
 		if r.Range == "" {
 			continue
 		}
-		shas, err := git(p.Repo, "rev-list", "--reverse", r.Range)
+		shas, err := gitcmd.Trimmed(p.Repo, "rev-list", "--reverse", r.Range)
 		if err != nil {
 			return "", err
 		}
 		for _, sha := range strings.Fields(shas) {
-			head, _ := git(p.Repo, "show", "-s", "--format=%h %s%n%an, %ad · "+r.Local+" → "+r.Remote, "--date=format:%Y-%m-%d %H:%M", sha)
+			head, _ := gitcmd.Trimmed(p.Repo, "show", "-s", "--format=%h %s%n%an, %ad · "+r.Local+" → "+r.Remote, "--date=format:%Y-%m-%d %H:%M", sha)
 			subject, meta, _ := strings.Cut(head, "\n")
-			body, _ := git(p.Repo, "show", "-s", "--format=%b", sha)
-			stat, _ := git(p.Repo, "show", "--format=", "--stat", sha)
-			patch, _ := git(p.Repo, "show", "--format=", "--patch", sha)
+			body, _ := gitcmd.Trimmed(p.Repo, "show", "-s", "--format=%b", sha)
+			stat, _ := gitcmd.Trimmed(p.Repo, "show", "--format=", "--stat", sha)
+			patch, _ := gitcmd.Trimmed(p.Repo, "show", "--format=", "--patch", sha)
 			sections = append(sections, review.Section{Heading: subject, Meta: meta, Message: body, Stat: stat, Patch: patch})
 		}
 	}
@@ -255,6 +256,6 @@ func rangeBase(repo, rng string) string {
 	if base := gitrange.Base(rng); base != "" {
 		return base
 	}
-	empty, _ := git(repo, "hash-object", "-t", "tree", "/dev/null")
+	empty, _ := gitcmd.Trimmed(repo, "hash-object", "-t", "tree", "/dev/null")
 	return empty
 }

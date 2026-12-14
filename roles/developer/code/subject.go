@@ -10,6 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
@@ -201,7 +202,7 @@ func draftCode(repo, at, on string, b Bounds) []string {
 	if at == "" || on == "" || at == on {
 		return nil
 	}
-	out, err := gitOut(repo, "diff", "--name-only", at+"..."+on)
+	out, err := gitcmd.Trimmed(repo, "diff", "--name-only", at+"..."+on)
 	if err != nil {
 		return nil
 	}

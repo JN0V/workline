@@ -33,6 +33,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -258,7 +259,7 @@ func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (cod
 		refs = append(refs, m.Head)
 	}
 	for _, ref := range refs {
-		text, err := git(repo, "show", ref+":"+file)
+		text, err := gitcmd.Output(repo, "show", ref+":"+file)
 		if err != nil {
 			continue
 		}
@@ -863,7 +864,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	if a.Kind == "need" {
 		read = "Read as an objection to its test, not to what the scenario asks, though it declares `kind: need`.\n\n"
 	}
-	at, _ := git(repo, "rev-parse", "HEAD")
+	at, _ := gitcmd.Output(repo, "rev-parse", "HEAD")
 	act := testmark.Answered{Act: "kept", At: strings.TrimSpace(at), Model: asked(runDir), Scenario: a.Scenario, Test: a.File, Whys: a.FiveWhys, Missing: missing}
 	if len(patches) == 0 {
 		word := "**Kept**: "
@@ -1221,7 +1222,7 @@ func (r draftRecord) retested(repo string, files, added, errored []string, s Set
 	if len(r.Tests) == 0 {
 		return r
 	}
-	head, err := git(repo, "rev-parse", "--verify", "HEAD")
+	head, err := gitcmd.Output(repo, "rev-parse", "--verify", "HEAD")
 	if err != nil {
 		r.Tests, r.Errored = nil, nil
 		return r
@@ -1353,7 +1354,7 @@ func fixtureReaders(repo string, r draftRecord, fixture string, tests testdef.De
 // else the checkout's file.
 func frozenText(repo string, r draftRecord, file string) (string, error) {
 	if blob := r.Files[file]; blob != "" {
-		if out, err := git(repo, "cat-file", "blob", blob); err == nil {
+		if out, err := gitcmd.Output(repo, "cat-file", "blob", blob); err == nil {
 			return out, nil
 		}
 	}

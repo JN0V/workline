@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
@@ -92,7 +93,7 @@ func newPersonSaid(repo string) *personSaid {
 	if err != nil {
 		return p
 	}
-	out, err := git(repo, "rev-parse", "HEAD")
+	out, err := gitcmd.Trimmed(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return p
 	}

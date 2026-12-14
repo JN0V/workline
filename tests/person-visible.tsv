@@ -534,6 +534,7 @@ fact	internal/line/issue/record/symptom.go	Said	"its reproduction test%s %s gree
 fact	roles/product-owner/code/acts/write.go	IssueStates	"#%d (closed as not planned)"
 fact	internal/base/clock/clock.go	(package)	"workline: %s=%q is not an RFC 3339 time: the machine's clock is read\n"
 fact	internal/base/clock/clock.go	(package)	"workline: the clock is fixed at %s (%s)\n"
+fact	internal/base/gitcmd/gitcmd.go	Output	"core.quotePath=off"
 fact	internal/machine/doctor/conversations.go	findingsOnMergeRequests	"%s does not require conversations resolved before a merge; %s"
 fact	internal/machine/doctor/conversations.go	findingsOnMergeRequests	"%s requires every conversation resolved before a merge: %s"
 fact	internal/machine/doctor/conversations.go	findingsOnMergeRequests	"; but the workflow running `workline apply` grants no `checks: write`, as copied before the findings became annotations: they reach pull requests only in the judge's job summary"
