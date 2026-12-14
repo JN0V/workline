@@ -47,6 +47,22 @@ func TestNarrowedByPostDropsClaimsLeftWithoutPatch(t *testing.T) {
 		t.Errorf("out/intentions.yaml holds %d proposals, the run applies %d", len(written), len(got))
 	}
 
+	// Claims all post left: nothing is applied, and out/intentions.yaml
+	// says none, not the claims dropped.
+	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), []intent.Intention{claim, claim}); err != nil {
+		t.Fatal(err)
+	}
+	got, err = narrowedByPost(r, Options{Repo: t.TempDir()}, runDir, nil, nil)
+	if err != nil {
+		t.Fatalf("post's narrowing to claims alone was taken for an invalid set: %v", err)
+	}
+	if len(got) != 0 {
+		t.Errorf("narrowed = %d proposals, want none", len(got))
+	}
+	if written, err := intent.Read(filepath.Join(runDir, "out", "intentions.yaml")); err != nil || len(written) != 0 {
+		t.Errorf("out/intentions.yaml holds %d proposals (%v), want none", len(written), err)
+	}
+
 	// Beside a patch post kept, a claim stays: it cites why that patch
 	// takes words out.
 	patch := intent.Intention{Kind: "patch", Value: "--- a/docs/moves.md\n+++ b/docs/moves.md\n@@ -1 +1 @@\n-a\n+b\n"}

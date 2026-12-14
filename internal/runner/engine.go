@@ -3311,6 +3311,10 @@ func narrowedByPost(r *role.Role, o Options, runDir string, line *routing.Config
 	if r.Allows("claim") && !slices.ContainsFunc(narrowed, func(i intent.Intention) bool { return i.Kind == "patch" }) &&
 		slices.ContainsFunc(narrowed, func(i intent.Intention) bool { return i.Kind == "claim" }) {
 		narrowed = slices.DeleteFunc(narrowed, func(i intent.Intention) bool { return i.Kind == "claim" })
+		// Write leaves no file for none, and no file reads as none.
+		if err := os.Remove(filepath.Join(runDir, "out", "intentions.yaml")); err != nil && !os.IsNotExist(err) {
+			return nil, err
+		}
 		if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), narrowed); err != nil {
 			return nil, err
 		}
