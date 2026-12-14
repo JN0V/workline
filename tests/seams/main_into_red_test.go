@@ -60,7 +60,7 @@ func blocks(t *testing.T, l *forge.Local, head, role string, found ...verdict.Fi
 // gives the branch's tip after it.
 func follows(t *testing.T, w *world) string {
 	t.Helper()
-	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "local", Base: "main", RolesDir: rolesDir, Merge: runner.MergeNormal})
+	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "local", Base: "main", Merge: runner.MergeNormal})
 	if res.Status != verdict.Pass {
 		t.Fatalf("follow: %s (%s), %+v", res.Status, res.Summary, res.Findings)
 	}

@@ -59,15 +59,12 @@ type Merge struct {
 	// Summary is that comment, its record in it: what the reviewer read,
 	// by commit and patch id, for a head rebased since (#1254).
 	Summary string
-	// Kept is the head on which the judge said a task keeps the
-	// behaviour, as that summary says it; "" when none did.
-	Kept string
 }
 
 // Review is what the reviewer's summary on the pull request says, as
 // ReadMerge read it.
 func (m Merge) Review() Review {
-	return Review{Open: m.Open, ReviewedAt: m.ReviewedAt, Owed: m.Owed, Summary: m.Summary, Kept: m.Kept}
+	return Review{Open: m.Open, ReviewedAt: m.ReviewedAt, Owed: m.Owed, Summary: m.Summary}
 }
 
 // Review is what the merge policy reads of the reviewer's summary on a
@@ -78,7 +75,6 @@ type Review struct {
 	ReviewedAt string   // the head its verdict names; "" none
 	Owed       bool     // its rules only, every lens still owed
 	Summary    string   // the comment, its record in it
-	Kept       string   // the head a judge said a task keeps the behaviour on
 	// Why it cannot be read: edited by another, or a record that does
 	// not parse; "" when it can, or when there is none.
 	Why string
@@ -110,9 +106,6 @@ func ReadReview(kept forge.Kept) Review {
 		if at := ReviewerAt.FindStringSubmatch(c); at != nil {
 			r.ReviewedAt = at[1]
 		}
-		if k := ReviewerKept.FindStringSubmatch(c); k != nil && k[1] == k[2] {
-			r.Kept = k[1]
-		}
 		r.Owed, r.Summary = ReviewerOwed.MatchString(c), c
 	}
 	return r
@@ -138,8 +131,6 @@ func (r Review) Unreviewed(head string) string {
 // WaitsForAYes says its kind waits for a person's yes: a feature or a
 // task, at `enterprising` a yes on its milestone's release candidate.
 // Only a fix merges alone (ADR-0060, #937).
-// A task merges alone too where the project lets it, once it shows no
-// behaviour changed (the engine's code.go).
 func (m Merge) WaitsForAYes() bool {
 	return m.Kind == KindFeature || m.Kind == KindTask
 }
@@ -186,7 +177,7 @@ func ReadMerge(f forge.Forge, mr forge.MergeRequest) (Merge, error) {
 		m.Why = r.Why
 		return m, nil
 	}
-	m.Open, m.ReviewedAt, m.Owed, m.Summary, m.Kept = r.Open, r.ReviewedAt, r.Owed, r.Summary, r.Kept
+	m.Open, m.ReviewedAt, m.Owed, m.Summary = r.Open, r.ReviewedAt, r.Owed, r.Summary
 	return m, nil
 }
 

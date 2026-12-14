@@ -1,16 +1,14 @@
-case: developer/merge-normal-admits-task-kept-alone
+case: developer/merge-normal-task-old-kept-mark-waits
 about: >
-  A task that changes no behaviour merges alone where the project lets
-  it (ADR-0073): at `normal`, `merge.alone` lists `task`, and the
-  developer's pull request for #3, labelled `task`, passes every gate a
-  fix passes — workline's own, its head's verdict passed, the reviewer's
-  verdict on its head, no finding open. It changes no test file, so the
-  tests that pass are the ones that passed before; the judge, asked by
-  the reviewer, said on that head that it keeps the behaviour. `workline
-  follow` sets `workline/accepted` on its head and turns auto-merge on.
+  A judge's yes a reviewer wrote before task merges by the judge were
+  removed (docs/adr/0073, its amendment of 2026-12-14) grants nothing:
+  the developer's pull request for #3, a task, passes every gate,
+  changes no test, and its reviewer's summary still holds a hidden
+  `workline:kept` line on its head. At `normal` it waits for a
+  person's yes, as any task.
 given:
   repo: tested-draft
-  config: {merge: {autonomy: normal, alone: [task]}, roles: {tester: {settings: {test-paths: ["tests/**"]}}}}
+  config: {merge: {autonomy: normal}, roles: {tester: {settings: {test-paths: ["tests/**"]}}}}
   setup:
     - "git checkout -q main && git checkout -q -b workline/developer/3 && printf 'add() {\\n  echo $(($1 + $2))\\n}\\n' > lib.sh && GIT_COMMITTER_NAME=workline-bot git commit -qam 'refactor: add on three lines for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/3 && sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\" && git checkout -q main"
   forge:
@@ -39,11 +37,10 @@ run: {follow: [--base, main], summary: true}
 expect:
   status: pass
   findings:
-    - {rule: auto-merge-on, where: "#2", message: "with no person's yes, workline's own code — the developer's code for #3, a task: its issue labelled `task` —"}
-  no-findings: [{rule: waits-for-a-yes}]
-  not-pushed: [workline/developer/3]
+    - {rule: waits-for-a-yes, where: "#2", message: "the developer's code for #3, a task: its issue labelled `task`"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
   forge:
     merge-requests:
-      - {id: 2, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "a task: its issue labelled `task`", "workline:merged-alone=code"]}
+      - {id: 2, auto-merge: false, comment-contains: ["**Waiting for a person's yes**", "workline:merge-waits=task"]}
     statuses:
-      - {commit: "workline/developer/3", name: workline/accepted, state: success, by: workline-bot}
+      - {commit: "workline/developer/3", name: workline/accepted, absent: true}

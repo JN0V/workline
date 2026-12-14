@@ -41,7 +41,7 @@ func (p *pair) hourly(at time.Time) *runner.Result {
 	for _, st := range p.w.cfg.States {
 		labels = append(labels, st.Label)
 	}
-	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main", RolesDir: p.w.roles,
+	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main",
 		Merge: pc.Merge.Autonomy, Alone: pc.Merge.Alone, States: labels, Reviewer: slices.Contains(p.w.cfg.Events["merge-request"], "reviewer")})
 	if f.Status != verdict.Pass {
 		p.t.Fatalf("follow at %s: %s (%s) %+v", at, f.Status, f.Summary, f.Findings)

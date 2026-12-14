@@ -3,7 +3,6 @@ sources:
   - internal/line/landing/code.go#weighCode
   - internal/line/landing/code.go#unreproduced
   - internal/line/issue/devmark/merge.go#Merge.WaitsForAYes
-  - internal/line/landing/code.go#behaviourChanged
   - internal/line/issue/record/assume.go#DefaultWait
 checked: 624716770
 verified: agent:documentalist
@@ -32,13 +31,9 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
   ([ADR-0060](adr/0060-the-person-is-on-the-loop.md#4-a-person-validates-by-the-issues-kind)).
 - **A feature or a task waits for a person's yes**, said once on it: a
   `task` is a label an agent may put
-  ([#937](https://github.com/JN0V/workline/issues/937)).
-- **A task that changes no behaviour, where the project lets it**
-  (`merge: {autonomy: normal, alone: [task]}`, off by default): it
-  merges alone past a fix's gates when it changes no test that was
-  there and the judge said yes on its head
-  ([ADR-0073](adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md),
-  [the detail](../roles/developer/docs/merge.md#a-task-that-changes-no-behaviour)).
+  ([#937](https://github.com/JN0V/workline/issues/937)). A task no
+  longer merges alone on the judge's yes
+  ([removed 2026-12-14](adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed)).
 - **The comment that asks for the yes says what the label alone will
   not mend**: a red verdict on the head, or a conflict with main. The
   pull request merges once the line passes on a new head, or once it is

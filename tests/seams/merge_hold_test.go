@@ -95,7 +95,7 @@ func askTheReaders(t *testing.T, w *world, f *forge.Fake, spec string, mr forge.
 	files = len(devmark.Holding(f, []forge.MergeRequest{mr})) == 1
 	// The merge last: with the yes, the line's pass and nothing open, it
 	// merges, the forge taking it at once (Clean).
-	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: spec, Base: "main", RolesDir: rolesDir, Merge: runner.MergeNormal})
+	res := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: spec, Base: "main", Merge: runner.MergeNormal})
 	if res.Status != verdict.Pass {
 		t.Fatalf("follow: %s (%s), %+v", res.Status, res.Summary, res.Findings)
 	}

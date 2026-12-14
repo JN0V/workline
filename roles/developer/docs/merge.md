@@ -130,24 +130,11 @@ waits for a person's yes.
 
 ## A task that changes no behaviour
 
-Where the project lets it, `merge: {autonomy: normal, alone: [task]}`
-([ADR-0073](../../../docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md)),
-a task merges alone. Off by default.
-
-- **A fix's gates**, all of them, but a reproduced bug.
-- **No test that was there changed**: no file the tester's
-  `test-paths` call a test modified, deleted or renamed; one added is
-  allowed. The `test-paths` must be the project's (or a listed
-  pack's), never the generic guess.
-- **The judge's yes on its head**: the reviewer asks it whether the
-  whole change keeps the behaviour, no public interface, toolchain,
-  build platform, nor chosen limit or value changed; a yes is a hidden
-  line on its summary, bound to that head: a head cut back since
-  waits.
-- **In shadow first**: `merge: {shadow: [task]}` has the judge asked
-  and its answer said, nothing merged on it.
-- **Else it waits** for a person's yes, said once on it
-  (`merge-waits=task`), with why.
+- **It waits for a person's yes**, as any task: `merge: {alone: [task]}`
+  and `merge: {shadow: [task]}` were removed on 2026-12-14, nothing
+  writing the judge's yes they read
+  ([ADR-0073's amendment](../../../docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed)).
+- **A config still listing them** stops the run, the amendment named.
 
 ## At `enterprising`
 

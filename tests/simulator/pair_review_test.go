@@ -95,7 +95,7 @@ func (p *pair) pushed() {
 	for _, st := range p.w.cfg.States {
 		labels = append(labels, st.Label)
 	}
-	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main", RolesDir: p.w.roles,
+	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main",
 		Merge: "cautious", States: labels})
 	if f.Status != verdict.Pass {
 		p.t.Fatalf("follow on main: %s (%s) %+v", f.Status, f.Summary, f.Findings)
@@ -120,7 +120,7 @@ func (p *pair) keep(id int, weigh bool) {
 	for _, st := range p.w.cfg.States {
 		labels = append(labels, st.Label)
 	}
-	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main", RolesDir: p.w.roles,
+	f := landing.Follow(landing.FollowOptions{Repo: p.w.repo, Forge: "fake:" + p.w.forge, Base: "main",
 		Merge: "cautious", Verdict: file, VerdictOnly: !weigh, States: labels, Reviewer: slices.Contains(p.w.cfg.Events["merge-request"], "reviewer")})
 	if f.Status != verdict.Pass {
 		p.t.Fatalf("follow on !%d: %s (%s) %+v", id, f.Status, f.Summary, f.Findings)

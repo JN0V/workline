@@ -137,8 +137,6 @@ type state struct {
 	OwnTip     string             `json:"own-tip,omitempty"`   // the tip of workline's own last commits, past the head the line judges (input own); "": none
 	OwnFiles   []string           `json:"own-files,omitempty"` // the files those commits change: never shown to the lenses, shown to an intent finding's judge
 	Line       []string           `json:"line,omitempty"`      // the line's own files the change touches: no commit skipped nor left (ADR-0051, cut 5)
-	Kept       bool               `json:"kept,omitempty"`      // the judge asked whether a task keeps the behaviour (kept.go)
-	KeptNot    string             `json:"kept-not,omitempty"`  // why it was not asked, where it would have been
 }
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
@@ -170,8 +168,6 @@ type Review struct {
 	Warn      string            `json:"warn,omitempty"`     // apart: the verdict's run; only: the run apart, the lenses that warn (ADR-0050)
 	Resolved  []string          `json:"resolved,omitempty"` // the conversations on lines of a review before the code answers now, by thread id (#1039)
 	Stood     int               `json:"stood,omitempty"`    // the findings of a review before that still block, as the summary counts them (still)
-	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
-	KeptAt    string            `json:"kept-at,omitempty"`  // the head it said yes on
 	Verifier  *Verified         `json:"verifier,omitempty"` // what the verifier said, and did: kept, dropped, added (verify.go)
 }
 
@@ -1291,11 +1287,6 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	everyLens(st, &v, len(c.Failed) == 0)
 	v.Calls = spent(runDir, st, c)
 	v.Status = status(v.Findings)
-	var kept *reviewmark.Answered
-	v.Kept, v.KeptAt, kept = st.keptAnswer(runDir)
-	if kept != nil && st.Spec == nil && !slices.Contains(v.Record.Judged, *kept) {
-		v.Record.Judged = append(v.Record.Judged, *kept) // sampled by the auditor, as a finding judged
-	}
 	v.Summary = summary(v, len(c.Failed), unjudged) + still(len(st.Standing))
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
@@ -1635,7 +1626,6 @@ func summaryComment(v Review, short map[string]string, lines []forge.LineComment
 		}
 		b.WriteString("\n")
 	}
-	b.WriteString(keptSaid(v.Kept))
 	if len(nits) > 0 {
 		b.WriteString("**Nits**, for information: no reply, no fix asked.\n\n")
 		for _, f := range nits {
@@ -1647,9 +1637,6 @@ func summaryComment(v Review, short map[string]string, lines []forge.LineComment
 		b.WriteString(resolvedLine(n) + "\n\n")
 	}
 	b.WriteString("The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.\n\n")
-	if v.KeptAt != "" {
-		b.WriteString("<!-- workline:kept head=" + v.KeptAt + " -->\n") // above forge.At, which summaryValue puts here
-	}
 	b.WriteString(v.Record.String())
 	if v.Subject != "spec" { // what every run's judge answered, within the comment's size (ADR-0046)
 		b.WriteString(v.Record.judgedLines(reviewmark.SummaryMax - b.Len()))

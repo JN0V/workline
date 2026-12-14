@@ -1,0 +1,9 @@
+case: merge/shadow-refused
+about: "`merge.shadow` is gone (docs/adr/0073, its amendment of 2026-12-14): nothing asks the judge of a task, so a config still setting it would say a measure that never runs. `workline follow` stops before touching anything, and names the amendment."
+given:
+  repo: documented
+  config: {merge: {autonomy: cautious, shadow: [task]}}
+run: {cli: [follow, --base, main]}
+expect:
+  exit: 64
+  stderr: ["unknown key \"shadow\" in merge: merge.shadow was removed on 2026-12-14", "0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed"]

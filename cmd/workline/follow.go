@@ -121,7 +121,7 @@ func followSettings(o *landing.FollowOptions) (gone bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	o.IsDoc, o.Release, o.RolesDir = s.IsDoc, rs.IsBranch, rolesDir
+	o.IsDoc, o.Release = s.IsDoc, rs.IsBranch
 	line, err := routing.Load(o.Repo)
 	if err != nil {
 		return false, err
