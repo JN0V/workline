@@ -20,3 +20,29 @@ func TestOwnersOf(t *testing.T) {
 		t.Errorf("an empty CODEOWNERS names %q", got)
 	}
 }
+
+// A CODEOWNERS pattern read as the forge reads it: `*` within one folder,
+// `**` any folders, the text before `**` a glob too.
+func TestCodeownersMatch(t *testing.T) {
+	for _, c := range []struct {
+		pattern, file string
+		want          bool
+	}{
+		{"apps/*/**", "apps/web/src/main.go", true},
+		{"/apps/*/", "apps/web/x/y.go", true},
+		{"src/*/test/**", "src/core/test/a_test.go", true},
+		{"apps/*/**", "lib/web/main.go", false},
+		{"apps/", "lib/apps/x.go", true},
+		{"*.md", "a/b/README.md", true},
+		{"/docs/", "docs/a/b.md", true},
+		{"/docs/", "x/docs/b.md", false},
+		{"docs/*.md", "docs/a/b.md", false},
+		{"docs/**/*.md", "docs/a/b.md", true},
+		{"src/**/token.go", "src/token.go", true},
+		{"a**b/x", "a/c/b/x", false},
+	} {
+		if got := codeownersMatch(c.pattern, c.file); got != c.want {
+			t.Errorf("codeownersMatch(%q, %q) = %v, want %v", c.pattern, c.file, got, c.want)
+		}
+	}
+}
