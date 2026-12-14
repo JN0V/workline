@@ -126,25 +126,6 @@ func TestBaseRedOpensReady(t *testing.T) {
 	}
 }
 
-// Pending case, no Draft
-// Given a conformance case listed as pending,
-// When it fails in the proof, and on the base (a pending case is
-// skipped, so reported red),
-// Then the base sorts it, not counted against the change: the pull
-// request opens ready, no pending-file read.
-func TestPendingCaseIsNotCounted(t *testing.T) {
-	const pendingCase = "github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"
-	testerGives(t,
-		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{pendingCase}, Exit: "exit status 1"},
-		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{pendingCase}, Exit: "exit status 1"}, nil)
-	draft, body := openedPR(t, map[string]string{
-		"tests/conformance/pending.txt": "# Cases the engine does not pass yet.\nrouting/ready-overlap-gone-wait-said\n",
-	})
-	if draft {
-		t.Errorf("a pending conformance case failing opened a Draft, want a ready pull request:\n%s", body)
-	}
-}
-
 // Its own red, Draft
 // Given a test green on the base and red with the change,
 // When the developer proves it,

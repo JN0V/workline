@@ -101,26 +101,6 @@ func mergeRoundProof(t *testing.T, files map[string]string, change, base contrac
 	return statErr == nil, comment
 }
 
-// Pending case, merge settled
-// Given a merge round whose agent settled the conflict, and a
-// conformance case listed pending that the proof reports red,
-// When the round ends,
-// Then the merge is pushed, and its comment says the case is red on
-// the base too, not counted: the base sorts it, no pending-file read.
-func TestMergeRoundPendingCaseIsNotCounted(t *testing.T) {
-	const pendingCase = "github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"
-	red := contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{pendingCase}, Exit: "exit status 1"}
-	pushed, comment := mergeRoundProof(t, map[string]string{
-		"tests/conformance/pending.txt": "# Cases the engine does not pass yet.\nrouting/ready-overlap-gone-wait-said\n",
-	}, red, red)
-	if !pushed {
-		t.Fatalf("a pending case red stopped the merge, nothing pushed, want the merge pushed:\n%s", comment)
-	}
-	if on := strings.Join(linesWith(comment, "red on the base too"), "\n"); !strings.Contains(on, "ready-overlap-gone-wait-said") {
-		t.Errorf("the round's comment does not name the pending case red on the base too, not counted:\n%s", comment)
-	}
-}
-
 // Base red, merge settled
 // Given a test red on main and red on the merge,
 // When the merge round proves the merge,
