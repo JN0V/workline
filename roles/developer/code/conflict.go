@@ -291,6 +291,11 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 	if err != nil {
 		return fail(fmt.Errorf("main merged into its head, in memory: %w", err))
 	}
+	if len(files) == 0 && exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", base, head).Run() != nil {
+		// Clean once the base is fetched (a clone that lacked it counts a
+		// conflict, conflictDue): behind it, brought up to date as such.
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
+	}
 	if len(files) == 0 {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "its head merges clean with " + mr.Base + " now: no round",
 			Findings: []verdict.Finding{{Rule: "conflict-gone", Level: "info", Where: where, Message: "the conflict said on it is no more: the merge policy merges it as it is"}}})
