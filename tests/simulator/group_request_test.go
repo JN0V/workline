@@ -321,24 +321,26 @@ func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
 // hands out 0 after the wrap; the reviewer blocks; the round fixes it;
 // the reviewer repeats its block on the fixed head, as an answered
 // finding was held again (#1356). The developer's next round holds the
-// finding wrong and pushes nothing: "The reviewer decides a finding is
-// fixed." A round with no fix waits for the tester or blocks its issue
-// for a person (roles/developer/docs/review-held.md); here neither: no
-// push comes, so the reviewer is never asked again, the issue stays the
-// developer's, and only the reconciler's summary says the pull request
-// stalled.
+// finding wrong, a note and no patch, as its task asks: "The reviewer
+// decides a finding is fixed." A round with no fix waits for the tester
+// or blocks its issue for a person (roles/developer/docs/review-held.md),
+// as a red check it does not fix does; here neither: no push comes, the
+// issue stays the developer's, and only the reconciler's summary says
+// the pull request stalled. The test wants the issue blocked for a
+// person, the finding named; the reviewer asked again on the same head
+// is not checked here: the pair's review judges a head once
+// (pair.review).
 func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
-	t.Skip("red: issues/no-fix-round-on-a-block-stalls.md (draft)")
-	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix-zero.yaml", "developer-eventbus-fix.yaml", "developer-eventbus-fix.yaml"))
-	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-blocks-zero.yaml"),
-		answerFile(t, "reviewer-blocks-zero-stale.yaml"), answerFile(t, "reviewer-change-clean.yaml"))
+	t.Skip("red: draft: no-fix-round-on-a-block-stalls")
+	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix-zero.yaml", "developer-eventbus-fix.yaml", "developer-eventbus-holds-wrong.yaml"))
+	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-blocks-zero.yaml"), answerFile(t, "reviewer-blocks-zero-stale.yaml"))
 	mr := p.toDeveloperRequest()
 	p.review()
 	for range 6 {
 		p.tick()
 		p.rounds()
 		p.review()
-		if is := p.item(); hasLabel(is, "workline:blocked") || p.count("reviewer") == 4 {
+		if hasLabel(p.item(), "workline:blocked") {
 			break
 		}
 	}
@@ -346,11 +348,9 @@ func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
 		t.Fatalf("the developer asked %d times, want 3: its pull request, its fix, its round with no fix; roles %v", c, p.chain())
 	}
 	is := p.item()
-	askedAgain := p.count("reviewer") == 4
-	blocked := hasLabel(is, "workline:blocked") && strings.Contains(strings.Join(comments(is), "\n"), "hands out 0")
-	if !askedAgain && !blocked {
-		t.Errorf("after a round with no fix on the reviewer's block, nobody acts: the reviewer asked %d times, the issue %v; last tick: %s",
-			p.count("reviewer"), is.Labels, p.last.Summary)
+	if c := comments(is); !hasLabel(is, "workline:blocked") || len(c) == 0 || !strings.Contains(c[len(c)-1], "hands out 0") {
+		t.Errorf("after a round with no fix on the reviewer's block, the issue is not blocked for a person, the finding named: labels %v; last tick: %s\n%s",
+			is.Labels, p.last.Summary, strings.Join(c, "\n"))
 	}
 	if r := p.request(mr.ID); r.Merged {
 		t.Errorf("merged with the reviewer's block unanswered: %+v", r)
