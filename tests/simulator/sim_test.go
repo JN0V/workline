@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -381,10 +382,11 @@ func answers(t *testing.T, file string) map[string][]string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// A developer's answer ending `[]`, alone or after its prose, is
-		// the end of a run that edited its worktree: its code is the
-		// diff, which the trial did not keep. The fake writes its own.
-		if last := strings.TrimSpace(string(data)); role == "developer" && (last == "[]" || strings.HasSuffix(last, "\n[]")) {
+		// A developer's answer with no code of its own, no patch and no
+		// diff (`[]`, prose, a note), is the end of a run that edited
+		// its worktree: its code is the diff, which the trial did not
+		// keep. The fake writes its own.
+		if role == "developer" && !hasCode(string(data)) {
 			continue
 		}
 		// The covers entries a tester's answer predates (ADR-0065,
@@ -396,6 +398,17 @@ func answers(t *testing.T, file string) map[string][]string {
 	}
 	return out
 }
+
+// hasCode says a developer's answer holds code of its own: a patch, or
+// a unified diff's `+++ ` line.
+func hasCode(answer string) bool {
+	return patchRe.MatchString(answer) || diffRe.MatchString(answer)
+}
+
+var (
+	patchRe = regexp.MustCompile(`(?m)^\s*- patch:`)
+	diffRe  = regexp.MustCompile(`(?m)^\s*\+\+\+ `)
+)
 
 func (w *world) state(t *testing.T) forge.FakeState {
 	var s forge.FakeState
