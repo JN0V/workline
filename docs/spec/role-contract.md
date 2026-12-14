@@ -161,6 +161,9 @@ re-ask: whole                   # refused for findings it can mend, its agent se
                                 # `delta`: only what changes, laid over the answer
                                 # refused (a patch by its files, a covers entry by
                                 # its scenario, anything else added)
+asks: 1                         # how often a run asks its agent again, at most: an
+                                # answer it could not read, or one post refused as
+                                # mendable (step 3); 1 when unset; the tester's 3
 acts: [note]                    # the kinds of act it applies; another is refused, the proposal whole.
                                 # Each act it applies as a comment carries a hidden record
                                 # (role, kind, run, day, commit, models, items read), the same for every role
@@ -354,8 +357,8 @@ token), **apply** (trusted, no AI key).
    line of context) is never replaced: it is applied after the agent's.
    With no agent, or none that answered, the fallback proposals are used alone.
    An answer that cannot be read as proposals (`agent-invalid-output`, with
-   what the YAML reader said) is asked for again once, the tester's up to
-   three times, on the same tier, with that error, after the errors of the
+   what the YAML reader said) is asked for again as often as the role's
+   `asks` says, once when unset, the tester's up to three times, on the same tier, with that error, after the errors of the
    answers before it that did not read either, the first first: the first
    is often the cause ([#2092](https://github.com/JN0V/workline/issues/2092)),
    when `post` did not block, or blocked for a role that never
@@ -377,8 +380,8 @@ token), **apply** (trusted, no AI key).
    [#964](https://github.com/JN0V/workline/issues/964), or do not build,
    [#1048](https://github.com/JN0V/workline/issues/1048)), is asked again
    the same way, for a role with `promote-after: 0`, with its findings:
-   the asks an unread answer gets, shared, never more: one, the
-   tester's three, each with its reason. The answer refused is kept as
+   the asks an unread answer gets, shared, never more: `asks`, one
+   unset, the tester's three, each with its reason. The answer refused is kept as
    `out/refused-N.yaml`, N the ask. A finding many places share is said
    once, its places listed. A role with `re-ask: delta` is asked for what
    changes alone: its answer is laid over the one refused before anything

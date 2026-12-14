@@ -1,0 +1,12 @@
+case: engine/role-asks-again-as-its-asks-says
+about: "A role's `asks` is how often an answer that cannot be read is asked again in a run: a role setting `asks: 3`, whose agent answers prose each time, is asked four times, then its answer is said unread; a role that omits it asks again once, as the documentalist does."
+given: {repo: basic}
+run:
+  role: asks-thrice
+  event: schedule
+  ai: "cmd:echo 'Here is my summary, in prose.'"
+expect:
+  status: pass
+  findings:
+    - {rule: agent-invalid-output}
+  agent-calls: 4

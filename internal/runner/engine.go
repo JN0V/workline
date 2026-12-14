@@ -719,12 +719,9 @@ func run(o Options, res *Result) error {
 	tier, failures := r.Model.Tier, 0
 	var intents, said []intent.Intention
 	var v *verdict.Verdict
-	// Asked again, an answer unread or one post said to mend: once, the
-	// tester thrice, each with its reason (no Draft: 7 of 45 runs → 1).
-	asks, maxAsks := 0, 1
-	if r.Name == "tester" {
-		maxAsks = 3
-	}
+	// Asked again, an answer unread or one post said to mend: as often as
+	// the role's `asks` says, once unset, each with its reason.
+	asks, maxAsks := 0, r.MaxAsks()
 	unasked := false       // a task the agent was not asked, nor answered: what pre gave it read by no one
 	var unreads []string   // why each answer of this run read not at all, the first first (#2092)
 	res.readSecond = false // a round's own task: its tester's answer read once
