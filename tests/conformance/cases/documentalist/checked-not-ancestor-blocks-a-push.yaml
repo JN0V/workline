@@ -1,0 +1,12 @@
+case: documentalist/checked-not-ancestor-blocks-a-push
+about: "At a push from a person's machine, a doc naming in `checked` a commit its base lacks still blocks, the doc named: the commits have not left the machine, and its author fixes `checked` before they do. Only on a pull request does the documentalist inform without blocking (ADR-0078, decision 13)."
+given:
+  repo: documented
+  setup:
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+    - "sed -i \"s/one hour/two hours/; s/^checked: .*/checked: $(git rev-parse --short HEAD)/\" docs/tech/auth.md && git commit -qam 'docs: follow tokens lasting two hours'"
+run: {role: documentalist, event: pre-push, input: {range: "HEAD~2..HEAD"}, ai: none}
+expect:
+  status: block
+  findings: [{rule: checked-not-ancestor, where: docs/tech/auth.md}]
+  no-findings: [{rule: checked-not-ancestor, message: "not blocking"}]

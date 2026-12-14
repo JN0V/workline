@@ -28,11 +28,11 @@ comment.
     their records say what to fix.
   - **Read on GitHub**; the checks not read are said (`checks-unread`).
 - **A user page taken over its budget** ([#2248](https://github.com/JN0V/workline/issues/2248)):
-  the documentalist blocks a page the change takes over its budget,
-  within it on the base; the route stops there, no reviewer runs. The
-  round reads that block from the annotations of the check
-  `workline findings` at its branch's head, and condenses or splits the
-  page. A page already over on the base only warns: nothing asked.
+  the round reads a documentalist's block from the annotations of the
+  check `workline findings` at its branch's head, and condenses or
+  splits the page. Since the documentalist only warns on a pull request
+  ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)),
+  none reaches it: a warning is never asked.
   Once a head: the head kept in the record (`docs-at`); no event wakes
   it, the hourly reconciler does.
 - **The issue's body changed** ([#1271](https://github.com/JN0V/workline/issues/1271)):

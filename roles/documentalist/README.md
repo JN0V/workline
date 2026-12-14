@@ -45,9 +45,12 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
   ([more](docs/push.md)):
   - a source may name a part of a file: a heading, a Go declaration, a
     YAML key;
-  - a `checked` a pull request sets must name a commit its base holds:
-    a squash merge drops the branch's commits, so the check fails
-    (`checked-not-ancestor`) on any other.
+  - a `checked` a push or a pull request sets should name a commit its
+    base holds, a squash merge dropping the branch's commits: any other
+    blocks a push, and is said on a pull request (`checked-not-ancestor`).
+- On a pull request, it informs: it lists what it finds, the docs it
+  suspects first, and never blocks
+  ([ADR-0078, decision 13](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
 - With no agent: finds the suspect docs, and checks sizes, duplicates, dead
   links, identifiers gone from the code, decisions superseded, derived
   blocks; when gardening, whether user pages serve their reader

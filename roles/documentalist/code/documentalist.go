@@ -711,7 +711,8 @@ const taskMaxChars = 40000
 
 // Pre finds suspect and pending docs, runs the hygiene checks, and writes the
 // suspect docs into task.md for the agent to judge. It exits 3 when a source
-// repository cannot be read: a source that was not read has not been checked.
+// repository cannot be read, or a check cannot run on a pull request: what
+// was not read has not been checked.
 // Each step is a method of preRun, in the order it runs.
 func Pre(runDir, repo string) int {
 	r, err := newPreRun(runDir, repo)
@@ -725,7 +726,11 @@ func Pre(runDir, repo string) int {
 		r.askRewrite, r.askReader, r.leaveForNextRound, r.writeTask,
 	} {
 		if err := step(); err != nil {
-			if _, ok := err.(sourceUnread); ok {
+			// A source not read, or, on a pull request, a check that could
+			// not run: never a pass (principle 12), never a block either
+			// (informs): exit 3, held as blocked-external until a run reads
+			// it (the engine lot's review, finding 3).
+			if _, ok := err.(sourceUnread); ok || informs() {
 				fmt.Fprintln(os.Stderr, "documentalist:", err)
 				return 3
 			}
@@ -1166,8 +1171,9 @@ func (r *preRun) checkHygiene() error {
 	}
 	counts := CountsOff(r.repo, tree, counted)
 	// The budgets of the user pages a merge request takes over, within them
-	// on its base, block with no agent, as a new lint finding does; a page
-	// over on its base only warns: that debt is gardening's.
+	// on its base, are said apart, a warning, with no agent (#2248); a page
+	// over on its base is listed: that debt is gardening's. Neither blocks:
+	// on a pull request the documentalist informs.
 	pages := userPages(tree, s.Reader)
 	for _, p := range append(append(r.problems, gone...), counts...) {
 		if r.onMain && p.Rule == "links-not-checked" {
@@ -1178,7 +1184,7 @@ func (r *preRun) checkHygiene() error {
 			f.Level = "block" // a check that could not run is not a pass
 		}
 		if doc, _, _ := strings.Cut(p.Where, "#"); (p.Rule == "doc-too-long" || p.Rule == "section-too-long") && os.Getenv("WORKLINE_EVENT") == "merge-request" && slices.Contains(pages, doc) && takenOver(r.repo, rangeOf(r.runDir), doc, tree.Docs[doc], p.Key, s.Budgets) {
-			f.Level, f.Message = "block", f.Message+"; "+docmark.TakenOver // the developer's round reads it back (#2248)
+			f.Level, f.Message = "warn", f.Message+"; "+docmark.TakenOver
 		}
 		r.findings = append(r.findings, f)
 	}
@@ -1880,7 +1886,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 // Post judges the agent's patches, then turns the findings into a verdict.
 // Suspect and pending docs are reported for a person, unless a patch handled
 // them; a source that could not be judged, or a check that could not run,
-// blocks.
+// blocks, and on a pull request holds the run (exit 3).
 func Post(runDir, repo string) int {
 	var findings []verdict.Finding
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "findings.yaml")); err == nil {
@@ -2116,7 +2122,7 @@ func Post(runDir, repo string) int {
 			}
 		}
 	}
-	blocking := 0
+	blocking, unrun := 0, 0
 	var kept []verdict.Finding
 	said := map[string]bool{}
 	for _, f := range findings {
@@ -2153,7 +2159,13 @@ func Post(runDir, repo string) int {
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
 		}
-		if f.Level == "block" {
+		switch {
+		case f.Level == "block" && informs() && notRun[f.Rule]:
+			unrun++
+			f.Level = ""
+		case f.Level == "block" && informs():
+			f.Level, f.Message = "warn", f.Message+"; "+informsSaid
+		case f.Level == "block":
 			blocking++
 			f.Level = ""
 		}
@@ -2188,11 +2200,13 @@ func Post(runDir, repo string) int {
 	}
 	v := verdict.Verdict{Status: verdict.Pass, Findings: kept}
 	// Nothing of the answer was refused: what blocks — a check that could
-	// not run, a page taken over its budget — is not the answer's, and
-	// asking the agent again would change none of it.
+	// not run — is not the answer's, and asking the agent again would
+	// change none of it.
 	switch {
+	case unrun > 0:
+		v.Status, v.Summary = verdict.BlockedExternal, "some docs checks could not run: held until a run reads them"
 	case blocking > 0:
-		v.Status, v.Summary, v.Final = verdict.Block, "some sources could not be judged, some checks could not run, or a page went over its budget", true
+		v.Status, v.Summary, v.Final = verdict.Block, "some sources could not be judged, or some checks could not run", true
 	case len(intents) > 0:
 		v.Summary = "docs updated"
 	case slices.ContainsFunc(kept, func(f verdict.Finding) bool { return f.Rule == verdict.WaitsForReady }):
@@ -2204,7 +2218,7 @@ func Post(runDir, repo string) int {
 	}
 	if c, ok, err := personComment(runDir); err != nil {
 		return fail(err)
-	} else if ok && v.Status != verdict.Block {
+	} else if ok && v.Status == verdict.Pass {
 		// What was said of the docs left to a person, kept for the next head.
 		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), append(intents, c)); err != nil {
 			return fail(err)
@@ -2213,11 +2227,34 @@ func Post(runDir, repo string) int {
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); err != nil {
 		return fail(err)
 	}
-	if v.Status == verdict.Block {
+	switch v.Status {
+	case verdict.Block:
 		return 1
+	case verdict.BlockedExternal:
+		return 3
 	}
 	return 0
 }
+
+// informs says the run is on a pull request, where the documentalist
+// lists what it finds and never blocks (decision 13 of
+// docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md): a
+// pull request owes no docs (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, cut 3).
+// What would block elsewhere is said as a warning, but a check that could
+// not run (notRun), which is no information: never a pass (principle 12),
+// the run is held blocked-external, as Pre's step errors are. A push from a
+// person's machine still blocks.
+func informs() bool { return os.Getenv("WORKLINE_EVENT") == "merge-request" }
+
+// notRun are the rules of a check that could not run: on a pull request
+// they hold the run, where a finding is only said.
+var notRun = map[string]bool{
+	"shallow-clone": true, "unknown": true, "derive-unknown": true,
+	"derive-failed": true, "setting-missing": true,
+}
+
+// informsSaid ends a warning that blocks on another event.
+const informsSaid = "said, not blocking: on a pull request the documentalist informs"
 
 func sortedDocs(m map[string]*suspectDoc) []string { return slices.Sorted(maps.Keys(m)) }
 
