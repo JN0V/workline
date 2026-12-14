@@ -89,6 +89,7 @@ func TestChainIssueToMerge(t *testing.T) {
 	if task := p.taskOf("documentalist", 1); !strings.Contains(task, eventBusDocPath) {
 		t.Errorf("the documentalist's task names no event bus page:\n%s", task)
 	}
+	vouched(t, strings.Join(comments(p.request(mr.ID)), "\n"), second.Head)
 
 	// The person's yes, the forge's merge, the line after it.
 	s := p.w.state(t)

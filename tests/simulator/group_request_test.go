@@ -7,6 +7,7 @@ package simulator
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -231,8 +232,20 @@ func TestGroupRequestCommitterDocumentalistReviewer(t *testing.T) {
 	if got := p.git("rev-parse", "origin/"+mr.Branch); got != head {
 		t.Errorf("the branch moved: %s, was %s; the documentalist pushes nothing to a person's pull request", got, head)
 	}
-	if c := strings.Join(comments(p.request(mr.ID)), "\n"); !strings.Contains(c, eventBusDocPath) {
-		t.Errorf("no comment on the pull request names the page:\n%s", c)
+	vouched(t, strings.Join(comments(p.request(mr.ID)), "\n"), head)
+}
+
+// vouchedAt finds the `checked` a vouch's diff proposes.
+var vouchedAt = regexp.MustCompile(`(?m)^\+checked: ([0-9a-f]{7,40})\s*$`)
+
+// vouched checks the documentalist's vouch is proposed on the pull
+// request: a comment names the event bus page and holds its diff,
+// `checked` moved to head, every placeholder filled (fromTask).
+func vouched(t *testing.T, comments, head string) {
+	t.Helper()
+	m := vouchedAt.FindStringSubmatch(comments)
+	if !strings.Contains(comments, eventBusDocPath) || m == nil || !strings.HasPrefix(head, m[1]) || strings.Contains(comments, "{{") {
+		t.Errorf("no comment on the pull request proposes the page's `checked` moved to %.12s:\n%s", head, comments)
 	}
 }
 
