@@ -355,7 +355,8 @@ hold:
   block on a page's budget asked as a round
   ([#2248](https://github.com/JN0V/workline/issues/2248)), no longer
   reached since a page over its budget is a warning (its cases
-  `developer/docs-block-is-a-round`, `docs-block-read-once` with it).
+  `developer/docs-block-is-a-round`, `developer/docs-block-read-once`
+  with it).
   A docs check that could not run blocks the pull request: workline's
   own red check, said on the pull request; it asks the developer no
   round (a `workline` check is never the developer's).
