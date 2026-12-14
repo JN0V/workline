@@ -1,8 +1,8 @@
 ---
 sources:
-  - cmd/workline/main.go#prePushLine
-  - cmd/workline/main.go#docsJudgedRef
-  - cmd/workline/main.go#docsCmd
+  - cmd/workline/hooks.go#prePushLine
+  - cmd/workline/docs.go#docsJudgedRef
+  - cmd/workline/docs.go#docsCmd
   - internal/machine/review/review.go#Docs
   - roles/documentalist/code/documentalist.go#preRun.findSuspects
   - roles/documentalist/code/documentalist.go#rangeFiles

@@ -4,7 +4,6 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - roles/developer/code/developer.go#Pre
   - roles/developer/code/developer.go#Post
-  - roles/developer/code/developer.go#pick
   - roles/developer/code/developer.go#SettingsFrom
   - roles/developer/code/developer.go#Held
   - roles/developer/code/conflict.go#conflictPre
