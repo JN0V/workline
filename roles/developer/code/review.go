@@ -234,7 +234,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	r.Branch, r.Description, r.Draft = mr.Branch, mr.Body, mr.Draft
 	if a.Handed {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "a person has its pull request: the developer runs no more rounds",
-			Findings: []verdict.Finding{{Rule: "review-to-a-person", Level: "info", Where: where, Message: fmt.Sprintf("past round %d, a person of the project takes it from here", a.Round)}}})
+			Findings: []verdict.Finding{{Rule: "review-to-a-person", Level: "info", Where: where, Message: fmt.Sprintf("past round %d, a person of the project takes it from here", reviewRounds(a))}}})
 	}
 	// Its merge refused for a conflict with its base (ADR-0067): the
 	// round merges the base in, and asks nothing else.
@@ -322,8 +322,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("no agent: %d finding%s wait for a run with one, no round counted", len(r.Asked), devmark.Plural(len(r.Asked))),
 			Findings: []verdict.Finding{{Rule: "no-agent", Level: "warn", Where: where, Message: "fixing a finding is judgement on code: with no agent, nothing is fixed (principle 5); waiting: " + strings.Join(texts(r.Asked), "; ")}}})
 	}
-	n := a.Round + 1
-	r.FiveWhys = n >= 3 && !a.Whys && slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return slices.Contains(a.Seen, x.Key) })
+	r.FiveWhys = reviewRounds(a)+1 >= 3 && !a.Whys && slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return slices.Contains(a.Seen, x.Key) })
 	if is == nil {
 		if is, bounds, err = roundBounds(f, b, repo, a, issue); err != nil {
 			return external(err)
@@ -1316,9 +1315,11 @@ func writeVerdict(runDir string, v verdict.Verdict) int {
 	return 0
 }
 
-// roundOf names round r: its number, its disputes of s.Rounds, itself one when it answers a blocking finding.
+// roundOf names round r: its number among the review rounds, clean merges
+// of the base not counted (reviewRounds), its disputes of s.Rounds, itself
+// one when it answers a blocking finding.
 func roundOf(r round, s Settings) string {
-	return fmt.Sprintf("round %d, %d of %d on a blocking finding", r.Record.Round+1, disputes(devmark.Act{Rounds: append(slices.Clone(r.Record.Rounds), devmark.Round{Asked: texts(r.Asked)})}), s.Rounds)
+	return fmt.Sprintf("round %d, %d of %d on a blocking finding", reviewRounds(r.Record)+1, disputes(devmark.Act{Rounds: append(slices.Clone(r.Record.Rounds), devmark.Round{Asked: texts(r.Asked)})}), s.Rounds)
 }
 
 // reviewRounds counts its rounds of any kind but a clean merge of its base:
