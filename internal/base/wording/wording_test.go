@@ -25,3 +25,17 @@ func TestPlural(t *testing.T) {
 		}
 	}
 }
+
+// Given a text over lines, When it is put on one line, Then each run of
+// white space is one space, and a cut keeps max characters then "…".
+func TestOneLine(t *testing.T) {
+	if got := OneLine("  a\tb\n\n c  "); got != "a b c" {
+		t.Errorf("OneLine = %q", got)
+	}
+	if got := OneLineCut("é b\nc d", 3); got != "é b…" {
+		t.Errorf("OneLineCut = %q", got)
+	}
+	if got := OneLineCut("a b", 3); got != "a b" {
+		t.Errorf("OneLineCut under max = %q", got)
+	}
+}

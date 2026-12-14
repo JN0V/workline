@@ -104,7 +104,7 @@ func lineBody(s Settings, f Finding) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**workline reviewer** · %s · %s\n\n**Important: %s**\n\n%s\n", holds(s.blocking(f)), f.Lens, f.Title, f.Why)
 	if f.Claim != "" {
-		fmt.Fprintf(&b, "\nThe author said: “%s”\n", oneLine(f.Claim, 300))
+		fmt.Fprintf(&b, "\nThe author said: “%s”\n", wording.OneLineCut(f.Claim, 300))
 	}
 	if f.Symptom != nil {
 		fmt.Fprintf(&b, "\nIt shows at `%s`.\n", f.Symptom.Path)

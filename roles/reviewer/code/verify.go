@@ -141,7 +141,7 @@ func askVerifier(runDir, repo string, v *Review) {
 // already: the next run asks the reader again.
 func notRead(v *Review, st state, why string) {
 	v.Verifier = &Verified{NoAnswer: why}
-	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+oneLine(why, 200)+": the change is not reviewed", "; ")
+	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+wording.OneLineCut(why, 200)+": the change is not reviewed", "; ")
 	v.Complete, v.Record = false, st.Record
 	v.Record.Blocks = st.Standing
 	if v.Status != verdict.Block {
@@ -152,7 +152,7 @@ func notRead(v *Review, st state, why string) {
 // unverified says that the verifier gave no answer, and why: the review
 // stands as it was.
 func unverified(v Review, s Settings, why string) Review {
-	v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+oneLine(why, 200)
+	v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+wording.OneLineCut(why, 200)
 	return v
 }
 
@@ -180,9 +180,9 @@ func verified(runDir, why string) int {
 	switch {
 	case why != "answered":
 	case len(unread) > 0: // a hold never lost to its form: no answer, asked again
-		why = "a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: " + oneLine(unread[0], 200)
+		why = "a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: " + wording.OneLineCut(unread[0], 200)
 	case len(vf.Added)+len(vf.Warned) == 0 && !clean:
-		why = "refused, in none of its forms: " + oneLine(said, 200)
+		why = "refused, in none of its forms: " + wording.OneLineCut(said, 200)
 	}
 	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), wording.Plural(len(vf.Warned), "warning", "warnings"))
 	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
@@ -190,7 +190,7 @@ func verified(runDir, why string) int {
 		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, wording.Plural(n, "warning", "warnings"), len(vf.Added))
 	}
 	if why != "answered" {
-		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+oneLine(why, 200)
+		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+wording.OneLineCut(why, 200)
 	}
 	if err := errors.Join(writeJSON(filepath.Join(runDir, "out", "review.json"), v), os.WriteFile(filepath.Join(dir, "said"), []byte(line+"\n"), 0o644)); err != nil {
 		return fail(err)

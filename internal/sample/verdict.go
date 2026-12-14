@@ -14,6 +14,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -298,7 +299,7 @@ func settle(a *Act, m *material, answer []intent.Intention) {
 		a.Verdict, a.Why = "not-read", "the judge answered no note; for a person"
 		return
 	case word != "true" && word != "false":
-		a.Verdict, a.Why = "not-read", fmt.Sprintf("the judge's note says neither true nor false (%q); for a person", oneLine(note, 120))
+		a.Verdict, a.Why = "not-read", fmt.Sprintf("the judge's note says neither true nor false (%q); for a person", wording.OneLineCut(note, 120))
 		return
 	case word == m.holds:
 		a.Verdict = "true"
@@ -342,7 +343,7 @@ func settle(a *Act, m *material, answer []intent.Intention) {
 	}
 	a.Verdict = "unproven"
 	if a.Why == "" {
-		a.Why = "said wrong, " + oneLine(note, 200) + ", with no quote found again: for a person"
+		a.Why = "said wrong, " + wording.OneLineCut(note, 200) + ", with no quote found again: for a person"
 	}
 }
 

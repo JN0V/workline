@@ -424,7 +424,7 @@ func readGates(file string) ([]inspectmark.Found, []string, error) {
 		for _, c := range st.New.Checks {
 			if c.Fix != "" && c.New > 0 {
 				fixes[c.ID] = c.Fix
-				said = append(said, fmt.Sprintf("Not triaged: `%s`'s %d new %s, its fix a command: `%s`.", oneLine(c.ID), c.New, wording.Plural(c.New, "finding", "findings"), oneLine(c.Fix)))
+				said = append(said, fmt.Sprintf("Not triaged: `%s`'s %d new %s, its fix a command: `%s`.", wording.OneLine(c.ID), c.New, wording.Plural(c.New, "finding", "findings"), wording.OneLine(c.Fix)))
 			}
 		}
 		for _, f := range st.New.Findings {
@@ -513,14 +513,12 @@ func input(runDir, name string) string {
 // text is an answer's text as shown and kept: one line, cut.
 func text(v any) string {
 	s, _ := v.(string)
-	s = oneLine(s)
+	s = wording.OneLine(s)
 	if len(s) > textMax {
 		s = strings.ToValidUTF8(s[:textMax], "") + "…"
 	}
 	return s
 }
-
-func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 // number reads an integer an answer gave, as YAML reads it.
 func number(v any) (int, bool) {

@@ -306,12 +306,12 @@ func cell(s string) string { return strings.ReplaceAll(span(s), "|", `\|`) }
 
 // span is text in a code span, its backticks taken out.
 func span(s string) string {
-	return "`" + strings.ReplaceAll(oneLine(s), "`", "'") + "`"
+	return "`" + strings.ReplaceAll(wording.OneLine(s), "`", "'") + "`"
 }
 
 // inert is a run's text made one line, cut, its mentions and HTML defused.
 func inert(s string, n int) string {
-	s = oneLine(s)
+	s = wording.OneLine(s)
 	if len(s) > n {
 		s = strings.ToValidUTF8(s[:n], "") + "…"
 	}

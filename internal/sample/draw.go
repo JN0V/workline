@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/reviewmark"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -610,7 +611,7 @@ func actWords(a Act) string {
 		fmt.Fprintf(&b, "the %s's %s, %s", a.Role, a.Kind, a.Ref)
 	}
 	if a.Line != "" {
-		fmt.Fprintf(&b, ": %s", oneLine(a.Line, 200))
+		fmt.Fprintf(&b, ": %s", wording.OneLineCut(a.Line, 200))
 	}
 	return b.String()
 }
@@ -639,13 +640,4 @@ func kindWords(c Count) string {
 		return "code written"
 	}
 	return "`" + c.Kind + "`"
-}
-
-// oneLine is a text on one line, cut past max characters.
-func oneLine(t string, max int) string {
-	t = strings.Join(strings.Fields(t), " ")
-	if r := []rune(t); len(r) > max {
-		t = string(r[:max]) + "…"
-	}
-	return t
 }

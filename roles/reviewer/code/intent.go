@@ -10,6 +10,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -215,14 +216,14 @@ func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
 		}
 		notes, err := b.Notes(t)
 		if err != nil {
-			fmt.Fprintf(&out, "\n### On %s\n\nIts comments could not be read (%s): none is shown.\n", where, oneLine(err.Error(), 200))
+			fmt.Fprintf(&out, "\n### On %s\n\nIts comments could not be read (%s): none is shown.\n", where, wording.OneLineCut(err.Error(), 200))
 			continue
 		}
 		// Workline's own: its account wrote it and it holds a marker; a
 		// person's quoting a marker's name is a person's (#2669).
 		kept, err := forge.KeptOf(f, notes)
 		if err != nil {
-			fmt.Fprintf(&out, "\n### On %s\n\nWho wrote its comments could not be read (%s): none is shown.\n", where, oneLine(err.Error(), 200))
+			fmt.Fprintf(&out, "\n### On %s\n\nWho wrote its comments could not be read (%s): none is shown.\n", where, wording.OneLineCut(err.Error(), 200))
 			continue
 		}
 		head := false
@@ -287,7 +288,7 @@ func rolesSaid(repo string, limit int) string {
 	}
 	kept, err := forge.ReadKept(f, *t)
 	if err != nil {
-		return rolesHead + "Its answers could not be read (" + oneLine(err.Error(), 200) + "): none is shown.\n"
+		return rolesHead + "Its answers could not be read (" + wording.OneLineCut(err.Error(), 200) + "): none is shown.\n"
 	}
 	var b strings.Builder
 	said := kept.Each("<!-- workline:sticky=tester/" + testmark.TesterAnswerKey)

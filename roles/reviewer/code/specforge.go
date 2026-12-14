@@ -498,7 +498,7 @@ func specComment(v Review, r record.SpecReview, rounds int, mine []string) strin
 	if len(v.Questions) > 0 {
 		b.WriteString("**Questions for a person**\n\nNot defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.\n\n")
 		for _, q := range v.Questions {
-			fmt.Fprintf(&b, "- `%s` (%s): %s On: “%s”\n", q.Where, q.Lens, oneLine(q.Decision, 300), oneLine(q.Cause.Quote, 200))
+			fmt.Fprintf(&b, "- `%s` (%s): %s On: “%s”\n", q.Where, q.Lens, wording.OneLineCut(q.Decision, 300), wording.OneLineCut(q.Cause.Quote, 200))
 		}
 		b.WriteString("\n")
 	}

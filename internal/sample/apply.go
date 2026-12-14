@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/runner"
@@ -340,7 +341,7 @@ func synthesis(res *Result, rs []Row) string {
 	}
 	for i, a := range res.Drawn {
 		if a.Verdict == "false" {
-			l := fmt.Sprintf("- %d. %s — %s", len(res.Reads)+i+1, oneLine(actWords(Act{Role: a.Role, Kind: a.Kind, Ref: a.Ref, Where: a.Where, Day: a.Day, By: a.By, In: a.In}), 160), panelLine(a.Panel))
+			l := fmt.Sprintf("- %d. %s — %s", len(res.Reads)+i+1, wording.OneLineCut(actWords(Act{Role: a.Role, Kind: a.Kind, Ref: a.Ref, Where: a.Where, Day: a.Day, By: a.By, In: a.In}), 160), panelLine(a.Panel))
 			if a.Defect != nil && a.Defect.Said != "" {
 				l += "; " + a.Defect.Said
 			}
@@ -439,7 +440,7 @@ func actsSection(res *Result) string {
 			case a.Role == reviewRole:
 				done = "its last review"
 			}
-			line := oneLine(a.Line, 300)
+			line := wording.OneLineCut(a.Line, 300)
 			if a.Role != productOwner && a.By != "" && !strings.Contains(line, a.By) {
 				line += " (" + a.By + ")"
 			}

@@ -87,13 +87,13 @@ func task(repo string, s Settings, run Run, asked []inspectmark.Found) string {
 		"Their verdict decides whether the change may merge: you never change it. At the head, %s.\n\n", wording.Short(run.Head))
 	b.WriteString("For each finding to triage, answer one `triage`: why it matters in this project, in its own words, from the code shown; what to change; whether it looks like a false positive, and why; and its place in the order to fix every finding listed here, 1 the first.\n\n")
 	for _, f := range asked {
-		fmt.Fprintf(&b, "## %s — `%s`, %s", f.ID, oneLine(f.Name()), f.Where())
+		fmt.Fprintf(&b, "## %s — `%s`, %s", f.ID, wording.OneLine(f.Name()), f.Where())
 		if f.Level != "" {
 			fmt.Fprintf(&b, " (%s)", f.Level)
 		}
 		b.WriteString("\n\n")
 		if f.Message != "" {
-			fmt.Fprintf(&b, "%s\n\n", oneLine(f.Message))
+			fmt.Fprintf(&b, "%s\n\n", wording.OneLine(f.Message))
 		}
 		b.WriteString(around(repo, run.Head, f, s.LinesAround))
 		b.WriteString("\n")
@@ -112,7 +112,7 @@ func task(repo string, s Settings, run Run, asked []inspectmark.Found) string {
 			if t.FalsePositive {
 				fp = " (likely a false positive)"
 			}
-			fmt.Fprintf(&b, "- %s — `%s`, %s: %s%s\n", f.ID, oneLine(f.Name()), f.Where(), t.Matters, fp)
+			fmt.Fprintf(&b, "- %s — `%s`, %s: %s%s\n", f.ID, wording.OneLine(f.Name()), f.Where(), t.Matters, fp)
 		}
 	}
 	return b.String()
@@ -295,12 +295,12 @@ func mergeRequest() *forge.Target {
 }
 
 // span is text in a code span, its backticks taken out.
-func span(s string) string { return "`" + strings.ReplaceAll(oneLine(s), "`", "'") + "`" }
+func span(s string) string { return "`" + strings.ReplaceAll(wording.OneLine(s), "`", "'") + "`" }
 
 // inert is the agent's text as the comment shows it: one line, its
 // mentions and HTML defused.
 func inert(s string) string {
-	s = strings.ReplaceAll(oneLine(s), "@", "@\u200b")
+	s = strings.ReplaceAll(wording.OneLine(s), "@", "@\u200b")
 	return strings.NewReplacer("<", "&lt;", ">", "&gt;").Replace(s)
 }
 

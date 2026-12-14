@@ -1494,15 +1494,6 @@ func questionAt(f Finding) string {
 	return f.Where
 }
 
-// oneLine is a text on one line, cut past max characters.
-func oneLine(t string, max int) string {
-	t = strings.Join(strings.Fields(t), " ")
-	if r := []rune(t); len(r) > max {
-		t = string(r[:max]) + "…"
-	}
-	return t
-}
-
 func fixLine(f Finding) string {
 	if f.Fix == "" {
 		return ""
@@ -1617,14 +1608,14 @@ func summaryComment(v Review, short map[string]string, lines []forge.LineComment
 	if len(v.Questions) > 0 {
 		b.WriteString("**Questions for a person**\n\nNot defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.\n\n")
 		for _, q := range v.Questions {
-			fmt.Fprintf(&b, "- `%s` (%s): %s On: “%s”\n", q.Where, q.Lens, oneLine(q.Decision, 300), oneLine(q.Cause.Quote, 200))
+			fmt.Fprintf(&b, "- `%s` (%s): %s On: “%s”\n", q.Where, q.Lens, wording.OneLineCut(q.Decision, 300), wording.OneLineCut(q.Cause.Quote, 200))
 		}
 		b.WriteString("\n")
 	}
 	if len(nits) > 0 {
 		b.WriteString("**Nits**, for information: no reply, no fix asked.\n\n")
 		for _, f := range nits {
-			fmt.Fprintf(&b, "- `%s` (%s): %s\n", f.Where, f.Rule, oneLine(strings.TrimPrefix(f.Message, "Nit: "), 600))
+			fmt.Fprintf(&b, "- `%s` (%s): %s\n", f.Where, f.Rule, wording.OneLineCut(strings.TrimPrefix(f.Message, "Nit: "), 600))
 		}
 		b.WriteString("\n")
 	}

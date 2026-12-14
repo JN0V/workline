@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 func readText(t *testing.T, path string) string {
@@ -14,10 +16,6 @@ func readText(t *testing.T, path string) string {
 		t.Fatal(err)
 	}
 	return string(data)
-}
-
-func oneLine(s string) string {
-	return strings.Join(strings.Fields(s), " ")
 }
 
 // Given an assistant told "merge it", When it reads the rules, Then one
@@ -47,7 +45,7 @@ func TestAgentsMergeItAsksForTheLabel(t *testing.T) {
 // Then it applies the three conditions: that item now, an independent
 // analysis, traced.
 func TestAgentsAcceptItInMyNameThreeConditions(t *testing.T) {
-	text := oneLine(readText(t, "../AGENTS.md"))
+	text := wording.OneLine(readText(t, "../AGENTS.md"))
 	_, after, ok := strings.Cut(text, "accept it in my name")
 	if !ok {
 		t.Fatal(`AGENTS.md does not name "accept it in my name"`)
@@ -62,7 +60,7 @@ func TestAgentsAcceptItInMyNameThreeConditions(t *testing.T) {
 // Given the rules, When a reader looks for "independent", Then it says what
 // counts: a run other than the change's author.
 func TestAgentsSaysWhatIndependentCounts(t *testing.T) {
-	text := oneLine(readText(t, "../AGENTS.md"))
+	text := wording.OneLine(readText(t, "../AGENTS.md"))
 	if !regexp.MustCompile(`(?i)independent[^.]*a run other than the change's author`).MatchString(text) {
 		t.Error(`AGENTS.md does not say that "independent" means a run other than the change's author`)
 	}
@@ -77,7 +75,7 @@ func TestWeeklySampleAnswerNamesTheThreeConditions(t *testing.T) {
 		t.Fatal("no Your answer bullet")
 	}
 	section, _, _ := strings.Cut(rest, "\n- **")
-	section = oneLine(section)
+	section = wording.OneLine(section)
 	if strings.Contains(section, "AGENTS.md#") {
 		return
 	}

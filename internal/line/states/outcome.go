@@ -19,6 +19,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -239,13 +240,7 @@ func (e *Errors) with(o verdict.Outcome, now time.Time) *Errors {
 
 // oneLine is a run's word on its error, one line, short enough for a
 // record kept in a comment.
-func oneLine(s string) string {
-	s = strings.Join(strings.Fields(s), " ")
-	if r := []rune(s); len(r) > 600 {
-		s = string(r[:600]) + "…"
-	}
-	return s
-}
+func oneLine(s string) string { return wording.OneLineCut(s, 600) }
 
 // retry is what a step's machine errors make of it at now: run again
 // (due), wait until a time (until), or wait for a person (spent, why).
