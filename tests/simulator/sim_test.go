@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -61,7 +62,7 @@ type trace struct {
 // traces are the trial's issues as round 3 left them on 2026-11-04 (#757),
 // and the five it merged taken back to how they were opened, the path
 // that works. Each blocked one was blocked by the machine, not by a
-// person's question (pending.txt says how): an agent that progresses
+// person's question (red_test.go says how): an agent that progresses
 // takes every one to Done. Then workline's own eleventh run (#757,
 // 2026-11-04), its three bugs merged with no person, as they were opened;
 // the answer kinds on the trial's issues, each named for what it plays;
@@ -101,6 +102,10 @@ var traces = func() []trace {
 		trace{name: "trial-20-broken-test", file: "trial-20", fresh: true, end: "done", by: one("tester", broken)},
 		trace{name: "trial-3-broken-test", file: "trial-3", fresh: true, end: "done", by: one("tester", broken)},
 		trace{name: "trial-3-broken-code", file: "trial-3", fresh: true, end: "done", by: one("developer", broken)},
+		// The developer's code never building, twice a run: its third
+		// run, on its second's input, is a retry within the machine-error
+		// budget (I2 allows it), then the issue waits on a person.
+		trace{name: "trial-3-broken-code-again", file: "trial-3", fresh: true, end: "waiting:", by: map[string][]outcome{"developer": {broken, broken, broken, broken, broken, broken}}},
 		// #1075: a new file's hunk miscounted, the tester's; then the
 		// developer's, on the header it changes. On #3: #37 as it was
 		// opened has no Need the fake can ready.
@@ -120,14 +125,16 @@ var traces = func() []trace {
 		// Needs input, from each source: the engine (the product owner's
 		// files), the product owner (the tester's no test), a person (the
 		// product owner's question, unanswered: the issue waits on its
-		// reporter). The developer's file beyond its Scope asks no one:
-		// applied, listed (ADR-0065, change 2).
+		// reporter, then past acts.ask.wait, 24 h from the question's
+		// comment as the forge dates it, the product owner takes its
+		// assumption, and the issue goes on to Done). The developer's file
+		// beyond its Scope asks no one: applied, listed (ADR-0065, change 2).
 		trace{name: "trial-35-needs-engine", file: "trial-35", fresh: true, end: "done", by: one("product-owner", needsEngine)},
 		trace{name: "trial-35-needs-po-test", file: "trial-35", fresh: true, end: "done", by: one("tester", needsRole)},
 		// #1047, #1059: the tester short of code says what it lacks.
 		trace{name: "trial-35-tester-needs", file: "trial-35", fresh: true, end: "done", by: one("tester", needsEngine)},
 		trace{name: "trial-35-needs-po-code", file: "trial-35", fresh: true, end: "done", by: one("developer", needsRole)},
-		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "waiting:", by: one("product-owner", needsPerson), who: person{silent: true}},
+		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "done", by: one("product-owner", needsPerson), who: person{silent: true}},
 		// #2780: the person's yes lands on #34's drafts, then the product
 		// owner's agent would ask the person: the engine readies it with
 		// no agent, so no question is posted that nothing waits on (seed
@@ -281,6 +288,7 @@ func TestMain(m *testing.M) {
 
 // world is one trace's run: its repository, its forge file, its agent.
 type world struct {
+	t                  testing.TB // its test: a forge file it cannot read or write fails it
 	repo, forge, roles string
 	cfg                *routing.Config
 	agent              *simAgent
@@ -350,7 +358,7 @@ func newWorld(t *testing.T, tr trace, a *simAgent) *world {
 		t.Fatal(err)
 	}
 	a.work = work
-	w := &world{repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}, told: map[int]string{}}
+	w := &world{t: t, repo: repo, forge: f, roles: roles, cfg: cfg, agent: a, who: tr.who, waited: map[int]int{}, told: map[int]string{}}
 	w.trialBranches(t)
 	return w
 }
@@ -358,7 +366,8 @@ func newWorld(t *testing.T, tr trace, a *simAgent) *world {
 // answers are the trial's agent answers on a trace's issue, a role's in
 // the order it gave them: traces/answers/<file>/<n>-<role>.txt, each
 // the agent's answer a run of the trial kept (its out/agent-answer.txt),
-// run by run of the round. A developer's `[]` is left out: its code was
+// run by run of the round. A developer's answer with no code of its own
+// (`[]`, prose, a note) is left out: its code was
 // in its worktree, which the run did not keep; the fake writes its own.
 // A <n>-<role>.txt.covers beside one is given after it.
 func answers(t *testing.T, file string) map[string][]string {
@@ -374,7 +383,11 @@ func answers(t *testing.T, file string) map[string][]string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if role == "developer" && strings.TrimSpace(string(data)) == "[]" {
+		// A developer's answer with no code of its own, no patch and no
+		// diff (`[]`, prose, a note), is the end of a run that edited
+		// its worktree: its code is the diff, which the trial did not
+		// keep. The fake writes its own.
+		if role == "developer" && !hasCode(string(data)) {
 			continue
 		}
 		// The covers entries a tester's answer predates (ADR-0065,
@@ -386,6 +399,17 @@ func answers(t *testing.T, file string) map[string][]string {
 	}
 	return out
 }
+
+// hasCode says a developer's answer holds code of its own: a patch, or
+// a unified diff's `+++ ` line.
+func hasCode(answer string) bool {
+	return patchRe.MatchString(answer) || diffRe.MatchString(answer)
+}
+
+var (
+	patchRe = regexp.MustCompile(`(?m)^\s*- patch:`)
+	diffRe  = regexp.MustCompile(`(?m)^\s*\+\+\+ `)
+)
 
 func (w *world) state(t *testing.T) forge.FakeState {
 	var s forge.FakeState
@@ -405,14 +429,13 @@ func (w *world) run(at time.Time) *states.Result {
 	_ = os.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	defer func() { _ = os.Unsetenv(clock.Fixed) }()
 	defer agent.Hook("sim", w.agent)()
-	before, err := w.read()
+	before := w.mustRead()
 	n := len(w.agent.calls)
 	res := states.RunWith(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
 		Forge: "fake:" + w.forge, OpenMergeRequest: true}, &states.Gates{})
 	w.agent.attribute(n, res.Woke)
-	if err == nil {
-		w.dateLabels(before, at)
-	}
+	w.dateLabels(before, at)
+	w.datePushes(at)
 	return res
 }
 
@@ -434,14 +457,34 @@ func (w *world) read() (forge.FakeState, error) {
 	return s, err
 }
 
+// mustRead is the forge's state; one it cannot read fails the test.
+func (w *world) mustRead() forge.FakeState {
+	w.t.Helper()
+	s, err := w.read()
+	if err != nil {
+		w.t.Fatalf("the forge's state: %v", err)
+	}
+	return s
+}
+
+// write writes the forge's state; one it cannot write fails the test.
+func (w *world) write(s forge.FakeState) {
+	w.t.Helper()
+	data, err := json.Marshal(s)
+	if err == nil {
+		err = os.WriteFile(w.forge, data, 0o644)
+	}
+	if err != nil {
+		w.t.Fatalf("the forge's state: %v", err)
+	}
+}
+
 // dateLabels dates the labels a run put on or took off, as a real forge
 // keeps them and the simulated one does not: the line reads when an
 // issue entered its state from them.
 func (w *world) dateLabels(before forge.FakeState, at time.Time) {
-	after, err := w.read()
-	if err != nil {
-		return
-	}
+	w.t.Helper()
+	after := w.mustRead()
 	for i := range after.Issues {
 		is := &after.Issues[i]
 		var was []string
@@ -464,8 +507,40 @@ func (w *world) dateLabels(before forge.FakeState, at time.Time) {
 			}
 		}
 	}
-	if data, err := json.Marshal(after); err == nil {
-		_ = os.WriteFile(w.forge, data, 0o644)
+	w.write(after)
+}
+
+// datePushes dates each push to an open pull request's branch since the
+// last one the forge keeps, at at, as a real forge keeps them and the
+// simulated one does not (its pushes go to origin.git): the merge policy
+// reads when a head was pushed, and waits for the reviewer 24 h from it.
+func (w *world) datePushes(at time.Time) {
+	w.t.Helper()
+	cmd := exec.Command("git", "-C", w.repo, "ls-remote", "--heads", "origin")
+	cmd.Env = simEnv()
+	out, err := cmd.Output()
+	if err != nil {
+		w.t.Fatalf("origin's heads: %v", err)
+	}
+	heads := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if sha, ref, ok := strings.Cut(l, "\t"); ok {
+			heads[strings.TrimPrefix(ref, "refs/heads/")] = sha
+		}
+	}
+	s := w.mustRead()
+	changed := false
+	for i := range s.MergeRequests {
+		mr := &s.MergeRequests[i]
+		head := heads[mr.Branch]
+		if mr.Closed || mr.Branch == "" || head == "" || len(mr.Pushes) > 0 && mr.Pushes[len(mr.Pushes)-1].Head == head {
+			continue
+		}
+		mr.Pushes = append(mr.Pushes, forge.FakePush{Head: head, At: at.Format(time.RFC3339), By: "workline-bot"})
+		changed = true
+	}
+	if changed {
+		w.write(s)
 	}
 }
 

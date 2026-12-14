@@ -1,7 +1,6 @@
 <!-- workline
 sources:
   - tests/conformance/runner_test.go#TestMain
-  - tests/conformance/pending.txt
   - tests/evaluation/eval_test.go#TestEvaluation
   - roles/committer/role.yaml#events
   - roles/committer/role.yaml#settings
@@ -42,8 +41,8 @@ real cases, and costs tokens, so it runs only when asked:
 - **Borrow before building**: look for what exists, in the ecosystem's
   words ([docs/research/](docs/research/)), before designing something new.
 - **A behaviour starts as a conformance case** in
-  `tests/conformance/cases/`; `tests/conformance/pending.txt` lists what
-  does not pass yet, and must never lie.
+  `tests/conformance/cases/`; one the engine does not pass yet names its
+  open issue (`red: "#n"`), and is skipped while it fails: it never lies.
 
 ## Changes
 

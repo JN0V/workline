@@ -76,6 +76,7 @@ type simAgent struct {
 	answers map[string][]string
 	calls   []call
 	work    string // the run's folder, a volatile part of every task
+	tree    string // the current run's worktree, "" when its role made none
 	// tokens: the fresh tokens each call of a role says it spent, none
 	// for a role not named: a trace whose every run crosses its target
 	// (ADR-0064, §5).
@@ -192,6 +193,7 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 	if kind == replayed {
 		return a.replay(r, task, answer)
 	}
+	a.tree = agent.Worktree(r.RunDir)
 	kind, answer = a.answerOf(kind, r.Role.Name, task)
 	a.calls = append(a.calls, call{Tick: tick, Role: roleOf(r), Digest: a.digest(received(r.RunDir, task)), Kind: kind, runDir: r.RunDir})
 	if kind == machineError {
@@ -302,7 +304,7 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 			// bounds, the miscount the only fault.
 			return kind, diffWhole(file, code, code+goFix, -2)
 		}
-		h := headerIn(task, "## What you may change")
+		h := a.codeHeader(task)
 		old, _ := os.ReadFile(filepath.Join(a.work, "repo", h))
 		return kind, diffWhole(h, string(old), string(old)+fix, -2)
 	case kind == broken && role == "tester":
@@ -322,7 +324,7 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		if file, code, ok := a.goCode(task); ok {
 			return kind, patch(file, code+"\nfunc fixedISSUE( bool { return true }\n")
 		}
-		h := headerIn(task, "## What you may change")
+		h := a.codeHeader(task)
 		old, _ := os.ReadFile(filepath.Join(a.work, "repo", h))
 		return kind, patch(h, string(old)+"\nnamespace DomoticsCore {\ninline bool fixed_ISSUE( { return true; }\n}  // namespace DomoticsCore\n")
 	case kind == needsEngine && role == "product-owner":
@@ -380,13 +382,13 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		// No test possible: the product owner decides.
 		return kind, "- note: \"proof: none — the scenario reads a person's screen, no test can see it\"\n"
 	case kind == testBeside && role == "developer":
-		h := headerIn(task, "## What you may change")
+		h := a.codeHeader(task)
 		return kind, patch(componentOf(h)+"/test/test_more_ISSUE/test_more_ISSUE.cpp",
 			fmt.Sprintf("#include <unity.h>\n#include <DomoticsCore/%s>\n\nvoid test_more(void) { TEST_ASSERT_TRUE(true); }\n\nint main() {\n    UNITY_BEGIN();\n    RUN_TEST(test_more);\n    return UNITY_END();\n}\n", path.Base(h)))
 	case kind == needsRole && role == "developer":
 		// Its code, and a file beyond its Scope the code needs: both
 		// applied, the file listed (ADR-0065, change 2); no one asked.
-		return kind, a.progressOf(role, task) + patch(outside(headerIn(task, "## What you may change")), "#pragma once\n// what the fix needs here\n")
+		return kind, a.progressOf(role, task) + patch(outside(a.codeHeader(task)), "#pragma once\n// what the fix needs here\n")
 	case kind == needsPerson && role == "product-owner":
 		return kind, "- ask: {issue: ISSUE, questions: \"Which of the two screens shows it?\", why: \"only the reporter saw it\"}\n"
 	}
@@ -490,7 +492,7 @@ func (a *simAgent) attribute(n int, woke map[int]string) {
 // issue's number (issueIn). The tester's: a new suite beside the header
 // the task names first, a test a scenario, each calling the fix the code
 // lacks, DomoticsCore::fixed_ISSUE: red on the base by a missing name.
-// The developer's: that fix, added to the header it may change first.
+// The developer's: that fix, added to the header it changes (codeHeader).
 // An issue whose Scope names no header but a Go package of the fixture,
 // as workline's own: the same in Go, fixedISSUE.
 func (a *simAgent) progressOf(role string, task []byte) string {
@@ -502,7 +504,7 @@ func (a *simAgent) progressOf(role string, task []byte) string {
 		if file, code, ok := a.goCode(task); ok {
 			return patch(file, code+goFix)
 		}
-		h := headerIn(task, "## What you may change")
+		h := a.codeHeader(task)
 		code, _ := os.ReadFile(filepath.Join(a.work, "repo", h))
 		return patch(h, string(code)+fix)
 	}
@@ -784,6 +786,42 @@ func headerIn(task []byte, from string) string {
 	}
 	return fallback
 }
+
+// codeHeader is the header the developer changes: the first its task's
+// "What you may change" names; when the Scope names no path, the one the
+// tester's frozen test includes, read in its worktree, as a developer
+// finds the code that test calls; else as headerIn picks it.
+func (a *simAgent) codeHeader(task []byte) string {
+	const from = "## What you may change"
+	if h, ok := headerFound(task, from); ok {
+		return h
+	}
+	frozen := sectionOf(task, "## The tester's acceptance tests: frozen")
+	for _, test := range frozenTestRe.FindAllString(frozen, -1) {
+		code, err := []byte(nil), os.ErrNotExist
+		if a.tree != "" {
+			code, err = os.ReadFile(filepath.Join(a.tree, test))
+		}
+		if err != nil {
+			code, err = os.ReadFile(filepath.Join(a.work, "repo", test))
+		}
+		if err != nil {
+			continue
+		}
+		for _, m := range includeRe.FindAllStringSubmatch(string(code), -1) {
+			h := componentOf(test) + "/include/DomoticsCore/" + m[1]
+			if _, err := os.Stat(filepath.Join(a.work, "repo", h)); err == nil {
+				return h
+			}
+		}
+	}
+	return headerIn(task, from)
+}
+
+var (
+	frozenTestRe = regexp.MustCompile(`\bDomoticsCore-[A-Za-z]+/test/[\w/.-]+\.cpp\b`)
+	includeRe    = regexp.MustCompile(`(?m)^#include <DomoticsCore/(\w+\.h)>`)
+)
 
 func componentOf(header string) string { c, _, _ := strings.Cut(header, "/"); return c }
 

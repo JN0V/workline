@@ -1,0 +1,47 @@
+package simulator
+
+// red is a property a trace breaks today with an agent that always
+// progresses, and the issue that holds its fix: "#n", open, or "draft:
+// <name>", its issue written and not yet opened: a draft stays on its
+// branch, and fails in CI (redOK), so it never reaches main.
+type red struct{ prop, issue string }
+
+// reds are, per trace, the properties it breaks today, in order: the
+// first, then the first broken with those before it set aside, so a
+// trace still runs to its end past a defect. The suite fails if a trace
+// breaks another, or none while one is named here; a trace whose reds
+// all hold is skipped, "red:" and its issues (ADR-0078, step 2,
+// decision 3). A seeded run's failure is never red: under seeds, a
+// trace named here is still held to the properties that hold whatever
+// the agent answers, up to the tick its first one breaks. Each red
+// names an engine bug: a fix of the engine alone, with the replays'
+// parts files it moves, turns it green.
+var reds = map[string][]red{
+	// Refine, acted on, nothing more to run: the silent park after a
+	// read that changed the issue, neither readied nor asked. A first
+	// read that left the issue as found waits on its reporter, and a
+	// spent drafts timeout on a person's yes; this one is neither. #33:
+	// its question assumed in the trial, nothing waits on a person at
+	// tick 0. Then the scripted person answers, the product owner
+	// readies it, and it goes on to Done.
+	"trial-33": {{pI1, silentPark}},
+	// The first read waits on its reporter, who answers; the product
+	// owner's next answer refines its Scope and readies nothing, then
+	// the silent park as #33's: the spec reviewer that woke it again in
+	// the trial is not on the simulator's line.
+	"trial-19-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+	"trial-20-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+	"trial-36-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+	// The product owner names WebUI.h, given at once in its step; its
+	// text on top, a person's edit of the import, is its Need (#2554).
+	// Then the same silent park after an acting read.
+	"trial-37-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+	// #35: given the folder it named, the product owner's next answer
+	// quotes nothing and drafts nothing (#1875); the scripted person
+	// answers the wait, and its read after acts: the silent park.
+	"trial-35-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+}
+
+// silentPark: an issue in refine whose product owner's read acted,
+// readied nothing and asked nothing, has no status (cause F).
+const silentPark = "#2930"

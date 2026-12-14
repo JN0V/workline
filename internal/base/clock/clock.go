@@ -34,5 +34,12 @@ var Now = func() time.Time {
 	return time.Now()
 }
 
+// FixedAt is the time Fixed sets, and true; false when the clock is the
+// machine's: unset, or not a time.
+func FixedAt() (time.Time, bool) {
+	t, err := time.Parse(time.RFC3339, os.Getenv(Fixed))
+	return t, err == nil
+}
+
 // Since is the time elapsed since t, on Now.
 func Since(t time.Time) time.Duration { return Now().Sub(t) }

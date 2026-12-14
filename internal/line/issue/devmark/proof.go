@@ -112,8 +112,8 @@ func ProofLines(p Proof, caps []Cap) string {
 }
 
 // NotCounted are the lines, each opening on indent, of the reds a proof
-// does not count against the change (#2487): red on the base too, or a
-// pending conformance case; "" when none.
+// does not count against the change (#2487): red on the base too; ""
+// when none.
 func NotCounted(p Proof, indent string) string {
 	var b strings.Builder
 	if len(p.OnBase) > 0 {

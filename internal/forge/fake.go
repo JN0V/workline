@@ -8,6 +8,9 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/JN0V/workline/internal/base/clock"
 )
 
 // Fake is a forge kept in a JSON file, shared between processes, for the
@@ -276,6 +279,18 @@ func (c *FakeComment) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	return json.Unmarshal(data, (*Note)(c))
+}
+
+// dated is when the simulated forge says a comment of the line's was
+// written: the line's clock when it is fixed (clock.Fixed, the line
+// simulator's), so a delay counted from the line's own comment runs on
+// it, as on a forge, which dates each; "" on the machine's clock, as
+// before, so a conformance case's output stays the same from run to run.
+func dated() string {
+	if at, ok := clock.FixedAt(); ok {
+		return at.UTC().Format(time.RFC3339)
+	}
+	return ""
 }
 
 // ReadsLog is the file beside a fake forge's that counts its reads, one
@@ -600,7 +615,7 @@ func (f *Fake) Comment(t Target, body, marker string) error {
 				return nil
 			}
 		}
-		it.Comments = append(it.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true})
+		it.Comments = append(it.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, Created: dated()})
 		it.Posted++
 		return nil
 	})
@@ -641,7 +656,7 @@ func (f *Fake) sticky(t Target, body, marker string, create, mine bool) error {
 			}
 		}
 		if create {
-			it.Comments = append(it.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true})
+			it.Comments = append(it.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, Created: dated()})
 			it.Posted++
 		}
 		return nil
@@ -669,7 +684,7 @@ func (f *Fake) Renew(t Target, body, marker string) error {
 				kept = append(kept, c)
 			}
 		}
-		it.Comments = append(kept, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, ID: strconv.Itoa(next)})
+		it.Comments = append(kept, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, Created: dated(), ID: strconv.Itoa(next)})
 		it.Posted++
 		return nil
 	})
@@ -705,7 +720,7 @@ func (f *Fake) OpenIssue(title, body, marker string) (int, error) {
 						return nil
 					}
 				}
-				s.Issues[i].Comments = append(s.Issues[i].Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true})
+				s.Issues[i].Comments = append(s.Issues[i].Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, Created: dated()})
 				return nil
 			}
 		}
@@ -732,7 +747,10 @@ func (f *Fake) OpenMergeRequest(branch, base, title, body string, draft bool) (i
 			id = max(id, m.ID)
 		}
 		id++
-		s.MergeRequests = append(s.MergeRequests, FakeItem{ID: id, Branch: branch, Base: base, Title: title, Body: body, Draft: draft, Labels: []string{}, Comments: []FakeComment{}})
+		// Opened by the token's user, as a forge names its author: the
+		// merge policy weighs workline's own by it (routineCandidate).
+		s.MergeRequests = append(s.MergeRequests, FakeItem{ID: id, Branch: branch, Base: base, Title: title, Body: body, Draft: draft, Labels: []string{}, Comments: []FakeComment{},
+			Author: fakeBot, Bot: true})
 		return nil
 	})
 	return id, err
@@ -762,7 +780,7 @@ func (f *Fake) CloseMergeRequest(branch, body, marker string) error {
 			}
 			said := slices.ContainsFunc(m.Comments, func(c FakeComment) bool { return strings.Contains(c.Body, marker) })
 			if !said {
-				m.Comments = append(m.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true})
+				m.Comments = append(m.Comments, FakeComment{Body: body + "\n\n" + marker, Author: fakeBot, Bot: true, Created: dated()})
 			}
 			m.Closed = true
 			return nil

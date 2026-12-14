@@ -21,7 +21,7 @@ func seedRun(t *testing.T, seed int64) (*failure, string) {
 	if len(want[tr.name]) > 0 {
 		f, _ := runTrace(t, tr, nil, checks{all: true})
 		if f == nil {
-			t.Fatalf("%s is pending, and breaks nothing", tr.name)
+			t.Fatalf("%s is red, and breaks nothing", tr.name)
 		}
 		c = checks{only: slices.DeleteFunc(slices.Clone(seeded), func(p string) bool { return slices.Contains(want[tr.name], p) }), until: f.Tick, known: true}
 	}

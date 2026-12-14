@@ -80,7 +80,8 @@ Whatever the agent, a person's assistant works the way the line does
   ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
   mechanics in tested code, judgement in the prompt; no line count.
 - **Conformance first**: a behaviour starts as a case in tests/conformance/cases/;
-  `pending.txt` lists what does not pass yet and must never lie. README's
+  one the engine does not pass yet names its open issue, `red: "#n"`,
+  and is skipped once it failed: it never lies. README's
   case count is a derived block: leave it as it is, gardening regenerates
   it on `main` after the merge (ADR-0027).
 - **Try it for real** before calling it done (a copy of a real repository, a real

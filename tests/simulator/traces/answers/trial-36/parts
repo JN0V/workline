@@ -1,7 +1,8 @@
-after refine, the trial went on to tests, the simulator stopped; unused: 1 developer, 15 product-owner, 5 tester
+after refine, the trial went on to tests, the simulator stopped; unused: 15 product-owner, 5 tester
 The trial's product owner was woken again by the spec reviewer's findings, between its
 answers; the simulator's line has no reviewer. The product owner's first answer names the
 code it lacks, given at once, run again in its step (ADR-0063, step 2); after its second answer, read
 through the engine's reader, the issue is acted on, nothing more to run: the silent park
 (#1082). The answers left unused are those the trial gave after.
 Since a first read left as found waits on its reporter, and the scripted person answers that wait with a comment, one more product owner answer is read: it refines the Scope and readies nothing, and the issue parks again.
+Its developer's answer, prose then `[]`, kept no diff: it is not replayed.

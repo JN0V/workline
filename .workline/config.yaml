@@ -53,7 +53,7 @@ roles:
       sample: {judge: "claude:opus", after: v0.2.1}
       # Facts the docs quote, regenerated from the code rather than typed.
       derive:
-        conformance-cases: "n=$(ls tests/conformance/cases/*/*.yaml | wc -l); p=$(grep -cvE '^(#|$)' tests/conformance/pending.txt || true); echo $((n - p))"
+        conformance-cases: "n=$(ls tests/conformance/cases/*/*.yaml | wc -l); p=$(grep -l '^red:' tests/conformance/cases/*/*.yaml | wc -l); echo $((n - p))"
         runs-kept: "sed -n 's/^const keepRuns = \\([0-9]*\\)$/\\1/p' internal/runner/engine.go"
   product-owner:
     settings:
@@ -111,7 +111,6 @@ roles:
       # scripts/ and defaults/ci/, packages of tests alone whose profile
       # is empty, the conformance cases running a built engine.
       curator-paths: ["internal/**/*_test.go", "cmd/**/*_test.go", "roles/*/code/**/*_test.go"]
-      curator-keep: [tests/conformance/pending.txt]
       curator-proof-command: go run gotest.tools/gotestsum@v1.12.3 --junitfile {report} -- -timeout 20m -coverprofile=cover.out {packages}
       curator-mutation-command: go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0 unleash -s -o {report} {package}
   developer:

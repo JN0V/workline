@@ -181,7 +181,20 @@ step 1):
 
 - **In process**: `tests/simulator/` calls the line's reconcile K ticks in
   a row, on the fake forge, its clock fixed by `WORKLINE_CLOCK`, with one
-  fake agent whose state lasts across the ticks (`hook:<name>`).
+  fake agent whose state lasts across the ticks (`hook:<name>`). The
+  fake forge dates the line's comments on a fixed clock, as a forge
+  dates each, so a delay counted from the line's own question or drafts
+  runs over the ticks; it dates them too in a conformance case that
+  fixes `WORKLINE_CLOCK`, and none on the machine's clock, so a case's
+  output stays the same from run to run. It names the line its pull
+  requests' author, as a forge does. The simulator itself dates each
+  push to an open pull request's branch at its tick (`datePushes`): the
+  fake forge's pushes go to a bare repository, which keeps no date.
+- **The reviewer's day**: at `normal`, the developer's fix waits 24 h
+  from its push for the reviewer on the pull request's line, then asks
+  a person's yes. Two pairs play it on the simulated clock
+  (`pair_reviewer_clock_test.go`): no run of the line on the head past
+  the day, and the reviewer reading the push, merged by policy.
 - **Frozen traces**: `traces/*.json`, real issues exported read-only, as
   the fake forge's file; their pull requests' branches in origin. The
   trial's issues, and workline's own eleventh run (three bugs merged with
@@ -223,7 +236,7 @@ step 1):
   answers its runs kept, given back role by role through the engine's
   own reader (a `cmd:` agent printing each); the trial's path, read from
   its label events, is compared with the simulator's, and `parts` names
-  where they part and the answers left unused, why below. A developer's `[]` is left out: its
+  where they part and the answers left unused, why below. A developer's answer with no code of its own (`[]`, prose, a note) is left out: its
   code was in its worktree.
 - **CI's propose and apply jobs, replayed**: `traces/trial-56-split.json`
   holds round 5's #56 at each moment its next step was asked, rebuilt
@@ -248,7 +261,9 @@ step 1):
   ([#2767](https://github.com/JN0V/workline/issues/2767)). On an issue,
   a seed draws when: at once, a tick or two late, or never; a trace
   with no seed has one who answers at once (never, for
-  `trial-35-needs-person`). A pull request's yes comes at once,
+  `trial-35-needs-person`: its question unanswered 24 h, the product
+  owner takes its assumption, and it goes on to Done). A pull
+  request's yes comes at once,
   whatever the seed. A blocked issue is left as it is.
 - **A silent twin**: `trial-34-silent` is `trial-34` with a person who
   never answers: it ends waiting on a person's yes on its drafts
@@ -279,18 +294,23 @@ step 1):
 - **Statuses read from today's findings**: a rule list in the test, a
   wait counted only when it names its target; a test fails if the engine
   loses one of those rules.
-- **`pending.txt`** names, per trace, the properties it breaks today
-  with an agent that always progresses, in order, each next one broken
-  with those before set aside.
+- **Reds** (`red_test.go`) name, per trace, the properties it breaks
+  today with an agent that always progresses, in order, each next one
+  broken with those before set aside, and each one's issue: `#n`, or
+  `draft: <name>` while it is written and not yet opened, which fails
+  in CI: a draft stays on its branch. A trace whose
+  reds all hold is skipped, `red:` and its issues; one that breaks
+  another, or fewer, fails. There is no pending list
+  ([ADR-0078, step 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)).
 - **100 seeded outcome scripts** on a pull request, over every trace: a
-  trace not pending is held to every property but its end; a pending
+  trace with no red is held to every property but its end; a red
   one to those that hold whatever the agent answers (I2, I3, one state
   label, no person waited on while a retry is left, a needs-input on
   its source, the requests' bound), but its own, up to
-  the tick its first pending property breaks.
+  the tick its first red property breaks.
 - **A seed's failure** prints the seed and its shrunk script
   (`SIM_SEED`, `SIM_SCRIPT`, `SIM_TRACE`, `SIM_PERSON`; a script
-  shrunk to nothing prints `progress`), and is never pending: a
+  shrunk to nothing prints `progress`), and is never red: a
   defect a seed found is frozen as a named trace, and seeds that play
   it stay red until it is fixed (`trial-34-needs-person`,
   [#2780](https://github.com/JN0V/workline/issues/2780);
