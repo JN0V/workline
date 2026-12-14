@@ -9,9 +9,8 @@ sources:
   - cmd/workline/main.go#localRange
   - cmd/workline/main.go#roundTree
   - internal/runner/engine.go#applier.patch
-checked: e81df7b34
-verified: agent:claude-code
-judged: 06fe2e1
+checked: 624716770
+verified: agent:documentalist
 ---
 # Run each step
 

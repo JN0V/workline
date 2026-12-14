@@ -6,8 +6,8 @@ sources:
   - internal/forge/local.go#Local.SettleMerges
   - internal/line/landing/uptodate.go#provenUpToDate
   - internal/line/landing/refused.go#sayRefused
-checked: c46a93d6c
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # The merge
 

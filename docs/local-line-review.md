@@ -9,9 +9,8 @@ sources:
   - internal/line/landing/merge.go#SayVerdict
   - internal/forge/local.go#Local.Notes
   - roles/tester/code/objection.go#kinds
-checked: e81df7b34
-verified: agent:claude-code
-judged: 99d82f5
+checked: 624716770
+verified: agent:documentalist
 ---
 # Review the merge request
 
