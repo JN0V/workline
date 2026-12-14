@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Round L (ADR-0078, decision 11): the candidate's line on four local
-# copies, C++, Kotlin, Go and Python, seeded from real issues. Local
+# copies, C++, Kotlin, Go and Python, seeded from real issues; its
+# chains scored against the maintainer's recorded judgements. Local
 # only: each copy's origin is a bare repository beside it, its forge
 # the local one; nothing reaches a real forge.
 # How to run it and read it: docs/research/rounds-v1-tooling.md.
@@ -11,12 +12,16 @@ usage() {
   cat >&2 <<'EOF'
 usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,python]
        round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--only ...]
+       round-l.sh score <dir> [--judge <agent>]
   prepare  builds the engine at the candidate (default HEAD) into <dir>/bin,
            then makes each copy in <dir>/<name>: repo/, origin.git, its issues
   drive    a pass is, on each copy, `workline route reconcile` then
            `workline follow`, as a schedule would; each kept in <copy>/log/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
            --every 300 seconds between passes)
+  score    each chain against the replay cases its issue came from, and the
+           round's bars: <dir>/score/summary.md (--judge: the judge of the
+           cases' meaning points, default none: those are skipped, said so)
 EOF
   exit 3
 }
@@ -24,7 +29,7 @@ EOF
 [ $# -ge 2 ] || usage
 cmd=$1 dir=$2
 shift 2
-candidate=HEAD only= ai=none passes=1 every=300
+candidate=HEAD only= ai=none passes=1 every=300 judge=none
 while [ $# -gt 0 ]; do
   case $1 in
     --candidate) [ $# -ge 2 ] || usage; candidate=$2; shift ;;
@@ -32,6 +37,7 @@ while [ $# -gt 0 ]; do
     --ai) [ $# -ge 2 ] || usage; ai=$2; shift ;;
     --passes) [ $# -ge 2 ] || usage; passes=$2; shift ;;
     --every) [ $# -ge 2 ] || usage; every=$2; shift ;;
+    --judge) [ $# -ge 2 ] || usage; judge=$2; shift ;;
     *) usage ;;
   esac
   shift
@@ -79,6 +85,20 @@ drive)
     done
     if [ "$p" -lt "$passes" ]; then sleep "$every"; fi
   done
+  ;;
+score)
+  [ -f "$dir/round.yaml" ] || { echo "refused: no $dir/round.yaml: prepare it first" >&2; exit 3; }
+  mkdir -p "$dir/score"
+  rm -f "$dir/score/findings.jsonl"
+  (cd "$root" && WORKLINE_ROUND=$dir WORKLINE_JUDGE=$judge WORKLINE_EVAL_FINDINGS=$dir/score/findings.jsonl \
+    WORKLINE_EVAL_ARM=round-l go test -count=1 -timeout 0 -run '^TestRoundChains$' -v ./tests/evaluation/ >"$dir/score/test.log" 2>&1) ||
+    { tail -30 "$dir/score/test.log"; exit 1; }
+  if [ "$judge" != none ] && [ -s "$dir/score/findings.jsonl" ]; then
+    # The reviewer's findings on each chain, read by the meaning scorer
+    # against the points the maintainer's send-backs made on the issue.
+    (cd "$root" && go run ./tests/evaluation/meaning -findings "$dir/score/findings.jsonl" -judge "$judge" -out "$dir/score/meaning")
+  fi
+  cat "$dir/score/summary.md"
   ;;
 *) usage ;;
 esac

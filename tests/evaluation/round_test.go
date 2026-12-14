@@ -1,0 +1,445 @@
+package evaluation
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"testing"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/forge"
+)
+
+// roundFile is the round.yaml tests/evaluation/round wrote: each copy,
+// the main its chains start from, and its issues, each with the replay
+// cases that hold it.
+type roundFile struct {
+	Workline  string `yaml:"workline"`
+	Candidate string `yaml:"candidate"`
+	Copies    []struct {
+		Name   string `yaml:"name"`
+		Repo   string `yaml:"repo"`
+		Main   string `yaml:"main"`
+		Issues []struct {
+			ID     int      `yaml:"id"`
+			Kind   string   `yaml:"kind"`
+			Title  string   `yaml:"title"`
+			Cases  []string `yaml:"cases"`
+			Source string   `yaml:"source"`
+		} `yaml:"issues"`
+	} `yaml:"copies"`
+}
+
+// chain is one issue carried by the line on a copy, as its local forge,
+// its branches and its run folders left it.
+type chain struct {
+	copy, repo, main string
+	issue            int
+	kind             string
+	state            string   // the issue: open or closed
+	labels           []string // the issue's, at the end
+	request          *forge.LocalItem
+	requestState     string // the developer's merge request: open, merged, closed; "" none
+	head, verdict    string // its branch's tip, and the line's verdict class on it
+	personYes        bool   // a person's workline:accepted on it
+	fresh            int    // the fresh tokens of every run on the issue or its merge requests
+	lastWords        string // the line's last comment on the issue, its first line
+	runs             []chainRun
+}
+
+type chainRun struct {
+	dir, role string
+	target    forge.Target
+}
+
+// TestRoundChains scores Round L's chains (ADR-0078, decision 11):
+// WORKLINE_ROUND names the round's folder. Each chain is read from its
+// copy, then held to the round's bars and, case by case, to the replay
+// cases its issue came from: their checks and judge points by grade,
+// as a replay run's, the chain's branches and forge in its place. A
+// reviewer case's findings go to WORKLINE_EVAL_FINDINGS, for the meaning
+// scorer; its points by place are left out: they place the defect in
+// another change. A role that never ran on the chain is not reached,
+// never scored. WORKLINE_JUDGE judges the points ("none": skipped, said).
+// It writes score/chains.tsv, score/cases.tsv and score/summary.md.
+func TestRoundChains(t *testing.T) {
+	dir := os.Getenv("WORKLINE_ROUND")
+	if dir == "" {
+		t.Skip("set WORKLINE_ROUND to a round's folder (scripts/round-l.sh)")
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "round.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var round roundFile
+	if err := yaml.Unmarshal(data, &round); err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]*caseFile{}
+	for f, c := range loadReplay(t) {
+		cases[strings.TrimSuffix(strings.TrimPrefix(f, "replay/"), ".yaml")] = c
+	}
+	var chains []*chain
+	var caseRows []string
+	for _, cp := range round.Copies {
+		for _, is := range cp.Issues {
+			ch, err := readChain(filepath.Join(dir, cp.Name, "repo"), cp.Name, cp.Main, is.ID, is.Kind)
+			if err != nil {
+				t.Fatalf("%s #%d: %v", cp.Name, is.ID, err)
+			}
+			chains = append(chains, ch)
+			for _, name := range is.Cases {
+				c := cases[name]
+				if c == nil {
+					t.Errorf("%s #%d: no replay case %s", cp.Name, is.ID, name)
+					continue
+				}
+				row := scoreCase(t, ch, c)
+				t.Logf("%s #%d %s: %s", cp.Name, is.ID, name, row)
+				caseRows = append(caseRows, fmt.Sprintf("%s\t%d\t%s\t%s\n", cp.Name, is.ID, name, row))
+			}
+		}
+	}
+	out := filepath.Join(dir, "score")
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var tsv strings.Builder
+	tsv.WriteString("copy\tissue\tkind\tissue state\trequest\tverdict\tmerged\tperson's yes\tfresh tokens\tlast words\n")
+	for _, ch := range chains {
+		mr := "none"
+		if ch.request != nil {
+			mr = fmt.Sprintf("!%d %s", ch.request.ID, ch.requestState)
+		}
+		fmt.Fprintf(&tsv, "%s\t%d\t%s\t%s %v\t%s\t%s\t%v\t%v\t%d\t%s\n", ch.copy, ch.issue, ch.kind, ch.state, ch.labels, mr,
+			ch.verdict, ch.requestState == "merged", ch.personYes, ch.fresh, ch.lastWords)
+	}
+	write := func(name, s string) {
+		if err := os.WriteFile(filepath.Join(out, name), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("chains.tsv", tsv.String())
+	write("cases.tsv", "copy\tissue\tcase\tscore\n"+strings.Join(caseRows, ""))
+	write("summary.md", roundSummary(round, chains, caseRows))
+	t.Log("\n" + roundSummary(round, chains, caseRows))
+}
+
+// readChain reads one issue's chain from its copy: the issue, the
+// developer's merge request, the verdict on its head, and the runs.
+func readChain(repo, name, main string, id int, kind string) (*chain, error) {
+	ch := &chain{copy: name, repo: repo, main: main, issue: id, kind: kind}
+	local := &forge.Local{Repo: repo}
+	is, err := local.Item("issue", id)
+	if err != nil {
+		return nil, err
+	}
+	ch.state, ch.labels = is.State, is.Labels
+	for i := len(is.Comments) - 1; i >= 0 && ch.lastWords == ""; i-- {
+		if line := firstLine(strings.TrimSpace(is.Comments[i])); line != "" {
+			ch.lastWords = fmt.Sprintf("%.200s", line)
+		}
+	}
+	mrs, err := local.Items("merge-request")
+	if err != nil {
+		return nil, err
+	}
+	mine := map[int]bool{}
+	for _, mr := range mrs {
+		switch mr.Branch {
+		case fmt.Sprintf("workline/developer/%d", id):
+			ch.request, ch.requestState = mr, local.StateOf(mr)
+			mine[mr.ID] = true
+		case fmt.Sprintf("workline/tester/issue-%d", id):
+			mine[mr.ID] = true
+		}
+	}
+	if mr := ch.request; mr != nil {
+		tip, _ := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", "refs/heads/"+mr.Branch).Output()
+		ch.head = strings.TrimSpace(string(tip))
+		for _, e := range mr.Events {
+			if ch.head == "" && e.Head != "" {
+				ch.head = e.Head // its branch gone: the last head an event names
+			}
+			ch.personYes = ch.personYes || e.Label == "workline:accepted" && e.Added
+		}
+		if ch.head != "" {
+			ch.verdict, _, _ = local.Verdict(ch.head)
+		}
+	}
+	if ch.verdict == "" {
+		ch.verdict = "none"
+	}
+	common, err := exec.Command("git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+	if err != nil {
+		return nil, err
+	}
+	dirs, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(common)), "workline", "runs", "*", "out", "run.yaml"))
+	sort.Strings(dirs) // a run folder is named for when it started
+	for _, f := range dirs {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		var r struct {
+			Role   string        `yaml:"role"`
+			Target *forge.Target `yaml:"target"`
+		}
+		if yaml.Unmarshal(data, &r) != nil || r.Target == nil {
+			continue
+		}
+		if r.Target.Kind == "issue" && r.Target.ID == id || r.Target.Kind == "merge-request" && mine[r.Target.ID] {
+			run := filepath.Dir(filepath.Dir(f))
+			ch.runs = append(ch.runs, chainRun{dir: run, role: r.Role, target: *r.Target})
+			for _, c := range runCalls(run) {
+				ch.fresh += c.TokensIn + c.TokensOut - c.TokensCached
+			}
+		}
+	}
+	return ch, nil
+}
+
+// runCalls are a run folder's agent calls, its out/calls.jsonl.
+func runCalls(dir string) []call {
+	data, err := os.ReadFile(filepath.Join(dir, "out", "calls.jsonl"))
+	if err != nil {
+		return nil
+	}
+	var out []call
+	for _, l := range strings.Split(string(data), "\n") {
+		var c call
+		if json.Unmarshal([]byte(l), &c) == nil {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// lastRun is the role's last run on the chain, as a replay's result
+// reads it; nil when the role never ran on it. The reviewer's is its
+// review of the developer's merge request, not of the issue's spec.
+func (ch *chain) lastRun(role string) *result {
+	for i := len(ch.runs) - 1; i >= 0; i-- {
+		r := ch.runs[i]
+		if r.role != role || role == "reviewer" && (ch.request == nil || r.target != forge.Target{Kind: "merge-request", ID: ch.request.ID}) {
+			continue
+		}
+		res := &result{RunDir: r.dir, Calls: runCalls(r.dir)}
+		res.AgentCalls = len(res.Calls)
+		if v, err := verdict.Read(filepath.Join(r.dir, "out", "verdict.yaml")); err == nil {
+			res.Status = v.Status
+			for _, f := range v.Findings {
+				res.Findings = append(res.Findings, finding{Rule: f.Rule, Where: f.Where, Message: f.Message, Level: f.Level})
+			}
+		}
+		return res
+	}
+	return nil
+}
+
+// scoreCase holds the chain to one replay case: the role's last run on
+// it as the case's run, the copy's branches in an origin beside a clone,
+// its forge as the simulated one the case's checks read.
+func scoreCase(t *testing.T, ch *chain, c *caseFile) string {
+	res := ch.lastRun(c.Run.Role)
+	if res == nil {
+		return "not reached: the " + c.Run.Role + " never ran on the chain"
+	}
+	if r := (&run{res: *res}); reached(r) == 0 {
+		// As a replay's: a run that never asked its agent measures
+		// nothing of the role, and is never scored.
+		return "not reached: " + strings.Join(strings.Fields(unreached(c, r)), " ")
+	}
+	work := t.TempDir()
+	repo := filepath.Join(work, "repo")
+	origin := filepath.Join(work, "origin.git")
+	steps := [][]string{
+		{"clone", "-q", "--shared", ch.repo, repo},
+		{"init", "-q", "--bare", origin},
+		{"-C", ch.repo, "push", "-q", "--no-verify", origin, ch.main + ":refs/heads/main", "refs/heads/workline/*:refs/heads/workline/*"},
+	}
+	for _, s := range steps {
+		if out, err := exec.Command("git", s...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", s, err, out)
+		}
+	}
+	if err := writeForge(ch.repo, filepath.Join(work, "forge.json")); err != nil {
+		t.Fatal(err)
+	}
+	r := &run{repo: repo, res: *res, headBefore: ch.main, branchesBefore: map[string]string{"main": ch.main}, before: map[string]string{}}
+	cc := *c
+	cc.Review = nil // its plants are placed in the case's change, not the chain's
+	passed, failed, skipped := grade(&cc, r)
+	if c.Review != nil {
+		rr, err := readReview(res.RunDir, *res)
+		if err != nil {
+			return "review not read: " + err.Error()
+		}
+		if err := keepFindings(c, r, rr); err != nil {
+			t.Error(err)
+		}
+		return fmt.Sprintf("%d findings kept for the meaning scorer", len(rr.Findings))
+	}
+	score := fmt.Sprintf("%d/%d", passed, passed+len(failed))
+	if len(skipped) > 0 {
+		score += fmt.Sprintf(", %d skipped", len(skipped))
+	}
+	if r.judgedBy != "" {
+		score += ", judged by " + r.judgedBy
+	}
+	for _, n := range append(failed, skipped...) {
+		score += fmt.Sprintf("; %.240s", strings.Join(strings.Fields(n), " "))
+	}
+	return score
+}
+
+// writeForge writes the copy's local forge as the simulated forge's
+// file the cases' checks read: its issues and merge requests, each
+// with its labels, body, comments and state.
+func writeForge(repo, file string) error {
+	local := &forge.Local{Repo: repo}
+	var s forge.FakeState
+	for _, kind := range []string{"issue", "merge-request"} {
+		items, err := local.Items(kind)
+		if err != nil {
+			return err
+		}
+		for _, it := range items {
+			fi := forge.FakeItem{ID: it.ID, Title: it.Title, Body: it.Body, Labels: it.Labels, Branch: it.Branch, Base: it.Base,
+				Draft: it.Draft, Comments: []forge.FakeComment{}}
+			st := local.StateOf(it)
+			fi.Closed, fi.Merged = st != "open", st == "merged"
+			for _, c := range it.Comments {
+				fi.Comments = append(fi.Comments, forge.FakeComment{Body: c})
+			}
+			if kind == "issue" {
+				s.Issues = append(s.Issues, fi)
+			} else {
+				s.MergeRequests = append(s.MergeRequests, fi)
+			}
+		}
+	}
+	data, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(file, data, 0o644)
+}
+
+// roundSummary holds the round to its bars (ADR-0078, "The bars kept
+// and set"), then lists each case's score.
+func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
+	var b strings.Builder
+	green, bugs, bugsAlone, merged := 0, 0, 0, 0
+	var open []*chain
+	for _, ch := range chains {
+		if ch.verdict == "pass" {
+			green++
+		}
+		if ch.requestState == "merged" {
+			merged++
+		} else {
+			open = append(open, ch)
+		}
+		if ch.kind == "bug" {
+			bugs++
+			if ch.requestState == "merged" && !ch.personYes {
+				bugsAlone++
+			}
+		}
+	}
+	fmt.Fprintf(&b, "# Round L, scored\n\n- Candidate: %s (`%.9s`); %d chains on %d copies.\n", round.Workline, round.Candidate, len(chains), len(round.Copies))
+	fmt.Fprintf(&b, "- **Reviewed and green**: %d of %d (the bar: 11 of 12): the developer's merge request, the line's verdict `pass` on its last head.\n", green, len(chains))
+	fmt.Fprintf(&b, "- **Bugs merged with no person's yes**: %d of %d bugs (the bar: every bug); %d chains merged in all.\n", bugsAlone, bugs, merged)
+	fmt.Fprintf(&b, "- **Silent stalls, blocks after a person's answer** (the bars: 0 and 0): not counted here; each chain not merged, with the line's last words on its issue, for the person to read:\n\n")
+	if len(open) == 0 {
+		b.WriteString("  None.\n")
+	}
+	for _, ch := range open {
+		state := slices.DeleteFunc(slices.Clone(ch.labels), func(l string) bool { return !strings.HasPrefix(l, "workline:") })
+		fmt.Fprintf(&b, "  - %s #%d (%s, %s %v): %s\n", ch.copy, ch.issue, ch.kind, ch.state, state, ch.lastWords)
+	}
+	b.WriteString("\n## Against the recorded judgements\n\nEach replay case the chain's issue came from: its checks and points passed of those asked, on the chain's branches and forge.\n\n")
+	if len(caseRows) == 0 {
+		b.WriteString("None: no chain came from a replay case.\n")
+	}
+	for _, r := range caseRows {
+		f := strings.SplitN(strings.TrimSuffix(r, "\n"), "\t", 4)
+		fmt.Fprintf(&b, "- %s #%s, %s: %s\n", f[0], f[1], f[2], f[3])
+	}
+	return b.String()
+}
+
+// TestReadChainMerged: Given a copy whose bug's merge request merged
+// with the line's verdict `pass` on its head and no person's yes, When
+// its chain is read, Then it is reviewed and green, merged alone, its
+// runs' fresh tokens counted, and the round's bars say so.
+func TestReadChainMerged(t *testing.T) {
+	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	gitIn := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	main := gitIn("rev-parse", "HEAD")
+	local := &forge.Local{Repo: repo}
+	id, err := local.Open("A bug", "It breaks.", []string{"bug", "workline:to-refine"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	gitIn("checkout", "-q", "-b", "workline/developer/1")
+	gitIn("commit", "-q", "--allow-empty", "-m", "fix: the bug")
+	head := gitIn("rev-parse", "HEAD")
+	if _, err := local.OpenMergeRequest("workline/developer/1", "main", "fix: the bug", "Closes #1", false); err != nil {
+		t.Fatal(err)
+	}
+	if err := local.KeepVerdict(head, "pass", "the line passed"); err != nil {
+		t.Fatal(err)
+	}
+	gitIn("checkout", "-q", "main")
+	gitIn("merge", "-q", "--no-ff", "-m", "merge", "workline/developer/1")
+	run := filepath.Join(repo, ".git", "workline", "runs", "20261214T000000.000000000-developer")
+	if err := os.MkdirAll(filepath.Join(run, "out"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		"run.yaml":     "role: developer\ntarget: {kind: issue, id: 1}\n",
+		"verdict.yaml": "status: pass\n",
+		"calls.jsonl":  `{"model":"m","tokens-in":100,"tokens-cached":40,"tokens-out":10}` + "\n",
+	}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(run, "out", name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ch, err := readChain(repo, "go", main, id, "bug")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.requestState != "merged" || ch.verdict != "pass" || ch.personYes || ch.fresh != 70 {
+		t.Fatalf("the chain read: request %s, verdict %s, person's yes %v, fresh %d", ch.requestState, ch.verdict, ch.personYes, ch.fresh)
+	}
+	if res := ch.lastRun("developer"); res == nil || res.Status != "pass" || res.AgentCalls != 1 {
+		t.Fatalf("the developer's run: %+v", res)
+	}
+	sum := roundSummary(roundFile{}, []*chain{ch}, nil)
+	for _, want := range []string{"**Reviewed and green**: 1 of 1", "**Bugs merged with no person's yes**: 1 of 1 bugs"} {
+		if !strings.Contains(sum, want) {
+			t.Errorf("the summary lacks %q:\n%s", want, sum)
+		}
+	}
+}
