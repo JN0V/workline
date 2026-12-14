@@ -282,13 +282,15 @@ hold:
   `developer/red-check-is-a-round`, `red-check-read-once`,
   `red-check-waits-for-the-others`, `red-check-of-workline-asks-nothing`,
   `routing/reconcile-lists-a-red-check-round`.
-- **The documentalist's block is a round** ([#2248](https://github.com/JN0V/workline/issues/2248)):
-  a user page its change takes over its budget, read from the check
-  `workline findings` at its head, asked once a head; a page over on
-  the base asks nothing; the reconciler wakes it
-  ([what a round reads](review-inputs.md)). Cases
-  `developer/docs-block-is-a-round`, `docs-block-read-once`,
-  `docs-debt-asks-nothing`.
+- **The documentalist's block on a page's budget was a round** ([#2248](https://github.com/JN0V/workline/issues/2248)):
+  no longer reached. Since [ADR-0078 decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)
+  a page taken over its budget is a warning on a pull request, never a
+  failure on `workline findings`, so `docsAsked` asks nothing. Kept on
+  purpose until its removal is decided; cases
+  `developer/docs-block-is-a-round`, `docs-block-read-once` test it on
+  annotations the documentalist no longer writes. A docs check that
+  could not run blocks the pull request: that is a red check, a round
+  as any other.
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).
