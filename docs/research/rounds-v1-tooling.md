@@ -6,6 +6,7 @@ sources:
   - tests/evaluation/round/copies.yaml
   - tests/evaluation/round_test.go#TestRoundChains
   - tests/evaluation/round_test.go#scoreCase
+  - tests/evaluation/round_test.go#runFor
   - tests/evaluation/round_test.go#roundSummary
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
@@ -121,11 +122,19 @@ round's folder, then the meaning scorer on the reviewer's findings.
   that never asked its agent is not scored; `readReview` and
   `keepFindings` for the reviewer's findings; the meaning scorer
   (`tests/evaluation/meaning`) and its points.
-- **A chain in the place of a replay run**: the role's last run on the
-  issue (the reviewer's on the developer's merge request), the copy's
-  `workline/*` branches in an `origin.git` beside a clone, `main` at the
-  chain's start, and the local forge written as the simulated forge's
-  `forge.json` the cases' checks read.
+- **A chain in the place of a replay run**:
+  - the run scored, picked by the case's `run`:
+    - the reviewer's: its last run on the developer's merge request,
+      not its review of the issue's spec;
+    - a case on the issue (event `issue` or `schedule`: the tester's,
+      the product owner's; or none: the developer's): the role's last
+      run whose target is the issue itself, never one of its runs on a
+      merge request, as the tester's frozen guard is;
+    - a case on another event: not scored, said so;
+  - the copy's `workline/*` branches in an `origin.git` beside a clone,
+    `main` at the chain's start;
+  - the local forge written as the simulated forge's `forge.json` the
+    cases' checks read.
 - **What is scored** for each replay case the issue came from:
   - a product owner's, tester's or developer's case: its checks and
     points, passed of those asked;

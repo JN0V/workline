@@ -226,13 +226,29 @@ func runCalls(dir string) []call {
 	return out
 }
 
-// lastRun is the role's last run on the chain, as a replay's result
-// reads it; nil when the role never ran on it. The reviewer's is its
-// review of the developer's merge request, not of the issue's spec.
-func (ch *chain) lastRun(role string) *result {
+// runFor is the run a case is scored on, as a replay's result reads it,
+// or why there is none. The reviewer's: its last on the developer's merge
+// request, not its review of the issue's spec. A case run on an issue
+// (event issue or schedule, or none: the developer's): the role's last
+// run on the issue itself, never one of its runs on a merge request, as
+// the tester's frozen guard is. A case on another event is not scored.
+func (ch *chain) runFor(c *caseFile) (*result, string) {
+	role := c.Run.Role
+	var want forge.Target
+	switch {
+	case role == "reviewer":
+		if ch.request == nil {
+			return nil, "not reached: no merge request of the developer's to review"
+		}
+		want = forge.Target{Kind: "merge-request", ID: ch.request.ID}
+	case c.Run.Event == "" || c.Run.Event == "issue" || c.Run.Event == "schedule":
+		want = forge.Target{Kind: "issue", ID: ch.issue}
+	default:
+		return nil, "not scored: the case runs the " + role + " on " + c.Run.Event + ", which the round does not pick a run for"
+	}
 	for i := len(ch.runs) - 1; i >= 0; i-- {
 		r := ch.runs[i]
-		if r.role != role || role == "reviewer" && (ch.request == nil || r.target != forge.Target{Kind: "merge-request", ID: ch.request.ID}) {
+		if r.role != role || r.target != want {
 			continue
 		}
 		res := &result{RunDir: r.dir, Calls: runCalls(r.dir)}
@@ -243,18 +259,18 @@ func (ch *chain) lastRun(role string) *result {
 				res.Findings = append(res.Findings, finding{Rule: f.Rule, Where: f.Where, Message: f.Message, Level: f.Level})
 			}
 		}
-		return res
+		return res, ""
 	}
-	return nil
+	return nil, fmt.Sprintf("not reached: the %s never ran on %s:%d", role, want.Kind, want.ID)
 }
 
-// scoreCase holds the chain to one replay case: the role's last run on
-// it as the case's run, the copy's branches in an origin beside a clone,
-// its forge as the simulated one the case's checks read.
+// scoreCase holds the chain to one replay case: the run runFor picks as
+// the case's run, the copy's branches in an origin beside a clone, its
+// forge as the simulated one the case's checks read.
 func scoreCase(t *testing.T, ch *chain, c *caseFile) string {
-	res := ch.lastRun(c.Run.Role)
+	res, why := ch.runFor(c)
 	if res == nil {
-		return "not reached: the " + c.Run.Role + " never ran on the chain"
+		return why
 	}
 	if r := (&run{res: *res}); reached(r) == 0 {
 		// As a replay's: a run that never asked its agent measures
@@ -437,8 +453,10 @@ func TestReadChainMerged(t *testing.T) {
 	if ch.requestState != "merged" || ch.verdict != "pass" || ch.personYes || ch.fresh != 70 {
 		t.Fatalf("the chain read: request %s, verdict %s, person's yes %v, fresh %d", ch.requestState, ch.verdict, ch.personYes, ch.fresh)
 	}
-	if res := ch.lastRun("developer"); res == nil || res.Status != "pass" || res.AgentCalls != 1 {
-		t.Fatalf("the developer's run: %+v", res)
+	dev := &caseFile{}
+	dev.Run.Role = "developer"
+	if res, why := ch.runFor(dev); res == nil || res.Status != "pass" || res.AgentCalls != 1 {
+		t.Fatalf("the developer's run: %+v, %s", res, why)
 	}
 	sum := roundSummary(roundFile{}, []*chain{ch}, nil)
 	for _, want := range []string{"**Reviewed and green**: 1 of 1", "**Bugs merged with no person's yes**: 1 of 1 bugs"} {
@@ -502,5 +520,51 @@ func TestReadChainBranchGone(t *testing.T) {
 	}
 	if ch.head != second || ch.verdict != "pass" {
 		t.Fatalf("head %.9s, verdict %s: want the second push %.9s, pass", ch.head, ch.verdict, second)
+	}
+}
+
+// TestRunForCase: Given a chain where the tester ran on its issue, then
+// its frozen guard on the developer's merge request, and the reviewer
+// reviewed the issue's spec, then the merge request, When each case's run
+// is picked, Then the tester's case gets its run on the issue, the
+// reviewer's its run on the merge request, and a case on an event the
+// round does not pick is not scored.
+func TestRunForCase(t *testing.T) {
+	runs := t.TempDir()
+	ch := &chain{issue: 4, request: &forge.LocalItem{ID: 7}}
+	for i, r := range []chainRun{
+		{role: "reviewer", target: forge.Target{Kind: "issue", ID: 4}},
+		{role: "tester", target: forge.Target{Kind: "issue", ID: 4}},
+		{role: "tester", target: forge.Target{Kind: "merge-request", ID: 7}},
+		{role: "reviewer", target: forge.Target{Kind: "merge-request", ID: 7}},
+		{role: "tester", target: forge.Target{Kind: "issue", ID: 9}},
+	} {
+		r.dir = filepath.Join(runs, fmt.Sprint(i))
+		ch.runs = append(ch.runs, r)
+	}
+	for _, tc := range []struct {
+		role, event, run, why string
+	}{
+		{role: "tester", event: "issue", run: "1"},
+		{role: "product-owner", event: "schedule", why: "not reached: the product-owner never ran on issue:4"},
+		{role: "reviewer", event: "review", run: "3"},
+		{role: "tester", event: "objection", why: "not scored: the case runs the tester on objection, which the round does not pick a run for"},
+	} {
+		c := &caseFile{}
+		c.Run.Role, c.Run.Event = tc.role, tc.event
+		res, why := ch.runFor(c)
+		got := ""
+		if res != nil {
+			got = filepath.Base(res.RunDir)
+		}
+		if got != tc.run || why != tc.why {
+			t.Errorf("%s on %s: run %q, %q; want %q, %q", tc.role, tc.event, got, why, tc.run, tc.why)
+		}
+	}
+	ch.request = nil
+	c := &caseFile{}
+	c.Run.Role = "reviewer"
+	if res, why := ch.runFor(c); res != nil || why != "not reached: no merge request of the developer's to review" {
+		t.Errorf("the reviewer with no merge request: %+v, %q", res, why)
 	}
 }
