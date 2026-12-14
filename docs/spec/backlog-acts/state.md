@@ -2,8 +2,8 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go#State, roles/product-owner/code/acts/words_acts.go#HiddenLevel, internal/line/issue/record/backlog.go#ReadState, internal/line/issue/record/backlog.go#readBlock, internal/line/issue/record/backlog.go#hidden, internal/line/issue/record/backlog.go#hide, internal/line/issue/record/backlog.go#FenceFor, internal/line/issue/record/backlog.go#YAMLBlock, internal/line/issue/record/backlog.go#openYAML, internal/line/issue/record/backlog.go#Pending, internal/line/issue/record/acts.go#Did, internal/line/issue/record/undo.go#Done, internal/line/issue/record/undo.go#Undo, internal/line/issue/record/autonomy.go#Read, roles/product-owner/code/acts/autonomy_acts.go#ReadFile, internal/line/issue/record/plain.go#DescriptionName, internal/line/issue/record/plain.go#RolesTop, internal/line/issue/record/opening.go#Openings.finish, tests/conformance/cases/product-owner/no-state-no-act.yaml, tests/conformance/cases/product-owner/broken-state-writes-nothing.yaml]
 status: draft
-checked: 8538d558
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # The issue's state
 
@@ -59,6 +59,8 @@ split-after-tests: true                  # a bug predicted past its size at refi
 answer-held: 1                           # the counted comments it held when its ready, or a question they answered asked again, was held: read once more
 answer-asked: 'Which rows are lost?'     # that question, when the hold was for it: the next task names it and says not to ask it again
 dropped: 3f9a1c0e2b7d                    # the body whose Scope rewrite was dropped whole: the line wakes the role on it again, once
+asked-on: 3f9a1c0e2b7d                   # the body the role last asked its reporter on, moved onto each body the line writes since (Questions that time out)
+asked-lines: [1c2d3e4f, 9a8b7c6d]        # that body's lines and those the line wrote since: a `ready` quoting words outside them quotes a person's answer
 ```
 
 The comment says, above the state, what the role did and proposes there,

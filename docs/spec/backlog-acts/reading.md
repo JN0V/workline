@@ -2,8 +2,8 @@
 type: reference
 sources: [roles/product-owner/code/productowner.go, roles/product-owner/code/acts/ledger.go, internal/line/issue/record/opening.go]
 status: draft
-checked: 7506b1e2c
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 judged-in-parts: 87b34bc
 ---
 # Reading
@@ -24,7 +24,8 @@ taken as read (`unasked` in the run's state) — no "read and left", no
 person's comment answered, the summary saying the agent was not asked
 (#427). An issue workline keeps for its own work (`record.Tracking`:
 the old report, the weekly sample's issue under its titles, the line's
-"workline: the normal size of an issue" (`workline size`), a role's
+"workline: the normal size of an issue" (`workline size`), "workline:
+where the line may be drifting" (`workline wake --issue`), a role's
 issue kept in place — its body's last line "Kept up to date by the …
 role." —, a demotion of the merge policy, main's findings after a merge
 — its key `workline:main-findings`, or the release dry run's part,
