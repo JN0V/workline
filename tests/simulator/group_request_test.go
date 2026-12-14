@@ -296,9 +296,10 @@ func TestGroupRequestOffAnswersInform(t *testing.T) {
 // (blocked-external), as the reviewer's docs say (#2805). Then three
 // reconciles, no push: the developer has no finding to fix, and the
 // reconciler only says the pull request stalled, in its job's summary.
-// Nothing on the pull request nor on the issue says the change was not
-// reviewed. Whether the reader is asked again on the same head is not
-// checked here: the pair's review judges a head once (pair.review).
+// No comment on the pull request says the change was not reviewed, nor
+// its next step (the reader asked again, or a person). Whether the
+// reader is asked again on the same head is not checked here: the
+// pair's review judges a head once (pair.review).
 func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
 	t.Skip("red: #2927")
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix.yaml"))
@@ -312,9 +313,16 @@ func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
 		p.tick()
 		p.rounds()
 	}
-	if c := strings.Join(append(comments(p.request(mr.ID)), comments(p.item())...), "\n"); !strings.Contains(c, "not reviewed") {
-		t.Errorf("nothing on the pull request nor the issue says the change was not reviewed; last tick: %s\n%s", p.last.Summary, c)
+	c := comments(p.request(mr.ID))
+	if !slices.ContainsFunc(c, saysNextStep) {
+		t.Errorf("no comment on the pull request says the change was not reviewed and its next step; last tick: %s\n%s", p.last.Summary, strings.Join(c, "\n"))
 	}
+}
+
+// saysNextStep: a comment says the change was not reviewed and what
+// comes next, the reader asked again or a person.
+func saysNextStep(c string) bool {
+	return strings.Contains(c, "not reviewed") && (strings.Contains(c, "next") || strings.Contains(c, "again") || strings.Contains(c, "a person"))
 }
 
 // TestGroupRequestNoFixRoundOnABlockMoves: the developer's first fix
