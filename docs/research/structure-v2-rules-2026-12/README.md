@@ -7,7 +7,6 @@ sources:
   - internal/line/states/claimwait.go
   - internal/line/states/states.go
   - internal/line/states/unrefined.go
-  - roles/developer/code/testfindings.go
   - roles/product-owner/code/productowner.go
   - roles/reviewer/code/verify.go
   - roles/reviewer/code/weigh.go

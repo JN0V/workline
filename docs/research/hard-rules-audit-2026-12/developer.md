@@ -37,7 +37,7 @@ Diff `origin/main...origin/feat/developer-phase2-arm`, developer part: 18 files,
 | `notDoneWords`, `notRunWords`, `tryWord`, `notRunPhrase`, `saysNotRun`, `partLeft`, `namesScenario`, `namesAny`, `scenariosLine`, `notDone`: `Closes` or `Part of` read from prose | `dev/pullrequest.go:367-466`, `:599-610` |
 | `Bounds.ForPerson`, `forPerson`: issues found by the title prefix `For a person:` | `dev/bounds.go:67-70`, `:117-135` |
 | Prompt: "`Not done: **By zero**, why`", whole name, bolded; "a paragraph opening on `Not tried:`" | `roles/developer/prompts/instruction.md:3-7`, `:35-38` |
-| "the reviewer and the developer do not agree, a dispute" replaced by the round counts | `dev/review.go:758`, `disputedOff` in `dev/testfindings.go` |
+| "the reviewer and the developer do not agree, a dispute" replaced by the round counts | `dev/review.go:758`, disputedOff in dev/testfindings.go (both deleted since) |
 | `claudeStubs`, the fixed stub list; every new empty root file is removed instead | `internal/agent/claude.go:274-310` |
 | Added: `.workline/left.yaml` with a `to` field, items sent once on the issue | `dev/asks.go` (new), `dev/words.go` |
 

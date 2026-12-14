@@ -53,7 +53,6 @@ sources:
   - roles/developer/code/review.go
   - roles/developer/code/said.go
   - roles/developer/code/subject.go
-  - roles/developer/code/testfindings.go
   - roles/developer/code/worktree.go
   - roles/product-owner/code/kinds.go
   - roles/product-owner/code/productowner.go
