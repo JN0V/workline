@@ -82,8 +82,8 @@ sources:
   - roles/tester/code/tester.go
   - roles/tester/code/write.go
   - roles/tester/role.yaml
-checked: 6855d082f
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Inventory of the coded rules, by role
 
