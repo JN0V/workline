@@ -673,8 +673,8 @@ func pending(t *testing.T) map[string][]string {
 	out := map[string][]string{}
 	for name, rs := range reds {
 		for _, r := range rs {
-			if !redIssue.MatchString(r.issue) {
-				t.Fatalf("%s breaks %s, its issue %q: want \"#n\", or \"draft: <name>\"", name, r.prop, r.issue)
+			if err := redOK(r.issue); err != nil {
+				t.Fatalf("%s breaks %s: %v", name, r.prop, err)
 			}
 			out[name] = append(out[name], r.prop)
 		}
@@ -684,6 +684,19 @@ func pending(t *testing.T) map[string][]string {
 
 // redIssue is what a red names: its open issue, or its draft.
 var redIssue = regexp.MustCompile(`^(#[1-9][0-9]*|draft: [a-z0-9-]+)$`)
+
+// redOK says what is wrong with a red's issue: not "#n" nor "draft:
+// <name>", or a draft in CI, where it fails: a draft lives on a branch
+// until its issue is opened, never on a pushed head, so never on main.
+func redOK(issue string) error {
+	switch {
+	case !redIssue.MatchString(issue):
+		return fmt.Errorf("its issue %q: want \"#n\", or \"draft: <name>\"", issue)
+	case strings.HasPrefix(issue, "draft: ") && (os.Getenv("CI") != "" || os.Getenv("GITHUB_ACTIONS") == "true"):
+		return fmt.Errorf("its issue %q in CI: a draft stays on its branch; open its issue and name it, \"#n\"", issue)
+	}
+	return nil
+}
 
 // issues are the issues a trace's reds name, each once, in order.
 func issues(name string) string {

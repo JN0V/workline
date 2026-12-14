@@ -2,7 +2,8 @@ package simulator
 
 // red is a property a trace breaks today with an agent that always
 // progresses, and the issue that holds its fix: "#n", open, or "draft:
-// <name>", its issue written and not yet opened.
+// <name>", its issue written and not yet opened: a draft stays on its
+// branch, and fails in CI (redOK), so it never reaches main.
 type red struct{ prop, issue string }
 
 // reds are, per trace, the properties it breaks today, in order: the

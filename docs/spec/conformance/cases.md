@@ -23,6 +23,9 @@ simulated forge's own state, by the JSON library's.
 - **A case the engine does not pass yet** says `red: "#n"`, the open
   issue that holds its fix; `red: "draft: <name>"` while that issue is
   written but not yet opened. Nothing else is accepted there.
+- **A draft stays on its branch**: in CI (`CI` set), a `draft:` red
+  fails the case's read, so none reaches `main`; its issue is opened
+  and named, `#n`, before the push.
 - **It still runs**: failing, it is skipped, `red: #n` and its first
   problem said; passing, it fails the suite until its `red:` goes.
   There is no pending list

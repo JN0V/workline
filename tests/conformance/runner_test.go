@@ -598,6 +598,9 @@ func readCase(file string) (caseFile, error) {
 	if c.Red != "" && !redIssue.MatchString(c.Red) {
 		return c, fmt.Errorf("%s: red: %q, want an open issue, \"#n\", or \"draft: <name>\"", file, c.Red)
 	}
+	if strings.HasPrefix(c.Red, "draft: ") && inCI() {
+		return c, fmt.Errorf("%s: red: %q in CI: a draft stays on its branch; open its issue and name it, \"#n\"", file, c.Red)
+	}
 	for name, state := range map[string]map[string]any{"given.forge": c.Given.Forge, "run.between": c.Run.Between} {
 		if err := forgeReads(state); err != nil {
 			return c, fmt.Errorf("%s: %s: %v", file, name, err)
@@ -1817,6 +1820,11 @@ func readToolCaches() ([]string, error) {
 
 // redIssue is what a red case names: its open issue, or its draft.
 var redIssue = regexp.MustCompile(`^(#[1-9][0-9]*|draft: [a-z0-9-]+)$`)
+
+// inCI says the suite runs in CI, where a red naming a draft fails: a
+// draft lives on a branch until its issue is opened, never on a pushed
+// head, so never on main.
+func inCI() bool { return os.Getenv("CI") != "" || os.Getenv("GITHUB_ACTIONS") == "true" }
 
 // pushedBeforeApplied is a push landing before a judged run is applied
 // (#375): `pushed`, the same run judged again on the new head, both

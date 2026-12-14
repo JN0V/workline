@@ -295,7 +295,8 @@ step 1):
 - **Reds** (`red_test.go`) name, per trace, the properties it breaks
   today with an agent that always progresses, in order, each next one
   broken with those before set aside, and each one's issue: `#n`, or
-  `draft: <name>` while it is written and not yet opened. A trace whose
+  `draft: <name>` while it is written and not yet opened, which fails
+  in CI: a draft stays on its branch. A trace whose
   reds all hold is skipped, `red:` and its issues; one that breaks
   another, or fewer, fails. There is no pending list
   ([ADR-0078, step 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)).
