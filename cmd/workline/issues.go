@@ -13,15 +13,12 @@ import (
 	"strings"
 
 	wlreport "github.com/JN0V/workline/cmd/workline/report"
-	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/roles/product-owner/code/acts"
-	"go.yaml.in/yaml/v3"
 )
 
 // issuesCmd reads the local forge (`forge: local`): the issues and merge
@@ -352,7 +349,7 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 				opened++
 			}
 		}
-		sh := importAnswer(res.RunDir)
+		sh := acts.ImportAnswer(res.RunDir)
 		sh.From, sh.To, sh.Own = from, to, n
 		if len(shares) > 0 {
 			shares[len(shares)-1].Own = from - 1
@@ -402,50 +399,6 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		return finish(exitFor(verdict.Human))
 	}
 	return finish(0)
-}
-
-// importAnswer reads what the agent answered on one share of an import —
-// the items to open, as the engine decided them, and the items skipped —
-// from the share's run folder.
-func importAnswer(runDir string) acts.ImportShare {
-	var sh acts.ImportShare
-	if runDir == "" {
-		return sh
-	}
-	var plan acts.Plan
-	planned := false
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "acts.yaml")); err == nil {
-		planned = yaml.Unmarshal(data, &plan) == nil
-	}
-	recorded := acts.RecordedOpenings(runDir)
-	ins, _ := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
-	for i, in := range ins {
-		if in.Kind != "open" {
-			continue
-		}
-		var c record.Proposal
-		if data, err := yaml.Marshal(in.Value); err != nil || yaml.Unmarshal(data, &c) != nil || c.Quote == nil {
-			continue
-		}
-		o := acts.ImportOpen{Title: c.Title, Quote: *c.Quote}
-		if planned {
-			d := plan.Decision(i)
-			o.Dropped = d == nil || d.Mode == record.Off
-			o.Capped = d != nil && d.Mode == record.Propose
-		}
-		if r, ok := recorded[i]; ok {
-			o.Opening = &r
-		}
-		sh.Opens = append(sh.Opens, o)
-	}
-	skips, _ := intent.Read(filepath.Join(runDir, "out", "skips.yaml"))
-	for _, in := range skips {
-		var s acts.Skip
-		if data, err := yaml.Marshal(in.Value); err == nil && yaml.Unmarshal(data, &s) == nil {
-			sh.Skips = append(sh.Skips, s)
-		}
-	}
-	return sh
 }
 
 // issuesEdit is a person's change of one section of a local issue's body,

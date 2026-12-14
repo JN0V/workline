@@ -10,6 +10,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -98,6 +99,50 @@ type ImportShare struct {
 	Own   int
 	Opens []ImportOpen
 	Skips []Skip
+}
+
+// ImportAnswer reads what the agent answered on one share of an import —
+// the items to open, as the engine decided them, and the items skipped —
+// from the share's run folder.
+func ImportAnswer(runDir string) ImportShare {
+	var sh ImportShare
+	if runDir == "" {
+		return sh
+	}
+	var plan Plan
+	planned := false
+	if data, err := os.ReadFile(filepath.Join(runDir, "out", "acts.yaml")); err == nil {
+		planned = yaml.Unmarshal(data, &plan) == nil
+	}
+	recorded := RecordedOpenings(runDir)
+	ins, _ := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
+	for i, in := range ins {
+		if in.Kind != "open" {
+			continue
+		}
+		var c record.Proposal
+		if data, err := yaml.Marshal(in.Value); err != nil || yaml.Unmarshal(data, &c) != nil || c.Quote == nil {
+			continue
+		}
+		o := ImportOpen{Title: c.Title, Quote: *c.Quote}
+		if planned {
+			d := plan.Decision(i)
+			o.Dropped = d == nil || d.Mode == record.Off
+			o.Capped = d != nil && d.Mode == record.Propose
+		}
+		if r, ok := recorded[i]; ok {
+			o.Opening = &r
+		}
+		sh.Opens = append(sh.Opens, o)
+	}
+	skips, _ := intent.Read(filepath.Join(runDir, "out", "skips.yaml"))
+	for _, in := range skips {
+		var s Skip
+		if data, err := yaml.Marshal(in.Value); err == nil && yaml.Unmarshal(data, &s) == nil {
+			sh.Skips = append(sh.Skips, s)
+		}
+	}
+	return sh
 }
 
 // Mapped is one entry of an import's map: an item, by its lines and first
