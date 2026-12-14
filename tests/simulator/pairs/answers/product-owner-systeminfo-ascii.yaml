@@ -1,0 +1,8 @@
+# Rebuilt from DomoticsCore #167
+# (tests/evaluation/replay/developer/dc-239-adds-the-ascii-test-the-issue-asks.yaml),
+# which the line readied as a task, its Scope SystemInfo's boot log: its
+# sources, its kind as labelled, `ready`, in the form of
+# product-owner-eventbus.yaml.
+- sources: {issue: 167, sources: ["DomoticsCore-SystemInfo/include/DomoticsCore/SystemInfo.h"], quote: {path: "DomoticsCore-SystemInfo/include/DomoticsCore/SystemInfo.h", text: "inline void initBootDiagnostics(bool unexpected, bool coreDump)"}, why: "The boot diagnostics' warning lines are written in this file."}
+- kind: {issue: 167, kind: task, why: "The warning lines print badly on a console without UTF-8; no behaviour changes."}
+- ready: {issue: 167, why: "Need, Validation and Scope are a person's; one need, a check of the log strings proves it, nothing open in its comments."}

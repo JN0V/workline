@@ -3,6 +3,7 @@ package simulator
 import (
 	"os/exec"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -25,11 +26,12 @@ func eventBusIssue() forge.FakeItem {
 			"## Scope\n\nThe `nextId` counter and the subscribe and unsubscribe functions in `DomoticsCore-Core/include/DomoticsCore/EventBus.h`.\n"}
 }
 
-// testerDraft is the tester's Draft pull request for the issue, nil when none.
+// testerDraft is the tester's Draft pull request for the pair's issue, nil
+// when none.
 func (p *pair) testerDraft() *forge.FakeItem {
 	s := p.w.state(p.t)
 	for i, mr := range s.MergeRequests {
-		if mr.Branch == "workline/tester/issue-18" {
+		if mr.Branch == "workline/tester/issue-"+strconv.Itoa(p.issue) {
 			return &s.MergeRequests[i]
 		}
 	}

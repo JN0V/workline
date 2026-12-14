@@ -1,0 +1,43 @@
+# Rebuilt for DomoticsCore #167
+# (tests/evaluation/replay/developer/dc-239-adds-the-ascii-test-the-issue-asks.yaml):
+# the test its Verification asks and the owner asked for on #239, "a test
+# that fails if a non-ASCII byte comes back in SystemInfo's log strings".
+# No tester ran on the real issue: written for the simulator's fixture,
+# its Unity. It reads the header's bytes: the warning lines cannot be
+# made to print natively.
+- patch:
+    file: DomoticsCore-SystemInfo/test/test_systeminfo_log_ascii/test_systeminfo_log_ascii.cpp
+    content: |
+      // SystemInfo's boot log lines hold only ASCII characters.
+      #include <unity.h>
+      #include <fstream>
+      #include <sstream>
+      #include <string>
+
+      // asciiOnly: the file at path, read from the repository's root, holds
+      // no byte past 0x7F; false when it cannot be read.
+      static bool asciiOnly(const char* path) {
+          std::ifstream in(path, std::ios::binary);
+          std::stringstream text;
+          text << in.rdbuf();
+          const std::string s = text.str();
+          if (s.empty()) return false;
+          for (unsigned char c : s)
+              if (c > 0x7F) return false;
+          return true;
+      }
+
+      // Scenario: ASCII boot log
+      // Given the previous boot ended unexpectedly and a core dump waits,
+      // When I read the boot diagnostics' lines on the serial console,
+      // Then they hold only ASCII characters.
+      void test_boot_log_holds_only_ascii(void) {
+          TEST_ASSERT_TRUE(asciiOnly("DomoticsCore-SystemInfo/include/DomoticsCore/SystemInfo.h"));
+      }
+
+      int main() {
+          UNITY_BEGIN();
+          RUN_TEST(test_boot_log_holds_only_ascii);
+          return UNITY_END();
+      }
+- covers: {scenario: "ASCII boot log", tests: ["test_boot_log_holds_only_ascii"]}
