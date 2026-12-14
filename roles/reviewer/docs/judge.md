@@ -98,10 +98,13 @@ else whether the quoted code fails:
 ## When the judge reads
 
 [ADR-0045](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md),
-[#362](https://github.com/JN0V/workline/issues/362): on since 2026-10-14
-(`judge-read-rounds: 2`), after
-[its replay](../../../docs/research/judge-measured.md#replayed-2026-10-14);
-`0` turns it off, a no then dropping the finding.
+[#362](https://github.com/JN0V/workline/issues/362), after
+[its replay](../../../docs/research/judge-measured.md#replayed-2026-10-14).
+*Not on the line now*: one reader reads a change
+([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)),
+so no judge of the code is asked, and its settings `judge-read-rounds`
+and `judge-read-lines-max` are gone; the evaluation's replay still asks
+so.
 
 - **It may ask, instead of a verdict**: a file's lines, a definition by
   its name (found as its material's functions are), or the lines naming
@@ -109,9 +112,9 @@ else whether the quoted code fails:
 - **The engine reads them** from git at the head reviewed: files the
   repository tracks, never the working tree nor a path outside. A read
   refused is said to the judge.
-- **Caps**: `judge-read-rounds` rounds, `judge-read-lines-max` lines a
-  judge, all rounds together; past them, cut, the rest named. A search
-  past 50 places is not read. Then the judge is asked again; with no read
+- **Caps**: the rounds and lines a judge may read, all rounds
+  together; past them, cut, the rest named. A search past 50 places is
+  not read. Then the judge is asked again; with no read
   left, it must answer.
 - **A no quotes** the lines that refute the finding. Found again at the
   head, in what the judge was shown or read, the finding is dropped, the

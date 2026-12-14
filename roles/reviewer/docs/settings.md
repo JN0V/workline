@@ -59,8 +59,6 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 | `diff-lines-max` | `1500` | lines of the change the reader's task shows; past them, or past three quarters of what the context budget leaves the task, the files not shown whole named and `review-not-whole` said |
 | `code-lines-max` | `600` | lines of changed files a lens is given whole; the others by their hunks |
 | `judge-lines-max` | `200` | lines of code a judge is shown, the rest named; `0`: the 31 lines around the cause |
-| `judge-read-rounds` | `2` | rounds of reads a judge may ask before it answers, 8 at most ([when the judge reads](judge.md#when-the-judge-reads)); `0`: none, a no drops the finding |
-| `judge-read-lines-max` | `400` | lines read for one judge, all its rounds; the rest named; `0`: no read |
 | `testimony-lines-max` | `1000` | lines of what the author says: every commit's message, whole, and the merge request; a far guardrail |
 | `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the reader, of the people's comments on them and on the merge request, and of the tester's answers |
 | `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid; `0`: no cap |

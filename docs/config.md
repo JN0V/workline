@@ -49,7 +49,6 @@ sources:
   - roles/documentalist/role.yaml#settings.whole-chars
   - roles/reviewer/role.yaml#settings.ai-findings
   - roles/reviewer/role.yaml#settings.judge-lines-max
-  - roles/reviewer/role.yaml#settings.judge-read-rounds
   - roles/reviewer/role.yaml#settings.diff-alone
   - roles/reviewer/role.yaml#settings.spec-rounds
   - roles/reviewer/role.yaml#settings.specs-per-run

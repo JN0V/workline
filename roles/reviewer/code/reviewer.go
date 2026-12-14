@@ -2286,7 +2286,7 @@ func (s Settings) standsFor(lens string) bool {
 // change (docs/adr/0078 §2); changeLenses, those lenses: in ai-findings,
 // one set to block makes the reader block.
 var (
-	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max"}
+	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max", "judge-read-rounds", "judge-read-lines-max"}
 	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
 )
 
