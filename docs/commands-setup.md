@@ -13,7 +13,7 @@ sources:
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
   - cmd/workline/init.go#initCmd
   - cmd/workline/init.go#initPacks
-  - internal/line/states/routing/adopt.go#RoutePrePush
+  - internal/machine/adopt/adopt.go#RoutePrePush
   - cmd/workline/doctor.go#doctorCmd
   - internal/machine/doctor/doctor.go#machine
   - internal/machine/doctor/doctor.go#agent

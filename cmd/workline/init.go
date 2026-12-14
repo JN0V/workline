@@ -11,7 +11,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/packs"
-	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/machine/adopt"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -41,7 +41,7 @@ func initCmd(args []string) int {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
 	}
-	steps, changed, err := routing.RoutePrePush(root)
+	steps, changed, err := adopt.RoutePrePush(root)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
@@ -51,7 +51,7 @@ func initCmd(args []string) int {
 		config = "pre-push now runs " + strings.Join(steps, ", ") + " (.workline/config.yaml)"
 	}
 	if *review {
-		steps, changed, err := routing.AddReviewer(root)
+		steps, changed, err := adopt.AddReviewer(root)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
@@ -71,7 +71,7 @@ func initCmd(args []string) int {
 	case "", "no", "n", "false":
 	case "yes", "y", "true":
 		// A person sets the direction: the role proposes it (docs/adr/0026-the-product-owners-autonomy-is-a-level.md).
-		level, changed, err := routing.SetAutonomy(root, "cautious")
+		level, changed, err := adopt.SetAutonomy(root, "cautious")
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
@@ -90,7 +90,7 @@ func initCmd(args []string) int {
 			fmt.Fprintf(os.Stderr, "workline: --autonomy %q: %s\n", *autonomy, strings.Join(role.AutonomyLevels, ", "))
 			return 64
 		}
-		level, changed, err := routing.SetProjectAutonomy(root, *autonomy)
+		level, changed, err := adopt.SetProjectAutonomy(root, *autonomy)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
@@ -156,7 +156,7 @@ func initPacks(root, rolesDir string) (string, error) {
 	}
 	tests, _ := role.TestDef(rolesDir, root) // unread: the generic one, which doctor says
 	detected := packs.Names(packs.Detected(files, all, tests.Aside))
-	listed, changed, err := routing.SetPacks(root, detected)
+	listed, changed, err := adopt.SetPacks(root, detected)
 	switch {
 	case err != nil:
 		return "", err

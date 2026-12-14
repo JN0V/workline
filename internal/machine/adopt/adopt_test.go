@@ -1,4 +1,4 @@
-package routing
+package adopt
 
 import (
 	"os"
@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -39,7 +40,7 @@ func TestRoutePrePush(t *testing.T) {
 			if !strings.Contains(string(data), c.keeps) {
 				t.Errorf("lost %q:\n%s", c.keeps, data)
 			}
-			cfg, err := Load(repo)
+			cfg, err := routing.Load(repo)
 			if err != nil {
 				t.Fatalf("the file no longer loads: %v\n%s", err, data)
 			}
@@ -76,7 +77,7 @@ func TestAddReviewer(t *testing.T) {
 			if changed != c.changed || strings.Join(steps, " ") != c.steps {
 				t.Errorf("got %v %v, want %v %q", steps, changed, c.changed, c.steps)
 			}
-			cfg, err := Load(repo)
+			cfg, err := routing.Load(repo)
 			if err != nil {
 				t.Fatal(err)
 			}

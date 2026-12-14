@@ -1,7 +1,7 @@
 ---
 sources:
   - cmd/workline/main.go#initCmd
-  - internal/line/states/routing/adopt.go#RoutePrePush
+  - internal/machine/adopt/adopt.go#RoutePrePush
   - roles/documentalist/code/adopt.go#noSources
   - roles/documentalist/code/adopt.go#sourcesTask
   - roles/documentalist/code/adopt.go#judgeSources

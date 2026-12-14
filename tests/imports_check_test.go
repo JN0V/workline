@@ -135,6 +135,7 @@ var layerUnit = map[string]string{
 
 	"internal/line/landing": "line/landing",
 
+	"internal/machine/adopt":  "machine",
 	"internal/machine/doctor": "machine",
 	"internal/machine/hooks":  "machine",
 	"internal/machine/review": "machine",
