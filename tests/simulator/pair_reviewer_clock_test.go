@@ -18,7 +18,13 @@ import (
 // normalConfig is the chain at DomoticsCore's merge policy since
 // 2026-12-13, `normal`: a fix merges by policy with no person's yes once
 // the reviewer's verdict is on its head (ADR-0078, decision 9).
-var normalConfig = strings.Replace(chainConfig, "merge: {autonomy: cautious}", "merge: {autonomy: normal}", 1)
+var normalConfig = func() string {
+	const cautious = "merge: {autonomy: cautious}"
+	if !strings.Contains(chainConfig, cautious) {
+		panic("chainConfig no longer says " + cautious + ": normalConfig would stay cautious")
+	}
+	return strings.Replace(chainConfig, cautious, "merge: {autonomy: normal}", 1)
+}()
 
 // hourly is the merge workflow's hourly run at at: `workline follow`
 // with no verdict, the project's merge policy, on the simulated clock.
@@ -78,13 +84,15 @@ func said(r *runner.Result, rule string) bool {
 	return slices.ContainsFunc(r.Findings, func(f verdict.Finding) bool { return f.Rule == rule })
 }
 
-// TestPairReviewerSilentADayAsksAPerson: at `normal`, the developer's fix
-// for #18, its bug reproduced by the tester's Draft, and the reviewer on
-// the pull request's line that never reads its head. The hourly merge
-// run waits for the reviewer, asking nobody, 8 and 16 hours after the
-// push on the simulated clock; past 24 hours it asks a person's yes, said
-// on the pull request; auto-merge stays off throughout.
-func TestPairReviewerSilentADayAsksAPerson(t *testing.T) {
+// TestPairNoReviewOnTheHeadADayAsksAPerson: at `normal`, the developer's
+// fix for #18, its bug reproduced by the tester's Draft, and no run of
+// the pull request's line on its head, so no reviewer's verdict on it (a
+// reviewer's run that fails instead gives the head a blocked-external
+// verdict, which waits for a new head). The hourly merge run waits for
+// the reviewer, asking nobody, 8 and 16 hours after the push on the
+// simulated clock; past 24 hours it asks a person's yes, said on the pull
+// request; auto-merge stays off throughout.
+func TestPairNoReviewOnTheHeadADayAsksAPerson(t *testing.T) {
 	p := newNormalPair(t, eventBusAnswers("developer-eventbus-fix.yaml"))
 	mr := p.toDeveloperRequest()
 	pushed := p.pushedAt(*mr)
@@ -108,7 +116,7 @@ func TestPairReviewerSilentADayAsksAPerson(t *testing.T) {
 		t.Errorf("the pull request does not say the reviewer's day is over:\n%s", c)
 	}
 	if p.count("reviewer") != 1 {
-		t.Errorf("the reviewer asked %d times, want once, on the spec: it never read the head", p.count("reviewer"))
+		t.Errorf("the reviewer asked %d times, want once, on the spec: the line never ran on the head", p.count("reviewer"))
 	}
 }
 

@@ -191,8 +191,8 @@ step 1):
 - **The reviewer's day**: at `normal`, the developer's fix waits 24 h
   from its push for the reviewer on the pull request's line, then asks
   a person's yes. Two pairs play it on the simulated clock
-  (`pair_reviewer_clock_test.go`): the reviewer silent past the day,
-  and the reviewer reading the push, merged by policy.
+  (`pair_reviewer_clock_test.go`): no run of the line on the head past
+  the day, and the reviewer reading the push, merged by policy.
 - **Frozen traces**: `traces/*.json`, real issues exported read-only, as
   the fake forge's file; their pull requests' branches in origin. The
   trial's issues, and workline's own eleventh run (three bugs merged with
