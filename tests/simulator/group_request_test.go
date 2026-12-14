@@ -269,6 +269,9 @@ func TestGroupRequestOffAnswersInform(t *testing.T) {
 	if v.Status != verdict.Pass {
 		t.Errorf("the head's verdict: %s %+v, want pass: neither a warning nor a grown page holds it", v.Status, v.Findings)
 	}
+	if !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "patch-grows" && f.Level == "warn" }) {
+		t.Errorf("the head's findings: %+v, want the grown patch refused as a warning (patch-grows)", v.Findings)
+	}
 	if got := p.chain(); !slices.Equal(got, []string{"documentalist", "reviewer"}) {
 		t.Errorf("agents asked %v, want the documentalist once then the reviewer", got)
 	}
