@@ -91,6 +91,7 @@ stars and dates were checked against the GitHub API that day.
 | [structure-v2-rules-2026-12/](structure-v2-rules-2026-12/README.md) | Which coded rules each role carries and whether to keep, unblock, prompt or delete each, and the order of the moves to structure v2: read at `6855d082f` |
 | [chain-pairs-2026-12/](chain-pairs-2026-12/README.md) | How the chain is simulated pair by pair: the maintainer's decisions of 2026-12-13, and what each batch of pairs covers |
 | [course-v1-gates-2026-12/](course-v1-gates-2026-12/README.md) | How short the gates before V1 can be and still mean something, which real projects carry the live part in one day, the simulator for the clocks, and the dated plan of 2026-12-13 |
+| [rounds-v1-tooling.md](rounds-v1-tooling.md) | How the candidate's 3,000 seeds, Round L's four local copies and the scoring of its chains against the maintainer's recorded judgements are run, and what each borrows |
 
 ## Method
 

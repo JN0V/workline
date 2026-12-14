@@ -1,0 +1,62 @@
+# Round L's copies (ADR-0078, decision 11): four local copies, one per
+# language, each at a commit where its issues were open, three issues
+# each. An issue of a copy from GitHub is drawn from the replay cases
+# that hold it (tests/evaluation/replay/), which keep the maintainer's
+# judgements of the roles on it: the chain scorer reads them. An issue
+# of a held-out case is refused. A copy with no replay case takes its
+# issue-files, issues/<file>.md, written from the real issue or pull
+# request each names: its chain is scored on the round's bars alone.
+# {copy} in setup and config is the copy's folder (its repo, origin.git
+# and venv beside it). docs/research/rounds-v1-tooling.md says how each
+# was chosen.
+copies:
+  - name: cpp
+    language: C++
+    repo: JN0V/DomoticsCore
+    at: c42c667e603286ad0653c75ba5a60deacfecd78d
+    needs: [pio]
+    issues: [168, 167, 189]
+  - name: kotlin
+    language: Kotlin
+    repo: JN0V/TraceGlass
+    at: 8d3965c825d4145df335cec4fd738f3445ef9180
+    needs: [$ANDROID_HOME]
+    issues: [4, 5, 6]
+  - name: go
+    language: Go
+    repo: JN0V/workline
+    at: dccd37b89ed989cbfc1beef71996dc10c29c0f6e
+    needs: [go]
+    issues: [2077, 2085, 2143]
+  - name: python
+    language: Python
+    repo: encode/httpx
+    # The parent of the fix of 3411; 3380 and 3418 were merged in the
+    # six days after it.
+    at: 189fc4bcbe5f314128775dec66a616ac9a31ad48
+    needs: [python3]
+    setup:
+      # uv where it is, else Python's own venv (python3-venv on Debian);
+      # the test tools pinned as its requirements.txt was then (click
+      # under 8.2): newer ones fail 10 of its tests at this commit.
+      - >-
+        set -f; p="-e .[brotli,cli,http2,socks,zstd] chardet==5.2.0 pytest==8.3.3 trio==0.26.2 trustme==1.1.0 uvicorn==0.31.0 cryptography==43.0.1 click<8.2";
+        if command -v uv >/dev/null; then uv venv -q {copy}/venv && uv pip install -q --python {copy}/venv/bin/python $p;
+        else python3 -m venv {copy}/venv && {copy}/venv/bin/pip install -q $p; fi
+      # Its suite writes a TLS key log named `test` in the clone.
+      - echo /test >> .git/info/exclude
+    # No workline config of its own: the line of docs/local-line.md.
+    config:
+      packs: [python-pytest]
+      autonomy: normal
+      routing:
+        events:
+          pre-push: [committer, documentalist]
+          merge-request: [committer, documentalist, tester, reviewer]
+          issue: [product-owner, reviewer, tester, developer]
+      roles:
+        tester:
+          settings:
+            test-command: "{copy}/venv/bin/python -m pytest -q -p no:cacheprovider --junitxml={report}"
+            test-paths: ["tests/**"]
+    issue-files: [issues/httpx-3411.md, issues/httpx-3380.md, issues/httpx-3418.md]

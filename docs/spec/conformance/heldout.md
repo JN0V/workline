@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/summary/before.go]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go]
 checked: 3283cecc2
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -315,7 +315,12 @@ owner, 2026-12-10).
     `verification`. `TestMeasuredRolesApart` and
     `TestTesterRunsTheActs` hold that cut;
   - `harness`: `tests/evaluation/*.go`, which builds, plays and judges
-    the case, the judge's prompt included;
+    the case, the judge's prompt included; but `round_test.go`, the
+    Round L scorer, which reads no held-out case
+    ([the V1 rounds' tooling](../../research/rounds-v1-tooling.md)).
+    `TestRoundToolingApart` holds that cut: no `init`, `TestMain` nor
+    package variable there, none of its names used by another harness
+    file;
   - `case`: its file, and its reference's `verdict` and `grade`; not
     `by`, `said` nor `act-not-fault`, which no scorer reads;
   - `settings`: every `WORKLINE_*` variable the measure sets, which the
