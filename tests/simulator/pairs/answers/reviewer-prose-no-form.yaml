@@ -1,7 +1,0 @@
-# Rebuilt from the reader's answers lost as no answer in #2760's measure
-# (docs/research/structure-v2-rules-2026-12/inventory.md, row R1; #2582,
-# #2793): a point said in prose, in none of the reader's forms. Here on
-# the developer's Wrap fix, whose 0 after the wrap reviewer-blocks-zero.yaml
-# blocks on.
-- note: |
-    No blocking defect as such, but after the counter wraps subscribe can still hand out 0: worth a look before merging.
