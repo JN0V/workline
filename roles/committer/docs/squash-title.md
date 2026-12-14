@@ -12,8 +12,8 @@ sources:
   - internal/runner/engine.go#openMergeRequest
   - roles/documentalist/code/title_test.go#TestMergeRequestTitlesPassTheSquashRule
   - internal/sample/title_test.go#TestEngineTitlesPassTheSquashRule
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 judged-in-parts: eb16524
 ---
 # Committer — the squash title
@@ -46,7 +46,8 @@ commits' rules, and blocks the same way
   ([ADR-0051's amendment](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-squash-only-the-title-blocks)).
   Read from the forge, nothing to set:
   - GitHub: squash merging on, merge commits and rebase merging off,
-    the squash's message not "Default to commit messages";
+    the squash's message read as the pull request's description or
+    blank, never the commit messages;
   - GitLab: the squash option "Require", the squash template quoting no
     commit (`%{all_commits}`, `%{first_commit}`,
     `%{first_multiline_commit}`).
