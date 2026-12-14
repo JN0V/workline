@@ -182,12 +182,14 @@ step 1):
 - **In process**: `tests/simulator/` calls the line's reconcile K ticks in
   a row, on the fake forge, its clock fixed by `WORKLINE_CLOCK`, with one
   fake agent whose state lasts across the ticks (`hook:<name>`). The
-  fake forge dates the line's comments on that clock, as a forge dates
-  each, so a delay counted from the line's own question or drafts runs
-  over the ticks; on the machine's clock it dates none, so a case's
-  output stays the same from run to run. It dates each push to an open
-  pull request's branch at its tick, and names the line its pull
-  requests' author, as a forge does.
+  fake forge dates the line's comments on a fixed clock, as a forge
+  dates each, so a delay counted from the line's own question or drafts
+  runs over the ticks; it dates them too in a conformance case that
+  fixes `WORKLINE_CLOCK`, and none on the machine's clock, so a case's
+  output stays the same from run to run. It names the line its pull
+  requests' author, as a forge does. The simulator itself dates each
+  push to an open pull request's branch at its tick (`datePushes`): the
+  fake forge's pushes go to a bare repository, which keeps no date.
 - **The reviewer's day**: at `normal`, the developer's fix waits 24 h
   from its push for the reviewer on the pull request's line, then asks
   a person's yes. Two pairs play it on the simulated clock

@@ -553,7 +553,7 @@ func TestConformance(t *testing.T) {
 	for _, f := range files {
 		c, err := readCase(f)
 		if err != nil {
-			// Failed whatever pending.txt says: a case misread checks nothing.
+			// Failed whatever its `red:` says: a case misread checks nothing.
 			name := c.Case
 			if name == "" {
 				name = strings.TrimSuffix(strings.TrimPrefix(f, "cases/"), ".yaml")
