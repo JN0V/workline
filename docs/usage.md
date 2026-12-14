@@ -14,7 +14,7 @@ sources:
   - internal/runner/agent/claude.go#claudeSession
   - internal/runner/agent/claude.go#claudeEnv
   - internal/runner/agent/claude.go#withoutTokens
-  - internal/forge/mask.go#Tokens
+  - internal/base/mask/mask.go#Tokens
   - internal/runner/agent/command.go#command.Propose
   - internal/forge/forge.go#Open
   - internal/sample/sample.go#Options

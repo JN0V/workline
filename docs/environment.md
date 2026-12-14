@@ -8,7 +8,7 @@ sources:
   - tests/evaluation/eval_test.go#judge
   - internal/forge/retry.go#RunsDirEnv
   - roles/committer/code/secrets.go#commonList
-  - internal/forge/mask.go
+  - internal/base/mask/mask.go
   - roles/tester/code/tester.go#shell
   - internal/checks/gate/gate.go#maskLog
   - internal/runner/agent/claude.go#lastLine

@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/forge"
 )
 
 // A block of facts regenerated from the code opens with deriveOpening and
@@ -186,7 +186,7 @@ func run(repo, command string) (string, error) {
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("%v: %s", err, strings.TrimSpace(forge.Mask(errOut.String())))
+		return "", fmt.Errorf("%v: %s", err, strings.TrimSpace(mask.Mask(errOut.String())))
 	}
 	return strings.TrimSpace(out.String()), nil
 }

@@ -26,6 +26,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
@@ -1030,7 +1031,7 @@ func ranOn(msg string) string {
 		if err != nil || strings.TrimSpace(string(data)) == "" {
 			return ""
 		}
-		lines := strings.Split(strings.TrimRight(forge.Mask(string(data)), "\n"), "\n")
+		lines := strings.Split(strings.TrimRight(mask.Mask(string(data)), "\n"), "\n")
 		if len(lines) > logTail {
 			lines = lines[len(lines)-logTail:]
 		}

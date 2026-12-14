@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/base/mask"
 )
 
 // Daemon holding the output
@@ -46,7 +46,7 @@ func TestDaemonHoldingTheOutput(t *testing.T) {
 // sharing its output, and exits 0,
 // When the tester runs it,
 // Then the reported output holds `before-exit` exactly once, and the secret
-// is masked as forge.Mask renders it.
+// is masked as mask.Mask renders it.
 func TestDaemonRunOutputKeptAndMasked(t *testing.T) {
 	t.Setenv("GH_TOKEN", "SECRET123")
 	start := time.Now()
@@ -65,8 +65,8 @@ func TestDaemonRunOutputKeptAndMasked(t *testing.T) {
 	if strings.Contains(got, "SECRET123") {
 		t.Errorf("the secret is not masked: %q", got)
 	}
-	if want := forge.Mask("token=SECRET123"); !strings.Contains(got, want) {
-		t.Errorf("output %q lacks %q, the secret's line as forge.Mask renders it", got, want)
+	if want := mask.Mask("token=SECRET123"); !strings.Contains(got, want) {
+		t.Errorf("output %q lacks %q, the secret's line as mask.Mask renders it", got, want)
 	}
 }
 

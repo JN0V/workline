@@ -20,6 +20,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/proc"
 	"github.com/JN0V/workline/internal/forge"
 )
@@ -571,7 +572,7 @@ func claudeEnv(environ []string) []string {
 // withoutTokens is the environment an agent is called with: no forge
 // token, nor the line's own settings for its forge calls.
 func withoutTokens(environ []string) []string {
-	return forge.ProjectEnv(without(environ, forge.Tokens))
+	return forge.ProjectEnv(without(environ, mask.Tokens))
 }
 
 func without(environ, names []string) []string {
@@ -962,8 +963,8 @@ func shapeKeys(shape string) map[string]bool {
 }
 
 // lastLine is a command's last line of output, as a finding quotes it:
-// its secrets masked (forge.Mask, #1215).
+// its secrets masked (mask.Mask, #1215).
 func lastLine(s string) string {
-	lines := strings.Split(strings.TrimSpace(forge.Mask(s)), "\n")
+	lines := strings.Split(strings.TrimSpace(mask.Mask(s)), "\n")
 	return lines[len(lines)-1]
 }

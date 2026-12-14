@@ -22,8 +22,8 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/forge"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -79,7 +79,7 @@ func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 			continue
 		}
 		content, _ := git(repo, "show", "HEAD:"+f)
-		fmt.Fprintf(&b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(clipRunes(forge.Mask(content), renameFileMax), "\n"))
+		fmt.Fprintf(&b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(clipRunes(mask.Mask(content), renameFileMax), "\n"))
 	}
 	b.WriteString("\n## The head's new tests, as its reports name them (none of them in the base's)\n\n")
 	for i, id := range d.Candidates {
@@ -94,7 +94,7 @@ func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 		diff = "(the diff could not be read: " + err.Error() + ")"
 	}
 	fmt.Fprintf(&b, "\n## The change, beside the frozen test files (the build and runner files among it)\n\n```diff\n%s\n```\n",
-		strings.TrimRight(clipRunes(forge.Mask(diff), renameDiffMax), "\n"))
+		strings.TrimRight(clipRunes(mask.Mask(diff), renameDiffMax), "\n"))
 	return b.String()
 }
 

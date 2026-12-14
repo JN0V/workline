@@ -17,7 +17,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/base/mask"
 )
 
 // redFirst reads the build errors of the run where the change's tests
@@ -98,7 +98,7 @@ func (r *redFirst) ranFacts(ran []string, errs []buildError, output string, list
 	b.WriteString("\n## The new tests that ran on the base and failed, each with what it failed on\n")
 	left := factsFailuresMax
 	for _, x := range ran {
-		x = forge.Mask(x)
+		x = mask.Mask(x)
 		if n := utf8.RuneCountInString(x); n > left {
 			// Past the failures' budget: the test named, its first line,
 			// so the judge still reads every red test.
@@ -110,7 +110,7 @@ func (r *redFirst) ranFacts(ran []string, errs []buildError, output string, list
 		fmt.Fprintf(&b, "\n````\n%s\n````\n", x)
 	}
 	if len(errs) == 0 {
-		fmt.Fprintf(&b, "\nThe output's end, on the base with these tests: %s\n", forge.Mask(errorLines(output, list, 15)))
+		fmt.Fprintf(&b, "\nThe output's end, on the base with these tests: %s\n", mask.Mask(errorLines(output, list, 15)))
 	}
 	return b.String()
 }
@@ -121,11 +121,11 @@ func (r *redFirst) head(b *strings.Builder) {
 	if issue == "" {
 		issue = "(not known: the tests are proven on their own)"
 	}
-	fmt.Fprintf(b, "## The issue\n\n%s\n", forge.Mask(issue))
+	fmt.Fprintf(b, "## The issue\n\n%s\n", mask.Mask(issue))
 	b.WriteString("\n## The change's test files\n")
 	left := factsTestsMax
 	for _, f := range r.tests {
-		c := clipRunes(forge.Mask(r.test(f)), max(left, 200))
+		c := clipRunes(mask.Mask(r.test(f)), max(left, 200))
 		left -= len([]rune(c))
 		fmt.Fprintf(b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(c, "\n"))
 	}
@@ -142,8 +142,8 @@ func (r *redFirst) built(b *strings.Builder, errs []buildError, output string, l
 	if len(lines) > factsLinesMax {
 		lines = append(lines[:factsLinesMax], fmt.Sprintf("(and %d more)", len(lines)-factsLinesMax))
 	}
-	fmt.Fprintf(b, "%s\n```\n", forge.Mask(strings.Join(lines, "\n")))
-	fmt.Fprintf(b, "\nThe output, as the project's lines read it: %s\n", forge.Mask(errorLines(output, list, 15)))
+	fmt.Fprintf(b, "%s\n```\n", mask.Mask(strings.Join(lines, "\n")))
+	fmt.Fprintf(b, "\nThe output, as the project's lines read it: %s\n", mask.Mask(errorLines(output, list, 15)))
 	var names []string
 	for _, e := range errs {
 		for _, n := range quotedNames(e) {
@@ -191,7 +191,7 @@ func failingLine(r ran, id string, output string) string {
 	} else {
 		kept = kept[max(0, len(kept)-failingLines):] // an output ends on why
 	}
-	return clipRunes(forge.Mask(strings.Join(kept, " / ")), quoteLine) + from
+	return clipRunes(mask.Mask(strings.Join(kept, " / ")), quoteLine) + from
 }
 
 // framing is a runner's line around a test's own words: Go's `=== RUN`,

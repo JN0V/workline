@@ -97,6 +97,7 @@ var layerUnit = map[string]string{
 	"internal/base/reviewmark": "base",
 	"internal/base/tools":      "base",
 	"internal/base/release":    "base",
+	"internal/base/mask":       "base",
 
 	"internal/forge": "forge",
 
