@@ -164,6 +164,13 @@ re-ask: whole                   # refused for findings it can mend, its agent se
 asks: 1                         # how often a run asks its agent again, at most: an
                                 # answer it could not read, or one post refused as
                                 # mendable (step 3); 1 when unset; the tester's 3
+second-reader: false            # true: on an issue or its moment, the first answer
+                                # of a run holding a patch is read by a second reader,
+                                # from the role's second-reader.md, read tools alone,
+                                # before post; its objection asks the agent once more,
+                                # that answer the one post reads (the tester's,
+                                # roles/tester/docs/written.md; the reader's task
+                                # and log still name the tester); unset, none
 acts: [note]                    # the kinds of act it applies; another is refused, the proposal whole.
                                 # Each act it applies as a comment carries a hidden record
                                 # (role, kind, run, day, commit, models, items read), the same for every role

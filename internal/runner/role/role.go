@@ -51,6 +51,11 @@ type Role struct {
 	// unset, once (MaxAsks). The tester's is 3: with no Draft at once,
 	// 7 of 45 runs, then 1.
 	Asks int `yaml:"asks"`
+	// SecondReader: the role's first answer holding a patch, on an issue
+	// or its moment, is read by a second reader before its proof, from
+	// the role's second-reader.md; its objection asks the role once more
+	// (docs/spec/role-contract.md). Unset, nothing reads it twice.
+	SecondReader bool `yaml:"second-reader"`
 	// Acts are the kinds of act the role declares it applies: a proposal
 	// holding another kind is refused whole. Unset, any of its intentions
 	// is one, and a record's kind is the intention's.

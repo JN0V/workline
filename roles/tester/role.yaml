@@ -86,6 +86,10 @@ re-ask: delta
 # again up to three times a run, each with its reason: asked once, 7 of
 # 45 runs opened no Draft; thrice, 1.
 asks: 3
+# Its first answer of a writing run, its tests, is read by a second
+# reader before their proof (prompts/second-reader.md): its objection
+# asks the tester once more (#2326).
+second-reader: true
 
 without-ai: pass   # with none, nothing is written: the issue waits for its tests
 

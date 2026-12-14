@@ -35,7 +35,9 @@ Draft nor proof kind stands for back to its tests, by rule, said on it
 Between the agent's answer and its proof, a second reader reads the
 tests ([#2326](https://github.com/JN0V/workline/issues/2326)): of each,
 the cheapest wrong change to the code it would still pass on, with
-[its prompt](../prompts/second-reader.md). A test sending 900 bytes
+[its prompt](../prompts/second-reader.md), as `second-reader: true` in
+its `role.yaml` asks
+([the role contract](../../../docs/spec/role-contract.md)). A test sending 900 bytes
 where the scenario refuses a payload over 600 still passes on a limit
 of 700; one sending 601 does not.
 

@@ -2896,15 +2896,15 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	return a, nil
 }
 
-// The tester's second reader (#2326): between the tester's first answer
-// and its proof, a reader asks of each test the cheapest wrong change to
-// the code it would still pass on; when it names one, the tester answers
+// The tester's second reader (#2326), a role's that sets `second-reader`:
+// between the tester's first answer and its proof, a reader asks of each
+// test the cheapest wrong change to the code it would still pass on; when it names one, the tester answers
 // once more, and that answer is the one proved, no third round. It reads
 // only: the tester's read tree, with read tools alone (claude: Read, Glob,
 // Grep, no shell), or its task alone. With no agent nothing is asked, it
 // no more than the tester.
 const (
-	// secondReaderFacet is the reader's prompt, among the tester's.
+	// secondReaderFacet is the reader's prompt, among the role's.
 	secondReaderFacet = "second-reader.md"
 	// secondReaderDir is where its call runs, in the tester's run.
 	secondReaderDir = "second-reader"
@@ -2916,13 +2916,14 @@ const (
 	objectionWord = "OBJECTION"
 )
 
-// readsSecond says whether this answer is read by the second reader: the
-// tester's writing task, on an issue or its moment, its first answer of
-// the run that reads and holds a test. One that could not be read, asked
+// readsSecond says whether this answer is read by the second reader: a
+// role's whose `second-reader` is set (the tester's), its writing task,
+// on an issue or its moment, its first answer of the run that reads and
+// holds a patch (a test). One that could not be read, asked
 // again, leaves the reader to the answer that follows; once asked, it is
 // asked no more this run.
 func readsSecond(r *role.Role, o Options, runDir string, res *Result) bool {
-	if r.Name != "tester" || (o.Event != "issue" && o.Event != "schedule") || taskKind(runDir) != "" || res.readSecond {
+	if !r.SecondReader || (o.Event != "issue" && o.Event != "schedule") || taskKind(runDir) != "" || res.readSecond {
 		return false
 	}
 	in, err := intent.Read(filepath.Join(runDir, "out", "intentions.yaml"))
