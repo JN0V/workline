@@ -261,6 +261,11 @@ would merge moves from the engine to the developer.
   whose files `main` changed, said behind as above.
 - **The queue passes over** a head whose developer's round failed at
   it: said `behind-round-failed`, a person's, not `merge-refused`.
+- **Left as it was**: the reconciler still merges `main` into a
+  developer's branch whose checks never ran
+  ([#1719](https://github.com/JN0V/workline/issues/1719)), a push that
+  brings them back, not a branch kept current; it may move to the
+  developer later.
 
 Conformance: merge/behind-held-said-for-the-developer,
 merge/local-blocked-behind-main-merged-by-the-developer,
