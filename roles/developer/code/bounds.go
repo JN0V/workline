@@ -21,6 +21,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
@@ -779,7 +780,7 @@ func touched(v any) (files []string, read bool) {
 			(i+2 == len(lines) || strings.HasPrefix(lines[i+2], "@@")) {
 			for _, h := range []string{l, lines[i+1]} {
 				p, _, _ := strings.Cut(h[4:], "\t")
-				if p = unquote(strings.TrimSpace(p)); p != "/dev/null" {
+				if p = wording.Unquote(strings.TrimSpace(p)); p != "/dev/null" {
 					files = append(files, stripSide(p))
 					named = true
 				}
@@ -787,7 +788,7 @@ func touched(v any) (files []string, read bool) {
 		}
 		for _, w := range []string{"rename from ", "rename to ", "copy from ", "copy to "} {
 			if p, ok := strings.CutPrefix(l, w); ok {
-				files = append(files, unquote(strings.TrimSpace(p)))
+				files = append(files, wording.Unquote(strings.TrimSpace(p)))
 				named = true
 			}
 		}
@@ -809,11 +810,11 @@ func gitHeader(rest string) (a, b string, ok bool) {
 			return "", "", false
 		}
 		a, _ = strconv.Unquote(q)
-		b = unquote(strings.TrimPrefix(rest[len(q):], " "))
+		b = wording.Unquote(strings.TrimPrefix(rest[len(q):], " "))
 		return stripSide(a), stripSide(b), strings.HasPrefix(b, "b/")
 	}
 	if i := strings.LastIndex(rest, ` "b/`); i > 0 && strings.HasSuffix(rest, `"`) {
-		return stripSide(rest[:i]), stripSide(unquote(rest[i+1:])), true
+		return stripSide(rest[:i]), stripSide(wording.Unquote(rest[i+1:])), true
 	}
 	// Unquoted: split at the " b/" that leaves the same name on both
 	// sides; a rename's names differ, its rename lines name them.
@@ -835,17 +836,6 @@ func gitHeader(rest string) (a, b string, ok bool) {
 		return stripSide(rest[:cuts[0]]), stripSide(rest[cuts[0]+1:]), true
 	}
 	return "", "", false
-}
-
-// unquote is a path as git writes it, C-quoted when it holds a special
-// character, read back.
-func unquote(p string) string {
-	if strings.HasPrefix(p, `"`) {
-		if u, err := strconv.Unquote(p); err == nil {
-			return u
-		}
-	}
-	return p
 }
 
 // stripSide drops the a/ or b/ git puts before a path.

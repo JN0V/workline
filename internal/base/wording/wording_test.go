@@ -39,3 +39,18 @@ func TestOneLine(t *testing.T) {
 		t.Errorf("OneLineCut under max = %q", got)
 	}
 }
+
+// Given paths quoted by git or not, When they are read, Then a quoted one
+// loses its quotes and escapes, any other stays as it is.
+func TestUnquote(t *testing.T) {
+	for in, want := range map[string]string{
+		`"a\tb.go"`:        "a\tb.go",
+		`"caf\303\251.go"`: "café.go",
+		"plain.go":         "plain.go",
+		`"broken`:          `"broken`,
+	} {
+		if got := Unquote(in); got != want {
+			t.Errorf("Unquote(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

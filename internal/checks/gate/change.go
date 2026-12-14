@@ -99,7 +99,7 @@ func (c *change) readPatch(patch string) {
 		}
 		switch {
 		case strings.HasPrefix(t, "+++ "):
-			file = strings.TrimPrefix(unquote(strings.TrimPrefix(t, "+++ ")), "b/")
+			file = strings.TrimPrefix(wording.Unquote(strings.TrimPrefix(t, "+++ ")), "b/")
 		case strings.HasPrefix(t, "@@ "):
 			// @@ -a[,b] +c[,d] @@
 			parts := strings.Fields(t)
@@ -122,15 +122,6 @@ func span(s string) (start, count int) {
 		count, _ = strconv.Atoi(b)
 	}
 	return start, count
-}
-
-func unquote(s string) string {
-	if strings.HasPrefix(s, `"`) {
-		if u, err := strconv.Unquote(s); err == nil {
-			return u
-		}
-	}
-	return s
 }
 
 // squeeze is a line without its spaces and tabs: a line moved, indented
