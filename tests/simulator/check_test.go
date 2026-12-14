@@ -1,7 +1,6 @@
 package simulator
 
 import (
-	"bufio"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -152,7 +151,7 @@ func issueOf(s forge.FakeState, id int) *forge.FakeItem {
 }
 
 // The properties, by name; seeded are those that hold whatever the
-// agent answers, checked on every trace under seeds, pending or not.
+// agent answers, checked on every trace under seeds, red or not.
 const (
 	pOneLabel   = "one-state-label"
 	pI3         = "i3-machine-error-moves-nothing"
@@ -667,37 +666,47 @@ func measured(t *testing.T, tr trace, script []outcome, c checks) (_ *failure, _
 	return nil, log.String(), ms
 }
 
-// pending reads pending.txt: per trace, the properties it breaks today,
-// in order: the first, then the next with the first set aside, and so on.
+// pending is, per trace, the properties it breaks today, in order (reds):
+// the first, then the next with the first set aside, and so on. Each
+// names its issue as a red case must: "#n", or "draft: <name>".
 func pending(t *testing.T) map[string][]string {
 	out := map[string][]string{}
-	f, err := os.Open("pending.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = f.Close() }()
-	s := bufio.NewScanner(f)
-	for s.Scan() {
-		line := strings.TrimSpace(s.Text())
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
+	for name, rs := range reds {
+		for _, r := range rs {
+			if !redIssue.MatchString(r.issue) {
+				t.Fatalf("%s breaks %s, its issue %q: want \"#n\", or \"draft: <name>\"", name, r.prop, r.issue)
+			}
+			out[name] = append(out[name], r.prop)
 		}
-		fields := strings.Fields(line)
-		out[fields[0]] = fields[1:]
 	}
 	return out
 }
 
+// redIssue is what a red names: its open issue, or its draft.
+var redIssue = regexp.MustCompile(`^(#[1-9][0-9]*|draft: [a-z0-9-]+)$`)
+
+// issues are the issues a trace's reds name, each once, in order.
+func issues(name string) string {
+	var out []string
+	for _, r := range reds[name] {
+		if !slices.Contains(out, r.issue) {
+			out = append(out, r.issue)
+		}
+	}
+	return strings.Join(out, ", ")
+}
+
 // TestTraces runs each trace twice with an agent that always progresses:
-// the same run each time, and the first property broken the one
-// pending.txt names first, or none. Each next one pending.txt names is
-// the first broken with those before it set aside: a trace still runs to
-// its end past a defect it shows, checked there.
+// the same run each time, and the first property broken the one its reds
+// name first, or none. Each next one they name is the first broken with
+// those before it set aside: a trace still runs to its end past a defect
+// it shows, checked there. A trace whose reds all hold is skipped, "red:"
+// and its issues; one that breaks less fails, so the reds never lie.
 func TestTraces(t *testing.T) {
 	want := pending(t)
 	for name := range want {
 		if !slices.ContainsFunc(traces, func(tr trace) bool { return tr.name == name }) {
-			t.Errorf("pending.txt names %s, no such trace", name)
+			t.Errorf("reds names %s, no such trace", name)
 		}
 	}
 	for _, tr := range traces {
@@ -732,13 +741,15 @@ func TestTraces(t *testing.T) {
 				case got == next && got != "":
 					t.Logf("broken, %v set aside: %s", props[:j], f1)
 					continue
+				case got == next && len(props) > 0:
+					t.Skipf("red: %s: it breaks %s", issues(tr.name), strings.Join(props, ", "))
 				case got == next:
 				case next == "":
 					t.Errorf("%v set aside: %s\n%s", props[:j], f1, log1)
 				case got == "":
-					t.Errorf("passes now with %v set aside: take %s off pending.txt for %s", props[:j], next, tr.name)
+					t.Errorf("passes now with %v set aside: take %s off reds for %s", props[:j], next, tr.name)
 				default:
-					t.Errorf("pending.txt says %s breaks %s, %v set aside; it breaks %s\n%s", tr.name, next, props[:j], f1, log1)
+					t.Errorf("reds say %s breaks %s, %v set aside; it breaks %s\n%s", tr.name, next, props[:j], f1, log1)
 				}
 				return
 			}
@@ -915,12 +926,12 @@ func parseScript(v string) []outcome {
 }
 
 // TestSeeds runs every trace under seeded outcomes: progress, waiting,
-// machine errors, malformed answers. A trace pending.txt does not name
+// machine errors, malformed answers. A trace reds do not name
 // is held to every property but its end, which only an agent that always
-// progresses must reach (a week-long wait outlasts K); a pending one to
+// progresses must reach (a week-long wait outlasts K); a red one to
 // the seeded ones that hold whatever the agent answers, but its own, up
-// to the tick its first pending property breaks.
-// A seed's failure is never pending: it prints the seed and its shrunk
+// to the tick its first red property breaks.
+// A seed's failure is never red: it prints the seed and its shrunk
 // script (SIM_SEED, SIM_SCRIPT; SIM_TRACE takes one trace), with the
 // person the seed drew (SIM_PERSON, personOf).
 // The seeds draw over the plain traces: a case's point is its own answer,
@@ -947,7 +958,7 @@ func TestSeeds(t *testing.T) {
 		if len(want[tr.name]) > 0 {
 			f, _ := runTrace(t, tr, nil, checks{all: true})
 			if f == nil {
-				t.Fatalf("%s is pending, and breaks nothing", tr.name)
+				t.Fatalf("%s is red, and breaks nothing", tr.name)
 			}
 			limits[tr.name] = checks{only: slices.DeleteFunc(slices.Clone(seeded), func(p string) bool { return slices.Contains(want[tr.name], p) }), until: f.Tick, known: true}
 		}
@@ -994,7 +1005,7 @@ func TestSeeds(t *testing.T) {
 
 // limitsOf is what a seeded run of tr is held to: its silent twin's
 // limits when the seed drew a silent person and the trace has one, as
-// pending.txt names it, else its own.
+// reds name it, else its own.
 func limitsOf(limits map[string]checks, tr trace) checks {
 	if l, ok := limits[tr.name+"-silent"]; ok && tr.who.silent {
 		return l

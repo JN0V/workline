@@ -61,7 +61,7 @@ type trace struct {
 // traces are the trial's issues as round 3 left them on 2026-11-04 (#757),
 // and the five it merged taken back to how they were opened, the path
 // that works. Each blocked one was blocked by the machine, not by a
-// person's question (pending.txt says how): an agent that progresses
+// person's question (red_test.go says how): an agent that progresses
 // takes every one to Done. Then workline's own eleventh run (#757,
 // 2026-11-04), its three bugs merged with no person, as they were opened;
 // the answer kinds on the trial's issues, each named for what it plays;

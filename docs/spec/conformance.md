@@ -292,18 +292,22 @@ step 1):
 - **Statuses read from today's findings**: a rule list in the test, a
   wait counted only when it names its target; a test fails if the engine
   loses one of those rules.
-- **`pending.txt`** names, per trace, the properties it breaks today
-  with an agent that always progresses, in order, each next one broken
-  with those before set aside.
+- **Reds** (`red_test.go`) name, per trace, the properties it breaks
+  today with an agent that always progresses, in order, each next one
+  broken with those before set aside, and each one's issue: `#n`, or
+  `draft: <name>` while it is written and not yet opened. A trace whose
+  reds all hold is skipped, `red:` and its issues; one that breaks
+  another, or fewer, fails. There is no pending list
+  ([ADR-0078, step 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)).
 - **100 seeded outcome scripts** on a pull request, over every trace: a
-  trace not pending is held to every property but its end; a pending
+  trace with no red is held to every property but its end; a red
   one to those that hold whatever the agent answers (I2, I3, one state
   label, no person waited on while a retry is left, a needs-input on
   its source, the requests' bound), but its own, up to
-  the tick its first pending property breaks.
+  the tick its first red property breaks.
 - **A seed's failure** prints the seed and its shrunk script
   (`SIM_SEED`, `SIM_SCRIPT`, `SIM_TRACE`, `SIM_PERSON`; a script
-  shrunk to nothing prints `progress`), and is never pending: a
+  shrunk to nothing prints `progress`), and is never red: a
   defect a seed found is frozen as a named trace, and seeds that play
   it stay red until it is fixed (`trial-34-needs-person`,
   [#2780](https://github.com/JN0V/workline/issues/2780);
